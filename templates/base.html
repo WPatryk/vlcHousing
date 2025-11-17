@@ -292,6 +292,7 @@
         <ul>
             <li><a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}class="active"{% endif %}>Dashboard</a></li>
             <li><a href="{{ url_for('new_property') }}" {% if request.endpoint == 'new_property' %}class="active"{% endif %}>Add Property</a></li>
+            <li><a href="{{ url_for('bookmarklet') }}" {% if request.endpoint == 'bookmarklet' %}class="active"{% endif %}>🚀 Import Tool</a></li>
             <li><a href="{{ url_for('neighborhoods') }}" {% if request.endpoint == 'neighborhoods' %}class="active"{% endif %}>Neighborhoods</a></li>
         </ul>
     </nav>

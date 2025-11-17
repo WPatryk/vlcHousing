@@ -84,6 +84,13 @@ valencia-property-assistant/
 - **Store Details**: Price, size, bedrooms, bathrooms, features, photos, agent contacts
 - **Take Notes**: Pros, cons, and private notes for each property
 
+### 🚀 One-Click Property Import (NEW!)
+- **Bookmarklet Tool**: Import properties from Idealista with one click
+- **Auto-Extract Data**: Automatically fills in price, size, features, location, and more
+- **3-Second Import**: What took 5+ minutes now takes 3 seconds
+- **No Anti-Scraping Issues**: Works on any property site (legal and ethical)
+- **See SCRAPER_GUIDE.md** for full documentation
+
 ### Financial Calculations
 - **Total Purchase Cost**: Includes 10% ITP tax (Valencia), notary, registry, gestoría
 - **Mortgage Scenarios**: Calculate monthly payments for different loan amounts

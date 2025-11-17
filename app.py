@@ -286,6 +286,86 @@ def compare_properties():
     return render_template('compare.html', properties=properties)
 
 
+@app.route('/api/import-property', methods=['POST'])
+def import_property():
+    """Import property data from browser extension/bookmarklet"""
+    try:
+        data = request.get_json()
+
+        if not data:
+            return jsonify({'success': False, 'error': 'No data received'}), 400
+
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        # Insert property with scraped data
+        cursor.execute("""
+            INSERT INTO properties (
+                title, source, source_url, reference_code,
+                price, address, neighborhood, district, postal_code,
+                floor_number, property_type, total_sqm, useful_sqm,
+                bedrooms, bathrooms,
+                has_elevator, has_parking, has_storage_room, has_terrace,
+                has_balcony, has_ac, has_heating, is_exterior,
+                building_year, building_condition, energy_rating,
+                community_fees, agent_name, agent_phone,
+                private_notes
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            data.get('title', 'Imported Property'),
+            data.get('source', 'idealista'),
+            data.get('source_url'),
+            data.get('reference_code'),
+            float(data.get('price', 0)),
+            data.get('address'),
+            data.get('neighborhood'),
+            data.get('district'),
+            data.get('postal_code'),
+            int(data.get('floor_number')) if data.get('floor_number') is not None else None,
+            data.get('property_type', 'apartment'),
+            float(data.get('total_sqm', 0)) if data.get('total_sqm') else None,
+            float(data.get('useful_sqm', 0)) if data.get('useful_sqm') else None,
+            int(data.get('bedrooms', 0)) if data.get('bedrooms') else None,
+            float(data.get('bathrooms', 0)) if data.get('bathrooms') else None,
+            1 if data.get('has_elevator') else 0,
+            1 if data.get('has_parking') else 0,
+            1 if data.get('has_storage_room') else 0,
+            1 if data.get('has_terrace') else 0,
+            1 if data.get('has_balcony') else 0,
+            1 if data.get('has_ac') else 0,
+            1 if data.get('has_heating') else 0,
+            1 if data.get('is_exterior') else 0,
+            int(data.get('building_year')) if data.get('building_year') else None,
+            data.get('building_condition'),
+            data.get('energy_rating'),
+            float(data.get('community_fees', 0)) if data.get('community_fees') else None,
+            data.get('agent_name'),
+            data.get('agent_phone'),
+            data.get('description', '')  # Store description as private notes
+        ))
+
+        property_id = cursor.lastrowid
+
+        # Calculate price per sqm if possible
+        if data.get('total_sqm') and float(data.get('total_sqm', 0)) > 0:
+            price_per_sqm = float(data.get('price', 0)) / float(data.get('total_sqm'))
+            cursor.execute("UPDATE properties SET price_per_sqm = ? WHERE id = ?",
+                         (price_per_sqm, property_id))
+
+        conn.commit()
+        conn.close()
+
+        return jsonify({
+            'success': True,
+            'property_id': property_id,
+            'message': f'Property "{data.get("title", "Imported Property")}" imported successfully!'
+        })
+
+    except Exception as e:
+        print(f"Error importing property: {e}")
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
 @app.route('/api/property/<int:property_id>/status', methods=['POST'])
 def update_status(property_id):
     """Update property status via API"""
@@ -309,6 +389,20 @@ def update_status(property_id):
     conn.close()
 
     return jsonify({'success': True, 'status': new_status})
+
+
+@app.route('/bookmarklet')
+def bookmarklet():
+    """Bookmarklet installer page"""
+    from backend.data_collector.extractors import get_bookmarklet_code
+
+    # Get the JavaScript code
+    js_code = get_bookmarklet_code()
+
+    # Create bookmarklet URL
+    bookmarklet_url = f"javascript:{js_code}"
+
+    return render_template('bookmarklet.html', bookmarklet_code=bookmarklet_url)
 
 
 @app.route('/neighborhoods')

@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}Property Scraper - Valencia Property Assistant{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>🚀 One-Click Property Import</h2>
+    <p style="color: #666; margin-bottom: 20px;">
+        Install this bookmarklet to import properties from Idealista (and other sites) with one click!
+    </p>
+
+    <div style="background: #e3f2fd; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+        <h3>📋 How It Works</h3>
+        <ol style="margin-left: 20px; line-height: 2;">
+            <li><strong>Install</strong> the bookmarklet by dragging the button below to your bookmarks bar</li>
+            <li><strong>Browse</strong> to a property page on Idealista.com</li>
+            <li><strong>Click</strong> the bookmark to extract all property data</li>
+            <li><strong>Done!</strong> Property is automatically imported to your app</li>
+        </ol>
+    </div>
+
+    <h3>Step 1: Install the Bookmarklet</h3>
+    <p style="margin-bottom: 15px;">
+        <strong>Drag this button to your bookmarks bar:</strong>
+    </p>
+
+    <div style="text-align: center; padding: 30px; background: #f8f9fa; border-radius: 8px; margin-bottom: 30px;">
+        <a href="{{ bookmarklet_code }}"
+           style="display: inline-block; padding: 20px 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                  color: white; text-decoration: none; border-radius: 8px; font-size: 18px;
+                  font-weight: bold; box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+                  cursor: move;">
+            🏠 Import Property
+        </a>
+        <p style="margin-top: 15px; color: #666; font-size: 14px;">
+            Drag this button to your bookmarks bar (or right-click → Bookmark this link)
+        </p>
+    </div>
+
+    <div class="grid grid-2" style="margin-bottom: 30px;">
+        <div class="card" style="background: #fff3e0;">
+            <h4>Chrome / Edge / Brave</h4>
+            <ol style="margin-left: 20px; line-height: 1.8; font-size: 14px;">
+                <li>Show bookmarks bar: <kbd>Ctrl+Shift+B</kbd> (Windows) or <kbd>⌘+Shift+B</kbd> (Mac)</li>
+                <li>Drag the "Import Property" button above to your bookmarks bar</li>
+                <li>Done!</li>
+            </ol>
+        </div>
+
+        <div class="card" style="background: #e8f5e9;">
+            <h4>Firefox</h4>
+            <ol style="margin-left: 20px; line-height: 1.8; font-size: 14px;">
+                <li>Show bookmarks toolbar: <kbd>Ctrl+Shift+B</kbd> (Windows) or <kbd>⌘+Shift+B</kbd> (Mac)</li>
+                <li>Drag the "Import Property" button above to your bookmarks toolbar</li>
+                <li>Done!</li>
+            </ol>
+        </div>
+
+        <div class="card" style="background: #f3e5f5;">
+            <h4>Safari</h4>
+            <ol style="margin-left: 20px; line-height: 1.8; font-size: 14px;">
+                <li>Show favorites bar: View → Show Favorites Bar</li>
+                <li>Drag the "Import Property" button to your favorites bar</li>
+                <li>Done!</li>
+            </ol>
+        </div>
+
+        <div class="card" style="background: #fce4ec;">
+            <h4>Mobile Browsers</h4>
+            <p style="font-size: 14px; line-height: 1.8;">
+                Unfortunately, bookmarklets don't work well on mobile browsers.
+                Use the desktop version for importing, or add properties manually on mobile.
+            </p>
+        </div>
+    </div>
+
+    <h3>Step 2: Use It!</h3>
+    <div style="background: #d4edda; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+        <p style="margin-bottom: 15px;"><strong>To import a property:</strong></p>
+        <ol style="margin-left: 20px; line-height: 2;">
+            <li>Go to <a href="https://www.idealista.com/en/venta-viviendas/valencia-valencia/" target="_blank" style="color: #667eea;">Idealista Valencia</a></li>
+            <li>Open any property detail page</li>
+            <li>Click your "🏠 Import Property" bookmark</li>
+            <li>Wait 2-3 seconds while data is extracted</li>
+            <li>You'll see a success message with a link to view the property</li>
+        </ol>
+    </div>
+
+    <h3>What Data Gets Imported?</h3>
+    <div class="grid grid-3">
+        <div>
+            <strong>Basic Info</strong>
+            <ul style="margin-left: 20px; font-size: 14px; line-height: 1.8;">
+                <li>Title</li>
+                <li>Price</li>
+                <li>Reference code</li>
+                <li>Source URL</li>
+            </ul>
+        </div>
+        <div>
+            <strong>Location</strong>
+            <ul style="margin-left: 20px; font-size: 14px; line-height: 1.8;">
+                <li>Address</li>
+                <li>Neighborhood</li>
+                <li>District</li>
+                <li>Floor number</li>
+            </ul>
+        </div>
+        <div>
+            <strong>Details</strong>
+            <ul style="margin-left: 20px; font-size: 14px; line-height: 1.8;">
+                <li>Size (m²)</li>
+                <li>Bedrooms</li>
+                <li>Bathrooms</li>
+                <li>Property type</li>
+            </ul>
+        </div>
+        <div>
+            <strong>Features</strong>
+            <ul style="margin-left: 20px; font-size: 14px; line-height: 1.8;">
+                <li>Elevator</li>
+                <li>Parking</li>
+                <li>Storage room</li>
+                <li>Terrace/Balcony</li>
+            </ul>
+        </div>
+        <div>
+            <strong>More Features</strong>
+            <ul style="margin-left: 20px; font-size: 14px; line-height: 1.8;">
+                <li>A/C</li>
+                <li>Heating</li>
+                <li>Exterior/Interior</li>
+                <li>Energy rating</li>
+            </ul>
+        </div>
+        <div>
+            <strong>Other</strong>
+            <ul style="margin-left: 20px; font-size: 14px; line-height: 1.8;">
+                <li>Description</li>
+                <li>Community fees</li>
+                <li>Agent contact</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>🔍 Supported Sites</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Website</th>
+                <th>Status</th>
+                <th>Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Idealista.com</strong></td>
+                <td><span class="status-badge status-purchased" style="background: #d4edda;">✅ Fully Supported</span></td>
+                <td>All fields extracted automatically</td>
+            </tr>
+            <tr>
+                <td>Fotocasa.es</td>
+                <td><span class="status-badge status-interested">🔨 Coming Soon</span></td>
+                <td>Planned for next version</td>
+            </tr>
+            <tr>
+                <td>Pisos.com</td>
+                <td><span class="status-badge status-interested">🔨 Coming Soon</span></td>
+                <td>Planned for next version</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>❓ Troubleshooting</h3>
+
+    <h4 style="margin-top: 20px;">Nothing happens when I click the bookmark</h4>
+    <p style="margin-left: 20px;">
+        <strong>Solution:</strong> Make sure your Flask app is running at <code>http://localhost:5000</code>.
+        The bookmarklet needs the app to be running to import data.
+    </p>
+
+    <h4 style="margin-top: 20px;">"This extractor works on Idealista.com property pages only"</h4>
+    <p style="margin-left: 20px;">
+        <strong>Solution:</strong> Make sure you're on a specific property detail page, not the search results page.
+        The URL should look like: <code>idealista.com/inmueble/123456789</code>
+    </p>
+
+    <h4 style="margin-top: 20px;">Error connecting to app</h4>
+    <p style="margin-left: 20px;">
+        <strong>Solution:</strong> Start your Flask app with <code>python app.py</code> or <code>./start.sh</code>
+    </p>
+
+    <h4 style="margin-top: 20px;">Some fields are missing or incorrect</h4>
+    <p style="margin-left: 20px;">
+        <strong>Solution:</strong> Idealista's HTML structure varies. You can edit the imported property in the app
+        to fix any missing or incorrect data. Click on the property and update details manually.
+    </p>
+</div>
+
+<div class="card" style="background: #fff3cd;">
+    <h3>💡 Tips for Best Results</h3>
+    <ul style="margin-left: 20px; line-height: 2;">
+        <li><strong>Let the page load fully</strong> before clicking the bookmark</li>
+        <li><strong>Check imported data</strong> - some fields may need manual adjustment</li>
+        <li><strong>Use on desktop</strong> - bookmarklets don't work well on mobile browsers</li>
+        <li><strong>Keep your app running</strong> - the bookmarklet connects to localhost:5000</li>
+        <li><strong>Import immediately</strong> when you find a good property - they go fast!</li>
+    </ul>
+</div>
+
+<div style="text-align: center; margin-top: 30px; padding: 30px; background: #e3f2fd; border-radius: 8px;">
+    <h3>Ready to start importing?</h3>
+    <p style="margin: 20px 0;">
+        <a href="https://www.idealista.com/en/venta-viviendas/valencia-valencia/" target="_blank" class="btn" style="margin-right: 10px;">
+            Browse Idealista →
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+            View Dashboard
+        </a>
+    </p>
+</div>
+{% endblock %}
