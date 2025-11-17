@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Cost Calculator - {{ property.title }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 20px;">
+    <a href="{{ url_for('property_detail', property_id=property.id) }}" class="btn btn-secondary">← Back to Property</a>
+</div>
+
+<div class="card">
+    <h2>Valencia Purchase Cost Calculator</h2>
+    <p style="color: #666;">Calculate total costs for: <strong>{{ property.title }}</strong></p>
+
+    <form method="POST">
+        <h3>Purchase Details</h3>
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label for="purchase_price">Purchase Price (€) *</label>
+                <input type="number" id="purchase_price" name="purchase_price"
+                       value="{{ property.price }}" step="1000" required>
+            </div>
+
+            <div class="form-group">
+                <label for="scenario_name">Scenario Name</label>
+                <input type="text" id="scenario_name" name="scenario_name"
+                       placeholder="e.g., 80% mortgage at 3.5%">
+            </div>
+        </div>
+
+        <div class="checkbox-group" style="margin-bottom: 20px;">
+            <input type="checkbox" id="is_new_property" name="is_new_property">
+            <label for="is_new_property" style="margin: 0;">
+                New Property (10% IVA + 1.5% AJD instead of 10% ITP)
+            </label>
+        </div>
+
+        <h3>Mortgage Details (Optional)</h3>
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label for="mortgage_amount">Mortgage Amount (€)</label>
+                <input type="number" id="mortgage_amount" name="mortgage_amount"
+                       step="1000" min="0" placeholder="200000">
+                <small style="color: #666;">Leave empty for cash purchase</small>
+            </div>
+
+            <div class="form-group">
+                <label for="interest_rate">Interest Rate (%)</label>
+                <input type="number" id="interest_rate" name="interest_rate"
+                       step="0.01" value="3.50" placeholder="3.50">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="term_years">Mortgage Term (years)</label>
+            <input type="number" id="term_years" name="term_years"
+                   value="25" min="5" max="40">
+        </div>
+
+        <h3>Monthly Costs</h3>
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label for="community_fees">Community Fees (€/month)</label>
+                <input type="number" id="community_fees" name="community_fees"
+                       value="{{ property.community_fees or 0 }}" step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label for="ibi_annual">IBI Annual (€/year)</label>
+                <input type="number" id="ibi_annual" name="ibi_annual"
+                       value="{{ property.ibi_annual or 0 }}" step="0.01">
+            </div>
+        </div>
+
+        <div class="grid grid-2">
+            <div class="form-group">
+                <label for="utilities_estimate">Utilities Estimate (€/month)</label>
+                <input type="number" id="utilities_estimate" name="utilities_estimate"
+                       value="150" step="10">
+            </div>
+
+            <div class="form-group">
+                <label for="insurance_monthly">Home Insurance (€/month)</label>
+                <input type="number" id="insurance_monthly" name="insurance_monthly"
+                       value="30" step="5">
+            </div>
+        </div>
+
+        <div style="margin-top: 30px;">
+            <button type="submit" class="btn">Calculate & Save Scenario</button>
+            <a href="{{ url_for('property_detail', property_id=property.id) }}"
+               class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<div class="card" style="background: #f8f9fa;">
+    <h3>Valencia Purchase Cost Guide</h3>
+    <p><strong>When buying property in Valencia, you'll pay:</strong></p>
+    <ul style="margin-left: 20px; line-height: 1.8;">
+        <li><strong>ITP Tax (10%)</strong> - For second-hand properties</li>
+        <li><strong>IVA (10%) + AJD (1.5%)</strong> - For new properties</li>
+        <li><strong>Notary Fees</strong> - Approximately 0.2-0.5% of purchase price</li>
+        <li><strong>Registry Fees</strong> - Approximately 0.1-0.3% of purchase price</li>
+        <li><strong>Gestoría</strong> - €300-€900 for administrative services</li>
+        <li><strong>Mortgage Fees</strong> - If taking a loan: valuation, bank opening fee, additional gestoría</li>
+    </ul>
+
+    <p style="margin-top: 15px;"><strong>Example for €250,000 property with 80% mortgage:</strong></p>
+    <ul style="margin-left: 20px; line-height: 1.8;">
+        <li>Purchase Price: €250,000</li>
+        <li>ITP Tax (10%): €25,000</li>
+        <li>Notary + Registry + Gestoría: ~€2,000</li>
+        <li>Mortgage Setup Fees: ~€2,700</li>
+        <li><strong>Total Cash Needed: ~€79,500</strong> (downpayment + all fees)</li>
+    </ul>
+</div>
+
+<script>
+// Auto-calculate mortgage amount based on percentage
+document.getElementById('purchase_price').addEventListener('input', function() {
+    const price = parseFloat(this.value) || 0;
+    const mortgageInput = document.getElementById('mortgage_amount');
+
+    // Suggest 80% mortgage if field is empty
+    if (!mortgageInput.value && price > 0) {
+        mortgageInput.placeholder = Math.round(price * 0.8).toString();
+    }
+});
+</script>
+{% endblock %}

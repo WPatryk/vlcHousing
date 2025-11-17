@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Neighborhoods - Valencia Property Assistant{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Valencia Neighborhoods Guide</h2>
+
+    <p style="color: #666; margin-bottom: 20px;">
+        Research and compare neighborhoods in Valencia to find your ideal location.
+    </p>
+
+    {% if neighborhoods %}
+        <div class="grid grid-2">
+            {% for neighborhood in neighborhoods %}
+            <div class="card" style="background: #f8f9fa;">
+                <h3>{{ neighborhood.name }}</h3>
+
+                {% if neighborhood.district %}
+                <p><strong>District:</strong> {{ neighborhood.district }}</p>
+                {% endif %}
+
+                {% if neighborhood.atmosphere %}
+                <p><strong>Atmosphere:</strong> {{ neighborhood.atmosphere.title() }}</p>
+                {% endif %}
+
+                {% if neighborhood.avg_price_per_sqm %}
+                <p><strong>Avg Price:</strong> {{ neighborhood.avg_price_per_sqm|currency }}/m²</p>
+                {% endif %}
+
+                {% if neighborhood.metro_access %}
+                <p><strong>Metro:</strong> {{ neighborhood.metro_access }}</p>
+                {% endif %}
+
+                {% if neighborhood.personal_rating %}
+                <p><strong>Personal Rating:</strong> {{ neighborhood.personal_rating }}/5</p>
+                {% endif %}
+
+                {% if neighborhood.notes %}
+                <p style="margin-top: 10px; font-size: 14px;">{{ neighborhood.notes }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card" style="background: #e3f2fd; padding: 30px; text-align: center;">
+            <h3>Popular Valencia Neighborhoods</h3>
+            <div class="grid grid-3" style="text-align: left; margin-top: 20px;">
+                <div>
+                    <h4>Ruzafa</h4>
+                    <p style="font-size: 14px;">Trendy, multicultural neighborhood with excellent restaurants, cafes, and nightlife. Central location.</p>
+                </div>
+                <div>
+                    <h4>Benimaclet</h4>
+                    <p style="font-size: 14px;">Traditional Valencian neighborhood with village feel. Good value, popular with students and families.</p>
+                </div>
+                <div>
+                    <h4>El Carmen</h4>
+                    <p style="font-size: 14px;">Historic center with medieval architecture. Vibrant cultural scene but can be touristy and noisy.</p>
+                </div>
+                <div>
+                    <h4>Campanar</h4>
+                    <p style="font-size: 14px;">Quiet residential area with parks. Good for families, well-connected by metro.</p>
+                </div>
+                <div>
+                    <h4>Cabanyal</h4>
+                    <p style="font-size: 14px;">Beach neighborhood undergoing gentrification. Authentic, with great seafood and beach access.</p>
+                </div>
+                <div>
+                    <h4>Patraix</h4>
+                    <p style="font-size: 14px;">Working-class neighborhood with good value properties. Well-connected, authentic Spanish atmosphere.</p>
+                </div>
+                <div>
+                    <h4>Mestalla</h4>
+                    <p style="font-size: 14px;">Residential area near the football stadium. Good transport links and local amenities.</p>
+                </div>
+                <div>
+                    <h4>Gran Vía</h4>
+                    <p style="font-size: 14px;">Central, well-connected area. Mix of residential and commercial. Higher prices.</p>
+                </div>
+                <div>
+                    <h4>Benicalap</h4>
+                    <p style="font-size: 14px;">Quiet residential neighborhood with parks. Good value, family-friendly.</p>
+                </div>
+            </div>
+
+            <p style="margin-top: 30px; color: #666;">
+                <em>Add neighborhood data to your database to track preferences and compare areas!</em>
+            </p>
+        </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>Key Considerations When Choosing a Neighborhood</h3>
+    <div class="grid grid-2">
+        <div>
+            <h4>Commute & Transport</h4>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+                <li>Metro/bus access</li>
+                <li>Distance to work</li>
+                <li>Bike infrastructure</li>
+                <li>Parking availability</li>
+            </ul>
+        </div>
+        <div>
+            <h4>Lifestyle & Amenities</h4>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+                <li>Supermarkets & shops</li>
+                <li>Restaurants & cafes</li>
+                <li>Parks & green spaces</li>
+                <li>Gyms & sports facilities</li>
+            </ul>
+        </div>
+        <div>
+            <h4>Community & Culture</h4>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+                <li>Local vs touristy</li>
+                <li>Expat community</li>
+                <li>Spanish language level needed</li>
+                <li>Neighborhood events</li>
+            </ul>
+        </div>
+        <div>
+            <h4>Practical Factors</h4>
+            <ul style="margin-left: 20px; line-height: 1.8;">
+                <li>Safety & security</li>
+                <li>Noise levels</li>
+                <li>Property values & trends</li>
+                <li>Future development plans</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

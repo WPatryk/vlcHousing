@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}Compare Properties - Valencia Property Assistant{% endblock %}
+
+{% block extra_css %}
+<style>
+    .comparison-table {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .comparison-table table {
+        min-width: 800px;
+    }
+
+    .comparison-table th:first-child,
+    .comparison-table td:first-child {
+        position: sticky;
+        left: 0;
+        background: white;
+        font-weight: 600;
+        z-index: 10;
+    }
+
+    .comparison-table th {
+        background: #667eea;
+        color: white;
+        padding: 15px 10px;
+    }
+
+    .comparison-table td {
+        padding: 12px 10px;
+        border-right: 1px solid #ddd;
+    }
+
+    .better {
+        background: #d4edda;
+        color: #155724;
+        font-weight: bold;
+    }
+
+    .worse {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    @media (max-width: 768px) {
+        .comparison-table {
+            font-size: 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 20px;">
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">← Back to Dashboard</a>
+</div>
+
+<div class="card">
+    <h2>Property Comparison</h2>
+    <p style="color: #666; margin-bottom: 20px;">Comparing {{ properties|length }} properties side-by-side</p>
+
+    <div class="comparison-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Feature</th>
+                    {% for property in properties %}
+                    <th>{{ property.title or 'Property ' ~ loop.index }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Price Information -->
+                <tr>
+                    <td><strong>Price</strong></td>
+                    {% set min_price = properties | map(attribute='price') | min %}
+                    {% for property in properties %}
+                    <td {% if property.price == min_price %}class="better"{% endif %}>
+                        {{ property.price|currency }}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td><strong>Price per m²</strong></td>
+                    {% set min_price_sqm = properties | selectattr('price_per_sqm') | map(attribute='price_per_sqm') | min %}
+                    {% for property in properties %}
+                    <td {% if property.price_per_sqm and property.price_per_sqm == min_price_sqm %}class="better"{% endif %}>
+                        {{ property.price_per_sqm|currency if property.price_per_sqm else '-' }}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <!-- Size Information -->
+                <tr>
+                    <td><strong>Total Size (m²)</strong></td>
+                    {% set max_sqm = properties | selectattr('total_sqm') | map(attribute='total_sqm') | max %}
+                    {% for property in properties %}
+                    <td {% if property.total_sqm and property.total_sqm == max_sqm %}class="better"{% endif %}>
+                        {{ property.total_sqm|round(0) if property.total_sqm else '-' }} m²
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td><strong>Useful Size (m²)</strong></td>
+                    {% for property in properties %}
+                    <td>{{ property.useful_sqm|round(0) if property.useful_sqm else '-' }} m²</td>
+                    {% endfor %}
+                </tr>
+
+                <!-- Rooms -->
+                <tr>
+                    <td><strong>Bedrooms</strong></td>
+                    {% set max_beds = properties | selectattr('bedrooms') | map(attribute='bedrooms') | max %}
+                    {% for property in properties %}
+                    <td {% if property.bedrooms and property.bedrooms == max_beds %}class="better"{% endif %}>
+                        {{ property.bedrooms or '-' }}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td><strong>Bathrooms</strong></td>
+                    {% set max_baths = properties | selectattr('bathrooms') | map(attribute='bathrooms') | max %}
+                    {% for property in properties %}
+                    <td {% if property.bathrooms and property.bathrooms == max_baths %}class="better"{% endif %}>
+                        {{ property.bathrooms or '-' }}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <!-- Location -->
+                <tr>
+                    <td><strong>Neighborhood</strong></td>
+                    {% for property in properties %}
+                    <td>{{ property.neighborhood or '-' }}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td><strong>Floor</strong></td>
+                    {% for property in properties %}
+                    <td>{{ property.floor_number if property.floor_number is not none else '-' }}</td>
+                    {% endfor %}
+                </tr>
+
+                <!-- Features -->
+                <tr>
+                    <td><strong>Elevator</strong></td>
+                    {% for property in properties %}
+                    <td {% if property.has_elevator %}class="better"{% endif %}>
+                        {{ '✓ Yes' if property.has_elevator else '✗ No' }}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td><strong>Parking</strong></td>
+                    {% for property in properties %}
+                    <td {% if property.has_parking %}class="better"{% endif %}>
+                        {{ '✓ Yes' if property.has_parking else '✗ No' }}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td><strong>A/C</strong></td>
+                    {% for property in properties %}
+                    <td {% if property.has_ac %}class="better"{% endif %}>
+                        {{ '✓ Yes' if property.has_ac else '✗ No' }}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td><strong>Terrace/Balcony</strong></td>
+                    {% for property in properties %}
+                    <td {% if property.has_terrace or property.has_balcony %}class="better"{% endif %}>
+                        {% if property.has_terrace %}Terrace{% elif property.has_balcony %}Balcony{% else %}✗ No{% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <!-- Building -->
+                <tr>
+                    <td><strong>Building Year</strong></td>
+                    {% set max_year = properties | selectattr('building_year') | map(attribute='building_year') | max %}
+                    {% for property in properties %}
+                    <td {% if property.building_year and property.building_year == max_year %}class="better"{% endif %}>
+                        {{ property.building_year or '-' }}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td><strong>Condition</strong></td>
+                    {% for property in properties %}
+                    <td>{{ property.building_condition.replace('_', ' ').title() if property.building_condition else '-' }}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td><strong>Energy Rating</strong></td>
+                    {% for property in properties %}
+                    <td>{{ property.energy_rating or '-' }}</td>
+                    {% endfor %}
+                </tr>
+
+                <!-- Monthly Costs -->
+                <tr>
+                    <td><strong>Community Fees</strong></td>
+                    {% set min_community = properties | selectattr('community_fees') | map(attribute='community_fees') | min %}
+                    {% for property in properties %}
+                    <td {% if property.community_fees and property.community_fees == min_community %}class="better"{% endif %}>
+                        {{ property.community_fees|currency if property.community_fees else '-' }}/mo
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td><strong>IBI Annual</strong></td>
+                    {% set min_ibi = properties | selectattr('ibi_annual') | map(attribute='ibi_annual') | min %}
+                    {% for property in properties %}
+                    <td {% if property.ibi_annual and property.ibi_annual == min_ibi %}class="better"{% endif %}>
+                        {{ property.ibi_annual|currency if property.ibi_annual else '-' }}/yr
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <!-- Status -->
+                <tr>
+                    <td><strong>Status</strong></td>
+                    {% for property in properties %}
+                    <td>
+                        <span class="status-badge status-{{ property.status }}">
+                            {{ property.status.replace('_', ' ').title() }}
+                        </span>
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td><strong>Personal Score</strong></td>
+                    {% set max_score = properties | selectattr('personal_score') | map(attribute='personal_score') | max %}
+                    {% for property in properties %}
+                    <td {% if property.personal_score and property.personal_score == max_score %}class="better"{% endif %}>
+                        {{ property.personal_score or '-' }}/100
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <!-- Actions -->
+                <tr>
+                    <td><strong>Actions</strong></td>
+                    {% for property in properties %}
+                    <td>
+                        <a href="{{ url_for('property_detail', property_id=property.id) }}"
+                           class="btn btn-small">View Details</a>
+                    </td>
+                    {% endfor %}
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Quick Summary</h3>
+    <div class="grid grid-2">
+        {% for property in properties %}
+        <div style="border: 1px solid #ddd; padding: 15px; border-radius: 4px;">
+            <h4 style="margin-bottom: 10px;">{{ property.title or 'Property ' ~ loop.index }}</h4>
+            <p><strong>{{ property.price|currency }}</strong> ({{ property.price_per_sqm|currency if property.price_per_sqm else '-' }}/m²)</p>
+            <p>{{ property.total_sqm|round(0) if property.total_sqm else '-' }} m² | {{ property.bedrooms or '-' }} bed | {{ property.bathrooms or '-' }} bath</p>
+            <p>{{ property.neighborhood or 'Unknown location' }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

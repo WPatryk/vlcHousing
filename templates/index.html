@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Valencia Property Assistant{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Property Dashboard</h2>
+
+    <div class="grid grid-3 mb-20">
+        <div class="card" style="background: #e3f2fd;">
+            <h3>Total Properties</h3>
+            <p style="font-size: 32px; font-weight: bold; color: #1976d2;">{{ properties|length }}</p>
+        </div>
+        <div class="card" style="background: #fff3e0;">
+            <h3>Visited</h3>
+            <p style="font-size: 32px; font-weight: bold; color: #f57c00;">{{ status_counts.get('visited', 0) }}</p>
+        </div>
+        <div class="card" style="background: #e8f5e9;">
+            <h3>Offers Made</h3>
+            <p style="font-size: 32px; font-weight: bold; color: #388e3c;">{{ status_counts.get('offer_made', 0) }}</p>
+        </div>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+        <a href="{{ url_for('new_property') }}" class="btn">+ Add New Property</a>
+        <button class="btn btn-secondary" onclick="compareSelected()" id="compareBtn" style="display:none;">Compare Selected</button>
+    </div>
+
+    {% if properties %}
+        <table>
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="selectAll" onclick="toggleAll(this)"></th>
+                    <th>Title</th>
+                    <th>Neighborhood</th>
+                    <th>Price</th>
+                    <th>Size</th>
+                    <th>Beds/Baths</th>
+                    <th>€/m²</th>
+                    <th>Status</th>
+                    <th>Score</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for property in properties %}
+                <tr>
+                    <td><input type="checkbox" class="property-checkbox" value="{{ property.id }}"></td>
+                    <td>
+                        <strong><a href="{{ url_for('property_detail', property_id=property.id) }}" style="color: #667eea; text-decoration: none;">
+                            {{ property.title or 'Untitled' }}
+                        </a></strong>
+                        {% if property.floor_number is not none %}
+                            <br><small>Floor {{ property.floor_number }}</small>
+                        {% endif %}
+                    </td>
+                    <td>{{ property.neighborhood or '-' }}</td>
+                    <td><strong>{{ property.price|currency }}</strong></td>
+                    <td>{{ property.total_sqm|round(0) if property.total_sqm else '-' }} m²</td>
+                    <td>{{ property.bedrooms or '-' }} / {{ property.bathrooms or '-' }}</td>
+                    <td>{{ property.price_per_sqm|currency if property.price_per_sqm else '-' }}</td>
+                    <td><span class="status-badge status-{{ property.status }}">{{ property.status.replace('_', ' ').title() }}</span></td>
+                    <td>
+                        {% if property.personal_score %}
+                            {{ property.personal_score }}/100
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('property_detail', property_id=property.id) }}" class="btn btn-small">View</a>
+                        <a href="{{ url_for('calculate_costs', property_id=property.id) }}" class="btn btn-small btn-secondary">Calculate</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div style="text-align: center; padding: 40px;">
+            <p style="font-size: 18px; color: #666;">No properties yet. Add your first property to get started!</p>
+            <a href="{{ url_for('new_property') }}" class="btn mt-20">+ Add First Property</a>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+function toggleAll(checkbox) {
+    const checkboxes = document.querySelectorAll('.property-checkbox');
+    checkboxes.forEach(cb => cb.checked = checkbox.checked);
+    updateCompareButton();
+}
+
+function updateCompareButton() {
+    const checkboxes = document.querySelectorAll('.property-checkbox:checked');
+    const compareBtn = document.getElementById('compareBtn');
+    if (checkboxes.length >= 2) {
+        compareBtn.style.display = 'inline-block';
+    } else {
+        compareBtn.style.display = 'none';
+    }
+}
+
+function compareSelected() {
+    const checkboxes = document.querySelectorAll('.property-checkbox:checked');
+    const ids = Array.from(checkboxes).map(cb => cb.value);
+    if (ids.length >= 2) {
+        window.location.href = '/compare?' + ids.map(id => 'ids=' + id).join('&');
+    } else {
+        alert('Please select at least 2 properties to compare');
+    }
+}
+
+// Add event listeners to checkboxes
+document.addEventListener('DOMContentLoaded', function() {
+    const checkboxes = document.querySelectorAll('.property-checkbox');
+    checkboxes.forEach(cb => {
+        cb.addEventListener('change', updateCompareButton);
+    });
+});
+</script>
+{% endblock %}

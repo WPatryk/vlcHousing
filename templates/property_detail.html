@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% block title %}{{ property.title }} - Valencia Property Assistant{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 20px;">
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">← Back to Dashboard</a>
+    <a href="{{ url_for('calculate_costs', property_id=property.id) }}" class="btn">Calculate Costs</a>
+</div>
+
+<div class="card">
+    <h2>{{ property.title or 'Untitled Property' }}</h2>
+
+    <div style="margin-bottom: 20px;">
+        <span class="status-badge status-{{ property.status }}">{{ property.status.replace('_', ' ').title() }}</span>
+        {% if property.source %}
+            <span style="margin-left: 10px; color: #666;">Source: {{ property.source.title() }}</span>
+        {% endif %}
+    </div>
+
+    <div class="grid grid-2">
+        <div>
+            <h3>Basic Information</h3>
+            <table>
+                <tr><td><strong>Price</strong></td><td>{{ property.price|currency }}</td></tr>
+                <tr><td><strong>Price per m²</strong></td><td>{{ property.price_per_sqm|currency if property.price_per_sqm else '-' }}</td></tr>
+                <tr><td><strong>Total Size</strong></td><td>{{ property.total_sqm }} m²</td></tr>
+                {% if property.useful_sqm %}
+                <tr><td><strong>Useful Size</strong></td><td>{{ property.useful_sqm }} m²</td></tr>
+                {% endif %}
+                <tr><td><strong>Bedrooms</strong></td><td>{{ property.bedrooms }}</td></tr>
+                <tr><td><strong>Bathrooms</strong></td><td>{{ property.bathrooms }}</td></tr>
+                <tr><td><strong>Floor</strong></td><td>{{ property.floor_number if property.floor_number is not none else '-' }}</td></tr>
+            </table>
+        </div>
+
+        <div>
+            <h3>Location</h3>
+            <table>
+                <tr><td><strong>Neighborhood</strong></td><td>{{ property.neighborhood or '-' }}</td></tr>
+                <tr><td><strong>District</strong></td><td>{{ property.district or '-' }}</td></tr>
+                {% if property.address %}
+                <tr><td><strong>Address</strong></td><td>{{ property.address }}</td></tr>
+                {% endif %}
+                {% if property.postal_code %}
+                <tr><td><strong>Postal Code</strong></td><td>{{ property.postal_code }}</td></tr>
+                {% endif %}
+            </table>
+
+            <h3 style="margin-top: 20px;">Monthly Costs</h3>
+            <table>
+                {% if property.community_fees %}
+                <tr><td><strong>Community Fees</strong></td><td>{{ property.community_fees|currency }}/month</td></tr>
+                {% endif %}
+                {% if property.ibi_annual %}
+                <tr><td><strong>IBI Annual</strong></td><td>{{ property.ibi_annual|currency }}/year</td></tr>
+                <tr><td><strong>IBI Monthly</strong></td><td>{{ (property.ibi_annual/12)|currency }}/month</td></tr>
+                {% endif %}
+            </table>
+        </div>
+    </div>
+
+    <h3>Features</h3>
+    <div class="grid grid-3">
+        <div>✓ Elevator: {{ '✓ Yes' if property.has_elevator else '✗ No' }}</div>
+        <div>✓ Parking: {{ '✓ Yes' if property.has_parking else '✗ No' }}</div>
+        <div>✓ Storage Room: {{ '✓ Yes' if property.has_storage_room else '✗ No' }}</div>
+        <div>✓ Terrace: {{ '✓ Yes' if property.has_terrace else '✗ No' }}</div>
+        <div>✓ Balcony: {{ '✓ Yes' if property.has_balcony else '✗ No' }}</div>
+        <div>✓ A/C: {{ '✓ Yes' if property.has_ac else '✗ No' }}</div>
+        <div>✓ Heating: {{ '✓ Yes' if property.has_heating else '✗ No' }}</div>
+        <div>✓ Exterior: {{ '✓ Yes' if property.is_exterior else '✗ No' }}</div>
+        <div>✓ Furnished: {{ '✓ Yes' if property.is_furnished else '✗ No' }}</div>
+    </div>
+
+    {% if property.building_year or property.building_condition or property.energy_rating %}
+    <h3>Building Info</h3>
+    <div class="grid grid-3">
+        {% if property.building_year %}
+        <div><strong>Year:</strong> {{ property.building_year }}</div>
+        {% endif %}
+        {% if property.building_condition %}
+        <div><strong>Condition:</strong> {{ property.building_condition.replace('_', ' ').title() }}</div>
+        {% endif %}
+        {% if property.energy_rating %}
+        <div><strong>Energy Rating:</strong> {{ property.energy_rating }}</div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if property.pros or property.cons %}
+    <div class="grid grid-2">
+        {% if property.pros %}
+        <div>
+            <h3>Pros</h3>
+            <pre style="white-space: pre-wrap; font-family: inherit; color: #155724;">{{ property.pros }}</pre>
+        </div>
+        {% endif %}
+        {% if property.cons %}
+        <div>
+            <h3>Cons</h3>
+            <pre style="white-space: pre-wrap; font-family: inherit; color: #721c24;">{{ property.cons }}</pre>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if property.private_notes %}
+    <h3>Private Notes</h3>
+    <p style="white-space: pre-wrap;">{{ property.private_notes }}</p>
+    {% endif %}
+
+    {% if property.agent_name or property.agent_phone or property.agent_email %}
+    <h3>Agent Contact</h3>
+    <div class="grid grid-3">
+        {% if property.agent_name %}
+        <div><strong>Name:</strong> {{ property.agent_name }}</div>
+        {% endif %}
+        {% if property.agent_phone %}
+        <div><strong>Phone:</strong> {{ property.agent_phone }}</div>
+        {% endif %}
+        {% if property.agent_email %}
+        <div><strong>Email:</strong> {{ property.agent_email }}</div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if property.source_url %}
+    <h3>Links</h3>
+    <p><a href="{{ property.source_url }}" target="_blank" style="color: #667eea;">View Original Listing →</a></p>
+    {% endif %}
+</div>
+
+{% if scenarios %}
+<div class="card">
+    <h2>Financial Scenarios</h2>
+    {% for scenario in scenarios %}
+    <div style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 4px;">
+        <h3>{{ scenario.scenario_name }}</h3>
+        <div class="grid grid-3">
+            <div>
+                <strong>Purchase Price:</strong> {{ scenario.purchase_price|currency }}<br>
+                <strong>Total Cost:</strong> {{ scenario.total_purchase_cost|currency }}<br>
+                <strong>Cash Needed:</strong> {{ scenario.total_cash_needed|currency }}
+            </div>
+            <div>
+                {% if scenario.mortgage_amount %}
+                <strong>Mortgage:</strong> {{ scenario.mortgage_amount|currency }}<br>
+                <strong>Interest Rate:</strong> {{ scenario.interest_rate }}%<br>
+                <strong>Monthly Payment:</strong> {{ scenario.monthly_payment|currency }}
+                {% else %}
+                <strong>Cash Purchase</strong>
+                {% endif %}
+            </div>
+            <div>
+                <strong>Total Monthly Cost:</strong> {{ scenario.total_monthly_cost|currency }}<br>
+                <small style="color: #666;">
+                    Mortgage + Community + IBI + Utilities + Insurance
+                </small>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if viewings %}
+<div class="card">
+    <h2>Viewings</h2>
+    {% for viewing in viewings %}
+    <div style="border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 4px;">
+        <h3>{{ viewing.viewing_date }}</h3>
+        {% if viewing.first_impression %}
+        <p><strong>First Impression:</strong> {{ viewing.first_impression }}</p>
+        {% endif %}
+        {% if viewing.notes %}
+        <p><strong>Notes:</strong> {{ viewing.notes }}</p>
+        {% endif %}
+        {% if viewing.would_make_offer %}
+        <p style="color: #155724;"><strong>✓ Would make an offer</strong></p>
+        {% if viewing.max_willing_to_pay %}
+        <p><strong>Max willing to pay:</strong> {{ viewing.max_willing_to_pay|currency }}</p>
+        {% endif %}
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="card">
+    <h3>Quick Actions</h3>
+    <div class="grid grid-2">
+        <div>
+            <label>Update Status:</label>
+            <select id="statusSelect" onchange="updateStatus({{ property.id }}, this.value)">
+                <option value="interested" {% if property.status == 'interested' %}selected{% endif %}>Interested</option>
+                <option value="visited" {% if property.status == 'visited' %}selected{% endif %}>Visited</option>
+                <option value="offer_made" {% if property.status == 'offer_made' %}selected{% endif %}>Offer Made</option>
+                <option value="rejected" {% if property.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                <option value="purchased" {% if property.status == 'purchased' %}selected{% endif %}>Purchased</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateStatus(propertyId, newStatus) {
+    fetch(`/api/property/${propertyId}/status`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ status: newStatus })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Failed to update status');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to update status');
+    });
+}
+</script>
+{% endblock %}
