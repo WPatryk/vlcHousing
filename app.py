@@ -17,6 +17,15 @@ if not os.path.exists(DB_PATH):
     init_database()
 
 
+@app.route('/prototype')
+def prototype_view():
+    """Interactive prototype for Warsaw ➔ Valencia Relocation & Housing Hub"""
+    variant = request.args.get('variant', 'A').upper()
+    if variant not in ['A', 'B', 'C']:
+        variant = 'A'
+    return render_template('prototype_command_center.html', variant=variant)
+
+
 @app.route('/')
 def index():
     """Main dashboard - property list"""

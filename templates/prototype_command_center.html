@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warsaw ➔ Valencia Relocation Hub Prototype</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --accent: #f97316;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --card-border: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background: #0f172a; color: var(--text-main); min-height: 100vh; padding-bottom: 90px; }
+
+        /* Top Header */
+        .hub-header {
+            background: linear-gradient(135deg, #1e1b4b 0%, #311042 100%);
+            border-bottom: 1px solid #334155;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .hub-title { display: flex; align-items: center; gap: 12px; }
+        .hub-title h1 { font-size: 20px; font-weight: 700; color: #fff; }
+        .hub-badge { background: #f97316; color: white; padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+        .hub-meta { display: flex; align-items: center; gap: 20px; font-size: 13px; color: #cbd5e1; }
+        .hud-stat { display: flex; flex-direction: column; align-items: flex-end; }
+        .hud-val { font-size: 16px; font-weight: 700; color: #38bdf8; }
+
+        .container { max-width: 1440px; margin: 0 auto; padding: 20px; }
+
+        /* Prototype Floating Switcher */
+        .proto-switcher {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            border: 2px solid #6366f1;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            border-radius: 9999px;
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            z-index: 10000;
+        }
+        .proto-btn {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 9999px;
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        .proto-btn:hover { background: #6366f1; transform: scale(1.08); }
+        .proto-label { font-size: 13px; font-weight: 600; color: #e2e8f0; white-space: nowrap; }
+        .proto-badge { background: #3730a3; padding: 2px 8px; border-radius: 6px; font-size: 11px; margin-left: 6px; }
+
+        /* Unified Layout Structure (Sidebar + Main) */
+        .unified-layout { display: grid; grid-template-columns: 260px 1fr; gap: 20px; }
+        .sidebar { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; height: fit-content; position: sticky; top: 20px; }
+        .sidebar-section-title { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin: 12px 0 8px 8px; }
+        .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; color: #cbd5e1; text-decoration: none; font-size: 13px; font-weight: 600; margin-bottom: 4px; transition: all 0.2s; }
+        .nav-item:hover, .nav-item.active { background: #4f46e5; color: white; }
+        .nav-badge { margin-left: auto; background: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 11px; }
+
+        /* Owner / Assignee Pills */
+        .owner-filter { display: flex; align-items: center; gap: 8px; background: #0f172a; border: 1px solid #334155; padding: 4px; border-radius: 8px; }
+        .owner-btn { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; background: transparent; color: #94a3b8; }
+        .owner-btn.active { background: #334155; color: #f8fafc; }
+        
+        .assignee-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 600; }
+        .assignee-p { background: #0369a1; color: #e0f2fe; } /* Patryk */
+        .assignee-m { background: #be185d; color: #fce7f3; } /* Marlena */
+        .assignee-both { background: #6d28d9; color: #ede9fe; } /* Both */
+
+        /* Top Phased Stepper */
+        .journey-stepper {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 16px 24px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+        }
+        .journey-stepper::before {
+            content: "";
+            position: absolute;
+            top: 36px;
+            left: 60px;
+            right: 60px;
+            height: 3px;
+            background: #334155;
+            z-index: 1;
+        }
+        .j-step { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+        .j-step-circle { width: 38px; height: 38px; border-radius: 50%; background: #0f172a; border: 2px solid #64748b; color: #94a3b8; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+        .j-step.completed .j-step-circle { background: #10b981; border-color: #10b981; color: white; }
+        .j-step.active .j-step-circle { background: #4f46e5; border-color: #818cf8; color: white; box-shadow: 0 0 16px rgba(99, 102, 241, 0.7); }
+        .j-step-title { font-size: 12px; font-weight: 700; color: #e2e8f0; }
+        .j-step-time { font-size: 11px; color: #94a3b8; }
+
+        /* Cards & Grids */
+        .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .card-title { font-size: 15px; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 8px; }
+
+        .hud-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+        .hud-card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 14px; }
+        .hud-card-lbl { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; }
+        .hud-card-val { font-size: 22px; font-weight: 800; color: #f8fafc; margin: 4px 0; }
+        .hud-card-sub { font-size: 11px; color: #10b981; }
+
+        /* Tables & Channels */
+        .table-dark { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .table-dark th { text-align: left; padding: 10px; color: #94a3b8; border-bottom: 1px solid #334155; font-size: 11px; text-transform: uppercase; }
+        .table-dark td { padding: 10px; border-bottom: 1px solid #283548; }
+
+        .cargo-columns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .cargo-col { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; }
+        .cargo-card { background: #1e293b; border: 1px solid #334155; border-radius: 6px; padding: 10px; margin-bottom: 8px; font-size: 12px; }
+
+        .btn-action { background: #4f46e5; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-action:hover { background: #6366f1; }
+        .btn-outline { background: transparent; border: 1px solid #4f46e5; color: #818cf8; }
+
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+        .badge-success { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .badge-warning { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .badge-info { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="hub-header">
+        <div class="hub-title">
+            <h1>🇪🇸 Warsaw ➔ Valencia Relocation Command Center</h1>
+            <span class="hub-badge">Live Master Hub</span>
+        </div>
+        <div class="hub-meta">
+            <!-- Owner Filter with Marlena & Patryk -->
+            <div class="owner-filter">
+                <span style="font-size: 11px; font-weight: 700; color: #94a3b8; padding: 0 4px;">OWNER:</span>
+                <button class="owner-btn active">All</button>
+                <button class="owner-btn">👤 Patryk</button>
+                <button class="owner-btn">👩 Marlena</button>
+                <button class="owner-btn">👥 Both</button>
+            </div>
+            <div class="hud-stat">
+                <span style="font-size: 11px; color: #94a3b8;">TARGET MOVE DATE</span>
+                <span class="hud-val">15 Nov 2026</span>
+            </div>
+            <div class="hud-stat">
+                <span style="font-size: 11px; color: #94a3b8;">COUNTDOWN</span>
+                <span class="hud-val" style="color: #f97316;">T-81 Days</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- ================= TOP PHASED STEPPER ================= -->
+        <div class="journey-stepper">
+            <div class="j-step completed">
+                <div class="j-step-circle">✓</div>
+                <span class="j-step-title">Phase 1: Warsaw Exit</span>
+                <span class="j-step-time">T-90 Days (Done)</span>
+            </div>
+            <div class="j-step active">
+                <div class="j-step-circle">2</div>
+                <span class="j-step-title" style="color: #818cf8;">Phase 2: Cargo & Rentals</span>
+                <span class="j-step-time" style="color: #f97316;">T-30 Days (Active)</span>
+            </div>
+            <div class="j-step">
+                <div class="j-step-circle">3</div>
+                <span class="j-step-title">Phase 3: Road & Pet Transit</span>
+                <span class="j-step-time">T-0 Moving Days</span>
+            </div>
+            <div class="j-step">
+                <div class="j-step-circle">4</div>
+                <span class="j-step-title">Phase 4: Valencia Landing</span>
+                <span class="j-step-time">Day 1–30 Post-Arrival</span>
+            </div>
+        </div>
+
+        <!-- ================= UNIFIED SIDEBAR + WORKSPACE LAYOUT ================= -->
+        <div class="unified-layout">
+            
+            <!-- Sidebar Navigation -->
+            <div class="sidebar">
+                <div class="sidebar-section-title">Navigation Hub</div>
+                <a href="#" class="nav-item active">📊 Mission Control <span class="nav-badge">68%</span></a>
+                <a href="#" class="nav-item">🏠 Housing & Rentals <span class="nav-badge">4</span></a>
+                <a href="#" class="nav-item">📦 Cargo & Packing <span class="nav-badge">26</span></a>
+                <a href="#" class="nav-item">📅 Relocation Timeline <span class="nav-badge">8</span></a>
+                <a href="#" class="nav-item">🐾 Pet Transit Dossier <span class="nav-badge">LOT</span></a>
+                <a href="#" class="nav-item">🚗 Road Trip & DGT Legal</a>
+                <a href="#" class="nav-item">💶 Runway & Budget</a>
+
+                <div class="sidebar-section-title" style="margin-top: 20px;">Quick Integrations</div>
+                <div style="display: flex; flex-direction: column; gap: 8px; padding: 4px;">
+                    <a href="#" class="btn-action" style="justify-content: center;">📅 Sync .ICS Calendar</a>
+                    <a href="#" class="btn-action btn-outline" style="justify-content: center;">📋 Export Todoist CSV</a>
+                </div>
+            </div>
+
+            <!-- Main Dynamic Workspace Pane -->
+            <div>
+                <!-- Top HUD Overview Cards -->
+                <div class="hud-grid">
+                    <div class="hud-card">
+                        <div class="hud-card-lbl">Active Focus (T-30)</div>
+                        <div class="hud-card-val" style="color: #f97316;">4 Pending Tasks</div>
+                        <div class="hud-card-sub">2 for Patryk • 1 for Marlena • 1 Both</div>
+                    </div>
+                    <div class="hud-card">
+                        <div class="hud-card-lbl">Rental Candidates</div>
+                        <div class="hud-card-val">4 Listings</div>
+                        <div class="hud-card-sub">2 Visited • 1 Offer Pending</div>
+                    </div>
+                    <div class="hud-card">
+                        <div class="hud-card-lbl">Cargo Packed</div>
+                        <div class="hud-card-val">18 / 26 Boxes</div>
+                        <div class="hud-card-sub">Car: 280kg • Freight: 6 Boxes</div>
+                    </div>
+                    <div class="hud-card">
+                        <div class="hud-card-lbl">Relocation Runway</div>
+                        <div class="hud-card-val">€6,450 / €9k</div>
+                        <div class="hud-card-sub">Deposits + Transit + Furniture</div>
+                    </div>
+                </div>
+
+                <!-- ⭐ ACTIVE PHASE PRIORITY TASKS (MOVED TO TOP PER REQUEST) ⭐ -->
+                <div class="card" style="border-left: 4px solid #f97316;">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span>🔥 Active Phase Priority Tasks (T-30 Days: Cargo, Rentals & Pet Booking)</span>
+                        </div>
+                        <span class="badge badge-warning">Immediate Execution</span>
+                    </div>
+                    <table class="table-dark">
+                        <thead>
+                            <tr>
+                                <th>Milestone Action</th>
+                                <th>Track</th>
+                                <th>Target Date</th>
+                                <th>Assigned To</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Gather 3 last Polish payslips + sworn Spanish translation for Seguro de Impago</td>
+                                <td><span class="badge badge-info">Housing & Solvency</span></td>
+                                <td>25 Oct 2026</td>
+                                <td><span class="assignee-tag assignee-p">👤 Patryk</span></td>
+                                <td><span class="badge badge-success">Completed</span></td>
+                            </tr>
+                            <tr>
+                                <td>Book pre-flight Polish vet clinical check & EU Pet Passport stamp</td>
+                                <td><span class="badge badge-warning">Pet Transit</span></td>
+                                <td>10 Nov 2026</td>
+                                <td><span class="assignee-tag assignee-m">👩 Marlena</span></td>
+                                <td><span class="badge badge-warning">In Progress</span></td>
+                            </tr>
+                            <tr>
+                                <td>Order Bip&Go / Fulli electronic toll transponder for French/Spanish highways</td>
+                                <td><span class="badge badge-info">Road Trip</span></td>
+                                <td>01 Nov 2026</td>
+                                <td><span class="assignee-tag assignee-p">👤 Patryk</span></td>
+                                <td><span class="badge badge-info">Pending</span></td>
+                            </tr>
+                            <tr>
+                                <td>Book appointment for Empadronamiento at Ayuntamiento de Valencia</td>
+                                <td><span class="badge badge-info">Valencia Landing</span></td>
+                                <td>18 Nov 2026</td>
+                                <td><span class="assignee-tag assignee-both">👥 Both (Patryk & Marlena)</span></td>
+                                <td><span class="badge badge-info">Pending</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Housing Section (with Dual Mode & Partner Assignment) -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span>🏠 Valencia Apartment Hunter</span>
+                            <span class="badge badge-info">Dual-Mode: Rentals Primary</span>
+                        </div>
+                        <a href="#" class="btn-action">+ Add Rental Listing</a>
+                    </div>
+                    <table class="table-dark">
+                        <thead>
+                            <tr>
+                                <th>Property</th>
+                                <th>Neighborhood</th>
+                                <th>Monthly Rent</th>
+                                <th>Move-In Deposit Cap</th>
+                                <th>Solvency (35% DTI)</th>
+                                <th>Assigned</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Modern 2BR Flat with Terrace</strong></td>
+                                <td>Ruzafa (L'Eixample)</td>
+                                <td>€1,200/mo</td>
+                                <td>€3,600 (1m Fianza + 2m Gar.)</td>
+                                <td><span class="badge badge-success">Passed (31%)</span></td>
+                                <td><span class="assignee-tag assignee-both">👥 Both</span></td>
+                                <td><span class="badge badge-warning">Viewing: 12 Nov</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Sunny Renovated Penthouse</strong></td>
+                                <td>Benimaclet</td>
+                                <td>€1,050/mo</td>
+                                <td>€2,100 (1m Fianza + 1m Gar.)</td>
+                                <td><span class="badge badge-success">Passed (27%)</span></td>
+                                <td><span class="assignee-tag assignee-p">👤 Patryk</span></td>
+                                <td><span class="badge badge-info">Interested</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Logistics & Multi-Channel Cargo Inventory (with Tracking links & Partner Tags) -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span>📦 Cargo & Packing Multi-Channel Hub</span>
+                        </div>
+                        <span style="font-size: 12px; color: #94a3b8;">4.2 m³ Total Volume • 26 Boxes</span>
+                    </div>
+                    <div class="cargo-columns">
+                        <!-- Car Trunk -->
+                        <div class="cargo-col">
+                            <div style="font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 8px;">🚗 Car Trunk (Loaded)</div>
+                            <div class="cargo-card">
+                                <strong>💻 Work Mac & Monitors</strong><br>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                                    <span class="badge badge-warning">Fragile</span>
+                                    <span class="assignee-tag assignee-p">👤 Patryk</span>
+                                </div>
+                            </div>
+                            <div class="cargo-card">
+                                <strong>📁 Document Safe & NIE Dossier</strong><br>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                                    <span class="badge badge-info">Critical</span>
+                                    <span class="assignee-tag assignee-m">👩 Marlena</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Courier Freight -->
+                        <div class="cargo-col">
+                            <div style="font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 8px;">🚚 Courier / Freight Van</div>
+                            <div class="cargo-card">
+                                <strong>📦 Box #04 - Winter Wardrobe</strong><br>
+                                <span style="font-size: 11px; color: #94a3b8;">DPD: #0192837192</span><br>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                                    <a href="#" style="font-size: 11px; color: #38bdf8;">Track Package ➔</a>
+                                    <span class="assignee-tag assignee-m">👩 Marlena</span>
+                                </div>
+                            </div>
+                            <div class="cargo-card">
+                                <strong>📦 Box #07 - Kitchen & Espresso</strong><br>
+                                <span style="font-size: 11px; color: #94a3b8;">DPD: #0192837195</span><br>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                                    <a href="#" style="font-size: 11px; color: #38bdf8;">Track Package ➔</a>
+                                    <span class="assignee-tag assignee-both">👥 Both</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sell / Donate -->
+                        <div class="cargo-col">
+                            <div style="font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 8px;">🏷️ Sell / Donate in WAW</div>
+                            <div class="cargo-card">
+                                <strong>🛋️ Living Room Sofa</strong><br>
+                                <span style="font-size: 11px; color: #94a3b8;">OLX Listing active (€350)</span><br>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                                    <span class="badge badge-success">Listed</span>
+                                    <span class="assignee-tag assignee-p">👤 Patryk</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Buy in Valencia -->
+                        <div class="cargo-col">
+                            <div style="font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 8px;">🛒 Buy in Valencia (IKEA)</div>
+                            <div class="cargo-card">
+                                <strong>🛏️ King Mattress & Pillows</strong><br>
+                                <span style="font-size: 11px; color: #94a3b8;">Est. Budget: €450</span><br>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                                    <span class="badge badge-info">Planned</span>
+                                    <span class="assignee-tag assignee-m">👩 Marlena</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Prototype Switcher Bar -->
+    <div class="proto-switcher">
+        <button class="proto-btn" id="proto-prev" title="Previous variant (Left arrow)">◀</button>
+        <div class="proto-label">
+            <strong>Hybrid Master Suite</strong> (Top Priority Tasks + Patryk & Marlena Account Tagging)
+            <span class="proto-badge">Live</span>
+        </div>
+        <button class="proto-btn" id="proto-next" title="Next variant (Right arrow)">▶</button>
+    </div>
+
+</body>
+</html>

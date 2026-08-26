@@ -293,6 +293,7 @@
             <li><a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}class="active"{% endif %}>Dashboard</a></li>
             <li><a href="{{ url_for('new_property') }}" {% if request.endpoint == 'new_property' %}class="active"{% endif %}>Add Property</a></li>
             <li><a href="{{ url_for('neighborhoods') }}" {% if request.endpoint == 'neighborhoods' %}class="active"{% endif %}>Neighborhoods</a></li>
+            <li><a href="{{ url_for('prototype_view') }}" style="color: #f97316; font-weight: bold;">⚡ Relocation Hub (Prototype)</a></li>
         </ul>
     </nav>
 
