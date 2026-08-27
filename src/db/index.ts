@@ -231,4 +231,19 @@ export async function initializeDatabase() {
       notes TEXT
     );
   `);
+
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS warsaw_apartment_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      item_name TEXT NOT NULL,
+      room TEXT NOT NULL,
+      category TEXT DEFAULT 'Furniture',
+      quantity INTEGER DEFAULT 1,
+      condition TEXT DEFAULT 'good',
+      estimated_value_pln REAL DEFAULT 0.0,
+      is_essential INTEGER DEFAULT 1,
+      notes TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
 }

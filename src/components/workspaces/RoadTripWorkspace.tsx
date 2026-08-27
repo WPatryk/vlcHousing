@@ -5,6 +5,7 @@ import {
   calculateRouteACosts,
   checkModelo06ExemptionEligibility,
 } from "@/lib/calculators/driving_transit_costs";
+import { RouteAMap } from "@/components/maps/RouteAMap";
 import {
   Car,
   Fuel,
@@ -67,6 +68,9 @@ export function RoadTripWorkspace({ selectedPartner }: RoadTripWorkspaceProps) {
           </div>
         </div>
       </div>
+
+      {/* Interactive Europe Corridor Map */}
+      <RouteAMap />
 
       {/* 4-Day Itinerary Waypoints */}
       <div className="bg-slate-800/90 border border-slate-700/80 rounded-xl p-5 shadow-lg space-y-4">

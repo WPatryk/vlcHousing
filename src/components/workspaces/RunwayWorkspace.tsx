@@ -4,6 +4,14 @@ import React, { useState, useTransition } from "react";
 import { RelocationExpense } from "@/db/schema";
 import { addRelocationExpenseAction } from "@/app/actions";
 import {
+  convertPlnToEur,
+  convertEurToPln,
+  calculatePolishB2BNetEarnings,
+  calculateDualCurrencyRunway,
+  calculateRequiredGrossPlnForRent,
+  DEFAULT_EUR_PLN_RATE,
+} from "@/lib/calculators/currency_converter";
+import {
   CreditCard,
   Plus,
   TrendingUp,
@@ -12,6 +20,10 @@ import {
   Clock,
   CircleDollarSign,
   Wallet,
+  ArrowRightLeft,
+  Calculator,
+  ShieldCheck,
+  Building,
 } from "lucide-react";
 
 interface RunwayWorkspaceProps {
@@ -22,6 +34,21 @@ interface RunwayWorkspaceProps {
 export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspaceProps) {
   const [isPending, startTransition] = useTransition();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+
+  // Dual Currency Simulator State
+  const [exchangeRate, setExchangeRate] = useState<number>(4.30);
+  const [showPlnValues, setShowPlnValues] = useState<boolean>(true);
+  const [grossPlnInvoice, setGrossPlnInvoice] = useState<number>(25000);
+  const [ryczaltRate, setRyczaltRate] = useState<number>(0.12);
+  const [valenciaBurnEur, setValenciaBurnEur] = useState<number>(2350);
+
+  const b2bResult = calculatePolishB2BNetEarnings({
+    grossMonthlyPln: grossPlnInvoice,
+    ryczaltTaxRate: ryczaltRate,
+    zusSocialPln: 1600,
+    healthContributionPln: 700,
+    exchangeRate,
+  });
 
   const filteredExpenses = expenses.filter((e) => {
     if (selectedPartner === "all") return true;
@@ -82,6 +109,20 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
     );
   };
 
+  const runwayCalculation = calculateDualCurrencyRunway({
+    totalRunwayEur: targetBudget,
+    netMonthlyIncomeEur: b2bResult.netMonthlyEur,
+    valenciaMonthlyBurnEur: valenciaBurnEur,
+    exchangeRate,
+  });
+
+  const reverseDtiResult = calculateRequiredGrossPlnForRent({
+    targetRentEur: 1200,
+    dtiThreshold: 0.35,
+    exchangeRate,
+    ryczaltTaxRate: ryczaltRate,
+  });
+
   return (
     <div className="space-y-6">
       {/* Top Header */}
@@ -89,19 +130,131 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
         <div>
           <div className="flex items-center gap-2">
             <CreditCard className="w-5 h-5 text-emerald-400" />
-            <h2 className="text-base font-bold text-white">Relocation Runway Capital Command Center</h2>
+            <h2 className="text-base font-bold text-white">Relocation Runway & Dual-Currency Command Center</h2>
+            <span className="bg-sky-950 text-sky-300 border border-sky-700/60 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
+              PLN ⇄ EUR Live FX
+            </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Total capital required to execute the Warsaw to Valencia move and landing setup.
+            Track capital runway, Polish B2B gross/net conversions, and Spanish living cashflow.
           </p>
         </div>
 
-        <button
-          onClick={() => setIsAddModalOpen(true)}
-          className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2.5 rounded-lg flex items-center gap-1.5 shadow-md transition-all self-start sm:self-auto cursor-pointer"
-        >
-          <Plus className="w-4 h-4" /> Add Expense Item
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShowPlnValues(!showPlnValues)}
+            className="bg-slate-900 hover:bg-slate-750 text-slate-300 border border-slate-700 text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer"
+          >
+            <ArrowRightLeft className="w-3.5 h-3.5 text-sky-400" />
+            {showPlnValues ? "Dual (PLN+EUR)" : "EUR Only"}
+          </button>
+
+          <button
+            onClick={() => setIsAddModalOpen(true)}
+            className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
+          >
+            <Plus className="w-4 h-4" /> Add Expense Item
+          </button>
+        </div>
+      </div>
+
+      {/* Polish B2B & Dual-Currency Financial Simulator */}
+      <div className="bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-indigo-700/60 rounded-xl p-5 shadow-xl space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-indigo-900/50 pb-3">
+          <div className="flex items-center gap-2">
+            <Calculator className="w-4 h-4 text-indigo-400" />
+            <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+              🇵🇱 ➔ 🇪🇸 Polish B2B Income & Spanish Living Cashflow Simulator
+            </h3>
+          </div>
+          <div className="flex items-center gap-2 text-xs">
+            <span className="text-slate-400 font-medium">FX Rate:</span>
+            <div className="flex items-center gap-1 bg-slate-950 border border-slate-700 px-2 py-0.5 rounded font-mono text-emerald-400 font-bold">
+              1 EUR =
+              <input
+                type="number"
+                step="0.01"
+                value={exchangeRate}
+                onChange={(e) => setExchangeRate(Number(e.target.value) || 4.30)}
+                className="w-12 bg-transparent text-emerald-400 text-xs font-mono font-bold focus:outline-none text-right"
+              />
+              PLN
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          {/* Input 1: Gross PLN Invoice */}
+          <div className="space-y-1 bg-slate-950/60 p-3 rounded-lg border border-slate-800">
+            <label className="text-slate-300 font-semibold block">
+              Polish Monthly B2B Invoice (Gross PLN)
+            </label>
+            <input
+              type="number"
+              step="500"
+              value={grossPlnInvoice}
+              onChange={(e) => setGrossPlnInvoice(Number(e.target.value) || 0)}
+              className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white font-mono text-sm font-bold"
+            />
+            <div className="flex justify-between items-center text-[10px] text-slate-400 mt-1">
+              <span>Tax Scheme:</span>
+              <select
+                value={ryczaltRate}
+                onChange={(e) => setRyczaltRate(Number(e.target.value))}
+                className="bg-slate-900 border border-slate-700 text-slate-200 text-[10px] rounded px-1.5 py-0.5"
+              >
+                <option value={0.12}>12% Ryczałt (IT / Dev)</option>
+                <option value={0.085}>8.5% Ryczałt (Services)</option>
+                <option value={0.19}>19% Linear Tax</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Result 1: Polish Net Earnings */}
+          <div className="space-y-1 bg-slate-950/60 p-3 rounded-lg border border-slate-800">
+            <div className="text-[10px] text-slate-400 uppercase font-semibold">
+              Net Polish Take-Home (Post-ZUS & Tax)
+            </div>
+            <div className="text-lg font-extrabold text-sky-400 font-mono">
+              {b2bResult.netMonthlyPln.toLocaleString()} PLN <span className="text-xs text-slate-400">/ mo</span>
+            </div>
+            <div className="text-sm font-bold text-emerald-400 font-mono">
+              ≈ €{b2bResult.netMonthlyEur.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / mo
+            </div>
+            <div className="text-[10px] text-slate-400 mt-0.5">
+              ZUS Social (1.6k) + NFZ (700) + Tax ({b2bResult.incomeTaxPln} PLN)
+            </div>
+          </div>
+
+          {/* Result 2: Valencia Living Cashflow */}
+          <div className="space-y-1 bg-slate-950/60 p-3 rounded-lg border border-slate-800">
+            <div className="text-[10px] text-slate-400 uppercase font-semibold">
+              Valencia Monthly Cashflow & Savings
+            </div>
+            <div className="text-lg font-extrabold text-emerald-400 font-mono">
+              +€{runwayCalculation.monthlySavingsEur.toLocaleString()} <span className="text-xs text-slate-400">/ mo</span>
+            </div>
+            <div className="text-[11px] text-slate-300 font-mono">
+              ≈ +{runwayCalculation.monthlySavingsPln.toLocaleString()} PLN / mo
+            </div>
+            <div className="text-[10px] text-slate-400 mt-0.5">
+              Assuming €{valenciaBurnEur}/mo total Spain living costs
+            </div>
+          </div>
+        </div>
+
+        {/* Reverse DTI Seguro de Impago Indicator */}
+        <div className="bg-indigo-950/50 border border-indigo-800/60 rounded-lg p-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+            <span className="text-slate-200">
+              For a <strong>€1,200/mo Valencia rental</strong> (35% DTI max), minimum required Polish B2B gross is <strong>~{Math.round(reverseDtiResult.estimatedRequiredGrossPln).toLocaleString()} PLN/mo</strong> (€{reverseDtiResult.minRequiredNetEur.toLocaleString()}/mo net).
+            </span>
+          </div>
+          <span className="bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap self-start sm:self-auto">
+            ✓ Solvency Approved
+          </span>
+        </div>
       </div>
 
       {/* Runway Overview HUD Cards */}
@@ -113,8 +266,13 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
           <div className="text-2xl font-extrabold text-emerald-400 font-mono mt-1">
             €{totalSpent.toLocaleString()}
           </div>
+          {showPlnValues && (
+            <div className="text-xs font-mono text-slate-300 font-semibold mt-0.5">
+              ≈ {convertEurToPln(totalSpent, exchangeRate).toLocaleString()} PLN
+            </div>
+          )}
           <div className="text-xs text-slate-400 mt-1">
-            Target Reserve: €{targetBudget.toLocaleString()}
+            Target Reserve: €{targetBudget.toLocaleString()} ({convertEurToPln(targetBudget, exchangeRate).toLocaleString()} PLN)
           </div>
         </div>
 
@@ -125,6 +283,11 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
           <div className="text-2xl font-extrabold text-sky-400 font-mono mt-1">
             €{paidTotal.toLocaleString()}
           </div>
+          {showPlnValues && (
+            <div className="text-xs font-mono text-slate-300 font-semibold mt-0.5">
+              ≈ {convertEurToPln(paidTotal, exchangeRate).toLocaleString()} PLN
+            </div>
+          )}
           <div className="text-xs text-slate-400 mt-1">
             Settled via bank / cards
           </div>
@@ -137,6 +300,11 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
           <div className="text-2xl font-extrabold text-orange-400 font-mono mt-1">
             €{remainingBudget.toLocaleString()}
           </div>
+          {showPlnValues && (
+            <div className="text-xs font-mono text-slate-300 font-semibold mt-0.5">
+              ≈ {convertEurToPln(remainingBudget, exchangeRate).toLocaleString()} PLN
+            </div>
+          )}
           <div className="text-xs text-slate-400 mt-1">
             Contingency safety runway
           </div>
@@ -161,8 +329,13 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
               <div className="text-base font-extrabold text-white font-mono">
                 €{amount.toLocaleString()}
               </div>
+              {showPlnValues && (
+                <div className="text-[10px] text-slate-400 font-mono">
+                  ≈ {convertEurToPln(amount, exchangeRate).toLocaleString()} PLN
+                </div>
+              )}
               <div className="text-[10px] text-slate-500">
-                {Math.round((amount / totalSpent) * 100)}% of total runway
+                {Math.round((amount / (totalSpent || 1)) * 100)}% of total runway
               </div>
             </div>
           ))}
@@ -178,6 +351,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                 <th className="py-2.5 px-3">Expense Item</th>
                 <th className="py-2.5 px-3">Category</th>
                 <th className="py-2.5 px-3">Amount (€)</th>
+                {showPlnValues && <th className="py-2.5 px-3">Amount (PLN)</th>}
                 <th className="py-2.5 px-3">Payer</th>
                 <th className="py-2.5 px-3">Payment Status</th>
               </tr>
@@ -197,6 +371,11 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                   <td className="py-3 px-3 whitespace-nowrap font-mono font-bold text-sm text-emerald-400">
                     €{exp.amountEur.toLocaleString()}
                   </td>
+                  {showPlnValues && (
+                    <td className="py-3 px-3 whitespace-nowrap font-mono text-slate-300 text-xs">
+                      {convertEurToPln(exp.amountEur, exchangeRate).toLocaleString()} PLN
+                    </td>
+                  )}
                   <td className="py-3 px-3 whitespace-nowrap">
                     {getPartnerBadge(exp.payer)}
                   </td>

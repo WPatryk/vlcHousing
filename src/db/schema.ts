@@ -176,6 +176,19 @@ export const neighborhoods = sqliteTable("neighborhoods", {
   notes: text("notes"),
 });
 
+export const warsawApartmentItems = sqliteTable("warsaw_apartment_items", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  itemName: text("item_name").notNull(),
+  room: text("room").notNull(), // 'Kitchen' | 'Living Room' | 'Bedroom' | 'Bathroom' | 'Hallway' | 'Balcony'
+  category: text("category").default("Furniture"), // 'Furniture' | 'Appliances' | 'Kitchenware' | 'Electronics' | 'Fixtures' | 'Other'
+  quantity: integer("quantity").default(1),
+  condition: text("condition").default("good"), // 'brand_new' | 'good' | 'fair' | 'needs_repair'
+  estimatedValuePln: real("estimated_value_pln").default(0.0),
+  isEssential: integer("is_essential", { mode: "boolean" }).default(true),
+  notes: text("notes"),
+  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
+});
+
 export type Property = typeof properties.$inferSelect;
 export type NewProperty = typeof properties.$inferInsert;
 export type CargoBox = typeof cargoBoxes.$inferSelect;
@@ -187,3 +200,5 @@ export type NewMilestone = typeof milestones.$inferInsert;
 export type PetTransitStep = typeof petTransitSteps.$inferSelect;
 export type RelocationExpense = typeof relocationExpenses.$inferSelect;
 export type Neighborhood = typeof neighborhoods.$inferSelect;
+export type WarsawApartmentItem = typeof warsawApartmentItems.$inferSelect;
+export type NewWarsawApartmentItem = typeof warsawApartmentItems.$inferInsert;

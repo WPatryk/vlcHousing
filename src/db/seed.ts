@@ -7,6 +7,7 @@ import {
   petTransitSteps,
   relocationExpenses,
   neighborhoods,
+  warsawApartmentItems,
 } from "./schema";
 
 export async function seedDatabase() {
@@ -14,6 +15,8 @@ export async function seedDatabase() {
   await initializeDatabase();
 
   console.log("Checking if data already exists...");
+  await seedWarsawInventoryIfEmpty();
+
   const existingMilestones = await db.select().from(milestones);
   if (existingMilestones.length > 0) {
     console.log(`Database already seeded with ${existingMilestones.length} milestones. Skipping full overwrite.`);
@@ -668,7 +671,212 @@ export async function seedDatabase() {
     },
   ]);
 
+  // 7. Warsaw Apartment Handover & Retained Inventory
+  await seedWarsawInventoryIfEmpty();
+
   console.log("Database seeded successfully with all canonical relocation data!");
+}
+
+export async function seedWarsawInventoryIfEmpty() {
+  const existingItems = await db.select().from(warsawApartmentItems);
+  if (existingItems.length > 0) {
+    return;
+  }
+
+  console.log("Seeding Warsaw apartment inventory items...");
+  await db.insert(warsawApartmentItems).values([
+    // Kitchen
+    {
+      itemName: "BOSCH Built-in Dishwasher Serie 4 SilencePlus",
+      room: "Kitchen",
+      category: "Appliances",
+      quantity: 1,
+      condition: "good",
+      estimatedValuePln: 2200,
+      isEssential: true,
+      notes: "SN: SMV4HTX31E, full working order, manual in cabinet",
+    },
+    {
+      itemName: "Samsung NoFrost Combi Refrigerator 203cm",
+      room: "Kitchen",
+      category: "Appliances",
+      quantity: 1,
+      condition: "brand_new",
+      estimatedValuePln: 3400,
+      isEssential: true,
+      notes: "Model RB38T600ESA, warranty active until 2028",
+    },
+    {
+      itemName: "Electrolux Induction Hob 4-Zone with Bridge Function",
+      room: "Kitchen",
+      category: "Appliances",
+      quantity: 1,
+      condition: "good",
+      estimatedValuePln: 1600,
+      isEssential: true,
+      notes: "Glass ceramic surface without cracks",
+    },
+    {
+      itemName: "Custom Fitted Kitchen Cabinets & Quartz Countertop",
+      room: "Kitchen",
+      category: "Fixtures",
+      quantity: 1,
+      condition: "good",
+      estimatedValuePln: 14000,
+      isEssential: true,
+      notes: "Blum soft-close hinges, LED under-cabinet task lighting",
+    },
+    {
+      itemName: "WMF Cutlery & Cookware Starter Set 30pc",
+      room: "Kitchen",
+      category: "Kitchenware",
+      quantity: 1,
+      condition: "good",
+      estimatedValuePln: 850,
+      isEssential: false,
+      notes: "Cromargan stainless steel 18/10",
+    },
+
+    // Living Room
+    {
+      itemName: "Solid Oak Extendable Dining Table (140-200cm) + 4 Chairs",
+      room: "Living Room",
+      category: "Furniture",
+      quantity: 1,
+      condition: "good",
+      estimatedValuePln: 3200,
+      isEssential: true,
+      notes: "Oiled natural oak finish, felt pads under chair legs",
+    },
+    {
+      itemName: "Comfort 3-Seater Grey Sofa with Storage & Sleeping Bed",
+      room: "Living Room",
+      category: "Furniture",
+      quantity: 1,
+      condition: "good",
+      estimatedValuePln: 2800,
+      isEssential: true,
+      notes: "Hydrophobic easy-clean fabric, clean condition",
+    },
+    {
+      itemName: "LG 55-inch 4K OLED Smart TV (C3 Series)",
+      room: "Living Room",
+      category: "Electronics",
+      quantity: 1,
+      condition: "good",
+      estimatedValuePln: 4500,
+      isEssential: false,
+      notes: "Mounted on Vogel's swivel bracket, Magic Remote included",
+    },
+    {
+      itemName: "IKEA Bestå Media Console & Floating Bookcases",
+      room: "Living Room",
+      category: "Furniture",
+      quantity: 1,
+      condition: "good",
+      estimatedValuePln: 1100,
+      isEssential: false,
+      notes: "White matte finish with push-to-open doors",
+    },
+
+    // Bedroom
+    {
+      itemName: "Upholstered King Bed 180x200cm + Hilding Pocket Mattress",
+      room: "Bedroom",
+      category: "Furniture",
+      quantity: 1,
+      condition: "good",
+      estimatedValuePln: 3900,
+      isEssential: true,
+      notes: "Includes waterproof breathable mattress protector",
+    },
+    {
+      itemName: "Pax Sliding Wardrobe 200x236cm with Glass Doors & Drawers",
+      room: "Bedroom",
+      category: "Furniture",
+      quantity: 1,
+      condition: "good",
+      estimatedValuePln: 3200,
+      isEssential: true,
+      notes: "Internal lighting and soft-closing rails",
+    },
+    {
+      itemName: "Bedside Tables with Touch LED Reading Lamps",
+      room: "Bedroom",
+      category: "Furniture",
+      quantity: 2,
+      condition: "good",
+      estimatedValuePln: 600,
+      isEssential: false,
+      notes: "Integrated USB charging ports",
+    },
+
+    // Bathroom
+    {
+      itemName: "Electrolux PerfectCare 700 Washer-Dryer 8/5kg",
+      room: "Bathroom",
+      category: "Appliances",
+      quantity: 1,
+      condition: "good",
+      estimatedValuePln: 2600,
+      isEssential: true,
+      notes: "DualCare steam cycle, inlet filter cleaned",
+    },
+    {
+      itemName: "Grohe Rainshower SmartControl Thermostatic Shower System",
+      room: "Bathroom",
+      category: "Fixtures",
+      quantity: 1,
+      condition: "brand_new",
+      estimatedValuePln: 1800,
+      isEssential: true,
+      notes: "Newly installed chrome fixture, descaled",
+    },
+    {
+      itemName: "Illuminated Anti-Fog LED Bathroom Mirror Cabinet",
+      room: "Bathroom",
+      category: "Fixtures",
+      quantity: 1,
+      condition: "good",
+      estimatedValuePln: 950,
+      isEssential: true,
+      notes: "Internal 230V razor socket & demister pad",
+    },
+
+    // Hallway
+    {
+      itemName: "Custom Built-in Coat & Shoe Wardrobe with Full-Length Mirror",
+      room: "Hallway",
+      category: "Furniture",
+      quantity: 1,
+      condition: "good",
+      estimatedValuePln: 2400,
+      isEssential: true,
+      notes: "Capacious shoe organizer (16 pairs) + top storage cubby",
+    },
+    {
+      itemName: "Gerda Anti-Burglary Entrance Door & Class C Security Locks",
+      room: "Hallway",
+      category: "Fixtures",
+      quantity: 1,
+      condition: "good",
+      estimatedValuePln: 3500,
+      isEssential: true,
+      notes: "3 full sets of system keys + security ownership card",
+    },
+
+    // Balcony
+    {
+      itemName: "Teak Balcony Bistro Table & 2 Folding Armchairs",
+      room: "Balcony",
+      category: "Furniture",
+      quantity: 1,
+      condition: "fair",
+      estimatedValuePln: 450,
+      isEssential: false,
+      notes: "Freshly oiled teak, waterproof winter cover included",
+    },
+  ]);
 }
 
 if (require.main === module || process.argv[1]?.includes("seed.ts")) {

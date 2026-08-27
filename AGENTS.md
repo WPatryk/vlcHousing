@@ -20,6 +20,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
   - `valencia_rental_costs.ts`: Spanish LAU & Ley 12/2023 rules (1m fianza + max 2m garantía adicional cap, 0€ tenant agency fees, 30-35% DTI seguro de impago solvency formulas, move-in capital runway).
   - `valencia_purchase_costs.ts`: Purchase taxes (10% ITP, IVA+AJD), notary, registry, gestoría, mortgage amortization formulas.
   - `driving_transit_costs.ts`: Route A 2,650 km fuel model, motorway tolls (PL A2, FR A36/A9, ES AP-7 €0), transit hotels, and DGT Modelo 06 100% tax exemption rules.
+  - `warsaw_inventory.ts`: Retained Warsaw apartment fixtures/furniture grouping, condition categorization, and official Polish tenant handover protocol (*Protokół zdawczo-odbiorczy*) generator.
 - **Partner Ownership**: Multi-user task, cargo inventory, and property tagging for `Patryk`, `Marlena`, and `Both`.
 - **Offline Integrations**: Dynamic RFC 5545 `.ics` calendar generator (with alarms) at `/api/export/calendar` and Todoist CSV export at `/api/export/todoist`.
 - **UI Architecture**: Hybrid Master Command Center (Top Overview HUD + Active Phase T-30 Tasks + Horizontal Stepper + Modular Sidebar Workspaces).

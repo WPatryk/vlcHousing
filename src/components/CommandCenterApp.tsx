@@ -8,6 +8,7 @@ import {
   PetTransitStep,
   RelocationExpense,
   Neighborhood,
+  WarsawApartmentItem,
 } from "@/db/schema";
 import { HeaderHUD } from "./layout/HeaderHUD";
 import { PhasedStepper } from "./timeline/PhasedStepper";
@@ -18,6 +19,7 @@ import { TimelineWorkspace } from "./workspaces/TimelineWorkspace";
 import { PetTransitWorkspace } from "./workspaces/PetTransitWorkspace";
 import { RoadTripWorkspace } from "./workspaces/RoadTripWorkspace";
 import { RunwayWorkspace } from "./workspaces/RunwayWorkspace";
+import { WarsawHandoverWorkspace } from "./workspaces/WarsawHandoverWorkspace";
 import {
   BarChart3,
   Home,
@@ -26,6 +28,7 @@ import {
   HeartHandshake,
   Car,
   CreditCard,
+  Building2,
   Download,
   FileSpreadsheet,
   Layers,
@@ -38,6 +41,7 @@ interface CommandCenterAppProps {
   petSteps: PetTransitStep[];
   expenses: RelocationExpense[];
   neighborhoods: Neighborhood[];
+  warsawItems?: WarsawApartmentItem[];
 }
 
 export function CommandCenterApp({
@@ -47,6 +51,7 @@ export function CommandCenterApp({
   petSteps,
   expenses,
   neighborhoods,
+  warsawItems = [],
 }: CommandCenterAppProps) {
   const [activeTab, setActiveTab] = useState<string>("mission-control");
   const [selectedPartner, setSelectedPartner] = useState<string>("all");
@@ -59,6 +64,13 @@ export function CommandCenterApp({
       icon: BarChart3,
       badge: "68%",
       badgeColor: "bg-indigo-950 text-indigo-300",
+    },
+    {
+      id: "warsaw-handover",
+      label: "Warsaw Handover",
+      icon: Building2,
+      badge: warsawItems.length.toString(),
+      badgeColor: "bg-emerald-950 text-emerald-300",
     },
     {
       id: "housing",
@@ -197,6 +209,13 @@ export function CommandCenterApp({
                 expenses={expenses}
                 selectedPartner={selectedPartner}
                 onNavigateTab={setActiveTab}
+              />
+            )}
+
+            {activeTab === "warsaw-handover" && (
+              <WarsawHandoverWorkspace
+                warsawItems={warsawItems}
+                selectedPartner={selectedPartner}
               />
             )}
 

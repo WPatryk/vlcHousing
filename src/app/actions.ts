@@ -9,8 +9,9 @@ import {
   properties,
   petTransitSteps,
   relocationExpenses,
+  warsawApartmentItems,
 } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 export async function toggleMilestoneStatusAction(id: number, currentStatus: string) {
   const newStatus = currentStatus === "completed" ? "pending" : "completed";
@@ -178,6 +179,70 @@ export async function addRelocationExpenseAction(formData: {
     payer: formData.payer || "Both",
     notes: formData.notes || null,
   });
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function addWarsawInventoryItemAction(formData: {
+  itemName: string;
+  room: string;
+  category?: string;
+  quantity?: number;
+  condition?: string;
+  estimatedValuePln?: number;
+  isEssential?: boolean;
+  notes?: string;
+}) {
+  await db.insert(warsawApartmentItems).values({
+    itemName: formData.itemName,
+    room: formData.room,
+    category: formData.category || "Furniture",
+    quantity: formData.quantity || 1,
+    condition: formData.condition || "good",
+    estimatedValuePln: formData.estimatedValuePln || 0,
+    isEssential: formData.isEssential ?? true,
+    notes: formData.notes || null,
+  });
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function updateWarsawItemConditionAction(
+  id: number,
+  condition: string,
+  notes?: string
+) {
+  const updateData: { condition: string; notes?: string } = { condition };
+  if (notes !== undefined) {
+    updateData.notes = notes;
+  }
+
+  await db
+    .update(warsawApartmentItems)
+    .set(updateData)
+    .where(eq(warsawApartmentItems.id, id));
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function deleteWarsawInventoryItemAction(id: number) {
+  await db
+    .delete(warsawApartmentItems)
+    .where(eq(warsawApartmentItems.id, id));
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function deleteWarsawInventoryItemsBulkAction(ids: number[]) {
+  if (!ids || ids.length === 0) return { success: true };
+
+  await db
+    .delete(warsawApartmentItems)
+    .where(inArray(warsawApartmentItems.id, ids));
 
   revalidatePath("/");
   return { success: true };

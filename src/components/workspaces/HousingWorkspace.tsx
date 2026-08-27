@@ -3,6 +3,8 @@
 import React, { useState, useTransition } from "react";
 import { Property } from "@/db/schema";
 import { checkTenantSolvency, calculateRentalCosts } from "@/lib/calculators/valencia_rental_costs";
+import { parseListingUrl, generateBookmarkletSnippet } from "@/lib/parsers/listing_url_parser";
+import { ValenciaNeighborhoodMap } from "@/components/maps/ValenciaNeighborhoodMap";
 import { addPropertyAction, updatePropertyStatusAction } from "@/app/actions";
 import {
   Home,
@@ -15,6 +17,11 @@ import {
   MapPin,
   Sparkles,
   Info,
+  Link,
+  Zap,
+  Bookmark,
+  Copy,
+  Check,
 } from "lucide-react";
 
 interface HousingWorkspaceProps {
@@ -25,6 +32,21 @@ interface HousingWorkspaceProps {
 export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspaceProps) {
   const [isPending, startTransition] = useTransition();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isBookmarkletModalOpen, setIsBookmarkletModalOpen] = useState(false);
+  const [isCopied, setIsCopied] = useState(false);
+
+  // Fast Ingestion State
+  const [fastUrlInput, setFastUrlInput] = useState("");
+  const [prefilledData, setPrefilledData] = useState<{
+    title?: string;
+    source?: string;
+    sourceUrl?: string;
+    neighborhood?: string;
+    price?: number;
+  }>({});
+
+  // Neighborhood Map Filter
+  const [selectedNeighborhoodFilter, setSelectedNeighborhoodFilter] = useState<string | null>(null);
 
   // Solvency Simulator State
   const [simIncome, setSimIncome] = useState<number>(4200);
@@ -37,18 +59,51 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
     dtiThreshold: 0.35,
   });
 
-  // Filter properties
+  // Filter properties by partner AND neighborhood if selected
   const filteredProperties = properties.filter((p) => {
-    if (selectedPartner === "all") return true;
-    const assigned = (p.assignedTo || "Both").toLowerCase();
-    const target = selectedPartner.toLowerCase();
-    return assigned === target || assigned === "both";
+    if (selectedPartner !== "all") {
+      const assigned = (p.assignedTo || "Both").toLowerCase();
+      const target = selectedPartner.toLowerCase();
+      if (assigned !== target && assigned !== "both") return false;
+    }
+    if (selectedNeighborhoodFilter) {
+      const pNeigh = (p.neighborhood || "").toLowerCase();
+      const filterKey = selectedNeighborhoodFilter.toLowerCase();
+      if (!pNeigh.includes(filterKey) && !filterKey.includes(pNeigh)) return false;
+    }
+    return true;
   });
 
   const handleStatusChange = (id: number, newStatus: string) => {
     startTransition(async () => {
       await updatePropertyStatusAction(id, newStatus);
     });
+  };
+
+  const handleFastIngest = (urlToParse?: string) => {
+    const targetUrl = urlToParse || fastUrlInput;
+    if (!targetUrl.trim()) return;
+
+    const parsed = parseListingUrl(targetUrl);
+    setPrefilledData({
+      title: parsed.suggestedTitle,
+      source: parsed.source,
+      sourceUrl: parsed.canonicalUrl,
+      neighborhood: parsed.detectedNeighborhood || "Ruzafa (L'Eixample)",
+      price: 1200,
+    });
+    setFastUrlInput("");
+    setIsAddModalOpen(true);
+  };
+
+  const bookmarkletCode = generateBookmarkletSnippet(
+    typeof window !== "undefined" ? window.location.origin : "http://localhost:3000"
+  );
+
+  const handleCopyBookmarklet = () => {
+    navigator.clipboard.writeText(bookmarkletCode);
+    setIsCopied(true);
+    setTimeout(() => setIsCopied(false), 2500);
   };
 
   const getPartnerBadge = (assignedTo: string | null) => {
@@ -91,13 +146,55 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
           </p>
         </div>
 
-        <button
-          onClick={() => setIsAddModalOpen(true)}
-          className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2.5 rounded-lg flex items-center gap-1.5 shadow-md transition-all self-start sm:self-auto cursor-pointer"
-        >
-          <Plus className="w-4 h-4" /> Add Rental Listing
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setIsBookmarkletModalOpen(true)}
+            className="bg-slate-900 hover:bg-slate-750 text-slate-300 border border-slate-700 text-xs font-semibold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer"
+          >
+            <Bookmark className="w-4 h-4 text-amber-400" /> 1-Click Bookmarklet
+          </button>
+
+          <button
+            onClick={() => {
+              setPrefilledData({});
+              setIsAddModalOpen(true);
+            }}
+            className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2.5 rounded-lg flex items-center gap-1.5 shadow-md transition-all self-start sm:self-auto cursor-pointer"
+          >
+            <Plus className="w-4 h-4" /> Add Rental Listing
+          </button>
+        </div>
       </div>
+
+      {/* Fast URL Ingestion Bar */}
+      <div className="bg-slate-900/90 border border-indigo-800/50 rounded-xl p-3.5 shadow-md flex flex-col sm:flex-row items-center gap-3">
+        <div className="flex items-center gap-2 text-indigo-300 font-bold text-xs whitespace-nowrap">
+          <Zap className="w-4 h-4 text-amber-400" />
+          <span>Fast URL Ingestion:</span>
+        </div>
+        <div className="flex-1 w-full flex items-center gap-2">
+          <input
+            type="url"
+            value={fastUrlInput}
+            onChange={(e) => setFastUrlInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleFastIngest()}
+            placeholder="Paste Idealista, Fotocasa, or Habitaclia link (e.g. https://www.idealista.com/inmueble/98234123/)..."
+            className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 font-mono focus:outline-none focus:border-indigo-500"
+          />
+          <button
+            onClick={() => handleFastIngest()}
+            className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm whitespace-nowrap cursor-pointer transition-all"
+          >
+            ⚡ Ingest Link
+          </button>
+        </div>
+      </div>
+
+      {/* Interactive Valencia Neighborhoods Map */}
+      <ValenciaNeighborhoodMap
+        properties={properties}
+        onSelectNeighborhood={(name) => setSelectedNeighborhoodFilter(name)}
+      />
 
       {/* Solvency Simulator HUD */}
       <div className="bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-indigo-800/50 rounded-xl p-5 shadow-lg">
@@ -151,7 +248,27 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
       </div>
 
       {/* Property Listings Table */}
-      <div className="bg-slate-800/90 border border-slate-700/80 rounded-xl p-5 shadow-lg">
+      <div className="bg-slate-800/90 border border-slate-700/80 rounded-xl p-5 shadow-lg space-y-3">
+        <div className="flex justify-between items-center">
+          <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <Home className="w-4 h-4 text-indigo-400" />
+            Valencia Candidate Properties ({filteredProperties.length})
+          </h3>
+          {selectedNeighborhoodFilter && (
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-slate-400">
+                Filtered by: <strong className="text-indigo-300">{selectedNeighborhoodFilter}</strong>
+              </span>
+              <button
+                onClick={() => setSelectedNeighborhoodFilter(null)}
+                className="text-[11px] text-slate-400 hover:text-white underline cursor-pointer"
+              >
+                Clear Filter
+              </button>
+            </div>
+          )}
+        </div>
+
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-200">
             <thead className="bg-slate-900/70 text-[11px] text-slate-400 uppercase border-b border-slate-700/80">
@@ -257,6 +374,45 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
         </div>
       </div>
 
+      {/* Bookmarklet Instructions Modal */}
+      {isBookmarkletModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-700 rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4 my-8">
+            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <Bookmark className="w-4 h-4 text-amber-400" /> Idealista / Fotocasa 1-Click Bookmarklet
+              </h3>
+              <button
+                onClick={() => setIsBookmarkletModalOpen(false)}
+                className="text-slate-400 hover:text-white text-xs cursor-pointer"
+              >
+                ✕ Close
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs text-slate-300">
+              <p>
+                Drag or copy this bookmarklet to your browser bookmarks bar. When viewing any apartment on <strong>Idealista</strong>, <strong>Fotocasa</strong>, or <strong>Habitaclia</strong>, click it to instantly import the listing into your command center!
+              </p>
+
+              <div className="bg-slate-950 p-3 rounded-lg border border-slate-800 font-mono text-[11px] text-slate-400 break-all max-h-28 overflow-y-auto">
+                {bookmarkletCode}
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  onClick={handleCopyBookmarklet}
+                  className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow-md cursor-pointer transition-all"
+                >
+                  {isCopied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                  {isCopied ? "Copied to Clipboard!" : "Copy Bookmarklet Code"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Add Rental Listing Modal */}
       {isAddModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
@@ -309,6 +465,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                 <input
                   name="title"
                   required
+                  defaultValue={prefilledData.title || ""}
                   placeholder="e.g. Sunny 2BR Apartment with Terrace"
                   className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
                 />
@@ -321,6 +478,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                     name="price"
                     type="number"
                     required
+                    defaultValue={prefilledData.price || 1200}
                     placeholder="1200"
                     className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono"
                   />
@@ -329,6 +487,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                   <label className="block text-slate-300 font-semibold mb-1">Neighborhood</label>
                   <input
                     name="neighborhood"
+                    defaultValue={prefilledData.neighborhood || "Ruzafa (L'Eixample)"}
                     placeholder="Ruzafa, Benimaclet..."
                     className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
                   />
@@ -408,8 +567,9 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                 <label className="block text-slate-300 font-semibold mb-1">Listing URL</label>
                 <input
                   name="sourceUrl"
+                  defaultValue={prefilledData.sourceUrl || ""}
                   placeholder="https://www.idealista.com/inmueble/..."
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white text-xs"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white text-xs font-mono"
                 />
               </div>
 

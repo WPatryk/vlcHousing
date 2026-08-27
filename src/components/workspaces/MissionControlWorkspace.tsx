@@ -3,6 +3,7 @@
 import React from "react";
 import { Property, CargoBox, Milestone, RelocationExpense } from "@/db/schema";
 import { PriorityTasksTable } from "../timeline/PriorityTasksTable";
+import { DocumentExpiryTracker } from "../timeline/DocumentExpiryTracker";
 import {
   Home,
   Package,
@@ -132,6 +133,9 @@ export function MissionControlWorkspace({
           </div>
         </div>
       </div>
+
+      {/* Document Dossier & Expiry Tracker */}
+      <DocumentExpiryTracker />
 
       {/* Top Active Phase Priority Tasks (T-30 Days) */}
       <PriorityTasksTable milestones={milestones} selectedPartner={selectedPartner} />

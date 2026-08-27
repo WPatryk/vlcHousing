@@ -65,3 +65,18 @@ _Avoid_: Spain tasks, onboarding list
 **Relocation Runway**:
 The total one-off capital required to execute the move (freight/fuel/tolls, temporary accommodation, rental move-in deposits, furnishing buffer, pet travel costs).
 _Avoid_: Moving budget, cash reserve
+
+### Warsaw Property & Rental Outgoing
+
+**Warsaw Handover Inventory**:
+The structured room-by-room catalog of furniture, fixtures, appliances, and items staying in the Warsaw apartment for the incoming tenant (*Protokół zdawczo-odbiorczy*), including condition status and replacement value.
+_Avoid_: Leftover list, remaining stuff
+
+**Warsaw Net Rental Yield**:
+The net passive monthly cashflow generated from renting out the Warsaw primary residence ($\text{Gross Rent} - \text{Czynsz} - \text{Ryczałt Tax 8.5\%} - \text{Reserve}$) converted into EUR to fund Spanish living expenses.
+_Avoid_: Warsaw rent, passive income
+
+**Effective Spanish Rent**:
+The net out-of-pocket housing cost in Valencia after deducting the Warsaw Net Rental Yield from the Spanish monthly rent.
+_Avoid_: True rent, adjusted price
+
