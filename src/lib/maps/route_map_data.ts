@@ -24,14 +24,18 @@ export interface RouteWaypoint extends GeoCoordinate {
 export interface NeighborhoodPolygon {
   id: string;
   name: string;
+  shortName: string;
   district: string;
   avgPricePerSqm: number;
   avgRentPerSqm: number;
   atmosphere: string;
   safetyRating: number;
   centroid: [number, number]; // [x, y] on SVG viewBox
+  geoCenter: [number, number]; // [lat, lng]
   polygon: [number, number][]; // [[x, y], ...] on normalized 0-1000 grid
+  geoPolygon: [number, number][]; // [[lat, lng], ...]
   highlights: string[];
+  color?: string;
 }
 
 export interface GeoBoundingBox {
@@ -165,24 +169,34 @@ export function getRoutePathD(
 }
 
 /**
- * Valencia City Neighborhood Polygons (Normalized to 0-1000 SVG coordinate box)
+ * Valencia City Neighborhood Polygons (Normalized to 0-1000 SVG coordinate box & Geo Lat/Lng)
  */
 export const VALENCIA_NEIGHBORHOODS: NeighborhoodPolygon[] = [
   {
     id: "ruzafa",
     name: "Ruzafa (L'Eixample)",
+    shortName: "Ruzafa",
     district: "Eixample",
     avgPricePerSqm: 2950,
     avgRentPerSqm: 14.5,
     atmosphere: "Trendy, bohemian, vibrant dining & cafe culture, close to Central Park",
     safetyRating: 5,
     centroid: [520, 620],
+    geoCenter: [39.4628, -0.3734],
+    color: "#38bdf8",
     polygon: [
       [460, 560],
       [580, 560],
       [600, 680],
       [530, 710],
       [450, 650],
+    ],
+    geoPolygon: [
+      [39.4665, -0.3775],
+      [39.4662, -0.3685],
+      [39.4585, -0.3690],
+      [39.4578, -0.3755],
+      [39.4620, -0.3790],
     ],
     highlights: [
       "Parc Central (great for dogs)",
@@ -194,18 +208,27 @@ export const VALENCIA_NEIGHBORHOODS: NeighborhoodPolygon[] = [
   {
     id: "benimaclet",
     name: "Benimaclet",
+    shortName: "Benimaclet",
     district: "Benimaclet",
     avgPricePerSqm: 2300,
     avgRentPerSqm: 12.0,
     atmosphere: "Village vibe, youthful, relaxed plazas, direct tram to beach and metro to center",
     safetyRating: 5,
     centroid: [680, 260],
+    geoCenter: [39.4865, -0.3610],
+    color: "#a855f7",
     polygon: [
       [600, 200],
       [760, 200],
       [780, 320],
       [650, 350],
       [580, 270],
+    ],
+    geoPolygon: [
+      [39.4920, -0.3650],
+      [39.4910, -0.3540],
+      [39.4820, -0.3570],
+      [39.4830, -0.3680],
     ],
     highlights: [
       "Authentic Spanish village feel",
@@ -217,18 +240,28 @@ export const VALENCIA_NEIGHBORHOODS: NeighborhoodPolygon[] = [
   {
     id: "el-botanic",
     name: "El Botànic (Extramurs)",
+    shortName: "El Botànic",
     district: "Extramurs",
     avgPricePerSqm: 2750,
     avgRentPerSqm: 13.5,
     atmosphere: "Historic, adjacent to botanical gardens and Turia park, quiet residential",
     safetyRating: 5,
     centroid: [350, 450],
+    geoCenter: [39.4725, -0.3855],
+    color: "#10b981",
     polygon: [
       [280, 380],
       [420, 380],
       [430, 520],
       [310, 540],
       [260, 460],
+    ],
+    geoPolygon: [
+      [39.4760, -0.3840],
+      [39.4750, -0.3820],
+      [39.4690, -0.3850],
+      [39.4700, -0.3890],
+      [39.4745, -0.3885],
     ],
     highlights: [
       "Direct gate access to Turia riverbed park",
@@ -240,18 +273,28 @@ export const VALENCIA_NEIGHBORHOODS: NeighborhoodPolygon[] = [
   {
     id: "el-carmen",
     name: "El Carmen (Ciutat Vella)",
+    shortName: "El Carmen",
     district: "Ciutat Vella",
     avgPricePerSqm: 3200,
     avgRentPerSqm: 15.0,
     atmosphere: "Historic heart, narrow alleys, vibrant squares, medieval architecture",
     safetyRating: 4,
     centroid: [460, 370],
+    geoCenter: [39.4775, -0.3800],
+    color: "#f59e0b",
     polygon: [
       [390, 300],
       [530, 300],
       [550, 440],
       [430, 460],
       [370, 380],
+    ],
+    geoPolygon: [
+      [39.4810, -0.3820],
+      [39.4800, -0.3750],
+      [39.4750, -0.3770],
+      [39.4740, -0.3830],
+      [39.4780, -0.3850],
     ],
     highlights: [
       "Iconic medieval gates (Torres de Serranos)",
@@ -260,6 +303,51 @@ export const VALENCIA_NEIGHBORHOODS: NeighborhoodPolygon[] = [
       "Central Market (Mercat Central)",
     ],
   },
+  {
+    id: "el-cabanyal",
+    name: "El Cabanyal (Poblats Marítims)",
+    shortName: "El Cabanyal",
+    district: "Poblats Marítims",
+    avgPricePerSqm: 2500,
+    avgRentPerSqm: 13.0,
+    atmosphere: "Fishermen quarter by the sea, tiled facades, trendy bars and fresh seafood",
+    safetyRating: 4,
+    centroid: [860, 520],
+    geoCenter: [39.4680, -0.3290],
+    color: "#06b6d4",
+    polygon: [
+      [800, 460],
+      [920, 460],
+      [930, 600],
+      [820, 600],
+    ],
+    geoPolygon: [
+      [39.4750, -0.3320],
+      [39.4740, -0.3240],
+      [39.4620, -0.3250],
+      [39.4630, -0.3330],
+    ],
+    highlights: [
+      "Walking distance to Las Arenas & Malvarrosa beach",
+      "Mercat del Cabanyal",
+      "Unique tiled architectural heritage",
+      "Direct tram link to university and city center",
+    ],
+  },
+];
+
+/**
+ * Geographic path of Jardí del Túria (9 km green riverbed park)
+ */
+export const TURIA_PARK_GEO: [number, number][] = [
+  [39.4820, -0.4050],
+  [39.4805, -0.3950],
+  [39.4800, -0.3850],
+  [39.4780, -0.3750],
+  [39.4740, -0.3650],
+  [39.4670, -0.3550],
+  [39.4580, -0.3450],
+  [39.4530, -0.3370],
 ];
 
 /**
@@ -269,4 +357,55 @@ export function getNeighborhoodPolygonSvg(neighborhood: NeighborhoodPolygon): st
   if (neighborhood.polygon.length === 0) return "";
   const points = neighborhood.polygon.map(([x, y]) => `${x},${y}`);
   return `M ${points[0]} L ${points.slice(1).join(" L ")} Z`;
+}
+
+/**
+ * Checks if a property's neighborhood string matches a canonical Valencia neighborhood.
+ * Handles Catalan/Spanish spelling variations, accents, district names, and aliases.
+ */
+export function isPropertyInNeighborhood(
+  propNeighborhood: string | null | undefined,
+  neighborhood: NeighborhoodPolygon
+): boolean {
+  if (!propNeighborhood) return false;
+
+  const normalize = (str: string) =>
+    str
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]/g, " ")
+      .trim();
+
+  const pNorm = normalize(propNeighborhood);
+  const nNameNorm = normalize(neighborhood.name);
+  const nShortNorm = normalize(neighborhood.shortName || "");
+  const nIdNorm = normalize(neighborhood.id.replace(/-/g, " "));
+  const nDistNorm = normalize(neighborhood.district);
+
+  if (pNorm === nShortNorm || pNorm === nNameNorm || pNorm === nIdNorm) return true;
+  if (pNorm.includes(nShortNorm) || nShortNorm.includes(pNorm)) return true;
+  if (pNorm.includes(nIdNorm) || nIdNorm.includes(pNorm)) return true;
+  if (pNorm.includes(nNameNorm) || nNameNorm.includes(pNorm)) return true;
+  if (nDistNorm.length > 3 && (pNorm.includes(nDistNorm) || nDistNorm.includes(pNorm))) return true;
+
+  // Specific alias mappings
+  if (neighborhood.id === "ruzafa" && (pNorm.includes("russafa") || pNorm.includes("eixample"))) return true;
+  if (neighborhood.id === "el-carmen" && (pNorm.includes("carmen") || pNorm.includes("ciutat vella") || pNorm.includes("centro"))) return true;
+  if (neighborhood.id === "el-botanic" && (pNorm.includes("botanic") || pNorm.includes("extramurs") || pNorm.includes("jardi botanic"))) return true;
+  if (neighborhood.id === "el-cabanyal" && (pNorm.includes("cabanyal") || pNorm.includes("canyamelar") || pNorm.includes("poblats maritims") || pNorm.includes("maritimo") || pNorm.includes("malvarrosa"))) return true;
+  if (neighborhood.id === "benimaclet" && pNorm.includes("benimaclet")) return true;
+
+  return false;
+}
+
+/**
+ * Finds the matching canonical neighborhood for a property if one exists.
+ */
+export function findMatchingNeighborhood(
+  propNeighborhood: string | null | undefined,
+  neighborhoodsList: NeighborhoodPolygon[] = VALENCIA_NEIGHBORHOODS
+): NeighborhoodPolygon | null {
+  if (!propNeighborhood) return null;
+  return neighborhoodsList.find((n) => isPropertyInNeighborhood(propNeighborhood, n)) || null;
 }

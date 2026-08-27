@@ -19,8 +19,8 @@ gantt
     Fast Listing Ingestion & Bookmarklet           :done, p2_url, 2026-10-27, 2026-10-28
     Statutory Expiry Countdown Tracker             :done, p2_dossier, 2026-10-27, 2026-10-28
     Ticket 1: Warsaw Handover & Retained Inventory :done, t1_inv, 2026-10-29, 2026-11-03
-    Ticket 2: Warsaw Rental Yield & Spain Offset   :active, t2_yield, 2026-11-03, 2026-11-07
-    DPD Freight Courier Dispatch                   :t2_dpd, 2026-11-05, 2026-11-08
+    Ticket 2: Warsaw Rental Yield & Spain Offset   :done, t2_yield, 2026-11-03, 2026-11-07
+    DPD Freight Courier Dispatch                   :active, t2_dpd, 2026-11-05, 2026-11-08
     Valencia Apartment Viewing Week                :t2_view, 2026-11-08, 2026-11-14
     section Phase 3: Road & Transit
     Route A 2,650 km 4-Day Road Trip               :p3_road, 2026-11-15, 2026-11-18
@@ -42,9 +42,19 @@ gantt
 - [x] **Rental Cost & Solvency Calculator** (`valencia_rental_costs.ts`): LAU Art. 36 1m fianza + max 2m guarantee cap, 0€ tenant fees, 35% DTI rule.
 - [x] **Purchase Cost Calculator** (`valencia_purchase_costs.ts`): 10% ITP, notary, registry, and mortgage amortization formulas.
 - [x] **Transit Cost Engine** (`driving_transit_costs.ts`): Route A fuel, tolls, transit hotels, and DGT Modelo 06 100% tax exemption rules.
-- [x] **Interactive Vector Maps** (`RouteAMap.tsx`, `ValenciaNeighborhoodMap.tsx`): 2,650 km corridor + Ruzafa, Benimaclet, El Botànic, El Carmen price/m² overlays.
-- [x] **PLN ⇄ EUR Dual-Currency Simulator** (`currency_converter.ts`): Polish B2B Ryczałt tax/ZUS deductions and live Spanish living cashflow.
+- [x] **Interactive Leaflet & OpenStreetMap Valencia Neighborhood Map** (`ValenciaNeighborhoodMap.tsx`, `route_map_data.ts`):
+  - Leaflet 1.9 georeferenced polygons for Ruzafa, Benimaclet, El Botànic, El Carmen, El Cabanyal, and the 9 km Turia riverbed green park.
+  - Multi-provider tile selector (Esri Dark Gray Canvas, Carto Voyager, OSM Standard) with zero watermark overlays.
+  - Accurate pin geocoding and real-time active listing counter badges (`Ruzafa (1)`, `Benimaclet (1)`, `El Botànic (1)`, etc.).
+- [x] **PLN ⇄ EUR Dual-Currency Simulator & Multi-Partner Earner Aggregator** (`currency_converter.ts`, `warsaw_rental_yield.ts`):
+  - Independent net income inputs for Patryk and Marlena with selectable EUR (€) or PLN (zł) currencies and live counter-currency preview.
+  - Multi-currency existing debt deductions and aggregate household net base calculation.
+- [x] **Warsaw Rental Yield & Spanish Housing Offset Calculator (Ticket 2)** (`warsaw_rental_yield.ts`, `HousingWorkspace.tsx`, `RunwayWorkspace.tsx`):
+  - Polish *najem prywatny* 8.5%/12.5% Ryczałt tax + admin *czynsz* deductions = net EUR monthly inflow.
+  - Live **Effective Spanish Rent** computation across all candidate properties (e.g. €1,200 Spanish rent - €452.33 Warsaw yield = **€747.67/mo net**).
+  - Live *Seguro de Impago* (35% DTI) solvency engine expansion with toggleable Warsaw yield inclusion.
 - [x] **Real Estate Fast URL Ingestion & Bookmarklet** (`listing_url_parser.ts`): 1-click scraper for Idealista, Fotocasa, and Habitaclia.
+- [x] **Candidate Properties CRUD & Row Actions**: Multi-select checkboxes, bulk deletion, per-row edit modal with status/guarantee adjustments.
 - [x] **Document Dossier & Statutory Expiry Tracker** (`dossier_deadlines.ts`): 60-day DGT, 30-day RIVIA, and 21-day rabies quarantine countdowns.
 - [x] **Warsaw Apartment Handover & Retained Inventory Helper (Ticket 1)** (`warsaw_inventory.ts`, `WarsawHandoverWorkspace.tsx`):
   - SQLite `warsaw_apartment_items` table and Drizzle ORM models with seed data.
@@ -59,14 +69,8 @@ gantt
 
 ---
 
-### 💶 Ticket 2: Warsaw Rental Yield & Spanish Housing Offset Calculator
-- **Goal**: Fold the passive revenue from renting the Warsaw apartment into the Spanish housing budget and solvency scoring.
-- **Key Deliverables**:
-  - Domain calculator `warsaw_rental_yield.ts` with comprehensive Vitest tests.
-  - Formula: $\text{Gross Rent (e.g. 3,000 PLN)} - \text{Czynsz (e.g. 800 PLN)} - \text{Ryczałt Tax 8.5\% (255 PLN)} = \text{Net Monthly Surplus (PLN)} \to \text{Converted EUR}$.
-  - Compute **Effective Out-of-Pocket Rent** for Valencia listings (e.g., €1,200 Spanish rent - €452 Warsaw yield = **€748/mo net cost**).
-  - Feed net rental income into the *Seguro de Impago* 35% DTI solvency engine to expand allowable rental budget.
-  - Dual-currency passive cashflow display in `RunwayWorkspace.tsx`.
+### 📦 Phase 2.1: DPD Freight Courier Dispatch & Box Sealing
+- **Goal**: Finalize packing channel allocations and generate DPD freight courier labels for van pickup.
 
 ---
 

@@ -147,6 +147,56 @@ export async function updatePropertyStatusAction(id: number, newStatus: string) 
   return { success: true };
 }
 
+export async function updatePropertyAction(
+  id: number,
+  formData: {
+    title?: string;
+    price?: number;
+    neighborhood?: string;
+    bedrooms?: number;
+    bathrooms?: number;
+    usefulSqm?: number;
+    additionalGuaranteeMonths?: number;
+    assignedTo?: string;
+    status?: string;
+    sourceUrl?: string;
+    hasElevator?: boolean;
+    hasTerrace?: boolean;
+    hasAc?: boolean;
+    allowsPets?: boolean;
+    pros?: string;
+    cons?: string;
+  }
+) {
+  await db
+    .update(properties)
+    .set(formData)
+    .where(eq(properties.id, id));
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function deletePropertyAction(id: number) {
+  await db
+    .delete(properties)
+    .where(eq(properties.id, id));
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function deletePropertiesBulkAction(ids: number[]) {
+  if (!ids || ids.length === 0) return { success: true };
+
+  await db
+    .delete(properties)
+    .where(inArray(properties.id, ids));
+
+  revalidatePath("/");
+  return { success: true };
+}
+
 export async function togglePetStepStatusAction(id: number, currentStatus: string) {
   const newStatus = currentStatus === "completed" ? "pending" : "completed";
   const completedDate = newStatus === "completed" ? new Date().toISOString().split("T")[0] : null;

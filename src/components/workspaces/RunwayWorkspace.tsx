@@ -12,6 +12,10 @@ import {
   DEFAULT_EUR_PLN_RATE,
 } from "@/lib/calculators/currency_converter";
 import {
+  calculateWarsawRentalYield,
+  DEFAULT_RYCZALT_TAX_RATE,
+} from "@/lib/calculators/warsaw_rental_yield";
+import {
   CreditCard,
   Plus,
   TrendingUp,
@@ -24,6 +28,8 @@ import {
   Calculator,
   ShieldCheck,
   Building,
+  Building2,
+  Sparkles,
 } from "lucide-react";
 
 interface RunwayWorkspaceProps {
@@ -36,11 +42,17 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   // Dual Currency Simulator State
-  const [exchangeRate, setExchangeRate] = useState<number>(4.30);
+  const [exchangeRate, setExchangeRate] = useState<number>(DEFAULT_EUR_PLN_RATE);
   const [showPlnValues, setShowPlnValues] = useState<boolean>(true);
   const [grossPlnInvoice, setGrossPlnInvoice] = useState<number>(25000);
   const [ryczaltRate, setRyczaltRate] = useState<number>(0.12);
   const [valenciaBurnEur, setValenciaBurnEur] = useState<number>(2350);
+
+  // Warsaw Rental Passive Inflow State
+  const [warsawGrossRentPln, setWarsawGrossRentPln] = useState<number>(3000);
+  const [warsawCzynszPln, setWarsawCzynszPln] = useState<number>(800);
+  const [warsawTaxRate, setWarsawTaxRate] = useState<number>(DEFAULT_RYCZALT_TAX_RATE);
+  const [includeWarsawYield, setIncludeWarsawYield] = useState<boolean>(true);
 
   const b2bResult = calculatePolishB2BNetEarnings({
     grossMonthlyPln: grossPlnInvoice,
@@ -49,6 +61,17 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
     healthContributionPln: 700,
     exchangeRate,
   });
+
+  const warsawYieldResult = calculateWarsawRentalYield({
+    grossRentPln: warsawGrossRentPln,
+    czynszAdminFeePln: warsawCzynszPln,
+    ryczaltTaxRate: warsawTaxRate,
+    maintenanceReservePln: 0,
+    exchangeRate,
+  });
+
+  const activeWarsawYieldEur = includeWarsawYield ? warsawYieldResult.netMonthlySurplusEur : 0;
+  const combinedNetMonthlyIncomeEur = Math.round((b2bResult.netMonthlyEur + activeWarsawYieldEur) * 100) / 100;
 
   const filteredExpenses = expenses.filter((e) => {
     if (selectedPartner === "all") return true;
@@ -111,7 +134,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
 
   const runwayCalculation = calculateDualCurrencyRunway({
     totalRunwayEur: targetBudget,
-    netMonthlyIncomeEur: b2bResult.netMonthlyEur,
+    netMonthlyIncomeEur: combinedNetMonthlyIncomeEur,
     valenciaMonthlyBurnEur: valenciaBurnEur,
     exchangeRate,
   });
@@ -136,7 +159,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Track capital runway, Polish B2B gross/net conversions, and Spanish living cashflow.
+            Track capital runway, Polish B2B gross/net conversions, Warsaw rental passive yield, and Spanish living cashflow.
           </p>
         </div>
 
@@ -164,7 +187,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
           <div className="flex items-center gap-2">
             <Calculator className="w-4 h-4 text-indigo-400" />
             <h3 className="text-xs font-bold text-white uppercase tracking-wider">
-              🇵🇱 ➔ 🇪🇸 Polish B2B Income & Spanish Living Cashflow Simulator
+              🇵🇱 ➔ 🇪🇸 Polish B2B + Warsaw Rental Yield & Spanish Living Cashflow Simulator
             </h3>
           </div>
           <div className="flex items-center gap-2 text-xs">
@@ -183,8 +206,8 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          {/* Input 1: Gross PLN Invoice */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+          {/* Box 1: B2B Invoicing */}
           <div className="space-y-1 bg-slate-950/60 p-3 rounded-lg border border-slate-800">
             <label className="text-slate-300 font-semibold block">
               Polish Monthly B2B Invoice (Gross PLN)
@@ -208,28 +231,75 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                 <option value={0.19}>19% Linear Tax</option>
               </select>
             </div>
+            <div className="text-[10px] text-sky-400 font-mono mt-1 pt-1 border-t border-slate-800">
+              Net B2B: {b2bResult.netMonthlyPln.toLocaleString()} PLN (≈ €{b2bResult.netMonthlyEur.toFixed(2)})
+            </div>
           </div>
 
-          {/* Result 1: Polish Net Earnings */}
+          {/* Box 2: Warsaw Apartment Passive Yield */}
+          <div className="space-y-1 bg-slate-950/60 p-3 rounded-lg border border-emerald-950/80">
+            <div className="flex items-center justify-between">
+              <label className="text-slate-300 font-semibold flex items-center gap-1">
+                <Building2 className="w-3.5 h-3.5 text-emerald-400" />
+                Warsaw Net Yield
+              </label>
+              <label className="flex items-center gap-1 cursor-pointer text-[10px] text-emerald-400">
+                <input
+                  type="checkbox"
+                  checked={includeWarsawYield}
+                  onChange={(e) => setIncludeWarsawYield(e.target.checked)}
+                  className="accent-emerald-500 rounded"
+                />
+                Include
+              </label>
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              <input
+                type="number"
+                step="100"
+                value={warsawGrossRentPln}
+                onChange={(e) => setWarsawGrossRentPln(Number(e.target.value) || 0)}
+                placeholder="Gross PLN"
+                className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white font-mono text-xs font-bold"
+              />
+              <input
+                type="number"
+                step="50"
+                value={warsawCzynszPln}
+                onChange={(e) => setWarsawCzynszPln(Number(e.target.value) || 0)}
+                placeholder="Czynsz PLN"
+                className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white font-mono text-xs font-bold"
+              />
+            </div>
+            <div className="flex justify-between items-center text-[10px] text-slate-400">
+              <span>Gross: {warsawGrossRentPln}</span>
+              <span>Czynsz: -{warsawCzynszPln}</span>
+            </div>
+            <div className="text-[10px] text-emerald-400 font-mono mt-1 pt-1 border-t border-slate-800">
+              Surplus: +{warsawYieldResult.netMonthlySurplusPln.toLocaleString()} PLN (≈ +€{warsawYieldResult.netMonthlySurplusEur.toFixed(2)}/mo)
+            </div>
+          </div>
+
+          {/* Box 3: Combined Monthly Take-Home */}
           <div className="space-y-1 bg-slate-950/60 p-3 rounded-lg border border-slate-800">
             <div className="text-[10px] text-slate-400 uppercase font-semibold">
-              Net Polish Take-Home (Post-ZUS & Tax)
+              Combined Household Inflow
             </div>
             <div className="text-lg font-extrabold text-sky-400 font-mono">
-              {b2bResult.netMonthlyPln.toLocaleString()} PLN <span className="text-xs text-slate-400">/ mo</span>
+              €{combinedNetMonthlyIncomeEur.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span className="text-xs text-slate-400">/ mo</span>
             </div>
-            <div className="text-sm font-bold text-emerald-400 font-mono">
-              ≈ €{b2bResult.netMonthlyEur.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} / mo
+            <div className="text-xs font-bold text-emerald-400 font-mono">
+              ≈ {convertEurToPln(combinedNetMonthlyIncomeEur, exchangeRate).toLocaleString()} PLN / mo
             </div>
             <div className="text-[10px] text-slate-400 mt-0.5">
-              ZUS Social (1.6k) + NFZ (700) + Tax ({b2bResult.incomeTaxPln} PLN)
+              B2B (€{b2bResult.netMonthlyEur.toFixed(0)}) + Yield ({includeWarsawYield ? `+€${warsawYieldResult.netMonthlySurplusEur.toFixed(0)}` : "€0"})
             </div>
           </div>
 
-          {/* Result 2: Valencia Living Cashflow */}
+          {/* Box 4: Valencia Living Cashflow & Surplus */}
           <div className="space-y-1 bg-slate-950/60 p-3 rounded-lg border border-slate-800">
             <div className="text-[10px] text-slate-400 uppercase font-semibold">
-              Valencia Monthly Cashflow & Savings
+              Valencia Monthly Surplus
             </div>
             <div className="text-lg font-extrabold text-emerald-400 font-mono">
               +€{runwayCalculation.monthlySavingsEur.toLocaleString()} <span className="text-xs text-slate-400">/ mo</span>
@@ -238,7 +308,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
               ≈ +{runwayCalculation.monthlySavingsPln.toLocaleString()} PLN / mo
             </div>
             <div className="text-[10px] text-slate-400 mt-0.5">
-              Assuming €{valenciaBurnEur}/mo total Spain living costs
+              After €{valenciaBurnEur}/mo estimated Spain burn
             </div>
           </div>
         </div>
@@ -248,7 +318,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
             <span className="text-slate-200">
-              For a <strong>€1,200/mo Valencia rental</strong> (35% DTI max), minimum required Polish B2B gross is <strong>~{Math.round(reverseDtiResult.estimatedRequiredGrossPln).toLocaleString()} PLN/mo</strong> (€{reverseDtiResult.minRequiredNetEur.toLocaleString()}/mo net).
+              For a <strong>€1,200/mo Valencia rental</strong> (35% DTI max), total household disposable is <strong>€{combinedNetMonthlyIncomeEur.toLocaleString()}/mo</strong>, leaving a safety solvency margin of <strong>+€{(combinedNetMonthlyIncomeEur * 0.35 - 1200).toFixed(2)}/mo</strong> under Spanish Seguro de Impago.
             </span>
           </div>
           <span className="bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap self-start sm:self-auto">

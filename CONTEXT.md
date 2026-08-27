@@ -80,3 +80,11 @@ _Avoid_: Warsaw rent, passive income
 The net out-of-pocket housing cost in Valencia after deducting the Warsaw Net Rental Yield from the Spanish monthly rent.
 _Avoid_: True rent, adjusted price
 
+**Household Net Income Model**:
+The aggregate verifiable monthly earnings combining Patryk's and Marlena's independent remote/B2B net earnings (selectable in EUR or PLN), minus existing debts, plus the Warsaw Net Rental Yield, used for Spanish *Seguro de Impago* solvency underwriting.
+_Avoid_: Total salary, joint pay
+
+**Valencia District Geospatial Zone**:
+Geocoded district polygon boundaries and centroid metadata (Ruzafa, Benimaclet, El Botànic, El Carmen, El Cabanyal) displaying safety ratings, average rental/purchase prices per m², and live candidate property pins on an interactive Leaflet/OSM map canvas.
+_Avoid_: Map bubble, neighborhood tag
+

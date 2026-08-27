@@ -18,6 +18,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 - **Database**: SQLite database stored at `data/properties.db`, managed via LibSQL + Drizzle ORM (`src/db/schema.ts`, `src/db/index.ts`).
 - **Domain Calculations**: Keep financial and legal formulas strictly isolated inside `src/lib/calculators/`:
   - `valencia_rental_costs.ts`: Spanish LAU & Ley 12/2023 rules (1m fianza + max 2m garantía adicional cap, 0€ tenant agency fees, 30-35% DTI seguro de impago solvency formulas, move-in capital runway).
+  - `warsaw_rental_yield.ts`: Polish *najem prywatny* 8.5%/12.5% Ryczałt tax, Warsaw Net Rental Yield (PLN ➔ EUR), Effective Spanish Rent offset, multi-partner income aggregation, and live *Seguro de Impago* solvency scoring.
   - `valencia_purchase_costs.ts`: Purchase taxes (10% ITP, IVA+AJD), notary, registry, gestoría, mortgage amortization formulas.
   - `driving_transit_costs.ts`: Route A 2,650 km fuel model, motorway tolls (PL A2, FR A36/A9, ES AP-7 €0), transit hotels, and DGT Modelo 06 100% tax exemption rules.
   - `warsaw_inventory.ts`: Retained Warsaw apartment fixtures/furniture grouping, condition categorization, and official Polish tenant handover protocol (*Protokół zdawczo-odbiorczy*) generator.

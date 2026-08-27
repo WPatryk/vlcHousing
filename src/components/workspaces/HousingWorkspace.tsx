@@ -2,10 +2,28 @@
 
 import React, { useState, useTransition } from "react";
 import { Property } from "@/db/schema";
-import { checkTenantSolvency, calculateRentalCosts } from "@/lib/calculators/valencia_rental_costs";
+import { calculateRentalCosts } from "@/lib/calculators/valencia_rental_costs";
+import {
+  calculateWarsawRentalYield,
+  calculateEffectiveSpanishRent,
+  calculateCombinedSolvencyWithRentalIncome,
+  calculateHouseholdIncome,
+  DEFAULT_RYCZALT_TAX_RATE,
+  DEFAULT_EXCHANGE_RATE,
+} from "@/lib/calculators/warsaw_rental_yield";
 import { parseListingUrl, generateBookmarkletSnippet } from "@/lib/parsers/listing_url_parser";
+import {
+  VALENCIA_NEIGHBORHOODS,
+  isPropertyInNeighborhood,
+} from "@/lib/maps/route_map_data";
 import { ValenciaNeighborhoodMap } from "@/components/maps/ValenciaNeighborhoodMap";
-import { addPropertyAction, updatePropertyStatusAction } from "@/app/actions";
+import {
+  addPropertyAction,
+  updatePropertyStatusAction,
+  updatePropertyAction,
+  deletePropertyAction,
+  deletePropertiesBulkAction,
+} from "@/app/actions";
 import {
   Home,
   Plus,
@@ -22,6 +40,15 @@ import {
   Bookmark,
   Copy,
   Check,
+  Building2,
+  Coins,
+  ArrowDownRight,
+  TrendingUp,
+  ArrowRightLeft,
+  Pencil,
+  Trash2,
+  CheckSquare,
+  Square,
 } from "lucide-react";
 
 interface HousingWorkspaceProps {
@@ -32,8 +59,14 @@ interface HousingWorkspaceProps {
 export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspaceProps) {
   const [isPending, startTransition] = useTransition();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editingProperty, setEditingProperty] = useState<Property | null>(null);
+  const [selectedPropertyIds, setSelectedPropertyIds] = useState<number[]>([]);
   const [isBookmarkletModalOpen, setIsBookmarkletModalOpen] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
+
+  // Currency Display Mode: "dual" (EUR + PLN), "eur" (EUR only), "pln" (PLN primary)
+  const [currencyMode, setCurrencyMode] = useState<"dual" | "eur" | "pln">("dual");
 
   // Fast Ingestion State
   const [fastUrlInput, setFastUrlInput] = useState("");
@@ -48,14 +81,58 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
   // Neighborhood Map Filter
   const [selectedNeighborhoodFilter, setSelectedNeighborhoodFilter] = useState<string | null>(null);
 
-  // Solvency Simulator State
-  const [simIncome, setSimIncome] = useState<number>(4200);
-  const [simDebts, setSimDebts] = useState<number>(0);
+  // Warsaw Rental Yield State (Polish najem prywatny)
+  const [warsawGrossPln, setWarsawGrossPln] = useState<number>(3000);
+  const [warsawCzynszPln, setWarsawCzynszPln] = useState<number>(800);
+  const [warsawTaxRate, setWarsawTaxRate] = useState<number>(DEFAULT_RYCZALT_TAX_RATE);
+  const [warsawReservePln, setWarsawReservePln] = useState<number>(0);
+  const [exchangeRate, setExchangeRate] = useState<number>(DEFAULT_EXCHANGE_RATE);
+  const [includeWarsawInSolvency, setIncludeWarsawInSolvency] = useState<boolean>(true);
 
-  const solvencyResult = checkTenantSolvency({
-    monthlyRent: 1200,
-    netMonthlyIncome: simIncome,
-    existingMonthlyDebts: simDebts,
+  // Solvency Simulator State (Multi-Partner Incomes & Debts)
+  const [patrykIncome, setPatrykIncome] = useState<number>(2500);
+  const [patrykCurrency, setPatrykCurrency] = useState<"EUR" | "PLN">("EUR");
+  const [marlenaIncome, setMarlenaIncome] = useState<number>(1700);
+  const [marlenaCurrency, setMarlenaCurrency] = useState<"EUR" | "PLN">("EUR");
+  const [simDebts, setSimDebts] = useState<number>(0);
+  const [debtsCurrency, setDebtsCurrency] = useState<"EUR" | "PLN">("EUR");
+
+  // Calculate live Warsaw Net Rental Yield
+  const warsawYieldResult = calculateWarsawRentalYield({
+    grossRentPln: warsawGrossPln,
+    czynszAdminFeePln: warsawCzynszPln,
+    ryczaltTaxRate: warsawTaxRate,
+    maintenanceReservePln: warsawReservePln,
+    exchangeRate,
+  });
+
+  // Calculate aggregated household income across Patryk & Marlena
+  const householdIncomeResult = calculateHouseholdIncome({
+    patrykIncome,
+    patrykCurrency,
+    marlenaIncome,
+    marlenaCurrency,
+    debtsAmount: simDebts,
+    debtsCurrency,
+    exchangeRate,
+  });
+
+  // Calculate Combined Solvency for benchmark €1,200/mo rental
+  const solvencyResult = calculateCombinedSolvencyWithRentalIncome({
+    monthlyRentEur: 1200,
+    baseNetIncomeEur: householdIncomeResult.totalHouseholdIncomeEur,
+    warsawRentalYieldEur: warsawYieldResult.netMonthlySurplusEur,
+    includeWarsawYield: includeWarsawInSolvency,
+    existingMonthlyDebtsEur: householdIncomeResult.debtsEur,
+    dtiThreshold: 0.35,
+  });
+
+  const baselineSolvency = calculateCombinedSolvencyWithRentalIncome({
+    monthlyRentEur: 1200,
+    baseNetIncomeEur: householdIncomeResult.totalHouseholdIncomeEur,
+    warsawRentalYieldEur: warsawYieldResult.netMonthlySurplusEur,
+    includeWarsawYield: false,
+    existingMonthlyDebtsEur: householdIncomeResult.debtsEur,
     dtiThreshold: 0.35,
   });
 
@@ -67,9 +144,19 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
       if (assigned !== target && assigned !== "both") return false;
     }
     if (selectedNeighborhoodFilter) {
-      const pNeigh = (p.neighborhood || "").toLowerCase();
-      const filterKey = selectedNeighborhoodFilter.toLowerCase();
-      if (!pNeigh.includes(filterKey) && !filterKey.includes(pNeigh)) return false;
+      const targetNeighborhood = VALENCIA_NEIGHBORHOODS.find(
+        (n) =>
+          n.name.toLowerCase() === selectedNeighborhoodFilter.toLowerCase() ||
+          (n.shortName && n.shortName.toLowerCase() === selectedNeighborhoodFilter.toLowerCase()) ||
+          n.id === selectedNeighborhoodFilter.toLowerCase()
+      );
+      if (targetNeighborhood) {
+        if (!isPropertyInNeighborhood(p.neighborhood, targetNeighborhood)) return false;
+      } else {
+        const pNeigh = (p.neighborhood || "").toLowerCase();
+        const filterKey = selectedNeighborhoodFilter.toLowerCase();
+        if (!pNeigh.includes(filterKey) && !filterKey.includes(pNeigh)) return false;
+      }
     }
     return true;
   });
@@ -78,6 +165,46 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
     startTransition(async () => {
       await updatePropertyStatusAction(id, newStatus);
     });
+  };
+
+  const handleToggleSelectAll = () => {
+    if (selectedPropertyIds.length === filteredProperties.length && filteredProperties.length > 0) {
+      setSelectedPropertyIds([]);
+    } else {
+      setSelectedPropertyIds(filteredProperties.map((p) => p.id));
+    }
+  };
+
+  const handleToggleSelect = (id: number) => {
+    setSelectedPropertyIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleDeleteProperty = (id: number) => {
+    if (window.confirm("Are you sure you want to delete this property listing?")) {
+      startTransition(async () => {
+        await deletePropertyAction(id);
+        setSelectedPropertyIds((prev) => prev.filter((item) => item !== id));
+      });
+    }
+  };
+
+  const handleDeleteBulk = () => {
+    if (
+      selectedPropertyIds.length > 0 &&
+      window.confirm(`Are you sure you want to delete ${selectedPropertyIds.length} selected properties?`)
+    ) {
+      startTransition(async () => {
+        await deletePropertiesBulkAction(selectedPropertyIds);
+        setSelectedPropertyIds([]);
+      });
+    }
+  };
+
+  const handleOpenEditModal = (prop: Property) => {
+    setEditingProperty(prop);
+    setIsEditModalOpen(true);
   };
 
   const handleFastIngest = (urlToParse?: string) => {
@@ -146,12 +273,47 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+          {/* Currency Mode Selector */}
+          <div className="flex items-center bg-slate-900 border border-slate-700 rounded-lg p-0.5 text-xs">
+            <button
+              onClick={() => setCurrencyMode("dual")}
+              className={`px-2.5 py-1.5 rounded text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1 ${
+                currencyMode === "dual"
+                  ? "bg-indigo-600 text-white shadow-sm"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              <ArrowRightLeft className="w-3 h-3 text-sky-400" />
+              EUR+PLN
+            </button>
+            <button
+              onClick={() => setCurrencyMode("eur")}
+              className={`px-2.5 py-1.5 rounded text-[11px] font-semibold transition-all cursor-pointer ${
+                currencyMode === "eur"
+                  ? "bg-indigo-600 text-white shadow-sm"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              EUR €
+            </button>
+            <button
+              onClick={() => setCurrencyMode("pln")}
+              className={`px-2.5 py-1.5 rounded text-[11px] font-semibold transition-all cursor-pointer ${
+                currencyMode === "pln"
+                  ? "bg-indigo-600 text-white shadow-sm"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              PLN zł
+            </button>
+          </div>
+
           <button
             onClick={() => setIsBookmarkletModalOpen(true)}
-            className="bg-slate-900 hover:bg-slate-750 text-slate-300 border border-slate-700 text-xs font-semibold px-3 py-2.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer"
+            className="bg-slate-900 hover:bg-slate-750 text-slate-300 border border-slate-700 text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer"
           >
-            <Bookmark className="w-4 h-4 text-amber-400" /> 1-Click Bookmarklet
+            <Bookmark className="w-4 h-4 text-amber-400" /> Bookmarklet
           </button>
 
           <button
@@ -159,9 +321,9 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
               setPrefilledData({});
               setIsAddModalOpen(true);
             }}
-            className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2.5 rounded-lg flex items-center gap-1.5 shadow-md transition-all self-start sm:self-auto cursor-pointer"
+            className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-1.5 shadow-md transition-all self-start sm:self-auto cursor-pointer"
           >
-            <Plus className="w-4 h-4" /> Add Rental Listing
+            <Plus className="w-4 h-4" /> Add Listing
           </button>
         </div>
       </div>
@@ -196,51 +358,289 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
         onSelectNeighborhood={(name) => setSelectedNeighborhoodFilter(name)}
       />
 
-      {/* Solvency Simulator HUD */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-indigo-800/50 rounded-xl p-5 shadow-lg">
-        <div className="flex items-center gap-2 mb-3">
-          <Calculator className="w-4 h-4 text-indigo-400" />
-          <h3 className="text-xs font-bold text-white uppercase tracking-wider">
-            Live Seguro de Impago Solvency Simulator (35% DTI Underwriting Model)
-          </h3>
+      {/* Warsaw Rental Yield & Spain Offset HUD Card */}
+      <div className="bg-gradient-to-r from-slate-900 via-emerald-950/30 to-slate-900 border border-emerald-800/50 rounded-xl p-5 shadow-xl space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-emerald-900/40 pb-3">
+          <div className="flex items-center gap-2">
+            <Building2 className="w-5 h-5 text-emerald-400" />
+            <div>
+              <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                Warsaw Apartment Passive Net Rental Yield & Spain Offset
+                <span className="bg-emerald-950 text-emerald-300 border border-emerald-700/60 text-[10px] font-bold px-2 py-0.5 rounded-full normal-case">
+                  🇵🇱 Polish najem prywatny (8.5% Ryczałt)
+                </span>
+              </h3>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 text-xs">
+            <span className="text-slate-400 font-medium">FX Rate:</span>
+            <div className="flex items-center gap-1 bg-slate-950 border border-slate-700 px-2 py-0.5 rounded font-mono text-emerald-400 font-bold">
+              1 EUR =
+              <input
+                type="number"
+                step="0.01"
+                value={exchangeRate}
+                onChange={(e) => setExchangeRate(Number(e.target.value) || DEFAULT_EXCHANGE_RATE)}
+                className="w-12 bg-transparent text-emerald-400 text-xs font-mono font-bold focus:outline-none text-right"
+              />
+              PLN
+            </div>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-          <div className="space-y-1">
-            <label className="text-[11px] font-semibold text-slate-300">
-              Household Net Monthly Income (€)
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+          {/* Input 1: Warsaw Gross Rent */}
+          <div className="space-y-1 bg-slate-950/60 p-3 rounded-lg border border-slate-800">
+            <label className="text-slate-300 font-semibold block">
+              Warsaw Gross Monthly Rent (PLN)
             </label>
             <input
               type="number"
-              value={simIncome}
-              onChange={(e) => setSimIncome(Number(e.target.value) || 0)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white font-mono"
+              step="100"
+              value={warsawGrossPln}
+              onChange={(e) => setWarsawGrossPln(Number(e.target.value) || 0)}
+              className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white font-mono text-sm font-bold"
             />
-          </div>
-
-          <div className="space-y-1">
-            <label className="text-[11px] font-semibold text-slate-300">
-              Existing Monthly Debts (€)
-            </label>
-            <input
-              type="number"
-              value={simDebts}
-              onChange={(e) => setSimDebts(Number(e.target.value) || 0)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white font-mono"
-            />
-          </div>
-
-          <div className="bg-slate-900/80 border border-indigo-700/40 rounded-lg p-3 text-xs">
-            <div className="flex justify-between items-center text-slate-300">
-              <span>Max Allowed Monthly Rent:</span>
-              <strong className="text-emerald-400 font-mono text-sm">
-                €{solvencyResult.maxAllowedRent}/mo
-              </strong>
+            <div className="text-[10px] text-slate-400 mt-1">
+              Gross tenant monthly payment
             </div>
-            <div className="flex justify-between items-center text-slate-400 text-[11px] mt-1">
-              <span>Solvency Underwriting Ratio:</span>
-              <span className="text-indigo-300 font-semibold">
-                35% Max DTI
+          </div>
+
+          {/* Input 2: Czynsz & Maintenance */}
+          <div className="space-y-1 bg-slate-950/60 p-3 rounded-lg border border-slate-800">
+            <label className="text-slate-300 font-semibold block">
+              Admin Czynsz & Reserve (PLN)
+            </label>
+            <div className="grid grid-cols-2 gap-1.5">
+              <input
+                type="number"
+                step="50"
+                value={warsawCzynszPln}
+                onChange={(e) => setWarsawCzynszPln(Number(e.target.value) || 0)}
+                placeholder="Czynsz (800)"
+                className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white font-mono text-xs font-bold"
+              />
+              <input
+                type="number"
+                step="50"
+                value={warsawReservePln}
+                onChange={(e) => setWarsawReservePln(Number(e.target.value) || 0)}
+                placeholder="Reserve (0)"
+                className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white font-mono text-xs font-bold"
+              />
+            </div>
+            <div className="flex justify-between items-center text-[10px] text-slate-400 mt-1">
+              <span>Czynsz: {warsawCzynszPln} PLN</span>
+              <span>Reserve: {warsawReservePln} PLN</span>
+            </div>
+          </div>
+
+          {/* Input 3: Polish Tax Rate */}
+          <div className="space-y-1 bg-slate-950/60 p-3 rounded-lg border border-slate-800">
+            <label className="text-slate-300 font-semibold block">
+              Polish Rental Tax (Ryczałt)
+            </label>
+            <select
+              value={warsawTaxRate}
+              onChange={(e) => setWarsawTaxRate(Number(e.target.value))}
+              className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white font-semibold text-xs"
+            >
+              <option value={0.085}>8.5% Ryczałt (Up to 100k PLN/yr)</option>
+              <option value={0.125}>12.5% Ryczałt (Over 100k PLN/yr)</option>
+              <option value={0.0}>0.0% Exempt / Offset</option>
+            </select>
+            <div className="text-[10px] text-slate-400 mt-1">
+              Tax due: <strong className="text-red-400 font-mono">-{warsawYieldResult.taxPln} PLN/mo</strong>
+            </div>
+          </div>
+
+          {/* Result: Converted Net Monthly Surplus */}
+          <div className="space-y-1 bg-slate-950/60 p-3 rounded-lg border border-emerald-900/40">
+            <div className="text-[10px] text-emerald-400 uppercase font-semibold flex items-center justify-between">
+              <span>Net Inflow to Spain</span>
+              <span className="text-[10px] text-slate-400">Monthly</span>
+            </div>
+            <div className="text-xl font-extrabold text-emerald-400 font-mono">
+              +€{warsawYieldResult.netMonthlySurplusEur.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              <span className="text-xs text-slate-400 font-normal"> / mo</span>
+            </div>
+            <div className="text-xs font-bold text-sky-400 font-mono">
+              +{warsawYieldResult.netMonthlySurplusPln.toLocaleString()} PLN / mo
+            </div>
+            <div className="text-[10px] text-slate-400 mt-0.5">
+              Annual: +€{warsawYieldResult.annualNetSurplusEur.toLocaleString()} (+{warsawYieldResult.annualNetSurplusPln.toLocaleString()} PLN/yr)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Solvency Simulator HUD */}
+      <div className="bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-indigo-800/50 rounded-xl p-5 shadow-lg space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-indigo-900/50 pb-3">
+          <div className="flex items-center gap-2">
+            <Calculator className="w-4 h-4 text-indigo-400" />
+            <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+              Live Seguro de Impago Solvency Simulator (35% DTI Underwriting Model)
+            </h3>
+          </div>
+
+          <label className="flex items-center gap-2 cursor-pointer bg-slate-950 border border-indigo-700/60 px-3 py-1.5 rounded-lg text-xs hover:border-indigo-500 transition-colors">
+            <input
+              type="checkbox"
+              checked={includeWarsawInSolvency}
+              onChange={(e) => setIncludeWarsawInSolvency(e.target.checked)}
+              className="accent-indigo-500 rounded cursor-pointer"
+            />
+            <span className="text-indigo-200 font-semibold">
+              Include Warsaw Net Yield (+€{warsawYieldResult.netMonthlySurplusEur.toFixed(0)}/mo)
+            </span>
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 items-start">
+          {/* Patryk's Net Income */}
+          <div className="space-y-1.5 bg-slate-950/70 p-3 rounded-lg border border-slate-800">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-bold text-sky-300 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-sky-400"></span> Patryk's Net Monthly
+              </label>
+              <span className="text-[10px] text-slate-400">B2B / Remote</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="number"
+                value={patrykIncome}
+                onChange={(e) => setPatrykIncome(Number(e.target.value) || 0)}
+                className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-sm text-white font-mono"
+              />
+              <select
+                value={patrykCurrency}
+                onChange={(e) => setPatrykCurrency(e.target.value as "EUR" | "PLN")}
+                className="bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-sky-400 font-bold font-mono cursor-pointer"
+              >
+                <option value="EUR">EUR (€)</option>
+                <option value="PLN">PLN (zł)</option>
+              </select>
+            </div>
+            <div className="text-[10px] text-slate-400 font-mono">
+              {patrykCurrency === "EUR" ? (
+                <span>≈ {Math.round(householdIncomeResult.patrykIncomePln).toLocaleString()} PLN/mo</span>
+              ) : (
+                <span>≈ €{householdIncomeResult.patrykIncomeEur.toFixed(2)}/mo</span>
+              )}
+            </div>
+          </div>
+
+          {/* Marlena's Net Income */}
+          <div className="space-y-1.5 bg-slate-950/70 p-3 rounded-lg border border-slate-800">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-bold text-pink-300 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-pink-400"></span> Marlena's Net Monthly
+              </label>
+              <span className="text-[10px] text-slate-400">B2B / Remote</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="number"
+                value={marlenaIncome}
+                onChange={(e) => setMarlenaIncome(Number(e.target.value) || 0)}
+                className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-sm text-white font-mono"
+              />
+              <select
+                value={marlenaCurrency}
+                onChange={(e) => setMarlenaCurrency(e.target.value as "EUR" | "PLN")}
+                className="bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-pink-400 font-bold font-mono cursor-pointer"
+              >
+                <option value="EUR">EUR (€)</option>
+                <option value="PLN">PLN (zł)</option>
+              </select>
+            </div>
+            <div className="text-[10px] text-slate-400 font-mono">
+              {marlenaCurrency === "EUR" ? (
+                <span>≈ {Math.round(householdIncomeResult.marlenaIncomePln).toLocaleString()} PLN/mo</span>
+              ) : (
+                <span>≈ €{householdIncomeResult.marlenaIncomeEur.toFixed(2)}/mo</span>
+              )}
+            </div>
+          </div>
+
+          {/* Existing Debts */}
+          <div className="space-y-1.5 bg-slate-950/70 p-3 rounded-lg border border-slate-800">
+            <div className="flex items-center justify-between">
+              <label className="text-[11px] font-bold text-slate-300">
+                Existing Debts
+              </label>
+              <span className="text-[10px] text-slate-400">Monthly</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="number"
+                value={simDebts}
+                onChange={(e) => setSimDebts(Number(e.target.value) || 0)}
+                className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-sm text-white font-mono"
+              />
+              <select
+                value={debtsCurrency}
+                onChange={(e) => setDebtsCurrency(e.target.value as "EUR" | "PLN")}
+                className="bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-300 font-bold font-mono cursor-pointer"
+              >
+                <option value="EUR">EUR (€)</option>
+                <option value="PLN">PLN (zł)</option>
+              </select>
+            </div>
+            <div className="text-[10px] text-slate-400 font-mono">
+              {debtsCurrency === "EUR" ? (
+                <span>≈ {Math.round(householdIncomeResult.debtsPln).toLocaleString()} PLN/mo</span>
+              ) : (
+                <span>≈ €{householdIncomeResult.debtsEur.toFixed(2)}/mo</span>
+              )}
+            </div>
+          </div>
+
+          {/* Combined Underwriting & Solvency HUD */}
+          <div className="bg-slate-900/90 border border-indigo-700/50 rounded-lg p-3 text-xs space-y-2">
+            <div className="border-b border-slate-800 pb-1.5">
+              <div className="text-[10px] text-slate-400 uppercase font-semibold">Total Household Net Base:</div>
+              <div className="text-sm font-extrabold text-white font-mono flex items-center justify-between mt-0.5">
+                <span>€{householdIncomeResult.totalHouseholdIncomeEur.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                <span className="text-xs text-slate-400 font-normal">≈ {Math.round(householdIncomeResult.totalHouseholdIncomePln).toLocaleString()} PLN</span>
+              </div>
+              {includeWarsawInSolvency && (
+                <div className="text-[10px] text-emerald-400 font-mono mt-0.5">
+                  +€{warsawYieldResult.netMonthlySurplusEur.toFixed(2)} Warsaw yield = <strong className="text-emerald-300">€{(householdIncomeResult.totalHouseholdIncomeEur + warsawYieldResult.netMonthlySurplusEur).toFixed(2)}/mo</strong>
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-between items-center text-slate-300">
+              <span className="text-[11px] font-semibold">Max Allowed Rent:</span>
+              <div className="text-right">
+                <strong className="text-emerald-400 font-mono text-sm">
+                  €{solvencyResult.maxAllowedRentEur.toLocaleString()}/mo
+                </strong>
+                <div className="text-[10px] text-slate-400 font-mono">
+                  ≈ {Math.round(solvencyResult.maxAllowedRentEur * exchangeRate).toLocaleString()} PLN
+                </div>
+              </div>
+            </div>
+
+            {includeWarsawInSolvency && (
+              <div className="flex justify-between items-center text-[10px] text-slate-400 pt-0.5 border-t border-slate-800">
+                <span>Warsaw Rent Boost:</span>
+                <span className="text-emerald-400 font-bold font-mono">
+                  +€{(solvencyResult.maxAllowedRentEur - baselineSolvency.maxAllowedRentEur).toFixed(2)}/mo
+                  <span className="font-normal text-emerald-400/80 ml-1">
+                    (≈ +{Math.round((solvencyResult.maxAllowedRentEur - baselineSolvency.maxAllowedRentEur) * exchangeRate).toLocaleString()} PLN)
+                  </span>
+                </span>
+              </div>
+            )}
+
+            <div className="flex justify-between items-center text-slate-400 text-[10px] pt-0.5 border-t border-slate-800">
+              <span>Benchmark (€1,200):</span>
+              <span className="text-indigo-300 font-bold font-mono">
+                {solvencyResult.dtiPercentage}% DTI ({solvencyResult.riskRating})
               </span>
             </div>
           </div>
@@ -249,56 +649,128 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
 
       {/* Property Listings Table */}
       <div className="bg-slate-800/90 border border-slate-700/80 rounded-xl p-5 shadow-lg space-y-3">
-        <div className="flex justify-between items-center">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2">
-            <Home className="w-4 h-4 text-indigo-400" />
-            Valencia Candidate Properties ({filteredProperties.length})
-          </h3>
-          {selectedNeighborhoodFilter && (
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-400">
-                Filtered by: <strong className="text-indigo-300">{selectedNeighborhoodFilter}</strong>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <Home className="w-4 h-4 text-indigo-400" />
+              Valencia Candidate Properties ({filteredProperties.length})
+            </h3>
+            {selectedPropertyIds.length > 0 && (
+              <span className="bg-indigo-950 text-indigo-300 border border-indigo-700/60 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                {selectedPropertyIds.length} selected
               </span>
-              <button
-                onClick={() => setSelectedNeighborhoodFilter(null)}
-                className="text-[11px] text-slate-400 hover:text-white underline cursor-pointer"
-              >
-                Clear Filter
-              </button>
-            </div>
-          )}
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            {selectedPropertyIds.length > 0 && (
+              <div className="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-lg p-1">
+                <button
+                  onClick={handleDeleteBulk}
+                  disabled={isPending}
+                  className="bg-red-900/60 hover:bg-red-800 text-red-200 border border-red-700/60 text-xs font-semibold px-2.5 py-1 rounded flex items-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5 text-red-300" />
+                  Delete Selected ({selectedPropertyIds.length})
+                </button>
+                <button
+                  onClick={() => setSelectedPropertyIds([])}
+                  className="text-slate-400 hover:text-slate-200 text-xs px-2 py-1 cursor-pointer"
+                >
+                  Clear Selection
+                </button>
+              </div>
+            )}
+
+            {selectedNeighborhoodFilter && (
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-slate-400">
+                  Filtered by: <strong className="text-indigo-300">{selectedNeighborhoodFilter}</strong>
+                </span>
+                <button
+                  onClick={() => setSelectedNeighborhoodFilter(null)}
+                  className="text-[11px] text-slate-400 hover:text-white underline cursor-pointer"
+                >
+                  Clear Filter
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-200">
             <thead className="bg-slate-900/70 text-[11px] text-slate-400 uppercase border-b border-slate-700/80">
               <tr>
+                <th className="py-2.5 px-3 w-8">
+                  <input
+                    type="checkbox"
+                    checked={selectedPropertyIds.length === filteredProperties.length && filteredProperties.length > 0}
+                    onChange={handleToggleSelectAll}
+                    className="accent-indigo-500 rounded cursor-pointer"
+                    title="Select All Properties"
+                  />
+                </th>
                 <th className="py-2.5 px-3">Property Listing</th>
                 <th className="py-2.5 px-3">Neighborhood</th>
-                <th className="py-2.5 px-3">Monthly Rent</th>
+                <th className="py-2.5 px-3">Gross & Effective Rent</th>
                 <th className="py-2.5 px-3">Move-In Deposit Cap</th>
                 <th className="py-2.5 px-3">Solvency (35% DTI)</th>
                 <th className="py-2.5 px-3">Assigned</th>
                 <th className="py-2.5 px-3">Status</th>
+                <th className="py-2.5 px-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-700/50">
               {filteredProperties.map((prop) => {
+                const isSelected = selectedPropertyIds.includes(prop.id);
                 const costs = calculateRentalCosts({
                   monthlyRent: prop.price,
                   contractType: "habitual",
                   requestedGuaranteeMonths: prop.additionalGuaranteeMonths || 0,
                 });
 
-                const solvency = checkTenantSolvency({
-                  monthlyRent: prop.price,
-                  netMonthlyIncome: simIncome,
-                  existingMonthlyDebts: simDebts,
+                const effectiveRent = calculateEffectiveSpanishRent(
+                  prop.price,
+                  warsawYieldResult.netMonthlySurplusEur,
+                  exchangeRate
+                );
+
+                const propSolvency = calculateCombinedSolvencyWithRentalIncome({
+                  monthlyRentEur: prop.price,
+                  baseNetIncomeEur: householdIncomeResult.totalHouseholdIncomeEur,
+                  warsawRentalYieldEur: warsawYieldResult.netMonthlySurplusEur,
+                  includeWarsawYield: includeWarsawInSolvency,
+                  existingMonthlyDebtsEur: householdIncomeResult.debtsEur,
                   dtiThreshold: 0.35,
                 });
 
+                const baselinePropSolvency = calculateCombinedSolvencyWithRentalIncome({
+                  monthlyRentEur: prop.price,
+                  baseNetIncomeEur: householdIncomeResult.totalHouseholdIncomeEur,
+                  warsawRentalYieldEur: warsawYieldResult.netMonthlySurplusEur,
+                  includeWarsawYield: false,
+                  existingMonthlyDebtsEur: householdIncomeResult.debtsEur,
+                  dtiThreshold: 0.35,
+                });
+
+                const passedDueToYield = propSolvency.isSolvent && !baselinePropSolvency.isSolvent;
+
                 return (
-                  <tr key={prop.id} className="hover:bg-slate-700/40 transition-colors">
+                  <tr
+                    key={prop.id}
+                    className={`hover:bg-slate-700/40 transition-colors ${
+                      isSelected ? "bg-indigo-950/20" : ""
+                    }`}
+                  >
+                    <td className="py-3 px-3">
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => handleToggleSelect(prop.id)}
+                        className="accent-indigo-500 rounded cursor-pointer"
+                      />
+                    </td>
                     <td className="py-3 px-3">
                       <div className="font-bold text-white flex items-center gap-1.5">
                         {prop.title}
@@ -317,6 +789,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                         {prop.bedrooms} Bed • {prop.bathrooms} Bath • {prop.usefulSqm || prop.totalSqm || "--"} m²
                         {prop.hasTerrace && " • Terrace"}
                         {prop.hasElevator && " • Elevator"}
+                        {prop.hasAc && " • AC"}
                         {prop.allowsPets && " • 🐾 Pets OK"}
                       </div>
                     </td>
@@ -326,25 +799,82 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                         {prop.neighborhood || "Valencia"}
                       </div>
                     </td>
-                    <td className="py-3 px-3 whitespace-nowrap font-mono font-bold text-white text-sm">
-                      €{prop.price.toLocaleString()}/mo
+                    <td className="py-3 px-3 whitespace-nowrap">
+                      {currencyMode === "pln" ? (
+                        <>
+                          <div className="font-mono font-bold text-white text-sm">
+                            {effectiveRent.spanishRentPln.toLocaleString()} PLN/mo
+                          </div>
+                          <div className="text-[10px] text-slate-400 font-mono">
+                            ≈ €{prop.price.toLocaleString()}/mo
+                          </div>
+                        </>
+                      ) : currencyMode === "dual" ? (
+                        <>
+                          <div className="font-mono font-bold text-white text-sm">
+                            €{prop.price.toLocaleString()}/mo
+                          </div>
+                          <div className="text-[10px] text-slate-400 font-mono">
+                            ≈ {effectiveRent.spanishRentPln.toLocaleString()} PLN/mo
+                          </div>
+                        </>
+                      ) : (
+                        <div className="font-mono font-bold text-white text-sm">
+                          €{prop.price.toLocaleString()}/mo
+                        </div>
+                      )}
+
+                      <div className="mt-1">
+                        {currencyMode === "pln" ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950/90 text-emerald-300 border border-emerald-700/70 font-mono flex-wrap">
+                            <ArrowDownRight className="w-3 h-3 text-emerald-400" />
+                            {effectiveRent.effectiveOutOfPocketRentPln.toLocaleString()} PLN/mo net
+                            <span className="text-emerald-400 font-semibold">(≈ €{effectiveRent.effectiveOutOfPocketRentEur.toFixed(2)})</span>
+                            <span className="text-emerald-400/80 font-normal">(-{effectiveRent.savingsPercentage}%)</span>
+                          </span>
+                        ) : currencyMode === "dual" ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950/90 text-emerald-300 border border-emerald-700/70 font-mono flex-wrap">
+                            <ArrowDownRight className="w-3 h-3 text-emerald-400" />
+                            €{effectiveRent.effectiveOutOfPocketRentEur.toFixed(2)}/mo net
+                            <span className="text-emerald-400 font-semibold">(≈ {effectiveRent.effectiveOutOfPocketRentPln.toLocaleString()} PLN)</span>
+                            <span className="text-emerald-400/80 font-normal">(-{effectiveRent.savingsPercentage}%)</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950/90 text-emerald-300 border border-emerald-700/70 font-mono">
+                            <ArrowDownRight className="w-3 h-3 text-emerald-400" />
+                            €{effectiveRent.effectiveOutOfPocketRentEur.toFixed(2)}/mo net
+                            <span className="text-emerald-400/80 font-normal">(-{effectiveRent.savingsPercentage}%)</span>
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
                       <div className="font-mono text-emerald-400 font-semibold">
                         €{costs.totalDeposit.toLocaleString()}
                       </div>
+                      {currencyMode !== "eur" && (
+                        <div className="text-[10px] text-slate-400 font-mono">
+                          ≈ {Math.round(costs.totalDeposit * exchangeRate).toLocaleString()} PLN
+                        </div>
+                      )}
                       <div className="text-[10px] text-slate-400">
                         {costs.fianzaMonths}m Fianza + {costs.additionalGuaranteeMonths}m Gar.
                       </div>
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
-                      {solvency.isSolvent ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-800/60">
-                          <CheckCircle2 className="w-3 h-3" /> Passed ({solvency.dtiPercentage}%)
-                        </span>
+                      {propSolvency.isSolvent ? (
+                        passedDueToYield ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-950 text-emerald-300 border border-emerald-700" title="Solvency unlocked by Warsaw rental yield offset">
+                            <Sparkles className="w-3 h-3 text-amber-400" /> Passed via Yield ({propSolvency.dtiPercentage}%)
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-800/60">
+                            <CheckCircle2 className="w-3 h-3" /> Passed ({propSolvency.dtiPercentage}%)
+                          </span>
+                        )
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-red-950/80 text-red-300 border border-red-800/60">
-                          <XCircle className="w-3 h-3" /> High DTI ({solvency.dtiPercentage}%)
+                          <XCircle className="w-3 h-3" /> High DTI ({propSolvency.dtiPercentage}%)
                         </span>
                       )}
                     </td>
@@ -365,6 +895,25 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                         <option value="accepted">Accepted</option>
                         <option value="rejected">Rejected</option>
                       </select>
+                    </td>
+                    <td className="py-3 px-3 whitespace-nowrap text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        <button
+                          onClick={() => handleOpenEditModal(prop)}
+                          className="p-1.5 rounded hover:bg-slate-700 text-slate-400 hover:text-indigo-300 transition-colors cursor-pointer"
+                          title="Edit Property Listing"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteProperty(prop.id)}
+                          disabled={isPending}
+                          className="p-1.5 rounded hover:bg-red-950/60 text-slate-400 hover:text-red-400 transition-colors cursor-pointer"
+                          title="Delete Property Listing"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -409,6 +958,241 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Rental Listing Modal */}
+      {isEditModalOpen && editingProperty && (
+        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-700 rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4 my-8">
+            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <Pencil className="w-4 h-4 text-indigo-400" /> Edit Valencia Rental Listing
+              </h3>
+              <button
+                onClick={() => {
+                  setIsEditModalOpen(false);
+                  setEditingProperty(null);
+                }}
+                className="text-slate-400 hover:text-white text-xs cursor-pointer"
+              >
+                ✕ Close
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!editingProperty) return;
+                const fd = new FormData(e.currentTarget);
+                startTransition(async () => {
+                  await updatePropertyAction(editingProperty.id, {
+                    title: fd.get("title") as string,
+                    price: Number(fd.get("price")),
+                    neighborhood: fd.get("neighborhood") as string,
+                    bedrooms: Number(fd.get("bedrooms") || 2),
+                    bathrooms: Number(fd.get("bathrooms") || 1),
+                    usefulSqm: Number(fd.get("usefulSqm") || 75),
+                    additionalGuaranteeMonths: Number(fd.get("guaranteeMonths") || 0),
+                    assignedTo: fd.get("assignedTo") as string,
+                    status: fd.get("status") as string,
+                    sourceUrl: fd.get("sourceUrl") as string,
+                    hasElevator: fd.get("hasElevator") === "on",
+                    hasTerrace: fd.get("hasTerrace") === "on",
+                    hasAc: fd.get("hasAc") === "on",
+                    allowsPets: fd.get("allowsPets") === "on",
+                    pros: fd.get("pros") as string,
+                    cons: fd.get("cons") as string,
+                  });
+                  setIsEditModalOpen(false);
+                  setEditingProperty(null);
+                });
+              }}
+              className="space-y-3 text-xs"
+            >
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Listing Title *</label>
+                <input
+                  name="title"
+                  required
+                  defaultValue={editingProperty.title}
+                  placeholder="e.g. Sunny 2BR Apartment with Terrace"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-slate-300 font-semibold mb-1">Monthly Rent (€) *</label>
+                  <input
+                    name="price"
+                    type="number"
+                    required
+                    defaultValue={editingProperty.price}
+                    placeholder="1200"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-300 font-semibold mb-1">Neighborhood</label>
+                  <input
+                    name="neighborhood"
+                    defaultValue={editingProperty.neighborhood || "Ruzafa (L'Eixample)"}
+                    placeholder="Ruzafa, Benimaclet..."
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-slate-300 font-semibold mb-1">Bedrooms</label>
+                  <input
+                    name="bedrooms"
+                    type="number"
+                    defaultValue={editingProperty.bedrooms || 2}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-300 font-semibold mb-1">Bathrooms</label>
+                  <input
+                    name="bathrooms"
+                    type="number"
+                    defaultValue={editingProperty.bathrooms || 1}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-300 font-semibold mb-1">Area (m²)</label>
+                  <input
+                    name="usefulSqm"
+                    type="number"
+                    defaultValue={editingProperty.usefulSqm || 75}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-slate-300 font-semibold mb-1">Assigned Partner</label>
+                  <select
+                    name="assignedTo"
+                    defaultValue={editingProperty.assignedTo || "Both"}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  >
+                    <option value="Both">Both (Patryk & Marlena)</option>
+                    <option value="Patryk">Patryk</option>
+                    <option value="Marlena">Marlena</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-slate-300 font-semibold mb-1">Status</label>
+                  <select
+                    name="status"
+                    defaultValue={editingProperty.status || "interested"}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  >
+                    <option value="interested">Interested</option>
+                    <option value="contacted">Contacted</option>
+                    <option value="visited">Visited</option>
+                    <option value="applied">Applied</option>
+                    <option value="accepted">Accepted</option>
+                    <option value="rejected">Rejected</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-slate-300 font-semibold mb-1">Extra Guarantee (Months)</label>
+                  <input
+                    name="guaranteeMonths"
+                    type="number"
+                    max={2}
+                    defaultValue={editingProperty.additionalGuaranteeMonths || 0}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <label className="flex items-center gap-2 text-slate-300">
+                  <input
+                    type="checkbox"
+                    name="hasElevator"
+                    defaultChecked={editingProperty.hasElevator ?? true}
+                  />{" "}
+                  Has Elevator
+                </label>
+                <label className="flex items-center gap-2 text-slate-300">
+                  <input
+                    type="checkbox"
+                    name="hasTerrace"
+                    defaultChecked={editingProperty.hasTerrace ?? true}
+                  />{" "}
+                  Has Terrace / Balcony
+                </label>
+                <label className="flex items-center gap-2 text-slate-300">
+                  <input
+                    type="checkbox"
+                    name="hasAc"
+                    defaultChecked={editingProperty.hasAc ?? true}
+                  />{" "}
+                  Has AC
+                </label>
+                <label className="flex items-center gap-2 text-slate-300">
+                  <input
+                    type="checkbox"
+                    name="allowsPets"
+                    defaultChecked={editingProperty.allowsPets ?? true}
+                  />{" "}
+                  🐾 Allows Pets
+                </label>
+              </div>
+
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Listing URL</label>
+                <input
+                  name="sourceUrl"
+                  defaultValue={editingProperty.sourceUrl || ""}
+                  placeholder="https://www.idealista.com/inmueble/..."
+                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white text-xs font-mono"
+                />
+              </div>
+
+              <div className="flex justify-between items-center pt-3 border-t border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleDeleteProperty(editingProperty.id);
+                    setIsEditModalOpen(false);
+                    setEditingProperty(null);
+                  }}
+                  className="px-3 py-2 rounded-lg bg-red-950/80 hover:bg-red-900 text-red-300 border border-red-800/60 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" /> Delete Property
+                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsEditModalOpen(false);
+                      setEditingProperty(null);
+                    }}
+                    className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isPending}
+                    className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs cursor-pointer"
+                  >
+                    Update Property
+                  </button>
+                </div>
+              </div>
+            </form>
           </div>
         </div>
       )}

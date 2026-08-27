@@ -5,6 +5,7 @@ import {
   projectGeoToSvg,
   getRoutePathD,
   getNeighborhoodPolygonSvg,
+  isPropertyInNeighborhood,
 } from "./route_map_data";
 
 describe("Route A Transit Corridor & Valencia Neighborhood Map Data", () => {
@@ -102,5 +103,34 @@ describe("Route A Transit Corridor & Valencia Neighborhood Map Data", () => {
     const svgPath = getNeighborhoodPolygonSvg(ruzafa);
 
     expect(svgPath).toMatch(/^M\s*[\d.]+,[\d.]+(\s*L\s*[\d.]+,[\d.]+)+\s*Z$/i);
+  });
+
+  it("accurately matches property neighborhood strings with canonical zones", () => {
+    const ruzafa = VALENCIA_NEIGHBORHOODS.find((n) => n.id === "ruzafa")!;
+    const botanic = VALENCIA_NEIGHBORHOODS.find((n) => n.id === "el-botanic")!;
+    const carmen = VALENCIA_NEIGHBORHOODS.find((n) => n.id === "el-carmen")!;
+    const benimaclet = VALENCIA_NEIGHBORHOODS.find((n) => n.id === "benimaclet")!;
+    const cabanyal = VALENCIA_NEIGHBORHOODS.find((n) => n.id === "el-cabanyal")!;
+
+    expect(isPropertyInNeighborhood("Ruzafa (L'Eixample)", ruzafa)).toBe(true);
+    expect(isPropertyInNeighborhood("Ruzafa", ruzafa)).toBe(true);
+    expect(isPropertyInNeighborhood("Russafa", ruzafa)).toBe(true);
+    expect(isPropertyInNeighborhood("Eixample", ruzafa)).toBe(true);
+
+    expect(isPropertyInNeighborhood("El Botànic (Extramurs)", botanic)).toBe(true);
+    expect(isPropertyInNeighborhood("El Botanic", botanic)).toBe(true);
+    expect(isPropertyInNeighborhood("Extramurs", botanic)).toBe(true);
+
+    expect(isPropertyInNeighborhood("El Carmen (Ciutat Vella)", carmen)).toBe(true);
+    expect(isPropertyInNeighborhood("El Carmen", carmen)).toBe(true);
+    expect(isPropertyInNeighborhood("Ciutat Vella", carmen)).toBe(true);
+
+    expect(isPropertyInNeighborhood("Benimaclet", benimaclet)).toBe(true);
+    expect(isPropertyInNeighborhood("El Cabanyal", cabanyal)).toBe(true);
+    expect(isPropertyInNeighborhood("Canyamelar", cabanyal)).toBe(true);
+
+    // Negative matches
+    expect(isPropertyInNeighborhood("Benimaclet", ruzafa)).toBe(false);
+    expect(isPropertyInNeighborhood(null, ruzafa)).toBe(false);
   });
 });

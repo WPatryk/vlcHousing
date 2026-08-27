@@ -58,10 +58,12 @@ A comprehensive, private digital command center for managing the end-to-end relo
 ## 🏗️ Architecture & Tech Stack
 
 - **Frontend & Server**: Next.js 15 (App Router + React 19) with Server Components and Server Actions.
+- **Maps & Cartography**: Leaflet 1.9 + OpenStreetMap & Esri Dark Canvas with georeferenced district boundaries.
 - **Styling**: Tailwind CSS + Lucide Icons (`lucide-react`) with dark slate cockpit theme.
 - **Database**: SQLite3 (`data/properties.db`) with `@libsql/client` + Drizzle ORM schema & relations.
 - **Domain Calculators & TDD**: Pure TypeScript domain modules verified with **Vitest**:
   - `valencia_rental_costs.ts`: LAU Art. 36 1m fianza + max 2m garantía adicional cap, Ley 12/2023 0€ tenant fees, 30-35% DTI seguro de impago solvency formula, move-in runway.
+  - `warsaw_rental_yield.ts`: Polish *najem prywatny* 8.5%/12.5% Ryczałt tax, Warsaw Net Rental Yield (PLN ➔ EUR), Effective Spanish Rent offset, multi-partner income aggregation, and live *Seguro de Impago* solvency scoring.
   - `valencia_purchase_costs.ts`: Purchase taxes (10% ITP, IVA+AJD), notary, registry, gestoría, mortgage amortization formulas.
   - `driving_transit_costs.ts`: Route A 2,650 km fuel consumption model, tolls, transit hotels, and DGT Modelo 06 100% tax exemption rules.
   - `warsaw_inventory.ts`: Retained Warsaw fixtures/furniture grouping, condition categorization, and official Polish tenant handover protocol generator.
@@ -86,7 +88,7 @@ pnpm db:seed
 # Start the dev server (serves on http://localhost:3000)
 pnpm dev
 
-# Run Vitest unit test suite (40/40 passing across 9 suites)
+# Run Vitest unit test suite (55/55 passing across 10 suites)
 pnpm test
 
 # Build production bundle
