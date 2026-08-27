@@ -1,0 +1,189 @@
+import { sqliteTable, text, integer, real } from "drizzle-orm/sqlite-core";
+import { sql } from "drizzle-orm";
+
+export const properties = sqliteTable("properties", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text("updated_at").default(sql`CURRENT_TIMESTAMP`),
+
+  listingType: text("listing_type").default("rent"), // 'rent' | 'sale'
+  source: text("source"), // 'idealista', 'fotocasa', 'pisos.com', 'spotahome', 'habitaclia', 'agent', 'other'
+  sourceUrl: text("source_url"),
+  referenceCode: text("reference_code"),
+  status: text("status").default("interested"), // 'interested', 'contacted', 'visited', 'applied', 'accepted', 'rejected', 'purchased', 'rented'
+  assignedTo: text("assigned_to").default("Both"), // 'Patryk' | 'Marlena' | 'Both'
+
+  title: text("title").notNull(),
+  description: text("description"),
+  price: real("price").notNull(), // Monthly rent or purchase price
+  pricePerSqm: real("price_per_sqm"),
+
+  // Rental specific
+  depositMonths: real("deposit_months").default(1.0), // Fianza (1 month for habitual, 2 for seasonal)
+  additionalGuaranteeMonths: real("additional_guarantee_months").default(0.0), // Max 2 months by law for habitual
+  agencyFee: real("agency_fee").default(0.0), // 0€ by Ley 12/2023 for habitual
+  contractType: text("contract_type").default("habitual"), // 'habitual' | 'temporal' | 'room'
+  minStayMonths: integer("min_stay_months").default(12),
+  availableFrom: text("available_from"),
+  utilitiesIncluded: integer("utilities_included", { mode: "boolean" }).default(false),
+  communityIncluded: integer("community_included", { mode: "boolean" }).default(true),
+
+  // Location
+  address: text("address"),
+  neighborhood: text("neighborhood"),
+  district: text("district"),
+  postalCode: text("postal_code"),
+  latitude: real("latitude"),
+  longitude: real("longitude"),
+  floorNumber: integer("floor_number"),
+
+  // Property Details
+  propertyType: text("property_type").default("apartment"), // 'apartment', 'penthouse', 'duplex', 'studio', 'room'
+  totalSqm: real("total_sqm"),
+  usefulSqm: real("useful_sqm"),
+  bedrooms: integer("bedrooms"),
+  bathrooms: real("bathrooms"),
+
+  // Features
+  hasElevator: integer("has_elevator", { mode: "boolean" }).default(false),
+  hasParking: integer("has_parking", { mode: "boolean" }).default(false),
+  hasStorageRoom: integer("has_storage_room", { mode: "boolean" }).default(false),
+  hasTerrace: integer("has_terrace", { mode: "boolean" }).default(false),
+  hasBalcony: integer("has_balcony", { mode: "boolean" }).default(false),
+  hasAc: integer("has_ac", { mode: "boolean" }).default(false),
+  hasHeating: integer("has_heating", { mode: "boolean" }).default(false),
+  isExterior: integer("is_exterior", { mode: "boolean" }).default(true),
+  isFurnished: integer("is_furnished", { mode: "boolean" }).default(true),
+  allowsPets: integer("allows_pets", { mode: "boolean" }).default(false),
+
+  // Costs
+  communityFees: real("community_fees").default(0.0),
+  ibiAnnual: real("ibi_annual").default(0.0),
+  estimatedUtilities: real("estimated_utilities").default(150.0),
+
+  // Evaluation & Notes
+  personalScore: integer("personal_score"), // 0-100
+  calculatedScore: real("calculated_score"),
+  pros: text("pros"),
+  cons: text("cons"),
+  privateNotes: text("private_notes"),
+  viewingDate: text("viewing_date"),
+
+  // Contacts
+  agentName: text("agent_name"),
+  agentPhone: text("agent_phone"),
+  agentEmail: text("agent_email"),
+  agencyName: text("agency_name"),
+});
+
+export const viewings = sqliteTable("viewings", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  propertyId: integer("property_id").references(() => properties.id, { onDelete: "cascade" }),
+  viewingDate: text("viewing_date").notNull(),
+  attendees: text("attendees").default("Both"),
+  firstImpression: text("first_impression"),
+  noiseLevel: text("noise_level"),
+  naturalLight: text("natural_light"),
+  wouldMakeOffer: integer("would_make_offer", { mode: "boolean" }),
+  maxWillingToPay: real("max_willing_to_pay"),
+  notes: text("notes"),
+});
+
+export const cargoBoxes = sqliteTable("cargo_boxes", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  boxNumber: text("box_number").notNull(), // 'Box #04', 'Trunk-1', etc.
+  channel: text("channel").notNull(), // 'Car Trunk' | 'Courier Freight' | 'Sell WAW' | 'Buy VLC'
+  title: text("title").notNull(),
+  trackingCode: text("tracking_code"), // 'DPD #0192837192', etc.
+  trackingUrl: text("tracking_url"),
+  carrierName: text("carrier_name"), // 'DPD', 'FedEx', 'Car', 'OLX', 'IKEA'
+  weightKg: real("weight_kg").default(0.0),
+  volumeM3: real("volume_m3").default(0.0),
+  destinationRoom: text("destination_room").default("Living Room"),
+  assignedTo: text("assigned_to").default("Both"), // 'Patryk' | 'Marlena' | 'Both'
+  priority: text("priority").default("medium"), // 'high' | 'medium' | 'low'
+  status: text("status").default("planning"), // 'planning', 'packing', 'packed', 'loaded', 'in_transit', 'delivered', 'unpacked', 'listed', 'sold'
+  estimatedValueEur: real("estimated_value_eur").default(0.0),
+  notes: text("notes"),
+  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const cargoItems = sqliteTable("cargo_items", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  boxId: integer("box_id").references(() => cargoBoxes.id, { onDelete: "cascade" }),
+  itemName: text("item_name").notNull(),
+  category: text("category").default("General"), // 'Electronics', 'Clothing', 'Kitchenware', 'Documents', 'Bedding', 'Furniture', 'Pet Supplies'
+  isFragile: integer("is_fragile", { mode: "boolean" }).default(false),
+  isCritical: integer("is_critical", { mode: "boolean" }).default(false),
+  quantity: integer("quantity").default(1),
+  assignedTo: text("assigned_to").default("Both"),
+  notes: text("notes"),
+});
+
+export const milestones = sqliteTable("milestones", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  phase: text("phase").notNull(), // 'Phase 1: Warsaw Exit' | 'Phase 2: Cargo & Rentals' | 'Phase 3: Road & Pet Transit' | 'Phase 4: Valencia Landing'
+  phaseId: integer("phase_id").notNull(), // 1, 2, 3, 4
+  track: text("track").notNull(), // 'housing' | 'cargo' | 'pet_transit' | 'road_trip' | 'admin_legal' | 'finance'
+  title: text("title").notNull(),
+  description: text("description"),
+  targetDate: text("target_date").notNull(),
+  completedDate: text("completed_date"),
+  priority: text("priority").default("medium"), // 'high' | 'medium' | 'low'
+  status: text("status").default("pending"), // 'pending' | 'in_progress' | 'completed' | 'blocked'
+  assignedTo: text("assigned_to").default("Both"), // 'Patryk' | 'Marlena' | 'Both'
+  isPriorityT30: integer("is_priority_t30", { mode: "boolean" }).default(false),
+  icsUid: text("ics_uid"),
+  location: text("location"),
+  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const petTransitSteps = sqliteTable("pet_transit_steps", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  stepCode: text("step_code").notNull().unique(),
+  title: text("title").notNull(),
+  description: text("description"),
+  targetDate: text("target_date"),
+  completedDate: text("completed_date"),
+  status: text("status").default("pending"), // 'pending' | 'in_progress' | 'completed'
+  assignedTo: text("assigned_to").default("Marlena"),
+  complianceRule: text("compliance_rule"),
+  notes: text("notes"),
+  sortOrder: integer("sort_order").default(0),
+});
+
+export const relocationExpenses = sqliteTable("relocation_expenses", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  category: text("category").notNull(), // 'rental_deposit' | 'freight_courier' | 'fuel_tolls' | 'hotels_transit' | 'pet_transit' | 'furniture_ikea' | 'car_matriculation' | 'admin_fees' | 'other'
+  name: text("name").notNull(),
+  amountEur: real("amount_eur").notNull(),
+  paymentStatus: text("payment_status").default("estimated"), // 'estimated' | 'booked' | 'paid'
+  payer: text("payer").default("Both"), // 'Patryk' | 'Marlena' | 'Both'
+  dueDate: text("due_date"),
+  paidDate: text("paid_date"),
+  notes: text("notes"),
+});
+
+export const neighborhoods = sqliteTable("neighborhoods", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull().unique(),
+  district: text("district"),
+  atmosphere: text("atmosphere"),
+  safetyRating: integer("safety_rating"),
+  expatFriendly: integer("expat_friendly", { mode: "boolean" }),
+  avgPricePerSqm: real("avg_price_per_sqm"),
+  avgRentPerSqm: real("avg_rent_per_sqm"),
+  notes: text("notes"),
+});
+
+export type Property = typeof properties.$inferSelect;
+export type NewProperty = typeof properties.$inferInsert;
+export type CargoBox = typeof cargoBoxes.$inferSelect;
+export type NewCargoBox = typeof cargoBoxes.$inferInsert;
+export type CargoItem = typeof cargoItems.$inferSelect;
+export type NewCargoItem = typeof cargoItems.$inferInsert;
+export type Milestone = typeof milestones.$inferSelect;
+export type NewMilestone = typeof milestones.$inferInsert;
+export type PetTransitStep = typeof petTransitSteps.$inferSelect;
+export type RelocationExpense = typeof relocationExpenses.$inferSelect;
+export type Neighborhood = typeof neighborhoods.$inferSelect;

@@ -52,35 +52,45 @@ A comprehensive, private digital command center for managing the end-to-end relo
 
 ## 🏗️ Architecture & Tech Stack
 
-- **Backend**: Python 3 / Flask (clean modular architecture, 100% offline, zero cloud API dependencies).
-- **Database**: SQLite3 (`data/properties.db`) with parameterized queries and relational schema.
-- **Domain Calculators**: Pure Python modules in `backend/calculators/`:
-  - `valencia_rental_costs.py`: Move-in runway, statutory deposit caps, 35% DTI solvency.
-  - `valencia_costs.py`: Purchase taxes (10% ITP, IVA+AJD), notary, registry, gestoría.
-- **Frontend**: Responsive dark-mode cockpit with Top HUD, Journey Stepper, and Modular Sidebar Workspaces.
+- **Frontend & Server**: Next.js 15 (App Router + React 19) with Server Components and Server Actions.
+- **Styling**: Tailwind CSS + Lucide Icons (`lucide-react`) with dark slate cockpit theme.
+- **Database**: SQLite3 (`data/properties.db`) with `@libsql/client` + Drizzle ORM schema & relations.
+- **Domain Calculators & TDD**: Pure TypeScript domain modules verified with **Vitest**:
+  - `valencia_rental_costs.ts`: LAU Art. 36 1m fianza + max 2m garantía adicional cap, Ley 12/2023 0€ tenant fees, 30-35% DTI seguro de impago solvency formula, move-in runway.
+  - `valencia_purchase_costs.ts`: Purchase taxes (10% ITP, IVA+AJD), notary, registry, gestoría, mortgage amortization formulas.
+  - `driving_transit_costs.ts`: Route A 2,650 km fuel consumption model, tolls, transit hotels, and DGT Modelo 06 100% tax exemption rules.
+- **Offline Feeds**: Dynamic RFC 5545 `.ics` calendar generator (with alarms) and Todoist CSV export endpoints.
 
 ---
 
 ## 🚀 Quick Start
 
 ### 1. Prerequisites
-- Python 3.8+
-- Virtual environment (`venv`)
+- Node.js 20+ / 24+
+- `pnpm` (v11+)
 
-### 2. Run the Application
-In PowerShell:
-```powershell
-# Option A: Run directly with venv Python
-.\venv\Scripts\python.exe app.py
+### 2. Run the Next.js TypeScript Command Center
+```bash
+# Install dependencies
+pnpm install
 
-# Option B: Activate venv first
-.\venv\Scripts\Activate.ps1
-python app.py
+# Seed the database with canonical relocation records
+pnpm db:seed
+
+# Start the dev server (serves on http://localhost:3000)
+pnpm dev
+
+# Run Vitest unit test suite (15/15 passing)
+pnpm test
+
+# Build production bundle
+pnpm build
 ```
 
 ### 3. Open in Browser
-- **Live Command Center Prototype**: `http://localhost:5000/prototype`
-- **Dashboard**: `http://localhost:5000`
+- **Live Command Center**: `http://localhost:3000`
+- **Dynamic Calendar Feed**: `http://localhost:3000/api/export/calendar?partner=Patryk`
+- **Todoist CSV Export**: `http://localhost:3000/api/export/todoist?partner=Marlena`
 
 ---
 
@@ -88,27 +98,29 @@ python app.py
 
 ```
 vlcHousing/
-├── app.py                          # Flask application & routing
-├── CONTEXT.md                      # Canonical domain glossary
-├── AGENTS.md                       # Developer & agent architectural guidelines
-├── backend/
-│   ├── calculators/
-│   │   ├── valencia_rental_costs.py# Rental deposit & solvency calculator
-│   │   └── valencia_costs.py       # Purchase cost & mortgage calculator
-│   └── database/
-│       ├── db_init.py              # SQLite database initialization
-│       └── schema.sql              # Relational database schema
+├── src/
+│   ├── app/                        # Next.js App Router (pages, layout, actions, export API routes)
+│   │   ├── actions.ts              # Server Actions for mutations
+│   │   ├── api/export/             # Dynamic RFC 5545 .ics & Todoist CSV endpoints
+│   │   ├── globals.css             # Tailwind dark-slate design system
+│   │   └── page.tsx                # Master Server Component
+│   ├── components/                 # Hybrid Master Suite UI components
+│   │   ├── CommandCenterApp.tsx    # Root client orchestrator & navigation
+│   │   ├── layout/                 # Top Header HUD, Partner Filter & Countdown
+│   │   ├── timeline/               # Phased Stepper & Priority T-30 Tasks Table
+│   │   └── workspaces/             # Modular workspaces (Housing, Cargo, Pet, RoadTrip, Runway)
+│   ├── db/                         # Drizzle ORM schema, LibSQL client & seed script
+│   └── lib/
+│       ├── calculators/            # TDD domain calculation engines
+│       └── export/                 # RFC 5545 .ics & Todoist generators
+├── data/
+│   └── properties.db               # SQLite database file
 ├── docs/
-│   ├── research/
-│   │   ├── spanish-rental-regulations.md # LAU & Ley 12/2023 statutory report
-│   │   ├── pet-transit-compliance.md     # EU pet passport & airline specs
-│   │   └── warsaw-valencia-driving-route.md # Driving route, tolls & DGT guide
-│   └── agents/                     # Agent tools & triage definitions
-├── templates/                      # Jinja2 HTML templates
-│   ├── base.html                   # Global layout
-│   └── prototype_command_center.html # Hybrid Master Suite prototype
-└── data/
-    └── properties.db               # SQLite database file
+│   ├── research/                   # Primary legal & logistics research reports
+│   └── agents/                     # Developer & agent guidelines
+├── CONTEXT.md                      # Canonical domain glossary
+├── AGENTS.md                       # Architectural invariants & commands
+└── vitest.config.ts                # Vitest configuration
 ```
 
 ---

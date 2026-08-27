@@ -1,0 +1,184 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { db } from "@/db";
+import {
+  milestones,
+  cargoBoxes,
+  cargoItems,
+  properties,
+  petTransitSteps,
+  relocationExpenses,
+} from "@/db/schema";
+import { eq } from "drizzle-orm";
+
+export async function toggleMilestoneStatusAction(id: number, currentStatus: string) {
+  const newStatus = currentStatus === "completed" ? "pending" : "completed";
+  const completedDate = newStatus === "completed" ? new Date().toISOString().split("T")[0] : null;
+
+  await db
+    .update(milestones)
+    .set({
+      status: newStatus,
+      completedDate,
+    })
+    .where(eq(milestones.id, id));
+
+  revalidatePath("/");
+  return { success: true, newStatus };
+}
+
+export async function updateCargoBoxStatusAction(id: number, newStatus: string) {
+  await db
+    .update(cargoBoxes)
+    .set({ status: newStatus })
+    .where(eq(cargoBoxes.id, id));
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function addCargoBoxAction(formData: {
+  boxNumber: string;
+  channel: string;
+  title: string;
+  trackingCode?: string;
+  trackingUrl?: string;
+  carrierName?: string;
+  weightKg?: number;
+  volumeM3?: number;
+  destinationRoom?: string;
+  assignedTo?: string;
+  priority?: string;
+  estimatedValueEur?: number;
+  notes?: string;
+}) {
+  await db.insert(cargoBoxes).values({
+    boxNumber: formData.boxNumber,
+    channel: formData.channel,
+    title: formData.title,
+    trackingCode: formData.trackingCode || null,
+    trackingUrl: formData.trackingUrl || null,
+    carrierName: formData.carrierName || "Car",
+    weightKg: formData.weightKg || 0,
+    volumeM3: formData.volumeM3 || 0,
+    destinationRoom: formData.destinationRoom || "Living Room",
+    assignedTo: formData.assignedTo || "Both",
+    priority: formData.priority || "medium",
+    status: formData.channel === "Car Trunk" ? "packed" : "planning",
+    estimatedValueEur: formData.estimatedValueEur || 0,
+    notes: formData.notes || null,
+  });
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function addPropertyAction(formData: {
+  title: string;
+  listingType: string;
+  source?: string;
+  sourceUrl?: string;
+  price: number;
+  depositMonths?: number;
+  additionalGuaranteeMonths?: number;
+  neighborhood?: string;
+  address?: string;
+  propertyType?: string;
+  bedrooms?: number;
+  bathrooms?: number;
+  totalSqm?: number;
+  usefulSqm?: number;
+  hasElevator?: boolean;
+  hasTerrace?: boolean;
+  hasAc?: boolean;
+  isExterior?: boolean;
+  isFurnished?: boolean;
+  allowsPets?: boolean;
+  assignedTo?: string;
+  pros?: string;
+  cons?: string;
+  privateNotes?: string;
+}) {
+  await db.insert(properties).values({
+    title: formData.title,
+    listingType: formData.listingType || "rent",
+    source: formData.source || "idealista",
+    sourceUrl: formData.sourceUrl || null,
+    price: formData.price,
+    depositMonths: formData.depositMonths ?? 1.0,
+    additionalGuaranteeMonths: formData.additionalGuaranteeMonths ?? 0.0,
+    agencyFee: 0.0, // Ley 12/2023 0€
+    contractType: "habitual",
+    neighborhood: formData.neighborhood || "Ruzafa",
+    address: formData.address || null,
+    propertyType: formData.propertyType || "apartment",
+    bedrooms: formData.bedrooms || 2,
+    bathrooms: formData.bathrooms || 1,
+    totalSqm: formData.totalSqm || null,
+    usefulSqm: formData.usefulSqm || null,
+    hasElevator: formData.hasElevator ?? false,
+    hasTerrace: formData.hasTerrace ?? false,
+    hasAc: formData.hasAc ?? false,
+    isExterior: formData.isExterior ?? true,
+    isFurnished: formData.isFurnished ?? true,
+    allowsPets: formData.allowsPets ?? true,
+    assignedTo: formData.assignedTo || "Both",
+    pros: formData.pros || null,
+    cons: formData.cons || null,
+    privateNotes: formData.privateNotes || null,
+    status: "interested",
+    personalScore: 85,
+    calculatedScore: 85.0,
+  });
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function updatePropertyStatusAction(id: number, newStatus: string) {
+  await db
+    .update(properties)
+    .set({ status: newStatus })
+    .where(eq(properties.id, id));
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function togglePetStepStatusAction(id: number, currentStatus: string) {
+  const newStatus = currentStatus === "completed" ? "pending" : "completed";
+  const completedDate = newStatus === "completed" ? new Date().toISOString().split("T")[0] : null;
+
+  await db
+    .update(petTransitSteps)
+    .set({
+      status: newStatus,
+      completedDate,
+    })
+    .where(eq(petTransitSteps.id, id));
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function addRelocationExpenseAction(formData: {
+  category: string;
+  name: string;
+  amountEur: number;
+  paymentStatus: string;
+  payer: string;
+  notes?: string;
+}) {
+  await db.insert(relocationExpenses).values({
+    category: formData.category,
+    name: formData.name,
+    amountEur: formData.amountEur,
+    paymentStatus: formData.paymentStatus || "estimated",
+    payer: formData.payer || "Both",
+    notes: formData.notes || null,
+  });
+
+  revalidatePath("/");
+  return { success: true };
+}

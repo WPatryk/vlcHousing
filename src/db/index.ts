@@ -1,0 +1,234 @@
+import { createClient } from "@libsql/client";
+import { drizzle } from "drizzle-orm/libsql";
+import * as schema from "./schema";
+import path from "path";
+import fs from "fs";
+
+const dbPath = path.resolve(process.cwd(), "data/properties.db");
+const dbDir = path.dirname(dbPath);
+
+if (!fs.existsSync(dbDir)) {
+  fs.mkdirSync(dbDir, { recursive: true });
+}
+
+export const client = createClient({
+  url: `file:${dbPath.replace(/\\/g, "/")}`,
+});
+
+export const db = drizzle(client, { schema });
+
+/**
+ * Ensures required tables and indices are created in the SQLite database.
+ */
+export async function initializeDatabase() {
+  // Check if existing milestones table has the new schema
+  try {
+    const tableInfo = await client.execute("PRAGMA table_info(milestones)");
+    const colNames = tableInfo.rows.map((r) => r.name);
+    if (!colNames.includes("phase") && colNames.length > 0) {
+      console.log("Upgrading milestones table schema...");
+      await client.execute("DROP TABLE IF EXISTS milestones");
+    }
+  } catch (e) {
+    // Ignore error
+  }
+
+  // Check properties table
+  try {
+    const propTableInfo = await client.execute("PRAGMA table_info(properties)");
+    const propColNames = propTableInfo.rows.map((r) => r.name);
+    if ((!propColNames.includes("listing_type") || !propColNames.includes("assigned_to")) && propColNames.length > 0) {
+      console.log("Upgrading properties table schema...");
+      await client.execute("DROP TABLE IF EXISTS properties");
+    }
+  } catch (e) {
+    // Ignore error
+  }
+
+  // Check neighborhoods table
+  try {
+    const nTableInfo = await client.execute("PRAGMA table_info(neighborhoods)");
+    const ncolNames = nTableInfo.rows.map((r) => r.name);
+    if (!ncolNames.includes("avg_rent_per_sqm") && ncolNames.length > 0) {
+      console.log("Upgrading neighborhoods table schema...");
+      await client.execute("DROP TABLE IF EXISTS neighborhoods");
+    }
+  } catch (e) {
+    // Ignore error
+  }
+
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS properties (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      listing_type TEXT DEFAULT 'rent',
+      source TEXT,
+      source_url TEXT,
+      reference_code TEXT,
+      status TEXT DEFAULT 'interested',
+      assigned_to TEXT DEFAULT 'Both',
+      title TEXT NOT NULL,
+      description TEXT,
+      price REAL NOT NULL,
+      price_per_sqm REAL,
+      deposit_months REAL DEFAULT 1.0,
+      additional_guarantee_months REAL DEFAULT 0.0,
+      agency_fee REAL DEFAULT 0.0,
+      contract_type TEXT DEFAULT 'habitual',
+      min_stay_months INTEGER DEFAULT 12,
+      available_from TEXT,
+      utilities_included INTEGER DEFAULT 0,
+      community_included INTEGER DEFAULT 1,
+      address TEXT,
+      neighborhood TEXT,
+      district TEXT,
+      postal_code TEXT,
+      latitude REAL,
+      longitude REAL,
+      floor_number INTEGER,
+      property_type TEXT DEFAULT 'apartment',
+      total_sqm REAL,
+      useful_sqm REAL,
+      bedrooms INTEGER,
+      bathrooms REAL,
+      has_elevator INTEGER DEFAULT 0,
+      has_parking INTEGER DEFAULT 0,
+      has_storage_room INTEGER DEFAULT 0,
+      has_terrace INTEGER DEFAULT 0,
+      has_balcony INTEGER DEFAULT 0,
+      has_ac INTEGER DEFAULT 0,
+      has_heating INTEGER DEFAULT 0,
+      is_exterior INTEGER DEFAULT 1,
+      is_furnished INTEGER DEFAULT 1,
+      allows_pets INTEGER DEFAULT 0,
+      community_fees REAL DEFAULT 0.0,
+      ibi_annual REAL DEFAULT 0.0,
+      estimated_utilities REAL DEFAULT 150.0,
+      personal_score INTEGER,
+      calculated_score REAL,
+      pros TEXT,
+      cons TEXT,
+      private_notes TEXT,
+      viewing_date TEXT,
+      agent_name TEXT,
+      agent_phone TEXT,
+      agent_email TEXT,
+      agency_name TEXT
+    );
+  `);
+
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS viewings (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      property_id INTEGER REFERENCES properties(id) ON DELETE CASCADE,
+      viewing_date TEXT NOT NULL,
+      attendees TEXT DEFAULT 'Both',
+      first_impression TEXT,
+      noise_level TEXT,
+      natural_light TEXT,
+      would_make_offer INTEGER,
+      max_willing_to_pay REAL,
+      notes TEXT
+    );
+  `);
+
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS cargo_boxes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      box_number TEXT NOT NULL,
+      channel TEXT NOT NULL,
+      title TEXT NOT NULL,
+      tracking_code TEXT,
+      tracking_url TEXT,
+      carrier_name TEXT,
+      weight_kg REAL DEFAULT 0.0,
+      volume_m3 REAL DEFAULT 0.0,
+      destination_room TEXT DEFAULT 'Living Room',
+      assigned_to TEXT DEFAULT 'Both',
+      priority TEXT DEFAULT 'medium',
+      status TEXT DEFAULT 'planning',
+      estimated_value_eur REAL DEFAULT 0.0,
+      notes TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS cargo_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      box_id INTEGER REFERENCES cargo_boxes(id) ON DELETE CASCADE,
+      item_name TEXT NOT NULL,
+      category TEXT DEFAULT 'General',
+      is_fragile INTEGER DEFAULT 0,
+      is_critical INTEGER DEFAULT 0,
+      quantity INTEGER DEFAULT 1,
+      assigned_to TEXT DEFAULT 'Both',
+      notes TEXT
+    );
+  `);
+
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS milestones (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      phase TEXT NOT NULL,
+      phase_id INTEGER NOT NULL,
+      track TEXT NOT NULL,
+      title TEXT NOT NULL,
+      description TEXT,
+      target_date TEXT NOT NULL,
+      completed_date TEXT,
+      priority TEXT DEFAULT 'medium',
+      status TEXT DEFAULT 'pending',
+      assigned_to TEXT DEFAULT 'Both',
+      is_priority_t30 INTEGER DEFAULT 0,
+      ics_uid TEXT,
+      location TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS pet_transit_steps (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      step_code TEXT NOT NULL UNIQUE,
+      title TEXT NOT NULL,
+      description TEXT,
+      target_date TEXT,
+      completed_date TEXT,
+      status TEXT DEFAULT 'pending',
+      assigned_to TEXT DEFAULT 'Marlena',
+      compliance_rule TEXT,
+      notes TEXT,
+      sort_order INTEGER DEFAULT 0
+    );
+  `);
+
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS relocation_expenses (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      category TEXT NOT NULL,
+      name TEXT NOT NULL,
+      amount_eur REAL NOT NULL,
+      payment_status TEXT DEFAULT 'estimated',
+      payer TEXT DEFAULT 'Both',
+      due_date TEXT,
+      paid_date TEXT,
+      notes TEXT
+    );
+  `);
+
+  await client.execute(`
+    CREATE TABLE IF NOT EXISTS neighborhoods (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL UNIQUE,
+      district TEXT,
+      atmosphere TEXT,
+      safety_rating INTEGER,
+      expat_friendly INTEGER,
+      avg_price_per_sqm REAL,
+      avg_rent_per_sqm REAL,
+      notes TEXT
+    );
+  `);
+}
