@@ -68,6 +68,7 @@ A comprehensive, private digital command center for managing the end-to-end relo
   - `driving_transit_costs.ts`: Route A 2,650 km fuel consumption model, tolls, transit hotels, and DGT Modelo 06 100% tax exemption rules.
   - `warsaw_inventory.ts`: Retained Warsaw fixtures/furniture grouping, condition categorization, and official Polish tenant handover protocol generator.
 - **Offline Feeds**: Dynamic RFC 5545 `.ics` calendar generator (with alarms) and Todoist CSV export endpoints.
+- **Shared Access & Cloud Architecture**: [Shared Access, Mobile & Cloud Deployment Architecture](file:///d:/workspace/vlcHousing/vlcHousing/docs/shared-access-and-deployment-architecture.md).
 
 ---
 

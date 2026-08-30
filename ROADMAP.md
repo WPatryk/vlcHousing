@@ -87,3 +87,9 @@ gantt
 - [ ] DGT Modelo 06 100% Matriculation Tax Exemption submission (60-day window).
 - [ ] Spanish NIE / Certificado de Registro de Ciudadano de la Unión.
 - [ ] SIP / Health card and Spanish SIM contract.
+
+---
+
+## 📚 Technical Architecture & Guides
+- [Shared Access, Mobile & Cloud Deployment Architecture](file:///d:/workspace/vlcHousing/vlcHousing/docs/shared-access-and-deployment-architecture.md)
+
