@@ -2,8 +2,45 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { milestones } from "@/db/schema";
 import { generateIcsCalendar } from "@/lib/export/calendar";
+import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
+
+function checkTokenAuth(searchParams: URLSearchParams): boolean {
+  const token = searchParams.get("token");
+  const configuredToken = process.env.CALENDAR_TOKEN;
+  return Boolean(configuredToken && token === configuredToken);
+}
+
+function isDevAuthBypass(): boolean {
+  return (
+    process.env.NODE_ENV === "development" &&
+    !process.env.CALENDAR_TOKEN &&
+    !process.env.SESSION_SECRET
+  );
+}
+
+async function isAuthorized(request: NextRequest): Promise<boolean> {
+  const { searchParams } = new URL(request.url);
+  if (checkTokenAuth(searchParams)) {
+    return true;
+  }
+
+  const sessionCookie = request.cookies.get(AUTH_COOKIE_NAME)?.value;
+  const partner = await verifyCookie(sessionCookie);
+  if (partner) {
+    return true;
+  }
+
+  return isDevAuthBypass();
+}
 
 export async function GET(request: NextRequest) {
+  if (!(await isAuthorized(request))) {
+    return NextResponse.json(
+      { error: "Unauthorized. Provide a valid ?token= or sign in." },
+      { status: 401 }
+    );
+  }
+
   try {
     const { searchParams } = new URL(request.url);
     const partner = searchParams.get("partner") || "all";
@@ -23,6 +60,9 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error("Error generating .ics calendar export:", error);
-    return NextResponse.json({ error: "Failed to generate calendar export" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to generate calendar export" },
+      { status: 500 }
+    );
   }
 }
