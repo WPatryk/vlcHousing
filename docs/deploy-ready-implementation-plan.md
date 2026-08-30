@@ -79,7 +79,22 @@ Each change is organized into clean, focused tickets across 3 groups. Each ticke
 7. Switch to next ticket
 ```
 
-## Final Verification
-After all 8 tickets are completed and merged:
-- Run `pnpm build` to ensure end-to-end type safety and static asset packaging.
-- Test login flow, Turso cloud connection toggle, and calendar feed subscription.
+## Final Verification & Deployment Testing
+After all 3 groups (8 tickets) are completed and merged:
+- Run `pnpm build` to ensure end-to-end type safety, Edge Middleware compilation, and static asset packaging.
+- Test login flow with PIN credentials, Turso cloud connection toggle, and calendar feed subscription.
+- Verify PWA installation on mobile and desktop devices.
+
+---
+
+## Next Milestone: Final UI/UX Shape & Design Consolidation
+
+Following successful cloud deployment and mobile access setup:
+1. **Real-Device Ergonomics Review**:
+   - Test UI Archetype A (*Linear Precision Dark Workbench*), Archetype B (*Warm Editorial Linen*), and Archetype C (*Journey Canvas / Kanban Flow*) directly on laptop screens and mobile touchscreens via the deployed PWA.
+2. **Consolidation & Refinement**:
+   - Merge the selected layout elements into the master production command center (`src/components/CommandCenterApp.tsx` and workspace views).
+   - Perfect mobile interactions (swipe gestures, bottom drawers, touch targets $\ge 44\text{px}$).
+   - Polish typography, palette tokens, micro-animations, and printable protocols.
+   - Decommission the floating `PrototypeSwitcher` and archive temporary prototype files.
+

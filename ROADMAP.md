@@ -38,7 +38,7 @@ gantt
 - [x] Polish B2B cross-border tax standing review with accountant.
 - [x] EU Pet Passport, ISO 11784/11785 microchip, and primary rabies vaccination for pet transit.
 
-### ✅ Phase 2: Core Platform & Enhancements (Delivered)
+### ✅ Phase 2: Core Platform, Domain Engines & UI Archetypes (Delivered)
 - [x] **Rental Cost & Solvency Calculator** (`valencia_rental_costs.ts`): LAU Art. 36 1m fianza + max 2m guarantee cap, 0€ tenant fees, 35% DTI rule.
 - [x] **Purchase Cost Calculator** (`valencia_purchase_costs.ts`): 10% ITP, notary, registry, and mortgage amortization formulas.
 - [x] **Transit Cost Engine** (`driving_transit_costs.ts`): Route A fuel, tolls, transit hotels, and DGT Modelo 06 100% tax exemption rules.
@@ -61,15 +61,39 @@ gantt
   - Grouping by room (`Kitchen`, `Living Room`, `Bedroom`, `Bathroom`, `Hallway`, `Balcony`).
   - Condition health tagging (`Brand New`, `Good`, `Fair`, `Needs Repair`) with bulk-delete checkboxes.
   - Printable Tenant Handover Protocol modal (*Protokół zdawczo-odbiorczy*) with utility meter readings (Electricity, Cold/Hot Water, Heating), key counts, and signature blocks.
+- [x] **Interactive UI Archetypes & Design System Foundation**:
+  - `PrototypeSwitcher.tsx` floating selector with keyboard hotkeys (`Alt + ←/→`) and URL param syncing (`?variant=A|B|C`).
+  - 3 distinct UI archetypes (`VariantA_LinearPrecision`, `VariantB_EditorialAtelier`, `VariantC_JourneyCanvas` + modern bento variants).
+  - Design system tokens in `tailwind.config.ts` (`oceanic`, `valencia`, `mediterranean` palettes, typography scales, glassmorphism & glow tokens).
 - [x] **Offline Exports**: RFC 5545 `.ics` calendar sync and Todoist CSV export.
 
 ---
 
-## 🚀 Active Feature Milestones (Immediate Next Steps)
+## 🚀 Active Feature Milestones
 
 ---
 
-### 📦 Phase 2.1: DPD Freight Courier Dispatch & Box Sealing
+### 🌐 Phase 2.1: Cloud Database & Mobile Access Deployment (ACTIVE)
+- **Goal**: Enable Patryk and Marlena to access the Command Center from laptops and mobile devices with live synchronization.
+- **Reference**: [Deploy-Ready Implementation Plan](docs/deploy-ready-implementation-plan.md) & [Shared Access Architecture](docs/shared-access-and-deployment-architecture.md).
+- **Tickets**:
+  - [ ] **Ticket 1 (Database)**: Turso cloud LibSQL dual-mode client, cloud init guards, and `.env.local.example`.
+  - [ ] **Ticket 2 (Auth)**: Web Crypto HMAC cookie sign/verify, partner PIN login card (`Patryk` / `Marlena`), Edge Middleware gatekeeper.
+  - [ ] **Ticket 3 (Sync & PWA)**: Dual-mode Webcal token authentication for Apple/Google Calendar, PWA standalone manifest, and Apple mobile meta tags.
+
+---
+
+### 🎨 Phase 2.2: Final UI/UX Shape & Design Consolidation (NEXT TASK)
+- **Goal**: Review real-device mobile & desktop ergonomics of the UI Archetypes (`A: Linear Precision`, `B: Editorial Atelier`, `C: Journey Canvas`), select the definitive layout or blended archetype, and polish the production command center interface.
+- **Deliverables**:
+  - [ ] Consolidate the winner layout into the core `CommandCenterApp.tsx` and workspace views.
+  - [ ] Fine-tune mobile touch targets, responsive sidebars, bottom sheets, and workspace navigation.
+  - [ ] Finalize typography hierarchy, micro-interactions, dark/light contrast ratios, and branded iconography.
+  - [ ] Deprecate temporary prototype switcher and clean up redundant exploration variants.
+
+---
+
+### 📦 Phase 2.3: DPD Freight Courier Dispatch & Box Sealing
 - **Goal**: Finalize packing channel allocations and generate DPD freight courier labels for van pickup.
 
 ---
@@ -91,5 +115,8 @@ gantt
 ---
 
 ## 📚 Technical Architecture & Guides
-- [Shared Access, Mobile & Cloud Deployment Architecture](file:///d:/workspace/vlcHousing/vlcHousing/docs/shared-access-and-deployment-architecture.md)
+- [Shared Access, Mobile & Cloud Deployment Architecture](docs/shared-access-and-deployment-architecture.md)
+- [Deploy-Ready Implementation Plan](docs/deploy-ready-implementation-plan.md)
+- [Architecture Review & Ponytail Simplifications](docs/architecture-review-ponytail.md)
+
 
