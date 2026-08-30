@@ -18,45 +18,31 @@ export const client = createClient({
 
 export const db = drizzle(client, { schema });
 
+async function checkTableSchema(table: string, requiredCols: string[]) {
+  try {
+    const tableInfo = await client.execute(`PRAGMA table_info(${table})`);
+    const colNames = tableInfo.rows.map((r) => String(r.name));
+    if (colNames.length === 0) return;
+    if (requiredCols.some((col) => !colNames.includes(col))) {
+      console.log(`Upgrading ${table} table schema...`);
+      await client.execute(`DROP TABLE IF EXISTS ${table}`);
+    }
+  } catch {
+    // Ignore error
+  }
+}
+
 /**
  * Ensures required tables and indices are created in the SQLite database.
  */
 export async function initializeDatabase() {
-  // Check if existing milestones table has the new schema
-  try {
-    const tableInfo = await client.execute("PRAGMA table_info(milestones)");
-    const colNames = tableInfo.rows.map((r) => r.name);
-    if (!colNames.includes("phase") && colNames.length > 0) {
-      console.log("Upgrading milestones table schema...");
-      await client.execute("DROP TABLE IF EXISTS milestones");
-    }
-  } catch (e) {
-    // Ignore error
+  if (process.env.TURSO_DATABASE_URL || process.env.NODE_ENV === "production") {
+    return;
   }
 
-  // Check properties table
-  try {
-    const propTableInfo = await client.execute("PRAGMA table_info(properties)");
-    const propColNames = propTableInfo.rows.map((r) => r.name);
-    if ((!propColNames.includes("listing_type") || !propColNames.includes("assigned_to")) && propColNames.length > 0) {
-      console.log("Upgrading properties table schema...");
-      await client.execute("DROP TABLE IF EXISTS properties");
-    }
-  } catch (e) {
-    // Ignore error
-  }
-
-  // Check neighborhoods table
-  try {
-    const nTableInfo = await client.execute("PRAGMA table_info(neighborhoods)");
-    const ncolNames = nTableInfo.rows.map((r) => r.name);
-    if (!ncolNames.includes("avg_rent_per_sqm") && ncolNames.length > 0) {
-      console.log("Upgrading neighborhoods table schema...");
-      await client.execute("DROP TABLE IF EXISTS neighborhoods");
-    }
-  } catch (e) {
-    // Ignore error
-  }
+  await checkTableSchema("milestones", ["phase"]);
+  await checkTableSchema("properties", ["listing_type", "assigned_to"]);
+  await checkTableSchema("neighborhoods", ["avg_rent_per_sqm"]);
 
   await client.execute(`
     CREATE TABLE IF NOT EXISTS properties (
