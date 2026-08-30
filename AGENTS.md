@@ -28,6 +28,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 
 ## Agent Skills for Implementation
 
+- **`/execute-plan`**: Autonomous sequential execution of multi-ticket plans (branching, CC review, verification, master merging).
 - **`/tdd`**: Test-driven development for rental solvency calculations, move-in runway formulas, and `.ics` event generation.
 - **`/codebase-design`**: Maintain deep modular interfaces between Next.js Server Components, domain calculators, and SQLite persistence.
 - **`/domain-modeling`**: Consult and update `CONTEXT.md` whenever terms evolve.
