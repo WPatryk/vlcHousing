@@ -7,12 +7,13 @@ import fs from "fs";
 const dbPath = path.resolve(process.cwd(), "data/properties.db");
 const dbDir = path.dirname(dbPath);
 
-if (!fs.existsSync(dbDir)) {
+if (!process.env.TURSO_DATABASE_URL && !fs.existsSync(dbDir)) {
   fs.mkdirSync(dbDir, { recursive: true });
 }
 
 export const client = createClient({
-  url: `file:${dbPath.replace(/\\/g, "/")}`,
+  url: process.env.TURSO_DATABASE_URL || `file:${dbPath.replace(/\\/g, "/")}`,
+  authToken: process.env.TURSO_AUTH_TOKEN,
 });
 
 export const db = drizzle(client, { schema });
