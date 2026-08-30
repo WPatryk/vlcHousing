@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="100" fill="#030b14"/>
+  <circle cx="256" cy="256" r="170" fill="#0c1929" stroke="url(#sun-gradient-512)" stroke-width="10"/>
+  <circle cx="256" cy="256" r="75" fill="#F97316"/>
+  <path d="M256 42 V96 M256 416 V470 M42 256 H96 M416 256 H470 M105 105 L143 143 M369 369 L407 407 M105 407 L143 369 M369 143 L407 105" stroke="url(#sun-gradient-512)" stroke-width="20" stroke-linecap="round"/>
+  <polygon points="256,128 298,235 256,214 214,235" fill="#38BDF8"/>
+  <defs>
+    <linearGradient id="sun-gradient-512" x1="42" y1="42" x2="470" y2="470" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F97316"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+</svg>
