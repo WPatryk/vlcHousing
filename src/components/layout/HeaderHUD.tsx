@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { BrandLogo } from "../brand/BrandLogo";
-import { Calendar, FileSpreadsheet, User, Users } from "lucide-react";
+import { Calendar, FileSpreadsheet, User, Users, Activity, Database } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { DiagnosticsModal } from "./DiagnosticsModal";
 
 interface HeaderHUDProps {
   selectedPartner: string;
@@ -21,6 +22,7 @@ export function HeaderHUD({
   targetMoveDateStr = "2026-11-15",
 }: HeaderHUDProps) {
   const { t, language, setLanguage } = useLanguage();
+  const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
   const targetDate = new Date(targetMoveDateStr);
   const today = new Date();
   const diffTime = targetDate.getTime() - today.getTime();
@@ -160,13 +162,25 @@ export function HeaderHUD({
             </div>
           )}
 
-          {/* Quick Action Exports */}
+          {/* Quick Action Exports & Diagnostics HUD */}
           <div className="hidden lg:flex items-center gap-1.5 border-l border-stone-200 pl-3">
+            <button
+              onClick={() => setIsDiagnosticsOpen(true)}
+              title={t.diagnostics.modalTitle}
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-emerald-50/80 border border-emerald-200 text-emerald-800 hover:bg-emerald-100/80 hover:border-emerald-300 shadow-sm transition-colors cursor-pointer"
+            >
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              <Database className="w-3.5 h-3.5 text-emerald-700" />
+              <span className="font-mono font-bold">Sync HUD</span>
+            </button>
             <a
               href={icsExportUrl}
               download="valencia_relocation.ics"
               title="Export dynamic calendar (.ics)"
-              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-sm transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-sm transition-colors"
             >
               <Calendar className="w-3.5 h-3.5 text-amber-600" />
               <span>.ICS</span>
@@ -175,7 +189,7 @@ export function HeaderHUD({
               href={todoistExportUrl}
               download="valencia_todoist.csv"
               title="Export Todoist CSV"
-              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-sm transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-sm transition-colors"
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-sage-600" />
               <span>Todoist</span>
@@ -193,7 +207,7 @@ export function HeaderHUD({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 bg-amber-100/70 border border-amber-200/80 rounded-2xl px-3.5 py-1.5 shadow-sm">
+            <div className="flex items-center gap-2 bg-amber-100/70 border border-amber-200/80 rounded-2xl px-3.5 py-1.5 shadow-sm min-h-[44px]">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-terracotta-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-terracotta-600"></span>
@@ -205,6 +219,11 @@ export function HeaderHUD({
           </div>
         </div>
       </div>
+
+      <DiagnosticsModal
+        isOpen={isDiagnosticsOpen}
+        onClose={() => setIsDiagnosticsOpen(false)}
+      />
     </header>
   );
 }
