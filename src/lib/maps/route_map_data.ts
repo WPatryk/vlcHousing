@@ -122,6 +122,47 @@ export const ROUTE_A_WAYPOINTS: RouteWaypoint[] = [
 ];
 
 /**
+ * 35-point driving corridor polyline following actual motorways (PL A2 -> DE A10/A9/A6/A5 -> FR A36/A39/A7/A9 -> ES AP-7)
+ */
+export const ROUTE_A_CORRIDOR_COORDS: [number, number][] = [
+  [52.2297, 21.0122], // Warsaw
+  [52.3267, 17.5855], // Września (A2)
+  [52.4064, 16.9252], // Poznań (A2)
+  [52.3486, 14.5513], // Świecko (Border PL/DE)
+  [52.3082, 13.9876], // Fürstenwalde (A12)
+  [52.3216, 13.5614], // Schönefelder Kreuz (A10 Ring)
+  [51.4872, 12.2747], // Leipzig (A9)
+  [50.3644, 11.7584], // Hof (A9)
+  [49.5938, 11.0078], // Erlangen (A3)
+  [49.4521, 11.0767], // Nuremberg (Night 1 Stop)
+  [49.1427, 9.2109],  // Heilbronn (A6)
+  [48.9999, 8.4037],  // Karlsruhe (A5)
+  [48.5734, 7.7521],  // Strasbourg bypass (A35)
+  [47.7508, 7.3359],  // Mulhouse (Border DE/FR)
+  [47.6397, 6.8638],  // Belfort (A36)
+  [47.2378, 6.0241],  // Besançon (A36)
+  [46.7725, 5.3883],  // Lons-le-Saunier (A39)
+  [46.2044, 5.2257],  // Bourg-en-Bresse (A40)
+  [45.7640, 4.8357],  // Lyon Bypass (A46)
+  [44.9333, 4.8917],  // Valence (Night 2 Stop)
+  [44.5569, 4.7495],  // Montélimar (A7)
+  [44.1384, 4.8055],  // Orange (A7/A9 junction)
+  [43.8367, 4.3601],  // Nîmes (A9)
+  [43.6108, 3.8767],  // Montpellier (A9)
+  [43.1843, 3.0031],  // Narbonne (A9)
+  [42.6986, 2.8956],  // Perpignan (A9)
+  [42.4637, 2.8628],  // Le Perthus (Border FR/ES)
+  [41.9794, 2.8214],  // Girona (Night 3 Stop)
+  [41.5421, 2.4445],  // Mataró (AP-7)
+  [41.3879, 2.1699],  // Barcelona Bypass (AP-7)
+  [41.1189, 1.2445],  // Tarragona (AP-7)
+  [40.8252, 0.7937],  // L'Ametlla de Mar (AP-7)
+  [39.9864, -0.0513], // Castellón de la Plana (AP-7)
+  [39.6800, -0.2789], // Sagunto (AP-7)
+  [39.4699, -0.3763], // Valencia Landing (Destination)
+];
+
+/**
  * Projects a geographic latitude and longitude into an SVG viewBox coordinate.
  * Uses Mercator-like proportional scaling.
  */

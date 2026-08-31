@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   ROUTE_A_WAYPOINTS,
+  ROUTE_A_CORRIDOR_COORDS,
   VALENCIA_NEIGHBORHOODS,
   projectGeoToSvg,
   getRoutePathD,
@@ -41,6 +42,23 @@ describe("Route A Transit Corridor & Valencia Neighborhood Map Data", () => {
     expect(valencia.type).toBe("destination");
     expect(valencia.lat).toBeCloseTo(39.4699, 2);
     expect(valencia.lng).toBeCloseTo(-0.3763, 2);
+  });
+
+  it("provides continuous driving corridor coordinates connecting Warsaw to Valencia", () => {
+    expect(ROUTE_A_CORRIDOR_COORDS.length).toBeGreaterThanOrEqual(30);
+
+    // Starts in Warsaw area
+    const start = ROUTE_A_CORRIDOR_COORDS[0];
+    expect(start[0]).toBeCloseTo(52.23, 1);
+    expect(start[1]).toBeCloseTo(21.01, 1);
+
+    // Ends in Valencia
+    const end = ROUTE_A_CORRIDOR_COORDS[ROUTE_A_CORRIDOR_COORDS.length - 1];
+    expect(end[0]).toBeCloseTo(39.47, 1);
+    expect(end[1]).toBeCloseTo(-0.38, 1);
+
+    // Latitudes generally decrease from North (Warsaw ~52°N) to South (Valencia ~39.5°N)
+    expect(start[0]).toBeGreaterThan(end[0]);
   });
 
   it("projects geographic coordinates into SVG viewBox boundaries", () => {
