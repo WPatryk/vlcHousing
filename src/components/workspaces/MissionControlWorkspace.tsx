@@ -25,6 +25,8 @@ import {
   Clock,
 } from "lucide-react";
 import { formatNumber } from "@/lib/calculators/currency_converter";
+import { PHASE_CONFIG } from "@/lib/milestones/milestone_filters";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 interface MissionControlWorkspaceProps {
   properties: Property[];
@@ -37,9 +39,6 @@ interface MissionControlWorkspaceProps {
   activePhaseId?: number;
   onNavigateTab: (tab: string) => void;
 }
-
-import { PHASE_CONFIG } from "@/lib/milestones/milestone_filters";
-import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export function MissionControlWorkspace({
   properties,

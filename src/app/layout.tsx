@@ -1,4 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans, JetBrains_Mono, Newsreader } from "next/font/google";
+import { LanguageProvider } from "@/lib/i18n/LanguageContext";
+import "leaflet/dist/leaflet.css";
+import "./globals.css";
 
 export const viewport: Viewport = {
   themeColor: "#FAF8F5",
@@ -22,9 +26,6 @@ export const metadata: Metadata = {
     apple: "/icons/icon-192.svg",
   },
 };
-import { Plus_Jakarta_Sans, JetBrains_Mono, Newsreader } from "next/font/google";
-import "leaflet/dist/leaflet.css";
-import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -47,8 +48,6 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
   weight: ["400", "500", "600", "700"],
 });
-
-import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 
 export default function RootLayout({
   children,

@@ -99,18 +99,18 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
           </span>
           <button
             onClick={() => setEditingBox(box)}
-            className="text-stone-400 hover:text-stone-700 p-1 rounded-lg hover:bg-stone-200/60 transition-colors cursor-pointer"
+            className="min-h-[36px] min-w-[36px] flex items-center justify-center text-stone-400 hover:text-stone-700 p-1.5 rounded-lg hover:bg-stone-200/60 transition-colors cursor-pointer"
             title="Edit box"
           >
-            <Pencil className="w-3 h-3" />
+            <Pencil className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={() => handleDeleteBox(box.id, box.title)}
             disabled={isPending}
-            className="text-stone-400 hover:text-rose-600 p-1 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+            className="min-h-[36px] min-w-[36px] flex items-center justify-center text-stone-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
             title="Delete box"
           >
-            <Trash2 className="w-3 h-3" />
+            <Trash2 className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
@@ -128,7 +128,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
               href={box.trackingUrl}
               target="_blank"
               rel="noreferrer"
-              className="text-terracotta-600 hover:text-terracotta-800 flex items-center gap-1 font-semibold"
+              className="text-terracotta-600 hover:text-terracotta-800 flex items-center gap-1 font-semibold min-h-[36px] flex items-center"
             >
               Track ➔
             </a>
@@ -154,7 +154,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
           value={box.status || "planning"}
           onChange={(e) => handleStatusChange(box.id, e.target.value)}
           disabled={isPending}
-          className="bg-white border border-stone-200 text-stone-700 text-[11px] rounded-xl px-2 py-0.5 focus:outline-none focus:border-amber-500 shadow-2xs cursor-pointer"
+          className="bg-white border border-stone-200 text-stone-700 text-[11px] rounded-xl px-2.5 py-1 min-h-[36px] focus:outline-none focus:border-amber-500 shadow-2xs cursor-pointer"
         >
           <option value="planning">Planning</option>
           <option value="packing">Packing</option>

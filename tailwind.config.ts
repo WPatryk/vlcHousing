@@ -17,21 +17,6 @@ const config: Config = {
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
-        oceanic: {
-          950: "#060a12",
-          900: "#0b1120",
-          850: "#0e172a",
-          800: "#131f38",
-          750: "#182848",
-          700: "#1e335b",
-          600: "#2a467c",
-        },
-        slate: {
-          750: "#243247",
-          850: "#131c31",
-          900: "#0b1120",
-          950: "#060a12",
-        },
         brand: {
           50: "#fff7ed",
           100: "#ffedd5",

@@ -164,7 +164,7 @@ export function CommandCenterApp({
                   <button
                     key={phase.id}
                     onClick={() => setActivePhaseId(phase.id)}
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer border ${
+                    className={`flex items-center gap-2 px-3.5 py-2 min-h-[40px] sm:min-h-[38px] rounded-full text-xs transition-all cursor-pointer border ${
                       isActive
                         ? "bg-amber-100/90 border-amber-300 text-terracotta-800 font-semibold shadow-sm"
                         : isDone
@@ -201,7 +201,7 @@ export function CommandCenterApp({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium shrink-0 transition-all cursor-pointer border ${
+                  className={`flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-full text-xs font-medium shrink-0 transition-all cursor-pointer border ${
                     isActive
                       ? "bg-stone-900 text-white border-stone-900 shadow-md font-semibold"
                       : "bg-stone-100/80 border-stone-200 text-stone-600 hover:bg-stone-200/80 hover:text-stone-900"

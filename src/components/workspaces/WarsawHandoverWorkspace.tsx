@@ -523,7 +523,7 @@ export function WarsawHandoverWorkspace({
                             handleConditionChange(item.id, e.target.value)
                           }
                           disabled={isPending}
-                          className={`text-[11px] font-semibold rounded-full px-2.5 py-0.5 border cursor-pointer ${badge.badgeColor}`}
+                          className={`text-[11px] font-semibold rounded-full px-2.5 py-1 min-h-[36px] border cursor-pointer ${badge.badgeColor}`}
                         >
                           <option value="brand_new">Brand New</option>
                           <option value="good">Good</option>
@@ -534,22 +534,22 @@ export function WarsawHandoverWorkspace({
                       <td className="py-3 px-3 text-stone-500 text-[11px] max-w-xs truncate">
                         {item.notes || "—"}
                       </td>
-                      <td className="py-3 px-3 whitespace-nowrap text-right">
+                      <td className="py-2 px-2 whitespace-nowrap text-right">
                         <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() => setEditingItem(item)}
-                            className="text-stone-400 hover:text-stone-800 p-1.5 rounded-lg hover:bg-stone-100 transition-colors cursor-pointer"
+                            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-stone-800 p-2 rounded-xl hover:bg-stone-100 transition-colors cursor-pointer"
                             title="Edit item"
                           >
-                            <Pencil className="w-3.5 h-3.5" />
+                            <Pencil className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => handleDeleteItem(item.id, item.itemName)}
                             disabled={isPending}
-                            className="text-stone-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
+                            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-red-600 p-2 rounded-xl hover:bg-red-50 transition-colors cursor-pointer"
                             title="Delete item"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
                       </td>

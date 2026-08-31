@@ -128,11 +128,11 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
                     : "bg-stone-50/60 border-stone-200 text-stone-800 hover:bg-amber-50/40"
                 }`}
               >
-                <div className="flex items-start gap-3">
+                <div className="flex items-start gap-2">
                   <button
                     onClick={(e) => handleToggle(step, e)}
                     disabled={isPending}
-                    className="mt-0.5 text-stone-400 hover:text-sage-600 transition-colors cursor-pointer"
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center -mt-2 -ml-2 text-stone-400 hover:text-sage-600 transition-colors cursor-pointer p-2.5"
                     title={isDone ? "Mark as pending" : "Mark as completed"}
                   >
                     {isDone ? (
@@ -176,9 +176,9 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 flex-shrink-0">
+                <div className="flex items-center gap-1.5 flex-shrink-0">
                   <span
-                    className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase whitespace-nowrap font-mono ${
+                    className={`text-[10px] font-bold px-2.5 py-1 rounded-full uppercase whitespace-nowrap font-mono ${
                       isDone
                         ? "bg-sage-100 text-sage-800 border border-sage-200"
                         : isInProgress
@@ -190,18 +190,18 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
                   </span>
                   <button
                     onClick={() => setEditingStep(step)}
-                    className="text-stone-400 hover:text-stone-800 p-1.5 rounded-lg hover:bg-stone-200/60 transition-colors cursor-pointer"
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-stone-800 p-2 rounded-xl hover:bg-stone-200/60 transition-colors cursor-pointer"
                     title="Edit step"
                   >
-                    <Pencil className="w-3.5 h-3.5" />
+                    <Pencil className="w-4 h-4" />
                   </button>
                   <button
                     onClick={(e) => handleDeleteStep(step.id, step.title, e)}
                     disabled={isPending}
-                    className="text-stone-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-rose-600 p-2 rounded-xl hover:bg-rose-50 transition-colors cursor-pointer"
                     title="Delete step"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               </div>

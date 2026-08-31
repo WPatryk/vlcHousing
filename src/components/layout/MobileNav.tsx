@@ -140,10 +140,10 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
               </div>
               <button
                 onClick={() => setDrawerOpen(false)}
-                className="p-2 rounded-full bg-stone-200/60 hover:bg-stone-200 text-stone-600 hover:text-stone-900 cursor-pointer"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-stone-200/60 hover:bg-stone-200 text-stone-600 hover:text-stone-900 cursor-pointer"
                 aria-label="Close drawer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
@@ -157,7 +157,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
                   <button
                     key={tab.id}
                     onClick={() => handleTabClick(tab.id)}
-                    className={`flex items-center gap-3 p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                    className={`flex items-center gap-3 p-3 min-h-[52px] rounded-2xl border text-left transition-all cursor-pointer ${
                       isActive
                         ? "bg-amber-100/90 border-amber-300 text-terracotta-800 font-semibold shadow-sm"
                         : "bg-white border-stone-200 text-stone-700 hover:bg-stone-50 shadow-sm"
@@ -190,17 +190,17 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
                 <a
                   href={icsExportUrl}
                   download="valencia_relocation.ics"
-                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-white border border-stone-200 text-xs font-medium text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-sm transition-colors"
+                  className="flex items-center justify-center gap-2 py-3 px-3 min-h-[44px] rounded-2xl bg-white border border-stone-200 text-xs font-medium text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-sm transition-colors"
                 >
-                  <Calendar className="w-3.5 h-3.5 text-amber-600" />
+                  <Calendar className="w-4 h-4 text-amber-600" />
                   <span>Calendar (.ics)</span>
                 </a>
                 <a
                   href={todoistExportUrl}
                   download="valencia_todoist.csv"
-                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-white border border-stone-200 text-xs font-medium text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-sm transition-colors"
+                  className="flex items-center justify-center gap-2 py-3 px-3 min-h-[44px] rounded-2xl bg-white border border-stone-200 text-xs font-medium text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-sm transition-colors"
                 >
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-sage-600" />
+                  <FileSpreadsheet className="w-4 h-4 text-sage-600" />
                   <span>Todoist CSV</span>
                 </a>
               </div>

@@ -479,7 +479,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                       value={exp.paymentStatus || "estimated"}
                       onChange={(e) => handleStatusChange(exp.id, e.target.value)}
                       disabled={isPending}
-                      className={`text-[11px] font-bold rounded-full px-2.5 py-0.5 border cursor-pointer font-mono ${
+                      className={`text-[11px] font-bold rounded-full px-2.5 py-1 min-h-[36px] border cursor-pointer font-mono ${
                         exp.paymentStatus === "paid"
                           ? "bg-sage-100 text-sage-800 border-sage-200"
                           : exp.paymentStatus === "booked"
@@ -492,22 +492,22 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                       <option value="paid">Paid</option>
                     </select>
                   </td>
-                  <td className="py-3 px-3 whitespace-nowrap text-right">
+                  <td className="py-2 px-2 whitespace-nowrap text-right">
                     <div className="flex items-center justify-end gap-1">
                       <button
                         onClick={() => setEditingExpense(exp)}
-                        className="text-stone-400 hover:text-stone-800 p-1.5 rounded-lg hover:bg-stone-100 transition-colors cursor-pointer"
+                        className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-stone-800 p-2 rounded-xl hover:bg-stone-100 transition-colors cursor-pointer"
                         title="Edit expense"
                       >
-                        <Pencil className="w-3.5 h-3.5" />
+                        <Pencil className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleDeleteExpense(exp.id, exp.name)}
                         disabled={isPending}
-                        className="text-stone-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+                        className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-rose-600 p-2 rounded-xl hover:bg-rose-50 transition-colors cursor-pointer"
                         title="Delete expense"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </td>

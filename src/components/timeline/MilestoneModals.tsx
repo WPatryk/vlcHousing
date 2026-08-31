@@ -74,7 +74,8 @@ export function AddMilestoneModal({
           </div>
           <button
             onClick={onClose}
-            className="text-stone-400 hover:text-stone-700 p-1.5 rounded-full hover:bg-stone-100 transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors cursor-pointer"
+            aria-label="Close modal"
           >
             <X className="w-5 h-5" />
           </button>
@@ -206,14 +207,14 @@ export function AddMilestoneModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-stone-600 hover:bg-stone-100 font-semibold transition-colors"
+              className="px-4 py-2.5 min-h-[44px] rounded-xl text-stone-600 hover:bg-stone-100 font-semibold transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="px-5 py-2 rounded-xl bg-stone-900 text-white font-semibold hover:bg-stone-800 disabled:opacity-50 transition-colors shadow-sm"
+              className="px-5 py-2.5 min-h-[44px] rounded-xl bg-stone-900 text-white font-semibold hover:bg-stone-800 disabled:opacity-50 transition-colors shadow-sm cursor-pointer"
             >
               {isPending ? "Adding..." : "Add Milestone"}
             </button>
@@ -323,7 +324,8 @@ export function EditMilestoneModal({
           </div>
           <button
             onClick={onClose}
-            className="text-stone-400 hover:text-stone-700 p-1.5 rounded-full hover:bg-stone-100 transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 transition-colors cursor-pointer"
+            aria-label="Close modal"
           >
             <X className="w-5 h-5" />
           </button>
@@ -472,7 +474,7 @@ export function EditMilestoneModal({
               type="button"
               onClick={handleDelete}
               disabled={isPending}
-              className="inline-flex items-center gap-1 text-red-600 hover:text-red-800 font-semibold px-2 py-1 rounded-lg hover:bg-red-50 transition-colors"
+              className="inline-flex items-center gap-1.5 text-red-600 hover:text-red-800 font-semibold px-3 py-2 min-h-[44px] rounded-xl hover:bg-red-50 transition-colors cursor-pointer"
             >
               <Trash2 className="w-4 h-4" /> Delete
             </button>
@@ -480,14 +482,14 @@ export function EditMilestoneModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl text-stone-600 hover:bg-stone-100 font-semibold transition-colors"
+                className="px-4 py-2.5 min-h-[44px] rounded-xl text-stone-600 hover:bg-stone-100 font-semibold transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isPending}
-                className="px-5 py-2 rounded-xl bg-stone-900 text-white font-semibold hover:bg-stone-800 disabled:opacity-50 transition-colors shadow-sm"
+                className="px-5 py-2.5 min-h-[44px] rounded-xl bg-stone-900 text-white font-semibold hover:bg-stone-800 disabled:opacity-50 transition-colors shadow-sm cursor-pointer"
               >
                 {isPending ? "Saving..." : "Save Changes"}
               </button>

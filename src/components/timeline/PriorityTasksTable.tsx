@@ -214,11 +214,11 @@ export function PriorityTasksTable({
                     task.status === "completed" ? "opacity-60 bg-stone-50/40" : ""
                   }`}
                 >
-                  <td className="py-3 px-3">
+                  <td className="py-2 px-2">
                     <button
                       onClick={() => handleToggle(task)}
                       disabled={isPending}
-                      className="cursor-pointer text-stone-400 hover:text-terracotta-600 transition-colors"
+                      className="min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer text-stone-400 hover:text-terracotta-600 transition-colors p-2.5"
                       title={task.status === "completed" ? "Mark incomplete" : "Mark completed"}
                     >
                       {task.status === "completed" ? (
@@ -242,14 +242,14 @@ export function PriorityTasksTable({
                     {task.targetDate || "Sprint Focus"}
                   </td>
                   <td className="py-3 px-3">{getStatusBadge(task.status || "pending")}</td>
-                  <td className="py-3 px-3 text-right">
-                    <div className="flex items-center justify-end gap-1.5">
+                  <td className="py-2 px-2 text-right">
+                    <div className="flex items-center justify-end gap-1">
                       <button
                         onClick={() => setEditingTask(task)}
-                        className="p-1.5 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-lg transition-colors cursor-pointer"
+                        className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 text-stone-400 hover:text-stone-800 hover:bg-stone-100 rounded-xl transition-colors cursor-pointer"
                         title="Edit Task"
                       >
-                        <Pencil className="w-3.5 h-3.5" />
+                        <Pencil className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => {
@@ -257,10 +257,10 @@ export function PriorityTasksTable({
                             handleDelete(task.id);
                           }
                         }}
-                        className="p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                        className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors cursor-pointer"
                         title="Delete Task"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </td>

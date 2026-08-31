@@ -12,6 +12,7 @@ import {
   warsawApartmentItems,
 } from "@/db/schema";
 import { eq, inArray } from "drizzle-orm";
+import { PHASE_NAMES } from "@/lib/milestones/milestone_filters";
 
 function pruneUndefined<T extends Record<string, any>>(obj: T): Partial<T> {
   return Object.fromEntries(
@@ -34,8 +35,6 @@ export async function toggleMilestoneStatusAction(id: number, currentStatus: str
   revalidatePath("/");
   return { success: true, newStatus };
 }
-
-import { PHASE_NAMES } from "@/lib/milestones/milestone_filters";
 
 export async function addMilestoneAction(formData: {
   title: string;

@@ -897,7 +897,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                         value={prop.status || "interested"}
                         onChange={(e) => handleStatusChange(prop.id, e.target.value)}
                         disabled={isPending}
-                        className="bg-stone-50 border border-stone-200 text-stone-800 text-xs rounded-xl px-2.5 py-1 focus:outline-none focus:border-amber-500 shadow-2xs cursor-pointer"
+                        className="bg-stone-50 border border-stone-200 text-stone-800 text-xs rounded-xl px-2.5 py-1.5 min-h-[36px] focus:outline-none focus:border-amber-500 shadow-2xs cursor-pointer"
                       >
                         <option value="interested">Interested</option>
                         <option value="contacted">Contacted</option>
@@ -907,22 +907,22 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                         <option value="rejected">Rejected</option>
                       </select>
                     </td>
-                    <td className="py-3 px-3 whitespace-nowrap text-right">
+                    <td className="py-2 px-2 whitespace-nowrap text-right">
                       <div className="flex items-center justify-end gap-1">
                         <button
                           onClick={() => handleOpenEditModal(prop)}
-                          className="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500 hover:text-stone-900 transition-colors cursor-pointer"
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-stone-100 text-stone-500 hover:text-stone-900 transition-colors cursor-pointer p-2"
                           title="Edit Property Listing"
                         >
-                          <Pencil className="w-3.5 h-3.5" />
+                          <Pencil className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => handleDeleteProperty(prop.id)}
                           disabled={isPending}
-                          className="p-1.5 rounded-lg hover:bg-red-50 text-stone-400 hover:text-red-600 transition-colors cursor-pointer"
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-red-50 text-stone-400 hover:text-red-600 transition-colors cursor-pointer p-2"
                           title="Delete Property Listing"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </td>
