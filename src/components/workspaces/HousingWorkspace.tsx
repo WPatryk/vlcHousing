@@ -24,7 +24,10 @@ import {
   updatePropertyAction,
   deletePropertyAction,
   deletePropertiesBulkAction,
+  schedulePropertyViewingAction,
 } from "@/app/actions";
+import { InquiryGeneratorModal } from "@/components/housing/InquiryGeneratorModal";
+import { ScheduleViewingModal } from "@/components/housing/ScheduleViewingModal";
 import {
   Home,
   Plus,
@@ -50,6 +53,8 @@ import {
   Trash2,
   CheckSquare,
   Square,
+  MessageSquareQuote,
+  CalendarClock,
 } from "lucide-react";
 
 interface HousingWorkspaceProps {
@@ -65,6 +70,8 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
   const [selectedPropertyIds, setSelectedPropertyIds] = useState<number[]>([]);
   const [isBookmarkletModalOpen, setIsBookmarkletModalOpen] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
+  const [inquiryProperty, setInquiryProperty] = useState<Property | null>(null);
+  const [viewingProperty, setViewingProperty] = useState<Property | null>(null);
 
   // Currency Display Mode: "dual" (EUR + PLN), "eur" (EUR only), "pln" (PLN primary)
   const [currencyMode, setCurrencyMode] = useState<"dual" | "eur" | "pln">("dual");
@@ -232,6 +239,27 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
     navigator.clipboard.writeText(bookmarkletCode);
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2500);
+  };
+
+  const handleScheduleViewing = async (formData: {
+    propertyId: number;
+    viewingDate: string;
+    viewingTime?: string;
+    viewingType: "in_person" | "video";
+    assignedTo?: string;
+    location?: string;
+    notes?: string;
+    syncToTimeline?: boolean;
+  }) => {
+    startTransition(async () => {
+      await schedulePropertyViewingAction(formData);
+    });
+  };
+
+  const handleMarkPropertyContacted = (id: number) => {
+    startTransition(async () => {
+      await updatePropertyStatusAction(id, "contacted");
+    });
   };
 
   const getPartnerBadge = (assignedTo: string | null) => {
@@ -910,6 +938,20 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                     <td className="py-2 px-2 whitespace-nowrap text-right">
                       <div className="flex items-center justify-end gap-1">
                         <button
+                          onClick={() => setInquiryProperty(prop)}
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-amber-100 text-amber-800 hover:text-amber-950 transition-colors cursor-pointer p-2"
+                          title="Generate Spanish Landlord Inquiry Message"
+                        >
+                          <MessageSquareQuote className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => setViewingProperty(prop)}
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-sky-100 text-sky-700 hover:text-sky-900 transition-colors cursor-pointer p-2"
+                          title="Schedule Property Viewing & Sync to Timeline"
+                        >
+                          <CalendarClock className="w-4 h-4" />
+                        </button>
+                        <button
                           onClick={() => handleOpenEditModal(prop)}
                           className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-stone-100 text-stone-500 hover:text-stone-900 transition-colors cursor-pointer p-2"
                           title="Edit Property Listing"
@@ -1392,6 +1434,23 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
           </div>
         </div>
       )}
+
+      {/* Landlord Inquiry Generator Modal */}
+      <InquiryGeneratorModal
+        property={inquiryProperty}
+        isOpen={!!inquiryProperty}
+        onClose={() => setInquiryProperty(null)}
+        onMarkContacted={handleMarkPropertyContacted}
+      />
+
+      {/* Schedule Property Viewing Modal */}
+      <ScheduleViewingModal
+        property={viewingProperty}
+        isOpen={!!viewingProperty}
+        onClose={() => setViewingProperty(null)}
+        onSchedule={handleScheduleViewing}
+        isPending={isPending}
+      />
     </div>
   );
 }

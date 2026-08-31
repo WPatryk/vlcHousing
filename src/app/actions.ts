@@ -7,6 +7,7 @@ import {
   cargoBoxes,
   cargoItems,
   properties,
+  viewings,
   petTransitSteps,
   relocationExpenses,
   warsawApartmentItems,
@@ -339,6 +340,73 @@ export async function deletePropertiesBulkAction(ids: number[]) {
   await db
     .delete(properties)
     .where(inArray(properties.id, ids));
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function schedulePropertyViewingAction(formData: {
+  propertyId: number;
+  viewingDate: string;
+  viewingTime?: string;
+  viewingType?: "in_person" | "video";
+  assignedTo?: string;
+  location?: string;
+  notes?: string;
+  syncToTimeline?: boolean;
+}) {
+  const property = await db.query.properties.findFirst({
+    where: eq(properties.id, formData.propertyId),
+  });
+  if (!property) return { success: false, error: "Property not found" };
+
+  const rawDate = formData.viewingDate.trim();
+  const datePart = rawDate.includes("T") ? rawDate.split("T")[0] : rawDate;
+  const timePart = formData.viewingTime || (rawDate.includes("T") ? rawDate.split("T")[1] : "17:00");
+  const fullDateTime = `${datePart} ${timePart}`;
+
+  // 1. Insert viewing record
+  await db.insert(viewings).values({
+    propertyId: formData.propertyId,
+    viewingDate: fullDateTime,
+    attendees: formData.assignedTo || property.assignedTo || "Both",
+    notes: formData.notes
+      ? `[${(formData.viewingType || "in_person").toUpperCase()}] ${formData.notes}`
+      : `[${(formData.viewingType || "in_person").toUpperCase()}]`,
+  });
+
+  // 2. Update property status & viewing date
+  await db
+    .update(properties)
+    .set({
+      status: "contacted",
+      viewingDate: fullDateTime,
+    })
+    .where(eq(properties.id, formData.propertyId));
+
+  // 3. Sync to Timeline Milestones & Calendar export
+  if (formData.syncToTimeline !== false) {
+    const isVideo = formData.viewingType === "video";
+    const typeLabel = isVideo ? "Virtual Video Walkthrough" : "Property Viewing";
+    const title = `[${typeLabel}] ${property.title}`;
+    const location = formData.location || property.address || property.neighborhood || "Valencia, Spain";
+    const icsUid = `viewing-prop-${property.id}-${datePart.replace(/-/g, "")}@vlchousing.app`;
+
+    await db.insert(milestones).values({
+      phaseId: 2,
+      phase: PHASE_NAMES[2] || "Phase 2: Cargo & Rentals",
+      track: "housing",
+      title,
+      description: `Scheduled viewing for ${property.title} (€${property.price}/mo). Type: ${formData.viewingType || "in_person"}. ${formData.notes || ""}`,
+      targetDate: datePart,
+      priority: "high",
+      status: "pending",
+      assignedTo: formData.assignedTo || property.assignedTo || "Both",
+      isPriorityT30: true,
+      location,
+      icsUid,
+    });
+  }
 
   revalidatePath("/");
   return { success: true };
