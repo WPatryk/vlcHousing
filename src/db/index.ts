@@ -36,14 +36,14 @@ async function checkTableSchema(table: string, requiredCols: string[]) {
  * Ensures required tables and indices are created in the SQLite database.
  */
 export async function initializeDatabase() {
-  if (process.env.TURSO_DATABASE_URL || process.env.NODE_ENV === "production") {
-    return;
+  // Only run column upgrade checks in local development
+  if (!process.env.TURSO_DATABASE_URL && process.env.NODE_ENV !== "production") {
+    await checkTableSchema("milestones", ["phase"]);
+    await checkTableSchema("properties", ["listing_type", "assigned_to"]);
+    await checkTableSchema("neighborhoods", ["avg_rent_per_sqm"]);
   }
 
-  await checkTableSchema("milestones", ["phase"]);
-  await checkTableSchema("properties", ["listing_type", "assigned_to"]);
-  await checkTableSchema("neighborhoods", ["avg_rent_per_sqm"]);
-
+  // Idempotent CREATE TABLE IF NOT EXISTS across all environments (Cloud & Local)
   await createAllTables(client);
 }
 
