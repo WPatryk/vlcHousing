@@ -1,14 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
-  <rect width="192" height="192" rx="40" fill="#030b14"/>
-  <circle cx="96" cy="96" r="64" fill="#0c1929" stroke="url(#sun-gradient)" stroke-width="4"/>
-  <circle cx="96" cy="96" r="28" fill="#F97316"/>
-  <path d="M96 16 V36 M96 156 V176 M16 96 H36 M156 96 H176 M39.4 39.4 L53.5 53.5 M138.5 138.5 L152.6 152.6 M39.4 152.6 L53.5 138.5 M138.5 53.5 L152.6 39.4" stroke="url(#sun-gradient)" stroke-width="8" stroke-linecap="round"/>
-  <polygon points="96,48 112,88 96,80 80,88" fill="#38BDF8"/>
+  <rect width="192" height="192" rx="44" fill="#1C1917"/>
+  <!-- Mediterranean Sunburst Ring -->
+  <circle cx="96" cy="96" r="68" fill="#292524" stroke="url(#valencia-accent)" stroke-width="3"/>
+  <circle cx="96" cy="96" r="34" fill="#EA580C"/>
+  <!-- Sun Rays & Compass Markers -->
+  <path d="M96 14 V32 M96 160 V178 M14 96 H32 M160 96 H178 M38 38 L51 51 M141 141 L154 154 M38 154 L51 141 M141 51 L154 38" stroke="url(#valencia-accent)" stroke-width="7" stroke-linecap="round"/>
+  <!-- Architectural Gable & North Compass -->
+  <path d="M72 108 L96 74 L120 108 Z" fill="#FAF8F5"/>
+  <polygon points="96,52 108,84 96,78 84,84" fill="#F59E0B"/>
   <defs>
-    <linearGradient id="sun-gradient" x1="16" y1="16" x2="176" y2="176" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F97316"/>
-      <stop offset="50%" stop-color="#F59E0B"/>
-      <stop offset="100%" stop-color="#38BDF8"/>
+    <linearGradient id="valencia-accent" x1="16" y1="16" x2="176" y2="176" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EA580C"/>
+      <stop offset="50%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
     </linearGradient>
   </defs>
 </svg>

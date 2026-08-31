@@ -13,7 +13,11 @@ import {
   CreditCard,
   X,
   FileSpreadsheet,
+  Activity,
 } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { CalendarSubscriptionModal } from "../timeline/CalendarSubscriptionModal";
+import { DiagnosticsModal } from "./DiagnosticsModal";
 
 export interface MobileNavItem {
   id: string;
@@ -36,20 +40,23 @@ interface MobileNavProps {
 }
 
 export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNavProps) {
+  const { t } = useLanguage();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [isCalendarHubOpen, setIsCalendarHubOpen] = useState(false);
+  const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
 
   const primaryTabs: MobileNavItem[] = [
-    { id: "mission-control", label: "Hub", icon: Compass },
-    { id: "housing", label: "Housing", icon: Home, count: counts.housing },
-    { id: "cargo", label: "Cargo", icon: Package, count: counts.cargo },
-    { id: "warsaw-handover", label: "Warsaw", icon: Building2, count: counts.warsaw },
+    { id: "mission-control", label: t.nav.missionControl, icon: Compass },
+    { id: "housing", label: t.nav.housing, icon: Home, count: counts.housing },
+    { id: "cargo", label: t.nav.cargo, icon: Package, count: counts.cargo },
+    { id: "warsaw-handover", label: t.nav.warsawHandover, icon: Building2, count: counts.warsaw },
   ];
 
   const secondaryTabs: MobileNavItem[] = [
-    { id: "timeline", label: "Timeline & Sprints", icon: Calendar, count: counts.timeline },
-    { id: "pet-transit", label: "Pet Passport & Air", icon: HeartHandshake, count: "LOT" },
-    { id: "road-trip", label: "Road Trip & DGT", icon: Car, count: "2,650 km" },
-    { id: "runway", label: "Runway & CapEx", icon: CreditCard, count: counts.runway },
+    { id: "timeline", label: t.nav.timeline, icon: Calendar, count: counts.timeline },
+    { id: "pet-transit", label: t.nav.petTransit, icon: HeartHandshake, count: "LOT" },
+    { id: "road-trip", label: t.nav.roadTrip, icon: Car, count: "2,650 km" },
+    { id: "runway", label: t.nav.runway, icon: CreditCard, count: counts.runway },
   ];
 
   const isSecondaryActive = secondaryTabs.some((t) => t.id === activeTab);
@@ -59,7 +66,6 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
     setDrawerOpen(false);
   };
 
-  const icsExportUrl = `/api/export/calendar?partner=${partner}`;
   const todoistExportUrl = `/api/export/todoist?partner=${partner}`;
 
   return (
@@ -67,7 +73,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
       {/* Mobile Bottom Fixed Nav Bar */}
       <nav
         aria-label="Mobile Navigation Bar"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#FAF8F5]/95 border-t border-stone-200/90 backdrop-blur-2xl px-2 pt-1 pb-safe shadow-[0_-10px_25px_rgba(28,25,23,0.06)]"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FAF8F5]/95 border-t border-stone-200/90 backdrop-blur-2xl px-2 pt-1 pb-safe shadow-[0_-10px_25px_rgba(28,25,23,0.06)]"
       >
         <div className="flex items-center justify-around">
           {primaryTabs.map((tab) => {
@@ -79,7 +85,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
                 key={tab.id}
                 onClick={() => handleTabClick(tab.id)}
                 aria-current={isActive ? "page" : undefined}
-                className={`relative flex flex-col items-center justify-center py-2 px-3 min-h-[48px] rounded-2xl transition-all cursor-pointer ${
+                className={`relative flex flex-col items-center justify-center py-2 px-2.5 min-h-[48px] rounded-2xl transition-all cursor-pointer ${
                   isActive
                     ? "text-stone-900 font-semibold"
                     : "text-stone-500 hover:text-stone-800"
@@ -93,7 +99,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
                     </span>
                   )}
                 </div>
-                <span className="text-[10px] mt-1 tracking-tight">{tab.label}</span>
+                <span className="text-[10px] mt-1 tracking-tight truncate max-w-[65px]">{tab.label}</span>
                 {isActive && (
                   <span className="absolute bottom-0 w-6 h-0.5 bg-terracotta-600 rounded-full" />
                 )}
@@ -106,7 +112,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
             onClick={() => setDrawerOpen(true)}
             aria-expanded={drawerOpen}
             aria-label="Open more workspaces"
-            className={`relative flex flex-col items-center justify-center py-2 px-3 min-h-[48px] rounded-2xl transition-all cursor-pointer ${
+            className={`relative flex flex-col items-center justify-center py-2 px-2.5 min-h-[48px] rounded-2xl transition-all cursor-pointer ${
               isSecondaryActive || drawerOpen
                 ? "text-stone-900 font-semibold"
                 : "text-stone-500 hover:text-stone-800"
@@ -181,34 +187,56 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
               })}
             </div>
 
-            {/* Offline Data Export Actions */}
-            <div className="pt-3 border-t border-stone-200">
-              <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono mb-2">
-                Offline Calendar & Task Sync
+            {/* Offline Data & Sync Action Controls */}
+            <div className="pt-3 border-t border-stone-200 space-y-2">
+              <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono">
+                System Diagnostics & Webcal Hub
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <a
-                  href={icsExportUrl}
-                  download="valencia_relocation.ics"
-                  className="flex items-center justify-center gap-2 py-3 px-3 min-h-[44px] rounded-2xl bg-white border border-stone-200 text-xs font-medium text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-sm transition-colors"
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    setIsCalendarHubOpen(true);
+                  }}
+                  className="flex items-center justify-center gap-1.5 py-3 px-2 min-h-[44px] rounded-2xl bg-white border border-stone-200 text-[11px] font-medium text-stone-700 hover:text-stone-900 shadow-sm transition-colors cursor-pointer"
                 >
                   <Calendar className="w-4 h-4 text-amber-600" />
-                  <span>Calendar (.ics)</span>
-                </a>
+                  <span>Calendar</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    setIsDiagnosticsOpen(true);
+                  }}
+                  className="flex items-center justify-center gap-1.5 py-3 px-2 min-h-[44px] rounded-2xl bg-white border border-stone-200 text-[11px] font-medium text-stone-700 hover:text-stone-900 shadow-sm transition-colors cursor-pointer"
+                >
+                  <Activity className="w-4 h-4 text-emerald-600" />
+                  <span>Sync HUD</span>
+                </button>
                 <a
                   href={todoistExportUrl}
                   download="valencia_todoist.csv"
-                  className="flex items-center justify-center gap-2 py-3 px-3 min-h-[44px] rounded-2xl bg-white border border-stone-200 text-xs font-medium text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-sm transition-colors"
+                  className="flex items-center justify-center gap-1.5 py-3 px-2 min-h-[44px] rounded-2xl bg-white border border-stone-200 text-[11px] font-medium text-stone-700 hover:text-stone-900 shadow-sm transition-colors"
                 >
                   <FileSpreadsheet className="w-4 h-4 text-sage-600" />
-                  <span>Todoist CSV</span>
+                  <span>Todoist</span>
                 </a>
               </div>
             </div>
           </div>
         </div>
       )}
+
+      <CalendarSubscriptionModal
+        isOpen={isCalendarHubOpen}
+        onClose={() => setIsCalendarHubOpen(false)}
+        defaultPartner={partner}
+      />
+
+      <DiagnosticsModal
+        isOpen={isDiagnosticsOpen}
+        onClose={() => setIsDiagnosticsOpen(false)}
+      />
     </>
   );
 }
-

@@ -1,11 +1,11 @@
 {
-  "name": "Valencia MoveOS — Relocation Command Center",
-  "short_name": "Valencia MoveOS",
-  "description": "Warsaw ➔ Valencia Relocation & Housing Mission Control for Patryk & Marlena",
+  "name": "Valencia Atelier — Relocation Command Center",
+  "short_name": "Valencia Atelier",
+  "description": "Warsaw ➔ Valencia Relocation & Housing Assistant for Patryk & Marlena",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#030b14",
-  "theme_color": "#f97316",
+  "background_color": "#FAF8F5",
+  "theme_color": "#EA580C",
   "orientation": "portrait-primary",
   "icons": [
     {
