@@ -11,6 +11,9 @@ export interface MilestoneItem {
   status?: string | null;
   assignedTo?: string | null;
   isPriorityT30?: boolean | null;
+  icsUid?: string | null;
+  location?: string | null;
+  createdAt?: string | null;
 }
 
 export const PHASE_CONFIG: Record<number, { name: string; tag: string; time: string }> = {
@@ -20,19 +23,26 @@ export const PHASE_CONFIG: Record<number, { name: string; tag: string; time: str
   4: { name: "Valencia Landing", tag: "Phase 4", time: "Day 1-30" },
 };
 
+export const PHASE_NAMES: Record<number, string> = {
+  1: "Phase 1: Warsaw Exit",
+  2: "Phase 2: Cargo & Rentals",
+  3: "Phase 3: Road & Pet Transit",
+  4: "Phase 4: Valencia Landing",
+};
+
 export function getPhaseConfig(phaseId: number) {
   return PHASE_CONFIG[phaseId] || { name: `Phase ${phaseId}`, tag: `Phase ${phaseId}`, time: "Active" };
 }
 
-export function filterMilestones(
-  milestones: MilestoneItem[],
+export function filterMilestones<T extends { phaseId: number; track: string; status?: string | null; assignedTo?: string | null }>(
+  milestones: T[],
   filters: {
     phaseId?: number | "all";
     track?: string;
     partner?: string;
     onlyPending?: boolean;
   }
-): MilestoneItem[] {
+): T[] {
   return milestones.filter((m) => {
     if (filters.phaseId !== undefined && filters.phaseId !== "all" && m.phaseId !== filters.phaseId) {
       return false;

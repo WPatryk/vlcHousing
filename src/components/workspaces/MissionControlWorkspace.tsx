@@ -38,12 +38,7 @@ interface MissionControlWorkspaceProps {
   onNavigateTab: (tab: string) => void;
 }
 
-const PHASE_CONFIG: Record<number, { name: string; tag: string; time: string }> = {
-  1: { name: "Warsaw Exit", tag: "Phase 1", time: "T-90d" },
-  2: { name: "Cargo & Housing", tag: "Phase 2", time: "T-30d" },
-  3: { name: "Road & Pet Transit", tag: "Phase 3", time: "T-0d" },
-  4: { name: "Valencia Landing", tag: "Phase 4", time: "Day 1-30" },
-};
+import { PHASE_CONFIG } from "@/lib/milestones/milestone_filters";
 
 export function MissionControlWorkspace({
   properties,

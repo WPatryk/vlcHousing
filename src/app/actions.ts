@@ -29,12 +29,7 @@ export async function toggleMilestoneStatusAction(id: number, currentStatus: str
   return { success: true, newStatus };
 }
 
-const PHASE_NAMES: Record<number, string> = {
-  1: "Phase 1: Warsaw Exit",
-  2: "Phase 2: Cargo & Rentals",
-  3: "Phase 3: Road & Pet Transit",
-  4: "Phase 4: Valencia Landing",
-};
+import { PHASE_NAMES } from "@/lib/milestones/milestone_filters";
 
 export async function addMilestoneAction(formData: {
   title: string;
@@ -83,14 +78,22 @@ export async function updateMilestoneAction(
     location?: string;
   }
 ) {
-  const updateData: Record<string, any> = { ...formData };
-  if (formData.phaseId) {
+  const updateData: Record<string, any> = {};
+  if (formData.title !== undefined) updateData.title = formData.title;
+  if (formData.track !== undefined) updateData.track = formData.track;
+  if (formData.targetDate !== undefined) updateData.targetDate = formData.targetDate;
+  if (formData.description !== undefined) updateData.description = formData.description;
+  if (formData.priority !== undefined) updateData.priority = formData.priority;
+  if (formData.assignedTo !== undefined) updateData.assignedTo = formData.assignedTo;
+  if (formData.isPriorityT30 !== undefined) updateData.isPriorityT30 = formData.isPriorityT30;
+  if (formData.location !== undefined) updateData.location = formData.location;
+  if (formData.phaseId !== undefined) {
+    updateData.phaseId = formData.phaseId;
     updateData.phase = PHASE_NAMES[formData.phaseId] || `Phase ${formData.phaseId}`;
   }
-  if (formData.status === "completed") {
-    updateData.completedDate = new Date().toISOString().split("T")[0];
-  } else if (formData.status && formData.status !== "completed") {
-    updateData.completedDate = null;
+  if (formData.status !== undefined) {
+    updateData.status = formData.status;
+    updateData.completedDate = formData.status === "completed" ? new Date().toISOString().split("T")[0] : null;
   }
 
   await db

@@ -22,6 +22,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { AddMilestoneModal, EditMilestoneModal } from "../timeline/MilestoneModals";
+import { filterMilestones } from "@/lib/milestones/milestone_filters";
 
 interface TimelineWorkspaceProps {
   milestones: Milestone[];
@@ -48,14 +49,10 @@ export function TimelineWorkspace({
     }
   }, [activePhaseId]);
 
-  const filteredMilestones = milestones.filter((m) => {
-    if (selectedPhaseFilter !== "all" && m.phaseId !== selectedPhaseFilter) return false;
-    if (selectedTrackFilter !== "all" && m.track !== selectedTrackFilter) return false;
-
-    if (selectedPartner === "all") return true;
-    const assigned = (m.assignedTo || "Both").toLowerCase();
-    const target = selectedPartner.toLowerCase();
-    return assigned === target || assigned === "both";
+  const filteredMilestones = filterMilestones(milestones, {
+    phaseId: selectedPhaseFilter,
+    track: selectedTrackFilter,
+    partner: selectedPartner,
   });
 
   const handleToggle = (task: Milestone) => {

@@ -18,19 +18,13 @@ import {
   Trash2,
 } from "lucide-react";
 import { AddMilestoneModal, EditMilestoneModal } from "./MilestoneModals";
+import { PHASE_NAMES, filterMilestones } from "@/lib/milestones/milestone_filters";
 
 interface PriorityTasksTableProps {
   milestones: Milestone[];
   selectedPartner: string;
   activePhaseId?: number;
 }
-
-const PHASE_NAMES: Record<number, string> = {
-  1: "Phase 1: Warsaw Exit (T-90d)",
-  2: "Phase 2: Cargo & Housing (T-30d)",
-  3: "Phase 3: Road & Pet Transit (T-0d)",
-  4: "Phase 4: Valencia Landing (Day 1-30)",
-};
 
 export function PriorityTasksTable({
   milestones,
@@ -41,14 +35,10 @@ export function PriorityTasksTable({
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Milestone | null>(null);
 
-  // Filter tasks by active phase and selected partner
-  const priorityTasks = milestones.filter((m) => {
-    if (m.phaseId !== activePhaseId) return false;
-
-    if (selectedPartner === "all") return true;
-    const assigned = (m.assignedTo || "Both").toLowerCase();
-    const target = selectedPartner.toLowerCase();
-    return assigned === target || assigned === "both";
+  // Filter tasks by active phase and selected partner using shared domain filter
+  const priorityTasks = filterMilestones(milestones, {
+    phaseId: activePhaseId,
+    partner: selectedPartner,
   });
 
   const handleToggle = (task: Milestone) => {
