@@ -80,6 +80,16 @@ export function convertEurToPln(eur: number, rate: number = DEFAULT_EUR_PLN_RATE
 }
 
 /**
+ * Formats a number with standard comma grouping deterministically across SSR and browser.
+ */
+export function formatNumber(val: number, decimals: number = 0): string {
+  return new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(val);
+}
+
+/**
  * Calculates Polish B2B net monthly earnings under standard Ryczałt (Lump-sum) tax model.
  */
 export function calculatePolishB2BNetEarnings(input: PolishB2BInput): PolishB2BResult {

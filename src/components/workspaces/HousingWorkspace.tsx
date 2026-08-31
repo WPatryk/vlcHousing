@@ -11,6 +11,7 @@ import {
   DEFAULT_RYCZALT_TAX_RATE,
   DEFAULT_EXCHANGE_RATE,
 } from "@/lib/calculators/warsaw_rental_yield";
+import { formatNumber } from "@/lib/calculators/currency_converter";
 import { parseListingUrl, generateBookmarkletSnippet } from "@/lib/parsers/listing_url_parser";
 import {
   VALENCIA_NEIGHBORHOODS,
@@ -462,14 +463,14 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
               <span className="text-[10px] text-slate-400">Monthly</span>
             </div>
             <div className="text-xl font-extrabold text-emerald-400 font-mono">
-              +€{warsawYieldResult.netMonthlySurplusEur.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              +€{formatNumber(warsawYieldResult.netMonthlySurplusEur, 2)}
               <span className="text-xs text-slate-400 font-normal"> / mo</span>
             </div>
             <div className="text-xs font-bold text-sky-400 font-mono">
-              +{warsawYieldResult.netMonthlySurplusPln.toLocaleString()} PLN / mo
+              +{formatNumber(warsawYieldResult.netMonthlySurplusPln)} PLN / mo
             </div>
             <div className="text-[10px] text-slate-400 mt-0.5">
-              Annual: +€{warsawYieldResult.annualNetSurplusEur.toLocaleString()} (+{warsawYieldResult.annualNetSurplusPln.toLocaleString()} PLN/yr)
+              Annual: +€{formatNumber(warsawYieldResult.annualNetSurplusEur)} (+{formatNumber(warsawYieldResult.annualNetSurplusPln)} PLN/yr)
             </div>
           </div>
         </div>
@@ -525,7 +526,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
             </div>
             <div className="text-[10px] text-stone-500 font-mono">
               {patrykCurrency === "EUR" ? (
-                <span>≈ {Math.round(householdIncomeResult.patrykIncomePln).toLocaleString()} PLN/mo</span>
+                <span>≈ {formatNumber(Math.round(householdIncomeResult.patrykIncomePln))} PLN/mo</span>
               ) : (
                 <span>≈ €{householdIncomeResult.patrykIncomeEur.toFixed(2)}/mo</span>
               )}
@@ -558,7 +559,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
             </div>
             <div className="text-[10px] text-stone-500 font-mono">
               {marlenaCurrency === "EUR" ? (
-                <span>≈ {Math.round(householdIncomeResult.marlenaIncomePln).toLocaleString()} PLN/mo</span>
+                <span>≈ {formatNumber(Math.round(householdIncomeResult.marlenaIncomePln))} PLN/mo</span>
               ) : (
                 <span>≈ €{householdIncomeResult.marlenaIncomeEur.toFixed(2)}/mo</span>
               )}
@@ -591,7 +592,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
             </div>
             <div className="text-[10px] text-stone-500 font-mono">
               {debtsCurrency === "EUR" ? (
-                <span>≈ {Math.round(householdIncomeResult.debtsPln).toLocaleString()} PLN/mo</span>
+                <span>≈ {formatNumber(Math.round(householdIncomeResult.debtsPln))} PLN/mo</span>
               ) : (
                 <span>≈ €{householdIncomeResult.debtsEur.toFixed(2)}/mo</span>
               )}
@@ -603,8 +604,8 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
             <div className="border-b border-stone-700 pb-2">
               <div className="text-[10px] text-stone-400 uppercase font-serif font-bold tracking-wider">Total Household Net Base:</div>
               <div className="text-sm font-extrabold text-white font-mono flex items-center justify-between mt-0.5">
-                <span>€{householdIncomeResult.totalHouseholdIncomeEur.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                <span className="text-xs text-stone-400 font-normal">≈ {Math.round(householdIncomeResult.totalHouseholdIncomePln).toLocaleString()} PLN</span>
+                <span>€{formatNumber(householdIncomeResult.totalHouseholdIncomeEur, 2)}</span>
+                <span className="text-xs text-stone-400 font-normal">≈ {formatNumber(Math.round(householdIncomeResult.totalHouseholdIncomePln))} PLN</span>
               </div>
               {includeWarsawInSolvency && (
                 <div className="text-[10px] text-amber-300 font-mono mt-0.5">
@@ -617,10 +618,10 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
               <span className="text-[11px] font-medium">Max Allowed Rent:</span>
               <div className="text-right">
                 <strong className="text-amber-400 font-mono text-sm font-bold">
-                  €{solvencyResult.maxAllowedRentEur.toLocaleString()}/mo
+                  €{formatNumber(solvencyResult.maxAllowedRentEur)}/mo
                 </strong>
                 <div className="text-[10px] text-stone-400 font-mono">
-                  ≈ {Math.round(solvencyResult.maxAllowedRentEur * exchangeRate).toLocaleString()} PLN
+                  ≈ {formatNumber(Math.round(solvencyResult.maxAllowedRentEur * exchangeRate))} PLN
                 </div>
               </div>
             </div>
@@ -631,7 +632,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                 <span className="text-sage-300 font-bold font-mono">
                   +€{(solvencyResult.maxAllowedRentEur - baselineSolvency.maxAllowedRentEur).toFixed(2)}/mo
                   <span className="font-normal text-stone-400 ml-1">
-                    (≈ +{Math.round((solvencyResult.maxAllowedRentEur - baselineSolvency.maxAllowedRentEur) * exchangeRate).toLocaleString()} PLN)
+                    (≈ +{formatNumber(Math.round((solvencyResult.maxAllowedRentEur - baselineSolvency.maxAllowedRentEur) * exchangeRate))} PLN)
                   </span>
                 </span>
               </div>
@@ -803,24 +804,24 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                       {currencyMode === "pln" ? (
                         <>
                           <div className="font-mono font-bold text-stone-900 text-sm">
-                            {effectiveRent.spanishRentPln.toLocaleString()} PLN/mo
+                            {formatNumber(effectiveRent.spanishRentPln)} PLN/mo
                           </div>
                           <div className="text-[10px] text-stone-500 font-mono">
-                            ≈ €{prop.price.toLocaleString()}/mo
+                            ≈ €{formatNumber(prop.price)}/mo
                           </div>
                         </>
                       ) : currencyMode === "dual" ? (
                         <>
                           <div className="font-mono font-bold text-stone-900 text-sm">
-                            €{prop.price.toLocaleString()}/mo
+                            €{formatNumber(prop.price)}/mo
                           </div>
                           <div className="text-[10px] text-stone-500 font-mono">
-                            ≈ {effectiveRent.spanishRentPln.toLocaleString()} PLN/mo
+                            ≈ {formatNumber(effectiveRent.spanishRentPln)} PLN/mo
                           </div>
                         </>
                       ) : (
                         <div className="font-mono font-bold text-stone-900 text-sm">
-                          €{prop.price.toLocaleString()}/mo
+                          €{formatNumber(prop.price)}/mo
                         </div>
                       )}
 
@@ -828,7 +829,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                         {currencyMode === "pln" ? (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-100 text-sage-800 border border-sage-200 font-mono flex-wrap">
                             <ArrowDownRight className="w-3 h-3 text-sage-600" />
-                            {effectiveRent.effectiveOutOfPocketRentPln.toLocaleString()} PLN/mo net
+                            {formatNumber(effectiveRent.effectiveOutOfPocketRentPln)} PLN/mo net
                             <span className="text-sage-800 font-semibold">(≈ €{effectiveRent.effectiveOutOfPocketRentEur.toFixed(2)})</span>
                             <span className="text-sage-700 font-normal">(-{effectiveRent.savingsPercentage}%)</span>
                           </span>
@@ -836,7 +837,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-100 text-sage-800 border border-sage-200 font-mono flex-wrap">
                             <ArrowDownRight className="w-3 h-3 text-sage-600" />
                             €{effectiveRent.effectiveOutOfPocketRentEur.toFixed(2)}/mo net
-                            <span className="text-sage-800 font-semibold">(≈ {effectiveRent.effectiveOutOfPocketRentPln.toLocaleString()} PLN)</span>
+                            <span className="text-sage-800 font-semibold">(≈ {formatNumber(effectiveRent.effectiveOutOfPocketRentPln)} PLN)</span>
                             <span className="text-sage-700 font-normal">(-{effectiveRent.savingsPercentage}%)</span>
                           </span>
                         ) : (
@@ -850,11 +851,11 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
                       <div className="font-mono text-stone-900 font-semibold">
-                        €{costs.totalDeposit.toLocaleString()}
+                        €{formatNumber(costs.totalDeposit)}
                       </div>
                       {currencyMode !== "eur" && (
                         <div className="text-[10px] text-stone-500 font-mono">
-                          ≈ {Math.round(costs.totalDeposit * exchangeRate).toLocaleString()} PLN
+                          ≈ {formatNumber(Math.round(costs.totalDeposit * exchangeRate))} PLN
                         </div>
                       )}
                       <div className="text-[10px] text-stone-500">

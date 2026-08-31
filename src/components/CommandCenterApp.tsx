@@ -31,9 +31,9 @@ import {
   CreditCard,
   CheckCircle2,
   Clock,
-  Sparkles,
   ChevronRight,
 } from "lucide-react";
+import { formatNumber } from "@/lib/calculators/currency_converter";
 
 interface CommandCenterAppProps {
   properties: Property[];
@@ -76,7 +76,7 @@ export function CommandCenterApp({
     { id: "timeline", label: "Sprints & Timeline", shortcut: "5", icon: Calendar, count: pendingTasks.length },
     { id: "pet-transit", label: "Pet Air & Dossier", shortcut: "6", icon: HeartHandshake, count: "LOT" },
     { id: "road-trip", label: "Route A Transit", shortcut: "7", icon: Car, count: "2,650 km" },
-    { id: "runway", label: "Runway & CapEx", shortcut: "8", icon: CreditCard, count: `€${totalExpensesEur.toLocaleString()}` },
+    { id: "runway", label: "Runway & CapEx", shortcut: "8", icon: CreditCard, count: `€${formatNumber(totalExpensesEur)}` },
   ];
 
   // 4 Relocation Phases

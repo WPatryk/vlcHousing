@@ -24,6 +24,7 @@ import {
   Flame,
   Clock,
 } from "lucide-react";
+import { formatNumber } from "@/lib/calculators/currency_converter";
 
 interface MissionControlWorkspaceProps {
   properties: Property[];
@@ -47,9 +48,10 @@ export function MissionControlWorkspace({
   onNavigateTab,
 }: MissionControlWorkspaceProps) {
   const [isPending, startTransition] = useTransition();
-  const EUR_TO_PLN = 4.30;
 
-  // Statistics
+  const EUR_TO_PLN = 4.3;
+
+  // Key Metric Aggregations
   const pendingTasks = milestones.filter((m) => m.status !== "completed");
   const phase2Tasks = pendingTasks.filter((m) => m.phaseId === 2);
   const patrykPhase2 = phase2Tasks.filter((m) => (m.assignedTo || "Both") === "Patryk");
@@ -57,10 +59,12 @@ export function MissionControlWorkspace({
   const bothPhase2 = phase2Tasks.filter((m) => (m.assignedTo || "Both") === "Both");
 
   const rentalListings = properties.filter((p) => p.listingType === "rent");
-  const visitedListings = rentalListings.filter((p) => p.status === "visited").length;
+  const visitedListings = rentalListings.filter((p) => p.status === "visited" || p.status === "preferred").length;
   const offerPending = rentalListings.filter((p) => p.status === "applied" || p.status === "accepted").length;
 
-  const packedBoxes = cargoBoxes.filter((b) => b.status === "packed" || b.status === "in_transit" || b.status === "delivered").length;
+  const packedBoxes = cargoBoxes.filter(
+    (b) => b.status === "packed" || b.status === "in_transit" || b.status === "delivered"
+  ).length;
   const totalBoxes = cargoBoxes.length;
   const carTrunkBoxes = cargoBoxes.filter((b) => b.channel === "Car Trunk");
   const carTrunkWeight = carTrunkBoxes.reduce((acc, b) => acc + (b.weightKg || 0), 0);
@@ -72,9 +76,9 @@ export function MissionControlWorkspace({
 
   const formatMoney = (amountEur: number) => {
     if (currency === "PLN") {
-      return `${Math.round(amountEur * EUR_TO_PLN).toLocaleString()} zł`;
+      return `${formatNumber(Math.round(amountEur * EUR_TO_PLN))} zł`;
     }
-    return `€${amountEur.toLocaleString()}`;
+    return `€${formatNumber(amountEur)}`;
   };
 
   const handleTaskToggle = (task: Milestone) => {

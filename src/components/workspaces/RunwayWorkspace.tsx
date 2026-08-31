@@ -6,6 +6,7 @@ import { addRelocationExpenseAction } from "@/app/actions";
 import {
   convertPlnToEur,
   convertEurToPln,
+  formatNumber,
   calculatePolishB2BNetEarnings,
   calculateDualCurrencyRunway,
   calculateRequiredGrossPlnForRent,
@@ -234,7 +235,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
               </select>
             </div>
             <div className="text-[10px] text-sky-800 font-mono mt-1 pt-1.5 border-t border-stone-200 font-medium">
-              Net B2B: {b2bResult.netMonthlyPln.toLocaleString()} PLN (≈ €{b2bResult.netMonthlyEur.toFixed(2)})
+              Net B2B: {formatNumber(b2bResult.netMonthlyPln)} PLN (≈ €{b2bResult.netMonthlyEur.toFixed(2)})
             </div>
           </div>
 
@@ -278,7 +279,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
               <span>Czynsz: -{warsawCzynszPln}</span>
             </div>
             <div className="text-[10px] text-sage-800 font-mono mt-1 pt-1.5 border-t border-stone-200 font-medium">
-              Surplus: +{warsawYieldResult.netMonthlySurplusPln.toLocaleString()} PLN (≈ +€{warsawYieldResult.netMonthlySurplusEur.toFixed(2)}/mo)
+              Surplus: +{formatNumber(warsawYieldResult.netMonthlySurplusPln)} PLN (≈ +€{warsawYieldResult.netMonthlySurplusEur.toFixed(2)}/mo)
             </div>
           </div>
 
@@ -288,10 +289,10 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
               Combined Household Inflow
             </div>
             <div className="text-lg font-serif font-bold text-stone-900 font-mono">
-              €{combinedNetMonthlyIncomeEur.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span className="text-xs text-stone-500 font-normal">/ mo</span>
+              €{formatNumber(combinedNetMonthlyIncomeEur, 2)} <span className="text-xs text-stone-500 font-normal">/ mo</span>
             </div>
             <div className="text-xs font-bold text-sage-800 font-mono">
-              ≈ {convertEurToPln(combinedNetMonthlyIncomeEur, exchangeRate).toLocaleString()} PLN / mo
+              ≈ {formatNumber(convertEurToPln(combinedNetMonthlyIncomeEur, exchangeRate))} PLN / mo
             </div>
             <div className="text-[10px] text-stone-500 mt-0.5">
               B2B (€{b2bResult.netMonthlyEur.toFixed(0)}) + Yield ({includeWarsawYield ? `+€${warsawYieldResult.netMonthlySurplusEur.toFixed(0)}` : "€0"})
@@ -304,10 +305,10 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
               Valencia Monthly Surplus
             </div>
             <div className="text-lg font-serif font-bold text-sage-700 font-mono">
-              +€{runwayCalculation.monthlySavingsEur.toLocaleString()} <span className="text-xs text-stone-500 font-normal">/ mo</span>
+              +€{formatNumber(runwayCalculation.monthlySavingsEur)} <span className="text-xs text-stone-500 font-normal">/ mo</span>
             </div>
             <div className="text-[11px] text-stone-600 font-mono">
-              ≈ +{runwayCalculation.monthlySavingsPln.toLocaleString()} PLN / mo
+              ≈ +{formatNumber(runwayCalculation.monthlySavingsPln)} PLN / mo
             </div>
             <div className="text-[10px] text-stone-500 mt-0.5">
               After €{valenciaBurnEur}/mo estimated Spain burn
@@ -320,7 +321,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-sage-700 flex-shrink-0" />
             <span className="text-stone-800 leading-relaxed">
-              For a <strong>€1,200/mo Valencia rental</strong> (35% DTI max), total household disposable is <strong>€{combinedNetMonthlyIncomeEur.toLocaleString()}/mo</strong>, leaving a safety solvency margin of <strong>+€{(combinedNetMonthlyIncomeEur * 0.35 - 1200).toFixed(2)}/mo</strong> under Spanish Seguro de Impago.
+              For a <strong>€1,200/mo Valencia rental</strong> (35% DTI max), total household disposable is <strong>€{formatNumber(combinedNetMonthlyIncomeEur)}/mo</strong>, leaving a safety solvency margin of <strong>+€{(combinedNetMonthlyIncomeEur * 0.35 - 1200).toFixed(2)}/mo</strong> under Spanish Seguro de Impago.
             </span>
           </div>
           <span className="bg-sage-100 text-sage-800 border border-sage-200 text-[10px] font-bold px-3 py-1 rounded-full whitespace-nowrap self-start sm:self-auto font-mono">
@@ -336,15 +337,15 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
             Total Runway Committed
           </div>
           <div className="text-2xl font-serif font-bold text-amber-800 font-mono mt-1">
-            €{totalSpent.toLocaleString()}
+            €{formatNumber(totalSpent)}
           </div>
           {showPlnValues && (
             <div className="text-xs font-mono text-stone-600 font-medium mt-0.5">
-              ≈ {convertEurToPln(totalSpent, exchangeRate).toLocaleString()} PLN
+              ≈ {formatNumber(convertEurToPln(totalSpent, exchangeRate))} PLN
             </div>
           )}
           <div className="text-xs text-stone-500 mt-1">
-            Target Reserve: €{targetBudget.toLocaleString()} ({convertEurToPln(targetBudget, exchangeRate).toLocaleString()} PLN)
+            Target Reserve: €{formatNumber(targetBudget)} ({formatNumber(convertEurToPln(targetBudget, exchangeRate))} PLN)
           </div>
         </div>
 
@@ -353,11 +354,11 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
             Already Paid / Booked
           </div>
           <div className="text-2xl font-serif font-bold text-sky-800 font-mono mt-1">
-            €{paidTotal.toLocaleString()}
+            €{formatNumber(paidTotal)}
           </div>
           {showPlnValues && (
             <div className="text-xs font-mono text-stone-600 font-medium mt-0.5">
-              ≈ {convertEurToPln(paidTotal, exchangeRate).toLocaleString()} PLN
+              ≈ {formatNumber(convertEurToPln(paidTotal, exchangeRate))} PLN
             </div>
           )}
           <div className="text-xs text-stone-500 mt-1">
@@ -370,11 +371,11 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
             Remaining Buffer
           </div>
           <div className="text-2xl font-serif font-bold text-terracotta-700 font-mono mt-1">
-            €{remainingBudget.toLocaleString()}
+            €{formatNumber(remainingBudget)}
           </div>
           {showPlnValues && (
             <div className="text-xs font-mono text-stone-600 font-medium mt-0.5">
-              ≈ {convertEurToPln(remainingBudget, exchangeRate).toLocaleString()} PLN
+              ≈ {formatNumber(convertEurToPln(remainingBudget, exchangeRate))} PLN
             </div>
           )}
           <div className="text-xs text-stone-500 mt-1">
@@ -399,11 +400,11 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                 {categoryNames[cat] || cat}
               </span>
               <div className="text-base font-serif font-bold text-stone-900 font-mono">
-                €{amount.toLocaleString()}
+                €{formatNumber(amount)}
               </div>
               {showPlnValues && (
                 <div className="text-[10px] text-stone-500 font-mono">
-                  ≈ {convertEurToPln(amount, exchangeRate).toLocaleString()} PLN
+                  ≈ {formatNumber(convertEurToPln(amount, exchangeRate))} PLN
                 </div>
               )}
               <div className="text-[10px] text-stone-400 font-mono">
@@ -441,11 +442,11 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                     {categoryNames[exp.category] || exp.category}
                   </td>
                   <td className="py-3 px-3 whitespace-nowrap font-mono font-bold text-sm text-stone-900">
-                    €{exp.amountEur.toLocaleString()}
+                    €{formatNumber(exp.amountEur)}
                   </td>
                   {showPlnValues && (
                     <td className="py-3 px-3 whitespace-nowrap font-mono text-stone-500 text-xs">
-                      {convertEurToPln(exp.amountEur, exchangeRate).toLocaleString()} PLN
+                      {formatNumber(convertEurToPln(exp.amountEur, exchangeRate))} PLN
                     </td>
                   )}
                   <td className="py-3 px-3 whitespace-nowrap">
