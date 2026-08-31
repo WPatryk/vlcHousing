@@ -9,15 +9,11 @@ import {
   findMatchingNeighborhood,
 } from "@/lib/maps/route_map_data";
 import { Property } from "@/db/schema";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
   MapPin,
   Home,
-  TrendingUp,
-  Euro,
   Sparkles,
-  ShieldCheck,
-  CheckCircle2,
-  Layers,
   Maximize2,
   Compass,
   RotateCcw,
@@ -32,43 +28,238 @@ interface ValenciaNeighborhoodMapProps {
   onSelectNeighborhood?: (neighborhoodName: string | null) => void;
 }
 
-type TileProvider = "dark" | "voyager" | "osm";
+/**
+ * Calculates coordinates for a candidate property
+ */
+function getPropertyCoordinates(prop: Property, index: number): [number, number] {
+  if (prop.latitude && prop.longitude) {
+    return [prop.latitude, prop.longitude];
+  }
 
-const TILE_URLS: Record<TileProvider, { url: string; subdomains?: string; attribution: string }> = {
-  dark: {
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-    attribution: '&copy; <a href="https://www.esri.com/">Esri</a>, HERE, Garmin',
-  },
-  voyager: {
-    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-    subdomains: "abcd",
-    attribution: '&copy; <a href="https://carto.com/">CARTO</a>, &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>',
-  },
-  osm: {
-    url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-    subdomains: "abc",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  },
-};
+  const matched = findMatchingNeighborhood(prop.neighborhood);
+  let baseCenter: [number, number] = [39.4699, -0.3763]; // Valencia city center fallback
+
+  if (matched && matched.geoCenter) {
+    baseCenter = matched.geoCenter;
+  }
+
+  // Deterministic jitter around centroid so multiple properties do not perfectly overlap
+  const angle = (index * 137.5 * Math.PI) / 180;
+  const distance = matched ? 0.0008 + (index % 3) * 0.0004 : 0.0015;
+  return [
+    baseCenter[0] + Math.sin(angle) * distance,
+    baseCenter[1] + Math.cos(angle) * distance,
+  ];
+}
+
+/**
+ * Creates custom HTML divIcon for candidate properties
+ */
+function createPropertyPinHtml(prop: Property, isSelected: boolean) {
+  const isSale = prop.listingType === "sale";
+  const bgClass = isSelected
+    ? "bg-terracotta-600 text-white border-terracotta-700 ring-2 ring-terracotta-400"
+    : isSale
+    ? "bg-amber-600 text-white border-amber-700"
+    : "bg-stone-900 text-white border-stone-800";
+
+  const priceFormatted = isSale
+    ? `€${Math.round(prop.price / 1000)}k`
+    : `€${prop.price.toLocaleString()}/m`;
+
+  return `
+    <div class="${bgClass} px-2 py-1 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 shadow-md border transform hover:scale-110 transition-transform cursor-pointer -translate-x-1/2 -translate-y-full whitespace-nowrap">
+      <span>${isSale ? "🏷️" : "🏠"}</span>
+      <span>${priceFormatted}</span>
+      ${prop.allowsPets ? '<span class="text-[9px]">🐾</span>' : ""}
+    </div>
+  `;
+}
+
+/**
+ * Generates popup HTML content for a candidate property
+ */
+function createPropertyPopupHtml(prop: Property) {
+  const isSale = prop.listingType === "sale";
+  const priceDisplay = isSale
+    ? `€${prop.price.toLocaleString()} Purchase`
+    : `€${prop.price.toLocaleString()}/mo Rent`;
+
+  const linkHtml = prop.sourceUrl
+    ? `<a href="${prop.sourceUrl}" target="_blank" rel="noreferrer" class="inline-flex items-center justify-center w-full bg-stone-900 hover:bg-terracotta-600 text-white font-serif font-bold text-xs py-1.5 px-3 rounded-xl transition-colors mt-2 text-center text-decoration-none">
+        Open Listing ↗
+       </a>`
+    : "";
+
+  return `
+    <div class="p-1 min-w-[220px] font-sans text-stone-900">
+      <div class="font-serif font-bold text-sm text-stone-900 mb-1 leading-snug">
+        ${prop.title}
+      </div>
+      <div class="text-xs text-stone-600 mb-2">
+        📍 ${prop.neighborhood || "Valencia"} • ${prop.bedrooms} Bed • ${prop.bathrooms} Bath • ${prop.usefulSqm || 75} m²
+      </div>
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-2 mb-1">
+        <div class="font-mono font-bold text-amber-900 text-xs">${priceDisplay}</div>
+        <div class="text-[10px] text-stone-500 font-mono">Status: <strong>${prop.status || "interested"}</strong></div>
+      </div>
+      ${linkHtml}
+    </div>
+  `;
+}
+
+/**
+ * Generates custom centroid badge for a district
+ */
+function createDistrictCentroidIcon(
+  L: any,
+  n: NeighborhoodPolygon,
+  isSelected: boolean,
+  count: number
+) {
+  const color = n.color || "#c2410c";
+  const iconHtml = `
+    <div class="flex flex-col items-center justify-center -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-transform hover:scale-105">
+      <div class="bg-white/95 text-stone-900 border-2 rounded-xl px-2.5 py-1 text-center shadow-md font-sans" style="border-color: ${color}">
+        <div class="text-xs font-serif font-bold leading-tight ${isSelected ? "text-terracotta-700" : "text-stone-900"}">
+          ${n.shortName || n.name}
+        </div>
+        <div class="text-[10px] font-mono font-semibold text-stone-600 leading-tight mt-0.5">
+          €${n.avgRentPerSqm}/m² ${count > 0 ? `• <span class="text-emerald-700 font-bold font-mono">${count}</span>` : ""}
+        </div>
+      </div>
+    </div>
+  `;
+
+  return L.divIcon({
+    className: "custom-district-badge",
+    html: iconHtml,
+    iconSize: [0, 0],
+  });
+}
+
+/**
+ * District Details Card Sidebar
+ */
+function NeighborhoodProfileCard({
+  neighborhood,
+  activeSelectedId,
+  onToggleFilter,
+  onZoomCenter,
+  isPl,
+}: {
+  neighborhood: NeighborhoodPolygon;
+  activeSelectedId: string | null;
+  onToggleFilter: (id: string) => void;
+  onZoomCenter: (n: NeighborhoodPolygon) => void;
+  isPl: boolean;
+}) {
+  return (
+    <div className="bg-stone-50/80 border border-stone-200/90 rounded-2xl p-4 space-y-3 text-xs">
+      <div className="border-b border-stone-200/80 pb-2.5">
+        <div className="flex items-center justify-between">
+          <span className="text-[10px] uppercase font-mono font-bold text-stone-500">
+            {neighborhood.district} {isPl ? "Dystrykt" : "District"}
+          </span>
+          <span className="bg-sage-100 text-sage-800 border border-sage-200 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full">
+            ⭐ {isPl ? "Bezpieczeństwo" : "Safety"}: {neighborhood.safetyRating}/5
+          </span>
+        </div>
+        <h4 className="text-base font-serif font-bold text-stone-900 mt-1">
+          {neighborhood.name}
+        </h4>
+        <p className="text-stone-600 text-xs mt-1 leading-relaxed font-serif italic">
+          {neighborhood.atmosphere}
+        </p>
+      </div>
+
+      {/* Price Benchmarks */}
+      <div className="grid grid-cols-2 gap-2">
+        <div className="bg-white p-2.5 rounded-xl border border-stone-200">
+          <div className="text-[10px] text-stone-500 uppercase font-mono font-semibold">
+            {isPl ? "Śr. Wynajem" : "Avg Rent"}
+          </div>
+          <div className="text-sm font-bold text-emerald-700 font-mono mt-0.5">
+            €{neighborhood.avgRentPerSqm.toFixed(1)}{" "}
+            <span className="text-[10px] font-normal text-stone-500">/ m²</span>
+          </div>
+          <div className="text-[10px] text-stone-500 mt-0.5 font-mono">~€1,100–€1,400 (80m²)</div>
+        </div>
+
+        <div className="bg-white p-2.5 rounded-xl border border-stone-200">
+          <div className="text-[10px] text-stone-500 uppercase font-mono font-semibold">
+            {isPl ? "Śr. Zakup" : "Avg Purchase"}
+          </div>
+          <div className="text-sm font-bold text-terracotta-700 font-mono mt-0.5">
+            €{neighborhood.avgPricePerSqm.toLocaleString()}{" "}
+            <span className="text-[10px] font-normal text-stone-500">/ m²</span>
+          </div>
+          <div className="text-[10px] text-stone-500 mt-0.5 font-mono">~€235k (80m²)</div>
+        </div>
+      </div>
+
+      {/* Highlights */}
+      <div className="space-y-1.5 bg-white p-3 rounded-xl border border-stone-200">
+        <div className="font-semibold text-stone-700 text-xs flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+          <span>{isPl ? "Główne Atuty Dzielnicy" : "Key Lifestyle Highlights"}</span>
+        </div>
+        <ul className="space-y-1 text-xs text-stone-600">
+          {neighborhood.highlights.map((h, i) => (
+            <li key={i} className="flex items-start gap-1.5">
+              <span className="text-terracotta-600">•</span>
+              <span>{h}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Action Buttons */}
+      <div className="space-y-2 pt-1">
+        <button
+          onClick={() => onToggleFilter(neighborhood.id)}
+          className="w-full bg-stone-900 hover:bg-terracotta-600 text-white font-serif font-bold text-xs py-2 px-3 rounded-xl transition-all shadow-sm cursor-pointer flex items-center justify-center gap-1.5"
+        >
+          <Home className="w-3.5 h-3.5" />
+          {activeSelectedId === neighborhood.id
+            ? isPl
+              ? "Wyczyść Filtr Dzielnicy"
+              : "Clear District Filter"
+            : isPl
+            ? `Filtruj Oferty: ${neighborhood.shortName || neighborhood.name}`
+            : `Filter ${neighborhood.shortName || neighborhood.name} Listings`}
+        </button>
+
+        <button
+          onClick={() => onZoomCenter(neighborhood)}
+          className="w-full bg-white hover:bg-stone-100 text-stone-700 border border-stone-200 font-semibold text-xs py-1.5 px-3 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
+        >
+          <Maximize2 className="w-3.5 h-3.5 text-stone-500" />
+          <span>{isPl ? "Przybliż Centrum Dzielnicy" : "Zoom to District Center"}</span>
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export function ValenciaNeighborhoodMap({
   properties = [],
   selectedNeighborhoodId: controlledSelectedId,
   onSelectNeighborhood,
 }: ValenciaNeighborhoodMapProps) {
+  const { language } = useLanguage();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<LeafletType.Map | null>(null);
-  const tileLayerRef = useRef<LeafletType.TileLayer | null>(null);
   const layersGroupRef = useRef<LeafletType.FeatureGroup | null>(null);
 
   const [internalSelectedId, setInternalSelectedId] = useState<string>("ruzafa");
-  const [tileProvider, setTileProvider] = useState<TileProvider>("dark");
   const [showProperties, setShowProperties] = useState<boolean>(true);
   const [showPolygons, setShowPolygons] = useState<boolean>(true);
   const [showTuria, setShowTuria] = useState<boolean>(true);
   const [isMapReady, setIsMapReady] = useState<boolean>(false);
 
-  const activeSelectedId = controlledSelectedId !== undefined ? controlledSelectedId : internalSelectedId;
+  const activeSelectedId =
+    controlledSelectedId !== undefined ? controlledSelectedId : internalSelectedId;
 
   const handleSelect = (id: string | null) => {
     const nextId = activeSelectedId === id ? null : id;
@@ -87,45 +278,23 @@ export function ValenciaNeighborhoodMap({
     VALENCIA_NEIGHBORHOODS.find((n) => n.id === activeSelectedId) ||
     VALENCIA_NEIGHBORHOODS[0];
 
-  // Robust property counts per neighborhood
   const getPropertyCount = (n: NeighborhoodPolygon) => {
     return properties.filter((p) => isPropertyInNeighborhood(p.neighborhood, n)).length;
   };
 
-  // Helper to place property pins strictly within their matched neighborhood polygon
-  const getPropertyCoordinates = (prop: Property, index: number): [number, number] => {
-    const matched = findMatchingNeighborhood(prop.neighborhood);
-    let baseCenter: [number, number] = [39.4699, -0.3763]; // Valencia center
-
-    if (matched && matched.geoCenter) {
-      baseCenter = matched.geoCenter;
-    }
-
-    // Small deterministic jitter so multiple properties don't overlap but remain inside the zone
-    const angle = (index * 137.5 * Math.PI) / 180;
-    const distance = matched ? 0.0008 + (index % 3) * 0.0004 : 0.0015;
-    const lat = baseCenter[0] + Math.sin(angle) * distance;
-    const lng = baseCenter[1] + Math.cos(angle) * distance;
-
-    return [lat, lng];
-  };
-
-  // Initialize Leaflet Map
+  // Mount Leaflet map with standard OSM TileLayer
   useEffect(() => {
     let isMounted = true;
-
     if (typeof window === "undefined" || !mapContainerRef.current) return;
 
     import("leaflet").then((L) => {
       if (!isMounted || !mapContainerRef.current) return;
 
-      // Clean up previous instance if any
       if (mapInstanceRef.current) {
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
       }
 
-      // Initialize map
       const map = L.map(mapContainerRef.current, {
         center: [39.4699, -0.3763],
         zoom: 13,
@@ -135,165 +304,89 @@ export function ValenciaNeighborhoodMap({
       });
 
       mapInstanceRef.current = map;
-
-      // Add Zoom Control at bottom right
       L.control.zoom({ position: "bottomright" }).addTo(map);
 
-      // Add Tile Layer
-      const tileConfig = TILE_URLS[tileProvider];
-      const tileOptions: LeafletType.TileLayerOptions = {
-        attribution: tileConfig.attribution,
+      // Clean OpenStreetMap standard tiles
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 19,
-      };
-      if (tileConfig.subdomains) {
-        tileOptions.subdomains = tileConfig.subdomains;
-      }
-      const tileLayer = L.tileLayer(tileConfig.url, tileOptions).addTo(map);
-      tileLayerRef.current = tileLayer;
+        subdomains: "abc",
+      }).addTo(map);
 
-      // Feature Group for Dynamic Layers
       const layersGroup = L.featureGroup().addTo(map);
       layersGroupRef.current = layersGroup;
-
       setIsMapReady(true);
+
+      setTimeout(() => map.invalidateSize(), 200);
     });
 
     return () => {
       isMounted = false;
-      if (mapInstanceRef.current) {
-        mapInstanceRef.current.remove();
-        mapInstanceRef.current = null;
-      }
+      mapInstanceRef.current?.remove();
+      mapInstanceRef.current = null;
     };
   }, []);
 
-  // Update Tile Layer when tileProvider changes
+  // Update Overlays (Polygons, Turia park corridor, Candidate property pins)
   useEffect(() => {
-    if (!mapInstanceRef.current || typeof window === "undefined") return;
-
-    import("leaflet").then((L) => {
-      if (!mapInstanceRef.current) return;
-      if (tileLayerRef.current) {
-        mapInstanceRef.current.removeLayer(tileLayerRef.current);
-      }
-      const tileConfig = TILE_URLS[tileProvider];
-      const tileOptions: LeafletType.TileLayerOptions = {
-        attribution: tileConfig.attribution,
-        maxZoom: 19,
-      };
-      if (tileConfig.subdomains) {
-        tileOptions.subdomains = tileConfig.subdomains;
-      }
-      const newTile = L.tileLayer(tileConfig.url, tileOptions).addTo(mapInstanceRef.current);
-      tileLayerRef.current = newTile;
-      newTile.bringToBack();
-    });
-  }, [tileProvider]);
-
-  // Render Overlays (Polygons, Turia park, and Property pins)
-  useEffect(() => {
-    if (!mapInstanceRef.current || !layersGroupRef.current || !isMapReady || typeof window === "undefined") return;
+    if (!mapInstanceRef.current || !layersGroupRef.current || !isMapReady) return;
 
     import("leaflet").then((L) => {
       const group = layersGroupRef.current;
       if (!group) return;
       group.clearLayers();
 
-      // 1. Render Turia Riverbed Park Corridor
+      // 1. Turia Park Green Corridor
       if (showTuria && TURIA_PARK_GEO.length > 0) {
         const turiaLine = L.polyline(TURIA_PARK_GEO, {
-          color: "#10b981",
+          color: "#059669",
           weight: 6,
-          opacity: 0.7,
+          opacity: 0.8,
           dashArray: "8 4",
           lineCap: "round",
         });
 
         turiaLine.bindTooltip("🌿 Jardí del Túria (9 km Green Park Corridor)", {
           sticky: true,
-          className: "bg-slate-900 text-emerald-300 font-bold text-xs border border-emerald-700 px-2 py-1 rounded shadow-lg",
+          className: "bg-white text-emerald-900 font-serif font-bold text-xs border border-emerald-300 px-2 py-1 rounded-xl shadow-md",
         });
 
         group.addLayer(turiaLine);
       }
 
-      // 2. Render Neighborhood Polygons
+      // 2. District Polygons & Centroid Badges
       if (showPolygons) {
         VALENCIA_NEIGHBORHOODS.forEach((n) => {
           const isSelected = activeSelectedId === n.id;
-          const color = n.color || "#6366f1";
+          const color = n.color || "#c2410c";
 
           if (n.geoPolygon && n.geoPolygon.length > 0) {
             const polygon = L.polygon(n.geoPolygon, {
               color: color,
-              weight: isSelected ? 3.5 : 2,
+              weight: isSelected ? 3 : 1.5,
               fillColor: color,
-              fillOpacity: isSelected ? 0.45 : 0.2,
+              fillOpacity: isSelected ? 0.35 : 0.15,
             });
 
-            polygon.on("click", () => {
-              handleSelect(n.id);
-            });
-
-            polygon.on("mouseover", () => {
-              polygon.setStyle({ fillOpacity: 0.5, weight: 3 });
-            });
-
-            polygon.on("mouseout", () => {
-              polygon.setStyle({
-                fillOpacity: isSelected ? 0.45 : 0.2,
-                weight: isSelected ? 3.5 : 2,
-              });
-            });
-
+            polygon.on("click", () => handleSelect(n.id));
             polygon.bindTooltip(
               `<div class="text-xs font-sans">
-                <div class="font-bold text-white">${n.name}</div>
-                <div class="text-emerald-400 font-mono font-bold">€${n.avgRentPerSqm}/m² rent • €${n.avgPricePerSqm}/m² buy</div>
-                <div class="text-[10px] text-slate-300">Safety: ${n.safetyRating}/5 • Click to filter</div>
+                <div class="font-bold text-stone-900 font-serif">${n.name}</div>
+                <div class="text-emerald-700 font-mono font-bold">€${n.avgRentPerSqm}/m² rent • €${n.avgPricePerSqm}/m² buy</div>
+                <div class="text-[10px] text-stone-500 font-mono">Safety: ${n.safetyRating}/5</div>
               </div>`,
               {
                 sticky: true,
-                className: "bg-slate-900 text-white border border-slate-700 px-2.5 py-1.5 rounded-lg shadow-xl",
+                className: "bg-white text-stone-900 border border-stone-300 px-2.5 py-1.5 rounded-xl shadow-lg",
               }
             );
 
             group.addLayer(polygon);
 
-            // Centroid Label Pin
             if (n.geoCenter) {
               const count = getPropertyCount(n);
-              const labelIcon = L.divIcon({
-                className: "custom-neighborhood-pill",
-                html: `
-                  <div style="
-                    background: ${isSelected ? color : "rgba(15, 23, 42, 0.92)"};
-                    color: ${isSelected ? "#020617" : "#f8fafc"};
-                    border: 1.5px solid ${color};
-                    border-radius: 8px;
-                    padding: 4px 10px;
-                    font-size: 11px;
-                    font-weight: 800;
-                    font-family: inherit;
-                    text-align: center;
-                    box-shadow: 0 4px 12px rgba(0,0,0,0.85);
-                    cursor: pointer;
-                    white-space: nowrap;
-                    display: inline-flex;
-                    flex-direction: column;
-                    align-items: center;
-                    justify-content: center;
-                    transform: translate(-50%, -50%);
-                  ">
-                    <div style="font-size: 11px; font-weight: 800; line-height: 1.2;">${n.shortName || n.name}</div>
-                    <div style="font-size: 9.5px; font-family: monospace; font-weight: 700; color: ${isSelected ? "#042f2e" : "#34d399"}; line-height: 1.2; margin-top: 1px;">
-                      €${n.avgRentPerSqm}/m² ${count > 0 ? `• <span style="color: ${isSelected ? '#042f2e' : '#38bdf8'}; font-weight: 800;">${count}</span>` : ""}
-                    </div>
-                  </div>
-                `,
-                iconSize: [0, 0],
-              });
-
+              const labelIcon = createDistrictCentroidIcon(L, n, isSelected, count);
               const labelMarker = L.marker(n.geoCenter, { icon: labelIcon });
               labelMarker.on("click", () => handleSelect(n.id));
               group.addLayer(labelMarker);
@@ -302,69 +395,22 @@ export function ValenciaNeighborhoodMap({
         });
       }
 
-      // 3. Render Candidate Properties Pins
+      // 3. Property Pins
       if (showProperties && properties.length > 0) {
         properties.forEach((prop, idx) => {
           const coords = getPropertyCoordinates(prop, idx);
-          const isSelected = activeSelectedId && (prop.neighborhood || "").toLowerCase().includes(activeSelectedId.toLowerCase());
+          const isSelected =
+            Boolean(activeSelectedId) &&
+            (prop.neighborhood || "").toLowerCase().includes((activeSelectedId || "").toLowerCase());
 
           const pinIcon = L.divIcon({
             className: "custom-property-marker",
-            html: `
-              <div style="
-                background: ${isSelected ? "#4f46e5" : "#0f172a"};
-                color: #ffffff;
-                border: 2px solid ${isSelected ? "#38bdf8" : "#818cf8"};
-                border-radius: 10px;
-                padding: 2px 6px;
-                font-size: 11px;
-                font-weight: 700;
-                font-family: monospace;
-                display: flex;
-                align-items: center;
-                gap: 4px;
-                box-shadow: 0 4px 14px rgba(0,0,0,0.8);
-                white-space: nowrap;
-                cursor: pointer;
-                transform: translate(-50%, -100%);
-              ">
-                <span style="color: #38bdf8;">🏠</span>
-                <span>€${prop.price.toLocaleString()}</span>
-                ${prop.allowsPets ? '<span style="font-size: 9px;">🐾</span>' : ""}
-              </div>
-            `,
+            html: createPropertyPinHtml(prop, isSelected),
             iconSize: [0, 0],
           });
 
           const marker = L.marker(coords, { icon: pinIcon });
-
-          const popupContent = `
-            <div style="font-family: sans-serif; padding: 4px; min-width: 220px; color: #f8fafc;">
-              <div style="font-weight: bold; font-size: 13px; color: #ffffff; margin-bottom: 2px;">
-                ${prop.title}
-              </div>
-              <div style="font-size: 11px; color: #94a3b8; margin-bottom: 6px;">
-                📍 ${prop.neighborhood || "Valencia"} • ${prop.bedrooms} Bed • ${prop.bathrooms} Bath • ${prop.usefulSqm || 75} m²
-              </div>
-              <div style="background: #022c22; border: 1px solid #059669; border-radius: 6px; padding: 4px 8px; margin-bottom: 8px;">
-                <div style="font-family: monospace; font-weight: bold; color: #34d399; font-size: 12px;">
-                  €${prop.price.toLocaleString()}/mo Rent
-                </div>
-                <div style="font-size: 10px; color: #6ee7b7;">
-                  Status: <strong>${prop.status || "interested"}</strong>
-                </div>
-              </div>
-              ${
-                prop.sourceUrl
-                  ? `<a href="${prop.sourceUrl}" target="_blank" rel="noreferrer" style="display: block; text-align: center; background: #4f46e5; color: white; text-decoration: none; padding: 5px 8px; border-radius: 6px; font-size: 11px; font-weight: bold;">
-                      Open Listing ↗
-                     </a>`
-                  : ""
-              }
-            </div>
-          `;
-
-          marker.bindPopup(popupContent, {
+          marker.bindPopup(createPropertyPopupHtml(prop), {
             className: "custom-leaflet-popup",
           });
 
@@ -374,7 +420,6 @@ export function ValenciaNeighborhoodMap({
     });
   }, [activeSelectedId, properties, showProperties, showPolygons, showTuria, isMapReady]);
 
-  // Center on Selected Neighborhood
   const handleCenterNeighborhood = (n: NeighborhoodPolygon) => {
     handleSelect(n.id);
     if (mapInstanceRef.current && n.geoCenter) {
@@ -389,70 +434,60 @@ export function ValenciaNeighborhoodMap({
     }
   };
 
+  const handleFitAllProperties = () => {
+    if (!mapInstanceRef.current || properties.length === 0) return;
+    import("leaflet").then(({ default: L }) => {
+      const coords = properties.map((p, idx) => getPropertyCoordinates(p, idx));
+      const bounds = L.latLngBounds(coords);
+      mapInstanceRef.current?.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+    });
+  };
+
+  const isPl = language === "pl";
+
   return (
-    <div className="bg-slate-900/90 border border-slate-700/80 rounded-xl p-5 shadow-xl space-y-4">
+    <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
       {/* Header & Controls */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200/80 pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-indigo-950 text-indigo-300 border border-indigo-800">
-            <Compass className="w-5 h-5 text-indigo-400" />
+          <div className="p-2 rounded-xl bg-terracotta-100 text-terracotta-700">
+            <Compass className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              Interactive Valencia Real-Time Geo Explorer
-              <span className="bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                OpenStreetMap / Leaflet
+            <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
+              {isPl
+                ? "Interaktywna Mapa Dzielnic Walencji i Ofert Mieszkaniowych"
+                : "Valencia District & Apartment Geo Explorer"}
+              <span className="bg-sage-100 text-sage-800 border border-sage-200 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full">
+                OpenStreetMap
               </span>
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Live district polygons, price/m² benchmarks, Turia park corridor & candidate properties
+            <p className="text-xs text-stone-500 font-serif italic">
+              {isPl
+                ? "Wskaźniki cen m², korytarz Parku Turia oraz pinezki aktywnych ofert"
+                : "District polygons, price/m² benchmarks, Turia green park corridor & candidate properties"}
             </p>
           </div>
         </div>
 
-        {/* Map Layers & Tile Controls */}
-        <div className="flex items-center gap-2 flex-wrap">
-          {/* Tile Selector */}
-          <div className="bg-slate-950 border border-slate-700 rounded-lg p-0.5 flex items-center text-xs">
+        {/* View Controls */}
+        <div className="flex items-center gap-2">
+          {properties.length > 0 && (
             <button
-              onClick={() => setTileProvider("dark")}
-              className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-all cursor-pointer ${
-                tileProvider === "dark"
-                  ? "bg-indigo-600 text-white shadow-sm"
-                  : "text-slate-400 hover:text-white"
-              }`}
+              onClick={handleFitAllProperties}
+              className="bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              Dark Matter
+              <Home className="w-3.5 h-3.5 text-stone-500" />
+              <span>{isPl ? "Pokaż Wszystkie Oferty" : "Fit All Properties"}</span>
             </button>
-            <button
-              onClick={() => setTileProvider("voyager")}
-              className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-all cursor-pointer ${
-                tileProvider === "voyager"
-                  ? "bg-indigo-600 text-white shadow-sm"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              Voyager
-            </button>
-            <button
-              onClick={() => setTileProvider("osm")}
-              className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-all cursor-pointer ${
-                tileProvider === "osm"
-                  ? "bg-indigo-600 text-white shadow-sm"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              OSM Standard
-            </button>
-          </div>
+          )}
 
           <button
             onClick={handleResetValenciaView}
-            className="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs font-semibold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer"
-            title="Reset to full Valencia city view"
+            className="bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
-            Reset View
+            <RotateCcw className="w-3.5 h-3.5 text-stone-500" />
+            <span>{isPl ? "Centrum Miasta" : "Reset View"}</span>
           </button>
         </div>
       </div>
@@ -460,49 +495,48 @@ export function ValenciaNeighborhoodMap({
       {/* Main Map Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_330px] gap-4 items-start">
         {/* Leaflet Canvas Container */}
-        <div className="relative bg-slate-950 border border-slate-800 rounded-xl overflow-hidden shadow-inner flex flex-col">
-          {/* Interactive Floating Quick Toggles */}
-          <div className="absolute top-3 left-3 z-[1000] bg-slate-950/90 backdrop-blur-md border border-slate-700/80 rounded-lg p-1.5 shadow-xl flex items-center gap-2 text-xs">
-            <label className="flex items-center gap-1.5 px-2 py-0.5 text-slate-300 text-[11px] cursor-pointer hover:text-white">
+        <div className="relative bg-stone-100 border border-stone-300 rounded-2xl overflow-hidden shadow-inner flex flex-col">
+          {/* Floating Layer Toggles */}
+          <div className="absolute top-3 left-3 z-[1000] bg-white/95 backdrop-blur-md border border-stone-200 rounded-xl p-1.5 shadow-md flex items-center gap-2 text-xs">
+            <label className="flex items-center gap-1.5 px-2 py-0.5 text-stone-700 text-xs font-mono font-medium cursor-pointer hover:text-stone-900">
               <input
                 type="checkbox"
                 checked={showProperties}
                 onChange={(e) => setShowProperties(e.target.checked)}
-                className="accent-indigo-500 rounded"
+                className="accent-terracotta-600 rounded"
               />
-              Properties ({properties.length})
+              {isPl ? "Oferty" : "Properties"} ({properties.length})
             </label>
-            <label className="flex items-center gap-1.5 px-2 py-0.5 text-slate-300 text-[11px] cursor-pointer hover:text-white">
+            <label className="flex items-center gap-1.5 px-2 py-0.5 text-stone-700 text-xs font-mono font-medium cursor-pointer hover:text-stone-900">
               <input
                 type="checkbox"
                 checked={showPolygons}
                 onChange={(e) => setShowPolygons(e.target.checked)}
-                className="accent-indigo-500 rounded"
+                className="accent-terracotta-600 rounded"
               />
-              Districts
+              {isPl ? "Dzielnice" : "Districts"}
             </label>
-            <label className="flex items-center gap-1.5 px-2 py-0.5 text-slate-300 text-[11px] cursor-pointer hover:text-white">
+            <label className="flex items-center gap-1.5 px-2 py-0.5 text-stone-700 text-xs font-mono font-medium cursor-pointer hover:text-stone-900">
               <input
                 type="checkbox"
                 checked={showTuria}
                 onChange={(e) => setShowTuria(e.target.checked)}
-                className="accent-emerald-500 rounded"
+                className="accent-emerald-600 rounded"
               />
-              Turia Park
+              Park Turia
             </label>
           </div>
 
           {/* Leaflet Map DOM Target */}
           <div
             ref={mapContainerRef}
-            className="w-full h-[480px] z-0 rounded-xl"
-            style={{ background: "#0b0f19" }}
+            className="w-full h-[460px] z-0 rounded-2xl"
           />
 
-          {/* Neighborhood Quick-Jump Bar at Bottom */}
-          <div className="bg-slate-950/90 border-t border-slate-800 p-2.5 flex items-center gap-1.5 overflow-x-auto">
-            <span className="text-[10px] uppercase font-bold text-slate-400 whitespace-nowrap mr-1">
-              Jump to District:
+          {/* Quick Jump Bar */}
+          <div className="bg-stone-50 border-t border-stone-200 p-2.5 flex items-center gap-1.5 overflow-x-auto">
+            <span className="text-[10px] uppercase font-mono font-bold text-stone-400 whitespace-nowrap mr-1">
+              {isPl ? "Skocz do dzielnicy:" : "District:"}
             </span>
             {VALENCIA_NEIGHBORHOODS.map((n) => {
               const isSelected = activeSelectedId === n.id;
@@ -511,10 +545,10 @@ export function ValenciaNeighborhoodMap({
                 <button
                   key={n.id}
                   onClick={() => handleCenterNeighborhood(n)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border ${
+                  className={`px-2.5 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border ${
                     isSelected
-                      ? "bg-indigo-600 text-white border-indigo-400 shadow-md scale-105"
-                      : "bg-slate-900/80 text-slate-300 border-slate-800 hover:bg-slate-800 hover:text-white"
+                      ? "bg-terracotta-600 text-white border-terracotta-700 shadow-sm"
+                      : "bg-white text-stone-700 border-stone-200 hover:bg-stone-100"
                   }`}
                 >
                   {n.shortName || n.name} ({count})
@@ -524,81 +558,15 @@ export function ValenciaNeighborhoodMap({
           </div>
         </div>
 
-        {/* Selected Neighborhood Profile Sidebar */}
+        {/* Selected District Profile Sidebar */}
         {selectedNeighborhood && (
-          <div className="bg-slate-950/90 border border-slate-700/80 rounded-xl p-4 space-y-3.5 text-xs">
-            <div className="border-b border-slate-800 pb-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] uppercase font-bold text-slate-400">
-                  {selectedNeighborhood.district} District
-                </span>
-                <span className="bg-indigo-950 text-indigo-300 border border-indigo-800 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                  ⭐ Safety: {selectedNeighborhood.safetyRating}/5
-                </span>
-              </div>
-              <h4 className="text-base font-bold text-white mt-1">
-                {selectedNeighborhood.name}
-              </h4>
-              <p className="text-slate-300 text-[11px] mt-1 leading-relaxed">
-                {selectedNeighborhood.atmosphere}
-              </p>
-            </div>
-
-            {/* Price & Rent Stats */}
-            <div className="grid grid-cols-2 gap-2">
-              <div className="bg-slate-900/80 p-2.5 rounded-lg border border-slate-800">
-                <div className="text-[10px] text-slate-400 uppercase font-semibold">Avg Rent Price</div>
-                <div className="text-sm font-extrabold text-emerald-400 font-mono mt-0.5">
-                  €{selectedNeighborhood.avgRentPerSqm.toFixed(1)} <span className="text-[10px] font-normal text-slate-400">/ m²</span>
-                </div>
-                <div className="text-[10px] text-slate-500 mt-0.5">~€1,100–€1,400 for 80m²</div>
-              </div>
-
-              <div className="bg-slate-900/80 p-2.5 rounded-lg border border-slate-800">
-                <div className="text-[10px] text-slate-400 uppercase font-semibold">Avg Purchase Price</div>
-                <div className="text-sm font-extrabold text-sky-400 font-mono mt-0.5">
-                  €{selectedNeighborhood.avgPricePerSqm.toLocaleString()} <span className="text-[10px] font-normal text-slate-400">/ m²</span>
-                </div>
-                <div className="text-[10px] text-slate-500 mt-0.5">~€235k for 80m²</div>
-              </div>
-            </div>
-
-            {/* Highlights */}
-            <div className="space-y-1.5 bg-slate-900/60 p-3 rounded-lg border border-slate-800">
-              <div className="font-semibold text-slate-200 text-[11px] flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" /> Key Lifestyle Highlights
-              </div>
-              <ul className="space-y-1 text-[11px] text-slate-300">
-                {selectedNeighborhood.highlights.map((h, i) => (
-                  <li key={i} className="flex items-start gap-1.5">
-                    <span className="text-indigo-400">•</span>
-                    <span>{h}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Filter Action */}
-            <div className="space-y-2 pt-1">
-              <button
-                onClick={() => handleSelect(selectedNeighborhood.id)}
-                className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs py-2 px-3 rounded-lg transition-all shadow-md cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                <Home className="w-3.5 h-3.5" />
-                {activeSelectedId === selectedNeighborhood.id
-                  ? "Clear Neighborhood Filter"
-                  : `Filter ${selectedNeighborhood.shortName || selectedNeighborhood.name} Listings`}
-              </button>
-
-              <button
-                onClick={() => handleCenterNeighborhood(selectedNeighborhood)}
-                className="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 font-semibold text-xs py-1.5 px-3 rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                <Maximize2 className="w-3.5 h-3.5" />
-                Zoom to District Center
-              </button>
-            </div>
-          </div>
+          <NeighborhoodProfileCard
+            neighborhood={selectedNeighborhood}
+            activeSelectedId={activeSelectedId}
+            onToggleFilter={handleSelect}
+            onZoomCenter={handleCenterNeighborhood}
+            isPl={isPl}
+          />
         )}
       </div>
     </div>

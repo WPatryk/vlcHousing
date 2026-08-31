@@ -356,6 +356,16 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
       {/* Interactive Valencia Neighborhoods Map */}
       <ValenciaNeighborhoodMap
         properties={properties}
+        selectedNeighborhoodId={
+          selectedNeighborhoodFilter
+            ? VALENCIA_NEIGHBORHOODS.find(
+                (n) =>
+                  n.name.toLowerCase() === selectedNeighborhoodFilter.toLowerCase() ||
+                  (n.shortName && n.shortName.toLowerCase() === selectedNeighborhoodFilter.toLowerCase()) ||
+                  n.id === selectedNeighborhoodFilter.toLowerCase()
+              )?.id || null
+            : null
+        }
         onSelectNeighborhood={(name) => setSelectedNeighborhoodFilter(name)}
       />
 
