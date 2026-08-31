@@ -33,20 +33,20 @@ export function PriorityTasksTable({ milestones, selectedPartner }: PriorityTask
     const partner = assignedTo || "Both";
     if (partner === "Patryk") {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-950/80 text-sky-300 border border-sky-800/60">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800 border border-sky-200">
           👤 Patryk
         </span>
       );
     }
     if (partner === "Marlena") {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pink-950/80 text-pink-300 border border-pink-800/60">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pink-100 text-pink-800 border border-pink-200">
           👩 Marlena
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-950/80 text-purple-300 border border-purple-800/60">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-200">
         👥 Both
       </span>
     );
@@ -54,12 +54,12 @@ export function PriorityTasksTable({ milestones, selectedPartner }: PriorityTask
 
   const getTrackBadge = (track: string) => {
     const colors: Record<string, string> = {
-      housing: "bg-blue-900/50 text-blue-300 border-blue-700/50",
-      pet_transit: "bg-amber-900/50 text-amber-300 border-amber-700/50",
-      road_trip: "bg-indigo-900/50 text-indigo-300 border-indigo-700/50",
-      cargo: "bg-emerald-900/50 text-emerald-300 border-emerald-700/50",
-      admin_legal: "bg-purple-900/50 text-purple-300 border-purple-700/50",
-      finance: "bg-teal-900/50 text-teal-300 border-teal-700/50",
+      housing: "bg-amber-100 text-amber-900 border-amber-200",
+      pet_transit: "bg-pink-100 text-pink-900 border-pink-200",
+      road_trip: "bg-sky-100 text-sky-900 border-sky-200",
+      cargo: "bg-emerald-100 text-emerald-900 border-emerald-200",
+      admin_legal: "bg-stone-200 text-stone-800 border-stone-300",
+      finance: "bg-teal-100 text-teal-900 border-teal-200",
     };
 
     const labelMap: Record<string, string> = {
@@ -73,8 +73,8 @@ export function PriorityTasksTable({ milestones, selectedPartner }: PriorityTask
 
     return (
       <span
-        className={`px-2 py-0.5 rounded text-[11px] font-medium border ${
-          colors[track] || "bg-slate-800 text-slate-300 border-slate-700"
+        className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium border ${
+          colors[track] || "bg-stone-100 text-stone-700 border-stone-200"
         }`}
       >
         {labelMap[track] || track}
@@ -85,106 +85,101 @@ export function PriorityTasksTable({ milestones, selectedPartner }: PriorityTask
   const getStatusBadge = (status: string) => {
     if (status === "completed") {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-900/50 text-emerald-300 border border-emerald-700/50">
-          <CheckCircle2 className="w-3 h-3" /> Completed
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sage-100 text-sage-800 border border-sage-200">
+          <CheckCircle2 className="w-3.5 h-3.5" /> Done
         </span>
       );
     }
     if (status === "in_progress") {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-900/50 text-amber-300 border border-amber-700/50">
-          <Clock className="w-3 h-3" /> In Progress
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+          <Clock className="w-3.5 h-3.5" /> In Progress
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
-        <Circle className="w-3 h-3" /> Pending
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 text-stone-600 border border-stone-200">
+        <Circle className="w-3.5 h-3.5 text-stone-400" /> Pending
       </span>
     );
   };
 
   return (
-    <div className="bg-slate-800/90 border border-slate-700/80 border-l-4 border-l-orange-500 rounded-xl p-5 mb-6 shadow-xl">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+    <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+      {/* Table Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200/80">
         <div className="flex items-center gap-2">
-          <Flame className="w-5 h-5 text-orange-400" />
-          <h2 className="text-sm font-bold text-white tracking-wide">
-            Active Phase Priority Tasks (T-30 Days: Cargo, Rentals & Pet Booking)
-          </h2>
+          <Flame className="w-5 h-5 text-terracotta-600" />
+          <h3 className="text-sm font-serif font-bold text-stone-900">
+            Active Phase Priority Focus (T-30 Days)
+          </h3>
+          <span className="text-xs font-mono font-bold bg-amber-100 text-amber-900 border border-amber-200 px-2 py-0.5 rounded-full">
+            {priorityTasks.length} Action Items
+          </span>
         </div>
-        <span className="self-start sm:self-auto bg-orange-500/20 text-orange-300 border border-orange-500/40 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
-          Immediate Execution
+        <span className="text-xs text-stone-500 font-serif italic">
+          High-urgency sprint items for Warsaw exit & Valencia landing
         </span>
       </div>
 
+      {/* Table */}
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs text-slate-200">
-          <thead className="bg-slate-900/70 text-[11px] text-slate-400 uppercase border-b border-slate-700/80">
+        <table className="w-full text-left text-xs text-stone-700">
+          <thead className="bg-stone-50/80 text-[11px] uppercase tracking-wider text-stone-500 font-mono border-b border-stone-200">
             <tr>
-              <th className="py-2.5 px-3 w-8"></th>
+              <th className="py-2.5 px-3 w-10">Status</th>
               <th className="py-2.5 px-3">Milestone Action</th>
-              <th className="py-2.5 px-3">Track</th>
-              <th className="py-2.5 px-3">Target Date</th>
-              <th className="py-2.5 px-3">Assigned To</th>
-              <th className="py-2.5 px-3">Status</th>
+              <th className="py-2.5 px-3">Domain</th>
+              <th className="py-2.5 px-3">Assigned</th>
+              <th className="py-2.5 px-3">Deadline</th>
+              <th className="py-2.5 px-3 text-right">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-700/50">
+          <tbody className="divide-y divide-stone-100">
             {priorityTasks.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-6 text-center text-slate-400">
-                  No priority tasks found for the selected partner.
+                <td colSpan={6} className="py-8 text-center text-stone-400">
+                  No active priority tasks found for {selectedPartner === "all" ? "the whole family" : selectedPartner}.
                 </td>
               </tr>
             ) : (
-              priorityTasks.map((task) => {
-                const isCompleted = task.status === "completed";
-
-                return (
-                  <tr
-                    key={task.id}
-                    className={`hover:bg-slate-700/40 transition-colors ${
-                      isCompleted ? "opacity-70 bg-slate-900/20" : ""
-                    }`}
-                  >
-                    <td className="py-3 px-3">
-                      <button
-                        onClick={() => handleToggle(task)}
-                        disabled={isPending}
-                        className="text-slate-400 hover:text-emerald-400 transition-colors cursor-pointer"
-                        title={isCompleted ? "Mark as pending" : "Mark as completed"}
-                      >
-                        {isCompleted ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                        ) : (
-                          <Circle className="w-4 h-4 text-slate-500 hover:text-slate-300" />
-                        )}
-                      </button>
-                    </td>
-                    <td className="py-3 px-3 font-medium">
-                      <span className={isCompleted ? "line-through text-slate-400" : "text-white"}>
-                        {task.title}
-                      </span>
-                      {task.description && (
-                        <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-1">
-                          {task.description}
-                        </p>
+              priorityTasks.map((task) => (
+                <tr
+                  key={task.id}
+                  className={`hover:bg-amber-50/40 transition-colors ${
+                    task.status === "completed" ? "opacity-60 bg-stone-50/40" : ""
+                  }`}
+                >
+                  <td className="py-3 px-3">
+                    <button
+                      onClick={() => handleToggle(task)}
+                      disabled={isPending}
+                      className="cursor-pointer text-stone-400 hover:text-terracotta-600 transition-colors"
+                      title={task.status === "completed" ? "Mark incomplete" : "Mark completed"}
+                    >
+                      {task.status === "completed" ? (
+                        <CheckCircle2 className="w-4 h-4 text-sage-600" />
+                      ) : (
+                        <Circle className="w-4 h-4 text-stone-400 hover:text-terracotta-600" />
                       )}
-                    </td>
-                    <td className="py-3 px-3">{getTrackBadge(task.track)}</td>
-                    <td className="py-3 px-3 whitespace-nowrap text-slate-300 font-mono">
-                      {task.targetDate}
-                    </td>
-                    <td className="py-3 px-3 whitespace-nowrap">
-                      {getPartnerBadge(task.assignedTo)}
-                    </td>
-                    <td className="py-3 px-3 whitespace-nowrap">
-                      {getStatusBadge(task.status || "pending")}
-                    </td>
-                  </tr>
-                );
-              })
+                    </button>
+                  </td>
+                  <td className="py-3 px-3">
+                    <div className="font-semibold text-stone-900">{task.title}</div>
+                    {task.description && (
+                      <div className="text-[11px] text-stone-500 mt-0.5 line-clamp-1">
+                        {task.description}
+                      </div>
+                    )}
+                  </td>
+                  <td className="py-3 px-3">{getTrackBadge(task.track)}</td>
+                  <td className="py-3 px-3">{getPartnerBadge(task.assignedTo)}</td>
+                  <td className="py-3 px-3 font-mono text-[11px] text-stone-600">
+                    {task.targetDate || "Sprint Focus"}
+                  </td>
+                  <td className="py-3 px-3 text-right">{getStatusBadge(task.status || "pending")}</td>
+                </tr>
+              ))
             )}
           </tbody>
         </table>

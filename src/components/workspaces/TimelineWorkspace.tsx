@@ -44,20 +44,20 @@ export function TimelineWorkspace({ milestones, selectedPartner }: TimelineWorks
     const partner = assignedTo || "Both";
     if (partner === "Patryk") {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-950/80 text-sky-300 border border-sky-800/60">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-200 font-mono">
           👤 Patryk
         </span>
       );
     }
     if (partner === "Marlena") {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pink-950/80 text-pink-300 border border-pink-800/60">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pink-100 text-pink-800 border border-pink-200 font-mono">
           👩 Marlena
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-950/80 text-purple-300 border border-purple-800/60">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200 font-mono">
         👥 Both
       </span>
     );
@@ -66,21 +66,21 @@ export function TimelineWorkspace({ milestones, selectedPartner }: TimelineWorks
   const getStatusBadge = (status: string) => {
     if (status === "completed") {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-900/50 text-emerald-300 border border-emerald-700/50">
-          <CheckCircle2 className="w-3 h-3" /> Completed
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sage-100 text-sage-800 border border-sage-200">
+          <CheckCircle2 className="w-3.5 h-3.5 text-sage-600" /> Completed
         </span>
       );
     }
     if (status === "in_progress") {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-900/50 text-amber-300 border border-amber-700/50">
-          <Clock className="w-3 h-3" /> In Progress
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
+          <Clock className="w-3.5 h-3.5 text-amber-600" /> In Progress
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
-        <Circle className="w-3 h-3" /> Pending
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-600 border border-stone-200">
+        <Circle className="w-3 h-3 text-stone-400" /> Pending
       </span>
     );
   };
@@ -91,13 +91,15 @@ export function TimelineWorkspace({ milestones, selectedPartner }: TimelineWorks
   return (
     <div className="space-y-6">
       {/* Top Header & Dynamic Export Triggers */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-800/90 border border-slate-700/80 rounded-xl p-5 shadow-lg">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
         <div>
           <div className="flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-indigo-400" />
-            <h2 className="text-base font-bold text-white">Relocation Timeline & Milestone Pipeline</h2>
+            <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-800">
+              <Calendar className="w-4 h-4" />
+            </div>
+            <h2 className="text-lg font-serif font-bold text-stone-900">Relocation Timeline & Milestone Pipeline</h2>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-stone-600 mt-1">
             Reverse-scheduled roadmap from Warsaw exit to Valencia landing registrations.
           </p>
         </div>
@@ -106,31 +108,31 @@ export function TimelineWorkspace({ milestones, selectedPartner }: TimelineWorks
           <a
             href={icsUrl}
             download
-            className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
+            className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
           >
             <Calendar className="w-3.5 h-3.5" /> Sync .ICS Calendar
           </a>
           <a
             href={todoistUrl}
             download
-            className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
+            className="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" /> Export Todoist CSV
+            <FileSpreadsheet className="w-3.5 h-3.5 text-sage-600" /> Export Todoist CSV
           </a>
         </div>
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/80 border border-slate-800 p-3 rounded-xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-stone-200/90 p-4 rounded-2xl shadow-2xs">
         {/* Phase Filter */}
         <div className="flex items-center gap-1.5 overflow-x-auto">
-          <span className="text-[11px] font-bold text-slate-400 uppercase px-1 flex items-center gap-1">
-            <Filter className="w-3 h-3" /> Phase:
+          <span className="text-[11px] font-bold text-stone-500 uppercase px-1 flex items-center gap-1 font-mono">
+            <Filter className="w-3 h-3 text-stone-400" /> Phase:
           </span>
           <button
             onClick={() => setSelectedPhaseFilter("all")}
-            className={`px-2.5 py-1 rounded text-xs font-semibold ${
-              selectedPhaseFilter === "all" ? "bg-indigo-600 text-white" : "bg-slate-800 text-slate-400 hover:text-white"
+            className={`px-3 py-1 rounded-full text-xs font-semibold cursor-pointer transition-all ${
+              selectedPhaseFilter === "all" ? "bg-stone-900 text-white shadow-2xs" : "bg-stone-100 text-stone-600 hover:bg-stone-200"
             }`}
           >
             All Phases
@@ -139,8 +141,8 @@ export function TimelineWorkspace({ milestones, selectedPartner }: TimelineWorks
             <button
               key={id}
               onClick={() => setSelectedPhaseFilter(id)}
-              className={`px-2.5 py-1 rounded text-xs font-semibold whitespace-nowrap ${
-                selectedPhaseFilter === id ? "bg-indigo-600 text-white" : "bg-slate-800 text-slate-400 hover:text-white"
+              className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-all ${
+                selectedPhaseFilter === id ? "bg-stone-900 text-white shadow-2xs" : "bg-stone-100 text-stone-600 hover:bg-stone-200"
               }`}
             >
               Phase {id}
@@ -150,13 +152,13 @@ export function TimelineWorkspace({ milestones, selectedPartner }: TimelineWorks
 
         {/* Track Filter */}
         <div className="flex items-center gap-1.5 overflow-x-auto">
-          <span className="text-[11px] font-bold text-slate-400 uppercase px-1">Track:</span>
+          <span className="text-[11px] font-bold text-stone-500 uppercase px-1 font-mono">Track:</span>
           {["all", "housing", "cargo", "pet_transit", "road_trip", "admin_legal"].map((track) => (
             <button
               key={track}
               onClick={() => setSelectedTrackFilter(track)}
-              className={`px-2.5 py-1 rounded text-xs font-semibold capitalize ${
-                selectedTrackFilter === track ? "bg-slate-700 text-white" : "bg-slate-800/80 text-slate-400 hover:text-white"
+              className={`px-3 py-1 rounded-full text-xs font-semibold capitalize cursor-pointer transition-all ${
+                selectedTrackFilter === track ? "bg-amber-100 text-amber-900 border border-amber-300 font-bold" : "bg-stone-100 text-stone-600 hover:bg-stone-200"
               }`}
             >
               {track.replace("_", " ")}
@@ -166,10 +168,10 @@ export function TimelineWorkspace({ milestones, selectedPartner }: TimelineWorks
       </div>
 
       {/* Full Milestones Table */}
-      <div className="bg-slate-800/90 border border-slate-700/80 rounded-xl p-5 shadow-lg">
+      <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-200">
-            <thead className="bg-slate-900/70 text-[11px] text-slate-400 uppercase border-b border-slate-700/80">
+          <table className="w-full text-left text-xs text-stone-700">
+            <thead className="bg-stone-50 text-[11px] text-stone-500 uppercase tracking-wider font-mono border-b border-stone-200">
               <tr>
                 <th className="py-2.5 px-3 w-8"></th>
                 <th className="py-2.5 px-3">Phase & Title</th>
@@ -179,47 +181,47 @@ export function TimelineWorkspace({ milestones, selectedPartner }: TimelineWorks
                 <th className="py-2.5 px-3">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-700/50">
+            <tbody className="divide-y divide-stone-100">
               {filteredMilestones.map((m) => {
                 const isCompleted = m.status === "completed";
 
                 return (
                   <tr
                     key={m.id}
-                    className={`hover:bg-slate-700/40 transition-colors ${
-                      isCompleted ? "opacity-60 bg-slate-900/20" : ""
+                    className={`hover:bg-amber-50/30 transition-colors ${
+                      isCompleted ? "opacity-60 bg-stone-50/50" : ""
                     }`}
                   >
                     <td className="py-3 px-3">
                       <button
                         onClick={() => handleToggle(m)}
                         disabled={isPending}
-                        className="text-slate-400 hover:text-emerald-400 cursor-pointer"
+                        className="text-stone-400 hover:text-sage-600 cursor-pointer p-1 rounded-full hover:bg-stone-100"
                       >
                         {isCompleted ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                          <CheckCircle2 className="w-4 h-4 text-sage-600" />
                         ) : (
-                          <Circle className="w-4 h-4 text-slate-500 hover:text-slate-300" />
+                          <Circle className="w-4 h-4 text-stone-400 hover:text-stone-600" />
                         )}
                       </button>
                     </td>
                     <td className="py-3 px-3">
-                      <div className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider">
+                      <div className="text-[10px] font-bold text-terracotta-700 uppercase tracking-wider font-mono">
                         {m.phase}
                       </div>
-                      <div className={`font-bold text-sm mt-0.5 ${isCompleted ? "line-through text-slate-400" : "text-white"}`}>
+                      <div className={`font-bold text-sm mt-0.5 ${isCompleted ? "line-through text-stone-400" : "text-stone-900"}`}>
                         {m.title}
                       </div>
                       {m.description && (
-                        <p className="text-[11px] text-slate-400 mt-0.5">{m.description}</p>
+                        <p className="text-[11px] text-stone-500 mt-0.5 leading-relaxed">{m.description}</p>
                       )}
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-900 text-slate-300 border border-slate-700 uppercase">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-700 border border-stone-200 uppercase font-mono">
                         {m.track.replace("_", " ")}
                       </span>
                     </td>
-                    <td className="py-3 px-3 whitespace-nowrap font-mono text-slate-300">
+                    <td className="py-3 px-3 whitespace-nowrap font-mono text-stone-700">
                       {m.targetDate}
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">

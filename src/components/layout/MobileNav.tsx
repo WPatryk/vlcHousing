@@ -1,0 +1,214 @@
+"use client";
+
+import React, { useState } from "react";
+import {
+  Compass,
+  Home,
+  Package,
+  Building2,
+  MoreHorizontal,
+  Calendar,
+  HeartHandshake,
+  Car,
+  CreditCard,
+  X,
+  FileSpreadsheet,
+} from "lucide-react";
+
+export interface MobileNavItem {
+  id: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  count?: string | number | null;
+}
+
+interface MobileNavProps {
+  activeTab: string;
+  onSelectTab: (tabId: string) => void;
+  partner: string;
+  counts: {
+    housing?: number;
+    cargo?: string;
+    warsaw?: number;
+    timeline?: number;
+    runway?: string;
+  };
+}
+
+export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNavProps) {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const primaryTabs: MobileNavItem[] = [
+    { id: "mission-control", label: "Hub", icon: Compass },
+    { id: "housing", label: "Housing", icon: Home, count: counts.housing },
+    { id: "cargo", label: "Cargo", icon: Package, count: counts.cargo },
+    { id: "warsaw-handover", label: "Warsaw", icon: Building2, count: counts.warsaw },
+  ];
+
+  const secondaryTabs: MobileNavItem[] = [
+    { id: "timeline", label: "Timeline & Sprints", icon: Calendar, count: counts.timeline },
+    { id: "pet-transit", label: "Pet Passport & Air", icon: HeartHandshake, count: "LOT" },
+    { id: "road-trip", label: "Road Trip & DGT", icon: Car, count: "2,650 km" },
+    { id: "runway", label: "Runway & CapEx", icon: CreditCard, count: counts.runway },
+  ];
+
+  const isSecondaryActive = secondaryTabs.some((t) => t.id === activeTab);
+
+  const handleTabClick = (tabId: string) => {
+    onSelectTab(tabId);
+    setDrawerOpen(false);
+  };
+
+  const icsExportUrl = `/api/export/calendar?partner=${partner}`;
+  const todoistExportUrl = `/api/export/todoist?partner=${partner}`;
+
+  return (
+    <>
+      {/* Mobile Bottom Fixed Nav Bar */}
+      <nav
+        aria-label="Mobile Navigation Bar"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#FAF8F5]/95 border-t border-stone-200/90 backdrop-blur-2xl px-2 pt-1 pb-safe shadow-[0_-10px_25px_rgba(28,25,23,0.06)]"
+      >
+        <div className="flex items-center justify-around">
+          {primaryTabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+
+            return (
+              <button
+                key={tab.id}
+                onClick={() => handleTabClick(tab.id)}
+                aria-current={isActive ? "page" : undefined}
+                className={`relative flex flex-col items-center justify-center py-2 px-3 min-h-[48px] rounded-2xl transition-all cursor-pointer ${
+                  isActive
+                    ? "text-stone-900 font-semibold"
+                    : "text-stone-500 hover:text-stone-800"
+                }`}
+              >
+                <div className="relative">
+                  <Icon className={`w-5 h-5 transition-transform ${isActive ? "scale-110 text-terracotta-600" : ""}`} />
+                  {tab.count !== undefined && tab.count !== null && (
+                    <span className="absolute -top-1.5 -right-3 px-1.5 py-0.2 rounded-full text-[9px] font-mono font-bold bg-terracotta-600 text-white">
+                      {tab.count}
+                    </span>
+                  )}
+                </div>
+                <span className="text-[10px] mt-1 tracking-tight">{tab.label}</span>
+                {isActive && (
+                  <span className="absolute bottom-0 w-6 h-0.5 bg-terracotta-600 rounded-full" />
+                )}
+              </button>
+            );
+          })}
+
+          {/* More Workspaces Drawer Trigger */}
+          <button
+            onClick={() => setDrawerOpen(true)}
+            aria-expanded={drawerOpen}
+            aria-label="Open more workspaces"
+            className={`relative flex flex-col items-center justify-center py-2 px-3 min-h-[48px] rounded-2xl transition-all cursor-pointer ${
+              isSecondaryActive || drawerOpen
+                ? "text-stone-900 font-semibold"
+                : "text-stone-500 hover:text-stone-800"
+            }`}
+          >
+            <MoreHorizontal className={`w-5 h-5 ${isSecondaryActive || drawerOpen ? "text-terracotta-600" : ""}`} />
+            <span className="text-[10px] mt-1 tracking-tight">More</span>
+            {isSecondaryActive && (
+              <span className="absolute bottom-0 w-6 h-0.5 bg-terracotta-600 rounded-full" />
+            )}
+          </button>
+        </div>
+      </nav>
+
+      {/* Expandable Bottom Sheet / Drawer */}
+      {drawerOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex flex-col justify-end">
+          {/* Backdrop */}
+          <div
+            onClick={() => setDrawerOpen(false)}
+            className="fixed inset-0 bg-stone-900/40 backdrop-blur-sm transition-opacity"
+            aria-hidden="true"
+          />
+
+          {/* Drawer Sheet */}
+          <div className="relative bg-[#FAF8F5] border-t border-stone-200/90 rounded-t-3xl p-5 pb-safe z-10 shadow-2xl animate-in slide-in-from-bottom duration-200">
+            <div className="flex items-center justify-between pb-3 border-b border-stone-200 mb-4">
+              <div>
+                <h3 className="text-sm font-serif font-bold text-stone-900 tracking-wide">All Relocation Workspaces</h3>
+                <p className="text-xs text-stone-500">Switch workspace or trigger offline exports</p>
+              </div>
+              <button
+                onClick={() => setDrawerOpen(false)}
+                className="p-2 rounded-full bg-stone-200/60 hover:bg-stone-200 text-stone-600 hover:text-stone-900 cursor-pointer"
+                aria-label="Close drawer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Secondary Workspaces Grid */}
+            <div className="grid grid-cols-2 gap-2.5 mb-5">
+              {secondaryTabs.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => handleTabClick(tab.id)}
+                    className={`flex items-center gap-3 p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                      isActive
+                        ? "bg-amber-100/90 border-amber-300 text-terracotta-800 font-semibold shadow-sm"
+                        : "bg-white border-stone-200 text-stone-700 hover:bg-stone-50 shadow-sm"
+                    }`}
+                  >
+                    <div
+                      className={`p-2 rounded-xl ${
+                        isActive ? "bg-terracotta-600 text-white" : "bg-stone-100 text-stone-600"
+                      }`}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs font-semibold truncate">{tab.label}</div>
+                      {tab.count !== undefined && tab.count !== null && (
+                        <div className="text-[10px] text-stone-500 font-mono">{tab.count}</div>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Offline Data Export Actions */}
+            <div className="pt-3 border-t border-stone-200">
+              <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono mb-2">
+                Offline Calendar & Task Sync
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href={icsExportUrl}
+                  download="valencia_relocation.ics"
+                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-white border border-stone-200 text-xs font-medium text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-sm transition-colors"
+                >
+                  <Calendar className="w-3.5 h-3.5 text-amber-600" />
+                  <span>Calendar (.ics)</span>
+                </a>
+                <a
+                  href={todoistExportUrl}
+                  download="valencia_todoist.csv"
+                  className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl bg-white border border-stone-200 text-xs font-medium text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-sm transition-colors"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-sage-600" />
+                  <span>Todoist CSV</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+

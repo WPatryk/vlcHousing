@@ -237,20 +237,20 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
     const partner = assignedTo || "Both";
     if (partner === "Patryk") {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-950/80 text-sky-300 border border-sky-800/60">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800 border border-sky-200">
           👤 Patryk
         </span>
       );
     }
     if (partner === "Marlena") {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pink-950/80 text-pink-300 border border-pink-800/60">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pink-100 text-pink-800 border border-pink-200">
           👩 Marlena
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-950/80 text-purple-300 border border-purple-800/60">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-200">
         👥 Both
       </span>
     );
@@ -259,50 +259,50 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
   return (
     <div className="space-y-6">
       {/* Top Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-800/90 border border-slate-700/80 rounded-xl p-5 shadow-lg">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
         <div>
           <div className="flex items-center gap-2">
-            <Home className="w-5 h-5 text-indigo-400" />
-            <h2 className="text-base font-bold text-white">Valencia Apartment Hunter</h2>
-            <span className="bg-indigo-950 text-indigo-300 border border-indigo-700/60 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
+            <Home className="w-5 h-5 text-terracotta-600" />
+            <h2 className="text-base font-serif font-bold text-stone-900">Valencia Apartment Hunter</h2>
+            <span className="bg-amber-100/80 text-amber-900 border border-amber-300/60 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider font-mono">
               Dual-Mode: Rentals Primary
             </span>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-stone-500 font-serif italic mt-1">
             Compliant with Spanish LAU (Art. 36 1m fianza + max 2m garantía cap) and Ley 12/2023 0€ tenant fees.
           </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
           {/* Currency Mode Selector */}
-          <div className="flex items-center bg-slate-900 border border-slate-700 rounded-lg p-0.5 text-xs">
+          <div className="flex items-center bg-stone-100 border border-stone-200 rounded-full p-0.5 text-xs">
             <button
               onClick={() => setCurrencyMode("dual")}
-              className={`px-2.5 py-1.5 rounded text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1 ${
+              className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer flex items-center gap-1 ${
                 currencyMode === "dual"
-                  ? "bg-indigo-600 text-white shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-stone-900 text-white shadow-xs"
+                  : "text-stone-600 hover:text-stone-900"
               }`}
             >
-              <ArrowRightLeft className="w-3 h-3 text-sky-400" />
+              <ArrowRightLeft className="w-3 h-3 text-amber-400" />
               EUR+PLN
             </button>
             <button
               onClick={() => setCurrencyMode("eur")}
-              className={`px-2.5 py-1.5 rounded text-[11px] font-semibold transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
                 currencyMode === "eur"
-                  ? "bg-indigo-600 text-white shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-stone-900 text-white shadow-xs"
+                  : "text-stone-600 hover:text-stone-900"
               }`}
             >
               EUR €
             </button>
             <button
               onClick={() => setCurrencyMode("pln")}
-              className={`px-2.5 py-1.5 rounded text-[11px] font-semibold transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
                 currencyMode === "pln"
-                  ? "bg-indigo-600 text-white shadow-sm"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-stone-900 text-white shadow-xs"
+                  : "text-stone-600 hover:text-stone-900"
               }`}
             >
               PLN zł
@@ -311,9 +311,9 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
 
           <button
             onClick={() => setIsBookmarkletModalOpen(true)}
-            className="bg-slate-900 hover:bg-slate-750 text-slate-300 border border-slate-700 text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer"
+            className="bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 text-xs font-semibold px-3.5 py-1.5 rounded-full flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
           >
-            <Bookmark className="w-4 h-4 text-amber-400" /> Bookmarklet
+            <Bookmark className="w-4 h-4 text-amber-600" /> Bookmarklet
           </button>
 
           <button
@@ -321,7 +321,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
               setPrefilledData({});
               setIsAddModalOpen(true);
             }}
-            className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-1.5 shadow-md transition-all self-start sm:self-auto cursor-pointer"
+            className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all self-start sm:self-auto cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Add Listing
           </button>
@@ -329,9 +329,9 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
       </div>
 
       {/* Fast URL Ingestion Bar */}
-      <div className="bg-slate-900/90 border border-indigo-800/50 rounded-xl p-3.5 shadow-md flex flex-col sm:flex-row items-center gap-3">
-        <div className="flex items-center gap-2 text-indigo-300 font-bold text-xs whitespace-nowrap">
-          <Zap className="w-4 h-4 text-amber-400" />
+      <div className="bg-white border border-stone-200/90 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-center gap-3">
+        <div className="flex items-center gap-2 text-stone-900 font-serif font-bold text-xs whitespace-nowrap">
+          <Zap className="w-4 h-4 text-amber-600" />
           <span>Fast URL Ingestion:</span>
         </div>
         <div className="flex-1 w-full flex items-center gap-2">
@@ -341,11 +341,11 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
             onChange={(e) => setFastUrlInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleFastIngest()}
             placeholder="Paste Idealista, Fotocasa, or Habitaclia link (e.g. https://www.idealista.com/inmueble/98234123/)..."
-            className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 font-mono focus:outline-none focus:border-indigo-500"
+            className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2 text-xs text-stone-900 placeholder-stone-400 font-mono focus:outline-none focus:border-amber-500 shadow-inner"
           />
           <button
             onClick={() => handleFastIngest()}
-            className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-sm whitespace-nowrap cursor-pointer transition-all"
+            className="bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-xs whitespace-nowrap cursor-pointer transition-all"
           >
             ⚡ Ingest Link
           </button>
@@ -359,14 +359,14 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
       />
 
       {/* Warsaw Rental Yield & Spain Offset HUD Card */}
-      <div className="bg-gradient-to-r from-slate-900 via-emerald-950/30 to-slate-900 border border-emerald-800/50 rounded-xl p-5 shadow-xl space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-emerald-900/40 pb-3">
+      <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200/80 pb-3">
           <div className="flex items-center gap-2">
-            <Building2 className="w-5 h-5 text-emerald-400" />
+            <Building2 className="w-5 h-5 text-amber-600" />
             <div>
-              <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+              <h3 className="text-xs font-serif font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2">
                 Warsaw Apartment Passive Net Rental Yield & Spain Offset
-                <span className="bg-emerald-950 text-emerald-300 border border-emerald-700/60 text-[10px] font-bold px-2 py-0.5 rounded-full normal-case">
+                <span className="bg-sage-100 text-sage-800 border border-sage-200 text-[10px] font-bold px-2 py-0.5 rounded-full normal-case font-sans">
                   🇵🇱 Polish najem prywatny (8.5% Ryczałt)
                 </span>
               </h3>
@@ -374,15 +374,15 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
           </div>
 
           <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-400 font-medium">FX Rate:</span>
-            <div className="flex items-center gap-1 bg-slate-950 border border-slate-700 px-2 py-0.5 rounded font-mono text-emerald-400 font-bold">
+            <span className="text-stone-500 font-medium">FX Rate:</span>
+            <div className="flex items-center gap-1 bg-stone-50 border border-stone-200 px-2.5 py-1 rounded-xl font-mono text-terracotta-700 font-bold shadow-inner">
               1 EUR =
               <input
                 type="number"
                 step="0.01"
                 value={exchangeRate}
                 onChange={(e) => setExchangeRate(Number(e.target.value) || DEFAULT_EXCHANGE_RATE)}
-                className="w-12 bg-transparent text-emerald-400 text-xs font-mono font-bold focus:outline-none text-right"
+                className="w-12 bg-transparent text-terracotta-700 text-xs font-mono font-bold focus:outline-none text-right"
               />
               PLN
             </div>
@@ -391,8 +391,8 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
           {/* Input 1: Warsaw Gross Rent */}
-          <div className="space-y-1 bg-slate-950/60 p-3 rounded-lg border border-slate-800">
-            <label className="text-slate-300 font-semibold block">
+          <div className="space-y-1 bg-stone-50/80 p-3.5 rounded-2xl border border-stone-200/80">
+            <label className="text-stone-700 font-semibold block">
               Warsaw Gross Monthly Rent (PLN)
             </label>
             <input
@@ -400,16 +400,16 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
               step="100"
               value={warsawGrossPln}
               onChange={(e) => setWarsawGrossPln(Number(e.target.value) || 0)}
-              className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white font-mono text-sm font-bold"
+              className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 font-mono text-sm font-bold shadow-2xs"
             />
-            <div className="text-[10px] text-slate-400 mt-1">
+            <div className="text-[10px] text-stone-500 mt-1">
               Gross tenant monthly payment
             </div>
           </div>
 
           {/* Input 2: Czynsz & Maintenance */}
-          <div className="space-y-1 bg-slate-950/60 p-3 rounded-lg border border-slate-800">
-            <label className="text-slate-300 font-semibold block">
+          <div className="space-y-1 bg-stone-50/80 p-3.5 rounded-2xl border border-stone-200/80">
+            <label className="text-stone-700 font-semibold block">
               Admin Czynsz & Reserve (PLN)
             </label>
             <div className="grid grid-cols-2 gap-1.5">
@@ -419,7 +419,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                 value={warsawCzynszPln}
                 onChange={(e) => setWarsawCzynszPln(Number(e.target.value) || 0)}
                 placeholder="Czynsz (800)"
-                className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white font-mono text-xs font-bold"
+                className="w-full bg-white border border-stone-200 rounded-xl px-2 py-1 text-stone-900 font-mono text-xs font-bold shadow-2xs"
               />
               <input
                 type="number"
@@ -427,24 +427,24 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                 value={warsawReservePln}
                 onChange={(e) => setWarsawReservePln(Number(e.target.value) || 0)}
                 placeholder="Reserve (0)"
-                className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white font-mono text-xs font-bold"
+                className="w-full bg-white border border-stone-200 rounded-xl px-2 py-1 text-stone-900 font-mono text-xs font-bold shadow-2xs"
               />
             </div>
-            <div className="flex justify-between items-center text-[10px] text-slate-400 mt-1">
+            <div className="flex justify-between items-center text-[10px] text-stone-500 mt-1">
               <span>Czynsz: {warsawCzynszPln} PLN</span>
               <span>Reserve: {warsawReservePln} PLN</span>
             </div>
           </div>
 
           {/* Input 3: Polish Tax Rate */}
-          <div className="space-y-1 bg-slate-950/60 p-3 rounded-lg border border-slate-800">
-            <label className="text-slate-300 font-semibold block">
+          <div className="space-y-1 bg-stone-50/80 p-3.5 rounded-2xl border border-stone-200/80">
+            <label className="text-stone-700 font-semibold block">
               Polish Rental Tax (Ryczałt)
             </label>
             <select
               value={warsawTaxRate}
               onChange={(e) => setWarsawTaxRate(Number(e.target.value))}
-              className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white font-semibold text-xs"
+              className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 font-semibold text-xs shadow-2xs"
             >
               <option value={0.085}>8.5% Ryczałt (Up to 100k PLN/yr)</option>
               <option value={0.125}>12.5% Ryczałt (Over 100k PLN/yr)</option>
@@ -500,30 +500,30 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 items-start">
           {/* Patryk's Net Income */}
-          <div className="space-y-1.5 bg-slate-950/70 p-3 rounded-lg border border-slate-800">
+          <div className="space-y-1.5 bg-stone-50/80 p-3.5 rounded-2xl border border-stone-200/80">
             <div className="flex items-center justify-between">
-              <label className="text-[11px] font-bold text-sky-300 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-sky-400"></span> Patryk's Net Monthly
+              <label className="text-[11px] font-bold text-sky-800 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-sky-500"></span> Patryk&apos;s Net Monthly
               </label>
-              <span className="text-[10px] text-slate-400">B2B / Remote</span>
+              <span className="text-[10px] text-stone-500">B2B / Remote</span>
             </div>
             <div className="flex items-center gap-1.5">
               <input
                 type="number"
                 value={patrykIncome}
                 onChange={(e) => setPatrykIncome(Number(e.target.value) || 0)}
-                className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-sm text-white font-mono"
+                className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-sm text-stone-900 font-mono shadow-2xs"
               />
               <select
                 value={patrykCurrency}
                 onChange={(e) => setPatrykCurrency(e.target.value as "EUR" | "PLN")}
-                className="bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-sky-400 font-bold font-mono cursor-pointer"
+                className="bg-white border border-stone-200 rounded-xl px-2 py-1.5 text-xs text-sky-800 font-bold font-mono cursor-pointer shadow-2xs"
               >
                 <option value="EUR">EUR (€)</option>
                 <option value="PLN">PLN (zł)</option>
               </select>
             </div>
-            <div className="text-[10px] text-slate-400 font-mono">
+            <div className="text-[10px] text-stone-500 font-mono">
               {patrykCurrency === "EUR" ? (
                 <span>≈ {Math.round(householdIncomeResult.patrykIncomePln).toLocaleString()} PLN/mo</span>
               ) : (
@@ -533,30 +533,30 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
           </div>
 
           {/* Marlena's Net Income */}
-          <div className="space-y-1.5 bg-slate-950/70 p-3 rounded-lg border border-slate-800">
+          <div className="space-y-1.5 bg-stone-50/80 p-3.5 rounded-2xl border border-stone-200/80">
             <div className="flex items-center justify-between">
-              <label className="text-[11px] font-bold text-pink-300 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-pink-400"></span> Marlena's Net Monthly
+              <label className="text-[11px] font-bold text-pink-800 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-pink-500"></span> Marlena&apos;s Net Monthly
               </label>
-              <span className="text-[10px] text-slate-400">B2B / Remote</span>
+              <span className="text-[10px] text-stone-500">B2B / Remote</span>
             </div>
             <div className="flex items-center gap-1.5">
               <input
                 type="number"
                 value={marlenaIncome}
                 onChange={(e) => setMarlenaIncome(Number(e.target.value) || 0)}
-                className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-sm text-white font-mono"
+                className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-sm text-stone-900 font-mono shadow-2xs"
               />
               <select
                 value={marlenaCurrency}
                 onChange={(e) => setMarlenaCurrency(e.target.value as "EUR" | "PLN")}
-                className="bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-pink-400 font-bold font-mono cursor-pointer"
+                className="bg-white border border-stone-200 rounded-xl px-2 py-1.5 text-xs text-pink-800 font-bold font-mono cursor-pointer shadow-2xs"
               >
                 <option value="EUR">EUR (€)</option>
                 <option value="PLN">PLN (zł)</option>
               </select>
             </div>
-            <div className="text-[10px] text-slate-400 font-mono">
+            <div className="text-[10px] text-stone-500 font-mono">
               {marlenaCurrency === "EUR" ? (
                 <span>≈ {Math.round(householdIncomeResult.marlenaIncomePln).toLocaleString()} PLN/mo</span>
               ) : (
@@ -566,30 +566,30 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
           </div>
 
           {/* Existing Debts */}
-          <div className="space-y-1.5 bg-slate-950/70 p-3 rounded-lg border border-slate-800">
+          <div className="space-y-1.5 bg-stone-50/80 p-3.5 rounded-2xl border border-stone-200/80">
             <div className="flex items-center justify-between">
-              <label className="text-[11px] font-bold text-slate-300">
+              <label className="text-[11px] font-bold text-stone-700">
                 Existing Debts
               </label>
-              <span className="text-[10px] text-slate-400">Monthly</span>
+              <span className="text-[10px] text-stone-500">Monthly</span>
             </div>
             <div className="flex items-center gap-1.5">
               <input
                 type="number"
                 value={simDebts}
                 onChange={(e) => setSimDebts(Number(e.target.value) || 0)}
-                className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-sm text-white font-mono"
+                className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-sm text-stone-900 font-mono shadow-2xs"
               />
               <select
                 value={debtsCurrency}
                 onChange={(e) => setDebtsCurrency(e.target.value as "EUR" | "PLN")}
-                className="bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-300 font-bold font-mono cursor-pointer"
+                className="bg-white border border-stone-200 rounded-xl px-2 py-1.5 text-xs text-stone-700 font-bold font-mono cursor-pointer shadow-2xs"
               >
                 <option value="EUR">EUR (€)</option>
                 <option value="PLN">PLN (zł)</option>
               </select>
             </div>
-            <div className="text-[10px] text-slate-400 font-mono">
+            <div className="text-[10px] text-stone-500 font-mono">
               {debtsCurrency === "EUR" ? (
                 <span>≈ {Math.round(householdIncomeResult.debtsPln).toLocaleString()} PLN/mo</span>
               ) : (
@@ -599,47 +599,47 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
           </div>
 
           {/* Combined Underwriting & Solvency HUD */}
-          <div className="bg-slate-900/90 border border-indigo-700/50 rounded-lg p-3 text-xs space-y-2">
-            <div className="border-b border-slate-800 pb-1.5">
-              <div className="text-[10px] text-slate-400 uppercase font-semibold">Total Household Net Base:</div>
+          <div className="bg-stone-900 text-white rounded-2xl p-4 text-xs space-y-2.5 shadow-md">
+            <div className="border-b border-stone-700 pb-2">
+              <div className="text-[10px] text-stone-400 uppercase font-serif font-bold tracking-wider">Total Household Net Base:</div>
               <div className="text-sm font-extrabold text-white font-mono flex items-center justify-between mt-0.5">
                 <span>€{householdIncomeResult.totalHouseholdIncomeEur.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                <span className="text-xs text-slate-400 font-normal">≈ {Math.round(householdIncomeResult.totalHouseholdIncomePln).toLocaleString()} PLN</span>
+                <span className="text-xs text-stone-400 font-normal">≈ {Math.round(householdIncomeResult.totalHouseholdIncomePln).toLocaleString()} PLN</span>
               </div>
               {includeWarsawInSolvency && (
-                <div className="text-[10px] text-emerald-400 font-mono mt-0.5">
-                  +€{warsawYieldResult.netMonthlySurplusEur.toFixed(2)} Warsaw yield = <strong className="text-emerald-300">€{(householdIncomeResult.totalHouseholdIncomeEur + warsawYieldResult.netMonthlySurplusEur).toFixed(2)}/mo</strong>
+                <div className="text-[10px] text-amber-300 font-mono mt-0.5">
+                  +€{warsawYieldResult.netMonthlySurplusEur.toFixed(2)} Warsaw yield = <strong className="text-white">€{(householdIncomeResult.totalHouseholdIncomeEur + warsawYieldResult.netMonthlySurplusEur).toFixed(2)}/mo</strong>
                 </div>
               )}
             </div>
 
-            <div className="flex justify-between items-center text-slate-300">
-              <span className="text-[11px] font-semibold">Max Allowed Rent:</span>
+            <div className="flex justify-between items-center text-stone-300">
+              <span className="text-[11px] font-medium">Max Allowed Rent:</span>
               <div className="text-right">
-                <strong className="text-emerald-400 font-mono text-sm">
+                <strong className="text-amber-400 font-mono text-sm font-bold">
                   €{solvencyResult.maxAllowedRentEur.toLocaleString()}/mo
                 </strong>
-                <div className="text-[10px] text-slate-400 font-mono">
+                <div className="text-[10px] text-stone-400 font-mono">
                   ≈ {Math.round(solvencyResult.maxAllowedRentEur * exchangeRate).toLocaleString()} PLN
                 </div>
               </div>
             </div>
 
             {includeWarsawInSolvency && (
-              <div className="flex justify-between items-center text-[10px] text-slate-400 pt-0.5 border-t border-slate-800">
+              <div className="flex justify-between items-center text-[10px] text-stone-400 pt-1 border-t border-stone-800">
                 <span>Warsaw Rent Boost:</span>
-                <span className="text-emerald-400 font-bold font-mono">
+                <span className="text-sage-300 font-bold font-mono">
                   +€{(solvencyResult.maxAllowedRentEur - baselineSolvency.maxAllowedRentEur).toFixed(2)}/mo
-                  <span className="font-normal text-emerald-400/80 ml-1">
+                  <span className="font-normal text-stone-400 ml-1">
                     (≈ +{Math.round((solvencyResult.maxAllowedRentEur - baselineSolvency.maxAllowedRentEur) * exchangeRate).toLocaleString()} PLN)
                   </span>
                 </span>
               </div>
             )}
 
-            <div className="flex justify-between items-center text-slate-400 text-[10px] pt-0.5 border-t border-slate-800">
+            <div className="flex justify-between items-center text-stone-400 text-[10px] pt-1 border-t border-stone-800">
               <span>Benchmark (€1,200):</span>
-              <span className="text-indigo-300 font-bold font-mono">
+              <span className="text-amber-400 font-bold font-mono">
                 {solvencyResult.dtiPercentage}% DTI ({solvencyResult.riskRating})
               </span>
             </div>
@@ -648,15 +648,15 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
       </div>
 
       {/* Property Listings Table */}
-      <div className="bg-slate-800/90 border border-slate-700/80 rounded-xl p-5 shadow-lg space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200/80">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Home className="w-4 h-4 text-indigo-400" />
+            <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
+              <Home className="w-4 h-4 text-terracotta-600" />
               Valencia Candidate Properties ({filteredProperties.length})
             </h3>
             {selectedPropertyIds.length > 0 && (
-              <span className="bg-indigo-950 text-indigo-300 border border-indigo-700/60 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+              <span className="bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-semibold px-2.5 py-0.5 rounded-full font-mono">
                 {selectedPropertyIds.length} selected
               </span>
             )}
@@ -664,18 +664,18 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
 
           <div className="flex items-center gap-2 flex-wrap">
             {selectedPropertyIds.length > 0 && (
-              <div className="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-lg p-1">
+              <div className="flex items-center gap-2 bg-stone-50 border border-stone-200 rounded-xl p-1">
                 <button
                   onClick={handleDeleteBulk}
                   disabled={isPending}
-                  className="bg-red-900/60 hover:bg-red-800 text-red-200 border border-red-700/60 text-xs font-semibold px-2.5 py-1 rounded flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="bg-red-100 hover:bg-red-200 text-red-800 border border-red-200 text-xs font-semibold px-2.5 py-1 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer"
                 >
-                  <Trash2 className="w-3.5 h-3.5 text-red-300" />
+                  <Trash2 className="w-3.5 h-3.5 text-red-600" />
                   Delete Selected ({selectedPropertyIds.length})
                 </button>
                 <button
                   onClick={() => setSelectedPropertyIds([])}
-                  className="text-slate-400 hover:text-slate-200 text-xs px-2 py-1 cursor-pointer"
+                  className="text-stone-500 hover:text-stone-800 text-xs px-2 py-1 cursor-pointer"
                 >
                   Clear Selection
                 </button>
@@ -684,12 +684,12 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
 
             {selectedNeighborhoodFilter && (
               <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-400">
-                  Filtered by: <strong className="text-indigo-300">{selectedNeighborhoodFilter}</strong>
+                <span className="text-xs text-stone-600">
+                  Filtered by: <strong className="text-stone-900">{selectedNeighborhoodFilter}</strong>
                 </span>
                 <button
                   onClick={() => setSelectedNeighborhoodFilter(null)}
-                  className="text-[11px] text-slate-400 hover:text-white underline cursor-pointer"
+                  className="text-[11px] text-terracotta-700 hover:text-terracotta-900 underline cursor-pointer"
                 >
                   Clear Filter
                 </button>
@@ -699,15 +699,15 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-200">
-            <thead className="bg-slate-900/70 text-[11px] text-slate-400 uppercase border-b border-slate-700/80">
+          <table className="w-full text-left text-xs text-stone-700">
+            <thead className="bg-stone-50/80 text-[11px] text-stone-500 uppercase tracking-wider font-mono border-b border-stone-200">
               <tr>
                 <th className="py-2.5 px-3 w-8">
                   <input
                     type="checkbox"
                     checked={selectedPropertyIds.length === filteredProperties.length && filteredProperties.length > 0}
                     onChange={handleToggleSelectAll}
-                    className="accent-indigo-500 rounded cursor-pointer"
+                    className="accent-terracotta-600 rounded cursor-pointer"
                     title="Select All Properties"
                   />
                 </th>
@@ -721,7 +721,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                 <th className="py-2.5 px-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-700/50">
+            <tbody className="divide-y divide-stone-100">
               {filteredProperties.map((prop) => {
                 const isSelected = selectedPropertyIds.includes(prop.id);
                 const costs = calculateRentalCosts({
@@ -759,8 +759,8 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                 return (
                   <tr
                     key={prop.id}
-                    className={`hover:bg-slate-700/40 transition-colors ${
-                      isSelected ? "bg-indigo-950/20" : ""
+                    className={`hover:bg-amber-50/40 transition-colors ${
+                      isSelected ? "bg-amber-50/60" : ""
                     }`}
                   >
                     <td className="py-3 px-3">
@@ -768,24 +768,24 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => handleToggleSelect(prop.id)}
-                        className="accent-indigo-500 rounded cursor-pointer"
+                        className="accent-terracotta-600 rounded cursor-pointer"
                       />
                     </td>
                     <td className="py-3 px-3">
-                      <div className="font-bold text-white flex items-center gap-1.5">
+                      <div className="font-bold text-stone-900 flex items-center gap-1.5">
                         {prop.title}
                         {prop.sourceUrl && (
                           <a
                             href={prop.sourceUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-indigo-400 hover:text-indigo-300"
+                            className="text-terracotta-600 hover:text-terracotta-800"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                           </a>
                         )}
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5">
+                      <div className="text-[11px] text-stone-500 mt-0.5">
                         {prop.bedrooms} Bed • {prop.bathrooms} Bath • {prop.usefulSqm || prop.totalSqm || "--"} m²
                         {prop.hasTerrace && " • Terrace"}
                         {prop.hasElevator && " • Elevator"}
@@ -793,88 +793,88 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                         {prop.allowsPets && " • 🐾 Pets OK"}
                       </div>
                     </td>
-                    <td className="py-3 px-3 whitespace-nowrap text-slate-300">
+                    <td className="py-3 px-3 whitespace-nowrap text-stone-600">
                       <div className="flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-slate-500" />
+                        <MapPin className="w-3.5 h-3.5 text-stone-400" />
                         {prop.neighborhood || "Valencia"}
                       </div>
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
                       {currencyMode === "pln" ? (
                         <>
-                          <div className="font-mono font-bold text-white text-sm">
+                          <div className="font-mono font-bold text-stone-900 text-sm">
                             {effectiveRent.spanishRentPln.toLocaleString()} PLN/mo
                           </div>
-                          <div className="text-[10px] text-slate-400 font-mono">
+                          <div className="text-[10px] text-stone-500 font-mono">
                             ≈ €{prop.price.toLocaleString()}/mo
                           </div>
                         </>
                       ) : currencyMode === "dual" ? (
                         <>
-                          <div className="font-mono font-bold text-white text-sm">
+                          <div className="font-mono font-bold text-stone-900 text-sm">
                             €{prop.price.toLocaleString()}/mo
                           </div>
-                          <div className="text-[10px] text-slate-400 font-mono">
+                          <div className="text-[10px] text-stone-500 font-mono">
                             ≈ {effectiveRent.spanishRentPln.toLocaleString()} PLN/mo
                           </div>
                         </>
                       ) : (
-                        <div className="font-mono font-bold text-white text-sm">
+                        <div className="font-mono font-bold text-stone-900 text-sm">
                           €{prop.price.toLocaleString()}/mo
                         </div>
                       )}
 
                       <div className="mt-1">
                         {currencyMode === "pln" ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950/90 text-emerald-300 border border-emerald-700/70 font-mono flex-wrap">
-                            <ArrowDownRight className="w-3 h-3 text-emerald-400" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-100 text-sage-800 border border-sage-200 font-mono flex-wrap">
+                            <ArrowDownRight className="w-3 h-3 text-sage-600" />
                             {effectiveRent.effectiveOutOfPocketRentPln.toLocaleString()} PLN/mo net
-                            <span className="text-emerald-400 font-semibold">(≈ €{effectiveRent.effectiveOutOfPocketRentEur.toFixed(2)})</span>
-                            <span className="text-emerald-400/80 font-normal">(-{effectiveRent.savingsPercentage}%)</span>
+                            <span className="text-sage-800 font-semibold">(≈ €{effectiveRent.effectiveOutOfPocketRentEur.toFixed(2)})</span>
+                            <span className="text-sage-700 font-normal">(-{effectiveRent.savingsPercentage}%)</span>
                           </span>
                         ) : currencyMode === "dual" ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950/90 text-emerald-300 border border-emerald-700/70 font-mono flex-wrap">
-                            <ArrowDownRight className="w-3 h-3 text-emerald-400" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-100 text-sage-800 border border-sage-200 font-mono flex-wrap">
+                            <ArrowDownRight className="w-3 h-3 text-sage-600" />
                             €{effectiveRent.effectiveOutOfPocketRentEur.toFixed(2)}/mo net
-                            <span className="text-emerald-400 font-semibold">(≈ {effectiveRent.effectiveOutOfPocketRentPln.toLocaleString()} PLN)</span>
-                            <span className="text-emerald-400/80 font-normal">(-{effectiveRent.savingsPercentage}%)</span>
+                            <span className="text-sage-800 font-semibold">(≈ {effectiveRent.effectiveOutOfPocketRentPln.toLocaleString()} PLN)</span>
+                            <span className="text-sage-700 font-normal">(-{effectiveRent.savingsPercentage}%)</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950/90 text-emerald-300 border border-emerald-700/70 font-mono">
-                            <ArrowDownRight className="w-3 h-3 text-emerald-400" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-100 text-sage-800 border border-sage-200 font-mono">
+                            <ArrowDownRight className="w-3 h-3 text-sage-600" />
                             €{effectiveRent.effectiveOutOfPocketRentEur.toFixed(2)}/mo net
-                            <span className="text-emerald-400/80 font-normal">(-{effectiveRent.savingsPercentage}%)</span>
+                            <span className="text-sage-700 font-normal">(-{effectiveRent.savingsPercentage}%)</span>
                           </span>
                         )}
                       </div>
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
-                      <div className="font-mono text-emerald-400 font-semibold">
+                      <div className="font-mono text-stone-900 font-semibold">
                         €{costs.totalDeposit.toLocaleString()}
                       </div>
                       {currencyMode !== "eur" && (
-                        <div className="text-[10px] text-slate-400 font-mono">
+                        <div className="text-[10px] text-stone-500 font-mono">
                           ≈ {Math.round(costs.totalDeposit * exchangeRate).toLocaleString()} PLN
                         </div>
                       )}
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-[10px] text-stone-500">
                         {costs.fianzaMonths}m Fianza + {costs.additionalGuaranteeMonths}m Gar.
                       </div>
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
                       {propSolvency.isSolvent ? (
                         passedDueToYield ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-950 text-emerald-300 border border-emerald-700" title="Solvency unlocked by Warsaw rental yield offset">
-                            <Sparkles className="w-3 h-3 text-amber-400" /> Passed via Yield ({propSolvency.dtiPercentage}%)
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300" title="Solvency unlocked by Warsaw rental yield offset">
+                            <Sparkles className="w-3 h-3 text-amber-600" /> Passed via Yield ({propSolvency.dtiPercentage}%)
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-800/60">
-                            <CheckCircle2 className="w-3 h-3" /> Passed ({propSolvency.dtiPercentage}%)
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sage-100 text-sage-800 border border-sage-200">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-sage-600" /> Passed ({propSolvency.dtiPercentage}%)
                           </span>
                         )
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-red-950/80 text-red-300 border border-red-800/60">
-                          <XCircle className="w-3 h-3" /> High DTI ({propSolvency.dtiPercentage}%)
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-800 border border-red-200">
+                          <XCircle className="w-3.5 h-3.5 text-red-600" /> High DTI ({propSolvency.dtiPercentage}%)
                         </span>
                       )}
                     </td>
@@ -886,7 +886,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                         value={prop.status || "interested"}
                         onChange={(e) => handleStatusChange(prop.id, e.target.value)}
                         disabled={isPending}
-                        className="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded px-2 py-1 focus:outline-none focus:border-indigo-500"
+                        className="bg-stone-50 border border-stone-200 text-stone-800 text-xs rounded-xl px-2.5 py-1 focus:outline-none focus:border-amber-500 shadow-2xs cursor-pointer"
                       >
                         <option value="interested">Interested</option>
                         <option value="contacted">Contacted</option>
@@ -900,7 +900,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                       <div className="flex items-center justify-end gap-1">
                         <button
                           onClick={() => handleOpenEditModal(prop)}
-                          className="p-1.5 rounded hover:bg-slate-700 text-slate-400 hover:text-indigo-300 transition-colors cursor-pointer"
+                          className="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500 hover:text-stone-900 transition-colors cursor-pointer"
                           title="Edit Property Listing"
                         >
                           <Pencil className="w-3.5 h-3.5" />
@@ -908,7 +908,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                         <button
                           onClick={() => handleDeleteProperty(prop.id)}
                           disabled={isPending}
-                          className="p-1.5 rounded hover:bg-red-950/60 text-slate-400 hover:text-red-400 transition-colors cursor-pointer"
+                          className="p-1.5 rounded-lg hover:bg-red-50 text-stone-400 hover:text-red-600 transition-colors cursor-pointer"
                           title="Delete Property Listing"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -925,35 +925,35 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
 
       {/* Bookmarklet Instructions Modal */}
       {isBookmarkletModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-slate-900 border border-slate-700 rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4 my-8">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Bookmark className="w-4 h-4 text-amber-400" /> Idealista / Fotocasa 1-Click Bookmarklet
+        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
+            <div className="flex justify-between items-center border-b border-stone-200 pb-3">
+              <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
+                <Bookmark className="w-4 h-4 text-amber-600" /> Idealista / Fotocasa 1-Click Bookmarklet
               </h3>
               <button
                 onClick={() => setIsBookmarkletModalOpen(false)}
-                className="text-slate-400 hover:text-white text-xs cursor-pointer"
+                className="text-stone-400 hover:text-stone-800 text-xs cursor-pointer p-1 rounded-full hover:bg-stone-100"
               >
                 ✕ Close
               </button>
             </div>
 
-            <div className="space-y-3 text-xs text-slate-300">
+            <div className="space-y-3 text-xs text-stone-600">
               <p>
                 Drag or copy this bookmarklet to your browser bookmarks bar. When viewing any apartment on <strong>Idealista</strong>, <strong>Fotocasa</strong>, or <strong>Habitaclia</strong>, click it to instantly import the listing into your command center!
               </p>
 
-              <div className="bg-slate-950 p-3 rounded-lg border border-slate-800 font-mono text-[11px] text-slate-400 break-all max-h-28 overflow-y-auto">
+              <div className="bg-stone-50 p-3 rounded-2xl border border-stone-200 font-mono text-[11px] text-stone-700 break-all max-h-28 overflow-y-auto shadow-inner">
                 {bookmarkletCode}
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   onClick={handleCopyBookmarklet}
-                  className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow-md cursor-pointer transition-all"
+                  className="px-4 py-2 rounded-full bg-stone-900 hover:bg-stone-800 text-white font-semibold text-xs flex items-center gap-1.5 shadow-md cursor-pointer transition-all"
                 >
-                  {isCopied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                  {isCopied ? <Check className="w-4 h-4 text-sage-400" /> : <Copy className="w-4 h-4" />}
                   {isCopied ? "Copied to Clipboard!" : "Copy Bookmarklet Code"}
                 </button>
               </div>
@@ -964,18 +964,18 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
 
       {/* Edit Rental Listing Modal */}
       {isEditModalOpen && editingProperty && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-slate-900 border border-slate-700 rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4 my-8">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Pencil className="w-4 h-4 text-indigo-400" /> Edit Valencia Rental Listing
+        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
+            <div className="flex justify-between items-center border-b border-stone-200 pb-3">
+              <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
+                <Pencil className="w-4 h-4 text-terracotta-600" /> Edit Valencia Rental Listing
               </h3>
               <button
                 onClick={() => {
                   setIsEditModalOpen(false);
                   setEditingProperty(null);
                 }}
-                className="text-slate-400 hover:text-white text-xs cursor-pointer"
+                className="text-stone-400 hover:text-stone-800 text-xs cursor-pointer p-1 rounded-full hover:bg-stone-100"
               >
                 ✕ Close
               </button>
@@ -1012,76 +1012,76 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
               className="space-y-3 text-xs"
             >
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Listing Title *</label>
+                <label className="block text-stone-700 font-semibold mb-1">Listing Title *</label>
                 <input
                   name="title"
                   required
                   defaultValue={editingProperty.title}
                   placeholder="e.g. Sunny 2BR Apartment with Terrace"
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Monthly Rent (€) *</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Monthly Rent (€) *</label>
                   <input
                     name="price"
                     type="number"
                     required
                     defaultValue={editingProperty.price}
                     placeholder="1200"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Neighborhood</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Neighborhood</label>
                   <input
                     name="neighborhood"
                     defaultValue={editingProperty.neighborhood || "Ruzafa (L'Eixample)"}
                     placeholder="Ruzafa, Benimaclet..."
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Bedrooms</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Bedrooms</label>
                   <input
                     name="bedrooms"
                     type="number"
                     defaultValue={editingProperty.bedrooms || 2}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Bathrooms</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Bathrooms</label>
                   <input
                     name="bathrooms"
                     type="number"
                     defaultValue={editingProperty.bathrooms || 1}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Area (m²)</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Area (m²)</label>
                   <input
                     name="usefulSqm"
                     type="number"
                     defaultValue={editingProperty.usefulSqm || 75}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Assigned Partner</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Assigned Partner</label>
                   <select
                     name="assignedTo"
                     defaultValue={editingProperty.assignedTo || "Both"}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
                     <option value="Both">Both (Patryk & Marlena)</option>
                     <option value="Patryk">Patryk</option>
@@ -1089,11 +1089,11 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                   </select>
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Status</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Status</label>
                   <select
                     name="status"
                     defaultValue={editingProperty.status || "interested"}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
                     <option value="interested">Interested</option>
                     <option value="contacted">Contacted</option>
@@ -1104,63 +1104,67 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                   </select>
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Extra Guarantee (Months)</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Extra Guarantee (Months)</label>
                   <input
                     name="guaranteeMonths"
                     type="number"
                     max={2}
                     defaultValue={editingProperty.additionalGuaranteeMonths || 0}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2 pt-1">
-                <label className="flex items-center gap-2 text-slate-300">
+                <label className="flex items-center gap-2 text-stone-700">
                   <input
                     type="checkbox"
                     name="hasElevator"
                     defaultChecked={editingProperty.hasElevator ?? true}
+                    className="accent-terracotta-600 rounded"
                   />{" "}
                   Has Elevator
                 </label>
-                <label className="flex items-center gap-2 text-slate-300">
+                <label className="flex items-center gap-2 text-stone-700">
                   <input
                     type="checkbox"
                     name="hasTerrace"
                     defaultChecked={editingProperty.hasTerrace ?? true}
+                    className="accent-terracotta-600 rounded"
                   />{" "}
                   Has Terrace / Balcony
                 </label>
-                <label className="flex items-center gap-2 text-slate-300">
+                <label className="flex items-center gap-2 text-stone-700">
                   <input
                     type="checkbox"
                     name="hasAc"
                     defaultChecked={editingProperty.hasAc ?? true}
+                    className="accent-terracotta-600 rounded"
                   />{" "}
                   Has AC
                 </label>
-                <label className="flex items-center gap-2 text-slate-300">
+                <label className="flex items-center gap-2 text-stone-700">
                   <input
                     type="checkbox"
                     name="allowsPets"
                     defaultChecked={editingProperty.allowsPets ?? true}
+                    className="accent-terracotta-600 rounded"
                   />{" "}
                   🐾 Allows Pets
                 </label>
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Listing URL</label>
+                <label className="block text-stone-700 font-semibold mb-1">Listing URL</label>
                 <input
                   name="sourceUrl"
                   defaultValue={editingProperty.sourceUrl || ""}
                   placeholder="https://www.idealista.com/inmueble/..."
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white text-xs font-mono"
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs font-mono"
                 />
               </div>
 
-              <div className="flex justify-between items-center pt-3 border-t border-slate-800">
+              <div className="flex justify-between items-center pt-3 border-t border-stone-200">
                 <button
                   type="button"
                   onClick={() => {
@@ -1168,7 +1172,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                     setIsEditModalOpen(false);
                     setEditingProperty(null);
                   }}
-                  className="px-3 py-2 rounded-lg bg-red-950/80 hover:bg-red-900 text-red-300 border border-red-800/60 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" /> Delete Property
                 </button>
@@ -1179,14 +1183,14 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                       setIsEditModalOpen(false);
                       setEditingProperty(null);
                     }}
-                    className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs cursor-pointer"
+                    className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isPending}
-                    className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs cursor-pointer"
+                    className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
                   >
                     Update Property
                   </button>
@@ -1199,15 +1203,15 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
 
       {/* Add Rental Listing Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-slate-900 border border-slate-700 rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4 my-8">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Home className="w-4 h-4 text-indigo-400" /> Add Valencia Rental Listing
+        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
+            <div className="flex justify-between items-center border-b border-stone-200 pb-3">
+              <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
+                <Home className="w-4 h-4 text-terracotta-600" /> Add Valencia Rental Listing
               </h3>
               <button
                 onClick={() => setIsAddModalOpen(false)}
-                className="text-slate-400 hover:text-white text-xs cursor-pointer"
+                className="text-stone-400 hover:text-stone-800 text-xs cursor-pointer p-1 rounded-full hover:bg-stone-100"
               >
                 ✕ Close
               </button>
@@ -1245,75 +1249,75 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
               className="space-y-3 text-xs"
             >
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Listing Title *</label>
+                <label className="block text-stone-700 font-semibold mb-1">Listing Title *</label>
                 <input
                   name="title"
                   required
                   defaultValue={prefilledData.title || ""}
                   placeholder="e.g. Sunny 2BR Apartment with Terrace"
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Monthly Rent (€) *</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Monthly Rent (€) *</label>
                   <input
                     name="price"
                     type="number"
                     required
                     defaultValue={prefilledData.price || 1200}
                     placeholder="1200"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Neighborhood</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Neighborhood</label>
                   <input
                     name="neighborhood"
                     defaultValue={prefilledData.neighborhood || "Ruzafa (L'Eixample)"}
                     placeholder="Ruzafa, Benimaclet..."
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Bedrooms</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Bedrooms</label>
                   <input
                     name="bedrooms"
                     type="number"
                     defaultValue={2}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Bathrooms</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Bathrooms</label>
                   <input
                     name="bathrooms"
                     type="number"
                     defaultValue={1}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Area (m²)</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Area (m²)</label>
                   <input
                     name="usefulSqm"
                     type="number"
                     defaultValue={75}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Assigned Partner</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Assigned Partner</label>
                   <select
                     name="assignedTo"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
                     <option value="Both">Both (Patryk & Marlena)</option>
                     <option value="Patryk">Patryk</option>
@@ -1321,54 +1325,54 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                   </select>
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Extra Guarantee (Months)</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Extra Guarantee (Months)</label>
                   <input
                     name="guaranteeMonths"
                     type="number"
                     max={2}
                     defaultValue={1}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2 pt-1">
-                <label className="flex items-center gap-2 text-slate-300">
-                  <input type="checkbox" name="hasElevator" defaultChecked /> Has Elevator
+                <label className="flex items-center gap-2 text-stone-700">
+                  <input type="checkbox" name="hasElevator" defaultChecked className="accent-terracotta-600 rounded" /> Has Elevator
                 </label>
-                <label className="flex items-center gap-2 text-slate-300">
-                  <input type="checkbox" name="hasTerrace" defaultChecked /> Has Terrace / Balcony
+                <label className="flex items-center gap-2 text-stone-700">
+                  <input type="checkbox" name="hasTerrace" defaultChecked className="accent-terracotta-600 rounded" /> Has Terrace / Balcony
                 </label>
-                <label className="flex items-center gap-2 text-slate-300">
-                  <input type="checkbox" name="hasAc" defaultChecked /> Has AC
+                <label className="flex items-center gap-2 text-stone-700">
+                  <input type="checkbox" name="hasAc" defaultChecked className="accent-terracotta-600 rounded" /> Has AC
                 </label>
-                <label className="flex items-center gap-2 text-slate-300">
-                  <input type="checkbox" name="allowsPets" defaultChecked /> 🐾 Allows Pets
+                <label className="flex items-center gap-2 text-stone-700">
+                  <input type="checkbox" name="allowsPets" defaultChecked className="accent-terracotta-600 rounded" /> 🐾 Allows Pets
                 </label>
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Listing URL</label>
+                <label className="block text-stone-700 font-semibold mb-1">Listing URL</label>
                 <input
                   name="sourceUrl"
                   defaultValue={prefilledData.sourceUrl || ""}
                   placeholder="https://www.idealista.com/inmueble/..."
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white text-xs font-mono"
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs font-mono"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+              <div className="flex justify-end gap-2 pt-3 border-t border-stone-200">
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs"
+                  className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs cursor-pointer"
+                  className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
                 >
                   Save Property
                 </button>

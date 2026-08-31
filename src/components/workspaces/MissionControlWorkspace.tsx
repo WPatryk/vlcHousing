@@ -1,23 +1,28 @@
 "use client";
 
-import React from "react";
-import { Property, CargoBox, Milestone, RelocationExpense } from "@/db/schema";
+import React, { useTransition } from "react";
+import { Property, CargoBox, Milestone, RelocationExpense, WarsawApartmentItem } from "@/db/schema";
 import { PriorityTasksTable } from "../timeline/PriorityTasksTable";
 import { DocumentExpiryTracker } from "../timeline/DocumentExpiryTracker";
+import { toggleMilestoneStatusAction } from "@/app/actions";
 import {
   Home,
   Package,
   Calendar,
   CreditCard,
   CheckCircle2,
+  Circle,
   TrendingUp,
   ArrowUpRight,
   ShieldCheck,
   Plane,
   Car,
   Sparkles,
-  Coins,
-  Compass,
+  User,
+  Users,
+  Building2,
+  Flame,
+  Clock,
 } from "lucide-react";
 
 interface MissionControlWorkspaceProps {
@@ -25,6 +30,8 @@ interface MissionControlWorkspaceProps {
   cargoBoxes: CargoBox[];
   milestones: Milestone[];
   expenses: RelocationExpense[];
+  warsawItems?: WarsawApartmentItem[];
+  currency?: "EUR" | "PLN";
   selectedPartner: string;
   onNavigateTab: (tab: string) => void;
 }
@@ -34,15 +41,20 @@ export function MissionControlWorkspace({
   cargoBoxes,
   milestones,
   expenses,
+  warsawItems = [],
+  currency = "EUR",
   selectedPartner,
   onNavigateTab,
 }: MissionControlWorkspaceProps) {
+  const [isPending, startTransition] = useTransition();
+  const EUR_TO_PLN = 4.30;
+
   // Statistics
   const pendingTasks = milestones.filter((m) => m.status !== "completed");
   const phase2Tasks = pendingTasks.filter((m) => m.phaseId === 2);
-  const patrykTasks = phase2Tasks.filter((m) => (m.assignedTo || "Both") === "Patryk").length;
-  const marlenaTasks = phase2Tasks.filter((m) => (m.assignedTo || "Both") === "Marlena").length;
-  const bothTasks = phase2Tasks.filter((m) => (m.assignedTo || "Both") === "Both").length;
+  const patrykPhase2 = phase2Tasks.filter((m) => (m.assignedTo || "Both") === "Patryk");
+  const marlenaPhase2 = phase2Tasks.filter((m) => (m.assignedTo || "Both") === "Marlena");
+  const bothPhase2 = phase2Tasks.filter((m) => (m.assignedTo || "Both") === "Both");
 
   const rentalListings = properties.filter((p) => p.listingType === "rent");
   const visitedListings = rentalListings.filter((p) => p.status === "visited").length;
@@ -58,51 +70,198 @@ export function MissionControlWorkspace({
   const totalTargetBudget = 9000;
   const budgetProgressPercent = Math.min(100, Math.round((totalRunwaySpentOrCommitted / totalTargetBudget) * 100));
 
+  const formatMoney = (amountEur: number) => {
+    if (currency === "PLN") {
+      return `${Math.round(amountEur * EUR_TO_PLN).toLocaleString()} zł`;
+    }
+    return `€${amountEur.toLocaleString()}`;
+  };
+
+  const handleTaskToggle = (task: Milestone) => {
+    startTransition(async () => {
+      await toggleMilestoneStatusAction(task.id, task.status || "pending");
+    });
+  };
+
   return (
     <div className="space-y-6">
+      {/* Morning Sync: Patryk vs Marlena Active Sprint Matrix */}
+      <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-stone-200/80">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-5 h-5 text-terracotta-600" />
+            <h2 className="text-sm font-serif font-bold text-stone-900">
+              Morning Sync • Couple&apos;s Active Sprint Matrix
+            </h2>
+          </div>
+          <span className="text-xs text-stone-500 font-serif italic">
+            Daily alignment for Warsaw exit & Valencia relocation
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Patryk's Column */}
+          <div className="bg-sky-50/50 border border-sky-200/80 rounded-2xl p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-sky-700 text-white flex items-center justify-center text-xs font-bold">
+                  P
+                </div>
+                <h3 className="text-xs font-serif font-bold text-sky-950">
+                  Patryk&apos;s Sprint Focus
+                </h3>
+              </div>
+              <span className="text-[11px] font-mono font-bold bg-sky-100 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-full">
+                {patrykPhase2.length} Action Items
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              {patrykPhase2.length === 0 ? (
+                <div className="text-xs text-stone-400 py-3 text-center">
+                  All active personal sprint tasks completed! 🎉
+                </div>
+              ) : (
+                patrykPhase2.slice(0, 3).map((task) => (
+                  <div
+                    key={task.id}
+                    className="flex items-start gap-2.5 bg-white p-2.5 rounded-xl border border-sky-200/60 shadow-2xs hover:border-sky-300 transition-colors"
+                  >
+                    <button
+                      onClick={() => handleTaskToggle(task)}
+                      disabled={isPending}
+                      className="mt-0.5 cursor-pointer text-stone-400 hover:text-sky-700 transition-colors shrink-0"
+                    >
+                      <Circle className="w-4 h-4 text-sky-400 hover:text-sky-700" />
+                    </button>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs font-medium text-stone-900 truncate">
+                        {task.title}
+                      </div>
+                      <div className="text-[10px] text-stone-500 font-mono mt-0.5">
+                        {task.targetDate || "Sprint Focus"}
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          {/* Marlena's Column */}
+          <div className="bg-pink-50/50 border border-pink-200/80 rounded-2xl p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-pink-700 text-white flex items-center justify-center text-xs font-bold">
+                  M
+                </div>
+                <h3 className="text-xs font-serif font-bold text-pink-950">
+                  Marlena&apos;s Sprint Focus
+                </h3>
+              </div>
+              <span className="text-[11px] font-mono font-bold bg-pink-100 text-pink-800 border border-pink-200 px-2 py-0.5 rounded-full">
+                {marlenaPhase2.length} Action Items
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              {marlenaPhase2.length === 0 ? (
+                <div className="text-xs text-stone-400 py-3 text-center">
+                  All active personal sprint tasks completed! 🎉
+                </div>
+              ) : (
+                marlenaPhase2.slice(0, 3).map((task) => (
+                  <div
+                    key={task.id}
+                    className="flex items-start gap-2.5 bg-white p-2.5 rounded-xl border border-pink-200/60 shadow-2xs hover:border-pink-300 transition-colors"
+                  >
+                    <button
+                      onClick={() => handleTaskToggle(task)}
+                      disabled={isPending}
+                      className="mt-0.5 cursor-pointer text-stone-400 hover:text-pink-700 transition-colors shrink-0"
+                    >
+                      <Circle className="w-4 h-4 text-pink-400 hover:text-pink-700" />
+                    </button>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs font-medium text-stone-900 truncate">
+                        {task.title}
+                      </div>
+                      <div className="text-[10px] text-stone-500 font-mono mt-0.5">
+                        {task.targetDate || "Sprint Focus"}
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Shared Joint Sprint Bar */}
+        {bothPhase2.length > 0 && (
+          <div className="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2">
+              <Users className="w-4 h-4 text-amber-700" />
+              <span className="text-xs font-serif font-bold text-amber-950">
+                Shared Joint Milestone:
+              </span>
+              <span className="text-xs text-stone-700 font-medium">
+                {bothPhase2[0].title}
+              </span>
+            </div>
+            <button
+              onClick={() => onNavigateTab("timeline")}
+              className="text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold font-serif underline cursor-pointer self-end sm:self-auto"
+            >
+              View all {bothPhase2.length} joint tasks ➔
+            </button>
+          </div>
+        )}
+      </div>
+
       {/* Primary Bento Hero Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Active Phase 2 Sprint */}
         <div
           onClick={() => onNavigateTab("timeline")}
-          className="bg-oceanic-900/80 border border-white/[0.08] rounded-3xl p-5 cursor-pointer hover:border-valencia-500/50 hover:shadow-glow transition-all backdrop-blur-xl group flex flex-col justify-between"
+          className="bg-white border border-stone-200/90 rounded-3xl p-5 cursor-pointer hover:border-amber-400 hover:shadow-md transition-all group flex flex-col justify-between"
         >
           <div>
             <div className="flex justify-between items-center">
-              <span className="text-[11px] font-bold text-valencia-400 uppercase tracking-wider font-mono flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-valencia-400 animate-pulse" />
+              <span className="text-[11px] font-bold text-terracotta-700 uppercase tracking-wider font-mono flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-terracotta-600 animate-pulse" />
                 Active Focus (T-30)
               </span>
-              <ArrowUpRight className="w-4 h-4 text-slate-500 group-hover:text-valencia-400 transition-colors" />
+              <ArrowUpRight className="w-4 h-4 text-stone-400 group-hover:text-terracotta-700 transition-colors" />
             </div>
-            <div className="text-2xl font-black font-mono text-white mt-3 mb-1 tracking-tight">
+            <div className="text-2xl font-bold font-mono text-stone-900 mt-3 mb-1 tracking-tight tabular-nums">
               {phase2Tasks.length} Priority Tasks
             </div>
           </div>
-          <div className="text-xs text-slate-400 pt-3 border-t border-white/5">
-            <span className="text-mediterranean-300 font-semibold">{patrykTasks} Patryk</span> •{" "}
-            <span className="text-pink-300 font-semibold">{marlenaTasks} Marlena</span> •{" "}
-            <span className="text-valencia-300 font-semibold">{bothTasks} Both</span>
+          <div className="text-xs text-stone-500 pt-3 border-t border-stone-100 font-medium">
+            <span className="text-sky-700 font-semibold">{patrykPhase2.length} Patryk</span> •{" "}
+            <span className="text-pink-700 font-semibold">{marlenaPhase2.length} Marlena</span> •{" "}
+            <span className="text-amber-800 font-semibold">{bothPhase2.length} Both</span>
           </div>
         </div>
 
         {/* Card 2: Valencia Rental Pipeline */}
         <div
           onClick={() => onNavigateTab("housing")}
-          className="bg-oceanic-900/80 border border-white/[0.08] rounded-3xl p-5 cursor-pointer hover:border-mediterranean-500/50 hover:shadow-glow-azure transition-all backdrop-blur-xl group flex flex-col justify-between"
+          className="bg-white border border-stone-200/90 rounded-3xl p-5 cursor-pointer hover:border-amber-400 hover:shadow-md transition-all group flex flex-col justify-between"
         >
           <div>
             <div className="flex justify-between items-center">
-              <span className="text-[11px] font-bold text-mediterranean-400 uppercase tracking-wider font-mono">
+              <span className="text-[11px] font-bold text-sky-700 uppercase tracking-wider font-mono">
                 Rental Pipeline
               </span>
-              <ArrowUpRight className="w-4 h-4 text-slate-500 group-hover:text-mediterranean-400 transition-colors" />
+              <ArrowUpRight className="w-4 h-4 text-stone-400 group-hover:text-sky-700 transition-colors" />
             </div>
-            <div className="text-2xl font-black font-mono text-white mt-3 mb-1 tracking-tight">
+            <div className="text-2xl font-bold font-mono text-stone-900 mt-3 mb-1 tracking-tight tabular-nums">
               {rentalListings.length} Listings
             </div>
           </div>
-          <div className="text-xs text-emerald-400 pt-3 border-t border-white/5 font-medium">
+          <div className="text-xs text-sage-700 pt-3 border-t border-stone-100 font-medium">
             {visitedListings} Visited • {offerPending > 0 ? `${offerPending} Offer Pending` : "1 Preferred Option"}
           </div>
         </div>
@@ -110,20 +269,20 @@ export function MissionControlWorkspace({
         {/* Card 3: Cargo Packing Matrix */}
         <div
           onClick={() => onNavigateTab("cargo")}
-          className="bg-oceanic-900/80 border border-white/[0.08] rounded-3xl p-5 cursor-pointer hover:border-amber-500/50 transition-all backdrop-blur-xl group flex flex-col justify-between"
+          className="bg-white border border-stone-200/90 rounded-3xl p-5 cursor-pointer hover:border-amber-400 hover:shadow-md transition-all group flex flex-col justify-between"
         >
           <div>
             <div className="flex justify-between items-center">
-              <span className="text-[11px] font-bold text-amber-400 uppercase tracking-wider font-mono">
+              <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wider font-mono">
                 Cargo Channels
               </span>
-              <ArrowUpRight className="w-4 h-4 text-slate-500 group-hover:text-amber-400 transition-colors" />
+              <ArrowUpRight className="w-4 h-4 text-stone-400 group-hover:text-amber-700 transition-colors" />
             </div>
-            <div className="text-2xl font-black font-mono text-white mt-3 mb-1 tracking-tight">
+            <div className="text-2xl font-bold font-mono text-stone-900 mt-3 mb-1 tracking-tight tabular-nums">
               {packedBoxes} / {totalBoxes} Boxes
             </div>
           </div>
-          <div className="text-xs text-slate-400 pt-3 border-t border-white/5 font-mono">
+          <div className="text-xs text-stone-600 pt-3 border-t border-stone-100 font-mono">
             Trunk: {Math.round(carTrunkWeight)}kg • Freight: {freightBoxesCount} Boxes
           </div>
         </div>
@@ -131,22 +290,22 @@ export function MissionControlWorkspace({
         {/* Card 4: Relocation Runway */}
         <div
           onClick={() => onNavigateTab("runway")}
-          className="bg-oceanic-900/80 border border-white/[0.08] rounded-3xl p-5 cursor-pointer hover:border-emerald-500/50 transition-all backdrop-blur-xl group flex flex-col justify-between"
+          className="bg-white border border-stone-200/90 rounded-3xl p-5 cursor-pointer hover:border-amber-400 hover:shadow-md transition-all group flex flex-col justify-between"
         >
           <div>
             <div className="flex justify-between items-center">
-              <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider font-mono">
+              <span className="text-[11px] font-bold text-sage-700 uppercase tracking-wider font-mono">
                 Runway Committed
               </span>
-              <ArrowUpRight className="w-4 h-4 text-slate-500 group-hover:text-emerald-400 transition-colors" />
+              <ArrowUpRight className="w-4 h-4 text-stone-400 group-hover:text-sage-700 transition-colors" />
             </div>
-            <div className="text-2xl font-black font-mono text-emerald-400 mt-3 mb-1 tracking-tight">
-              €{totalRunwaySpentOrCommitted.toLocaleString()}
+            <div className="text-2xl font-bold font-mono text-sage-800 mt-3 mb-1 tracking-tight tabular-nums">
+              {formatMoney(totalRunwaySpentOrCommitted)}
             </div>
           </div>
-          <div className="text-xs text-slate-400 pt-3 border-t border-white/5 flex justify-between items-center">
-            <span>Target: €{totalTargetBudget.toLocaleString()}</span>
-            <span className="text-emerald-400 font-mono font-semibold">{budgetProgressPercent}%</span>
+          <div className="text-xs text-stone-500 pt-3 border-t border-stone-100 flex justify-between items-center">
+            <span>Target: {formatMoney(totalTargetBudget)}</span>
+            <span className="text-sage-700 font-mono font-semibold">{budgetProgressPercent}%</span>
           </div>
         </div>
       </div>
@@ -160,17 +319,17 @@ export function MissionControlWorkspace({
       {/* Quick Visual Workspaces Highlights */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Housing Snapshot */}
-        <div className="bg-oceanic-900/80 border border-white/[0.08] rounded-3xl p-5 shadow-lg backdrop-blur-xl">
-          <div className="flex items-center justify-between mb-4 pb-2 border-b border-white/5">
+        <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
+          <div className="flex items-center justify-between mb-4 pb-2 border-b border-stone-100">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-mediterranean-500/10 border border-mediterranean-500/20 text-mediterranean-400">
+              <div className="p-2 rounded-2xl bg-amber-100/70 border border-amber-200 text-amber-800">
                 <Home className="w-4 h-4" />
               </div>
-              <h3 className="text-sm font-bold text-white">Valencia Apartment Hunter</h3>
+              <h3 className="text-sm font-serif font-bold text-stone-900">Valencia Apartment Hunter</h3>
             </div>
             <button
               onClick={() => onNavigateTab("housing")}
-              className="text-xs text-valencia-400 hover:text-valencia-300 font-semibold flex items-center gap-1 cursor-pointer"
+              className="text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold font-serif cursor-pointer"
             >
               Shortlist ➔
             </button>
@@ -179,15 +338,15 @@ export function MissionControlWorkspace({
             {rentalListings.slice(0, 3).map((prop) => (
               <div
                 key={prop.id}
-                className="bg-oceanic-950/70 border border-white/[0.06] rounded-2xl p-3 text-xs hover:border-white/10 transition-all"
+                className="bg-stone-50/70 border border-stone-200/80 rounded-2xl p-3 text-xs hover:border-stone-300 transition-all"
               >
                 <div className="flex justify-between items-start">
-                  <strong className="text-slate-100 font-semibold">{prop.title}</strong>
-                  <span className="text-valencia-400 font-bold font-mono">€{prop.price}/mo</span>
+                  <strong className="text-stone-900 font-semibold">{prop.title}</strong>
+                  <span className="text-terracotta-700 font-bold font-mono">€{prop.price}/mo</span>
                 </div>
-                <div className="flex justify-between items-center text-slate-400 mt-1.5 text-[11px] font-mono">
+                <div className="flex justify-between items-center text-stone-500 mt-1.5 text-[11px] font-mono">
                   <span>{prop.neighborhood}</span>
-                  <span className="text-emerald-400 font-medium">
+                  <span className="text-sage-700 font-medium">
                     Max Deposit: €{prop.price * (prop.depositMonths || 1) + prop.price * (prop.additionalGuaranteeMonths || 0)}
                   </span>
                 </div>
@@ -197,81 +356,81 @@ export function MissionControlWorkspace({
         </div>
 
         {/* Cargo Multi-Channel Snapshot */}
-        <div className="bg-oceanic-900/80 border border-white/[0.08] rounded-3xl p-5 shadow-lg backdrop-blur-xl">
-          <div className="flex items-center justify-between mb-4 pb-2 border-b border-white/5">
+        <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
+          <div className="flex items-center justify-between mb-4 pb-2 border-b border-stone-100">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400">
+              <div className="p-2 rounded-2xl bg-amber-100/70 border border-amber-200 text-amber-800">
                 <Package className="w-4 h-4" />
               </div>
-              <h3 className="text-sm font-bold text-white">Cargo Packing Channels</h3>
+              <h3 className="text-sm font-serif font-bold text-stone-900">Cargo Packing Channels</h3>
             </div>
             <button
               onClick={() => onNavigateTab("cargo")}
-              className="text-xs text-valencia-400 hover:text-valencia-300 font-semibold flex items-center gap-1 cursor-pointer"
+              className="text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold font-serif cursor-pointer"
             >
               Kanban ➔
             </button>
           </div>
           <div className="grid grid-cols-2 gap-2.5 text-xs">
-            <div className="bg-oceanic-950/70 border border-white/[0.06] rounded-2xl p-3">
-              <div className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
+            <div className="bg-stone-50/70 border border-stone-200/80 rounded-2xl p-3">
+              <div className="text-[11px] font-bold text-stone-600 flex items-center gap-1">
                 🚗 Car Trunk
               </div>
-              <div className="text-lg font-black text-white mt-1 font-mono">
+              <div className="text-lg font-black text-stone-900 mt-1 font-mono">
                 {carTrunkBoxes.length} Boxes
               </div>
-              <div className="text-[11px] text-slate-400 mt-0.5">
+              <div className="text-[11px] text-stone-500 mt-0.5">
                 Fragile & Safe Dossier
               </div>
             </div>
-            <div className="bg-oceanic-950/70 border border-white/[0.06] rounded-2xl p-3">
-              <div className="text-[11px] font-bold text-slate-400 flex items-center gap-1">
+            <div className="bg-stone-50/70 border border-stone-200/80 rounded-2xl p-3">
+              <div className="text-[11px] font-bold text-stone-600 flex items-center gap-1">
                 🚚 DPD Freight
               </div>
-              <div className="text-lg font-black text-white mt-1 font-mono">
+              <div className="text-lg font-black text-stone-900 mt-1 font-mono">
                 {freightBoxesCount} Boxes
               </div>
-              <div className="text-[11px] text-mediterranean-400 mt-0.5">
+              <div className="text-[11px] text-sky-700 mt-0.5">
                 Courier Tracking
               </div>
             </div>
           </div>
-          <div className="mt-3 bg-valencia-500/10 border border-valencia-500/20 rounded-2xl p-2.5 text-[11px] text-valencia-300 flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-valencia-400 shrink-0" />
+          <div className="mt-3 bg-amber-50/80 border border-amber-200/80 rounded-2xl p-2.5 text-[11px] text-amber-900 flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-amber-700 shrink-0" />
             <span>Document Safe & Pet Road Essentials packed in car trunk!</span>
           </div>
         </div>
 
         {/* Road & Pet Quick Check */}
-        <div className="bg-oceanic-900/80 border border-white/[0.08] rounded-3xl p-5 shadow-lg backdrop-blur-xl">
-          <div className="flex items-center justify-between mb-4 pb-2 border-b border-white/5">
+        <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
+          <div className="flex items-center justify-between mb-4 pb-2 border-b border-stone-100">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+              <div className="p-2 rounded-2xl bg-sage-100 border border-sage-200 text-sage-800">
                 <Car className="w-4 h-4" />
               </div>
-              <h3 className="text-sm font-bold text-white">Route A & Pet Compliance</h3>
+              <h3 className="text-sm font-serif font-bold text-stone-900">Route A & Pet Compliance</h3>
             </div>
             <button
               onClick={() => onNavigateTab("road-trip")}
-              className="text-xs text-valencia-400 hover:text-valencia-300 font-semibold flex items-center gap-1 cursor-pointer"
+              className="text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold font-serif cursor-pointer"
             >
               Route ➔
             </button>
           </div>
           <div className="space-y-2.5 text-xs font-mono">
-            <div className="flex justify-between items-center bg-oceanic-950/70 p-2.5 rounded-2xl border border-white/[0.06]">
-              <span className="text-slate-300 font-sans">Route A Distance (WAW ➔ VLC)</span>
-              <strong className="text-white font-bold">2,650 km</strong>
+            <div className="flex justify-between items-center bg-stone-50/70 p-2.5 rounded-2xl border border-stone-200/80">
+              <span className="text-stone-700 font-sans">Route A (WAW ➔ VLC)</span>
+              <strong className="text-stone-900 font-bold">2,650 km</strong>
             </div>
-            <div className="flex justify-between items-center bg-oceanic-950/70 p-2.5 rounded-2xl border border-white/[0.06]">
-              <span className="text-slate-300 font-sans">EU Pet Passport & Rabies (21d)</span>
-              <span className="text-emerald-400 font-bold flex items-center gap-1">
+            <div className="flex justify-between items-center bg-stone-50/70 p-2.5 rounded-2xl border border-stone-200/80">
+              <span className="text-stone-700 font-sans">EU Pet Passport & Rabies (21d)</span>
+              <span className="text-sage-700 font-bold flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Valid
               </span>
             </div>
-            <div className="flex justify-between items-center bg-oceanic-950/70 p-2.5 rounded-2xl border border-white/[0.06]">
-              <span className="text-slate-300 font-sans">DGT Modelo 06 Tax Exemption</span>
-              <span className="text-valencia-400 font-bold">100% Exempt</span>
+            <div className="flex justify-between items-center bg-stone-50/70 p-2.5 rounded-2xl border border-stone-200/80">
+              <span className="text-stone-700 font-sans">DGT Modelo 06 Exemption</span>
+              <span className="text-terracotta-700 font-bold">100% Exempt</span>
             </div>
           </div>
         </div>
@@ -279,3 +438,4 @@ export function MissionControlWorkspace({
     </div>
   );
 }
+

@@ -113,20 +113,20 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
     const p = payer || "Both";
     if (p === "Patryk") {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-950/80 text-sky-300 border border-sky-800/60">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-200 font-mono">
           👤 Patryk
         </span>
       );
     }
     if (p === "Marlena") {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pink-950/80 text-pink-300 border border-pink-800/60">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pink-100 text-pink-800 border border-pink-200 font-mono">
           👩 Marlena
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-950/80 text-purple-300 border border-purple-800/60">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200 font-mono">
         👥 Joint (Both)
       </span>
     );
@@ -149,16 +149,18 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-800/90 border border-slate-700/80 rounded-xl p-5 shadow-lg">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
         <div>
           <div className="flex items-center gap-2">
-            <CreditCard className="w-5 h-5 text-emerald-400" />
-            <h2 className="text-base font-bold text-white">Relocation Runway & Dual-Currency Command Center</h2>
-            <span className="bg-sky-950 text-sky-300 border border-sky-700/60 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
+            <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-800">
+              <CreditCard className="w-4 h-4" />
+            </div>
+            <h2 className="text-lg font-serif font-bold text-stone-900">Relocation Runway & Dual-Currency Command Center</h2>
+            <span className="bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider font-mono">
               PLN ⇄ EUR Live FX
             </span>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-stone-600 mt-1.5 leading-relaxed">
             Track capital runway, Polish B2B gross/net conversions, Warsaw rental passive yield, and Spanish living cashflow.
           </p>
         </div>
@@ -166,15 +168,15 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowPlnValues(!showPlnValues)}
-            className="bg-slate-900 hover:bg-slate-750 text-slate-300 border border-slate-700 text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer"
+            className="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
           >
-            <ArrowRightLeft className="w-3.5 h-3.5 text-sky-400" />
+            <ArrowRightLeft className="w-3.5 h-3.5 text-stone-600" />
             {showPlnValues ? "Dual (PLN+EUR)" : "EUR Only"}
           </button>
 
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
+            className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Add Expense Item
           </button>
@@ -182,24 +184,24 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
       </div>
 
       {/* Polish B2B & Dual-Currency Financial Simulator */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-indigo-700/60 rounded-xl p-5 shadow-xl space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-indigo-900/50 pb-3">
+      <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200 pb-3">
           <div className="flex items-center gap-2">
-            <Calculator className="w-4 h-4 text-indigo-400" />
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+            <Calculator className="w-4 h-4 text-terracotta-600" />
+            <h3 className="text-xs font-serif font-bold text-stone-900 uppercase tracking-wider">
               🇵🇱 ➔ 🇪🇸 Polish B2B + Warsaw Rental Yield & Spanish Living Cashflow Simulator
             </h3>
           </div>
           <div className="flex items-center gap-2 text-xs">
-            <span className="text-slate-400 font-medium">FX Rate:</span>
-            <div className="flex items-center gap-1 bg-slate-950 border border-slate-700 px-2 py-0.5 rounded font-mono text-emerald-400 font-bold">
+            <span className="text-stone-500 font-medium font-mono">FX Rate:</span>
+            <div className="flex items-center gap-1 bg-stone-50 border border-stone-200 px-3 py-1 rounded-full font-mono text-stone-900 font-bold shadow-2xs">
               1 EUR =
               <input
                 type="number"
                 step="0.01"
                 value={exchangeRate}
                 onChange={(e) => setExchangeRate(Number(e.target.value) || 4.30)}
-                className="w-12 bg-transparent text-emerald-400 text-xs font-mono font-bold focus:outline-none text-right"
+                className="w-12 bg-transparent text-amber-900 text-xs font-mono font-bold focus:outline-none text-right"
               />
               PLN
             </div>
@@ -208,8 +210,8 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
           {/* Box 1: B2B Invoicing */}
-          <div className="space-y-1 bg-slate-950/60 p-3 rounded-lg border border-slate-800">
-            <label className="text-slate-300 font-semibold block">
+          <div className="space-y-1.5 bg-stone-50/80 p-4 rounded-2xl border border-stone-200/80">
+            <label className="text-stone-700 font-semibold block">
               Polish Monthly B2B Invoice (Gross PLN)
             </label>
             <input
@@ -217,38 +219,38 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
               step="500"
               value={grossPlnInvoice}
               onChange={(e) => setGrossPlnInvoice(Number(e.target.value) || 0)}
-              className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white font-mono text-sm font-bold"
+              className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 font-mono text-sm font-bold shadow-2xs"
             />
-            <div className="flex justify-between items-center text-[10px] text-slate-400 mt-1">
+            <div className="flex justify-between items-center text-[10px] text-stone-500 mt-1">
               <span>Tax Scheme:</span>
               <select
                 value={ryczaltRate}
                 onChange={(e) => setRyczaltRate(Number(e.target.value))}
-                className="bg-slate-900 border border-slate-700 text-slate-200 text-[10px] rounded px-1.5 py-0.5"
+                className="bg-white border border-stone-200 text-stone-700 text-[10px] rounded-lg px-2 py-0.5 shadow-2xs cursor-pointer"
               >
                 <option value={0.12}>12% Ryczałt (IT / Dev)</option>
                 <option value={0.085}>8.5% Ryczałt (Services)</option>
                 <option value={0.19}>19% Linear Tax</option>
               </select>
             </div>
-            <div className="text-[10px] text-sky-400 font-mono mt-1 pt-1 border-t border-slate-800">
+            <div className="text-[10px] text-sky-800 font-mono mt-1 pt-1.5 border-t border-stone-200 font-medium">
               Net B2B: {b2bResult.netMonthlyPln.toLocaleString()} PLN (≈ €{b2bResult.netMonthlyEur.toFixed(2)})
             </div>
           </div>
 
           {/* Box 2: Warsaw Apartment Passive Yield */}
-          <div className="space-y-1 bg-slate-950/60 p-3 rounded-lg border border-emerald-950/80">
+          <div className="space-y-1.5 bg-stone-50/80 p-4 rounded-2xl border border-stone-200/80">
             <div className="flex items-center justify-between">
-              <label className="text-slate-300 font-semibold flex items-center gap-1">
-                <Building2 className="w-3.5 h-3.5 text-emerald-400" />
+              <label className="text-stone-700 font-semibold flex items-center gap-1">
+                <Building2 className="w-3.5 h-3.5 text-sage-600" />
                 Warsaw Net Yield
               </label>
-              <label className="flex items-center gap-1 cursor-pointer text-[10px] text-emerald-400">
+              <label className="flex items-center gap-1 cursor-pointer text-[10px] text-sage-800 font-medium">
                 <input
                   type="checkbox"
                   checked={includeWarsawYield}
                   onChange={(e) => setIncludeWarsawYield(e.target.checked)}
-                  className="accent-emerald-500 rounded"
+                  className="accent-sage-600 rounded"
                 />
                 Include
               </label>
@@ -260,7 +262,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                 value={warsawGrossRentPln}
                 onChange={(e) => setWarsawGrossRentPln(Number(e.target.value) || 0)}
                 placeholder="Gross PLN"
-                className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white font-mono text-xs font-bold"
+                className="w-full bg-white border border-stone-200 rounded-xl px-2 py-1 text-stone-900 font-mono text-xs font-bold shadow-2xs"
               />
               <input
                 type="number"
@@ -268,60 +270,60 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                 value={warsawCzynszPln}
                 onChange={(e) => setWarsawCzynszPln(Number(e.target.value) || 0)}
                 placeholder="Czynsz PLN"
-                className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white font-mono text-xs font-bold"
+                className="w-full bg-white border border-stone-200 rounded-xl px-2 py-1 text-stone-900 font-mono text-xs font-bold shadow-2xs"
               />
             </div>
-            <div className="flex justify-between items-center text-[10px] text-slate-400">
+            <div className="flex justify-between items-center text-[10px] text-stone-500 font-mono">
               <span>Gross: {warsawGrossRentPln}</span>
               <span>Czynsz: -{warsawCzynszPln}</span>
             </div>
-            <div className="text-[10px] text-emerald-400 font-mono mt-1 pt-1 border-t border-slate-800">
+            <div className="text-[10px] text-sage-800 font-mono mt-1 pt-1.5 border-t border-stone-200 font-medium">
               Surplus: +{warsawYieldResult.netMonthlySurplusPln.toLocaleString()} PLN (≈ +€{warsawYieldResult.netMonthlySurplusEur.toFixed(2)}/mo)
             </div>
           </div>
 
           {/* Box 3: Combined Monthly Take-Home */}
-          <div className="space-y-1 bg-slate-950/60 p-3 rounded-lg border border-slate-800">
-            <div className="text-[10px] text-slate-400 uppercase font-semibold">
+          <div className="space-y-1.5 bg-stone-50/80 p-4 rounded-2xl border border-stone-200/80">
+            <div className="text-[10px] text-stone-500 uppercase font-mono font-bold tracking-wider">
               Combined Household Inflow
             </div>
-            <div className="text-lg font-extrabold text-sky-400 font-mono">
-              €{combinedNetMonthlyIncomeEur.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span className="text-xs text-slate-400">/ mo</span>
+            <div className="text-lg font-serif font-bold text-stone-900 font-mono">
+              €{combinedNetMonthlyIncomeEur.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span className="text-xs text-stone-500 font-normal">/ mo</span>
             </div>
-            <div className="text-xs font-bold text-emerald-400 font-mono">
+            <div className="text-xs font-bold text-sage-800 font-mono">
               ≈ {convertEurToPln(combinedNetMonthlyIncomeEur, exchangeRate).toLocaleString()} PLN / mo
             </div>
-            <div className="text-[10px] text-slate-400 mt-0.5">
+            <div className="text-[10px] text-stone-500 mt-0.5">
               B2B (€{b2bResult.netMonthlyEur.toFixed(0)}) + Yield ({includeWarsawYield ? `+€${warsawYieldResult.netMonthlySurplusEur.toFixed(0)}` : "€0"})
             </div>
           </div>
 
           {/* Box 4: Valencia Living Cashflow & Surplus */}
-          <div className="space-y-1 bg-slate-950/60 p-3 rounded-lg border border-slate-800">
-            <div className="text-[10px] text-slate-400 uppercase font-semibold">
+          <div className="space-y-1.5 bg-stone-50/80 p-4 rounded-2xl border border-stone-200/80">
+            <div className="text-[10px] text-stone-500 uppercase font-mono font-bold tracking-wider">
               Valencia Monthly Surplus
             </div>
-            <div className="text-lg font-extrabold text-emerald-400 font-mono">
-              +€{runwayCalculation.monthlySavingsEur.toLocaleString()} <span className="text-xs text-slate-400">/ mo</span>
+            <div className="text-lg font-serif font-bold text-sage-700 font-mono">
+              +€{runwayCalculation.monthlySavingsEur.toLocaleString()} <span className="text-xs text-stone-500 font-normal">/ mo</span>
             </div>
-            <div className="text-[11px] text-slate-300 font-mono">
+            <div className="text-[11px] text-stone-600 font-mono">
               ≈ +{runwayCalculation.monthlySavingsPln.toLocaleString()} PLN / mo
             </div>
-            <div className="text-[10px] text-slate-400 mt-0.5">
+            <div className="text-[10px] text-stone-500 mt-0.5">
               After €{valenciaBurnEur}/mo estimated Spain burn
             </div>
           </div>
         </div>
 
         {/* Reverse DTI Seguro de Impago Indicator */}
-        <div className="bg-indigo-950/50 border border-indigo-800/60 rounded-lg p-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-sage-50 border border-sage-200 rounded-2xl p-4 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-            <span className="text-slate-200">
+            <ShieldCheck className="w-4 h-4 text-sage-700 flex-shrink-0" />
+            <span className="text-stone-800 leading-relaxed">
               For a <strong>€1,200/mo Valencia rental</strong> (35% DTI max), total household disposable is <strong>€{combinedNetMonthlyIncomeEur.toLocaleString()}/mo</strong>, leaving a safety solvency margin of <strong>+€{(combinedNetMonthlyIncomeEur * 0.35 - 1200).toFixed(2)}/mo</strong> under Spanish Seguro de Impago.
             </span>
           </div>
-          <span className="bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap self-start sm:self-auto">
+          <span className="bg-sage-100 text-sage-800 border border-sage-200 text-[10px] font-bold px-3 py-1 rounded-full whitespace-nowrap self-start sm:self-auto font-mono">
             ✓ Solvency Approved
           </span>
         </div>
@@ -329,82 +331,82 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
 
       {/* Runway Overview HUD Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-slate-800/90 border border-slate-700/80 rounded-xl p-4 shadow-md">
-          <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+        <div className="bg-white border border-stone-200/90 rounded-3xl p-5 shadow-sm">
+          <div className="text-[11px] font-serif font-bold text-stone-500 uppercase tracking-wider">
             Total Runway Committed
           </div>
-          <div className="text-2xl font-extrabold text-emerald-400 font-mono mt-1">
+          <div className="text-2xl font-serif font-bold text-amber-800 font-mono mt-1">
             €{totalSpent.toLocaleString()}
           </div>
           {showPlnValues && (
-            <div className="text-xs font-mono text-slate-300 font-semibold mt-0.5">
+            <div className="text-xs font-mono text-stone-600 font-medium mt-0.5">
               ≈ {convertEurToPln(totalSpent, exchangeRate).toLocaleString()} PLN
             </div>
           )}
-          <div className="text-xs text-slate-400 mt-1">
+          <div className="text-xs text-stone-500 mt-1">
             Target Reserve: €{targetBudget.toLocaleString()} ({convertEurToPln(targetBudget, exchangeRate).toLocaleString()} PLN)
           </div>
         </div>
 
-        <div className="bg-slate-800/90 border border-slate-700/80 rounded-xl p-4 shadow-md">
-          <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+        <div className="bg-white border border-stone-200/90 rounded-3xl p-5 shadow-sm">
+          <div className="text-[11px] font-serif font-bold text-stone-500 uppercase tracking-wider">
             Already Paid / Booked
           </div>
-          <div className="text-2xl font-extrabold text-sky-400 font-mono mt-1">
+          <div className="text-2xl font-serif font-bold text-sky-800 font-mono mt-1">
             €{paidTotal.toLocaleString()}
           </div>
           {showPlnValues && (
-            <div className="text-xs font-mono text-slate-300 font-semibold mt-0.5">
+            <div className="text-xs font-mono text-stone-600 font-medium mt-0.5">
               ≈ {convertEurToPln(paidTotal, exchangeRate).toLocaleString()} PLN
             </div>
           )}
-          <div className="text-xs text-slate-400 mt-1">
+          <div className="text-xs text-stone-500 mt-1">
             Settled via bank / cards
           </div>
         </div>
 
-        <div className="bg-slate-800/90 border border-slate-700/80 rounded-xl p-4 shadow-md">
-          <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+        <div className="bg-white border border-stone-200/90 rounded-3xl p-5 shadow-sm">
+          <div className="text-[11px] font-serif font-bold text-stone-500 uppercase tracking-wider">
             Remaining Buffer
           </div>
-          <div className="text-2xl font-extrabold text-orange-400 font-mono mt-1">
+          <div className="text-2xl font-serif font-bold text-terracotta-700 font-mono mt-1">
             €{remainingBudget.toLocaleString()}
           </div>
           {showPlnValues && (
-            <div className="text-xs font-mono text-slate-300 font-semibold mt-0.5">
+            <div className="text-xs font-mono text-stone-600 font-medium mt-0.5">
               ≈ {convertEurToPln(remainingBudget, exchangeRate).toLocaleString()} PLN
             </div>
           )}
-          <div className="text-xs text-slate-400 mt-1">
+          <div className="text-xs text-stone-500 mt-1">
             Contingency safety runway
           </div>
         </div>
       </div>
 
       {/* Category Breakdown Progress */}
-      <div className="bg-slate-800/90 border border-slate-700/80 rounded-xl p-5 shadow-lg space-y-3">
-        <h3 className="text-sm font-bold text-white flex items-center gap-2">
-          <PieChart className="w-4 h-4 text-indigo-400" /> Itemized Runway Category Allocation
+      <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-3.5">
+        <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
+          <PieChart className="w-4 h-4 text-terracotta-600" /> Itemized Runway Category Allocation
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           {Object.entries(categoryTotals).map(([cat, amount]) => (
             <div
               key={cat}
-              className="bg-slate-900/80 border border-slate-700/60 rounded-lg p-3 space-y-1"
+              className="bg-stone-50 border border-stone-200 rounded-2xl p-3.5 space-y-1 shadow-2xs"
             >
-              <span className="text-slate-300 font-medium block">
+              <span className="text-stone-700 font-semibold block">
                 {categoryNames[cat] || cat}
               </span>
-              <div className="text-base font-extrabold text-white font-mono">
+              <div className="text-base font-serif font-bold text-stone-900 font-mono">
                 €{amount.toLocaleString()}
               </div>
               {showPlnValues && (
-                <div className="text-[10px] text-slate-400 font-mono">
+                <div className="text-[10px] text-stone-500 font-mono">
                   ≈ {convertEurToPln(amount, exchangeRate).toLocaleString()} PLN
                 </div>
               )}
-              <div className="text-[10px] text-slate-500">
+              <div className="text-[10px] text-stone-400 font-mono">
                 {Math.round((amount / (totalSpent || 1)) * 100)}% of total runway
               </div>
             </div>
@@ -413,10 +415,10 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
       </div>
 
       {/* Itemized Expenses Table */}
-      <div className="bg-slate-800/90 border border-slate-700/80 rounded-xl p-5 shadow-lg">
+      <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-200">
-            <thead className="bg-slate-900/70 text-[11px] text-slate-400 uppercase border-b border-slate-700/80">
+          <table className="w-full text-left text-xs text-stone-700">
+            <thead className="bg-stone-50 text-[11px] text-stone-500 uppercase tracking-wider font-mono border-b border-stone-200">
               <tr>
                 <th className="py-2.5 px-3">Expense Item</th>
                 <th className="py-2.5 px-3">Category</th>
@@ -426,23 +428,23 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                 <th className="py-2.5 px-3">Payment Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-700/50">
+            <tbody className="divide-y divide-stone-100">
               {filteredExpenses.map((exp) => (
-                <tr key={exp.id} className="hover:bg-slate-700/40 transition-colors">
-                  <td className="py-3 px-3 font-semibold text-white">
+                <tr key={exp.id} className="hover:bg-amber-50/30 transition-colors">
+                  <td className="py-3 px-3 font-semibold text-stone-900">
                     {exp.name}
                     {exp.notes && (
-                      <p className="text-[11px] text-slate-400 font-normal mt-0.5">{exp.notes}</p>
+                      <p className="text-[11px] text-stone-500 font-normal mt-0.5">{exp.notes}</p>
                     )}
                   </td>
-                  <td className="py-3 px-3 whitespace-nowrap text-slate-300">
+                  <td className="py-3 px-3 whitespace-nowrap text-stone-600">
                     {categoryNames[exp.category] || exp.category}
                   </td>
-                  <td className="py-3 px-3 whitespace-nowrap font-mono font-bold text-sm text-emerald-400">
+                  <td className="py-3 px-3 whitespace-nowrap font-mono font-bold text-sm text-stone-900">
                     €{exp.amountEur.toLocaleString()}
                   </td>
                   {showPlnValues && (
-                    <td className="py-3 px-3 whitespace-nowrap font-mono text-slate-300 text-xs">
+                    <td className="py-3 px-3 whitespace-nowrap font-mono text-stone-500 text-xs">
                       {convertEurToPln(exp.amountEur, exchangeRate).toLocaleString()} PLN
                     </td>
                   )}
@@ -451,15 +453,15 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                   </td>
                   <td className="py-3 px-3 whitespace-nowrap">
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold uppercase ${
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase font-mono ${
                         exp.paymentStatus === "paid"
-                          ? "bg-emerald-950 text-emerald-300 border border-emerald-800"
+                          ? "bg-sage-100 text-sage-800 border border-sage-200"
                           : exp.paymentStatus === "booked"
-                          ? "bg-sky-950 text-sky-300 border border-sky-800"
-                          : "bg-slate-800 text-slate-400 border border-slate-700"
+                          ? "bg-sky-100 text-sky-800 border border-sky-200"
+                          : "bg-stone-100 text-stone-600 border border-stone-200"
                       }`}
                     >
-                      {exp.paymentStatus === "paid" ? <CheckCircle2 className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
+                      {exp.paymentStatus === "paid" ? <CheckCircle2 className="w-3.5 h-3.5 text-sage-600" /> : <Clock className="w-3.5 h-3.5" />}
                       {exp.paymentStatus}
                     </span>
                   </td>
@@ -472,15 +474,15 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
 
       {/* Add Expense Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-slate-900 border border-slate-700 rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4 my-8">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <CreditCard className="w-4 h-4 text-emerald-400" /> Add Runway Expense Item
+        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
+            <div className="flex justify-between items-center border-b border-stone-200 pb-3">
+              <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
+                <CreditCard className="w-4 h-4 text-terracotta-600" /> Add Runway Expense Item
               </h3>
               <button
                 onClick={() => setIsAddModalOpen(false)}
-                className="text-slate-400 hover:text-white text-xs cursor-pointer"
+                className="text-stone-400 hover:text-stone-800 text-xs cursor-pointer p-1 rounded-full hover:bg-stone-100"
               >
                 ✕ Close
               </button>
@@ -505,21 +507,21 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
               className="space-y-3 text-xs"
             >
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Expense Name *</label>
+                <label className="block text-stone-700 font-semibold mb-1">Expense Name *</label>
                 <input
                   name="name"
                   required
                   placeholder="e.g. Sworn translation of Polish rental records"
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Category *</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Category *</label>
                   <select
                     name="category"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
                     <option value="rental_deposit">🏠 Rental Move-In Deposit</option>
                     <option value="freight_courier">🚚 Freight & Logistics</option>
@@ -533,23 +535,23 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                   </select>
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Amount (€) *</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Amount (€) *</label>
                   <input
                     name="amountEur"
                     type="number"
                     required
                     placeholder="250"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Payer</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Payer</label>
                   <select
                     name="payer"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
                     <option value="Both">Both (Joint Account)</option>
                     <option value="Patryk">Patryk</option>
@@ -557,10 +559,10 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                   </select>
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Payment Status</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Payment Status</label>
                   <select
                     name="paymentStatus"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
                     <option value="estimated">Estimated</option>
                     <option value="booked">Booked</option>
@@ -570,27 +572,27 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Notes</label>
+                <label className="block text-stone-700 font-semibold mb-1">Notes</label>
                 <textarea
                   name="notes"
                   rows={2}
                   placeholder="Receipt details, invoice numbers, deadline..."
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white text-xs"
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+              <div className="flex justify-end gap-2 pt-3 border-t border-stone-200">
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs"
+                  className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs cursor-pointer"
+                  className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
                 >
                   Save Expense
                 </button>

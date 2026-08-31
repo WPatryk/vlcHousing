@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 
 export const viewport: Viewport = {
-  themeColor: "#030b14",
+  themeColor: "#FAF8F5",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -9,13 +9,13 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Valencia Atelier • Warsaw ➔ Valencia Relocation & Housing Command Center",
-  description: "Bespoke architectural mission control for Patryk & Marlena: Valencia rental hunting, multi-channel cargo logistics, pet transit dossier, and financial runway.",
+  title: "Valencia Atelier • Warsaw ➔ Valencia Relocation & Housing",
+  description: "Bespoke architectural relocation atelier for Patryk & Marlena: Valencia rental hunting, multi-channel cargo logistics, pet transit dossier, and financial runway.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
-    title: "Valencia MoveOS",
+    statusBarStyle: "default",
+    title: "Valencia Atelier",
   },
   icons: {
     icon: "/icons/icon-192.svg",
@@ -48,7 +48,6 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500", "600", "700"],
 });
 
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -56,7 +55,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${plusJakartaSans.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}>
-      <body className="bg-[#FAF8F5] text-stone-900 font-sans antialiased selection:bg-amber-200 selection:text-stone-900">
+      <body className="bg-[#FAF8F5] text-stone-900 font-sans antialiased selection:bg-amber-200 selection:text-stone-900 min-h-screen">
         {children}
       </body>
     </html>

@@ -3,16 +3,20 @@
 @tailwind utilities;
 
 :root {
-  --background: #0b1120;
-  --foreground: #f8fafc;
-  --surface-0: #060a12;
-  --surface-1: #0e172a;
-  --surface-2: #131f38;
-  --surface-border: rgba(255, 255, 255, 0.08);
-  --card-bg: rgba(14, 23, 42, 0.75);
-  --card-border: rgba(255, 255, 255, 0.08);
-  --brand-orange: #f97316;
-  --brand-azure: #0284c7;
+  --background: #FAF8F5;
+  --foreground: #1C1917;
+  --canvas-linen: #FAF8F5;
+  --surface-0: #FAF8F5;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #F5F2EB;
+  --surface-elevated: #FFFFFF;
+  --border-warm: #E7E5E4;
+  --terracotta-primary: #C2410C;
+  --terracotta-hover: #9A3412;
+  --sage-botanical: #4A6B5D;
+  --amber-sun: #D97706;
+  --azure-coast: #0284C7;
+  --espresso-text: #1C1917;
 }
 
 body {
@@ -20,35 +24,72 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
-/* Glassmorphism primitives */
+/* Atelier Editorial Card Primitives */
+.atelier-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E7E5E4;
+  box-shadow: 0 1px 3px 0 rgba(28, 25, 23, 0.04), 0 1px 2px -1px rgba(28, 25, 23, 0.04);
+}
+
+.atelier-card-interactive {
+  background-color: #FFFFFF;
+  border: 1px solid #E7E5E4;
+  box-shadow: 0 1px 3px 0 rgba(28, 25, 23, 0.04), 0 1px 2px -1px rgba(28, 25, 23, 0.04);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.atelier-card-interactive:hover {
+  border-color: #D6D3D1;
+  box-shadow: 0 4px 20px -2px rgba(194, 65, 12, 0.08);
+  transform: translateY(-1px);
+}
+
+/* Glassmorphism primitives (warm) */
 .glass-panel {
-  background-color: rgba(14, 23, 42, 0.75);
+  background-color: rgba(250, 248, 245, 0.85);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(231, 229, 228, 0.8);
 }
 
 .glass-card {
-  background-color: rgba(19, 31, 56, 0.6);
+  background-color: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(231, 229, 228, 0.8);
 }
 
-/* Custom scrollbars */
+/* Tabular figures for financial and telemetry data */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mobile safe area spacing */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 1rem);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 1rem);
+}
+
+/* Custom scrollbars (Warm Linen & Stone) */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #060a12;
+  background: #F5F2EB;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e335b;
+  background: #D6D3D1;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #2a467c;
+  background: #A8A29E;
 }
+
+

@@ -2,17 +2,21 @@
 
 import React from "react";
 import { BrandLogo } from "../brand/BrandLogo";
-import { Calendar, Download, Sparkles, User, Users, FileSpreadsheet } from "lucide-react";
+import { Calendar, FileSpreadsheet, User, Users } from "lucide-react";
 
 interface HeaderHUDProps {
   selectedPartner: string;
   onSelectPartner: (partner: string) => void;
+  currency?: "EUR" | "PLN";
+  onCurrencyChange?: (curr: "EUR" | "PLN") => void;
   targetMoveDateStr?: string;
 }
 
 export function HeaderHUD({
   selectedPartner,
   onSelectPartner,
+  currency = "EUR",
+  onCurrencyChange,
   targetMoveDateStr = "2026-11-15",
 }: HeaderHUDProps) {
   const targetDate = new Date(targetMoveDateStr);
@@ -25,80 +29,141 @@ export function HeaderHUD({
   const todoistExportUrl = `/api/export/todoist?partner=${selectedPartner}`;
 
   return (
-    <header className="sticky top-0 z-40 bg-oceanic-950/85 border-b border-white/[0.08] backdrop-blur-2xl px-4 sm:px-8 py-3.5 shadow-2xl">
-      <div className="max-w-[1600px] mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-        {/* Brand Logo & Identifier */}
+    <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 border-b border-stone-200/80 backdrop-blur-md px-3 sm:px-8 py-3.5 shadow-sm">
+      <div className="max-w-[1680px] mx-auto flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4">
+        {/* Brand Logo & Editorial Title */}
         <BrandLogo />
 
-        {/* Global HUD Stats & Partner Filter */}
-        <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+        {/* Global HUD Controls, Partner Filter, Currency & Telemetry */}
+        <div className="flex flex-wrap items-center justify-between w-full md:w-auto gap-2.5 sm:gap-4">
           {/* Partner Selector */}
-          <div className="flex items-center bg-oceanic-900/90 border border-white/10 rounded-2xl p-1 shadow-inner">
-            <span className="text-[10px] font-bold text-slate-400 uppercase px-2.5 font-mono">
-              FILTER:
+          <div
+            role="group"
+            aria-label="Filter by partner"
+            className="flex items-center bg-stone-200/70 border border-stone-300/60 rounded-full p-1 shadow-inner"
+          >
+            <span className="text-[10px] font-bold text-stone-500 uppercase px-2 font-mono hidden sm:inline-block">
+              VIEW:
             </span>
             <button
               onClick={() => onSelectPartner("all")}
-              className={`px-3 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              aria-pressed={selectedPartner === "all"}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
                 selectedPartner === "all"
-                  ? "bg-slate-700/80 text-white shadow-md"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-stone-900 text-white shadow-sm font-semibold"
+                  : "text-stone-600 hover:text-stone-900"
               }`}
             >
-              All
+              Whole Family
             </button>
             <button
               onClick={() => onSelectPartner("Patryk")}
-              className={`px-3 py-1 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              aria-pressed={selectedPartner === "Patryk"}
+              className={`px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
                 selectedPartner === "Patryk"
-                  ? "bg-mediterranean-600 text-white shadow-md shadow-mediterranean-600/30"
-                  : "text-slate-400 hover:text-mediterranean-300"
+                  ? "bg-sky-700 text-white shadow-sm font-semibold"
+                  : "text-stone-600 hover:text-sky-800"
               }`}
             >
               <User className="w-3 h-3" /> Patryk
             </button>
             <button
               onClick={() => onSelectPartner("Marlena")}
-              className={`px-3 py-1 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              aria-pressed={selectedPartner === "Marlena"}
+              className={`px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
                 selectedPartner === "Marlena"
-                  ? "bg-pink-600 text-white shadow-md shadow-pink-600/30"
-                  : "text-slate-400 hover:text-pink-300"
+                  ? "bg-pink-700 text-white shadow-sm font-semibold"
+                  : "text-stone-600 hover:text-pink-800"
               }`}
             >
               <User className="w-3 h-3" /> Marlena
             </button>
             <button
               onClick={() => onSelectPartner("Both")}
-              className={`px-3 py-1 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              aria-pressed={selectedPartner === "Both"}
+              className={`px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
                 selectedPartner === "Both"
-                  ? "bg-valencia-600 text-white shadow-md shadow-valencia-600/30"
-                  : "text-slate-400 hover:text-valencia-300"
+                  ? "bg-terracotta-600 text-white shadow-sm font-semibold"
+                  : "text-stone-600 hover:text-terracotta-800"
               }`}
             >
               <Users className="w-3 h-3" /> Both
             </button>
           </div>
 
-          {/* Target Move Date */}
-          <div className="hidden sm:block text-right border-l border-white/10 pl-4">
-            <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider font-mono">
-              Target Arrival
+          {/* Currency Toggle */}
+          {onCurrencyChange && (
+            <div
+              role="group"
+              aria-label="Currency selection"
+              className="flex items-center bg-stone-200/70 border border-stone-300/60 rounded-full p-0.5 shadow-inner"
+            >
+              <button
+                onClick={() => onCurrencyChange("EUR")}
+                aria-pressed={currency === "EUR"}
+                className={`px-2.5 py-1 rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
+                  currency === "EUR"
+                    ? "bg-amber-600 text-white shadow-sm"
+                    : "text-stone-600 hover:text-stone-900"
+                }`}
+              >
+                € EUR
+              </button>
+              <button
+                onClick={() => onCurrencyChange("PLN")}
+                aria-pressed={currency === "PLN"}
+                className={`px-2.5 py-1 rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
+                  currency === "PLN"
+                    ? "bg-amber-600 text-white shadow-sm"
+                    : "text-stone-600 hover:text-stone-900"
+                }`}
+              >
+                zł PLN
+              </button>
             </div>
-            <div className="text-sm font-bold text-mediterranean-400 flex items-center gap-1 justify-end">
-              <Calendar className="w-3.5 h-3.5" /> 15 Nov 2026
-            </div>
+          )}
+
+          {/* Quick Action Exports */}
+          <div className="hidden lg:flex items-center gap-1.5 border-l border-stone-200 pl-3">
+            <a
+              href={icsExportUrl}
+              download="valencia_relocation.ics"
+              title="Export dynamic calendar (.ics)"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-sm transition-colors"
+            >
+              <Calendar className="w-3.5 h-3.5 text-amber-600" />
+              <span>.ICS</span>
+            </a>
+            <a
+              href={todoistExportUrl}
+              download="valencia_todoist.csv"
+              title="Export Todoist CSV"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-sm transition-colors"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5 text-sage-600" />
+              <span>Todoist</span>
+            </a>
           </div>
 
-          {/* Dynamic Countdown Dial */}
-          <div className="text-right border-l border-white/10 pl-4 flex items-center gap-2.5">
-            <div>
-              <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider font-mono">
-                Countdown
+          {/* Target Move Date & Dynamic Countdown */}
+          <div className="flex items-center gap-3 border-l border-stone-200 pl-3">
+            <div className="hidden sm:block text-right">
+              <div className="text-[9px] font-bold text-stone-400 uppercase tracking-wider font-mono">
+                Target Move
               </div>
-              <div className="text-base font-black text-valencia-400 font-mono tracking-tight flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-valencia-400 animate-ping" />
+              <div className="text-xs font-semibold text-stone-700 font-serif italic">
+                15 Nov 2026
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 bg-amber-100/70 border border-amber-200/80 rounded-2xl px-3.5 py-1.5 shadow-sm">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-terracotta-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-terracotta-600"></span>
+              </span>
+              <span className="text-xs sm:text-sm font-bold text-terracotta-700 font-mono tracking-tight tabular-nums">
                 {countdownText}
-              </div>
+              </span>
             </div>
           </div>
         </div>
@@ -106,3 +171,4 @@ export function HeaderHUD({
     </header>
   );
 }
+

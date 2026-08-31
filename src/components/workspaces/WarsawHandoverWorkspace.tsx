@@ -193,18 +193,20 @@ export function WarsawHandoverWorkspace({
   return (
     <div className="space-y-6">
       {/* Top Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-800/90 border border-slate-700/80 rounded-xl p-5 shadow-lg">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
         <div>
           <div className="flex items-center gap-2">
-            <Building2 className="w-5 h-5 text-indigo-400" />
-            <h2 className="text-base font-bold text-white">
+            <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-800">
+              <Building2 className="w-4 h-4" />
+            </div>
+            <h2 className="text-lg font-serif font-bold text-stone-900">
               Warsaw Apartment Handover & Inventory
             </h2>
-            <span className="bg-indigo-950 text-indigo-300 border border-indigo-700/60 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">
+            <span className="bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider font-mono">
               Tenant Handover Protocol
             </span>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-stone-600 mt-1.5 leading-relaxed">
             Official landlord inventory & handover protocol (*Protokół zdawczo-odbiorczy*) for renting out the Warsaw flat during Valencia relocation.
           </p>
         </div>
@@ -212,14 +214,14 @@ export function WarsawHandoverWorkspace({
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsProtocolModalOpen(true)}
-            className="bg-slate-900 hover:bg-slate-750 text-slate-200 border border-slate-700 text-xs font-semibold px-3.5 py-2.5 rounded-lg flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+            className="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
           >
-            <Printer className="w-4 h-4 text-emerald-400" /> Protokół Zdawczo-Odbiorczy
+            <Printer className="w-4 h-4 text-sage-700" /> Protokół Zdawczo-Odbiorczy
           </button>
 
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2.5 rounded-lg flex items-center gap-1.5 shadow-md transition-all self-start sm:self-auto cursor-pointer"
+            className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all self-start sm:self-auto cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Add Handover Item
           </button>
@@ -229,78 +231,78 @@ export function WarsawHandoverWorkspace({
       {/* Top KPI Metrics (4 Cards) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Total Items */}
-        <div className="bg-slate-800/90 border border-slate-700/80 rounded-xl p-4 shadow-md">
+        <div className="bg-white border border-stone-200/90 rounded-3xl p-5 shadow-sm">
           <div className="flex justify-between items-start">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            <span className="text-[11px] font-serif font-bold text-stone-500 uppercase tracking-wider">
               Total Retained Inventory
             </span>
-            <Boxes className="w-4 h-4 text-indigo-400" />
+            <Boxes className="w-4 h-4 text-stone-400" />
           </div>
-          <div className="text-2xl font-extrabold text-white mt-2 mb-1">
+          <div className="text-2xl font-serif font-bold text-stone-900 mt-2 mb-1">
             {summary.totalItems} Items
           </div>
-          <div className="text-xs text-slate-300">
+          <div className="text-xs text-stone-600">
             {summary.essentialCount} Essential Fixtures • {summary.nonEssentialCount} Furnishings
           </div>
         </div>
 
         {/* Card 2: Essential Fixtures */}
-        <div className="bg-slate-800/90 border border-slate-700/80 rounded-xl p-4 shadow-md">
+        <div className="bg-white border border-stone-200/90 rounded-3xl p-5 shadow-sm">
           <div className="flex justify-between items-start">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            <span className="text-[11px] font-serif font-bold text-stone-500 uppercase tracking-wider">
               Essential Handover Fixtures
             </span>
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <ShieldCheck className="w-4 h-4 text-sage-600" />
           </div>
-          <div className="text-2xl font-extrabold text-emerald-400 mt-2 mb-1">
+          <div className="text-2xl font-serif font-bold text-sage-700 mt-2 mb-1">
             {summary.essentialCount} Fixtures
           </div>
-          <div className="text-xs text-slate-400">
+          <div className="text-xs text-stone-500">
             Key appliances & built-in fixtures
           </div>
         </div>
 
         {/* Card 3: Condition Health */}
-        <div className="bg-slate-800/90 border border-slate-700/80 rounded-xl p-4 shadow-md">
+        <div className="bg-white border border-stone-200/90 rounded-3xl p-5 shadow-sm">
           <div className="flex justify-between items-start">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            <span className="text-[11px] font-serif font-bold text-stone-500 uppercase tracking-wider">
               Asset Condition Status
             </span>
-            <CheckSquare className="w-4 h-4 text-sky-400" />
+            <CheckSquare className="w-4 h-4 text-sky-600" />
           </div>
-          <div className="flex items-center gap-2 mt-2 mb-1">
-            <span className="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">
+          <div className="flex items-center gap-1.5 mt-2 mb-1 flex-wrap">
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-sage-100 text-sage-800 border border-sage-200">
               {summary.conditions.brand_new} New
             </span>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-800">
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">
               {summary.conditions.good} Good
             </span>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800">
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">
               {summary.conditions.fair} Fair
             </span>
             {summary.conditions.needs_repair > 0 && (
-              <span className="text-xs font-semibold px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800">
+              <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">
                 {summary.conditions.needs_repair} Repair
               </span>
             )}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">
-            Health Index: {summary.totalItems > 0 ? Math.round(((summary.conditions.brand_new + summary.conditions.good) / summary.totalItems) * 100) : 100}% Ready for Handover
+          <div className="text-[11px] text-stone-500 mt-1 font-mono">
+            Health Index: {summary.totalItems > 0 ? Math.round(((summary.conditions.brand_new + summary.conditions.good) / summary.totalItems) * 100) : 100}% Ready
           </div>
         </div>
 
         {/* Card 4: Handover Readiness */}
-        <div className="bg-slate-800/90 border border-slate-700/80 rounded-xl p-4 shadow-md">
+        <div className="bg-white border border-stone-200/90 rounded-3xl p-5 shadow-sm">
           <div className="flex justify-between items-start">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            <span className="text-[11px] font-serif font-bold text-stone-500 uppercase tracking-wider">
               Handover Protocol Status
             </span>
-            <Key className="w-4 h-4 text-amber-400" />
+            <Key className="w-4 h-4 text-amber-600" />
           </div>
-          <div className="text-2xl font-extrabold text-amber-400 mt-2 mb-1">
+          <div className="text-2xl font-serif font-bold text-amber-700 mt-2 mb-1">
             Ready to Sign
           </div>
-          <div className="text-xs text-slate-300">
+          <div className="text-xs text-stone-600">
             Meters & Key counts documented
           </div>
         </div>
@@ -314,19 +316,19 @@ export function WarsawHandoverWorkspace({
             <button
               key={group.room}
               onClick={() => setRoomFilter(isSelected ? "all" : group.room)}
-              className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+              className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
                 isSelected
-                  ? "bg-indigo-900/60 border-indigo-500 shadow-md"
-                  : "bg-slate-800/70 border-slate-700/70 hover:border-slate-600"
+                  ? "bg-stone-900 text-white border-stone-900 shadow-md"
+                  : "bg-white border-stone-200/80 hover:bg-amber-50/50 text-stone-800 shadow-2xs"
               }`}
             >
-              <div className="text-[11px] font-bold text-slate-300 truncate">
+              <div className={`text-[11px] font-bold truncate ${isSelected ? "text-stone-300" : "text-stone-600"}`}>
                 {group.room}
               </div>
-              <div className="text-base font-extrabold text-white mt-1">
+              <div className={`text-base font-serif font-bold mt-1 ${isSelected ? "text-white" : "text-stone-900"}`}>
                 {group.items.length} items
               </div>
-              <div className="text-[10px] text-slate-400 mt-0.5">
+              <div className={`text-[10px] mt-0.5 ${isSelected ? "text-stone-400" : "text-stone-500"}`}>
                 {group.essentialCount} essential
               </div>
             </button>
@@ -335,15 +337,15 @@ export function WarsawHandoverWorkspace({
       </div>
 
       {/* Filters & Search Control Bar */}
-      <div className="bg-slate-900/80 border border-slate-700/80 rounded-xl p-3.5 flex flex-col md:flex-row items-center justify-between gap-3 shadow-md">
+      <div className="bg-white border border-stone-200/90 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-3 shadow-2xs">
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
           {/* Room Filter */}
-          <div className="flex items-center gap-1 text-xs text-slate-400">
-            <Filter className="w-3.5 h-3.5 text-slate-500" />
+          <div className="flex items-center gap-1.5 text-xs text-stone-600">
+            <Filter className="w-3.5 h-3.5 text-stone-400" />
             <select
               value={roomFilter}
               onChange={(e) => setRoomFilter(e.target.value)}
-              className="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-500"
+              className="bg-stone-50 border border-stone-200 text-stone-800 text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:border-amber-500 cursor-pointer shadow-2xs"
             >
               <option value="all">All Rooms ({warsawItems.length})</option>
               {WARSAW_ROOMS.map((r) => (
@@ -358,7 +360,7 @@ export function WarsawHandoverWorkspace({
           <select
             value={conditionFilter}
             onChange={(e) => setConditionFilter(e.target.value)}
-            className="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-500"
+            className="bg-stone-50 border border-stone-200 text-stone-800 text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:border-amber-500 cursor-pointer shadow-2xs"
           >
             <option value="all">All Conditions</option>
             <option value="brand_new">Brand New</option>
@@ -374,7 +376,7 @@ export function WarsawHandoverWorkspace({
                 setConditionFilter("all");
                 setSearchQuery("");
               }}
-              className="text-[11px] text-indigo-400 hover:text-indigo-300 underline cursor-pointer"
+              className="text-[11px] text-terracotta-700 hover:text-terracotta-900 underline cursor-pointer"
             >
               Reset Filters
             </button>
@@ -383,37 +385,37 @@ export function WarsawHandoverWorkspace({
 
         {/* Search Bar */}
         <div className="relative w-full md:w-64">
-          <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
+          <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-2.5" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search item, SN, note..."
-            className="w-full bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg pl-8 pr-3 py-1.5 focus:outline-none focus:border-indigo-500"
+            className="w-full bg-stone-50 border border-stone-200 text-stone-800 text-xs rounded-xl pl-8 pr-3 py-1.5 focus:outline-none focus:border-amber-500 shadow-2xs"
           />
         </div>
       </div>
 
       {/* Main Inventory Items Table */}
-      <div className="bg-slate-800/90 border border-slate-700/80 rounded-xl p-5 shadow-lg space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700/70 pb-3">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2">
-            <Building2 className="w-4 h-4 text-indigo-400" />
+      <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-200 pb-3">
+          <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
+            <Building2 className="w-4 h-4 text-terracotta-600" />
             Warsaw Apartment Inventory Checklist ({filteredItems.length} items)
           </h3>
           <div className="flex items-center gap-3">
-            <span className="text-xs text-slate-400">
-              Showing <strong className="text-white">{filteredItems.length}</strong> of{" "}
-              <strong className="text-slate-300">{warsawItems.length}</strong> total items
+            <span className="text-xs text-stone-500 font-mono">
+              Showing <strong className="text-stone-900">{filteredItems.length}</strong> of{" "}
+              <strong className="text-stone-700">{warsawItems.length}</strong> total items
             </span>
           </div>
         </div>
 
         {/* Bulk Action Bar */}
         {selectedItemIds.length > 0 && (
-          <div className="bg-indigo-950/80 border border-indigo-700/70 rounded-lg p-3 flex flex-wrap items-center justify-between gap-3 shadow-inner">
-            <div className="flex items-center gap-2 text-xs text-indigo-200">
-              <span className="bg-indigo-600 text-white font-bold px-2 py-0.5 rounded text-[11px]">
+          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+            <div className="flex items-center gap-2 text-xs text-amber-900">
+              <span className="bg-amber-600 text-white font-bold px-2 py-0.5 rounded-full text-[11px] font-mono">
                 {selectedItemIds.length}
               </span>
               <span>items selected for bulk action</span>
@@ -421,36 +423,36 @@ export function WarsawHandoverWorkspace({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setSelectedItemIds([])}
-                className="text-xs text-slate-300 hover:text-white px-2.5 py-1 rounded bg-slate-800 border border-slate-700 cursor-pointer"
+                className="text-xs text-stone-600 hover:text-stone-900 px-3 py-1 rounded-full bg-white border border-stone-200 cursor-pointer shadow-2xs"
               >
                 Clear Selection
               </button>
               <button
                 onClick={handleBulkDelete}
                 disabled={isPending}
-                className="text-xs font-semibold text-white px-3 py-1 rounded bg-rose-600 hover:bg-rose-500 flex items-center gap-1.5 shadow-sm cursor-pointer transition-all"
+                className="text-xs font-semibold text-red-800 px-3 py-1 rounded-full bg-red-100 hover:bg-red-200 border border-red-200 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
               >
-                <Trash2 className="w-3.5 h-3.5" /> Delete Selected ({selectedItemIds.length})
+                <Trash2 className="w-3.5 h-3.5 text-red-600" /> Delete Selected ({selectedItemIds.length})
               </button>
             </div>
           </div>
         )}
 
         {filteredItems.length === 0 ? (
-          <div className="text-center py-12 text-slate-500 text-xs">
+          <div className="text-center py-12 text-stone-500 text-xs">
             No items matching selected criteria.
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate-200">
-              <thead className="bg-slate-900/70 text-[11px] text-slate-400 uppercase border-b border-slate-700/80">
+            <table className="w-full text-left text-xs text-stone-700">
+              <thead className="bg-stone-50 text-[11px] text-stone-500 uppercase tracking-wider font-mono border-b border-stone-200">
                 <tr>
                   <th className="py-2.5 px-3 w-8">
                     <input
                       type="checkbox"
                       checked={isAllFilteredSelected}
                       onChange={handleToggleSelectAll}
-                      className="rounded border-slate-700 bg-slate-950 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                      className="rounded border-stone-300 accent-terracotta-600 cursor-pointer"
                       title={isAllFilteredSelected ? "Deselect all" : "Select all"}
                     />
                   </th>
@@ -463,7 +465,7 @@ export function WarsawHandoverWorkspace({
                   <th className="py-2.5 px-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-700/50">
+              <tbody className="divide-y divide-stone-100">
                 {filteredItems.map((item) => {
                   const badge = getConditionBadgeConfig(item.condition);
                   const isSelected = selectedItemIds.includes(item.id);
@@ -472,8 +474,8 @@ export function WarsawHandoverWorkspace({
                       key={item.id}
                       className={`transition-colors ${
                         isSelected
-                          ? "bg-indigo-950/40 hover:bg-indigo-950/60"
-                          : "hover:bg-slate-700/40"
+                          ? "bg-amber-50/60 hover:bg-amber-50/80"
+                          : "hover:bg-amber-50/30"
                       }`}
                     >
                       <td className="py-3 px-3 w-8">
@@ -481,31 +483,31 @@ export function WarsawHandoverWorkspace({
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => handleToggleSelect(item.id)}
-                          className="rounded border-slate-700 bg-slate-950 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                          className="rounded border-stone-300 accent-terracotta-600 cursor-pointer"
                         />
                       </td>
                       <td className="py-3 px-3">
-                        <div className="font-bold text-white flex items-center gap-1.5">
+                        <div className="font-bold text-stone-900 flex items-center gap-1.5">
                           {item.itemName}
                           {item.isEssential && (
                             <span
                               title="Essential item for handover"
-                              className="text-amber-400 text-xs cursor-help"
+                              className="text-amber-600 text-xs cursor-help"
                             >
                               ★
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="py-3 px-3 whitespace-nowrap text-slate-300">
-                        <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-[11px]">
+                      <td className="py-3 px-3 whitespace-nowrap text-stone-700">
+                        <span className="px-2.5 py-0.5 rounded-full bg-stone-100 border border-stone-200 text-[11px] font-medium">
                           {item.room}
                         </span>
                       </td>
-                      <td className="py-3 px-3 whitespace-nowrap text-slate-400">
+                      <td className="py-3 px-3 whitespace-nowrap text-stone-500">
                         {item.category || "Other"}
                       </td>
-                      <td className="py-3 px-3 whitespace-nowrap text-center font-mono font-bold text-slate-200">
+                      <td className="py-3 px-3 whitespace-nowrap text-center font-mono font-bold text-stone-900">
                         {item.quantity || 1}
                       </td>
                       <td className="py-3 px-3 whitespace-nowrap">
@@ -515,7 +517,7 @@ export function WarsawHandoverWorkspace({
                             handleConditionChange(item.id, e.target.value)
                           }
                           disabled={isPending}
-                          className={`text-[11px] font-semibold rounded px-2 py-1 border cursor-pointer ${badge.badgeColor}`}
+                          className={`text-[11px] font-semibold rounded-full px-2.5 py-0.5 border cursor-pointer ${badge.badgeColor}`}
                         >
                           <option value="brand_new">Brand New</option>
                           <option value="good">Good</option>
@@ -523,14 +525,14 @@ export function WarsawHandoverWorkspace({
                           <option value="needs_repair">Needs Repair</option>
                         </select>
                       </td>
-                      <td className="py-3 px-3 text-slate-400 text-[11px] max-w-xs truncate">
+                      <td className="py-3 px-3 text-stone-500 text-[11px] max-w-xs truncate">
                         {item.notes || "—"}
                       </td>
                       <td className="py-3 px-3 whitespace-nowrap text-right">
                         <button
                           onClick={() => handleDeleteItem(item.id, item.itemName)}
                           disabled={isPending}
-                          className="text-slate-500 hover:text-rose-400 p-1 rounded transition-colors cursor-pointer"
+                          className="text-stone-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
                           title="Delete item"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -547,15 +549,15 @@ export function WarsawHandoverWorkspace({
 
       {/* Add Item Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-slate-900 border border-slate-700 rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4 my-8">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-indigo-400" /> Add Warsaw Apartment Item
+        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
+            <div className="flex justify-between items-center border-b border-stone-200 pb-3">
+              <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
+                <Building2 className="w-4 h-4 text-terracotta-600" /> Add Warsaw Apartment Item
               </h3>
               <button
                 onClick={() => setIsAddModalOpen(false)}
-                className="text-slate-400 hover:text-white text-xs cursor-pointer"
+                className="text-stone-400 hover:text-stone-800 text-xs cursor-pointer p-1 rounded-full hover:bg-stone-100"
               >
                 ✕ Close
               </button>
@@ -582,25 +584,25 @@ export function WarsawHandoverWorkspace({
               className="space-y-3 text-xs"
             >
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">
+                <label className="block text-stone-700 font-semibold mb-1">
                   Item / Fixture Name *
                 </label>
                 <input
                   name="itemName"
                   required
                   placeholder="e.g. BOSCH Dishwasher SilencePlus 60cm"
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Room *</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Room *</label>
                   <select
                     name="room"
                     required
                     defaultValue={roomFilter !== "all" ? roomFilter : "Kitchen"}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
                     {WARSAW_ROOMS.map((r) => (
                       <option key={r} value={r}>
@@ -611,11 +613,11 @@ export function WarsawHandoverWorkspace({
                 </div>
 
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Category</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Category</label>
                   <select
                     name="category"
                     defaultValue="Furniture"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
                     {WARSAW_ITEM_CATEGORIES.map((c) => (
                       <option key={c} value={c}>
@@ -628,22 +630,22 @@ export function WarsawHandoverWorkspace({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Quantity</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Quantity</label>
                   <input
                     name="quantity"
                     type="number"
                     min={1}
                     defaultValue={1}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Condition</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Condition</label>
                   <select
                     name="condition"
                     defaultValue="good"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
                     <option value="brand_new">Brand New</option>
                     <option value="good">Good</option>
@@ -654,41 +656,41 @@ export function WarsawHandoverWorkspace({
               </div>
 
               <div>
-                <label className="flex items-center gap-2 text-slate-300 pt-1 cursor-pointer">
+                <label className="flex items-center gap-2 text-stone-700 pt-1 cursor-pointer">
                   <input
                     type="checkbox"
                     name="isEssential"
                     defaultChecked
-                    className="rounded border-slate-700"
+                    className="rounded border-stone-300 accent-terracotta-600"
                   />
                   <span>Essential Item for Handover Protocol (*Element kluczowy protokołu*)</span>
                 </label>
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">
+                <label className="block text-stone-700 font-semibold mb-1">
                   Serial Numbers / Technical Notes
                 </label>
                 <textarea
                   name="notes"
                   rows={2}
                   placeholder="e.g. SN: BOSCH-2023-8812, warranty card in kitchen drawer..."
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white text-xs"
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+              <div className="flex justify-end gap-2 pt-3 border-t border-stone-200">
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs"
+                  className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs cursor-pointer"
+                  className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
                 >
                   Save Handover Item
                 </button>
@@ -700,23 +702,23 @@ export function WarsawHandoverWorkspace({
 
       {/* Printable Tenant Handover Protocol Modal (*Protokół zdawczo-odbiorczy*) */}
       {isProtocolModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto print:p-0 print:bg-white print:static">
-          <div className="bg-slate-900 border border-slate-700 rounded-xl max-w-4xl w-full p-4 sm:p-6 shadow-2xl space-y-6 my-4 print:border-none print:shadow-none print:bg-white print:text-black print:p-0 print:m-0">
+        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto print:p-0 print:bg-white print:static">
+          <div className="bg-white border border-stone-200 rounded-3xl max-w-4xl w-full p-4 sm:p-7 shadow-2xl space-y-6 my-4 print:border-none print:shadow-none print:bg-white print:text-black print:p-0 print:m-0">
             {/* Modal Controls (Hidden in Print) */}
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3 print:hidden">
+            <div className="flex justify-between items-center border-b border-stone-200 pb-3 print:hidden">
               <div className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-indigo-400" />
-                <h3 className="text-sm font-bold text-white">
+                <FileText className="w-5 h-5 text-terracotta-600" />
+                <h3 className="text-sm font-serif font-bold text-stone-900">
                   Protokół Zdawczo-Odbiorczy Lokalu Mieszkalnego
                 </h3>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={handleCopyProtocol}
-                  className="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all"
+                  className="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all shadow-2xs"
                 >
                   {copiedProtocol ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <Check className="w-3.5 h-3.5 text-sage-600" />
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
                   )}
@@ -724,13 +726,13 @@ export function WarsawHandoverWorkspace({
                 </button>
                 <button
                   onClick={handlePrintProtocol}
-                  className="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-md cursor-pointer transition-all"
+                  className="bg-terracotta-600 hover:bg-terracotta-700 text-white px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer transition-all"
                 >
                   <Printer className="w-3.5 h-3.5" /> Print / Save as PDF
                 </button>
                 <button
                   onClick={() => setIsProtocolModalOpen(false)}
-                  className="text-slate-400 hover:text-white text-xs px-2 py-1 cursor-pointer"
+                  className="text-stone-400 hover:text-stone-800 text-xs px-2 py-1 rounded-full hover:bg-stone-100 cursor-pointer"
                 >
                   ✕ Close
                 </button>
@@ -738,93 +740,93 @@ export function WarsawHandoverWorkspace({
             </div>
 
             {/* Protocol Customizer Inputs (Hidden in Print) */}
-            <div className="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3 text-xs print:hidden">
-              <div className="font-bold text-indigo-300 flex items-center gap-1.5">
-                <Edit2 className="w-3.5 h-3.5" /> Live Protocol Parameters & Meter Readings
+            <div className="bg-stone-50 p-4 rounded-2xl border border-stone-200 space-y-3 text-xs print:hidden shadow-inner">
+              <div className="font-serif font-bold text-stone-900 flex items-center gap-1.5">
+                <Edit2 className="w-3.5 h-3.5 text-terracotta-600" /> Live Protocol Parameters & Meter Readings
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                 <div>
-                  <label className="text-slate-400 block mb-1">Data przekazania</label>
+                  <label className="text-stone-600 block mb-1 font-medium">Data przekazania</label>
                   <input
                     type="date"
                     value={protocolDate}
                     onChange={(e) => setProtocolDate(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white"
+                    className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 shadow-2xs"
                   />
                 </div>
                 <div>
-                  <label className="text-slate-400 block mb-1">Adres lokalu</label>
+                  <label className="text-stone-600 block mb-1 font-medium">Adres lokalu</label>
                   <input
                     type="text"
                     value={protocolAddress}
                     onChange={(e) => setProtocolAddress(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white"
+                    className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 shadow-2xs"
                   />
                 </div>
                 <div>
-                  <label className="text-slate-400 block mb-1">Najemca (Imię i nazwisko)</label>
+                  <label className="text-stone-600 block mb-1 font-medium">Najemca (Imię i nazwisko)</label>
                   <input
                     type="text"
                     value={tenantName}
                     onChange={(e) => setTenantName(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white"
+                    className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 shadow-2xs"
                   />
                 </div>
                 <div>
-                  <label className="text-slate-400 block mb-1">PESEL / Nr dowodu Najemcy</label>
+                  <label className="text-stone-600 block mb-1 font-medium">PESEL / Nr dowodu Najemcy</label>
                   <input
                     type="text"
                     value={tenantId}
                     onChange={(e) => setTenantId(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white"
+                    className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 shadow-2xs"
                   />
                 </div>
               </div>
 
               {/* Utility Meters */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-2 border-t border-slate-800/80">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-2 border-t border-stone-200">
                 <div>
-                  <label className="text-slate-400 flex items-center gap-1 mb-1">
-                    <Zap className="w-3 h-3 text-amber-400" /> Prąd (kWh)
+                  <label className="text-stone-600 flex items-center gap-1 mb-1 font-medium">
+                    <Zap className="w-3 h-3 text-amber-600" /> Prąd (kWh)
                   </label>
                   <input
                     type="text"
                     value={electricityReading}
                     onChange={(e) => setElectricityReading(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white font-mono"
+                    className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 font-mono shadow-2xs"
                   />
                 </div>
                 <div>
-                  <label className="text-slate-400 flex items-center gap-1 mb-1">
-                    <Droplets className="w-3 h-3 text-sky-400" /> Woda zimna (m³)
+                  <label className="text-stone-600 flex items-center gap-1 mb-1 font-medium">
+                    <Droplets className="w-3 h-3 text-sky-600" /> Woda zimna (m³)
                   </label>
                   <input
                     type="text"
                     value={coldWaterReading}
                     onChange={(e) => setColdWaterReading(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white font-mono"
+                    className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 font-mono shadow-2xs"
                   />
                 </div>
                 <div>
-                  <label className="text-slate-400 flex items-center gap-1 mb-1">
-                    <Droplets className="w-3 h-3 text-rose-400" /> Woda ciepła (m³)
+                  <label className="text-stone-600 flex items-center gap-1 mb-1 font-medium">
+                    <Droplets className="w-3 h-3 text-rose-600" /> Woda ciepła (m³)
                   </label>
                   <input
                     type="text"
                     value={hotWaterReading}
                     onChange={(e) => setHotWaterReading(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white font-mono"
+                    className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 font-mono shadow-2xs"
                   />
                 </div>
                 <div>
-                  <label className="text-slate-400 flex items-center gap-1 mb-1">
-                    <Flame className="w-3 h-3 text-orange-400" /> Ogrzewanie (GJ)
+                  <label className="text-stone-600 flex items-center gap-1 mb-1 font-medium">
+                    <Flame className="w-3 h-3 text-orange-600" /> Ogrzewanie (GJ)
                   </label>
                   <input
                     type="text"
                     value={heatingReading}
                     onChange={(e) => setHeatingReading(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white font-mono"
+                    className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 font-mono shadow-2xs"
                   />
                 </div>
               </div>

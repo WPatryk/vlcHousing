@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Property,
   CargoBox,
@@ -10,7 +10,30 @@ import {
   Neighborhood,
   WarsawApartmentItem,
 } from "@/db/schema";
-import { VariantB_EditorialAtelier } from "./variants/VariantB_EditorialAtelier";
+import { HeaderHUD } from "./layout/HeaderHUD";
+import { MobileNav } from "./layout/MobileNav";
+import { MissionControlWorkspace } from "./workspaces/MissionControlWorkspace";
+import { HousingWorkspace } from "./workspaces/HousingWorkspace";
+import { WarsawHandoverWorkspace } from "./workspaces/WarsawHandoverWorkspace";
+import { CargoWorkspace } from "./workspaces/CargoWorkspace";
+import { TimelineWorkspace } from "./workspaces/TimelineWorkspace";
+import { PetTransitWorkspace } from "./workspaces/PetTransitWorkspace";
+import { RoadTripWorkspace } from "./workspaces/RoadTripWorkspace";
+import { RunwayWorkspace } from "./workspaces/RunwayWorkspace";
+import {
+  Compass,
+  Home,
+  Package,
+  Building2,
+  Calendar,
+  HeartHandshake,
+  Car,
+  CreditCard,
+  CheckCircle2,
+  Clock,
+  Sparkles,
+  ChevronRight,
+} from "lucide-react";
 
 interface CommandCenterAppProps {
   properties: Property[];
@@ -22,14 +45,270 @@ interface CommandCenterAppProps {
   warsawItems?: WarsawApartmentItem[];
 }
 
-export function CommandCenterApp(props: CommandCenterAppProps) {
+export function CommandCenterApp({
+  properties = [],
+  cargoBoxes = [],
+  milestones = [],
+  petSteps = [],
+  expenses = [],
+  neighborhoods = [],
+  warsawItems = [],
+}: CommandCenterAppProps) {
+  const [activeTab, setActiveTab] = useState<string>("mission-control");
   const [selectedPartner, setSelectedPartner] = useState<string>("all");
+  const [currency, setCurrency] = useState<"EUR" | "PLN">("EUR");
+  const [activePhaseId, setActivePhaseId] = useState<number>(2);
+
+  // Core Relocation Statistics
+  const pendingTasks = milestones.filter((m) => m.status !== "completed");
+  const rentalListings = properties.filter((p) => p.listingType === "rent");
+  const packedBoxes = cargoBoxes.filter(
+    (b) => b.status === "packed" || b.status === "in_transit" || b.status === "delivered"
+  ).length;
+  const totalExpensesEur = expenses.reduce((acc, e) => acc + e.amountEur, 0);
+
+  // 8 Workspace Navigation Items
+  const navTabs = [
+    { id: "mission-control", label: "Mission Hub", shortcut: "1", icon: Compass, count: null },
+    { id: "housing", label: "Housing Hunter", shortcut: "2", icon: Home, count: rentalListings.length },
+    { id: "cargo", label: "Cargo Logistics", shortcut: "3", icon: Package, count: `${packedBoxes}/${cargoBoxes.length}` },
+    { id: "warsaw-handover", label: "Warsaw Handover", shortcut: "4", icon: Building2, count: warsawItems.length },
+    { id: "timeline", label: "Sprints & Timeline", shortcut: "5", icon: Calendar, count: pendingTasks.length },
+    { id: "pet-transit", label: "Pet Air & Dossier", shortcut: "6", icon: HeartHandshake, count: "LOT" },
+    { id: "road-trip", label: "Route A Transit", shortcut: "7", icon: Car, count: "2,650 km" },
+    { id: "runway", label: "Runway & CapEx", shortcut: "8", icon: CreditCard, count: `€${totalExpensesEur.toLocaleString()}` },
+  ];
+
+  // 4 Relocation Phases
+  const phases = [
+    { id: 1, tag: "01", name: "Warsaw Exit", time: "T-90d", state: "done" },
+    { id: 2, tag: "02", name: "Cargo & Housing", time: "T-30d", state: "active" },
+    { id: 3, tag: "03", name: "Road & Pet Transit", time: "T-0d", state: "pending" },
+    { id: 4, tag: "04", name: "Valencia Landing", time: "Day 1-30", state: "pending" },
+  ];
+
+  // Keyboard Shortcuts (1-8 and Alt+Arrows)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      // Keys 1-8
+      const keyNum = parseInt(e.key, 10);
+      if (!isNaN(keyNum) && keyNum >= 1 && keyNum <= navTabs.length && !e.altKey && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        setActiveTab(navTabs[keyNum - 1].id);
+        return;
+      }
+
+      // Alt + Left / Right cycling
+      if (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        e.preventDefault();
+        const currentIndex = navTabs.findIndex((t) => t.id === activeTab);
+        if (currentIndex !== -1) {
+          const nextIndex =
+            e.key === "ArrowRight"
+              ? (currentIndex + 1) % navTabs.length
+              : (currentIndex - 1 + navTabs.length) % navTabs.length;
+          setActiveTab(navTabs[nextIndex].id);
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [activeTab]);
 
   return (
-    <VariantB_EditorialAtelier
-      {...props}
-      selectedPartner={selectedPartner}
-      onSelectPartner={setSelectedPartner}
-    />
+    <div className="min-h-screen bg-[#FAF8F5] text-stone-900 font-sans selection:bg-amber-200 selection:text-stone-900">
+      {/* Master Top Command HUD */}
+      <HeaderHUD
+        selectedPartner={selectedPartner}
+        onSelectPartner={setSelectedPartner}
+        currency={currency}
+        onCurrencyChange={setCurrency}
+      />
+
+      {/* Main Command Center Container */}
+      <main className="max-w-[1680px] mx-auto px-3 sm:px-8 py-4 sm:py-6 pb-24 lg:pb-12 space-y-5 sm:space-y-6">
+        {/* Phase Stepper & Horizontal Workspace Bar (Desktop/Tablet) */}
+        <section
+          aria-label="Relocation Phases and Workspaces"
+          className="bg-white border border-stone-200/90 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4"
+        >
+          {/* Top Phase Stepper */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200/70">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-terracotta-500 animate-pulse" />
+              <span className="text-xs font-serif font-bold text-stone-800 uppercase tracking-widest">
+                Relocation Flight Plan
+              </span>
+            </div>
+
+            {/* Stepper Steps */}
+            <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
+              {phases.map((phase, idx) => {
+                const isActive = phase.id === activePhaseId;
+                const isDone = phase.state === "done";
+
+                return (
+                  <button
+                    key={phase.id}
+                    onClick={() => setActivePhaseId(phase.id)}
+                    className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs transition-all cursor-pointer border ${
+                      isActive
+                        ? "bg-amber-100/90 border-amber-300 text-terracotta-800 font-semibold shadow-sm"
+                        : isDone
+                        ? "bg-sage-50 border-sage-200 text-sage-800 font-medium"
+                        : "bg-stone-50 border-stone-200 text-stone-500 hover:text-stone-800"
+                    }`}
+                  >
+                    <span className="font-mono text-[10px] font-bold opacity-75">
+                      {phase.tag}
+                    </span>
+                    <span className="font-medium">{phase.name}</span>
+                    <span className="text-[10px] font-mono opacity-80 ml-auto sm:ml-0">
+                      {phase.time}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Horizontal Desktop Workspaces Tabs */}
+          <div
+            role="tablist"
+            aria-label="Workspaces"
+            className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
+          >
+            {navTabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+
+              return (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium shrink-0 transition-all cursor-pointer border ${
+                    isActive
+                      ? "bg-stone-900 text-white border-stone-900 shadow-md font-semibold"
+                      : "bg-stone-100/80 border-stone-200 text-stone-600 hover:bg-stone-200/80 hover:text-stone-900"
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? "text-amber-400" : "text-stone-500"}`} />
+                  <span>{tab.label}</span>
+                  {tab.count !== undefined && tab.count !== null && (
+                    <span
+                      className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold ${
+                        isActive
+                          ? "bg-white/20 text-white"
+                          : "bg-amber-100/80 text-amber-900 border border-amber-200/60"
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  )}
+                  <span
+                    className={`hidden xl:inline-block text-[9px] font-mono px-1 rounded ${
+                      isActive ? "text-amber-300" : "text-stone-400"
+                    }`}
+                  >
+                    [{tab.shortcut}]
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Active Workspace View Rendering */}
+        <section aria-label="Active Workspace" className="transition-opacity duration-200">
+          {activeTab === "mission-control" && (
+            <MissionControlWorkspace
+              properties={properties}
+              cargoBoxes={cargoBoxes}
+              milestones={milestones}
+              expenses={expenses}
+              warsawItems={warsawItems}
+              currency={currency}
+              selectedPartner={selectedPartner}
+              onNavigateTab={setActiveTab}
+            />
+          )}
+
+          {activeTab === "housing" && (
+            <HousingWorkspace
+              properties={properties}
+              selectedPartner={selectedPartner}
+            />
+          )}
+
+          {activeTab === "warsaw-handover" && (
+            <WarsawHandoverWorkspace
+              warsawItems={warsawItems}
+              selectedPartner={selectedPartner}
+            />
+          )}
+
+          {activeTab === "cargo" && (
+            <CargoWorkspace
+              cargoBoxes={cargoBoxes}
+              selectedPartner={selectedPartner}
+            />
+          )}
+
+          {activeTab === "timeline" && (
+            <TimelineWorkspace
+              milestones={milestones}
+              selectedPartner={selectedPartner}
+            />
+          )}
+
+          {activeTab === "pet-transit" && (
+            <PetTransitWorkspace
+              petSteps={petSteps}
+              selectedPartner={selectedPartner}
+            />
+          )}
+
+          {activeTab === "road-trip" && (
+            <RoadTripWorkspace
+              selectedPartner={selectedPartner}
+            />
+          )}
+
+          {activeTab === "runway" && (
+            <RunwayWorkspace
+              expenses={expenses}
+              selectedPartner={selectedPartner}
+            />
+          )}
+        </section>
+      </main>
+
+      {/* Mobile Fixed Bottom Navigation Bar & Drawer */}
+      <MobileNav
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        partner={selectedPartner}
+        counts={{
+          housing: rentalListings.length,
+          cargo: `${packedBoxes}/${cargoBoxes.length}`,
+          warsaw: warsawItems.length,
+          timeline: pendingTasks.length,
+          runway: `€${totalExpensesEur}`,
+        }}
+      />
+    </div>
   );
 }

@@ -51,20 +51,20 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
     const partner = assignedTo || "Both";
     if (partner === "Patryk") {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-950/80 text-sky-300 border border-sky-800/60">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200 font-mono">
           👤 Patryk
         </span>
       );
     }
     if (partner === "Marlena") {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pink-950/80 text-pink-300 border border-pink-800/60">
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 text-pink-800 border border-pink-200 font-mono">
           👩 Marlena
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-950/80 text-purple-300 border border-purple-800/60">
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200 font-mono">
         👥 Both
       </span>
     );
@@ -73,24 +73,24 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
   const renderCard = (box: CargoBox) => (
     <div
       key={box.id}
-      className="bg-slate-900/90 border border-slate-700/80 rounded-lg p-3 text-xs space-y-2 shadow-sm hover:border-slate-600 transition-all"
+      className="bg-stone-50/90 border border-stone-200 rounded-2xl p-3.5 text-xs space-y-2.5 shadow-2xs hover:border-amber-300 transition-all"
     >
       <div className="flex justify-between items-start">
-        <strong className="text-slate-100 font-bold leading-tight">{box.title}</strong>
-        <span className="text-[10px] font-mono text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded">
+        <strong className="text-stone-900 font-bold leading-tight">{box.title}</strong>
+        <span className="text-[10px] font-mono font-bold text-stone-600 bg-white border border-stone-200 px-2 py-0.5 rounded-full shadow-2xs">
           {box.boxNumber}
         </span>
       </div>
 
       {box.trackingCode && (
-        <div className="flex items-center justify-between text-[11px] text-slate-400 bg-slate-950/60 px-2 py-1 rounded">
+        <div className="flex items-center justify-between text-[11px] text-stone-600 bg-white border border-stone-200/80 px-2.5 py-1 rounded-xl font-mono">
           <span>{box.trackingCode}</span>
           {box.trackingUrl && (
             <a
               href={box.trackingUrl}
               target="_blank"
               rel="noreferrer"
-              className="text-sky-400 hover:text-sky-300 flex items-center gap-1 font-medium"
+              className="text-terracotta-600 hover:text-terracotta-800 flex items-center gap-1 font-semibold"
             >
               Track ➔
             </a>
@@ -99,13 +99,13 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
       )}
 
       {box.notes && (
-        <p className="text-[11px] text-slate-400 line-clamp-2">{box.notes}</p>
+        <p className="text-[11px] text-stone-500 line-clamp-2 leading-relaxed">{box.notes}</p>
       )}
 
-      <div className="flex items-center justify-between pt-1 border-t border-slate-800">
-        <div className="flex items-center gap-1.5">
+      <div className="flex items-center justify-between pt-2 border-t border-stone-200/80">
+        <div className="flex items-center gap-1.5 flex-wrap">
           {box.priority === "high" && (
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-950/80 text-amber-300 border border-amber-800/60">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200 font-mono">
               High
             </span>
           )}
@@ -116,7 +116,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
           value={box.status || "planning"}
           onChange={(e) => handleStatusChange(box.id, e.target.value)}
           disabled={isPending}
-          className="bg-slate-950 border border-slate-700 text-slate-300 text-[11px] rounded px-1.5 py-0.5"
+          className="bg-white border border-stone-200 text-stone-700 text-[11px] rounded-xl px-2 py-0.5 focus:outline-none focus:border-amber-500 shadow-2xs cursor-pointer"
         >
           <option value="planning">Planning</option>
           <option value="packing">Packing</option>
@@ -133,20 +133,22 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
   return (
     <div className="space-y-6">
       {/* Top Header & Summary */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-800/90 border border-slate-700/80 rounded-xl p-5 shadow-lg">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
         <div>
           <div className="flex items-center gap-2">
-            <Package className="w-5 h-5 text-orange-400" />
-            <h2 className="text-base font-bold text-white">Cargo & Packing Multi-Channel Hub</h2>
+            <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-800">
+              <Package className="w-4 h-4" />
+            </div>
+            <h2 className="text-lg font-serif font-bold text-stone-900">Cargo & Packing Multi-Channel Hub</h2>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-stone-600 mt-1 font-mono">
             Total Inventory: {totalVolume.toFixed(1)} m³ Total Volume • {totalWeight.toFixed(0)} kg Weight • {filteredBoxes.length} Items/Boxes
           </p>
         </div>
 
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2.5 rounded-lg flex items-center gap-1.5 shadow-md transition-all self-start sm:self-auto cursor-pointer"
+          className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all self-start sm:self-auto cursor-pointer"
         >
           <Plus className="w-4 h-4" /> Add Cargo Box
         </button>
@@ -155,73 +157,73 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
       {/* 4 Multi-Channel Kanban Columns */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Column 1: Car Trunk */}
-        <div className="bg-slate-800/70 border border-slate-700/70 rounded-xl p-4 space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-700 pb-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-white">
-              <Car className="w-4 h-4 text-emerald-400" /> 🚗 Car Trunk (Loaded)
+        <div className="bg-white border border-stone-200/90 rounded-3xl p-5 space-y-3.5 shadow-sm">
+          <div className="flex items-center justify-between border-b border-stone-200 pb-3">
+            <div className="flex items-center gap-1.5 text-xs font-serif font-bold text-stone-900">
+              <Car className="w-4 h-4 text-sage-600" /> 🚗 Car Trunk (Loaded)
             </div>
-            <span className="text-[11px] font-semibold bg-emerald-950 text-emerald-300 border border-emerald-800 px-2 py-0.5 rounded-full">
+            <span className="text-[11px] font-bold bg-sage-100 text-sage-800 border border-sage-200 px-2.5 py-0.5 rounded-full font-mono">
               {trunkBoxes.length}
             </span>
           </div>
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {trunkBoxes.map(renderCard)}
             {trunkBoxes.length === 0 && (
-              <p className="text-xs text-slate-500 text-center py-4">No items assigned.</p>
+              <p className="text-xs text-stone-400 text-center py-6">No items assigned.</p>
             )}
           </div>
         </div>
 
         {/* Column 2: Courier Freight */}
-        <div className="bg-slate-800/70 border border-slate-700/70 rounded-xl p-4 space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-700 pb-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-white">
-              <Truck className="w-4 h-4 text-sky-400" /> 🚚 Courier Freight (DPD)
+        <div className="bg-white border border-stone-200/90 rounded-3xl p-5 space-y-3.5 shadow-sm">
+          <div className="flex items-center justify-between border-b border-stone-200 pb-3">
+            <div className="flex items-center gap-1.5 text-xs font-serif font-bold text-stone-900">
+              <Truck className="w-4 h-4 text-sky-600" /> 🚚 Courier Freight (DPD)
             </div>
-            <span className="text-[11px] font-semibold bg-sky-950 text-sky-300 border border-sky-800 px-2 py-0.5 rounded-full">
+            <span className="text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-0.5 rounded-full font-mono">
               {freightBoxes.length}
             </span>
           </div>
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {freightBoxes.map(renderCard)}
             {freightBoxes.length === 0 && (
-              <p className="text-xs text-slate-500 text-center py-4">No boxes in transit.</p>
+              <p className="text-xs text-stone-400 text-center py-6">No boxes in transit.</p>
             )}
           </div>
         </div>
 
         {/* Column 3: Sell / Donate in WAW */}
-        <div className="bg-slate-800/70 border border-slate-700/70 rounded-xl p-4 space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-700 pb-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-white">
-              <Tag className="w-4 h-4 text-amber-400" /> 🏷️ Sell / Donate in WAW
+        <div className="bg-white border border-stone-200/90 rounded-3xl p-5 space-y-3.5 shadow-sm">
+          <div className="flex items-center justify-between border-b border-stone-200 pb-3">
+            <div className="flex items-center gap-1.5 text-xs font-serif font-bold text-stone-900">
+              <Tag className="w-4 h-4 text-amber-600" /> 🏷️ Sell / Donate in WAW
             </div>
-            <span className="text-[11px] font-semibold bg-amber-950 text-amber-300 border border-amber-800 px-2 py-0.5 rounded-full">
+            <span className="text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200 px-2.5 py-0.5 rounded-full font-mono">
               {sellBoxes.length}
             </span>
           </div>
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {sellBoxes.map(renderCard)}
             {sellBoxes.length === 0 && (
-              <p className="text-xs text-slate-500 text-center py-4">No items listed.</p>
+              <p className="text-xs text-stone-400 text-center py-6">No items listed.</p>
             )}
           </div>
         </div>
 
         {/* Column 4: Buy in Valencia */}
-        <div className="bg-slate-800/70 border border-slate-700/70 rounded-xl p-4 space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-700 pb-2">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-white">
-              <ShoppingCart className="w-4 h-4 text-purple-400" /> 🛒 Buy in VLC (IKEA)
+        <div className="bg-white border border-stone-200/90 rounded-3xl p-5 space-y-3.5 shadow-sm">
+          <div className="flex items-center justify-between border-b border-stone-200 pb-3">
+            <div className="flex items-center gap-1.5 text-xs font-serif font-bold text-stone-900">
+              <ShoppingCart className="w-4 h-4 text-terracotta-600" /> 🛒 Buy in VLC (IKEA)
             </div>
-            <span className="text-[11px] font-semibold bg-purple-950 text-purple-300 border border-purple-800 px-2 py-0.5 rounded-full">
+            <span className="text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200 px-2.5 py-0.5 rounded-full font-mono">
               {buyBoxes.length}
             </span>
           </div>
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {buyBoxes.map(renderCard)}
             {buyBoxes.length === 0 && (
-              <p className="text-xs text-slate-500 text-center py-4">No items planned.</p>
+              <p className="text-xs text-stone-400 text-center py-6">No items planned.</p>
             )}
           </div>
         </div>
@@ -229,15 +231,15 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
 
       {/* Add Cargo Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-slate-900 border border-slate-700 rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4 my-8">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Box className="w-4 h-4 text-orange-400" /> Add Cargo Box / Item
+        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
+            <div className="flex justify-between items-center border-b border-stone-200 pb-3">
+              <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
+                <Box className="w-4 h-4 text-terracotta-600" /> Add Cargo Box / Item
               </h3>
               <button
                 onClick={() => setIsAddModalOpen(false)}
-                className="text-slate-400 hover:text-white text-xs cursor-pointer"
+                className="text-stone-400 hover:text-stone-800 text-xs cursor-pointer p-1 rounded-full hover:bg-stone-100"
               >
                 ✕ Close
               </button>
@@ -268,19 +270,19 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
             >
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Box / Item ID *</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Box / Item ID *</label>
                   <input
                     name="boxNumber"
                     required
                     placeholder="e.g. Box #10"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Packing Channel *</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Packing Channel *</label>
                   <select
                     name="channel"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
                     <option value="Car Trunk">🚗 Car Trunk</option>
                     <option value="Courier Freight">🚚 Courier Freight (DPD)</option>
@@ -291,49 +293,49 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Item Title / Description *</label>
+                <label className="block text-stone-700 font-semibold mb-1">Item Title / Description *</label>
                 <input
                   name="title"
                   required
                   placeholder="e.g. Audio Gear, Cables & Studio Mics"
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Tracking Code</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Tracking Code</label>
                   <input
                     name="trackingCode"
                     placeholder="e.g. DPD #0192837205"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Carrier Name</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Carrier Name</label>
                   <input
                     name="carrierName"
                     defaultValue="DPD"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Weight (kg)</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Weight (kg)</label>
                   <input
                     name="weightKg"
                     type="number"
                     defaultValue={15}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white font-mono"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Assigned Partner</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Assigned Partner</label>
                   <select
                     name="assignedTo"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
                     <option value="Both">Both</option>
                     <option value="Patryk">Patryk</option>
@@ -341,10 +343,10 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
                   </select>
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">Priority</label>
+                  <label className="block text-stone-700 font-semibold mb-1">Priority</label>
                   <select
                     name="priority"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
                     <option value="medium">Medium</option>
                     <option value="high">High</option>
@@ -354,27 +356,27 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">Notes / Item Details</label>
+                <label className="block text-stone-700 font-semibold mb-1">Notes / Item Details</label>
                 <textarea
                   name="notes"
                   rows={2}
                   placeholder="Specific items inside box, fragility instructions..."
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white text-xs"
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+              <div className="flex justify-end gap-2 pt-3 border-t border-stone-200">
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs"
+                  className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs cursor-pointer"
+                  className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
                 >
                   Save Cargo Box
                 </button>
