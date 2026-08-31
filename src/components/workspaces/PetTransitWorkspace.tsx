@@ -1,8 +1,13 @@
 "use client";
 
-import React, { useTransition } from "react";
+import React, { useState, useTransition } from "react";
 import { PetTransitStep } from "@/db/schema";
-import { togglePetStepStatusAction } from "@/app/actions";
+import {
+  togglePetStepStatusAction,
+  updatePetTransitStepAction,
+  addPetTransitStepAction,
+  deletePetTransitStepAction,
+} from "@/app/actions";
 import {
   CheckCircle2,
   Circle,
@@ -13,6 +18,9 @@ import {
   Train,
   FileCheck,
   HeartHandshake,
+  Pencil,
+  Trash2,
+  Plus,
 } from "lucide-react";
 
 interface PetTransitWorkspaceProps {
@@ -22,15 +30,27 @@ interface PetTransitWorkspaceProps {
 
 export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWorkspaceProps) {
   const [isPending, startTransition] = useTransition();
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingStep, setEditingStep] = useState<PetTransitStep | null>(null);
 
-  const handleToggle = (step: PetTransitStep) => {
+  const handleToggle = (step: PetTransitStep, e: React.MouseEvent) => {
+    e.stopPropagation();
     startTransition(async () => {
       await togglePetStepStatusAction(step.id, step.status || "pending");
     });
   };
 
+  const handleDeleteStep = (id: number, title: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (confirm(`Are you sure you want to delete step "${title}"?`)) {
+      startTransition(async () => {
+        await deletePetTransitStepAction(id);
+      });
+    }
+  };
+
   const completedCount = petSteps.filter((s) => s.status === "completed").length;
-  const progressPercent = Math.round((completedCount / petSteps.length) * 100);
+  const progressPercent = petSteps.length > 0 ? Math.round((completedCount / petSteps.length) * 100) : 0;
 
   return (
     <div className="space-y-6">
@@ -49,11 +69,20 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
           </p>
         </div>
 
-        <div className="bg-stone-50 border border-stone-200 rounded-2xl px-4 py-2.5 text-right shadow-2xs">
-          <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono">Compliance Readiness</div>
-          <div className="text-base font-serif font-bold text-pink-700">
-            {completedCount} / {petSteps.length} Steps ({progressPercent}%)
+        <div className="flex items-center gap-3">
+          <div className="bg-stone-50 border border-stone-200 rounded-2xl px-4 py-2 text-right shadow-2xs">
+            <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono">Compliance Readiness</div>
+            <div className="text-base font-serif font-bold text-pink-700">
+              {completedCount} / {petSteps.length} Steps ({progressPercent}%)
+            </div>
           </div>
+
+          <button
+            onClick={() => setIsAddModalOpen(true)}
+            className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+          >
+            <Plus className="w-4 h-4" /> Add Step
+          </button>
         </div>
       </div>
 
@@ -74,9 +103,14 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
 
       {/* Interactive Compliance Steps Checklist */}
       <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
-        <h3 className="text-sm font-serif font-bold text-stone-900 mb-4 flex items-center gap-2">
-          <FileCheck className="w-4 h-4 text-terracotta-600" /> Veterinary & Travel Action Checklist
-        </h3>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
+            <FileCheck className="w-4 h-4 text-terracotta-600" /> Veterinary & Travel Action Checklist
+          </h3>
+          <span className="text-xs text-stone-500 font-mono">
+            {completedCount} of {petSteps.length} complete
+          </span>
+        </div>
 
         <div className="space-y-3">
           {petSteps.map((step) => {
@@ -86,8 +120,7 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
             return (
               <div
                 key={step.id}
-                onClick={() => handleToggle(step)}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-start justify-between gap-3 ${
+                className={`p-4 rounded-2xl border transition-all flex items-start justify-between gap-3 ${
                   isDone
                     ? "bg-sage-50/60 border-sage-200 text-stone-700"
                     : isInProgress
@@ -97,8 +130,10 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
               >
                 <div className="flex items-start gap-3">
                   <button
+                    onClick={(e) => handleToggle(step, e)}
                     disabled={isPending}
                     className="mt-0.5 text-stone-400 hover:text-sage-600 transition-colors cursor-pointer"
+                    title={isDone ? "Mark as pending" : "Mark as completed"}
                   >
                     {isDone ? (
                       <CheckCircle2 className="w-5 h-5 text-sage-600" />
@@ -119,9 +154,19 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
                           Target: {step.targetDate}
                         </span>
                       )}
+                      {step.assignedTo && (
+                        <span className="text-[10px] font-mono text-pink-700 bg-pink-50 border border-pink-200 px-2 py-0.5 rounded-full">
+                          👤 {step.assignedTo}
+                        </span>
+                      )}
                     </div>
                     {step.description && (
                       <p className="text-xs text-stone-600 leading-relaxed">{step.description}</p>
+                    )}
+                    {step.notes && (
+                      <p className="text-[11px] text-stone-500 bg-stone-100/80 border border-stone-200/60 px-2.5 py-1 rounded-xl">
+                        📝 {step.notes}
+                      </p>
                     )}
                     {step.complianceRule && (
                       <p className="text-[11px] text-pink-800 font-medium bg-pink-50 border border-pink-200 px-2.5 py-0.5 rounded-full inline-block">
@@ -131,17 +176,34 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
                   </div>
                 </div>
 
-                <span
-                  className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase whitespace-nowrap font-mono ${
-                    isDone
-                      ? "bg-sage-100 text-sage-800 border border-sage-200"
-                      : isInProgress
-                      ? "bg-amber-100 text-amber-900 border border-amber-200"
-                      : "bg-stone-100 text-stone-600 border border-stone-200"
-                  }`}
-                >
-                  {isDone ? "Done" : isInProgress ? "In Progress" : "Pending"}
-                </span>
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  <span
+                    className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase whitespace-nowrap font-mono ${
+                      isDone
+                        ? "bg-sage-100 text-sage-800 border border-sage-200"
+                        : isInProgress
+                        ? "bg-amber-100 text-amber-900 border border-amber-200"
+                        : "bg-stone-100 text-stone-600 border border-stone-200"
+                    }`}
+                  >
+                    {isDone ? "Done" : isInProgress ? "In Progress" : "Pending"}
+                  </span>
+                  <button
+                    onClick={() => setEditingStep(step)}
+                    className="text-stone-400 hover:text-stone-800 p-1.5 rounded-lg hover:bg-stone-200/60 transition-colors cursor-pointer"
+                    title="Edit step"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={(e) => handleDeleteStep(step.id, step.title, e)}
+                    disabled={isPending}
+                    className="text-stone-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+                    title="Delete step"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             );
           })}
@@ -195,6 +257,268 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
           </div>
         </div>
       </div>
+
+      {/* Add Step Modal */}
+      {isAddModalOpen && (
+        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
+            <div className="flex justify-between items-center border-b border-stone-200 pb-3">
+              <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
+                🐾 Add Pet Veterinary / Transit Step
+              </h3>
+              <button
+                onClick={() => setIsAddModalOpen(false)}
+                className="text-stone-400 hover:text-stone-800 text-xs cursor-pointer p-1 rounded-full hover:bg-stone-100"
+              >
+                ✕ Close
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const fd = new FormData(e.currentTarget);
+                startTransition(async () => {
+                  await addPetTransitStepAction({
+                    title: fd.get("title") as string,
+                    targetDate: fd.get("targetDate") as string,
+                    assignedTo: fd.get("assignedTo") as string,
+                    status: fd.get("status") as string,
+                    description: fd.get("description") as string,
+                    complianceRule: fd.get("complianceRule") as string,
+                    notes: fd.get("notes") as string,
+                  });
+                  setIsAddModalOpen(false);
+                });
+              }}
+              className="space-y-3 text-xs"
+            >
+              <div>
+                <label className="block text-stone-700 font-semibold mb-1">Step Title *</label>
+                <input
+                  name="title"
+                  required
+                  placeholder="e.g. Rabies Booster & Titre Test"
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-stone-700 font-semibold mb-1">Target Date</label>
+                  <input
+                    name="targetDate"
+                    type="date"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-stone-700 font-semibold mb-1">Assigned Partner</label>
+                  <select
+                    name="assignedTo"
+                    defaultValue="Marlena"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  >
+                    <option value="Marlena">Marlena</option>
+                    <option value="Patryk">Patryk</option>
+                    <option value="Both">Both</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-stone-700 font-semibold mb-1">Status</label>
+                <select
+                  name="status"
+                  defaultValue="pending"
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                >
+                  <option value="pending">Pending</option>
+                  <option value="in_progress">In Progress</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-stone-700 font-semibold mb-1">Description</label>
+                <input
+                  name="description"
+                  placeholder="e.g. Schedule appointment with certified vet..."
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                />
+              </div>
+
+              <div>
+                <label className="block text-stone-700 font-semibold mb-1">Compliance Rule / Reference</label>
+                <input
+                  name="complianceRule"
+                  placeholder="e.g. EU 576/2013 Art. 6 (21-day waiting)"
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                />
+              </div>
+
+              <div>
+                <label className="block text-stone-700 font-semibold mb-1">Notes / Microchip / Vaccine Batch</label>
+                <textarea
+                  name="notes"
+                  rows={2}
+                  placeholder="e.g. Microchip ID: 616093900012345, Vaccine: Nobivac Rabies..."
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-stone-200">
+                <button
+                  type="button"
+                  onClick={() => setIsAddModalOpen(false)}
+                  className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isPending}
+                  className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
+                >
+                  Save Step
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Step Modal */}
+      {editingStep && (
+        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
+            <div className="flex justify-between items-center border-b border-stone-200 pb-3">
+              <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
+                <Pencil className="w-4 h-4 text-terracotta-600" /> Edit Pet Step ({editingStep.title})
+              </h3>
+              <button
+                onClick={() => setEditingStep(null)}
+                className="text-stone-400 hover:text-stone-800 text-xs cursor-pointer p-1 rounded-full hover:bg-stone-100"
+              >
+                ✕ Close
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const fd = new FormData(e.currentTarget);
+                startTransition(async () => {
+                  await updatePetTransitStepAction(editingStep.id, {
+                    title: fd.get("title") as string,
+                    targetDate: fd.get("targetDate") as string,
+                    assignedTo: fd.get("assignedTo") as string,
+                    status: fd.get("status") as string,
+                    description: fd.get("description") as string,
+                    complianceRule: fd.get("complianceRule") as string,
+                    notes: fd.get("notes") as string,
+                  });
+                  setEditingStep(null);
+                });
+              }}
+              className="space-y-3 text-xs"
+            >
+              <div>
+                <label className="block text-stone-700 font-semibold mb-1">Step Title *</label>
+                <input
+                  name="title"
+                  required
+                  defaultValue={editingStep.title}
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-stone-700 font-semibold mb-1">Target Date</label>
+                  <input
+                    name="targetDate"
+                    type="date"
+                    defaultValue={editingStep.targetDate || ""}
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-stone-700 font-semibold mb-1">Assigned Partner</label>
+                  <select
+                    name="assignedTo"
+                    defaultValue={editingStep.assignedTo || "Marlena"}
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  >
+                    <option value="Marlena">Marlena</option>
+                    <option value="Patryk">Patryk</option>
+                    <option value="Both">Both</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-stone-700 font-semibold mb-1">Status</label>
+                <select
+                  name="status"
+                  defaultValue={editingStep.status || "pending"}
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                >
+                  <option value="pending">Pending</option>
+                  <option value="in_progress">In Progress</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-stone-700 font-semibold mb-1">Description</label>
+                <input
+                  name="description"
+                  defaultValue={editingStep.description || ""}
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                />
+              </div>
+
+              <div>
+                <label className="block text-stone-700 font-semibold mb-1">Compliance Rule / Reference</label>
+                <input
+                  name="complianceRule"
+                  defaultValue={editingStep.complianceRule || ""}
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                />
+              </div>
+
+              <div>
+                <label className="block text-stone-700 font-semibold mb-1">Notes / Microchip / Vaccine Batch</label>
+                <textarea
+                  name="notes"
+                  rows={2}
+                  defaultValue={editingStep.notes || ""}
+                  placeholder="e.g. Microchip ID: 616093900012345, Vaccine: Nobivac Rabies..."
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-stone-200">
+                <button
+                  type="button"
+                  onClick={() => setEditingStep(null)}
+                  className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isPending}
+                  className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -13,6 +13,12 @@ import {
 } from "@/db/schema";
 import { eq, inArray } from "drizzle-orm";
 
+function pruneUndefined<T extends Record<string, any>>(obj: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(obj).filter(([_, v]) => v !== undefined)
+  ) as Partial<T>;
+}
+
 export async function toggleMilestoneStatusAction(id: number, currentStatus: string) {
   const newStatus = currentStatus === "completed" ? "pending" : "completed";
   const completedDate = newStatus === "completed" ? new Date().toISOString().split("T")[0] : null;
@@ -118,6 +124,43 @@ export async function updateCargoBoxStatusAction(id: number, newStatus: string) 
   await db
     .update(cargoBoxes)
     .set({ status: newStatus })
+    .where(eq(cargoBoxes.id, id));
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function updateCargoBoxAction(
+  id: number,
+  formData: {
+    boxNumber?: string;
+    channel?: string;
+    title?: string;
+    trackingCode?: string;
+    trackingUrl?: string;
+    carrierName?: string;
+    weightKg?: number;
+    volumeM3?: number;
+    destinationRoom?: string;
+    assignedTo?: string;
+    priority?: string;
+    status?: string;
+    estimatedValueEur?: number;
+    notes?: string;
+  }
+) {
+  await db
+    .update(cargoBoxes)
+    .set(pruneUndefined(formData))
+    .where(eq(cargoBoxes.id, id));
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function deleteCargoBoxAction(id: number) {
+  await db
+    .delete(cargoBoxes)
     .where(eq(cargoBoxes.id, id));
 
   revalidatePath("/");
@@ -298,6 +341,70 @@ export async function togglePetStepStatusAction(id: number, currentStatus: strin
   return { success: true };
 }
 
+export async function updatePetTransitStepAction(
+  id: number,
+  formData: {
+    title?: string;
+    description?: string;
+    targetDate?: string;
+    completedDate?: string | null;
+    status?: string;
+    assignedTo?: string;
+    complianceRule?: string;
+    notes?: string;
+    sortOrder?: number;
+  }
+) {
+  const updateData = pruneUndefined(formData);
+  if (formData.status !== undefined && formData.completedDate === undefined) {
+    updateData.completedDate =
+      formData.status === "completed" ? new Date().toISOString().split("T")[0] : null;
+  }
+
+  await db
+    .update(petTransitSteps)
+    .set(updateData)
+    .where(eq(petTransitSteps.id, id));
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function addPetTransitStepAction(formData: {
+  title: string;
+  stepCode?: string;
+  description?: string;
+  targetDate?: string;
+  status?: string;
+  assignedTo?: string;
+  complianceRule?: string;
+  notes?: string;
+}) {
+  const code = formData.stepCode || `PET_STEP_${Date.now()}`;
+  await db.insert(petTransitSteps).values({
+    stepCode: code,
+    title: formData.title,
+    description: formData.description || null,
+    targetDate: formData.targetDate || null,
+    status: formData.status || "pending",
+    assignedTo: formData.assignedTo || "Marlena",
+    complianceRule: formData.complianceRule || null,
+    notes: formData.notes || null,
+  });
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function deletePetTransitStepAction(id: number) {
+  await db
+    .delete(petTransitSteps)
+    .where(eq(petTransitSteps.id, id));
+
+  revalidatePath("/");
+  return { success: true };
+}
+
 export async function addRelocationExpenseAction(formData: {
   category: string;
   name: string;
@@ -314,6 +421,37 @@ export async function addRelocationExpenseAction(formData: {
     payer: formData.payer || "Both",
     notes: formData.notes || null,
   });
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function updateRelocationExpenseAction(
+  id: number,
+  formData: {
+    category?: string;
+    name?: string;
+    amountEur?: number;
+    paymentStatus?: string;
+    payer?: string;
+    dueDate?: string;
+    paidDate?: string;
+    notes?: string;
+  }
+) {
+  await db
+    .update(relocationExpenses)
+    .set(pruneUndefined(formData))
+    .where(eq(relocationExpenses.id, id));
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function deleteRelocationExpenseAction(id: number) {
+  await db
+    .delete(relocationExpenses)
+    .where(eq(relocationExpenses.id, id));
 
   revalidatePath("/");
   return { success: true };
@@ -339,6 +477,28 @@ export async function addWarsawInventoryItemAction(formData: {
     isEssential: formData.isEssential ?? true,
     notes: formData.notes || null,
   });
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function updateWarsawInventoryItemAction(
+  id: number,
+  formData: {
+    itemName?: string;
+    room?: string;
+    category?: string;
+    quantity?: number;
+    condition?: string;
+    estimatedValuePln?: number;
+    isEssential?: boolean;
+    notes?: string;
+  }
+) {
+  await db
+    .update(warsawApartmentItems)
+    .set(pruneUndefined(formData))
+    .where(eq(warsawApartmentItems.id, id));
 
   revalidatePath("/");
   return { success: true };

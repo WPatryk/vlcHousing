@@ -2,7 +2,12 @@
 
 import React, { useState, useTransition } from "react";
 import { CargoBox } from "@/db/schema";
-import { addCargoBoxAction, updateCargoBoxStatusAction } from "@/app/actions";
+import {
+  addCargoBoxAction,
+  updateCargoBoxAction,
+  updateCargoBoxStatusAction,
+  deleteCargoBoxAction,
+} from "@/app/actions";
 import {
   Package,
   Plus,
@@ -14,6 +19,8 @@ import {
   ShieldAlert,
   CheckCircle2,
   Box,
+  Pencil,
+  Trash2,
 } from "lucide-react";
 
 interface CargoWorkspaceProps {
@@ -24,6 +31,7 @@ interface CargoWorkspaceProps {
 export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspaceProps) {
   const [isPending, startTransition] = useTransition();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingBox, setEditingBox] = useState<CargoBox | null>(null);
 
   // Filter boxes
   const filteredBoxes = cargoBoxes.filter((b) => {
@@ -45,6 +53,14 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
     startTransition(async () => {
       await updateCargoBoxStatusAction(id, newStatus);
     });
+  };
+
+  const handleDeleteBox = (id: number, title: string) => {
+    if (confirm(`Are you sure you want to delete "${title}"?`)) {
+      startTransition(async () => {
+        await deleteCargoBoxAction(id);
+      });
+    }
   };
 
   const getPartnerBadge = (assignedTo: string | null) => {
@@ -73,13 +89,35 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
   const renderCard = (box: CargoBox) => (
     <div
       key={box.id}
-      className="bg-stone-50/90 border border-stone-200 rounded-2xl p-3.5 text-xs space-y-2.5 shadow-2xs hover:border-amber-300 transition-all"
+      className="bg-stone-50/90 border border-stone-200 rounded-2xl p-3.5 text-xs space-y-2.5 shadow-2xs hover:border-amber-300 transition-all group"
     >
-      <div className="flex justify-between items-start">
+      <div className="flex justify-between items-start gap-2">
         <strong className="text-stone-900 font-bold leading-tight">{box.title}</strong>
-        <span className="text-[10px] font-mono font-bold text-stone-600 bg-white border border-stone-200 px-2 py-0.5 rounded-full shadow-2xs">
-          {box.boxNumber}
-        </span>
+        <div className="flex items-center gap-1 flex-shrink-0">
+          <span className="text-[10px] font-mono font-bold text-stone-600 bg-white border border-stone-200 px-2 py-0.5 rounded-full shadow-2xs">
+            {box.boxNumber}
+          </span>
+          <button
+            onClick={() => setEditingBox(box)}
+            className="text-stone-400 hover:text-stone-700 p-1 rounded-lg hover:bg-stone-200/60 transition-colors cursor-pointer"
+            title="Edit box"
+          >
+            <Pencil className="w-3 h-3" />
+          </button>
+          <button
+            onClick={() => handleDeleteBox(box.id, box.title)}
+            disabled={isPending}
+            className="text-stone-400 hover:text-rose-600 p-1 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+            title="Delete box"
+          >
+            <Trash2 className="w-3 h-3" />
+          </button>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between text-[11px] text-stone-500 font-mono">
+        <span>Weight: <strong className="text-stone-700">{box.weightKg || 0} kg</strong></span>
+        {box.destinationRoom && <span className="text-[10px] bg-stone-100 px-1.5 py-0.5 rounded text-stone-600">{box.destinationRoom}</span>}
       </div>
 
       {box.trackingCode && (
@@ -379,6 +417,173 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
                   className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
                 >
                   Save Cargo Box
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Cargo Modal */}
+      {editingBox && (
+        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
+            <div className="flex justify-between items-center border-b border-stone-200 pb-3">
+              <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
+                <Pencil className="w-4 h-4 text-terracotta-600" /> Edit Cargo Box ({editingBox.boxNumber})
+              </h3>
+              <button
+                onClick={() => setEditingBox(null)}
+                className="text-stone-400 hover:text-stone-800 text-xs cursor-pointer p-1 rounded-full hover:bg-stone-100"
+              >
+                ✕ Close
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const fd = new FormData(e.currentTarget);
+                startTransition(async () => {
+                  await updateCargoBoxAction(editingBox.id, {
+                    boxNumber: fd.get("boxNumber") as string,
+                    channel: fd.get("channel") as string,
+                    title: fd.get("title") as string,
+                    carrierName: fd.get("carrierName") as string,
+                    trackingCode: fd.get("trackingCode") as string,
+                    trackingUrl: fd.get("trackingUrl") as string,
+                    weightKg: Number(fd.get("weightKg") || 0),
+                    destinationRoom: fd.get("destinationRoom") as string,
+                    assignedTo: fd.get("assignedTo") as string,
+                    priority: fd.get("priority") as string,
+                    status: fd.get("status") as string,
+                    notes: fd.get("notes") as string,
+                  });
+                  setEditingBox(null);
+                });
+              }}
+              className="space-y-3 text-xs"
+            >
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-stone-700 font-semibold mb-1">Box / Item ID *</label>
+                  <input
+                    name="boxNumber"
+                    required
+                    defaultValue={editingBox.boxNumber}
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-stone-700 font-semibold mb-1">Packing Channel *</label>
+                  <select
+                    name="channel"
+                    defaultValue={editingBox.channel}
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  >
+                    <option value="Car Trunk">🚗 Car Trunk</option>
+                    <option value="Courier Freight">🚚 Courier Freight (DPD)</option>
+                    <option value="Sell WAW">🏷️ Sell / Donate in WAW</option>
+                    <option value="Buy VLC">🛒 Buy in Valencia (IKEA)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-stone-700 font-semibold mb-1">Item Title / Description *</label>
+                <input
+                  name="title"
+                  required
+                  defaultValue={editingBox.title}
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-stone-700 font-semibold mb-1">Tracking Code</label>
+                  <input
+                    name="trackingCode"
+                    defaultValue={editingBox.trackingCode || ""}
+                    placeholder="e.g. DPD #0192837205"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-stone-700 font-semibold mb-1">Carrier Name</label>
+                  <input
+                    name="carrierName"
+                    defaultValue={editingBox.carrierName || "DPD"}
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-stone-700 font-semibold mb-1">Weight (kg)</label>
+                  <input
+                    name="weightKg"
+                    type="number"
+                    defaultValue={editingBox.weightKg || 0}
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="block text-stone-700 font-semibold mb-1">Assigned Partner</label>
+                  <select
+                    name="assignedTo"
+                    defaultValue={editingBox.assignedTo || "Both"}
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  >
+                    <option value="Both">Both</option>
+                    <option value="Patryk">Patryk</option>
+                    <option value="Marlena">Marlena</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-stone-700 font-semibold mb-1">Status</label>
+                  <select
+                    name="status"
+                    defaultValue={editingBox.status || "planning"}
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  >
+                    <option value="planning">Planning</option>
+                    <option value="packing">Packing</option>
+                    <option value="packed">Packed</option>
+                    <option value="in_transit">In Transit</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="listed">Listed</option>
+                    <option value="sold">Sold</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-stone-700 font-semibold mb-1">Notes / Item Details</label>
+                <textarea
+                  name="notes"
+                  rows={2}
+                  defaultValue={editingBox.notes || ""}
+                  placeholder="Specific items inside box, fragility instructions..."
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-stone-200">
+                <button
+                  type="button"
+                  onClick={() => setEditingBox(null)}
+                  className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isPending}
+                  className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
+                >
+                  Save Changes
                 </button>
               </div>
             </form>

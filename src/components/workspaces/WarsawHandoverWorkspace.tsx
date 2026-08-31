@@ -15,6 +15,7 @@ import {
 } from "@/lib/calculators/warsaw_inventory";
 import {
   addWarsawInventoryItemAction,
+  updateWarsawInventoryItemAction,
   updateWarsawItemConditionAction,
   deleteWarsawInventoryItemAction,
   deleteWarsawInventoryItemsBulkAction,
@@ -42,11 +43,22 @@ import {
   DollarSign,
   Boxes,
   CheckSquare,
+  Pencil,
 } from "lucide-react";
 
 interface WarsawHandoverWorkspaceProps {
   warsawItems: WarsawApartmentItem[];
   selectedPartner: string;
+}
+
+function matchesSearch(item: WarsawApartmentItem, query: string): boolean {
+  if (!query.trim()) return true;
+  const q = query.toLowerCase();
+  return (
+    item.itemName.toLowerCase().includes(q) ||
+    (item.notes || "").toLowerCase().includes(q) ||
+    (item.category || "").toLowerCase().includes(q)
+  );
 }
 
 export function WarsawHandoverWorkspace({
@@ -55,6 +67,7 @@ export function WarsawHandoverWorkspace({
 }: WarsawHandoverWorkspaceProps) {
   const [isPending, startTransition] = useTransition();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<WarsawApartmentItem | null>(null);
   const [isProtocolModalOpen, setIsProtocolModalOpen] = useState(false);
   const [copiedProtocol, setCopiedProtocol] = useState(false);
 
@@ -99,14 +112,7 @@ export function WarsawHandoverWorkspace({
   const filteredItems = warsawItems.filter((item) => {
     if (roomFilter !== "all" && item.room !== roomFilter) return false;
     if (conditionFilter !== "all" && item.condition !== conditionFilter) return false;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const matchName = item.itemName.toLowerCase().includes(q);
-      const matchNotes = (item.notes || "").toLowerCase().includes(q);
-      const matchCategory = (item.category || "").toLowerCase().includes(q);
-      if (!matchName && !matchNotes && !matchCategory) return false;
-    }
-    return true;
+    return matchesSearch(item, searchQuery);
   });
 
   const handleToggleSelect = (id: number) => {
@@ -529,14 +535,23 @@ export function WarsawHandoverWorkspace({
                         {item.notes || "—"}
                       </td>
                       <td className="py-3 px-3 whitespace-nowrap text-right">
-                        <button
-                          onClick={() => handleDeleteItem(item.id, item.itemName)}
-                          disabled={isPending}
-                          className="text-stone-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
-                          title="Delete item"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="flex items-center justify-end gap-1">
+                          <button
+                            onClick={() => setEditingItem(item)}
+                            className="text-stone-400 hover:text-stone-800 p-1.5 rounded-lg hover:bg-stone-100 transition-colors cursor-pointer"
+                            title="Edit item"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteItem(item.id, item.itemName)}
+                            disabled={isPending}
+                            className="text-stone-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
+                            title="Delete item"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -693,6 +708,160 @@ export function WarsawHandoverWorkspace({
                   className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
                 >
                   Save Handover Item
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Item Modal */}
+      {editingItem && (
+        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
+            <div className="flex justify-between items-center border-b border-stone-200 pb-3">
+              <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
+                <Pencil className="w-4 h-4 text-terracotta-600" /> Edit Warsaw Apartment Item
+              </h3>
+              <button
+                onClick={() => setEditingItem(null)}
+                className="text-stone-400 hover:text-stone-800 text-xs cursor-pointer p-1 rounded-full hover:bg-stone-100"
+              >
+                ✕ Close
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const fd = new FormData(e.currentTarget);
+                startTransition(async () => {
+                  await updateWarsawInventoryItemAction(editingItem.id, {
+                    itemName: fd.get("itemName") as string,
+                    room: fd.get("room") as string,
+                    category: fd.get("category") as string,
+                    quantity: Number(fd.get("quantity") || 1),
+                    condition: fd.get("condition") as string,
+                    estimatedValuePln: Number(fd.get("estimatedValuePln") || 0),
+                    isEssential: fd.get("isEssential") === "on",
+                    notes: fd.get("notes") as string,
+                  });
+                  setEditingItem(null);
+                });
+              }}
+              className="space-y-3 text-xs"
+            >
+              <div>
+                <label className="block text-stone-700 font-semibold mb-1">
+                  Item / Fixture Name *
+                </label>
+                <input
+                  name="itemName"
+                  required
+                  defaultValue={editingItem.itemName}
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-stone-700 font-semibold mb-1">Room *</label>
+                  <select
+                    name="room"
+                    required
+                    defaultValue={editingItem.room}
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  >
+                    {WARSAW_ROOMS.map((r) => (
+                      <option key={r} value={r}>
+                        {r}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-stone-700 font-semibold mb-1">Category</label>
+                  <select
+                    name="category"
+                    defaultValue={editingItem.category || "Furniture"}
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  >
+                    {WARSAW_ITEM_CATEGORIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-stone-700 font-semibold mb-1">Quantity</label>
+                  <input
+                    name="quantity"
+                    type="number"
+                    min={1}
+                    defaultValue={editingItem.quantity || 1}
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-stone-700 font-semibold mb-1">Condition</label>
+                  <select
+                    name="condition"
+                    defaultValue={editingItem.condition || "good"}
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  >
+                    <option value="brand_new">Brand New</option>
+                    <option value="good">Good</option>
+                    <option value="fair">Fair</option>
+                    <option value="needs_repair">Needs Repair</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="flex items-center gap-2 text-stone-700 pt-1 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="isEssential"
+                    defaultChecked={editingItem.isEssential ?? true}
+                    className="rounded border-stone-300 accent-terracotta-600"
+                  />
+                  <span>Essential Item for Handover Protocol (*Element kluczowy protokołu*)</span>
+                </label>
+              </div>
+
+              <div>
+                <label className="block text-stone-700 font-semibold mb-1">
+                  Serial Numbers / Technical Notes
+                </label>
+                <textarea
+                  name="notes"
+                  rows={2}
+                  defaultValue={editingItem.notes || ""}
+                  placeholder="e.g. SN: BOSCH-2023-8812, warranty card in kitchen drawer..."
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-stone-200">
+                <button
+                  type="button"
+                  onClick={() => setEditingItem(null)}
+                  className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isPending}
+                  className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
+                >
+                  Save Changes
                 </button>
               </div>
             </form>

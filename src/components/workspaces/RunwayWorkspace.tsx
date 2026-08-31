@@ -2,7 +2,11 @@
 
 import React, { useState, useTransition } from "react";
 import { RelocationExpense } from "@/db/schema";
-import { addRelocationExpenseAction } from "@/app/actions";
+import {
+  addRelocationExpenseAction,
+  updateRelocationExpenseAction,
+  deleteRelocationExpenseAction,
+} from "@/app/actions";
 import {
   convertPlnToEur,
   convertEurToPln,
@@ -31,6 +35,8 @@ import {
   Building,
   Building2,
   Sparkles,
+  Pencil,
+  Trash2,
 } from "lucide-react";
 
 interface RunwayWorkspaceProps {
@@ -41,6 +47,7 @@ interface RunwayWorkspaceProps {
 export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspaceProps) {
   const [isPending, startTransition] = useTransition();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingExpense, setEditingExpense] = useState<RelocationExpense | null>(null);
 
   // Dual Currency Simulator State
   const [exchangeRate, setExchangeRate] = useState<number>(DEFAULT_EUR_PLN_RATE);
@@ -146,6 +153,20 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
     exchangeRate,
     ryczaltTaxRate: ryczaltRate,
   });
+
+  const handleDeleteExpense = (id: number, name: string) => {
+    if (confirm(`Are you sure you want to delete "${name}"?`)) {
+      startTransition(async () => {
+        await deleteRelocationExpenseAction(id);
+      });
+    }
+  };
+
+  const handleStatusChange = (id: number, newStatus: string) => {
+    startTransition(async () => {
+      await updateRelocationExpenseAction(id, { paymentStatus: newStatus });
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -427,6 +448,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                 {showPlnValues && <th className="py-2.5 px-3">Amount (PLN)</th>}
                 <th className="py-2.5 px-3">Payer</th>
                 <th className="py-2.5 px-3">Payment Status</th>
+                <th className="py-2.5 px-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
@@ -453,18 +475,41 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                     {getPartnerBadge(exp.payer)}
                   </td>
                   <td className="py-3 px-3 whitespace-nowrap">
-                    <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase font-mono ${
+                    <select
+                      value={exp.paymentStatus || "estimated"}
+                      onChange={(e) => handleStatusChange(exp.id, e.target.value)}
+                      disabled={isPending}
+                      className={`text-[11px] font-bold rounded-full px-2.5 py-0.5 border cursor-pointer font-mono ${
                         exp.paymentStatus === "paid"
-                          ? "bg-sage-100 text-sage-800 border border-sage-200"
+                          ? "bg-sage-100 text-sage-800 border-sage-200"
                           : exp.paymentStatus === "booked"
-                          ? "bg-sky-100 text-sky-800 border border-sky-200"
-                          : "bg-stone-100 text-stone-600 border border-stone-200"
+                          ? "bg-sky-100 text-sky-800 border-sky-200"
+                          : "bg-stone-100 text-stone-600 border-stone-200"
                       }`}
                     >
-                      {exp.paymentStatus === "paid" ? <CheckCircle2 className="w-3.5 h-3.5 text-sage-600" /> : <Clock className="w-3.5 h-3.5" />}
-                      {exp.paymentStatus}
-                    </span>
+                      <option value="estimated">Estimated</option>
+                      <option value="booked">Booked</option>
+                      <option value="paid">Paid</option>
+                    </select>
+                  </td>
+                  <td className="py-3 px-3 whitespace-nowrap text-right">
+                    <div className="flex items-center justify-end gap-1">
+                      <button
+                        onClick={() => setEditingExpense(exp)}
+                        className="text-stone-400 hover:text-stone-800 p-1.5 rounded-lg hover:bg-stone-100 transition-colors cursor-pointer"
+                        title="Edit expense"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteExpense(exp.id, exp.name)}
+                        disabled={isPending}
+                        className="text-stone-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+                        title="Delete expense"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -497,7 +542,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                   await addRelocationExpenseAction({
                     name: fd.get("name") as string,
                     category: fd.get("category") as string,
-                    amountEur: Number(fd.get("amountEur")),
+                    amountEur: Number(fd.get("amountEur") || 0),
                     paymentStatus: fd.get("paymentStatus") as string,
                     payer: fd.get("payer") as string,
                     notes: fd.get("notes") as string,
@@ -596,6 +641,140 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                   className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
                 >
                   Save Expense
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Expense Modal */}
+      {editingExpense && (
+        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
+            <div className="flex justify-between items-center border-b border-stone-200 pb-3">
+              <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
+                <Pencil className="w-4 h-4 text-terracotta-600" /> Edit Expense ({editingExpense.name})
+              </h3>
+              <button
+                onClick={() => setEditingExpense(null)}
+                className="text-stone-400 hover:text-stone-800 text-xs cursor-pointer p-1 rounded-full hover:bg-stone-100"
+              >
+                ✕ Close
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const fd = new FormData(e.currentTarget);
+                startTransition(async () => {
+                  await updateRelocationExpenseAction(editingExpense.id, {
+                    name: fd.get("name") as string,
+                    category: fd.get("category") as string,
+                    amountEur: Number(fd.get("amountEur") || 0),
+                    paymentStatus: fd.get("paymentStatus") as string,
+                    payer: fd.get("payer") as string,
+                    notes: fd.get("notes") as string,
+                  });
+                  setEditingExpense(null);
+                });
+              }}
+              className="space-y-3 text-xs"
+            >
+              <div>
+                <label className="block text-stone-700 font-semibold mb-1">Expense Name *</label>
+                <input
+                  name="name"
+                  required
+                  defaultValue={editingExpense.name}
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-stone-700 font-semibold mb-1">Category *</label>
+                  <select
+                    name="category"
+                    defaultValue={editingExpense.category}
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  >
+                    <option value="rental_deposit">🏠 Rental Move-In Deposit</option>
+                    <option value="freight_courier">🚚 Freight & Logistics</option>
+                    <option value="fuel_tolls">⛽ Fuel & Highway Tolls</option>
+                    <option value="hotels_transit">🏨 Transit Hotels</option>
+                    <option value="pet_transit">🐾 Pet Transit & Vet</option>
+                    <option value="furniture_ikea">🛒 IKEA Living Starter</option>
+                    <option value="car_matriculation">🚗 Vehicle Matriculation</option>
+                    <option value="admin_fees">📁 Administrative & Translations</option>
+                    <option value="other">📦 Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-stone-700 font-semibold mb-1">Amount (€) *</label>
+                  <input
+                    name="amountEur"
+                    type="number"
+                    required
+                    defaultValue={editingExpense.amountEur}
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-stone-700 font-semibold mb-1">Payer</label>
+                  <select
+                    name="payer"
+                    defaultValue={editingExpense.payer || "Both"}
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  >
+                    <option value="Both">Both (Joint Account)</option>
+                    <option value="Patryk">Patryk</option>
+                    <option value="Marlena">Marlena</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-stone-700 font-semibold mb-1">Payment Status</label>
+                  <select
+                    name="paymentStatus"
+                    defaultValue={editingExpense.paymentStatus || "estimated"}
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  >
+                    <option value="estimated">Estimated</option>
+                    <option value="booked">Booked</option>
+                    <option value="paid">Paid</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-stone-700 font-semibold mb-1">Notes</label>
+                <textarea
+                  name="notes"
+                  rows={2}
+                  defaultValue={editingExpense.notes || ""}
+                  placeholder="Receipt details, invoice numbers, deadline..."
+                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-stone-200">
+                <button
+                  type="button"
+                  onClick={() => setEditingExpense(null)}
+                  className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isPending}
+                  className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
+                >
+                  Save Changes
                 </button>
               </div>
             </form>
