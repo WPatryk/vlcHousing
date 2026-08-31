@@ -34,8 +34,16 @@ interface MissionControlWorkspaceProps {
   warsawItems?: WarsawApartmentItem[];
   currency?: "EUR" | "PLN";
   selectedPartner: string;
+  activePhaseId?: number;
   onNavigateTab: (tab: string) => void;
 }
+
+const PHASE_CONFIG: Record<number, { name: string; tag: string; time: string }> = {
+  1: { name: "Warsaw Exit", tag: "Phase 1", time: "T-90d" },
+  2: { name: "Cargo & Housing", tag: "Phase 2", time: "T-30d" },
+  3: { name: "Road & Pet Transit", tag: "Phase 3", time: "T-0d" },
+  4: { name: "Valencia Landing", tag: "Phase 4", time: "Day 1-30" },
+};
 
 export function MissionControlWorkspace({
   properties,
@@ -45,18 +53,19 @@ export function MissionControlWorkspace({
   warsawItems = [],
   currency = "EUR",
   selectedPartner,
+  activePhaseId = 2,
   onNavigateTab,
 }: MissionControlWorkspaceProps) {
   const [isPending, startTransition] = useTransition();
 
   const EUR_TO_PLN = 4.3;
 
-  // Key Metric Aggregations
+  // Key Metric Aggregations filtered dynamically by selected Flight Plan Phase
   const pendingTasks = milestones.filter((m) => m.status !== "completed");
-  const phase2Tasks = pendingTasks.filter((m) => m.phaseId === 2);
-  const patrykPhase2 = phase2Tasks.filter((m) => (m.assignedTo || "Both") === "Patryk");
-  const marlenaPhase2 = phase2Tasks.filter((m) => (m.assignedTo || "Both") === "Marlena");
-  const bothPhase2 = phase2Tasks.filter((m) => (m.assignedTo || "Both") === "Both");
+  const activePhaseTasks = pendingTasks.filter((m) => m.phaseId === activePhaseId);
+  const patrykPhaseTasks = activePhaseTasks.filter((m) => (m.assignedTo || "Both") === "Patryk");
+  const marlenaPhaseTasks = activePhaseTasks.filter((m) => (m.assignedTo || "Both") === "Marlena");
+  const bothPhaseTasks = activePhaseTasks.filter((m) => (m.assignedTo || "Both") === "Both");
 
   const rentalListings = properties.filter((p) => p.listingType === "rent");
   const visitedListings = rentalListings.filter((p) => p.status === "visited" || p.status === "preferred").length;
@@ -95,7 +104,7 @@ export function MissionControlWorkspace({
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-terracotta-600" />
             <h2 className="text-sm font-serif font-bold text-stone-900">
-              Morning Sync • Couple&apos;s Active Sprint Matrix
+              Morning Sync • {PHASE_CONFIG[activePhaseId]?.tag || `Phase ${activePhaseId}`}: {PHASE_CONFIG[activePhaseId]?.name || "Sprint Focus"}
             </h2>
           </div>
           <span className="text-xs text-stone-500 font-serif italic">
@@ -116,17 +125,17 @@ export function MissionControlWorkspace({
                 </h3>
               </div>
               <span className="text-[11px] font-mono font-bold bg-sky-100 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-full">
-                {patrykPhase2.length} Action Items
+                {patrykPhaseTasks.length} Action Items
               </span>
             </div>
 
             <div className="space-y-2">
-              {patrykPhase2.length === 0 ? (
+              {patrykPhaseTasks.length === 0 ? (
                 <div className="text-xs text-stone-400 py-3 text-center">
                   All active personal sprint tasks completed! 🎉
                 </div>
               ) : (
-                patrykPhase2.slice(0, 3).map((task) => (
+                patrykPhaseTasks.slice(0, 3).map((task) => (
                   <div
                     key={task.id}
                     className="flex items-start gap-2.5 bg-white p-2.5 rounded-xl border border-sky-200/60 shadow-2xs hover:border-sky-300 transition-colors"
@@ -164,17 +173,17 @@ export function MissionControlWorkspace({
                 </h3>
               </div>
               <span className="text-[11px] font-mono font-bold bg-pink-100 text-pink-800 border border-pink-200 px-2 py-0.5 rounded-full">
-                {marlenaPhase2.length} Action Items
+                {marlenaPhaseTasks.length} Action Items
               </span>
             </div>
 
             <div className="space-y-2">
-              {marlenaPhase2.length === 0 ? (
+              {marlenaPhaseTasks.length === 0 ? (
                 <div className="text-xs text-stone-400 py-3 text-center">
                   All active personal sprint tasks completed! 🎉
                 </div>
               ) : (
-                marlenaPhase2.slice(0, 3).map((task) => (
+                marlenaPhaseTasks.slice(0, 3).map((task) => (
                   <div
                     key={task.id}
                     className="flex items-start gap-2.5 bg-white p-2.5 rounded-xl border border-pink-200/60 shadow-2xs hover:border-pink-300 transition-colors"
@@ -202,7 +211,7 @@ export function MissionControlWorkspace({
         </div>
 
         {/* Shared Joint Sprint Bar */}
-        {bothPhase2.length > 0 && (
+        {bothPhaseTasks.length > 0 && (
           <div className="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4 text-amber-700" />
@@ -210,14 +219,14 @@ export function MissionControlWorkspace({
                 Shared Joint Milestone:
               </span>
               <span className="text-xs text-stone-700 font-medium">
-                {bothPhase2[0].title}
+                {bothPhaseTasks[0].title}
               </span>
             </div>
             <button
               onClick={() => onNavigateTab("timeline")}
               className="text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold font-serif underline cursor-pointer self-end sm:self-auto"
             >
-              View all {bothPhase2.length} joint tasks ➔
+              View all {bothPhaseTasks.length} joint tasks ➔
             </button>
           </div>
         )}
@@ -225,7 +234,7 @@ export function MissionControlWorkspace({
 
       {/* Primary Bento Hero Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Active Phase 2 Sprint */}
+        {/* Card 1: Active Phase Sprint */}
         <div
           onClick={() => onNavigateTab("timeline")}
           className="bg-white border border-stone-200/90 rounded-3xl p-5 cursor-pointer hover:border-amber-400 hover:shadow-md transition-all group flex flex-col justify-between"
@@ -234,18 +243,18 @@ export function MissionControlWorkspace({
             <div className="flex justify-between items-center">
               <span className="text-[11px] font-bold text-terracotta-700 uppercase tracking-wider font-mono flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-terracotta-600 animate-pulse" />
-                Active Focus (T-30)
+                Active Focus ({PHASE_CONFIG[activePhaseId]?.time || "T-30"})
               </span>
               <ArrowUpRight className="w-4 h-4 text-stone-400 group-hover:text-terracotta-700 transition-colors" />
             </div>
             <div className="text-2xl font-bold font-mono text-stone-900 mt-3 mb-1 tracking-tight tabular-nums">
-              {phase2Tasks.length} Priority Tasks
+              {activePhaseTasks.length} Priority Tasks
             </div>
           </div>
           <div className="text-xs text-stone-500 pt-3 border-t border-stone-100 font-medium">
-            <span className="text-sky-700 font-semibold">{patrykPhase2.length} Patryk</span> •{" "}
-            <span className="text-pink-700 font-semibold">{marlenaPhase2.length} Marlena</span> •{" "}
-            <span className="text-amber-800 font-semibold">{bothPhase2.length} Both</span>
+            <span className="text-sky-700 font-semibold">{patrykPhaseTasks.length} Patryk</span> •{" "}
+            <span className="text-pink-700 font-semibold">{marlenaPhaseTasks.length} Marlena</span> •{" "}
+            <span className="text-amber-800 font-semibold">{bothPhaseTasks.length} Both</span>
           </div>
         </div>
 
@@ -318,7 +327,11 @@ export function MissionControlWorkspace({
       <DocumentExpiryTracker />
 
       {/* Top Active Phase Priority Tasks (T-30 Days) */}
-      <PriorityTasksTable milestones={milestones} selectedPartner={selectedPartner} />
+      <PriorityTasksTable
+        milestones={milestones}
+        selectedPartner={selectedPartner}
+        activePhaseId={activePhaseId}
+      />
 
       {/* Quick Visual Workspaces Highlights */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

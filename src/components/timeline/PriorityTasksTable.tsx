@@ -1,21 +1,49 @@
 "use client";
 
-import React, { useTransition } from "react";
+import React, { useState, useTransition } from "react";
 import { Milestone } from "@/db/schema";
-import { toggleMilestoneStatusAction } from "@/app/actions";
-import { CheckCircle2, Circle, Clock, Flame, Sparkles } from "lucide-react";
+import {
+  toggleMilestoneStatusAction,
+  addMilestoneAction,
+  updateMilestoneAction,
+  deleteMilestoneAction,
+} from "@/app/actions";
+import {
+  CheckCircle2,
+  Circle,
+  Clock,
+  Flame,
+  Plus,
+  Pencil,
+  Trash2,
+} from "lucide-react";
+import { AddMilestoneModal, EditMilestoneModal } from "./MilestoneModals";
 
 interface PriorityTasksTableProps {
   milestones: Milestone[];
   selectedPartner: string;
+  activePhaseId?: number;
 }
 
-export function PriorityTasksTable({ milestones, selectedPartner }: PriorityTasksTableProps) {
-  const [isPending, startTransition] = useTransition();
+const PHASE_NAMES: Record<number, string> = {
+  1: "Phase 1: Warsaw Exit (T-90d)",
+  2: "Phase 2: Cargo & Housing (T-30d)",
+  3: "Phase 3: Road & Pet Transit (T-0d)",
+  4: "Phase 4: Valencia Landing (Day 1-30)",
+};
 
-  // Filter priority T-30 tasks and by partner
+export function PriorityTasksTable({
+  milestones,
+  selectedPartner,
+  activePhaseId = 2,
+}: PriorityTasksTableProps) {
+  const [isPending, startTransition] = useTransition();
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<Milestone | null>(null);
+
+  // Filter tasks by active phase and selected partner
   const priorityTasks = milestones.filter((m) => {
-    if (!m.isPriorityT30 && m.phaseId !== 2) return false;
+    if (m.phaseId !== activePhaseId) return false;
 
     if (selectedPartner === "all") return true;
     const assigned = (m.assignedTo || "Both").toLowerCase();
@@ -26,6 +54,46 @@ export function PriorityTasksTable({ milestones, selectedPartner }: PriorityTask
   const handleToggle = (task: Milestone) => {
     startTransition(async () => {
       await toggleMilestoneStatusAction(task.id, task.status || "pending");
+    });
+  };
+
+  const handleAdd = async (data: {
+    title: string;
+    phaseId: number;
+    track: string;
+    targetDate: string;
+    description?: string;
+    priority: string;
+    assignedTo: string;
+    isPriorityT30: boolean;
+  }) => {
+    startTransition(async () => {
+      await addMilestoneAction(data);
+    });
+  };
+
+  const handleUpdate = async (
+    id: number,
+    data: {
+      title?: string;
+      phaseId?: number;
+      track?: string;
+      targetDate?: string;
+      description?: string;
+      priority?: string;
+      assignedTo?: string;
+      status?: string;
+      isPriorityT30?: boolean;
+    }
+  ) => {
+    startTransition(async () => {
+      await updateMilestoneAction(id, data);
+    });
+  };
+
+  const handleDelete = async (id: number) => {
+    startTransition(async () => {
+      await deleteMilestoneAction(id);
     });
   };
 
@@ -106,20 +174,25 @@ export function PriorityTasksTable({ milestones, selectedPartner }: PriorityTask
 
   return (
     <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
-      {/* Table Header */}
+      {/* Table Header with Add Task Action */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200/80">
         <div className="flex items-center gap-2">
           <Flame className="w-5 h-5 text-terracotta-600" />
           <h3 className="text-sm font-serif font-bold text-stone-900">
-            Active Phase Priority Focus (T-30 Days)
+            Active Phase Priority Focus: {PHASE_NAMES[activePhaseId] || `Phase ${activePhaseId}`}
           </h3>
           <span className="text-xs font-mono font-bold bg-amber-100 text-amber-900 border border-amber-200 px-2 py-0.5 rounded-full">
             {priorityTasks.length} Action Items
           </span>
         </div>
-        <span className="text-xs text-stone-500 font-serif italic">
-          High-urgency sprint items for Warsaw exit & Valencia landing
-        </span>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setIsAddModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 transition-colors shadow-2xs cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" /> Add Task
+          </button>
+        </div>
       </div>
 
       {/* Table */}
@@ -132,21 +205,22 @@ export function PriorityTasksTable({ milestones, selectedPartner }: PriorityTask
               <th className="py-2.5 px-3">Domain</th>
               <th className="py-2.5 px-3">Assigned</th>
               <th className="py-2.5 px-3">Deadline</th>
-              <th className="py-2.5 px-3 text-right">Action</th>
+              <th className="py-2.5 px-3">State</th>
+              <th className="py-2.5 px-3 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-100">
             {priorityTasks.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-stone-400">
-                  No active priority tasks found for {selectedPartner === "all" ? "the whole family" : selectedPartner}.
+                <td colSpan={7} className="py-8 text-center text-stone-400">
+                  No active tasks found in this phase for {selectedPartner === "all" ? "the whole family" : selectedPartner}.
                 </td>
               </tr>
             ) : (
               priorityTasks.map((task) => (
                 <tr
                   key={task.id}
-                  className={`hover:bg-amber-50/40 transition-colors ${
+                  className={`hover:bg-amber-50/40 transition-colors group ${
                     task.status === "completed" ? "opacity-60 bg-stone-50/40" : ""
                   }`}
                 >
@@ -177,13 +251,54 @@ export function PriorityTasksTable({ milestones, selectedPartner }: PriorityTask
                   <td className="py-3 px-3 font-mono text-[11px] text-stone-600">
                     {task.targetDate || "Sprint Focus"}
                   </td>
-                  <td className="py-3 px-3 text-right">{getStatusBadge(task.status || "pending")}</td>
+                  <td className="py-3 px-3">{getStatusBadge(task.status || "pending")}</td>
+                  <td className="py-3 px-3 text-right">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        onClick={() => setEditingTask(task)}
+                        className="p-1.5 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-lg transition-colors cursor-pointer"
+                        title="Edit Task"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (window.confirm(`Delete "${task.title}"?`)) {
+                            handleDelete(task.id);
+                          }
+                        }}
+                        className="p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                        title="Delete Task"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))
             )}
           </tbody>
         </table>
       </div>
+
+      {/* Add Task Modal */}
+      <AddMilestoneModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        activePhaseId={activePhaseId}
+        onAdd={handleAdd}
+        isPending={isPending}
+      />
+
+      {/* Edit Task Modal */}
+      <EditMilestoneModal
+        task={editingTask}
+        isOpen={!!editingTask}
+        onClose={() => setEditingTask(null)}
+        onUpdate={handleUpdate}
+        onDelete={handleDelete}
+        isPending={isPending}
+      />
     </div>
   );
 }

@@ -1,8 +1,13 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useState, useTransition, useEffect } from "react";
 import { Milestone } from "@/db/schema";
-import { toggleMilestoneStatusAction } from "@/app/actions";
+import {
+  toggleMilestoneStatusAction,
+  addMilestoneAction,
+  updateMilestoneAction,
+  deleteMilestoneAction,
+} from "@/app/actions";
 import {
   Calendar,
   Download,
@@ -12,17 +17,36 @@ import {
   Filter,
   Flame,
   FileSpreadsheet,
+  Plus,
+  Pencil,
+  Trash2,
 } from "lucide-react";
+import { AddMilestoneModal, EditMilestoneModal } from "../timeline/MilestoneModals";
 
 interface TimelineWorkspaceProps {
   milestones: Milestone[];
   selectedPartner: string;
+  activePhaseId?: number;
 }
 
-export function TimelineWorkspace({ milestones, selectedPartner }: TimelineWorkspaceProps) {
+export function TimelineWorkspace({
+  milestones,
+  selectedPartner,
+  activePhaseId = 2,
+}: TimelineWorkspaceProps) {
   const [isPending, startTransition] = useTransition();
-  const [selectedPhaseFilter, setSelectedPhaseFilter] = useState<number | "all">("all");
+  const [selectedPhaseFilter, setSelectedPhaseFilter] = useState<number | "all">(
+    activePhaseId || "all"
+  );
   const [selectedTrackFilter, setSelectedTrackFilter] = useState<string>("all");
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<Milestone | null>(null);
+
+  useEffect(() => {
+    if (activePhaseId) {
+      setSelectedPhaseFilter(activePhaseId);
+    }
+  }, [activePhaseId]);
 
   const filteredMilestones = milestones.filter((m) => {
     if (selectedPhaseFilter !== "all" && m.phaseId !== selectedPhaseFilter) return false;
@@ -37,6 +61,46 @@ export function TimelineWorkspace({ milestones, selectedPartner }: TimelineWorks
   const handleToggle = (task: Milestone) => {
     startTransition(async () => {
       await toggleMilestoneStatusAction(task.id, task.status || "pending");
+    });
+  };
+
+  const handleAdd = async (data: {
+    title: string;
+    phaseId: number;
+    track: string;
+    targetDate: string;
+    description?: string;
+    priority: string;
+    assignedTo: string;
+    isPriorityT30: boolean;
+  }) => {
+    startTransition(async () => {
+      await addMilestoneAction(data);
+    });
+  };
+
+  const handleUpdate = async (
+    id: number,
+    data: {
+      title?: string;
+      phaseId?: number;
+      track?: string;
+      targetDate?: string;
+      description?: string;
+      priority?: string;
+      assignedTo?: string;
+      status?: string;
+      isPriorityT30?: boolean;
+    }
+  ) => {
+    startTransition(async () => {
+      await updateMilestoneAction(id, data);
+    });
+  };
+
+  const handleDelete = async (id: number) => {
+    startTransition(async () => {
+      await deleteMilestoneAction(id);
     });
   };
 
@@ -104,7 +168,13 @@ export function TimelineWorkspace({ milestones, selectedPartner }: TimelineWorks
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            onClick={() => setIsAddModalOpen(true)}
+            className="bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" /> Add Milestone
+          </button>
           <a
             href={icsUrl}
             download
@@ -153,7 +223,7 @@ export function TimelineWorkspace({ milestones, selectedPartner }: TimelineWorks
         {/* Track Filter */}
         <div className="flex items-center gap-1.5 overflow-x-auto">
           <span className="text-[11px] font-bold text-stone-500 uppercase px-1 font-mono">Track:</span>
-          {["all", "housing", "cargo", "pet_transit", "road_trip", "admin_legal"].map((track) => (
+          {["all", "housing", "cargo", "pet_transit", "road_trip", "admin_legal", "finance"].map((track) => (
             <button
               key={track}
               onClick={() => setSelectedTrackFilter(track)}
@@ -179,64 +249,114 @@ export function TimelineWorkspace({ milestones, selectedPartner }: TimelineWorks
                 <th className="py-2.5 px-3">Target Date</th>
                 <th className="py-2.5 px-3">Assigned To</th>
                 <th className="py-2.5 px-3">Status</th>
+                <th className="py-2.5 px-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
-              {filteredMilestones.map((m) => {
-                const isCompleted = m.status === "completed";
+              {filteredMilestones.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-8 text-center text-stone-400">
+                    No milestone tasks found matching current filters.
+                  </td>
+                </tr>
+              ) : (
+                filteredMilestones.map((m) => {
+                  const isCompleted = m.status === "completed";
 
-                return (
-                  <tr
-                    key={m.id}
-                    className={`hover:bg-amber-50/30 transition-colors ${
-                      isCompleted ? "opacity-60 bg-stone-50/50" : ""
-                    }`}
-                  >
-                    <td className="py-3 px-3">
-                      <button
-                        onClick={() => handleToggle(m)}
-                        disabled={isPending}
-                        className="text-stone-400 hover:text-sage-600 cursor-pointer p-1 rounded-full hover:bg-stone-100"
-                      >
-                        {isCompleted ? (
-                          <CheckCircle2 className="w-4 h-4 text-sage-600" />
-                        ) : (
-                          <Circle className="w-4 h-4 text-stone-400 hover:text-stone-600" />
+                  return (
+                    <tr
+                      key={m.id}
+                      className={`hover:bg-amber-50/30 transition-colors group ${
+                        isCompleted ? "opacity-60 bg-stone-50/50" : ""
+                      }`}
+                    >
+                      <td className="py-3 px-3">
+                        <button
+                          onClick={() => handleToggle(m)}
+                          disabled={isPending}
+                          className="text-stone-400 hover:text-sage-600 cursor-pointer p-1 rounded-full hover:bg-stone-100"
+                        >
+                          {isCompleted ? (
+                            <CheckCircle2 className="w-4 h-4 text-sage-600" />
+                          ) : (
+                            <Circle className="w-4 h-4 text-stone-400 hover:text-stone-600" />
+                          )}
+                        </button>
+                      </td>
+                      <td className="py-3 px-3">
+                        <div className="text-[10px] font-bold text-terracotta-700 uppercase tracking-wider font-mono">
+                          {m.phase}
+                        </div>
+                        <div className={`font-bold text-sm mt-0.5 ${isCompleted ? "line-through text-stone-400" : "text-stone-900"}`}>
+                          {m.title}
+                        </div>
+                        {m.description && (
+                          <p className="text-[11px] text-stone-500 mt-0.5 leading-relaxed">{m.description}</p>
                         )}
-                      </button>
-                    </td>
-                    <td className="py-3 px-3">
-                      <div className="text-[10px] font-bold text-terracotta-700 uppercase tracking-wider font-mono">
-                        {m.phase}
-                      </div>
-                      <div className={`font-bold text-sm mt-0.5 ${isCompleted ? "line-through text-stone-400" : "text-stone-900"}`}>
-                        {m.title}
-                      </div>
-                      {m.description && (
-                        <p className="text-[11px] text-stone-500 mt-0.5 leading-relaxed">{m.description}</p>
-                      )}
-                    </td>
-                    <td className="py-3 px-3 whitespace-nowrap">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-700 border border-stone-200 uppercase font-mono">
-                        {m.track.replace("_", " ")}
-                      </span>
-                    </td>
-                    <td className="py-3 px-3 whitespace-nowrap font-mono text-stone-700">
-                      {m.targetDate}
-                    </td>
-                    <td className="py-3 px-3 whitespace-nowrap">
-                      {getPartnerBadge(m.assignedTo)}
-                    </td>
-                    <td className="py-3 px-3 whitespace-nowrap">
-                      {getStatusBadge(m.status || "pending")}
-                    </td>
-                  </tr>
-                );
-              })}
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-700 border border-stone-200 uppercase font-mono">
+                          {m.track.replace("_", " ")}
+                        </span>
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap font-mono text-stone-700">
+                        {m.targetDate}
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        {getPartnerBadge(m.assignedTo)}
+                      </td>
+                      <td className="py-3 px-3 whitespace-nowrap">
+                        {getStatusBadge(m.status || "pending")}
+                      </td>
+                      <td className="py-3 px-3 text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            onClick={() => setEditingTask(m)}
+                            className="p-1.5 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-lg transition-colors cursor-pointer"
+                            title="Edit Milestone"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (window.confirm(`Delete "${m.title}"?`)) {
+                                handleDelete(m.id);
+                              }
+                            }}
+                            className="p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                            title="Delete Milestone"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
       </div>
+
+      {/* Add Task Modal */}
+      <AddMilestoneModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        activePhaseId={typeof selectedPhaseFilter === "number" ? selectedPhaseFilter : 2}
+        onAdd={handleAdd}
+        isPending={isPending}
+      />
+
+      {/* Edit Task Modal */}
+      <EditMilestoneModal
+        task={editingTask}
+        isOpen={!!editingTask}
+        onClose={() => setEditingTask(null)}
+        onUpdate={handleUpdate}
+        onDelete={handleDelete}
+        isPending={isPending}
+      />
     </div>
   );
 }

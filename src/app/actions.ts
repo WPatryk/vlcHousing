@@ -29,6 +29,88 @@ export async function toggleMilestoneStatusAction(id: number, currentStatus: str
   return { success: true, newStatus };
 }
 
+const PHASE_NAMES: Record<number, string> = {
+  1: "Phase 1: Warsaw Exit",
+  2: "Phase 2: Cargo & Rentals",
+  3: "Phase 3: Road & Pet Transit",
+  4: "Phase 4: Valencia Landing",
+};
+
+export async function addMilestoneAction(formData: {
+  title: string;
+  phaseId?: number;
+  track: string;
+  targetDate: string;
+  description?: string;
+  priority?: string;
+  assignedTo?: string;
+  isPriorityT30?: boolean;
+  location?: string;
+}) {
+  const phaseId = formData.phaseId || 2;
+  const phase = PHASE_NAMES[phaseId] || `Phase ${phaseId}`;
+
+  await db.insert(milestones).values({
+    title: formData.title,
+    phase,
+    phaseId,
+    track: formData.track || "housing",
+    targetDate: formData.targetDate || new Date().toISOString().split("T")[0],
+    description: formData.description || null,
+    priority: formData.priority || "medium",
+    status: "pending",
+    assignedTo: formData.assignedTo || "Both",
+    isPriorityT30: formData.isPriorityT30 ?? true,
+    location: formData.location || null,
+  });
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function updateMilestoneAction(
+  id: number,
+  formData: {
+    title?: string;
+    phaseId?: number;
+    track?: string;
+    targetDate?: string;
+    description?: string;
+    priority?: string;
+    assignedTo?: string;
+    status?: string;
+    isPriorityT30?: boolean;
+    location?: string;
+  }
+) {
+  const updateData: Record<string, any> = { ...formData };
+  if (formData.phaseId) {
+    updateData.phase = PHASE_NAMES[formData.phaseId] || `Phase ${formData.phaseId}`;
+  }
+  if (formData.status === "completed") {
+    updateData.completedDate = new Date().toISOString().split("T")[0];
+  } else if (formData.status && formData.status !== "completed") {
+    updateData.completedDate = null;
+  }
+
+  await db
+    .update(milestones)
+    .set(updateData)
+    .where(eq(milestones.id, id));
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function deleteMilestoneAction(id: number) {
+  await db
+    .delete(milestones)
+    .where(eq(milestones.id, id));
+
+  revalidatePath("/");
+  return { success: true };
+}
+
 export async function updateCargoBoxStatusAction(id: number, newStatus: string) {
   await db
     .update(cargoBoxes)

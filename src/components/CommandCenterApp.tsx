@@ -242,6 +242,7 @@ export function CommandCenterApp({
               warsawItems={warsawItems}
               currency={currency}
               selectedPartner={selectedPartner}
+              activePhaseId={activePhaseId}
               onNavigateTab={setActiveTab}
             />
           )}
@@ -271,6 +272,7 @@ export function CommandCenterApp({
             <TimelineWorkspace
               milestones={milestones}
               selectedPartner={selectedPartner}
+              activePhaseId={activePhaseId}
             />
           )}
 
