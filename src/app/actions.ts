@@ -13,6 +13,7 @@ import {
 } from "@/db/schema";
 import { eq, inArray } from "drizzle-orm";
 import { PHASE_NAMES } from "@/lib/milestones/milestone_filters";
+import { generateDpdTrackingUrl } from "@/lib/calculators/cargo_budget";
 
 function pruneUndefined<T extends Record<string, any>>(obj: T): Partial<T> {
   return Object.fromEntries(
@@ -38,30 +39,27 @@ export async function toggleMilestoneStatusAction(id: number, currentStatus: str
 
 export async function addMilestoneAction(formData: {
   title: string;
-  phaseId?: number;
+  phaseId: number;
   track: string;
   targetDate: string;
   description?: string;
   priority?: string;
   assignedTo?: string;
   isPriorityT30?: boolean;
-  location?: string;
 }) {
-  const phaseId = formData.phaseId || 2;
-  const phase = PHASE_NAMES[phaseId] || `Phase ${phaseId}`;
+  const phase = PHASE_NAMES[formData.phaseId] || "Phase";
 
   await db.insert(milestones).values({
     title: formData.title,
+    phaseId: formData.phaseId,
     phase,
-    phaseId,
-    track: formData.track || "housing",
-    targetDate: formData.targetDate || new Date().toISOString().split("T")[0],
+    track: formData.track,
+    targetDate: formData.targetDate,
     description: formData.description || null,
-    priority: formData.priority || "medium",
-    status: "pending",
+    priority: formData.priority || "high",
     assignedTo: formData.assignedTo || "Both",
     isPriorityT30: formData.isPriorityT30 ?? true,
-    location: formData.location || null,
+    status: "pending",
   });
 
   revalidatePath("/");
@@ -80,26 +78,38 @@ export async function updateMilestoneAction(
     assignedTo?: string;
     status?: string;
     isPriorityT30?: boolean;
-    location?: string;
   }
 ) {
-  const updateData: Record<string, any> = {};
+  const updateData: {
+    title?: string;
+    phaseId?: number;
+    phase?: string;
+    track?: string;
+    targetDate?: string;
+    description?: string;
+    priority?: string;
+    assignedTo?: string;
+    status?: string;
+    completedDate?: string | null;
+    isPriorityT30?: boolean;
+  } = {};
+
   if (formData.title !== undefined) updateData.title = formData.title;
+  if (formData.phaseId !== undefined) {
+    updateData.phaseId = formData.phaseId;
+    updateData.phase = PHASE_NAMES[formData.phaseId] || "Phase";
+  }
   if (formData.track !== undefined) updateData.track = formData.track;
   if (formData.targetDate !== undefined) updateData.targetDate = formData.targetDate;
   if (formData.description !== undefined) updateData.description = formData.description;
   if (formData.priority !== undefined) updateData.priority = formData.priority;
   if (formData.assignedTo !== undefined) updateData.assignedTo = formData.assignedTo;
-  if (formData.isPriorityT30 !== undefined) updateData.isPriorityT30 = formData.isPriorityT30;
-  if (formData.location !== undefined) updateData.location = formData.location;
-  if (formData.phaseId !== undefined) {
-    updateData.phaseId = formData.phaseId;
-    updateData.phase = PHASE_NAMES[formData.phaseId] || `Phase ${formData.phaseId}`;
-  }
   if (formData.status !== undefined) {
     updateData.status = formData.status;
-    updateData.completedDate = formData.status === "completed" ? new Date().toISOString().split("T")[0] : null;
+    updateData.completedDate =
+      formData.status === "completed" ? new Date().toISOString().split("T")[0] : null;
   }
+  if (formData.isPriorityT30 !== undefined) updateData.isPriorityT30 = formData.isPriorityT30;
 
   await db
     .update(milestones)
@@ -119,10 +129,10 @@ export async function deleteMilestoneAction(id: number) {
   return { success: true };
 }
 
-export async function updateCargoBoxStatusAction(id: number, newStatus: string) {
+export async function updateCargoStatusAction(id: number, status: string) {
   await db
     .update(cargoBoxes)
-    .set({ status: newStatus })
+    .set({ status })
     .where(eq(cargoBoxes.id, id));
 
   revalidatePath("/");
@@ -148,9 +158,15 @@ export async function updateCargoBoxAction(
     notes?: string;
   }
 ) {
+  const updateData = pruneUndefined(formData);
+  if (formData.trackingCode && !formData.trackingUrl) {
+    const generatedUrl = generateDpdTrackingUrl(formData.trackingCode);
+    if (generatedUrl) updateData.trackingUrl = generatedUrl;
+  }
+
   await db
     .update(cargoBoxes)
-    .set(pruneUndefined(formData))
+    .set(updateData)
     .where(eq(cargoBoxes.id, id));
 
   revalidatePath("/");
@@ -181,12 +197,16 @@ export async function addCargoBoxAction(formData: {
   estimatedValueEur?: number;
   notes?: string;
 }) {
+  const trackingUrl =
+    formData.trackingUrl ||
+    (formData.trackingCode ? generateDpdTrackingUrl(formData.trackingCode) : null);
+
   await db.insert(cargoBoxes).values({
     boxNumber: formData.boxNumber,
     channel: formData.channel,
     title: formData.title,
     trackingCode: formData.trackingCode || null,
-    trackingUrl: formData.trackingUrl || null,
+    trackingUrl,
     carrierName: formData.carrierName || "Car",
     weightKg: formData.weightKg || 0,
     volumeM3: formData.volumeM3 || 0,
