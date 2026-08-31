@@ -3,6 +3,7 @@
 import React from "react";
 import { BrandLogo } from "../brand/BrandLogo";
 import { Calendar, FileSpreadsheet, User, Users } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 interface HeaderHUDProps {
   selectedPartner: string;
@@ -19,11 +20,17 @@ export function HeaderHUD({
   onCurrencyChange,
   targetMoveDateStr = "2026-11-15",
 }: HeaderHUDProps) {
+  const { t, language, setLanguage } = useLanguage();
   const targetDate = new Date(targetMoveDateStr);
   const today = new Date();
   const diffTime = targetDate.getTime() - today.getTime();
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  const countdownText = diffDays > 0 ? `T-${diffDays} Days` : diffDays === 0 ? "T-0 Moving Day!" : "T+ Post-Arrival";
+  const countdownText =
+    diffDays > 0
+      ? t.common.daysLeft.replace("{days}", diffDays.toString())
+      : diffDays === 0
+      ? t.common.movingDay
+      : t.common.postArrival;
 
   const icsExportUrl = `/api/export/calendar?partner=${selectedPartner}`;
   const todoistExportUrl = `/api/export/todoist?partner=${selectedPartner}`;
@@ -34,7 +41,7 @@ export function HeaderHUD({
         {/* Brand Logo & Editorial Title */}
         <BrandLogo />
 
-        {/* Global HUD Controls, Partner Filter, Currency & Telemetry */}
+        {/* Global HUD Controls, Partner Filter, Language, Currency & Telemetry */}
         <div className="flex flex-wrap items-center justify-between w-full md:w-auto gap-2.5 sm:gap-4">
           {/* Partner Selector */}
           <div
@@ -43,7 +50,7 @@ export function HeaderHUD({
             className="flex items-center bg-stone-200/70 border border-stone-300/60 rounded-full p-1 shadow-inner"
           >
             <span className="text-[10px] font-bold text-stone-500 uppercase px-2 font-mono hidden sm:inline-block">
-              VIEW:
+              {t.common.view}
             </span>
             <button
               onClick={() => onSelectPartner("all")}
@@ -54,7 +61,7 @@ export function HeaderHUD({
                   : "text-stone-600 hover:text-stone-900"
               }`}
             >
-              Whole Family
+              {t.common.all}
             </button>
             <button
               onClick={() => onSelectPartner("Patryk")}
@@ -65,7 +72,7 @@ export function HeaderHUD({
                   : "text-stone-600 hover:text-sky-800"
               }`}
             >
-              <User className="w-3 h-3" /> Patryk
+              <User className="w-3 h-3" /> {t.common.patryk}
             </button>
             <button
               onClick={() => onSelectPartner("Marlena")}
@@ -76,7 +83,7 @@ export function HeaderHUD({
                   : "text-stone-600 hover:text-pink-800"
               }`}
             >
-              <User className="w-3 h-3" /> Marlena
+              <User className="w-3 h-3" /> {t.common.marlena}
             </button>
             <button
               onClick={() => onSelectPartner("Both")}
@@ -87,7 +94,37 @@ export function HeaderHUD({
                   : "text-stone-600 hover:text-terracotta-800"
               }`}
             >
-              <Users className="w-3 h-3" /> Both
+              <Users className="w-3 h-3" /> {t.common.both}
+            </button>
+          </div>
+
+          {/* Language Selector (PL / EN) */}
+          <div
+            role="group"
+            aria-label="Language selection"
+            className="flex items-center bg-stone-200/70 border border-stone-300/60 rounded-full p-0.5 shadow-inner"
+          >
+            <button
+              onClick={() => setLanguage("pl")}
+              aria-pressed={language === "pl"}
+              className={`px-2.5 py-1 rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
+                language === "pl"
+                  ? "bg-amber-600 text-white shadow-sm"
+                  : "text-stone-600 hover:text-stone-900"
+              }`}
+            >
+              🇵🇱 PL
+            </button>
+            <button
+              onClick={() => setLanguage("en")}
+              aria-pressed={language === "en"}
+              className={`px-2.5 py-1 rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
+                language === "en"
+                  ? "bg-amber-600 text-white shadow-sm"
+                  : "text-stone-600 hover:text-stone-900"
+              }`}
+            >
+              🇬🇧 EN
             </button>
           </div>
 

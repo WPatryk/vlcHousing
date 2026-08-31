@@ -39,6 +39,7 @@ interface MissionControlWorkspaceProps {
 }
 
 import { PHASE_CONFIG } from "@/lib/milestones/milestone_filters";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export function MissionControlWorkspace({
   properties,
@@ -51,6 +52,7 @@ export function MissionControlWorkspace({
   activePhaseId = 2,
   onNavigateTab,
 }: MissionControlWorkspaceProps) {
+  const { t } = useLanguage();
   const [isPending, startTransition] = useTransition();
 
   const EUR_TO_PLN = 4.3;
@@ -63,15 +65,14 @@ export function MissionControlWorkspace({
   const bothPhaseTasks = activePhaseTasks.filter((m) => (m.assignedTo || "Both") === "Both");
 
   const rentalListings = properties.filter((p) => p.listingType === "rent");
-  const visitedListings = rentalListings.filter((p) => p.status === "visited" || p.status === "preferred").length;
-  const offerPending = rentalListings.filter((p) => p.status === "applied" || p.status === "accepted").length;
+  const visitedRentalsCount = rentalListings.filter((p) => p.status === "visited" || p.status === "preferred" || p.status === "applied").length;
 
-  const packedBoxes = cargoBoxes.filter(
+  const totalBoxesCount = cargoBoxes.length;
+  const packedBoxesCount = cargoBoxes.filter(
     (b) => b.status === "packed" || b.status === "in_transit" || b.status === "delivered"
   ).length;
-  const totalBoxes = cargoBoxes.length;
   const carTrunkBoxes = cargoBoxes.filter((b) => b.channel === "Car Trunk");
-  const carTrunkWeight = carTrunkBoxes.reduce((acc, b) => acc + (b.weightKg || 0), 0);
+  const trunkBoxesWeight = carTrunkBoxes.reduce((acc, b) => acc + (b.weightKg || 0), 0);
   const freightBoxesCount = cargoBoxes.filter((b) => b.channel === "Courier Freight").length;
 
   const totalRunwaySpentOrCommitted = expenses.reduce((acc, e) => acc + e.amountEur, 0);
@@ -99,11 +100,11 @@ export function MissionControlWorkspace({
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-terracotta-600" />
             <h2 className="text-sm font-serif font-bold text-stone-900">
-              Morning Sync • {PHASE_CONFIG[activePhaseId]?.tag || `Phase ${activePhaseId}`}: {PHASE_CONFIG[activePhaseId]?.name || "Sprint Focus"}
+              {t.missionControl.morningSyncTitle}
             </h2>
           </div>
           <span className="text-xs text-stone-500 font-serif italic">
-            Daily alignment for Warsaw exit & Valencia relocation
+            {t.missionControl.morningSyncSub}
           </span>
         </div>
 
@@ -116,18 +117,18 @@ export function MissionControlWorkspace({
                   P
                 </div>
                 <h3 className="text-xs font-serif font-bold text-sky-950">
-                  Patryk&apos;s Sprint Focus
+                  {t.missionControl.patrykFocus}
                 </h3>
               </div>
               <span className="text-[11px] font-mono font-bold bg-sky-100 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-full">
-                {patrykPhaseTasks.length} Action Items
+                {patrykPhaseTasks.length} {t.missionControl.actionItems}
               </span>
             </div>
 
             <div className="space-y-2">
               {patrykPhaseTasks.length === 0 ? (
                 <div className="text-xs text-stone-400 py-3 text-center">
-                  All active personal sprint tasks completed! 🎉
+                  {t.missionControl.allTasksDone}
                 </div>
               ) : (
                 patrykPhaseTasks.slice(0, 3).map((task) => (
@@ -157,6 +158,7 @@ export function MissionControlWorkspace({
           </div>
 
           {/* Marlena's Column */}
+          {/* Marlena's Column */}
           <div className="bg-pink-50/50 border border-pink-200/80 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -164,18 +166,18 @@ export function MissionControlWorkspace({
                   M
                 </div>
                 <h3 className="text-xs font-serif font-bold text-pink-950">
-                  Marlena&apos;s Sprint Focus
+                  {t.missionControl.marlenaFocus}
                 </h3>
               </div>
               <span className="text-[11px] font-mono font-bold bg-pink-100 text-pink-800 border border-pink-200 px-2 py-0.5 rounded-full">
-                {marlenaPhaseTasks.length} Action Items
+                {marlenaPhaseTasks.length} {t.missionControl.actionItems}
               </span>
             </div>
 
             <div className="space-y-2">
               {marlenaPhaseTasks.length === 0 ? (
                 <div className="text-xs text-stone-400 py-3 text-center">
-                  All active personal sprint tasks completed! 🎉
+                  {t.missionControl.allTasksDone}
                 </div>
               ) : (
                 marlenaPhaseTasks.slice(0, 3).map((task) => (
@@ -211,7 +213,7 @@ export function MissionControlWorkspace({
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4 text-amber-700" />
               <span className="text-xs font-serif font-bold text-amber-950">
-                Shared Joint Milestone:
+                {t.missionControl.jointMilestone}
               </span>
               <span className="text-xs text-stone-700 font-medium">
                 {bothPhaseTasks[0].title}
@@ -221,7 +223,7 @@ export function MissionControlWorkspace({
               onClick={() => onNavigateTab("timeline")}
               className="text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold font-serif underline cursor-pointer self-end sm:self-auto"
             >
-              View all {bothPhaseTasks.length} joint tasks ➔
+              {t.missionControl.viewAllJoint.replace("{count}", bothPhaseTasks.length.toString())}
             </button>
           </div>
         )}
@@ -238,18 +240,18 @@ export function MissionControlWorkspace({
             <div className="flex justify-between items-center">
               <span className="text-[11px] font-bold text-terracotta-700 uppercase tracking-wider font-mono flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-terracotta-600 animate-pulse" />
-                Active Focus ({PHASE_CONFIG[activePhaseId]?.time || "T-30"})
+                {t.missionControl.priorityFocusTitle} ({PHASE_CONFIG[activePhaseId]?.time || "T-30"})
               </span>
               <ArrowUpRight className="w-4 h-4 text-stone-400 group-hover:text-terracotta-700 transition-colors" />
             </div>
             <div className="text-2xl font-bold font-mono text-stone-900 mt-3 mb-1 tracking-tight tabular-nums">
-              {activePhaseTasks.length} Priority Tasks
+              {activePhaseTasks.length} {t.missionControl.actionItems}
             </div>
           </div>
           <div className="text-xs text-stone-500 pt-3 border-t border-stone-100 font-medium">
-            <span className="text-sky-700 font-semibold">{patrykPhaseTasks.length} Patryk</span> •{" "}
-            <span className="text-pink-700 font-semibold">{marlenaPhaseTasks.length} Marlena</span> •{" "}
-            <span className="text-amber-800 font-semibold">{bothPhaseTasks.length} Both</span>
+            <span className="text-sky-700 font-semibold">{patrykPhaseTasks.length} {t.common.patryk}</span> •{" "}
+            <span className="text-pink-700 font-semibold">{marlenaPhaseTasks.length} {t.common.marlena}</span> •{" "}
+            <span className="text-amber-800 font-semibold">{bothPhaseTasks.length} {t.common.both}</span>
           </div>
         </div>
 
@@ -261,16 +263,16 @@ export function MissionControlWorkspace({
           <div>
             <div className="flex justify-between items-center">
               <span className="text-[11px] font-bold text-sky-700 uppercase tracking-wider font-mono">
-                Rental Pipeline
+                {t.missionControl.rentalPipeline}
               </span>
               <ArrowUpRight className="w-4 h-4 text-stone-400 group-hover:text-sky-700 transition-colors" />
             </div>
             <div className="text-2xl font-bold font-mono text-stone-900 mt-3 mb-1 tracking-tight tabular-nums">
-              {rentalListings.length} Listings
+              {rentalListings.length} {t.missionControl.listings}
             </div>
           </div>
           <div className="text-xs text-sage-700 pt-3 border-t border-stone-100 font-medium">
-            {visitedListings} Visited • {offerPending > 0 ? `${offerPending} Offer Pending` : "1 Preferred Option"}
+            {visitedRentalsCount} {t.missionControl.visited}
           </div>
         </div>
 
@@ -282,16 +284,16 @@ export function MissionControlWorkspace({
           <div>
             <div className="flex justify-between items-center">
               <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wider font-mono">
-                Cargo Channels
+                {t.missionControl.cargoChannels}
               </span>
               <ArrowUpRight className="w-4 h-4 text-stone-400 group-hover:text-amber-700 transition-colors" />
             </div>
             <div className="text-2xl font-bold font-mono text-stone-900 mt-3 mb-1 tracking-tight tabular-nums">
-              {packedBoxes} / {totalBoxes} Boxes
+              {packedBoxesCount} / {totalBoxesCount} {t.missionControl.boxes}
             </div>
           </div>
           <div className="text-xs text-stone-600 pt-3 border-t border-stone-100 font-mono">
-            Trunk: {Math.round(carTrunkWeight)}kg • Freight: {freightBoxesCount} Boxes
+            {t.missionControl.trunk} {Math.round(trunkBoxesWeight)}kg • {t.missionControl.freight} {freightBoxesCount} {t.missionControl.boxes}
           </div>
         </div>
 
@@ -303,7 +305,7 @@ export function MissionControlWorkspace({
           <div>
             <div className="flex justify-between items-center">
               <span className="text-[11px] font-bold text-sage-700 uppercase tracking-wider font-mono">
-                Runway Committed
+                {t.missionControl.runwayCommitted}
               </span>
               <ArrowUpRight className="w-4 h-4 text-stone-400 group-hover:text-sage-700 transition-colors" />
             </div>
@@ -312,8 +314,8 @@ export function MissionControlWorkspace({
             </div>
           </div>
           <div className="text-xs text-stone-500 pt-3 border-t border-stone-100 flex justify-between items-center">
-            <span>Target: {formatMoney(totalTargetBudget)}</span>
-            <span className="text-sage-700 font-mono font-semibold">{budgetProgressPercent}%</span>
+            <span className="font-mono">{t.missionControl.targetBudget} {formatMoney(totalTargetBudget)}</span>
+            <span className="font-bold text-sage-700 font-mono">{budgetProgressPercent}%</span>
           </div>
         </div>
       </div>

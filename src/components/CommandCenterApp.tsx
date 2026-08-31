@@ -34,6 +34,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { formatNumber } from "@/lib/calculators/currency_converter";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 interface CommandCenterAppProps {
   properties: Property[];
@@ -54,6 +55,7 @@ export function CommandCenterApp({
   neighborhoods = [],
   warsawItems = [],
 }: CommandCenterAppProps) {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<string>("mission-control");
   const [selectedPartner, setSelectedPartner] = useState<string>("all");
   const [currency, setCurrency] = useState<"EUR" | "PLN">("EUR");
@@ -69,22 +71,22 @@ export function CommandCenterApp({
 
   // 8 Workspace Navigation Items
   const navTabs = [
-    { id: "mission-control", label: "Mission Hub", shortcut: "1", icon: Compass, count: null },
-    { id: "housing", label: "Housing Hunter", shortcut: "2", icon: Home, count: rentalListings.length },
-    { id: "cargo", label: "Cargo Logistics", shortcut: "3", icon: Package, count: `${packedBoxes}/${cargoBoxes.length}` },
-    { id: "warsaw-handover", label: "Warsaw Handover", shortcut: "4", icon: Building2, count: warsawItems.length },
-    { id: "timeline", label: "Sprints & Timeline", shortcut: "5", icon: Calendar, count: pendingTasks.length },
-    { id: "pet-transit", label: "Pet Air & Dossier", shortcut: "6", icon: HeartHandshake, count: "LOT" },
-    { id: "road-trip", label: "Route A Transit", shortcut: "7", icon: Car, count: "2,650 km" },
-    { id: "runway", label: "Runway & CapEx", shortcut: "8", icon: CreditCard, count: `€${formatNumber(totalExpensesEur)}` },
+    { id: "mission-control", label: t.nav.missionControl, shortcut: "1", icon: Compass, count: null },
+    { id: "housing", label: t.nav.housing, shortcut: "2", icon: Home, count: rentalListings.length },
+    { id: "cargo", label: t.nav.cargo, shortcut: "3", icon: Package, count: `${packedBoxes}/${cargoBoxes.length}` },
+    { id: "warsaw-handover", label: t.nav.warsawHandover, shortcut: "4", icon: Building2, count: warsawItems.length },
+    { id: "timeline", label: t.nav.timeline, shortcut: "5", icon: Calendar, count: pendingTasks.length },
+    { id: "pet-transit", label: t.nav.petTransit, shortcut: "6", icon: HeartHandshake, count: "LOT" },
+    { id: "road-trip", label: t.nav.roadTrip, shortcut: "7", icon: Car, count: "2,650 km" },
+    { id: "runway", label: t.nav.runway, shortcut: "8", icon: CreditCard, count: currency === "PLN" ? `${formatNumber(Math.round(totalExpensesEur * 4.3))} zł` : `€${formatNumber(totalExpensesEur)}` },
   ];
 
   // 4 Relocation Phases
   const phases = [
-    { id: 1, tag: "01", name: "Warsaw Exit", time: "T-90d", state: "done" },
-    { id: 2, tag: "02", name: "Cargo & Housing", time: "T-30d", state: "active" },
-    { id: 3, tag: "03", name: "Road & Pet Transit", time: "T-0d", state: "pending" },
-    { id: 4, tag: "04", name: "Valencia Landing", time: "Day 1-30", state: "pending" },
+    { id: 1, tag: "01", name: t.phases.phase1, time: "T-90d", state: "done" },
+    { id: 2, tag: "02", name: t.phases.phase2, time: "T-30d", state: "active" },
+    { id: 3, tag: "03", name: t.phases.phase3, time: "T-0d", state: "pending" },
+    { id: 4, tag: "04", name: t.phases.phase4, time: "Day 1-30", state: "pending" },
   ];
 
   // Keyboard Shortcuts (1-8 and Alt+Arrows)
@@ -148,7 +150,7 @@ export function CommandCenterApp({
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-terracotta-500 animate-pulse" />
               <span className="text-xs font-serif font-bold text-stone-800 uppercase tracking-widest">
-                Relocation Flight Plan
+                {t.phases.flightPlan}
               </span>
             </div>
 
