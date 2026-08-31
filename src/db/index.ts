@@ -44,7 +44,15 @@ export async function initializeDatabase() {
   await checkTableSchema("properties", ["listing_type", "assigned_to"]);
   await checkTableSchema("neighborhoods", ["avg_rent_per_sqm"]);
 
-  await client.execute(`
+  await createAllTables(client);
+}
+
+/**
+ * Ensures all required tables and indices are created.
+ * Safe to run against both local SQLite and remote Turso LibSQL.
+ */
+export async function createAllTables(c = client) {
+  await c.execute(`
     CREATE TABLE IF NOT EXISTS properties (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       created_at TEXT DEFAULT CURRENT_TIMESTAMP,
@@ -105,7 +113,7 @@ export async function initializeDatabase() {
     );
   `);
 
-  await client.execute(`
+  await c.execute(`
     CREATE TABLE IF NOT EXISTS viewings (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       property_id INTEGER REFERENCES properties(id) ON DELETE CASCADE,
@@ -120,7 +128,7 @@ export async function initializeDatabase() {
     );
   `);
 
-  await client.execute(`
+  await c.execute(`
     CREATE TABLE IF NOT EXISTS cargo_boxes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       box_number TEXT NOT NULL,
@@ -141,7 +149,7 @@ export async function initializeDatabase() {
     );
   `);
 
-  await client.execute(`
+  await c.execute(`
     CREATE TABLE IF NOT EXISTS cargo_items (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       box_id INTEGER REFERENCES cargo_boxes(id) ON DELETE CASCADE,
@@ -155,7 +163,7 @@ export async function initializeDatabase() {
     );
   `);
 
-  await client.execute(`
+  await c.execute(`
     CREATE TABLE IF NOT EXISTS milestones (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       phase TEXT NOT NULL,
@@ -175,7 +183,7 @@ export async function initializeDatabase() {
     );
   `);
 
-  await client.execute(`
+  await c.execute(`
     CREATE TABLE IF NOT EXISTS pet_transit_steps (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       step_code TEXT NOT NULL UNIQUE,
@@ -191,7 +199,7 @@ export async function initializeDatabase() {
     );
   `);
 
-  await client.execute(`
+  await c.execute(`
     CREATE TABLE IF NOT EXISTS relocation_expenses (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       category TEXT NOT NULL,
@@ -205,7 +213,7 @@ export async function initializeDatabase() {
     );
   `);
 
-  await client.execute(`
+  await c.execute(`
     CREATE TABLE IF NOT EXISTS neighborhoods (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL UNIQUE,
@@ -219,7 +227,7 @@ export async function initializeDatabase() {
     );
   `);
 
-  await client.execute(`
+  await c.execute(`
     CREATE TABLE IF NOT EXISTS warsaw_apartment_items (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       item_name TEXT NOT NULL,

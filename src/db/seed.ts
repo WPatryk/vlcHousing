@@ -1,4 +1,4 @@
-import { initializeDatabase, client, db } from "./index";
+import { initializeDatabase, createAllTables, client, db } from "./index";
 import {
   properties,
   cargoBoxes,
@@ -11,8 +11,8 @@ import {
 } from "./schema";
 
 export async function seedDatabase() {
-  console.log("Initializing database schema...");
-  await initializeDatabase();
+  console.log("Ensuring database schema tables exist...");
+  await createAllTables(client);
 
   console.log("Checking if data already exists...");
   await seedWarsawInventoryIfEmpty();

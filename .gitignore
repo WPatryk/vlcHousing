@@ -35,7 +35,10 @@ Thumbs.db
 
 # Flask
 instance/
+# Environment Variables
 .env
+.env*.local
+.env.local
 .flaskenv
 
 # Logs
