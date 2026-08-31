@@ -70,21 +70,23 @@ A comprehensive, private digital command center for managing the end-to-end relo
 
 ## 🏗️ Architecture & Tech Stack
 
-- **Frontend & Server**: Next.js 15 (App Router + React 19) with Server Components and Server Actions.
+- **Frontend & Server**: Next.js 15 (App Router + React 19) with Server Components, Server Actions, and Standalone PWA manifest.
 - **Styling**: Tailwind CSS + Lucide Icons (`lucide-react`) styled in the **Mediterranean Valencia Atelier** theme (`#FAF8F5`, `stone-900`, `terracotta-600`, `amber-100`, `sage-600`) with mobile touch targets $\ge 44\text{px}$.
 - **Maps & Cartography**: Leaflet 1.9 + OpenStreetMap clean canvas with georeferenced district boundaries.
-- **Database**: SQLite database (`data/properties.db`) with `@libsql/client` + Drizzle ORM schema & relations.
-- **Domain Calculators & TDD**: Pure TypeScript domain modules isolated in `src/lib/calculators/` and verified with **Vitest (99 tests across 17 test suites)**:
-  - `solvency_dossier.ts`: Spanish Seguro de Impago solvency underwriting engine, DTI ratio (<35%), liquid reserves coverage, and A4 dossier package builder.
-  - `landlord_inquiry.ts`: Spanish landlord contact message generator across 3 tones with WhatsApp link builder.
-  - `cargo_budget.ts`: Vehicle trunk payload capacity, freight courier budgeting, and DPD tracking normalization.
-  - `warsaw_inventory.ts`: Retained Warsaw apartment inventory, utility meter readings, key counts, and official Polish handover protocol generator.
-  - `warsaw_rental_yield.ts`: Polish Ryczałt tax (8.5%/12.5%), net rental yield in EUR, and Effective Spanish Rent offset.
-  - `valencia_rental_costs.ts`: LAU Art. 36 1m fianza + max 2m garantía adicional cap, Ley 12/2023 0€ tenant fees, 35% DTI formula, move-in runway.
-  - `valencia_purchase_costs.ts`: Purchase taxes (10% ITP, IVA+AJD), notary, registry, gestoría, and mortgage amortization formulas.
-  - `driving_transit_costs.ts`: Route A 2,650 km fuel model, tolls, transit hotels, and DGT Modelo 06 100% tax exemption rules.
+- **Database**: Dual-mode LibSQL database architecture connecting transparently to local SQLite (`data/properties.db`) or remote Turso Cloud (AWS EU-West) with `@libsql/client` + Drizzle ORM.
+- **Domain Calculators & TDD**: Pure TypeScript domain modules isolated in `src/lib/` and verified with **Vitest (115 tests across 20 test suites)**:
+  - `calculators/solvency_dossier.ts`: Spanish Seguro de Impago solvency underwriting engine, DTI ratio (<35%), liquid reserves coverage, and A4 dossier package builder.
+  - `calculators/landlord_inquiry.ts`: Spanish landlord contact message generator across 3 tones with WhatsApp link builder.
+  - `calculators/cargo_budget.ts`: Vehicle trunk payload capacity, freight courier budgeting, and DPD tracking normalization.
+  - `calculators/warsaw_inventory.ts`: Retained Warsaw apartment inventory, utility meter readings, key counts, and official Polish handover protocol generator.
+  - `calculators/warsaw_rental_yield.ts`: Polish Ryczałt tax (8.5%/12.5%), net rental yield in EUR, and Effective Spanish Rent offset.
+  - `calculators/valencia_rental_costs.ts`: LAU Art. 36 1m fianza + max 2m garantía adicional cap, Ley 12/2023 0€ tenant fees, 35% DTI formula, move-in runway.
+  - `calculators/valencia_purchase_costs.ts`: Purchase taxes (10% ITP, IVA+AJD), notary, registry, gestoría, and mortgage amortization formulas.
+  - `calculators/driving_transit_costs.ts`: Route A 2,650 km fuel model, tolls, transit hotels, and DGT Modelo 06 100% tax exemption rules.
+  - `diagnostics/health.ts`: Storage engine detection, roundtrip query latency calculation, partner session TTL status, and 1-click JSON backup snapshot builder.
+  - `export/calendar_feed.ts` & `export/qr.ts`: RFC 5545 feed URL generation (`webcal://`), token verifier, and zero-dependency ISO/IEC 18004 QR code matrix/SVG generator.
 - **A4 Print Engine**: Dedicated `@page { size: A4 portrait; margin: 12mm 15mm; }` stylesheet and `@media print` rules for browser PDF export (`window.print()`).
-- **Offline Feeds**: Dynamic RFC 5545 `.ics` calendar generator (with alarms) and Todoist CSV export endpoints.
+- **Offline & Live Feeds**: Dynamic RFC 5545 `.ics` & `webcal://` calendar feed (with alarms), full-database backup snapshots at `/api/export/backup`, and Todoist CSV export endpoints.
 
 ---
 
@@ -105,7 +107,7 @@ pnpm db:seed
 # Start the dev server (serves on http://localhost:3000)
 pnpm dev
 
-# Run Vitest unit test suite (99/99 passing across 17 suites)
+# Run Vitest unit test suite (115/115 passing across 20 suites)
 pnpm test
 
 # Build production bundle

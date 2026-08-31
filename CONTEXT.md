@@ -111,3 +111,21 @@ _Avoid_: Total salary, joint pay
 **Valencia District Geospatial Zone**:
 Geocoded district polygon boundaries and centroid metadata (Ruzafa, Benimaclet, El Botànic, El Carmen, El Cabanyal) displaying safety ratings, average rental/purchase prices per m², and live candidate property pins on an interactive Leaflet/OSM map canvas.
 _Avoid_: Map bubble, neighborhood tag
+
+### Cloud Sync, Diagnostics & Feeds
+
+**Cloud Storage Engine**:
+Dual-mode LibSQL database architecture connecting transparently to either local SQLite (`data/properties.db`) or remote Turso Cloud (AWS EU-West) via `@libsql/client` and Drizzle ORM.
+_Avoid_: Central database, local db only
+
+**Cloud Sync & Diagnostics HUD**:
+The live telemetry status indicator in the top header displaying storage engine mode (`🟢 Cloud (Turso)` vs `🟡 Local (SQLite)`), roundtrip query latency in milliseconds, active partner session TTL, and 1-click full-database JSON snapshot backups.
+_Avoid_: Status badge, ping tool
+
+**Webcal Calendar Hub**:
+Interactive subscription modal generating personalized RFC 5545 feed URLs with `webcal://` launch intent for Apple Calendar (iOS / macOS), direct Google Calendar subscribe hooks, token authentication, and live scannable QR codes for instant mobile synchronization.
+_Avoid_: Calendar link, ics download only
+
+**Valencia Atelier Mobile PWA**:
+Standalone mobile progressive web application configured with `#FAF8F5` background, `#EA580C` terracotta accents, high-resolution SVG/PNG app icons, and verified touch targets $\ge 44\text{px}$ across sticky mobile bottom navigation.
+_Avoid_: Mobile site, responsive web page

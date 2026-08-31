@@ -70,7 +70,7 @@ When you open `http://localhost:3000`, the app will direct you to the **Mediterr
 ## 🧪 4. Testing & Building
 
 ```bash
-# Run the 99-test Vitest suite
+# Run the 115-test Vitest suite across 20 test suites
 pnpm test
 
 # Build production bundle
@@ -79,9 +79,11 @@ pnpm build
 
 ---
 
-## 📲 5. Offline Feeds
+## 📲 5. Offline & Live Feeds
 
-- **Dynamic Calendar Sync (RFC 5545 `.ics`)**:
+- **Dynamic Calendar Sync (RFC 5545 `.ics` & `webcal://`)**:
   `http://localhost:3000/api/export/calendar?partner=Patryk`
+- **One-Click Database Backup Snapshot (JSON)**:
+  `http://localhost:3000/api/export/backup`
 - **Todoist Tasks Export (CSV)**:
   `http://localhost:3000/api/export/todoist?partner=Marlena`
