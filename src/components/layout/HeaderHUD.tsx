@@ -5,6 +5,7 @@ import { BrandLogo } from "../brand/BrandLogo";
 import { Calendar, FileSpreadsheet, User, Users, Activity, Database } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { DiagnosticsModal } from "./DiagnosticsModal";
+import { CalendarSubscriptionModal } from "../timeline/CalendarSubscriptionModal";
 
 interface HeaderHUDProps {
   selectedPartner: string;
@@ -23,6 +24,7 @@ export function HeaderHUD({
 }: HeaderHUDProps) {
   const { t, language, setLanguage } = useLanguage();
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
+  const [isCalendarHubOpen, setIsCalendarHubOpen] = useState(false);
   const targetDate = new Date(targetMoveDateStr);
   const today = new Date();
   const diffTime = targetDate.getTime() - today.getTime();
@@ -176,15 +178,14 @@ export function HeaderHUD({
               <Database className="w-3.5 h-3.5 text-emerald-700" />
               <span className="font-mono font-bold">Sync HUD</span>
             </button>
-            <a
-              href={icsExportUrl}
-              download="valencia_relocation.ics"
-              title="Export dynamic calendar (.ics)"
-              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-sm transition-colors"
+            <button
+              onClick={() => setIsCalendarHubOpen(true)}
+              title="Subscribe & Export dynamic calendar (.ics / webcal)"
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-sm transition-colors cursor-pointer"
             >
               <Calendar className="w-3.5 h-3.5 text-amber-600" />
               <span>.ICS</span>
-            </a>
+            </button>
             <a
               href={todoistExportUrl}
               download="valencia_todoist.csv"
@@ -223,6 +224,12 @@ export function HeaderHUD({
       <DiagnosticsModal
         isOpen={isDiagnosticsOpen}
         onClose={() => setIsDiagnosticsOpen(false)}
+      />
+
+      <CalendarSubscriptionModal
+        isOpen={isCalendarHubOpen}
+        onClose={() => setIsCalendarHubOpen(false)}
+        defaultPartner={selectedPartner}
       />
     </header>
   );

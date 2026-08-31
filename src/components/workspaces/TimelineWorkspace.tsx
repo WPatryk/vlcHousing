@@ -22,6 +22,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { AddMilestoneModal, EditMilestoneModal } from "../timeline/MilestoneModals";
+import { CalendarSubscriptionModal } from "../timeline/CalendarSubscriptionModal";
 import { filterMilestones } from "@/lib/milestones/milestone_filters";
 
 interface TimelineWorkspaceProps {
@@ -41,6 +42,7 @@ export function TimelineWorkspace({
   );
   const [selectedTrackFilter, setSelectedTrackFilter] = useState<string>("all");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isCalendarHubOpen, setIsCalendarHubOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Milestone | null>(null);
 
   useEffect(() => {
@@ -172,13 +174,12 @@ export function TimelineWorkspace({
           >
             <Plus className="w-3.5 h-3.5" /> Add Milestone
           </button>
-          <a
-            href={icsUrl}
-            download
-            className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+          <button
+            onClick={() => setIsCalendarHubOpen(true)}
+            className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
           >
-            <Calendar className="w-3.5 h-3.5" /> Sync .ICS Calendar
-          </a>
+            <Calendar className="w-3.5 h-3.5" /> Webcal & .ICS Hub
+          </button>
           <a
             href={todoistUrl}
             download
@@ -353,6 +354,13 @@ export function TimelineWorkspace({
         onUpdate={handleUpdate}
         onDelete={handleDelete}
         isPending={isPending}
+      />
+
+      {/* Calendar Subscription Hub Modal */}
+      <CalendarSubscriptionModal
+        isOpen={isCalendarHubOpen}
+        onClose={() => setIsCalendarHubOpen(false)}
+        defaultPartner={selectedPartner}
       />
     </div>
   );
