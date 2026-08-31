@@ -5,9 +5,9 @@ Provide real-time visibility into the active database engine, cloud sync status,
 
 **Blocked by:** 01: Turso Cloud DB Readiness & Migration Tooling
 
-**Status:** ready-for-agent
+**Status:** completed
 
-- [ ] Status indicator in the top header displaying whether the app is connected to Cloud (Turso) or Local (SQLite)
-- [ ] Diagnostics modal showing active partner profile (Patryk / Marlena), session TTL, and database connectivity health
-- [ ] Quick-access database backup trigger allowing one-click snapshot downloads
-- [ ] Unit tests for health check and session status utilities
+- [x] Status indicator in the top header displaying whether the app is connected to Cloud (Turso) or Local (SQLite)
+- [x] Diagnostics modal showing active partner profile (Patryk / Marlena), session TTL, and database connectivity health
+- [x] Quick-access database backup trigger allowing one-click snapshot downloads
+- [x] Unit tests for health check and session status utilities
