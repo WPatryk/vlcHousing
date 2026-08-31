@@ -49,13 +49,13 @@ gantt
 | **#18.1** | **Turso Cloud DB Readiness & Cloud Migration** | • Dual-mode LibSQL client connecting to Turso Cloud (AWS EU-West).<br>• Automated cloud schema generation (`CREATE TABLE IF NOT EXISTS`) and database seed scripts (`pnpm db:seed`).<br>• Zero-error Vercel production deployment (`we-go-valencia.vercel.app`). | **DONE** | [`289bc94`](https://github.com/WPatryk/vlcHousing/commit/289bc94) |
 | **#18.2** | **Cloud Sync Health & Diagnostics HUD** | • Live storage engine indicator in HeaderHUD (`🟢 Cloud (Turso)` vs `🟡 Local (SQLite)`).<br>• Real-time connection latency, session TTL countdown, and 1-click database backup export. | **DONE** | [`f2116b4`](https://github.com/WPatryk/vlcHousing/commit/f2116b4) |
 | **#19.1** | **Webcal Calendar Subscription Hub** | • In-app modal with 1-click Apple Calendar launch (`webcal://`), copyable feed URLs, and partner filtering.<br>• Dynamic scannable QR code generator for instant mobile iPhone/Android calendar subscription. | **DONE** | [`2afc714`](https://github.com/WPatryk/vlcHousing/commit/2afc714) |
-| **#19.2** | **Mobile PWA Standalone & Touch Ergonomics** | • Standalone PWA manifest matching the Valencia Atelier palette (`#FAF8F5`, `#EA580C`).<br>• Bottom navigation sheet, high-res app icons, and verified touch targets $\ge 44\text{px}$. | **READY** | `.scratch/roadmap-phase-2-5/issues/04` |
+| **#19.2** | **Mobile PWA Standalone & Touch Ergonomics** | • Standalone PWA manifest matching the Valencia Atelier palette (`#FAF8F5`, `#EA580C`).<br>• Bottom navigation sheet, high-res app icons, and verified touch targets $\ge 44\text{px}$. | **DONE** | [`ae0dc99`](https://github.com/WPatryk/vlcHousing/commit/ae0dc99) |
 
 ---
 
 ## 🧪 Quality & Verification Gate Metrics
 
-- **Unit Test Coverage**: **99/99 passing tests** across 17 test suites (`pnpm test`).
+- **Unit Test Coverage**: **115/115 passing tests** across 20 test suites (`pnpm test`).
 - **Production Build**: **Zero compilation/type errors** (`pnpm build`).
 - **Browser Accessibility**: **0 console errors** and $\ge 44\text{px}$ touch targets verified with Chrome DevTools MCP.
 - **Architectural Isolation**: 100% of financial, tax, and legal calculations isolated in `src/lib/calculators/`.

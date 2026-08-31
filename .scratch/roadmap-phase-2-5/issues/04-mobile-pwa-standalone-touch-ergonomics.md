@@ -5,10 +5,10 @@ Refine the mobile progressive web application (PWA) configuration to match the V
 
 **Blocked by:** 03: Webcal Calendar Subscription Hub
 
-**Status:** ready-for-agent
+**Status:** completed
 
-- [ ] Complete `manifest.json` and Apple mobile web app metadata matching the `#FAF8F5` palette and `#EA580C` accent colors
-- [ ] SVG and PNG app icons in required dimensions (192x192, 512x512, apple-touch-icon)
-- [ ] Sticky bottom navigation drawer and action bar on mobile viewports
-- [ ] Standardized touch targets ($\ge 44\text{px}$) across all buttons, inputs, dropdowns, and modal triggers
-- [ ] DevTools mobile audit verifying zero horizontal overflows and smooth viewport rendering
+- [x] Complete `manifest.json` and Apple mobile web app metadata matching the `#FAF8F5` palette and `#EA580C` accent colors
+- [x] SVG and PNG app icons in required dimensions (192x192, 512x512, apple-touch-icon)
+- [x] Sticky bottom navigation drawer and action bar on mobile viewports
+- [x] Standardized touch targets ($\ge 44\text{px}$) across all buttons, inputs, dropdowns, and modal triggers
+- [x] DevTools mobile audit verifying zero horizontal overflows and smooth viewport rendering
