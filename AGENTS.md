@@ -7,7 +7,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 - **TypeScript App (Next.js)**:
   - **Dev Server**: `pnpm dev` (serves on `http://localhost:3000`)
   - **Build App**: `pnpm build`
-  - **Run Tests (`vitest`)**: `pnpm test`
+  - **Run Tests (`vitest`)**: `pnpm test` (99/99 passing across 17 test suites)
   - **Seed SQLite DB**: `pnpm db:seed`
 - **Legacy Python Services (Optional)**:
   - **Run app**: `.\venv\Scripts\python.exe app.py` (serves on `http://localhost:5000`)
@@ -16,15 +16,20 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 ## Architecture & Invariants
 
 - **Database**: SQLite database stored at `data/properties.db`, managed via LibSQL + Drizzle ORM (`src/db/schema.ts`, `src/db/index.ts`).
-- **Domain Calculations**: Keep financial and legal formulas strictly isolated inside `src/lib/calculators/`:
+- **Domain Calculations**: Keep financial, tax, and legal formulas strictly isolated inside `src/lib/calculators/`:
+  - `solvency_dossier.ts`: Spanish Tenant Solvency & *Seguro de Impago* underwriting formulas, 35% DTI ceiling, Warsaw rental yield offset, liquid reserves coverage ratio, and formal Spanish dossier package generator.
+  - `landlord_inquiry.ts`: Spanish landlord contact message generator across 3 tones (*Formal*, *Warm*, *WhatsApp*), phone sanitizer, and click-to-chat URL builder.
+  - `cargo_budget.ts`: Vehicle trunk payload capacity budgeting, overweight threshold warnings (Green/Amber/Red), freight allocation, and box sealing checklist.
   - `valencia_rental_costs.ts`: Spanish LAU & Ley 12/2023 rules (1m fianza + max 2m garantía adicional cap, 0€ tenant agency fees, 30-35% DTI seguro de impago solvency formulas, move-in capital runway).
   - `warsaw_rental_yield.ts`: Polish *najem prywatny* 8.5%/12.5% Ryczałt tax, Warsaw Net Rental Yield (PLN ➔ EUR), Effective Spanish Rent offset, multi-partner income aggregation, and live *Seguro de Impago* solvency scoring.
   - `valencia_purchase_costs.ts`: Purchase taxes (10% ITP, IVA+AJD), notary, registry, gestoría, mortgage amortization formulas.
   - `driving_transit_costs.ts`: Route A 2,650 km fuel model, motorway tolls (PL A2, FR A36/A9, ES AP-7 €0), transit hotels, and DGT Modelo 06 100% tax exemption rules.
-  - `warsaw_inventory.ts`: Retained Warsaw apartment fixtures/furniture grouping, condition categorization, and official Polish tenant handover protocol (*Protokół zdawczo-odbiorczy*) generator.
-- **Partner Ownership**: Multi-user task, cargo inventory, and property tagging for `Patryk`, `Marlena`, and `Both`.
+  - `warsaw_inventory.ts`: Retained Warsaw apartment fixtures/furniture grouping, condition categorization, utility meter reading structures, key counts, and official Polish tenant handover protocol (*Protokół zdawczo-odbiorczy*) generator.
+- **Authentication & Partner Ownership**: HMAC SHA-256 signed `vlc_partner_session` cookie for `Patryk` (PIN `1234`) and `Marlena` (PIN `5678`), with ownership tagging across tasks, cargo inventory, and property viewings (`Patryk`, `Marlena`, `Both`).
+- **Universal Localization**: Bilingual Polish ⇄ English dictionary in `src/lib/i18n/translations.ts`.
+- **A4 Print Engine**: Dedicated `@page { size: A4 portrait; margin: 12mm 15mm; }` stylesheet and `@media print` rules for browser PDF export (`window.print()`).
 - **Offline Integrations**: Dynamic RFC 5545 `.ics` calendar generator (with alarms) at `/api/export/calendar` and Todoist CSV export at `/api/export/todoist`.
-- **UI Architecture**: Hybrid Master Command Center (Top Overview HUD + Active Phase T-30 Tasks + Horizontal Stepper + Modular Sidebar Workspaces).
+- **UI Architecture**: Hybrid Master Command Center (Top Overview HUD + Active Phase T-30 Tasks + Horizontal Stepper + Modular Sidebar Workspaces) styled in the Mediterranean Valencia Atelier palette with $\ge 44\text{px}$ touch targets.
 
 ## Agent Skills for Implementation
 

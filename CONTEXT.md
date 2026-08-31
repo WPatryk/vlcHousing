@@ -1,14 +1,18 @@
 # Warsaw ➔ Valencia Relocation & Housing Assistant
 
-Centralized command center and digital assistant for managing the end-to-end relocation from Warsaw to Valencia, including Valencia rental/purchase property hunting, moving logistics, timeline bureaucracy, pet travel, partner task allocation, and financial planning.
+Centralized command center and digital assistant for managing the end-to-end relocation from Warsaw to Valencia, including Valencia rental/purchase property hunting, moving logistics, timeline bureaucracy, pet travel, partner task allocation, financial planning, and Spanish tenant solvency underwriting.
 
-## Language
+## Language & Domain Terms
 
-### Users & Ownership
+### Users, Authentication & Ownership
 
 **Relocation Partner**:
 An assigned owner of tasks, cargo boxes, document submissions, or property candidate viewings: `Patryk`, `Marlena`, or `Both`.
 _Avoid_: User, assignee, collaborator
+
+**Partner Session Gate**:
+Secure HMAC SHA-256 signed session cookie (`vlc_partner_session`) authenticating Patryk (PIN `1234`) and Marlena (PIN `5678`) for 90 days with automatic context switching.
+_Avoid_: Simple password, token login
 
 ### Housing & Rentals
 
@@ -21,26 +25,42 @@ A residential property listing in Valencia evaluated for long-term home ownershi
 _Avoid_: Buy property, real estate asset
 
 **Fianza**:
-Mandatory legal deposit under Spanish Tenancy Act (LAU) deposited with the regional housing registry (EVha in Valencia) — 1 month for habitual residence, 2 months for temporal.
+Mandatory legal deposit under Spanish Tenancy Act (LAU Art. 36.1) deposited with the regional housing registry (EVha in Valencia) — 1 month for habitual residence, 2 months for seasonal.
 _Avoid_: Bond, security fee
 
 **Garantía Adicional**:
-Supplementary security deposit or bank guarantee requested by the landlord, legally capped at a maximum of 2 months' rent under Spanish Law 12/2023 for primary residences.
+Supplementary security deposit or bank guarantee requested by the landlord, legally capped at a maximum of 2 months' rent under Spanish Law 12/2023 for primary residences (LAU Art. 36.5).
 _Avoid_: Extra deposit, secondary guarantee
 
 **Seguro de Impago**:
-Rental default insurance policy contracted by landlords requiring strict tenant solvency proof (rent must not exceed 30–35% of verifiable net monthly earnings).
+Rental default insurance policy contracted by landlords requiring strict tenant solvency proof (rent must not exceed 30–35% of verifiable net monthly earnings). Underwritten in Spain primarily by ARAG, Caser Seguros, Mutua de Propietarios, and DAS.
 _Avoid_: Rent insurance, tenant protection
 
-**Contrato de Arrendamiento de Vivienda Habitual**:
-Primary residential rental agreement giving the tenant statutory rights to annual renewals up to 5 years (7 years if landlord is a corporate entity).
-_Avoid_: Long lease, standard contract
+**Tenant Solvency Dossier (*Dossier de Solvencia*)**:
+The formal Spanish financial report summarizing combined household net earnings, Polish B2B standing (CEIDG / PIT-36L), Warsaw rental yield offset, DTI effort ratio (<35%), liquid reserves coverage, and verified document checklist for insurance underwriters and real estate agencies.
+_Avoid_: Proof of funds, financial pdf
+
+**Landlord Inquiry Template**:
+Customized Spanish contact messages generated across three tones: *Inmobiliaria Formal* (corporate agency), *Profesional Cercano* (warm landlord note), and *WhatsApp Rápido* (direct click-to-chat).
+_Avoid_: Generic message, contact email
+
+**Viewing Appointment Scheduler**:
+A synchronized property viewing slot linked to candidate properties, Timeline milestones, and RFC 5545 `.ics` calendar feeds.
+_Avoid_: Calendar meeting, viewing date
 
 ### Relocation & Logistics
 
 **Packing Channel**:
 The assigned routing destination for a household item during relocation: `Car Trunk`, `Freight/Courier Van`, `Sell/Donate in Warsaw`, or `Buy in Valencia`.
 _Avoid_: Shipping method, box type
+
+**Trunk Payload Budget**:
+The live vehicle cargo weight limit calculation (default 350 kg) warning against car overloading with Green (<75%), Amber (75–100%), and Red (>100%) alerts.
+_Avoid_: Car limit, trunk size
+
+**DPD Courier Dispatch Hub**:
+The automated freight tracking system normalizing package tracking numbers into direct 1-click official tracking URLs alongside a box sealing & fragile labeling checklist.
+_Avoid_: Shipping manager, parcel list
 
 **Moving Cargo Inventory**:
 The structured catalog of personal possessions with volume, weight, priority, box numbering, and channel assignment.
@@ -59,7 +79,7 @@ The checklist of administrative and physical tasks required to wind down life an
 _Avoid_: Poland tasks, leaving list
 
 **Valencia Landing Track**:
-The sequence of administrative registrations in Spain upon arrival (NIE acquisition, Spanish bank account, Empadronamiento, Cl@ve / Digital Certificate, SIP / CatSalut healthcare card, Spanish SIM).
+The sequence of administrative registrations in Spain upon arrival (NIE acquisition, Spanish bank account, Empadronamiento, Cl@ve / Digital Certificate, SIP healthcare card, Spanish SIM).
 _Avoid_: Spain tasks, onboarding list
 
 **Relocation Runway**:
@@ -68,8 +88,12 @@ _Avoid_: Moving budget, cash reserve
 
 ### Warsaw Property & Rental Outgoing
 
+**Warsaw Handover Protocol (*Protokół zdawczo-odbiorczy*)**:
+The formal statutory A4 printable apartment handover sheet incorporating utility meter readings (Electricity kWh, Cold/Hot Water m³, Heating GJ), key & remote counts, room inventory condition, Polish Civil Code legal clauses (*art. 675 & art. 681 k.c.*), and dual signature blocks.
+_Avoid_: Handover form, exit protocol
+
 **Warsaw Handover Inventory**:
-The structured room-by-room catalog of furniture, fixtures, appliances, and items staying in the Warsaw apartment for the incoming tenant (*Protokół zdawczo-odbiorczy*), including condition status and replacement value.
+The structured room-by-room catalog of furniture, fixtures, appliances, and items staying in the Warsaw apartment for the incoming tenant, including condition status and replacement value.
 _Avoid_: Leftover list, remaining stuff
 
 **Warsaw Net Rental Yield**:
@@ -87,4 +111,3 @@ _Avoid_: Total salary, joint pay
 **Valencia District Geospatial Zone**:
 Geocoded district polygon boundaries and centroid metadata (Ruzafa, Benimaclet, El Botànic, El Carmen, El Cabanyal) displaying safety ratings, average rental/purchase prices per m², and live candidate property pins on an interactive Leaflet/OSM map canvas.
 _Avoid_: Map bubble, neighborhood tag
-

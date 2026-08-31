@@ -1,192 +1,87 @@
-# Quick Start Guide
+# ⚡ Quick Start Guide
 
-Get up and running in 5 minutes!
-
-## Setup (First Time Only)
-
-```bash
-# 1. Install Python dependencies
-pip install -r requirements.txt
-
-# 2. Initialize database
-python backend/database/db_init.py
-
-# 3. Start the application
-python app.py
-```
-
-## Daily Usage
-
-```bash
-# Start the app
-python app.py
-
-# Or use the startup script
-./start.sh
-```
-
-Then open: **http://localhost:5000**
-
-## Common Tasks
-
-### Adding a Property from Idealista
-
-1. Open Idealista listing
-2. In the app, click **"Add Property"**
-3. Copy/paste:
-   - Title
-   - URL
-   - Reference code
-   - Price
-   - Size (m²)
-   - Bedrooms/bathrooms
-   - Floor number
-   - Features (elevator, parking, AC, etc.)
-   - Community fees
-   - Agent contact
-4. Add your notes in Pros/Cons
-5. Click **"Save Property"**
-
-### Calculating True Cost
-
-1. Open property detail page
-2. Click **"Calculate Costs"**
-3. Enter:
-   - Mortgage amount (if any)
-   - Interest rate (check current bank rates)
-   - Monthly costs
-4. Click **"Calculate & Save Scenario"**
-
-You'll see:
-- **Total cash needed at closing**
-- **Monthly mortgage payment**
-- **Total monthly ownership cost**
-
-### Comparing Properties
-
-1. From dashboard, check boxes next to 2+ properties
-2. Click **"Compare Selected"**
-3. Review side-by-side comparison
-
-### Updating Status After Viewing
-
-1. Visit property detail page
-2. Use the status dropdown:
-   - **Interested** → Not yet visited
-   - **Visited** → You've seen it
-   - **Offer Made** → You made an offer
-   - **Rejected** → Not interested anymore
-   - **Purchased** → Congratulations! 🎉
-
-## Test the Calculator
-
-Try the cost calculator standalone:
-
-```bash
-python backend/calculators/valencia_costs.py
-```
-
-This will show you example calculations for a €250,000 property with 80% mortgage.
-
-## Valencia Property Search Websites
-
-**Main Sites:**
-- [Idealista](https://www.idealista.com/en/venta-viviendas/valencia-valencia/) - Most popular
-- [Fotocasa](https://www.fotocasa.es/en/buy/homes/valencia-capital/all-zones/l) - Good selection
-- [Pisos.com](https://www.pisos.com/comprar/pisos-valencia_capital/) - Alternative
-
-**Filters to Set:**
-- Location: Valencia (specific neighborhoods)
-- Price: €200,000 - €320,000
-- Bedrooms: 2+ (adjust as needed)
-- Features: Elevator (recommended), Parking (if needed)
-
-## Current Valencia Property Market (2024-2025)
-
-**Average Prices by Neighborhood (€/m²):**
-- Ruzafa: €3,000-3,800
-- Benimaclet: €2,200-2,800
-- El Carmen: €3,500-4,500
-- Campanar: €2,400-3,000
-- Cabanyal: €2,000-2,800
-- Patraix: €1,800-2,400
-
-**Typical Mortgage Rates:**
-- Fixed 25 years: 3.5-4.5%
-- Variable: Euribor + 0.8-1.5%
-- Maximum LTV: 80% (foreigners often 70%)
-
-## Important Documents Needed
-
-**Before You Can Buy:**
-- [ ] **NIE** (Foreign Identity Number) - Apply 4-6 weeks before
-- [ ] **Spanish Bank Account** - Can open remotely
-- [ ] **Proof of Income** - Last 3-6 months
-- [ ] **Tax Returns** - Last 2 years
-- [ ] **Passport** - Valid copy
-
-**For the Property:**
-- [ ] **Nota Simple** - Property registry extract
-- [ ] **Certificado de Cargas** - No debts certificate
-- [ ] **Cédula de Habitabilidad** - Habitability certificate
-- [ ] **IBI Receipt** - Last property tax payment
-- [ ] **Community Fees Receipt** - Up to date payments
-
-## Backup Your Data
-
-**Recommended:** Backup your database weekly
-
-```bash
-# Manual backup
-cp data/properties.db data/backup_$(date +%Y%m%d).db
-
-# View backups
-ls -lh data/backup_*.db
-```
-
-## Troubleshooting
-
-**"Database not found" error:**
-```bash
-python backend/database/db_init.py
-```
-
-**"Port 5000 in use" error:**
-Edit `app.py`, change last line to:
-```python
-app.run(debug=True, host='0.0.0.0', port=5001)
-```
-
-**Can't access from mobile:**
-- Ensure phone and computer on same WiFi
-- Find your IP: `ifconfig` (Mac/Linux) or `ipconfig` (Windows)
-- Access: `http://[your-ip]:5000`
-
-## Next Steps
-
-1. **Week 1-2**: Add 10-15 properties you like from Idealista
-2. **Week 3-4**: Run cost calculations on all properties
-3. **Week 5+**: Schedule viewings for top 5 properties
-4. **Ongoing**: Keep adding new listings as they appear
-
-## Tips for Success
-
-✅ **Add properties immediately when you see them** - Good ones disappear fast
-✅ **Be honest in your notes** - Future you will thank you
-✅ **Calculate total cost, not just price** - A cheap property with high fees isn't a bargain
-✅ **Visit neighborhoods at different times** - Weekend nights vs. weekday mornings
-✅ **Take photos during viewings** - The app will support photo storage later
-✅ **Track everything** - Even properties you reject help refine your search
-
-## Support
-
-Need help? Check:
-1. **README.md** - Full documentation
-2. **Database Schema** - `backend/database/schema.sql`
-3. **Spanish Terms** - In the database glossary table
+Get up and running with the **Warsaw ➔ Valencia Relocation & Housing Command Center** in 2 minutes.
 
 ---
 
-**Happy house hunting in Valencia! 🍊**
+## 🛠️ 1. Setup & Installation
 
-*Remember: You have 12-18 months. Don't rush, use this system to make a data-driven decision on your €200,000-320,000 investment!*
+### Prerequisites
+- **Node.js**: v20+ / v22+ / v24+
+- **pnpm**: `corepack enable && corepack prepare pnpm@latest --activate`
+
+```bash
+# Clone and install dependencies
+pnpm install
+
+# Seed the SQLite database with canonical records
+pnpm db:seed
+
+# Start the local development server
+pnpm dev
+```
+
+The command center will be live at: **[http://localhost:3000](http://localhost:3000)**
+
+---
+
+## 🔑 2. Login & Partner Profiles
+
+When you open `http://localhost:3000`, the app will direct you to the **Mediterranean Login Gate**:
+
+| Partner | Role Focus | Default 4-Digit PIN |
+| :--- | :--- | :---: |
+| **Patryk** | Financials, B2B & Cargo Logistics | **`1234`** |
+| **Marlena** | Pet Transit, Warsaw Handover & Relocation | **`5678`** |
+
+> Sessions are cryptographically signed with HMAC SHA-256 and persist for 90 days. You can switch profiles at any time via the top navigation bar.
+
+---
+
+## 🧭 3. Key Workspaces & How to Use Them
+
+### 🏠 Valencia Apartment Hunter (`Housing`)
+- **Add Listings**: Click **"+ Add Listing"** or use the **Fast URL Ingestion bar** (paste Idealista / Fotocasa URL).
+- **Generate Landlord Inquiries**: Click the **`💬` (Inquiry)** button on any listing to generate customized Spanish outreach messages (Formal, Warm, WhatsApp) with 1-click WhatsApp links.
+- **Schedule Property Viewings**: Click the **`📅` (Schedule)** button to book viewing slots with live sync to the Sprints & Timeline and calendar exports.
+- **Export Seguro de Impago Dossier**: Click **"Dossier Solvencia"** in the top bar or on any property card to view the formal Spanish financial solvency package and print A4 PDF (`Ctrl+P`).
+
+### 📦 Cargo Logistics & Trunk Hub (`Cargo`)
+- **Live Vehicle Trunk Weight**: Watch the top HUD gauge as you assign boxes to the `Car Trunk` channel (alerts at $>75\%$ and $>100\%$ capacity).
+- **DPD Freight Tracking**: Tracking numbers automatically convert to 1-click official DPD tracking portal URLs.
+- **Box Sealing Checklist**: Open the sealing modal to mark fragile stickers, tape sealing, and essential gear.
+
+### 🏢 Warsaw Handover & Inventory (`Warsaw Handover`)
+- **Room Inventory**: Manage room-by-room items with condition ratings and replacement costs.
+- **Print Protocol A4**: Click **"Generate Protocol / Print A4"** to configure live meter readings (Electricity, Cold/Hot Water, Heating) and key counts, then export the official Polish *Protokół zdawczo-odbiorczy*.
+
+### 💶 Runway & Living Budget (`Runway & CapEx`)
+- **B2B & Yield Simulator**: Adjust Polish gross B2B invoices and Ryczałt tax rates (8.5% / 12% / Linear) to see net earnings and the **Effective Spanish Rent** offset in real-time.
+- **Dossier Solvencia**: Launch the tenant solvency dossier directly from the runway header.
+
+### 🐾 Pet Transit Compliance (`Pet Transit`)
+- Track EU Pet Passport, ISO microchip, 21-day rabies quarantine, and Renfe AVE train travel steps.
+
+### 🚗 Road Trip Itinerary (`Road Trip`)
+- Interactive Leaflet OSM map of the 2,650 km Route A road trip with waypoint tolls, hotel garages, and DGT Modelo 06 tax exemption countdowns.
+
+---
+
+## 🧪 4. Testing & Building
+
+```bash
+# Run the 99-test Vitest suite
+pnpm test
+
+# Build production bundle
+pnpm build
+```
+
+---
+
+## 📲 5. Offline Feeds
+
+- **Dynamic Calendar Sync (RFC 5545 `.ics`)**:
+  `http://localhost:3000/api/export/calendar?partner=Patryk`
+- **Todoist Tasks Export (CSV)**:
+  `http://localhost:3000/api/export/todoist?partner=Marlena`

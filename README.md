@@ -1,83 +1,98 @@
 # 🇪🇸 Warsaw ➔ Valencia Relocation & Housing Command Center
 
-A comprehensive, private digital command center for managing the end-to-end relocation from Warsaw to Valencia, Spain. Designed for **Patryk & Marlena** to orchestrate apartment hunting, moving logistics, pet transit, road-trip routes, Spanish bureaucracy, and financial runways.
+A comprehensive, private digital command center for managing the end-to-end relocation from Warsaw to Valencia, Spain. Designed for **Patryk & Marlena** to orchestrate apartment hunting, moving logistics, pet transit, road-trip routes, Spanish bureaucracy, financial runways, and official tenant solvency dossiers.
 
 ---
 
 ## 🎯 Purpose & Core Capabilities
 
 1. **🏠 Valencia Apartment Hunter (Dual-Mode: Rentals Primary & Purchase Evaluator)**
-   - Track rental listings from Idealista, Fotocasa, Spotahome, and agencies.
+   - Track rental listings from Idealista, Fotocasa, Spotahome, and agencies with 1-click URL ingestion and bookmarklet.
    - Enforce Spanish Tenancy Law (**LAU Art. 36** & **Ley 12/2023**): statutory deposit caps (1 month *fianza* + max 2 months *garantía adicional*) and **0€ agency fees** to tenants.
-   - Calculate *Seguro de Impago* tenant solvency scoring (the **30–35% DTI rule**) for foreign/remote contracts with sworn PIT translations.
-   - Retain purchase evaluation & 10% ITP cost calculators for long-term property acquisition.
+   - **Landlord Inquiry Generator**: 1-click Spanish contact messages for Idealista across 3 tones (*Inmobiliaria Formal*, *Profesional Cercano*, *WhatsApp Rápido*) with direct click-to-chat links.
+   - **Viewing Scheduler**: Book in-person vs. video walkthrough appointments with automatic sync to Sprints, Timeline, and calendar feeds.
+   - **Leaflet & OpenStreetMap Valencia Canvas**: District boundary overlays (Ruzafa, Benimaclet, El Botànic, El Carmen, El Cabanyal, Turia park) with safety ratings and candidate property pins.
 
-2. **📦 Multi-Channel Cargo & Packing Inventory**
-   - Itemized catalog with channel allocations:
+2. **📄 Tenant Solvency Dossier Package Exporter (*Seguro de Impago*)**
+   - Exportable single-page A4 financial summary sheet in formal Spanish for default insurance underwriters (**ARAG, Caser Seguros, Mutua de Propietarios, DAS**) and real estate agencies.
+   - Household income modeling: Patryk (€2,500/mo net B2B) + Marlena (€1,200/mo net remote) + Warsaw rental yield (+€452.33/mo net after 8.5% Ryczałt tax) = **€4,152.33/mo verifiable net income**.
+   - **Debt-to-Income (DTI) solvency rating**: Evaluates target rents against the 35% legal underwriting ceiling (**28.9% DTI on €1,200 rent = Low Risk / Approved**).
+   - **Liquid Reserves Coverage**: Tracks cash reserves in EU bank accounts (e.g. €15,000 = 12.5 months of rent).
+   - **Document Verification Index & Dual Signature Blocks**: Acknowledges passports, CEIDG registration, PIT declarations, invoices, and bank statements.
+
+3. **📦 Multi-Channel Cargo Logistics & DPD Dispatch Hub**
+   - Multi-channel inventory routing:
      - 🚗 **Car Trunk**: Fragile electronics, monitors, document safe box.
-     - 🚚 **Courier / Freight Van**: Sealed boxes with courier package IDs (DPD/DHL/GLS) and direct tracking links.
-     - 🏷️ **Sell / Donate in Warsaw**: Items listed on OLX / Allegro before leaving.
+     - 🚚 **Courier / Freight Van**: Heavy freight boxes with DPD courier integration.
+     - 🏷️ **Sell / Donate in Warsaw**: Pre-relocation liquidation on OLX / Allegro.
      - 🛒 **Buy in Valencia**: Large furniture budgeted for IKEA Valencia.
-   - Box weight & volume gauges to avoid overloading vehicles or freight shipments.
+   - **Live Trunk Payload Warning HUD**: Real-time vehicle weight gauge with Green ($<75\%$), Amber ($75\%-100\%$), and Red/Overweight ($>100\%$) warnings.
+   - **DPD Dispatch Hub**: Auto-generated 1-click official tracking links (`https://tracktrace.dpd.com.pl/...`).
+   - **Box Sealing Checklist**: Essential gear flags ("first night box"), fragile stickers, and tape verification.
 
-3. **🏢 Warsaw Apartment Handover & Retained Inventory (*Protokół zdawczo-odbiorczy*)**
-   - Room-by-room inventory helper (`Kitchen`, `Living Room`, `Bedroom`, `Bathroom`, `Hallway`, `Balcony`).
-   - Condition health distribution (`Brand New`, `Good`, `Fair`, `Needs Repair`) with multi-select checkboxes and bulk deletion.
-   - A4 Print-ready Tenant Handover Protocol generator with utility meter readings (Electricity kWh, Cold/Hot Water m³, Heating GJ), key handover counts, and signature blocks.
+4. **🏢 Official Warsaw Handover Protocol Print & PDF Engine (*Protokół zdawczo-odbiorczy*)**
+   - High-fidelity A4 printable handover protocol formatted via native `@media print` rules.
+   - Room-by-room inventory helper (`Kitchen`, `Living Room`, `Bedroom`, `Bathroom`, `Hallway`, `Balcony`) with condition health tagging.
+   - **Utility Meter Readings Table**: Electricity (kWh), Cold Water ($\text{m}^3$), Hot Water ($\text{m}^3$), Heating (GJ) with serial numbers and initial/final readings.
+   - **Handed-over Keys & Remotes**: Gerda entrance keys, RFID intercom chips, mailbox keys, garage gate remotes.
+   - **Polish Civil Code Declarations**: Statutory clauses (*art. 675 & art. 681 k.c.*) for Handover (*Wydanie lokalu*) vs. Return (*Zwrot lokalu*) and dual formal signature blocks.
 
-4. **📅 Phased Relocation Timeline & Calendar Sync**
+5. **📅 Phased Relocation Timeline & Calendar Sync**
    - Reverse-scheduled from your **Target Move Date** across 4 distinct phases:
      - **Phase 1: Warsaw Exit ($T-90$ Days)** — Lease termination, utility cancellations, document prep.
      - **Phase 2: Cargo & Rentals ($T-30$ Days — *Active Focus*)** — Apartment viewings, pet bookings, box sealing.
      - **Phase 3: Road & Pet Transit ($T-0$ Days)** — 2,650 km driving itinerary, flight departure, border crossings.
      - **Phase 4: Valencia Landing (Day 1–30 Post-Arrival)** — Empadronamiento, NIE/Certificado UE, Spanish bank, RIVIA pet register, DGT vehicle matriculation.
-   - **Offline RFC 5545 `.ics` Calendar Feed**: 1-click download that imports all milestone events with alarms into Google Calendar, Apple Calendar, or Outlook.
-   - **Todoist / Notion CSV Export**: 1-click template export for task managers.
+   - **Offline RFC 5545 `.ics` Calendar Feed**: Dynamic feed importing milestone events with alarms into Google Calendar, Apple Calendar, or Outlook.
+   - **Todoist / Notion CSV Export**: 1-click template export for external task managers.
 
-5. **🐾 Pet Transit Dossier (Poland to Spain)**
+6. **🐾 Pet Transit Dossier (Poland to Spain)**
    - EU Pet Passport, ISO 11784/11785 microchip, and 21-day rabies vaccination compliance tracking.
    - Pre-flight clinical vet check (24–48h pre-departure).
    - LOT Polish Airlines in-cabin PETC (8 kg) + Renfe AVE *Pet Friendly* train routing (WAW ➔ MAD ➔ VLC).
    - Valencia municipal pet registration in RIVIA database + compulsory civil liability insurance under *Ley 7/2023 de Bienestar Animal*.
 
-6. **🚗 Road Trip Itinerary & Spanish Vehicle Legalization**
+7. **🚗 Road Trip Itinerary & Spanish Vehicle Legalization**
    - 2,650 km Route A waypoint schedule (Warsaw ➔ Nuremberg ➔ Valence ➔ Girona ➔ Valencia) with secure, monitored overnight hotel garages.
    - Toll transponder guidance (Bip&Go / Fulli Nomade+ for non-stop French & Spanish toll lanes).
    - DGT vehicle matriculation master guide: 100% exemption from the *Impuesto de Matriculación* (IEDMT - Modelo 06) if applied within 60 days of *Empadronamiento*.
 
-7. **👥 Partner Collaboration (Patryk & Marlena)**
-   - Granular ownership tags on every task, cargo box, document, and rental viewing: `👤 Patryk`, `👩 Marlena`, `👥 Both`.
-   - Global header filter to view personalized task queues.
+8. **👥 Dual-Partner Collaboration & Session Security**
+   - Granular ownership tags on every task, cargo box, document, and viewing: `👤 Patryk`, `👩 Marlena`, `👥 Both`.
+   - **HMAC SHA-256 Signed Session Authentication**: Secure PIN entry (`1234` for Patryk, `5678` for Marlena) with 90-day persistence.
+   - **Universal Polish ⇄ English Localization**: Full bilingual toggle across all UI workspaces.
 
-8. **💶 Relocation Runway & Monthly Living Budget**
+9. **💶 Relocation Runway & Monthly Living Budget**
    - One-time transition cashflow (fuel/tolls/hotels, freight shipping, move-in deposits, furnishing buffer, DGT fees).
-   - Monthly cost comparison: Warsaw actual spend (PLN/EUR) vs Valencia projected living budget.
+   - **Warsaw Net Rental Yield Simulator**: Polish *najem prywatny* 8.5%/12.5% Ryczałt tax calculation with live **Effective Spanish Rent** offset.
 
 ---
 
 ## 🏗️ Architecture & Tech Stack
 
 - **Frontend & Server**: Next.js 15 (App Router + React 19) with Server Components and Server Actions.
-- **Maps & Cartography**: Leaflet 1.9 + OpenStreetMap & Esri Dark Canvas with georeferenced district boundaries.
-- **Styling**: Tailwind CSS + Lucide Icons (`lucide-react`) with dark slate cockpit theme.
-- **Database**: SQLite3 (`data/properties.db`) with `@libsql/client` + Drizzle ORM schema & relations.
-- **Domain Calculators & TDD**: Pure TypeScript domain modules verified with **Vitest**:
-  - `valencia_rental_costs.ts`: LAU Art. 36 1m fianza + max 2m garantía adicional cap, Ley 12/2023 0€ tenant fees, 30-35% DTI seguro de impago solvency formula, move-in runway.
-  - `warsaw_rental_yield.ts`: Polish *najem prywatny* 8.5%/12.5% Ryczałt tax, Warsaw Net Rental Yield (PLN ➔ EUR), Effective Spanish Rent offset, multi-partner income aggregation, and live *Seguro de Impago* solvency scoring.
-  - `valencia_purchase_costs.ts`: Purchase taxes (10% ITP, IVA+AJD), notary, registry, gestoría, mortgage amortization formulas.
-  - `driving_transit_costs.ts`: Route A 2,650 km fuel consumption model, tolls, transit hotels, and DGT Modelo 06 100% tax exemption rules.
-  - `warsaw_inventory.ts`: Retained Warsaw fixtures/furniture grouping, condition categorization, and official Polish tenant handover protocol generator.
-- **UI Archetype Switcher & Tokens**: Interactive prototype switcher (`?variant=A|B|C` or `Alt + ←/→`) exploring Executive Hub, Warm Editorial Atelier, and Journey Canvas layouts.
+- **Styling**: Tailwind CSS + Lucide Icons (`lucide-react`) styled in the **Mediterranean Valencia Atelier** theme (`#FAF8F5`, `stone-900`, `terracotta-600`, `amber-100`, `sage-600`) with mobile touch targets $\ge 44\text{px}$.
+- **Maps & Cartography**: Leaflet 1.9 + OpenStreetMap clean canvas with georeferenced district boundaries.
+- **Database**: SQLite database (`data/properties.db`) with `@libsql/client` + Drizzle ORM schema & relations.
+- **Domain Calculators & TDD**: Pure TypeScript domain modules isolated in `src/lib/calculators/` and verified with **Vitest (99 tests across 17 test suites)**:
+  - `solvency_dossier.ts`: Spanish Seguro de Impago solvency underwriting engine, DTI ratio (<35%), liquid reserves coverage, and A4 dossier package builder.
+  - `landlord_inquiry.ts`: Spanish landlord contact message generator across 3 tones with WhatsApp link builder.
+  - `cargo_budget.ts`: Vehicle trunk payload capacity, freight courier budgeting, and DPD tracking normalization.
+  - `warsaw_inventory.ts`: Retained Warsaw apartment inventory, utility meter readings, key counts, and official Polish handover protocol generator.
+  - `warsaw_rental_yield.ts`: Polish Ryczałt tax (8.5%/12.5%), net rental yield in EUR, and Effective Spanish Rent offset.
+  - `valencia_rental_costs.ts`: LAU Art. 36 1m fianza + max 2m garantía adicional cap, Ley 12/2023 0€ tenant fees, 35% DTI formula, move-in runway.
+  - `valencia_purchase_costs.ts`: Purchase taxes (10% ITP, IVA+AJD), notary, registry, gestoría, and mortgage amortization formulas.
+  - `driving_transit_costs.ts`: Route A 2,650 km fuel model, tolls, transit hotels, and DGT Modelo 06 100% tax exemption rules.
+- **A4 Print Engine**: Dedicated `@page { size: A4 portrait; margin: 12mm 15mm; }` stylesheet and `@media print` rules for browser PDF export (`window.print()`).
 - **Offline Feeds**: Dynamic RFC 5545 `.ics` calendar generator (with alarms) and Todoist CSV export endpoints.
-- **Shared Access & Cloud Architecture**: [Shared Access, Mobile & Cloud Deployment Architecture](docs/shared-access-and-deployment-architecture.md).
 
 ---
 
 ## 🚀 Quick Start
 
 ### 1. Prerequisites
-- Node.js 20+ / 24+
-- `pnpm` (v11+)
+- Node.js 20+ / 22+ / 24+
+- `pnpm` (v9+ / v10+ / v11+)
 
 ### 2. Run the Next.js TypeScript Command Center
 ```bash
@@ -90,18 +105,17 @@ pnpm db:seed
 # Start the dev server (serves on http://localhost:3000)
 pnpm dev
 
-# Run Vitest unit test suite (55/55 passing across 10 suites)
+# Run Vitest unit test suite (99/99 passing across 17 suites)
 pnpm test
 
 # Build production bundle
 pnpm build
 ```
 
-### 3. Open in Browser
-- **Live Command Center**: `http://localhost:3000`
-- **Interactive UI Archetypes**: `http://localhost:3000?variant=A` (or press `Alt + ← / →`)
-- **Dynamic Calendar Feed**: `http://localhost:3000/api/export/calendar?partner=Patryk`
-- **Todoist CSV Export**: `http://localhost:3000/api/export/todoist?partner=Marlena`
+### 3. Login & Credentials
+- Open: **`http://localhost:3000`** (redirects to `/login`)
+- **Patryk**: Select Patryk ➔ PIN `1234`
+- **Marlena**: Select Marlena ➔ PIN `5678`
 
 ---
 
@@ -111,30 +125,34 @@ pnpm build
 vlcHousing/
 ├── src/
 │   ├── app/                        # Next.js App Router (pages, layout, actions, export API routes)
-│   │   ├── actions.ts              # Server Actions for mutations
+│   │   ├── actions.ts              # Server Actions for full-app CRUD mutations
 │   │   ├── api/export/             # Dynamic RFC 5545 .ics & Todoist CSV endpoints
-│   │   ├── globals.css             # Tailwind dark-slate & glassmorphism design system
+│   │   ├── login/                  # Mediterranean PIN authentication gate (Patryk / Marlena)
+│   │   ├── globals.css             # Atelier styling & A4 @media print pagination rules
 │   │   └── page.tsx                # Master Server Component
-│   ├── components/                 # Hybrid Master Suite UI components
+│   ├── components/                 # Master Suite UI components
 │   │   ├── CommandCenterApp.tsx    # Root client orchestrator & navigation
 │   │   ├── layout/                 # Top Header HUD, Partner Filter & Countdown
 │   │   ├── timeline/               # Phased Stepper & Priority T-30 Tasks Table
-│   │   ├── prototype/              # Floating UI archetype selector (Alt+Arrow navigation)
-│   │   ├── variants/               # Archetype variants (Linear Precision, Editorial, Journey Canvas)
+│   │   ├── housing/                # Solvency Dossier Modal, Print View, Inquiry & Viewing Modals
+│   │   ├── handover/               # Official Polish Handover Protocol A4 Print View
+│   │   ├── maps/                   # Leaflet OSM Route A Road Trip & Valencia Neighborhood Maps
 │   │   └── workspaces/             # Modular workspaces (Housing, WarsawHandover, Cargo, Pet, RoadTrip, Runway)
 │   ├── db/                         # Drizzle ORM schema, LibSQL client & seed script
 │   └── lib/
-│       ├── calculators/            # TDD domain calculation engines
+│       ├── calculators/            # Pure TDD domain calculation engines
+│       ├── i18n/                   # Universal Polish ⇄ English localization dictionary
+│       ├── maps/                   # Geocoded route waypoints & district polygon coordinates
 │       └── export/                 # RFC 5545 .ics & Todoist generators
 ├── data/
 │   └── properties.db               # SQLite database file
 ├── docs/
 │   ├── research/                   # Primary legal & logistics research reports
 │   ├── agents/                     # Developer & agent guidelines
-│   ├── shared-access-and-deployment-architecture.md # Cloud Turso + Vercel deployment spec
-│   ├── deploy-ready-implementation-plan.md          # 8-ticket execution roadmap
-│   └── architecture-review-ponytail.md              # Zero-bloat architectural review
+│   └── architecture-review-ponytail.md # Zero-bloat architectural review
 ├── CONTEXT.md                      # Canonical domain glossary
+├── ROADMAP.md                      # Feature roadmap & completion tracker
+├── QUICK_START.md                  # 5-minute onboarding guide
 ├── AGENTS.md                       # Architectural invariants & commands
 └── vitest.config.ts                # Vitest configuration
 ```
@@ -143,12 +161,10 @@ vlcHousing/
 
 ## 📋 Research & Documentation Artifacts
 
-- 📑 [Shared Access, Mobile & Cloud Deployment Architecture](docs/shared-access-and-deployment-architecture.md)
-- 📑 [Deploy-Ready 8-Ticket Implementation Plan](docs/deploy-ready-implementation-plan.md)
-- 📑 [Architecture Review & Simplifications](docs/architecture-review-ponytail.md)
+- 📑 [Domain Glossary (CONTEXT.md)](CONTEXT.md)
+- 🗺️ [Project Roadmap (ROADMAP.md)](ROADMAP.md)
+- ⚡ [Quick Start Guide (QUICK_START.md)](QUICK_START.md)
 - 📑 [Spanish Rental Regulations & Solvency Report](docs/research/spanish-rental-regulations.md)
 - 📑 [EU Pet Transit Compliance Guide](docs/research/pet-transit-compliance.md)
 - 📑 [Warsaw to Valencia Driving Route & DGT Guide](docs/research/warsaw-valencia-driving-route.md)
-- 📑 [Domain Glossary (CONTEXT.md)](CONTEXT.md)
-- 🗺️ [Project Roadmap (ROADMAP.md)](ROADMAP.md)
-
+- 📑 [Architecture Review & Simplifications](docs/architecture-review-ponytail.md)
