@@ -28,6 +28,7 @@ import {
 } from "@/app/actions";
 import { InquiryGeneratorModal } from "@/components/housing/InquiryGeneratorModal";
 import { ScheduleViewingModal } from "@/components/housing/ScheduleViewingModal";
+import { SolvencyDossierModal } from "@/components/housing/SolvencyDossierModal";
 import {
   Home,
   Plus,
@@ -72,6 +73,8 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
   const [isCopied, setIsCopied] = useState(false);
   const [inquiryProperty, setInquiryProperty] = useState<Property | null>(null);
   const [viewingProperty, setViewingProperty] = useState<Property | null>(null);
+  const [isSolvencyModalOpen, setIsSolvencyModalOpen] = useState(false);
+  const [solvencyProperty, setSolvencyProperty] = useState<Property | null>(null);
 
   // Currency Display Mode: "dual" (EUR + PLN), "eur" (EUR only), "pln" (PLN primary)
   const [currencyMode, setCurrencyMode] = useState<"dual" | "eur" | "pln">("dual");
@@ -339,8 +342,19 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
           </div>
 
           <button
+            type="button"
+            onClick={() => {
+              setSolvencyProperty(null);
+              setIsSolvencyModalOpen(true);
+            }}
+            className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[36px]"
+          >
+            <ShieldCheck className="w-4 h-4" /> Dossier Solvencia
+          </button>
+
+          <button
             onClick={() => setIsBookmarkletModalOpen(true)}
-            className="bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 text-xs font-semibold px-3.5 py-1.5 rounded-full flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+            className="bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 text-xs font-semibold px-3.5 py-1.5 rounded-full flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs min-h-[36px]"
           >
             <Bookmark className="w-4 h-4 text-amber-600" /> Bookmarklet
           </button>
@@ -350,7 +364,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
               setPrefilledData({});
               setIsAddModalOpen(true);
             }}
-            className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all self-start sm:self-auto cursor-pointer"
+            className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all self-start sm:self-auto cursor-pointer min-h-[36px]"
           >
             <Plus className="w-4 h-4" /> Add Listing
           </button>
@@ -938,6 +952,17 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                     <td className="py-2 px-2 whitespace-nowrap text-right">
                       <div className="flex items-center justify-end gap-1">
                         <button
+                          type="button"
+                          onClick={() => {
+                            setSolvencyProperty(prop);
+                            setIsSolvencyModalOpen(true);
+                          }}
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-emerald-100 text-emerald-800 hover:text-emerald-950 transition-colors cursor-pointer p-2"
+                          title="Export Seguro de Impago Solvency Dossier"
+                        >
+                          <ShieldCheck className="w-4 h-4" />
+                        </button>
+                        <button
                           onClick={() => setInquiryProperty(prop)}
                           className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-amber-100 text-amber-800 hover:text-amber-950 transition-colors cursor-pointer p-2"
                           title="Generate Spanish Landlord Inquiry Message"
@@ -1450,6 +1475,15 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
         onClose={() => setViewingProperty(null)}
         onSchedule={handleScheduleViewing}
         isPending={isPending}
+      />
+
+      {/* Spanish Tenant Solvency & Seguro de Impago Dossier Modal */}
+      <SolvencyDossierModal
+        isOpen={isSolvencyModalOpen}
+        onClose={() => setIsSolvencyModalOpen(false)}
+        initialTargetRent={solvencyProperty?.price || 1200}
+        initialNeighborhood={solvencyProperty?.neighborhood || "Valencia"}
+        initialPropertyTitle={solvencyProperty?.title || "Piso en Valencia"}
       />
     </div>
   );

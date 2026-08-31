@@ -20,6 +20,7 @@ import {
   calculateWarsawRentalYield,
   DEFAULT_RYCZALT_TAX_RATE,
 } from "@/lib/calculators/warsaw_rental_yield";
+import { SolvencyDossierModal } from "@/components/housing/SolvencyDossierModal";
 import {
   CreditCard,
   Plus,
@@ -48,6 +49,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
   const [isPending, startTransition] = useTransition();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<RelocationExpense | null>(null);
+  const [isSolvencyModalOpen, setIsSolvencyModalOpen] = useState(false);
 
   // Dual Currency Simulator State
   const [exchangeRate, setExchangeRate] = useState<number>(DEFAULT_EUR_PLN_RATE);
@@ -187,10 +189,18 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+          <button
+            type="button"
+            onClick={() => setIsSolvencyModalOpen(true)}
+            className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[40px]"
+          >
+            <ShieldCheck className="w-4 h-4" /> Dossier Solvencia
+          </button>
+
           <button
             onClick={() => setShowPlnValues(!showPlnValues)}
-            className="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+            className="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs min-h-[40px]"
           >
             <ArrowRightLeft className="w-3.5 h-3.5 text-stone-600" />
             {showPlnValues ? "Dual (PLN+EUR)" : "EUR Only"}
@@ -198,7 +208,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
 
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+            className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[40px]"
           >
             <Plus className="w-4 h-4" /> Add Expense Item
           </button>
@@ -781,6 +791,15 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
           </div>
         </div>
       )}
+
+      {/* Spanish Tenant Solvency & Seguro de Impago Dossier Modal */}
+      <SolvencyDossierModal
+        isOpen={isSolvencyModalOpen}
+        onClose={() => setIsSolvencyModalOpen(false)}
+        initialTargetRent={1200}
+        initialNeighborhood="Valencia"
+        initialPropertyTitle="Piso en Valencia"
+      />
     </div>
   );
 }
