@@ -7,12 +7,18 @@ import {
   groupItemsByRoom,
   getConditionBadgeConfig,
   generateHandoverProtocolText,
+  getDefaultHandoverMeters,
+  getDefaultHandoverKeys,
+  UtilityMeterItem,
+  HandoverKeyItem,
+  HandoverProtocolDetails,
   WARSAW_ROOMS,
   WARSAW_ITEM_CATEGORIES,
   WARSAW_ITEM_CONDITIONS,
   WarsawRoom,
   WarsawItemCondition,
 } from "@/lib/calculators/warsaw_inventory";
+import { ProtokolZdawczoOdbiorczyPrintView } from "@/components/handover/ProtokolZdawczoOdbiorczyPrintView";
 import {
   addWarsawInventoryItemAction,
   updateWarsawInventoryItemAction,
@@ -80,6 +86,8 @@ export function WarsawHandoverWorkspace({
   const [searchQuery, setSearchQuery] = useState<string>("");
 
   // Protocol Customizer State
+  const [protocolType, setProtocolType] = useState<"handover_to_tenant" | "return_from_tenant">("handover_to_tenant");
+  const [protocolTab, setProtocolTab] = useState<"preview" | "config">("preview");
   const [protocolAddress, setProtocolAddress] = useState(
     "ul. Mokotowska 45 m. 12, 00-542 Warszawa"
   );
@@ -88,18 +96,14 @@ export function WarsawHandoverWorkspace({
   );
   const [landlordName, setLandlordName] = useState("Patryk Wieczorek & Marlena");
   const [landlordId, setLandlordId] = useState("PESEL: 90010199999");
+  const [landlordPhone, setLandlordPhone] = useState("+48 600 000 000");
   const [tenantName, setTenantName] = useState("Marek Nowicki");
   const [tenantId, setTenantId] = useState("PESEL: 93081512345 / DO: CBA 987654");
-  const [electricityReading, setElectricityReading] = useState(
-    "15,482.3 kWh (Licznik nr 774821)"
-  );
-  const [coldWaterReading, setColdWaterReading] = useState("418.50 m³ (Główny CW)");
-  const [hotWaterReading, setHotWaterReading] = useState("294.20 m³ (Główny ZW)");
-  const [heatingReading, setHeatingReading] = useState("19.85 GJ (Logitron C.O.)");
-  const [keyCountGerda, setKeyCountGerda] = useState("2");
-  const [keyCountMailbox, setKeyCountMailbox] = useState("1");
-  const [keyCountFob, setKeyCountFob] = useState("2");
-  const [keyCountRemote, setKeyCountRemote] = useState("1");
+  const [tenantPhone, setTenantPhone] = useState("+48 500 111 222");
+
+  const [meters, setMeters] = useState<UtilityMeterItem[]>(getDefaultHandoverMeters());
+  const [keys, setKeys] = useState<HandoverKeyItem[]>(getDefaultHandoverKeys());
+
   const [protocolNotes, setProtocolNotes] = useState(
     "Lokal przekazany w stanie czystym, ściany odmalowane. Wszystkie sprzęty AGD (zmywarka, lodówka, pralko-suszarka) sprawne technicznie. Brak widocznych uszkodzeń mebli poza naturalnym zużyciem."
   );
@@ -168,23 +172,30 @@ export function WarsawHandoverWorkspace({
     window.print();
   };
 
-  const protocolDetails = {
+  const handleMeterChange = (id: string, field: keyof UtilityMeterItem, value: string) => {
+    setMeters((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, [field]: value } : m))
+    );
+  };
+
+  const handleKeyQuantityChange = (id: string, qty: number) => {
+    setKeys((prev) =>
+      prev.map((k) => (k.id === id ? { ...k, quantity: Math.max(0, qty) } : k))
+    );
+  };
+
+  const protocolDetails: HandoverProtocolDetails = {
+    protocolType,
     propertyAddress: protocolAddress,
     handoverDate: protocolDate,
     landlordName,
     landlordId,
+    landlordPhone,
     tenantName,
     tenantId,
-    electricityMeterReading: electricityReading,
-    coldWaterMeterReading: coldWaterReading,
-    hotWaterMeterReading: hotWaterReading,
-    heatingMeterReading: heatingReading,
-    keysHandedOver: [
-      `${keyCountGerda}x Klucze do drzwi wejściowych (Gerda)`,
-      `${keyCountMailbox}x Klucz do skrzynki pocztowej`,
-      `${keyCountFob}x Pastylka / Chip do domofonu i klatki schodowej`,
-      `${keyCountRemote}x Pilot do bramy garażowej i wjazdowej`,
-    ],
+    tenantPhone,
+    meters,
+    keys,
     generalNotes: protocolNotes,
   };
 
@@ -872,307 +883,224 @@ export function WarsawHandoverWorkspace({
       {/* Printable Tenant Handover Protocol Modal (*Protokół zdawczo-odbiorczy*) */}
       {isProtocolModalOpen && (
         <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto print:p-0 print:bg-white print:static">
-          <div className="bg-white border border-stone-200 rounded-3xl max-w-4xl w-full p-4 sm:p-7 shadow-2xl space-y-6 my-4 print:border-none print:shadow-none print:bg-white print:text-black print:p-0 print:m-0">
+          <div className="bg-white border border-stone-200 rounded-3xl max-w-4xl w-full p-4 sm:p-7 shadow-2xl space-y-5 my-4 print:border-none print:shadow-none print:bg-white print:text-black print:p-0 print:m-0">
             {/* Modal Controls (Hidden in Print) */}
-            <div className="flex justify-between items-center border-b border-stone-200 pb-3 print:hidden">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200 pb-3 print:hidden">
               <div className="flex items-center gap-2">
                 <FileText className="w-5 h-5 text-terracotta-600" />
-                <h3 className="text-sm font-serif font-bold text-stone-900">
-                  Protokół Zdawczo-Odbiorczy Lokalu Mieszkalnego
-                </h3>
+                <div>
+                  <h3 className="text-sm font-serif font-bold text-stone-900">
+                    Protokół Zdawczo-Odbiorczy Lokalu Mieszkalnego
+                  </h3>
+                  <p className="text-[11px] text-stone-500 font-mono">
+                    Oficjalny polski protokół wydania / zwrotu lokalu z licznikami mediów i spisem wyposażenia
+                  </p>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
+
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Tab Switcher */}
+                <div className="bg-stone-100 p-1 rounded-xl flex items-center gap-1 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setProtocolTab("preview")}
+                    className={`px-3 py-1.5 min-h-[36px] rounded-lg font-semibold transition-all cursor-pointer ${
+                      protocolTab === "preview"
+                        ? "bg-white text-stone-900 shadow-xs"
+                        : "text-stone-600 hover:text-stone-900"
+                    }`}
+                  >
+                    📄 Podgląd A4 / Drukuj
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setProtocolTab("config")}
+                    className={`px-3 py-1.5 min-h-[36px] rounded-lg font-semibold transition-all cursor-pointer ${
+                      protocolTab === "config"
+                        ? "bg-white text-stone-900 shadow-xs"
+                        : "text-stone-600 hover:text-stone-900"
+                    }`}
+                  >
+                    ⚙️ Edycja Danych i Liczników
+                  </button>
+                </div>
+
                 <button
+                  type="button"
                   onClick={handleCopyProtocol}
-                  className="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all shadow-2xs"
+                  className="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all shadow-2xs"
                 >
                   {copiedProtocol ? (
                     <Check className="w-3.5 h-3.5 text-sage-600" />
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
                   )}
-                  {copiedProtocol ? "Copied Markdown!" : "Copy Markdown"}
+                  {copiedProtocol ? "Copied!" : "Kopiuj MD"}
                 </button>
+
                 <button
+                  type="button"
                   onClick={handlePrintProtocol}
-                  className="bg-terracotta-600 hover:bg-terracotta-700 text-white px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer transition-all"
+                  className="bg-terracotta-600 hover:bg-terracotta-700 text-white px-4 py-2 min-h-[40px] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer transition-all"
                 >
-                  <Printer className="w-3.5 h-3.5" /> Print / Save as PDF
+                  <Printer className="w-4 h-4" /> Drukuj / PDF (Ctrl+P)
                 </button>
+
                 <button
+                  type="button"
                   onClick={() => setIsProtocolModalOpen(false)}
-                  className="text-stone-400 hover:text-stone-800 text-xs px-2 py-1 rounded-full hover:bg-stone-100 cursor-pointer"
+                  className="min-h-[40px] min-w-[40px] flex items-center justify-center text-stone-400 hover:text-stone-800 rounded-full hover:bg-stone-100 cursor-pointer"
+                  aria-label="Close modal"
                 >
-                  ✕ Close
+                  ✕
                 </button>
               </div>
             </div>
 
-            {/* Protocol Customizer Inputs (Hidden in Print) */}
-            <div className="bg-stone-50 p-4 rounded-2xl border border-stone-200 space-y-3 text-xs print:hidden shadow-inner">
-              <div className="font-serif font-bold text-stone-900 flex items-center gap-1.5">
-                <Edit2 className="w-3.5 h-3.5 text-terracotta-600" /> Live Protocol Parameters & Meter Readings
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                <div>
-                  <label className="text-stone-600 block mb-1 font-medium">Data przekazania</label>
-                  <input
-                    type="date"
-                    value={protocolDate}
-                    onChange={(e) => setProtocolDate(e.target.value)}
-                    className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 shadow-2xs"
-                  />
+            {/* Protocol Configuration Tab (Hidden in Print) */}
+            {protocolTab === "config" && (
+              <div className="bg-stone-50 p-5 rounded-2xl border border-stone-200 space-y-4 text-xs print:hidden shadow-inner animate-in fade-in duration-150">
+                <div className="flex justify-between items-center border-b border-stone-200 pb-2">
+                  <span className="font-serif font-bold text-stone-900 flex items-center gap-1.5 text-sm">
+                    <Edit2 className="w-4 h-4 text-terracotta-600" /> Parametry Protokołu i Stany Liczników
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <label className="text-stone-600 font-semibold">Tryb protokołu:</label>
+                    <select
+                      value={protocolType}
+                      onChange={(e) => setProtocolType(e.target.value as any)}
+                      className="bg-white border border-stone-300 rounded-lg px-2.5 py-1 text-xs text-stone-900 font-semibold"
+                    >
+                      <option value="handover_to_tenant">Wydanie lokalu Najemcy</option>
+                      <option value="return_from_tenant">Zwrot / Odbiór od Najemcy</option>
+                    </select>
+                  </div>
                 </div>
-                <div>
-                  <label className="text-stone-600 block mb-1 font-medium">Adres lokalu</label>
-                  <input
-                    type="text"
-                    value={protocolAddress}
-                    onChange={(e) => setProtocolAddress(e.target.value)}
-                    className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 shadow-2xs"
-                  />
-                </div>
-                <div>
-                  <label className="text-stone-600 block mb-1 font-medium">Najemca (Imię i nazwisko)</label>
-                  <input
-                    type="text"
-                    value={tenantName}
-                    onChange={(e) => setTenantName(e.target.value)}
-                    className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 shadow-2xs"
-                  />
-                </div>
-                <div>
-                  <label className="text-stone-600 block mb-1 font-medium">PESEL / Nr dowodu Najemcy</label>
-                  <input
-                    type="text"
-                    value={tenantId}
-                    onChange={(e) => setTenantId(e.target.value)}
-                    className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 shadow-2xs"
-                  />
-                </div>
-              </div>
 
-              {/* Utility Meters */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-2 border-t border-stone-200">
-                <div>
-                  <label className="text-stone-600 flex items-center gap-1 mb-1 font-medium">
-                    <Zap className="w-3 h-3 text-amber-600" /> Prąd (kWh)
-                  </label>
-                  <input
-                    type="text"
-                    value={electricityReading}
-                    onChange={(e) => setElectricityReading(e.target.value)}
-                    className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 font-mono shadow-2xs"
-                  />
-                </div>
-                <div>
-                  <label className="text-stone-600 flex items-center gap-1 mb-1 font-medium">
-                    <Droplets className="w-3 h-3 text-sky-600" /> Woda zimna (m³)
-                  </label>
-                  <input
-                    type="text"
-                    value={coldWaterReading}
-                    onChange={(e) => setColdWaterReading(e.target.value)}
-                    className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 font-mono shadow-2xs"
-                  />
-                </div>
-                <div>
-                  <label className="text-stone-600 flex items-center gap-1 mb-1 font-medium">
-                    <Droplets className="w-3 h-3 text-rose-600" /> Woda ciepła (m³)
-                  </label>
-                  <input
-                    type="text"
-                    value={hotWaterReading}
-                    onChange={(e) => setHotWaterReading(e.target.value)}
-                    className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 font-mono shadow-2xs"
-                  />
-                </div>
-                <div>
-                  <label className="text-stone-600 flex items-center gap-1 mb-1 font-medium">
-                    <Flame className="w-3 h-3 text-orange-600" /> Ogrzewanie (GJ)
-                  </label>
-                  <input
-                    type="text"
-                    value={heatingReading}
-                    onChange={(e) => setHeatingReading(e.target.value)}
-                    className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 font-mono shadow-2xs"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Printable Document Sheet (Formatted for Print & Screen) */}
-            <div className="bg-white text-slate-900 p-6 sm:p-8 rounded-lg shadow border border-slate-300 font-sans text-xs space-y-6 print:border-none print:shadow-none print:p-0">
-              {/* Document Title Header */}
-              <div className="text-center border-b-2 border-slate-900 pb-4">
-                <h1 className="text-lg sm:text-xl font-bold uppercase tracking-wide">
-                  Protokół Zdawczo-Odbiorczy Lokalu Mieszkalnego
-                </h1>
-                <p className="text-slate-600 mt-1 text-[11px]">
-                  Załącznik do Umowy Najmu Lokalu Mieszkalnego z dnia {protocolDate} r.
-                </p>
-              </div>
-
-              {/* Section 1: Parties */}
-              <div className="space-y-2">
-                <h2 className="font-bold uppercase text-[11px] bg-slate-100 p-1.5 rounded border border-slate-200">
-                  1. Dane Stron i Przedmiotu Najmu
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[11px]">
+                {/* Parties & Dates */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                   <div>
-                    <strong className="block text-slate-700">Wynajmujący (Zdający):</strong>
-                    <p className="font-semibold">{landlordName}</p>
-                    <p className="text-slate-600">{landlordId}</p>
+                    <label className="text-stone-600 block mb-1 font-medium">Data sporządzenia</label>
+                    <input
+                      type="date"
+                      value={protocolDate}
+                      onChange={(e) => setProtocolDate(e.target.value)}
+                      className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-2 text-stone-900 shadow-2xs font-mono min-h-[40px]"
+                    />
                   </div>
                   <div>
-                    <strong className="block text-slate-700">Najemca (Odbierający):</strong>
-                    <p className="font-semibold">{tenantName}</p>
-                    <p className="text-slate-600">{tenantId}</p>
+                    <label className="text-stone-600 block mb-1 font-medium">Adres lokalu</label>
+                    <input
+                      type="text"
+                      value={protocolAddress}
+                      onChange={(e) => setProtocolAddress(e.target.value)}
+                      className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-2 text-stone-900 shadow-2xs min-h-[40px]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-stone-600 block mb-1 font-medium">Najemca (Imię i nazwisko)</label>
+                    <input
+                      type="text"
+                      value={tenantName}
+                      onChange={(e) => setTenantName(e.target.value)}
+                      className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-2 text-stone-900 shadow-2xs min-h-[40px]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-stone-600 block mb-1 font-medium">PESEL / Nr dowodu Najemcy</label>
+                    <input
+                      type="text"
+                      value={tenantId}
+                      onChange={(e) => setTenantId(e.target.value)}
+                      className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-2 text-stone-900 shadow-2xs min-h-[40px]"
+                    />
                   </div>
                 </div>
-                <div className="pt-1 text-[11px]">
-                  <strong className="text-slate-700">Adres przekazywanego lokalu:</strong>{" "}
-                  <span className="font-semibold">{protocolAddress}</span>
-                </div>
-              </div>
 
-              {/* Section 2: Meter Readings */}
-              <div className="space-y-2">
-                <h2 className="font-bold uppercase text-[11px] bg-slate-100 p-1.5 rounded border border-slate-200">
-                  2. Stany Liczników Mediów na Dzień Przekazania ({protocolDate})
-                </h2>
-                <table className="w-full border-collapse border border-slate-300 text-[11px]">
-                  <thead className="bg-slate-50">
-                    <tr>
-                      <th className="border border-slate-300 p-2 text-left">Medium</th>
-                      <th className="border border-slate-300 p-2 text-left">Stan licznika / Wskazanie</th>
-                      <th className="border border-slate-300 p-2 text-left">Uwagi</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td className="border border-slate-300 p-2 font-medium">Energia elektryczna</td>
-                      <td className="border border-slate-300 p-2 font-mono font-bold">{electricityReading}</td>
-                      <td className="border border-slate-300 p-2 text-slate-500">Taryfa G11</td>
-                    </tr>
-                    <tr>
-                      <td className="border border-slate-300 p-2 font-medium">Woda zimna</td>
-                      <td className="border border-slate-300 p-2 font-mono font-bold">{coldWaterReading}</td>
-                      <td className="border border-slate-300 p-2 text-slate-500">Licznik w szachcie łazienki</td>
-                    </tr>
-                    <tr>
-                      <td className="border border-slate-300 p-2 font-medium">Woda ciepła</td>
-                      <td className="border border-slate-300 p-2 font-mono font-bold">{hotWaterReading}</td>
-                      <td className="border border-slate-300 p-2 text-slate-500">Licznik w szachcie łazienki</td>
-                    </tr>
-                    <tr>
-                      <td className="border border-slate-300 p-2 font-medium">Centralne ogrzewanie (C.O.)</td>
-                      <td className="border border-slate-300 p-2 font-mono font-bold">{heatingReading}</td>
-                      <td className="border border-slate-300 p-2 text-slate-500">Ciepłomierz na korytarzu</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Section 3: Keys */}
-              <div className="space-y-2">
-                <h2 className="font-bold uppercase text-[11px] bg-slate-100 p-1.5 rounded border border-slate-200">
-                  3. Przekazane Klucze i Dostępy
-                </h2>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-                  <div className="p-2 border border-slate-200 rounded">
-                    <span className="text-slate-500 block">Klucze wejściowe:</span>
-                    <strong className="text-slate-900">{keyCountGerda} komplety</strong>
+                {/* Structured Utility Meters Editor */}
+                <div className="space-y-2 pt-2 border-t border-stone-200">
+                  <div className="font-bold text-stone-800 text-xs flex items-center gap-1.5">
+                    <Zap className="w-3.5 h-3.5 text-amber-600" /> Stany Liczników Mediów (Numery i Odczyty)
                   </div>
-                  <div className="p-2 border border-slate-200 rounded">
-                    <span className="text-slate-500 block">Skrzynka pocztowa:</span>
-                    <strong className="text-slate-900">{keyCountMailbox} szt.</strong>
-                  </div>
-                  <div className="p-2 border border-slate-200 rounded">
-                    <span className="text-slate-500 block">Pastylki do klatki:</span>
-                    <strong className="text-slate-900">{keyCountFob} szt.</strong>
-                  </div>
-                  <div className="p-2 border border-slate-200 rounded">
-                    <span className="text-slate-500 block">Pilot do garażu:</span>
-                    <strong className="text-slate-900">{keyCountRemote} szt.</strong>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {meters.map((meter) => (
+                      <div
+                        key={meter.id}
+                        className="p-3 bg-white rounded-xl border border-stone-200 space-y-2 shadow-2xs"
+                      >
+                        <div className="flex justify-between items-center">
+                          <span className="font-semibold text-stone-900">{meter.namePl}</span>
+                          <span className="text-[11px] font-mono text-stone-500">{meter.unit}</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="text-[10px] text-stone-500 block font-mono">Stan Licznika</label>
+                            <input
+                              type="text"
+                              value={meter.initialReading}
+                              onChange={(e) => handleMeterChange(meter.id, "initialReading", e.target.value)}
+                              className="w-full bg-stone-50 border border-stone-200 rounded-lg px-2 py-1 text-xs font-mono font-bold text-stone-900"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[10px] text-stone-500 block font-mono">Nr Licznika</label>
+                            <input
+                              type="text"
+                              value={meter.meterNumber}
+                              onChange={(e) => handleMeterChange(meter.id, "meterNumber", e.target.value)}
+                              className="w-full bg-stone-50 border border-stone-200 rounded-lg px-2 py-1 text-xs font-mono text-stone-700"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              </div>
 
-              {/* Section 4: Itemized Inventory List */}
-              <div className="space-y-2">
-                <h2 className="font-bold uppercase text-[11px] bg-slate-100 p-1.5 rounded border border-slate-200">
-                  4. Spis Wyposażenia, Mebli i Sprzętu AGD / RTV ({warsawItems.length} pozycji)
-                </h2>
-                <table className="w-full border-collapse border border-slate-300 text-[10px]">
-                  <thead className="bg-slate-50">
-                    <tr>
-                      <th className="border border-slate-300 p-1.5 text-center w-8">Lp.</th>
-                      <th className="border border-slate-300 p-1.5 text-left">Pomieszczenie</th>
-                      <th className="border border-slate-300 p-1.5 text-left">Nazwa wyposażenia / Model</th>
-                      <th className="border border-slate-300 p-1.5 text-center w-12">Ilość</th>
-                      <th className="border border-slate-300 p-1.5 text-left w-24">Stan techniczny</th>
-                      <th className="border border-slate-300 p-1.5 text-left">Uwagi / Numery seryjne</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {warsawItems.map((item, idx) => {
-                      const conditionLabel = getConditionBadgeConfig(item.condition).label;
-                      return (
-                        <tr key={item.id || idx}>
-                          <td className="border border-slate-300 p-1.5 text-center font-mono">
-                            {idx + 1}
-                          </td>
-                          <td className="border border-slate-300 p-1.5 font-semibold text-slate-700">
-                            {item.room}
-                          </td>
-                          <td className="border border-slate-300 p-1.5 font-medium text-slate-900">
-                            {item.itemName}
-                          </td>
-                          <td className="border border-slate-300 p-1.5 text-center font-mono">
-                            {item.quantity || 1}
-                          </td>
-                          <td className="border border-slate-300 p-1.5 font-semibold">
-                            {conditionLabel}
-                          </td>
-                          <td className="border border-slate-300 p-1.5 text-slate-600">
-                            {item.notes || "—"}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Section 5: Declarations & Notes */}
-              <div className="space-y-2">
-                <h2 className="font-bold uppercase text-[11px] bg-slate-100 p-1.5 rounded border border-slate-200">
-                  5. Oświadczenia i Uwagi Końcowe
-                </h2>
-                <p className="text-[11px] text-slate-700 leading-relaxed">
-                  {protocolNotes}
-                </p>
-                <p className="text-[10px] text-slate-500 italic mt-1">
-                  Protokół sporządzono w dwóch jednobrzmiących egzemplarzach, po jednym dla każdej ze Stron.
-                </p>
-              </div>
-
-              {/* Signatures */}
-              <div className="pt-8 grid grid-cols-2 gap-12 text-center text-[11px]">
-                <div>
-                  <div className="border-b border-slate-400 pb-1 mb-1 font-semibold text-slate-700">
-                    {landlordName}
+                {/* Handed Over Keys Editor */}
+                <div className="space-y-2 pt-2 border-t border-stone-200">
+                  <div className="font-bold text-stone-800 text-xs flex items-center gap-1.5">
+                    <Key className="w-3.5 h-3.5 text-sky-600" /> Przekazywane Klucze i Piloty
                   </div>
-                  <span className="text-slate-500 text-[10px]">WYNAJMUJĄCY (Zdający)</span>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                    {keys.map((k) => (
+                      <div key={k.id} className="p-2.5 bg-white rounded-xl border border-stone-200 text-center shadow-2xs">
+                        <label className="text-[11px] font-semibold text-stone-800 block truncate mb-1">
+                          {k.namePl}
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={k.quantity}
+                          onChange={(e) => handleKeyQuantityChange(k.id, parseInt(e.target.value) || 0)}
+                          className="w-16 mx-auto text-center bg-stone-50 border border-stone-200 rounded-lg py-1 text-xs font-bold font-mono"
+                        />
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <div>
-                  <div className="border-b border-slate-400 pb-1 mb-1 font-semibold text-slate-700">
-                    {tenantName}
-                  </div>
-                  <span className="text-slate-500 text-[10px]">NAJEMCA (Odbierający)</span>
+
+                {/* Notes */}
+                <div className="pt-2 border-t border-stone-200">
+                  <label className="text-stone-700 font-semibold block mb-1">
+                    Uwagi dodatkowe do protokołu (Stan lokalu, ustalenia ze zdającym)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={protocolNotes}
+                    onChange={(e) => setProtocolNotes(e.target.value)}
+                    className="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs"
+                  />
                 </div>
               </div>
+            )}
+
+            {/* High-Fidelity A4 Printable Document Sheet */}
+            <div className={`${protocolTab === "config" ? "hidden print:block" : "block"}`}>
+              <ProtokolZdawczoOdbiorczyPrintView
+                details={protocolDetails}
+                items={warsawItems}
+              />
             </div>
           </div>
         </div>

@@ -4,6 +4,9 @@ import {
   groupItemsByRoom,
   getConditionBadgeConfig,
   generateHandoverProtocolText,
+  getDefaultHandoverMeters,
+  getDefaultHandoverKeys,
+  getStandardPolishHandoverClauses,
   WARSAW_ROOMS,
   WarsawApartmentItemInput,
   HandoverProtocolDetails,
@@ -141,42 +144,61 @@ describe("Warsaw Apartment Handover & Retained Inventory Calculators", () => {
   describe("getConditionBadgeConfig", () => {
     it("returns correct color mappings and human labels for all conditions", () => {
       const brandNew = getConditionBadgeConfig("brand_new");
-      expect(brandNew.label).toBe("Brand New");
+      expect(brandNew.label).toContain("Nowy");
       expect(brandNew.badgeColor).toContain("emerald");
 
       const good = getConditionBadgeConfig("good");
-      expect(good.label).toBe("Good");
+      expect(good.label).toContain("Dobry");
       expect(good.badgeColor).toContain("sky");
 
       const fair = getConditionBadgeConfig("fair");
-      expect(fair.label).toBe("Fair");
+      expect(fair.label).toContain("Ślady");
       expect(fair.badgeColor).toContain("amber");
 
       const needsRepair = getConditionBadgeConfig("needs_repair");
-      expect(needsRepair.label).toBe("Needs Repair");
+      expect(needsRepair.label).toContain("Wymaga");
       expect(needsRepair.badgeColor).toContain("rose");
     });
   });
 
+  describe("Utility meters, keys and legal clauses helpers", () => {
+    it("returns default meter structure with 4 standard Polish meters", () => {
+      const meters = getDefaultHandoverMeters();
+      expect(meters.length).toBe(4);
+      expect(meters.some((m) => m.id === "electricity")).toBe(true);
+      expect(meters.some((m) => m.id === "cold_water")).toBe(true);
+      expect(meters.some((m) => m.id === "hot_water")).toBe(true);
+      expect(meters.some((m) => m.id === "heating")).toBe(true);
+    });
+
+    it("returns default key inventory structure", () => {
+      const keys = getDefaultHandoverKeys();
+      expect(keys.length).toBeGreaterThanOrEqual(4);
+      expect(keys.some((k) => k.id === "door_keys")).toBe(true);
+      expect(keys.some((k) => k.id === "intercom_fobs")).toBe(true);
+    });
+
+    it("returns Polish legal clauses with civil code references", () => {
+      const clauses = getStandardPolishHandoverClauses("handover_to_tenant");
+      expect(clauses.length).toBeGreaterThanOrEqual(4);
+      expect(clauses.some((c) => c.includes("art. 681"))).toBe(true);
+
+      const returnClauses = getStandardPolishHandoverClauses("return_from_tenant");
+      expect(returnClauses.some((c) => c.includes("art. 675"))).toBe(true);
+    });
+  });
+
   describe("generateHandoverProtocolText", () => {
-    it("generates a comprehensive Polish tenant handover protocol with meter readings and item checklist", () => {
+    it("generates a comprehensive Polish tenant handover protocol with structured meter readings, keys and item checklist", () => {
       const protocolDetails: HandoverProtocolDetails = {
         propertyAddress: "ul. Mokotowska 45 m. 12, 00-542 Warszawa",
         handoverDate: "2026-11-10",
         landlordName: "Patryk Wieczorek / Marlena",
-        landlordId: "PESEL/ID: PL9001019999",
+        landlordId: "PL9001019999",
         tenantName: "Jan Kowalski",
         tenantId: "PESEL: 92050512345, DO: ABC 123456",
-        electricityMeterReading: "14820.5 kWh (Licznik nr 8472910)",
-        coldWaterMeterReading: "412.30 m³ (Licznik nr CW-991)",
-        hotWaterMeterReading: "285.10 m³ (Licznik nr HW-332)",
-        heatingMeterReading: "18.42 GJ (C.O. Logitron)",
-        keysHandedOver: [
-          "2x Klucze do drzwi wejściowych (Gerda)",
-          "1x Klucz do skrzynki pocztowej",
-          "1x Pastylka / Chip do domofonu i klatki",
-          "1x Pilot do bramy garażowej",
-        ],
+        meters: getDefaultHandoverMeters(),
+        keys: getDefaultHandoverKeys(),
         generalNotes: "Mieszkanie posprzątane, wszystkie sprzęty AGD sprawdzone i sprawne.",
       };
 
@@ -186,8 +208,9 @@ describe("Warsaw Apartment Handover & Retained Inventory Calculators", () => {
       expect(protocol).toContain("ul. Mokotowska 45 m. 12, 00-542 Warszawa");
       expect(protocol).toContain("Patryk Wieczorek");
       expect(protocol).toContain("Jan Kowalski");
+      expect(protocol).toContain("Energia elektryczna");
       expect(protocol).toContain("14820.5 kWh");
-      expect(protocol).toContain("412.30 m³");
+      expect(protocol).toContain("Klucze do drzwi wejściowych");
       expect(protocol).toContain("BOSCH Dishwasher");
       expect(protocol).toContain("Samsung NoFrost Refrigerator");
       expect(protocol).toContain("WYNAJMUJĄCY (Zdający)");
