@@ -17,6 +17,7 @@ import { RouteAMap } from "@/components/maps/RouteAMap";
 import { CheckpointLegCard } from "@/components/transit/CheckpointLegCard";
 import { EmergencyQuickDial } from "@/components/transit/EmergencyQuickDial";
 import { RoadTripEmergencyModal } from "@/components/transit/RoadTripEmergencyModal";
+import { DgtMatriculationModal } from "@/components/transit/DgtMatriculationModal";
 import {
   Car,
   Fuel,
@@ -46,6 +47,7 @@ export function RoadTripWorkspace({ selectedPartner }: RoadTripWorkspaceProps) {
   // Live execution states
   const [checkpoints, setCheckpoints] = useState<TransitCheckpoint[]>(getDefaultCheckpoints());
   const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
+  const [isDgtModalOpen, setIsDgtModalOpen] = useState(false);
 
   const transitCalculation = calculateRouteACosts({
     fuelConsumptionLPer100Km: consumptionRate,
@@ -219,9 +221,12 @@ export function RoadTripWorkspace({ selectedPartner }: RoadTripWorkspaceProps) {
                 DGT Modelo 06: 100% Matriculation Tax Exemption
               </h3>
             </div>
-            <span className="bg-sage-100 text-sage-800 border border-sage-200 px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono">
-              Ley 38/1992 Art. 66.1.d
-            </span>
+            <button
+              onClick={() => setIsDgtModalOpen(true)}
+              className="bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
+            >
+              <FileText className="w-3 h-3" /> Export DGT Dossier
+            </button>
           </div>
 
           <p className="text-stone-600 leading-relaxed">
@@ -249,6 +254,12 @@ export function RoadTripWorkspace({ selectedPartner }: RoadTripWorkspaceProps) {
         checkpoints={checkpoints}
         isOpen={isEmergencyModalOpen}
         onClose={() => setIsEmergencyModalOpen(false)}
+      />
+
+      {/* DGT Matriculation Modal */}
+      <DgtMatriculationModal
+        isOpen={isDgtModalOpen}
+        onClose={() => setIsDgtModalOpen(false)}
       />
     </div>
   );

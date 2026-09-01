@@ -8,6 +8,7 @@ import {
   BureaucracyStream,
 } from "@/lib/calculators/valencia_landing";
 import { BureaucracyStreamCard } from "@/components/landing/BureaucracyStreamCard";
+import { DgtMatriculationModal } from "@/components/transit/DgtMatriculationModal";
 import {
   Landmark,
   ShieldCheck,
@@ -18,6 +19,8 @@ import {
   FileText,
   Building,
   UserCheck,
+  Car,
+  Printer,
 } from "lucide-react";
 
 interface ValenciaLandingWorkspaceProps {
@@ -26,6 +29,7 @@ interface ValenciaLandingWorkspaceProps {
 
 export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWorkspaceProps) {
   const [streams, setStreams] = useState<BureaucracyStream[]>(getDefaultLandingStreams());
+  const [isDgtModalOpen, setIsDgtModalOpen] = useState(false);
   const readiness = calculateLandingReadiness(streams, "2026-11-19");
 
   const handleStatusChange = (id: string, status: BureaucracyStream["status"]) => {
@@ -58,11 +62,20 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
           </p>
         </div>
 
-        <div className="bg-stone-50 border border-stone-200 rounded-2xl px-4 py-2 text-right shadow-2xs">
-          <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono">Settlement Readiness</div>
-          <div className="text-base font-serif font-bold text-terracotta-700 font-mono">
-            {readiness.completedStreams} / {readiness.totalStreams} Streams ({readiness.readinessPercentage}%)
+        <div className="flex items-center gap-3">
+          <div className="bg-stone-50 border border-stone-200 rounded-2xl px-4 py-2 text-right shadow-2xs">
+            <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono">Settlement Readiness</div>
+            <div className="text-base font-serif font-bold text-terracotta-700 font-mono">
+              {readiness.completedStreams} / {readiness.totalStreams} Streams ({readiness.readinessPercentage}%)
+            </div>
           </div>
+
+          <button
+            onClick={() => setIsDgtModalOpen(true)}
+            className="bg-stone-900 hover:bg-black text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+          >
+            <Car className="w-3.5 h-3.5 text-amber-400" /> DGT Modelo 06 Dossier
+          </button>
         </div>
       </div>
 
@@ -87,6 +100,12 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
           />
         ))}
       </div>
+
+      {/* DGT Matriculation Modal */}
+      <DgtMatriculationModal
+        isOpen={isDgtModalOpen}
+        onClose={() => setIsDgtModalOpen(false)}
+      />
     </div>
   );
 }
