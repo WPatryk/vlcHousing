@@ -70,7 +70,7 @@ When you open `http://localhost:3000`, the app will direct you to the **Mediterr
 ## 🧪 4. Testing & Building
 
 ```bash
-# Run the 115-test Vitest suite across 20 test suites
+# Run the 162-test Vitest suite across 29 test suites
 pnpm test
 
 # Build production bundle

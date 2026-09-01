@@ -74,8 +74,11 @@ A comprehensive, private digital command center for managing the end-to-end relo
 - **Styling**: Tailwind CSS + Lucide Icons (`lucide-react`) styled in the **Mediterranean Valencia Atelier** theme (`#FAF8F5`, `stone-900`, `terracotta-600`, `amber-100`, `sage-600`) with mobile touch targets $\ge 44\text{px}$.
 - **Maps & Cartography**: Leaflet 1.9 + OpenStreetMap clean canvas with georeferenced district boundaries.
 - **Database**: Dual-mode LibSQL database architecture connecting transparently to local SQLite (`data/properties.db`) or remote Turso Cloud (AWS EU-West) with `@libsql/client` + Drizzle ORM.
-- **Domain Calculators & TDD**: Pure TypeScript domain modules isolated in `src/lib/` and verified with **Vitest (115 tests across 20 test suites)**:
+- **Domain Calculators & TDD**: Pure TypeScript domain modules isolated in `src/lib/` and verified with **Vitest (162 tests across 29 test suites)**:
   - `calculators/solvency_dossier.ts`: Spanish Seguro de Impago solvency underwriting engine, DTI ratio (<35%), liquid reserves coverage, and A4 dossier package builder.
+  - `calculators/lau_contract_compliance.ts`: Spanish rental contract clause compliance auditor under LAU & Ley 12/2023 (0€ tenant fee, deposit caps, statutory duration, IRAV rent indexation, Spanish counter-texts).
+  - `calculators/spanish_tax_simulator.ts`: Spanish tax residency & income simulator (Autónomo Tarifa Plana €80 vs Valencian IRPF brackets vs Polish B2B Ryczałt vs Beckham Law 24% flat + 183-day DTT rules).
+  - `calculators/transit_checklist.ts`: European cross-border vehicle emergency equipment checklist & pet travel rest intervals (every 3.5h / ≤350 km).
   - `calculators/landlord_inquiry.ts`: Spanish landlord contact message generator across 3 tones with WhatsApp link builder.
   - `calculators/cargo_budget.ts`: Vehicle trunk payload capacity, freight courier budgeting, and DPD tracking normalization.
   - `calculators/warsaw_inventory.ts`: Retained Warsaw apartment inventory, utility meter readings, key counts, and official Polish handover protocol generator.
@@ -84,6 +87,7 @@ A comprehensive, private digital command center for managing the end-to-end relo
   - `calculators/valencia_purchase_costs.ts`: Purchase taxes (10% ITP, IVA+AJD), notary, registry, gestoría, and mortgage amortization formulas.
   - `calculators/driving_transit_costs.ts`: Route A 2,650 km fuel model, tolls, transit hotels, and DGT Modelo 06 100% tax exemption rules.
   - `diagnostics/health.ts`: Storage engine detection, roundtrip query latency calculation, partner session TTL status, and 1-click JSON backup snapshot builder.
+  - `export/master_dossier.ts`: Central relocation document binder coordinator across all 6 statutory A4 printable dossiers.
   - `export/calendar_feed.ts` & `export/qr.ts`: RFC 5545 feed URL generation (`webcal://`), token verifier, and zero-dependency ISO/IEC 18004 QR code matrix/SVG generator.
 - **A4 Print Engine**: Dedicated `@page { size: A4 portrait; margin: 12mm 15mm; }` stylesheet and `@media print` rules for browser PDF export (`window.print()`).
 - **Offline & Live Feeds**: Dynamic RFC 5545 `.ics` & `webcal://` calendar feed (with alarms), full-database backup snapshots at `/api/export/backup`, and Todoist CSV export endpoints.
@@ -107,7 +111,7 @@ pnpm db:seed
 # Start the dev server (serves on http://localhost:3000)
 pnpm dev
 
-# Run Vitest unit test suite (115/115 passing across 20 suites)
+# Run Vitest unit test suite (162/162 passing across 29 suites)
 pnpm test
 
 # Build production bundle
