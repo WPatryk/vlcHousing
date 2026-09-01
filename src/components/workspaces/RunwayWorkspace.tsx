@@ -20,6 +20,8 @@ import {
   calculateWarsawRentalYield,
   DEFAULT_RYCZALT_TAX_RATE,
 } from "@/lib/calculators/warsaw_rental_yield";
+import { calculatePartnerSettlement } from "@/lib/calculators/relocation_runway";
+import { PartnerSettlementCard } from "@/components/runway/PartnerSettlementCard";
 import { SolvencyDossierModal } from "@/components/housing/SolvencyDossierModal";
 import {
   CreditCard,
@@ -38,6 +40,7 @@ import {
   Sparkles,
   Pencil,
   Trash2,
+  Users,
 } from "lucide-react";
 
 interface RunwayWorkspaceProps {
@@ -100,6 +103,9 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
 
   const targetBudget = 9000;
   const remainingBudget = targetBudget - totalSpent;
+
+  // Multi-Partner Financial Split
+  const partnerSplit = calculatePartnerSettlement(expenses, exchangeRate);
 
   // Category breakdown
   const categoryTotals: Record<string, number> = {};
@@ -414,6 +420,12 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
           </div>
         </div>
       </div>
+
+      {/* Multi-Partner Expense Allocation & Settlement Split */}
+      <PartnerSettlementCard
+        split={partnerSplit}
+        showPlnValues={showPlnValues}
+      />
 
       {/* Category Breakdown Progress */}
       <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-3.5">
