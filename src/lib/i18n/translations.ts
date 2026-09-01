@@ -146,6 +146,16 @@ export const translations = {
       netTakeHome: "Net Take-Home",
       exportDossier: "Tax Planning Dossier",
     },
+    masterDossier: {
+      modalTitle: "Relocation Master Document Binder & Dossier Hub",
+      modalSubtitle: "Access, verify, and export all 6 statutory A4 printable dossiers in one unified binder.",
+      printAll: "Print Master Bundle (A4)",
+      totalDossiers: "Total Dossiers",
+      readiness: "Ready for Export",
+      totalPages: "Estimated Length",
+      pages: "pages",
+      binderCatalog: "Official Statutory Document Catalog",
+    },
   },
   pl: {
     common: {
@@ -291,6 +301,16 @@ export const translations = {
       taxAmount: "Podatek Dochodowy",
       netTakeHome: "Wynagrodzenie Netto",
       exportDossier: "Raport Podatkowy",
+    },
+    masterDossier: {
+      modalTitle: "Główny Segregator Dokumentów Relokacyjnych & Hub Dossier",
+      modalSubtitle: "Dostęp, weryfikacja i eksport wszystkich 6 urzędowych raportów do druku A4 w jednym segregatorze.",
+      printAll: "Drukuj Wszystkie Raporty (A4)",
+      totalDossiers: "Liczba Raportów",
+      readiness: "Gotowe do Druku",
+      totalPages: "Szacowana Objętość",
+      pages: "stron",
+      binderCatalog: "Urzędowy Katalog Dokumentów",
     },
   },
 };

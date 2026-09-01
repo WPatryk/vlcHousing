@@ -15,10 +15,12 @@ import {
   FileSpreadsheet,
   Activity,
   Landmark,
+  Layers,
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { CalendarSubscriptionModal } from "../timeline/CalendarSubscriptionModal";
 import { DiagnosticsModal } from "./DiagnosticsModal";
+import { MasterDossierModal } from "./MasterDossierModal";
 
 export interface MobileNavItem {
   id: string;
@@ -45,6 +47,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isCalendarHubOpen, setIsCalendarHubOpen] = useState(false);
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
+  const [isMasterDossierOpen, setIsMasterDossierOpen] = useState(false);
 
   const primaryTabs: MobileNavItem[] = [
     { id: "mission-control", label: t.nav.missionControl, icon: Compass },
@@ -194,7 +197,17 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
               <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono">
                 System Diagnostics & Webcal Hub
               </div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-4 gap-2">
+                <button
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    setIsMasterDossierOpen(true);
+                  }}
+                  className="flex items-center justify-center gap-1.5 py-3 px-2 min-h-[44px] rounded-2xl bg-white border border-stone-200 text-[11px] font-medium text-stone-700 hover:text-stone-900 shadow-sm transition-colors cursor-pointer"
+                >
+                  <Layers className="w-4 h-4 text-amber-700" />
+                  <span>Dossiers</span>
+                </button>
                 <button
                   onClick={() => {
                     setDrawerOpen(false);
@@ -238,6 +251,11 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
       <DiagnosticsModal
         isOpen={isDiagnosticsOpen}
         onClose={() => setIsDiagnosticsOpen(false)}
+      />
+
+      <MasterDossierModal
+        isOpen={isMasterDossierOpen}
+        onClose={() => setIsMasterDossierOpen(false)}
       />
     </>
   );

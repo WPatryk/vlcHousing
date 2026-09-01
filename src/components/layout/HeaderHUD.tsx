@@ -2,10 +2,11 @@
 
 import React, { useState } from "react";
 import { BrandLogo } from "../brand/BrandLogo";
-import { Calendar, FileSpreadsheet, User, Users, Activity, Database } from "lucide-react";
+import { Calendar, FileSpreadsheet, User, Users, Activity, Database, Layers } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { DiagnosticsModal } from "./DiagnosticsModal";
 import { CalendarSubscriptionModal } from "../timeline/CalendarSubscriptionModal";
+import { MasterDossierModal } from "./MasterDossierModal";
 
 interface HeaderHUDProps {
   selectedPartner: string;
@@ -25,6 +26,7 @@ export function HeaderHUD({
   const { t, language, setLanguage } = useLanguage();
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
   const [isCalendarHubOpen, setIsCalendarHubOpen] = useState(false);
+  const [isMasterDossierOpen, setIsMasterDossierOpen] = useState(false);
   const targetDate = new Date(targetMoveDateStr);
   const today = new Date();
   const diffTime = targetDate.getTime() - today.getTime();
@@ -167,6 +169,14 @@ export function HeaderHUD({
           {/* Quick Action Exports & Diagnostics HUD */}
           <div className="hidden lg:flex items-center gap-1.5 border-l border-stone-200 pl-3">
             <button
+              onClick={() => setIsMasterDossierOpen(true)}
+              title={t.masterDossier.modalTitle}
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-amber-400 shadow-sm transition-colors cursor-pointer"
+            >
+              <Layers className="w-3.5 h-3.5 text-amber-700" />
+              <span>Dossiers</span>
+            </button>
+            <button
               onClick={() => setIsDiagnosticsOpen(true)}
               title={t.diagnostics.modalTitle}
               className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-emerald-50/80 border border-emerald-200 text-emerald-800 hover:bg-emerald-100/80 hover:border-emerald-300 shadow-sm transition-colors cursor-pointer"
@@ -230,6 +240,11 @@ export function HeaderHUD({
         isOpen={isCalendarHubOpen}
         onClose={() => setIsCalendarHubOpen(false)}
         defaultPartner={selectedPartner}
+      />
+
+      <MasterDossierModal
+        isOpen={isMasterDossierOpen}
+        onClose={() => setIsMasterDossierOpen(false)}
       />
     </header>
   );
