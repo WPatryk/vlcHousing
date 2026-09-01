@@ -50,12 +50,19 @@ gantt
 | **#18.2** | **Cloud Sync Health & Diagnostics HUD** | • Live storage engine indicator in HeaderHUD (`🟢 Cloud (Turso)` vs `🟡 Local (SQLite)`).<br>• Real-time connection latency, session TTL countdown, and 1-click database backup export. | **DONE** | [`f2116b4`](https://github.com/WPatryk/vlcHousing/commit/f2116b4) |
 | **#19.1** | **Webcal Calendar Subscription Hub** | • In-app modal with 1-click Apple Calendar launch (`webcal://`), copyable feed URLs, and partner filtering.<br>• Dynamic scannable QR code generator for instant mobile iPhone/Android calendar subscription. | **DONE** | [`2afc714`](https://github.com/WPatryk/vlcHousing/commit/2afc714) |
 | **#19.2** | **Mobile PWA Standalone & Touch Ergonomics** | • Standalone PWA manifest matching the Valencia Atelier palette (`#FAF8F5`, `#EA580C`).<br>• Bottom navigation sheet, high-res app icons, and verified touch targets $\ge 44\text{px}$. | **DONE** | [`ae0dc99`](https://github.com/WPatryk/vlcHousing/commit/ae0dc99) |
+| **#20.1** | **Live Route A Transit Leg Manager & Emergency Card** | • Live interactive 4-leg waypoint tracker (Poznań, Mulhouse, Valence, Girona, Valencia) with dynamic fuel variance calculation.<br>• Verified European 24h road assistance hotlines (PL, DE, FR, ES) and toll transponder badges.<br>• High-fidelity A4 printable Emergency Road Dossier (`RoadTripEmergencyPrintView`). | **DONE** | [`fbfa73e`](https://github.com/WPatryk/vlcHousing/commit/fbfa73e) |
+| **#20.2** | **EU Pet Transit Compliance Pass & Veterinary Dossier** | • EU Regulation 576/2013 compliance engine: 15-digit ISO 11784/11785 microchip validator & 21-day primary rabies quarantine calculator.<br>• Airline PETC (LOT cabin 8 kg) & Renfe AVE carrier limits.<br>• High-fidelity A4 printable official Pet Transit Travel Pass (`PetTransitPassPrintView`) & 24h Valencia emergency vet clinics. | **DONE** | [`c86c805`](https://github.com/WPatryk/vlcHousing/commit/c86c805) |
+| **#21.1** | **Valencia Landing Bureaucracy Track** | • 7 statutory bureaucracy streams: Empadronamiento, Spanish Bank, NIE Verde EX-18, RIVIA Pet Register, FNMT Digital Cert, SIP Healthcare Card, Spanish Telecom.<br>• Statutory deadlines (RIVIA 30 days, Modelo 06 60 days, NIE Verde 90 days), prerequisite tracking, and official booking portals. | **DONE** | [`bc5d696`](https://github.com/WPatryk/vlcHousing/commit/bc5d696) |
+| **#21.2** | **DGT Vehicle Legalization & Modelo 06 Exporter** | • Ley 38/1992 Art. 66.1.d 100% matriculation tax exemption calculator (€2,730 potential tax saved on canonical Volvo V60).<br>• Valencia municipal road tax (IVTM Modelo A601) quarterly prorating by CVF bracket.<br>• Official 8-step procedural checklist and high-fidelity A4 printable DGT Dossier (`DgtMatriculationDossierPrintView`). | **DONE** | [`0538b41`](https://github.com/WPatryk/vlcHousing/commit/0538b41) |
+| **#22.1** | **Relocation Capital Runway & Settlement Split** | • Multi-partner financial allocation engine: computes individual vs shared expenses and net settlement balance (who owes whom in EUR & PLN).<br>• Itemized category runway breakdown with dual-currency PLN ⇄ EUR live conversions. | **DONE** | [`b32394d`](https://github.com/WPatryk/vlcHousing/commit/b32394d) |
+| **#22.2** | **Master Phase Stepper & Navigation Polish** | • First-class 9th workspace tab for Valencia Landing with shortcut `9` and icon `Landmark`.<br>• Universal PL ⇄ EN localization parity across all new routes and calculators.<br>• Master phase progression across all 4 relocation flight plan milestones. | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing/commit/master) |
 
 ---
 
 ## 🧪 Quality & Verification Gate Metrics
 
-- **Unit Test Coverage**: **115/115 passing tests** across 20 test suites (`pnpm test`).
+- **Unit Test Coverage**: **144/144 passing tests** across 25 test suites (`pnpm test`).
 - **Production Build**: **Zero compilation/type errors** (`pnpm build`).
 - **Browser Accessibility**: **0 console errors** and $\ge 44\text{px}$ touch targets verified with Chrome DevTools MCP.
 - **Architectural Isolation**: 100% of financial, tax, and legal calculations isolated in `src/lib/calculators/`.
+

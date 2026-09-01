@@ -43,6 +43,7 @@ export const translations = {
       petTransit: "Pet Air & Dossier",
       roadTrip: "Route A Transit",
       runway: "Runway & CapEx",
+      valenciaLanding: "Valencia Landing",
     },
     phases: {
       flightPlan: "Relocation Flight Plan",
@@ -147,6 +148,7 @@ export const translations = {
       petTransit: "Dossier Kota & Lot",
       roadTrip: "Trasa Samochodowa A",
       runway: "Budżet & Runway",
+      valenciaLanding: "Lądowanie w Walencji",
     },
     phases: {
       flightPlan: "Plan Lotu Relokacji",

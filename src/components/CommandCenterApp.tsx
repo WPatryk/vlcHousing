@@ -20,6 +20,7 @@ import { TimelineWorkspace } from "./workspaces/TimelineWorkspace";
 import { PetTransitWorkspace } from "./workspaces/PetTransitWorkspace";
 import { RoadTripWorkspace } from "./workspaces/RoadTripWorkspace";
 import { RunwayWorkspace } from "./workspaces/RunwayWorkspace";
+import { ValenciaLandingWorkspace } from "./workspaces/ValenciaLandingWorkspace";
 import {
   Compass,
   Home,
@@ -32,6 +33,7 @@ import {
   CheckCircle2,
   Clock,
   ChevronRight,
+  Landmark,
 } from "lucide-react";
 import { formatNumber } from "@/lib/calculators/currency_converter";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -69,7 +71,7 @@ export function CommandCenterApp({
   ).length;
   const totalExpensesEur = expenses.reduce((acc, e) => acc + e.amountEur, 0);
 
-  // 8 Workspace Navigation Items
+  // 9 Workspace Navigation Items
   const navTabs = [
     { id: "mission-control", label: t.nav.missionControl, shortcut: "1", icon: Compass, count: null },
     { id: "housing", label: t.nav.housing, shortcut: "2", icon: Home, count: rentalListings.length },
@@ -79,6 +81,7 @@ export function CommandCenterApp({
     { id: "pet-transit", label: t.nav.petTransit, shortcut: "6", icon: HeartHandshake, count: "LOT" },
     { id: "road-trip", label: t.nav.roadTrip, shortcut: "7", icon: Car, count: "2,650 km" },
     { id: "runway", label: t.nav.runway, shortcut: "8", icon: CreditCard, count: currency === "PLN" ? `${formatNumber(Math.round(totalExpensesEur * 4.3))} zł` : `€${formatNumber(totalExpensesEur)}` },
+    { id: "valencia-landing", label: t.nav.valenciaLanding, shortcut: "9", icon: Landmark, count: "Phase 4" },
   ];
 
   // 4 Relocation Phases
@@ -294,6 +297,12 @@ export function CommandCenterApp({
           {activeTab === "runway" && (
             <RunwayWorkspace
               expenses={expenses}
+              selectedPartner={selectedPartner}
+            />
+          )}
+
+          {activeTab === "valencia-landing" && (
+            <ValenciaLandingWorkspace
               selectedPartner={selectedPartner}
             />
           )}

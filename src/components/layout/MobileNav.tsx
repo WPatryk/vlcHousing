@@ -14,6 +14,7 @@ import {
   X,
   FileSpreadsheet,
   Activity,
+  Landmark,
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { CalendarSubscriptionModal } from "../timeline/CalendarSubscriptionModal";
@@ -57,6 +58,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
     { id: "pet-transit", label: t.nav.petTransit, icon: HeartHandshake, count: "LOT" },
     { id: "road-trip", label: t.nav.roadTrip, icon: Car, count: "2,650 km" },
     { id: "runway", label: t.nav.runway, icon: CreditCard, count: counts.runway },
+    { id: "valencia-landing", label: t.nav.valenciaLanding, icon: Landmark, count: "Phase 4" },
   ];
 
   const isSecondaryActive = secondaryTabs.some((t) => t.id === activeTab);
