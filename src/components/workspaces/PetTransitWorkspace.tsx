@@ -8,6 +8,8 @@ import {
   addPetTransitStepAction,
   deletePetTransitStepAction,
 } from "@/app/actions";
+import { PetTransitDossierModal } from "@/components/pet/PetTransitDossierModal";
+import { getValenciaEmergencyVetClinics } from "@/lib/calculators/pet_transit_compliance";
 import {
   CheckCircle2,
   Circle,
@@ -21,6 +23,8 @@ import {
   Pencil,
   Trash2,
   Plus,
+  Printer,
+  PhoneCall,
 } from "lucide-react";
 
 interface PetTransitWorkspaceProps {
@@ -31,6 +35,7 @@ interface PetTransitWorkspaceProps {
 export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWorkspaceProps) {
   const [isPending, startTransition] = useTransition();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isDossierModalOpen, setIsDossierModalOpen] = useState(false);
   const [editingStep, setEditingStep] = useState<PetTransitStep | null>(null);
 
   const handleToggle = (step: PetTransitStep, e: React.MouseEvent) => {
@@ -51,6 +56,7 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
 
   const completedCount = petSteps.filter((s) => s.status === "completed").length;
   const progressPercent = petSteps.length > 0 ? Math.round((completedCount / petSteps.length) * 100) : 0;
+  const vetClinics = getValenciaEmergencyVetClinics();
 
   return (
     <div className="space-y-6">
@@ -76,6 +82,13 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
               {completedCount} / {petSteps.length} Steps ({progressPercent}%)
             </div>
           </div>
+
+          <button
+            onClick={() => setIsDossierModalOpen(true)}
+            className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+          >
+            <Printer className="w-3.5 h-3.5" /> Official Pet Pass
+          </button>
 
           <button
             onClick={() => setIsAddModalOpen(true)}
@@ -519,6 +532,56 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
           </div>
         </div>
       )}
+
+      {/* 24/7 Emergency Veterinary Hospitals in Valencia */}
+      <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-3.5">
+        <div className="flex items-center justify-between border-b border-stone-200 pb-2.5">
+          <div className="flex items-center gap-2">
+            <HeartHandshake className="w-4 h-4 text-emerald-600" />
+            <h3 className="text-sm font-serif font-bold text-stone-900">
+              Valencia Veterinary Landing Network & 24/7 Emergency Hospitals
+            </h3>
+          </div>
+          <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase font-mono">
+            RIVIA Verified
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {vetClinics.map((clinic, idx) => (
+            <div key={idx} className="bg-stone-50 border border-stone-200 rounded-2xl p-3.5 text-xs space-y-1.5 shadow-2xs">
+              <div className="flex justify-between items-start">
+                <strong className="text-stone-900 font-bold block">{clinic.name}</strong>
+                {clinic.is24hEmergency && (
+                  <span className="bg-rose-100 text-rose-800 border border-rose-200 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded">
+                    24H ICU
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-stone-500">📍 {clinic.address}</p>
+              <a
+                href={`tel:${clinic.phone.replace(/[^+\d]/g, "")}`}
+                className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-900 font-mono font-bold text-xs pt-1 cursor-pointer"
+              >
+                <PhoneCall className="w-3 h-3" /> {clinic.phone}
+              </a>
+              <div className="pt-1 flex flex-wrap gap-1">
+                {clinic.specialties.map((spec, sIdx) => (
+                  <span key={sIdx} className="bg-white border border-stone-200 text-[9px] text-stone-600 px-1.5 py-0.5 rounded">
+                    {spec}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Official Pet Transit Dossier Modal */}
+      <PetTransitDossierModal
+        isOpen={isDossierModalOpen}
+        onClose={() => setIsDossierModalOpen(false)}
+      />
     </div>
   );
 }
