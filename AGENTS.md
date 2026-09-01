@@ -7,7 +7,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 - **TypeScript App (Next.js)**:
   - **Dev Server**: `pnpm dev` (serves on `http://localhost:3000`)
   - **Build App**: `pnpm build`
-  - **Run Tests (`vitest`)**: `pnpm test` (115/115 passing across 20 test suites)
+  - **Run Tests (`vitest`)**: `pnpm test` (162/162 passing across 29 test suites)
   - **Seed SQLite DB**: `pnpm db:seed`
 - **Legacy Python Services (Optional)**:
   - **Run app**: `.\venv\Scripts\python.exe app.py` (serves on `http://localhost:5000`)
@@ -18,6 +18,9 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 - **Database**: Dual-mode LibSQL database architecture connecting to local SQLite (`data/properties.db`) or remote Turso Cloud (AWS EU-West) via LibSQL + Drizzle ORM (`src/db/schema.ts`, `src/db/index.ts`).
 - **Domain Calculations & Diagnostics**: Keep financial, tax, legal, and telemetry formulas strictly isolated inside `src/lib/`:
   - `calculators/solvency_dossier.ts`: Spanish Tenant Solvency & *Seguro de Impago* underwriting formulas, 35% DTI ceiling, Warsaw rental yield offset, liquid reserves coverage ratio, and formal Spanish dossier package generator.
+  - `calculators/lau_contract_compliance.ts`: Spanish rental contract clause compliance auditor under LAU & Ley 12/2023 (0€ tenant fee, deposit caps, statutory duration, IRAV rent indexation, Spanish counter-texts).
+  - `calculators/spanish_tax_simulator.ts`: Spanish tax residency & income simulator (Autónomo Tarifa Plana €80 vs Valencian IRPF brackets vs Polish B2B Ryczałt vs Beckham Law 24% flat + 183-day DTT rules).
+  - `calculators/transit_checklist.ts`: European cross-border vehicle emergency equipment checklist & pet travel rest intervals (every 3.5h / ≤350 km).
   - `calculators/landlord_inquiry.ts`: Spanish landlord contact message generator across 3 tones (*Formal*, *Warm*, *WhatsApp*), phone sanitizer, and click-to-chat URL builder.
   - `calculators/cargo_budget.ts`: Vehicle trunk payload capacity budgeting, overweight threshold warnings (Green/Amber/Red), freight allocation, and box sealing checklist.
   - `calculators/valencia_rental_costs.ts`: Spanish LAU & Ley 12/2023 rules (1m fianza + max 2m garantía adicional cap, 0€ tenant agency fees, 30-35% DTI seguro de impago solvency formulas, move-in capital runway).
@@ -26,6 +29,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
   - `calculators/driving_transit_costs.ts`: Route A 2,650 km fuel model, motorway tolls (PL A2, FR A36/A9, ES AP-7 €0), transit hotels, and DGT Modelo 06 100% tax exemption rules.
   - `calculators/warsaw_inventory.ts`: Retained Warsaw apartment fixtures/furniture grouping, condition categorization, utility meter reading structures, key counts, and official Polish tenant handover protocol (*Protokół zdawczo-odbiorczy*) generator.
   - `diagnostics/health.ts`: Storage engine detection, roundtrip latency calculation, partner session TTL status, and one-click JSON backup snapshot builder.
+  - `export/master_dossier.ts`: Central relocation document binder coordinator across all 6 statutory A4 printable dossiers.
   - `export/calendar_feed.ts` & `export/qr.ts`: RFC 5545 feed URL generation (`webcal://`), token verifier, and zero-dependency ISO/IEC 18004 QR code matrix/SVG generator.
 - **Authentication & Partner Ownership**: HMAC SHA-256 signed `vlc_partner_session` cookie for `Patryk` (PIN `1234`) and `Marlena` (PIN `5678`), with ownership tagging across tasks, cargo inventory, and property viewings (`Patryk`, `Marlena`, `Both`).
 - **Universal Localization**: Bilingual Polish ⇄ English dictionary in `src/lib/i18n/translations.ts`.

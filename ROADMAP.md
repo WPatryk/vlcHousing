@@ -55,14 +55,18 @@ gantt
 | **#21.1** | **Valencia Landing Bureaucracy Track** | • 7 statutory bureaucracy streams: Empadronamiento, Spanish Bank, NIE Verde EX-18, RIVIA Pet Register, FNMT Digital Cert, SIP Healthcare Card, Spanish Telecom.<br>• Statutory deadlines (RIVIA 30 days, Modelo 06 60 days, NIE Verde 90 days), prerequisite tracking, and official booking portals. | **DONE** | [`bc5d696`](https://github.com/WPatryk/vlcHousing/commit/bc5d696) |
 | **#21.2** | **DGT Vehicle Legalization & Modelo 06 Exporter** | • Ley 38/1992 Art. 66.1.d 100% matriculation tax exemption calculator (€2,730 potential tax saved on canonical Volvo V60).<br>• Valencia municipal road tax (IVTM Modelo A601) quarterly prorating by CVF bracket.<br>• Official 8-step procedural checklist and high-fidelity A4 printable DGT Dossier (`DgtMatriculationDossierPrintView`). | **DONE** | [`0538b41`](https://github.com/WPatryk/vlcHousing/commit/0538b41) |
 | **#22.1** | **Relocation Capital Runway & Settlement Split** | • Multi-partner financial allocation engine: computes individual vs shared expenses and net settlement balance (who owes whom in EUR & PLN).<br>• Itemized category runway breakdown with dual-currency PLN ⇄ EUR live conversions. | **DONE** | [`b32394d`](https://github.com/WPatryk/vlcHousing/commit/b32394d) |
-| **#22.2** | **Master Phase Stepper & Navigation Polish** | • First-class 9th workspace tab for Valencia Landing with shortcut `9` and icon `Landmark`.<br>• Universal PL ⇄ EN localization parity across all new routes and calculators.<br>• Master phase progression across all 4 relocation flight plan milestones. | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing/commit/master) |
+| **#22.2** | **Master Phase Stepper & Navigation Polish** | • First-class 9th workspace tab for Valencia Landing with shortcut `9` and icon `Landmark`.<br>• Universal PL ⇄ EN localization parity across all new routes and calculators.<br>• Master phase progression across all 4 relocation flight plan milestones. | **DONE** | [`ff70684`](https://github.com/WPatryk/vlcHousing/commit/ff70684) |
+| **#23.1** | **Route A Transit Packing Protocol & Pet Comfort Stops** | • Cross-border transit gear checklist (warning triangles x2, vests, first-aid DIN 13164, Crit'Air badge, DGT Art. 18.1 dog restraint).<br>• Pet comfort stop interval calculator (every 3.5h / ≤350 km) with hydration schedules and heat-stress guidelines. | **DONE** | [`9b0ec18`](https://github.com/WPatryk/vlcHousing/commit/9b0ec18) |
+| **#23.2** | **Valencia Rental Contract Reviewer & LAU Auditor** | • Evaluates lease drafts against Ley 12/2023 & LAU Art. 20/36/9/11/21 (0€ tenant fee, 1m fianza + max 2m garantía cap, 5-yr extensions).<br>• Instant Legal Safety Score (0-100%), Spanish renegotiation texts, and high-fidelity printable A4 Legal Audit Sheet (`LauContractAuditPrintView`). | **DONE** | [`8af0612`](https://github.com/WPatryk/vlcHousing/commit/8af0612) |
+| **#24.1** | **Spanish Tax Residency & Autónomo Simulator** | • Side-by-side tax comparison: Spanish Autónomo (Tarifa Plana €80 + Valencian IRPF), Polish B2B Ryczałt (8.5%/12%), and Beckham Law (24% flat).<br>• 183-day residency rule and Double Tax Treaty (DTT) alerts with printable A4 Tax Strategy Brief (`SpanishTaxDossierPrintView`). | **DONE** | [`8eb4951`](https://github.com/WPatryk/vlcHousing/commit/8eb4951) |
+| **#24.2** | **Relocation Master Document Binder & Dossier Hub** | • Central master export hub compiling all 6 statutory A4 printable relocation dossiers.<br>• Single-click print triggers, readiness tracking, and direct integration into HeaderHUD and MobileNav. | **DONE** | [`c11c892`](https://github.com/WPatryk/vlcHousing/commit/c11c892) |
 
 ---
 
 ## 🧪 Quality & Verification Gate Metrics
 
-- **Unit Test Coverage**: **144/144 passing tests** across 25 test suites (`pnpm test`).
+- **Unit Test Coverage**: **162/162 passing tests** across 29 test suites (`pnpm test`).
 - **Production Build**: **Zero compilation/type errors** (`pnpm build`).
 - **Browser Accessibility**: **0 console errors** and $\ge 44\text{px}$ touch targets verified with Chrome DevTools MCP.
-- **Architectural Isolation**: 100% of financial, tax, and legal calculations isolated in `src/lib/calculators/`.
+- **Architectural Isolation**: 100% of financial, tax, and legal calculations isolated in `src/lib/calculators/` and `src/lib/export/`.
 

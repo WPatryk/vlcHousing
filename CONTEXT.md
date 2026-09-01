@@ -129,3 +129,22 @@ _Avoid_: Calendar link, ics download only
 **Valencia Atelier Mobile PWA**:
 Standalone mobile progressive web application configured with `#FAF8F5` background, `#EA580C` terracotta accents, high-resolution SVG/PNG app icons, and verified touch targets $\ge 44\text{px}$ across sticky mobile bottom navigation.
 _Avoid_: Mobile site, responsive web page
+
+### Legal, Tax & Document Binding
+
+**LAU Rental Contract Auditor**:
+The statutory Spanish lease agreement clause analyzer verifying compliance with *Ley de Arrendamientos Urbanos* and *Ley 12/2023* (0€ tenant agency fees, 1-month fianza + max 2-month garantía adicional cap, 5-year extensions, IRAV rent indexation, early termination limits, and landlord habitability maintenance).
+_Avoid_: Contract checker, lease scanner
+
+**Spanish Tax Residency & Autónomo Simulator**:
+The multi-regime fiscal model evaluating net monthly retained income under Spanish Autónomo (Tarifa Plana €80 / RETA + Valencian IRPF brackets), Polish B2B Ryczałt (8.5%/12%), and Beckham Law (*Art. 93 LIRPF* 24% flat), incorporating the 183-day Double Tax Treaty (DTT) tie-breaker rule.
+_Avoid_: Tax calculator, salary tool
+
+**Relocation Master Document Binder**:
+The central master export hub consolidating all 6 statutory A4 printable dossiers (Solvency Dossier, Warsaw Handover Protocol, Pet Transit Pass, Road Emergency Dossier, DGT Matriculation Dossier, LAU Contract Audit Sheet) into a single verified package.
+_Avoid_: Doc folder, all pdfs
+
+**Route A Transit Packing Protocol**:
+The cross-border vehicle equipment checklist (2x warning triangles, high-vis vests, Crit'Air vignette, DGT Art. 18.1 pet harness) and pet comfort interval calculator (every 3.5 hours or $\le 350\text{km}$) with water reserves and cooling guidelines.
+_Avoid_: Car checklist, road items
+
