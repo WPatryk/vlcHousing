@@ -5,7 +5,18 @@ import {
   calculateRouteACosts,
   checkModelo06ExemptionEligibility,
 } from "@/lib/calculators/driving_transit_costs";
+import {
+  getDefaultCheckpoints,
+  calculateTripProgress,
+  updateCheckpointStatus,
+  calculateFuelVariance,
+  TransitCheckpoint,
+  FuelLog,
+} from "@/lib/calculators/transit_execution";
 import { RouteAMap } from "@/components/maps/RouteAMap";
+import { CheckpointLegCard } from "@/components/transit/CheckpointLegCard";
+import { EmergencyQuickDial } from "@/components/transit/EmergencyQuickDial";
+import { RoadTripEmergencyModal } from "@/components/transit/RoadTripEmergencyModal";
 import {
   Car,
   Fuel,
@@ -17,6 +28,9 @@ import {
   AlertCircle,
   FileText,
   BadgePercent,
+  Printer,
+  Sparkles,
+  Radio,
 } from "lucide-react";
 
 interface RoadTripWorkspaceProps {
@@ -29,6 +43,10 @@ export function RoadTripWorkspace({ selectedPartner }: RoadTripWorkspaceProps) {
   const [fuelPrice, setFuelPrice] = useState<number>(1.72);
   const [hotelCost, setHotelCost] = useState<number>(100);
 
+  // Live execution states
+  const [checkpoints, setCheckpoints] = useState<TransitCheckpoint[]>(getDefaultCheckpoints());
+  const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
+
   const transitCalculation = calculateRouteACosts({
     fuelConsumptionLPer100Km: consumptionRate,
     fuelPricePerLiter: fuelPrice,
@@ -36,11 +54,17 @@ export function RoadTripWorkspace({ selectedPartner }: RoadTripWorkspaceProps) {
     avgHotelNightCost: hotelCost,
   });
 
-  const exemptionCheck = checkModelo06ExemptionEligibility({
-    priorForeignResidenceMonths: 24,
-    vehicleOwnershipMonths: 12,
-    daysSinceEmpadronamiento: 10,
-  });
+  const tripProgress = calculateTripProgress(checkpoints);
+
+  const handleToggleCheckpoint = (id: string) => {
+    setCheckpoints((prev) => {
+      const current = prev.find((c) => c.id === id);
+      if (!current) return prev;
+      const nextStatus = current.status === "checked_in" ? "pending" : "checked_in";
+      const arrivalTime = nextStatus === "checked_in" ? new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : undefined;
+      return updateCheckpointStatus(prev, id, nextStatus, arrivalTime);
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -52,7 +76,7 @@ export function RoadTripWorkspace({ selectedPartner }: RoadTripWorkspaceProps) {
               <Car className="w-4 h-4" />
             </div>
             <h2 className="text-lg font-serif font-bold text-stone-900">
-              Warsaw ➔ Valencia Road Trip & DGT Legalization
+              Warsaw ➔ Valencia Road Trip & Live Transit Hub
             </h2>
             <span className="bg-sage-100 text-sage-800 border border-sage-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider font-mono">
               Route A: 2,650 km
@@ -63,45 +87,55 @@ export function RoadTripWorkspace({ selectedPartner }: RoadTripWorkspaceProps) {
           </p>
         </div>
 
-        <div className="bg-stone-50 border border-stone-200 rounded-2xl px-4 py-2.5 text-right shadow-2xs">
-          <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono">Transit Budget Runway</div>
-          <div className="text-base font-serif font-bold text-amber-800 font-mono">
-            €{transitCalculation.totalTransitCostEur.toFixed(2)}
+        <div className="flex items-center gap-3">
+          <div className="bg-stone-50 border border-stone-200 rounded-2xl px-4 py-2 text-right shadow-2xs">
+            <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono">
+              Trip Progress ({tripProgress.progressPercent}%)
+            </div>
+            <div className="text-base font-serif font-bold text-amber-800 font-mono">
+              {tripProgress.totalKmCompleted} / 2,650 km
+            </div>
           </div>
+
+          <button
+            onClick={() => setIsEmergencyModalOpen(true)}
+            className="bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+          >
+            <Printer className="w-3.5 h-3.5" /> Emergency Dossier
+          </button>
         </div>
       </div>
 
       {/* Interactive Europe Corridor Map */}
       <RouteAMap />
 
-      {/* 4-Day Itinerary Waypoints */}
+      {/* Live Checkpoints Grid */}
       <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
-        <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
-          <MapPin className="w-4 h-4 text-terracotta-600" /> 4-Day / 3-Night Waypoint Schedule (Secure Parking Profile)
-        </h3>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-200/80 pb-3">
+          <div className="flex items-center gap-2">
+            <Radio className="w-4 h-4 text-terracotta-600 animate-pulse" />
+            <h3 className="text-sm font-serif font-bold text-stone-900">
+              Live Checkpoint Tracker & Gated Overnight Hotel Stops
+            </h3>
+          </div>
+          <span className="text-xs font-mono text-stone-500">
+            {tripProgress.completedCount} of {tripProgress.totalCheckpoints} checkpoints logged
+          </span>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {transitCalculation.itinerary.map((leg) => (
-            <div
-              key={leg.day}
-              className="bg-stone-50/80 border border-stone-200 rounded-2xl p-4 text-xs space-y-2.5 relative overflow-hidden shadow-2xs"
-            >
-              <div className="flex justify-between items-center text-stone-500 border-b border-stone-200 pb-2">
-                <span className="font-bold text-amber-800 font-mono">Day {leg.day}</span>
-                <span className="font-mono text-[11px] font-medium">{leg.distanceKm} km • {leg.driveTimeHours}</span>
-              </div>
-              <strong className="text-stone-900 block font-semibold leading-snug">
-                {leg.segment}
-              </strong>
-              <div className="text-[11px] text-stone-600 bg-white p-2.5 rounded-xl border border-stone-200/80 space-y-1">
-                <span className="font-semibold text-stone-500 block">🏨 Overnight Stop:</span>
-                <span className="text-stone-900 font-bold">{leg.overnightCity}</span>
-                <p className="text-[10px] text-stone-500 mt-1">🔒 {leg.parkingSecurity}</p>
-              </div>
-            </div>
+          {checkpoints.map((chk) => (
+            <CheckpointLegCard
+              key={chk.id}
+              checkpoint={chk}
+              onToggleStatus={handleToggleCheckpoint}
+            />
           ))}
         </div>
       </div>
+
+      {/* Emergency Quick Dial Card */}
+      <EmergencyQuickDial />
 
       {/* Transit Cost Calculator & Toll Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -209,6 +243,13 @@ export function RoadTripWorkspace({ selectedPartner }: RoadTripWorkspaceProps) {
           </div>
         </div>
       </div>
+
+      {/* Emergency Modal */}
+      <RoadTripEmergencyModal
+        checkpoints={checkpoints}
+        isOpen={isEmergencyModalOpen}
+        onClose={() => setIsEmergencyModalOpen(false)}
+      />
     </div>
   );
 }
