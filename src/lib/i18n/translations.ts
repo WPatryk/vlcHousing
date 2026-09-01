@@ -137,6 +137,15 @@ export const translations = {
       copied: "Copied!",
       printDossier: "Print / Save Legal Audit",
     },
+    spanishTax: {
+      cardTitle: "Spanish Autónomo vs Polish B2B Tax Residency Simulator",
+      cardSubtitle: "Compare net monthly earnings under Tarifa Plana (€80), Valencian IRPF tranches, Polish Ryczałt, and Beckham Law.",
+      monthlyRevenue: "Monthly Gross B2B Revenue",
+      tarifaPlanaToggle: "Apply 1st Year Tarifa Plana",
+      taxAmount: "Income Tax",
+      netTakeHome: "Net Take-Home",
+      exportDossier: "Tax Planning Dossier",
+    },
   },
   pl: {
     common: {
@@ -273,6 +282,15 @@ export const translations = {
       copyCounterText: "Kopiuj Hiszpańską Odpowiedź Prawną",
       copied: "Skopiowano!",
       printDossier: "Drukuj / Zapisz Audyt Prawny",
+    },
+    spanishTax: {
+      cardTitle: "Symulator Rezydencji Podatkowej: Hiszpański Autónomo vs Polski B2B",
+      cardSubtitle: "Porównaj zarobki netto w ramach Tarifa Plana (€80), progów IRPF w Walencji, polskiego Ryczałtu i Prawa Beckhama.",
+      monthlyRevenue: "Miesięczny Przychód B2B Brutto",
+      tarifaPlanaToggle: "Uwzględnij Tarifa Plana (1. rok)",
+      taxAmount: "Podatek Dochodowy",
+      netTakeHome: "Wynagrodzenie Netto",
+      exportDossier: "Raport Podatkowy",
     },
   },
 };

@@ -8,6 +8,7 @@ import {
   BureaucracyStream,
 } from "@/lib/calculators/valencia_landing";
 import { BureaucracyStreamCard } from "@/components/landing/BureaucracyStreamCard";
+import { SpanishTaxSimulatorCard } from "@/components/landing/SpanishTaxSimulatorCard";
 import { DgtMatriculationModal } from "@/components/transit/DgtMatriculationModal";
 import {
   Landmark,
@@ -100,6 +101,9 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
           />
         ))}
       </div>
+
+      {/* Spanish Autónomo vs Polish B2B Tax Residency Simulator */}
+      <SpanishTaxSimulatorCard initialGrossMonthly={3500} />
 
       {/* DGT Matriculation Modal */}
       <DgtMatriculationModal
