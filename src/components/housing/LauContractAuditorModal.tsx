@@ -1,0 +1,368 @@
+"use client";
+
+import React, { useState } from "react";
+import {
+  evaluateLauContractCompliance,
+  getDefaultLauContractAuditInput,
+  LauContractClauseInput,
+} from "@/lib/calculators/lau_contract_compliance";
+import { LauContractAuditPrintView } from "./LauContractAuditPrintView";
+import {
+  Scale,
+  Printer,
+  Copy,
+  Check,
+  CheckCircle2,
+  AlertTriangle,
+  FileText,
+  X,
+  ShieldCheck,
+  Building,
+  Info,
+} from "lucide-react";
+
+interface LauContractAuditorModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  initialRent?: number;
+  propertyTitle?: string;
+}
+
+export function LauContractAuditorModal({
+  isOpen,
+  onClose,
+  initialRent = 1200,
+  propertyTitle = "Piso en Ruzafa / Valencia",
+}: LauContractAuditorModalProps) {
+  const [activeTab, setActiveTab] = useState<"audit" | "clauses" | "print">("audit");
+  const [copiedIndex, setCopiedIndex] = useState<string | null>(null);
+
+  // Form input state
+  const [input, setInput] = useState<LauContractClauseInput>({
+    ...getDefaultLauContractAuditInput(),
+    monthlyRentEur: initialRent,
+  });
+
+  if (!isOpen) return null;
+
+  const auditResult = evaluateLauContractCompliance(input);
+
+  const handleCopyText = (clauseId: string, text: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedIndex(clauseId);
+    setTimeout(() => setCopiedIndex(null), 2000);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs overflow-y-auto">
+      <div className="bg-[#FAF8F5] border border-stone-300 rounded-3xl w-full max-w-4xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] text-stone-900">
+        {/* Modal Header */}
+        <div className="p-5 sm:p-6 bg-white border-b border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-900 shrink-0">
+              <Scale className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-base sm:text-lg font-serif font-bold text-stone-900">
+                  Valencia Rental Contract & LAU 12/2023 Auditor
+                </h3>
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full font-mono ${
+                  auditResult.isFullyCompliant
+                    ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
+                    : "bg-amber-100 text-amber-800 border border-amber-200"
+                }`}>
+                  Score: {auditResult.overallScore}/100
+                </span>
+              </div>
+              <p className="text-xs text-stone-500 mt-0.5">{propertyTitle}</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 self-end sm:self-auto">
+            {/* Tabs */}
+            <div className="flex bg-stone-100 p-1 rounded-2xl border border-stone-200 text-xs">
+              <button
+                onClick={() => setActiveTab("audit")}
+                className={`min-h-[36px] px-3 py-1.5 rounded-xl font-semibold transition-all cursor-pointer ${
+                  activeTab === "audit" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-600 hover:text-stone-900"
+                }`}
+              >
+                Clauses & Form
+              </button>
+              <button
+                onClick={() => setActiveTab("clauses")}
+                className={`min-h-[36px] px-3 py-1.5 rounded-xl font-semibold transition-all cursor-pointer ${
+                  activeTab === "clauses" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-600 hover:text-stone-900"
+                }`}
+              >
+                Spanish Counter-Texts
+              </button>
+              <button
+                onClick={() => setActiveTab("print")}
+                className={`min-h-[36px] px-3 py-1.5 rounded-xl font-semibold transition-all cursor-pointer ${
+                  activeTab === "print" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-600 hover:text-stone-900"
+                }`}
+              >
+                Printable A4 Sheet
+              </button>
+            </div>
+
+            <button
+              onClick={onClose}
+              className="w-9 h-9 rounded-2xl bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-500 cursor-pointer transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Modal Body */}
+        <div className="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1">
+          {activeTab === "audit" && (
+            <div className="space-y-6">
+              {/* Score Banner */}
+              <div className={`p-4 rounded-2xl border flex items-center justify-between gap-4 ${
+                auditResult.isFullyCompliant
+                  ? "bg-emerald-50 border-emerald-200 text-emerald-950"
+                  : "bg-amber-50 border-amber-200 text-amber-950"
+              }`}>
+                <div className="flex items-center gap-3">
+                  {auditResult.isFullyCompliant ? (
+                    <ShieldCheck className="w-6 h-6 text-emerald-600 shrink-0" />
+                  ) : (
+                    <AlertTriangle className="w-6 h-6 text-amber-600 shrink-0" />
+                  )}
+                  <div>
+                    <h4 className="text-sm font-serif font-bold">
+                      {auditResult.isFullyCompliant ? "Fully Compliant Lease Agreement" : "Action Required: Legal Violations Detected"}
+                    </h4>
+                    <p className="text-xs text-stone-600 mt-0.5">{auditResult.summaryEn}</p>
+                  </div>
+                </div>
+
+                <div className="text-right shrink-0">
+                  <div className="text-2xl font-serif font-bold font-mono">{auditResult.overallScore}%</div>
+                  <span className="text-[10px] uppercase font-mono tracking-wider font-bold">Safety Score</span>
+                </div>
+              </div>
+
+              {/* Form Inputs Grid */}
+              <div className="bg-white border border-stone-200 rounded-3xl p-5 space-y-4">
+                <h4 className="text-xs font-serif font-bold uppercase tracking-wider text-stone-900">
+                  Contract Parameters & Draft Clauses
+                </h4>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                  <div>
+                    <label className="block font-semibold text-stone-700 mb-1">Monthly Rent (€)</label>
+                    <input
+                      type="number"
+                      value={input.monthlyRentEur}
+                      onChange={(e) => setInput({ ...input, monthlyRentEur: Number(e.target.value) || 0 })}
+                      className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono shadow-2xs"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-stone-700 mb-1">Agency Fee Charged to Tenant (€)</label>
+                    <input
+                      type="number"
+                      value={input.agencyFeeChargedToTenantEur}
+                      onChange={(e) => setInput({ ...input, agencyFeeChargedToTenantEur: Number(e.target.value) || 0 })}
+                      className={`w-full border rounded-xl px-3 py-2 font-mono shadow-2xs ${
+                        input.agencyFeeChargedToTenantEur > 0
+                          ? "bg-rose-50 border-rose-300 text-rose-900"
+                          : "bg-stone-50 border-stone-200 text-stone-900"
+                      }`}
+                    />
+                    {input.agencyFeeChargedToTenantEur > 0 && (
+                      <span className="text-[10px] text-rose-600 font-semibold block mt-1">
+                        Must be 0€ under Ley 12/2023
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-stone-700 mb-1">Landlord Entity Type</label>
+                    <select
+                      value={input.landlordType}
+                      onChange={(e) => setInput({ ...input, landlordType: e.target.value as any })}
+                      className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 shadow-2xs"
+                    >
+                      <option value="natural_person">Persona Física (Natural Person - 5 yr)</option>
+                      <option value="legal_entity">Persona Jurídica (Company - 7 yr)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                  <div>
+                    <label className="block font-semibold text-stone-700 mb-1">Fianza (Months)</label>
+                    <input
+                      type="number"
+                      value={input.fianzaMonths}
+                      onChange={(e) => setInput({ ...input, fianzaMonths: Number(e.target.value) || 1 })}
+                      className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono shadow-2xs"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-stone-700 mb-1">Garantía Adicional (Months)</label>
+                    <input
+                      type="number"
+                      value={input.garantiaAdicionalMonths}
+                      onChange={(e) => setInput({ ...input, garantiaAdicionalMonths: Number(e.target.value) || 0 })}
+                      className={`w-full border rounded-xl px-3 py-2 font-mono shadow-2xs ${
+                        input.garantiaAdicionalMonths > 2
+                          ? "bg-rose-50 border-rose-300 text-rose-900"
+                          : "bg-stone-50 border-stone-200 text-stone-900"
+                      }`}
+                    />
+                    {input.garantiaAdicionalMonths > 2 && (
+                      <span className="text-[10px] text-rose-600 font-semibold block mt-1">
+                        Capped at max 2 months (Art. 36.5)
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-stone-700 mb-1">Annual Rent Update Method</label>
+                    <select
+                      value={input.annualRentUpdateMethod}
+                      onChange={(e) => setInput({ ...input, annualRentUpdateMethod: e.target.value as any })}
+                      className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 shadow-2xs"
+                    >
+                      <option value="irav_statutory_cap">Statutory Cap / IRAV (Compliant)</option>
+                      <option value="ipc_uncapped">Uncapped IPC (High Risk)</option>
+                      <option value="none">No Annual Increase</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Toggles */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                  <label className="min-h-[44px] flex items-center justify-between p-3 rounded-2xl bg-stone-50 border border-stone-200 cursor-pointer">
+                    <span className="text-xs text-stone-800 font-medium">
+                      Tenant required to pay all maintenance/repairs?
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={input.tenantRepairsAllMaintenance}
+                      onChange={(e) => setInput({ ...input, tenantRepairsAllMaintenance: e.target.checked })}
+                      className="w-4 h-4 text-amber-800 rounded border-stone-300"
+                    />
+                  </label>
+
+                  <label className="min-h-[44px] flex items-center justify-between p-3 rounded-2xl bg-stone-50 border border-stone-200 cursor-pointer">
+                    <span className="text-xs text-stone-800 font-medium">
+                      Community fees / IBI annual amounts specified?
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={input.communityIbiPassThroughSpecified}
+                      onChange={(e) => setInput({ ...input, communityIbiPassThroughSpecified: e.target.checked })}
+                      className="w-4 h-4 text-amber-800 rounded border-stone-300"
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {/* Evaluated Clauses List */}
+              <div className="space-y-3">
+                <h4 className="text-xs font-serif font-bold uppercase tracking-wider text-stone-900">
+                  Detailed Clause Compliance Review
+                </h4>
+
+                <div className="space-y-2.5">
+                  {auditResult.clauses.map((c) => (
+                    <div
+                      key={c.clauseId}
+                      className={`p-4 rounded-2xl border text-xs ${
+                        c.isCompliant
+                          ? "bg-white border-stone-200"
+                          : c.severity === "critical"
+                          ? "bg-rose-50/70 border-rose-200 text-rose-950"
+                          : "bg-amber-50/70 border-amber-200 text-amber-950"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 font-semibold">
+                          {c.isCompliant ? (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                          ) : (
+                            <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                          )}
+                          <span>{c.titleEn}</span>
+                        </div>
+                        <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-200 font-bold">
+                          {c.legalArticle}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-xs text-stone-600 leading-relaxed">{c.explanationEn}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "clauses" && (
+            <div className="space-y-4">
+              <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-center gap-3 text-xs text-amber-950">
+                <Info className="w-5 h-5 text-amber-700 shrink-0" />
+                <span>
+                  Copy and send these ready-to-use Spanish legal counter-arguments directly to the landlord or real estate agency (*inmobiliaria*).
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {auditResult.clauses.map((c) => (
+                  <div key={c.clauseId} className="bg-white border border-stone-200 rounded-2xl p-4 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <strong className="text-xs text-stone-900 font-serif">{c.titleEn}</strong>
+                        <span className="text-[10px] font-mono text-stone-500">({c.legalArticle})</span>
+                      </div>
+                      <button
+                        onClick={() => handleCopyText(c.clauseId, c.renegotiationTextEs)}
+                        className="min-h-[36px] bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        {copiedIndex === c.clauseId ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                        {copiedIndex === c.clauseId ? "Copied!" : "Copy Spanish Text"}
+                      </button>
+                    </div>
+
+                    <div className="p-3 bg-stone-50 border border-stone-200 rounded-xl text-xs text-stone-800 font-serif italic">
+                      "{c.renegotiationTextEs}"
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === "print" && (
+            <div className="space-y-4">
+              <div className="flex justify-between items-center bg-white p-3.5 rounded-2xl border border-stone-200">
+                <span className="text-xs text-stone-600">
+                  Ready for official export. Print or save as PDF for your records.
+                </span>
+                <button
+                  onClick={() => window.print()}
+                  className="min-h-[44px] bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                >
+                  <Printer className="w-4 h-4" /> Print / Save as PDF
+                </button>
+              </div>
+
+              <div className="border border-stone-300 rounded-xl overflow-hidden shadow-sm">
+                <LauContractAuditPrintView auditResult={auditResult} input={input} propertyAddress={propertyTitle} />
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

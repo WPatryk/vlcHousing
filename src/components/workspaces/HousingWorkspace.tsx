@@ -29,10 +29,12 @@ import {
 import { InquiryGeneratorModal } from "@/components/housing/InquiryGeneratorModal";
 import { ScheduleViewingModal } from "@/components/housing/ScheduleViewingModal";
 import { SolvencyDossierModal } from "@/components/housing/SolvencyDossierModal";
+import { LauContractAuditorModal } from "@/components/housing/LauContractAuditorModal";
 import {
   Home,
   Plus,
   ShieldCheck,
+  Scale,
   Calculator,
   CheckCircle2,
   XCircle,
@@ -75,6 +77,8 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
   const [viewingProperty, setViewingProperty] = useState<Property | null>(null);
   const [isSolvencyModalOpen, setIsSolvencyModalOpen] = useState(false);
   const [solvencyProperty, setSolvencyProperty] = useState<Property | null>(null);
+  const [isLauModalOpen, setIsLauModalOpen] = useState(false);
+  const [lauAuditProperty, setLauAuditProperty] = useState<Property | null>(null);
 
   // Currency Display Mode: "dual" (EUR + PLN), "eur" (EUR only), "pln" (PLN primary)
   const [currencyMode, setCurrencyMode] = useState<"dual" | "eur" | "pln">("dual");
@@ -350,6 +354,17 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
             className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[36px]"
           >
             <ShieldCheck className="w-4 h-4" /> Dossier Solvencia
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setLauAuditProperty(null);
+              setIsLauModalOpen(true);
+            }}
+            className="bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[36px]"
+          >
+            <Scale className="w-4 h-4" /> LAU Contract Audit
           </button>
 
           <button
@@ -1484,6 +1499,14 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
         initialTargetRent={solvencyProperty?.price || 1200}
         initialNeighborhood={solvencyProperty?.neighborhood || "Valencia"}
         initialPropertyTitle={solvencyProperty?.title || "Piso en Valencia"}
+      />
+
+      {/* Valencia Rental Contract & LAU 12/2023 Auditor Modal */}
+      <LauContractAuditorModal
+        isOpen={isLauModalOpen}
+        onClose={() => setIsLauModalOpen(false)}
+        initialRent={lauAuditProperty?.price || 1200}
+        propertyTitle={lauAuditProperty ? `${lauAuditProperty.title} (${lauAuditProperty.neighborhood})` : "Piso en Ruzafa / Valencia"}
       />
     </div>
   );
