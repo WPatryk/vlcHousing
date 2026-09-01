@@ -1,0 +1,92 @@
+"use client";
+
+import React, { useState } from "react";
+import {
+  getDefaultLandingStreams,
+  calculateLandingReadiness,
+  updateStreamStatus,
+  BureaucracyStream,
+} from "@/lib/calculators/valencia_landing";
+import { BureaucracyStreamCard } from "@/components/landing/BureaucracyStreamCard";
+import {
+  Landmark,
+  ShieldCheck,
+  Calendar,
+  AlertTriangle,
+  Clock,
+  CheckCircle2,
+  FileText,
+  Building,
+  UserCheck,
+} from "lucide-react";
+
+interface ValenciaLandingWorkspaceProps {
+  selectedPartner: string;
+}
+
+export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWorkspaceProps) {
+  const [streams, setStreams] = useState<BureaucracyStream[]>(getDefaultLandingStreams());
+  const readiness = calculateLandingReadiness(streams, "2026-11-19");
+
+  const handleStatusChange = (id: string, status: BureaucracyStream["status"]) => {
+    setStreams((prev) => updateStreamStatus(prev, id, status));
+  };
+
+  const filteredStreams = streams.filter((s) => {
+    if (selectedPartner === "all" || selectedPartner === "Both") return true;
+    return s.assignedPartner === selectedPartner || s.assignedPartner === "Both";
+  });
+
+  return (
+    <div className="space-y-6">
+      {/* Top Header Banner */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
+        <div>
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-full bg-terracotta-100 flex items-center justify-center text-terracotta-700">
+              <Landmark className="w-4 h-4" />
+            </div>
+            <h2 className="text-lg font-serif font-bold text-stone-900">
+              Valencia Landing & Statutory Bureaucracy Track
+            </h2>
+            <span className="bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider font-mono">
+              Phase 4: Day 1 – 30
+            </span>
+          </div>
+          <p className="text-xs text-stone-600 mt-1.5 leading-relaxed">
+            Empadronamiento, NIE Verde (EX-18), RIVIA Pet Register, FNMT Digital Certificate, and SIP Healthcare Card.
+          </p>
+        </div>
+
+        <div className="bg-stone-50 border border-stone-200 rounded-2xl px-4 py-2 text-right shadow-2xs">
+          <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono">Settlement Readiness</div>
+          <div className="text-base font-serif font-bold text-terracotta-700 font-mono">
+            {readiness.completedStreams} / {readiness.totalStreams} Streams ({readiness.readinessPercentage}%)
+          </div>
+        </div>
+      </div>
+
+      {/* Critical Statutory Deadlines Alert */}
+      <div className="bg-amber-50/80 border border-amber-200 rounded-3xl p-5 shadow-2xs space-y-2">
+        <div className="flex items-center gap-2 font-serif font-bold text-amber-950 text-xs">
+          <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
+          <span>Statutory Landing Windows & Prerequisites Sequence</span>
+        </div>
+        <p className="text-xs text-amber-800 leading-relaxed">
+          <strong>Empadronamiento</strong> is the cornerstone document: all other official appointments (NIE Verde EX-18, DGT Modelo 06 100% tax exemption, and SIP health card) strictly require a valid <em>Certificado de Empadronamiento</em> issued within the last 3 months.
+        </p>
+      </div>
+
+      {/* 7 Stream Cards Grid */}
+      <div className="space-y-3.5">
+        {filteredStreams.map((stream) => (
+          <BureaucracyStreamCard
+            key={stream.id}
+            stream={stream}
+            onStatusChange={handleStatusChange}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
