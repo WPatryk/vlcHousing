@@ -16,6 +16,7 @@ import {
 import { RouteAMap } from "@/components/maps/RouteAMap";
 import { CheckpointLegCard } from "@/components/transit/CheckpointLegCard";
 import { EmergencyQuickDial } from "@/components/transit/EmergencyQuickDial";
+import { TransitPackingCard } from "@/components/transit/TransitPackingCard";
 import { RoadTripEmergencyModal } from "@/components/transit/RoadTripEmergencyModal";
 import { DgtMatriculationModal } from "@/components/transit/DgtMatriculationModal";
 import {
@@ -138,6 +139,9 @@ export function RoadTripWorkspace({ selectedPartner }: RoadTripWorkspaceProps) {
 
       {/* Emergency Quick Dial Card */}
       <EmergencyQuickDial />
+
+      {/* Cross-border Transit Checklist & Pet Comfort Intervals */}
+      <TransitPackingCard totalKm={2650} />
 
       {/* Transit Cost Calculator & Toll Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
