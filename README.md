@@ -52,9 +52,11 @@ A comprehensive, private digital command center for managing the end-to-end relo
    - LOT Polish Airlines in-cabin PETC (8 kg) + Renfe AVE *Pet Friendly* train routing (WAW ➔ MAD ➔ VLC).
    - Valencia municipal pet registration in RIVIA database + compulsory civil liability insurance under *Ley 7/2023 de Bienestar Animal*.
 
-7. **🚗 Road Trip Itinerary & Spanish Vehicle Legalization**
-   - 2,650 km Route A waypoint schedule (Warsaw ➔ Nuremberg ➔ Valence ➔ Girona ➔ Valencia) with secure, monitored overnight hotel garages.
-   - Toll transponder guidance (Bip&Go / Fulli Nomade+ for non-stop French & Spanish toll lanes).
+7. **🚗 Route A Road Trip Itinerary & Field Execution Hub**
+   - 2,650 km Route A waypoint schedule (Warsaw ➔ Nuremberg/Schwabach ➔ Valence ➔ Girona ➔ Valencia) with live waypoint telemetry and fuel/toll variance logger against the €662.33 runway baseline.
+   - **Overnight Pet-Friendly Transit Hotel Vault**: Dog surcharge verification (€12–€15/night), enclosed/CCTV parking validation, 1-click navigation links (Google/Apple/Waze), and contactless check-in QR passes.
+   - **European Corridor Breakdown Protocol Engine**: Multilingual breakdown rules (PL, DE, FR, ES), French Orange Call Box procedures, 1-click WhatsApp GPS emergency location beacons, and 24h corridor veterinary clinic locator.
+   - **Mobile Offline Transit Pocket Card**: Foldable 4-panel A4 emergency pass with Green Card insurance, microchip IDs, and hotel vouchers with local offline PWA caching.
    - DGT vehicle matriculation master guide: 100% exemption from the *Impuesto de Matriculación* (IEDMT - Modelo 06) if applied within 60 days of *Empadronamiento*.
 
 8. **👥 Dual-Partner Collaboration & Session Security**
@@ -74,7 +76,11 @@ A comprehensive, private digital command center for managing the end-to-end relo
 - **Styling**: Tailwind CSS + Lucide Icons (`lucide-react`) styled in the **Mediterranean Valencia Atelier** theme (`#FAF8F5`, `stone-900`, `terracotta-600`, `amber-100`, `sage-600`) with mobile touch targets $\ge 44\text{px}$.
 - **Maps & Cartography**: Leaflet 1.9 + OpenStreetMap clean canvas with georeferenced district boundaries.
 - **Database**: Dual-mode LibSQL database architecture connecting transparently to local SQLite (`data/properties.db`) or remote Turso Cloud (AWS EU-West) with `@libsql/client` + Drizzle ORM.
-- **Domain Calculators & TDD**: Pure TypeScript domain modules isolated in `src/lib/` and verified with **Vitest (162 tests across 29 test suites)**:
+- **Domain Calculators & TDD**: Pure TypeScript domain modules isolated in `src/lib/` and verified with **Vitest (186 tests across 33 test suites)**:
+  - `calculators/transit_expense_log.ts`: Real-time fuel logs, toll ledgers (PL A2, FR A36/A9, ES AP-7), €662.33 runway variance, and driver stint pace/ETA telemetry.
+  - `calculators/transit_hotels.ts`: Overnight pet-friendly hotel vault across the 3 stops (Schwabach, Valence, Girona), dog surcharges, enclosed CCTV parking validation, and check-in QR passes.
+  - `calculators/road_emergency_protocols.ts`: European corridor breakdown protocols (PL, DE, FR, ES), French Orange Call Box rules, 1-click WhatsApp GPS emergency beacons, and 24h vet clinic locator.
+  - `export/transit_pocket_card.ts`: 4-panel foldable pocket-size A4 emergency pass with green card insurance, microchip IDs, toll badges, and offline PWA cache.
   - `calculators/solvency_dossier.ts`: Spanish Seguro de Impago solvency underwriting engine, DTI ratio (<35%), liquid reserves coverage, and A4 dossier package builder.
   - `calculators/lau_contract_compliance.ts`: Spanish rental contract clause compliance auditor under LAU & Ley 12/2023 (0€ tenant fee, deposit caps, statutory duration, IRAV rent indexation, Spanish counter-texts).
   - `calculators/spanish_tax_simulator.ts`: Spanish tax residency & income simulator (Autónomo Tarifa Plana €80 vs Valencian IRPF brackets vs Polish B2B Ryczałt vs Beckham Law 24% flat + 183-day DTT rules).
@@ -87,7 +93,7 @@ A comprehensive, private digital command center for managing the end-to-end relo
   - `calculators/valencia_purchase_costs.ts`: Purchase taxes (10% ITP, IVA+AJD), notary, registry, gestoría, and mortgage amortization formulas.
   - `calculators/driving_transit_costs.ts`: Route A 2,650 km fuel model, tolls, transit hotels, and DGT Modelo 06 100% tax exemption rules.
   - `diagnostics/health.ts`: Storage engine detection, roundtrip query latency calculation, partner session TTL status, and 1-click JSON backup snapshot builder.
-  - `export/master_dossier.ts`: Central relocation document binder coordinator across all 6 statutory A4 printable dossiers.
+  - `export/master_dossier.ts`: Central relocation document binder coordinator across all statutory A4 printable dossiers.
   - `export/calendar_feed.ts` & `export/qr.ts`: RFC 5545 feed URL generation (`webcal://`), token verifier, and zero-dependency ISO/IEC 18004 QR code matrix/SVG generator.
 - **A4 Print Engine**: Dedicated `@page { size: A4 portrait; margin: 12mm 15mm; }` stylesheet and `@media print` rules for browser PDF export (`window.print()`).
 - **Offline & Live Feeds**: Dynamic RFC 5545 `.ics` & `webcal://` calendar feed (with alarms), full-database backup snapshots at `/api/export/backup`, and Todoist CSV export endpoints.
@@ -111,7 +117,7 @@ pnpm db:seed
 # Start the dev server (serves on http://localhost:3000)
 pnpm dev
 
-# Run Vitest unit test suite (162/162 passing across 29 suites)
+# Run Vitest unit test suite (186/186 passing across 33 suites)
 pnpm test
 
 # Build production bundle

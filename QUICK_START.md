@@ -62,15 +62,15 @@ When you open `http://localhost:3000`, the app will direct you to the **Mediterr
 ### 🐾 Pet Transit Compliance (`Pet Transit`)
 - Track EU Pet Passport, ISO microchip, 21-day rabies quarantine, and Renfe AVE train travel steps.
 
-### 🚗 Road Trip Itinerary (`Road Trip`)
-- Interactive Leaflet OSM map of the 2,650 km Route A road trip with waypoint tolls, hotel garages, and DGT Modelo 06 tax exemption countdowns.
+### 🚗 Road Trip & Field Transit Hub (`Road Trip`)
+- Interactive Leaflet OSM map of the 2,650 km Route A road trip with real-time waypoint telemetry, fuel/toll variance logger vs €662.33 runway, overnight transit hotel vault with QR check-in passes, 1-click WhatsApp GPS emergency location beacons, 24h vet finder, and foldable 4-panel A4 Transit Pocket Card.
 
 ---
 
 ## 🧪 4. Testing & Building
 
 ```bash
-# Run the 162-test Vitest suite across 29 test suites
+# Run the 186-test Vitest suite across 33 test suites
 pnpm test
 
 # Build production bundle
