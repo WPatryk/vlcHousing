@@ -1,0 +1,334 @@
+/**
+ * Warsaw ➔ Valencia Route A Live Telemetry, Fuel Log & Expense Variance Tracker
+ * Pure domain calculators for tracking fuel receipts, toll ledgers, and stint telemetry.
+ */
+
+export interface FuelExpenseEntry {
+  id: string;
+  timestamp: string;
+  location: string;
+  country: "PL" | "DE" | "FR" | "ES";
+  liters: number;
+  pricePerLiterEur: number;
+  totalCostEur: number;
+  odometerKm?: number;
+  receiptRef?: string;
+}
+
+export interface TollExpenseEntry {
+  id: string;
+  timestamp: string;
+  highwayName: string;
+  country: "PL" | "DE" | "FR" | "ES";
+  amountEur: number;
+  currencyOriginal?: string;
+  amountOriginal?: number;
+  receiptRef?: string;
+  isElectronicBadge?: boolean;
+}
+
+export interface StintLogEntry {
+  id: string;
+  legNumber: number;
+  driver: "Patryk" | "Marlena" | "Both";
+  departureTime: string;
+  arrivalTime?: string;
+  startLocation: string;
+  endLocation: string;
+  startKm: number;
+  endKm: number;
+  restStopDurationMinutes?: number;
+  notes?: string;
+}
+
+export interface TransitExpenseVarianceReport {
+  totalFuelSpentEur: number;
+  totalFuelLiters: number;
+  avgFuelPriceEur: number;
+  totalTollsSpentEur: number;
+  otherExpensesEur: number;
+  totalActualSpentEur: number;
+  budgetBaselineEur: number;
+  varianceEur: number;
+  variancePercentage: number;
+  isOverBudget: boolean;
+  remainingBudgetEur: number;
+  tollBreakdownByCountry: Record<"PL" | "DE" | "FR" | "ES", number>;
+}
+
+export interface StintTelemetryResult {
+  totalStints: number;
+  completedStints: number;
+  totalDrivingMinutes: number;
+  totalRestMinutes: number;
+  totalDistanceCoveredKm: number;
+  remainingDistanceKm: number;
+  avgSpeedKmh: number;
+  estimatedRemainingDrivingMinutes: number;
+  estimatedArrivalEtaIso?: string;
+}
+
+export const ROUTE_A_DEFAULT_RUNWAY_BUDGET_EUR = 662.33;
+export const ROUTE_A_DEFAULT_TOTAL_KM = 2650;
+export const DEFAULT_HIGHWAY_PACE_KMH = 100;
+
+function round2(val: number): number {
+  return Math.round(val * 100) / 100;
+}
+
+function computeTollBreakdown(tollLogs: TollExpenseEntry[]): Record<"PL" | "DE" | "FR" | "ES", number> {
+  const breakdown: Record<"PL" | "DE" | "FR" | "ES", number> = {
+    PL: 0,
+    DE: 0,
+    FR: 0,
+    ES: 0,
+  };
+
+  for (const toll of tollLogs) {
+    if (breakdown[toll.country] !== undefined) {
+      breakdown[toll.country] = round2(breakdown[toll.country] + toll.amountEur);
+    }
+  }
+
+  return breakdown;
+}
+
+/**
+ * Calculates live financial variance comparing logged road trip expenses against the estimated runway.
+ */
+export function calculateTransitExpenseVariance(params: {
+  fuelLogs: FuelExpenseEntry[];
+  tollLogs: TollExpenseEntry[];
+  otherExpensesEur?: number;
+  targetBudgetEur?: number;
+}): TransitExpenseVarianceReport {
+  const { fuelLogs, tollLogs, otherExpensesEur = 0, targetBudgetEur = ROUTE_A_DEFAULT_RUNWAY_BUDGET_EUR } = params;
+
+  const totalFuelSpentEur = round2(fuelLogs.reduce((sum, f) => sum + f.totalCostEur, 0));
+  const totalFuelLiters = round2(fuelLogs.reduce((sum, f) => sum + f.liters, 0));
+  const avgFuelPriceEur = totalFuelLiters > 0 ? round2(totalFuelSpentEur / totalFuelLiters) : 0;
+
+  const totalTollsSpentEur = round2(tollLogs.reduce((sum, t) => sum + t.amountEur, 0));
+  const totalActualSpentEur = round2(totalFuelSpentEur + totalTollsSpentEur + otherExpensesEur);
+
+  const varianceEur = round2(totalActualSpentEur - targetBudgetEur);
+  const variancePercentage = targetBudgetEur > 0 ? round2((varianceEur / targetBudgetEur) * 100) : 0;
+  const isOverBudget = varianceEur > 0;
+  const remainingBudgetEur = Math.max(0, round2(targetBudgetEur - totalActualSpentEur));
+
+  const tollBreakdownByCountry = computeTollBreakdown(tollLogs);
+
+  return {
+    totalFuelSpentEur,
+    totalFuelLiters,
+    avgFuelPriceEur,
+    totalTollsSpentEur,
+    otherExpensesEur: round2(otherExpensesEur),
+    totalActualSpentEur,
+    budgetBaselineEur: targetBudgetEur,
+    varianceEur,
+    variancePercentage,
+    isOverBudget,
+    remainingBudgetEur,
+    tollBreakdownByCountry,
+  };
+}
+
+function calculateDurationMinutes(departureTime: string, arrivalTime?: string): number {
+  if (!arrivalTime) return 0;
+  const dep = new Date(departureTime).getTime();
+  const arr = new Date(arrivalTime).getTime();
+  if (isNaN(dep) || isNaN(arr) || arr <= dep) return 0;
+  return Math.round((arr - dep) / 60000);
+}
+
+/**
+ * Calculates driving pace, rest time, and projected remaining ETA based on logged driver stints.
+ */
+export function calculateStintTelemetry(params: {
+  stints: StintLogEntry[];
+  totalRouteKm?: number;
+  baseAvgSpeedKmh?: number;
+}): StintTelemetryResult {
+  const { stints, totalRouteKm = ROUTE_A_DEFAULT_TOTAL_KM, baseAvgSpeedKmh = DEFAULT_HIGHWAY_PACE_KMH } = params;
+
+  let totalDrivingMinutes = 0;
+  let totalRestMinutes = 0;
+  let completedStints = 0;
+  let maxCoveredKm = 0;
+
+  for (const stint of stints) {
+    if (stint.arrivalTime) {
+      completedStints += 1;
+      totalDrivingMinutes += calculateDurationMinutes(stint.departureTime, stint.arrivalTime);
+    }
+    if (stint.restStopDurationMinutes) {
+      totalRestMinutes += stint.restStopDurationMinutes;
+    }
+    maxCoveredKm = Math.max(maxCoveredKm, stint.endKm);
+  }
+
+  const remainingDistanceKm = Math.max(0, totalRouteKm - maxCoveredKm);
+  const drivingHours = totalDrivingMinutes / 60;
+  const avgSpeedKmh = drivingHours > 0 && maxCoveredKm > 0
+    ? round2(maxCoveredKm / drivingHours)
+    : baseAvgSpeedKmh;
+
+  const estimatedSpeed = avgSpeedKmh > 30 ? avgSpeedKmh : baseAvgSpeedKmh;
+  const estimatedRemainingDrivingMinutes = Math.round((remainingDistanceKm / estimatedSpeed) * 60);
+
+  let estimatedArrivalEtaIso: string | undefined;
+  if (stints.length > 0) {
+    const lastStint = stints[stints.length - 1];
+    const lastTime = lastStint.arrivalTime || lastStint.departureTime;
+    const baseDate = new Date(lastTime);
+    if (!isNaN(baseDate.getTime())) {
+      const etaDate = new Date(baseDate.getTime() + estimatedRemainingDrivingMinutes * 60000);
+      estimatedArrivalEtaIso = etaDate.toISOString();
+    }
+  }
+
+  return {
+    totalStints: stints.length,
+    completedStints,
+    totalDrivingMinutes,
+    totalRestMinutes,
+    totalDistanceCoveredKm: maxCoveredKm,
+    remainingDistanceKm,
+    avgSpeedKmh,
+    estimatedRemainingDrivingMinutes,
+    estimatedArrivalEtaIso,
+  };
+}
+
+/**
+ * Returns canonical initial seed fuel entries for Route A.
+ */
+export function getDefaultFuelEntries(): FuelExpenseEntry[] {
+  return [
+    {
+      id: "fuel-pl-1",
+      timestamp: "2026-11-15T09:30:00Z",
+      location: "Orlen Konin Północ (A2 Motorway)",
+      country: "PL",
+      liters: 48.5,
+      pricePerLiterEur: 1.54,
+      totalCostEur: 74.69,
+      odometerKm: 240,
+      receiptRef: "ORL-WAW-01",
+    },
+    {
+      id: "fuel-de-1",
+      timestamp: "2026-11-15T16:15:00Z",
+      location: "Aral Autohof Schwabach (A6)",
+      country: "DE",
+      liters: 45.0,
+      pricePerLiterEur: 1.76,
+      totalCostEur: 79.20,
+      odometerKm: 780,
+      receiptRef: "ARAL-SCW-02",
+    },
+    {
+      id: "fuel-fr-1",
+      timestamp: "2026-11-16T12:45:00Z",
+      location: "TotalEnergies Aire de Besançon (A36)",
+      country: "FR",
+      liters: 52.0,
+      pricePerLiterEur: 1.84,
+      totalCostEur: 95.68,
+      odometerKm: 1320,
+      receiptRef: "TOT-BES-03",
+    },
+    {
+      id: "fuel-es-1",
+      timestamp: "2026-11-17T14:30:00Z",
+      location: "Repsol La Jonquera (AP-7 Border)",
+      country: "ES",
+      liters: 50.0,
+      pricePerLiterEur: 1.58,
+      totalCostEur: 79.00,
+      odometerKm: 1980,
+      receiptRef: "REP-JON-04",
+    },
+  ];
+}
+
+/**
+ * Returns canonical initial toll receipts for Route A.
+ */
+export function getDefaultTollWaypoints(): TollExpenseEntry[] {
+  return [
+    {
+      id: "toll-pl-a2",
+      timestamp: "2026-11-15T11:00:00Z",
+      highwayName: "Autostrada A2 (Konin ➔ Nowy Tomyśl ➔ Rzepin)",
+      country: "PL",
+      amountEur: 20.48,
+      currencyOriginal: "PLN",
+      amountOriginal: 88.0,
+      receiptRef: "AW-A2-TOLL-01",
+      isElectronicBadge: false,
+    },
+    {
+      id: "toll-fr-a36",
+      timestamp: "2026-11-16T10:30:00Z",
+      highwayName: "APRR A36 (Ottmarsheim ➔ Beaune)",
+      country: "FR",
+      amountEur: 24.80,
+      receiptRef: "APRR-A36-02",
+      isElectronicBadge: true,
+    },
+    {
+      id: "toll-fr-a7a9",
+      timestamp: "2026-11-17T11:30:00Z",
+      highwayName: "VINCI Autoroutes A7 / A9 (Valence ➔ Le Perthus)",
+      country: "FR",
+      amountEur: 32.40,
+      receiptRef: "VINCI-A9-03",
+      isElectronicBadge: true,
+    },
+    {
+      id: "toll-es-ap7",
+      timestamp: "2026-11-17T16:00:00Z",
+      highwayName: "Autopista AP-7 (La Jonquera ➔ Girona ➔ Valencia)",
+      country: "ES",
+      amountEur: 0.0,
+      receiptRef: "DGT-AP7-FREE",
+      isElectronicBadge: false,
+    },
+  ];
+}
+
+/**
+ * Returns canonical driving stints across Route A.
+ */
+export function getDefaultStints(): StintLogEntry[] {
+  return [
+    {
+      id: "stint-1",
+      legNumber: 1,
+      driver: "Patryk",
+      departureTime: "2026-11-15T08:00:00Z",
+      arrivalTime: "2026-11-15T12:30:00Z",
+      startLocation: "Warsaw (Departure)",
+      endLocation: "Frankfurt (Oder) Border",
+      startKm: 0,
+      endKm: 480,
+      restStopDurationMinutes: 25,
+      notes: "Smooth run on A2, quick dog walk at MOP.",
+    },
+    {
+      id: "stint-2",
+      legNumber: 1,
+      driver: "Marlena",
+      departureTime: "2026-11-15T13:00:00Z",
+      arrivalTime: "2026-11-15T16:45:00Z",
+      startLocation: "Frankfurt (Oder)",
+      endLocation: "Schwabach / Nuremberg Hotel",
+      startKm: 480,
+      endKm: 780,
+      restStopDurationMinutes: 20,
+      notes: "German Autobahn section, arrived at hotel safely.",
+    },
+  ];
+}

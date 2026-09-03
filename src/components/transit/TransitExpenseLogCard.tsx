@@ -1,0 +1,432 @@
+"use client";
+
+import React, { useState } from "react";
+import {
+  FuelExpenseEntry,
+  TollExpenseEntry,
+  StintLogEntry,
+  calculateTransitExpenseVariance,
+  calculateStintTelemetry,
+  getDefaultFuelEntries,
+  getDefaultTollWaypoints,
+  getDefaultStints,
+  ROUTE_A_DEFAULT_RUNWAY_BUDGET_EUR,
+} from "@/lib/calculators/transit_expense_log";
+import {
+  Fuel,
+  Receipt,
+  Navigation,
+  Plus,
+  Trash2,
+  TrendingDown,
+  TrendingUp,
+  Clock,
+  Gauge,
+  MapPin,
+  Car,
+  Sparkles,
+} from "lucide-react";
+
+interface TransitExpenseLogCardProps {
+  selectedPartner?: string;
+}
+
+export function TransitExpenseLogCard({ selectedPartner }: TransitExpenseLogCardProps) {
+  const [fuelLogs, setFuelLogs] = useState<FuelExpenseEntry[]>(getDefaultFuelEntries());
+  const [tollLogs, setTollLogs] = useState<TollExpenseEntry[]>(getDefaultTollWaypoints());
+  const [stints, setStints] = useState<StintLogEntry[]>(getDefaultStints());
+  const [activeTab, setActiveTab] = useState<"variance" | "fuel" | "tolls" | "stints">("variance");
+
+  // Form states for quick add
+  const [newFuelLoc, setNewFuelLoc] = useState("");
+  const [newFuelCountry, setNewFuelCountry] = useState<"PL" | "DE" | "FR" | "ES">("FR");
+  const [newFuelLiters, setNewFuelLiters] = useState("45");
+  const [newFuelPrice, setNewFuelPrice] = useState("1.75");
+
+  const [newTollName, setNewTollName] = useState("");
+  const [newTollCountry, setNewTollCountry] = useState<"PL" | "DE" | "FR" | "ES">("FR");
+  const [newTollEur, setNewTollEur] = useState("25.00");
+
+  const varianceReport = calculateTransitExpenseVariance({
+    fuelLogs,
+    tollLogs,
+    otherExpensesEur: 300, // 3 hotel nights baseline
+    targetBudgetEur: ROUTE_A_DEFAULT_RUNWAY_BUDGET_EUR,
+  });
+
+  const stintTelemetry = calculateStintTelemetry({
+    stints,
+    totalRouteKm: 2650,
+  });
+
+  const handleAddFuel = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newFuelLoc.trim()) return;
+    const liters = parseFloat(newFuelLiters) || 0;
+    const price = parseFloat(newFuelPrice) || 0;
+    const newEntry: FuelExpenseEntry = {
+      id: `fuel-${Date.now()}`,
+      timestamp: new Date().toISOString(),
+      location: newFuelLoc.trim(),
+      country: newFuelCountry,
+      liters,
+      pricePerLiterEur: price,
+      totalCostEur: Math.round(liters * price * 100) / 100,
+    };
+    setFuelLogs((prev) => [...prev, newEntry]);
+    setNewFuelLoc("");
+  };
+
+  const handleRemoveFuel = (id: string) => {
+    setFuelLogs((prev) => prev.filter((f) => f.id !== id));
+  };
+
+  const handleAddToll = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTollName.trim()) return;
+    const amountEur = parseFloat(newTollEur) || 0;
+    const newEntry: TollExpenseEntry = {
+      id: `toll-${Date.now()}`,
+      timestamp: new Date().toISOString(),
+      highwayName: newTollName.trim(),
+      country: newTollCountry,
+      amountEur,
+      isElectronicBadge: true,
+    };
+    setTollLogs((prev) => [...prev, newEntry]);
+    setNewTollName("");
+  };
+
+  const handleRemoveToll = (id: string) => {
+    setTollLogs((prev) => prev.filter((t) => t.id !== id));
+  };
+
+  return (
+    <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-6">
+      {/* Top Banner & Tabs */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200/80 pb-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-800">
+              <Gauge className="w-4 h-4" />
+            </div>
+            <h3 className="text-base font-serif font-bold text-stone-900">
+              Route A Waypoint Telemetry & Expense Variance
+            </h3>
+          </div>
+          <p className="text-xs text-stone-600 mt-1">
+            Real-time fuel fill-ups, motorway toll receipts, and pace telemetry vs €662.33 runway.
+          </p>
+        </div>
+
+        {/* Tab Switcher */}
+        <div className="flex bg-stone-100 p-1 rounded-2xl gap-1 self-start sm:self-auto">
+          <button
+            onClick={() => setActiveTab("variance")}
+            className={`min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+              activeTab === "variance"
+                ? "bg-white text-stone-900 shadow-xs"
+                : "text-stone-600 hover:text-stone-900"
+            }`}
+          >
+            Overview
+          </button>
+          <button
+            onClick={() => setActiveTab("fuel")}
+            className={`min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+              activeTab === "fuel"
+                ? "bg-white text-stone-900 shadow-xs"
+                : "text-stone-600 hover:text-stone-900"
+            }`}
+          >
+            Fuel Logs ({fuelLogs.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("tolls")}
+            className={`min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+              activeTab === "tolls"
+                ? "bg-white text-stone-900 shadow-xs"
+                : "text-stone-600 hover:text-stone-900"
+            }`}
+          >
+            Tolls ({tollLogs.length})
+          </button>
+          <button
+            onClick={() => setActiveTab("stints")}
+            className={`min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+              activeTab === "stints"
+                ? "bg-white text-stone-900 shadow-xs"
+                : "text-stone-600 hover:text-stone-900"
+            }`}
+          >
+            Stints ({stints.length})
+          </button>
+        </div>
+      </div>
+
+      {/* Overview & Variance Tab */}
+      {activeTab === "variance" && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div className="bg-stone-50 border border-stone-200/80 rounded-2xl p-4 space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 font-mono">
+                Runway Target
+              </span>
+              <div className="text-xl font-serif font-bold text-stone-900 font-mono">
+                €{varianceReport.budgetBaselineEur.toFixed(2)}
+              </div>
+              <p className="text-[11px] text-stone-500">Estimated transit allocation</p>
+            </div>
+
+            <div className="bg-stone-50 border border-stone-200/80 rounded-2xl p-4 space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 font-mono">
+                Actual Spent So Far
+              </span>
+              <div className="text-xl font-serif font-bold text-amber-900 font-mono">
+                €{varianceReport.totalActualSpentEur.toFixed(2)}
+              </div>
+              <p className="text-[11px] text-stone-500">
+                Fuel + Tolls + 3 Nights Hotel (€300)
+              </p>
+            </div>
+
+            <div className={`border rounded-2xl p-4 space-y-1 ${
+              varianceReport.isOverBudget
+                ? "bg-red-50 border-red-200 text-red-900"
+                : "bg-emerald-50 border-emerald-200 text-emerald-900"
+            }`}>
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider font-mono">
+                  Variance
+                </span>
+                {varianceReport.isOverBudget ? (
+                  <TrendingUp className="w-4 h-4 text-red-600" />
+                ) : (
+                  <TrendingDown className="w-4 h-4 text-emerald-600" />
+                )}
+              </div>
+              <div className="text-xl font-serif font-bold font-mono">
+                {varianceReport.varianceEur >= 0 ? "+" : ""}€{varianceReport.varianceEur.toFixed(2)}
+              </div>
+              <p className="text-[11px] font-medium">
+                {varianceReport.isOverBudget
+                  ? `${varianceReport.variancePercentage}% Over Budget`
+                  : `€${varianceReport.remainingBudgetEur.toFixed(2)} Buffer Remaining`}
+              </p>
+            </div>
+
+            <div className="bg-stone-50 border border-stone-200/80 rounded-2xl p-4 space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 font-mono">
+                Average Fuel Price
+              </span>
+              <div className="text-xl font-serif font-bold text-stone-900 font-mono">
+                €{varianceReport.avgFuelPriceEur.toFixed(2)}/L
+              </div>
+              <p className="text-[11px] text-stone-500">Across {varianceReport.totalFuelLiters} Litres</p>
+            </div>
+          </div>
+
+          {/* Tolls by country breakdown */}
+          <div className="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-2">
+            <h4 className="text-xs font-serif font-bold text-stone-800">
+              Corridor Toll Breakdown by Country
+            </h4>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div className="p-2 bg-white rounded-xl border border-stone-200">
+                <span className="text-stone-500 font-mono text-[10px]">🇵🇱 POLAND (A2)</span>
+                <div className="font-bold text-stone-900 font-mono">€{varianceReport.tollBreakdownByCountry.PL.toFixed(2)}</div>
+              </div>
+              <div className="p-2 bg-white rounded-xl border border-stone-200">
+                <span className="text-stone-500 font-mono text-[10px]">🇩🇪 GERMANY (Autobahn)</span>
+                <div className="font-bold text-emerald-700 font-mono">€0.00 (Free)</div>
+              </div>
+              <div className="p-2 bg-white rounded-xl border border-stone-200">
+                <span className="text-stone-500 font-mono text-[10px]">🇫🇷 FRANCE (A36/A9)</span>
+                <div className="font-bold text-stone-900 font-mono">€{varianceReport.tollBreakdownByCountry.FR.toFixed(2)}</div>
+              </div>
+              <div className="p-2 bg-white rounded-xl border border-stone-200">
+                <span className="text-stone-500 font-mono text-[10px]">🇪🇸 SPAIN (AP-7)</span>
+                <div className="font-bold text-emerald-700 font-mono">€0.00 (Toll-Free)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Fuel Logs Tab */}
+      {activeTab === "fuel" && (
+        <div className="space-y-4">
+          <form onSubmit={handleAddFuel} className="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-stone-50 p-3 rounded-2xl border border-stone-200">
+            <input
+              type="text"
+              placeholder="Station / Location (e.g. Orlen Konin)"
+              value={newFuelLoc}
+              onChange={(e) => setNewFuelLoc(e.target.value)}
+              className="sm:col-span-2 bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-900"
+              required
+            />
+            <select
+              value={newFuelCountry}
+              onChange={(e) => setNewFuelCountry(e.target.value as any)}
+              className="bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-900"
+            >
+              <option value="PL">🇵🇱 Poland</option>
+              <option value="DE">🇩🇪 Germany</option>
+              <option value="FR">🇫🇷 France</option>
+              <option value="ES">🇪🇸 Spain</option>
+            </select>
+            <input
+              type="number"
+              step="0.1"
+              placeholder="Liters"
+              value={newFuelLiters}
+              onChange={(e) => setNewFuelLiters(e.target.value)}
+              className="bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-900 font-mono"
+            />
+            <button
+              type="submit"
+              className="min-h-[44px] bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" /> Log Fuel
+            </button>
+          </form>
+
+          <div className="divide-y divide-stone-100 border border-stone-200 rounded-2xl overflow-hidden">
+            {fuelLogs.map((log) => (
+              <div key={log.id} className="flex items-center justify-between p-3.5 hover:bg-stone-50/80 transition-colors text-xs">
+                <div className="flex items-center gap-3">
+                  <span className="text-base">{log.country === "PL" ? "🇵🇱" : log.country === "DE" ? "🇩🇪" : log.country === "FR" ? "🇫🇷" : "🇪🇸"}</span>
+                  <div>
+                    <strong className="text-stone-900 block">{log.location}</strong>
+                    <span className="text-stone-500 font-mono text-[11px]">{log.liters} L @ €{log.pricePerLiterEur.toFixed(2)}/L</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <strong className="font-mono text-stone-900 text-sm">€{log.totalCostEur.toFixed(2)}</strong>
+                  <button
+                    onClick={() => handleRemoveFuel(log.id)}
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-red-600 rounded-lg transition-colors cursor-pointer"
+                    title="Remove fuel log"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Tolls Tab */}
+      {activeTab === "tolls" && (
+        <div className="space-y-4">
+          <form onSubmit={handleAddToll} className="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-stone-50 p-3 rounded-2xl border border-stone-200">
+            <input
+              type="text"
+              placeholder="Highway section (e.g. A36 Mulhouse)"
+              value={newTollName}
+              onChange={(e) => setNewTollName(e.target.value)}
+              className="sm:col-span-2 bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-900"
+              required
+            />
+            <input
+              type="number"
+              step="0.01"
+              placeholder="Amount €"
+              value={newTollEur}
+              onChange={(e) => setNewTollEur(e.target.value)}
+              className="bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-900 font-mono"
+            />
+            <button
+              type="submit"
+              className="min-h-[44px] bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" /> Log Toll
+            </button>
+          </form>
+
+          <div className="divide-y divide-stone-100 border border-stone-200 rounded-2xl overflow-hidden">
+            {tollLogs.map((toll) => (
+              <div key={toll.id} className="flex items-center justify-between p-3.5 hover:bg-stone-50/80 transition-colors text-xs">
+                <div className="flex items-center gap-3">
+                  <span className="text-base">{toll.country === "PL" ? "🇵🇱" : toll.country === "DE" ? "🇩🇪" : toll.country === "FR" ? "🇫🇷" : "🇪🇸"}</span>
+                  <div>
+                    <strong className="text-stone-900 block">{toll.highwayName}</strong>
+                    {toll.isElectronicBadge && (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-md">
+                        Télépéage / Fulli Badge
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <strong className={`font-mono text-sm ${toll.amountEur === 0 ? "text-emerald-700" : "text-stone-900"}`}>
+                    {toll.amountEur === 0 ? "€0.00 (Free)" : `€${toll.amountEur.toFixed(2)}`}
+                  </strong>
+                  <button
+                    onClick={() => handleRemoveToll(toll.id)}
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-red-600 rounded-lg transition-colors cursor-pointer"
+                    title="Remove toll"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Stints & Telemetry Tab */}
+      {activeTab === "stints" && (
+        <div className="space-y-4 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="bg-stone-50 border border-stone-200 p-3.5 rounded-2xl">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 font-mono">Driving Time</span>
+              <div className="text-lg font-serif font-bold text-stone-900 font-mono">
+                {Math.floor(stintTelemetry.totalDrivingMinutes / 60)}h {stintTelemetry.totalDrivingMinutes % 60}m
+              </div>
+              <p className="text-[11px] text-stone-500">{stintTelemetry.totalRestMinutes} min rest logged</p>
+            </div>
+            <div className="bg-stone-50 border border-stone-200 p-3.5 rounded-2xl">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 font-mono">Average Pace</span>
+              <div className="text-lg font-serif font-bold text-amber-800 font-mono">
+                {stintTelemetry.avgSpeedKmh} km/h
+              </div>
+              <p className="text-[11px] text-stone-500">Distance covered: {stintTelemetry.totalDistanceCoveredKm} km</p>
+            </div>
+            <div className="bg-stone-50 border border-stone-200 p-3.5 rounded-2xl">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 font-mono">Est. Remaining Driving</span>
+              <div className="text-lg font-serif font-bold text-stone-900 font-mono">
+                ~{Math.floor(stintTelemetry.estimatedRemainingDrivingMinutes / 60)}h {stintTelemetry.estimatedRemainingDrivingMinutes % 60}m
+              </div>
+              <p className="text-[11px] text-stone-500">Remaining: {stintTelemetry.remainingDistanceKm} km</p>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <h4 className="text-xs font-serif font-bold text-stone-900">Recorded Stints</h4>
+            <div className="divide-y divide-stone-100 border border-stone-200 rounded-2xl overflow-hidden">
+              {stints.map((stint) => (
+                <div key={stint.id} className="p-3.5 hover:bg-stone-50/80 transition-colors">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="bg-amber-100 text-amber-900 text-[10px] font-bold px-2 py-0.5 rounded-full font-mono">
+                        {stint.driver}
+                      </span>
+                      <strong className="text-stone-900">{stint.startLocation} ➔ {stint.endLocation}</strong>
+                    </div>
+                    <span className="font-mono text-stone-500 text-[11px]">
+                      {stint.startKm} km - {stint.endKm} km ({stint.endKm - stint.startKm} km)
+                    </span>
+                  </div>
+                  {stint.notes && <p className="text-[11px] text-stone-600 mt-1 italic">{stint.notes}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
