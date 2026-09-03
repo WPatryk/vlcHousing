@@ -148,3 +148,20 @@ _Avoid_: Doc folder, all pdfs
 The cross-border vehicle equipment checklist (2x warning triangles, high-vis vests, Crit'Air vignette, DGT Art. 18.1 pet harness) and pet comfort interval calculator (every 3.5 hours or $\le 350\text{km}$) with water reserves and cooling guidelines.
 _Avoid_: Car checklist, road items
 
+**Route A Telemetry & Fuel Variance Logger**:
+The real-time expense and pace telemetry engine comparing actual fuel fill-ups, French/Polish highway tolls, and driver stint pace against the €662.33 estimated transit runway.
+_Avoid_: Fuel list, gas calculator
+
+**Overnight Pet-Friendly Transit Hotel Vault**:
+The secure accommodations manager for the 3 mandatory transit stops (Schwabach, Valence, Girona) verifying dog acceptance policies, pet surcharges, enclosed/monitored parking for cargo-loaded estate, and 1-click contactless check-in QR passes.
+_Avoid_: Hotel list, booking tracker
+
+**European Corridor Breakdown Protocol Engine**:
+The multilingual roadside emergency dispatch system specifying statutory highway safety protocols across Poland (A2 helpline), Germany (ADAC 22 22 22 / Notrufsäule), France (Orange Call Boxes / exclusive motorway towing), and Spain (DGT 061), featuring a 1-click WhatsApp GPS emergency location beacon.
+_Avoid_: Tow truck guide, emergency text
+
+**Mobile Offline Transit Pocket Card**:
+The foldable 4-panel A4 pocket emergency card compiling emergency hotlines, PZU Green Card insurance policy numbers, 15-digit ISO pet microchip IDs, and hotel vouchers with local offline PWA caching for zero-network border crossings.
+_Avoid_: Pocket paper, printed sheet
+
+

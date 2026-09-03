@@ -60,13 +60,18 @@ gantt
 | **#23.2** | **Valencia Rental Contract Reviewer & LAU Auditor** | • Evaluates lease drafts against Ley 12/2023 & LAU Art. 20/36/9/11/21 (0€ tenant fee, 1m fianza + max 2m garantía cap, 5-yr extensions).<br>• Instant Legal Safety Score (0-100%), Spanish renegotiation texts, and high-fidelity printable A4 Legal Audit Sheet (`LauContractAuditPrintView`). | **DONE** | [`8af0612`](https://github.com/WPatryk/vlcHousing/commit/8af0612) |
 | **#24.1** | **Spanish Tax Residency & Autónomo Simulator** | • Side-by-side tax comparison: Spanish Autónomo (Tarifa Plana €80 + Valencian IRPF), Polish B2B Ryczałt (8.5%/12%), and Beckham Law (24% flat).<br>• 183-day residency rule and Double Tax Treaty (DTT) alerts with printable A4 Tax Strategy Brief (`SpanishTaxDossierPrintView`). | **DONE** | [`8eb4951`](https://github.com/WPatryk/vlcHousing/commit/8eb4951) |
 | **#24.2** | **Relocation Master Document Binder & Dossier Hub** | • Central master export hub compiling all 6 statutory A4 printable relocation dossiers.<br>• Single-click print triggers, readiness tracking, and direct integration into HeaderHUD and MobileNav. | **DONE** | [`c11c892`](https://github.com/WPatryk/vlcHousing/commit/c11c892) |
+| **#25.1** | **Live Route A Waypoint Telemetry & Expense Variance** | • Real-time logger for fuel fill-ups (liters, €/L, stations) and motorway tolls (PL A2, FR A36/A9, ES AP-7).<br>• Dynamic variance calculation against the estimated €662.33 transit runway with stint pace telemetry. | **DONE** | [`af4b14d`](https://github.com/WPatryk/vlcHousing/commit/af4b14d) |
+| **#25.2** | **Overnight Pet-Friendly Transit Hotel Vault & Pass** | • Secure overnight hotel tracker across 3 mandatory stops (Schwabach/Mulhouse, Valence, Girona).<br>• Dog surcharge limits, enclosed CCTV parking verification, and 1-click navigation deep-links with QR check-in pass. | **DONE** | [`1ad1da7`](https://github.com/WPatryk/vlcHousing/commit/1ad1da7) |
+| **#26.1** | **European Corridor Breakdown Protocols & GPS Beacon** | • Multilingual breakdown workflows (PL, DE, FR, ES) with French Orange Call Box rules and ADAC/DGT coordination.<br>• 1-click WhatsApp GPS emergency location beacon with critical symptom triage and 24h corridor vet locator. | **DONE** | [`5bfd486`](https://github.com/WPatryk/vlcHousing/commit/5bfd486) |
+| **#26.2** | **Mobile Offline Transit Pocket Card & Road Dossier** | • Printable pocket-size emergency card (foldable 4-panel A4 layout) for offline border zones.<br>• Synchronized vehicle credentials, Green Card insurance, microchip ISO IDs, and hotel vouchers with Master Dossier binder. | **DONE** | [`5e6ee9e`](https://github.com/WPatryk/vlcHousing/commit/5e6ee9e) |
 
 ---
 
 ## 🧪 Quality & Verification Gate Metrics
 
-- **Unit Test Coverage**: **162/162 passing tests** across 29 test suites (`pnpm test`).
+- **Unit Test Coverage**: **186/186 passing tests** across 33 test suites (`pnpm test`).
 - **Production Build**: **Zero compilation/type errors** (`pnpm build`).
 - **Browser Accessibility**: **0 console errors** and $\ge 44\text{px}$ touch targets verified with Chrome DevTools MCP.
-- **Architectural Isolation**: 100% of financial, tax, and legal calculations isolated in `src/lib/calculators/` and `src/lib/export/`.
+- **Architectural Isolation**: 100% of financial, telemetry, and emergency calculations isolated in `src/lib/calculators/` and `src/lib/export/`.
+
 
