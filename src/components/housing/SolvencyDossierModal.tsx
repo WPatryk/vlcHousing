@@ -57,6 +57,15 @@ export function SolvencyDossierModal({
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [copiedMarkdown, setCopiedMarkdown] = useState(false);
 
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const dossierInput: SolvencyDossierInput = {
@@ -110,7 +119,12 @@ export function SolvencyDossierModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto print:p-0 print:bg-white print:static">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto print:p-0 print:bg-white print:static animate-in fade-in duration-150"
+    >
       <div className="bg-white border border-stone-200 rounded-3xl max-w-4xl w-full p-4 sm:p-7 shadow-2xl space-y-5 my-4 print:border-none print:shadow-none print:p-0 print:m-0">
         {/* Header Controls (Hidden in Print) */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200 pb-3 print:hidden">
@@ -169,7 +183,7 @@ export function SolvencyDossierModal({
             <button
               type="button"
               onClick={handlePrint}
-              className="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 min-h-[40px] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer transition-all"
+              className="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 min-h-[44px] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer transition-all"
             >
               <Printer className="w-4 h-4" /> Drukuj / PDF (Ctrl+P)
             </button>
@@ -177,7 +191,7 @@ export function SolvencyDossierModal({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center text-stone-400 hover:text-stone-800 rounded-full hover:bg-stone-100 cursor-pointer"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
               aria-label="Close modal"
             >
               ✕

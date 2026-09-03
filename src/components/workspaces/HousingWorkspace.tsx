@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useState, useEffect, useTransition } from "react";
 import { Property } from "@/db/schema";
 import { calculateRentalCosts } from "@/lib/calculators/valencia_rental_costs";
 import {
@@ -58,6 +58,7 @@ import {
   Square,
   MessageSquareQuote,
   CalendarClock,
+  X,
 } from "lucide-react";
 
 interface HousingWorkspaceProps {
@@ -175,6 +176,25 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
     }
     return true;
   });
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsAddModalOpen(false);
+        setIsEditModalOpen(false);
+        setEditingProperty(null);
+        setIsBookmarkletModalOpen(false);
+        setIsSolvencyModalOpen(false);
+        setSolvencyProperty(null);
+        setInquiryProperty(null);
+        setViewingProperty(null);
+        setIsLauModalOpen(false);
+        setLauAuditProperty(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   const handleStatusChange = (id: number, newStatus: string) => {
     startTransition(async () => {
@@ -1018,7 +1038,12 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
 
       {/* Bookmarklet Instructions Modal */}
       {isBookmarkletModalOpen && (
-        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsBookmarkletModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
+        >
           <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
             <div className="flex justify-between items-center border-b border-stone-200 pb-3">
               <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
@@ -1026,9 +1051,10 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
               </h3>
               <button
                 onClick={() => setIsBookmarkletModalOpen(false)}
-                className="text-stone-400 hover:text-stone-800 text-xs cursor-pointer p-1 rounded-full hover:bg-stone-100"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
+                aria-label="Close modal"
               >
-                ✕ Close
+                <X className="w-5 h-5" />
               </button>
             </div>
 
@@ -1044,7 +1070,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   onClick={handleCopyBookmarklet}
-                  className="px-4 py-2 rounded-full bg-stone-900 hover:bg-stone-800 text-white font-semibold text-xs flex items-center gap-1.5 shadow-md cursor-pointer transition-all"
+                  className="px-4 py-2 min-h-[44px] rounded-full bg-stone-900 hover:bg-stone-800 text-white font-semibold text-xs flex items-center gap-1.5 shadow-md cursor-pointer transition-all"
                 >
                   {isCopied ? <Check className="w-4 h-4 text-sage-400" /> : <Copy className="w-4 h-4" />}
                   {isCopied ? "Copied to Clipboard!" : "Copy Bookmarklet Code"}
@@ -1057,7 +1083,15 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
 
       {/* Edit Rental Listing Modal */}
       {isEditModalOpen && editingProperty && (
-        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setIsEditModalOpen(false);
+              setEditingProperty(null);
+            }
+          }}
+          className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
+        >
           <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
             <div className="flex justify-between items-center border-b border-stone-200 pb-3">
               <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
@@ -1068,9 +1102,10 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                   setIsEditModalOpen(false);
                   setEditingProperty(null);
                 }}
-                className="text-stone-400 hover:text-stone-800 text-xs cursor-pointer p-1 rounded-full hover:bg-stone-100"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
+                aria-label="Close modal"
               >
-                ✕ Close
+                <X className="w-5 h-5" />
               </button>
             </div>
 
@@ -1296,7 +1331,12 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
 
       {/* Add Rental Listing Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsAddModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
+        >
           <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
             <div className="flex justify-between items-center border-b border-stone-200 pb-3">
               <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
@@ -1304,9 +1344,10 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
               </h3>
               <button
                 onClick={() => setIsAddModalOpen(false)}
-                className="text-stone-400 hover:text-stone-800 text-xs cursor-pointer p-1 rounded-full hover:bg-stone-100"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
+                aria-label="Close modal"
               >
-                ✕ Close
+                <X className="w-5 h-5" />
               </button>
             </div>
 

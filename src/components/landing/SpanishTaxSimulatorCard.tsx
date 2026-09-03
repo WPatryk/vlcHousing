@@ -43,6 +43,14 @@ export function SpanishTaxSimulatorCard({
 
   const simulation = simulateSpanishTaxScenarios(simulationInput);
 
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsPrintModalOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   return (
     <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-6">
       {/* Top Header & Quick Action */}
@@ -191,7 +199,12 @@ export function SpanishTaxSimulatorCard({
 
       {/* Printable Modal */}
       {isPrintModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs overflow-y-auto">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsPrintModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-150"
+        >
           <div className="bg-[#FAF8F5] border border-stone-300 rounded-3xl w-full max-w-4xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div className="p-4 bg-white border-b border-stone-200 flex justify-between items-center">
               <span className="font-serif font-bold text-sm text-stone-900">
@@ -200,15 +213,16 @@ export function SpanishTaxSimulatorCard({
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => window.print()}
-                  className="min-h-[36px] bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-1.5 rounded-full flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="min-h-[44px] bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" /> Print / Save PDF
                 </button>
                 <button
                   onClick={() => setIsPrintModalOpen(false)}
-                  className="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-600 cursor-pointer"
+                  className="min-h-[44px] min-w-[44px] rounded-2xl bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-500 hover:text-stone-900 cursor-pointer shadow-2xs transition-colors"
+                  aria-label="Close modal"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
             </div>

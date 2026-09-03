@@ -67,6 +67,14 @@ export function DiagnosticsModal({ isOpen, onClose }: DiagnosticsModalProps) {
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
   if (!isOpen) return null;
 
   const isCloud = health?.storage.isCloud ?? false;
@@ -77,7 +85,10 @@ export function DiagnosticsModal({ isOpen, onClose }: DiagnosticsModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="diagnostics-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-150"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs animate-in fade-in duration-150"
     >
       <div className="bg-white rounded-3xl border border-stone-200 shadow-2xl max-w-lg w-full overflow-hidden text-stone-900">
         {/* Header */}

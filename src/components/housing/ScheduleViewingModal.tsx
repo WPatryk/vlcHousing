@@ -57,6 +57,15 @@ export function ScheduleViewingModal({
     }
   }, [property]);
 
+  React.useEffect(() => {
+    if (!isOpen || !property) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, property, onClose]);
+
   if (!isOpen || !property) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -77,7 +86,12 @@ export function ScheduleViewingModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
+    >
       <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-5 my-8">
         {/* Header */}
         <div className="flex justify-between items-center border-b border-stone-200 pb-3">
@@ -96,7 +110,7 @@ export function ScheduleViewingModal({
           </div>
           <button
             onClick={onClose}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-stone-800 rounded-full hover:bg-stone-100 cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />

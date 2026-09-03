@@ -37,9 +37,8 @@ export function TransitHotelPassModal({
   dogName = "Baron",
   vehiclePlate = "WI 9928X",
 }: TransitHotelPassModalProps) {
-  if (!isOpen || !hotel) return null;
-
   const pass = useMemo(() => {
+    if (!hotel) return null;
     return generateHotelCheckinPass({
       hotel,
       guestNames,
@@ -49,16 +48,33 @@ export function TransitHotelPassModal({
   }, [hotel, guestNames, dogName, vehiclePlate]);
 
   const qrSvgPath = useMemo(() => {
+    if (!pass) return "";
     const matrix = generateQrMatrix(pass.qrPayload);
     return generateQrSvgPath(matrix, 160, 2);
-  }, [pass.qrPayload]);
+  }, [pass]);
+
+  React.useEffect(() => {
+    if (!isOpen || !hotel) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, hotel, onClose]);
 
   const handlePrint = () => {
     window.print();
   };
 
+  if (!isOpen || !hotel || !pass) return null;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs animate-in fade-in duration-200"
+    >
       <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50/80">
@@ -84,7 +100,8 @@ export function TransitHotelPassModal({
             </button>
             <button
               onClick={onClose}
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-stone-700 rounded-xl transition-colors cursor-pointer"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
+              aria-label="Close modal"
             >
               <X className="w-5 h-5" />
             </button>

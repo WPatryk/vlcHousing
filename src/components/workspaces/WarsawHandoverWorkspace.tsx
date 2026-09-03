@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useState, useEffect, useTransition } from "react";
 import { WarsawApartmentItem } from "@/db/schema";
 import {
   calculateInventorySummary,
@@ -50,6 +50,7 @@ import {
   Boxes,
   CheckSquare,
   Pencil,
+  X,
 } from "lucide-react";
 
 interface WarsawHandoverWorkspaceProps {
@@ -138,6 +139,18 @@ export function WarsawHandoverWorkspace({
       setSelectedItemIds((prev) => Array.from(new Set([...prev, ...allFilteredIds])));
     }
   };
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsAddModalOpen(false);
+        setEditingItem(null);
+        setIsProtocolModalOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   const handleBulkDelete = () => {
     if (selectedItemIds.length === 0) return;
@@ -575,7 +588,12 @@ export function WarsawHandoverWorkspace({
 
       {/* Add Item Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsAddModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
+        >
           <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
             <div className="flex justify-between items-center border-b border-stone-200 pb-3">
               <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
@@ -583,9 +601,10 @@ export function WarsawHandoverWorkspace({
               </h3>
               <button
                 onClick={() => setIsAddModalOpen(false)}
-                className="text-stone-400 hover:text-stone-800 text-xs cursor-pointer p-1 rounded-full hover:bg-stone-100"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
+                aria-label="Close modal"
               >
-                ✕ Close
+                <X className="w-5 h-5" />
               </button>
             </div>
 
@@ -728,7 +747,12 @@ export function WarsawHandoverWorkspace({
 
       {/* Edit Item Modal */}
       {editingItem && (
-        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEditingItem(null);
+          }}
+          className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
+        >
           <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
             <div className="flex justify-between items-center border-b border-stone-200 pb-3">
               <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
@@ -736,9 +760,10 @@ export function WarsawHandoverWorkspace({
               </h3>
               <button
                 onClick={() => setEditingItem(null)}
-                className="text-stone-400 hover:text-stone-800 text-xs cursor-pointer p-1 rounded-full hover:bg-stone-100"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
+                aria-label="Close modal"
               >
-                ✕ Close
+                <X className="w-5 h-5" />
               </button>
             </div>
 
@@ -882,7 +907,12 @@ export function WarsawHandoverWorkspace({
 
       {/* Printable Tenant Handover Protocol Modal (*Protokół zdawczo-odbiorczy*) */}
       {isProtocolModalOpen && (
-        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto print:p-0 print:bg-white print:static">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsProtocolModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto print:p-0 print:bg-white print:static animate-in fade-in duration-150"
+        >
           <div className="bg-white border border-stone-200 rounded-3xl max-w-4xl w-full p-4 sm:p-7 shadow-2xl space-y-5 my-4 print:border-none print:shadow-none print:bg-white print:text-black print:p-0 print:m-0">
             {/* Modal Controls (Hidden in Print) */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200 pb-3 print:hidden">
@@ -928,7 +958,7 @@ export function WarsawHandoverWorkspace({
                 <button
                   type="button"
                   onClick={handleCopyProtocol}
-                  className="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all shadow-2xs"
+                  className="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-all shadow-2xs"
                 >
                   {copiedProtocol ? (
                     <Check className="w-3.5 h-3.5 text-sage-600" />
@@ -941,7 +971,7 @@ export function WarsawHandoverWorkspace({
                 <button
                   type="button"
                   onClick={handlePrintProtocol}
-                  className="bg-terracotta-600 hover:bg-terracotta-700 text-white px-4 py-2 min-h-[40px] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer transition-all"
+                  className="bg-terracotta-600 hover:bg-terracotta-700 text-white px-4 py-2 min-h-[44px] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer transition-all"
                 >
                   <Printer className="w-4 h-4" /> Drukuj / PDF (Ctrl+P)
                 </button>
@@ -949,7 +979,7 @@ export function WarsawHandoverWorkspace({
                 <button
                   type="button"
                   onClick={() => setIsProtocolModalOpen(false)}
-                  className="min-h-[40px] min-w-[40px] flex items-center justify-center text-stone-400 hover:text-stone-800 rounded-full hover:bg-stone-100 cursor-pointer"
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
                   aria-label="Close modal"
                 >
                   ✕

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useState, useEffect, useTransition } from "react";
 import { PetTransitStep } from "@/db/schema";
 import {
   togglePetStepStatusAction,
@@ -25,6 +25,7 @@ import {
   Plus,
   Printer,
   PhoneCall,
+  X,
 } from "lucide-react";
 
 interface PetTransitWorkspaceProps {
@@ -53,6 +54,18 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
       });
     }
   };
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsAddModalOpen(false);
+        setEditingStep(null);
+        setIsDossierModalOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   const completedCount = petSteps.filter((s) => s.status === "completed").length;
   const progressPercent = petSteps.length > 0 ? Math.round((completedCount / petSteps.length) * 100) : 0;
@@ -273,7 +286,12 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
 
       {/* Add Step Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsAddModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
+        >
           <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
             <div className="flex justify-between items-center border-b border-stone-200 pb-3">
               <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
@@ -281,9 +299,10 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
               </h3>
               <button
                 onClick={() => setIsAddModalOpen(false)}
-                className="text-stone-400 hover:text-stone-800 text-xs cursor-pointer p-1 rounded-full hover:bg-stone-100"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
+                aria-label="Close modal"
               >
-                ✕ Close
+                <X className="w-5 h-5" />
               </button>
             </div>
 
@@ -403,7 +422,12 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
 
       {/* Edit Step Modal */}
       {editingStep && (
-        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEditingStep(null);
+          }}
+          className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
+        >
           <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
             <div className="flex justify-between items-center border-b border-stone-200 pb-3">
               <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
@@ -411,9 +435,10 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
               </h3>
               <button
                 onClick={() => setEditingStep(null)}
-                className="text-stone-400 hover:text-stone-800 text-xs cursor-pointer p-1 rounded-full hover:bg-stone-100"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
+                aria-label="Close modal"
               >
-                ✕ Close
+                <X className="w-5 h-5" />
               </button>
             </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
+import React, { useState, useEffect, useTransition } from "react";
 import { CargoBox } from "@/db/schema";
 import {
   addCargoBoxAction,
@@ -36,6 +36,7 @@ import {
   Check,
   Scale,
   Sparkles,
+  X,
 } from "lucide-react";
 
 interface CargoWorkspaceProps {
@@ -90,6 +91,18 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
     setCopiedCode(code);
     setTimeout(() => setCopiedCode(null), 2500);
   };
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsAddModalOpen(false);
+        setEditingBox(null);
+        setInspectingBox(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   const getPartnerBadge = (assignedTo: string | null) => {
     const partner = assignedTo || "Both";
@@ -527,7 +540,12 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
       {inspectingBox && (() => {
         const readiness = evaluateBoxDispatchReadiness(inspectingBox);
         return (
-          <div className="fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150">
+          <div
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setInspectingBox(null);
+            }}
+            className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
+          >
             <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 space-y-4 my-8 shadow-2xl">
               <div className="flex justify-between items-center border-b border-stone-200 pb-3">
                 <div className="flex items-center gap-2">
@@ -545,10 +563,10 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
                 </div>
                 <button
                   onClick={() => setInspectingBox(null)}
-                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full hover:bg-stone-100 text-stone-400 hover:text-stone-800 cursor-pointer"
-                  aria-label="Close inspection"
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
+                  aria-label="Close modal"
                 >
-                  ✕
+                  <X className="w-5 h-5" />
                 </button>
               </div>
 
@@ -625,7 +643,12 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
 
       {/* Add Cargo Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsAddModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
+        >
           <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
             <div className="flex justify-between items-center border-b border-stone-200 pb-3">
               <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
@@ -633,9 +656,10 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
               </h3>
               <button
                 onClick={() => setIsAddModalOpen(false)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-stone-800 text-xs cursor-pointer rounded-full hover:bg-stone-100"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
+                aria-label="Close modal"
               >
-                ✕
+                <X className="w-5 h-5" />
               </button>
             </div>
 
@@ -795,7 +819,12 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
 
       {/* Edit Cargo Modal */}
       {editingBox && (
-        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setEditingBox(null);
+          }}
+          className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
+        >
           <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
             <div className="flex justify-between items-center border-b border-stone-200 pb-3">
               <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
@@ -803,9 +832,10 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspacePr
               </h3>
               <button
                 onClick={() => setEditingBox(null)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-stone-800 text-xs cursor-pointer rounded-full hover:bg-stone-100"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
+                aria-label="Close modal"
               >
-                ✕
+                <X className="w-5 h-5" />
               </button>
             </div>
 
