@@ -18,6 +18,7 @@ import { CheckpointLegCard } from "@/components/transit/CheckpointLegCard";
 import { EmergencyQuickDial } from "@/components/transit/EmergencyQuickDial";
 import { TransitPackingCard } from "@/components/transit/TransitPackingCard";
 import { TransitExpenseLogCard } from "@/components/transit/TransitExpenseLogCard";
+import { TransitHotelVaultCard } from "@/components/transit/TransitHotelVaultCard";
 import { RoadTripEmergencyModal } from "@/components/transit/RoadTripEmergencyModal";
 import { DgtMatriculationModal } from "@/components/transit/DgtMatriculationModal";
 import {
@@ -146,6 +147,9 @@ export function RoadTripWorkspace({ selectedPartner }: RoadTripWorkspaceProps) {
 
       {/* Live Route A Telemetry, Fuel Log & Expense Variance Tracker */}
       <TransitExpenseLogCard selectedPartner={selectedPartner} />
+
+      {/* Overnight Pet-Friendly Transit Hotel Vault & Check-in Pass */}
+      <TransitHotelVaultCard selectedPartner={selectedPartner} />
 
       {/* Transit Cost Calculator & Toll Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
