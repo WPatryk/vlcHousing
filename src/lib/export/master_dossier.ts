@@ -102,6 +102,18 @@ export function getMasterDossierCatalog(): MasterDossierItem[] {
       isReady: true,
       refPrefix: "LAU-AUDIT",
     },
+    {
+      id: "transit_pocket_card",
+      category: "transit",
+      titleEn: "Mobile Offline Transit Pocket Card & Road Dossier",
+      titlePl: "Kieszonkowa Karta Tranzytowa Offline & Dossier Drogowe",
+      subtitleEn: "Foldable 4-panel A4 emergency hotlines, vehicle credentials, microchip IDs, and hotel vouchers",
+      subtitlePl: "Składana 4-panelowa karta A4: telefony alarmowe, polisa OC/AC, mikroczip psa i rezerwacje hoteli",
+      jurisdiction: "EU Transit Corridor",
+      pagesEstimate: 1,
+      isReady: true,
+      refPrefix: "ROAD-POCKET",
+    },
   ];
 }
 

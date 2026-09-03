@@ -8,7 +8,7 @@ import {
 describe("master_dossier bundle engine", () => {
   it("returns all 6 official statutory dossiers with correct metadata", () => {
     const catalog = getMasterDossierCatalog();
-    expect(catalog.length).toBe(6);
+    expect(catalog.length).toBe(7);
 
     const ids = catalog.map((d) => d.id);
     expect(ids).toContain("solvency_dossier");
@@ -17,6 +17,7 @@ describe("master_dossier bundle engine", () => {
     expect(ids).toContain("road_emergency_dossier");
     expect(ids).toContain("dgt_matriculation");
     expect(ids).toContain("lau_contract_audit");
+    expect(ids).toContain("transit_pocket_card");
 
     const petPass = catalog.find((d) => d.id === "pet_transit_pass");
     expect(petPass?.jurisdiction).toContain("EU 576/2013");
@@ -28,9 +29,9 @@ describe("master_dossier bundle engine", () => {
 
   it("calculates bundle readiness and page estimates accurately", () => {
     const summary = calculateMasterDossierBundleSummary("2026-11-15");
-    expect(summary.totalDossiers).toBe(6);
-    expect(summary.readyDossiersCount).toBe(6);
-    expect(summary.totalPagesEstimate).toBeGreaterThanOrEqual(6);
+    expect(summary.totalDossiers).toBe(7);
+    expect(summary.readyDossiersCount).toBe(7);
+    expect(summary.totalPagesEstimate).toBeGreaterThanOrEqual(7);
     expect(summary.bundleRefCode).toBe("VLC-BUNDLE-20261115");
     expect(summary.generatedDate).toBe("2026-11-15");
   });

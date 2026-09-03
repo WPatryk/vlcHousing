@@ -20,6 +20,7 @@ import { TransitPackingCard } from "@/components/transit/TransitPackingCard";
 import { TransitExpenseLogCard } from "@/components/transit/TransitExpenseLogCard";
 import { TransitHotelVaultCard } from "@/components/transit/TransitHotelVaultCard";
 import { RoadsideBreakdownProtocolsCard } from "@/components/transit/RoadsideBreakdownProtocolsCard";
+import { TransitPocketCardModal } from "@/components/transit/TransitPocketCardModal";
 import { RoadTripEmergencyModal } from "@/components/transit/RoadTripEmergencyModal";
 import { DgtMatriculationModal } from "@/components/transit/DgtMatriculationModal";
 import {
@@ -51,6 +52,7 @@ export function RoadTripWorkspace({ selectedPartner }: RoadTripWorkspaceProps) {
   // Live execution states
   const [checkpoints, setCheckpoints] = useState<TransitCheckpoint[]>(getDefaultCheckpoints());
   const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
+  const [isPocketCardModalOpen, setIsPocketCardModalOpen] = useState(false);
   const [isDgtModalOpen, setIsDgtModalOpen] = useState(false);
 
   const transitCalculation = calculateRouteACosts({
@@ -104,8 +106,15 @@ export function RoadTripWorkspace({ selectedPartner }: RoadTripWorkspaceProps) {
           </div>
 
           <button
+            onClick={() => setIsPocketCardModalOpen(true)}
+            className="min-h-[44px] bg-white hover:bg-stone-50 border border-stone-200 text-stone-700 text-xs font-semibold px-3.5 py-2 rounded-full flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+          >
+            <CreditCard className="w-3.5 h-3.5 text-amber-800" /> Pocket Card (A4)
+          </button>
+
+          <button
             onClick={() => setIsEmergencyModalOpen(true)}
-            className="bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+            className="min-h-[44px] bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" /> Emergency Dossier
           </button>
@@ -270,6 +279,12 @@ export function RoadTripWorkspace({ selectedPartner }: RoadTripWorkspaceProps) {
         checkpoints={checkpoints}
         isOpen={isEmergencyModalOpen}
         onClose={() => setIsEmergencyModalOpen(false)}
+      />
+
+      {/* Transit Pocket Card Modal */}
+      <TransitPocketCardModal
+        isOpen={isPocketCardModalOpen}
+        onClose={() => setIsPocketCardModalOpen(false)}
       />
 
       {/* DGT Matriculation Modal */}

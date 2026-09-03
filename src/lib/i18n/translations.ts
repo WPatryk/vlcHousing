@@ -215,6 +215,16 @@ export const translations = {
       callVet: "Call 24h Clinic",
       authorizedTowNotice: "Public Highway Tow Concessionaire Only",
     },
+    transitPocketCard: {
+      cardTitle: "Mobile Offline Transit Pocket Card & 1-Click Road Dossier",
+      cardSubtitle: "Foldable 4-panel pocket emergency card with 1-click print for zero-network border zones.",
+      printPocketCard: "Print Foldable Pocket Card (A4)",
+      panel1Title: "Panel 1: Emergency Hotlines",
+      panel2Title: "Panel 2: Vehicle & Toll Badges",
+      panel3Title: "Panel 3: Pet Health & Vet",
+      panel4Title: "Panel 4: Overnight Hotels",
+      foldingInstructions: "Fold along dotted lines into 4 compact panels (fits in passport wallet or glovebox).",
+    },
   },
   pl: {
     common: {
@@ -429,6 +439,16 @@ export const translations = {
       nearestVetTitle: "Najbliższa Całodobowa Klinika Weterynaryjna 24h",
       callVet: "Zadzwoń do Kliniki 24h",
       authorizedTowNotice: "Wyłącznie Koncesjonowana Pomoc Autostradowa",
+    },
+    transitPocketCard: {
+      cardTitle: "Kieszonkowa Karta Tranzytowa Offline & Dossier Drogowe",
+      cardSubtitle: "Składana 4-panelowa kieszonkowa karta awaryjna z 1-kliknięciem do druku dla stref granicznych bez zasięgu.",
+      printPocketCard: "Drukuj Składaną Kartę (A4)",
+      panel1Title: "Panel 1: Telefony Alarmowe",
+      panel2Title: "Panel 2: Pojazd & Winiety",
+      panel3Title: "Panel 3: Zdrowie Psa & Weterynarz",
+      panel4Title: "Panel 4: Hotele & Noclegi",
+      foldingInstructions: "Złóż wzdłuż linii kropkowanych w 4-panelowy harmonijkowy format (mieści się w portfelu/paszporcie).",
     },
   },
 };
