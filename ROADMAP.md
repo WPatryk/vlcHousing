@@ -65,16 +65,16 @@ gantt
 | **#26.1** | **European Corridor Breakdown Protocols & GPS Beacon** | • Multilingual breakdown workflows (PL, DE, FR, ES) with French Orange Call Box rules and ADAC/DGT coordination.<br>• 1-click WhatsApp GPS emergency location beacon with critical symptom triage and 24h corridor vet locator. | **DONE** | [`5bfd486`](https://github.com/WPatryk/vlcHousing/commit/5bfd486) |
 | **#26.2** | **Mobile Offline Transit Pocket Card & Road Dossier** | • Printable pocket-size emergency card (foldable 4-panel A4 layout) for offline border zones.<br>• Synchronized vehicle credentials, Green Card insurance, microchip ISO IDs, and hotel vouchers with Master Dossier binder. | **DONE** | [`5e6ee9e`](https://github.com/WPatryk/vlcHousing/commit/5e6ee9e) |
 | **#27.0** | **Multi-Channel Property Ingestion Engine (Live Browser + Screenshot OCR + URL Scraper)** | • Universal 3-way property import hub in Housing Workspace (`URL fetch`, `Screenshot / Clipboard Image OCR`, `Paste raw snippet`).<br>• Live agent browser session integration with Human-in-the-Loop (HITL) CAPTCHA solving for anti-bot protected portals (Idealista/Fotocasa).<br>• Multimodal screenshot/clipboard image parser extracting rent price, surface m², rooms, exterior/floor status, amenities, and coordinates without network dependencies.<br>• Automated Drizzle schema mapping and Leaflet map pin auto-placement with 100% test coverage (18 unit tests). | **DONE** | [`feat/ticket-27-0-multi-channel-property-ingestion`](https://github.com/WPatryk/vlcHousing) |
+| **#27.1** | **Service Worker & Pyrenees Offline PWA Cache** | • Native zero-dependency Service Worker (`public/sw.js`) with Cache-First app shell and static asset caching.<br>• Stale-While-Revalidate caching for all 6 statutory A4 printable dossiers (Pocket Card, Road Emergency, Pet Pass, Solvency, Warsaw Handover, LAU Audit, DGT) and Route A map tiles.<br>• Real-time offline status indicator (`OfflineStatusBar`) with bilingual EN/PL alerts for Pyrenees & border crossing network dead zones.<br>• 100% unit test coverage for PWA cache configuration (`service_worker_config.test.ts`). | **DONE** | [`feat/ticket-27-1-service-worker-offline-pwa-cache`](https://github.com/WPatryk/vlcHousing) |
 
 ---
 
-## 🚀 Upcoming Iterations & Frontier Roadmap (Tickets #27.1 — #30.2)
+## 🚀 Upcoming Iterations & Frontier Roadmap (Tickets #27.2 — #30.2)
 
 | Ticket | Module / Feature Area | Key Deliverables & Architecture | Status | Blocked by |
 | :--- | :--- | :--- | :---: | :--- |
-| **#27.1** | **Service Worker & Pyrenees Offline PWA Cache** | • Native zero-dependency Service Worker (`public/sw.js`) with Cache-First app shell and static asset caching.<br>• Offline runtime caching for all 6 statutory A4 printable dossiers (Pocket Card, Road Emergency, Pet Pass, Solvency).<br>• Real-time offline status indicator (`OfflineStatusBar`) for Pyrenees & border crossing dead zones. | **PLANNED** | None (Immediate Frontier) |
-| **#27.2** | **Live Check-in Telemetry & Receipt Capture Engine** | • Real-time road trip waypoint check-in logger with GPS timestamping, fuel fill-ups, and toll receipts.<br>• Stint pace calculation (km/h), ETA projection, and live variance against the €662.33 transit runway.<br>• Offline-ready local receipt capture in SQLite/LibSQL with auto-sync. | **PLANNED** | #27.1 |
-| **#28.1** | **Cita Previa Assistant & Padrón / EX-18 Dossier Generator** | • Step-by-step appointment scheduling guide for Empadronamiento (*Ajuntament de València*) and NIE Verde / EX-18 (*Policía Nacional*).<br>• Prerequisite verification gating (rental contract, landlord IBI, Polish passport, proof of funds).<br>• High-fidelity A4 printable submission dossiers for Padrón and EX-18. | **PLANNED** | #27.1 |
+| **#27.2** | **Live Check-in Telemetry & Receipt Capture Engine** | • Real-time road trip waypoint check-in logger with GPS timestamping, fuel fill-ups, and toll receipts.<br>• Stint pace calculation (km/h), ETA projection, and live variance against the €662.33 transit runway.<br>• Offline-ready local receipt capture in SQLite/LibSQL with auto-sync. | **PLANNED** | None (Immediate Frontier) |
+| **#28.1** | **Cita Previa Assistant & Padrón / EX-18 Dossier Generator** | • Step-by-step appointment scheduling guide for Empadronamiento (*Ajuntament de València*) and NIE Verde / EX-18 (*Policía Nacional*).<br>• Prerequisite verification gating (rental contract, landlord IBI, Polish passport, proof of funds).<br>• High-fidelity A4 printable submission dossiers for Padrón and EX-18. | **PLANNED** | None |
 | **#28.2** | **RIVIA Pet Register & Municipal Dog License Engine** | • Valencian regional pet registration workflow (*Consell Valencià de Col·legis Veterinaris*) and municipal dog census declaration (*Ley 2/2023*).<br>• 30-day statutory arrival window countdown timer and central Valencia veterinary clinic directory.<br>• High-fidelity printable A4 Spanish Veterinary Transfer Request. | **PLANNED** | #28.1 |
 | **#29.1** | **DGT Vehicle Matriculation Submission Package & ITV Scheduler** | • 8-step vehicle matriculation manager executing Ley 38/1992 Art. 66.1.d 100% tax exemption (€2,730 potential tax saved on Volvo V60).<br>• ITV inspection scheduler, IVTM road tax filing (Valencia Ayuntamiento Modelo A601), and AEAT Modelo 06 submission package.<br>• Enhanced A4 printable DGT Matriculation Master Package. | **PLANNED** | #28.1 |
 | **#29.2** | **Spanish Banking & SEPA Direct Debit Migration Utility** | • Utility transfer manager coordinating recurring bill migration to Spanish IBAN (Iberdrola/Endesa electric, Aguas de Valencia, telecom).<br>• Spanish IBAN checksum validation and bank identifier directory.<br>• High-fidelity A4 printable Spanish SEPA Direct Debit Mandate (*Orden de Domiciliación de Adeudo Directo SEPA*). | **PLANNED** | #28.1 |
@@ -85,10 +85,10 @@ gantt
 
 ## 🧪 Quality & Verification Gate Metrics
 
-- **Unit Test Coverage**: **204/204 passing tests** across 34 test suites (`pnpm test`).
+- **Unit Test Coverage**: **216/216 passing tests** across 35 test suites (`pnpm test`).
 - **Production Build**: **Zero compilation/type errors** (`pnpm build`).
 - **Browser Accessibility**: **0 console errors** and $\ge 44\text{px}$ touch targets verified with Chrome DevTools MCP.
-- **Architectural Isolation**: 100% of financial, telemetry, and emergency calculations isolated in `src/lib/calculators/` and `src/lib/export/`.
+- **Architectural Isolation**: 100% of financial, telemetry, and emergency calculations isolated in `src/lib/calculators/`, `src/lib/export/`, and `src/lib/pwa/`.
 
 
 

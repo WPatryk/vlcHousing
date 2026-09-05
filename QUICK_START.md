@@ -31,7 +31,7 @@ When you open `http://localhost:3000`, the app will direct you to the **Mediterr
 
 | Partner | Role Focus | Default 4-Digit PIN |
 | :--- | :--- | :---: |
-| **Patryk** | Financials, B2B & Cargo Logistics | **`1234`** |
+| **Patryk** | Financials, B2B & Cargo Logistics | **`0070`** |
 | **Marlena** | Pet Transit, Warsaw Handover & Relocation | **`5678`** |
 
 > Sessions are cryptographically signed with HMAC SHA-256 and persist for 90 days. You can switch profiles at any time via the top navigation bar.
@@ -70,7 +70,7 @@ When you open `http://localhost:3000`, the app will direct you to the **Mediterr
 ## 🧪 4. Testing & Building
 
 ```bash
-# Run the 186-test Vitest suite across 33 test suites
+# Run the 216-test Vitest suite across 35 test suites
 pnpm test
 
 # Build production bundle

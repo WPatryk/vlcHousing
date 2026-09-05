@@ -7,10 +7,10 @@ A production-grade Service Worker caching the application shell, fonts, offline 
 None (can start immediately)
 
 **Status:**
-ready-for-agent
+done
 
-- [ ] Service worker registered in `RootLayout` via `public/sw.js` without React 19 / Turbopack build errors.
-- [ ] Cache-First strategy for static assets, fonts, icons, and stylesheets.
-- [ ] Stale-While-Revalidate caching for all 6 statutory printable dossiers and Route A map tiles.
-- [ ] Real-time offline status indicator banner (`OfflineStatusBar`) displayed when `navigator.onLine === false`.
-- [ ] 100% unit test coverage for PWA cache configuration (`src/lib/pwa/service_worker_config.test.ts`).
+- [x] Service worker registered in `RootLayout` via `public/sw.js` without React 19 / Turbopack build errors.
+- [x] Cache-First strategy for static assets, fonts, icons, and stylesheets.
+- [x] Stale-While-Revalidate caching for all 6 statutory printable dossiers and Route A map tiles.
+- [x] Real-time offline status indicator banner (`OfflineStatusBar`) displayed when `navigator.onLine === false`.
+- [x] 100% unit test coverage for PWA cache configuration (`src/lib/pwa/service_worker_config.test.ts`).

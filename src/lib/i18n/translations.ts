@@ -225,6 +225,14 @@ export const translations = {
       panel4Title: "Panel 4: Overnight Hotels",
       foldingInstructions: "Fold along dotted lines into 4 compact panels (fits in passport wallet or glovebox).",
     },
+    offlineBanner: {
+      title: "Pyrenees Offline Mode Active",
+      subtitle: "Zero-network border zone detected. All 6 statutory printable dossiers, Route A emergency protocols, and cached map tiles are available offline.",
+      badge: "OFFLINE CACHE",
+      dossiersReady: "6/6 Dossiers Ready",
+      openPocketCard: "Transit Pocket Card",
+      dismiss: "Dismiss",
+    },
   },
   pl: {
     common: {
@@ -449,6 +457,14 @@ export const translations = {
       panel3Title: "Panel 3: Zdrowie Psa & Weterynarz",
       panel4Title: "Panel 4: Hotele & Noclegi",
       foldingInstructions: "Złóż wzdłuż linii kropkowanych w 4-panelowy harmonijkowy format (mieści się w portfelu/paszporcie).",
+    },
+    offlineBanner: {
+      title: "Tryb Offline (Pireneje) Aktywny",
+      subtitle: "Wykryto brak zasięgu sieci w strefie granicznej. Wszystkie 6 dossier A4, procedury awaryjne Trasy A i pobrane kafelki mapy są w pełni dostępne offline.",
+      badge: "PAMIĘĆ OFFLINE",
+      dossiersReady: "6/6 Dossier Gotowych",
+      openPocketCard: "Karta Kieszonkowa",
+      dismiss: "Zamknij",
     },
   },
 };

@@ -76,7 +76,9 @@ A comprehensive, private digital command center for managing the end-to-end relo
 - **Styling**: Tailwind CSS + Lucide Icons (`lucide-react`) styled in the **Mediterranean Valencia Atelier** theme (`#FAF8F5`, `stone-900`, `terracotta-600`, `amber-100`, `sage-600`) with mobile touch targets $\ge 44\text{px}$.
 - **Maps & Cartography**: Leaflet 1.9 + OpenStreetMap clean canvas with georeferenced district boundaries.
 - **Database**: Dual-mode LibSQL database architecture connecting transparently to local SQLite (`data/properties.db`) or remote Turso Cloud (AWS EU-West) with `@libsql/client` + Drizzle ORM.
-- **Domain Calculators & TDD**: Pure TypeScript domain modules isolated in `src/lib/` and verified with **Vitest (186 tests across 33 test suites)**:
+- **Domain Calculations & Diagnostics**: Keep financial, tax, legal, telemetry, and offline cache formulas strictly isolated inside `src/lib/`:
+  - `pwa/service_worker_config.ts`: Service Worker & Pyrenees offline PWA cache bucket partitioning (`vlc-static-v1`, `vlc-dossiers-v1`, `vlc-tiles-v1`), Cache-First static asset policies, and Stale-While-Revalidate dossier/map tile caches.
+  - `parsers/property_ingestion.ts`: Multi-channel listing extraction engine (Schema.org JSON-LD, OpenGraph microdata, multimodal text regex heuristics, Leaflet centroid resolution, anti-bot challenge detection, LAU deposit normalization).
   - `calculators/transit_expense_log.ts`: Real-time fuel logs, toll ledgers (PL A2, FR A36/A9, ES AP-7), €662.33 runway variance, and driver stint pace/ETA telemetry.
   - `calculators/transit_hotels.ts`: Overnight pet-friendly hotel vault across the 3 stops (Schwabach, Valence, Girona), dog surcharges, enclosed CCTV parking validation, and check-in QR passes.
   - `calculators/road_emergency_protocols.ts`: European corridor breakdown protocols (PL, DE, FR, ES), French Orange Call Box rules, 1-click WhatsApp GPS emergency beacons, and 24h vet clinic locator.
@@ -96,7 +98,7 @@ A comprehensive, private digital command center for managing the end-to-end relo
   - `export/master_dossier.ts`: Central relocation document binder coordinator across all statutory A4 printable dossiers.
   - `export/calendar_feed.ts` & `export/qr.ts`: RFC 5545 feed URL generation (`webcal://`), token verifier, and zero-dependency ISO/IEC 18004 QR code matrix/SVG generator.
 - **A4 Print Engine**: Dedicated `@page { size: A4 portrait; margin: 12mm 15mm; }` stylesheet and `@media print` rules for browser PDF export (`window.print()`).
-- **Offline & Live Feeds**: Dynamic RFC 5545 `.ics` & `webcal://` calendar feed (with alarms), full-database backup snapshots at `/api/export/backup`, and Todoist CSV export endpoints.
+- **Offline & Live Feeds**: Service Worker offline caching (`/sw.js`), dynamic RFC 5545 `.ics` & `webcal://` calendar feed (with alarms), full-database backup snapshots at `/api/export/backup`, and Todoist CSV export endpoints.
 
 ---
 
@@ -117,7 +119,7 @@ pnpm db:seed
 # Start the dev server (serves on http://localhost:3000)
 pnpm dev
 
-# Run Vitest unit test suite (186/186 passing across 33 suites)
+# Run Vitest unit test suite (216/216 passing across 35 suites)
 pnpm test
 
 # Build production bundle
@@ -126,7 +128,7 @@ pnpm build
 
 ### 3. Login & Credentials
 - Open: **`http://localhost:3000`** (redirects to `/login`)
-- **Patryk**: Select Patryk ➔ PIN `1234`
+- **Patryk**: Select Patryk ➔ PIN `0070`
 - **Marlena**: Select Marlena ➔ PIN `5678`
 
 ---

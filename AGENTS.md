@@ -7,7 +7,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 - **TypeScript App (Next.js)**:
   - **Dev Server**: `pnpm dev` (serves on `http://localhost:3000`)
   - **Build App**: `pnpm build`
-  - **Run Tests (`vitest`)**: `pnpm test` (204/204 passing across 34 test suites)
+  - **Run Tests (`vitest`)**: `pnpm test` (216/216 passing across 35 test suites)
   - **Seed SQLite DB**: `pnpm db:seed`
 - **Legacy Python Services (Optional)**:
   - **Run app**: `.\venv\Scripts\python.exe app.py` (serves on `http://localhost:5000`)
@@ -17,6 +17,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 
 - **Database**: Dual-mode LibSQL database architecture connecting to local SQLite (`data/properties.db`) or remote Turso Cloud (AWS EU-West) via LibSQL + Drizzle ORM (`src/db/schema.ts`, `src/db/index.ts`).
 - **Domain Calculations & Diagnostics**: Keep financial, tax, legal, and telemetry formulas strictly isolated inside `src/lib/`:
+  - `pwa/service_worker_config.ts`: Service Worker & Pyrenees offline PWA cache bucket partitioning (`vlc-static-v1`, `vlc-dossiers-v1`, `vlc-tiles-v1`), Cache-First static asset policies, and Stale-While-Revalidate dossier/map tile caches.
   - `parsers/property_ingestion.ts`: Multi-channel listing extraction engine (Schema.org JSON-LD, OpenGraph microdata, multimodal text regex heuristics, Leaflet centroid resolution, anti-bot challenge detection, LAU deposit normalization).
   - `calculators/transit_expense_log.ts`: Route A real-time fuel fill-up logs, toll ledgers (PL A2, FR A36/A9, ES AP-7), €662.33 runway variance, driver stint durations, and live pace/ETA telemetry.
   - `calculators/transit_hotels.ts`: Overnight pet-friendly hotel vault across the 3 stops (Schwabach, Valence, Girona), dog surcharges, enclosed CCTV parking validation, navigation deep-links, and check-in QR passes.
@@ -39,7 +40,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 - **Authentication & Partner Ownership**: HMAC SHA-256 signed `vlc_partner_session` cookie for `Patryk` (PIN `0070`) and `Marlena` (PIN `5678`), with ownership tagging across tasks, cargo inventory, and property viewings (`Patryk`, `Marlena`, `Both`).
 - **Universal Localization**: Bilingual Polish ⇄ English dictionary in `src/lib/i18n/translations.ts`.
 - **A4 Print Engine**: Dedicated `@page { size: A4 portrait; margin: 12mm 15mm; }` stylesheet and `@media print` rules for browser PDF export (`window.print()`).
-- **Offline & Live Feeds**: Dynamic RFC 5545 `.ics` & `webcal://` calendar generator (with alarms) at `/api/export/calendar`, database backup snapshots at `/api/export/backup`, and Todoist CSV export at `/api/export/todoist`.
+- **Offline & Live Feeds**: Service Worker offline caching (`/sw.js`), dynamic RFC 5545 `.ics` & `webcal://` calendar generator (with alarms) at `/api/export/calendar`, database backup snapshots at `/api/export/backup`, and Todoist CSV export at `/api/export/todoist`.
 - **UI Architecture & Standalone PWA**: Hybrid Master Command Center (Top Overview HUD + Active Phase T-30 Tasks + Horizontal Stepper + Modular Sidebar Workspaces) styled in the Mediterranean Valencia Atelier palette (`#FAF8F5`, `#EA580C`) with $\ge 44\text{px}$ touch targets, standalone PWA manifest, and sticky mobile navigation drawer.
 
 ## Agent Skills for Implementation

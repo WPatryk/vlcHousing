@@ -68,6 +68,9 @@ export function MasterDossierModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.masterDossier.modalTitle}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

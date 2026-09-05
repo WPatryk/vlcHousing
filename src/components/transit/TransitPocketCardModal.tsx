@@ -61,6 +61,9 @@ export function TransitPocketCardModal({ isOpen, onClose }: TransitPocketCardMod
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mobile Offline Transit Pocket Card & Road Dossier"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

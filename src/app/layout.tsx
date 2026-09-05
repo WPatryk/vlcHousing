@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono, Newsreader } from "next/font/google";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
+import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
+import { OfflineStatusBar } from "@/components/pwa/OfflineStatusBar";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
 
@@ -63,6 +65,8 @@ export default function RootLayout({
     <html lang="en" className={`${plusJakartaSans.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}>
       <body className="bg-[#FAF8F5] text-stone-900 font-sans antialiased selection:bg-amber-200 selection:text-stone-900 min-h-screen">
         <LanguageProvider>
+          <ServiceWorkerRegister />
+          <OfflineStatusBar />
           {children}
         </LanguageProvider>
       </body>

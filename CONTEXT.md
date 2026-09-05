@@ -138,6 +138,14 @@ _Avoid_: Calendar link, ics download only
 Standalone mobile progressive web application configured with `#FAF8F5` background, `#EA580C` terracotta accents, high-resolution SVG/PNG app icons, and verified touch targets $\ge 44\text{px}$ across sticky mobile bottom navigation.
 _Avoid_: Mobile site, responsive web page
 
+**Pyrenees Offline PWA Cache**:
+The multi-tier Service Worker caching engine partitioning application shell and static assets (`vlc-static-v1`, Cache-First), all 6 statutory printable dossiers and export endpoints (`vlc-dossiers-v1`, Stale-While-Revalidate), and Route A Leaflet/OSM map tiles (`vlc-tiles-v1`, Stale-While-Revalidate) to guarantee uninterrupted offline access in Pyrenees mountain passes and border crossing dead zones.
+_Avoid_: Browser cache, local storage dump
+
+**Offline Status Indicator Banner (`OfflineStatusBar`)**:
+The real-time sticky connectivity HUD rendered at the top of the command center whenever `navigator.onLine === false`, confirming offline availability of all 6 statutory dossiers and offering 1-click shortcuts to the Mobile Offline Transit Pocket Card and Master Dossier binder.
+_Avoid_: Offline popup, error toast
+
 ### Legal, Tax & Document Binding
 
 **LAU Rental Contract Auditor**:
