@@ -11,7 +11,7 @@ An assigned owner of tasks, cargo boxes, document submissions, or property candi
 _Avoid_: User, assignee, collaborator
 
 **Partner Session Gate**:
-Secure HMAC SHA-256 signed session cookie (`vlc_partner_session`) authenticating Patryk (PIN `1234`) and Marlena (PIN `5678`) for 90 days with automatic context switching.
+Secure HMAC SHA-256 signed session cookie (`vlc_partner_session`) authenticating Patryk (PIN `0070`) and Marlena (PIN `5678`) for 90 days with automatic context switching.
 _Avoid_: Simple password, token login
 
 ### Housing & Rentals
@@ -47,6 +47,14 @@ _Avoid_: Generic message, contact email
 **Viewing Appointment Scheduler**:
 A synchronized property viewing slot linked to candidate properties, Timeline milestones, and RFC 5545 `.ics` calendar feeds.
 _Avoid_: Calendar meeting, viewing date
+
+**Multi-Channel Property Ingestion Engine**:
+The 3-way property import pipeline supporting direct portal URL parsing, live agent browser session extraction with Human-in-the-Loop (HITL) CAPTCHA solving for anti-bot protected sites (Idealista, Fotocasa, Habitaclia), and multimodal screenshot/clipboard image OCR parsing.
+_Avoid_: Web scraper, flat parser
+
+**Multimodal Listing Vision Extractor**:
+The zero-network pixel-based parser converting screenshots or pasted clipboard images of rental listings into structured Drizzle property models (price, surface m², rooms, exterior, elevator, amenities, and Leaflet map pin placement).
+_Avoid_: Image reader, screenshot tool
 
 ### Relocation & Logistics
 
@@ -163,5 +171,24 @@ _Avoid_: Tow truck guide, emergency text
 **Mobile Offline Transit Pocket Card**:
 The foldable 4-panel A4 pocket emergency card compiling emergency hotlines, PZU Green Card insurance policy numbers, 15-digit ISO pet microchip IDs, and hotel vouchers with local offline PWA caching for zero-network border crossings.
 _Avoid_: Pocket paper, printed sheet
+
+### Landing & Post-Arrival Bureaucracy Execution
+
+**Cita Previa Assistant**:
+The step-by-step appointment scheduling guide and official dossier generator for *Empadronamiento* (Ajuntament de València) and *NIE Verde / EX-18* (Policía Nacional), ensuring strict prerequisite verification (valid lease, landlord IBI, Polish passport, proof of funds) and generating high-fidelity A4 printable submission packets.
+_Avoid_: Appointment bot, booking tool
+
+**RIVIA Pet Registration & Municipal Dog Census Engine**:
+The statutory companion animal onboarding system managing regional registration with the *Consell Valencià de Col·legis Veterinaris* (RIVIA) within 30 days of arrival (*Ley 2/2023*), municipal dog census declaration (*Cens d'Animals de Companyia*), civil liability insurance validation, and printable A4 Spanish Veterinary Transfer Requests.
+_Avoid_: Dog signup, vet registration form
+
+**DGT Matriculation Submission Pipeline**:
+The 8-step vehicle import and tax exemption workflow executing *Ley 38/1992 Art. 66.1.d* (100% registration tax exemption saving €2,730), coordinating import ITV inspection, Valencia municipal road tax (IVTM Modelo A601), Agencia Tributaria Modelo 06, and DGT Tasa 1.1 plate assignment.
+_Avoid_: Car import tool, car re-register
+
+**SEPA Utility Direct Debit Migration Utility**:
+The recurring bill migration coordinator transferring Spanish utilities (Iberdrola/Endesa electric, Aguas de Valencia, telecom fiber, and community fees) to the new Spanish bank account, generating official Spanish SEPA Direct Debit Mandates (*Orden de Domiciliación de Adeudo Directo SEPA*).
+_Avoid_: Direct debit helper, utility switcher
+
 
 

@@ -10,7 +10,7 @@ export type LoginState = {
 
 function getExpectedPin(partner: Partner): string {
   if (partner === "Patryk") {
-    return process.env.APP_PIN_PATRYK || "1234";
+    return process.env.APP_PIN_PATRYK || "0070";
   }
   return process.env.APP_PIN_MARLENA || "5678";
 }

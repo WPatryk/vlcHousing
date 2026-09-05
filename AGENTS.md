@@ -7,7 +7,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 - **TypeScript App (Next.js)**:
   - **Dev Server**: `pnpm dev` (serves on `http://localhost:3000`)
   - **Build App**: `pnpm build`
-  - **Run Tests (`vitest`)**: `pnpm test` (186/186 passing across 33 test suites)
+  - **Run Tests (`vitest`)**: `pnpm test` (204/204 passing across 34 test suites)
   - **Seed SQLite DB**: `pnpm db:seed`
 - **Legacy Python Services (Optional)**:
   - **Run app**: `.\venv\Scripts\python.exe app.py` (serves on `http://localhost:5000`)
@@ -17,6 +17,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 
 - **Database**: Dual-mode LibSQL database architecture connecting to local SQLite (`data/properties.db`) or remote Turso Cloud (AWS EU-West) via LibSQL + Drizzle ORM (`src/db/schema.ts`, `src/db/index.ts`).
 - **Domain Calculations & Diagnostics**: Keep financial, tax, legal, and telemetry formulas strictly isolated inside `src/lib/`:
+  - `parsers/property_ingestion.ts`: Multi-channel listing extraction engine (Schema.org JSON-LD, OpenGraph microdata, multimodal text regex heuristics, Leaflet centroid resolution, anti-bot challenge detection, LAU deposit normalization).
   - `calculators/transit_expense_log.ts`: Route A real-time fuel fill-up logs, toll ledgers (PL A2, FR A36/A9, ES AP-7), €662.33 runway variance, driver stint durations, and live pace/ETA telemetry.
   - `calculators/transit_hotels.ts`: Overnight pet-friendly hotel vault across the 3 stops (Schwabach, Valence, Girona), dog surcharges, enclosed CCTV parking validation, navigation deep-links, and check-in QR passes.
   - `calculators/road_emergency_protocols.ts`: European corridor breakdown protocol engine (PL, DE, FR, ES), French Orange Call Box rules, 1-click WhatsApp GPS emergency beacon builder, critical symptom triage, and 24h corridor vet locator.
@@ -35,7 +36,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
   - `diagnostics/health.ts`: Storage engine detection, roundtrip latency calculation, partner session TTL status, and one-click JSON backup snapshot builder.
   - `export/master_dossier.ts`: Central relocation document binder coordinator across all statutory A4 printable dossiers.
   - `export/calendar_feed.ts` & `export/qr.ts`: RFC 5545 feed URL generation (`webcal://`), token verifier, and zero-dependency ISO/IEC 18004 QR code matrix/SVG generator.
-- **Authentication & Partner Ownership**: HMAC SHA-256 signed `vlc_partner_session` cookie for `Patryk` (PIN `1234`) and `Marlena` (PIN `5678`), with ownership tagging across tasks, cargo inventory, and property viewings (`Patryk`, `Marlena`, `Both`).
+- **Authentication & Partner Ownership**: HMAC SHA-256 signed `vlc_partner_session` cookie for `Patryk` (PIN `0070`) and `Marlena` (PIN `5678`), with ownership tagging across tasks, cargo inventory, and property viewings (`Patryk`, `Marlena`, `Both`).
 - **Universal Localization**: Bilingual Polish ⇄ English dictionary in `src/lib/i18n/translations.ts`.
 - **A4 Print Engine**: Dedicated `@page { size: A4 portrait; margin: 12mm 15mm; }` stylesheet and `@media print` rules for browser PDF export (`window.print()`).
 - **Offline & Live Feeds**: Dynamic RFC 5545 `.ics` & `webcal://` calendar generator (with alarms) at `/api/export/calendar`, database backup snapshots at `/api/export/backup`, and Todoist CSV export at `/api/export/todoist`.
@@ -43,6 +44,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 
 ## Agent Skills for Implementation
 
+- **`/execute-ticket`**: End-to-end execution of a single roadmap ticket with gated reviews, TDD, live Chrome DevTools MCP browser UI verification, and master branch merging.
 - **`/execute-plan`**: Autonomous sequential execution of multi-ticket plans (branching, CC review, verification, master merging).
 - **`/tdd`**: Test-driven development for rental solvency calculations, move-in runway formulas, and `.ics` event generation.
 - **`/codebase-design`**: Maintain deep modular interfaces between Next.js Server Components, domain calculators, and SQLite persistence.

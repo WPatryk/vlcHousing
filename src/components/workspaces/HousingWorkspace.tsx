@@ -30,6 +30,7 @@ import { InquiryGeneratorModal } from "@/components/housing/InquiryGeneratorModa
 import { ScheduleViewingModal } from "@/components/housing/ScheduleViewingModal";
 import { SolvencyDossierModal } from "@/components/housing/SolvencyDossierModal";
 import { LauContractAuditorModal } from "@/components/housing/LauContractAuditorModal";
+import { PropertyIngestionModal } from "@/components/housing/PropertyIngestionModal";
 import {
   Home,
   Plus,
@@ -86,13 +87,6 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
 
   // Fast Ingestion State
   const [fastUrlInput, setFastUrlInput] = useState("");
-  const [prefilledData, setPrefilledData] = useState<{
-    title?: string;
-    source?: string;
-    sourceUrl?: string;
-    neighborhood?: string;
-    price?: number;
-  }>({});
 
   // Neighborhood Map Filter
   const [selectedNeighborhoodFilter, setSelectedNeighborhoodFilter] = useState<string | null>(null);
@@ -246,16 +240,14 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
     const targetUrl = urlToParse || fastUrlInput;
     if (!targetUrl.trim()) return;
 
-    const parsed = parseListingUrl(targetUrl);
-    setPrefilledData({
-      title: parsed.suggestedTitle,
-      source: parsed.source,
-      sourceUrl: parsed.canonicalUrl,
-      neighborhood: parsed.detectedNeighborhood || "Ruzafa (L'Eixample)",
-      price: 1200,
-    });
-    setFastUrlInput("");
+    setFastUrlInput(targetUrl);
     setIsAddModalOpen(true);
+  };
+
+  const handleSaveIngestedProperty = async (propertyData: any) => {
+    startTransition(async () => {
+      await addPropertyAction(propertyData);
+    });
   };
 
   const bookmarkletCode = generateBookmarkletSnippet(
@@ -396,12 +388,12 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
 
           <button
             onClick={() => {
-              setPrefilledData({});
+              setFastUrlInput("");
               setIsAddModalOpen(true);
             }}
-            className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all self-start sm:self-auto cursor-pointer min-h-[36px]"
+            className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 shadow-sm transition-all self-start sm:self-auto cursor-pointer min-h-[44px]"
           >
-            <Plus className="w-4 h-4" /> Add Listing
+            <Zap className="w-4 h-4" /> Multi-Channel Ingest
           </button>
         </div>
       </div>
@@ -1329,192 +1321,16 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
         </div>
       )}
 
-      {/* Add Rental Listing Modal */}
-      {isAddModalOpen && (
-        <div
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setIsAddModalOpen(false);
-          }}
-          className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
-        >
-          <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
-            <div className="flex justify-between items-center border-b border-stone-200 pb-3">
-              <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
-                <Home className="w-4 h-4 text-terracotta-600" /> Add Valencia Rental Listing
-              </h3>
-              <button
-                onClick={() => setIsAddModalOpen(false)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
-                aria-label="Close modal"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const fd = new FormData(e.currentTarget);
-                startTransition(async () => {
-                  await addPropertyAction({
-                    title: fd.get("title") as string,
-                    listingType: "rent",
-                    source: (fd.get("source") as string) || "idealista",
-                    sourceUrl: fd.get("sourceUrl") as string,
-                    price: Number(fd.get("price")),
-                    depositMonths: 1.0,
-                    additionalGuaranteeMonths: Number(fd.get("guaranteeMonths") || 0),
-                    neighborhood: fd.get("neighborhood") as string,
-                    address: fd.get("address") as string,
-                    bedrooms: Number(fd.get("bedrooms") || 2),
-                    bathrooms: Number(fd.get("bathrooms") || 1),
-                    usefulSqm: Number(fd.get("usefulSqm") || 75),
-                    hasElevator: fd.get("hasElevator") === "on",
-                    hasTerrace: fd.get("hasTerrace") === "on",
-                    hasAc: fd.get("hasAc") === "on",
-                    allowsPets: fd.get("allowsPets") === "on",
-                    assignedTo: fd.get("assignedTo") as string,
-                    pros: fd.get("pros") as string,
-                    cons: fd.get("cons") as string,
-                  });
-                  setIsAddModalOpen(false);
-                });
-              }}
-              className="space-y-3 text-xs"
-            >
-              <div>
-                <label className="block text-stone-700 font-semibold mb-1">Listing Title *</label>
-                <input
-                  name="title"
-                  required
-                  defaultValue={prefilledData.title || ""}
-                  placeholder="e.g. Sunny 2BR Apartment with Terrace"
-                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Monthly Rent (€) *</label>
-                  <input
-                    name="price"
-                    type="number"
-                    required
-                    defaultValue={prefilledData.price || 1200}
-                    placeholder="1200"
-                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Neighborhood</label>
-                  <input
-                    name="neighborhood"
-                    defaultValue={prefilledData.neighborhood || "Ruzafa (L'Eixample)"}
-                    placeholder="Ruzafa, Benimaclet..."
-                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Bedrooms</label>
-                  <input
-                    name="bedrooms"
-                    type="number"
-                    defaultValue={2}
-                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
-                  />
-                </div>
-                <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Bathrooms</label>
-                  <input
-                    name="bathrooms"
-                    type="number"
-                    defaultValue={1}
-                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
-                  />
-                </div>
-                <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Area (m²)</label>
-                  <input
-                    name="usefulSqm"
-                    type="number"
-                    defaultValue={75}
-                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Assigned Partner</label>
-                  <select
-                    name="assignedTo"
-                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
-                  >
-                    <option value="Both">Both (Patryk & Marlena)</option>
-                    <option value="Patryk">Patryk</option>
-                    <option value="Marlena">Marlena</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Extra Guarantee (Months)</label>
-                  <input
-                    name="guaranteeMonths"
-                    type="number"
-                    max={2}
-                    defaultValue={1}
-                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 pt-1">
-                <label className="flex items-center gap-2 text-stone-700">
-                  <input type="checkbox" name="hasElevator" defaultChecked className="accent-terracotta-600 rounded" /> Has Elevator
-                </label>
-                <label className="flex items-center gap-2 text-stone-700">
-                  <input type="checkbox" name="hasTerrace" defaultChecked className="accent-terracotta-600 rounded" /> Has Terrace / Balcony
-                </label>
-                <label className="flex items-center gap-2 text-stone-700">
-                  <input type="checkbox" name="hasAc" defaultChecked className="accent-terracotta-600 rounded" /> Has AC
-                </label>
-                <label className="flex items-center gap-2 text-stone-700">
-                  <input type="checkbox" name="allowsPets" defaultChecked className="accent-terracotta-600 rounded" /> 🐾 Allows Pets
-                </label>
-              </div>
-
-              <div>
-                <label className="block text-stone-700 font-semibold mb-1">Listing URL</label>
-                <input
-                  name="sourceUrl"
-                  defaultValue={prefilledData.sourceUrl || ""}
-                  placeholder="https://www.idealista.com/inmueble/..."
-                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs font-mono"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-stone-200">
-                <button
-                  type="button"
-                  onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={isPending}
-                  className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
-                >
-                  Save Property
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      {/* Multi-Channel Property Ingestion Modal */}
+      <PropertyIngestionModal
+        isOpen={isAddModalOpen}
+        onClose={() => {
+          setIsAddModalOpen(false);
+          setFastUrlInput("");
+        }}
+        onSaveProperty={handleSaveIngestedProperty}
+        initialUrl={fastUrlInput}
+      />
 
       {/* Landlord Inquiry Generator Modal */}
       <InquiryGeneratorModal

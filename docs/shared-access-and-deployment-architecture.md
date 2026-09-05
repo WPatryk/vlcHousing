@@ -20,7 +20,7 @@ Lean deployment blueprint for exposing the **Warsaw ➔ Valencia Relocation & Ho
 | :--- | :--- | :--- |
 | `TURSO_DATABASE_URL` | Turso remote database connection URL | `libsql://vlc-housing-db-xxx.turso.io` |
 | `TURSO_AUTH_TOKEN` | Turso database authentication token | `eyJhbGciOi...` |
-| `APP_PIN_PATRYK` | 4-digit access PIN for Patryk | `1234` |
+| `APP_PIN_PATRYK` | 4-digit access PIN for Patryk | `0070` |
 | `APP_PIN_MARLENA` | 4-digit access PIN for Marlena | `5678` |
 | `SESSION_SECRET` | 32-byte hex secret for HMAC cookie signing | `openssl rand -hex 32` |
 | `CALENDAR_TOKEN` | Secret UUID for external Webcal feeds | `openssl rand -hex 16` |

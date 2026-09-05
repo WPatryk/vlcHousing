@@ -225,14 +225,20 @@ export async function addCargoBoxAction(formData: {
 
 export async function addPropertyAction(formData: {
   title: string;
-  listingType: string;
+  listingType?: string;
   source?: string;
   sourceUrl?: string;
+  referenceCode?: string;
   price: number;
   depositMonths?: number;
   additionalGuaranteeMonths?: number;
   neighborhood?: string;
+  district?: string;
   address?: string;
+  postalCode?: string;
+  latitude?: number;
+  longitude?: number;
+  floorNumber?: number;
   propertyType?: string;
   bedrooms?: number;
   bathrooms?: number;
@@ -240,7 +246,9 @@ export async function addPropertyAction(formData: {
   usefulSqm?: number;
   hasElevator?: boolean;
   hasTerrace?: boolean;
+  hasBalcony?: boolean;
   hasAc?: boolean;
+  hasHeating?: boolean;
   isExterior?: boolean;
   isFurnished?: boolean;
   allowsPets?: boolean;
@@ -248,19 +256,26 @@ export async function addPropertyAction(formData: {
   pros?: string;
   cons?: string;
   privateNotes?: string;
+  description?: string;
 }) {
   await db.insert(properties).values({
     title: formData.title,
     listingType: formData.listingType || "rent",
     source: formData.source || "idealista",
     sourceUrl: formData.sourceUrl || null,
+    referenceCode: formData.referenceCode || null,
     price: formData.price,
     depositMonths: formData.depositMonths ?? 1.0,
     additionalGuaranteeMonths: formData.additionalGuaranteeMonths ?? 0.0,
     agencyFee: 0.0, // Ley 12/2023 0€
     contractType: "habitual",
     neighborhood: formData.neighborhood || "Ruzafa",
+    district: formData.district || null,
     address: formData.address || null,
+    postalCode: formData.postalCode || null,
+    latitude: formData.latitude || null,
+    longitude: formData.longitude || null,
+    floorNumber: formData.floorNumber ?? null,
     propertyType: formData.propertyType || "apartment",
     bedrooms: formData.bedrooms || 2,
     bathrooms: formData.bathrooms || 1,
@@ -268,7 +283,9 @@ export async function addPropertyAction(formData: {
     usefulSqm: formData.usefulSqm || null,
     hasElevator: formData.hasElevator ?? false,
     hasTerrace: formData.hasTerrace ?? false,
+    hasBalcony: formData.hasBalcony ?? false,
     hasAc: formData.hasAc ?? false,
+    hasHeating: formData.hasHeating ?? false,
     isExterior: formData.isExterior ?? true,
     isFurnished: formData.isFurnished ?? true,
     allowsPets: formData.allowsPets ?? true,
@@ -276,6 +293,7 @@ export async function addPropertyAction(formData: {
     pros: formData.pros || null,
     cons: formData.cons || null,
     privateNotes: formData.privateNotes || null,
+    description: formData.description || null,
     status: "interested",
     personalScore: 85,
     calculatedScore: 85.0,

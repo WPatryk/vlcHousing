@@ -58,7 +58,7 @@ turso db tokens create vlc-housing-db
 | :--- | :--- | :--- |
 | `TURSO_DATABASE_URL` | Output from `turso db show --url vlc-housing-db` | `libsql://vlc-housing-db-xxx.turso.io` |
 | `TURSO_AUTH_TOKEN` | Output from `turso db tokens create vlc-housing-db` | `eyJhbGciOi...` |
-| `APP_PIN_PATRYK` | Patryk's 4-digit security PIN | `1234` |
+| `APP_PIN_PATRYK` | Patryk's 4-digit security PIN | `0070` |
 | `APP_PIN_MARLENA` | Marlena's 4-digit security PIN | `5678` |
 | `SESSION_SECRET` | 32-byte hex secret (`openssl rand -hex 32` or 64 random chars) | `4a8f9c2d1e...` |
 | `CALENDAR_TOKEN` | Secret UUID for external Webcal feed (`openssl rand -hex 16`) | `9d7e3a1f8b...` |

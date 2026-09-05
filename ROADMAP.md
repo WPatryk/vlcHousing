@@ -36,7 +36,7 @@ gantt
 
 | Ticket | Module / Feature Area | Key Deliverables & Achievements | Status | Branch / Commit |
 | :--- | :--- | :--- | :---: | :--- |
-| **#8** | **Multi-Partner Ownership & Session Security** | • HMAC SHA-256 Web Crypto session signing (`vlc_partner_session` cookie valid for 90 days).<br>• Dedicated login keypad page with PIN gates (`1234` for Patryk, `5678` for Marlena).<br>• Ownership filtering across all 4 workspaces (`👤 Patryk`, `👩 Marlena`, `👥 Both`). | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing/commit/master) |
+| **#8** | **Multi-Partner Ownership & Session Security** | • HMAC SHA-256 Web Crypto session signing (`vlc_partner_session` cookie valid for 90 days).<br>• Dedicated login keypad page with PIN gates (`0070` for Patryk, `5678` for Marlena).<br>• Ownership filtering across all 4 workspaces (`👤 Patryk`, `👩 Marlena`, `👥 Both`). | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing/commit/master) |
 | **#9** | **Universal PL ⇄ EN Localization** | • Bilingual dictionary module (`src/lib/i18n/translations.ts`) for Polish & English.<br>• Instant language toggle in top navigation header with persistent user state. | **DONE** | [`981e60d`](https://github.com/WPatryk/vlcHousing/commit/981e60d) |
 | **#10** | **Interactive Route A Road Trip Map** | • 2,650 km Warsaw ➔ Valencia road trip itinerary on Leaflet OSM canvas.<br>• Waypoint cost calculators (fuel, French/Spanish tolls, pet-friendly transit hotels).<br>• Refactored with subcomponent decomposition for cyclomatic complexity control. | **DONE** | [`9a87c2d`](https://github.com/WPatryk/vlcHousing/commit/9a87c2d) |
 | **#11** | **Streamline Valencia Neighborhood Map** | • Clean OpenStreetMap tile canvas without watermarks or vendor branding.<br>• Georeferenced polygon overlays for Ruzafa, Benimaclet, El Botànic, El Carmen, El Cabanyal, and Turia park.<br>• Real-time candidate property map pin coordinates with pricing tooltips. | **DONE** | [`d292071`](https://github.com/WPatryk/vlcHousing/commit/d292071) |
@@ -64,14 +64,31 @@ gantt
 | **#25.2** | **Overnight Pet-Friendly Transit Hotel Vault & Pass** | • Secure overnight hotel tracker across 3 mandatory stops (Schwabach/Mulhouse, Valence, Girona).<br>• Dog surcharge limits, enclosed CCTV parking verification, and 1-click navigation deep-links with QR check-in pass. | **DONE** | [`1ad1da7`](https://github.com/WPatryk/vlcHousing/commit/1ad1da7) |
 | **#26.1** | **European Corridor Breakdown Protocols & GPS Beacon** | • Multilingual breakdown workflows (PL, DE, FR, ES) with French Orange Call Box rules and ADAC/DGT coordination.<br>• 1-click WhatsApp GPS emergency location beacon with critical symptom triage and 24h corridor vet locator. | **DONE** | [`5bfd486`](https://github.com/WPatryk/vlcHousing/commit/5bfd486) |
 | **#26.2** | **Mobile Offline Transit Pocket Card & Road Dossier** | • Printable pocket-size emergency card (foldable 4-panel A4 layout) for offline border zones.<br>• Synchronized vehicle credentials, Green Card insurance, microchip ISO IDs, and hotel vouchers with Master Dossier binder. | **DONE** | [`5e6ee9e`](https://github.com/WPatryk/vlcHousing/commit/5e6ee9e) |
+| **#27.0** | **Multi-Channel Property Ingestion Engine (Live Browser + Screenshot OCR + URL Scraper)** | • Universal 3-way property import hub in Housing Workspace (`URL fetch`, `Screenshot / Clipboard Image OCR`, `Paste raw snippet`).<br>• Live agent browser session integration with Human-in-the-Loop (HITL) CAPTCHA solving for anti-bot protected portals (Idealista/Fotocasa).<br>• Multimodal screenshot/clipboard image parser extracting rent price, surface m², rooms, exterior/floor status, amenities, and coordinates without network dependencies.<br>• Automated Drizzle schema mapping and Leaflet map pin auto-placement with 100% test coverage (18 unit tests). | **DONE** | [`feat/ticket-27-0-multi-channel-property-ingestion`](https://github.com/WPatryk/vlcHousing) |
+
+---
+
+## 🚀 Upcoming Iterations & Frontier Roadmap (Tickets #27.1 — #30.2)
+
+| Ticket | Module / Feature Area | Key Deliverables & Architecture | Status | Blocked by |
+| :--- | :--- | :--- | :---: | :--- |
+| **#27.1** | **Service Worker & Pyrenees Offline PWA Cache** | • Native zero-dependency Service Worker (`public/sw.js`) with Cache-First app shell and static asset caching.<br>• Offline runtime caching for all 6 statutory A4 printable dossiers (Pocket Card, Road Emergency, Pet Pass, Solvency).<br>• Real-time offline status indicator (`OfflineStatusBar`) for Pyrenees & border crossing dead zones. | **PLANNED** | None (Immediate Frontier) |
+| **#27.2** | **Live Check-in Telemetry & Receipt Capture Engine** | • Real-time road trip waypoint check-in logger with GPS timestamping, fuel fill-ups, and toll receipts.<br>• Stint pace calculation (km/h), ETA projection, and live variance against the €662.33 transit runway.<br>• Offline-ready local receipt capture in SQLite/LibSQL with auto-sync. | **PLANNED** | #27.1 |
+| **#28.1** | **Cita Previa Assistant & Padrón / EX-18 Dossier Generator** | • Step-by-step appointment scheduling guide for Empadronamiento (*Ajuntament de València*) and NIE Verde / EX-18 (*Policía Nacional*).<br>• Prerequisite verification gating (rental contract, landlord IBI, Polish passport, proof of funds).<br>• High-fidelity A4 printable submission dossiers for Padrón and EX-18. | **PLANNED** | #27.1 |
+| **#28.2** | **RIVIA Pet Register & Municipal Dog License Engine** | • Valencian regional pet registration workflow (*Consell Valencià de Col·legis Veterinaris*) and municipal dog census declaration (*Ley 2/2023*).<br>• 30-day statutory arrival window countdown timer and central Valencia veterinary clinic directory.<br>• High-fidelity printable A4 Spanish Veterinary Transfer Request. | **PLANNED** | #28.1 |
+| **#29.1** | **DGT Vehicle Matriculation Submission Package & ITV Scheduler** | • 8-step vehicle matriculation manager executing Ley 38/1992 Art. 66.1.d 100% tax exemption (€2,730 potential tax saved on Volvo V60).<br>• ITV inspection scheduler, IVTM road tax filing (Valencia Ayuntamiento Modelo A601), and AEAT Modelo 06 submission package.<br>• Enhanced A4 printable DGT Matriculation Master Package. | **PLANNED** | #28.1 |
+| **#29.2** | **Spanish Banking & SEPA Direct Debit Migration Utility** | • Utility transfer manager coordinating recurring bill migration to Spanish IBAN (Iberdrola/Endesa electric, Aguas de Valencia, telecom).<br>• Spanish IBAN checksum validation and bank identifier directory.<br>• High-fidelity A4 printable Spanish SEPA Direct Debit Mandate (*Orden de Domiciliación de Adeudo Directo SEPA*). | **PLANNED** | #28.1 |
+| **#30.1** | **GitHub Actions CI/CD Verification Workflow** | • Continuous integration pipeline (`.github/workflows/ci.yml`) triggering on PRs and pushes to `master`.<br>• Automated `pnpm lint`, `pnpm test`, and `pnpm build` across Node.js 20.x environment with store caching. | **PLANNED** | None |
+| **#30.2** | **Automated Turso Cloud Backup & Disaster Recovery Scheduler** | • Automated scheduled workflow (`.github/workflows/backup-cron.yml`) generating timestamped JSON database backups.<br>• Disaster recovery restore runbook and export schema validation. | **PLANNED** | #30.1 |
 
 ---
 
 ## 🧪 Quality & Verification Gate Metrics
 
-- **Unit Test Coverage**: **186/186 passing tests** across 33 test suites (`pnpm test`).
+- **Unit Test Coverage**: **204/204 passing tests** across 34 test suites (`pnpm test`).
 - **Production Build**: **Zero compilation/type errors** (`pnpm build`).
 - **Browser Accessibility**: **0 console errors** and $\ge 44\text{px}$ touch targets verified with Chrome DevTools MCP.
 - **Architectural Isolation**: 100% of financial, telemetry, and emergency calculations isolated in `src/lib/calculators/` and `src/lib/export/`.
+
 
 

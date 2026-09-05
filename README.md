@@ -7,7 +7,7 @@ A comprehensive, private digital command center for managing the end-to-end relo
 ## 🎯 Purpose & Core Capabilities
 
 1. **🏠 Valencia Apartment Hunter (Dual-Mode: Rentals Primary & Purchase Evaluator)**
-   - Track rental listings from Idealista, Fotocasa, Spotahome, and agencies with 1-click URL ingestion and bookmarklet.
+   - **Multi-Channel Property Ingestion Engine**: 3-way property import hub supporting direct portal URL fetching (Fotocasa, Habitaclia, Pisos.com), multimodal screenshot/clipboard image OCR (`Ctrl+V`), and Human-in-the-Loop browser bridge for anti-bot protected portals (Idealista).
    - Enforce Spanish Tenancy Law (**LAU Art. 36** & **Ley 12/2023**): statutory deposit caps (1 month *fianza* + max 2 months *garantía adicional*) and **0€ agency fees** to tenants.
    - **Landlord Inquiry Generator**: 1-click Spanish contact messages for Idealista across 3 tones (*Inmobiliaria Formal*, *Profesional Cercano*, *WhatsApp Rápido*) with direct click-to-chat links.
    - **Viewing Scheduler**: Book in-person vs. video walkthrough appointments with automatic sync to Sprints, Timeline, and calendar feeds.

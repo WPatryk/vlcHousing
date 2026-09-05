@@ -41,7 +41,7 @@ When you open `http://localhost:3000`, the app will direct you to the **Mediterr
 ## 🧭 3. Key Workspaces & How to Use Them
 
 ### 🏠 Valencia Apartment Hunter (`Housing`)
-- **Add Listings**: Click **"+ Add Listing"** or use the **Fast URL Ingestion bar** (paste Idealista / Fotocasa URL).
+- **Add Listings**: Click **"⚡ Multi-Channel Ingest"** or use the **Fast URL Ingestion bar** to import listings via 3 channels: direct URL scraping (Fotocasa, Habitaclia, Pisos.com), multimodal screenshot/clipboard OCR (`Ctrl+V`), or live anti-bot browser bridge (Idealista).
 - **Generate Landlord Inquiries**: Click the **`💬` (Inquiry)** button on any listing to generate customized Spanish outreach messages (Formal, Warm, WhatsApp) with 1-click WhatsApp links.
 - **Schedule Property Viewings**: Click the **`📅` (Schedule)** button to book viewing slots with live sync to the Sprints & Timeline and calendar exports.
 - **Export Seguro de Impago Dossier**: Click **"Dossier Solvencia"** in the top bar or on any property card to view the formal Spanish financial solvency package and print A4 PDF (`Ctrl+P`).
