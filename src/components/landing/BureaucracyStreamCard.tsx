@@ -17,9 +17,16 @@ import {
 interface BureaucracyStreamCardProps {
   stream: BureaucracyStream;
   onStatusChange: (id: string, status: BureaucracyStream["status"]) => void;
+  onOpenDossier?: (streamId: string) => void;
+  isPadronCompleted?: boolean;
 }
 
-export function BureaucracyStreamCard({ stream, onStatusChange }: BureaucracyStreamCardProps) {
+export function BureaucracyStreamCard({
+  stream,
+  onStatusChange,
+  onOpenDossier,
+  isPadronCompleted = false,
+}: BureaucracyStreamCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const isDone = stream.status === "completed";
   const isInProgress = stream.status === "appointment_booked" || stream.status === "documents_submitted";
@@ -75,6 +82,11 @@ export function BureaucracyStreamCard({ stream, onStatusChange }: BureaucracyStr
           <span className="text-[10px] font-mono text-pink-700 bg-pink-50 border border-pink-200 px-2 py-0.5 rounded-full">
             👤 {stream.assignedPartner}
           </span>
+          {(stream.id === "stream-nie-verde" || stream.id === "stream-dgt") && !isPadronCompleted && (
+            <span className="text-[10px] font-mono text-amber-800 bg-amber-100/90 border border-amber-300 px-2 py-0.5 rounded-full flex items-center gap-1">
+              ⚠️ Padrón Prerequisite Pending
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-2">
           {getStatusBadge()}
@@ -155,12 +167,26 @@ export function BureaucracyStreamCard({ stream, onStatusChange }: BureaucracyStr
               </p>
             )}
 
-            <div className="pt-1">
+            <div className="pt-1 flex items-center gap-2 flex-wrap">
+              {onOpenDossier && (stream.id === "stream-padron" || stream.id === "stream-nie-verde") && (
+                <button
+                  onClick={() => onOpenDossier(stream.id)}
+                  className="min-h-[44px] bg-terracotta-700 hover:bg-terracotta-800 text-white text-[11px] font-semibold px-4 py-2 rounded-full shadow-2xs transition-colors cursor-pointer flex items-center gap-1.5"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>
+                    {stream.id === "stream-padron"
+                      ? "Generate Padrón Dossier & Cita Previa"
+                      : "Generate NIE Verde EX-18 Dossier & Tasa 790"}
+                  </span>
+                </button>
+              )}
+
               <a
                 href={stream.officialPortalUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 bg-white hover:bg-stone-100 border border-stone-200 text-stone-800 text-[11px] font-semibold px-3 py-1.5 rounded-full shadow-2xs transition-colors cursor-pointer"
+                className="min-h-[44px] inline-flex items-center gap-1.5 bg-white hover:bg-stone-100 border border-stone-200 text-stone-800 text-[11px] font-semibold px-3.5 py-2 rounded-full shadow-2xs transition-colors cursor-pointer"
               >
                 <span>Book Official Cita Previa / Visit Portal</span>
                 <ExternalLink className="w-3 h-3 text-stone-500" />

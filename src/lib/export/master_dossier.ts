@@ -114,6 +114,30 @@ export function getMasterDossierCatalog(): MasterDossierItem[] {
       isReady: true,
       refPrefix: "ROAD-POCKET",
     },
+    {
+      id: "padron_dossier",
+      category: "landing",
+      titleEn: "Empadronamiento Municipal Dossier (Padrón de Habitantes)",
+      titlePl: "Urzędowy Wniosek o Zameldowanie (Padrón Municipal)",
+      subtitleEn: "Ajuntament de València registration packet, lease proof, and dual-partner application",
+      subtitlePl: "Pakiet meldunkowy w Urzędzie Miasta Walencja, umowa najmu i wniosek dla pary",
+      jurisdiction: "Ajuntament de València",
+      pagesEstimate: 1,
+      isReady: true,
+      refPrefix: "VLC-PADRON",
+    },
+    {
+      id: "ex18_dossier",
+      category: "landing",
+      titleEn: "NIE Verde / EX-18 EU Citizen Registration Dossier",
+      titlePl: "Wniosek o NIE Verde / Rejestracja Obywatela UE (Modelo EX-18)",
+      subtitleEn: "Policía Nacional EU registry, proof of funds, and Tasa 790-012 receipt package",
+      subtitlePl: "Rejestracja w Policji Krajowej, potwierdzenie środków finansowych i opłata Tasa 790-012",
+      jurisdiction: "Policía Nacional / Extranjería",
+      pagesEstimate: 1,
+      isReady: true,
+      refPrefix: "VLC-EX18",
+    },
   ];
 }
 

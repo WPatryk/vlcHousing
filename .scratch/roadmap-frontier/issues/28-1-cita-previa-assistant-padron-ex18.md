@@ -7,10 +7,10 @@ A step-by-step appointment scheduling guide and official government dossier gene
 Ticket 27.1: Service Worker & Pyrenees Offline PWA Cache
 
 **Status:**
-ready-for-agent
+done
 
-- [ ] 1-click links to official Valencia Sede Electrónica and Policía Nacional *Cita Previa* booking portals.
-- [ ] Prerequisite gating: visual alert if Padrón is missing when attempting NIE Verde or DGT filing.
-- [ ] High-fidelity A4 printable submission dossiers for Padrón and EX-18 with dual partner support (`Patryk` / `Marlena`).
-- [ ] Tasa 790 Código 012 fee tracker and bank payment receipt checklist.
-- [ ] 100% unit test coverage for prerequisite validation and date deadline timers.
+- [x] 1-click links to official Valencia Sede Electrónica and Policía Nacional *Cita Previa* booking portals.
+- [x] Prerequisite gating: visual alert if Padrón is missing when attempting NIE Verde or DGT filing.
+- [x] High-fidelity A4 printable submission dossiers for Padrón and EX-18 with dual partner support (`Patryk` / `Marlena`).
+- [x] Tasa 790 Código 012 fee tracker and bank payment receipt checklist.
+- [x] 100% unit test coverage for prerequisite validation and date deadline timers.

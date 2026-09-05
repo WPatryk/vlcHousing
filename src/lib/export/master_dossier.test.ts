@@ -6,9 +6,9 @@ import {
 } from "./master_dossier";
 
 describe("master_dossier bundle engine", () => {
-  it("returns all 6 official statutory dossiers with correct metadata", () => {
+  it("returns all official statutory dossiers with correct metadata", () => {
     const catalog = getMasterDossierCatalog();
-    expect(catalog.length).toBe(7);
+    expect(catalog.length).toBe(9);
 
     const ids = catalog.map((d) => d.id);
     expect(ids).toContain("solvency_dossier");
@@ -18,10 +18,15 @@ describe("master_dossier bundle engine", () => {
     expect(ids).toContain("dgt_matriculation");
     expect(ids).toContain("lau_contract_audit");
     expect(ids).toContain("transit_pocket_card");
+    expect(ids).toContain("padron_dossier");
+    expect(ids).toContain("ex18_dossier");
 
     const petPass = catalog.find((d) => d.id === "pet_transit_pass");
     expect(petPass?.jurisdiction).toContain("EU 576/2013");
     expect(petPass?.isReady).toBe(true);
+
+    const padron = catalog.find((d) => d.id === "padron_dossier");
+    expect(padron?.jurisdiction).toContain("Ajuntament");
 
     const dgt = catalog.find((d) => d.id === "dgt_matriculation");
     expect(dgt?.jurisdiction).toContain("DGT / AEAT");
@@ -29,9 +34,9 @@ describe("master_dossier bundle engine", () => {
 
   it("calculates bundle readiness and page estimates accurately", () => {
     const summary = calculateMasterDossierBundleSummary("2026-11-15");
-    expect(summary.totalDossiers).toBe(7);
-    expect(summary.readyDossiersCount).toBe(7);
-    expect(summary.totalPagesEstimate).toBeGreaterThanOrEqual(7);
+    expect(summary.totalDossiers).toBe(9);
+    expect(summary.readyDossiersCount).toBe(9);
+    expect(summary.totalPagesEstimate).toBeGreaterThanOrEqual(9);
     expect(summary.bundleRefCode).toBe("VLC-BUNDLE-20261115");
     expect(summary.generatedDate).toBe("2026-11-15");
   });

@@ -186,6 +186,10 @@ _Avoid_: Pocket paper, printed sheet
 The step-by-step appointment scheduling guide and official dossier generator for *Empadronamiento* (Ajuntament de València) and *NIE Verde / EX-18* (Policía Nacional), ensuring strict prerequisite verification (valid lease, landlord IBI, Polish passport, proof of funds) and generating high-fidelity A4 printable submission packets.
 _Avoid_: Appointment bot, booking tool
 
+**Tasa 790 Código 012 Fee Tracker**:
+The administrative payment checklist and receipt manager calculating statutory fees (€12.00 per applicant under *RD 240/2007*) for EU Citizen Registration (NIE Verde), coordinating 3-copy PDF generation, Spanish bank mechanical NRC stamping, and submission verification.
+_Avoid_: Police fee, tax form
+
 **RIVIA Pet Registration & Municipal Dog Census Engine**:
 The statutory companion animal onboarding system managing regional registration with the *Consell Valencià de Col·legis Veterinaris* (RIVIA) within 30 days of arrival (*Ley 2/2023*), municipal dog census declaration (*Cens d'Animals de Companyia*), civil liability insurance validation, and printable A4 Spanish Veterinary Transfer Requests.
 _Avoid_: Dog signup, vet registration form
@@ -197,6 +201,21 @@ _Avoid_: Car import tool, car re-register
 **SEPA Utility Direct Debit Migration Utility**:
 The recurring bill migration coordinator transferring Spanish utilities (Iberdrola/Endesa electric, Aguas de Valencia, telecom fiber, and community fees) to the new Spanish bank account, generating official Spanish SEPA Direct Debit Mandates (*Orden de Domiciliación de Adeudo Directo SEPA*).
 _Avoid_: Direct debit helper, utility switcher
+
+### Security, Perimeter & Auth Hardening
+
+**Partner PIN Rate Limiter**:
+The IP-scoped brute-force protection and sliding-window cooldown mechanism guarding 4-digit PIN authentication (`APP_PIN_PATRYK`, `APP_PIN_MARLENA`) with constant-time verification (`crypto.timingSafeEqual`) and lockout backoff.
+_Avoid_: Captcha wall, generic rate limiter
+
+**HTTP Security Perimeter**:
+The enterprise HTTP response header suite (`Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and CSP) configured in `next.config.ts` and Next.js edge middleware.
+_Avoid_: Header config, web firewall
+
+**Supply-Chain Security Audit**:
+The automated dependency and CVE vulnerability scanner running `pnpm audit` checks across transitive build packages and enforcing lockfile integrity.
+_Avoid_: Package checker, npm scan
+
 
 
 

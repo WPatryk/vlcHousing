@@ -10,6 +10,7 @@ import {
 import { BureaucracyStreamCard } from "@/components/landing/BureaucracyStreamCard";
 import { SpanishTaxSimulatorCard } from "@/components/landing/SpanishTaxSimulatorCard";
 import { DgtMatriculationModal } from "@/components/transit/DgtMatriculationModal";
+import { CitaPreviaModal } from "@/components/landing/CitaPreviaModal";
 import {
   Landmark,
   ShieldCheck,
@@ -31,10 +32,24 @@ interface ValenciaLandingWorkspaceProps {
 export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWorkspaceProps) {
   const [streams, setStreams] = useState<BureaucracyStream[]>(getDefaultLandingStreams());
   const [isDgtModalOpen, setIsDgtModalOpen] = useState(false);
+  const [isCitaPreviaModalOpen, setIsCitaPreviaModalOpen] = useState(false);
+  const [citaPreviaTab, setCitaPreviaTab] = useState<"padron" | "nie-verde" | "tasa790">("padron");
   const readiness = calculateLandingReadiness(streams, "2026-11-19");
+
+  const padronStream = streams.find((s) => s.id === "stream-padron");
+  const isPadronDone = padronStream?.status === "completed";
 
   const handleStatusChange = (id: string, status: BureaucracyStream["status"]) => {
     setStreams((prev) => updateStreamStatus(prev, id, status));
+  };
+
+  const handleOpenDossier = (streamId: string) => {
+    if (streamId === "stream-nie-verde") {
+      setCitaPreviaTab("nie-verde");
+    } else {
+      setCitaPreviaTab("padron");
+    }
+    setIsCitaPreviaModalOpen(true);
   };
 
   const filteredStreams = streams.filter((s) => {
@@ -63,7 +78,7 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
           <div className="bg-stone-50 border border-stone-200 rounded-2xl px-4 py-2 text-right shadow-2xs">
             <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono">Settlement Readiness</div>
             <div className="text-base font-serif font-bold text-terracotta-700 font-mono">
@@ -72,8 +87,18 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
           </div>
 
           <button
+            onClick={() => {
+              setCitaPreviaTab("padron");
+              setIsCitaPreviaModalOpen(true);
+            }}
+            className="bg-terracotta-700 hover:bg-terracotta-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
+          >
+            <Building className="w-3.5 h-3.5 text-amber-300" /> Cita Previa & Dossiers
+          </button>
+
+          <button
             onClick={() => setIsDgtModalOpen(true)}
-            className="bg-stone-900 hover:bg-black text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+            className="bg-stone-900 hover:bg-black text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
           >
             <Car className="w-3.5 h-3.5 text-amber-400" /> DGT Modelo 06 Dossier
           </button>
@@ -98,12 +123,22 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
             key={stream.id}
             stream={stream}
             onStatusChange={handleStatusChange}
+            onOpenDossier={handleOpenDossier}
+            isPadronCompleted={isPadronDone}
           />
         ))}
       </div>
 
       {/* Spanish Autónomo vs Polish B2B Tax Residency Simulator */}
       <SpanishTaxSimulatorCard initialGrossMonthly={3500} />
+
+      {/* Cita Previa & Padrón / EX-18 Modal */}
+      <CitaPreviaModal
+        isOpen={isCitaPreviaModalOpen}
+        onClose={() => setIsCitaPreviaModalOpen(false)}
+        initialTab={citaPreviaTab}
+        padronStatus={isPadronDone ? "completed" : "pending"}
+      />
 
       {/* DGT Matriculation Modal */}
       <DgtMatriculationModal
