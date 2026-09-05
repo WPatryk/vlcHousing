@@ -241,4 +241,44 @@ export async function createAllTables(c = client) {
       created_at TEXT DEFAULT CURRENT_TIMESTAMP
     );
   `);
+
+  await c.execute(`
+    CREATE TABLE IF NOT EXISTS transit_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      leg_number INTEGER NOT NULL DEFAULT 1,
+      driver TEXT NOT NULL DEFAULT 'Patryk',
+      departure_time TEXT NOT NULL,
+      arrival_time TEXT,
+      start_location TEXT NOT NULL,
+      end_location TEXT NOT NULL,
+      start_km REAL NOT NULL DEFAULT 0.0,
+      end_km REAL NOT NULL DEFAULT 0.0,
+      rest_stop_duration_minutes INTEGER DEFAULT 0,
+      notes TEXT,
+      gps_latitude REAL,
+      gps_longitude REAL,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
+  await c.execute(`
+    CREATE TABLE IF NOT EXISTS transit_receipts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      category TEXT NOT NULL DEFAULT 'fuel',
+      timestamp TEXT NOT NULL,
+      location_or_highway TEXT NOT NULL,
+      country TEXT NOT NULL DEFAULT 'FR',
+      amount_eur REAL NOT NULL,
+      currency_original TEXT DEFAULT 'EUR',
+      amount_original REAL,
+      liters REAL,
+      price_per_liter_eur REAL,
+      odometer_km REAL,
+      receipt_ref TEXT,
+      is_electronic_badge INTEGER DEFAULT 0,
+      payer TEXT DEFAULT 'Both',
+      notes TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
 }

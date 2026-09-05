@@ -8,7 +8,14 @@ import {
   relocationExpenses,
   neighborhoods,
   warsawApartmentItems,
+  transitLogs,
+  transitReceipts,
 } from "./schema";
+import {
+  getDefaultFuelEntries,
+  getDefaultTollWaypoints,
+  getDefaultStints,
+} from "@/lib/calculators/transit_expense_log";
 
 export async function seedDatabase() {
   console.log("Ensuring database schema tables exist...");
@@ -16,6 +23,7 @@ export async function seedDatabase() {
 
   console.log("Checking if data already exists...");
   await seedWarsawInventoryIfEmpty();
+  await seedTransitDataIfEmpty();
 
   const existingMilestones = await db.select().from(milestones);
   if (existingMilestones.length > 0) {
@@ -877,6 +885,70 @@ export async function seedWarsawInventoryIfEmpty() {
       notes: "Freshly oiled teak, waterproof winter cover included",
     },
   ]);
+}
+
+export async function seedTransitDataIfEmpty() {
+  const existingLogs = await db.select().from(transitLogs);
+  if (existingLogs.length === 0) {
+    console.log("Seeding canonical Route A stint logs...");
+    const stints = getDefaultStints();
+    await db.insert(transitLogs).values(
+      stints.map((s) => ({
+        legNumber: s.legNumber,
+        driver: s.driver,
+        departureTime: s.departureTime,
+        arrivalTime: s.arrivalTime || null,
+        startLocation: s.startLocation,
+        endLocation: s.endLocation,
+        startKm: s.startKm,
+        endKm: s.endKm,
+        restStopDurationMinutes: s.restStopDurationMinutes || 0,
+        notes: s.notes || null,
+      }))
+    );
+  }
+
+  const existingReceipts = await db.select().from(transitReceipts);
+  if (existingReceipts.length === 0) {
+    console.log("Seeding canonical Route A fuel and toll receipts...");
+    const fuels = getDefaultFuelEntries();
+    const tolls = getDefaultTollWaypoints();
+
+    await db.insert(transitReceipts).values([
+      ...fuels.map((f) => ({
+        category: "fuel",
+        timestamp: f.timestamp,
+        locationOrHighway: f.location,
+        country: f.country,
+        amountEur: f.totalCostEur,
+        currencyOriginal: "EUR",
+        amountOriginal: f.totalCostEur,
+        liters: f.liters,
+        pricePerLiterEur: f.pricePerLiterEur,
+        odometerKm: f.odometerKm || 0,
+        receiptRef: f.receiptRef || null,
+        isElectronicBadge: false,
+        payer: f.payer || "Both",
+        notes: `Fuel Fill-up: ${f.liters}L @ €${f.pricePerLiterEur}/L`,
+      })),
+      ...tolls.map((t) => ({
+        category: "toll",
+        timestamp: t.timestamp,
+        locationOrHighway: t.highwayName,
+        country: t.country,
+        amountEur: t.amountEur,
+        currencyOriginal: t.currencyOriginal || "EUR",
+        amountOriginal: t.amountOriginal || t.amountEur,
+        liters: null,
+        pricePerLiterEur: null,
+        odometerKm: null,
+        receiptRef: t.receiptRef || null,
+        isElectronicBadge: t.isElectronicBadge || false,
+        payer: t.payer || "Both",
+        notes: t.isElectronicBadge ? "Télépéage Liber-t / Fulli transponder" : "Manual toll barrier",
+      })),
+    ]);
+  }
 }
 
 if (require.main === module || process.argv[1]?.includes("seed.ts")) {

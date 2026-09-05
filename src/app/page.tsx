@@ -7,6 +7,8 @@ import {
   relocationExpenses,
   neighborhoods,
   warsawApartmentItems,
+  transitLogs,
+  transitReceipts,
 } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { asc, desc } from "drizzle-orm";
@@ -24,6 +26,8 @@ export default async function HomePage() {
     allExpenses,
     allNeighborhoods,
     allWarsawItems,
+    allTransitLogs,
+    allTransitReceipts,
   ] = await Promise.all([
     db.select().from(properties).orderBy(desc(properties.createdAt)),
     db.select().from(cargoBoxes).orderBy(asc(cargoBoxes.id)),
@@ -32,6 +36,8 @@ export default async function HomePage() {
     db.select().from(relocationExpenses).orderBy(asc(relocationExpenses.id)),
     db.select().from(neighborhoods).orderBy(asc(neighborhoods.name)),
     db.select().from(warsawApartmentItems).orderBy(asc(warsawApartmentItems.room), asc(warsawApartmentItems.id)),
+    db.select().from(transitLogs).orderBy(asc(transitLogs.legNumber), asc(transitLogs.id)),
+    db.select().from(transitReceipts).orderBy(desc(transitReceipts.timestamp)),
   ]);
 
   return (
@@ -43,6 +49,8 @@ export default async function HomePage() {
       expenses={allExpenses}
       neighborhoods={allNeighborhoods}
       warsawItems={allWarsawItems}
+      transitLogs={allTransitLogs}
+      transitReceipts={allTransitReceipts}
     />
   );
 }

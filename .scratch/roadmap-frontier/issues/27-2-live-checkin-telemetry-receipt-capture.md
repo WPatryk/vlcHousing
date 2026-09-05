@@ -7,11 +7,11 @@ A real-time road trip waypoint check-in logger allowing driver/navigator to log 
 Ticket 27.1: Service Worker & Pyrenees Offline PWA Cache
 
 **Status:**
-ready-for-agent
+done
 
-- [ ] Driver stint logger with 1-click arrival timestamping and odometer logging.
-- [ ] Toll and fuel receipt expense logger updating `relocationExpenses` under `fuel_tolls`.
-- [ ] Stint pace calculation (km/h) and live ETA recalculation across remaining legs.
-- [ ] Visual indicator of runway budget variance (under/over budget in EUR and PLN).
-- [ ] Schema tables `transitLogs` and `transitReceipts` in SQLite/LibSQL with offline queuing.
-- [ ] Full unit test coverage for telemetry calculations.
+- [x] Driver stint logger with 1-click arrival timestamping and odometer logging.
+- [x] Toll and fuel receipt expense logger updating `relocationExpenses` under `fuel_tolls`.
+- [x] Stint pace calculation (km/h) and live ETA recalculation across remaining legs.
+- [x] Visual indicator of runway budget variance (under/over budget in EUR and PLN).
+- [x] Schema tables `transitLogs` and `transitReceipts` in SQLite/LibSQL with offline queuing.
+- [x] Full unit test coverage for telemetry calculations.

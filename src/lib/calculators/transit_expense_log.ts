@@ -13,6 +13,7 @@ export interface FuelExpenseEntry {
   totalCostEur: number;
   odometerKm?: number;
   receiptRef?: string;
+  payer?: "Patryk" | "Marlena" | "Both";
 }
 
 export interface TollExpenseEntry {
@@ -25,6 +26,7 @@ export interface TollExpenseEntry {
   amountOriginal?: number;
   receiptRef?: string;
   isElectronicBadge?: boolean;
+  payer?: "Patryk" | "Marlena" | "Both";
 }
 
 export interface StintLogEntry {
@@ -39,6 +41,8 @@ export interface StintLogEntry {
   endKm: number;
   restStopDurationMinutes?: number;
   notes?: string;
+  gpsLatitude?: number;
+  gpsLongitude?: number;
 }
 
 export interface TransitExpenseVarianceReport {
@@ -48,11 +52,15 @@ export interface TransitExpenseVarianceReport {
   totalTollsSpentEur: number;
   otherExpensesEur: number;
   totalActualSpentEur: number;
+  totalActualSpentPln: number;
   budgetBaselineEur: number;
+  budgetBaselinePln: number;
   varianceEur: number;
+  variancePln: number;
   variancePercentage: number;
   isOverBudget: boolean;
   remainingBudgetEur: number;
+  remainingBudgetPln: number;
   tollBreakdownByCountry: Record<"PL" | "DE" | "FR" | "ES", number>;
 }
 
@@ -68,9 +76,29 @@ export interface StintTelemetryResult {
   estimatedArrivalEtaIso?: string;
 }
 
+export interface StintPaceResult {
+  durationMinutes: number;
+  speedKmh: number;
+}
+
+export interface RestComplianceResult {
+  isCompliant: boolean;
+  warning?: string;
+}
+
+export interface ExpenseSyncSummary {
+  totalFuelEur: number;
+  totalTollsEur: number;
+  totalFuelAndTollsEur: number;
+  totalFuelAndTollsPln: number;
+}
+
 export const ROUTE_A_DEFAULT_RUNWAY_BUDGET_EUR = 662.33;
 export const ROUTE_A_DEFAULT_TOTAL_KM = 2650;
 export const DEFAULT_HIGHWAY_PACE_KMH = 100;
+export const DEFAULT_FX_PLN_EUR = 4.30;
+export const MAX_SAFE_STINT_MINUTES = 210; // 3.5 hours
+export const MAX_SAFE_STINT_KM = 350; // 350 km
 
 function round2(val: number): number {
   return Math.round(val * 100) / 100;
@@ -95,14 +123,22 @@ function computeTollBreakdown(tollLogs: TollExpenseEntry[]): Record<"PL" | "DE" 
 
 /**
  * Calculates live financial variance comparing logged road trip expenses against the estimated runway.
+ * Supports dual-currency outputs (EUR and PLN).
  */
 export function calculateTransitExpenseVariance(params: {
   fuelLogs: FuelExpenseEntry[];
   tollLogs: TollExpenseEntry[];
   otherExpensesEur?: number;
   targetBudgetEur?: number;
+  fxPlnEur?: number;
 }): TransitExpenseVarianceReport {
-  const { fuelLogs, tollLogs, otherExpensesEur = 0, targetBudgetEur = ROUTE_A_DEFAULT_RUNWAY_BUDGET_EUR } = params;
+  const {
+    fuelLogs,
+    tollLogs,
+    otherExpensesEur = 0,
+    targetBudgetEur = ROUTE_A_DEFAULT_RUNWAY_BUDGET_EUR,
+    fxPlnEur = DEFAULT_FX_PLN_EUR,
+  } = params;
 
   const totalFuelSpentEur = round2(fuelLogs.reduce((sum, f) => sum + f.totalCostEur, 0));
   const totalFuelLiters = round2(fuelLogs.reduce((sum, f) => sum + f.liters, 0));
@@ -110,11 +146,16 @@ export function calculateTransitExpenseVariance(params: {
 
   const totalTollsSpentEur = round2(tollLogs.reduce((sum, t) => sum + t.amountEur, 0));
   const totalActualSpentEur = round2(totalFuelSpentEur + totalTollsSpentEur + otherExpensesEur);
+  const totalActualSpentPln = round2(totalActualSpentEur * fxPlnEur);
 
+  const budgetBaselinePln = round2(targetBudgetEur * fxPlnEur);
   const varianceEur = round2(totalActualSpentEur - targetBudgetEur);
+  const variancePln = round2(varianceEur * fxPlnEur);
   const variancePercentage = targetBudgetEur > 0 ? round2((varianceEur / targetBudgetEur) * 100) : 0;
   const isOverBudget = varianceEur > 0;
+
   const remainingBudgetEur = Math.max(0, round2(targetBudgetEur - totalActualSpentEur));
+  const remainingBudgetPln = round2(remainingBudgetEur * fxPlnEur);
 
   const tollBreakdownByCountry = computeTollBreakdown(tollLogs);
 
@@ -125,11 +166,15 @@ export function calculateTransitExpenseVariance(params: {
     totalTollsSpentEur,
     otherExpensesEur: round2(otherExpensesEur),
     totalActualSpentEur,
+    totalActualSpentPln,
     budgetBaselineEur: targetBudgetEur,
+    budgetBaselinePln,
     varianceEur,
+    variancePln,
     variancePercentage,
     isOverBudget,
     remainingBudgetEur,
+    remainingBudgetPln,
     tollBreakdownByCountry,
   };
 }
@@ -140,6 +185,35 @@ function calculateDurationMinutes(departureTime: string, arrivalTime?: string): 
   const arr = new Date(arrivalTime).getTime();
   if (isNaN(dep) || isNaN(arr) || arr <= dep) return 0;
   return Math.round((arr - dep) / 60000);
+}
+
+/**
+ * Calculates speed (km/h) and duration for a specific single stint.
+ */
+export function calculateStintPace(departureTime: string, arrivalTime: string, distanceKm: number): StintPaceResult {
+  const durationMinutes = calculateDurationMinutes(departureTime, arrivalTime);
+  const hours = durationMinutes / 60;
+  const speedKmh = hours > 0 && distanceKm > 0 ? round2(distanceKm / hours) : 0;
+  return { durationMinutes, speedKmh };
+}
+
+/**
+ * Validates whether a driving stint complies with recommended 3.5h / 350 km safety limits.
+ */
+export function checkRestCompliance(durationMinutes: number, distanceKm: number): RestComplianceResult {
+  if (durationMinutes > MAX_SAFE_STINT_MINUTES) {
+    return {
+      isCompliant: false,
+      warning: `Exceeds 3.5h recommended interval (${Math.floor(durationMinutes / 60)}h ${durationMinutes % 60}m). Plan pet rest stop immediately.`,
+    };
+  }
+  if (distanceKm > MAX_SAFE_STINT_KM) {
+    return {
+      isCompliant: false,
+      warning: `Exceeds 350km recommended distance (${distanceKm} km). Plan pet rest stop immediately.`,
+    };
+  }
+  return { isCompliant: true };
 }
 
 /**
@@ -202,6 +276,27 @@ export function calculateStintTelemetry(params: {
 }
 
 /**
+ * Summarizes fuel and toll expenses for syncing to relocation_expenses.
+ */
+export function calculateExpenseSyncSummary(
+  fuelLogs: FuelExpenseEntry[],
+  tollLogs: TollExpenseEntry[],
+  fxPlnEur = DEFAULT_FX_PLN_EUR
+): ExpenseSyncSummary {
+  const totalFuelEur = round2(fuelLogs.reduce((sum, f) => sum + f.totalCostEur, 0));
+  const totalTollsEur = round2(tollLogs.reduce((sum, t) => sum + t.amountEur, 0));
+  const totalFuelAndTollsEur = round2(totalFuelEur + totalTollsEur);
+  const totalFuelAndTollsPln = round2(totalFuelAndTollsEur * fxPlnEur);
+
+  return {
+    totalFuelEur,
+    totalTollsEur,
+    totalFuelAndTollsEur,
+    totalFuelAndTollsPln,
+  };
+}
+
+/**
  * Returns canonical initial seed fuel entries for Route A.
  */
 export function getDefaultFuelEntries(): FuelExpenseEntry[] {
@@ -216,6 +311,7 @@ export function getDefaultFuelEntries(): FuelExpenseEntry[] {
       totalCostEur: 74.69,
       odometerKm: 240,
       receiptRef: "ORL-WAW-01",
+      payer: "Patryk",
     },
     {
       id: "fuel-de-1",
@@ -227,6 +323,7 @@ export function getDefaultFuelEntries(): FuelExpenseEntry[] {
       totalCostEur: 79.20,
       odometerKm: 780,
       receiptRef: "ARAL-SCW-02",
+      payer: "Patryk",
     },
     {
       id: "fuel-fr-1",
@@ -238,6 +335,7 @@ export function getDefaultFuelEntries(): FuelExpenseEntry[] {
       totalCostEur: 95.68,
       odometerKm: 1320,
       receiptRef: "TOT-BES-03",
+      payer: "Both",
     },
     {
       id: "fuel-es-1",
@@ -249,6 +347,7 @@ export function getDefaultFuelEntries(): FuelExpenseEntry[] {
       totalCostEur: 79.00,
       odometerKm: 1980,
       receiptRef: "REP-JON-04",
+      payer: "Patryk",
     },
   ];
 }
@@ -268,6 +367,7 @@ export function getDefaultTollWaypoints(): TollExpenseEntry[] {
       amountOriginal: 88.0,
       receiptRef: "AW-A2-TOLL-01",
       isElectronicBadge: false,
+      payer: "Patryk",
     },
     {
       id: "toll-fr-a36",
@@ -277,6 +377,7 @@ export function getDefaultTollWaypoints(): TollExpenseEntry[] {
       amountEur: 24.80,
       receiptRef: "APRR-A36-02",
       isElectronicBadge: true,
+      payer: "Both",
     },
     {
       id: "toll-fr-a7a9",
@@ -286,6 +387,7 @@ export function getDefaultTollWaypoints(): TollExpenseEntry[] {
       amountEur: 32.40,
       receiptRef: "VINCI-A9-03",
       isElectronicBadge: true,
+      payer: "Both",
     },
     {
       id: "toll-es-ap7",
@@ -295,6 +397,7 @@ export function getDefaultTollWaypoints(): TollExpenseEntry[] {
       amountEur: 0.0,
       receiptRef: "DGT-AP7-FREE",
       isElectronicBadge: false,
+      payer: "Both",
     },
   ];
 }
@@ -332,3 +435,4 @@ export function getDefaultStints(): StintLogEntry[] {
     },
   ];
 }
+

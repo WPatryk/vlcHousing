@@ -189,6 +189,42 @@ export const warsawApartmentItems = sqliteTable("warsaw_apartment_items", {
   createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
 });
 
+export const transitLogs = sqliteTable("transit_logs", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  legNumber: integer("leg_number").notNull().default(1),
+  driver: text("driver").notNull().default("Patryk"), // 'Patryk' | 'Marlena' | 'Both'
+  departureTime: text("departure_time").notNull(),
+  arrivalTime: text("arrival_time"),
+  startLocation: text("start_location").notNull(),
+  endLocation: text("end_location").notNull(),
+  startKm: real("start_km").notNull().default(0.0),
+  endKm: real("end_km").notNull().default(0.0),
+  restStopDurationMinutes: integer("rest_stop_duration_minutes").default(0),
+  notes: text("notes"),
+  gpsLatitude: real("gps_latitude"),
+  gpsLongitude: real("gps_longitude"),
+  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const transitReceipts = sqliteTable("transit_receipts", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  category: text("category").notNull().default("fuel"), // 'fuel' | 'toll' | 'other'
+  timestamp: text("timestamp").notNull(),
+  locationOrHighway: text("location_or_highway").notNull(),
+  country: text("country").notNull().default("FR"), // 'PL' | 'DE' | 'FR' | 'ES'
+  amountEur: real("amount_eur").notNull(),
+  currencyOriginal: text("currency_original").default("EUR"),
+  amountOriginal: real("amount_original"),
+  liters: real("liters"),
+  pricePerLiterEur: real("price_per_liter_eur"),
+  odometerKm: real("odometer_km"),
+  receiptRef: text("receipt_ref"),
+  isElectronicBadge: integer("is_electronic_badge", { mode: "boolean" }).default(false),
+  payer: text("payer").default("Both"), // 'Patryk' | 'Marlena' | 'Both'
+  notes: text("notes"),
+  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
+});
+
 export type Property = typeof properties.$inferSelect;
 export type NewProperty = typeof properties.$inferInsert;
 export type CargoBox = typeof cargoBoxes.$inferSelect;
@@ -204,3 +240,8 @@ export type NewRelocationExpense = typeof relocationExpenses.$inferInsert;
 export type Neighborhood = typeof neighborhoods.$inferSelect;
 export type WarsawApartmentItem = typeof warsawApartmentItems.$inferSelect;
 export type NewWarsawApartmentItem = typeof warsawApartmentItems.$inferInsert;
+export type TransitLog = typeof transitLogs.$inferSelect;
+export type NewTransitLog = typeof transitLogs.$inferInsert;
+export type TransitReceipt = typeof transitReceipts.$inferSelect;
+export type NewTransitReceipt = typeof transitReceipts.$inferInsert;
+

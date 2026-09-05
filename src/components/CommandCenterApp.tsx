@@ -9,6 +9,8 @@ import {
   RelocationExpense,
   Neighborhood,
   WarsawApartmentItem,
+  TransitLog,
+  TransitReceipt,
 } from "@/db/schema";
 import { HeaderHUD } from "./layout/HeaderHUD";
 import { MobileNav } from "./layout/MobileNav";
@@ -46,6 +48,8 @@ interface CommandCenterAppProps {
   expenses: RelocationExpense[];
   neighborhoods: Neighborhood[];
   warsawItems?: WarsawApartmentItem[];
+  transitLogs?: TransitLog[];
+  transitReceipts?: TransitReceipt[];
 }
 
 export function CommandCenterApp({
@@ -56,6 +60,8 @@ export function CommandCenterApp({
   expenses = [],
   neighborhoods = [],
   warsawItems = [],
+  transitLogs = [],
+  transitReceipts = [],
 }: CommandCenterAppProps) {
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<string>("mission-control");
@@ -291,6 +297,8 @@ export function CommandCenterApp({
           {activeTab === "road-trip" && (
             <RoadTripWorkspace
               selectedPartner={selectedPartner}
+              transitLogs={transitLogs}
+              transitReceipts={transitReceipts}
             />
           )}
 

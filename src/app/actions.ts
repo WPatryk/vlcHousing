@@ -11,6 +11,8 @@ import {
   petTransitSteps,
   relocationExpenses,
   warsawApartmentItems,
+  transitLogs,
+  transitReceipts,
 } from "@/db/schema";
 import { eq, inArray } from "drizzle-orm";
 import { PHASE_NAMES } from "@/lib/milestones/milestone_filters";
@@ -644,6 +646,192 @@ export async function deleteWarsawInventoryItemsBulkAction(ids: number[]) {
     .delete(warsawApartmentItems)
     .where(inArray(warsawApartmentItems.id, ids));
 
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function addTransitLogAction(formData: {
+  legNumber: number;
+  driver?: string;
+  departureTime: string;
+  arrivalTime?: string;
+  startLocation: string;
+  endLocation: string;
+  startKm: number;
+  endKm: number;
+  restStopDurationMinutes?: number;
+  notes?: string;
+  gpsLatitude?: number;
+  gpsLongitude?: number;
+}) {
+  await db.insert(transitLogs).values({
+    legNumber: formData.legNumber || 1,
+    driver: formData.driver || "Patryk",
+    departureTime: formData.departureTime,
+    arrivalTime: formData.arrivalTime || null,
+    startLocation: formData.startLocation,
+    endLocation: formData.endLocation,
+    startKm: formData.startKm || 0,
+    endKm: formData.endKm || 0,
+    restStopDurationMinutes: formData.restStopDurationMinutes || 0,
+    notes: formData.notes || null,
+    gpsLatitude: formData.gpsLatitude || null,
+    gpsLongitude: formData.gpsLongitude || null,
+  });
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function updateTransitLogAction(
+  id: number,
+  formData: {
+    legNumber?: number;
+    driver?: string;
+    departureTime?: string;
+    arrivalTime?: string | null;
+    startLocation?: string;
+    endLocation?: string;
+    startKm?: number;
+    endKm?: number;
+    restStopDurationMinutes?: number;
+    notes?: string;
+    gpsLatitude?: number;
+    gpsLongitude?: number;
+  }
+) {
+  await db
+    .update(transitLogs)
+    .set(pruneUndefined(formData))
+    .where(eq(transitLogs.id, id));
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function deleteTransitLogAction(id: number) {
+  await db
+    .delete(transitLogs)
+    .where(eq(transitLogs.id, id));
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function addTransitReceiptAction(formData: {
+  category: string;
+  timestamp: string;
+  locationOrHighway: string;
+  country: string;
+  amountEur: number;
+  currencyOriginal?: string;
+  amountOriginal?: number;
+  liters?: number;
+  pricePerLiterEur?: number;
+  odometerKm?: number;
+  receiptRef?: string;
+  isElectronicBadge?: boolean;
+  payer?: string;
+  notes?: string;
+  syncToRelocationExpenses?: boolean;
+}) {
+  await db.insert(transitReceipts).values({
+    category: formData.category || "fuel",
+    timestamp: formData.timestamp,
+    locationOrHighway: formData.locationOrHighway,
+    country: formData.country || "FR",
+    amountEur: formData.amountEur,
+    currencyOriginal: formData.currencyOriginal || "EUR",
+    amountOriginal: formData.amountOriginal ?? formData.amountEur,
+    liters: formData.liters ?? null,
+    pricePerLiterEur: formData.pricePerLiterEur ?? null,
+    odometerKm: formData.odometerKm ?? null,
+    receiptRef: formData.receiptRef || null,
+    isElectronicBadge: formData.isElectronicBadge ?? false,
+    payer: formData.payer || "Both",
+    notes: formData.notes || null,
+  });
+
+  if (formData.syncToRelocationExpenses) {
+    await syncTransitReceiptsToExpensesInternal();
+  }
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function updateTransitReceiptAction(
+  id: number,
+  formData: {
+    category?: string;
+    timestamp?: string;
+    locationOrHighway?: string;
+    country?: string;
+    amountEur?: number;
+    currencyOriginal?: string;
+    amountOriginal?: number;
+    liters?: number;
+    pricePerLiterEur?: number;
+    odometerKm?: number;
+    receiptRef?: string;
+    isElectronicBadge?: boolean;
+    payer?: string;
+    notes?: string;
+    syncToRelocationExpenses?: boolean;
+  }
+) {
+  const syncToExpenses = formData.syncToRelocationExpenses;
+  const { syncToRelocationExpenses: _, ...updateFields } = formData;
+
+  await db
+    .update(transitReceipts)
+    .set(pruneUndefined(updateFields))
+    .where(eq(transitReceipts.id, id));
+
+  if (syncToExpenses) {
+    await syncTransitReceiptsToExpensesInternal();
+  }
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function deleteTransitReceiptAction(id: number, syncToExpenses = false) {
+  await db
+    .delete(transitReceipts)
+    .where(eq(transitReceipts.id, id));
+
+  if (syncToExpenses) {
+    await syncTransitReceiptsToExpensesInternal();
+  }
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+async function syncTransitReceiptsToExpensesInternal() {
+  const allReceipts = await db.select().from(transitReceipts);
+  const totalActualEur = allReceipts.reduce((sum, r) => sum + r.amountEur, 0);
+  const roundedEur = Math.round(totalActualEur * 100) / 100;
+
+  const existingFuelExpense = await db.query.relocationExpenses.findFirst({
+    where: eq(relocationExpenses.category, "fuel_tolls"),
+  });
+
+  if (existingFuelExpense) {
+    await db
+      .update(relocationExpenses)
+      .set({
+        amountEur: roundedEur > 0 ? roundedEur : existingFuelExpense.amountEur,
+        paymentStatus: roundedEur > 0 ? "paid" : existingFuelExpense.paymentStatus,
+        notes: `Route A actual fuel & toll receipts total (${allReceipts.length} logged)`,
+      })
+      .where(eq(relocationExpenses.id, existingFuelExpense.id));
+  }
+}
+
+export async function syncTransitReceiptsToExpensesAction() {
+  await syncTransitReceiptsToExpensesInternal();
   revalidatePath("/");
   return { success: true };
 }

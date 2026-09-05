@@ -24,6 +24,10 @@ import { TransitPocketCardModal } from "@/components/transit/TransitPocketCardMo
 import { RoadTripEmergencyModal } from "@/components/transit/RoadTripEmergencyModal";
 import { DgtMatriculationModal } from "@/components/transit/DgtMatriculationModal";
 import {
+  TransitLog,
+  TransitReceipt,
+} from "@/db/schema";
+import {
   Car,
   Fuel,
   CreditCard,
@@ -41,9 +45,15 @@ import {
 
 interface RoadTripWorkspaceProps {
   selectedPartner: string;
+  transitLogs?: TransitLog[];
+  transitReceipts?: TransitReceipt[];
 }
 
-export function RoadTripWorkspace({ selectedPartner }: RoadTripWorkspaceProps) {
+export function RoadTripWorkspace({
+  selectedPartner,
+  transitLogs = [],
+  transitReceipts = [],
+}: RoadTripWorkspaceProps) {
   // Calculator inputs
   const [consumptionRate, setConsumptionRate] = useState<number>(7.5);
   const [fuelPrice, setFuelPrice] = useState<number>(1.72);
@@ -156,7 +166,11 @@ export function RoadTripWorkspace({ selectedPartner }: RoadTripWorkspaceProps) {
       <TransitPackingCard totalKm={2650} />
 
       {/* Live Route A Telemetry, Fuel Log & Expense Variance Tracker */}
-      <TransitExpenseLogCard selectedPartner={selectedPartner} />
+      <TransitExpenseLogCard
+        selectedPartner={selectedPartner}
+        transitLogs={transitLogs}
+        transitReceipts={transitReceipts}
+      />
 
       {/* Overnight Pet-Friendly Transit Hotel Vault & Check-in Pass */}
       <TransitHotelVaultCard selectedPartner={selectedPartner} />
