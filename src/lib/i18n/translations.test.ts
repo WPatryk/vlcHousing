@@ -28,14 +28,14 @@ describe("i18n Translation Dictionaries", () => {
   });
 
   it("translates core navigation labels distinctly in Polish and English", () => {
-    expect(translations.en.nav.missionControl).toBe("Mission Hub");
-    expect(translations.pl.nav.missionControl).toBe("Centrum Misji");
+    expect(translations.en.nav.missionControl).toBe("Overview");
+    expect(translations.pl.nav.missionControl).toBe("Pulpit Główny");
 
     expect(translations.en.nav.housing).toBe("Housing Hunter");
     expect(translations.pl.nav.housing).toBe("Mieszkania Walencja");
 
     expect(translations.en.nav.cargo).toBe("Cargo Logistics");
-    expect(translations.pl.nav.cargo).toBe("Logistyka & Bagaż");
+    expect(translations.pl.nav.cargo).toBe("Logistyka i Bagaż");
   });
 
   it("translates flight plan phases accurately", () => {

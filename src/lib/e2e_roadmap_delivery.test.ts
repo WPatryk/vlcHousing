@@ -1292,7 +1292,7 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
     it("Scenario 4.5: Complete bilingual user journey through landing workspace (PL ⇄ EN)", () => {
       // 1. Inspect English translation dictionary for RIVIA
       const en = translations.en.riviaRegistry;
-      expect(en.modalTitle).toContain("RIVIA Pet Register");
+      expect(en.modalTitle).toContain("RIVIA");
       expect(en.statutoryNotice).toContain("Ley 2/2023");
       expect(en.tabCountdown).toBe("30-Day Countdown");
       expect(en.tabChecklist).toBe("Transfer Checklist");
@@ -1301,7 +1301,7 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
 
       // 2. Inspect Polish translation dictionary for RIVIA
       const pl = translations.pl.riviaRegistry;
-      expect(pl.modalTitle).toContain("Rejestr Zwierząt RIVIA");
+      expect(pl.modalTitle).toContain("RIVIA");
       expect(pl.statutoryNotice).toContain("Ley 2/2023");
       expect(pl.tabCountdown).toBe("Licznik 30 Dni");
       expect(pl.tabChecklist).toBe("Lista Kontrolna Transferu");

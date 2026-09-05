@@ -285,21 +285,21 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
     const partner = assignedTo || "Both";
     if (partner === "Patryk") {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800 border border-sky-200">
-          👤 Patryk
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-900 border border-sky-300 shadow-2xs">
+          👤 Added by Patryk
         </span>
       );
     }
     if (partner === "Marlena") {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pink-100 text-pink-800 border border-pink-200">
-          👩 Marlena
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-pink-100 text-pink-900 border border-pink-300 shadow-2xs">
+          👩 Added by Marlena
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-200">
-        👥 Both
+      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs">
+        👥 Added by Both
       </span>
     );
   };
@@ -796,7 +796,7 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
                 <th className="py-2.5 px-3">Gross & Effective Rent</th>
                 <th className="py-2.5 px-3">Move-In Deposit Cap</th>
                 <th className="py-2.5 px-3">Solvency (35% DTI)</th>
-                <th className="py-2.5 px-3">Assigned</th>
+                <th className="py-2.5 px-3">Added by</th>
                 <th className="py-2.5 px-3">Status</th>
                 <th className="py-2.5 px-3 text-right">Actions</th>
               </tr>

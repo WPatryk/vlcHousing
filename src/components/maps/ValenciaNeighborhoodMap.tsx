@@ -254,8 +254,6 @@ export function ValenciaNeighborhoodMap({
 
   const [internalSelectedId, setInternalSelectedId] = useState<string>("ruzafa");
   const [showProperties, setShowProperties] = useState<boolean>(true);
-  const [showPolygons, setShowPolygons] = useState<boolean>(true);
-  const [showTuria, setShowTuria] = useState<boolean>(true);
   const [isMapReady, setIsMapReady] = useState<boolean>(false);
 
   const activeSelectedId =
@@ -337,8 +335,8 @@ export function ValenciaNeighborhoodMap({
       if (!group) return;
       group.clearLayers();
 
-      // 1. Turia Park Green Corridor
-      if (showTuria && TURIA_PARK_GEO.length > 0) {
+      // 1. Turia Park Green Corridor (Always visible)
+      if (TURIA_PARK_GEO.length > 0) {
         const turiaLine = L.polyline(TURIA_PARK_GEO, {
           color: "#059669",
           weight: 6,
@@ -355,45 +353,43 @@ export function ValenciaNeighborhoodMap({
         group.addLayer(turiaLine);
       }
 
-      // 2. District Polygons & Centroid Badges
-      if (showPolygons) {
-        VALENCIA_NEIGHBORHOODS.forEach((n) => {
-          const isSelected = activeSelectedId === n.id;
-          const color = n.color || "#c2410c";
+      // 2. District Polygons & Centroid Badges (Always visible)
+      VALENCIA_NEIGHBORHOODS.forEach((n) => {
+        const isSelected = activeSelectedId === n.id;
+        const color = n.color || "#c2410c";
 
-          if (n.geoPolygon && n.geoPolygon.length > 0) {
-            const polygon = L.polygon(n.geoPolygon, {
-              color: color,
-              weight: isSelected ? 3 : 1.5,
-              fillColor: color,
-              fillOpacity: isSelected ? 0.35 : 0.15,
-            });
+        if (n.geoPolygon && n.geoPolygon.length > 0) {
+          const polygon = L.polygon(n.geoPolygon, {
+            color: color,
+            weight: isSelected ? 3 : 1.5,
+            fillColor: color,
+            fillOpacity: isSelected ? 0.35 : 0.15,
+          });
 
-            polygon.on("click", () => handleSelect(n.id));
-            polygon.bindTooltip(
-              `<div class="text-xs font-sans">
-                <div class="font-bold text-stone-900 font-serif">${n.name}</div>
-                <div class="text-emerald-700 font-mono font-bold">€${n.avgRentPerSqm}/m² rent • €${n.avgPricePerSqm}/m² buy</div>
-                <div class="text-[10px] text-stone-500 font-mono">Safety: ${n.safetyRating}/5</div>
-              </div>`,
-              {
-                sticky: true,
-                className: "bg-white text-stone-900 border border-stone-300 px-2.5 py-1.5 rounded-xl shadow-lg",
-              }
-            );
-
-            group.addLayer(polygon);
-
-            if (n.geoCenter) {
-              const count = getPropertyCount(n);
-              const labelIcon = createDistrictCentroidIcon(L, n, isSelected, count);
-              const labelMarker = L.marker(n.geoCenter, { icon: labelIcon });
-              labelMarker.on("click", () => handleSelect(n.id));
-              group.addLayer(labelMarker);
+          polygon.on("click", () => handleSelect(n.id));
+          polygon.bindTooltip(
+            `<div class="text-xs font-sans">
+              <div class="font-bold text-stone-900 font-serif">${n.name}</div>
+              <div class="text-emerald-700 font-mono font-bold">€${n.avgRentPerSqm}/m² rent • €${n.avgPricePerSqm}/m² buy</div>
+              <div class="text-[10px] text-stone-500 font-mono">Safety: ${n.safetyRating}/5</div>
+            </div>`,
+            {
+              sticky: true,
+              className: "bg-white text-stone-900 border border-stone-300 px-2.5 py-1.5 rounded-xl shadow-lg",
             }
+          );
+
+          group.addLayer(polygon);
+
+          if (n.geoCenter) {
+            const count = getPropertyCount(n);
+            const labelIcon = createDistrictCentroidIcon(L, n, isSelected, count);
+            const labelMarker = L.marker(n.geoCenter, { icon: labelIcon });
+            labelMarker.on("click", () => handleSelect(n.id));
+            group.addLayer(labelMarker);
           }
-        });
-      }
+        }
+      });
 
       // 3. Property Pins
       if (showProperties && properties.length > 0) {
@@ -418,7 +414,7 @@ export function ValenciaNeighborhoodMap({
         });
       }
     });
-  }, [activeSelectedId, properties, showProperties, showPolygons, showTuria, isMapReady]);
+  }, [activeSelectedId, properties, showProperties, isMapReady]);
 
   const handleCenterNeighborhood = (n: NeighborhoodPolygon) => {
     handleSelect(n.id);
@@ -496,36 +492,20 @@ export function ValenciaNeighborhoodMap({
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_330px] gap-4 items-start">
         {/* Leaflet Canvas Container */}
         <div className="relative bg-stone-100 border border-stone-300 rounded-2xl overflow-hidden shadow-inner flex flex-col">
-          {/* Floating Layer Toggles */}
-          <div className="absolute top-3 left-3 z-[1000] bg-white/95 backdrop-blur-md border border-stone-200 rounded-xl p-1.5 shadow-md flex items-center gap-2 text-xs">
-            <label className="flex items-center gap-1.5 px-2 py-0.5 text-stone-700 text-xs font-mono font-medium cursor-pointer hover:text-stone-900">
-              <input
-                type="checkbox"
-                checked={showProperties}
-                onChange={(e) => setShowProperties(e.target.checked)}
-                className="accent-terracotta-600 rounded"
-              />
-              {isPl ? "Oferty" : "Properties"} ({properties.length})
-            </label>
-            <label className="flex items-center gap-1.5 px-2 py-0.5 text-stone-700 text-xs font-mono font-medium cursor-pointer hover:text-stone-900">
-              <input
-                type="checkbox"
-                checked={showPolygons}
-                onChange={(e) => setShowPolygons(e.target.checked)}
-                className="accent-terracotta-600 rounded"
-              />
-              {isPl ? "Dzielnice" : "Districts"}
-            </label>
-            <label className="flex items-center gap-1.5 px-2 py-0.5 text-stone-700 text-xs font-mono font-medium cursor-pointer hover:text-stone-900">
-              <input
-                type="checkbox"
-                checked={showTuria}
-                onChange={(e) => setShowTuria(e.target.checked)}
-                className="accent-emerald-600 rounded"
-              />
-              Park Turia
-            </label>
-          </div>
+          {/* Floating Properties Toggle (if properties exist) */}
+          {properties.length > 0 && (
+            <div className="absolute top-3 left-3 z-[1000] bg-white/95 backdrop-blur-md border border-stone-200 rounded-xl p-1.5 shadow-md flex items-center gap-2 text-xs">
+              <label className="flex items-center gap-1.5 px-2 py-0.5 text-stone-700 text-xs font-mono font-medium cursor-pointer hover:text-stone-900">
+                <input
+                  type="checkbox"
+                  checked={showProperties}
+                  onChange={(e) => setShowProperties(e.target.checked)}
+                  className="accent-terracotta-600 rounded"
+                />
+                {isPl ? "Pokaż Oferty" : "Show Properties"} ({properties.length})
+              </label>
+            </div>
+          )}
 
           {/* Leaflet Map DOM Target */}
           <div
