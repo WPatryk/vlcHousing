@@ -190,9 +190,9 @@ _Avoid_: Appointment bot, booking tool
 The administrative payment checklist and receipt manager calculating statutory fees (€12.00 per applicant under *RD 240/2007*) for EU Citizen Registration (NIE Verde), coordinating 3-copy PDF generation, Spanish bank mechanical NRC stamping, and submission verification.
 _Avoid_: Police fee, tax form
 
-**RIVIA Pet Registration & Municipal Dog Census Engine**:
-The statutory companion animal onboarding system managing regional registration with the *Consell Valencià de Col·legis Veterinaris* (RIVIA) within 30 days of arrival (*Ley 2/2023*), municipal dog census declaration (*Cens d'Animals de Companyia*), civil liability insurance validation, and printable A4 Spanish Veterinary Transfer Requests.
-_Avoid_: Dog signup, vet registration form
+**RIVIA Companion Animal Registration Engine**:
+The statutory companion animal onboarding system managing regional registration with the *Consell Valencià de Col·legis Veterinaris* (RIVIA) within 30 days of arrival (*Ley 2/2023*), municipal census declaration (*Cens d'Animals de Companyia*), microchip verification for 2 cats, and printable A4 Spanish Veterinary Transfer Requests.
+_Avoid_: Pet signup, vet registration form
 
 **RIVIA Animal Registration (*Ley 2/2023*)**:
 The statutory companion animal onboarding mandate under Valencian regional animal welfare legislation (*Ley 2/2023, de 13 de marzo, de protección, bienestar y tenencia de animales de compañía de la Comunitat Valenciana*) requiring all companion animals (dogs, cats, ferrets) imported into the Valencian Community to be formally enrolled in the *Registro Informático Valenciano de Identificación Animal* (RIVIA) via a licensed collaborating veterinarian (*veterinario colaborador habilitado*) within 30 calendar days of arrival.
@@ -206,25 +206,21 @@ _Avoid_: Moving deadline, pet timer
 A veterinary surgeon officially collegiate with the *Colegio Oficial de Veterinarios de Valencia* (ICOVV) granted authorized access to the RIVIA portal. Pet owners cannot self-register; the collaborating veterinarian must physically scan and verify the 15-digit ISO 11784/11785 microchip transponder, review the EU Pet Passport rabies vaccination history, process the interstate animal transfer (*cambio de comunidad autónoma*), and submit the electronic application.
 _Avoid_: Local vet, private doctor
 
-**Municipal Dog License (*Censo Canino Municipal / Cens d'Animals de Companyia*)**:
-The mandatory municipal census registration with the *Ajuntament de València* required in tandem with RIVIA registration under municipal animal ordinance (*Ordenanza Municipal sobre Tenencia de Animales de València*). Establishes formal legal residence for the dog within the municipality of Valencia.
-_Avoid_: City tax, dog registration
-
 **RIVIA & Municipal Fee Breakdown**:
-The official statutory administrative fee structure totaling €39.43 per dog: €25.00 vet registration fee payable to the collaborating veterinary clinic for RIVIA electronic processing + €14.43 municipal census fee payable via *Tasa del Censo de Animales de Compañía* to the Ajuntament de València.
-_Avoid_: Vet cost, dog price
-
-**Collar Identification Tag (*Chapa Censal*)**:
-The official stamped metallic municipal identification token issued by the Ajuntament de València displaying the unique census registration number (*número de censo*). Under municipal ordinance, dogs must wear this tag attached to their collar or harness at all times in public spaces across Valencia.
-_Avoid_: Dog badge, name tag
+The official statutory administrative fee structure totaling €39.43 per companion animal: €25.00 vet registration fee payable to the collaborating veterinary clinic for RIVIA electronic processing + €14.43 municipal census fee payable via *Tasa del Censo de Animales de Compañía* to the Ajuntament de València.
+_Avoid_: Vet cost, pet price
 
 **Spanish Veterinary Transfer Request (*Solicitud de Transferencia RIVIA*)**:
 The formal Spanish submission document generated as an A4 printable dossier containing owner NIE/passport data, Polish previous registry details (SAFE-ANIMAL / Weterynaryjny Identyfikator), animal microchip number, rabies validity dates, and dual veterinary certification signatures.
 _Avoid_: Vet paper, transfer letter
 
-**DGT Matriculation Submission Pipeline**:
-The 8-step vehicle import and tax exemption workflow executing *Ley 38/1992 Art. 66.1.d* (100% registration tax exemption saving €2,730), coordinating import ITV inspection, Valencia municipal road tax (IVTM Modelo A601), Agencia Tributaria Modelo 06, and DGT Tasa 1.1 plate assignment.
+**DGT Matriculation Submission Pipeline & ITV Hub**:
+The 8-step vehicle import and tax exemption workflow executing *Ley 38/1992 Art. 66.1.d* (100% registration tax exemption saving €2,730 on Volvo V60), 60-day statutory countdown simulator, Valencia ITV station directory with online booking links, Valencia municipal road tax (IVTM Modelo A601), Agencia Tributaria Modelo 06, and DGT Tasa 1.1 plate assignment.
 _Avoid_: Car import tool, car re-register
+
+**Automated Turso Cloud Backup & Disaster Recovery Scheduler**:
+The automated continuous backup workflow (`.github/workflows/backup-cron.yml`) and diagnostic snapshot validator (`src/lib/diagnostics/backup_scheduler.ts`) executing daily at 03:00 UTC and on-demand, generating schema-validated JSON database backups with 30-day artifact retention and zero-downtime restoration runbook (`docs/deployment-runbook.md`).
+_Avoid_: Manual export, dump script
 
 **SEPA Utility Direct Debit Migration Utility**:
 The recurring bill migration coordinator transferring Spanish utilities (Iberdrola/Endesa electric, Aguas de Valencia, telecom fiber, and community fees) to the new Spanish bank account, generating official Spanish SEPA Direct Debit Mandates (*Orden de Domiciliación de Adeudo Directo SEPA*).

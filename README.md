@@ -46,22 +46,22 @@ A comprehensive, private digital command center for managing the end-to-end relo
    - **Offline RFC 5545 `.ics` Calendar Feed**: Dynamic feed importing milestone events with alarms into Google Calendar, Apple Calendar, or Outlook.
    - **Todoist / Notion CSV Export**: 1-click template export for external task managers.
 
-6. **🐾 Pet Transit Dossier (Poland to Spain)**
-   - EU Pet Passport, ISO 11784/11785 microchip, and 21-day rabies vaccination compliance tracking.
-   - Pre-flight clinical vet check (24–48h pre-departure).
-   - LOT Polish Airlines in-cabin PETC (8 kg) + Renfe AVE *Pet Friendly* train routing (WAW ➔ MAD ➔ VLC).
-   - Valencia municipal pet registration in RIVIA database + compulsory civil liability insurance under *Ley 7/2023 de Bienestar Animal*.
+6. **🐾 Pet Transit Dossier (Poland to Spain — 2 Cats)**
+   - EU Pet Passports, ISO 11784/11785 microchips, and 21-day rabies vaccination compliance tracking.
+   - Pre-travel clinical vet check (24–48h pre-departure).
+   - LOT Polish Airlines in-cabin PETC ($\le 8\text{ kg}$ per carrier) + Renfe AVE *Pet Friendly* train routing (WAW ➔ MAD ➔ VLC).
+   - Valencia companion animal registration in RIVIA database under Valencian *Ley 2/2023*.
 
 7. **🚗 Route A Road Trip Itinerary & Field Execution Hub**
    - 2,650 km Route A waypoint schedule (Warsaw ➔ Nuremberg/Schwabach ➔ Valence ➔ Girona ➔ Valencia) with live waypoint telemetry and fuel/toll variance logger against the €662.33 runway baseline.
-   - **Overnight Pet-Friendly Transit Hotel Vault**: Dog surcharge verification (€12–€15/night), enclosed/CCTV parking validation, 1-click navigation links (Google/Apple/Waze), and contactless check-in QR passes.
+   - **Overnight Pet-Friendly Transit Hotel Vault**: Pet surcharge verification (€12–€15/night), enclosed/CCTV parking validation, 1-click navigation links (Google/Apple/Waze), and contactless check-in QR passes.
    - **European Corridor Breakdown Protocol Engine**: Multilingual breakdown rules (PL, DE, FR, ES), French Orange Call Box procedures, 1-click WhatsApp GPS emergency location beacons, and 24h corridor veterinary clinic locator.
    - **Mobile Offline Transit Pocket Card**: Foldable 4-panel A4 emergency pass with Green Card insurance, microchip IDs, and hotel vouchers with local offline PWA caching.
-   - DGT vehicle matriculation master guide: 100% exemption from the *Impuesto de Matriculación* (IEDMT - Modelo 06) if applied within 60 days of *Empadronamiento*.
+   - **DGT Vehicle Matriculation Hub**: 100% exemption from the *Impuesto de Matriculación* (IEDMT - Ley 38/1992 Art. 66.1.d / Modelo 06) if applied within 60 days of *Empadronamiento*, plus Valencia ITV station directory.
 
 8. **👥 Dual-Partner Collaboration & Session Security**
    - Granular ownership tags on every task, cargo box, document, and viewing: `👤 Patryk`, `👩 Marlena`, `👥 Both`.
-   - **HMAC SHA-256 Signed Session Authentication**: Secure PIN entry (`1234` for Patryk, `5678` for Marlena) with 90-day persistence.
+   - **HMAC SHA-256 Signed Session Authentication**: Secure PIN entry (`0070` for Patryk, `5678` for Marlena) with 90-day persistence.
    - **Universal Polish ⇄ English Localization**: Full bilingual toggle across all UI workspaces.
 
 9. **💶 Relocation Runway & Monthly Living Budget**
@@ -77,10 +77,12 @@ A comprehensive, private digital command center for managing the end-to-end relo
 - **Maps & Cartography**: Leaflet 1.9 + OpenStreetMap clean canvas with georeferenced district boundaries.
 - **Database**: Dual-mode LibSQL database architecture connecting transparently to local SQLite (`data/properties.db`) or remote Turso Cloud (AWS EU-West) with `@libsql/client` + Drizzle ORM.
 - **Domain Calculations & Diagnostics**: Keep financial, tax, legal, telemetry, and offline cache formulas strictly isolated inside `src/lib/`:
+  - `calculators/dgt_matriculation.ts`: DGT Spanish vehicle matriculation engine, Ley 38/1992 Art. 66.1.d 100% tax exemption calculator, 60-day Empadronamiento countdown simulator, IVTM Valencia quarterly pro-rata calculator, and Valencia ITV station directory.
+  - `diagnostics/backup_scheduler.ts`: Automated Turso Cloud backup snapshot validator, table record counters, JSON export integrity verifiers, and disaster recovery runners.
   - `pwa/service_worker_config.ts`: Service Worker & Pyrenees offline PWA cache bucket partitioning (`vlc-static-v1`, `vlc-dossiers-v1`, `vlc-tiles-v1`), Cache-First static asset policies, and Stale-While-Revalidate dossier/map tile caches.
   - `parsers/property_ingestion.ts`: Multi-channel listing extraction engine (Schema.org JSON-LD, OpenGraph microdata, multimodal text regex heuristics, Leaflet centroid resolution, anti-bot challenge detection, LAU deposit normalization).
   - `calculators/transit_expense_log.ts`: Real-time fuel logs, toll ledgers (PL A2, FR A36/A9, ES AP-7), €662.33 runway variance, and driver stint pace/ETA telemetry.
-  - `calculators/transit_hotels.ts`: Overnight pet-friendly hotel vault across the 3 stops (Schwabach, Valence, Girona), dog surcharges, enclosed CCTV parking validation, and check-in QR passes.
+  - `calculators/transit_hotels.ts`: Overnight pet-friendly hotel vault across the 3 stops (Schwabach, Valence, Girona), pet surcharges, enclosed CCTV parking validation, and check-in QR passes.
   - `calculators/road_emergency_protocols.ts`: European corridor breakdown protocols (PL, DE, FR, ES), French Orange Call Box rules, 1-click WhatsApp GPS emergency beacons, and 24h vet clinic locator.
   - `export/transit_pocket_card.ts`: 4-panel foldable pocket-size A4 emergency pass with green card insurance, microchip IDs, toll badges, and offline PWA cache.
   - `calculators/solvency_dossier.ts`: Spanish Seguro de Impago solvency underwriting engine, DTI ratio (<35%), liquid reserves coverage, and A4 dossier package builder.
@@ -119,7 +121,7 @@ pnpm db:seed
 # Start the dev server (serves on http://localhost:3000)
 pnpm dev
 
-# Run Vitest unit test suite (216/216 passing across 35 suites)
+# Run Vitest unit test suite (401/401 passing across 40 suites)
 pnpm test
 
 # Build production bundle
