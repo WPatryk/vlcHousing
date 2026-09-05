@@ -11,6 +11,7 @@ import { BureaucracyStreamCard } from "@/components/landing/BureaucracyStreamCar
 import { SpanishTaxSimulatorCard } from "@/components/landing/SpanishTaxSimulatorCard";
 import { DgtMatriculationModal } from "@/components/transit/DgtMatriculationModal";
 import { CitaPreviaModal } from "@/components/landing/CitaPreviaModal";
+import { RiviaRegistryModal } from "@/components/landing/RiviaRegistryModal";
 import {
   Landmark,
   ShieldCheck,
@@ -22,6 +23,7 @@ import {
   Building,
   UserCheck,
   Car,
+  Dog,
   Printer,
 } from "lucide-react";
 
@@ -33,6 +35,7 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
   const [streams, setStreams] = useState<BureaucracyStream[]>(getDefaultLandingStreams());
   const [isDgtModalOpen, setIsDgtModalOpen] = useState(false);
   const [isCitaPreviaModalOpen, setIsCitaPreviaModalOpen] = useState(false);
+  const [isRiviaModalOpen, setIsRiviaModalOpen] = useState(false);
   const [citaPreviaTab, setCitaPreviaTab] = useState<"padron" | "nie-verde" | "tasa790">("padron");
   const readiness = calculateLandingReadiness(streams, "2026-11-19");
 
@@ -44,12 +47,15 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
   };
 
   const handleOpenDossier = (streamId: string) => {
-    if (streamId === "stream-nie-verde") {
+    if (streamId === "stream-rivia") {
+      setIsRiviaModalOpen(true);
+    } else if (streamId === "stream-nie-verde") {
       setCitaPreviaTab("nie-verde");
+      setIsCitaPreviaModalOpen(true);
     } else {
       setCitaPreviaTab("padron");
+      setIsCitaPreviaModalOpen(true);
     }
-    setIsCitaPreviaModalOpen(true);
   };
 
   const filteredStreams = streams.filter((s) => {
@@ -97,6 +103,13 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
           </button>
 
           <button
+            onClick={() => setIsRiviaModalOpen(true)}
+            className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
+          >
+            <Dog className="w-3.5 h-3.5 text-emerald-300" /> RIVIA Pet Register
+          </button>
+
+          <button
             onClick={() => setIsDgtModalOpen(true)}
             className="bg-stone-900 hover:bg-black text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
           >
@@ -138,6 +151,13 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
         onClose={() => setIsCitaPreviaModalOpen(false)}
         initialTab={citaPreviaTab}
         padronStatus={isPadronDone ? "completed" : "pending"}
+      />
+
+      {/* RIVIA Pet Register Modal */}
+      <RiviaRegistryModal
+        isOpen={isRiviaModalOpen}
+        onClose={() => setIsRiviaModalOpen(false)}
+        partner={selectedPartner === "Patryk" ? "Patryk" : "Marlena"}
       />
 
       {/* DGT Matriculation Modal */}

@@ -1,24 +1,34 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { AUTH_COOKIE_NAME, signCookie, Partner } from "@/lib/auth";
+import { AUTH_COOKIE_NAME, signCookie, verifyPartnerPin, Partner } from "@/lib/auth";
+import { authRateLimiter, getClientIp } from "@/lib/rate_limit";
 
 export type LoginState = {
   error?: string;
+  remainingAttempts?: number;
+  retryAfterSeconds?: number;
 };
-
-function getExpectedPin(partner: Partner): string {
-  if (partner === "Patryk") {
-    return process.env.APP_PIN_PATRYK || "0070";
-  }
-  return process.env.APP_PIN_MARLENA || "5678";
-}
 
 export async function loginAction(
   _prevState: LoginState | undefined,
   formData: FormData
 ): Promise<LoginState> {
+  const headerStore = await headers();
+  const clientIp = getClientIp(headerStore);
+
+  // Check rate limit status
+  const limitStatus = authRateLimiter.checkRateLimit(clientIp);
+  if (!limitStatus.allowed || limitStatus.lockedOut) {
+    const seconds = limitStatus.retryAfterSeconds ?? 60;
+    return {
+      error: `Too many failed attempts. Account locked out. Please try again in ${seconds} seconds.`,
+      remainingAttempts: 0,
+      retryAfterSeconds: seconds,
+    };
+  }
+
   const partner = formData.get("partner") as Partner | null;
   const pin = formData.get("pin") as string | null;
 
@@ -30,10 +40,26 @@ export async function loginAction(
     return { error: "Invalid partner selection." };
   }
 
-  const expectedPin = getExpectedPin(partner);
-  if (pin !== expectedPin) {
-    return { error: "Incorrect PIN code. Please try again." };
+  const isValidPin = await verifyPartnerPin(pin, partner);
+  if (!isValidPin) {
+    const failStatus = authRateLimiter.recordFailedAttempt(clientIp);
+    if (failStatus.lockedOut) {
+      const seconds = failStatus.retryAfterSeconds ?? 60;
+      return {
+        error: `Too many failed attempts. Account locked out for ${seconds} seconds.`,
+        remainingAttempts: 0,
+        retryAfterSeconds: seconds,
+      };
+    }
+    const remaining = failStatus.remainingAttempts;
+    return {
+      error: `Incorrect PIN code. ${remaining} attempt${remaining === 1 ? "" : "s"} remaining before temporary lockout.`,
+      remainingAttempts: remaining,
+    };
   }
+
+  // Reset rate limit counter on successful login
+  authRateLimiter.resetRateLimit(clientIp);
 
   const cookieValue = await signCookie(partner);
   const cookieStore = await cookies();

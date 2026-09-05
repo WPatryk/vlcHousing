@@ -194,6 +194,34 @@ _Avoid_: Police fee, tax form
 The statutory companion animal onboarding system managing regional registration with the *Consell Valencià de Col·legis Veterinaris* (RIVIA) within 30 days of arrival (*Ley 2/2023*), municipal dog census declaration (*Cens d'Animals de Companyia*), civil liability insurance validation, and printable A4 Spanish Veterinary Transfer Requests.
 _Avoid_: Dog signup, vet registration form
 
+**RIVIA Animal Registration (*Ley 2/2023*)**:
+The statutory companion animal onboarding mandate under Valencian regional animal welfare legislation (*Ley 2/2023, de 13 de marzo, de protección, bienestar y tenencia de animales de compañía de la Comunitat Valenciana*) requiring all companion animals (dogs, cats, ferrets) imported into the Valencian Community to be formally enrolled in the *Registro Informático Valenciano de Identificación Animal* (RIVIA) via a licensed collaborating veterinarian (*veterinario colaborador habilitado*) within 30 calendar days of arrival.
+_Avoid_: Vet checkup, pet sign-in, animal list
+
+**30-Day Statutory Arrival Countdown Timer**:
+The statutory compliance countdown calculated from the verified arrival date in the Valencian Community, alerting relocation partners with visual status badges: Green (15–30 days remaining), Amber (1–14 days remaining), or Red (expired/overdue registration incurring risk of administrative sanction under *Ley 2/2023*).
+_Avoid_: Moving deadline, pet timer
+
+**Collaborating Veterinarian (*Veterinario Colaborador Habilitado*)**:
+A veterinary surgeon officially collegiate with the *Colegio Oficial de Veterinarios de Valencia* (ICOVV) granted authorized access to the RIVIA portal. Pet owners cannot self-register; the collaborating veterinarian must physically scan and verify the 15-digit ISO 11784/11785 microchip transponder, review the EU Pet Passport rabies vaccination history, process the interstate animal transfer (*cambio de comunidad autónoma*), and submit the electronic application.
+_Avoid_: Local vet, private doctor
+
+**Municipal Dog License (*Censo Canino Municipal / Cens d'Animals de Companyia*)**:
+The mandatory municipal census registration with the *Ajuntament de València* required in tandem with RIVIA registration under municipal animal ordinance (*Ordenanza Municipal sobre Tenencia de Animales de València*). Establishes formal legal residence for the dog within the municipality of Valencia.
+_Avoid_: City tax, dog registration
+
+**RIVIA & Municipal Fee Breakdown**:
+The official statutory administrative fee structure totaling €39.43 per dog: €25.00 vet registration fee payable to the collaborating veterinary clinic for RIVIA electronic processing + €14.43 municipal census fee payable via *Tasa del Censo de Animales de Compañía* to the Ajuntament de València.
+_Avoid_: Vet cost, dog price
+
+**Collar Identification Tag (*Chapa Censal*)**:
+The official stamped metallic municipal identification token issued by the Ajuntament de València displaying the unique census registration number (*número de censo*). Under municipal ordinance, dogs must wear this tag attached to their collar or harness at all times in public spaces across Valencia.
+_Avoid_: Dog badge, name tag
+
+**Spanish Veterinary Transfer Request (*Solicitud de Transferencia RIVIA*)**:
+The formal Spanish submission document generated as an A4 printable dossier containing owner NIE/passport data, Polish previous registry details (SAFE-ANIMAL / Weterynaryjny Identyfikator), animal microchip number, rabies validity dates, and dual veterinary certification signatures.
+_Avoid_: Vet paper, transfer letter
+
 **DGT Matriculation Submission Pipeline**:
 The 8-step vehicle import and tax exemption workflow executing *Ley 38/1992 Art. 66.1.d* (100% registration tax exemption saving €2,730), coordinating import ITV inspection, Valencia municipal road tax (IVTM Modelo A601), Agencia Tributaria Modelo 06, and DGT Tasa 1.1 plate assignment.
 _Avoid_: Car import tool, car re-register
@@ -204,17 +232,22 @@ _Avoid_: Direct debit helper, utility switcher
 
 ### Security, Perimeter & Auth Hardening
 
-**Partner PIN Rate Limiter**:
-The IP-scoped brute-force protection and sliding-window cooldown mechanism guarding 4-digit PIN authentication (`APP_PIN_PATRYK`, `APP_PIN_MARLENA`) with constant-time verification (`crypto.timingSafeEqual`) and lockout backoff.
-_Avoid_: Captcha wall, generic rate limiter
+**Constant-Time PIN Authentication Gate**:
+The timing-attack-resistant authentication gate in `src/lib/auth.ts` utilizing the Web Crypto API (`crypto.subtle.digest('SHA-256')`) to normalize both user-supplied PIN inputs and stored partner credentials (`APP_PIN_PATRYK`, `APP_PIN_MARLENA`) into fixed 32-byte hash buffers before performing constant-time byte-by-byte comparisons. This prevents timing side-channel attacks and eliminates buffer length mismatch exceptions.
+_Avoid_: String equality, token check
 
-**HTTP Security Perimeter**:
-The enterprise HTTP response header suite (`Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and CSP) configured in `next.config.ts` and Next.js edge middleware.
-_Avoid_: Header config, web firewall
+**Sliding-Window IP Attempt Throttling**:
+The in-memory rate limiter in `src/lib/rate_limit.ts` enforcing a strict ceiling of 5 failed PIN attempts per 60-second sliding window per client IP address. Exceeding this threshold triggers exponential backoff lockout (starting at 60s cooldown) and returns HTTP 429 / lockout warnings with `retryAfterSeconds` telemetry. Includes self-cleaning garbage collection pruning expired IP windows every 5 minutes.
+_Avoid_: Firewall block, sleep delay
 
-**Supply-Chain Security Audit**:
-The automated dependency and CVE vulnerability scanner running `pnpm audit` checks across transitive build packages and enforcing lockfile integrity.
-_Avoid_: Package checker, npm scan
+**Production Content Security Policy (CSP) Perimeter**:
+The enterprise HTTP response header perimeter configured in `next.config.ts` and validated at the edge in `src/middleware.ts`. Enforces `Strict-Transport-Security` (HSTS preload, 2 years), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, restrictive `Permissions-Policy`, and a strict Content Security Policy allowing Next.js App Router scripts/styles, OpenStreetMap (`*.tile.openstreetmap.org`) and CartoDB (`*.basemaps.cartocdn.com`) map tiles, and PWA Service Worker assets with edge `/sw.js` whitelist.
+_Avoid_: Relaxed headers, wildcard CSP
+
+**Automated CI/CD Supply-Chain & Quality Pipeline**:
+The automated continuous integration workflow (`.github/workflows/ci.yml`) executed on pull requests and pushes to `master` under Node.js 20.x and pnpm 9 with deterministic store caching. Enforces four sequential quality gates: non-interactive ESLint (`pnpm lint`), Vitest test suite (`pnpm test`), zero-tolerance dependency vulnerability audit (`pnpm audit --audit-level=high`), and Next.js production build (`pnpm build`).
+_Avoid_: Manual check, local build script
+
 
 
 

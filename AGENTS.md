@@ -7,7 +7,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 - **TypeScript App (Next.js)**:
   - **Dev Server**: `pnpm dev` (serves on `http://localhost:3000`)
   - **Build App**: `pnpm build`
-  - **Run Tests (`vitest`)**: `pnpm test` (238/238 passing across 36 test suites)
+  - **Run Tests (`vitest`)**: `pnpm test` (389/389 passing across 39 test suites)
   - **Seed SQLite DB**: `pnpm db:seed`
 - **Legacy Python Services (Optional)**:
   - **Run app**: `.\venv\Scripts\python.exe app.py` (serves on `http://localhost:5000`)
@@ -17,6 +17,8 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 
 - **Database**: Dual-mode LibSQL database architecture connecting to local SQLite (`data/properties.db`) or remote Turso Cloud (AWS EU-West) via LibSQL + Drizzle ORM (`src/db/schema.ts`, `src/db/index.ts`).
 - **Domain Calculations & Diagnostics**: Keep financial, tax, legal, and telemetry formulas strictly isolated inside `src/lib/`:
+  - `calculators/rivia_registry.ts`: RIVIA companion animal registration engine under Valencian *Ley 2/2023*, 30-day statutory countdown timer, 15-digit ISO microchip validator, fee calculator (€25 vet + €14.43 municipal census), 7-step administrative checklist, and central Valencia veterinary clinic directory.
+  - `rate_limit.ts`: Sliding-window in-memory IP attempt throttling on `/login` and server actions (max 5 failed PIN attempts per 60s window with exponential backoff lockout).
   - `calculators/cita_previa_dossier.ts`: Cita Previa assistant, Empadronamiento (Ajuntament de València) & NIE Verde EX-18 (Policía Nacional) prerequisite gating validator, Tasa 790 Código 012 (€12/applicant) fee & bank payment checklist, and statutory timeline countdown timers.
   - `pwa/service_worker_config.ts`: Service Worker & Pyrenees offline PWA cache bucket partitioning (`vlc-static-v1`, `vlc-dossiers-v1`, `vlc-tiles-v1`), Cache-First static asset policies, and Stale-While-Revalidate dossier/map tile caches.
   - `parsers/property_ingestion.ts`: Multi-channel listing extraction engine (Schema.org JSON-LD, OpenGraph microdata, multimodal text regex heuristics, Leaflet centroid resolution, anti-bot challenge detection, LAU deposit normalization).
@@ -38,7 +40,9 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
   - `diagnostics/health.ts`: Storage engine detection, roundtrip latency calculation, partner session TTL status, and one-click JSON backup snapshot builder.
   - `export/master_dossier.ts`: Central relocation document binder coordinator across all statutory A4 printable dossiers.
   - `export/calendar_feed.ts` & `export/qr.ts`: RFC 5545 feed URL generation (`webcal://`), token verifier, and zero-dependency ISO/IEC 18004 QR code matrix/SVG generator.
-- **Authentication & Partner Ownership**: HMAC SHA-256 signed `vlc_partner_session` cookie for `Patryk` (PIN `0070`) and `Marlena` (PIN `5678`), with ownership tagging across tasks, cargo inventory, and property viewings (`Patryk`, `Marlena`, `Both`).
+- **Authentication & Partner Ownership**: Constant-time PIN verification (`crypto.subtle` SHA-256 length normalization) and sliding-window IP rate limiting with HMAC SHA-256 signed `vlc_partner_session` cookie for `Patryk` (PIN `0070`) and `Marlena` (PIN `5678`), with ownership tagging across tasks, cargo inventory, and property viewings (`Patryk`, `Marlena`, `Both`).
+- **Security Headers & CSP Perimeter**: Enterprise security response headers in `next.config.ts` and `src/middleware.ts` (`Strict-Transport-Security` with HSTS preload, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`), with a strict Content Security Policy allowing Next.js runtime scripts/styles, OpenStreetMap / CartoDB map tiles, and PWA service worker `/sw.js` whitelist.
+- **CI/CD Workflow Conventions**: Automated GitHub Actions pipeline (`.github/workflows/ci.yml`) triggering on pull requests and pushes to `master` under Node.js 20.x and pnpm 9 with store caching. Enforces four sequential verification gates: non-interactive ESLint (`pnpm lint`), Vitest test suite (`pnpm test`), zero-tolerance dependency vulnerability audit (`pnpm audit --audit-level=high`), and production compilation (`pnpm build`).
 - **Universal Localization**: Bilingual Polish ⇄ English dictionary in `src/lib/i18n/translations.ts`.
 - **A4 Print Engine**: Dedicated `@page { size: A4 portrait; margin: 12mm 15mm; }` stylesheet and `@media print` rules for browser PDF export (`window.print()`).
 - **Offline & Live Feeds**: Service Worker offline caching (`/sw.js`), dynamic RFC 5545 `.ics` & `webcal://` calendar generator (with alarms) at `/api/export/calendar`, database backup snapshots at `/api/export/backup`, and Todoist CSV export at `/api/export/todoist`.

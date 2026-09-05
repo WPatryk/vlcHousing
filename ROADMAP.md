@@ -32,7 +32,7 @@ gantt
 
 ---
 
-## 🎯 Completed Deliverables Tracker (Tickets #8 — #28.1)
+## 🎯 Completed Deliverables Tracker (Tickets #8 — #30.1)
 
 | Ticket | Module / Feature Area | Key Deliverables & Achievements | Status | Branch / Commit |
 | :--- | :--- | :--- | :---: | :--- |
@@ -68,18 +68,18 @@ gantt
 | **#27.1** | **Service Worker & Pyrenees Offline PWA Cache** | • Native zero-dependency Service Worker (`public/sw.js`) with Cache-First app shell and static asset caching.<br>• Stale-While-Revalidate caching for all 6 statutory A4 printable dossiers (Pocket Card, Road Emergency, Pet Pass, Solvency, Warsaw Handover, LAU Audit, DGT) and Route A map tiles.<br>• Real-time offline status indicator (`OfflineStatusBar`) with bilingual EN/PL alerts for Pyrenees & border crossing network dead zones.<br>• 100% unit test coverage for PWA cache configuration (`service_worker_config.test.ts`). | **DONE** | [`feat/ticket-27-1-service-worker-offline-pwa-cache`](https://github.com/WPatryk/vlcHousing) |
 | **#27.2** | **Live Check-in Telemetry & Receipt Capture Engine** | • Real-time road trip waypoint check-in logger with 1-click arrival timestamping, odometer tracking, and driver stint pace calculation (km/h).<br>• Fuel fill-up and toll receipt expense logger syncing directly to `relocationExpenses` under `fuel_tolls`.<br>• Dual-currency live budget variance tracking (under/over runway in EUR and PLN at 4.30 PLN/EUR) and rest stop safety compliance monitoring.<br>• Schema tables `transitLogs` and `transitReceipts` in SQLite/LibSQL with Server Actions and 100% test coverage (9 unit tests). | **DONE** | [`feat/ticket-27-2-live-checkin-telemetry-receipt-capture`](https://github.com/WPatryk/vlcHousing) |
 | **#28.1** | **Cita Previa Assistant & Padrón / EX-18 Dossier Generator** | • Step-by-step appointment scheduling guide for Empadronamiento (*Ajuntament de València*) and NIE Verde / EX-18 (*Policía Nacional*).<br>• Prerequisite verification gating (rental contract, landlord IBI, Polish passport, proof of funds &ge; €7,200) with visual blocker banners.<br>• High-fidelity A4 printable submission dossiers for Padrón and EX-18 with dual-partner support (`Patryk` / `Marlena`).<br>• Tasa 790 Código 012 fee tracker (€12/applicant) and bank payment checklist with 100% test coverage (19 unit tests). | **DONE** | [`9c75cff`](https://github.com/WPatryk/vlcHousing/commit/9c75cff) |
+| **#28.2** | **PIN Brute-Force Rate Limiting & Constant-Time Auth Gate** | • In-memory sliding-window IP attempt throttling on `/login` and server actions (`src/lib/rate_limit.ts`, max 5 failed PIN attempts per 60s window with exponential lockout backoff).<br>• Constant-time comparison (`src/lib/auth.ts`) utilizing Web Crypto `crypto.subtle` SHA-256 length normalization to eliminate timing side-channel attacks on 4-digit PIN verification.<br>• Comprehensive security unit test suite in `src/lib/auth.test.ts` (28 unit tests). | **COMPLETED** | [`master`](https://github.com/WPatryk/vlcHousing) |
+| **#28.3** | **Production HTTP Security Headers & CSP Perimeter** | • Enterprise HTTP security headers configured in `next.config.ts` and dynamic edge verification in `src/middleware.ts` (`Strict-Transport-Security` with HSTS preload, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`).<br>• Strict Content Security Policy (CSP) compatible with Next.js App Router, Leaflet/OSM map tile domains (`tile.openstreetmap.org`, `basemaps.cartocdn.com`), and PWA Service Worker assets with edge `/sw.js` whitelist.<br>• 100% test coverage in `src/lib/security_headers.test.ts`. | **COMPLETED** | [`master`](https://github.com/WPatryk/vlcHousing) |
+| **#29.1** | **GitHub Actions CI/CD & Automated Dependency Audit** | • Continuous integration pipeline (`.github/workflows/ci.yml`) executing on pull requests and pushes to `master` under Node.js 20.x with pnpm 9 and dependency cache.<br>• Automated pipeline stages running `pnpm lint`, `pnpm test`, `pnpm audit --audit-level=high`, and `pnpm build`.<br>• Non-interactive ESLint configuration (`.eslintrc.json`) and pnpm dependency overrides (`postcss` >= 8.5.28, `esbuild` >= 0.25.0) achieving 0 audit vulnerabilities. | **COMPLETED** | [`master`](https://github.com/WPatryk/vlcHousing) |
+| **#30.1** | **RIVIA Pet Register & Municipal Dog License Engine** | • Valencian regional companion animal registration engine under *Ley 2/2023* in `src/lib/calculators/rivia_registry.ts` with 30-day statutory countdown timer from arrival date.<br>• 15-digit ISO 11784/11785 microchip validator, statutory fee breakdown (€25 vet fee + €14.43 municipal census = €39.43), 7-step administrative checklist, and central Valencia veterinary clinic directory.<br>• Interactive 4-tab modal (`src/components/landing/RiviaRegistryModal.tsx`), high-fidelity A4 printable Spanish transfer document (`src/components/landing/RiviaTransferRequestPrintView.tsx`) with `@media print` rules and &ge; 44px touch targets, and full bilingual Polish/English localization parity. | **COMPLETED** | [`master`](https://github.com/WPatryk/vlcHousing) |
 
 ---
 
-## 🚀 Upcoming Iterations & Frontier Roadmap (Tickets #28.2 — #31.1)
+## 🚀 Upcoming Iterations & Frontier Roadmap (Tickets #29.2 — #31.1)
 
 | Ticket | Module / Feature Area | Key Deliverables & Architecture | Status | Blocked by |
 | :--- | :--- | :--- | :---: | :--- |
-| **#28.2** | **PIN Brute-Force Protection & Edge Rate Limiter** | • In-memory / sliding-window IP attempt throttling on `/login` and `loginAction` (max 5 failed PIN attempts per minute).<br>• Constant-time comparison (`crypto.timingSafeEqual`) to prevent timing side-channel attacks on 4-digit PIN codes.<br>• Exponential backoff lockout delay and automated security unit test suite in `src/lib/auth.test.ts`. | **PLANNED** | None (Immediate Frontier) |
-| **#28.3** | **Production HTTP Security Headers & CSP Perimeter** | • Standard enterprise HTTP security headers configured in `next.config.ts` and `src/middleware.ts`.<br>• Enforced `Strict-Transport-Security` (HSTS preload), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy`.<br>• Tailored Content Security Policy (CSP) for Next.js App Router, OpenStreetMap / Leaflet tile canvases, and PWA service worker assets. | **PLANNED** | None |
-| **#29.1** | **GitHub Actions CI/CD & Automated Dependency Audit** | • Continuous integration pipeline (`.github/workflows/ci.yml`) triggering on PRs and pushes to `master`.<br>• Automated `pnpm lint`, `pnpm test`, `pnpm audit`, and `pnpm build` across Node.js 20.x environment with store caching.<br>• Patching and automated updates for transitive dev dependencies (PostCSS, esbuild). | **PLANNED** | None |
 | **#29.2** | **Automated Turso Cloud Backup & Disaster Recovery Scheduler** | • Automated scheduled workflow (`.github/workflows/backup-cron.yml`) generating timestamped JSON database backups.<br>• Disaster recovery restore runbook and export schema validation. | **PLANNED** | #29.1 |
-| **#30.1** | **RIVIA Pet Register & Municipal Dog License Engine** | • Valencian regional pet registration workflow (*Consell Valencià de Col·legis Veterinaris*) and municipal dog census declaration (*Ley 2/2023*).<br>• 30-day statutory arrival window countdown timer and central Valencia veterinary clinic directory.<br>• High-fidelity printable A4 Spanish Veterinary Transfer Request. | **PLANNED** | None |
 | **#30.2** | **Spanish Banking & SEPA Direct Debit Migration Utility** | • Utility transfer manager coordinating recurring bill migration to Spanish IBAN (Iberdrola/Endesa electric, Aguas de Valencia, telecom).<br>• Spanish IBAN checksum validation and bank identifier directory.<br>• High-fidelity A4 printable Spanish SEPA Direct Debit Mandate (*Orden de Domiciliación de Adeudo Directo SEPA*). | **PLANNED** | None |
 | **#31.1** | **DGT Vehicle Matriculation Submission Package & ITV Scheduler** | • 8-step vehicle matriculation manager executing Ley 38/1992 Art. 66.1.d 100% tax exemption (€2,730 potential tax saved on Volvo V60).<br>• ITV inspection scheduler, IVTM road tax filing (Valencia Ayuntamiento Modelo A601), and AEAT Modelo 06 submission package.<br>• Enhanced A4 printable DGT Matriculation Master Package. | **PLANNED** | None |
 
@@ -87,10 +87,7 @@ gantt
 
 ## 🧪 Quality & Verification Gate Metrics
 
-- **Unit Test Coverage**: **238/238 passing tests** across 36 test suites (`pnpm test`).
+- **Unit Test Coverage**: **389/389 passing tests** across 39 test suites (`pnpm test`).
 - **Production Build**: **Zero compilation/type errors** (`pnpm build`).
 - **Browser Accessibility**: **0 console errors** and $\ge 44\text{px}$ touch targets verified with Chrome DevTools MCP.
 - **Architectural Isolation**: 100% of financial, telemetry, and emergency calculations isolated in `src/lib/calculators/`, `src/lib/export/`, and `src/lib/pwa/`.
-
-
-
