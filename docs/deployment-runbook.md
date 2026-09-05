@@ -108,10 +108,66 @@ webcal://<your-vercel-domain>/api/export/calendar?partner=Both&token=<YOUR_CALEN
 
 ---
 
-## 🔄 Updating Data or Adding Listings on the Go
+## 🔄 Updating Data & Automated Daily Backups
 
 - Any property, viewing note, expense, cargo box, or milestone created by either Patryk or Marlena immediately writes to the Turso cloud database and syncs instantly across all devices.
-- Backups can be downloaded anytime by running:
-  ```bash
-  turso db dump vlc-housing-db > backup.sql
-  ```
+- **Automated GitHub Actions Backup Cron**: `.github/workflows/backup-cron.yml` runs daily at 03:00 UTC (and on manual trigger `workflow_dispatch`), generating timestamped JSON snapshots of all 9 core tables with 30-day artifact retention.
+- Instant manual snapshot download is available via `/api/export/backup?token=<CALENDAR_TOKEN>` or the System Diagnostics modal in the app.
+
+---
+
+## 🛡️ Disaster Recovery & Restore Runbook
+
+In the event of accidental data corruption, database loss, or provider outage, follow this procedure to restore from a backup snapshot.
+
+### Step 1: Obtain Latest Validated Backup Snapshot
+
+1. Navigate to **GitHub Actions** in `WPatryk/vlcHousing` ➔ **Scheduled Database Backup & Disaster Recovery**.
+2. Select the most recent successful run and download the `valencia-db-backup-<timestamp>` zip artifact.
+3. Extract the `valencia-db-backup-<timestamp>.json` file.
+
+### Step 2: Validate Snapshot Integrity
+
+Verify that the snapshot is non-corrupt and contains all 9 core tables using the built-in validator:
+
+```bash
+# Run test suite to verify validator readiness
+pnpm test src/lib/diagnostics/backup_scheduler.test.ts
+```
+
+### Step 3: Restore to Turso Cloud (Option A)
+
+If restoring to a new or existing Turso cloud database:
+
+```bash
+# 1. Create a fresh database if previous was destroyed
+turso db create vlc-housing-db-restored
+
+# 2. Run schema initialization
+pnpm db:push
+
+# 3. Import data tables from snapshot via seed script or Turso CLI
+# Set environment variable pointing to restored DB URL and token
+export TURSO_DATABASE_URL="libsql://vlc-housing-db-restored-xxx.turso.io"
+export TURSO_AUTH_TOKEN="<new-turso-token>"
+
+# 4. Verify deployment health endpoint
+curl -s https://<your-vercel-domain>/api/diagnostics/health
+```
+
+### Step 4: Emergency Local SQLite Offline Fallback (Option B)
+
+If internet or Turso cloud is unreachable during the Pyrenees transit:
+
+```bash
+# 1. Place database file locally
+cp data/properties.db data/properties.db.bak
+
+# 2. Seed database locally
+pnpm db:seed
+
+# 3. Start local server with zero cloud dependencies
+pnpm dev
+# App will run in local SQLite fallback mode on http://localhost:3000
+```
+
