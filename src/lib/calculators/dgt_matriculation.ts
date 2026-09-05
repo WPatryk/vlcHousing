@@ -23,6 +23,7 @@ export interface MatriculationStep {
   completionDate?: string;
   requiredDocuments: string[];
   notes: string;
+  portalUrl?: string;
 }
 
 export interface Modelo06TaxSavingResult {
@@ -36,6 +37,7 @@ export interface Modelo06TaxSavingResult {
   exemptionLegalBasis: string;
   statutoryDaysRemaining: number;
   isWithin60DayWindow: boolean;
+  status: "healthy" | "urgent" | "critical" | "expired";
 }
 
 export interface IvtmCalculationResult {
@@ -47,11 +49,23 @@ export interface IvtmCalculationResult {
   paymentFormCode: string;
 }
 
+export interface ValenciaItvStation {
+  id: string;
+  name: string;
+  address: string;
+  district: string;
+  phone: string;
+  bookingUrl: string;
+  specialties: string[];
+  schedule: string;
+}
+
 export interface FullMatriculationPackage {
   vehicle: VehicleProfile;
   steps: MatriculationStep[];
   taxExemption: Modelo06TaxSavingResult;
   ivtm: IvtmCalculationResult;
+  itvStations: ValenciaItvStation[];
   officialDgtFeeEur: number;
   totalEstimatedLegalizationCostEur: number;
   totalExemptionSavingsEur: number;
@@ -68,6 +82,39 @@ export const CANONICAL_VEHICLE: VehicleProfile = {
   ownershipMonthsInPoland: 44,
 };
 
+export const VALENCIA_ITV_STATIONS: ValenciaItvStation[] = [
+  {
+    id: "itv-campanar",
+    name: "ITV Campanar (SITVAL Valencia Norte)",
+    address: "Avinguda de les Corts Valencianes 48, 46015 València",
+    district: "Campanar",
+    phone: "+34 96 340 70 00",
+    bookingUrl: "https://sitval.com",
+    specialties: ["Import Vehicles (Matriculación UE)", "Homologation Inspection", "Electronic ITV Card"],
+    schedule: "Mon–Fri: 07:00–21:00 | Sat: 08:00–14:00",
+  },
+  {
+    id: "itv-vara-de-quart",
+    name: "ITV Vara de Quart (SITVAL Valencia Sur)",
+    address: "Carrer dels Gremis 12, 46014 València",
+    district: "Vara de Quart (Patraix)",
+    phone: "+34 96 379 28 50",
+    bookingUrl: "https://sitval.com",
+    specialties: ["Import Technical Sheet", "Ficha Reducida Review", "Noise & Emissions Audit"],
+    schedule: "Mon–Fri: 07:00–21:00 | Sat: 08:00–14:00",
+  },
+  {
+    id: "itv-san-antonio",
+    name: "ITV San Antonio de Benagéber",
+    address: "Autovía CV-35 km 14.5, 46184 San Antonio de Benagéber",
+    district: "Metropolitan North",
+    phone: "+34 96 135 08 20",
+    bookingUrl: "https://sitval.com",
+    specialties: ["Fast-Track UE Imports", "Estates & SUVs", "English Speaking Technical Staff"],
+    schedule: "Mon–Fri: 07:30–20:30 | Sat: 08:00–13:30",
+  },
+];
+
 /**
  * Returns CO2 WLTP tax bracket percentage under Spanish IEDMT rules.
  */
@@ -76,6 +123,16 @@ export function getIedmtTaxRate(co2GPerKm: number): number {
   if (co2GPerKm <= 159) return 4.75;
   if (co2GPerKm <= 199) return 9.75;
   return 14.75;
+}
+
+/**
+ * Computes Modelo 06 60-day countdown status badge.
+ */
+export function getModelo06CountdownStatus(daysRemaining: number): "healthy" | "urgent" | "critical" | "expired" {
+  if (daysRemaining <= 0) return "expired";
+  if (daysRemaining <= 10) return "critical";
+  if (daysRemaining <= 25) return "urgent";
+  return "healthy";
 }
 
 /**
@@ -97,6 +154,7 @@ export function calculateModelo06TaxSaving(
   const actualTaxDueEur = isExempt ? 0.0 : potentialTaxEur;
   const taxSavedEur = isExempt ? potentialTaxEur : 0.0;
   const statutoryDaysRemaining = Math.max(0, 60 - daysSinceEmpadronamiento);
+  const status = getModelo06CountdownStatus(statutoryDaysRemaining);
 
   return {
     co2EmissionsGPerKm: vehicle.co2WltpGPerKm,
@@ -109,6 +167,7 @@ export function calculateModelo06TaxSaving(
     exemptionLegalBasis: "Ley 38/1992 de Impuestos Especiales Art. 66.1.d (Traslado de Residencia)",
     statutoryDaysRemaining,
     isWithin60DayWindow,
+    status,
   };
 }
 
@@ -160,6 +219,7 @@ export function getDefaultMatriculationSteps(): MatriculationStep[] {
       isCompleted: false,
       requiredDocuments: ["Polish Registration Certificate (Dowód Rejestracyjny)"],
       notes: "Required for the Spanish ITV station to verify vehicle technical parameters.",
+      portalUrl: "https://www.certificadodeconformidad.org",
     },
     {
       stepNumber: 2,
@@ -169,6 +229,7 @@ export function getDefaultMatriculationSteps(): MatriculationStep[] {
       isCompleted: false,
       requiredDocuments: ["Polish Registration (Parts I & II)", "COC or Ficha Reducida", "Passport & NIE"],
       notes: "Issues the Spanish Technical Sheet (Tarjeta ITV) in electronic/paper format.",
+      portalUrl: "https://sitval.com",
     },
     {
       stepNumber: 3,
@@ -178,6 +239,7 @@ export function getDefaultMatriculationSteps(): MatriculationStep[] {
       isCompleted: false,
       requiredDocuments: ["Spanish ITV Technical Sheet", "Certificado de Empadronamiento", "NIE"],
       notes: "Self-assessed online via credit card/Bizum. Keep electronic payment proof (NRC).",
+      portalUrl: "https://sede.valencia.es",
     },
     {
       stepNumber: 4,
@@ -187,6 +249,7 @@ export function getDefaultMatriculationSteps(): MatriculationStep[] {
       isCompleted: false,
       requiredDocuments: ["Empadronamiento (< 3 months old)", "Polish registration showing >6 months ownership", "ITV Sheet"],
       notes: "Must be filed within 60 days of Empadronamiento to save 100% of IEDMT tax.",
+      portalUrl: "https://sede.agenciatributaria.gob.es",
     },
     {
       stepNumber: 5,
@@ -196,6 +259,7 @@ export function getDefaultMatriculationSteps(): MatriculationStep[] {
       isCompleted: false,
       requiredDocuments: ["DGT Form", "NIE & Passport", "ITV Sheet", "Modelo 06 Exemption Proof", "IVTM A601 Receipt"],
       notes: "DGT Tasa 1.1 fee (€99.77). Issues the official Spanish Permiso de Circulación and plate number.",
+      portalUrl: "https://sede.dgt.gob.es/es/otros-tramites/cita-previa-jefaturas/",
     },
     {
       stepNumber: 6,
@@ -205,6 +269,7 @@ export function getDefaultMatriculationSteps(): MatriculationStep[] {
       isCompleted: false,
       requiredDocuments: ["New Spanish Permiso de Circulación", "NIE / Passport"],
       notes: "100% homologated acrylic plates manufactured and fitted in 10 minutes.",
+      portalUrl: "https://www.norauto.es",
     },
     {
       stepNumber: 7,
@@ -214,6 +279,7 @@ export function getDefaultMatriculationSteps(): MatriculationStep[] {
       isCompleted: false,
       requiredDocuments: ["Spanish Permiso de Circulación", "NIE"],
       notes: "Buy €5 DGT environmental badge at any Correos post office for Valencia ZBE zones.",
+      portalUrl: "https://www.correos.es",
     },
     {
       stepNumber: 8,
@@ -223,12 +289,20 @@ export function getDefaultMatriculationSteps(): MatriculationStep[] {
       isCompleted: false,
       requiredDocuments: ["Copy of Spanish Permiso de Circulación", "Polish ID / PESEL"],
       notes: "Deregisters vehicle in Poland due to permanent foreign export and yields pro-rata OC refund.",
+      portalUrl: "https://www.gov.pl/web/gov/wyrejestruj-pojazd",
     },
   ];
 }
 
 /**
- * Builds complete vehicle matriculation package with itemized costs and tax savings.
+ * Returns list of authorized ITV stations in Valencia metropolitan area.
+ */
+export function getValenciaItvStations(): ValenciaItvStation[] {
+  return VALENCIA_ITV_STATIONS;
+}
+
+/**
+ * Builds complete vehicle matriculation package with itemized costs, ITV stations, and tax savings.
  */
 export function buildMatriculationPackage(
   vehicle: VehicleProfile = CANONICAL_VEHICLE,
@@ -237,6 +311,7 @@ export function buildMatriculationPackage(
   const steps = getDefaultMatriculationSteps();
   const taxExemption = calculateModelo06TaxSaving(vehicle, daysSinceEmpadronamiento);
   const ivtm = calculateValenciaIvtm(vehicle.fiscalHorsepowerCvf);
+  const itvStations = getValenciaItvStations();
   const officialDgtFeeEur = 99.77;
 
   const totalEstimatedLegalizationCostEur = Math.round(
@@ -248,6 +323,7 @@ export function buildMatriculationPackage(
     steps,
     taxExemption,
     ivtm,
+    itvStations,
     officialDgtFeeEur,
     totalEstimatedLegalizationCostEur,
     totalExemptionSavingsEur: taxExemption.taxSavedEur,

@@ -7,11 +7,12 @@ An interactive 8-step vehicle matriculation manager executing Ley 38/1992 Art. 6
 None (unblocked frontier)
 
 **Status:**
-ready-for-agent
+done
 
-- [ ] Interactive 8-step progress tracker with persistent state in SQLite/LibSQL.
-- [ ] 60-day statutory countdown timer from Empadronamiento date for Modelo 06 tax exemption.
-- [ ] IVTM municipal road tax quarterly pro-rata calculation based on Fiscal Horsepower (CVF).
-- [ ] Step-by-step document requirements, fee ledgers, and direct links to DGT/AEAT portals.
-- [ ] Comprehensive A4 printable DGT Matriculation Master Package.
-- [ ] 100% unit test coverage for matriculation calculators.
+- [x] Interactive 8-step progress tracker with persistent state in SQLite/LibSQL.
+- [x] 60-day statutory countdown timer from Empadronamiento date for Modelo 06 tax exemption.
+- [x] IVTM municipal road tax quarterly pro-rata calculation based on Fiscal Horsepower (CVF).
+- [x] Step-by-step document requirements, fee ledgers, and direct links to DGT/AEAT portals.
+- [x] Comprehensive A4 printable DGT Matriculation Master Package.
+- [x] 100% unit test coverage for matriculation calculators.
+

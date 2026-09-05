@@ -4,6 +4,8 @@ import {
   calculateModelo06TaxSaving,
   calculateValenciaIvtm,
   getDefaultMatriculationSteps,
+  getValenciaItvStations,
+  getModelo06CountdownStatus,
   buildMatriculationPackage,
   CANONICAL_VEHICLE,
   VehicleProfile,
@@ -29,6 +31,14 @@ describe("dgt_matriculation calculator", () => {
     expect(result.taxSavedEur).toBe(2730);
     expect(result.actualTaxDueEur).toBe(0);
     expect(result.statutoryDaysRemaining).toBe(50);
+    expect(result.status).toBe("healthy");
+  });
+
+  it("calculates urgent and critical countdown statuses within 60-day window", () => {
+    expect(getModelo06CountdownStatus(45)).toBe("healthy");
+    expect(getModelo06CountdownStatus(20)).toBe("urgent");
+    expect(getModelo06CountdownStatus(5)).toBe("critical");
+    expect(getModelo06CountdownStatus(0)).toBe("expired");
   });
 
   it("denies tax exemption if filed after 60-day Empadronamiento window", () => {
@@ -37,6 +47,7 @@ describe("dgt_matriculation calculator", () => {
     expect(expiredResult.taxSavedEur).toBe(0);
     expect(expiredResult.actualTaxDueEur).toBe(2730);
     expect(expiredResult.statutoryDaysRemaining).toBe(0);
+    expect(expiredResult.status).toBe("expired");
   });
 
   it("calculates Valencia Municipal Road Tax (IVTM) by CVF bracket", () => {
@@ -46,21 +57,32 @@ describe("dgt_matriculation calculator", () => {
     expect(ivtm.cvfBracket).toBe("12 to 15.99 CVF");
   });
 
-  it("provides canonical 8-step matriculation workflow with fees", () => {
+  it("provides canonical 8-step matriculation workflow with fees and portal links", () => {
     const steps = getDefaultMatriculationSteps();
     expect(steps.length).toBe(8);
     expect(steps[0].title).toContain("Certificate of Conformity");
+    expect(steps[1].portalUrl).toContain("sitval.com");
     expect(steps[3].title).toContain("Modelo 06");
     expect(steps[4].authority).toContain("Jefatura Provincial de Tráfico");
     expect(steps[7].title).toContain("Deregister Vehicle in Poland");
   });
 
-  it("builds complete matriculation package with itemized total cost and tax savings", () => {
+  it("returns authorized Valencia ITV stations with phone and address", () => {
+    const stations = getValenciaItvStations();
+    expect(stations.length).toBeGreaterThanOrEqual(3);
+    const campanar = stations.find((s) => s.id === "itv-campanar");
+    expect(campanar?.name).toContain("Campanar");
+    expect(campanar?.phone).toContain("+34");
+    expect(campanar?.bookingUrl).toContain("sitval.com");
+  });
+
+  it("builds complete matriculation package with itemized total cost, ITV stations, and tax savings", () => {
     const pkg = buildMatriculationPackage(CANONICAL_VEHICLE, 15);
     expect(pkg.vehicle.makeModel).toContain("Volvo V60");
     expect(pkg.taxExemption.isExempt).toBe(true);
     expect(pkg.totalExemptionSavingsEur).toBe(2730);
     expect(pkg.totalEstimatedLegalizationCostEur).toBeGreaterThan(300);
     expect(pkg.officialDgtFeeEur).toBe(99.77);
+    expect(pkg.itvStations.length).toBeGreaterThanOrEqual(3);
   });
 });
