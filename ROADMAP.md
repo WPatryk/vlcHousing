@@ -75,13 +75,16 @@ gantt
 
 ---
 
-## 🚀 Upcoming Iterations & Frontier Roadmap (Tickets #29.2 — #31.1)
+## 🚀 Upcoming Iterations & Frontier Roadmap (Tickets #30.2 — #32.2)
 
 | Ticket | Module / Feature Area | Key Deliverables & Architecture | Status | Blocked by |
 | :--- | :--- | :--- | :---: | :--- |
-| **#29.2** | **Automated Turso Cloud Backup & Disaster Recovery Scheduler** | • Automated scheduled workflow (`.github/workflows/backup-cron.yml`) generating timestamped JSON database backups.<br>• Disaster recovery restore runbook and export schema validation. | **PLANNED** | #29.1 |
-| **#30.2** | **Spanish Banking & SEPA Direct Debit Migration Utility** | • Utility transfer manager coordinating recurring bill migration to Spanish IBAN (Iberdrola/Endesa electric, Aguas de Valencia, telecom).<br>• Spanish IBAN checksum validation and bank identifier directory.<br>• High-fidelity A4 printable Spanish SEPA Direct Debit Mandate (*Orden de Domiciliación de Adeudo Directo SEPA*). | **PLANNED** | None |
-| **#31.1** | **DGT Vehicle Matriculation Submission Package & ITV Scheduler** | • 8-step vehicle matriculation manager executing Ley 38/1992 Art. 66.1.d 100% tax exemption (€2,730 potential tax saved on Volvo V60).<br>• ITV inspection scheduler, IVTM road tax filing (Valencia Ayuntamiento Modelo A601), and AEAT Modelo 06 submission package.<br>• Enhanced A4 printable DGT Matriculation Master Package. | **PLANNED** | None |
+| **#30.2** | **UI Polish, Natural Translations (`/no-ai-slop`), & Partner Property Attribution** | • Complete re-write of `src/lib/i18n/translations.ts` in natural human Polish and direct English (cut "Matryca Sprintu", "Zaalokowany Runway", "Hub Dossier", "Wariancja").<br>• Pet unification: replace all dog/canine references with dedicated **2-cat travel protocols**.<br>• Map simplification: remove redundant district/Turia checkboxes from Valencia map.<br>• Housing property attribution: add explicit `"Added by [Partner]"` badge on each property card. | **PLANNED** | None (Immediate) |
+| **#30.3** | **Relocation Profile Setup Wizard & Dynamic Configuration Engine** | • Dynamic `relocation_profile` SQLite/LibSQL schema and 4-step first-run onboarding wizard + HeaderHUD settings gear modal.<br>• Replaces static defaults across all 9 workspaces with live user answers (Move date, 2 cats, car payload kg, B2B income, Warsaw rent/czynsz). | **PLANNED** | #30.2 |
+| **#31.1** | **DGT Vehicle Matriculation Submission Package & ITV Scheduler** | • 8-step vehicle matriculation manager executing Ley 38/1992 Art. 66.1.d 100% tax exemption (€2,730 potential tax saved on Volvo V60).<br>• ITV inspection scheduler, IVTM road tax filing (Valencia Ayuntamiento Modelo A601), and AEAT Modelo 06 submission package.<br>• Enhanced A4 printable DGT Matriculation Master Package. | **PLANNED** | #30.3 |
+| **#31.2** | **SIP Card Healthcare Registration & Primary Care Doctor Onboarding Dossier** | • Valencian public healthcare (*Conselleria de Sanitat*) registration engine for local *Centro de Salud* (Ruzafa / Botànic / Benimaclet).<br>• S1 form / Polish NFZ transfer verification vs Spanish Social Security Alta Autónomo registration.<br>• High-fidelity A4 printable SIP Card Application Submission Dossier. | **PLANNED** | #30.3 |
+| **#32.1** | **Spanish Banking & SEPA Direct Debit Migration Utility** | • Utility transfer manager coordinating recurring bill migration to Spanish IBAN (Iberdrola/Endesa electric, Aguas de Valencia, telecom).<br>• Spanish IBAN checksum validation and bank identifier directory.<br>• High-fidelity A4 printable Spanish SEPA Direct Debit Mandate (*Orden de Domiciliación de Adeudo Directo SEPA*). | **PLANNED** | #30.3 |
+| **#32.2** | **Automated Turso Cloud Backup & Disaster Recovery Scheduler** | • Automated scheduled workflow (`.github/workflows/backup-cron.yml`) generating timestamped JSON database backups.<br>• Disaster recovery restore runbook and export schema validation. | **PLANNED** | None |
 
 ---
 

@@ -1,10 +1,10 @@
-# 29.1: DGT Vehicle Matriculation Submission Package & ITV Scheduler
+# 31.1: DGT Vehicle Matriculation Submission Package & ITV Scheduler
 
 **What to build:**
 An interactive 8-step vehicle matriculation manager executing Ley 38/1992 Art. 66.1.d 100% tax exemption (€2,730 potential tax saved on Volvo V60), managing ITV inspection scheduling, IVTM road tax filing (Valencia Ayuntamiento Modelo A601), Agencia Tributaria Modelo 06 submission, DGT Tasa 1.1 plate assignment, and Polish deregistration pack.
 
 **Blocked by:**
-Ticket 28.1: Cita Previa Assistant & Padrón / EX-18 Dossier Generator
+None (unblocked frontier)
 
 **Status:**
 ready-for-agent
