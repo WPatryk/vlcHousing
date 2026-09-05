@@ -7,9 +7,9 @@ An automated scheduled GitHub Actions workflow (`.github/workflows/backup-cron.y
 Ticket #29.1
 
 **Status:**
-ready-for-agent
+done
 
-- [ ] Scheduled daily/weekly database snapshot generator via GitHub Actions cron.
-- [ ] Direct verification against `/api/export/backup` endpoint with schema validation.
-- [ ] Disaster recovery restore runbook documentation in `docs/deployment-runbook.md`.
-- [ ] 100% unit test coverage for backup export serialization and restore validation.
+- [x] Scheduled daily/weekly database snapshot generator via GitHub Actions cron.
+- [x] Direct verification against `/api/export/backup` endpoint with schema validation.
+- [x] Disaster recovery restore runbook documentation in `docs/deployment-runbook.md`.
+- [x] 100% unit test coverage for backup export serialization and restore validation.
