@@ -11,10 +11,10 @@ Comprehensive UI and language refinement across the entire application:
 None (Immediate Frontier)
 
 **Status:**
-ready-for-agent
+done
 
-- [ ] Complete re-write of `src/lib/i18n/translations.ts` with natural human Polish and concise English.
-- [ ] Replacement of all dog/canine references with 2-cat travel protocols across checklists, dossiers, and navigation.
-- [ ] Removal of district/Turia toggle checkboxes on `ValenciaNeighborhoodMap.tsx`.
-- [ ] Prominent `"Added by Patryk"`, `"Added by Marlena"`, or `"Added by Both"` partner badge on each property listing card.
-- [ ] 100% test coverage and zero lint or type errors.
+- [x] Complete re-write of `src/lib/i18n/translations.ts` with natural human Polish and concise English.
+- [x] Replacement of all dog/canine references with 2-cat travel protocols across checklists, dossiers, and navigation.
+- [x] Removal of district/Turia toggle checkboxes on `ValenciaNeighborhoodMap.tsx`.
+- [x] Prominent `"Added by Patryk"`, `"Added by Marlena"`, or `"Added by Both"` partner badge on each property listing card.
+- [x] 100% test coverage and zero lint or type errors.
