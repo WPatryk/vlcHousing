@@ -10,6 +10,7 @@ import {
   warsawApartmentItems,
   transitLogs,
   transitReceipts,
+  relocationProfile,
 } from "./schema";
 import {
   getDefaultFuelEntries,
@@ -22,6 +23,7 @@ export async function seedDatabase() {
   await createAllTables(client);
 
   console.log("Checking if data already exists...");
+  await seedRelocationProfileIfEmpty();
   await seedWarsawInventoryIfEmpty();
   await seedTransitDataIfEmpty();
 
@@ -949,6 +951,37 @@ export async function seedTransitDataIfEmpty() {
       })),
     ]);
   }
+}
+
+export async function seedRelocationProfileIfEmpty() {
+  const existingProfiles = await db.select().from(relocationProfile);
+  if (existingProfiles.length > 0) {
+    return;
+  }
+
+  console.log("Seeding canonical relocation profile...");
+  await db.insert(relocationProfile).values({
+    moveDate: "2026-11-15",
+    originCity: "Warsaw",
+    originCountry: "Poland",
+    destinationCity: "Valencia",
+    destinationCountry: "Spain",
+    petsCount: 2,
+    petsType: "cats",
+    petNames: "Mimi & Gucio",
+    vehicleModel: "Skoda Octavia Combi",
+    vehicleMaxPayloadKg: 450.0,
+    trunkCapacityKg: 180.0,
+    passengerWeightKg: 160.0,
+    patrykMonthlyIncomePln: 26000.0,
+    marlenaMonthlyIncomePln: 12000.0,
+    warsawApartmentRentPln: 3000.0,
+    warsawApartmentAdminFeePln: 800.0,
+    warsawRyczaltTaxRate: 0.085,
+    liquidReservesEur: 15000.0,
+    exchangeRateEurPln: 4.30,
+    hasCompletedOnboarding: true,
+  });
 }
 
 if (require.main === module || process.argv[1]?.includes("seed.ts")) {

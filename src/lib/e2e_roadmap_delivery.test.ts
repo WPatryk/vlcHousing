@@ -56,6 +56,14 @@ import {
   RiviaDossierData,
 } from "./calculators/rivia_registry";
 import { translations } from "./i18n/translations";
+import {
+  DEFAULT_RELOCATION_PROFILE,
+  calculateProfileDerivedMetrics,
+  validateRelocationProfileInput,
+  normalizeRelocationProfile,
+  formatRelocationDate,
+  RelocationProfileData,
+} from "./calculators/relocation_profile";
 
 describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
   const originalSecret = process.env.SESSION_SECRET;
@@ -1321,4 +1329,146 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(plDays).toBe("Pozostało 14 Dni");
     });
   });
+
+  describe("Ticket #30.3: Relocation Profile Setup Wizard & Dynamic Configuration Engine", () => {
+    it("Tier 1.1: Canonical default profile initializes with expected relocation attributes", () => {
+      expect(DEFAULT_RELOCATION_PROFILE.moveDate).toBe("2026-11-15");
+      expect(DEFAULT_RELOCATION_PROFILE.originCity).toBe("Warsaw");
+      expect(DEFAULT_RELOCATION_PROFILE.destinationCity).toBe("Valencia");
+      expect(DEFAULT_RELOCATION_PROFILE.petsCount).toBe(2);
+      expect(DEFAULT_RELOCATION_PROFILE.petsType).toBe("cats");
+      expect(DEFAULT_RELOCATION_PROFILE.petNames).toBe("Mimi & Gucio");
+      expect(DEFAULT_RELOCATION_PROFILE.vehicleMaxPayloadKg).toBe(450);
+      expect(DEFAULT_RELOCATION_PROFILE.trunkCapacityKg).toBe(180);
+      expect(DEFAULT_RELOCATION_PROFILE.passengerWeightKg).toBe(160);
+      expect(DEFAULT_RELOCATION_PROFILE.patrykMonthlyIncomePln).toBe(26000);
+      expect(DEFAULT_RELOCATION_PROFILE.marlenaMonthlyIncomePln).toBe(12000);
+      expect(DEFAULT_RELOCATION_PROFILE.warsawApartmentRentPln).toBe(3000);
+      expect(DEFAULT_RELOCATION_PROFILE.warsawApartmentAdminFeePln).toBe(800);
+      expect(DEFAULT_RELOCATION_PROFILE.liquidReservesEur).toBe(15000);
+      expect(DEFAULT_RELOCATION_PROFILE.exchangeRateEurPln).toBe(4.30);
+    });
+
+    it("Tier 1.2: Profile derived metrics compute accurate countdown, Warsaw rental surplus, and household solvency", () => {
+      const metrics = calculateProfileDerivedMetrics(DEFAULT_RELOCATION_PROFILE, new Date("2026-10-15T00:00:00Z"));
+      expect(metrics.daysRemaining).toBe(31);
+      expect(metrics.isMovingDay).toBe(false);
+      expect(metrics.isPostArrival).toBe(false);
+      expect(metrics.countdownDisplay).toBe("T-31 Days");
+
+      expect(metrics.patrykIncomeEur).toBe(6046.51);
+      expect(metrics.marlenaIncomeEur).toBe(2790.7);
+      expect(metrics.totalBaseIncomePln).toBe(38000);
+      expect(metrics.totalBaseIncomeEur).toBe(8837.21);
+
+      expect(metrics.warsawTaxPln).toBe(255);
+      expect(metrics.warsawNetSurplusPln).toBe(1945);
+      expect(metrics.warsawNetSurplusEur).toBe(452.33);
+
+      expect(metrics.totalEffectiveIncomeEur).toBe(9289.54);
+      expect(metrics.maxRecommendedRent30Eur).toBe(2786.86);
+      expect(metrics.maxRecommendedRent35Eur).toBe(3251.34);
+    });
+
+    it("Tier 1.3: Vehicle payload budgeting calculates headroom and detects overloads correctly", () => {
+      const normalMetrics = calculateProfileDerivedMetrics(DEFAULT_RELOCATION_PROFILE);
+      expect(normalMetrics.totalAllocatedPayloadKg).toBe(340);
+      expect(normalMetrics.payloadHeadroomKg).toBe(110);
+      expect(normalMetrics.isPayloadOverloaded).toBe(false);
+
+      const overloaded = {
+        ...DEFAULT_RELOCATION_PROFILE,
+        vehicleMaxPayloadKg: 400,
+        trunkCapacityKg: 260,
+        passengerWeightKg: 180,
+      };
+      const overloadedMetrics = calculateProfileDerivedMetrics(overloaded);
+      expect(overloadedMetrics.totalAllocatedPayloadKg).toBe(440);
+      expect(overloadedMetrics.payloadExcessKg).toBe(40);
+      expect(overloadedMetrics.payloadHeadroomKg).toBe(0);
+      expect(overloadedMetrics.isPayloadOverloaded).toBe(true);
+    });
+
+    it("Tier 2.1: Input validation rejects invalid dates, blank cities, and negative numbers", () => {
+      const invalid = validateRelocationProfileInput({
+        moveDate: "bad-date",
+        originCity: "",
+        destinationCity: "  ",
+        patrykMonthlyIncomePln: -500,
+        petsCount: -2,
+        vehicleMaxPayloadKg: -100,
+        exchangeRateEurPln: 0,
+      });
+      expect(invalid.isValid).toBe(false);
+      expect(invalid.errors.moveDate).toBeDefined();
+      expect(invalid.errors.originCity).toBeDefined();
+      expect(invalid.errors.destinationCity).toBeDefined();
+      expect(invalid.errors.patrykMonthlyIncomePln).toBeDefined();
+      expect(invalid.errors.petsCount).toBeDefined();
+      expect(invalid.errors.vehicleMaxPayloadKg).toBeDefined();
+      expect(invalid.errors.exchangeRateEurPln).toBeDefined();
+    });
+
+    it("Tier 2.2: Normalization safely defaults missing or corrupted database records", () => {
+      const normalized = normalizeRelocationProfile(null);
+      expect(normalized.moveDate).toBe(DEFAULT_RELOCATION_PROFILE.moveDate);
+      expect(normalized.originCity).toBe(DEFAULT_RELOCATION_PROFILE.originCity);
+      expect(normalized.petsCount).toBe(2);
+      expect(normalized.patrykMonthlyIncomePln).toBe(26000);
+
+      const partialNormalized = normalizeRelocationProfile({
+        moveDate: "2026-12-01",
+        originCity: "Krakow",
+      });
+      expect(partialNormalized.moveDate).toBe("2026-12-01");
+      expect(partialNormalized.originCity).toBe("Krakow");
+      expect(partialNormalized.destinationCity).toBe("Valencia");
+      expect(partialNormalized.petsType).toBe("cats");
+    });
+
+    it("Tier 3.1: Bilingual dictionary completeness for wizard and settings modules", () => {
+      const enWiz = translations.en.wizard;
+      const plWiz = translations.pl.wizard;
+      expect(Object.keys(enWiz).sort()).toEqual(Object.keys(plWiz).sort());
+
+      const enSet = translations.en.settings;
+      const plSet = translations.pl.settings;
+      expect(Object.keys(enSet).sort()).toEqual(Object.keys(plSet).sort());
+
+      expect(enWiz.modalTitle).toBe("Relocation Profile Onboarding");
+      expect(plWiz.modalTitle).toBe("Konfigurator Profilu Przeprowadzki");
+      expect(enSet.modalTitle).toBe("Relocation Profile Settings");
+      expect(plSet.modalTitle).toBe("Ustawienia Profilu Przeprowadzki");
+    });
+
+    it("Tier 4.1: Real-world workflow: User updates profile settings with custom rent and verify instantaneous metrics shift", () => {
+      const customProfile: RelocationProfileData = {
+        ...DEFAULT_RELOCATION_PROFILE,
+        moveDate: "2026-11-20",
+        patrykMonthlyIncomePln: 30000,
+        marlenaMonthlyIncomePln: 15000,
+        warsawApartmentRentPln: 3500,
+        warsawApartmentAdminFeePln: 900,
+        exchangeRateEurPln: 4.25,
+      };
+
+      const refDate = new Date("2026-11-01T00:00:00Z");
+      const metrics = calculateProfileDerivedMetrics(customProfile, refDate);
+
+      expect(metrics.daysRemaining).toBe(19);
+      expect(metrics.countdownDisplay).toBe("T-19 Days");
+      expect(metrics.totalBaseIncomePln).toBe(45000);
+      expect(metrics.totalBaseIncomeEur).toBe(10588.24);
+
+      // Warsaw rent 3500 - 900 - (3500 * 0.085 = 297.5) = 2302.5 PLN = 541.76 EUR
+      expect(metrics.warsawTaxPln).toBe(297.5);
+      expect(metrics.warsawNetSurplusPln).toBe(2302.5);
+      expect(metrics.warsawNetSurplusEur).toBe(541.76);
+
+      // Total effective income = 10588.24 + 541.76 = 11130.00 EUR
+      expect(metrics.totalEffectiveIncomeEur).toBe(11130);
+      expect(metrics.maxRecommendedRent35Eur).toBe(3895.5);
+    });
+  });
+
 });

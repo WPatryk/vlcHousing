@@ -9,8 +9,10 @@ import {
   warsawApartmentItems,
   transitLogs,
   transitReceipts,
+  relocationProfile,
 } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
+import { normalizeRelocationProfile } from "@/lib/calculators/relocation_profile";
 import { asc, desc } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +30,7 @@ export default async function HomePage() {
     allWarsawItems,
     allTransitLogs,
     allTransitReceipts,
+    dbProfile,
   ] = await Promise.all([
     db.select().from(properties).orderBy(desc(properties.createdAt)),
     db.select().from(cargoBoxes).orderBy(asc(cargoBoxes.id)),
@@ -38,7 +41,10 @@ export default async function HomePage() {
     db.select().from(warsawApartmentItems).orderBy(asc(warsawApartmentItems.room), asc(warsawApartmentItems.id)),
     db.select().from(transitLogs).orderBy(asc(transitLogs.legNumber), asc(transitLogs.id)),
     db.select().from(transitReceipts).orderBy(desc(transitReceipts.timestamp)),
+    db.query.relocationProfile.findFirst(),
   ]);
+
+  const profile = normalizeRelocationProfile(dbProfile);
 
   return (
     <CommandCenterApp
@@ -51,6 +57,7 @@ export default async function HomePage() {
       warsawItems={allWarsawItems}
       transitLogs={allTransitLogs}
       transitReceipts={allTransitReceipts}
+      initialProfile={profile}
     />
   );
 }

@@ -2,11 +2,13 @@
 
 import React, { useState } from "react";
 import { BrandLogo } from "../brand/BrandLogo";
-import { Calendar, FileSpreadsheet, User, Users, Activity, Database, Layers } from "lucide-react";
+import { Calendar, FileSpreadsheet, User, Users, Database, Layers, Settings } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { DiagnosticsModal } from "./DiagnosticsModal";
 import { CalendarSubscriptionModal } from "../timeline/CalendarSubscriptionModal";
 import { MasterDossierModal } from "./MasterDossierModal";
+import { SettingsModal } from "../wizard/SettingsModal";
+import { RelocationProfileData, formatRelocationDate } from "@/lib/calculators/relocation_profile";
 
 interface HeaderHUDProps {
   selectedPartner: string;
@@ -14,6 +16,9 @@ interface HeaderHUDProps {
   currency?: "EUR" | "PLN";
   onCurrencyChange?: (curr: "EUR" | "PLN") => void;
   targetMoveDateStr?: string;
+  profile?: RelocationProfileData;
+  onProfileSaved?: (profile: RelocationProfileData) => void;
+  onOpenSettings?: () => void;
 }
 
 export function HeaderHUD({
@@ -21,22 +26,32 @@ export function HeaderHUD({
   onSelectPartner,
   currency = "EUR",
   onCurrencyChange,
-  targetMoveDateStr = "2026-11-15",
+  targetMoveDateStr,
+  profile,
+  onProfileSaved,
+  onOpenSettings,
 }: HeaderHUDProps) {
   const { t, language, setLanguage } = useLanguage();
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
   const [isCalendarHubOpen, setIsCalendarHubOpen] = useState(false);
   const [isMasterDossierOpen, setIsMasterDossierOpen] = useState(false);
-  const targetDate = new Date(targetMoveDateStr);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
+  const activeMoveDate = profile?.moveDate || targetMoveDateStr || "2026-11-15";
+  const targetDate = new Date(activeMoveDate);
   const today = new Date();
-  const diffTime = targetDate.getTime() - today.getTime();
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  const targetUtc = Date.UTC(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+  const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const diffDays = Math.round((targetUtc - todayUtc) / (1000 * 60 * 60 * 24));
+
   const countdownText =
     diffDays > 0
       ? t.common.daysLeft.replace("{days}", diffDays.toString())
       : diffDays === 0
       ? t.common.movingDay
       : t.common.postArrival;
+
+  const formattedTargetDate = formatRelocationDate(activeMoveDate, language === "pl" ? "pl" : "en");
 
   const icsExportUrl = `/api/export/calendar?partner=${selectedPartner}`;
   const todoistExportUrl = `/api/export/todoist?partner=${selectedPartner}`;
@@ -169,6 +184,14 @@ export function HeaderHUD({
           {/* Quick Action Exports & Diagnostics HUD */}
           <div className="hidden lg:flex items-center gap-1.5 border-l border-stone-200 pl-3">
             <button
+              onClick={() => onOpenSettings ? onOpenSettings() : setIsSettingsOpen(true)}
+              title={t.settings?.modalTitle || "Relocation Profile Settings"}
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-amber-400 shadow-sm transition-colors cursor-pointer"
+            >
+              <Settings className="w-3.5 h-3.5 text-stone-700" />
+              <span>{t.settings?.openSettings || "Settings"}</span>
+            </button>
+            <button
               onClick={() => setIsMasterDossierOpen(true)}
               title={t.masterDossier.modalTitle}
               className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-amber-400 shadow-sm transition-colors cursor-pointer"
@@ -214,7 +237,7 @@ export function HeaderHUD({
                 Target Move
               </div>
               <div className="text-xs font-semibold text-stone-700 font-serif italic">
-                15 Nov 2026
+                {formattedTargetDate}
               </div>
             </div>
 
@@ -246,7 +269,13 @@ export function HeaderHUD({
         isOpen={isMasterDossierOpen}
         onClose={() => setIsMasterDossierOpen(false)}
       />
+
+      <SettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        profile={profile}
+        onProfileSaved={onProfileSaved}
+      />
     </header>
   );
 }
-

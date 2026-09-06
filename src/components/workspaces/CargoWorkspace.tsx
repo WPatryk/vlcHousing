@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useTransition } from "react";
 import { CargoBox } from "@/db/schema";
+import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import {
   addCargoBoxAction,
   updateCargoBoxAction,
@@ -42,14 +43,15 @@ import {
 interface CargoWorkspaceProps {
   cargoBoxes: CargoBox[];
   selectedPartner: string;
+  profile?: RelocationProfileData;
 }
 
-export function CargoWorkspace({ cargoBoxes, selectedPartner }: CargoWorkspaceProps) {
+export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWorkspaceProps) {
   const [isPending, startTransition] = useTransition();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingBox, setEditingBox] = useState<CargoBox | null>(null);
   const [inspectingBox, setInspectingBox] = useState<CargoBox | null>(null);
-  const [trunkCapacityKg, setTrunkCapacityKg] = useState<number>(DEFAULT_TRUNK_CAPACITY_KG);
+  const [trunkCapacityKg, setTrunkCapacityKg] = useState<number>(profile?.vehicleMaxPayloadKg ?? DEFAULT_TRUNK_CAPACITY_KG);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   // Filter boxes based on active partner selection
