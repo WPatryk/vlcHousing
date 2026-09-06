@@ -335,6 +335,7 @@ export const translations = {
       resetSuccess: "Profile reset to default baseline.",
       saveChanges: "Save Changes",
       resetDefaults: "Reset Defaults",
+      close: "Close",
     },
     sipHealthcare: {
       modalTitle: "SIP Public Healthcare & Doctor Onboarding (Valencia)",
@@ -733,6 +734,7 @@ export const translations = {
       resetSuccess: "Przywrócono profil do wartości domyślnych.",
       saveChanges: "Zapisz Zmiany",
       resetDefaults: "Przywróć Domyślne",
+      close: "Zamknij",
     },
     sipHealthcare: {
       modalTitle: "Rejestracja w Publicznej Służbie Zdrowia SIP (Walencja)",
