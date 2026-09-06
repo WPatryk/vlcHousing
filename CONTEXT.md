@@ -56,6 +56,21 @@ _Avoid_: Web scraper, flat parser
 The zero-network pixel-based parser converting screenshots or pasted clipboard images of rental listings into structured Drizzle property models (price, surface m², rooms, exterior, elevator, amenities, and Leaflet map pin placement).
 _Avoid_: Image reader, screenshot tool
 
+
+### Profile & Dynamic Configuration Engine
+
+**Relocation Profile Configuration Engine**:
+The centralized dynamic parameter registry stored in SQLite/LibSQL (`relocation_profile` table) and managed via `src/lib/calculators/relocation_profile.ts`. It provides dynamic target move dates, origin/destination corridors, companion animal profile (2 cats: Mimi & Gucio), vehicle payload limits, multi-partner B2B income models, Warsaw rental surplus offsets, and liquid reserve runways across all workspaces.
+_Avoid_: Static config, hardcoded constants
+
+**First-Run Onboarding Setup Wizard**:
+A 4-step progressive modal (`SetupWizardModal.tsx`) presented on initial launch or incomplete onboarding to tailor dates, pet parameters, vehicle payload capacities, and financial solvency parameters.
+_Avoid_: Generic welcome modal, basic form
+
+**Relocation Profile Settings Modal**:
+A persistent 4-tab management modal (`SettingsModal.tsx`) triggered from the HeaderHUD settings gear button, enabling real-time editing and recalculation of move dates, pets, vehicle constraints, and household income models with instant database persistence and reset-to-defaults functionality.
+_Avoid_: Preferences page, admin screen
+
 ### Relocation & Logistics
 
 **Packing Channel**:

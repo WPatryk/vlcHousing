@@ -13,10 +13,13 @@ import {
   warsawApartmentItems,
   transitLogs,
   transitReceipts,
+  relocationProfile,
+  NewRelocationProfile,
 } from "@/db/schema";
 import { eq, inArray } from "drizzle-orm";
 import { PHASE_NAMES } from "@/lib/milestones/milestone_filters";
 import { generateDpdTrackingUrl } from "@/lib/calculators/cargo_budget";
+import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 
 function pruneUndefined<T extends Record<string, any>>(obj: T): Partial<T> {
   return Object.fromEntries(
@@ -834,4 +837,67 @@ export async function syncTransitReceiptsToExpensesAction() {
   await syncTransitReceiptsToExpensesInternal();
   revalidatePath("/");
   return { success: true };
+}
+
+export async function getRelocationProfileAction() {
+  const profile = await db.query.relocationProfile.findFirst();
+  if (profile) return profile;
+
+  const [created] = await db
+    .insert(relocationProfile)
+    .values({
+      moveDate: "2026-11-15",
+      originCity: "Warsaw",
+      originCountry: "Poland",
+      destinationCity: "Valencia",
+      destinationCountry: "Spain",
+      petsCount: 2,
+      petsType: "cats",
+      petNames: "Mimi & Gucio",
+      vehicleModel: "Skoda Octavia Combi",
+      vehicleMaxPayloadKg: 450.0,
+      trunkCapacityKg: 180.0,
+      passengerWeightKg: 160.0,
+      patrykMonthlyIncomePln: 26000.0,
+      marlenaMonthlyIncomePln: 12000.0,
+      warsawApartmentRentPln: 3000.0,
+      warsawApartmentAdminFeePln: 800.0,
+      warsawRyczaltTaxRate: 0.085,
+      liquidReservesEur: 15000.0,
+      exchangeRateEurPln: 4.30,
+      hasCompletedOnboarding: true,
+    })
+    .returning();
+
+  return created;
+}
+
+export async function updateRelocationProfileAction(formData: Partial<RelocationProfileData> | Partial<NewRelocationProfile>) {
+  const existing = await db.query.relocationProfile.findFirst();
+  const updateData = pruneUndefined(formData);
+  updateData.updatedAt = new Date().toISOString();
+
+  if (existing) {
+    await db
+      .update(relocationProfile)
+      .set(updateData)
+      .where(eq(relocationProfile.id, existing.id));
+  } else {
+    await db.insert(relocationProfile).values(formData as NewRelocationProfile);
+  }
+
+  revalidatePath("/");
+  return { success: true };
+}
+
+export async function saveRelocationProfileAction(formData: RelocationProfileData | NewRelocationProfile) {
+  return updateRelocationProfileAction(formData);
+}
+
+export async function completeOnboardingAction(formData?: Partial<RelocationProfileData> | Partial<NewRelocationProfile>) {
+  const payload = {
+    ...(formData || {}),
+    hasCompletedOnboarding: true,
+  };
+  return updateRelocationProfileAction(payload);
 }

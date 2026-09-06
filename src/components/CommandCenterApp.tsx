@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Property,
   CargoBox,
@@ -13,6 +13,9 @@ import {
   TransitReceipt,
 } from "@/db/schema";
 import { HeaderHUD } from "./layout/HeaderHUD";
+import { SetupWizardModal } from "./wizard/SetupWizardModal";
+import { SettingsModal } from "./wizard/SettingsModal";
+import { RelocationProfileData, DEFAULT_RELOCATION_PROFILE } from "@/lib/calculators/relocation_profile";
 import { MobileNav } from "./layout/MobileNav";
 import { MissionControlWorkspace } from "./workspaces/MissionControlWorkspace";
 import { HousingWorkspace } from "./workspaces/HousingWorkspace";
@@ -50,6 +53,7 @@ interface CommandCenterAppProps {
   warsawItems?: WarsawApartmentItem[];
   transitLogs?: TransitLog[];
   transitReceipts?: TransitReceipt[];
+  initialProfile?: RelocationProfileData;
 }
 
 export function CommandCenterApp({
@@ -62,7 +66,11 @@ export function CommandCenterApp({
   warsawItems = [],
   transitLogs = [],
   transitReceipts = [],
+  initialProfile,
 }: CommandCenterAppProps) {
+  const [profile, setProfile] = useState<RelocationProfileData>(initialProfile || DEFAULT_RELOCATION_PROFILE);
+  const [isWizardOpen, setIsWizardOpen] = useState<boolean>(Boolean(initialProfile && !initialProfile.hasCompletedOnboarding));
+  const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<string>("mission-control");
   const [selectedPartner, setSelectedPartner] = useState<string>("all");
@@ -78,7 +86,7 @@ export function CommandCenterApp({
   const totalExpensesEur = expenses.reduce((acc, e) => acc + e.amountEur, 0);
 
   // 9 Workspace Navigation Items
-  const navTabs = [
+  const navTabs = useMemo(() => [
     { id: "mission-control", label: t.nav.missionControl, shortcut: "1", icon: Compass, count: null },
     { id: "housing", label: t.nav.housing, shortcut: "2", icon: Home, count: rentalListings.length },
     { id: "cargo", label: t.nav.cargo, shortcut: "3", icon: Package, count: `${packedBoxes}/${cargoBoxes.length}` },
@@ -88,7 +96,7 @@ export function CommandCenterApp({
     { id: "road-trip", label: t.nav.roadTrip, shortcut: "7", icon: Car, count: "2,650 km" },
     { id: "runway", label: t.nav.runway, shortcut: "8", icon: CreditCard, count: currency === "PLN" ? `${formatNumber(Math.round(totalExpensesEur * 4.3))} zł` : `€${formatNumber(totalExpensesEur)}` },
     { id: "valencia-landing", label: t.nav.valenciaLanding, shortcut: "9", icon: Landmark, count: "Phase 4" },
-  ];
+  ], [t, rentalListings.length, packedBoxes, cargoBoxes.length, warsawItems.length, pendingTasks.length, currency, totalExpensesEur]);
 
   // 4 Relocation Phases
   const phases = [
@@ -135,7 +143,7 @@ export function CommandCenterApp({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeTab]);
+  }, [activeTab, navTabs]);
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-stone-900 font-sans selection:bg-amber-200 selection:text-stone-900">
@@ -145,6 +153,9 @@ export function CommandCenterApp({
         onSelectPartner={setSelectedPartner}
         currency={currency}
         onCurrencyChange={setCurrency}
+        profile={profile}
+        onProfileSaved={(updated) => setProfile(updated)}
+        onOpenSettings={() => setIsSettingsOpen(true)}
       />
 
       {/* Main Command Center Container */}
@@ -254,6 +265,7 @@ export function CommandCenterApp({
               currency={currency}
               selectedPartner={selectedPartner}
               activePhaseId={activePhaseId}
+              profile={profile}
               onNavigateTab={setActiveTab}
             />
           )}
@@ -262,6 +274,7 @@ export function CommandCenterApp({
             <HousingWorkspace
               properties={properties}
               selectedPartner={selectedPartner}
+              profile={profile}
             />
           )}
 
@@ -276,6 +289,7 @@ export function CommandCenterApp({
             <CargoWorkspace
               cargoBoxes={cargoBoxes}
               selectedPartner={selectedPartner}
+              profile={profile}
             />
           )}
 
@@ -316,6 +330,25 @@ export function CommandCenterApp({
           )}
         </section>
       </main>
+
+      {/* Persistent Relocation Profile Settings Modal */}
+      <SettingsModal
+        isOpen={isSettingsOpen}
+        profile={profile}
+        onProfileSaved={(updated) => setProfile(updated)}
+        onClose={() => setIsSettingsOpen(false)}
+      />
+
+      {/* Onboarding Setup Wizard Modal (First-Run) */}
+      <SetupWizardModal
+        isOpen={isWizardOpen}
+        initialProfile={profile}
+        onProfileSaved={(updated) => {
+          setProfile(updated);
+          setIsWizardOpen(false);
+        }}
+        onClose={() => setIsWizardOpen(false)}
+      />
 
       {/* Mobile Fixed Bottom Navigation Bar & Drawer */}
       <MobileNav

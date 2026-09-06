@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useTransition } from "react";
 import { Property } from "@/db/schema";
+import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import { calculateRentalCosts } from "@/lib/calculators/valencia_rental_costs";
 import {
   calculateWarsawRentalYield,
@@ -65,9 +66,10 @@ import {
 interface HousingWorkspaceProps {
   properties: Property[];
   selectedPartner: string;
+  profile?: RelocationProfileData;
 }
 
-export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspaceProps) {
+export function HousingWorkspace({ properties, selectedPartner, profile }: HousingWorkspaceProps) {
   const [isPending, startTransition] = useTransition();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -92,8 +94,8 @@ export function HousingWorkspace({ properties, selectedPartner }: HousingWorkspa
   const [selectedNeighborhoodFilter, setSelectedNeighborhoodFilter] = useState<string | null>(null);
 
   // Warsaw Rental Yield State (Polish najem prywatny)
-  const [warsawGrossPln, setWarsawGrossPln] = useState<number>(3000);
-  const [warsawCzynszPln, setWarsawCzynszPln] = useState<number>(800);
+  const [warsawGrossPln, setWarsawGrossPln] = useState<number>(profile?.warsawApartmentRentPln ?? 3000);
+  const [warsawCzynszPln, setWarsawCzynszPln] = useState<number>(profile?.warsawApartmentAdminFeePln ?? 800);
   const [warsawTaxRate, setWarsawTaxRate] = useState<number>(DEFAULT_RYCZALT_TAX_RATE);
   const [warsawReservePln, setWarsawReservePln] = useState<number>(0);
   const [exchangeRate, setExchangeRate] = useState<number>(DEFAULT_EXCHANGE_RATE);

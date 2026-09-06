@@ -262,6 +262,34 @@ export async function createAllTables(c = client) {
   `);
 
   await c.execute(`
+    CREATE TABLE IF NOT EXISTS relocation_profile (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      move_date TEXT NOT NULL DEFAULT '2026-11-15',
+      origin_city TEXT NOT NULL DEFAULT 'Warsaw',
+      origin_country TEXT NOT NULL DEFAULT 'Poland',
+      destination_city TEXT NOT NULL DEFAULT 'Valencia',
+      destination_country TEXT NOT NULL DEFAULT 'Spain',
+      pets_count INTEGER NOT NULL DEFAULT 2,
+      pets_type TEXT NOT NULL DEFAULT 'cats',
+      pet_names TEXT DEFAULT 'Mimi & Gucio',
+      vehicle_model TEXT DEFAULT 'Skoda Octavia Combi',
+      vehicle_max_payload_kg REAL DEFAULT 450.0,
+      trunk_capacity_kg REAL DEFAULT 180.0,
+      passenger_weight_kg REAL DEFAULT 160.0,
+      patryk_monthly_income_pln REAL DEFAULT 26000.0,
+      marlena_monthly_income_pln REAL DEFAULT 12000.0,
+      warsaw_apartment_rent_pln REAL DEFAULT 3000.0,
+      warsaw_apartment_admin_fee_pln REAL DEFAULT 800.0,
+      warsaw_ryczalt_tax_rate REAL DEFAULT 0.085,
+      liquid_reserves_eur REAL DEFAULT 15000.0,
+      exchange_rate_eur_pln REAL DEFAULT 4.30,
+      has_completed_onboarding INTEGER DEFAULT 1,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+  `);
+
+  await c.execute(`
     CREATE TABLE IF NOT EXISTS transit_receipts (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       category TEXT NOT NULL DEFAULT 'fuel',

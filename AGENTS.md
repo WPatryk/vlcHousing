@@ -7,7 +7,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 - **TypeScript App (Next.js)**:
   - **Dev Server**: `pnpm dev` (serves on `http://localhost:3000`)
   - **Build App**: `pnpm build`
-  - **Run Tests (`vitest`)**: `pnpm test` (401/401 passing across 40 test suites)
+  - **Run Tests (`vitest`)**: `pnpm test` (424/424 passing across 41 test suites)
   - **Seed SQLite DB**: `pnpm db:seed`
 - **Legacy Python Services (Optional)**:
   - **Run app**: `.\venv\Scripts\python.exe app.py` (serves on `http://localhost:5000`)
@@ -17,6 +17,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 
 - **Database**: Dual-mode LibSQL database architecture connecting to local SQLite (`data/properties.db`) or remote Turso Cloud (AWS EU-West) via LibSQL + Drizzle ORM (`src/db/schema.ts`, `src/db/index.ts`).
 - **Domain Calculations & Diagnostics**: Keep financial, tax, legal, and telemetry formulas strictly isolated inside `src/lib/`:
+  - `calculators/relocation_profile.ts`: Centralized relocation profile configuration engine, dynamic countdown timer, household B2B income aggregation, Warsaw rental surplus offset, vehicle payload headroom calculation, and input validation.
   - `calculators/rivia_registry.ts`: RIVIA companion animal registration engine under Valencian *Ley 2/2023*, 30-day statutory countdown timer, 15-digit ISO microchip validator, fee calculator (€25 vet + €14.43 municipal census), 7-step administrative checklist, and central Valencia veterinary clinic directory.
   - `rate_limit.ts`: Sliding-window in-memory IP attempt throttling on `/login` and server actions (max 5 failed PIN attempts per 60s window with exponential backoff lockout).
   - `calculators/cita_previa_dossier.ts`: Cita Previa assistant, Empadronamiento (Ajuntament de València) & NIE Verde EX-18 (Policía Nacional) prerequisite gating validator, Tasa 790 Código 012 (€12/applicant) fee & bank payment checklist, and statutory timeline countdown timers.

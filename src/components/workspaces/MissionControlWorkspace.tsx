@@ -27,6 +27,7 @@ import {
 import { formatNumber } from "@/lib/calculators/currency_converter";
 import { PHASE_CONFIG } from "@/lib/milestones/milestone_filters";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 
 interface MissionControlWorkspaceProps {
   properties: Property[];
@@ -37,6 +38,7 @@ interface MissionControlWorkspaceProps {
   currency?: "EUR" | "PLN";
   selectedPartner: string;
   activePhaseId?: number;
+  profile?: RelocationProfileData;
   onNavigateTab: (tab: string) => void;
 }
 
@@ -49,6 +51,7 @@ export function MissionControlWorkspace({
   currency = "EUR",
   selectedPartner,
   activePhaseId = 2,
+  profile,
   onNavigateTab,
 }: MissionControlWorkspaceProps) {
   const { t } = useLanguage();
@@ -75,7 +78,7 @@ export function MissionControlWorkspace({
   const freightBoxesCount = cargoBoxes.filter((b) => b.channel === "Courier Freight").length;
 
   const totalRunwaySpentOrCommitted = expenses.reduce((acc, e) => acc + e.amountEur, 0);
-  const totalTargetBudget = 9000;
+  const totalTargetBudget = profile?.liquidReservesEur ?? 9000;
   const budgetProgressPercent = Math.min(100, Math.round((totalRunwaySpentOrCommitted / totalTargetBudget) * 100));
 
   const formatMoney = (amountEur: number) => {

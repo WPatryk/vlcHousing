@@ -225,6 +225,34 @@ export const transitReceipts = sqliteTable("transit_receipts", {
   createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
 });
 
+export const relocationProfile = sqliteTable("relocation_profile", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  moveDate: text("move_date").notNull().default("2026-11-15"),
+  originCity: text("origin_city").notNull().default("Warsaw"),
+  originCountry: text("origin_country").notNull().default("Poland"),
+  destinationCity: text("destination_city").notNull().default("Valencia"),
+  destinationCountry: text("destination_country").notNull().default("Spain"),
+  petsCount: integer("pets_count").notNull().default(2),
+  petsType: text("pets_type").notNull().default("cats"),
+  petNames: text("pet_names").default("Mimi & Gucio"),
+  vehicleModel: text("vehicle_model").notNull().default("Skoda Octavia Combi"),
+  vehicleMaxPayloadKg: real("vehicle_max_payload_kg").notNull().default(450.0),
+  trunkCapacityKg: real("trunk_capacity_kg").notNull().default(180.0),
+  passengerWeightKg: real("passenger_weight_kg").notNull().default(160.0),
+  patrykMonthlyIncomePln: real("patryk_monthly_income_pln").notNull().default(26000.0),
+  marlenaMonthlyIncomePln: real("marlena_monthly_income_pln").notNull().default(12000.0),
+  warsawApartmentRentPln: real("warsaw_apartment_rent_pln").notNull().default(3000.0),
+  warsawApartmentAdminFeePln: real("warsaw_apartment_admin_fee_pln").notNull().default(800.0),
+  warsawRyczaltTaxRate: real("warsaw_ryczalt_tax_rate").notNull().default(0.085),
+  liquidReservesEur: real("liquid_reserves_eur").notNull().default(15000.0),
+  exchangeRateEurPln: real("exchange_rate_eur_pln").notNull().default(4.30),
+  hasCompletedOnboarding: integer("has_completed_onboarding", { mode: "boolean" }).notNull().default(true),
+  createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text("updated_at").default(sql`CURRENT_TIMESTAMP`),
+});
+
+export type RelocationProfile = typeof relocationProfile.$inferSelect;
+export type NewRelocationProfile = typeof relocationProfile.$inferInsert;
 export type Property = typeof properties.$inferSelect;
 export type NewProperty = typeof properties.$inferInsert;
 export type CargoBox = typeof cargoBoxes.$inferSelect;
