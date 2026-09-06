@@ -168,7 +168,7 @@ export function BureaucracyStreamCard({
             )}
 
             <div className="pt-1 flex items-center gap-2 flex-wrap">
-              {onOpenDossier && (stream.id === "stream-padron" || stream.id === "stream-nie-verde" || stream.id === "stream-rivia") && (
+              {onOpenDossier && (stream.id === "stream-padron" || stream.id === "stream-nie-verde" || stream.id === "stream-rivia" || stream.id === "stream-sip-health") && (
                 <button
                   onClick={() => onOpenDossier(stream.id)}
                   className="min-h-[44px] bg-terracotta-700 hover:bg-terracotta-800 text-white text-[11px] font-semibold px-4 py-2 rounded-full shadow-2xs transition-colors cursor-pointer flex items-center gap-1.5"
@@ -179,7 +179,7 @@ export function BureaucracyStreamCard({
                       ? "Generate Padrón Dossier & Cita Previa"
                       : stream.id === "stream-nie-verde"
                       ? "Generate NIE Verde EX-18 Dossier & Tasa 790"
-                      : "Generate RIVIA Pet Transfer Request"}
+                      : stream.id === "stream-sip-health" ? "Generate SIP Health Card Dossier" : "Generate RIVIA Pet Transfer Request"}
                   </span>
                 </button>
               )}

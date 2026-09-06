@@ -12,6 +12,7 @@ import { SpanishTaxSimulatorCard } from "@/components/landing/SpanishTaxSimulato
 import { DgtMatriculationModal } from "@/components/transit/DgtMatriculationModal";
 import { CitaPreviaModal } from "@/components/landing/CitaPreviaModal";
 import { RiviaRegistryModal } from "@/components/landing/RiviaRegistryModal";
+import { SipHealthcareModal } from "@/components/landing/SipHealthcareModal";
 import {
   Landmark,
   ShieldCheck,
@@ -24,7 +25,7 @@ import {
   UserCheck,
   Car,
   Dog,
-  Printer,
+  HeartPulse,
 } from "lucide-react";
 
 interface ValenciaLandingWorkspaceProps {
@@ -36,6 +37,7 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
   const [isDgtModalOpen, setIsDgtModalOpen] = useState(false);
   const [isCitaPreviaModalOpen, setIsCitaPreviaModalOpen] = useState(false);
   const [isRiviaModalOpen, setIsRiviaModalOpen] = useState(false);
+  const [isSipModalOpen, setIsSipModalOpen] = useState(false);
   const [citaPreviaTab, setCitaPreviaTab] = useState<"padron" | "nie-verde" | "tasa790">("padron");
   const readiness = calculateLandingReadiness(streams, "2026-11-19");
 
@@ -47,7 +49,9 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
   };
 
   const handleOpenDossier = (streamId: string) => {
-    if (streamId === "stream-rivia") {
+    if (streamId === "stream-sip-health") {
+      setIsSipModalOpen(true);
+    } else if (streamId === "stream-rivia") {
       setIsRiviaModalOpen(true);
     } else if (streamId === "stream-nie-verde") {
       setCitaPreviaTab("nie-verde");
@@ -103,6 +107,13 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
           </button>
 
           <button
+            onClick={() => setIsSipModalOpen(true)}
+            className="bg-terracotta-700 hover:bg-terracotta-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
+          >
+            <HeartPulse className="w-3.5 h-3.5 text-amber-300" /> SIP Health Card
+          </button>
+
+          <button
             onClick={() => setIsRiviaModalOpen(true)}
             className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
           >
@@ -150,6 +161,14 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
         isOpen={isCitaPreviaModalOpen}
         onClose={() => setIsCitaPreviaModalOpen(false)}
         initialTab={citaPreviaTab}
+        padronStatus={isPadronDone ? "completed" : "pending"}
+      />
+
+      {/* SIP Healthcare Registration Modal */}
+      <SipHealthcareModal
+        isOpen={isSipModalOpen}
+        onClose={() => setIsSipModalOpen(false)}
+        partner={selectedPartner === "Marlena" ? "Marlena" : "Patryk"}
         padronStatus={isPadronDone ? "completed" : "pending"}
       />
 
