@@ -7,9 +7,9 @@ A utility migration manager coordinating the transfer of recurring bills to the 
 Ticket #30.3
 
 **Status:**
-ready-for-agent
+done
 
-- [ ] Spanish IBAN validation with modulo-97 checksum validator and bank identifier lookup (BBVA, Santander, Sabadell, CaixaBank).
-- [ ] Interactive utility checklist with estimated monthly recurring totals.
-- [ ] High-fidelity A4 printable Spanish SEPA Direct Debit Mandate form (*Orden de Domiciliación de Adeudo Directo SEPA*).
-- [ ] 100% unit test coverage for IBAN validation and mandate generation.
+- [x] Spanish IBAN validation with modulo-97 checksum validator and bank identifier lookup (BBVA, Santander, Sabadell, CaixaBank).
+- [x] Interactive utility checklist with estimated monthly recurring totals.
+- [x] High-fidelity A4 printable Spanish SEPA Direct Debit Mandate form (*Orden de Domiciliación de Adeudo Directo SEPA*).
+- [x] 100% unit test coverage for IBAN validation and mandate generation.

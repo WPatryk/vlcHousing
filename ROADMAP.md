@@ -74,11 +74,12 @@ gantt
 | **#30.1** | **RIVIA Pet Register & Municipal Dog License Engine** | • Valencian regional companion animal registration engine under *Ley 2/2023* in `src/lib/calculators/rivia_registry.ts` with 30-day statutory countdown timer from arrival date.<br>• 15-digit ISO 11784/11785 microchip validator, statutory fee breakdown (€25 vet fee + €14.43 municipal census = €39.43), 7-step administrative checklist, and central Valencia veterinary clinic directory.<br>• Interactive 4-tab modal (`src/components/landing/RiviaRegistryModal.tsx`), high-fidelity A4 printable Spanish transfer document (`src/components/landing/RiviaTransferRequestPrintView.tsx`) with `@media print` rules and &ge; 44px touch targets, and full bilingual Polish/English localization parity. | **COMPLETED** | [`master`](https://github.com/WPatryk/vlcHousing) |
 | **#30.2** | **UI Polish, Natural Translations (`/no-ai-slop`), & Partner Property Attribution** | • Complete re-write of `src/lib/i18n/translations.ts` in natural human Polish and direct English (cut "Matryca Sprintu", "Zaalokowany Runway", "Hub Dossier", "Wariancja").<br>• Pet unification: replaced all canine references with dedicated **2-cat travel protocols** (EU pet passports, microchips, rabies vaccination, LOT cabin limits).<br>• Map simplification: streamlined Valencia neighborhood map to always render Turia corridor and district polygons cleanly without redundant checkboxes.<br>• Housing property attribution: added explicit `"Added by Patryk"`, `"Added by Marlena"`, and `"Added by Both"` partner attribution badges on property cards. | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing) |
 | **#31.1** | **DGT Vehicle Matriculation Submission Package & ITV Scheduler** | • Interactive 8-step vehicle matriculation manager executing Ley 38/1992 Art. 66.1.d 100% tax exemption (€2,730 potential tax saved on Volvo V60).<br>• 60-day statutory countdown simulator from Empadronamiento date for Modelo 06 tax exemption.<br>• Valencia ITV station directory with direct online booking links.<br>• IVTM municipal road tax quarterly pro-rata calculation based on Fiscal Horsepower (CVF) and high-fidelity A4 printable DGT Master Dossier (`DgtMatriculationDossierPrintView`). | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing) |
+| **#32.1** | **Spanish Banking & SEPA Direct Debit Migration Utility** | • Utility migration manager coordinating recurring bill transfers to Spanish IBAN (Iberdrola/Endesa electric, Aguas de Valencia water, Digi telecom, community fees, rent).<br>• Spanish IBAN checksum validation (ISO 7064 Modulo-97 & CCC control digits) and bank identifier directory (BBVA, Santander, Sabadell, CaixaBank, Bankinter, Openbank, ING, Caixa Popular).<br>• High-fidelity A4 printable Spanish SEPA Direct Debit Mandate form (*Orden de Domiciliación de Adeudo Directo SEPA*) with 100% unit test coverage (14 unit tests). | **DONE** | [`feat/ticket-32-1-sepa-migration-utility`](https://github.com/WPatryk/vlcHousing) |
 | **#32.2** | **Automated Turso Cloud Backup & Disaster Recovery Scheduler** | • Automated GitHub Actions cron workflow (`.github/workflows/backup-cron.yml`) running daily at 03:00 UTC and on-demand via `workflow_dispatch`.<br>• Snapshot verification engine in `src/lib/diagnostics/backup_scheduler.ts` with 100% test coverage (10 unit tests).<br>• Complete disaster recovery runbook and restore procedures documented in `docs/deployment-runbook.md`. | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing) |
 
 ---
 
-## 🚀 Upcoming Iterations & Frontier Roadmap (Tickets #30.3, #31.2, #32.1)
+## 🚀 Upcoming Iterations & Frontier Roadmap (Tickets #30.3, #31.2)
 
 | Ticket | Module / Feature Area | Key Deliverables & Architecture | Status | Blocked by |
 | :--- | :--- | :--- | :---: | :--- |
@@ -90,8 +91,9 @@ gantt
 
 ## 🧪 Quality & Verification Gate Metrics
 
-- **Unit Test Coverage**: **401/401 passing tests** across 40 test suites (`pnpm test`).
+- **Unit Test Coverage**: **415/415 passing tests** across 41 test suites (`pnpm test`).
 - **Production Build**: **Zero compilation/type errors** (`pnpm build`).
 - **Browser Accessibility**: **0 console errors** and $\ge 44\text{px}$ touch targets verified with Chrome DevTools MCP.
 - **Architectural Isolation**: 100% of financial, telemetry, and emergency calculations isolated in `src/lib/calculators/`, `src/lib/export/`, and `src/lib/pwa/`.
+
 

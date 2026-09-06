@@ -138,6 +138,18 @@ export function getMasterDossierCatalog(): MasterDossierItem[] {
       isReady: true,
       refPrefix: "VLC-EX18",
     },
+    {
+      id: "sepa_mandate",
+      category: "landing",
+      titleEn: "SEPA Direct Debit Mandate (Orden de Domiciliación)",
+      titlePl: "Polecenie Zapłaty SEPA (Orden de Domiciliación SEPA)",
+      subtitleEn: "EPC Core Direct Debit authorization for utilities, community fees, and rent routing",
+      subtitlePl: "Zgoda na polecenie zapłaty SEPA CORE dla mediów (prąd, woda, internet, czynsz)",
+      jurisdiction: "SEPA EPC / Banco de España",
+      pagesEstimate: 1,
+      isReady: true,
+      refPrefix: "VLC-SEPA",
+    },
   ];
 }
 
@@ -165,3 +177,5 @@ export function calculateMasterDossierBundleSummary(
     generatedDate: dateStr,
   };
 }
+
+

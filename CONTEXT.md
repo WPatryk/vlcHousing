@@ -248,3 +248,17 @@ _Avoid_: Manual check, local build script
 
 
 
+
+### Spanish Banking & SEPA Direct Debit Migration
+
+**Spanish IBAN (*Código Internacional de Cuenta Bancaria*)**:
+The 24-character Spanish account identifier (ES + 2 check digits + 20-digit CCC: 4 bank + 4 branch + 2 control digits DC + 10 account number) verified via dual-layer checksums: national Spanish Control Digits (DC1 & DC2) and European ISO 7064 MOD 97-10 algorithm.
+_Avoid_: Account number, ES bank number
+
+**SEPA Direct Debit Mandate (*Orden de Domiciliación de Adeudo Directo SEPA*)**:
+The official European Payments Council (EPC) authorization document granting utility providers (Iberdrola, Aguas de Valencia, Digi), building communities (*Comunidades de Propietarios*), or landlords permission to debit recurring monthly living expenses directly from the Spanish IBAN with statutory 8-week refund protection under the SEPA Core Scheme.
+_Avoid_: Direct debit form, autopay slip
+
+**Creditor Identifier (*Identificador del Acreedor / CID*)**:
+The standardized corporate entity code identifying authorized Spanish utility billers and companies within the SEPA network (e.g. ES08000A95748375 for Iberdrola, ES14000A46011980 for Aguas de Valencia).
+_Avoid_: Company ID, biller code
