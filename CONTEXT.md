@@ -226,6 +226,23 @@ _Avoid_: Manual export, dump script
 The recurring bill migration coordinator transferring Spanish utilities (Iberdrola/Endesa electric, Aguas de Valencia, telecom fiber, and community fees) to the new Spanish bank account, generating official Spanish SEPA Direct Debit Mandates (*Orden de Domiciliación de Adeudo Directo SEPA*).
 _Avoid_: Direct debit helper, utility switcher
 
+
+**SIP Healthcare Registration Engine (*Tarjeta Sanitaria SIP*)**:
+The statutory public healthcare onboarding engine managing registration with the *Conselleria de Sanitat Universal i Salut Pública* (Generalitat Valenciana). Determines neighborhood *Centro de Salud* assignment (Ruzafa, Botànic, Benimaclet, Pla del Real, Camins al Grau, Arrancapins/Patraix), coordinates 24h emergency point (PAC) lookup, allocates assigned primary care doctors (*Médico de Cabecera*), validates strict prerequisite gating (Empadronamiento < 3 months, NIE Verde/Passport), verifies S1 Form (Polish NFZ) vs Spanish Alta Autónomo (INSS) entitlement pathways, and renders high-fidelity A4 printable SIP Card Application Submission Dossiers.
+_Avoid_: Health signup, medical bot, doctor form
+
+**Primary Care Health Center & PAC (*Centro de Salud & Punto de Atención Continuada*)**:
+The municipal public health center assigned based strictly on the residential Empadronamiento catchment area in Valencia. In addition to regular family medicine appointments, it identifies the designated *Punto de Atención Continuada* (PAC) providing 24/7 urgent primary medical care outside normal clinic operating hours.
+_Avoid_: Local clinic, hospital desk
+
+**Primary Care Doctor (*Médico de Cabecera / Médico de Familia*)**:
+The designated general practitioner assigned to each registered resident in the Valencian Community responsible for routine consultations, chronic care management, referrals to specialized hospital consultations (*médico especialista*), and official prescription subsidization (*receta electrónica*).
+_Avoid_: General doctor, family physician
+
+**Form S1 Cross-Border Healthcare Entitlement (*Formulario S1*)**:
+The official EU/EEA certificate issued by the Polish National Health Fund (NFZ - *Narodowy Fundusz Zdrowia*) granting posted workers, cross-border remote workers, or state pensioners and their dependents statutory full-coverage public healthcare in Spain financed by Poland under EU Regulation 883/2004.
+_Avoid_: Polish health paper, EU insurance letter
+
 ### Security, Perimeter & Auth Hardening
 
 **Constant-Time PIN Authentication Gate**:

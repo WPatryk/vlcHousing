@@ -9,8 +9,8 @@ Ticket #28.1 (Empadronamiento & NIE Verde prerequisite gating)
 **Status:**
 ready-for-agent
 
-- [ ] Interactive Centro de Salud neighborhood directory and assigned primary care doctor (*Médico de Cabecera*) finder.
-- [ ] Prerequisite gating validator: checks for valid *Certificado de Empadronamiento* (<3 months old) and NIE Verde / Social Security Number (NAF).
-- [ ] S1 form / Polish NFZ cross-border healthcare entitlement checklist.
-- [ ] High-fidelity A4 printable SIP Card Application Submission Dossier (*Solicitud de Tarjeta Sanitaria SIP*).
-- [ ] 100% unit test coverage for health center assignment logic and prerequisite verification.
+- [x] Interactive Centro de Salud neighborhood directory and assigned primary care doctor (*Médico de Cabecera*) finder.
+- [x] Prerequisite gating validator: checks for valid *Certificado de Empadronamiento* (<3 months old) and NIE Verde / Social Security Number (NAF).
+- [x] S1 form / Polish NFZ cross-border healthcare entitlement checklist.
+- [x] High-fidelity A4 printable SIP Card Application Submission Dossier (*Solicitud de Tarjeta Sanitaria SIP*).
+- [x] 100% unit test coverage for health center assignment logic and prerequisite verification.

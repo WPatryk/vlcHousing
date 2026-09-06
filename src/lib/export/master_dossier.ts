@@ -1,6 +1,6 @@
 /**
  * Relocation Master Document Binder & 1-Click Dossier Exporter
- * Bundles and coordinates all 6 statutory A4 printable dossiers.
+ * Bundles and coordinates all 10 statutory A4 printable dossiers.
  */
 
 export interface MasterDossierItem {
@@ -26,7 +26,7 @@ export interface MasterDossierBundleSummary {
 }
 
 /**
- * Returns the catalog of all 6 official statutory relocation dossiers.
+ * Returns the catalog of all 10 official statutory relocation dossiers.
  */
 export function getMasterDossierCatalog(): MasterDossierItem[] {
   return [
@@ -138,6 +138,18 @@ export function getMasterDossierCatalog(): MasterDossierItem[] {
       isReady: true,
       refPrefix: "VLC-EX18",
     },
+    {
+      id: "sip_healthcare_dossier",
+      category: "landing",
+      titleEn: "SIP Public Healthcare & Doctor Onboarding Dossier",
+      titlePl: "Wniosek o Kartę Zdrowia SIP & Wybór Lekarza Rodzinnego",
+      subtitleEn: "Conselleria de Sanitat Universal registration, Centro de Salud & family doctor assignment",
+      subtitlePl: "Rejestracja w Conselleria de Sanitat, przypisanie Centro de Salud i lekarza pierwszego kontaktu",
+      jurisdiction: "GVA Sanitat Universal",
+      pagesEstimate: 1,
+      isReady: true,
+      refPrefix: "VLC-SIP",
+    },
   ];
 }
 
@@ -150,7 +162,7 @@ export function calculateMasterDossierBundleSummary(
 ): MasterDossierBundleSummary {
   const dossiers = dossiersList ?? getMasterDossierCatalog();
   const dateStr = targetDate || new Date().toISOString().split("T")[0];
-  const bundleRefCode = `VLC-BUNDLE-${dateStr.replace(/-/g, "")}`;
+  const bundleRefCode = "VLC-BUNDLE-" + dateStr.replace(/-/g, "");
 
   const totalDossiers = dossiers.length;
   const readyDossiersCount = dossiers.filter((d) => d.isReady).length;
