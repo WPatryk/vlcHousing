@@ -78,11 +78,12 @@ gantt
 
 ---
 
-## 🚀 Upcoming Iterations & Frontier Roadmap (Tickets #30.3, #31.2, #32.1)
+## 🚀 Upcoming Iterations & Frontier Roadmap (Tickets #30.3, #30.4, #31.2, #32.1)
 
 | Ticket | Module / Feature Area | Key Deliverables & Architecture | Status | Blocked by |
 | :--- | :--- | :--- | :---: | :--- |
 | **#30.3** | **Relocation Profile Setup Wizard & Dynamic Configuration Engine** | • Dynamic `relocation_profile` SQLite/LibSQL schema and 4-step first-run onboarding wizard + HeaderHUD settings gear modal.<br>• Replaces static defaults across all 9 workspaces with live user answers (Move date, 2 cats, car payload kg, B2B income, Warsaw rent/czynsz). | **PLANNED** | None (Immediate) |
+| **#30.4** | **App-Wide PL ⇄ EN Translation Parity & Browser Walkthrough Audit** | • Wire `useLanguage()` across all 8 unwired workspaces and 25+ modals/dialogs.<br>• Complete `src/lib/i18n/translations.ts` dictionary expansion with 100% key symmetry and natural Polish copy (`/no-ai-slop`).<br>• Systematic Chrome DevTools MCP browser walk-through verifying 0 untranslated strings in both PL and EN. | **PLANNED** | #30.3 |
 | **#31.2** | **SIP Card Healthcare Registration & Primary Care Doctor Onboarding Dossier** | • Valencian public healthcare (*Conselleria de Sanitat*) registration engine for local *Centro de Salud* (Ruzafa / Botànic / Benimaclet).<br>• S1 form / Polish NFZ transfer verification vs Spanish Social Security Alta Autónomo registration.<br>• High-fidelity A4 printable SIP Card Application Submission Dossier. | **PLANNED** | #30.3 |
 | **#32.1** | **Spanish Banking & SEPA Direct Debit Migration Utility** | • Utility transfer manager coordinating recurring bill migration to Spanish IBAN (Iberdrola/Endesa electric, Aguas de Valencia, telecom).<br>• Spanish IBAN checksum validation and bank identifier directory.<br>• High-fidelity A4 printable Spanish SEPA Direct Debit Mandate (*Orden de Domiciliación de Adeudo Directo SEPA*). | **PLANNED** | #30.3 |
 

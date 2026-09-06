@@ -240,9 +240,10 @@ _Avoid_: Firewall block, sleep delay
 The enterprise HTTP response header perimeter configured in `next.config.ts` and validated at the edge in `src/middleware.ts`. Enforces `Strict-Transport-Security` (HSTS preload, 2 years), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, restrictive `Permissions-Policy`, and a strict Content Security Policy allowing Next.js App Router scripts/styles, OpenStreetMap (`*.tile.openstreetmap.org`) and CartoDB (`*.basemaps.cartocdn.com`) map tiles, and PWA Service Worker assets with edge `/sw.js` whitelist.
 _Avoid_: Relaxed headers, wildcard CSP
 
-**Automated CI/CD Supply-Chain & Quality Pipeline**:
-The automated continuous integration workflow (`.github/workflows/ci.yml`) executed on pull requests and pushes to `master` under Node.js 20.x and pnpm 9 with deterministic store caching. Enforces four sequential quality gates: non-interactive ESLint (`pnpm lint`), Vitest test suite (`pnpm test`), zero-tolerance dependency vulnerability audit (`pnpm audit --audit-level=high`), and Next.js production build (`pnpm build`).
-_Avoid_: Manual check, local build script
+**Universal PL ⇄ EN Localization & Linguistic Engine**:
+The bilingual UI dictionary in `src/lib/i18n/translations.ts` and `LanguageContext.tsx` providing complete key parity between Polish and English. Strictly adheres to `/no-ai-slop` natural phrasing guidelines (eliminating machine-translated jargon and unnatural literal calques), providing instant language switching across all 9 workspaces, 25+ modals, form inputs, action sheets, print triggers, and partner attribution badges.
+_Avoid_: Machine translation, half-translated UI
+
 
 
 
