@@ -7,7 +7,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 - **TypeScript App (Next.js)**:
   - **Dev Server**: `pnpm dev` (serves on `http://localhost:3000`)
   - **Build App**: `pnpm build`
-  - **Run Tests (`vitest`)**: `pnpm test` (424/424 passing across 41 test suites)
+  - **Run Tests (`vitest`)**: `pnpm test` (440+ tests passing across 42 test suites)
   - **Seed SQLite DB**: `pnpm db:seed`
 - **Legacy Python Services (Optional)**:
   - **Run app**: `.\venv\Scripts\python.exe app.py` (serves on `http://localhost:5000`)
@@ -19,6 +19,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 - **Domain Calculations & Diagnostics**: Keep financial, tax, legal, and telemetry formulas strictly isolated inside `src/lib/`:
   - `calculators/relocation_profile.ts`: Centralized relocation profile configuration engine, dynamic countdown timer, household B2B income aggregation, Warsaw rental surplus offset, vehicle payload headroom calculation, and input validation.
   - `calculators/sip_healthcare.ts`: Valencian public healthcare (*Conselleria de Sanitat Universal i Salut Pública*) onboarding assistant, neighborhood Centro de Salud & PAC directory (Ruzafa, Botànic, Benimaclet, Pla del Real, Camins al Grau, Patraix), primary care doctor (*Médico de Cabecera*) finder, prerequisite gating validator (<90d Empadronamiento), S1 Form vs Alta Autónomo entitlement checklists, and A4 printable SIP Card Dossier.
+  - `calculators/sepa_migration.ts`: Spanish Banking & SEPA Direct Debit Migration engine, ISO 7064 Modulo-97 & CCC control digit validator, Spanish financial entity directory (BBVA, Santander, Sabadell, CaixaBank, Openbank, ING, Caixa Popular), utility migration cost aggregator, and official Spanish SEPA Direct Debit Mandate (*Orden de Domiciliación de Adeudo Directo SEPA*) generator.
   - `calculators/rivia_registry.ts`: RIVIA companion animal registration engine under Valencian *Ley 2/2023*, 30-day statutory countdown timer, 15-digit ISO microchip validator, fee calculator (€25 vet + €14.43 municipal census), 7-step administrative checklist, and central Valencia veterinary clinic directory.
   - `rate_limit.ts`: Sliding-window in-memory IP attempt throttling on `/login` and server actions (max 5 failed PIN attempts per 60s window with exponential backoff lockout).
   - `calculators/cita_previa_dossier.ts`: Cita Previa assistant, Empadronamiento (Ajuntament de València) & NIE Verde EX-18 (Policía Nacional) prerequisite gating validator, Tasa 790 Código 012 (€12/applicant) fee & bank payment checklist, and statutory timeline countdown timers.
@@ -63,3 +64,4 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 GitHub Issues on `WPatryk/vlcHousing`. See `docs/agents/issue-tracker.md`.
 - **Triage labels**: See `docs/agents/triage-labels.md`.
 - **Domain docs**: See `docs/agents/domain.md` and `CONTEXT.md`.
+

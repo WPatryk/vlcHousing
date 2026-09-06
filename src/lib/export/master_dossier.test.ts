@@ -8,7 +8,7 @@ import {
 describe("master_dossier bundle engine", () => {
   it("returns all official statutory dossiers with correct metadata", () => {
     const catalog = getMasterDossierCatalog();
-    expect(catalog.length).toBe(10);
+    expect(catalog.length).toBe(11);
 
     const ids = catalog.map((d) => d.id);
     expect(ids).toContain("solvency_dossier");
@@ -21,6 +21,7 @@ describe("master_dossier bundle engine", () => {
     expect(ids).toContain("padron_dossier");
     expect(ids).toContain("ex18_dossier");
     expect(ids).toContain("sip_healthcare_dossier");
+    expect(ids).toContain("sepa_mandate");
 
     const petPass = catalog.find((d) => d.id === "pet_transit_pass");
     expect(petPass?.jurisdiction).toContain("EU 576/2013");
@@ -35,13 +36,17 @@ describe("master_dossier bundle engine", () => {
     const sip = catalog.find((d) => d.id === "sip_healthcare_dossier");
     expect(sip?.jurisdiction).toContain("GVA Sanitat");
     expect(sip?.isReady).toBe(true);
+
+    const sepa = catalog.find((d) => d.id === "sepa_mandate");
+    expect(sepa?.jurisdiction).toContain("SEPA EPC");
+    expect(sepa?.isReady).toBe(true);
   });
 
   it("calculates bundle readiness and page estimates accurately", () => {
     const summary = calculateMasterDossierBundleSummary("2026-11-15");
-    expect(summary.totalDossiers).toBe(10);
-    expect(summary.readyDossiersCount).toBe(10);
-    expect(summary.totalPagesEstimate).toBeGreaterThanOrEqual(10);
+    expect(summary.totalDossiers).toBe(11);
+    expect(summary.readyDossiersCount).toBe(11);
+    expect(summary.totalPagesEstimate).toBeGreaterThanOrEqual(11);
     expect(summary.bundleRefCode).toBe("VLC-BUNDLE-20261115");
     expect(summary.generatedDate).toBe("2026-11-15");
   });

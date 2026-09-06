@@ -13,6 +13,7 @@ import { DgtMatriculationModal } from "@/components/transit/DgtMatriculationModa
 import { CitaPreviaModal } from "@/components/landing/CitaPreviaModal";
 import { RiviaRegistryModal } from "@/components/landing/RiviaRegistryModal";
 import { SipHealthcareModal } from "@/components/landing/SipHealthcareModal";
+import { SepaMigrationModal } from "@/components/landing/SepaMigrationModal";
 import {
   Landmark,
   ShieldCheck,
@@ -26,6 +27,8 @@ import {
   Car,
   Dog,
   HeartPulse,
+  CreditCard,
+  Printer,
 } from "lucide-react";
 
 interface ValenciaLandingWorkspaceProps {
@@ -38,6 +41,7 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
   const [isCitaPreviaModalOpen, setIsCitaPreviaModalOpen] = useState(false);
   const [isRiviaModalOpen, setIsRiviaModalOpen] = useState(false);
   const [isSipModalOpen, setIsSipModalOpen] = useState(false);
+  const [isSepaModalOpen, setIsSepaModalOpen] = useState(false);
   const [citaPreviaTab, setCitaPreviaTab] = useState<"padron" | "nie-verde" | "tasa790">("padron");
   const readiness = calculateLandingReadiness(streams, "2026-11-19");
 
@@ -53,6 +57,8 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
       setIsSipModalOpen(true);
     } else if (streamId === "stream-rivia") {
       setIsRiviaModalOpen(true);
+    } else if (streamId === "stream-bank" || streamId === "stream-telecom") {
+      setIsSepaModalOpen(true);
     } else if (streamId === "stream-nie-verde") {
       setCitaPreviaTab("nie-verde");
       setIsCitaPreviaModalOpen(true);
@@ -84,7 +90,7 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
             </span>
           </div>
           <p className="text-xs text-stone-600 mt-1.5 leading-relaxed">
-            Empadronamiento, NIE Verde (EX-18), RIVIA Pet Register, FNMT Digital Certificate, and SIP Healthcare Card.
+            Empadronamiento, NIE Verde (EX-18), SEPA Banking & Utilities, RIVIA Pet Register, FNMT Digital Certificate, and SIP Healthcare Card.
           </p>
         </div>
 
@@ -111,6 +117,13 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
             className="bg-terracotta-700 hover:bg-terracotta-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
           >
             <HeartPulse className="w-3.5 h-3.5 text-amber-300" /> SIP Health Card
+          </button>
+
+          <button
+            onClick={() => setIsSepaModalOpen(true)}
+            className="bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
+          >
+            <CreditCard className="w-3.5 h-3.5 text-amber-200" /> SEPA & Direct Debits
           </button>
 
           <button
@@ -170,6 +183,13 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
         onClose={() => setIsSipModalOpen(false)}
         partner={selectedPartner === "Marlena" ? "Marlena" : "Patryk"}
         padronStatus={isPadronDone ? "completed" : "pending"}
+      />
+
+      {/* SEPA Banking & Utility Migration Modal */}
+      <SepaMigrationModal
+        isOpen={isSepaModalOpen}
+        onClose={() => setIsSepaModalOpen(false)}
+        partner={selectedPartner === "Marlena" ? "Marlena" : "Patryk"}
       />
 
       {/* RIVIA Pet Register Modal */}
