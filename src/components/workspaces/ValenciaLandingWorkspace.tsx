@@ -14,6 +14,7 @@ import { CitaPreviaModal } from "@/components/landing/CitaPreviaModal";
 import { RiviaRegistryModal } from "@/components/landing/RiviaRegistryModal";
 import { SipHealthcareModal } from "@/components/landing/SipHealthcareModal";
 import { SepaMigrationModal } from "@/components/landing/SepaMigrationModal";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
   Landmark,
   ShieldCheck,
@@ -36,6 +37,7 @@ interface ValenciaLandingWorkspaceProps {
 }
 
 export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWorkspaceProps) {
+  const { t } = useLanguage();
   const [streams, setStreams] = useState<BureaucracyStream[]>(getDefaultLandingStreams());
   const [isDgtModalOpen, setIsDgtModalOpen] = useState(false);
   const [isCitaPreviaModalOpen, setIsCitaPreviaModalOpen] = useState(false);
@@ -83,22 +85,25 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
               <Landmark className="w-4 h-4" />
             </div>
             <h2 className="text-lg font-serif font-bold text-stone-900">
-              Valencia Landing & Statutory Bureaucracy Track
+              {t.valenciaLanding.workspaceTitle}
             </h2>
             <span className="bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider font-mono">
-              Phase 4: Day 1 – 30
+              {t.valenciaLanding.phaseBadge}
             </span>
           </div>
           <p className="text-xs text-stone-600 mt-1.5 leading-relaxed">
-            Empadronamiento, NIE Verde (EX-18), SEPA Banking & Utilities, RIVIA Pet Register, FNMT Digital Certificate, and SIP Healthcare Card.
+            {t.valenciaLanding.workspaceSubtitle}
           </p>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
           <div className="bg-stone-50 border border-stone-200 rounded-2xl px-4 py-2 text-right shadow-2xs">
-            <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono">Settlement Readiness</div>
+            <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono">{t.valenciaLanding.settlementReadiness}</div>
             <div className="text-base font-serif font-bold text-terracotta-700 font-mono">
-              {readiness.completedStreams} / {readiness.totalStreams} Streams ({readiness.readinessPercentage}%)
+              {t.valenciaLanding.streamsProgress
+                .replace("{completed}", String(readiness.completedStreams))
+                .replace("{total}", String(readiness.totalStreams))
+                .replace("{percentage}", String(readiness.readinessPercentage))}
             </div>
           </div>
 
@@ -109,35 +114,35 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
             }}
             className="bg-terracotta-700 hover:bg-terracotta-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
           >
-            <Building className="w-3.5 h-3.5 text-amber-300" /> Cita Previa & Dossiers
+            <Building className="w-3.5 h-3.5 text-amber-300" /> {t.valenciaLanding.citaPreviaBtn}
           </button>
 
           <button
             onClick={() => setIsSipModalOpen(true)}
             className="bg-terracotta-700 hover:bg-terracotta-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
           >
-            <HeartPulse className="w-3.5 h-3.5 text-amber-300" /> SIP Health Card
+            <HeartPulse className="w-3.5 h-3.5 text-amber-300" /> {t.valenciaLanding.sipHealthBtn}
           </button>
 
           <button
             onClick={() => setIsSepaModalOpen(true)}
             className="bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
           >
-            <CreditCard className="w-3.5 h-3.5 text-amber-200" /> SEPA & Direct Debits
+            <CreditCard className="w-3.5 h-3.5 text-amber-200" /> {t.valenciaLanding.sepaBankingBtn}
           </button>
 
           <button
             onClick={() => setIsRiviaModalOpen(true)}
             className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
           >
-            <Dog className="w-3.5 h-3.5 text-emerald-300" /> RIVIA Pet Register
+            <Dog className="w-3.5 h-3.5 text-emerald-300" /> {t.valenciaLanding.riviaPetBtn}
           </button>
 
           <button
             onClick={() => setIsDgtModalOpen(true)}
             className="bg-stone-900 hover:bg-black text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
           >
-            <Car className="w-3.5 h-3.5 text-amber-400" /> DGT Modelo 06 Dossier
+            <Car className="w-3.5 h-3.5 text-amber-400" /> {t.valenciaLanding.dgtModelo06Btn}
           </button>
         </div>
       </div>
@@ -146,10 +151,10 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
       <div className="bg-amber-50/80 border border-amber-200 rounded-3xl p-5 shadow-2xs space-y-2">
         <div className="flex items-center gap-2 font-serif font-bold text-amber-950 text-xs">
           <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
-          <span>Statutory Landing Windows & Prerequisites Sequence</span>
+          <span>{t.valenciaLanding.statutoryDeadlinesTitle}</span>
         </div>
         <p className="text-xs text-amber-800 leading-relaxed">
-          <strong>Empadronamiento</strong> is the cornerstone document: all other official appointments (NIE Verde EX-18, DGT Modelo 06 100% tax exemption, and SIP health card) strictly require a valid <em>Certificado de Empadronamiento</em> issued within the last 3 months.
+          {t.valenciaLanding.statutoryDeadlinesDesc}
         </p>
       </div>
 

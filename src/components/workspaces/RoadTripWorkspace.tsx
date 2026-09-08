@@ -23,6 +23,7 @@ import { RoadsideBreakdownProtocolsCard } from "@/components/transit/RoadsideBre
 import { TransitPocketCardModal } from "@/components/transit/TransitPocketCardModal";
 import { RoadTripEmergencyModal } from "@/components/transit/RoadTripEmergencyModal";
 import { DgtMatriculationModal } from "@/components/transit/DgtMatriculationModal";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
   TransitLog,
   TransitReceipt,
@@ -54,6 +55,7 @@ export function RoadTripWorkspace({
   transitLogs = [],
   transitReceipts = [],
 }: RoadTripWorkspaceProps) {
+  const { t } = useLanguage();
   // Calculator inputs
   const [consumptionRate, setConsumptionRate] = useState<number>(7.5);
   const [fuelPrice, setFuelPrice] = useState<number>(1.72);
@@ -94,21 +96,21 @@ export function RoadTripWorkspace({
               <Car className="w-4 h-4" />
             </div>
             <h2 className="text-lg font-serif font-bold text-stone-900">
-              Warsaw ➔ Valencia Road Trip & Live Transit Hub
+              {t.roadTrip.workspaceTitle}
             </h2>
             <span className="bg-sage-100 text-sage-800 border border-sage-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider font-mono">
-              Route A: 2,650 km
+              {t.roadTrip.routeBadge}
             </span>
           </div>
           <p className="text-xs text-stone-600 mt-1.5 leading-relaxed">
-            Optimized via Germany (Autobahn 0€), France (Rhône Valley), and Spain (AP-7 Toll-Free).
+            {t.roadTrip.workspaceSubtitle}
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <div className="bg-stone-50 border border-stone-200 rounded-2xl px-4 py-2 text-right shadow-2xs">
             <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono">
-              Trip Progress ({tripProgress.progressPercent}%)
+              {t.roadTrip.tripProgressTitle} ({tripProgress.progressPercent}%)
             </div>
             <div className="text-base font-serif font-bold text-amber-800 font-mono">
               {tripProgress.totalKmCompleted} / 2,650 km
@@ -119,14 +121,14 @@ export function RoadTripWorkspace({
             onClick={() => setIsPocketCardModalOpen(true)}
             className="min-h-[44px] bg-white hover:bg-stone-50 border border-stone-200 text-stone-700 text-xs font-semibold px-3.5 py-2 rounded-full flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
           >
-            <CreditCard className="w-3.5 h-3.5 text-amber-800" /> Pocket Card (A4)
+            <CreditCard className="w-3.5 h-3.5 text-amber-800" /> {t.roadTrip.pocketCardBtn}
           </button>
 
           <button
             onClick={() => setIsEmergencyModalOpen(true)}
             className="min-h-[44px] bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
           >
-            <Printer className="w-3.5 h-3.5" /> Emergency Dossier
+            <Printer className="w-3.5 h-3.5" /> {t.roadTrip.emergencyDossierBtn}
           </button>
         </div>
       </div>
@@ -140,11 +142,13 @@ export function RoadTripWorkspace({
           <div className="flex items-center gap-2">
             <Radio className="w-4 h-4 text-terracotta-600 animate-pulse" />
             <h3 className="text-sm font-serif font-bold text-stone-900">
-              Live Checkpoint Tracker & Gated Overnight Hotel Stops
+              {t.roadTrip.liveCheckpointsTitle}
             </h3>
           </div>
           <span className="text-xs font-mono text-stone-500">
-            {tripProgress.completedCount} of {tripProgress.totalCheckpoints} checkpoints logged
+            {t.roadTrip.checkpointsLogged
+              .replace("{completed}", String(tripProgress.completedCount))
+              .replace("{total}", String(tripProgress.totalCheckpoints))}
           </span>
         </div>
 
@@ -183,12 +187,12 @@ export function RoadTripWorkspace({
         {/* Fuel & Toll Inputs */}
         <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4 text-xs">
           <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
-            <Fuel className="w-4 h-4 text-amber-600" /> Route A Fuel & Toll Calculator
+            <Fuel className="w-4 h-4 text-amber-600" /> {t.roadTrip.calculatorTitle}
           </h3>
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-stone-700 font-semibold mb-1">Fuel (L / 100km)</label>
+              <label className="block text-stone-700 font-semibold mb-1">{t.roadTrip.fuelConsumption}</label>
               <input
                 type="number"
                 step="0.1"
@@ -198,7 +202,7 @@ export function RoadTripWorkspace({
               />
             </div>
             <div>
-              <label className="block text-stone-700 font-semibold mb-1">Avg Fuel Price (€/L)</label>
+              <label className="block text-stone-700 font-semibold mb-1">{t.roadTrip.fuelPrice}</label>
               <input
                 type="number"
                 step="0.01"
@@ -208,7 +212,7 @@ export function RoadTripWorkspace({
               />
             </div>
             <div>
-              <label className="block text-stone-700 font-semibold mb-1">Hotel / Night (€)</label>
+              <label className="block text-stone-700 font-semibold mb-1">{t.roadTrip.hotelCostPerNight}</label>
               <input
                 type="number"
                 value={hotelCost}
@@ -221,31 +225,31 @@ export function RoadTripWorkspace({
           {/* Breakdown Table */}
           <div className="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-2">
             <div className="flex justify-between items-center text-stone-700">
-              <span>⛽ Fuel ({transitCalculation.litersRequired} Litres):</span>
+              <span>⛽ {t.roadTrip.breakdownFuel.replace("{liters}", String(transitCalculation.litersRequired))}</span>
               <strong className="font-mono text-stone-900">€{transitCalculation.fuelCostEur.toFixed(2)}</strong>
             </div>
             <div className="flex justify-between items-center text-stone-700">
-              <span>🇵🇱 Polish A2 Highway Tolls:</span>
+              <span>🇵🇱 {t.roadTrip.breakdownPolishTolls}</span>
               <span className="font-mono text-stone-900">€{transitCalculation.polishTollsEur.toFixed(2)} (138 PLN)</span>
             </div>
             <div className="flex justify-between items-center text-stone-700">
-              <span>🇩🇪 German Autobahns:</span>
-              <span className="font-mono text-sage-700 font-semibold">€0.00 (Free)</span>
+              <span>🇩🇪 {t.roadTrip.breakdownGermanAutobahn}</span>
+              <span className="font-mono text-sage-700 font-semibold">{t.roadTrip.breakdownGermanFree}</span>
             </div>
             <div className="flex justify-between items-center text-stone-700">
-              <span>🇫🇷 French Autoroutes (A36, A39, A7, A9):</span>
+              <span>🇫🇷 {t.roadTrip.breakdownFrenchTolls}</span>
               <span className="font-mono text-stone-900">€{transitCalculation.frenchTollsEur.toFixed(2)}</span>
             </div>
             <div className="flex justify-between items-center text-stone-700">
-              <span>🇪🇸 Spanish AP-7 (La Jonquera ➔ Valencia):</span>
-              <span className="font-mono text-sage-700 font-semibold">€0.00 (Toll-Free)</span>
+              <span>🇪🇸 {t.roadTrip.breakdownSpanishAp7}</span>
+              <span className="font-mono text-sage-700 font-semibold">{t.roadTrip.breakdownSpanishFree}</span>
             </div>
             <div className="flex justify-between items-center text-stone-700">
-              <span>🏨 3 Hotel Nights (Secure Parking):</span>
+              <span>🏨 {t.roadTrip.breakdownHotels}</span>
               <span className="font-mono text-stone-900">€{transitCalculation.hotelCostEur.toFixed(2)}</span>
             </div>
             <div className="flex justify-between items-center pt-2.5 border-t border-stone-200 text-sm font-bold text-amber-900">
-              <span>Grand Total Transit Runway:</span>
+              <span>{t.roadTrip.totalTransitCost}</span>
               <span className="font-mono">€{transitCalculation.totalTransitCostEur.toFixed(2)}</span>
             </div>
           </div>
@@ -257,32 +261,32 @@ export function RoadTripWorkspace({
             <div className="flex items-center gap-2">
               <BadgePercent className="w-4 h-4 text-sage-600" />
               <h3 className="text-sm font-serif font-bold text-stone-900">
-                DGT Modelo 06: 100% Matriculation Tax Exemption
+                {t.roadTrip.dgtTaxExemptionTitle}
               </h3>
             </div>
             <button
               onClick={() => setIsDgtModalOpen(true)}
               className="bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
             >
-              <FileText className="w-3 h-3" /> Export DGT Dossier
+              <FileText className="w-3 h-3" /> {t.roadTrip.exportDgtDossier}
             </button>
           </div>
 
           <p className="text-stone-600 leading-relaxed">
-            By declaring a change of residence (*traslado de residencia habitual*), you are <strong>100% exempt from paying the Spanish registration tax (IEDMT)</strong>, saving between €500 and €2,500+.
+            {t.roadTrip.dgtDescription}
           </p>
 
           <div className="space-y-2 bg-stone-50 p-4 rounded-2xl border border-stone-200">
-            <span className="font-serif font-bold text-stone-900 block text-[11px]">8-Step Matriculation Workflow:</span>
+            <span className="font-serif font-bold text-stone-900 block text-[11px]">{t.roadTrip.workflowTitle}</span>
             <ol className="list-decimal list-inside space-y-1.5 text-[11px] text-stone-700 leading-relaxed">
-              <li>Obtain European Certificate of Conformity (COC) or Ficha Reducida</li>
-              <li>Pass Import ITV Inspection at a Valencia ITV station (~€120)</li>
-              <li>Pay Municipal Road Tax (IVTM Modelo A601) at Ajuntament de València</li>
-              <li>File <strong>Modelo 06 Tax Exemption</strong> at Agencia Tributaria (within 60 days)</li>
-              <li>Submit DGT Application at Jefatura Provincial de Tráfico Valencia (€99.77 Tasa 1.1)</li>
-              <li>Manufacture and affix physical acrylic plates (~€30)</li>
-              <li>Contract Spanish Auto Insurance & buy Correos DGT Eco-Sticker (€5)</li>
-              <li>Deregister vehicle in Poland (*Wydział Komunikacji*) & claim OC refund</li>
+              <li>{t.roadTrip.dgtStep1}</li>
+              <li>{t.roadTrip.dgtStep2}</li>
+              <li>{t.roadTrip.dgtStep3}</li>
+              <li>{t.roadTrip.dgtStep4}</li>
+              <li>{t.roadTrip.dgtStep5}</li>
+              <li>{t.roadTrip.dgtStep6}</li>
+              <li>{t.roadTrip.dgtStep7}</li>
+              <li>{t.roadTrip.dgtStep8}</li>
             </ol>
           </div>
         </div>

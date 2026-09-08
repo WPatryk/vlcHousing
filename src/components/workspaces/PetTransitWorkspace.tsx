@@ -9,6 +9,7 @@ import {
   deletePetTransitStepAction,
 } from "@/app/actions";
 import { PetTransitDossierModal } from "@/components/pet/PetTransitDossierModal";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { getValenciaEmergencyVetClinics } from "@/lib/calculators/pet_transit_compliance";
 import {
   CheckCircle2,
@@ -34,6 +35,7 @@ interface PetTransitWorkspaceProps {
 }
 
 export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWorkspaceProps) {
+  const { t } = useLanguage();
   const [isPending, startTransition] = useTransition();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isDossierModalOpen, setIsDossierModalOpen] = useState(false);
@@ -78,19 +80,19 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
         <div>
           <div className="flex items-center gap-2">
             <span className="text-2xl">🐾</span>
-            <h2 className="text-lg font-serif font-bold text-stone-900">Pet Transit Dossier & Veterinary Compliance</h2>
+            <h2 className="text-lg font-serif font-bold text-stone-900">{t.petTransit.workspaceTitle}</h2>
             <span className="bg-pink-100 text-pink-800 border border-pink-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider font-mono">
               Owner: Marlena
             </span>
           </div>
           <p className="text-xs text-stone-600 mt-1.5 leading-relaxed">
-            Regulation (EU) No 576/2013, Spanish Ley 7/2023 Animal Welfare & Valencian RIVIA Register.
+            {t.petTransit.workspaceSubtitle}
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <div className="bg-stone-50 border border-stone-200 rounded-2xl px-4 py-2 text-right shadow-2xs">
-            <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono">Compliance Readiness</div>
+            <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono">{t.petTransit.complianceReadiness}</div>
             <div className="text-base font-serif font-bold text-pink-700">
               {completedCount} / {petSteps.length} Steps ({progressPercent}%)
             </div>
@@ -100,14 +102,14 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
             onClick={() => setIsDossierModalOpen(true)}
             className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
           >
-            <Printer className="w-3.5 h-3.5" /> Official Pet Pass
+            <Printer className="w-3.5 h-3.5" /> {t.petTransit.officialPetPassBtn}
           </button>
 
           <button
             onClick={() => setIsAddModalOpen(true)}
             className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
           >
-            <Plus className="w-4 h-4" /> Add Step
+            <Plus className="w-4 h-4" /> {t.petTransit.addStepBtn}
           </button>
         </div>
       </div>
@@ -118,7 +120,7 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
           <AlertTriangle className="w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5" />
           <div className="space-y-1">
             <h3 className="font-serif font-bold text-amber-900">
-              Crucial Veterinary Rule: Microchip Implantation Date Sequence
+              {t.petTransit.microchipAlertTitle}
             </h3>
             <p className="text-amber-800 leading-relaxed">
               Under EU Regulation 576/2013, the ISO 11784/11785 microchip <strong>MUST be implanted and recorded before or on the exact same day</strong> as the rabies vaccination. Spain does not permit derogations for unvaccinated young pets. Primary rabies vaccination requires a strict <strong>21-day waiting period</strong> before travel validity.
@@ -131,7 +133,7 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
       <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
-            <FileCheck className="w-4 h-4 text-terracotta-600" /> Veterinary & Travel Action Checklist
+            <FileCheck className="w-4 h-4 text-terracotta-600" /> {t.petTransit.actionChecklistTitle}
           </h3>
           <span className="text-xs text-stone-500 font-mono">
             {completedCount} of {petSteps.length} complete

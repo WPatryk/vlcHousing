@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { AddMilestoneModal, EditMilestoneModal } from "./MilestoneModals";
 import { PHASE_NAMES, filterMilestones } from "@/lib/milestones/milestone_filters";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 interface PriorityTasksTableProps {
   milestones: Milestone[];
@@ -31,6 +32,7 @@ export function PriorityTasksTable({
   selectedPartner,
   activePhaseId = 2,
 }: PriorityTasksTableProps) {
+  const { t } = useLanguage();
   const [isPending, startTransition] = useTransition();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Milestone | null>(null);
@@ -92,20 +94,20 @@ export function PriorityTasksTable({
     if (partner === "Patryk") {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800 border border-sky-200">
-          👤 Patryk
+          👤 {t.common.patryk}
         </span>
       );
     }
     if (partner === "Marlena") {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-pink-100 text-pink-800 border border-pink-200">
-          👩 Marlena
+          👩 {t.common.marlena}
         </span>
       );
     }
     return (
       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-200">
-        👥 Both
+        👥 {t.common.both}
       </span>
     );
   };
@@ -121,12 +123,12 @@ export function PriorityTasksTable({
     };
 
     const labelMap: Record<string, string> = {
-      housing: "Housing & Solvency",
-      pet_transit: "Pet Transit",
-      road_trip: "Road Trip & Tolls",
-      cargo: "Cargo & Freight",
-      admin_legal: "Valencia Landing",
-      finance: "Finance & Tax",
+      housing: t.timeline.trackHousing,
+      pet_transit: t.timeline.trackPetTransit,
+      road_trip: t.timeline.trackRoadTrip,
+      cargo: t.timeline.trackCargo,
+      admin_legal: t.timeline.trackAdminLegal,
+      finance: t.timeline.trackFinance,
     };
 
     return (
@@ -144,22 +146,29 @@ export function PriorityTasksTable({
     if (status === "completed") {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sage-100 text-sage-800 border border-sage-200">
-          <CheckCircle2 className="w-3.5 h-3.5" /> Done
+          <CheckCircle2 className="w-3.5 h-3.5" /> {t.common.done}
         </span>
       );
     }
     if (status === "in_progress") {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">
-          <Clock className="w-3.5 h-3.5" /> In Progress
+          <Clock className="w-3.5 h-3.5" /> {t.common.inProgress}
         </span>
       );
     }
     return (
       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 text-stone-600 border border-stone-200">
-        <Circle className="w-3.5 h-3.5 text-stone-400" /> Pending
+        <Circle className="w-3.5 h-3.5 text-stone-400" /> {t.common.pending}
       </span>
     );
+  };
+
+  const phaseNameMap: Record<number, string> = {
+    1: t.phases.phase1,
+    2: t.phases.phase2,
+    3: t.phases.phase3,
+    4: t.phases.phase4,
   };
 
   return (
@@ -169,10 +178,10 @@ export function PriorityTasksTable({
         <div className="flex items-center gap-2">
           <Flame className="w-5 h-5 text-terracotta-600" />
           <h3 className="text-sm font-serif font-bold text-stone-900">
-            Active Phase Priority Focus: {PHASE_NAMES[activePhaseId] || `Phase ${activePhaseId}`}
+            {t.missionControl.priorityFocusTitle} {phaseNameMap[activePhaseId] || `Phase ${activePhaseId}`}
           </h3>
           <span className="text-xs font-mono font-bold bg-amber-100 text-amber-900 border border-amber-200 px-2 py-0.5 rounded-full">
-            {priorityTasks.length} Action Items
+            {priorityTasks.length} {t.missionControl.actionItems}
           </span>
         </div>
         <div className="flex items-center gap-3">
@@ -180,7 +189,7 @@ export function PriorityTasksTable({
             onClick={() => setIsAddModalOpen(true)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 transition-colors shadow-2xs cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" /> Add Task
+            <Plus className="w-3.5 h-3.5" /> {t.common.addTask}
           </button>
         </div>
       </div>
@@ -190,20 +199,20 @@ export function PriorityTasksTable({
         <table className="w-full text-left text-xs text-stone-700">
           <thead className="bg-stone-50/80 text-[11px] uppercase tracking-wider text-stone-500 font-mono border-b border-stone-200">
             <tr>
-              <th className="py-2.5 px-3 w-10">Status</th>
-              <th className="py-2.5 px-3">Milestone Action</th>
-              <th className="py-2.5 px-3">Domain</th>
-              <th className="py-2.5 px-3">Assigned</th>
-              <th className="py-2.5 px-3">Deadline</th>
-              <th className="py-2.5 px-3">State</th>
-              <th className="py-2.5 px-3 text-right">Actions</th>
+              <th className="py-2.5 px-3 w-10">{t.common.status}</th>
+              <th className="py-2.5 px-3">{t.timeline.colPhaseTitle}</th>
+              <th className="py-2.5 px-3">{t.common.domain}</th>
+              <th className="py-2.5 px-3">{t.common.assigned}</th>
+              <th className="py-2.5 px-3">{t.common.deadline}</th>
+              <th className="py-2.5 px-3">{t.common.status}</th>
+              <th className="py-2.5 px-3 text-right">{t.common.actions}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-100">
             {priorityTasks.length === 0 ? (
               <tr>
                 <td colSpan={7} className="py-8 text-center text-stone-400">
-                  No active tasks found in this phase for {selectedPartner === "all" ? "the whole family" : selectedPartner}.
+                  {t.timeline.emptyMilestones}
                 </td>
               </tr>
             ) : (
@@ -219,7 +228,7 @@ export function PriorityTasksTable({
                       onClick={() => handleToggle(task)}
                       disabled={isPending}
                       className="min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer text-stone-400 hover:text-terracotta-600 transition-colors p-2.5"
-                      title={task.status === "completed" ? "Mark incomplete" : "Mark completed"}
+                      title={task.status === "completed" ? t.common.completed : t.common.pending}
                     >
                       {task.status === "completed" ? (
                         <CheckCircle2 className="w-4 h-4 text-sage-600" />
@@ -247,18 +256,18 @@ export function PriorityTasksTable({
                       <button
                         onClick={() => setEditingTask(task)}
                         className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 text-stone-400 hover:text-stone-800 hover:bg-stone-100 rounded-xl transition-colors cursor-pointer"
-                        title="Edit Task"
+                        title={t.common.edit}
                       >
                         <Pencil className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => {
-                          if (window.confirm(`Delete "${task.title}"?`)) {
+                          if (window.confirm(`${t.common.delete} "${task.title}"?`)) {
                             handleDelete(task.id);
                           }
                         }}
                         className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors cursor-pointer"
-                        title="Delete Task"
+                        title={t.common.delete}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { TransitCheckpoint } from "@/lib/calculators/transit_execution";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { CheckCircle2, Clock, MapPin, Building, ShieldAlert } from "lucide-react";
 
 interface CheckpointLegCardProps {
@@ -10,6 +11,7 @@ interface CheckpointLegCardProps {
 }
 
 export function CheckpointLegCard({ checkpoint, onToggleStatus }: CheckpointLegCardProps) {
+  const { t } = useLanguage();
   const isCheckedIn = checkpoint.status === "checked_in";
   const isInProgress = checkpoint.status === "in_progress";
 
@@ -17,20 +19,20 @@ export function CheckpointLegCard({ checkpoint, onToggleStatus }: CheckpointLegC
     if (isCheckedIn) {
       return (
         <span className="bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-          <CheckCircle2 className="w-3 h-3 text-emerald-700" /> Checked In
+          <CheckCircle2 className="w-3 h-3 text-emerald-700" /> {t.common.completed}
         </span>
       );
     }
     if (isInProgress) {
       return (
         <span className="bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-          <Clock className="w-3 h-3 text-amber-700" /> En Route
+          <Clock className="w-3 h-3 text-amber-700" /> {t.common.inProgress}
         </span>
       );
     }
     return (
       <span className="bg-stone-100 text-stone-600 border border-stone-200 text-[10px] font-mono px-2 py-0.5 rounded-full">
-        Pending
+        {t.common.pending}
       </span>
     );
   };

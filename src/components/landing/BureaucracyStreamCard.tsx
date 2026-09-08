@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { BureaucracyStream } from "@/lib/calculators/valencia_landing";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
   CheckCircle2,
   Clock,
@@ -27,35 +28,42 @@ export function BureaucracyStreamCard({
   onOpenDossier,
   isPadronCompleted = false,
 }: BureaucracyStreamCardProps) {
+  const { t } = useLanguage();
   const [isExpanded, setIsExpanded] = useState(false);
   const isDone = stream.status === "completed";
   const isInProgress = stream.status === "appointment_booked" || stream.status === "documents_submitted";
+
+  const getPartnerLabel = (assigned: string) => {
+    if (assigned === "Patryk") return t.common.patryk;
+    if (assigned === "Marlena") return t.common.marlena;
+    return t.common.both;
+  };
 
   const getStatusBadge = () => {
     if (isDone) {
       return (
         <span className="bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
-          <CheckCircle2 className="w-3 h-3 text-emerald-700" /> Completed
+          <CheckCircle2 className="w-3 h-3 text-emerald-700" /> {t.valenciaLanding.statusCompleted}
         </span>
       );
     }
     if (stream.status === "appointment_booked") {
       return (
         <span className="bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
-          <Calendar className="w-3 h-3 text-amber-700" /> Cita Previa Booked
+          <Calendar className="w-3 h-3 text-amber-700" /> {t.valenciaLanding.statusCitaBooked}
         </span>
       );
     }
     if (stream.status === "documents_submitted") {
       return (
         <span className="bg-sky-100 text-sky-900 border border-sky-300 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1">
-          <Clock className="w-3 h-3 text-sky-700" /> Submitted
+          <Clock className="w-3 h-3 text-sky-700" /> {t.valenciaLanding.statusSubmitted}
         </span>
       );
     }
     return (
       <span className="bg-stone-100 text-stone-600 border border-stone-200 text-[10px] font-mono px-2.5 py-0.5 rounded-full">
-        Pending
+        {t.valenciaLanding.statusPending}
       </span>
     );
   };
@@ -80,11 +88,11 @@ export function BureaucracyStreamCard({
             {stream.title}
           </h4>
           <span className="text-[10px] font-mono text-pink-700 bg-pink-50 border border-pink-200 px-2 py-0.5 rounded-full">
-            👤 {stream.assignedPartner}
+            👤 {getPartnerLabel(stream.assignedPartner)}
           </span>
           {(stream.id === "stream-nie-verde" || stream.id === "stream-dgt") && !isPadronCompleted && (
             <span className="text-[10px] font-mono text-amber-800 bg-amber-100/90 border border-amber-300 px-2 py-0.5 rounded-full flex items-center gap-1">
-              ⚠️ Padrón Prerequisite Pending
+              {t.valenciaLanding.padronPendingWarning}
             </span>
           )}
         </div>
@@ -95,10 +103,10 @@ export function BureaucracyStreamCard({
             onChange={(e) => onStatusChange(stream.id, e.target.value as BureaucracyStream["status"])}
             className="text-[11px] bg-stone-50 border border-stone-200 rounded-xl px-2 py-1 text-stone-800 font-mono cursor-pointer"
           >
-            <option value="pending">Pending</option>
-            <option value="appointment_booked">Appointment Booked</option>
-            <option value="documents_submitted">Documents Submitted</option>
-            <option value="completed">Completed</option>
+            <option value="pending">{t.valenciaLanding.statusPending}</option>
+            <option value="appointment_booked">{t.valenciaLanding.statusCitaBooked}</option>
+            <option value="documents_submitted">{t.valenciaLanding.statusSubmitted}</option>
+            <option value="completed">{t.valenciaLanding.statusCompleted}</option>
           </select>
         </div>
       </div>
@@ -119,7 +127,7 @@ export function BureaucracyStreamCard({
         </span>
         {stream.officialFeeEur !== undefined && (
           <span className="bg-stone-100 border border-stone-200 px-2 py-0.5 rounded-full text-stone-700">
-            💶 Fee: {stream.officialFeeEur === 0 ? "0€ (Free)" : `€${stream.officialFeeEur}`}
+            💶 {t.valenciaLanding.feeLabel.replace("{fee}", stream.officialFeeEur === 0 ? t.valenciaLanding.feeFree : "€" + stream.officialFeeEur)}
           </span>
         )}
         {stream.officialFormCode && (
@@ -136,14 +144,14 @@ export function BureaucracyStreamCard({
           className="text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold flex items-center gap-1 cursor-pointer"
         >
           {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-          <span>{isExpanded ? "Hide Requirements & Checklist" : `View Required Documents (${stream.requiredDocuments.length})`}</span>
+          <span>{isExpanded ? t.valenciaLanding.hideRequirements : t.valenciaLanding.viewRequirements.replace("{count}", String(stream.requiredDocuments.length))}</span>
         </button>
 
         {isExpanded && (
           <div className="mt-2.5 space-y-2.5 bg-stone-50 p-3.5 rounded-2xl border border-stone-200 text-xs animate-in fade-in duration-200">
             {stream.prerequisites.length > 0 && (
               <div className="space-y-1">
-                <span className="font-bold text-[11px] text-amber-900 block">⚠️ Prerequisites:</span>
+                <span className="font-bold text-[11px] text-amber-900 block">{t.valenciaLanding.prerequisitesTitle}</span>
                 <ul className="list-disc list-inside space-y-0.5 text-[11px] text-stone-700">
                   {stream.prerequisites.map((p, idx) => (
                     <li key={idx}>{p}</li>
@@ -153,7 +161,7 @@ export function BureaucracyStreamCard({
             )}
 
             <div className="space-y-1">
-              <span className="font-bold text-[11px] text-stone-900 block">📁 Documents to Present:</span>
+              <span className="font-bold text-[11px] text-stone-900 block">{t.valenciaLanding.documentsTitle}</span>
               <ul className="list-disc list-inside space-y-0.5 text-[11px] text-stone-600">
                 {stream.requiredDocuments.map((doc, idx) => (
                   <li key={idx}>{doc}</li>
@@ -163,7 +171,7 @@ export function BureaucracyStreamCard({
 
             {stream.notes && (
               <p className="text-[10.5px] text-stone-500 italic bg-white p-2 rounded-xl border border-stone-200/80">
-                💡 {stream.notes}
+                {t.valenciaLanding.tipsTitle} {stream.notes}
               </p>
             )}
 
@@ -176,10 +184,10 @@ export function BureaucracyStreamCard({
                   <FileText className="w-3.5 h-3.5" />
                   <span>
                     {stream.id === "stream-padron"
-                      ? "Generate Padrón Dossier & Cita Previa"
+                      ? t.valenciaLanding.generatePadronDossier
                       : stream.id === "stream-nie-verde"
-                      ? "Generate NIE Verde EX-18 Dossier & Tasa 790"
-                      : stream.id === "stream-sip-health" ? "Generate SIP Health Card Dossier" : "Generate RIVIA Pet Transfer Request"}
+                      ? t.valenciaLanding.generateNieDossier
+                      : stream.id === "stream-sip-health" ? t.valenciaLanding.generateSipDossier : t.valenciaLanding.generateRiviaRequest}
                   </span>
                 </button>
               )}
@@ -190,7 +198,7 @@ export function BureaucracyStreamCard({
                 rel="noreferrer"
                 className="min-h-[44px] inline-flex items-center gap-1.5 bg-white hover:bg-stone-100 border border-stone-200 text-stone-800 text-[11px] font-semibold px-3.5 py-2 rounded-full shadow-2xs transition-colors cursor-pointer"
               >
-                <span>Book Official Cita Previa / Visit Portal</span>
+                <span>{t.valenciaLanding.bookPortalBtn}</span>
                 <ExternalLink className="w-3 h-3 text-stone-500" />
               </a>
             </div>

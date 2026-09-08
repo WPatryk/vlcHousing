@@ -30,6 +30,7 @@ import {
 } from "@/lib/parsers/property_ingestion";
 import { generateBookmarkletSnippet } from "@/lib/parsers/listing_url_parser";
 import { VALENCIA_NEIGHBORHOODS } from "@/lib/maps/route_map_data";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 interface PropertyIngestionModalProps {
   isOpen: boolean;
@@ -39,11 +40,12 @@ interface PropertyIngestionModalProps {
 }
 
 export function PropertyIngestionModal({
+  initialUrl = "",
   isOpen,
   onClose,
   onSaveProperty,
-  initialUrl = "",
 }: PropertyIngestionModalProps) {
+  const { t, language } = useLanguage();
   const [activeTab, setActiveTab] = useState<"url" | "ocr" | "bridge">("url");
   const [isPending, startTransition] = useTransition();
   const [isLoadingFetch, setIsLoadingFetch] = useState(false);
