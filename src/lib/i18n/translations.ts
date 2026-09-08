@@ -300,7 +300,6 @@ export const translations = {
       "emptyMilestones": "No milestone tasks found matching current filters.",
       "t30Badge": "T-30 PRIORITY"
     },
-<<<<<<< HEAD
     "petTransit": {
       "workspaceTitle": "Pet Transit Dossier & Veterinary Compliance",
       "workspaceSubtitle": "Regulation (EU) No 576/2013, Spanish Ley 7/2023 Animal Welfare & Valencian RIVIA Register.",
@@ -316,19 +315,6 @@ export const translations = {
       "clinicOpen24h": "24/7 Emergency Clinic",
       "callClinic": "Call Clinic",
       "directions": "Google Maps"
-=======
-    masterDossier: {
-      modalTitle: "Relocation Document Binder",
-      modalSubtitle: "Access, review, and print all 6 statutory A4 dossiers in one place.",
-      printAll: "Print All Dossiers (A4)",
-      totalDossiers: "Total Dossiers",
-      readiness: "Ready to Print",
-      totalPages: "Estimated Length",
-      pages: "pages",
-      binderCatalog: "Official Document List",
-      previewAction: "Preview A4",
-      openAction: "Open",
->>>>>>> feat/ticket-33-2-a4-document-previewer
     },
     "roadTrip": {
       "workspaceTitle": "Warsaw ➔ Valencia Road Trip & Live Transit Hub",
@@ -522,7 +508,9 @@ export const translations = {
       "readiness": "Ready to Print",
       "totalPages": "Estimated Length",
       "pages": "pages",
-      "binderCatalog": "Official Document List"
+      "binderCatalog": "Official Document List",
+      "previewAction": "Preview A4",
+      "openAction": "Open"
     },
     "transitExpense": {
       "cardTitle": "Route A Fuel Log & Expense Tracker",
@@ -570,7 +558,6 @@ export const translations = {
       "checkedIn": "Checked In",
       "hotelBudget": "Total Hotel & Pet Budget"
     },
-<<<<<<< HEAD
     "roadEmergencyProtocols": {
       "cardTitle": "European Breakdown Protocols & Emergency Beacon",
       "cardSubtitle": "Roadside breakdown procedures across PL, DE, FR, and ES with WhatsApp GPS location sharing.",
@@ -1112,7 +1099,6 @@ export const translations = {
       "emptyMilestones": "Brak zadań w harmonogramie spełniających wybrane filtry.",
       "t30Badge": "PRIORYTET T-30"
     },
-<<<<<<< HEAD
     "petTransit": {
       "workspaceTitle": "Wymogi Weterynaryjne i Podróż Kotów",
       "workspaceSubtitle": "Rozporządzenie UE 576/2013, hiszpańska ustawa o ochronie zwierząt Ley 7/2023 i rejestr RIVIA w Walencji.",
@@ -1128,19 +1114,6 @@ export const translations = {
       "clinicOpen24h": "Klinika Całodobowa 24/7",
       "callClinic": "Zadzwoń do Kliniki",
       "directions": "Nawiguj w Google Maps"
-=======
-    masterDossier: {
-      modalTitle: "Segregator Dokumentów Relokacyjnych",
-      modalSubtitle: "Przeglądaj, sprawdzaj i drukuj komplet 6 urzędowych wniosków A4 w jednym miejscu.",
-      printAll: "Drukuj Wszystkie Dokumenty (A4)",
-      totalDossiers: "Liczba Dokumentów",
-      readiness: "Gotowe do Druku",
-      totalPages: "Liczba Stron",
-      pages: "stron",
-      binderCatalog: "Katalog Dokumentów Urzędowych",
-      previewAction: "Podgląd A4",
-      openAction: "Otwórz",
->>>>>>> feat/ticket-33-2-a4-document-previewer
     },
     "roadTrip": {
       "workspaceTitle": "Trasa Samochodowa Warszawa ➔ Walencja (Trasa A)",
@@ -1334,7 +1307,9 @@ export const translations = {
       "readiness": "Gotowe do Druku",
       "totalPages": "Liczba Stron",
       "pages": "stron",
-      "binderCatalog": "Katalog Dokumentów Urzędowych"
+      "binderCatalog": "Katalog Dokumentów Urzędowych",
+      "previewAction": "Podgląd A4",
+      "openAction": "Otwórz"
     },
     "transitExpense": {
       "cardTitle": "Dziennik Kosztów i Paliwa (Trasa A)",
@@ -1382,7 +1357,6 @@ export const translations = {
       "checkedIn": "Zameldowano",
       "hotelBudget": "Łączny Koszt Hoteli i Pobytu Zwierząt"
     },
-<<<<<<< HEAD
     "roadEmergencyProtocols": {
       "cardTitle": "Procedury Awaryjne na Trasie & Położenie GPS",
       "cardSubtitle": "Instrukcje postępowania przy awarii na drodze w PL, DE, FR i ES z możliwością wysłania współrzędnych GPS na WhatsApp.",

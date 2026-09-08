@@ -12,6 +12,7 @@ import {
 } from "@/lib/calculators/solvency_dossier";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { A4DocumentPreviewModal } from "@/components/export/A4DocumentPreviewModal";
+import { SeguroDeImpagoDossierPrintView } from "./SeguroDeImpagoDossierPrintView";
 import {
   Eye,
   ShieldCheck,
