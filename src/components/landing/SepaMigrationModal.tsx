@@ -12,8 +12,10 @@ import {
   SepaPaymentType,
 } from "@/lib/calculators/sepa_migration";
 import { SepaDirectDebitPrintView } from "@/components/landing/SepaDirectDebitPrintView";
+import { A4DocumentPreviewModal } from "@/components/export/A4DocumentPreviewModal";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
+  Eye,
   CreditCard,
   CheckCircle2,
   AlertCircle,
@@ -46,6 +48,7 @@ export function SepaMigrationModal({
 }: SepaMigrationModalProps) {
   const { t, language } = useLanguage();
   const [activeTab, setActiveTab] = useState<"iban" | "checklist" | "mandate">("iban");
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   // IBAN state
   const [ibanInput, setIbanInput] = useState("ES9121000418450200051332");
@@ -141,7 +144,8 @@ export function SepaMigrationModal({
   };
 
   return (
-    <div
+    <>
+      <div
       role="dialog"
       aria-modal="true"
       aria-label={t.sepaMigration.modalTitle}
@@ -534,13 +538,23 @@ export function SepaMigrationModal({
                   </div>
                 </div>
 
-                <button
-                  onClick={() => window.print()}
-                  className="min-h-[44px] bg-terracotta-700 hover:bg-terracotta-800 text-white text-xs font-semibold px-5 py-2.5 rounded-full flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer shrink-0"
-                >
-                  <Printer className="w-4 h-4 text-amber-300" />
-                  <span>{t.sepaMigration.printMandate}</span>
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsPreviewOpen(true)}
+                    className="min-h-[44px] bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold px-4 py-2.5 rounded-full flex items-center justify-center gap-2 shadow-2xs transition-all cursor-pointer shrink-0"
+                  >
+                    <Eye className="w-4 h-4 text-amber-800" />
+                    <span>Preview A4</span>
+                  </button>
+                  <button
+                    onClick={() => window.print()}
+                    className="min-h-[44px] bg-terracotta-700 hover:bg-terracotta-800 text-white text-xs font-semibold px-5 py-2.5 rounded-full flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer shrink-0"
+                  >
+                    <Printer className="w-4 h-4 text-amber-300" />
+                    <span>{t.sepaMigration.printMandate}</span>
+                  </button>
+                </div>
               </div>
 
               {/* Printable Mandate Preview */}
@@ -552,5 +566,17 @@ export function SepaMigrationModal({
         </div>
       </div>
     </div>
+
+    {isPreviewOpen && (
+      <A4DocumentPreviewModal
+        isOpen={isPreviewOpen}
+        onClose={() => setIsPreviewOpen(false)}
+        dossierType="sepa_mandate"
+        data={mandateData}
+      >
+        <SepaDirectDebitPrintView mandate={mandateData} />
+      </A4DocumentPreviewModal>
+    )}
+      </>
   );
 }

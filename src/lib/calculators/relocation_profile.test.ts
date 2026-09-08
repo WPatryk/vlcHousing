@@ -166,7 +166,7 @@ describe("relocation_profile calculator", () => {
 
   describe("formatRelocationDate", () => {
     it("formats ISO date string into readable date", () => {
-      const formatted = formatRelocationDate("2026-11-15", "en-GB");
+      const formatted = formatRelocationDate("2026-11-15", "en");
       expect(formatted).toContain("15");
       expect(formatted).toContain("Nov");
       expect(formatted).toContain("2026");
@@ -178,3 +178,4 @@ describe("relocation_profile calculator", () => {
     });
   });
 });
+

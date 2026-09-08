@@ -18,9 +18,9 @@ An interactive, zoomable on-screen A4 document preview modal allowing Patryk and
 None
 
 **Status:**
-ready-for-agent
+completed
 
-- [ ] Zoomable A4 sheet container `src/components/export/A4DocumentPreviewModal.tsx`.
-- [ ] Pre-flight data validation rules in `src/lib/export/document_preview_helpers.ts`.
-- [ ] Direct preview trigger integration across Master Dossier and individual dossier modals.
-- [ ] 100% unit test coverage for preview scaling and pre-flight validation.
+- [x] Zoomable A4 sheet container `src/components/export/A4DocumentPreviewModal.tsx`.
+- [x] Pre-flight data validation rules in `src/lib/export/document_preview_helpers.ts`.
+- [x] Direct preview trigger integration across Master Dossier and individual dossier modals.
+- [x] 100% unit test coverage for preview scaling and pre-flight validation.

@@ -229,6 +229,16 @@ _Avoid_: Tow truck guide, emergency text
 The foldable 4-panel A4 pocket emergency card compiling emergency hotlines, PZU Green Card insurance policy numbers, 15-digit ISO pet microchip IDs, and hotel vouchers with local offline PWA caching for zero-network border crossings.
 _Avoid_: Pocket paper, printed sheet
 
+### Document Export, Preview & Print Pre-flight Engine
+
+**In-App Zoomable A4 Document Previewer & Print Pre-flight Hub**:
+The interactive on-screen A4 viewport modal (`A4DocumentPreviewModal.tsx`) with authentic 210mm x 297mm (794px x 1123px) sheet geometry, React portal mounting to document.body, dynamic scale factor calculations (`calculateA4Scale`), discrete zoom step state machine (50%, 75%, 100%, 125%, Fit-to-Width), expandable pre-flight readiness drawer (`PreflightBadge.tsx`), direct `window.print()` isolation, and multi-channel dismissal (`Escape`, backdrop click, >=44px close button).
+_Avoid_: Simple PDF viewer, iframe preview
+
+**Document Pre-flight Completeness Validator**:
+The statutory validation engine in `src/lib/export/document_preview_helpers.ts` validating data completeness across all 10 relocation dossiers (Solvency Dossier, Warsaw Handover, Pet Transit Pass, Road Emergency Pass, DGT Matriculation, LAU Lease Audit, SIP Healthcare, SEPA Mandate, RIVIA Pet Registration, Transit Pocket Card) before printing.
+_Avoid_: Empty check, form validator
+
 ### Landing & Post-Arrival Bureaucracy Execution
 
 **Cita Previa Assistant**:

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import {
+  Eye,
   Dog,
   Calendar,
   Clock,
@@ -27,6 +28,7 @@ import {
   RiviaVetClinic,
 } from "@/lib/calculators/rivia_registry";
 import { RiviaTransferRequestPrintView } from "./RiviaTransferRequestPrintView";
+import { A4DocumentPreviewModal } from "@/components/export/A4DocumentPreviewModal";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 interface RiviaRegistryModalProps {
@@ -44,6 +46,7 @@ export function RiviaRegistryModal({
 }: RiviaRegistryModalProps) {
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<ModalTab>("countdown");
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [dossierData, setDossierData] = useState<RiviaDossierData>(() =>
     getDefaultRiviaDossier(partner)
   );
@@ -105,7 +108,8 @@ export function RiviaRegistryModal({
   };
 
   return (
-    <div
+    <>
+      <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="rivia-modal-title"
@@ -395,8 +399,7 @@ export function RiviaRegistryModal({
                 {clinics.map((clinic) => {
                   const isSelected = dossierData.selectedClinic.id === clinic.id;
                   return (
-                    <div
-                      key={clinic.id}
+                    <div key={clinic.id}
                       className={`p-4 rounded-xl border transition-all flex flex-col justify-between space-y-3 ${
                         isSelected
                           ? "bg-emerald-50/60 border-emerald-400 shadow-xs"
@@ -461,13 +464,23 @@ export function RiviaRegistryModal({
                 <span className="text-xs font-medium text-stone-700">
                   Documento oficial listo para firmar con el veterinario colegiado.
                 </span>
-                <button
-                  onClick={handlePrint}
-                  className="min-h-[44px] bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-xs flex items-center gap-2 transition-all cursor-pointer"
-                >
-                  <Printer className="w-4 h-4" />
-                  {t.riviaRegistry.printRequest}
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsPreviewOpen(true)}
+                    className="min-h-[44px] bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold px-4 py-2 rounded-xl shadow-xs flex items-center gap-2 transition-all cursor-pointer"
+                  >
+                    <Eye className="w-4 h-4 text-amber-800" />
+                    <span>Preview A4</span>
+                  </button>
+                  <button
+                    onClick={handlePrint}
+                    className="min-h-[44px] bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-xs flex items-center gap-2 transition-all cursor-pointer"
+                  >
+                    <Printer className="w-4 h-4" />
+                    {t.riviaRegistry.printRequest}
+                  </button>
+                </div>
               </div>
 
               <div className="border border-stone-300 rounded-xl overflow-hidden shadow-sm bg-white p-2">
@@ -492,5 +505,17 @@ export function RiviaRegistryModal({
         </div>
       </div>
     </div>
+
+    {isPreviewOpen && (
+      <A4DocumentPreviewModal
+        isOpen={isPreviewOpen}
+        onClose={() => setIsPreviewOpen(false)}
+        dossierType="rivia_pet_registry"
+        data={dossierData}
+      >
+        <RiviaTransferRequestPrintView data={dossierData} />
+      </A4DocumentPreviewModal>
+    )}
+      </>
   );
 }

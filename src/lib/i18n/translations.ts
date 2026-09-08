@@ -300,6 +300,7 @@ export const translations = {
       "emptyMilestones": "No milestone tasks found matching current filters.",
       "t30Badge": "T-30 PRIORITY"
     },
+<<<<<<< HEAD
     "petTransit": {
       "workspaceTitle": "Pet Transit Dossier & Veterinary Compliance",
       "workspaceSubtitle": "Regulation (EU) No 576/2013, Spanish Ley 7/2023 Animal Welfare & Valencian RIVIA Register.",
@@ -315,6 +316,19 @@ export const translations = {
       "clinicOpen24h": "24/7 Emergency Clinic",
       "callClinic": "Call Clinic",
       "directions": "Google Maps"
+=======
+    masterDossier: {
+      modalTitle: "Relocation Document Binder",
+      modalSubtitle: "Access, review, and print all 6 statutory A4 dossiers in one place.",
+      printAll: "Print All Dossiers (A4)",
+      totalDossiers: "Total Dossiers",
+      readiness: "Ready to Print",
+      totalPages: "Estimated Length",
+      pages: "pages",
+      binderCatalog: "Official Document List",
+      previewAction: "Preview A4",
+      openAction: "Open",
+>>>>>>> feat/ticket-33-2-a4-document-previewer
     },
     "roadTrip": {
       "workspaceTitle": "Warsaw ➔ Valencia Road Trip & Live Transit Hub",
@@ -556,6 +570,7 @@ export const translations = {
       "checkedIn": "Checked In",
       "hotelBudget": "Total Hotel & Pet Budget"
     },
+<<<<<<< HEAD
     "roadEmergencyProtocols": {
       "cardTitle": "European Breakdown Protocols & Emergency Beacon",
       "cardSubtitle": "Roadside breakdown procedures across PL, DE, FR, and ES with WhatsApp GPS location sharing.",
@@ -778,7 +793,25 @@ export const translations = {
       "noResultsSub": "Try searching by neighborhood (Ruzafa), box (Box #04), document (NIE Verde, Padrón), or action.",
       "defaultSuggestions": "Suggested Shortcuts & Views",
       "close": "Close Search"
-    }
+    },
+    documentPreview: {
+      modalTitle: "A4 Document Preview & Pre-flight Hub",
+      modalSubtitle: "Interactive scaled preview with compliance & completeness pre-flight checks.",
+      zoomIn: "Zoom In (+)",
+      zoomOut: "Zoom Out (-)",
+      fitWidth: "Fit Width",
+      actualSize: "100%",
+      printNow: "Print Document (A4)",
+      preflightReady: "Ready to Print",
+      preflightIssues: "Pre-flight Notice ({count})",
+      preflightPassedAll: "All pre-flight checks passed",
+      preflightDetails: "Pre-flight Verification",
+      criticalRequired: "Required",
+      recommendation: "Prerequisite",
+      authority: "Target Authority",
+      pages: "Pages",
+      close: "Close Preview",
+    },
   },
   "pl": {
     readinessIndex: {
@@ -1079,6 +1112,7 @@ export const translations = {
       "emptyMilestones": "Brak zadań w harmonogramie spełniających wybrane filtry.",
       "t30Badge": "PRIORYTET T-30"
     },
+<<<<<<< HEAD
     "petTransit": {
       "workspaceTitle": "Wymogi Weterynaryjne i Podróż Kotów",
       "workspaceSubtitle": "Rozporządzenie UE 576/2013, hiszpańska ustawa o ochronie zwierząt Ley 7/2023 i rejestr RIVIA w Walencji.",
@@ -1094,6 +1128,19 @@ export const translations = {
       "clinicOpen24h": "Klinika Całodobowa 24/7",
       "callClinic": "Zadzwoń do Kliniki",
       "directions": "Nawiguj w Google Maps"
+=======
+    masterDossier: {
+      modalTitle: "Segregator Dokumentów Relokacyjnych",
+      modalSubtitle: "Przeglądaj, sprawdzaj i drukuj komplet 6 urzędowych wniosków A4 w jednym miejscu.",
+      printAll: "Drukuj Wszystkie Dokumenty (A4)",
+      totalDossiers: "Liczba Dokumentów",
+      readiness: "Gotowe do Druku",
+      totalPages: "Liczba Stron",
+      pages: "stron",
+      binderCatalog: "Katalog Dokumentów Urzędowych",
+      previewAction: "Podgląd A4",
+      openAction: "Otwórz",
+>>>>>>> feat/ticket-33-2-a4-document-previewer
     },
     "roadTrip": {
       "workspaceTitle": "Trasa Samochodowa Warszawa ➔ Walencja (Trasa A)",
@@ -1335,6 +1382,7 @@ export const translations = {
       "checkedIn": "Zameldowano",
       "hotelBudget": "Łączny Koszt Hoteli i Pobytu Zwierząt"
     },
+<<<<<<< HEAD
     "roadEmergencyProtocols": {
       "cardTitle": "Procedury Awaryjne na Trasie & Położenie GPS",
       "cardSubtitle": "Instrukcje postępowania przy awarii na drodze w PL, DE, FR i ES z możliwością wysłania współrzędnych GPS na WhatsApp.",
@@ -1557,8 +1605,26 @@ export const translations = {
       "noResultsSub": "Spróbuj wyszukać dzielnicę (Ruzafa), karton (Box #04), wniosek (NIE Verde, Padrón) lub akcję.",
       "defaultSuggestions": "Polecane Skróty i Widoki",
       "close": "Zamknij Wyszukiwarkę"
-    }
-  }
+    },
+    documentPreview: {
+      modalTitle: "Podgląd Dokumentu A4 i Weryfikacja Pre-flight",
+      modalSubtitle: "Skalowany podgląd dokumentów z automatyczną weryfikacją kompletności i wymogów formalnych.",
+      zoomIn: "Przybliż (+)",
+      zoomOut: "Oddal (-)",
+      fitWidth: "Dopasuj szerokość",
+      actualSize: "100%",
+      printNow: "Drukuj Dokument (A4)",
+      preflightReady: "Gotowy do druku",
+      preflightIssues: "Uwagi weryfikacji ({count})",
+      preflightPassedAll: "Wszystkie warunki formalne spełnione",
+      preflightDetails: "Weryfikacja Pre-flight",
+      criticalRequired: "Wymagane",
+      recommendation: "Warunek wstępny",
+      authority: "Organ docelowy",
+      pages: "Strony",
+      close: "Zamknij podgląd",
+    },
+  },
 } as const;
 
 export type TranslationSchema = {
