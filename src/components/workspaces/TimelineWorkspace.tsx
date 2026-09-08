@@ -2,6 +2,7 @@
 
 import React, { useState, useTransition, useEffect } from "react";
 import { Milestone } from "@/db/schema";
+import { showToast } from "@/lib/ui/toast_store";
 import {
   toggleMilestoneStatusAction,
   addMilestoneAction,
@@ -60,8 +61,25 @@ export function TimelineWorkspace({
   });
 
   const handleToggle = (task: Milestone) => {
+    const currentStatus = task.status || "pending";
+    const nextStatus = currentStatus === "completed" ? "pending" : "completed";
+    const statusLabel = nextStatus === "completed" ? "completed" : "pending";
+
     startTransition(async () => {
-      await toggleMilestoneStatusAction(task.id, task.status || "pending");
+      await toggleMilestoneStatusAction(task.id, currentStatus);
+    });
+
+    showToast({
+      message: `Task "${task.title}" marked as ${statusLabel}`,
+      type: nextStatus === "completed" ? "success" : "info",
+      action: {
+        label: "Undo",
+        onClick: async () => {
+          startTransition(async () => {
+            await toggleMilestoneStatusAction(task.id, nextStatus);
+          });
+        },
+      },
     });
   };
 

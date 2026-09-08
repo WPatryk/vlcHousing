@@ -21,9 +21,9 @@ A lightweight, zero-dependency toast notification system and optimistic UI wrapp
 None
 
 **Status:**
-ready-for-agent
+done
 
-- [ ] Toast store engine in `src/lib/ui/toast_store.ts`.
-- [ ] React toast container component `src/components/ui/ToastContainer.tsx` in `CommandCenterApp.tsx`.
-- [ ] Integration with Server Actions in `src/app/actions.ts` and workspace event handlers.
-- [ ] 100% unit test coverage for toast queue and timer management.
+- [x] Toast store engine in `src/lib/ui/toast_store.ts`.
+- [x] React toast container component `src/components/ui/ToastContainer.tsx` in `CommandCenterApp.tsx`.
+- [x] Integration with Server Actions in `src/app/actions.ts` and workspace event handlers.
+- [x] 100% unit test coverage for toast queue and timer management.

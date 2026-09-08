@@ -50,6 +50,11 @@ When you open `http://localhost:3000`, the app will direct you to the **Mediterr
 - **Find Anything**: Search properties (Ruzafa, Botanic), cargo boxes (Box #04, DPD tracking), milestones, Warsaw handover items, pet documents, or statutory dossiers (NIE Verde, Padrón, SIP).
 - **Keyboard Navigation**: Use `↑` and `↓` arrow keys to highlight results, and `Enter` to jump directly to any tab or execute quick actions.
 
+
+### ⚡ Optimistic UI Updates & Instant Undo
+- **Tactile Notifications**: High-frequency actions (marking cargo boxes as packed/in-transit, toggling milestone tasks, updating property candidate status) provide instantaneous visual feedback via toast notifications.
+- **1-Click Undo**: Every high-frequency status mutation includes a prominent, accessible **"Undo"** action button to revert the change without reloading or blocking the UI.
+
 ### 🏠 Valencia Apartment Hunter (`Housing`)
 - **Add Listings**: Click **"⚡ Multi-Channel Ingest"** or use the **Fast URL Ingestion bar** to import listings via 3 channels: direct URL scraping (Fotocasa, Habitaclia, Pisos.com), multimodal screenshot/clipboard OCR (`Ctrl+V`), or live anti-bot browser bridge (Idealista).
 - **Generate Landlord Inquiries**: Click the **`💬` (Inquiry)** button on any listing to generate customized Spanish outreach messages (Formal, Warm, WhatsApp) with 1-click WhatsApp links.

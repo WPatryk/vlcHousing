@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useTransition } from "react";
 import { CargoBox } from "@/db/schema";
+import { showToast } from "@/lib/ui/toast_store";
 import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import {
   addCargoBoxAction,
@@ -76,8 +77,26 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
   const buyBoxes = filteredBoxes.filter((b) => (b.channel || "").includes("Buy"));
 
   const handleStatusChange = (id: number, newStatus: string) => {
+    const targetBox = cargoBoxes.find((b) => b.id === id);
+    const oldStatus = targetBox?.status || "planning";
+    const boxLabel = targetBox?.boxNumber ? `Box #${targetBox.boxNumber}` : `Box #${id}`;
+    const statusFormatted = newStatus.replace("_", " ");
+
     startTransition(async () => {
       await updateCargoStatusAction(id, newStatus);
+    });
+
+    showToast({
+      message: `${boxLabel} marked as ${statusFormatted}`,
+      type: "success",
+      action: {
+        label: "Undo",
+        onClick: async () => {
+          startTransition(async () => {
+            await updateCargoStatusAction(id, oldStatus);
+          });
+        },
+      },
     });
   };
 

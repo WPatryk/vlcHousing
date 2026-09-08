@@ -330,3 +330,17 @@ _Avoid_: Direct debit form, autopay slip
 The standardized corporate entity code identifying authorized Spanish utility billers and companies within the SEPA network (e.g. ES08000A95748375 for Iberdrola, ES14000A46011980 for Aguas de Valencia).
 _Avoid_: Company ID, biller code
 
+
+### Reactive UI & Optimistic Action Engine
+
+**Lightweight Toast Store (`toast_store.ts`)**:
+The zero-dependency in-memory reactive state and subscription store dispatching tactile feedback on user actions (`showToast`, `dismissToast`, `dismissAllToasts`) with auto-dismiss timers (default 4000ms), queue limit enforcement, and action callbacks (`onClick`).
+_Avoid_: Snackbar manager, notification alert queue
+
+**Accessible Toast Viewport (`ToastContainer.tsx`)**:
+The fixed viewport positioned above mobile navigation drawer and desktop corners, rendering ARIA live announcements (`role="region"`, `aria-live="polite"`, `role="status"`), Mediterranean Atelier palette styling (`#FAF8F5`, `#1C1917`), $\ge 44\text{px}$ touch targets, and tactile undo controls.
+_Avoid_: Alert box, notification popup
+
+**Optimistic Action Reconciliation**:
+The immediate optimistic user interface update on high-frequency state changes (cargo box status transitions, milestone task completions, property status updates) paired with an actionable *"Undo"* toast callback for seamless error recovery without UI blocking.
+_Avoid_: Delayed spinner update, blocking wait
