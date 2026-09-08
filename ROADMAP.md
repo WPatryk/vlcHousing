@@ -82,7 +82,7 @@ gantt
 
 ---
 
-## 🚀 Upcoming Iterations & Frontier Roadmap (Wave 3: 5 Concurrent Tickets)
+## 🚀 Upcoming Iterations & Frontier Roadmap (Wave 3: 4 Concurrent Tickets)
 
 | Ticket | Module / Feature Area | Key Deliverables & Architecture | Status | Blocked by |
 | :--- | :--- | :--- | :---: | :--- |
@@ -90,13 +90,12 @@ gantt
 
 | **#33.2** | **In-App Zoomable A4 Document Previewer & Print Pre-flight Hub** | • Interactive A4 sheet viewport modal (`A4DocumentPreviewModal.tsx`) with scaling controls (50%, 75%, 100%, Fit-to-Width).<br>• Pre-flight validation rules checking for missing NIE/microchip numbers and dates before printing.<br>• Direct integration across Master Dossier and individual dossier modals. | **PLANNED** | None (Immediate) |
 | **#33.3** | **Relocation Readiness Index & Macro Progress HUD** | • Weighted 0–100% composite readiness calculator across 4 pillars (Warsaw Exit 25%, Cargo 25%, Housing 25%, Valencia Landing 25%).<br>• Visual circular radial gauge component (`RelocationReadinessCard.tsx`) in Mission Control.<br>• Expandable breakdown drawer with 1-click jump links to overdue actions. | **PLANNED** | None (Immediate) |
-| **#34.2** | **Optimistic UI Updates & Lightweight Toast Notification Engine** | • Zero-dependency reactive toast store (`toast_store.ts`) and accessible notification container (`ToastContainer.tsx`).<br>• Instant optimistic UI state reconciliation for high-frequency actions (box status, task toggle, property status).<br>• Tactile feedback with undo actions and &ge; 44px mobile touch ergonomics. | **PLANNED** | None (Immediate) |
 
 ---
 
 ## 🧪 Quality & Verification Gate Metrics
 
-- **Unit Test Coverage**: **440+/440+ passing tests** across 42 test suites (`pnpm test`).
+- **Unit Test Coverage**: **487+/487+ passing tests** across 45 test suites (`pnpm test`).
 - **Production Build**: **Zero compilation/type errors** (`pnpm build`).
 - **Browser Accessibility**: **0 console errors** and $\ge 44\text{px}$ touch targets verified with Chrome DevTools MCP.
 - **Architectural Isolation**: 100% of financial, telemetry, and emergency calculations isolated in `src/lib/calculators/`, `src/lib/export/`, and `src/lib/pwa/`.

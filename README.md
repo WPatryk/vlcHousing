@@ -125,7 +125,7 @@ pnpm db:seed
 # Start the dev server (serves on http://localhost:3000)
 pnpm dev
 
-# Run Vitest unit test suite (474/474 passing across 44 test suites)
+# Run Vitest unit test suite (487/487 passing across 45 test suites)
 pnpm test
 
 # Build production bundle

@@ -18,6 +18,7 @@ import { SetupWizardModal } from "./wizard/SetupWizardModal";
 import { SettingsModal } from "./wizard/SettingsModal";
 import { RelocationProfileData, DEFAULT_RELOCATION_PROFILE } from "@/lib/calculators/relocation_profile";
 import { MobileNav } from "./layout/MobileNav";
+import { ToastContainer } from "./ui/ToastContainer";
 import { MissionControlWorkspace } from "./workspaces/MissionControlWorkspace";
 import { HousingWorkspace } from "./workspaces/HousingWorkspace";
 import { WarsawHandoverWorkspace } from "./workspaces/WarsawHandoverWorkspace";
@@ -388,6 +389,9 @@ export function CommandCenterApp({
         }}
         onClose={() => setIsWizardOpen(false)}
       />
+
+      {/* Mobile Fixed Bottom Navigation Bar & Drawer */}
+      <ToastContainer />
 
       {/* Mobile Fixed Bottom Navigation Bar & Drawer */}
       <MobileNav

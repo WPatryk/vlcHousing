@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useTransition } from "react";
 import { Property } from "@/db/schema";
+import { showToast } from "@/lib/ui/toast_store";
 import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import { calculateRentalCosts } from "@/lib/calculators/valencia_rental_costs";
 import {
@@ -193,8 +194,26 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
   }, []);
 
   const handleStatusChange = (id: number, newStatus: string) => {
+    const prop = properties.find((p) => p.id === id);
+    const oldStatus = prop?.status || "saved";
+    const title = prop?.title || `Property #${id}`;
+    const statusFormatted = newStatus.charAt(0).toUpperCase() + newStatus.slice(1);
+
     startTransition(async () => {
       await updatePropertyStatusAction(id, newStatus);
+    });
+
+    showToast({
+      message: `"${title}" updated to ${statusFormatted}`,
+      type: "info",
+      action: {
+        label: "Undo",
+        onClick: async () => {
+          startTransition(async () => {
+            await updatePropertyStatusAction(id, oldStatus);
+          });
+        },
+      },
     });
   };
 

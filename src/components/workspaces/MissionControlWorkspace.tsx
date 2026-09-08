@@ -5,6 +5,7 @@ import { Property, CargoBox, Milestone, RelocationExpense, WarsawApartmentItem }
 import { PriorityTasksTable } from "../timeline/PriorityTasksTable";
 import { DocumentExpiryTracker } from "../timeline/DocumentExpiryTracker";
 import { toggleMilestoneStatusAction } from "@/app/actions";
+import { showToast } from "@/lib/ui/toast_store";
 import {
   Home,
   Package,
@@ -89,8 +90,25 @@ export function MissionControlWorkspace({
   };
 
   const handleTaskToggle = (task: Milestone) => {
+    const currentStatus = task.status || "pending";
+    const nextStatus = currentStatus === "completed" ? "pending" : "completed";
+    const statusLabel = nextStatus === "completed" ? "completed" : "pending";
+
     startTransition(async () => {
-      await toggleMilestoneStatusAction(task.id, task.status || "pending");
+      await toggleMilestoneStatusAction(task.id, currentStatus);
+    });
+
+    showToast({
+      message: `Task "${task.title}" marked as ${statusLabel}`,
+      type: nextStatus === "completed" ? "success" : "info",
+      action: {
+        label: "Undo",
+        onClick: async () => {
+          startTransition(async () => {
+            await toggleMilestoneStatusAction(task.id, nextStatus);
+          });
+        },
+      },
     });
   };
 
