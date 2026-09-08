@@ -11,7 +11,9 @@ import {
   DocumentChecklistItem,
 } from "@/lib/calculators/solvency_dossier";
 import { SeguroDeImpagoDossierPrintView } from "./SeguroDeImpagoDossierPrintView";
+import { A4DocumentPreviewModal } from "@/components/export/A4DocumentPreviewModal";
 import {
+  Eye,
   ShieldCheck,
   Printer,
   Copy,
@@ -41,6 +43,7 @@ export function SolvencyDossierModal({
   initialPropertyTitle = "Piso en Valencia",
 }: SolvencyDossierModalProps) {
   const [activeTab, setActiveTab] = useState<"print" | "config" | "text">("print");
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   // Tunable state
   const [targetRent, setTargetRent] = useState<number>(initialTargetRent);
@@ -119,7 +122,8 @@ export function SolvencyDossierModal({
   };
 
   return (
-    <div
+    <>
+      <div
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -180,6 +184,13 @@ export function SolvencyDossierModal({
               </button>
             </div>
 
+            <button
+              type="button"
+              onClick={() => setIsPreviewOpen(true)}
+              className="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
+            >
+              <Eye className="w-4 h-4 text-amber-800" /> Podgląd A4
+            </button>
             <button
               type="button"
               onClick={handlePrint}
@@ -385,5 +396,17 @@ export function SolvencyDossierModal({
         </div>
       </div>
     </div>
+
+    {isPreviewOpen && (
+      <A4DocumentPreviewModal
+        isOpen={isPreviewOpen}
+        onClose={() => setIsPreviewOpen(false)}
+        dossierType="solvency_dossier"
+        data={dossierPackage}
+      >
+        <SeguroDeImpagoDossierPrintView pkg={dossierPackage} />
+      </A4DocumentPreviewModal>
+    )}
+      </>
   );
 }

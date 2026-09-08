@@ -155,6 +155,8 @@ export const translations = {
       totalPages: "Estimated Length",
       pages: "pages",
       binderCatalog: "Official Document List",
+      previewAction: "Preview A4",
+      openAction: "Open",
     },
     transitExpense: {
       cardTitle: "Route A Fuel Log & Expense Tracker",
@@ -399,6 +401,24 @@ export const translations = {
       printMandate: "Print SEPA Mandate (A4)",
       close: "Close",
     },
+    documentPreview: {
+      modalTitle: "A4 Document Preview & Pre-flight Hub",
+      modalSubtitle: "Interactive scaled preview with compliance & completeness pre-flight checks.",
+      zoomIn: "Zoom In (+)",
+      zoomOut: "Zoom Out (-)",
+      fitWidth: "Fit Width",
+      actualSize: "100%",
+      printNow: "Print Document (A4)",
+      preflightReady: "Ready to Print",
+      preflightIssues: "Pre-flight Notice ({count})",
+      preflightPassedAll: "All pre-flight checks passed",
+      preflightDetails: "Pre-flight Verification",
+      criticalRequired: "Required",
+      recommendation: "Prerequisite",
+      authority: "Target Authority",
+      pages: "Pages",
+      close: "Close Preview",
+    },
   },
   pl: {
     common: {
@@ -554,6 +574,8 @@ export const translations = {
       totalPages: "Liczba Stron",
       pages: "stron",
       binderCatalog: "Katalog Dokumentów Urzędowych",
+      previewAction: "Podgląd A4",
+      openAction: "Otwórz",
     },
     transitExpense: {
       cardTitle: "Dziennik Kosztów i Paliwa (Trasa A)",
@@ -798,6 +820,24 @@ export const translations = {
       printMandate: "Drukuj Formularz SEPA (A4)",
       close: "Zamknij",
     },
+    documentPreview: {
+      modalTitle: "Podgląd Dokumentu A4 i Weryfikacja Pre-flight",
+      modalSubtitle: "Skalowany podgląd dokumentów z automatyczną weryfikacją kompletności i wymogów formalnych.",
+      zoomIn: "Przybliż (+)",
+      zoomOut: "Oddal (-)",
+      fitWidth: "Dopasuj szerokość",
+      actualSize: "100%",
+      printNow: "Drukuj Dokument (A4)",
+      preflightReady: "Gotowy do druku",
+      preflightIssues: "Uwagi weryfikacji ({count})",
+      preflightPassedAll: "Wszystkie warunki formalne spełnione",
+      preflightDetails: "Weryfikacja Pre-flight",
+      criticalRequired: "Wymagane",
+      recommendation: "Warunek wstępny",
+      authority: "Organ docelowy",
+      pages: "Strony",
+      close: "Zamknij podgląd",
+    },
   },
 };
 
@@ -808,4 +848,5 @@ export type TranslationSchema = {
 };
 
 export type Translations = TranslationSchema;
+
 

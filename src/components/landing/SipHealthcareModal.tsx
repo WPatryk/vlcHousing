@@ -1,5 +1,7 @@
 "use client";
 
+import { A4DocumentPreviewModal } from "@/components/export/A4DocumentPreviewModal";
+
 import React, { useState, useEffect } from "react";
 import {
   SipDossierData,
@@ -17,6 +19,7 @@ import {
 import { SipHealthcareDossierPrintView } from "./SipHealthcareDossierPrintView";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
+  Eye,
   HeartPulse,
   Stethoscope,
   Building2,
@@ -53,6 +56,7 @@ export function SipHealthcareModal({
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<ModalTab>("pathway");
   const [selectedPartner, setSelectedPartner] = useState<"Patryk" | "Marlena">(partner);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [dossierData, setDossierData] = useState<SipDossierData>(() =>
     getDefaultSipDossier(partner, "alta_autonomo")
   );
@@ -117,7 +121,8 @@ export function SipHealthcareModal({
   };
 
   return (
-    <div
+    <>
+      <div
       role="dialog"
       aria-modal="true"
       aria-label={t.sipHealthcare?.modalTitle || "SIP Public Healthcare Registration"}
@@ -461,8 +466,7 @@ export function SipHealthcareModal({
                     const isSelected = dossierData.assignedDoctor.id === doc.id;
 
                     return (
-                      <div
-                        key={doc.id}
+                      <div key={doc.id}
                         className={"p-4 rounded-2xl border transition-all flex flex-col justify-between space-y-3 " + (isSelected ? "bg-emerald-50/70 border-emerald-400 shadow-sm" : "bg-white border-stone-200 shadow-2xs hover:border-stone-300")}
                       >
                         <div className="space-y-1">
@@ -516,13 +520,23 @@ export function SipHealthcareModal({
                 <div className="text-xs font-medium text-stone-700">
                   <span>Documento oficial de solicitud SIP listo para presentar en el mostrador del Centro de Salud.</span>
                 </div>
-                <button
-                  onClick={handlePrint}
-                  className="min-h-[44px] bg-terracotta-700 hover:bg-terracotta-800 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
-                >
-                  <Printer className="w-4 h-4" />
-                  <span>{t.sipHealthcare?.printDossier || "Print SIP Dossier (A4)"}</span>
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsPreviewOpen(true)}
+                    className="min-h-[44px] bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold px-4 py-2 rounded-xl shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  >
+                    <Eye className="w-4 h-4 text-amber-800" />
+                    <span>Preview A4</span>
+                  </button>
+                  <button
+                    onClick={handlePrint}
+                    className="min-h-[44px] bg-terracotta-700 hover:bg-terracotta-800 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  >
+                    <Printer className="w-4 h-4" />
+                    <span>{t.sipHealthcare?.printDossier || "Print SIP Dossier (A4)"}</span>
+                  </button>
+                </div>
               </div>
 
               <div className="border border-stone-300 rounded-2xl overflow-hidden shadow-sm bg-white p-2">
@@ -547,5 +561,17 @@ export function SipHealthcareModal({
         </div>
       </div>
     </div>
+
+    {isPreviewOpen && (
+      <A4DocumentPreviewModal
+        isOpen={isPreviewOpen}
+        onClose={() => setIsPreviewOpen(false)}
+        dossierType="sip_health"
+        data={dossierData}
+      >
+        <SipHealthcareDossierPrintView data={dossierData} />
+      </A4DocumentPreviewModal>
+    )}
+      </>
   );
 }

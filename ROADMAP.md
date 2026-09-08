@@ -87,7 +87,7 @@ gantt
 | :--- | :--- | :--- | :---: | :--- |
 | **#30.4** | **App-Wide PL ⇄ EN Translation Parity & Browser Walkthrough Audit** | • Wire `useLanguage()` across all 8 unwired workspaces and 25+ modals/dialogs.<br>• Complete `src/lib/i18n/translations.ts` dictionary expansion with 100% key symmetry and natural Polish copy (`/no-ai-slop`).<br>• Systematic Chrome DevTools MCP browser walk-through verifying 0 untranslated strings in both PL and EN. | **PLANNED** | None (Immediate) |
 | **#33.1** | **Global Command Palette (`Cmd+K` / `Ctrl+K`) & Universal Search** | • Fast keyboard-driven command palette (`CommandPaletteModal.tsx`) indexing properties, boxes, tasks, and dossiers.<br>• Fuzzy search indexer in `src/lib/search/command_palette_index.ts` with bilingual keyword resolution.<br>• Global keyboard listener (`Cmd+K`, `/`) and HeaderHUD search trigger button. | **PLANNED** | None (Immediate) |
-| **#33.2** | **In-App Zoomable A4 Document Previewer & Print Pre-flight Hub** | • Interactive A4 sheet viewport modal (`A4DocumentPreviewModal.tsx`) with scaling controls (50%, 75%, 100%, Fit-to-Width).<br>• Pre-flight validation rules checking for missing NIE/microchip numbers and dates before printing.<br>• Direct integration across Master Dossier and individual dossier modals. | **PLANNED** | None (Immediate) |
+| **#33.2** | **In-App Zoomable A4 Document Previewer & Print Pre-flight Hub** | • Interactive A4 sheet viewport modal (`A4DocumentPreviewModal.tsx`) with scaling controls (50%, 75%, 100%, 125%, Fit-to-Width) rendered via React Portal.<br>• Pre-flight validation rules checking for missing NIE/microchip numbers and dates before printing (`document_preview_helpers.ts`).<br>• Direct integration across Master Dossier and individual dossier modals (`SolvencyDossierModal`, `SipHealthcareModal`, `SepaMigrationModal`, `RiviaRegistryModal`, `DgtMatriculationModal`). | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing) |
 | **#33.3** | **Relocation Readiness Index & Macro Progress HUD** | • Weighted 0–100% composite readiness calculator across 4 pillars (Warsaw Exit 25%, Cargo 25%, Housing 25%, Valencia Landing 25%).<br>• Visual circular radial gauge component (`RelocationReadinessCard.tsx`) in Mission Control.<br>• Expandable breakdown drawer with 1-click jump links to overdue actions. | **PLANNED** | None (Immediate) |
 | **#34.2** | **Optimistic UI Updates & Lightweight Toast Notification Engine** | • Zero-dependency reactive toast store (`toast_store.ts`) and accessible notification container (`ToastContainer.tsx`).<br>• Instant optimistic UI state reconciliation for high-frequency actions (box status, task toggle, property status).<br>• Tactile feedback with undo actions and &ge; 44px mobile touch ergonomics. | **PLANNED** | None (Immediate) |
 
@@ -95,7 +95,7 @@ gantt
 
 ## 🧪 Quality & Verification Gate Metrics
 
-- **Unit Test Coverage**: **440+/440+ passing tests** across 42 test suites (`pnpm test`).
+- **Unit Test Coverage**: **470/470 passing tests** across 44 test suites (`pnpm test`).
 - **Production Build**: **Zero compilation/type errors** (`pnpm build`).
 - **Browser Accessibility**: **0 console errors** and $\ge 44\text{px}$ touch targets verified with Chrome DevTools MCP.
 - **Architectural Isolation**: 100% of financial, telemetry, and emergency calculations isolated in `src/lib/calculators/`, `src/lib/export/`, and `src/lib/pwa/`.

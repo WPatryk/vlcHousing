@@ -7,7 +7,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 - **TypeScript App (Next.js)**:
   - **Dev Server**: `pnpm dev` (serves on `http://localhost:3000`)
   - **Build App**: `pnpm build`
-  - **Run Tests (`vitest`)**: `pnpm test` (440+ tests passing across 42 test suites)
+  - **Run Tests (`vitest`)**: `pnpm test` (470 tests passing across 44 test suites)
   - **Seed SQLite DB**: `pnpm db:seed`
 - **Legacy Python Services (Optional)**:
   - **Run app**: `.\venv\Scripts\python.exe app.py` (serves on `http://localhost:5000`)
@@ -41,6 +41,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
   - `calculators/driving_transit_costs.ts`: Route A 2,650 km fuel model, motorway tolls (PL A2, FR A36/A9, ES AP-7 €0), transit hotels, and DGT Modelo 06 100% tax exemption rules.
   - `calculators/warsaw_inventory.ts`: Retained Warsaw apartment fixtures/furniture grouping, condition categorization, utility meter reading structures, key counts, and official Polish tenant handover protocol (*Protokół zdawczo-odbiorczy*) generator.
   - `diagnostics/health.ts`: Storage engine detection, roundtrip latency calculation, partner session TTL status, and one-click JSON backup snapshot builder.
+  - `export/document_preview_helpers.ts`: Authentic A4 document viewport scaling (50%, 75%, 100%, 125%, Fit-to-Width), zoom step state machine, and statutory pre-flight data completeness validation across all relocation dossiers.
   - `export/master_dossier.ts`: Central relocation document binder coordinator across all statutory A4 printable dossiers.
   - `export/calendar_feed.ts` & `export/qr.ts`: RFC 5545 feed URL generation (`webcal://`), token verifier, and zero-dependency ISO/IEC 18004 QR code matrix/SVG generator.
 - **Authentication & Partner Ownership**: Constant-time PIN verification (`crypto.subtle` SHA-256 length normalization) and sliding-window IP rate limiting with HMAC SHA-256 signed `vlc_partner_session` cookie for `Patryk` (PIN `0070`) and `Marlena` (PIN `5678`), with ownership tagging across tasks, cargo inventory, and property viewings (`Patryk`, `Marlena`, `Both`).
