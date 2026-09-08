@@ -32,7 +32,7 @@ gantt
 
 ---
 
-## 🎯 Completed Deliverables Tracker (Tickets #8 — #32.1)
+## 🎯 Completed Deliverables Tracker (Tickets #8 — #33.1)
 
 | Ticket | Module / Feature Area | Key Deliverables & Achievements | Status | Branch / Commit |
 | :--- | :--- | :--- | :---: | :--- |
@@ -78,6 +78,7 @@ gantt
 | **#31.2** | **SIP Card Healthcare Registration & Primary Care Doctor Onboarding Dossier** | • Valencian public healthcare (*Conselleria de Sanitat Universal i Salut Pública*) registration engine for local *Centro de Salud* (Ruzafa, Botànic, Benimaclet, Pla del Real, Camins al Grau, Patraix) and 24h PAC emergency centers.<br>• Assigned family doctor (*Médico de Cabecera*) lookup with collegiate ID numbers and consultation hours.<br>• Prerequisite verification gating (<90d Empadronamiento) and S1 form / Polish NFZ transfer vs Spanish Social Security Alta Autónomo registration.<br>• High-fidelity A4 printable SIP Card Application Submission Dossier (*Solicitud de Tarjeta Sanitaria SIP*) with 100% test coverage (16 unit tests). | **DONE** | [`feat/ticket-31-2-sip-healthcare-dossier`](https://github.com/WPatryk/vlcHousing) |
 | **#32.1** | **Spanish Banking & SEPA Direct Debit Migration Utility** | • Utility migration manager coordinating recurring bill transfers to Spanish IBAN (Iberdrola/Endesa electric, Aguas de Valencia water, Digi telecom, community fees, rent).<br>• Spanish IBAN checksum validation (ISO 7064 Modulo-97 & CCC control digits) and bank identifier directory (BBVA, Santander, Sabadell, CaixaBank, Bankinter, Openbank, ING, Caixa Popular).<br>• High-fidelity A4 printable Spanish SEPA Direct Debit Mandate form (*Orden de Domiciliación de Adeudo Directo SEPA*) with 100% unit test coverage (14 unit tests). | **DONE** | [`feat/ticket-32-1-sepa-migration-utility`](https://github.com/WPatryk/vlcHousing) |
 | **#32.2** | **Automated Turso Cloud Backup & Disaster Recovery Scheduler** | • Automated GitHub Actions cron workflow (`.github/workflows/backup-cron.yml`) running daily at 03:00 UTC and on-demand via `workflow_dispatch`.<br>• Snapshot verification engine in `src/lib/diagnostics/backup_scheduler.ts` with 100% test coverage (10 unit tests).<br>• Complete disaster recovery runbook and restore procedures documented in `docs/deployment-runbook.md`. | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing) |
+| **#33.1** | **Global Command Palette (`Cmd+K` / `Ctrl+K`) & Universal Search** | • Zero-dependency multi-domain fuzzy and substring indexing engine (`src/lib/search/command_palette_index.ts`) covering properties, cargo boxes, tasks, Warsaw handover, pet care, dossiers, workspaces, and quick actions.<br>• Keyboard-driven accessible modal (`src/components/layout/CommandPaletteModal.tsx`) with arrow navigation, category groupings, partner filtering, and instant tab jumping.<br>• Global keyboard listener (`Cmd+K`, `Ctrl+K`, `/`) and HeaderHUD search trigger button with 100% unit test coverage (20 unit tests, 474 passing tests total). | **DONE** | [`feat/ticket-33-1-command-palette`](https://github.com/WPatryk/vlcHousing) |
 
 ---
 
@@ -86,7 +87,7 @@ gantt
 | Ticket | Module / Feature Area | Key Deliverables & Architecture | Status | Blocked by |
 | :--- | :--- | :--- | :---: | :--- |
 | **#30.4** | **App-Wide PL ⇄ EN Translation Parity & Browser Walkthrough Audit** | • Wire `useLanguage()` across all 8 unwired workspaces and 25+ modals/dialogs.<br>• Complete `src/lib/i18n/translations.ts` dictionary expansion with 100% key symmetry and natural Polish copy (`/no-ai-slop`).<br>• Systematic Chrome DevTools MCP browser walk-through verifying 0 untranslated strings in both PL and EN. | **PLANNED** | None (Immediate) |
-| **#33.1** | **Global Command Palette (`Cmd+K` / `Ctrl+K`) & Universal Search** | • Fast keyboard-driven command palette (`CommandPaletteModal.tsx`) indexing properties, boxes, tasks, and dossiers.<br>• Fuzzy search indexer in `src/lib/search/command_palette_index.ts` with bilingual keyword resolution.<br>• Global keyboard listener (`Cmd+K`, `/`) and HeaderHUD search trigger button. | **PLANNED** | None (Immediate) |
+
 | **#33.2** | **In-App Zoomable A4 Document Previewer & Print Pre-flight Hub** | • Interactive A4 sheet viewport modal (`A4DocumentPreviewModal.tsx`) with scaling controls (50%, 75%, 100%, Fit-to-Width).<br>• Pre-flight validation rules checking for missing NIE/microchip numbers and dates before printing.<br>• Direct integration across Master Dossier and individual dossier modals. | **PLANNED** | None (Immediate) |
 | **#33.3** | **Relocation Readiness Index & Macro Progress HUD** | • Weighted 0–100% composite readiness calculator across 4 pillars (Warsaw Exit 25%, Cargo 25%, Housing 25%, Valencia Landing 25%).<br>• Visual circular radial gauge component (`RelocationReadinessCard.tsx`) in Mission Control.<br>• Expandable breakdown drawer with 1-click jump links to overdue actions. | **PLANNED** | None (Immediate) |
 | **#34.2** | **Optimistic UI Updates & Lightweight Toast Notification Engine** | • Zero-dependency reactive toast store (`toast_store.ts`) and accessible notification container (`ToastContainer.tsx`).<br>• Instant optimistic UI state reconciliation for high-frequency actions (box status, task toggle, property status).<br>• Tactile feedback with undo actions and &ge; 44px mobile touch ergonomics. | **PLANNED** | None (Immediate) |
@@ -99,5 +100,6 @@ gantt
 - **Production Build**: **Zero compilation/type errors** (`pnpm build`).
 - **Browser Accessibility**: **0 console errors** and $\ge 44\text{px}$ touch targets verified with Chrome DevTools MCP.
 - **Architectural Isolation**: 100% of financial, telemetry, and emergency calculations isolated in `src/lib/calculators/`, `src/lib/export/`, and `src/lib/pwa/`.
+
 
 

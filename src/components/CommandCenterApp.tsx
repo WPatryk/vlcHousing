@@ -13,6 +13,7 @@ import {
   TransitReceipt,
 } from "@/db/schema";
 import { HeaderHUD } from "./layout/HeaderHUD";
+import { CommandPaletteModal } from "./layout/CommandPaletteModal";
 import { SetupWizardModal } from "./wizard/SetupWizardModal";
 import { SettingsModal } from "./wizard/SettingsModal";
 import { RelocationProfileData, DEFAULT_RELOCATION_PROFILE } from "@/lib/calculators/relocation_profile";
@@ -71,6 +72,7 @@ export function CommandCenterApp({
   const [profile, setProfile] = useState<RelocationProfileData>(initialProfile || DEFAULT_RELOCATION_PROFILE);
   const [isWizardOpen, setIsWizardOpen] = useState<boolean>(Boolean(initialProfile && !initialProfile.hasCompletedOnboarding));
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<string>("mission-control");
   const [selectedPartner, setSelectedPartner] = useState<string>("all");
@@ -106,20 +108,45 @@ export function CommandCenterApp({
     { id: 4, tag: "04", name: t.phases.phase4, time: "Day 1-30", state: "pending" },
   ];
 
-  // Keyboard Shortcuts (1-8 and Alt+Arrows)
+  // Search Index Dataset
+  const searchData = useMemo(() => ({
+    properties,
+    cargoBoxes,
+    milestones,
+    warsawItems,
+    petSteps,
+    expenses,
+  }), [properties, cargoBoxes, milestones, warsawItems, petSteps, expenses]);
+
+  // Global Keyboard Shortcuts (Cmd+K / Ctrl+K, /, 1-9 and Alt+Arrows)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.isContentEditable)
-      ) {
+      // Global shortcut: Cmd+K / Ctrl+K
+      if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
         return;
       }
 
-      // Keys 1-8
+      const target = e.target as HTMLElement;
+      const isInputFocused =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable);
+
+      if (isInputFocused) {
+        return;
+      }
+
+      // Quick search trigger: '/'
+      if (e.key === "/") {
+        e.preventDefault();
+        setIsCommandPaletteOpen(true);
+        return;
+      }
+
+      // Keys 1-9 workspace jumping
       const keyNum = parseInt(e.key, 10);
       if (!isNaN(keyNum) && keyNum >= 1 && keyNum <= navTabs.length && !e.altKey && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
@@ -156,6 +183,7 @@ export function CommandCenterApp({
         profile={profile}
         onProfileSaved={(updated) => setProfile(updated)}
         onOpenSettings={() => setIsSettingsOpen(true)}
+        onOpenSearch={() => setIsCommandPaletteOpen(true)}
       />
 
       {/* Main Command Center Container */}
@@ -163,7 +191,7 @@ export function CommandCenterApp({
         {/* Phase Stepper & Horizontal Workspace Bar (Desktop/Tablet) */}
         <section
           aria-label="Relocation Phases and Workspaces"
-          className="bg-white border border-stone-200/90 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4"
+          className="bg-white border border-stone-200/90 rounded-3xl p-4 sm:p-5 shadow-xs space-y-4"
         >
           {/* Top Phase Stepper */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200/70">
@@ -176,7 +204,7 @@ export function CommandCenterApp({
 
             {/* Stepper Steps */}
             <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
-              {phases.map((phase, idx) => {
+              {phases.map((phase) => {
                 const isActive = phase.id === activePhaseId;
                 const isDone = phase.state === "done";
 
@@ -186,7 +214,7 @@ export function CommandCenterApp({
                     onClick={() => setActivePhaseId(phase.id)}
                     className={`flex items-center gap-2 px-3.5 py-2 min-h-[40px] sm:min-h-[38px] rounded-full text-xs transition-all cursor-pointer border ${
                       isActive
-                        ? "bg-amber-100/90 border-amber-300 text-terracotta-800 font-semibold shadow-sm"
+                        ? "bg-amber-100/90 border-amber-300 text-terracotta-800 font-semibold shadow-xs"
                         : isDone
                         ? "bg-sage-50 border-sage-200 text-sage-800 font-medium"
                         : "bg-stone-50 border-stone-200 text-stone-500 hover:text-stone-800"
@@ -330,6 +358,17 @@ export function CommandCenterApp({
           )}
         </section>
       </main>
+
+      {/* Global Command Palette & Universal Search Modal */}
+      <CommandPaletteModal
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        data={searchData}
+        activePartner={selectedPartner}
+        onSelectPartner={setSelectedPartner}
+        onNavigateTab={setActiveTab}
+        onOpenSettings={() => setIsSettingsOpen(true)}
+      />
 
       {/* Persistent Relocation Profile Settings Modal */}
       <SettingsModal

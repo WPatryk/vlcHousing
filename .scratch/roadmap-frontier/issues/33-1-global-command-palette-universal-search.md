@@ -20,10 +20,11 @@ A fast, accessible global command palette modal triggered by `Cmd+K` / `Ctrl+K` 
 None
 
 **Status:**
-ready-for-agent
+done
 
-- [ ] Search indexing engine in `src/lib/search/command_palette_index.ts`.
-- [ ] Keyboard-navigable command palette modal `src/components/layout/CommandPaletteModal.tsx`.
-- [ ] Global shortcut handler (`Cmd+K` / `Ctrl+K`) and trigger button in `HeaderHUD.tsx`.
-- [ ] Full bilingual support in `src/lib/i18n/translations.ts`.
-- [ ] 100% unit test coverage for indexing and search scoring in Vitest.
+- [x] Search indexing engine in `src/lib/search/command_palette_index.ts`.
+- [x] Keyboard-navigable command palette modal `src/components/layout/CommandPaletteModal.tsx`.
+- [x] Global shortcut handler (`Cmd+K` / `Ctrl+K`) and trigger button in `HeaderHUD.tsx`.
+- [x] Full bilingual support in `src/lib/i18n/translations.ts`.
+- [x] 100% unit test coverage for indexing and search scoring in Vitest.
+

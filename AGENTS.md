@@ -65,3 +65,4 @@ GitHub Issues on `WPatryk/vlcHousing`. See `docs/agents/issue-tracker.md`.
 - **Triage labels**: See `docs/agents/triage-labels.md`.
 - **Domain docs**: See `docs/agents/domain.md` and `CONTEXT.md`.
 
+

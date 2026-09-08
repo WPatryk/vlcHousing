@@ -14,6 +14,26 @@ _Avoid_: User, assignee, collaborator
 Secure HMAC SHA-256 signed session cookie (`vlc_partner_session`) authenticating Patryk (PIN `0070`) and Marlena (PIN `5678`) for 90 days with automatic context switching.
 _Avoid_: Simple password, token login
 
+### Universal Search & Command Palette
+
+**Command Palette (`CommandPaletteModal.tsx`)**:
+The keyboard-driven modal HUD triggered anywhere via `Cmd+K`, `Ctrl+K`, `/`, or the header search button, enabling immediate search, filtering, and tab switching across the relocation command center.
+_Avoid_: Search popup, search dialog, quick bar
+
+**Multi-Domain Search Indexer (`command_palette_index.ts`)**:
+The zero-dependency indexing and fuzzy/substring scoring engine indexing properties, cargo boxes, tasks, Warsaw handover items, pet travel care, 10 statutory dossiers, and 9 workspace tabs with bilingual keyword resolution, diacritic normalization, and partner attribution filtering.
+_Avoid_: Flat search, query loop, string contains
+
+### Universal Search & Command Palette
+
+**Command Palette (`CommandPaletteModal.tsx`)**:
+The keyboard-driven modal HUD triggered anywhere via `Cmd+K`, `Ctrl+K`, `/`, or the header search button, enabling immediate search, filtering, and tab switching across the relocation command center.
+_Avoid_: Search popup, search dialog, quick bar
+
+**Multi-Domain Search Indexer (`command_palette_index.ts`)**:
+The zero-dependency indexing and fuzzy/substring scoring engine indexing properties, cargo boxes, tasks, Warsaw handover items, pet travel care, 10 statutory dossiers, and 9 workspace tabs with bilingual keyword resolution, diacritic normalization, and partner attribution filtering.
+_Avoid_: Flat search, query loop, string contains
+
 ### Housing & Rentals
 
 **Rental Property**:
@@ -295,3 +315,4 @@ _Avoid_: Direct debit form, autopay slip
 **Creditor Identifier (*Identificador del Acreedor / CID*)**:
 The standardized corporate entity code identifying authorized Spanish utility billers and companies within the SEPA network (e.g. ES08000A95748375 for Iberdrola, ES14000A46011980 for Aguas de Valencia).
 _Avoid_: Company ID, biller code
+

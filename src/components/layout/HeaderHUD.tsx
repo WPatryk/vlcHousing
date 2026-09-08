@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { BrandLogo } from "../brand/BrandLogo";
-import { Calendar, FileSpreadsheet, User, Users, Database, Layers, Settings } from "lucide-react";
+import { Calendar, FileSpreadsheet, User, Users, Database, Layers, Settings, Search } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { DiagnosticsModal } from "./DiagnosticsModal";
 import { CalendarSubscriptionModal } from "../timeline/CalendarSubscriptionModal";
@@ -19,6 +19,7 @@ interface HeaderHUDProps {
   profile?: RelocationProfileData;
   onProfileSaved?: (profile: RelocationProfileData) => void;
   onOpenSettings?: () => void;
+  onOpenSearch?: () => void;
 }
 
 export function HeaderHUD({
@@ -30,6 +31,7 @@ export function HeaderHUD({
   profile,
   onProfileSaved,
   onOpenSettings,
+  onOpenSearch,
 }: HeaderHUDProps) {
   const { t, language, setLanguage } = useLanguage();
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
@@ -57,13 +59,31 @@ export function HeaderHUD({
   const todoistExportUrl = `/api/export/todoist?partner=${selectedPartner}`;
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 border-b border-stone-200/80 backdrop-blur-md px-3 sm:px-8 py-3.5 shadow-sm">
+    <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 border-b border-stone-200/80 backdrop-blur-md px-3 sm:px-8 py-3.5 shadow-xs">
       <div className="max-w-[1680px] mx-auto flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4">
         {/* Brand Logo & Editorial Title */}
         <BrandLogo />
 
         {/* Global HUD Controls, Partner Filter, Language, Currency & Telemetry */}
-        <div className="flex flex-wrap items-center justify-between w-full md:w-auto gap-2.5 sm:gap-4">
+        <div className="flex flex-wrap items-center justify-between w-full md:w-auto gap-2 sm:gap-3.5">
+          {/* Quick Universal Search Trigger Button */}
+          {onOpenSearch && (
+            <button
+              onClick={onOpenSearch}
+              title={t.commandPalette?.triggerTooltip || "Search properties, cargo, tasks & dossiers (Cmd+K / Ctrl+K / /)"}
+              aria-label={t.commandPalette?.triggerTooltip || "Search properties, cargo, tasks & dossiers"}
+              className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white/95 border border-stone-300/80 text-stone-700 hover:text-stone-900 hover:border-amber-400 shadow-xs hover:shadow-sm transition-all cursor-pointer group"
+            >
+              <Search className="w-3.5 h-3.5 text-amber-600 group-hover:text-amber-700 transition-colors" />
+              <span className="text-stone-600 font-medium hidden sm:inline-block">
+                {t.commandPalette?.triggerLabel || "Search..."}
+              </span>
+              <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-bold bg-stone-100 text-stone-500 rounded border border-stone-200 group-hover:bg-amber-100/80 group-hover:text-amber-900 transition-colors">
+                ⌘K
+              </kbd>
+            </button>
+          )}
+
           {/* Partner Selector */}
           <div
             role="group"
@@ -78,7 +98,7 @@ export function HeaderHUD({
               aria-pressed={selectedPartner === "all"}
               className={`inline-flex items-center justify-center px-3.5 py-2 min-h-[36px] rounded-full text-xs font-medium transition-all cursor-pointer ${
                 selectedPartner === "all"
-                  ? "bg-stone-900 text-white shadow-sm font-semibold"
+                  ? "bg-stone-900 text-white shadow-xs font-semibold"
                   : "text-stone-600 hover:text-stone-900"
               }`}
             >
@@ -89,7 +109,7 @@ export function HeaderHUD({
               aria-pressed={selectedPartner === "Patryk"}
               className={`inline-flex items-center justify-center px-3.5 py-2 min-h-[36px] rounded-full text-xs font-medium gap-1.5 transition-all cursor-pointer ${
                 selectedPartner === "Patryk"
-                  ? "bg-sky-700 text-white shadow-sm font-semibold"
+                  ? "bg-sky-700 text-white shadow-xs font-semibold"
                   : "text-stone-600 hover:text-sky-800"
               }`}
             >
@@ -100,7 +120,7 @@ export function HeaderHUD({
               aria-pressed={selectedPartner === "Marlena"}
               className={`inline-flex items-center justify-center px-3.5 py-2 min-h-[36px] rounded-full text-xs font-medium gap-1.5 transition-all cursor-pointer ${
                 selectedPartner === "Marlena"
-                  ? "bg-pink-700 text-white shadow-sm font-semibold"
+                  ? "bg-pink-700 text-white shadow-xs font-semibold"
                   : "text-stone-600 hover:text-pink-800"
               }`}
             >
@@ -111,7 +131,7 @@ export function HeaderHUD({
               aria-pressed={selectedPartner === "Both"}
               className={`inline-flex items-center justify-center px-3.5 py-2 min-h-[36px] rounded-full text-xs font-medium gap-1.5 transition-all cursor-pointer ${
                 selectedPartner === "Both"
-                  ? "bg-terracotta-600 text-white shadow-sm font-semibold"
+                  ? "bg-terracotta-600 text-white shadow-xs font-semibold"
                   : "text-stone-600 hover:text-terracotta-800"
               }`}
             >
@@ -130,7 +150,7 @@ export function HeaderHUD({
               aria-pressed={language === "pl"}
               className={`inline-flex items-center justify-center px-3 py-2 min-h-[36px] rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
                 language === "pl"
-                  ? "bg-amber-600 text-white shadow-sm"
+                  ? "bg-amber-600 text-white shadow-xs"
                   : "text-stone-600 hover:text-stone-900"
               }`}
             >
@@ -141,7 +161,7 @@ export function HeaderHUD({
               aria-pressed={language === "en"}
               className={`inline-flex items-center justify-center px-3 py-2 min-h-[36px] rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
                 language === "en"
-                  ? "bg-amber-600 text-white shadow-sm"
+                  ? "bg-amber-600 text-white shadow-xs"
                   : "text-stone-600 hover:text-stone-900"
               }`}
             >
@@ -161,7 +181,7 @@ export function HeaderHUD({
                 aria-pressed={currency === "EUR"}
                 className={`inline-flex items-center justify-center px-3 py-2 min-h-[36px] rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
                   currency === "EUR"
-                    ? "bg-amber-600 text-white shadow-sm"
+                    ? "bg-amber-600 text-white shadow-xs"
                     : "text-stone-600 hover:text-stone-900"
                 }`}
               >
@@ -172,7 +192,7 @@ export function HeaderHUD({
                 aria-pressed={currency === "PLN"}
                 className={`inline-flex items-center justify-center px-3 py-2 min-h-[36px] rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
                   currency === "PLN"
-                    ? "bg-amber-600 text-white shadow-sm"
+                    ? "bg-amber-600 text-white shadow-xs"
                     : "text-stone-600 hover:text-stone-900"
                 }`}
               >
@@ -186,7 +206,7 @@ export function HeaderHUD({
             <button
               onClick={() => onOpenSettings ? onOpenSettings() : setIsSettingsOpen(true)}
               title={t.settings?.modalTitle || "Relocation Profile Settings"}
-              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-amber-400 shadow-sm transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-amber-400 shadow-xs transition-colors cursor-pointer"
             >
               <Settings className="w-3.5 h-3.5 text-stone-700" />
               <span>{t.settings?.openSettings || "Settings"}</span>
@@ -194,7 +214,7 @@ export function HeaderHUD({
             <button
               onClick={() => setIsMasterDossierOpen(true)}
               title={t.masterDossier.modalTitle}
-              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-amber-400 shadow-sm transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-amber-400 shadow-xs transition-colors cursor-pointer"
             >
               <Layers className="w-3.5 h-3.5 text-amber-700" />
               <span>Dossiers</span>
@@ -202,7 +222,7 @@ export function HeaderHUD({
             <button
               onClick={() => setIsDiagnosticsOpen(true)}
               title={t.diagnostics.modalTitle}
-              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-emerald-50/80 border border-emerald-200 text-emerald-800 hover:bg-emerald-100/80 hover:border-emerald-300 shadow-sm transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-emerald-50/80 border border-emerald-200 text-emerald-800 hover:bg-emerald-100/80 hover:border-emerald-300 shadow-xs transition-colors cursor-pointer"
             >
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -214,7 +234,7 @@ export function HeaderHUD({
             <button
               onClick={() => setIsCalendarHubOpen(true)}
               title="Subscribe & Export dynamic calendar (.ics / webcal)"
-              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-sm transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-xs transition-colors cursor-pointer"
             >
               <Calendar className="w-3.5 h-3.5 text-amber-600" />
               <span>.ICS</span>
@@ -223,7 +243,7 @@ export function HeaderHUD({
               href={todoistExportUrl}
               download="valencia_todoist.csv"
               title="Export Todoist CSV"
-              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-sm transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-xs transition-colors"
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-sage-600" />
               <span>Todoist</span>
@@ -241,7 +261,7 @@ export function HeaderHUD({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 bg-amber-100/70 border border-amber-200/80 rounded-2xl px-3.5 py-1.5 shadow-sm min-h-[44px]">
+            <div className="flex items-center gap-2 bg-amber-100/70 border border-amber-200/80 rounded-2xl px-3.5 py-1.5 shadow-xs min-h-[44px]">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-terracotta-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-terracotta-600"></span>

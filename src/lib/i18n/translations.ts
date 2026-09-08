@@ -399,6 +399,32 @@ export const translations = {
       printMandate: "Print SEPA Mandate (A4)",
       close: "Close",
     },
+    commandPalette: {
+      triggerLabel: "Search...",
+      triggerTooltip: "Global search across properties, cargo, tasks & dossiers (Cmd+K / Ctrl+K / /)",
+      modalTitle: "Command Palette & Universal Search",
+      placeholder: "Search properties, cargo, tasks, dossiers, or type an action...",
+      categoryWorkspaces: "Workspaces",
+      categoryActions: "Quick Actions",
+      categoryProperties: "Valencia Properties",
+      categoryCargo: "Cargo & Boxes",
+      categoryTimeline: "Timeline & Tasks",
+      categoryHandover: "Warsaw Handover",
+      categoryPet: "Pet Travel & Vet",
+      categoryDossiers: "Statutory Dossiers",
+      filterAll: "Whole Family",
+      filterPatryk: "Patryk",
+      filterMarlena: "Marlena",
+      filterBoth: "Both",
+      hintNavigate: "Navigate",
+      hintSelect: "Select",
+      hintDismiss: "Dismiss",
+      hintPartner: "Partner Filter",
+      noResultsTitle: "No results matching \"{query}\"",
+      noResultsSub: "Try searching by neighborhood (Ruzafa), box (Box #04), document (NIE Verde, Padrón), or action.",
+      defaultSuggestions: "Suggested Shortcuts & Views",
+      close: "Close Search",
+    },
   },
   pl: {
     common: {
@@ -798,6 +824,32 @@ export const translations = {
       printMandate: "Drukuj Formularz SEPA (A4)",
       close: "Zamknij",
     },
+    commandPalette: {
+      triggerLabel: "Szukaj...",
+      triggerTooltip: "Wyszukiwarka mieszkań, bagażu, zadań i dokumentów (Cmd+K / Ctrl+K / /)",
+      modalTitle: "Wyszukiwarka i Paleta Komend",
+      placeholder: "Szukaj mieszkań, bagażu, zadań, dokumentów lub wpisz komendę...",
+      categoryWorkspaces: "Obszary Robocze",
+      categoryActions: "Szybkie Akcje",
+      categoryProperties: "Mieszkania w Walencji",
+      categoryCargo: "Bagaż i Kartony",
+      categoryTimeline: "Oś Czasu i Zadania",
+      categoryHandover: "Zdanie Mieszkania WAW",
+      categoryPet: "Koty i Weterynarz",
+      categoryDossiers: "Urzędowe Wnioski A4",
+      filterAll: "Cała Rodzina",
+      filterPatryk: "Patryk",
+      filterMarlena: "Marlena",
+      filterBoth: "Razem",
+      hintNavigate: "Nawigacja",
+      hintSelect: "Wybierz",
+      hintDismiss: "Zamknij",
+      hintPartner: "Filtr Partnera",
+      noResultsTitle: "Brak wyników dla \"{query}\"",
+      noResultsSub: "Spróbuj wyszukać dzielnicę (Ruzafa), karton (Box #04), wniosek (NIE Verde, Padrón) lub akcję.",
+      defaultSuggestions: "Polecane Skróty i Widoki",
+      close: "Zamknij Wyszukiwarkę",
+    },
   },
 };
 
@@ -808,4 +860,6 @@ export type TranslationSchema = {
 };
 
 export type Translations = TranslationSchema;
+
+
 

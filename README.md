@@ -68,8 +68,12 @@ A comprehensive, private digital command center for managing the end-to-end relo
    - One-time transition cashflow (fuel/tolls/hotels, freight shipping, move-in deposits, furnishing buffer, DGT fees).
    - **Warsaw Net Rental Yield Simulator**: Polish *najem prywatny* 8.5%/12.5% Ryczałt tax calculation with live **Effective Spanish Rent** offset.
 
----
+10. **🔍 Global Command Palette (`Cmd+K` / `Ctrl+K`) & Universal Relocation Search**
+    - Instant keyboard-driven global search and action launcher across all properties, cargo boxes, tasks, Warsaw handover items, pet transit steps, and statutory dossiers.
+    - Zero-dependency multi-domain indexing engine with diacritic normalization and bilingual English/Polish keyword search.
+    - Direct quick actions for language switching, partner filtering, relocation settings, diagnostics, and master dossier print preview.
 
+---
 ## 🏗️ Architecture & Tech Stack
 
 - **Frontend & Server**: Next.js 15 (App Router + React 19) with Server Components, Server Actions, and Standalone PWA manifest.
@@ -121,7 +125,7 @@ pnpm db:seed
 # Start the dev server (serves on http://localhost:3000)
 pnpm dev
 
-# Run Vitest unit test suite (401/401 passing across 40 suites)
+# Run Vitest unit test suite (474/474 passing across 44 test suites)
 pnpm test
 
 # Build production bundle
@@ -184,3 +188,4 @@ vlcHousing/
 - 📑 [EU Pet Transit Compliance Guide](docs/research/pet-transit-compliance.md)
 - 📑 [Warsaw to Valencia Driving Route & DGT Guide](docs/research/warsaw-valencia-driving-route.md)
 - 📑 [Architecture Review & Simplifications](docs/architecture-review-ponytail.md)
+

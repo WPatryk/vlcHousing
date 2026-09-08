@@ -40,6 +40,16 @@ When you open `http://localhost:3000`, the app will direct you to the **Mediterr
 
 ## 🧭 3. Key Workspaces & How to Use Them
 
+### 🔍 Global Command Palette & Universal Search (`Cmd+K` / `Ctrl+K` / `/`)
+- **Instant Search**: Press `Cmd+K` (macOS), `Ctrl+K` (Windows/Linux), `/`, or click the search button in the top HUD to open the universal search palette.
+- **Find Anything**: Search properties (Ruzafa, Botanic), cargo boxes (Box #04, DPD tracking), milestones, Warsaw handover items, pet documents, or statutory dossiers (NIE Verde, Padrón, SIP).
+- **Keyboard Navigation**: Use `↑` and `↓` arrow keys to highlight results, and `Enter` to jump directly to any tab or execute quick actions.
+
+### 🔍 Global Command Palette & Universal Search (`Cmd+K` / `Ctrl+K` / `/`)
+- **Instant Search**: Press `Cmd+K` (macOS), `Ctrl+K` (Windows/Linux), `/`, or click the search button in the top HUD to open the universal search palette.
+- **Find Anything**: Search properties (Ruzafa, Botanic), cargo boxes (Box #04, DPD tracking), milestones, Warsaw handover items, pet documents, or statutory dossiers (NIE Verde, Padrón, SIP).
+- **Keyboard Navigation**: Use `↑` and `↓` arrow keys to highlight results, and `Enter` to jump directly to any tab or execute quick actions.
+
 ### 🏠 Valencia Apartment Hunter (`Housing`)
 - **Add Listings**: Click **"⚡ Multi-Channel Ingest"** or use the **Fast URL Ingestion bar** to import listings via 3 channels: direct URL scraping (Fotocasa, Habitaclia, Pisos.com), multimodal screenshot/clipboard OCR (`Ctrl+V`), or live anti-bot browser bridge (Idealista).
 - **Generate Landlord Inquiries**: Click the **`💬` (Inquiry)** button on any listing to generate customized Spanish outreach messages (Formal, Warm, WhatsApp) with 1-click WhatsApp links.
@@ -70,7 +80,7 @@ When you open `http://localhost:3000`, the app will direct you to the **Mediterr
 ## 🧪 4. Testing & Building
 
 ```bash
-# Run the 401-test Vitest suite across 40 test suites
+# Run the 474-test Vitest suite across 44 test suites
 pnpm test
 
 # Build production bundle
@@ -87,3 +97,4 @@ pnpm build
   `http://localhost:3000/api/export/backup`
 - **Todoist Tasks Export (CSV)**:
   `http://localhost:3000/api/export/todoist?partner=Marlena`
+
