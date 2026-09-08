@@ -1,8 +1,22 @@
-# Warsaw ➔ Valencia Relocation & Housing Assistant
+﻿# Warsaw ➔ Valencia Relocation & Housing Assistant
 
 Centralized command center and digital assistant for managing the end-to-end relocation from Warsaw to Valencia, including Valencia rental/purchase property hunting, moving logistics, timeline bureaucracy, pet travel, partner task allocation, financial planning, and Spanish tenant solvency underwriting.
 
 ## Language & Domain Terms
+
+### Relocation Readiness Index & Macro Progress HUD
+
+**Relocation Readiness Index (`readiness_index.ts`)**:
+The weighted 0–100% composite macro progress calculation engine assessing relocation readiness across the 4 core flight plan milestones: Warsaw Exit (25%), Cargo & Logistics (25%), Housing & Solvency (25%), and Valencia Landing (25%).
+_Avoid_: Task counter, percent complete, simple average
+
+**Readiness Tier**:
+The three-tier macro status classification derived from the composite score: *Attention Needed* (<50%), *On Track* (50–79%), and *Departure Ready* (≥80%), providing immediate clarity on flight plan execution health.
+_Avoid_: Status badge, stage name
+
+**Macro Progress HUD (`RelocationReadinessCard.tsx`)**:
+The high-visibility overview card embedded in Mission Control featuring a circular SVG radial progress gauge, 4-pillar progress bars, an expandable detailed breakdown drawer, and 1-click ranked immediate action boosters.
+_Avoid_: Progress widget, stats box
 
 ### Users, Authentication & Ownership
 

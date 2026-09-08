@@ -1,4 +1,4 @@
-# 🗺️ Warsaw ➔ Valencia Relocation & Housing Assistant Roadmap
+﻿# 🗺️ Warsaw ➔ Valencia Relocation & Housing Assistant Roadmap
 
 Central product roadmap and delivery tracking for **Patryk & Marlena's** relocation command center.
 
@@ -32,7 +32,7 @@ gantt
 
 ---
 
-## 🎯 Completed Deliverables Tracker (Tickets #8 — #33.1)
+## 🎯 Completed Deliverables Tracker (Tickets #8 — #33.3)
 
 | Ticket | Module / Feature Area | Key Deliverables & Achievements | Status | Branch / Commit |
 | :--- | :--- | :--- | :---: | :--- |
@@ -79,6 +79,7 @@ gantt
 | **#32.1** | **Spanish Banking & SEPA Direct Debit Migration Utility** | • Utility migration manager coordinating recurring bill transfers to Spanish IBAN (Iberdrola/Endesa electric, Aguas de Valencia water, Digi telecom, community fees, rent).<br>• Spanish IBAN checksum validation (ISO 7064 Modulo-97 & CCC control digits) and bank identifier directory (BBVA, Santander, Sabadell, CaixaBank, Bankinter, Openbank, ING, Caixa Popular).<br>• High-fidelity A4 printable Spanish SEPA Direct Debit Mandate form (*Orden de Domiciliación de Adeudo Directo SEPA*) with 100% unit test coverage (14 unit tests). | **DONE** | [`feat/ticket-32-1-sepa-migration-utility`](https://github.com/WPatryk/vlcHousing) |
 | **#32.2** | **Automated Turso Cloud Backup & Disaster Recovery Scheduler** | • Automated GitHub Actions cron workflow (`.github/workflows/backup-cron.yml`) running daily at 03:00 UTC and on-demand via `workflow_dispatch`.<br>• Snapshot verification engine in `src/lib/diagnostics/backup_scheduler.ts` with 100% test coverage (10 unit tests).<br>• Complete disaster recovery runbook and restore procedures documented in `docs/deployment-runbook.md`. | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing) |
 | **#33.1** | **Global Command Palette (`Cmd+K` / `Ctrl+K`) & Universal Search** | • Zero-dependency multi-domain fuzzy and substring indexing engine (`src/lib/search/command_palette_index.ts`) covering properties, cargo boxes, tasks, Warsaw handover, pet care, dossiers, workspaces, and quick actions.<br>• Keyboard-driven accessible modal (`src/components/layout/CommandPaletteModal.tsx`) with arrow navigation, category groupings, partner filtering, and instant tab jumping.<br>• Global keyboard listener (`Cmd+K`, `Ctrl+K`, `/`) and HeaderHUD search trigger button with 100% unit test coverage (20 unit tests, 474 passing tests total). | **DONE** | [`feat/ticket-33-1-command-palette`](https://github.com/WPatryk/vlcHousing) |
+| **#33.3** | **Relocation Readiness Index & Macro Progress HUD** | • Weighted 0–100% composite readiness scoring engine (src/lib/calculators/readiness_index.ts) across 4 flight plan pillars (Warsaw Exit 25%, Cargo & Logistics 25%, Housing & Solvency 25%, Valencia Landing 25%).<br>• Interactive circular radial gauge HUD card (RelocationReadinessCard.tsx) embedded into Mission Control with Mediterranean styling and dynamic tier badges (*Attention Needed*, *On Track*, *Departure Ready*).<br>• Expandable pillar breakdown drawer with sub-metric progress bars, readiness highlights, and 1-click workspace jump links with ranked action boosters.<br>• Full bilingual Polish/English localization parity and 100% unit test coverage (8 unit tests, 482 passing tests total). | **DONE** | [eat/ticket-33-3-readiness-index](https://github.com/WPatryk/vlcHousing) |
 
 ---
 
@@ -96,7 +97,7 @@ gantt
 
 ## 🧪 Quality & Verification Gate Metrics
 
-- **Unit Test Coverage**: **440+/440+ passing tests** across 42 test suites (`pnpm test`).
+- **Unit Test Coverage**: **482/482 passing tests** across 45 test suites (`pnpm test`).
 - **Production Build**: **Zero compilation/type errors** (`pnpm build`).
 - **Browser Accessibility**: **0 console errors** and $\ge 44\text{px}$ touch targets verified with Chrome DevTools MCP.
 - **Architectural Isolation**: 100% of financial, telemetry, and emergency calculations isolated in `src/lib/calculators/`, `src/lib/export/`, and `src/lib/pwa/`.

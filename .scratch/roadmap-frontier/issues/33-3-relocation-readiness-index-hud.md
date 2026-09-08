@@ -1,4 +1,4 @@
-# 33.3: Relocation Readiness Index & Macro Progress HUD
+﻿# 33.3: Relocation Readiness Index & Macro Progress HUD
 
 **What to build:**
 A composite macro progress engine calculating a weighted 0–100% Relocation Readiness Index across all 4 relocation flight plan milestones, embedded directly into Mission Control.
@@ -21,10 +21,10 @@ A composite macro progress engine calculating a weighted 0–100% Relocation Rea
 None
 
 **Status:**
-ready-for-agent
+done
 
-- [ ] Weighted calculation engine in `src/lib/calculators/readiness_index.ts`.
-- [ ] Visual radial gauge component `src/components/mission/RelocationReadinessCard.tsx`.
-- [ ] Integration into `MissionControlWorkspace.tsx`.
-- [ ] Full bilingual support in `src/lib/i18n/translations.ts`.
-- [ ] 100% unit test coverage in Vitest.
+- [x] Weighted calculation engine in `src/lib/calculators/readiness_index.ts`.
+- [x] Visual radial gauge component `src/components/mission/RelocationReadinessCard.tsx`.
+- [x] Integration into `MissionControlWorkspace.tsx`.
+- [x] Full bilingual support in `src/lib/i18n/translations.ts`.
+- [x] 100% unit test coverage in Vitest.

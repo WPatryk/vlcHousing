@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
 import React, { useTransition } from "react";
-import { Property, CargoBox, Milestone, RelocationExpense, WarsawApartmentItem } from "@/db/schema";
+import { Property, CargoBox, Milestone, PetTransitStep, RelocationExpense, WarsawApartmentItem } from "@/db/schema";
 import { PriorityTasksTable } from "../timeline/PriorityTasksTable";
 import { DocumentExpiryTracker } from "../timeline/DocumentExpiryTracker";
 import { toggleMilestoneStatusAction } from "@/app/actions";
@@ -28,6 +28,8 @@ import { formatNumber } from "@/lib/calculators/currency_converter";
 import { PHASE_CONFIG } from "@/lib/milestones/milestone_filters";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
+import { RelocationReadinessCard } from "../mission/RelocationReadinessCard";
+import { calculateReadinessIndex } from "@/lib/calculators/readiness_index";
 
 interface MissionControlWorkspaceProps {
   properties: Property[];
@@ -35,6 +37,7 @@ interface MissionControlWorkspaceProps {
   milestones: Milestone[];
   expenses: RelocationExpense[];
   warsawItems?: WarsawApartmentItem[];
+  petSteps?: PetTransitStep[];
   currency?: "EUR" | "PLN";
   selectedPartner: string;
   activePhaseId?: number;
@@ -48,6 +51,7 @@ export function MissionControlWorkspace({
   milestones,
   expenses,
   warsawItems = [],
+  petSteps = [],
   currency = "EUR",
   selectedPartner,
   activePhaseId = 2,
@@ -88,6 +92,20 @@ export function MissionControlWorkspace({
     return `€${formatNumber(amountEur)}`;
   };
 
+  const readiness = React.useMemo(
+    () =>
+      calculateReadinessIndex({
+        milestones,
+        petSteps,
+        warsawItems,
+        cargoBoxes,
+        properties,
+        profile,
+        expenses,
+      }),
+    [milestones, petSteps, warsawItems, cargoBoxes, properties, profile, expenses]
+  );
+
   const handleTaskToggle = (task: Milestone) => {
     startTransition(async () => {
       await toggleMilestoneStatusAction(task.id, task.status || "pending");
@@ -96,6 +114,11 @@ export function MissionControlWorkspace({
 
   return (
     <div className="space-y-6">
+      {/* Relocation Readiness Index & Macro Progress HUD */}
+      <RelocationReadinessCard
+        readiness={readiness}
+        onNavigateTab={onNavigateTab}
+      />
       {/* Morning Sync: Patryk vs Marlena Active Sprint Matrix */}
       <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-stone-200/80">

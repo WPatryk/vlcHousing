@@ -1,4 +1,4 @@
-# 🇪🇸 Warsaw ➔ Valencia Relocation & Housing Command Center
+﻿# 🇪🇸 Warsaw ➔ Valencia Relocation & Housing Command Center
 
 A comprehensive, private digital command center for managing the end-to-end relocation from Warsaw to Valencia, Spain. Designed for **Patryk & Marlena** to orchestrate apartment hunting, moving logistics, pet transit, road-trip routes, Spanish bureaucracy, financial runways, and official tenant solvency dossiers.
 
@@ -72,6 +72,13 @@ A comprehensive, private digital command center for managing the end-to-end relo
     - Instant keyboard-driven global search and action launcher across all properties, cargo boxes, tasks, Warsaw handover items, pet transit steps, and statutory dossiers.
     - Zero-dependency multi-domain indexing engine with diacritic normalization and bilingual English/Polish keyword search.
     - Direct quick actions for language switching, partner filtering, relocation settings, diagnostics, and master dossier print preview.
+
+
+11. **⚡ Relocation Readiness Index & Macro Progress HUD**
+    - **Composite 4-Pillar Readiness Score (0–100%)**: Warsaw Exit (25%), Cargo & Logistics (25%), Housing & Solvency (25%), and Valencia Landing (25%).
+    - **Visual Circular Radial Gauge**: Real-time progress ring embedded into Mission Control with dynamic readiness tier badges (*Attention Needed*, *On Track*, *Departure Ready*).
+    - **Expandable Detailed Pillar Breakdown**: Sub-metric inspection for apartment handover, cat documents, car trunk payload safety, solvency dossier, and Cita Previa bookings.
+    - **Immediate Readiness Boosters**: Ranked pending action items with direct 1-click navigation links to target workspaces.
 
 ---
 ## 🏗️ Architecture & Tech Stack

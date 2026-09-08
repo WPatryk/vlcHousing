@@ -290,6 +290,7 @@ export function CommandCenterApp({
               milestones={milestones}
               expenses={expenses}
               warsawItems={warsawItems}
+              petSteps={petSteps}
               currency={currency}
               selectedPartner={selectedPartner}
               activePhaseId={activePhaseId}

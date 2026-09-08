@@ -1,4 +1,4 @@
-# ⚡ Quick Start Guide
+﻿# ⚡ Quick Start Guide
 
 Get up and running with the **Warsaw ➔ Valencia Relocation & Housing Command Center** in 2 minutes.
 
@@ -80,7 +80,7 @@ When you open `http://localhost:3000`, the app will direct you to the **Mediterr
 ## 🧪 4. Testing & Building
 
 ```bash
-# Run the 474-test Vitest suite across 44 test suites
+# Run the 482-test Vitest suite across 45 test suites
 pnpm test
 
 # Build production bundle
