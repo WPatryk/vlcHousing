@@ -7,6 +7,7 @@ import {
   LauContractClauseInput,
 } from "@/lib/calculators/lau_contract_compliance";
 import { LauContractAuditPrintView } from "./LauContractAuditPrintView";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
   Scale,
   Printer,
@@ -34,6 +35,7 @@ export function LauContractAuditorModal({
   initialRent = 1200,
   propertyTitle = "Piso en Ruzafa / Valencia",
 }: LauContractAuditorModalProps) {
+  const { t, language } = useLanguage();
   const [activeTab, setActiveTab] = useState<"audit" | "clauses" | "print">("audit");
   const [copiedIndex, setCopiedIndex] = useState<string | null>(null);
 

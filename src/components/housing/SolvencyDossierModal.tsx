@@ -11,6 +11,7 @@ import {
   DocumentChecklistItem,
 } from "@/lib/calculators/solvency_dossier";
 import { SeguroDeImpagoDossierPrintView } from "./SeguroDeImpagoDossierPrintView";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
   ShieldCheck,
   Printer,
@@ -40,6 +41,7 @@ export function SolvencyDossierModal({
   initialNeighborhood = "Valencia",
   initialPropertyTitle = "Piso en Valencia",
 }: SolvencyDossierModalProps) {
+  const { t, language } = useLanguage();
   const [activeTab, setActiveTab] = useState<"print" | "config" | "text">("print");
 
   // Tunable state

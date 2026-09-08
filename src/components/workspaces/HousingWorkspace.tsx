@@ -32,6 +32,7 @@ import { ScheduleViewingModal } from "@/components/housing/ScheduleViewingModal"
 import { SolvencyDossierModal } from "@/components/housing/SolvencyDossierModal";
 import { LauContractAuditorModal } from "@/components/housing/LauContractAuditorModal";
 import { PropertyIngestionModal } from "@/components/housing/PropertyIngestionModal";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
   Home,
   Plus,
@@ -70,6 +71,7 @@ interface HousingWorkspaceProps {
 }
 
 export function HousingWorkspace({ properties, selectedPartner, profile }: HousingWorkspaceProps) {
+  const { t, language } = useLanguage();
   const [isPending, startTransition] = useTransition();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -213,7 +215,8 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
   };
 
   const handleDeleteProperty = (id: number) => {
-    if (window.confirm("Are you sure you want to delete this property listing?")) {
+    const msg = language === "pl" ? "Czy na pewno chcesz usunąć to mieszkanie z listy?" : "Are you sure you want to delete this property listing?";
+    if (window.confirm(msg)) {
       startTransition(async () => {
         await deletePropertyAction(id);
         setSelectedPropertyIds((prev) => prev.filter((item) => item !== id));
@@ -222,14 +225,14 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
   };
 
   const handleDeleteBulk = () => {
-    if (
-      selectedPropertyIds.length > 0 &&
-      window.confirm(`Are you sure you want to delete ${selectedPropertyIds.length} selected properties?`)
-    ) {
-      startTransition(async () => {
-        await deletePropertiesBulkAction(selectedPropertyIds);
-        setSelectedPropertyIds([]);
-      });
+    if (selectedPropertyIds.length > 0) {
+      const msg = language === "pl" ? `Czy na pewno chcesz usunąć ${selectedPropertyIds.length} wybranych mieszkań?` : `Are you sure you want to delete ${selectedPropertyIds.length} selected properties?`;
+      if (window.confirm(msg)) {
+        startTransition(async () => {
+          await deletePropertiesBulkAction(selectedPropertyIds);
+          setSelectedPropertyIds([]);
+        });
+      }
     }
   };
 
@@ -288,20 +291,20 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
     if (partner === "Patryk") {
       return (
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-900 border border-sky-300 shadow-2xs">
-          👤 Added by Patryk
+          👤 {t.common.addedByPatryk}
         </span>
       );
     }
     if (partner === "Marlena") {
       return (
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-pink-100 text-pink-900 border border-pink-300 shadow-2xs">
-          👩 Added by Marlena
+          👩 {t.common.addedByMarlena}
         </span>
       );
     }
     return (
       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-950 border border-amber-300 shadow-2xs">
-        👥 Added by Both
+        👥 {t.common.jointBoth}
       </span>
     );
   };
@@ -313,13 +316,13 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
         <div>
           <div className="flex items-center gap-2">
             <Home className="w-5 h-5 text-terracotta-600" />
-            <h2 className="text-base font-serif font-bold text-stone-900">Valencia Apartment Hunter</h2>
+            <h2 className="text-base font-serif font-bold text-stone-900">{t.housing.workspaceTitle}</h2>
             <span className="bg-amber-100/80 text-amber-900 border border-amber-300/60 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider font-mono">
               Dual-Mode: Rentals Primary
             </span>
           </div>
           <p className="text-xs text-stone-500 font-serif italic mt-1">
-            Compliant with Spanish LAU (Art. 36 1m fianza + max 2m garantía cap) and Ley 12/2023 0€ tenant fees.
+            {t.housing.workspaceSubtitle}
           </p>
         </div>
 
@@ -367,7 +370,7 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
             }}
             className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[36px]"
           >
-            <ShieldCheck className="w-4 h-4" /> Dossier Solvencia
+            <ShieldCheck className="w-4 h-4" /> {t.housing.solvencyDossier}
           </button>
 
           <button
@@ -378,14 +381,14 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
             }}
             className="bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[36px]"
           >
-            <Scale className="w-4 h-4" /> LAU Contract Audit
+            <Scale className="w-4 h-4" /> {t.housing.auditLau}
           </button>
 
           <button
             onClick={() => setIsBookmarkletModalOpen(true)}
             className="bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 text-xs font-semibold px-3.5 py-1.5 rounded-full flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs min-h-[36px]"
           >
-            <Bookmark className="w-4 h-4 text-amber-600" /> Bookmarklet
+            <Bookmark className="w-4 h-4 text-amber-600" /> {t.housing.bookmarkletButton}
           </button>
 
           <button
@@ -395,7 +398,7 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
             }}
             className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 shadow-sm transition-all self-start sm:self-auto cursor-pointer min-h-[44px]"
           >
-            <Zap className="w-4 h-4" /> Multi-Channel Ingest
+            <Zap className="w-4 h-4" /> {t.housing.addPropertyBtn}
           </button>
         </div>
       </div>
@@ -404,7 +407,7 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
       <div className="bg-white border border-stone-200/90 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row items-center gap-3">
         <div className="flex items-center gap-2 text-stone-900 font-serif font-bold text-xs whitespace-nowrap">
           <Zap className="w-4 h-4 text-amber-600" />
-          <span>Fast URL Ingestion:</span>
+          <span>{t.housing.fastIngestTitle}:</span>
         </div>
         <div className="flex-1 w-full flex items-center gap-2">
           <input
@@ -412,14 +415,14 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
             value={fastUrlInput}
             onChange={(e) => setFastUrlInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleFastIngest()}
-            placeholder="Paste Idealista, Fotocasa, or Habitaclia link (e.g. https://www.idealista.com/inmueble/98234123/)..."
+            placeholder={t.housing.fastIngestPlaceholder}
             className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2 text-xs text-stone-900 placeholder-stone-400 font-mono focus:outline-none focus:border-amber-500 shadow-inner"
           />
           <button
             onClick={() => handleFastIngest()}
             className="bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold px-4 py-2 rounded-xl shadow-xs whitespace-nowrap cursor-pointer transition-all"
           >
-            ⚡ Ingest Link
+            ⚡ {t.housing.fastIngestButton}
           </button>
         </div>
       </div>
@@ -447,9 +450,9 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
             <Building2 className="w-5 h-5 text-amber-600" />
             <div>
               <h3 className="text-xs font-serif font-bold text-stone-900 uppercase tracking-wider flex items-center gap-2">
-                Warsaw Apartment Passive Net Rental Yield & Spain Offset
+                {language === "pl" ? "Zysk z Najmu Mieszkania w Warszawie i Kompensacja w Walencji" : "Warsaw Apartment Passive Net Rental Yield & Spain Offset"}
                 <span className="bg-sage-100 text-sage-800 border border-sage-200 text-[10px] font-bold px-2 py-0.5 rounded-full normal-case font-sans">
-                  🇵🇱 Polish najem prywatny (8.5% Ryczałt)
+                  🇵🇱 {language === "pl" ? "Najem prywatny (8,5% Ryczałt)" : "Polish najem prywatny (8.5% Ryczałt)"}
                 </span>
               </h3>
             </div>
@@ -475,7 +478,7 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
           {/* Input 1: Warsaw Gross Rent */}
           <div className="space-y-1 bg-stone-50/80 p-3.5 rounded-2xl border border-stone-200/80">
             <label className="text-stone-700 font-semibold block">
-              Warsaw Gross Monthly Rent (PLN)
+              {language === "pl" ? "Czynsz Najmu w Warszawie (PLN)" : "Warsaw Gross Monthly Rent (PLN)"}
             </label>
             <input
               type="number"
@@ -485,14 +488,14 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
               className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 font-mono text-sm font-bold shadow-2xs"
             />
             <div className="text-[10px] text-stone-500 mt-1">
-              Gross tenant monthly payment
+              {language === "pl" ? "Płatność od najemcy" : "Gross tenant monthly payment"}
             </div>
           </div>
 
           {/* Input 2: Czynsz & Maintenance */}
           <div className="space-y-1 bg-stone-50/80 p-3.5 rounded-2xl border border-stone-200/80">
             <label className="text-stone-700 font-semibold block">
-              Admin Czynsz & Reserve (PLN)
+              {language === "pl" ? "Czynsz Administracyjny i Rezerwa (PLN)" : "Admin Czynsz & Reserve (PLN)"}
             </label>
             <div className="grid grid-cols-2 gap-1.5">
               <input
@@ -514,189 +517,191 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
             </div>
             <div className="flex justify-between items-center text-[10px] text-stone-500 mt-1">
               <span>Czynsz: {warsawCzynszPln} PLN</span>
-              <span>Reserve: {warsawReservePln} PLN</span>
+              <span>Rezerwa: {warsawReservePln} PLN</span>
             </div>
           </div>
 
           {/* Input 3: Polish Tax Rate */}
           <div className="space-y-1 bg-stone-50/80 p-3.5 rounded-2xl border border-stone-200/80">
             <label className="text-stone-700 font-semibold block">
-              Polish Rental Tax (Ryczałt)
+              {language === "pl" ? "Podatek od Najmu (Ryczałt)" : "Polish Rental Tax (Ryczałt)"}
             </label>
             <select
               value={warsawTaxRate}
               onChange={(e) => setWarsawTaxRate(Number(e.target.value))}
               className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 font-semibold text-xs shadow-2xs"
             >
-              <option value={0.085}>8.5% Ryczałt (Up to 100k PLN/yr)</option>
-              <option value={0.125}>12.5% Ryczałt (Over 100k PLN/yr)</option>
-              <option value={0.0}>0.0% Exempt / Offset</option>
+              <option value={0.085}>8.5% Ryczałt (do 100k PLN/rok)</option>
+              <option value={0.125}>12.5% Ryczałt (ponad 100k PLN/rok)</option>
+              <option value={0.0}>0.0% Zwolnienie</option>
             </select>
-            <div className="text-[10px] text-slate-400 mt-1">
-              Tax due: <strong className="text-red-400 font-mono">-{warsawYieldResult.taxPln} PLN/mo</strong>
+            <div className="text-[10px] text-stone-500 mt-1">
+              Podatek: <strong className="text-rose-600 font-mono">-{warsawYieldResult.taxPln} PLN/mies.</strong>
             </div>
           </div>
 
           {/* Result: Converted Net Monthly Surplus */}
-          <div className="space-y-1 bg-slate-950/60 p-3 rounded-lg border border-emerald-900/40">
-            <div className="text-[10px] text-emerald-400 uppercase font-semibold flex items-center justify-between">
-              <span>Net Inflow to Spain</span>
-              <span className="text-[10px] text-slate-400">Monthly</span>
+          <div className="space-y-1 bg-stone-900 text-white p-3.5 rounded-2xl border border-stone-800">
+            <div className="text-[10px] text-amber-300 uppercase font-serif font-bold tracking-wider flex items-center justify-between">
+              <span>{language === "pl" ? "Czysty Zysk do Hiszpanii" : "Net Inflow to Spain"}</span>
+              <span className="text-[10px] text-stone-400">/ mies.</span>
             </div>
-            <div className="text-xl font-extrabold text-emerald-400 font-mono">
+            <div className="text-xl font-serif font-bold text-white font-mono">
               +€{formatNumber(warsawYieldResult.netMonthlySurplusEur, 2)}
-              <span className="text-xs text-slate-400 font-normal"> / mo</span>
+              <span className="text-xs text-stone-400 font-normal"> / mies.</span>
             </div>
-            <div className="text-xs font-bold text-sky-400 font-mono">
-              +{formatNumber(warsawYieldResult.netMonthlySurplusPln)} PLN / mo
+            <div className="text-xs font-bold text-amber-300 font-mono">
+              +{formatNumber(warsawYieldResult.netMonthlySurplusPln)} PLN / mies.
             </div>
-            <div className="text-[10px] text-slate-400 mt-0.5">
-              Annual: +€{formatNumber(warsawYieldResult.annualNetSurplusEur)} (+{formatNumber(warsawYieldResult.annualNetSurplusPln)} PLN/yr)
+            <div className="text-[10px] text-stone-400 mt-0.5">
+              Rocznie: +€{formatNumber(warsawYieldResult.annualNetSurplusEur)} (+{formatNumber(warsawYieldResult.annualNetSurplusPln)} PLN/rok)
             </div>
           </div>
         </div>
       </div>
 
       {/* Solvency Simulator HUD */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-indigo-800/50 rounded-xl p-5 shadow-lg space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-indigo-900/50 pb-3">
+      <div className="bg-stone-900 text-white rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-800 pb-3">
           <div className="flex items-center gap-2">
-            <Calculator className="w-4 h-4 text-indigo-400" />
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider">
-              Live Seguro de Impago Solvency Simulator (35% DTI Underwriting Model)
+            <Calculator className="w-4 h-4 text-amber-400" />
+            <h3 className="text-xs font-serif font-bold text-white uppercase tracking-wider">
+              {t.housing.solvencySimulatorTitle}
             </h3>
           </div>
 
-          <label className="flex items-center gap-2 cursor-pointer bg-slate-950 border border-indigo-700/60 px-3 py-1.5 rounded-lg text-xs hover:border-indigo-500 transition-colors">
+          <label className="flex items-center gap-2 cursor-pointer bg-stone-800 border border-stone-700 px-3 py-1.5 rounded-xl text-xs hover:border-amber-500 transition-colors">
             <input
               type="checkbox"
               checked={includeWarsawInSolvency}
               onChange={(e) => setIncludeWarsawInSolvency(e.target.checked)}
-              className="accent-indigo-500 rounded cursor-pointer"
+              className="accent-amber-500 rounded cursor-pointer"
             />
-            <span className="text-indigo-200 font-semibold">
-              Include Warsaw Net Yield (+€{warsawYieldResult.netMonthlySurplusEur.toFixed(0)}/mo)
+            <span className="text-amber-200 font-semibold">
+              {t.housing.includeWarsawToggle} (+€{warsawYieldResult.netMonthlySurplusEur.toFixed(0)}/mo)
             </span>
           </label>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 items-start">
           {/* Patryk's Net Income */}
-          <div className="space-y-1.5 bg-stone-50/80 p-3.5 rounded-2xl border border-stone-200/80">
+          <div className="space-y-1.5 bg-stone-800 p-3.5 rounded-2xl border border-stone-700">
             <div className="flex items-center justify-between">
-              <label className="text-[11px] font-bold text-sky-800 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-sky-500"></span> Patryk&apos;s Net Monthly
+              <label className="text-[11px] font-bold text-sky-300 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-sky-400"></span> Patryk: Dochód Netto
               </label>
-              <span className="text-[10px] text-stone-500">B2B / Remote</span>
+              <span className="text-[10px] text-stone-400">B2B / Remote</span>
             </div>
             <div className="flex items-center gap-1.5">
               <input
                 type="number"
                 value={patrykIncome}
                 onChange={(e) => setPatrykIncome(Number(e.target.value) || 0)}
-                className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-sm text-stone-900 font-mono shadow-2xs"
+                className="w-full bg-stone-900 border border-stone-700 rounded-xl px-2.5 py-1.5 text-sm text-white font-mono"
               />
               <select
                 value={patrykCurrency}
                 onChange={(e) => setPatrykCurrency(e.target.value as "EUR" | "PLN")}
-                className="bg-white border border-stone-200 rounded-xl px-2 py-1.5 text-xs text-sky-800 font-bold font-mono cursor-pointer shadow-2xs"
+                className="bg-stone-900 border border-stone-700 rounded-xl px-2 py-1.5 text-xs text-sky-300 font-bold font-mono cursor-pointer"
               >
                 <option value="EUR">EUR (€)</option>
                 <option value="PLN">PLN (zł)</option>
               </select>
             </div>
-            <div className="text-[10px] text-stone-500 font-mono">
+            <div className="text-[10px] text-stone-400 font-mono">
               {patrykCurrency === "EUR" ? (
-                <span>≈ {formatNumber(Math.round(householdIncomeResult.patrykIncomePln))} PLN/mo</span>
+                <span>≈ {formatNumber(Math.round(householdIncomeResult.patrykIncomePln))} PLN/mies.</span>
               ) : (
-                <span>≈ €{householdIncomeResult.patrykIncomeEur.toFixed(2)}/mo</span>
+                <span>≈ €{householdIncomeResult.patrykIncomeEur.toFixed(2)}/mies.</span>
               )}
             </div>
           </div>
 
           {/* Marlena's Net Income */}
-          <div className="space-y-1.5 bg-stone-50/80 p-3.5 rounded-2xl border border-stone-200/80">
+          <div className="space-y-1.5 bg-stone-800 p-3.5 rounded-2xl border border-stone-700">
             <div className="flex items-center justify-between">
-              <label className="text-[11px] font-bold text-pink-800 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-pink-500"></span> Marlena&apos;s Net Monthly
+              <label className="text-[11px] font-bold text-pink-300 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-pink-400"></span> Marlena: Dochód Netto
               </label>
-              <span className="text-[10px] text-stone-500">B2B / Remote</span>
+              <span className="text-[10px] text-stone-400">B2B / Remote</span>
             </div>
             <div className="flex items-center gap-1.5">
               <input
                 type="number"
                 value={marlenaIncome}
                 onChange={(e) => setMarlenaIncome(Number(e.target.value) || 0)}
-                className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-sm text-stone-900 font-mono shadow-2xs"
+                className="w-full bg-stone-900 border border-stone-700 rounded-xl px-2.5 py-1.5 text-sm text-white font-mono"
               />
               <select
                 value={marlenaCurrency}
                 onChange={(e) => setMarlenaCurrency(e.target.value as "EUR" | "PLN")}
-                className="bg-white border border-stone-200 rounded-xl px-2 py-1.5 text-xs text-pink-800 font-bold font-mono cursor-pointer shadow-2xs"
+                className="bg-stone-900 border border-stone-700 rounded-xl px-2 py-1.5 text-xs text-pink-300 font-bold font-mono cursor-pointer"
               >
                 <option value="EUR">EUR (€)</option>
                 <option value="PLN">PLN (zł)</option>
               </select>
             </div>
-            <div className="text-[10px] text-stone-500 font-mono">
+            <div className="text-[10px] text-stone-400 font-mono">
               {marlenaCurrency === "EUR" ? (
-                <span>≈ {formatNumber(Math.round(householdIncomeResult.marlenaIncomePln))} PLN/mo</span>
+                <span>≈ {formatNumber(Math.round(householdIncomeResult.marlenaIncomePln))} PLN/mies.</span>
               ) : (
-                <span>≈ €{householdIncomeResult.marlenaIncomeEur.toFixed(2)}/mo</span>
+                <span>≈ €{householdIncomeResult.marlenaIncomeEur.toFixed(2)}/mies.</span>
               )}
             </div>
           </div>
 
           {/* Existing Debts */}
-          <div className="space-y-1.5 bg-stone-50/80 p-3.5 rounded-2xl border border-stone-200/80">
+          <div className="space-y-1.5 bg-stone-800 p-3.5 rounded-2xl border border-stone-700">
             <div className="flex items-center justify-between">
-              <label className="text-[11px] font-bold text-stone-700">
-                Existing Debts
+              <label className="text-[11px] font-bold text-stone-300">
+                {language === "pl" ? "Zobowiązania / Kredyty" : "Existing Debts"}
               </label>
-              <span className="text-[10px] text-stone-500">Monthly</span>
+              <span className="text-[10px] text-stone-400">Miesięcznie</span>
             </div>
             <div className="flex items-center gap-1.5">
               <input
                 type="number"
                 value={simDebts}
                 onChange={(e) => setSimDebts(Number(e.target.value) || 0)}
-                className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-sm text-stone-900 font-mono shadow-2xs"
+                className="w-full bg-stone-900 border border-stone-700 rounded-xl px-2.5 py-1.5 text-sm text-white font-mono"
               />
               <select
                 value={debtsCurrency}
                 onChange={(e) => setDebtsCurrency(e.target.value as "EUR" | "PLN")}
-                className="bg-white border border-stone-200 rounded-xl px-2 py-1.5 text-xs text-stone-700 font-bold font-mono cursor-pointer shadow-2xs"
+                className="bg-stone-900 border border-stone-700 rounded-xl px-2 py-1.5 text-xs text-stone-300 font-bold font-mono cursor-pointer"
               >
                 <option value="EUR">EUR (€)</option>
                 <option value="PLN">PLN (zł)</option>
               </select>
             </div>
-            <div className="text-[10px] text-stone-500 font-mono">
+            <div className="text-[10px] text-stone-400 font-mono">
               {debtsCurrency === "EUR" ? (
-                <span>≈ {formatNumber(Math.round(householdIncomeResult.debtsPln))} PLN/mo</span>
+                <span>≈ {formatNumber(Math.round(householdIncomeResult.debtsPln))} PLN/mies.</span>
               ) : (
-                <span>≈ €{householdIncomeResult.debtsEur.toFixed(2)}/mo</span>
+                <span>≈ €{householdIncomeResult.debtsEur.toFixed(2)}/mies.</span>
               )}
             </div>
           </div>
 
           {/* Combined Underwriting & Solvency HUD */}
-          <div className="bg-stone-900 text-white rounded-2xl p-4 text-xs space-y-2.5 shadow-md">
-            <div className="border-b border-stone-700 pb-2">
-              <div className="text-[10px] text-stone-400 uppercase font-serif font-bold tracking-wider">Total Household Net Base:</div>
+          <div className="bg-stone-950 text-white rounded-2xl p-4 text-xs space-y-2.5 border border-stone-800">
+            <div className="border-b border-stone-800 pb-2">
+              <div className="text-[10px] text-stone-400 uppercase font-serif font-bold tracking-wider">
+                {language === "pl" ? "Łączna Baza Netto:" : "Total Household Net Base:"}
+              </div>
               <div className="text-sm font-extrabold text-white font-mono flex items-center justify-between mt-0.5">
                 <span>€{formatNumber(householdIncomeResult.totalHouseholdIncomeEur, 2)}</span>
                 <span className="text-xs text-stone-400 font-normal">≈ {formatNumber(Math.round(householdIncomeResult.totalHouseholdIncomePln))} PLN</span>
               </div>
               {includeWarsawInSolvency && (
                 <div className="text-[10px] text-amber-300 font-mono mt-0.5">
-                  +€{warsawYieldResult.netMonthlySurplusEur.toFixed(2)} Warsaw yield = <strong className="text-white">€{(householdIncomeResult.totalHouseholdIncomeEur + warsawYieldResult.netMonthlySurplusEur).toFixed(2)}/mo</strong>
+                  +€{warsawYieldResult.netMonthlySurplusEur.toFixed(2)} najem = <strong className="text-white">€{(householdIncomeResult.totalHouseholdIncomeEur + warsawYieldResult.netMonthlySurplusEur).toFixed(2)}/mies.</strong>
                 </div>
               )}
             </div>
 
             <div className="flex justify-between items-center text-stone-300">
-              <span className="text-[11px] font-medium">Max Allowed Rent:</span>
+              <span className="text-[11px] font-medium">{t.housing.maxAffordableRent}:</span>
               <div className="text-right">
                 <strong className="text-amber-400 font-mono text-sm font-bold">
                   €{formatNumber(solvencyResult.maxAllowedRentEur)}/mo
@@ -709,18 +714,15 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
 
             {includeWarsawInSolvency && (
               <div className="flex justify-between items-center text-[10px] text-stone-400 pt-1 border-t border-stone-800">
-                <span>Warsaw Rent Boost:</span>
+                <span>Wzrost Zdolności (Najem WAW):</span>
                 <span className="text-sage-300 font-bold font-mono">
-                  +€{(solvencyResult.maxAllowedRentEur - baselineSolvency.maxAllowedRentEur).toFixed(2)}/mo
-                  <span className="font-normal text-stone-400 ml-1">
-                    (≈ +{formatNumber(Math.round((solvencyResult.maxAllowedRentEur - baselineSolvency.maxAllowedRentEur) * exchangeRate))} PLN)
-                  </span>
+                  +€{(solvencyResult.maxAllowedRentEur - baselineSolvency.maxAllowedRentEur).toFixed(2)}/mies.
                 </span>
               </div>
             )}
 
             <div className="flex justify-between items-center text-stone-400 text-[10px] pt-1 border-t border-stone-800">
-              <span>Benchmark (€1,200):</span>
+              <span>Benchmark (€1 200):</span>
               <span className="text-amber-400 font-bold font-mono">
                 {solvencyResult.dtiPercentage}% DTI ({solvencyResult.riskRating})
               </span>
@@ -735,11 +737,11 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
               <Home className="w-4 h-4 text-terracotta-600" />
-              Valencia Candidate Properties ({filteredProperties.length})
+              {language === "pl" ? `Kandydujące Mieszkania w Walencji (${filteredProperties.length})` : `Valencia Candidate Properties (${filteredProperties.length})`}
             </h3>
             {selectedPropertyIds.length > 0 && (
               <span className="bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-semibold px-2.5 py-0.5 rounded-full font-mono">
-                {selectedPropertyIds.length} selected
+                {selectedPropertyIds.length} {language === "pl" ? "wybranych" : "selected"}
               </span>
             )}
           </div>
@@ -753,13 +755,13 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
                   className="bg-red-100 hover:bg-red-200 text-red-800 border border-red-200 text-xs font-semibold px-2.5 py-1 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5 text-red-600" />
-                  Delete Selected ({selectedPropertyIds.length})
+                  {language === "pl" ? `Usuń Wybrane (${selectedPropertyIds.length})` : `Delete Selected (${selectedPropertyIds.length})`}
                 </button>
                 <button
                   onClick={() => setSelectedPropertyIds([])}
                   className="text-stone-500 hover:text-stone-800 text-xs px-2 py-1 cursor-pointer"
                 >
-                  Clear Selection
+                  {language === "pl" ? "Odznacz Wszystko" : "Clear Selection"}
                 </button>
               </div>
             )}
@@ -767,13 +769,13 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
             {selectedNeighborhoodFilter && (
               <div className="flex items-center gap-2">
                 <span className="text-xs text-stone-600">
-                  Filtered by: <strong className="text-stone-900">{selectedNeighborhoodFilter}</strong>
+                  {language === "pl" ? "Filtr:" : "Filtered by:"} <strong className="text-stone-900">{selectedNeighborhoodFilter}</strong>
                 </span>
                 <button
                   onClick={() => setSelectedNeighborhoodFilter(null)}
                   className="text-[11px] text-terracotta-700 hover:text-terracotta-900 underline cursor-pointer"
                 >
-                  Clear Filter
+                  {language === "pl" ? "Wyczyść Filtr" : "Clear Filter"}
                 </button>
               </div>
             )}
@@ -790,17 +792,17 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
                     checked={selectedPropertyIds.length === filteredProperties.length && filteredProperties.length > 0}
                     onChange={handleToggleSelectAll}
                     className="accent-terracotta-600 rounded cursor-pointer"
-                    title="Select All Properties"
+                    title={language === "pl" ? "Zaznacz Wszystkie Mieszkania" : "Select All Properties"}
                   />
                 </th>
-                <th className="py-2.5 px-3">Property Listing</th>
-                <th className="py-2.5 px-3">Neighborhood</th>
-                <th className="py-2.5 px-3">Gross & Effective Rent</th>
-                <th className="py-2.5 px-3">Move-In Deposit Cap</th>
-                <th className="py-2.5 px-3">Solvency (35% DTI)</th>
-                <th className="py-2.5 px-3">Added by</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 px-3 text-right">Actions</th>
+                <th className="py-2.5 px-3">{language === "pl" ? "Oferta Mieszkania" : "Property Listing"}</th>
+                <th className="py-2.5 px-3">{t.housing.district}</th>
+                <th className="py-2.5 px-3">{language === "pl" ? "Czynsz Brutto i Efektywny" : "Gross & Effective Rent"}</th>
+                <th className="py-2.5 px-3">{language === "pl" ? "Kaucja i Limit LAU" : "Move-In Deposit Cap"}</th>
+                <th className="py-2.5 px-3">{language === "pl" ? "Zdolność (35% DTI)" : "Solvency (35% DTI)"}</th>
+                <th className="py-2.5 px-3">{t.housing.addedBy}</th>
+                <th className="py-2.5 px-3">{t.common.status}</th>
+                <th className="py-2.5 px-3 text-right">{t.common.actions}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
@@ -868,11 +870,11 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
                         )}
                       </div>
                       <div className="text-[11px] text-stone-500 mt-0.5">
-                        {prop.bedrooms} Bed • {prop.bathrooms} Bath • {prop.usefulSqm || prop.totalSqm || "--"} m²
-                        {prop.hasTerrace && " • Terrace"}
-                        {prop.hasElevator && " • Elevator"}
+                        {prop.bedrooms} {language === "pl" ? "pok." : "Bed"} • {prop.bathrooms} {language === "pl" ? "łaz." : "Bath"} • {prop.usefulSqm || prop.totalSqm || "--"} m²
+                        {prop.hasTerrace && (language === "pl" ? " • Taras" : " • Terrace")}
+                        {prop.hasElevator && (language === "pl" ? " • Winda" : " • Elevator")}
                         {prop.hasAc && " • AC"}
-                        {prop.allowsPets && " • 🐾 Pets OK"}
+                        {prop.allowsPets && (language === "pl" ? " • 🐾 Zwierzęta OK" : " • 🐾 Pets OK")}
                       </div>
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap text-stone-600">
@@ -946,17 +948,17 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
                     <td className="py-3 px-3 whitespace-nowrap">
                       {propSolvency.isSolvent ? (
                         passedDueToYield ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300" title="Solvency unlocked by Warsaw rental yield offset">
-                            <Sparkles className="w-3 h-3 text-amber-600" /> Passed via Yield ({propSolvency.dtiPercentage}%)
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300" title="Zdolność odblokowana zyskiem z najmu w Warszawie">
+                            <Sparkles className="w-3 h-3 text-amber-600" /> {language === "pl" ? "Zdolność z najmem" : "Passed via Yield"} ({propSolvency.dtiPercentage}%)
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sage-100 text-sage-800 border border-sage-200">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-sage-600" /> Passed ({propSolvency.dtiPercentage}%)
+                            <CheckCircle2 className="w-3.5 h-3.5 text-sage-600" /> {language === "pl" ? "Zdolność OK" : "Passed"} ({propSolvency.dtiPercentage}%)
                           </span>
                         )
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-800 border border-red-200">
-                          <XCircle className="w-3.5 h-3.5 text-red-600" /> High DTI ({propSolvency.dtiPercentage}%)
+                          <XCircle className="w-3.5 h-3.5 text-red-600" /> {language === "pl" ? "Wysokie DTI" : "High DTI"} ({propSolvency.dtiPercentage}%)
                         </span>
                       )}
                     </td>
@@ -970,12 +972,12 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
                         disabled={isPending}
                         className="bg-stone-50 border border-stone-200 text-stone-800 text-xs rounded-xl px-2.5 py-1.5 min-h-[36px] focus:outline-none focus:border-amber-500 shadow-2xs cursor-pointer"
                       >
-                        <option value="interested">Interested</option>
-                        <option value="contacted">Contacted</option>
-                        <option value="visited">Visited</option>
-                        <option value="applied">Applied</option>
-                        <option value="accepted">Accepted</option>
-                        <option value="rejected">Rejected</option>
+                        <option value="interested">{t.housing.statusPending}</option>
+                        <option value="contacted">{language === "pl" ? "Skontaktowano" : "Contacted"}</option>
+                        <option value="visited">{t.housing.statusViewing}</option>
+                        <option value="applied">{language === "pl" ? "Aplikowano" : "Applied"}</option>
+                        <option value="accepted">{t.housing.statusAccepted}</option>
+                        <option value="rejected">{t.housing.statusRejected}</option>
                       </select>
                     </td>
                     <td className="py-2 px-2 whitespace-nowrap text-right">
@@ -987,28 +989,28 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
                             setIsSolvencyModalOpen(true);
                           }}
                           className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-emerald-100 text-emerald-800 hover:text-emerald-950 transition-colors cursor-pointer p-2"
-                          title="Export Seguro de Impago Solvency Dossier"
+                          title={t.housing.solvencyDossier}
                         >
                           <ShieldCheck className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => setInquiryProperty(prop)}
                           className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-amber-100 text-amber-800 hover:text-amber-950 transition-colors cursor-pointer p-2"
-                          title="Generate Spanish Landlord Inquiry Message"
+                          title={t.housing.inquireLandlord}
                         >
                           <MessageSquareQuote className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => setViewingProperty(prop)}
                           className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-sky-100 text-sky-700 hover:text-sky-900 transition-colors cursor-pointer p-2"
-                          title="Schedule Property Viewing & Sync to Timeline"
+                          title={t.housing.scheduleViewing}
                         >
                           <CalendarClock className="w-4 h-4" />
                         </button>
                         <button
                           onClick={() => handleOpenEditModal(prop)}
                           className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-stone-100 text-stone-500 hover:text-stone-900 transition-colors cursor-pointer p-2"
-                          title="Edit Property Listing"
+                          title={t.common.edit}
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -1016,7 +1018,7 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
                           onClick={() => handleDeleteProperty(prop.id)}
                           disabled={isPending}
                           className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-red-50 text-stone-400 hover:text-red-600 transition-colors cursor-pointer p-2"
-                          title="Delete Property Listing"
+                          title={t.common.delete}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1041,12 +1043,12 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
           <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
             <div className="flex justify-between items-center border-b border-stone-200 pb-3">
               <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
-                <Bookmark className="w-4 h-4 text-amber-600" /> Idealista / Fotocasa 1-Click Bookmarklet
+                <Bookmark className="w-4 h-4 text-amber-600" /> {t.housing.bookmarkletModalTitle}
               </h3>
               <button
                 onClick={() => setIsBookmarkletModalOpen(false)}
                 className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
-                aria-label="Close modal"
+                aria-label={t.common.close}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1054,7 +1056,7 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
 
             <div className="space-y-3 text-xs text-stone-600">
               <p>
-                Drag or copy this bookmarklet to your browser bookmarks bar. When viewing any apartment on <strong>Idealista</strong>, <strong>Fotocasa</strong>, or <strong>Habitaclia</strong>, click it to instantly import the listing into your command center!
+                {t.housing.bookmarkletModalSub}
               </p>
 
               <div className="bg-stone-50 p-3 rounded-2xl border border-stone-200 font-mono text-[11px] text-stone-700 break-all max-h-28 overflow-y-auto shadow-inner">
@@ -1067,7 +1069,7 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
                   className="px-4 py-2 min-h-[44px] rounded-full bg-stone-900 hover:bg-stone-800 text-white font-semibold text-xs flex items-center gap-1.5 shadow-md cursor-pointer transition-all"
                 >
                   {isCopied ? <Check className="w-4 h-4 text-sage-400" /> : <Copy className="w-4 h-4" />}
-                  {isCopied ? "Copied to Clipboard!" : "Copy Bookmarklet Code"}
+                  {isCopied ? t.common.copied : t.housing.copySnippet}
                 </button>
               </div>
             </div>
@@ -1089,7 +1091,7 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
           <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
             <div className="flex justify-between items-center border-b border-stone-200 pb-3">
               <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
-                <Pencil className="w-4 h-4 text-terracotta-600" /> Edit Valencia Rental Listing
+                <Pencil className="w-4 h-4 text-terracotta-600" /> {t.common.edit} ({editingProperty.title})
               </h3>
               <button
                 onClick={() => {
@@ -1097,7 +1099,7 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
                   setEditingProperty(null);
                 }}
                 className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
-                aria-label="Close modal"
+                aria-label={t.common.close}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1134,7 +1136,7 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
               className="space-y-3 text-xs"
             >
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Listing Title *</label>
+                <label className="block text-stone-700 font-semibold mb-1">{language === "pl" ? "Tytuł Oferty *" : "Listing Title *"}</label>
                 <input
                   name="title"
                   required
@@ -1146,7 +1148,7 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Monthly Rent (€) *</label>
+                  <label className="block text-stone-700 font-semibold mb-1">{t.housing.priceEur} *</label>
                   <input
                     name="price"
                     type="number"
@@ -1157,7 +1159,7 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
                   />
                 </div>
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Neighborhood</label>
+                  <label className="block text-stone-700 font-semibold mb-1">{t.housing.district}</label>
                   <input
                     name="neighborhood"
                     defaultValue={editingProperty.neighborhood || "Ruzafa (L'Eixample)"}
@@ -1169,7 +1171,7 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Bedrooms</label>
+                  <label className="block text-stone-700 font-semibold mb-1">{t.housing.roomsLabel}</label>
                   <input
                     name="bedrooms"
                     type="number"
@@ -1178,7 +1180,7 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
                   />
                 </div>
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Bathrooms</label>
+                  <label className="block text-stone-700 font-semibold mb-1">{t.housing.bathroomsLabel}</label>
                   <input
                     name="bathrooms"
                     type="number"
@@ -1187,7 +1189,7 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
                   />
                 </div>
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Area (m²)</label>
+                  <label className="block text-stone-700 font-semibold mb-1">{t.housing.surfaceLabel} (m²)</label>
                   <input
                     name="usefulSqm"
                     type="number"
@@ -1199,34 +1201,34 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Assigned Partner</label>
+                  <label className="block text-stone-700 font-semibold mb-1">{t.housing.addedBy}</label>
                   <select
                     name="assignedTo"
                     defaultValue={editingProperty.assignedTo || "Both"}
                     className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
-                    <option value="Both">Both (Patryk & Marlena)</option>
-                    <option value="Patryk">Patryk</option>
-                    <option value="Marlena">Marlena</option>
+                    <option value="Both">👥 {t.common.jointBoth}</option>
+                    <option value="Patryk">👤 Patryk</option>
+                    <option value="Marlena">👩 Marlena</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Status</label>
+                  <label className="block text-stone-700 font-semibold mb-1">{t.common.status}</label>
                   <select
                     name="status"
                     defaultValue={editingProperty.status || "interested"}
                     className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
-                    <option value="interested">Interested</option>
-                    <option value="contacted">Contacted</option>
-                    <option value="visited">Visited</option>
-                    <option value="applied">Applied</option>
-                    <option value="accepted">Accepted</option>
-                    <option value="rejected">Rejected</option>
+                    <option value="interested">{t.housing.statusPending}</option>
+                    <option value="contacted">{language === "pl" ? "Skontaktowano" : "Contacted"}</option>
+                    <option value="visited">{t.housing.statusViewing}</option>
+                    <option value="applied">{language === "pl" ? "Aplikowano" : "Applied"}</option>
+                    <option value="accepted">{t.housing.statusAccepted}</option>
+                    <option value="rejected">{t.housing.statusRejected}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Extra Guarantee (Months)</label>
+                  <label className="block text-stone-700 font-semibold mb-1">{language === "pl" ? "Gwarancja (Mies.)" : "Extra Guarantee (Months)"}</label>
                   <input
                     name="guaranteeMonths"
                     type="number"
@@ -1245,7 +1247,7 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
                     defaultChecked={editingProperty.hasElevator ?? true}
                     className="accent-terracotta-600 rounded"
                   />{" "}
-                  Has Elevator
+                  {language === "pl" ? "Winda" : "Has Elevator"}
                 </label>
                 <label className="flex items-center gap-2 text-stone-700">
                   <input
@@ -1254,7 +1256,7 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
                     defaultChecked={editingProperty.hasTerrace ?? true}
                     className="accent-terracotta-600 rounded"
                   />{" "}
-                  Has Terrace / Balcony
+                  {language === "pl" ? "Taras / Balkon" : "Has Terrace / Balcony"}
                 </label>
                 <label className="flex items-center gap-2 text-stone-700">
                   <input
@@ -1263,7 +1265,7 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
                     defaultChecked={editingProperty.hasAc ?? true}
                     className="accent-terracotta-600 rounded"
                   />{" "}
-                  Has AC
+                  {language === "pl" ? "Klimatyzacja (AC)" : "Has AC"}
                 </label>
                 <label className="flex items-center gap-2 text-stone-700">
                   <input
@@ -1272,12 +1274,12 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
                     defaultChecked={editingProperty.allowsPets ?? true}
                     className="accent-terracotta-600 rounded"
                   />{" "}
-                  🐾 Allows Pets
+                  {language === "pl" ? "🐾 Zwierzęta Dozwolone" : "🐾 Allows Pets"}
                 </label>
               </div>
 
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Listing URL</label>
+                <label className="block text-stone-700 font-semibold mb-1">{t.housing.urlLabel}</label>
                 <input
                   name="sourceUrl"
                   defaultValue={editingProperty.sourceUrl || ""}
@@ -1296,7 +1298,7 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
                   }}
                   className="px-3.5 py-2 rounded-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Trash2 className="w-3.5 h-3.5" /> Delete Property
+                  <Trash2 className="w-3.5 h-3.5" /> {language === "pl" ? "Usuń Mieszkanie" : "Delete Property"}
                 </button>
                 <div className="flex items-center gap-2">
                   <button
@@ -1307,14 +1309,14 @@ export function HousingWorkspace({ properties, selectedPartner, profile }: Housi
                     }}
                     className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer"
                   >
-                    Cancel
+                    {t.common.cancel}
                   </button>
                   <button
                     type="submit"
                     disabled={isPending}
                     className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
                   >
-                    Update Property
+                    {t.common.save}
                   </button>
                 </div>
               </div>

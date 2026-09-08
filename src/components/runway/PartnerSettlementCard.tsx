@@ -1,11 +1,10 @@
 "use client";
 
 import React from "react";
-import {
-  PartnerSplitResult,
-} from "@/lib/calculators/relocation_runway";
+import { PartnerSplitResult } from "@/lib/calculators/relocation_runway";
 import { formatNumber } from "@/lib/calculators/currency_converter";
-import { ArrowRightLeft, Users, User, ShieldCheck } from "lucide-react";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { ArrowRightLeft, Users } from "lucide-react";
 
 interface PartnerSettlementCardProps {
   split: PartnerSplitResult;
@@ -13,6 +12,7 @@ interface PartnerSettlementCardProps {
 }
 
 export function PartnerSettlementCard({ split, showPlnValues }: PartnerSettlementCardProps) {
+  const { t, language } = useLanguage();
   const isSettled = split.netSettlementBalanceEur === 0;
 
   return (
@@ -21,7 +21,9 @@ export function PartnerSettlementCard({ split, showPlnValues }: PartnerSettlemen
         <div className="flex items-center gap-2">
           <Users className="w-4 h-4 text-terracotta-600" />
           <h3 className="text-sm font-serif font-bold text-stone-900">
-            Multi-Partner Relocation Expense Split & Settlement Balance
+            {language === "pl"
+              ? "Wielopartnerski podział kosztów relokacji i rozliczenie"
+              : "Multi-Partner Relocation Expense Split & Settlement Balance"}
           </h3>
         </div>
         <span
@@ -31,7 +33,13 @@ export function PartnerSettlementCard({ split, showPlnValues }: PartnerSettlemen
               : "bg-amber-100 text-amber-900 border border-amber-300"
           }`}
         >
-          {isSettled ? "✓ Perfectly Balanced" : `Rebalance: €${Math.abs(split.netSettlementBalanceEur).toFixed(2)}`}
+          {isSettled
+            ? language === "pl"
+              ? "✓ Idealny bilans"
+              : "✓ Perfectly Balanced"
+            : language === "pl"
+            ? `Rozliczenie: €${Math.abs(split.netSettlementBalanceEur).toFixed(2)}`
+            : `Rebalance: €${Math.abs(split.netSettlementBalanceEur).toFixed(2)}`}
         </span>
       </div>
 
@@ -39,7 +47,7 @@ export function PartnerSettlementCard({ split, showPlnValues }: PartnerSettlemen
         {/* Patryk Contribution */}
         <div className="bg-sky-50/70 border border-sky-200 rounded-2xl p-4 space-y-1">
           <div className="flex justify-between items-center text-sky-900 font-bold">
-            <span>👤 Patryk Paid</span>
+            <span>👤 {language === "pl" ? "Zapłacił Patryk" : "Patryk Paid"}</span>
             <span className="font-mono text-sm">€{formatNumber(split.patrykPaidEur)}</span>
           </div>
           {showPlnValues && (
@@ -47,13 +55,15 @@ export function PartnerSettlementCard({ split, showPlnValues }: PartnerSettlemen
               ≈ {formatNumber(Math.round(split.patrykPaidEur * 4.3))} PLN
             </div>
           )}
-          <p className="text-[10px] text-stone-500 pt-1">Individual out-of-pocket payments</p>
+          <p className="text-[10px] text-stone-500 pt-1">
+            {language === "pl" ? "Wydatki z konta indywidualnego" : "Individual out-of-pocket payments"}
+          </p>
         </div>
 
         {/* Marlena Contribution */}
         <div className="bg-pink-50/70 border border-pink-200 rounded-2xl p-4 space-y-1">
           <div className="flex justify-between items-center text-pink-900 font-bold">
-            <span>👩 Marlena Paid</span>
+            <span>👩 {language === "pl" ? "Zapłaciła Marlena" : "Marlena Paid"}</span>
             <span className="font-mono text-sm">€{formatNumber(split.marlenaPaidEur)}</span>
           </div>
           {showPlnValues && (
@@ -61,13 +71,15 @@ export function PartnerSettlementCard({ split, showPlnValues }: PartnerSettlemen
               ≈ {formatNumber(Math.round(split.marlenaPaidEur * 4.3))} PLN
             </div>
           )}
-          <p className="text-[10px] text-stone-500 pt-1">Individual out-of-pocket payments</p>
+          <p className="text-[10px] text-stone-500 pt-1">
+            {language === "pl" ? "Wydatki z konta indywidualnego" : "Individual out-of-pocket payments"}
+          </p>
         </div>
 
         {/* Joint Account */}
         <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 space-y-1">
           <div className="flex justify-between items-center text-amber-900 font-bold">
-            <span>👥 Joint (Both)</span>
+            <span>👥 {language === "pl" ? "Wspólne (Razem)" : "Joint (Both)"}</span>
             <span className="font-mono text-sm">€{formatNumber(split.jointPaidEur)}</span>
           </div>
           {showPlnValues && (
@@ -75,7 +87,9 @@ export function PartnerSettlementCard({ split, showPlnValues }: PartnerSettlemen
               ≈ {formatNumber(Math.round(split.jointPaidEur * 4.3))} PLN
             </div>
           )}
-          <p className="text-[10px] text-stone-500 pt-1">Shared household pool payments</p>
+          <p className="text-[10px] text-stone-500 pt-1">
+            {language === "pl" ? "Wspólna pula wydatków gospodarstwa" : "Shared household pool payments"}
+          </p>
         </div>
       </div>
 

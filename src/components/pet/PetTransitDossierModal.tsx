@@ -8,6 +8,7 @@ import {
   PetProfile,
 } from "@/lib/calculators/pet_transit_compliance";
 import { PetTransitPassPrintView } from "./PetTransitPassPrintView";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { Printer, X, ShieldCheck, HeartHandshake, AlertTriangle } from "lucide-react";
 
 interface PetTransitDossierModalProps {
@@ -16,6 +17,7 @@ interface PetTransitDossierModalProps {
 }
 
 export function PetTransitDossierModal({ isOpen, onClose }: PetTransitDossierModalProps) {
+  const { t } = useLanguage();
   const [pet, setPet] = useState<PetProfile>(CANONICAL_PET_PROFILE);
   const compliance = validatePetTransitCompliance(pet, "2026-11-15");
   const vetClinics = getValenciaEmergencyVetClinics();
@@ -61,7 +63,7 @@ export function PetTransitDossierModal({ isOpen, onClose }: PetTransitDossierMod
               onClick={handlePrint}
               className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2 min-h-[44px] rounded-full flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5" /> Print Transit Pass (PDF)
+              <Printer className="w-3.5 h-3.5" /> {t.petTransit.officialPetPassBtn}
             </button>
             <button
               onClick={onClose}

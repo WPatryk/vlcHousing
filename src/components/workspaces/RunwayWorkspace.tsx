@@ -23,6 +23,7 @@ import {
 import { calculatePartnerSettlement } from "@/lib/calculators/relocation_runway";
 import { PartnerSettlementCard } from "@/components/runway/PartnerSettlementCard";
 import { SolvencyDossierModal } from "@/components/housing/SolvencyDossierModal";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
   CreditCard,
   Plus,
@@ -50,6 +51,7 @@ interface RunwayWorkspaceProps {
 }
 
 export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspaceProps) {
+  const { t, language } = useLanguage();
   const [isPending, startTransition] = useTransition();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<RelocationExpense | null>(null);
@@ -126,16 +128,28 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
     categoryTotals[e.category] = (categoryTotals[e.category] || 0) + e.amountEur;
   });
 
-  const categoryNames: Record<string, string> = {
-    rental_deposit: "🏠 Rental Move-In Deposit",
-    freight_courier: "🚚 DPD Freight Courier",
-    fuel_tolls: "⛽ Fuel & Motorway Tolls",
-    hotels_transit: "🏨 Transit Hotels",
-    pet_transit: "🐾 Pet Transit & Vet",
-    furniture_ikea: "🛒 IKEA Living Buffer",
-    car_matriculation: "🚗 Car Matriculation",
-    admin_fees: "📁 Translations & Admin",
-    other: "📦 Other Relocation Costs",
+  const getCategoryName = (cat: string): string => {
+    switch (cat) {
+      case "rental_deposit":
+        return t.runway.categoryRentalDeposit;
+      case "freight_courier":
+        return t.runway.categoryFreightCourier;
+      case "fuel_tolls":
+        return t.runway.categoryFuelTolls;
+      case "hotels_transit":
+        return t.runway.categoryHotelsTransit;
+      case "pet_transit":
+        return t.runway.categoryPetTransit;
+      case "furniture_ikea":
+        return t.runway.categoryFurnitureIkea;
+      case "car_matriculation":
+        return t.runway.categoryCarMatriculation;
+      case "admin_fees":
+        return t.runway.categoryAdminFees;
+      case "other":
+      default:
+        return t.runway.categoryOther;
+    }
   };
 
   const getPartnerBadge = (payer: string | null) => {
@@ -156,7 +170,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
     }
     return (
       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200 font-mono">
-        👥 Joint (Both)
+        👥 {t.common.jointBoth}
       </span>
     );
   };
@@ -168,15 +182,9 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
     exchangeRate,
   });
 
-  const reverseDtiResult = calculateRequiredGrossPlnForRent({
-    targetRentEur: 1200,
-    dtiThreshold: 0.35,
-    exchangeRate,
-    ryczaltTaxRate: ryczaltRate,
-  });
-
   const handleDeleteExpense = (id: number, name: string) => {
-    if (confirm(`Are you sure you want to delete "${name}"?`)) {
+    const msg = language === "pl" ? `Czy na pewno chcesz usunąć "${name}"?` : `Are you sure you want to delete "${name}"?`;
+    if (confirm(msg)) {
       startTransition(async () => {
         await deleteRelocationExpenseAction(id);
       });
@@ -198,13 +206,13 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
             <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-800">
               <CreditCard className="w-4 h-4" />
             </div>
-            <h2 className="text-lg font-serif font-bold text-stone-900">Relocation Runway & Dual-Currency Command Center</h2>
+            <h2 className="text-lg font-serif font-bold text-stone-900">{t.runway.workspaceTitle}</h2>
             <span className="bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider font-mono">
               PLN ⇄ EUR Live FX
             </span>
           </div>
           <p className="text-xs text-stone-600 mt-1.5 leading-relaxed">
-            Track capital runway, Polish B2B gross/net conversions, Warsaw rental passive yield, and Spanish living cashflow.
+            {t.runway.workspaceSubtitle}
           </p>
         </div>
 
@@ -214,7 +222,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
             onClick={() => setIsSolvencyModalOpen(true)}
             className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[40px]"
           >
-            <ShieldCheck className="w-4 h-4" /> Dossier Solvencia
+            <ShieldCheck className="w-4 h-4" /> {t.runway.solvencyDossierBtn}
           </button>
 
           <button
@@ -222,14 +230,14 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
             className="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs min-h-[40px]"
           >
             <ArrowRightLeft className="w-3.5 h-3.5 text-stone-600" />
-            {showPlnValues ? "Dual (PLN+EUR)" : "EUR Only"}
+            {showPlnValues ? (language === "pl" ? "Dwie (PLN+EUR)" : "Dual (PLN+EUR)") : "EUR Only"}
           </button>
 
           <button
             onClick={() => setIsAddModalOpen(true)}
             className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[40px]"
           >
-            <Plus className="w-4 h-4" /> Add Expense Item
+            <Plus className="w-4 h-4" /> {t.runway.addExpenseBtn}
           </button>
         </div>
       </div>
@@ -240,11 +248,11 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
           <div className="flex items-center gap-2">
             <Calculator className="w-4 h-4 text-terracotta-600" />
             <h3 className="text-xs font-serif font-bold text-stone-900 uppercase tracking-wider">
-              🇵🇱 ➔ 🇪🇸 Polish B2B + Warsaw Rental Yield & Spanish Living Cashflow Simulator
+              🇵🇱 ➔ 🇪🇸 {t.runway.b2bSimulatorTitle}
             </h3>
           </div>
           <div className="flex items-center gap-2 text-xs">
-            <span className="text-stone-500 font-medium font-mono">FX Rate:</span>
+            <span className="text-stone-500 font-medium font-mono">{t.runway.exchangeRate}:</span>
             <div className="flex items-center gap-1 bg-stone-50 border border-stone-200 px-3 py-1 rounded-full font-mono text-stone-900 font-bold shadow-2xs">
               1 EUR =
               <input
@@ -263,7 +271,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
           {/* Box 1: B2B Invoicing */}
           <div className="space-y-1.5 bg-stone-50/80 p-4 rounded-2xl border border-stone-200/80">
             <label className="text-stone-700 font-semibold block">
-              Polish Monthly B2B Invoice (Gross PLN)
+              {t.runway.monthlyGrossPln}
             </label>
             <input
               type="number"
@@ -273,7 +281,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
               className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-stone-900 font-mono text-sm font-bold shadow-2xs"
             />
             <div className="flex justify-between items-center text-[10px] text-stone-500 mt-1">
-              <span>Tax Scheme:</span>
+              <span>{t.runway.ryczaltRate}:</span>
               <select
                 value={ryczaltRate}
                 onChange={(e) => setRyczaltRate(Number(e.target.value))}
@@ -294,7 +302,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
             <div className="flex items-center justify-between">
               <label className="text-stone-700 font-semibold flex items-center gap-1">
                 <Building2 className="w-3.5 h-3.5 text-sage-600" />
-                Warsaw Net Yield
+                {t.runway.warsawYieldTitle}
               </label>
               <label className="flex items-center gap-1 cursor-pointer text-[10px] text-sage-800 font-medium">
                 <input
@@ -303,7 +311,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                   onChange={(e) => setIncludeWarsawYield(e.target.checked)}
                   className="accent-sage-600 rounded"
                 />
-                Include
+                {language === "pl" ? "Uwzględnij" : "Include"}
               </label>
             </div>
             <div className="grid grid-cols-2 gap-1.5">
@@ -336,7 +344,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
           {/* Box 3: Combined Monthly Take-Home */}
           <div className="space-y-1.5 bg-stone-50/80 p-4 rounded-2xl border border-stone-200/80">
             <div className="text-[10px] text-stone-500 uppercase font-mono font-bold tracking-wider">
-              Combined Household Inflow
+              {t.runway.combinedMonthlyIncome}
             </div>
             <div className="text-lg font-serif font-bold text-stone-900 font-mono">
               €{formatNumber(combinedNetMonthlyIncomeEur, 2)} <span className="text-xs text-stone-500 font-normal">/ mo</span>
@@ -352,7 +360,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
           {/* Box 4: Valencia Living Cashflow & Surplus */}
           <div className="space-y-1.5 bg-stone-50/80 p-4 rounded-2xl border border-stone-200/80">
             <div className="text-[10px] text-stone-500 uppercase font-mono font-bold tracking-wider">
-              Valencia Monthly Surplus
+              {language === "pl" ? "Miesięczna Nadwyżka w Walencji" : "Valencia Monthly Surplus"}
             </div>
             <div className="text-lg font-serif font-bold text-sage-700 font-mono">
               +€{formatNumber(runwayCalculation.monthlySavingsEur)} <span className="text-xs text-stone-500 font-normal">/ mo</span>
@@ -361,7 +369,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
               ≈ +{formatNumber(runwayCalculation.monthlySavingsPln)} PLN / mo
             </div>
             <div className="text-[10px] text-stone-500 mt-0.5">
-              After €{valenciaBurnEur}/mo estimated Spain burn
+              {language === "pl" ? `Po szacowanych kosztach życia €${valenciaBurnEur}/mies.` : `After €${valenciaBurnEur}/mo estimated Spain burn`}
             </div>
           </div>
         </div>
@@ -371,11 +379,15 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-sage-700 flex-shrink-0" />
             <span className="text-stone-800 leading-relaxed">
-              For a <strong>€1,200/mo Valencia rental</strong> (35% DTI max), total household disposable is <strong>€{formatNumber(combinedNetMonthlyIncomeEur)}/mo</strong>, leaving a safety solvency margin of <strong>+€{(combinedNetMonthlyIncomeEur * 0.35 - 1200).toFixed(2)}/mo</strong> under Spanish Seguro de Impago.
+              {language === "pl" ? (
+                <>Dla <strong>czynszu €1 200/mies. w Walencji</strong> (maks. 35% DTI), łączny dochód netto wynosi <strong>€{formatNumber(combinedNetMonthlyIncomeEur)}/mies.</strong>, dając margines bezpieczeństwa <strong>+€{(combinedNetMonthlyIncomeEur * 0.35 - 1200).toFixed(2)}/mies.</strong> w hiszpańskim Seguro de Impago.</>
+              ) : (
+                <>For a <strong>€1,200/mo Valencia rental</strong> (35% DTI max), total household disposable is <strong>€{formatNumber(combinedNetMonthlyIncomeEur)}/mo</strong>, leaving a safety solvency margin of <strong>+€{(combinedNetMonthlyIncomeEur * 0.35 - 1200).toFixed(2)}/mo</strong> under Spanish Seguro de Impago.</>
+              )}
             </span>
           </div>
           <span className="bg-sage-100 text-sage-800 border border-sage-200 text-[10px] font-bold px-3 py-1 rounded-full whitespace-nowrap self-start sm:self-auto font-mono">
-            ✓ Solvency Approved
+            {language === "pl" ? "✓ Wypłacalność Zatwierdzona" : "✓ Solvency Approved"}
           </span>
         </div>
       </div>
@@ -384,7 +396,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white border border-stone-200/90 rounded-3xl p-5 shadow-sm">
           <div className="text-[11px] font-serif font-bold text-stone-500 uppercase tracking-wider">
-            Total Runway Committed
+            {t.runway.totalCommitted}
           </div>
           <div className="text-2xl font-serif font-bold text-amber-800 font-mono mt-1">
             €{formatNumber(totalSpent)}
@@ -395,13 +407,13 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
             </div>
           )}
           <div className="text-xs text-stone-500 mt-1">
-            Target Reserve: €{formatNumber(targetBudget)} ({formatNumber(convertEurToPln(targetBudget, exchangeRate))} PLN)
+            {t.runway.targetBudget}: €{formatNumber(targetBudget)} ({formatNumber(convertEurToPln(targetBudget, exchangeRate))} PLN)
           </div>
         </div>
 
         <div className="bg-white border border-stone-200/90 rounded-3xl p-5 shadow-sm">
           <div className="text-[11px] font-serif font-bold text-stone-500 uppercase tracking-wider">
-            Already Paid / Booked
+            {t.runway.actualPaid}
           </div>
           <div className="text-2xl font-serif font-bold text-sky-800 font-mono mt-1">
             €{formatNumber(paidTotal)}
@@ -412,13 +424,13 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
             </div>
           )}
           <div className="text-xs text-stone-500 mt-1">
-            Settled via bank / cards
+            {language === "pl" ? "Rozliczono przelewem / kartą" : "Settled via bank / cards"}
           </div>
         </div>
 
         <div className="bg-white border border-stone-200/90 rounded-3xl p-5 shadow-sm">
           <div className="text-[11px] font-serif font-bold text-stone-500 uppercase tracking-wider">
-            Remaining Buffer
+            {t.runway.budgetRemaining}
           </div>
           <div className="text-2xl font-serif font-bold text-terracotta-700 font-mono mt-1">
             €{formatNumber(remainingBudget)}
@@ -429,7 +441,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
             </div>
           )}
           <div className="text-xs text-stone-500 mt-1">
-            Contingency safety runway
+            {language === "pl" ? "Rezerwa bezpieczeństwa" : "Contingency safety runway"}
           </div>
         </div>
       </div>
@@ -443,7 +455,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
       {/* Category Breakdown Progress */}
       <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-3.5">
         <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
-          <PieChart className="w-4 h-4 text-terracotta-600" /> Itemized Runway Category Allocation
+          <PieChart className="w-4 h-4 text-terracotta-600" /> {t.runway.expensesTableTitle}
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
@@ -453,7 +465,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
               className="bg-stone-50 border border-stone-200 rounded-2xl p-3.5 space-y-1 shadow-2xs"
             >
               <span className="text-stone-700 font-semibold block">
-                {categoryNames[cat] || cat}
+                {getCategoryName(cat)}
               </span>
               <div className="text-base font-serif font-bold text-stone-900 font-mono">
                 €{formatNumber(amount)}
@@ -464,7 +476,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                 </div>
               )}
               <div className="text-[10px] text-stone-400 font-mono">
-                {Math.round((amount / (totalSpent || 1)) * 100)}% of total runway
+                {Math.round((amount / (totalSpent || 1)) * 100)}% {language === "pl" ? "całego budżetu" : "of total runway"}
               </div>
             </div>
           ))}
@@ -477,13 +489,13 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
           <table className="w-full text-left text-xs text-stone-700">
             <thead className="bg-stone-50 text-[11px] text-stone-500 uppercase tracking-wider font-mono border-b border-stone-200">
               <tr>
-                <th className="py-2.5 px-3">Expense Item</th>
-                <th className="py-2.5 px-3">Category</th>
-                <th className="py-2.5 px-3">Amount (€)</th>
-                {showPlnValues && <th className="py-2.5 px-3">Amount (PLN)</th>}
-                <th className="py-2.5 px-3">Payer</th>
-                <th className="py-2.5 px-3">Payment Status</th>
-                <th className="py-2.5 px-3 text-right">Actions</th>
+                <th className="py-2.5 px-3">{language === "pl" ? "Pozycja Wydatku" : "Expense Item"}</th>
+                <th className="py-2.5 px-3">{t.runway.colCategory}</th>
+                <th className="py-2.5 px-3">{t.runway.colAmount}</th>
+                {showPlnValues && <th className="py-2.5 px-3">Kwota (PLN)</th>}
+                <th className="py-2.5 px-3">{t.runway.colPayer}</th>
+                <th className="py-2.5 px-3">{t.runway.colStatus}</th>
+                <th className="py-2.5 px-3 text-right">{t.common.actions}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
@@ -496,7 +508,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                     )}
                   </td>
                   <td className="py-3 px-3 whitespace-nowrap text-stone-600">
-                    {categoryNames[exp.category] || exp.category}
+                    {getCategoryName(exp.category)}
                   </td>
                   <td className="py-3 px-3 whitespace-nowrap font-mono font-bold text-sm text-stone-900">
                     €{formatNumber(exp.amountEur)}
@@ -522,9 +534,9 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                           : "bg-stone-100 text-stone-600 border-stone-200"
                       }`}
                     >
-                      <option value="estimated">Estimated</option>
-                      <option value="booked">Booked</option>
-                      <option value="paid">Paid</option>
+                      <option value="estimated">{language === "pl" ? "Szacowany" : "Estimated"}</option>
+                      <option value="booked">{language === "pl" ? "Zarezerwowany" : "Booked"}</option>
+                      <option value="paid">{language === "pl" ? "Opłacony" : "Paid"}</option>
                     </select>
                   </td>
                   <td className="py-2 px-2 whitespace-nowrap text-right">
@@ -532,7 +544,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                       <button
                         onClick={() => setEditingExpense(exp)}
                         className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-stone-800 p-2 rounded-xl hover:bg-stone-100 transition-colors cursor-pointer"
-                        title="Edit expense"
+                        title={t.common.edit}
                       >
                         <Pencil className="w-4 h-4" />
                       </button>
@@ -540,7 +552,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                         onClick={() => handleDeleteExpense(exp.id, exp.name)}
                         disabled={isPending}
                         className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-rose-600 p-2 rounded-xl hover:bg-rose-50 transition-colors cursor-pointer"
-                        title="Delete expense"
+                        title={t.common.delete}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -564,12 +576,12 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
           <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
             <div className="flex justify-between items-center border-b border-stone-200 pb-3">
               <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
-                <CreditCard className="w-4 h-4 text-terracotta-600" /> Add Runway Expense Item
+                <CreditCard className="w-4 h-4 text-terracotta-600" /> {t.runway.addExpenseBtn}
               </h3>
               <button
                 onClick={() => setIsAddModalOpen(false)}
                 className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
-                aria-label="Close modal"
+                aria-label={t.common.close}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -594,35 +606,41 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
               className="space-y-3 text-xs"
             >
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Expense Name *</label>
+                <label className="block text-stone-700 font-semibold mb-1">
+                  {language === "pl" ? "Nazwa Wydatku *" : "Expense Name *"}
+                </label>
                 <input
                   name="name"
                   required
-                  placeholder="e.g. Sworn translation of Polish rental records"
+                  placeholder={language === "pl" ? "np. Tłumaczenie przysięgłe dokumentów" : "e.g. Sworn translation of Polish rental records"}
                   className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Category *</label>
+                  <label className="block text-stone-700 font-semibold mb-1">
+                    {t.runway.colCategory} *
+                  </label>
                   <select
                     name="category"
                     className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
-                    <option value="rental_deposit">🏠 Rental Move-In Deposit</option>
-                    <option value="freight_courier">🚚 Freight & Logistics</option>
-                    <option value="fuel_tolls">⛽ Fuel & Highway Tolls</option>
-                    <option value="hotels_transit">🏨 Transit Hotels</option>
-                    <option value="pet_transit">🐾 Pet Transit & Vet</option>
-                    <option value="furniture_ikea">🛒 IKEA Living Starter</option>
-                    <option value="car_matriculation">🚗 Vehicle Matriculation</option>
-                    <option value="admin_fees">📁 Administrative & Translations</option>
-                    <option value="other">📦 Other</option>
+                    <option value="rental_deposit">{t.runway.categoryRentalDeposit}</option>
+                    <option value="freight_courier">{t.runway.categoryFreightCourier}</option>
+                    <option value="fuel_tolls">{t.runway.categoryFuelTolls}</option>
+                    <option value="hotels_transit">{t.runway.categoryHotelsTransit}</option>
+                    <option value="pet_transit">{t.runway.categoryPetTransit}</option>
+                    <option value="furniture_ikea">{t.runway.categoryFurnitureIkea}</option>
+                    <option value="car_matriculation">{t.runway.categoryCarMatriculation}</option>
+                    <option value="admin_fees">{t.runway.categoryAdminFees}</option>
+                    <option value="other">{t.runway.categoryOther}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Amount (€) *</label>
+                  <label className="block text-stone-700 font-semibold mb-1">
+                    {t.runway.colAmount} *
+                  </label>
                   <input
                     name="amountEur"
                     type="number"
@@ -635,35 +653,35 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Payer</label>
+                  <label className="block text-stone-700 font-semibold mb-1">{t.runway.colPayer}</label>
                   <select
                     name="payer"
                     className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
-                    <option value="Both">Both (Joint Account)</option>
+                    <option value="Both">{t.common.jointBoth}</option>
                     <option value="Patryk">Patryk</option>
                     <option value="Marlena">Marlena</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Payment Status</label>
+                  <label className="block text-stone-700 font-semibold mb-1">{t.runway.colStatus}</label>
                   <select
                     name="paymentStatus"
                     className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
-                    <option value="estimated">Estimated</option>
-                    <option value="booked">Booked</option>
-                    <option value="paid">Paid</option>
+                    <option value="estimated">{language === "pl" ? "Szacowany" : "Estimated"}</option>
+                    <option value="booked">{language === "pl" ? "Zarezerwowany" : "Booked"}</option>
+                    <option value="paid">{language === "pl" ? "Opłacony" : "Paid"}</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Notes</label>
+                <label className="block text-stone-700 font-semibold mb-1">{t.common.notes}</label>
                 <textarea
                   name="notes"
                   rows={2}
-                  placeholder="Receipt details, invoice numbers, deadline..."
+                  placeholder={language === "pl" ? "Szczegóły rachunku, numer faktury, termin..." : "Receipt details, invoice numbers, deadline..."}
                   className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs"
                 />
               </div>
@@ -674,14 +692,14 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                   onClick={() => setIsAddModalOpen(false)}
                   className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer"
                 >
-                  Cancel
+                  {t.common.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
                   className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
                 >
-                  Save Expense
+                  {t.common.save}
                 </button>
               </div>
             </form>
@@ -700,12 +718,12 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
           <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
             <div className="flex justify-between items-center border-b border-stone-200 pb-3">
               <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
-                <Pencil className="w-4 h-4 text-terracotta-600" /> Edit Expense ({editingExpense.name})
+                <Pencil className="w-4 h-4 text-terracotta-600" /> {t.common.edit} ({editingExpense.name})
               </h3>
               <button
                 onClick={() => setEditingExpense(null)}
                 className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
-                aria-label="Close modal"
+                aria-label={t.common.close}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -730,7 +748,9 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
               className="space-y-3 text-xs"
             >
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Expense Name *</label>
+                <label className="block text-stone-700 font-semibold mb-1">
+                  {language === "pl" ? "Nazwa Wydatku *" : "Expense Name *"}
+                </label>
                 <input
                   name="name"
                   required
@@ -741,25 +761,29 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Category *</label>
+                  <label className="block text-stone-700 font-semibold mb-1">
+                    {t.runway.colCategory} *
+                  </label>
                   <select
                     name="category"
                     defaultValue={editingExpense.category}
                     className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
-                    <option value="rental_deposit">🏠 Rental Move-In Deposit</option>
-                    <option value="freight_courier">🚚 Freight & Logistics</option>
-                    <option value="fuel_tolls">⛽ Fuel & Highway Tolls</option>
-                    <option value="hotels_transit">🏨 Transit Hotels</option>
-                    <option value="pet_transit">🐾 Pet Transit & Vet</option>
-                    <option value="furniture_ikea">🛒 IKEA Living Starter</option>
-                    <option value="car_matriculation">🚗 Vehicle Matriculation</option>
-                    <option value="admin_fees">📁 Administrative & Translations</option>
-                    <option value="other">📦 Other</option>
+                    <option value="rental_deposit">{t.runway.categoryRentalDeposit}</option>
+                    <option value="freight_courier">{t.runway.categoryFreightCourier}</option>
+                    <option value="fuel_tolls">{t.runway.categoryFuelTolls}</option>
+                    <option value="hotels_transit">{t.runway.categoryHotelsTransit}</option>
+                    <option value="pet_transit">{t.runway.categoryPetTransit}</option>
+                    <option value="furniture_ikea">{t.runway.categoryFurnitureIkea}</option>
+                    <option value="car_matriculation">{t.runway.categoryCarMatriculation}</option>
+                    <option value="admin_fees">{t.runway.categoryAdminFees}</option>
+                    <option value="other">{t.runway.categoryOther}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Amount (€) *</label>
+                  <label className="block text-stone-700 font-semibold mb-1">
+                    {t.runway.colAmount} *
+                  </label>
                   <input
                     name="amountEur"
                     type="number"
@@ -772,38 +796,38 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Payer</label>
+                  <label className="block text-stone-700 font-semibold mb-1">{t.runway.colPayer}</label>
                   <select
                     name="payer"
                     defaultValue={editingExpense.payer || "Both"}
                     className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
-                    <option value="Both">Both (Joint Account)</option>
+                    <option value="Both">{t.common.jointBoth}</option>
                     <option value="Patryk">Patryk</option>
                     <option value="Marlena">Marlena</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Payment Status</label>
+                  <label className="block text-stone-700 font-semibold mb-1">{t.runway.colStatus}</label>
                   <select
                     name="paymentStatus"
                     defaultValue={editingExpense.paymentStatus || "estimated"}
                     className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
-                    <option value="estimated">Estimated</option>
-                    <option value="booked">Booked</option>
-                    <option value="paid">Paid</option>
+                    <option value="estimated">{language === "pl" ? "Szacowany" : "Estimated"}</option>
+                    <option value="booked">{language === "pl" ? "Zarezerwowany" : "Booked"}</option>
+                    <option value="paid">{language === "pl" ? "Opłacony" : "Paid"}</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Notes</label>
+                <label className="block text-stone-700 font-semibold mb-1">{t.common.notes}</label>
                 <textarea
                   name="notes"
                   rows={2}
                   defaultValue={editingExpense.notes || ""}
-                  placeholder="Receipt details, invoice numbers, deadline..."
+                  placeholder={language === "pl" ? "Szczegóły rachunku, numer faktury, termin..." : "Receipt details, invoice numbers, deadline..."}
                   className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs"
                 />
               </div>
@@ -814,14 +838,14 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
                   onClick={() => setEditingExpense(null)}
                   className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer"
                 >
-                  Cancel
+                  {t.common.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
                   className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
                 >
-                  Save Changes
+                  {t.common.save}
                 </button>
               </div>
             </form>

@@ -24,6 +24,7 @@ import {
 import { AddMilestoneModal, EditMilestoneModal } from "../timeline/MilestoneModals";
 import { CalendarSubscriptionModal } from "../timeline/CalendarSubscriptionModal";
 import { filterMilestones } from "@/lib/milestones/milestone_filters";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 interface TimelineWorkspaceProps {
   milestones: Milestone[];
@@ -36,6 +37,7 @@ export function TimelineWorkspace({
   selectedPartner,
   activePhaseId = 2,
 }: TimelineWorkspaceProps) {
+  const { t } = useLanguage();
   const [isPending, startTransition] = useTransition();
   const [selectedPhaseFilter, setSelectedPhaseFilter] = useState<number | "all">(
     activePhaseId || "all"
@@ -108,20 +110,20 @@ export function TimelineWorkspace({
     if (partner === "Patryk") {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-200 font-mono">
-          👤 Patryk
+          👤 {t.common.patryk}
         </span>
       );
     }
     if (partner === "Marlena") {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-pink-100 text-pink-800 border border-pink-200 font-mono">
-          👩 Marlena
+          👩 {t.common.marlena}
         </span>
       );
     }
     return (
       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200 font-mono">
-        👥 Both
+        👥 {t.common.both}
       </span>
     );
   };
@@ -130,25 +132,37 @@ export function TimelineWorkspace({
     if (status === "completed") {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sage-100 text-sage-800 border border-sage-200">
-          <CheckCircle2 className="w-3.5 h-3.5 text-sage-600" /> Completed
+          <CheckCircle2 className="w-3.5 h-3.5 text-sage-600" /> {t.common.completed}
         </span>
       );
     }
     if (status === "in_progress") {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
-          <Clock className="w-3.5 h-3.5 text-amber-600" /> In Progress
+          <Clock className="w-3.5 h-3.5 text-amber-600" /> {t.common.inProgress}
         </span>
       );
     }
     return (
       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-stone-100 text-stone-600 border border-stone-200">
-        <Circle className="w-3 h-3 text-stone-400" /> Pending
+        <Circle className="w-3 h-3 text-stone-400" /> {t.common.pending}
       </span>
     );
   };
 
-  const icsUrl = `/api/export/calendar?partner=${selectedPartner}`;
+  const getTrackName = (track: string) => {
+    const map: Record<string, string> = {
+      all: t.timeline.allTracks,
+      housing: t.timeline.trackHousing,
+      cargo: t.timeline.trackCargo,
+      pet_transit: t.timeline.trackPetTransit,
+      road_trip: t.timeline.trackRoadTrip,
+      admin_legal: t.timeline.trackAdminLegal,
+      finance: t.timeline.trackFinance,
+    };
+    return map[track] || track.replace("_", " ");
+  };
+
   const todoistUrl = `/api/export/todoist?partner=${selectedPartner}`;
 
   return (
@@ -160,10 +174,10 @@ export function TimelineWorkspace({
             <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-800">
               <Calendar className="w-4 h-4" />
             </div>
-            <h2 className="text-lg font-serif font-bold text-stone-900">Relocation Timeline & Milestone Pipeline</h2>
+            <h2 className="text-lg font-serif font-bold text-stone-900">{t.timeline.workspaceTitle}</h2>
           </div>
           <p className="text-xs text-stone-600 mt-1">
-            Reverse-scheduled roadmap from Warsaw exit to Valencia landing registrations.
+            {t.timeline.workspaceSubtitle}
           </p>
         </div>
 
@@ -172,20 +186,20 @@ export function TimelineWorkspace({
             onClick={() => setIsAddModalOpen(true)}
             className="bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" /> Add Milestone
+            <Plus className="w-3.5 h-3.5" /> {t.timeline.addMilestoneBtn}
           </button>
           <button
             onClick={() => setIsCalendarHubOpen(true)}
             className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
           >
-            <Calendar className="w-3.5 h-3.5" /> Webcal & .ICS Hub
+            <Calendar className="w-3.5 h-3.5" /> {t.timeline.calendarHubBtn}
           </button>
           <a
             href={todoistUrl}
             download
             className="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-sage-600" /> Export Todoist CSV
+            <FileSpreadsheet className="w-3.5 h-3.5 text-sage-600" /> {t.timeline.exportTodoistBtn}
           </a>
         </div>
       </div>
@@ -195,7 +209,7 @@ export function TimelineWorkspace({
         {/* Phase Filter */}
         <div className="flex items-center gap-1.5 overflow-x-auto">
           <span className="text-[11px] font-bold text-stone-500 uppercase px-1 flex items-center gap-1 font-mono">
-            <Filter className="w-3 h-3 text-stone-400" /> Phase:
+            <Filter className="w-3 h-3 text-stone-400" /> {t.timeline.filterPhase}
           </span>
           <button
             onClick={() => setSelectedPhaseFilter("all")}
@@ -203,7 +217,7 @@ export function TimelineWorkspace({
               selectedPhaseFilter === "all" ? "bg-stone-900 text-white shadow-2xs" : "bg-stone-100 text-stone-600 hover:bg-stone-200"
             }`}
           >
-            All Phases
+            {t.timeline.allPhases}
           </button>
           {[1, 2, 3, 4].map((id) => (
             <button
@@ -213,14 +227,14 @@ export function TimelineWorkspace({
                 selectedPhaseFilter === id ? "bg-stone-900 text-white shadow-2xs" : "bg-stone-100 text-stone-600 hover:bg-stone-200"
               }`}
             >
-              Phase {id}
+              {t.timeline.phaseNumber.replace("{id}", String(id))}
             </button>
           ))}
         </div>
 
         {/* Track Filter */}
         <div className="flex items-center gap-1.5 overflow-x-auto">
-          <span className="text-[11px] font-bold text-stone-500 uppercase px-1 font-mono">Track:</span>
+          <span className="text-[11px] font-bold text-stone-500 uppercase px-1 font-mono">{t.timeline.filterTrack}</span>
           {["all", "housing", "cargo", "pet_transit", "road_trip", "admin_legal", "finance"].map((track) => (
             <button
               key={track}
@@ -229,7 +243,7 @@ export function TimelineWorkspace({
                 selectedTrackFilter === track ? "bg-amber-100 text-amber-900 border border-amber-300 font-bold" : "bg-stone-100 text-stone-600 hover:bg-stone-200"
               }`}
             >
-              {track.replace("_", " ")}
+              {getTrackName(track)}
             </button>
           ))}
         </div>
@@ -242,19 +256,19 @@ export function TimelineWorkspace({
             <thead className="bg-stone-50 text-[11px] text-stone-500 uppercase tracking-wider font-mono border-b border-stone-200">
               <tr>
                 <th className="py-2.5 px-3 w-8"></th>
-                <th className="py-2.5 px-3">Phase & Title</th>
-                <th className="py-2.5 px-3">Track</th>
-                <th className="py-2.5 px-3">Target Date</th>
-                <th className="py-2.5 px-3">Assigned To</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 px-3 text-right">Actions</th>
+                <th className="py-2.5 px-3">{t.timeline.colPhaseTitle}</th>
+                <th className="py-2.5 px-3">{t.timeline.colTrack}</th>
+                <th className="py-2.5 px-3">{t.timeline.colTargetDate}</th>
+                <th className="py-2.5 px-3">{t.timeline.colAssignedTo}</th>
+                <th className="py-2.5 px-3">{t.timeline.colStatus}</th>
+                <th className="py-2.5 px-3 text-right">{t.timeline.colActions}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
               {filteredMilestones.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-stone-400">
-                    No milestone tasks found matching current filters.
+                    {t.timeline.emptyMilestones}
                   </td>
                 </tr>
               ) : (
@@ -294,7 +308,7 @@ export function TimelineWorkspace({
                       </td>
                       <td className="py-3 px-3 whitespace-nowrap">
                         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-700 border border-stone-200 uppercase font-mono">
-                          {m.track.replace("_", " ")}
+                          {getTrackName(m.track)}
                         </span>
                       </td>
                       <td className="py-3 px-3 whitespace-nowrap font-mono text-stone-700">
@@ -311,18 +325,18 @@ export function TimelineWorkspace({
                           <button
                             onClick={() => setEditingTask(m)}
                             className="p-1.5 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-lg transition-colors cursor-pointer"
-                            title="Edit Milestone"
+                            title={t.common.edit}
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => {
-                              if (window.confirm(`Delete "${m.title}"?`)) {
+                              if (window.confirm(`${t.common.delete} "${m.title}"?`)) {
                                 handleDelete(m.id);
                               }
                             }}
                             className="p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-                            title="Delete Milestone"
+                            title={t.common.delete}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>

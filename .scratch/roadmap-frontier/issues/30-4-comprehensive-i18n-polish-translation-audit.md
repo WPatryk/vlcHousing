@@ -14,9 +14,9 @@ Ticket #30.3
 **Status:**
 ready-for-agent
 
-- [ ] Complete codebase scan and AST audit identifying all hardcoded strings in `src/components/`.
-- [ ] Wire `useLanguage()` into all 8 workspaces and all subcomponents/modals.
-- [ ] Expand `src/lib/i18n/translations.ts` with complete namespaces for all workspaces, modals, and actions.
-- [ ] Polish copy refinement adhering strictly to natural Polish conventions and `/no-ai-slop`.
-- [ ] 100% key parity unit tests in `src/lib/i18n/translations.test.ts`.
-- [ ] Interactive Chrome DevTools browser walk-through across all 9 workspaces in `PL` and `EN` with visual confirmation.
+- [x] Complete codebase scan and AST audit identifying all hardcoded strings in `src/components/`.
+- [x] Wire `useLanguage()` into all 8 workspaces and all subcomponents/modals.
+- [x] Expand `src/lib/i18n/translations.ts` with complete namespaces for all workspaces, modals, and actions.
+- [x] Polish copy refinement adhering strictly to natural Polish conventions and `/no-ai-slop`.
+- [x] 100% key parity unit tests in `src/lib/i18n/translations.test.ts`.
+- [x] Interactive Chrome DevTools browser walk-through across all 9 workspaces in `PL` and `EN` with visual confirmation.

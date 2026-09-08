@@ -18,6 +18,7 @@ import {
   DPD_MAX_PARCEL_WEIGHT_KG,
   CargoBoxInput,
 } from "@/lib/calculators/cargo_budget";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
   Package,
   Plus,
@@ -47,6 +48,7 @@ interface CargoWorkspaceProps {
 }
 
 export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWorkspaceProps) {
+  const { t, language } = useLanguage();
   const [isPending, startTransition] = useTransition();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingBox, setEditingBox] = useState<CargoBox | null>(null);
@@ -80,7 +82,8 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
   };
 
   const handleDeleteBox = (id: number, title: string) => {
-    if (confirm(`Are you sure you want to delete "${title}"?`)) {
+    const msg = language === "pl" ? `Czy na pewno chcesz usunąć "${title}"?` : `Are you sure you want to delete "${title}"?`;
+    if (confirm(msg)) {
       startTransition(async () => {
         await deleteCargoBoxAction(id);
       });
@@ -124,7 +127,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
     }
     return (
       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200 font-mono">
-        👥 Both
+        👥 {t.common.jointBoth}
       </span>
     );
   };
@@ -150,14 +153,14 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
             <button
               onClick={() => setInspectingBox(box)}
               className="min-h-[36px] min-w-[36px] flex items-center justify-center text-stone-400 hover:text-amber-700 p-1.5 rounded-lg hover:bg-amber-100 transition-colors cursor-pointer"
-              title="Inspect box checklist"
+              title={t.cargo.inspectBox}
             >
               <CheckSquare className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => setEditingBox(box)}
               className="min-h-[36px] min-w-[36px] flex items-center justify-center text-stone-400 hover:text-stone-700 p-1.5 rounded-lg hover:bg-stone-200/60 transition-colors cursor-pointer"
-              title="Edit box"
+              title={t.cargo.editBox}
             >
               <Pencil className="w-3.5 h-3.5" />
             </button>
@@ -165,7 +168,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
               onClick={() => handleDeleteBox(box.id, box.title)}
               disabled={isPending}
               className="min-h-[36px] min-w-[36px] flex items-center justify-center text-stone-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
-              title="Delete box"
+              title={t.cargo.deleteBox}
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -174,7 +177,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
 
         <div className="flex items-center justify-between text-[11px] text-stone-500 font-mono">
           <span className="flex items-center gap-1">
-            Weight: <strong className={isOverweight ? "text-rose-700 font-bold" : "text-stone-700"}>{box.weightKg || 0} kg</strong>
+            {language === "pl" ? "Waga:" : "Weight:"} <strong className={isOverweight ? "text-rose-700 font-bold" : "text-stone-700"}>{box.weightKg || 0} kg</strong>
             {isOverweight && (
               <span className="text-[9px] bg-rose-100 text-rose-800 border border-rose-200 px-1 rounded font-sans font-semibold">
                 &gt;{DPD_MAX_PARCEL_WEIGHT_KG}kg
@@ -197,7 +200,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
               <button
                 onClick={() => handleCopyTrackingCode(box.trackingCode!)}
                 className="text-stone-400 hover:text-stone-700 cursor-pointer p-0.5"
-                title="Copy tracking code"
+                title={t.cargo.copyTracking}
               >
                 {copiedCode === box.trackingCode ? (
                   <Check className="w-3 h-3 text-sage-600" />
@@ -212,7 +215,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
                   rel="noreferrer"
                   className="text-terracotta-600 hover:text-terracotta-800 flex items-center gap-0.5 font-semibold"
                 >
-                  Track <ExternalLink className="w-2.5 h-2.5" />
+                  {t.cargo.trackDpd} <ExternalLink className="w-2.5 h-2.5" />
                 </a>
               )}
             </div>
@@ -227,7 +230,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
           <div className="flex items-center gap-1.5 flex-wrap">
             {box.priority === "high" && (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200 font-mono">
-                High
+                {t.common.high}
               </span>
             )}
             {getPartnerBadge(box.assignedTo)}
@@ -239,13 +242,13 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
             disabled={isPending}
             className="bg-white border border-stone-200 text-stone-700 text-[11px] rounded-xl px-2.5 py-1 min-h-[36px] focus:outline-none focus:border-amber-500 shadow-2xs cursor-pointer"
           >
-            <option value="planning">Planning</option>
-            <option value="packing">Packing</option>
-            <option value="packed">Packed</option>
-            <option value="in_transit">In Transit</option>
-            <option value="delivered">Delivered</option>
-            <option value="listed">Listed</option>
-            <option value="sold">Sold</option>
+            <option value="planning">{language === "pl" ? "Planowanie" : "Planning"}</option>
+            <option value="packing">{t.cargo.statusPacking}</option>
+            <option value="packed">{language === "pl" ? "Spakowany" : "Packed"}</option>
+            <option value="in_transit">{t.cargo.statusDispatched}</option>
+            <option value="delivered">{t.cargo.statusDelivered}</option>
+            <option value="listed">{language === "pl" ? "Wystawione" : "Listed"}</option>
+            <option value="sold">{language === "pl" ? "Sprzedane" : "Sold"}</option>
           </select>
         </div>
       </div>
@@ -261,10 +264,10 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
             <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-800">
               <Package className="w-4 h-4" />
             </div>
-            <h2 className="text-lg font-serif font-bold text-stone-900">Cargo & Packing Multi-Channel Hub</h2>
+            <h2 className="text-lg font-serif font-bold text-stone-900">{t.cargo.workspaceTitle}</h2>
           </div>
           <p className="text-xs text-stone-600 mt-1 font-mono">
-            Total Inventory: {budgetSummary.totalVolumeM3.toFixed(1)} m³ Volume • {budgetSummary.totalWeightKg.toFixed(0)} kg Weight • {filteredBoxes.length} Items/Boxes
+            {language === "pl" ? "Całość ładunku:" : "Total Inventory:"} {budgetSummary.totalVolumeM3.toFixed(1)} m³ • {budgetSummary.totalWeightKg.toFixed(0)} kg • {filteredBoxes.length} {language === "pl" ? "kartonów / pozycji" : "Items/Boxes"}
           </p>
         </div>
 
@@ -272,7 +275,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
           onClick={() => setIsAddModalOpen(true)}
           className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all self-start sm:self-auto cursor-pointer min-h-[44px]"
         >
-          <Plus className="w-4 h-4" /> Add Cargo Box
+          <Plus className="w-4 h-4" /> {t.cargo.addBoxBtn}
         </button>
       </div>
 
@@ -294,7 +297,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-serif font-bold text-stone-900">
-                  Vehicle Trunk Payload & Weight Budget
+                  {t.cargo.trunkPayloadTitle}
                 </h3>
                 <span
                   className={`text-[10px] font-bold px-2 py-0.5 rounded-full font-mono uppercase ${
@@ -306,10 +309,10 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
                   }`}
                 >
                   {trunkPayload.warningLevel === "danger"
-                    ? "Overweight"
+                    ? (language === "pl" ? "Przeciążenie" : "Overweight")
                     : trunkPayload.warningLevel === "warning"
-                    ? "Near Limit"
-                    : "Optimal"}
+                    ? (language === "pl" ? "Blisko limitu" : "Near Limit")
+                    : (language === "pl" ? "Optymalnie" : "Optimal")}
                 </span>
               </div>
               <p className="text-xs text-stone-500 mt-0.5">{trunkPayload.warningMessage}</p>
@@ -319,7 +322,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
           {/* Trunk Capacity Preset Tuner */}
           <div className="flex items-center gap-1 bg-stone-100 p-1 rounded-2xl self-start md:self-auto border border-stone-200/80">
             <span className="text-[10px] font-bold text-stone-500 uppercase px-2 font-mono hidden sm:inline">
-              Trunk Limit:
+              {language === "pl" ? "Limit Bagażnika:" : "Trunk Limit:"}
             </span>
             {[150, 180, 220].map((cap) => (
               <button
@@ -341,12 +344,12 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
         <div className="space-y-2">
           <div className="flex justify-between text-xs font-mono">
             <span className="text-stone-600">
-              Trunk Load: <strong className="text-stone-900">{trunkPayload.trunkWeightKg} kg</strong> / {trunkPayload.trunkCapacityKg} kg ({trunkPayload.trunkUtilizationPercent}%)
+              {t.cargo.trunkWeight}: <strong className="text-stone-900">{trunkPayload.trunkWeightKg} kg</strong> / {trunkPayload.trunkCapacityKg} kg ({trunkPayload.trunkUtilizationPercent}%)
             </span>
             <span className={trunkPayload.excessWeightKg > 0 ? "text-rose-600 font-bold" : "text-stone-500"}>
               {trunkPayload.excessWeightKg > 0
-                ? `🚨 +${trunkPayload.excessWeightKg} kg OVERWEIGHT`
-                : `${trunkPayload.remainingTrunkKg} kg Headroom`}
+                ? `🚨 +${trunkPayload.excessWeightKg} kg PRZECIĄŻENIE`
+                : `${trunkPayload.remainingTrunkKg} kg ${t.cargo.headroom}`}
             </span>
           </div>
 
@@ -365,10 +368,10 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between text-[11px] text-stone-500 pt-1 font-mono gap-1">
             <span>
-              🚗 Total Vehicle Weight: <strong className="text-stone-700">{trunkPayload.totalVehicleWeightKg} kg</strong> (passengers + pet + trunk cargo)
+              🚗 {language === "pl" ? "Masa Całkowita Pojazdu:" : "Total Vehicle Weight:"} <strong className="text-stone-700">{trunkPayload.totalVehicleWeightKg} kg</strong> ({language === "pl" ? "pasażerowie + koty + ładunek" : "passengers + pet + trunk cargo"})
             </span>
             <span>
-              Max Payload Capacity: <strong className="text-stone-700">{trunkPayload.vehicleMaxPayloadKg} kg</strong> ({trunkPayload.vehicleUtilizationPercent}% loaded)
+              {language === "pl" ? "Maks. Dopuszczalna Ładowność:" : "Max Payload Capacity:"} <strong className="text-stone-700">{trunkPayload.vehicleMaxPayloadKg} kg</strong> ({trunkPayload.vehicleUtilizationPercent}% {language === "pl" ? "załadowane" : "loaded"})
             </span>
           </div>
         </div>
@@ -384,10 +387,10 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
               </div>
               <div>
                 <h3 className="text-sm font-serif font-bold text-stone-900">
-                  DPD Courier Freight Dispatch Hub
+                  {t.cargo.courierSummaryTitle}
                 </h3>
                 <p className="text-xs text-stone-500">
-                  {courierSummary.totalCourierParcels} Parcels • {courierSummary.totalCourierWeightKg} kg Total Freight • {courierSummary.activeShipmentsCount} In Transit
+                  {courierSummary.totalCourierParcels} {language === "pl" ? "paczek" : "Parcels"} • {courierSummary.totalCourierWeightKg} kg • {courierSummary.activeShipmentsCount} {language === "pl" ? "w drodze" : "In Transit"}
                 </p>
               </div>
             </div>
@@ -395,7 +398,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
             {courierSummary.heavyParcelsCount > 0 && (
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200 font-mono">
                 <AlertTriangle className="w-3.5 h-3.5" />
-                {courierSummary.heavyParcelsCount} parcel(s) &gt; {DPD_MAX_PARCEL_WEIGHT_KG}kg
+                {courierSummary.heavyParcelsCount} {language === "pl" ? "paczek > 31.5kg" : `parcel(s) > ${DPD_MAX_PARCEL_WEIGHT_KG}kg`}
               </span>
             )}
           </div>
@@ -432,18 +435,18 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
 
                   <div className="flex items-center justify-between text-[11px] font-mono">
                     <span className={isOverweight ? "text-rose-700 font-bold" : "text-stone-600"}>
-                      Weight: {box.weightKg || 0} kg
+                      {language === "pl" ? "Waga:" : "Weight:"} {box.weightKg || 0} kg
                     </span>
                     {isOverweight && (
                       <span className="text-[10px] text-rose-600 font-bold">
-                        ⚠️ Exceeds DPD 31.5kg
+                        ⚠️ {language === "pl" ? "Przekracza DPD 31.5kg" : "Exceeds DPD 31.5kg"}
                       </span>
                     )}
                   </div>
 
                   <div className="pt-2 border-t border-stone-200/80 flex items-center justify-between">
                     <span className="font-mono text-[10px] text-stone-500 truncate max-w-[120px]">
-                      {box.trackingCode || "No tracking code"}
+                      {box.trackingCode || (language === "pl" ? "Brak numeru paczki" : "No tracking code")}
                     </span>
                     {trackingUrl && (
                       <a
@@ -452,7 +455,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
                         rel="noreferrer"
                         className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 px-2.5 py-1 rounded-xl transition-colors min-h-[36px]"
                       >
-                        1-Click DPD Portal <ExternalLink className="w-3 h-3" />
+                        {t.cargo.trackDpd} <ExternalLink className="w-3 h-3" />
                       </a>
                     )}
                   </div>
@@ -469,7 +472,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
         <div className="bg-white border border-stone-200/90 rounded-3xl p-5 space-y-3.5 shadow-sm">
           <div className="flex items-center justify-between border-b border-stone-200 pb-3">
             <div className="flex items-center gap-1.5 text-xs font-serif font-bold text-stone-900">
-              <Car className="w-4 h-4 text-sage-600" /> 🚗 Car Trunk ({channels.carTrunk.totalWeightKg} kg)
+              <Car className="w-4 h-4 text-sage-600" /> {t.cargo.channelTrunk} ({channels.carTrunk.totalWeightKg} kg)
             </div>
             <span className="text-[11px] font-bold bg-sage-100 text-sage-800 border border-sage-200 px-2.5 py-0.5 rounded-full font-mono">
               {trunkBoxes.length}
@@ -478,7 +481,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
           <div className="space-y-3">
             {trunkBoxes.map(renderCard)}
             {trunkBoxes.length === 0 && (
-              <p className="text-xs text-stone-400 text-center py-6">No items assigned.</p>
+              <p className="text-xs text-stone-400 text-center py-6">{t.cargo.emptyCargo}</p>
             )}
           </div>
         </div>
@@ -487,7 +490,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
         <div className="bg-white border border-stone-200/90 rounded-3xl p-5 space-y-3.5 shadow-sm">
           <div className="flex items-center justify-between border-b border-stone-200 pb-3">
             <div className="flex items-center gap-1.5 text-xs font-serif font-bold text-stone-900">
-              <Truck className="w-4 h-4 text-sky-600" /> 🚚 Courier Freight ({channels.courierFreight.totalWeightKg} kg)
+              <Truck className="w-4 h-4 text-sky-600" /> {t.cargo.channelCourier} ({channels.courierFreight.totalWeightKg} kg)
             </div>
             <span className="text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-0.5 rounded-full font-mono">
               {freightBoxes.length}
@@ -496,7 +499,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
           <div className="space-y-3">
             {freightBoxes.map(renderCard)}
             {freightBoxes.length === 0 && (
-              <p className="text-xs text-stone-400 text-center py-6">No boxes in transit.</p>
+              <p className="text-xs text-stone-400 text-center py-6">{t.cargo.emptyCargo}</p>
             )}
           </div>
         </div>
@@ -505,7 +508,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
         <div className="bg-white border border-stone-200/90 rounded-3xl p-5 space-y-3.5 shadow-sm">
           <div className="flex items-center justify-between border-b border-stone-200 pb-3">
             <div className="flex items-center gap-1.5 text-xs font-serif font-bold text-stone-900">
-              <Tag className="w-4 h-4 text-amber-600" /> 🏷️ Sell / Donate ({channels.sellWaw.totalWeightKg} kg)
+              <Tag className="w-4 h-4 text-amber-600" /> {t.cargo.channelSell} ({channels.sellWaw.totalWeightKg} kg)
             </div>
             <span className="text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200 px-2.5 py-0.5 rounded-full font-mono">
               {sellBoxes.length}
@@ -514,7 +517,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
           <div className="space-y-3">
             {sellBoxes.map(renderCard)}
             {sellBoxes.length === 0 && (
-              <p className="text-xs text-stone-400 text-center py-6">No items listed.</p>
+              <p className="text-xs text-stone-400 text-center py-6">{t.cargo.emptyCargo}</p>
             )}
           </div>
         </div>
@@ -523,7 +526,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
         <div className="bg-white border border-stone-200/90 rounded-3xl p-5 space-y-3.5 shadow-sm">
           <div className="flex items-center justify-between border-b border-stone-200 pb-3">
             <div className="flex items-center gap-1.5 text-xs font-serif font-bold text-stone-900">
-              <ShoppingCart className="w-4 h-4 text-terracotta-600" /> 🛒 Buy in VLC ({channels.buyVlc.totalWeightKg} kg)
+              <ShoppingCart className="w-4 h-4 text-terracotta-600" /> {t.cargo.channelBuy} ({channels.buyVlc.totalWeightKg} kg)
             </div>
             <span className="text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200 px-2.5 py-0.5 rounded-full font-mono">
               {buyBoxes.length}
@@ -532,7 +535,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
           <div className="space-y-3">
             {buyBoxes.map(renderCard)}
             {buyBoxes.length === 0 && (
-              <p className="text-xs text-stone-400 text-center py-6">No items planned.</p>
+              <p className="text-xs text-stone-400 text-center py-6">{t.cargo.emptyCargo}</p>
             )}
           </div>
         </div>
@@ -556,7 +559,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
                   </div>
                   <div>
                     <h3 className="text-sm font-serif font-bold text-stone-900">
-                      Box Sealing & Dispatch Readiness
+                      {language === "pl" ? "Gotowość Kartonu do Zamknięcia i Wysyłki" : "Box Sealing & Dispatch Readiness"}
                     </h3>
                     <p className="text-[11px] font-mono text-stone-500">
                       {inspectingBox.boxNumber} • {inspectingBox.title}
@@ -566,7 +569,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
                 <button
                   onClick={() => setInspectingBox(null)}
                   className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
-                  aria-label="Close modal"
+                  aria-label={t.common.close}
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -575,7 +578,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
               {/* Readiness Score Bar */}
               <div className="bg-stone-50 p-3.5 rounded-2xl border border-stone-200/80 space-y-2">
                 <div className="flex justify-between text-xs font-semibold">
-                  <span className="text-stone-700">Readiness Score:</span>
+                  <span className="text-stone-700">{language === "pl" ? "Wskaźnik Gotowości:" : "Readiness Score:"}</span>
                   <span className="font-mono text-stone-900 font-bold">{readiness.readinessScorePercent}%</span>
                 </div>
                 <div className="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
@@ -635,7 +638,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
                   onClick={() => setInspectingBox(null)}
                   className="px-5 py-2.5 rounded-xl bg-stone-900 text-white font-semibold text-xs cursor-pointer min-h-[44px] hover:bg-stone-800"
                 >
-                  Close Inspection
+                  {t.common.close}
                 </button>
               </div>
             </div>
@@ -654,12 +657,12 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
           <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
             <div className="flex justify-between items-center border-b border-stone-200 pb-3">
               <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
-                <Box className="w-4 h-4 text-terracotta-600" /> Add Cargo Box / Item
+                <Box className="w-4 h-4 text-terracotta-600" /> {t.cargo.addBoxBtn}
               </h3>
               <button
                 onClick={() => setIsAddModalOpen(false)}
                 className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
-                aria-label="Close modal"
+                aria-label={t.common.close}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -690,7 +693,9 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
             >
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Box / Item ID *</label>
+                  <label className="block text-stone-700 font-semibold mb-1">
+                    {language === "pl" ? "Numer Kartonu / ID *" : "Box / Item ID *"}
+                  </label>
                   <input
                     name="boxNumber"
                     required
@@ -699,33 +704,39 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
                   />
                 </div>
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Packing Channel *</label>
+                  <label className="block text-stone-700 font-semibold mb-1">
+                    {t.cargo.filterChannel} *
+                  </label>
                   <select
                     name="channel"
                     defaultValue="Car Trunk"
                     className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px] cursor-pointer"
                   >
-                    <option value="Car Trunk">🚗 Car Trunk</option>
-                    <option value="Courier Freight">🚚 Courier Freight (DPD)</option>
-                    <option value="Sell WAW">🏷️ Sell / Donate in WAW</option>
-                    <option value="Buy VLC">🛒 Buy in Valencia (IKEA)</option>
+                    <option value="Car Trunk">{t.cargo.channelTrunk}</option>
+                    <option value="Courier Freight">{t.cargo.channelCourier}</option>
+                    <option value="Sell WAW">{t.cargo.channelSell}</option>
+                    <option value="Buy VLC">{t.cargo.channelBuy}</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Item Title / Description *</label>
+                <label className="block text-stone-700 font-semibold mb-1">
+                  {language === "pl" ? "Opis / Zawartość Kartonu *" : "Item Title / Description *"}
+                </label>
                 <input
                   name="title"
                   required
-                  placeholder="e.g. Winter Coats & Snow Boots"
+                  placeholder={language === "pl" ? "np. Zimowe kurtki i buty trekkingowe" : "e.g. Winter Coats & Snow Boots"}
                   className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Tracking Code (DPD)</label>
+                  <label className="block text-stone-700 font-semibold mb-1">
+                    {language === "pl" ? "Numer Przesyłki (DPD)" : "Tracking Code (DPD)"}
+                  </label>
                   <input
                     name="trackingCode"
                     placeholder="e.g. 0192837205"
@@ -733,7 +744,9 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
                   />
                 </div>
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Carrier Name</label>
+                  <label className="block text-stone-700 font-semibold mb-1">
+                    {language === "pl" ? "Przewoźnik" : "Carrier Name"}
+                  </label>
                   <input
                     name="carrierName"
                     defaultValue="DPD"
@@ -744,7 +757,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Weight (kg)</label>
+                  <label className="block text-stone-700 font-semibold mb-1">{language === "pl" ? "Waga (kg)" : "Weight (kg)"}</label>
                   <input
                     name="weightKg"
                     type="number"
@@ -754,33 +767,35 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
                   />
                 </div>
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Assigned Partner</label>
+                  <label className="block text-stone-700 font-semibold mb-1">{t.common.assigned}</label>
                   <select
                     name="assignedTo"
                     defaultValue="Both"
                     className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px] cursor-pointer"
                   >
-                    <option value="Both">Both</option>
-                    <option value="Patryk">Patryk</option>
-                    <option value="Marlena">Marlena</option>
+                    <option value="Both">👥 {t.common.jointBoth}</option>
+                    <option value="Patryk">👤 Patryk</option>
+                    <option value="Marlena">👩 Marlena</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Priority</label>
+                  <label className="block text-stone-700 font-semibold mb-1">{language === "pl" ? "Priorytet" : "Priority"}</label>
                   <select
                     name="priority"
                     defaultValue="medium"
                     className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px] cursor-pointer"
                   >
-                    <option value="high">High (First Night)</option>
-                    <option value="medium">Medium</option>
-                    <option value="low">Low</option>
+                    <option value="high">{language === "pl" ? "Pilne (Pierwsza Noc)" : "High (First Night)"}</option>
+                    <option value="medium">{t.common.medium}</option>
+                    <option value="low">{t.common.low}</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Target Room in Valencia</label>
+                <label className="block text-stone-700 font-semibold mb-1">
+                  {language === "pl" ? "Docelowy Pokój w Walencji" : "Target Room in Valencia"}
+                </label>
                 <input
                   name="destinationRoom"
                   placeholder="e.g. Master Bedroom, Office, Kitchen"
@@ -789,11 +804,11 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
               </div>
 
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Notes / Specific Contents</label>
+                <label className="block text-stone-700 font-semibold mb-1">{t.common.notes}</label>
                 <textarea
                   name="notes"
                   rows={2}
-                  placeholder="Specific items inside box, fragile notes..."
+                  placeholder={language === "pl" ? "Dokładny spis rzeczy w kartonie, uwagi..." : "Specific items inside box, fragile notes..."}
                   className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs"
                 />
               </div>
@@ -802,16 +817,16 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer min-h-[44px]"
+                  className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer"
                 >
-                  Cancel
+                  {t.common.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="px-5 py-2.5 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm min-h-[44px]"
+                  className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
                 >
-                  Add Box
+                  {t.common.save}
                 </button>
               </div>
             </form>
@@ -830,12 +845,12 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
           <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
             <div className="flex justify-between items-center border-b border-stone-200 pb-3">
               <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
-                <Pencil className="w-4 h-4 text-terracotta-600" /> Edit Cargo Box / Item
+                <Pencil className="w-4 h-4 text-terracotta-600" /> {t.common.edit} ({editingBox.title})
               </h3>
               <button
                 onClick={() => setEditingBox(null)}
                 className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
-                aria-label="Close modal"
+                aria-label={t.common.close}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -857,7 +872,6 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
                     destinationRoom: fd.get("destinationRoom") as string,
                     assignedTo: fd.get("assignedTo") as string,
                     priority: fd.get("priority") as string,
-                    status: fd.get("status") as string,
                     notes: fd.get("notes") as string,
                   });
                   setEditingBox(null);
@@ -867,7 +881,9 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
             >
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Box / Item ID *</label>
+                  <label className="block text-stone-700 font-semibold mb-1">
+                    {language === "pl" ? "Numer Kartonu / ID *" : "Box / Item ID *"}
+                  </label>
                   <input
                     name="boxNumber"
                     required
@@ -876,22 +892,26 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
                   />
                 </div>
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Packing Channel *</label>
+                  <label className="block text-stone-700 font-semibold mb-1">
+                    {t.cargo.filterChannel} *
+                  </label>
                   <select
                     name="channel"
-                    defaultValue={editingBox.channel}
+                    defaultValue={editingBox.channel || "Car Trunk"}
                     className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px] cursor-pointer"
                   >
-                    <option value="Car Trunk">🚗 Car Trunk</option>
-                    <option value="Courier Freight">🚚 Courier Freight (DPD)</option>
-                    <option value="Sell WAW">🏷️ Sell / Donate in WAW</option>
-                    <option value="Buy VLC">🛒 Buy in Valencia (IKEA)</option>
+                    <option value="Car Trunk">{t.cargo.channelTrunk}</option>
+                    <option value="Courier Freight">{t.cargo.channelCourier}</option>
+                    <option value="Sell WAW">{t.cargo.channelSell}</option>
+                    <option value="Buy VLC">{t.cargo.channelBuy}</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Item Title / Description *</label>
+                <label className="block text-stone-700 font-semibold mb-1">
+                  {language === "pl" ? "Opis / Zawartość Kartonu *" : "Item Title / Description *"}
+                </label>
                 <input
                   name="title"
                   required
@@ -902,16 +922,19 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Tracking Code</label>
+                  <label className="block text-stone-700 font-semibold mb-1">
+                    {language === "pl" ? "Numer Przesyłki (DPD)" : "Tracking Code (DPD)"}
+                  </label>
                   <input
                     name="trackingCode"
                     defaultValue={editingBox.trackingCode || ""}
-                    placeholder="e.g. 0192837205"
                     className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
                   />
                 </div>
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Carrier Name</label>
+                  <label className="block text-stone-700 font-semibold mb-1">
+                    {language === "pl" ? "Przewoźnik" : "Carrier Name"}
+                  </label>
                   <input
                     name="carrierName"
                     defaultValue={editingBox.carrierName || "DPD"}
@@ -922,7 +945,7 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Weight (kg)</label>
+                  <label className="block text-stone-700 font-semibold mb-1">{language === "pl" ? "Waga (kg)" : "Weight (kg)"}</label>
                   <input
                     name="weightKg"
                     type="number"
@@ -932,52 +955,48 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
                   />
                 </div>
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Assigned Partner</label>
+                  <label className="block text-stone-700 font-semibold mb-1">{t.common.assigned}</label>
                   <select
                     name="assignedTo"
                     defaultValue={editingBox.assignedTo || "Both"}
                     className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px] cursor-pointer"
                   >
-                    <option value="Both">Both</option>
-                    <option value="Patryk">Patryk</option>
-                    <option value="Marlena">Marlena</option>
+                    <option value="Both">👥 {t.common.jointBoth}</option>
+                    <option value="Patryk">👤 Patryk</option>
+                    <option value="Marlena">👩 Marlena</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Status</label>
+                  <label className="block text-stone-700 font-semibold mb-1">{language === "pl" ? "Priorytet" : "Priority"}</label>
                   <select
-                    name="status"
-                    defaultValue={editingBox.status || "planning"}
+                    name="priority"
+                    defaultValue={editingBox.priority || "medium"}
                     className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px] cursor-pointer"
                   >
-                    <option value="planning">Planning</option>
-                    <option value="packing">Packing</option>
-                    <option value="packed">Packed</option>
-                    <option value="in_transit">In Transit</option>
-                    <option value="delivered">Delivered</option>
-                    <option value="listed">Listed</option>
-                    <option value="sold">Sold</option>
+                    <option value="high">{language === "pl" ? "Pilne (Pierwsza Noc)" : "High (First Night)"}</option>
+                    <option value="medium">{t.common.medium}</option>
+                    <option value="low">{t.common.low}</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Target Room in Valencia</label>
+                <label className="block text-stone-700 font-semibold mb-1">
+                  {language === "pl" ? "Docelowy Pokój w Walencji" : "Target Room in Valencia"}
+                </label>
                 <input
                   name="destinationRoom"
                   defaultValue={editingBox.destinationRoom || ""}
-                  placeholder="e.g. Master Bedroom, Kitchen"
                   className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
                 />
               </div>
 
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Notes / Item Details</label>
+                <label className="block text-stone-700 font-semibold mb-1">{t.common.notes}</label>
                 <textarea
                   name="notes"
                   rows={2}
                   defaultValue={editingBox.notes || ""}
-                  placeholder="Specific items inside box, fragility instructions..."
                   className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs"
                 />
               </div>
@@ -986,16 +1005,16 @@ export function CargoWorkspace({ cargoBoxes, selectedPartner, profile }: CargoWo
                 <button
                   type="button"
                   onClick={() => setEditingBox(null)}
-                  className="px-4 py-2.5 rounded-xl bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer min-h-[44px]"
+                  className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer"
                 >
-                  Cancel
+                  {t.common.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="px-5 py-2.5 rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm min-h-[44px]"
+                  className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
                 >
-                  Save Changes
+                  {t.common.save}
                 </button>
               </div>
             </form>
