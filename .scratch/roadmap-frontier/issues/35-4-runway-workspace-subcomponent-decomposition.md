@@ -32,10 +32,10 @@ This ticket decomposes `RunwayWorkspace.tsx` into `src/components/workspaces/run
 ---
 
 ## ✅ Acceptance Criteria
-- [ ] `src/components/workspaces/runway/` contains `RunwayCategoryLedger.tsx`, `RunwaySettlementCard.tsx`, and `RunwaySummaryHUD.tsx`.
-- [ ] Each extracted file is $\le 250$ lines with cyclomatic complexity $\text{CC} \le 10$.
-- [ ] `RunwayWorkspace.tsx` is reduced to $\le 200$ lines acting as the root layout coordinator.
-- [ ] `RunwayWorkspaceProps` and exports remain 100% backward-compatible.
-- [ ] Expense addition/editing, settlement math, and dual-currency toggles remain fully functional.
-- [ ] Unit tests for the runway subcomponents pass with 0 errors.
-- [ ] `pnpm test` and `pnpm build` pass with 0 errors.
+- [x] `src/components/workspaces/runway/` contains `RunwayCategoryLedger.tsx`, `RunwaySettlementCard.tsx`, and `RunwaySummaryHUD.tsx`.
+- [x] Each extracted file is $\le 250$ lines with cyclomatic complexity $	ext{CC} \le 10$.
+- [x] `RunwayWorkspace.tsx` is reduced to $\le 200$ lines acting as the root layout coordinator.
+- [x] `RunwayWorkspaceProps` and exports remain 100% backward-compatible.
+- [x] Expense addition/editing, settlement math, and dual-currency toggles remain fully functional.
+- [x] Unit tests for the runway subcomponents pass with 0 errors.
+- [x] `pnpm test` and `pnpm build` pass with 0 errors.
