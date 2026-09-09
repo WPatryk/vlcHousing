@@ -1,0 +1,189 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { Property } from "@/db/schema";
+import { showToast } from "@/lib/ui/toast_store";
+import {
+  calculateWarsawRentalYield,
+  calculateHouseholdIncome,
+  calculateCombinedSolvencyWithRentalIncome,
+  DEFAULT_RYCZALT_TAX_RATE,
+  DEFAULT_EXCHANGE_RATE,
+} from "@/lib/calculators/warsaw_rental_yield";
+import { VALENCIA_NEIGHBORHOODS } from "@/lib/maps/route_map_data";
+import {
+  addPropertyAction,
+  updatePropertyStatusAction,
+  updatePropertyAction,
+  deletePropertyAction,
+  deletePropertiesBulkAction,
+  schedulePropertyViewingAction,
+} from "@/app/actions";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { CurrencyMode, ViewMode, HousingFiltersState, HousingWorkspaceProps } from "./types";
+import { filterProperties, getStatusCounts } from "./filterProperties";
+
+export function useHousingWorkspace({ properties, selectedPartner, profile }: HousingWorkspaceProps) {
+  const { language } = useLanguage();
+  const [isPending, startTransition] = useTransition();
+
+  const [viewMode, setViewMode] = useState<ViewMode>("table");
+  const [currencyMode, setCurrencyMode] = useState<CurrencyMode>("dual");
+  const [fastUrlInput, setFastUrlInput] = useState("");
+
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [editingProperty, setEditingProperty] = useState<Property | null>(null);
+  const [selectedPropertyIds, setSelectedPropertyIds] = useState<number[]>([]);
+  const [isBookmarkletModalOpen, setIsBookmarkletModalOpen] = useState(false);
+  const [inquiryProperty, setInquiryProperty] = useState<Property | null>(null);
+  const [viewingProperty, setViewingProperty] = useState<Property | null>(null);
+  const [isSolvencyModalOpen, setIsSolvencyModalOpen] = useState(false);
+  const [solvencyProperty, setSolvencyProperty] = useState<Property | null>(null);
+  const [isLauModalOpen, setIsLauModalOpen] = useState(false);
+  const [lauAuditProperty, setLauAuditProperty] = useState<Property | null>(null);
+
+  const [filters, setFilters] = useState<HousingFiltersState>({
+    searchQuery: "", status: "all", partner: "all", selectedNeighborhood: null,
+  });
+
+  const [warsawGrossPln, setWarsawGrossPln] = useState<number>(profile?.warsawApartmentRentPln ?? 3000);
+  const [warsawCzynszPln, setWarsawCzynszPln] = useState<number>(profile?.warsawApartmentAdminFeePln ?? 800);
+  const [warsawTaxRate, setWarsawTaxRate] = useState<number>(DEFAULT_RYCZALT_TAX_RATE);
+  const [warsawReservePln, setWarsawReservePln] = useState<number>(0);
+  const [exchangeRate, setExchangeRate] = useState<number>(DEFAULT_EXCHANGE_RATE);
+  const [includeWarsawInSolvency, setIncludeWarsawInSolvency] = useState<boolean>(true);
+  const [patrykIncome, setPatrykIncome] = useState<number>(2500);
+  const [patrykCurrency, setPatrykCurrency] = useState<"EUR" | "PLN">("EUR");
+  const [marlenaIncome, setMarlenaIncome] = useState<number>(1700);
+  const [marlenaCurrency, setMarlenaCurrency] = useState<"EUR" | "PLN">("EUR");
+  const [simDebts, setSimDebts] = useState<number>(0);
+  const [debtsCurrency, setDebtsCurrency] = useState<"EUR" | "PLN">("EUR");
+
+  const warsawYieldResult = calculateWarsawRentalYield({
+    grossRentPln: warsawGrossPln,
+    czynszAdminFeePln: warsawCzynszPln,
+    ryczaltTaxRate: warsawTaxRate,
+    maintenanceReservePln: warsawReservePln,
+    exchangeRate,
+  });
+
+  const householdIncomeResult = calculateHouseholdIncome({
+    patrykIncome, patrykCurrency, marlenaIncome, marlenaCurrency, debtsAmount: simDebts, debtsCurrency, exchangeRate,
+  });
+
+  const solvencyResult = calculateCombinedSolvencyWithRentalIncome({
+    monthlyRentEur: 1200,
+    baseNetIncomeEur: householdIncomeResult.totalHouseholdIncomeEur,
+    warsawRentalYieldEur: warsawYieldResult.netMonthlySurplusEur,
+    includeWarsawYield: includeWarsawInSolvency,
+    existingMonthlyDebtsEur: householdIncomeResult.debtsEur,
+    dtiThreshold: 0.35,
+  });
+
+  const baselineSolvency = calculateCombinedSolvencyWithRentalIncome({
+    monthlyRentEur: 1200,
+    baseNetIncomeEur: householdIncomeResult.totalHouseholdIncomeEur,
+    warsawRentalYieldEur: warsawYieldResult.netMonthlySurplusEur,
+    includeWarsawYield: false,
+    existingMonthlyDebtsEur: householdIncomeResult.debtsEur,
+    dtiThreshold: 0.35,
+  });
+
+  const filteredProperties = filterProperties(properties, filters, selectedPartner);
+  const statusCounts = getStatusCounts(properties);
+
+  const handleStatusChange = (id: number, newStatus: string) => {
+    const prop = properties.find((p) => p.id === id);
+    const oldStatus = prop?.status || "saved";
+    const title = prop?.title || `Property #${id}`;
+    startTransition(async () => { await updatePropertyStatusAction(id, newStatus); });
+    showToast({
+      message: `"${title}" updated to ${newStatus}`,
+      type: "info",
+      action: { label: "Undo", onClick: async () => { startTransition(async () => { await updatePropertyStatusAction(id, oldStatus); }); } },
+    });
+  };
+
+  const handleDeleteProperty = (id: number) => {
+    if (window.confirm(language === "pl" ? "Usunąć to mieszkanie z listy?" : "Delete this property listing?")) {
+      startTransition(async () => {
+        await deletePropertyAction(id);
+        setSelectedPropertyIds((prev) => prev.filter((item) => item !== id));
+      });
+    }
+  };
+
+  const handleDeleteBulk = () => {
+    if (selectedPropertyIds.length > 0 && window.confirm(language === "pl" ? `Usunąć ${selectedPropertyIds.length} mieszkań?` : `Delete ${selectedPropertyIds.length} properties?`)) {
+      startTransition(async () => {
+        await deletePropertiesBulkAction(selectedPropertyIds);
+        setSelectedPropertyIds([]);
+      });
+    }
+  };
+
+  const selectedNeighborhoodId = filters.selectedNeighborhood
+    ? VALENCIA_NEIGHBORHOODS.find(
+        (n) =>
+          n.name.toLowerCase() === filters.selectedNeighborhood?.toLowerCase() ||
+          (n.shortName && n.shortName.toLowerCase() === filters.selectedNeighborhood?.toLowerCase()) ||
+          n.id === filters.selectedNeighborhood?.toLowerCase()
+      )?.id || null
+    : null;
+
+  return {
+    viewMode, setViewMode, currencyMode, setCurrencyMode, fastUrlInput, setFastUrlInput,
+    handleFastIngest: () => { if (fastUrlInput.trim()) setIsAddModalOpen(true); },
+    filters, setFilters,
+    handleFilterChange: <K extends keyof HousingFiltersState>(k: K, v: HousingFiltersState[K]) => setFilters((p) => ({ ...p, [k]: v })),
+    handleResetFilters: () => setFilters({ searchQuery: "", status: "all", partner: "all", selectedNeighborhood: null }),
+    handleClearNeighborhoodFilter: () => setFilters((p) => ({ ...p, selectedNeighborhood: null })),
+    filteredProperties, statusCounts, selectedPropertyIds,
+    handleToggleSelect: (id: number) => setSelectedPropertyIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id])),
+    handleToggleSelectAll: () => setSelectedPropertyIds(selectedPropertyIds.length === filteredProperties.length && filteredProperties.length > 0 ? [] : filteredProperties.map((p) => p.id)),
+    handleDeleteBulk,
+    handleClearSelection: () => setSelectedPropertyIds([]),
+    selectedNeighborhoodId,
+    viewProps: {
+      currencyMode, exchangeRate,
+      warsawYieldEur: warsawYieldResult.netMonthlySurplusEur,
+      householdNetIncomeEur: householdIncomeResult.totalHouseholdIncomeEur,
+      householdDebtsEur: householdIncomeResult.debtsEur,
+      includeWarsawInSolvency,
+      onStatusChange: handleStatusChange,
+      onEdit: (prop: Property) => { setEditingProperty(prop); setIsEditModalOpen(true); },
+      onDelete: handleDeleteProperty,
+      onSolvencyDossier: (prop: Property) => { setSolvencyProperty(prop); setIsSolvencyModalOpen(true); },
+      onLandlordInquiry: (prop: Property) => setInquiryProperty(prop),
+      onScheduleViewing: (prop: Property) => setViewingProperty(prop),
+      onAuditLau: (prop: Property) => { setLauAuditProperty(prop); setIsLauModalOpen(true); },
+      isPending,
+    },
+    statsProps: {
+      properties, warsawGrossPln, onWarsawGrossPlnChange: setWarsawGrossPln, warsawCzynszPln, onWarsawCzynszPlnChange: setWarsawCzynszPln,
+      warsawTaxRate, onWarsawTaxRateChange: setWarsawTaxRate, warsawReservePln, onWarsawReservePlnChange: setWarsawReservePln,
+      exchangeRate, onExchangeRateChange: setExchangeRate, warsawYieldResult, patrykIncome, onPatrykIncomeChange: setPatrykIncome,
+      patrykCurrency, onPatrykCurrencyChange: setPatrykCurrency, marlenaIncome, onMarlenaIncomeChange: setMarlenaIncome,
+      marlenaCurrency, onMarlenaCurrencyChange: setMarlenaCurrency, simDebts, onSimDebtsChange: setSimDebts,
+      debtsCurrency, onDebtsCurrencyChange: setDebtsCurrency, includeWarsawInSolvency, onIncludeWarsawInSolvencyChange: setIncludeWarsawInSolvency,
+      householdIncomeResult, solvencyResult, baselineSolvency,
+    },
+    modalsProps: {
+      isAddModalOpen, onCloseAddModal: () => { setIsAddModalOpen(false); setFastUrlInput(""); }, fastUrlInput,
+      onSaveIngestedProperty: async (data: any) => { startTransition(async () => { await addPropertyAction(data); }); },
+      isEditModalOpen, editingProperty, onCloseEditModal: () => { setIsEditModalOpen(false); setEditingProperty(null); },
+      onSaveEditedProperty: (id: number, data: any) => startTransition(async () => { await updatePropertyAction(id, data); setIsEditModalOpen(false); setEditingProperty(null); }),
+      onDeleteProperty: (id: number) => { handleDeleteProperty(id); setIsEditModalOpen(false); setEditingProperty(null); },
+      isBookmarkletModalOpen, onCloseBookmarkletModal: () => setIsBookmarkletModalOpen(false),
+      inquiryProperty, onCloseInquiryModal: () => setInquiryProperty(null),
+      onMarkPropertyContacted: (id: number) => startTransition(async () => { await updatePropertyStatusAction(id, "contacted"); }),
+      viewingProperty, onCloseViewingModal: () => setViewingProperty(null),
+      onScheduleViewing: async (formData: any) => { startTransition(async () => { await schedulePropertyViewingAction(formData); }); },
+      isSolvencyModalOpen, solvencyProperty, onCloseSolvencyModal: () => setIsSolvencyModalOpen(false),
+      isLauModalOpen, lauAuditProperty, onCloseLauModal: () => setIsLauModalOpen(false),
+      isPending,
+    },
+    setIsAddModalOpen, setIsBookmarkletModalOpen, setSolvencyProperty, setIsSolvencyModalOpen, setLauAuditProperty, setIsLauModalOpen,
+  };
+}

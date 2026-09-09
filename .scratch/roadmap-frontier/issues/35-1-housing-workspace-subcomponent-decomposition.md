@@ -45,10 +45,10 @@ This ticket decomposes `HousingWorkspace.tsx` into a cohesive subdirectory `src/
 ---
 
 ## ✅ Acceptance Criteria
-- [ ] `src/components/workspaces/housing/` contains `HousingFilters.tsx`, `HousingCard.tsx`, `HousingKanbanView.tsx`, `HousingTableView.tsx`, `HousingStatsHUD.tsx`, and `HousingModalsContainer.tsx`.
-- [ ] Each extracted file is $\le 250$ lines with cyclomatic complexity $\text{CC} \le 10$.
-- [ ] `HousingWorkspace.tsx` is reduced to $\le 200$ lines acting as the root layout coordinator.
-- [ ] `HousingWorkspaceProps` and exports remain 100% backward-compatible.
-- [ ] All property filtering, status transitions, view switching, and modal interactions function identically.
-- [ ] Unit tests for the housing subcomponents pass with 0 errors.
-- [ ] `pnpm test` and `pnpm build` pass with 0 errors.
+- [x] `src/components/workspaces/housing/` contains `HousingFilters.tsx`, `HousingCard.tsx`, `HousingKanbanView.tsx`, `HousingTableView.tsx`, `HousingStatsHUD.tsx`, and `HousingModalsContainer.tsx`.
+- [x] Each extracted file is $\le 250$ lines with cyclomatic complexity $\text{CC} \le 10$.
+- [x] `HousingWorkspace.tsx` is reduced to $\le 200$ lines acting as the root layout coordinator.
+- [x] `HousingWorkspaceProps` and exports remain 100% backward-compatible.
+- [x] All property filtering, status transitions, view switching, and modal interactions function identically.
+- [x] Unit tests for the housing subcomponents pass with 0 errors.
+- [x] `pnpm test` and `pnpm build` pass with 0 errors.
