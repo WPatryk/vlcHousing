@@ -33,10 +33,10 @@ This ticket decomposes `WarsawHandoverWorkspace.tsx` into a clean subfolder `src
 ---
 
 ## ✅ Acceptance Criteria
-- [ ] `src/components/workspaces/handover/` contains `HandoverMeterSection.tsx`, `HandoverRoomInventory.tsx`, `HandoverKeySection.tsx`, and `HandoverSummaryHUD.tsx`.
-- [ ] Each extracted file is $\le 250$ lines with cyclomatic complexity $\text{CC} \le 10$.
-- [ ] `WarsawHandoverWorkspace.tsx` is reduced to $\le 200$ lines acting as the root layout coordinator.
-- [ ] `WarsawHandoverWorkspaceProps` and exports remain 100% backward-compatible.
-- [ ] Meter reading inputs, inventory additions, condition updates, and print triggers operate seamlessly.
-- [ ] Unit tests for the handover subcomponents pass with 0 errors.
-- [ ] `pnpm test` and `pnpm build` pass with 0 errors.
+- [x] `src/components/workspaces/handover/` contains `HandoverMeterSection.tsx`, `HandoverRoomInventory.tsx`, `HandoverKeySection.tsx`, and `HandoverSummaryHUD.tsx`.
+- [x] Each extracted file is $\le 250$ lines with cyclomatic complexity $\text{CC} \le 10$.
+- [x] `WarsawHandoverWorkspace.tsx` is reduced to $\le 200$ lines acting as the root layout coordinator.
+- [x] `WarsawHandoverWorkspaceProps` and exports remain 100% backward-compatible.
+- [x] Meter reading inputs, inventory additions, condition updates, and print triggers operate seamlessly.
+- [x] Unit tests for the handover subcomponents pass with 0 errors.
+- [x] `pnpm test` and `pnpm build` pass with 0 errors.
