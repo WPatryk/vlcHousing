@@ -1,4 +1,4 @@
-﻿# Warsaw ➔ Valencia Relocation & Housing Assistant
+# Warsaw ➔ Valencia Relocation & Housing Assistant
 
 Centralized command center and digital assistant for managing the end-to-end relocation from Warsaw to Valencia, including Valencia rental/purchase property hunting, moving logistics, timeline bureaucracy, pet travel, partner task allocation, financial planning, and Spanish tenant solvency underwriting.
 
@@ -27,16 +27,6 @@ _Avoid_: User, assignee, collaborator
 **Partner Session Gate**:
 Secure HMAC SHA-256 signed session cookie (`vlc_partner_session`) authenticating Patryk (PIN `0070`) and Marlena (PIN `5678`) for 90 days with automatic context switching.
 _Avoid_: Simple password, token login
-
-### Universal Search & Command Palette
-
-**Command Palette (`CommandPaletteModal.tsx`)**:
-The keyboard-driven modal HUD triggered anywhere via `Cmd+K`, `Ctrl+K`, `/`, or the header search button, enabling immediate search, filtering, and tab switching across the relocation command center.
-_Avoid_: Search popup, search dialog, quick bar
-
-**Multi-Domain Search Indexer (`command_palette_index.ts`)**:
-The zero-dependency indexing and fuzzy/substring scoring engine indexing properties, cargo boxes, tasks, Warsaw handover items, pet travel care, 10 statutory dossiers, and 9 workspace tabs with bilingual keyword resolution, diacritic normalization, and partner attribution filtering.
-_Avoid_: Flat search, query loop, string contains
 
 ### Universal Search & Command Palette
 
@@ -354,3 +344,9 @@ _Avoid_: Alert box, notification popup
 **Optimistic Action Reconciliation**:
 The immediate optimistic user interface update on high-frequency state changes (cargo box status transitions, milestone task completions, property status updates) paired with an actionable *"Undo"* toast callback for seamless error recovery without UI blocking.
 _Avoid_: Delayed spinner update, blocking wait
+
+### Autonomous Agent Orchestration & Execution Infrastructure
+
+**Parallel Wave Execution Engine (`execute-parallel`)**:
+The multi-ticket concurrent implementation coordinator executing up to 5 independent roadmap tickets in isolated branch worktrees (`Workspace: "branch"`). Orchestrates pre-flight conflict scouting, atomic subagent dispatch, worker lifecycle gating (TDD, pure logic domain isolation, DevTools MCP verification, and $\text{CC} \le 10$), sequential rebasing into `master`, and unified verification gating.
+_Avoid_: Thread pool, async batcher, concurrent runner

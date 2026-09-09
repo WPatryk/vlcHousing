@@ -57,6 +57,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 
 - **`/execute-ticket`**: End-to-end execution of a single roadmap ticket with gated reviews, TDD, live Chrome DevTools MCP browser UI verification, and master branch merging.
 - **`/execute-plan`**: Autonomous sequential execution of multi-ticket plans (branching, CC review, verification, master merging).
+- **`/execute-parallel`**: Concurrent execution of up to 5 independent roadmap tickets in isolated worktrees with atomic dispatch, TDD gating, DevTools MCP verification, and sequential master merging.
 - **`/tdd`**: Test-driven development for rental solvency calculations, move-in runway formulas, and `.ics` event generation.
 - **`/codebase-design`**: Maintain deep modular interfaces between Next.js Server Components, domain calculators, and SQLite persistence.
 - **`/domain-modeling`**: Consult and update `CONTEXT.md` whenever terms evolve.
