@@ -1,0 +1,241 @@
+"use client";
+
+import React from "react";
+import { CargoBox } from "@/db/schema";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { Box, Pencil, X } from "lucide-react";
+
+export interface CargoFormData {
+  boxNumber: string;
+  channel: string;
+  title: string;
+  trackingCode?: string;
+  trackingUrl?: string;
+  carrierName?: string;
+  weightKg?: number;
+  volumeM3?: number;
+  destinationRoom?: string;
+  assignedTo?: string;
+  priority?: string;
+  estimatedValueEur?: number;
+  notes?: string;
+}
+
+export interface CargoBoxFormModalProps {
+  isOpen: boolean;
+  editingBox: CargoBox | null;
+  onClose: () => void;
+  onSubmit: (data: CargoFormData, isEdit: boolean, boxId?: number) => void;
+  isPending?: boolean;
+}
+
+export function CargoBoxFormModal({
+  isOpen,
+  editingBox,
+  onClose,
+  onSubmit,
+  isPending = false,
+}: CargoBoxFormModalProps) {
+  const { t, language } = useLanguage();
+
+  if (!isOpen) return null;
+
+  const isEdit = Boolean(editingBox);
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const boxInput: CargoFormData = {
+      boxNumber: (fd.get("boxNumber") as string) || "",
+      channel: (fd.get("channel") as string) || "Car Trunk",
+      title: (fd.get("title") as string) || "",
+      carrierName: (fd.get("carrierName") as string) || "DPD",
+      trackingCode: (fd.get("trackingCode") as string) || undefined,
+      trackingUrl: (fd.get("trackingUrl") as string) || undefined,
+      weightKg: Number(fd.get("weightKg") || 0),
+      destinationRoom: (fd.get("destinationRoom") as string) || undefined,
+      assignedTo: (fd.get("assignedTo") as string) || "Both",
+      priority: (fd.get("priority") as string) || "medium",
+      notes: (fd.get("notes") as string) || undefined,
+    };
+    onSubmit(boxInput, isEdit, editingBox?.id);
+  };
+
+  return (
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
+    >
+      <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
+        <div className="flex justify-between items-center border-b border-stone-200 pb-3">
+          <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
+            {isEdit ? (
+              <>
+                <Pencil className="w-4 h-4 text-terracotta-600" /> {t.common.edit} ({editingBox?.title})
+              </>
+            ) : (
+              <>
+                <Box className="w-4 h-4 text-terracotta-600" /> {t.cargo.addBoxBtn}
+              </>
+            )}
+          </h3>
+          <button
+            onClick={onClose}
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
+            aria-label={t.common.close}
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-3 text-xs">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-stone-700 font-semibold mb-1">
+                {language === "pl" ? "Numer Kartonu / ID *" : "Box / Item ID *"}
+              </label>
+              <input
+                name="boxNumber"
+                required
+                defaultValue={editingBox?.boxNumber || ""}
+                placeholder="e.g. Box #10"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
+              />
+            </div>
+            <div>
+              <label className="block text-stone-700 font-semibold mb-1">
+                {t.cargo.filterChannel} *
+              </label>
+              <select
+                name="channel"
+                defaultValue={editingBox?.channel || "Car Trunk"}
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px] cursor-pointer"
+              >
+                <option value="Car Trunk">{t.cargo.channelTrunk}</option>
+                <option value="Courier Freight">{t.cargo.channelCourier}</option>
+                <option value="Sell WAW">{t.cargo.channelSell}</option>
+                <option value="Buy VLC">{t.cargo.channelBuy}</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-stone-700 font-semibold mb-1">
+              {language === "pl" ? "Opis / Zawartość Kartonu *" : "Item Title / Description *"}
+            </label>
+            <input
+              name="title"
+              required
+              defaultValue={editingBox?.title || ""}
+              placeholder={language === "pl" ? "np. Zimowe kurtki i buty trekkingowe" : "e.g. Winter Coats & Snow Boots"}
+              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-stone-700 font-semibold mb-1">
+                {language === "pl" ? "Numer Przesyłki (DPD)" : "Tracking Code (DPD)"}
+              </label>
+              <input
+                name="trackingCode"
+                defaultValue={editingBox?.trackingCode || ""}
+                placeholder="e.g. 0192837205"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
+              />
+            </div>
+            <div>
+              <label className="block text-stone-700 font-semibold mb-1">
+                {language === "pl" ? "Przewoźnik" : "Carrier Name"}
+              </label>
+              <input
+                name="carrierName"
+                defaultValue={editingBox?.carrierName || "DPD"}
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3">
+            <div>
+              <label className="block text-stone-700 font-semibold mb-1">{language === "pl" ? "Waga (kg)" : "Weight (kg)"}</label>
+              <input
+                name="weightKg"
+                type="number"
+                step="0.5"
+                defaultValue={editingBox?.weightKg ?? 15}
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono min-h-[40px]"
+              />
+            </div>
+            <div>
+              <label className="block text-stone-700 font-semibold mb-1">{t.common.assigned}</label>
+              <select
+                name="assignedTo"
+                defaultValue={editingBox?.assignedTo || "Both"}
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px] cursor-pointer"
+              >
+                <option value="Both">👥 {t.common.jointBoth}</option>
+                <option value="Patryk">👤 Patryk</option>
+                <option value="Marlena">👩 Marlena</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-stone-700 font-semibold mb-1">{language === "pl" ? "Priorytet" : "Priority"}</label>
+              <select
+                name="priority"
+                defaultValue={editingBox?.priority || "medium"}
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px] cursor-pointer"
+              >
+                <option value="high">{language === "pl" ? "Pilne (Pierwsza Noc)" : "High (First Night)"}</option>
+                <option value="medium">{t.common.medium}</option>
+                <option value="low">{t.common.low}</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-stone-700 font-semibold mb-1">
+              {language === "pl" ? "Docelowy Pokój w Walencji" : "Target Room in Valencia"}
+            </label>
+            <input
+              name="destinationRoom"
+              defaultValue={editingBox?.destinationRoom || ""}
+              placeholder="e.g. Master Bedroom, Office, Kitchen"
+              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-stone-700 font-semibold mb-1">{t.common.notes}</label>
+            <textarea
+              name="notes"
+              rows={2}
+              defaultValue={editingBox?.notes || ""}
+              placeholder={language === "pl" ? "Dokładny spis rzeczy w kartonie, uwagi..." : "Specific items inside box, fragile notes..."}
+              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3 border-t border-stone-200">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer min-h-[40px]"
+            >
+              {t.common.cancel}
+            </button>
+            <button
+              type="submit"
+              disabled={isPending}
+              className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm min-h-[40px]"
+            >
+              {t.common.save}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

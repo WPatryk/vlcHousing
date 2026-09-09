@@ -33,10 +33,11 @@ This ticket decomposes `CargoWorkspace.tsx` into `src/components/workspaces/carg
 ---
 
 ## ✅ Acceptance Criteria
-- [ ] `src/components/workspaces/cargo/` contains `CargoBoxCard.tsx`, `PayloadBudgetGauge.tsx`, `DpdDispatchSection.tsx`, and `CargoChannelTabs.tsx`.
-- [ ] Each extracted file is $\le 250$ lines with cyclomatic complexity $\text{CC} \le 10$.
-- [ ] `CargoWorkspace.tsx` is reduced to $\le 200$ lines acting as the root layout coordinator.
-- [ ] `CargoWorkspaceProps` and exports remain 100% backward-compatible.
-- [ ] Optimistic box packing toggle, DPD tracking links, and payload calculations remain fully functional.
-- [ ] Unit tests for the cargo subcomponents pass with 0 errors.
-- [ ] `pnpm test` and `pnpm build` pass with 0 errors.
+- [x] `src/components/workspaces/cargo/` contains `CargoBoxCard.tsx`, `PayloadBudgetGauge.tsx`, `DpdDispatchSection.tsx`, and `CargoChannelTabs.tsx`.
+- [x] Each extracted file is $\le 250$ lines with cyclomatic complexity $\text{CC} \le 10$.
+- [x] `CargoWorkspace.tsx` is reduced to $\le 200$ lines acting as the root layout coordinator.
+- [x] `CargoWorkspaceProps` and exports remain 100% backward-compatible.
+- [x] Optimistic box packing toggle, DPD tracking links, and payload calculations remain fully functional.
+- [x] Unit tests for the cargo subcomponents pass with 0 errors.
+- [x] `pnpm test` and `pnpm build` pass with 0 errors.
+
