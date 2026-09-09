@@ -7,7 +7,8 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 - **TypeScript App (Next.js)**:
   - **Dev Server**: `pnpm dev` (serves on `http://localhost:3000`)
   - **Build App**: `pnpm build`
-  - **Run Tests (`vitest`)**: `pnpm test` (513+ tests passing across 47 test suites)
+  - **Run Tests (`vitest`)**: `pnpm test` (573+ tests passing across 53 test suites)
+  - **Full Validation**: `pnpm verify` (lint + test + build)
   - **Seed SQLite DB**: `pnpm db:seed`
 - **Legacy Python Services (Optional)**:
   - **Run app**: `.\venv\Scripts\python.exe app.py` (serves on `http://localhost:5000`)
@@ -45,6 +46,8 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
   - `export/master_dossier.ts`: Central relocation document binder coordinator across all statutory A4 printable dossiers.
   - `export/calendar_feed.ts` & `export/qr.ts`: RFC 5545 feed URL generation (`webcal://`), token verifier, and zero-dependency ISO/IEC 18004 QR code matrix/SVG generator.
   - `ui/toast_store.ts`: Zero-dependency reactive subscription store for optimistic notifications, auto-dismiss timers, queue caps, and custom action callbacks.
+  - `actions/safe_action.ts`: Standardized type-safe Zod Server Action pipeline wrapper returning `{ success: true, data } | { success: false, error, fieldErrors }`.
+  - `tests/fixtures/factories.ts`: Centralized typed mock entity factories for properties, boxes, expenses, tasks, profiles, and handover items.
 - **Authentication & Partner Ownership**: Constant-time PIN verification (`crypto.subtle` SHA-256 length normalization) and sliding-window IP rate limiting with HMAC SHA-256 signed `vlc_partner_session` cookie for `Patryk` (PIN `0070`) and `Marlena` (PIN `5678`), with ownership tagging across tasks, cargo inventory, and property viewings (`Patryk`, `Marlena`, `Both`).
 - **Security Headers & CSP Perimeter**: Enterprise security response headers in `next.config.ts` and `src/middleware.ts` (`Strict-Transport-Security` with HSTS preload, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`), with a strict Content Security Policy allowing Next.js runtime scripts/styles, OpenStreetMap / CartoDB map tiles, and PWA service worker `/sw.js` whitelist.
 - **CI/CD Workflow Conventions**: Automated GitHub Actions pipeline (`.github/workflows/ci.yml`) triggering on pull requests and pushes to `master` under Node.js 20.x and pnpm 9 with store caching. Enforces four sequential verification gates: non-interactive ESLint (`pnpm lint`), Vitest test suite (`pnpm test`), zero-tolerance dependency vulnerability audit (`pnpm audit --audit-level=high`), and production compilation (`pnpm build`).

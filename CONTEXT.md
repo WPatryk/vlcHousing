@@ -350,3 +350,11 @@ _Avoid_: Delayed spinner update, blocking wait
 **Parallel Wave Execution Engine (`execute-parallel`)**:
 The multi-ticket concurrent implementation coordinator executing up to 5 independent roadmap tickets in isolated branch worktrees (`Workspace: "branch"`). Orchestrates pre-flight conflict scouting, atomic subagent dispatch, worker lifecycle gating (TDD, pure logic domain isolation, DevTools MCP verification, and $\text{CC} \le 10$), sequential rebasing into `master`, and unified verification gating.
 _Avoid_: Thread pool, async batcher, concurrent runner
+
+**Type-Safe Server Action Pipeline (`safe_action.ts`)**:
+The standardized Zod validation wrapper `createSafeAction(schema, handler)` that guarantees runtime input validation, unhandled exception containment, and typed response payloads conforming to `{ success: true, data: T } | { success: false, error: string, fieldErrors?: Record<string, string[]> }`.
+_Avoid_: Unchecked action handler, raw FormData parser
+
+**Typed Test Mock Factories (`tests/fixtures/factories.ts`)**:
+The centralized mock entity creation functions (`buildMockProperty`, `buildMockCargoBox`, `buildMockExpense`, `buildMockTask`, `buildMockProfile`, `buildMockHandoverItem`) providing schema-compliant default test objects with type-safe partial override capabilities to eliminate test suite drift.
+_Avoid_: Inline ad-hoc mock objects, hardcoded JSON fixtures
