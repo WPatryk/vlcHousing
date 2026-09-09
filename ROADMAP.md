@@ -91,12 +91,13 @@ gantt
 
 ---
 
-## 🚀 Active Frontier Roadmap (Wave 5 Planning)
+## 🚀 Active Frontier Roadmap (Wave 5: Quality Assurance, Browser Smoke & E2E Regression Suite)
 
 | Ticket | Module / Feature Area | Key Deliverables & Architecture | Status | Branch |
 | :--- | :--- | :--- | :---: | :--- |
-| **#36.1** | **Safe Action Adoption Across Workspaces** | • Migrate remaining inline Server Action handlers in `src/app/actions.ts` to `createSafeAction`.<br>• Client-side validation feedback integration with fieldErrors. | **PLANNED** | `feat/ticket-36-1-safe-action-adoption` |
-| **#36.2** | **Full Suite Test Fixture Refactoring** | • Refactor legacy inline mock objects across test suites to use `tests/fixtures/factories.ts`.<br>• Guarantee schema drift protection across all 53 test suites. | **PLANNED** | `feat/ticket-36-2-fixture-refactor` |
+| **#36.1** | **Full-App Interactive Browser Smoke & Form Mutation Audit** | • Systematic agent browser walk-through across all 9 workspaces and 25+ modals using Chrome DevTools MCP.<br>• Validate form submissions: property creation (manual/OCR/URL), Warsaw meter readings, cargo box status toggling, runway expense additions, and statutory A4 print views.<br>• Fix any identified UI friction points, button wiring errors, or broken form action handlers. | **READY** | `feat/ticket-36-1-browser-smoke-mutation-audit` |
+| **#36.2** | **E2E Regression Test Suite & User Journey Protection** | • 6 comprehensive end-to-end user journey test suites in `tests/e2e/` (Auth session, Housing lifecycle, Cargo payload, Handover protocol, Runway finances, Statutory dossiers pre-flight).<br>• Prevent regression across future feature development and refactoring.<br>• Integration into `pnpm verify` and `.github/workflows/ci.yml`. | **READY** | `feat/ticket-36-2-e2e-regression-test-suite` |
+| **#36.3** | **Client Form State Hardening, Action Error Handling & Toast Feedback** | • Standardized client-side form validation across all 10+ modal forms.<br>• Inline field error rendering (`fieldErrors`) and non-blocking toast notifications on Server Action rejection.<br>• Visual loading spinners during pending submissions, clean form resets on success, and robust multi-channel modal dismissal. | **READY** | `feat/ticket-36-3-form-state-error-hardening` |
 
 ---
 
