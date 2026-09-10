@@ -99,15 +99,37 @@ gantt
 
 ---
 
+---
+
+## 🚀 Wave 6: Full-App E2E Expansion & Requirements Traceability Matrix (RTM)
+
+Prioritized implementation roadmap for comprehensive browser integration testing based on the RTM gap analysis in `.scratch/qa-e2e-traceability-matrix.md`:
+
+| Ticket | Module / Feature Area | Key Deliverables & Scope | Priority / Tier | Status | Branch / Issue |
+| :--- | :--- | :--- | :---: | :---: | :--- |
+| **#37.1** | **Valencia Landing & Bureaucracy Gating E2E Suite** | • Padrón prerequisite lockout enforcing <90d Padrón before EX-18 progression.<br>• Cita Previa appointment tab navigation (Padrón, EX-18, Tasa 790 €12 fee checklist).<br>• SIP Centro de Salud selection, SEPA IBAN Modulo-97 validation, and RIVIA 30d registry. | **Tier 1 (Critical)** | **PLANNED** | [Issue #37.1](.scratch/roadmap-frontier/issues/37-1-e2e-bureaucracy-statutory-gating.md) |
+| **#37.2** | **Route A Transit Execution & Emergency Telemetry E2E Suite** | • Waypoint check-ins (Poznań, Schwabach, Valence, Girona) with live distance progress.<br>• Fuel fill-up and toll receipt logger with automatic Runway expense reconciliation.<br>• Overnight pet-friendly hotel QR pass and 1-click WhatsApp GPS emergency beacon. | **Tier 1 (Critical)** | **PLANNED** | [Issue #37.2](.scratch/roadmap-frontier/issues/37-2-e2e-transit-execution-telemetry.md) |
+| **#37.3** | **Multi-Channel Property Ingestion & Viewing Sync E2E Suite** | • Raw text snippet paste parsing into structured candidate properties.<br>• Screenshot OCR visual parsing review flow and bookmarklet integration.<br>• Property viewing scheduling syncing automatically to Timeline milestones and Table bulk deletion. | **Tier 1 (Critical)** | **PLANNED** | [Issue #37.3](.scratch/roadmap-frontier/issues/37-3-e2e-property-ingestion-and-viewing-sync.md) |
+| **#38.1** | **Command Palette (`Cmd+K`) & Universal Search E2E Suite** | • Shortcut invocation (`Cmd+K`, `Ctrl+K`, `/`) and `Escape` dismissal.<br>• Multi-domain fuzzy search filtering across properties, cargo, tasks, dossiers, and pet care.<br>• Keyboard arrow navigation (`ArrowDown`/`ArrowUp`), `Enter` tab jumping, and action dispatch. | **Tier 2 (Interactive)** | **PLANNED** | [Issue #38.1](.scratch/roadmap-frontier/issues/38-1-e2e-command-palette-universal-search.md) |
+| **#38.2** | **Setup Wizard & Settings Persistence E2E Suite** | • First-run Onboarding Setup Wizard 5-step stepper execution and LibSQL profile creation.<br>• Settings modal profile overrides (move dates, vehicle payload) re-rendering HUD countdown and budget cards.<br>• System health diagnostics sync HUD and JSON database backup snapshot trigger. | **Tier 2 (Interactive)** | **PLANNED** | [Issue #38.2](.scratch/roadmap-frontier/issues/38-2-e2e-onboarding-wizard-and-settings-persistence.md) |
+| **#38.3** | **Universal I18n Localization & Date Parity E2E Suite** | • Instant bilingual language switching (🇵🇱 PL ⇄ 🇬🇧 EN) across all 9 workspaces.<br>• Modal header, button label, and date format symmetry according to locale.<br>• `/no-ai-slop` natural copy verification and language preference persistence across reloads. | **Tier 2 (Interactive)** | **PLANNED** | [Issue #38.3](.scratch/roadmap-frontier/issues/38-3-e2e-i18n-localization-and-date-parity.md) |
+| **#39.1** | **Offline PWA Resilience & Service Worker Caching E2E Suite** | • Pyrenees network drop simulation with `OfflineStatusBar` banner activation.<br>• Direct offline access to 4-panel foldable Transit Pocket Card and cached Master Dossiers.<br>• Seamless auto-dismissal on online reconnection. | **Tier 3 (Resilience)** | **PLANNED** | [Issue #39.1](.scratch/roadmap-frontier/issues/39-1-e2e-offline-pwa-resilience-and-caching.md) |
+| **#39.2** | **Mobile Viewport Navigation & Touch Drawer E2E Suite** | • Mobile device viewport testing (`iPhone 14`, `390x844`).<br>• Sticky mobile bottom bar navigation, badge counters, and expandable bottom sheet drawer.<br>• Bounding box touch target validation enforcing accessible $\ge 44\text{px} \times 44\text{px}$ targets. | **Tier 3 (Mobile)** | **PLANNED** | [Issue #39.2](.scratch/roadmap-frontier/issues/39-2-e2e-mobile-viewport-touch-drawer.md) |
+
+---
+
 ## 🧪 Quality & Verification Gate Metrics
 
 - **Unit Test Coverage**: **611 passing tests** across 56 test suites (`pnpm test`).
-- **E2E Test Coverage**: **26 passing tests** across 6 user journey specs (`pnpm test:e2e`).
+- **Current E2E Test Coverage**: **26 passing tests** across 6 user journey specs (`pnpm test:e2e`).
+- **Target Wave 6 E2E Coverage**: **~58 passing tests** across 14 specs ($\ge 85\%$ total workflow coverage).
+- **Requirements Traceability Matrix (RTM)**: Formally audited in `.scratch/qa-e2e-traceability-matrix.md` (70 identifiable workflows, 100% unit-tested).
 - **Production Build**: **Zero compilation/type errors** (`pnpm build`).
 - **Validation Pipeline**: **`pnpm verify` clean** (lint, test, build in one pass).
 - **Browser Accessibility**: **0 console errors** and $\ge 44\text{px}$ touch targets verified with Chrome DevTools MCP.
 - **Architectural Isolation**: 100% of financial, telemetry, and emergency calculations isolated in `src/lib/calculators/`, `src/lib/export/`, `src/lib/validation/`, and `src/lib/pwa/`.
 - **Component Decomposition**: All workspace components partitioned into $\le 250$ line atomic units with root coordinators $\le 200$ lines.
+
 
 
 
