@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { CargoBox } from "@/db/schema";
 import { showToast } from "@/lib/ui/toast_store";
 import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
@@ -34,7 +35,9 @@ export function CargoWorkspace({
   profile,
 }: CargoWorkspaceProps) {
   const { t, language } = useLanguage();
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingBox, setEditingBox] = useState<CargoBox | null>(null);
   const [inspectingBox, setInspectingBox] = useState<CargoBox | null>(null);
@@ -68,6 +71,7 @@ export function CargoWorkspace({
 
     startTransition(async () => {
       await updateCargoStatusAction(id, newStatus);
+      router.refresh();
     });
 
     showToast({
@@ -78,6 +82,7 @@ export function CargoWorkspace({
         onClick: async () => {
           startTransition(async () => {
             await updateCargoStatusAction(id, oldStatus);
+            router.refresh();
           });
         },
       },
@@ -92,6 +97,7 @@ export function CargoWorkspace({
     if (confirm(msg)) {
       startTransition(async () => {
         await deleteCargoBoxAction(id);
+        router.refresh();
       });
     }
   };

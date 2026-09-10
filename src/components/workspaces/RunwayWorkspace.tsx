@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { RelocationExpense } from "@/db/schema";
 import {
   addRelocationExpenseAction,
@@ -28,7 +29,9 @@ export interface RunwayWorkspaceProps {
 
 export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspaceProps) {
   const { t, language } = useLanguage();
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<RelocationExpense | null>(null);
   const [isSolvencyModalOpen, setIsSolvencyModalOpen] = useState(false);
@@ -60,11 +63,11 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
 
   const handleDeleteExpense = (id: number, name: string) => {
     const msg = language === "pl" ? `Czy na pewno chcesz usunąć "${name}"?` : `Are you sure you want to delete "${name}"?`;
-    if (confirm(msg)) startTransition(async () => { await deleteRelocationExpenseAction(id); });
+    if (confirm(msg)) startTransition(async () => { await deleteRelocationExpenseAction(id); router.refresh(); });
   };
 
   const handleStatusChange = (id: number, status: string) => {
-    startTransition(async () => { await updateRelocationExpenseAction(id, { paymentStatus: status }); });
+    startTransition(async () => { await updateRelocationExpenseAction(id, { paymentStatus: status }); router.refresh(); });
   };
 
   const handleSaveExpense = async (data: {

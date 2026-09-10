@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { WarsawApartmentItem } from "@/db/schema";
 import {
   calculateInventorySummary,
@@ -41,7 +42,9 @@ export function WarsawHandoverWorkspace({
   selectedPartner,
 }: WarsawHandoverWorkspaceProps) {
   const items = warsawItems || inventoryItems || [];
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  
 
   // Modals & Selection State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -110,18 +113,21 @@ export function WarsawHandoverWorkspace({
   const handleConditionChange = (id: number, condition: string) => {
     startTransition(async () => {
       await updateWarsawItemConditionAction(id, condition);
+      router.refresh();
     });
   };
 
   const handleDeleteItem = (id: number) => {
     startTransition(async () => {
       await deleteWarsawInventoryItemAction(id);
+      router.refresh();
     });
   };
 
   const handleBulkDelete = (ids: number[]) => {
     startTransition(async () => {
       await deleteWarsawInventoryItemsBulkAction(ids);
+      router.refresh();
     });
   };
 

@@ -38,6 +38,16 @@ export function HandoverItemModal({
 }: HandoverItemModalProps) {
   const { t, language } = useLanguage();
 
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && (isOpen || editingItem)) {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, editingItem, onClose]);
+
   if (!isOpen && !editingItem) return null;
 
   const isEditing = Boolean(editingItem);

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { PetTransitStep } from "@/db/schema";
 import {
   togglePetStepStatusAction,
@@ -36,7 +37,9 @@ interface PetTransitWorkspaceProps {
 
 export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWorkspaceProps) {
   const { t } = useLanguage();
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isDossierModalOpen, setIsDossierModalOpen] = useState(false);
   const [editingStep, setEditingStep] = useState<PetTransitStep | null>(null);
@@ -45,6 +48,7 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
     e.stopPropagation();
     startTransition(async () => {
       await togglePetStepStatusAction(step.id, step.status || "pending");
+      router.refresh();
     });
   };
 
@@ -53,6 +57,7 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
     if (confirm(`Are you sure you want to delete step "${title}"?`)) {
       startTransition(async () => {
         await deletePetTransitStepAction(id);
+        router.refresh();
       });
     }
   };

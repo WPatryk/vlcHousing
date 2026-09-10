@@ -14,6 +14,16 @@ export interface InspectBoxModalProps {
 export function InspectBoxModal({ box, onClose }: InspectBoxModalProps) {
   const { t, language } = useLanguage();
 
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && box) {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [box, onClose]);
+
   if (!box) return null;
 
   const readiness = evaluateBoxDispatchReadiness(box);

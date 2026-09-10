@@ -25,6 +25,16 @@ export function HousingEditModal({
   const { t, language } = useLanguage();
   const isPl = language === "pl";
 
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isOpen) {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen || !property) return null;
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {

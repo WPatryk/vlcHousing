@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Property } from "@/db/schema";
 import { showToast } from "@/lib/ui/toast_store";
 import {
@@ -25,7 +26,9 @@ import { filterProperties, getStatusCounts } from "./filterProperties";
 
 export function useHousingWorkspace({ properties, selectedPartner, profile }: HousingWorkspaceProps) {
   const { language } = useLanguage();
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  
 
   const [viewMode, setViewMode] = useState<ViewMode>("table");
   const [currencyMode, setCurrencyMode] = useState<CurrencyMode>("dual");
@@ -97,11 +100,11 @@ export function useHousingWorkspace({ properties, selectedPartner, profile }: Ho
     const prop = properties.find((p) => p.id === id);
     const oldStatus = prop?.status || "saved";
     const title = prop?.title || `Property #${id}`;
-    startTransition(async () => { await updatePropertyStatusAction(id, newStatus); });
+    startTransition(async () => { await updatePropertyStatusAction(id, newStatus); router.refresh(); });
     showToast({
       message: `"${title}" updated to ${newStatus}`,
       type: "info",
-      action: { label: "Undo", onClick: async () => { startTransition(async () => { await updatePropertyStatusAction(id, oldStatus); }); } },
+      action: { label: "Undo", onClick: async () => { startTransition(async () => { await updatePropertyStatusAction(id, oldStatus); router.refresh(); }); } },
     });
   };
 
@@ -171,15 +174,15 @@ export function useHousingWorkspace({ properties, selectedPartner, profile }: Ho
     },
     modalsProps: {
       isAddModalOpen, onCloseAddModal: () => { setIsAddModalOpen(false); setFastUrlInput(""); }, fastUrlInput,
-      onSaveIngestedProperty: async (data: any) => { startTransition(async () => { await addPropertyAction(data); }); },
+      onSaveIngestedProperty: async (data: any) => { startTransition(async () => { await addPropertyAction(data); router.refresh(); }); },
       isEditModalOpen, editingProperty, onCloseEditModal: () => { setIsEditModalOpen(false); setEditingProperty(null); },
-      onSaveEditedProperty: (id: number, data: any) => startTransition(async () => { await updatePropertyAction(id, data); setIsEditModalOpen(false); setEditingProperty(null); }),
+      onSaveEditedProperty: (id: number, data: any) => startTransition(async () => { await updatePropertyAction(id, data); setIsEditModalOpen(false); setEditingProperty(null); router.refresh(); }),
       onDeleteProperty: (id: number) => { handleDeleteProperty(id); setIsEditModalOpen(false); setEditingProperty(null); },
       isBookmarkletModalOpen, onCloseBookmarkletModal: () => setIsBookmarkletModalOpen(false),
       inquiryProperty, onCloseInquiryModal: () => setInquiryProperty(null),
-      onMarkPropertyContacted: (id: number) => startTransition(async () => { await updatePropertyStatusAction(id, "contacted"); }),
+      onMarkPropertyContacted: (id: number) => startTransition(async () => { await updatePropertyStatusAction(id, "contacted"); router.refresh(); }),
       viewingProperty, onCloseViewingModal: () => setViewingProperty(null),
-      onScheduleViewing: async (formData: any) => { startTransition(async () => { await schedulePropertyViewingAction(formData); }); },
+      onScheduleViewing: async (formData: any) => { startTransition(async () => { await schedulePropertyViewingAction(formData); router.refresh(); }); },
       isSolvencyModalOpen, solvencyProperty, onCloseSolvencyModal: () => setIsSolvencyModalOpen(false),
       isLauModalOpen, lauAuditProperty, onCloseLauModal: () => setIsLauModalOpen(false),
       isPending,

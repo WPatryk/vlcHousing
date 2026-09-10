@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useTransition, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Milestone } from "@/db/schema";
 import { showToast } from "@/lib/ui/toast_store";
 import {
@@ -39,7 +40,9 @@ export function TimelineWorkspace({
   activePhaseId = 2,
 }: TimelineWorkspaceProps) {
   const { t } = useLanguage();
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  
   const [selectedPhaseFilter, setSelectedPhaseFilter] = useState<number | "all">(
     activePhaseId || "all"
   );
@@ -67,6 +70,7 @@ export function TimelineWorkspace({
 
     startTransition(async () => {
       await toggleMilestoneStatusAction(task.id, currentStatus);
+      router.refresh();
     });
 
     showToast({
@@ -77,6 +81,7 @@ export function TimelineWorkspace({
         onClick: async () => {
           startTransition(async () => {
             await toggleMilestoneStatusAction(task.id, nextStatus);
+            router.refresh();
           });
         },
       },
@@ -95,6 +100,7 @@ export function TimelineWorkspace({
   }) => {
     startTransition(async () => {
       await addMilestoneAction(data);
+      router.refresh();
     });
   };
 
@@ -114,12 +120,14 @@ export function TimelineWorkspace({
   ) => {
     startTransition(async () => {
       await updateMilestoneAction(id, data);
+      router.refresh();
     });
   };
 
   const handleDelete = async (id: number) => {
     startTransition(async () => {
       await deleteMilestoneAction(id);
+      router.refresh();
     });
   };
 

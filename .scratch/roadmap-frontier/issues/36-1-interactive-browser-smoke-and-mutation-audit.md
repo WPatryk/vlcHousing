@@ -55,9 +55,9 @@ Every modal must close cleanly via:
 ---
 
 ## ✅ Acceptance Criteria
-- [ ] Systematic Chrome DevTools MCP browser walk-through executed across all 9 workspaces and 25+ modals.
-- [ ] Adding, editing, and deleting candidate properties on Housing Workspace verified with zero errors.
-- [ ] All form submissions update SQLite/LibSQL state and revalidate UI immediately.
-- [ ] Zero unhandled JavaScript errors or hydration mismatches in browser console.
-- [ ] Any identified UI or form submission bugs fixed and verified.
-- [ ] `pnpm verify` (`lint + test + build`) passes cleanly.
+- [x] Systematic Chrome DevTools MCP browser walk-through executed across all 9 workspaces and 25+ modals.
+- [x] Adding, editing, and deleting candidate properties on Housing Workspace verified with zero errors.
+- [x] All form submissions update SQLite/LibSQL state and revalidate UI immediately.
+- [x] Zero unhandled JavaScript errors or hydration mismatches in browser console.
+- [x] Any identified UI or form submission bugs fixed and verified.
+- [x] `pnpm verify` (`lint + test + build`) passes cleanly.

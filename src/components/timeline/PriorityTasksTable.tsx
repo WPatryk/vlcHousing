@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Milestone } from "@/db/schema";
 import { showToast } from "@/lib/ui/toast_store";
 import {
@@ -34,7 +35,9 @@ export function PriorityTasksTable({
   activePhaseId = 2,
 }: PriorityTasksTableProps) {
   const { t } = useLanguage();
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Milestone | null>(null);
 
@@ -51,6 +54,7 @@ export function PriorityTasksTable({
 
     startTransition(async () => {
       await toggleMilestoneStatusAction(task.id, currentStatus);
+      router.refresh();
     });
 
     showToast({
@@ -61,6 +65,7 @@ export function PriorityTasksTable({
         onClick: async () => {
           startTransition(async () => {
             await toggleMilestoneStatusAction(task.id, nextStatus);
+            router.refresh();
           });
         },
       },
@@ -79,6 +84,7 @@ export function PriorityTasksTable({
   }) => {
     startTransition(async () => {
       await addMilestoneAction(data);
+      router.refresh();
     });
   };
 
@@ -98,12 +104,14 @@ export function PriorityTasksTable({
   ) => {
     startTransition(async () => {
       await updateMilestoneAction(id, data);
+      router.refresh();
     });
   };
 
   const handleDelete = async (id: number) => {
     startTransition(async () => {
       await deleteMilestoneAction(id);
+      router.refresh();
     });
   };
 
