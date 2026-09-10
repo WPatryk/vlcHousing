@@ -13,7 +13,9 @@ import {
   X,
   AlertCircle,
   MapPin,
+  Loader2,
 } from "lucide-react";
+import { showToast } from "@/lib/ui/toast_store";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
   RelocationProfileData,
@@ -69,6 +71,7 @@ export function SettingsModal({
     const validation = validateRelocationProfileInput(formData);
     if (!validation.isValid) {
       setErrors(validation.errors);
+      showToast({ type: "error", message: "Please correct the relocation settings errors." });
       return;
     }
     setErrors({});
@@ -78,12 +81,14 @@ export function SettingsModal({
       if (onProfileSaved) {
         onProfileSaved(formData);
       }
+      showToast({ type: "success", message: t.settings?.savedSuccess || "Settings saved successfully!" });
       setToastMessage(t.settings?.savedSuccess || "Settings saved successfully!");
       setTimeout(() => {
         setToastMessage(null);
       }, 3000);
     } catch (err) {
       console.error("Failed to update profile:", err);
+      showToast({ type: "error", message: "Failed to update profile." });
     } finally {
       setIsSaving(false);
     }
@@ -206,7 +211,7 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, moveDate: e.target.value })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.moveDate && <p className="text-xs text-red-600 mt-1">{errors.moveDate}</p>}
+                  {errors.moveDate && <p className="text-xs text-rose-600 font-medium mt-1">{errors.moveDate}</p>}
                 </div>
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
@@ -231,7 +236,7 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, originCity: e.target.value })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.originCity && <p className="text-xs text-red-600 mt-1">{errors.originCity}</p>}
+                  {errors.originCity && <p className="text-xs text-rose-600 font-medium mt-1">{errors.originCity}</p>}
                 </div>
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
@@ -243,7 +248,7 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, destinationCity: e.target.value })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.destinationCity && <p className="text-xs text-red-600 mt-1">{errors.destinationCity}</p>}
+                  {errors.destinationCity && <p className="text-xs text-rose-600 font-medium mt-1">{errors.destinationCity}</p>}
                 </div>
               </div>
 
@@ -272,7 +277,7 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, petsCount: parseInt(e.target.value, 10) || 0 })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.petsCount && <p className="text-xs text-red-600 mt-1">{errors.petsCount}</p>}
+                  {errors.petsCount && <p className="text-xs text-rose-600 font-medium mt-1">{errors.petsCount}</p>}
                 </div>
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
@@ -337,7 +342,7 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, vehicleMaxPayloadKg: parseFloat(e.target.value) || 0 })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.vehicleMaxPayloadKg && <p className="text-xs text-red-600 mt-1">{errors.vehicleMaxPayloadKg}</p>}
+                  {errors.vehicleMaxPayloadKg && <p className="text-xs text-rose-600 font-medium mt-1">{errors.vehicleMaxPayloadKg}</p>}
                 </div>
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
@@ -349,7 +354,7 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, trunkCapacityKg: parseFloat(e.target.value) || 0 })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.trunkCapacityKg && <p className="text-xs text-red-600 mt-1">{errors.trunkCapacityKg}</p>}
+                  {errors.trunkCapacityKg && <p className="text-xs text-rose-600 font-medium mt-1">{errors.trunkCapacityKg}</p>}
                 </div>
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
@@ -361,7 +366,7 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, passengerWeightKg: parseFloat(e.target.value) || 0 })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.passengerWeightKg && <p className="text-xs text-red-600 mt-1">{errors.passengerWeightKg}</p>}
+                  {errors.passengerWeightKg && <p className="text-xs text-rose-600 font-medium mt-1">{errors.passengerWeightKg}</p>}
                 </div>
               </div>
 
@@ -376,7 +381,7 @@ export function SettingsModal({
               >
                 <span className="font-medium flex items-center gap-1.5">
                   {metrics.isPayloadOverloaded ? (
-                    <AlertCircle className="w-4 h-4 text-red-600" />
+                    <AlertCircle className="w-4 h-4 text-rose-600 font-medium" />
                   ) : (
                     <Check className="w-4 h-4 text-emerald-600" />
                   )}
@@ -405,7 +410,7 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, patrykMonthlyIncomePln: parseFloat(e.target.value) || 0 })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.patrykMonthlyIncomePln && <p className="text-xs text-red-600 mt-1">{errors.patrykMonthlyIncomePln}</p>}
+                  {errors.patrykMonthlyIncomePln && <p className="text-xs text-rose-600 font-medium mt-1">{errors.patrykMonthlyIncomePln}</p>}
                 </div>
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
@@ -417,7 +422,7 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, marlenaMonthlyIncomePln: parseFloat(e.target.value) || 0 })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.marlenaMonthlyIncomePln && <p className="text-xs text-red-600 mt-1">{errors.marlenaMonthlyIncomePln}</p>}
+                  {errors.marlenaMonthlyIncomePln && <p className="text-xs text-rose-600 font-medium mt-1">{errors.marlenaMonthlyIncomePln}</p>}
                 </div>
               </div>
 
@@ -432,7 +437,7 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, warsawApartmentRentPln: parseFloat(e.target.value) || 0 })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.warsawApartmentRentPln && <p className="text-xs text-red-600 mt-1">{errors.warsawApartmentRentPln}</p>}
+                  {errors.warsawApartmentRentPln && <p className="text-xs text-rose-600 font-medium mt-1">{errors.warsawApartmentRentPln}</p>}
                 </div>
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
@@ -458,7 +463,7 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, liquidReservesEur: parseFloat(e.target.value) || 0 })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.liquidReservesEur && <p className="text-xs text-red-600 mt-1">{errors.liquidReservesEur}</p>}
+                  {errors.liquidReservesEur && <p className="text-xs text-rose-600 font-medium mt-1">{errors.liquidReservesEur}</p>}
                 </div>
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
@@ -527,6 +532,7 @@ export function SettingsModal({
               className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold text-white bg-terracotta-600 hover:bg-terracotta-700 shadow-md transition-all cursor-pointer disabled:opacity-50"
             >
               <Save className="w-4 h-4" />
+              {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
               <span>{isSaving ? "Saving..." : t.settings?.saveChanges || "Save Profile"}</span>
             </button>
           </div>

@@ -12,7 +12,10 @@ import {
   X,
   Calendar,
   CheckCircle2,
+  Loader2,
 } from "lucide-react";
+import { validateViewingForm } from "@/lib/validation/form_validators";
+import { showToast } from "@/lib/ui/toast_store";
 
 interface ScheduleViewingModalProps {
   property: Property | null;
@@ -49,6 +52,7 @@ export function ScheduleViewingModal({
   );
   const [notes, setNotes] = useState("");
   const [syncToTimeline, setSyncToTimeline] = useState(true);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   React.useEffect(() => {
     if (property) {
@@ -70,7 +74,13 @@ export function ScheduleViewingModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!viewingDate) return;
+    const validation = validateViewingForm({ viewingDate, viewingTime });
+    if (!validation.isValid) {
+      setErrors(validation.errors);
+      showToast({ type: "error", message: "Please select a valid appointment date and time slot." });
+      return;
+    }
+    setErrors({});
 
     await onSchedule({
       propertyId: property.id,
@@ -78,9 +88,13 @@ export function ScheduleViewingModal({
       viewingTime,
       viewingType,
       assignedTo,
-      location,
+      location: location.trim() || undefined,
       notes: notes.trim() || undefined,
       syncToTimeline,
+    });
+    showToast({
+      type: "success",
+      message: `Viewing scheduled for "${property.title}" on ${viewingDate} at ${viewingTime}!`,
     });
     onClose();
   };
@@ -158,6 +172,7 @@ export function ScheduleViewingModal({
                 onChange={(e) => setViewingDate(e.target.value)}
                 className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono min-h-[42px]"
               />
+              {errors.viewingDate && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.viewingDate}</p>}
             </div>
             <div>
               <label className="block text-stone-700 font-semibold mb-1">Time Slot *</label>
@@ -175,6 +190,7 @@ export function ScheduleViewingModal({
                 <option value="18:00">06:00 PM</option>
                 <option value="19:00">07:00 PM</option>
               </select>
+              {errors.viewingTime && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.viewingTime}</p>}
             </div>
           </div>
 
@@ -246,6 +262,7 @@ export function ScheduleViewingModal({
               disabled={isPending}
               className="px-5 py-2.5 min-h-[44px] rounded-xl bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm disabled:opacity-50"
             >
+              {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
               {isPending ? "Scheduling..." : "Schedule Viewing"}
             </button>
           </div>

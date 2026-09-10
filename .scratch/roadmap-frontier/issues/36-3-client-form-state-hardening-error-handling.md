@@ -43,9 +43,9 @@ This ticket hardens all modal and workspace forms across the application with:
 ---
 
 ## ✅ Acceptance Criteria
-- [ ] All 10+ modal forms hardened with client-side validation, loading states, and inline field error display.
-- [ ] No form allows submitting invalid negative numbers, empty required strings, or invalid dates.
-- [ ] Successful submissions trigger success toasts and close/reset modals automatically.
-- [ ] Modal dismissal via Escape key, backdrop click, and close button tested and working across all dialogs.
-- [ ] Unit tests for form validation states and modal interactions pass with 0 errors.
+- [x] All 10+ modal forms hardened with client-side validation, loading states, and inline field error display.
+- [x] No form allows submitting invalid negative numbers, empty required strings, or invalid dates.
+- [x] Successful submissions trigger success toasts and close/reset modals automatically.
+- [x] Modal dismissal via Escape key, backdrop click, and close button tested and working across all dialogs.
+- [x] Unit tests for form validation states and modal interactions pass with 0 errors.
 - [ ] `pnpm verify` (`lint + test + build`) passes cleanly.

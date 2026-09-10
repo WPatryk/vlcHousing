@@ -29,6 +29,15 @@ export function HandoverProtocolModal({
   const [protocolTab, setProtocolTab] = useState<"preview" | "config">("preview");
   const [copied, setCopied] = useState(false);
 
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const protocolText = generateHandoverProtocolText(details, items);
