@@ -94,7 +94,7 @@ gantt
 | Ticket | Module / Feature Area | Key Deliverables & Architecture | Status | Branch / Commit |
 | :--- | :--- | :--- | :---: | :--- |
 | **#36.1** | **Full-App Interactive Browser Smoke & Form Mutation Audit** | • Systematic agent browser walk-through across all 9 workspaces and 25+ modals using Chrome DevTools MCP.<br>• Verified form submissions: property creation (manual/OCR/URL), Warsaw meter readings, cargo box status toggling, runway expense additions, and statutory A4 print views.<br>• Enforced multi-channel modal dismissal (Escape, backdrop, $\ge 44\text{px}$ close button) and immediate Server Action UI revalidation. | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing) |
-| **#36.2** | **Playwright E2E Regression Test Suite & User Journey Protection** | • 6 comprehensive end-to-end user journey test suites in `e2e/` powered by **Playwright** (Auth session, Housing lifecycle, Cargo payload, Handover protocol, Runway finances, Statutory dossiers pre-flight).<br>• Automated browser execution across Chromium and mobile viewports with dev server orchestration in `playwright.config.ts`.<br>• 26 passing E2E tests (`pnpm test:e2e`) integrated into `package.json` and verification workflow. | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing) |
+| **#36.2** | **Playwright E2E Regression Test Suite & User Journey Protection** | • Initial 6 comprehensive end-to-end user journey test suites in `e2e/` powered by **Playwright** (Auth session, Housing lifecycle, Cargo payload, Handover protocol, Runway finances, Statutory dossiers pre-flight).<br>• Automated browser execution across Chromium and mobile viewports with dev server orchestration in `playwright.config.ts`.<br>• Established the initial 26-test E2E baseline; current coverage is tracked in Wave 6. | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing) |
 | **#36.3** | **Client Form State Hardening, Action Error Handling & Toast Feedback** | • Standardized client-side form validation engine (`src/lib/validation/form_validators.ts`) across all 10+ modal forms.<br>• Inline field error rendering (`fieldErrors`) in `text-rose-600 text-xs` and non-blocking toast notifications on Server Action rejection.<br>• Visual loading spinners (`isPending`), disabled buttons during submission, clean form resets on success, and robust multi-channel modal dismissal. | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing) |
 
 ---
@@ -121,7 +121,7 @@ Prioritized implementation roadmap for comprehensive browser integration testing
 ## 🧪 Quality & Verification Gate Metrics
 
 - **Unit Test Coverage**: **611 passing tests** across 56 test suites (`pnpm test`).
-- **Current E2E Test Coverage**: **26 passing tests** across 6 user journey specs (`pnpm test:e2e`).
+- **Current E2E Test Coverage**: **41 passing tests** across 9 user journey specs (`pnpm test:e2e`).
 - **Target Wave 6 E2E Coverage**: **~58 passing tests** across 14 specs ($\ge 85\%$ total workflow coverage).
 - **Requirements Traceability Matrix (RTM)**: Formally audited in `.scratch/qa-e2e-traceability-matrix.md` (70 identifiable workflows, 100% unit-tested).
 - **Production Build**: **Zero compilation/type errors** (`pnpm build`).

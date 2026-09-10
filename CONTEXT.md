@@ -364,8 +364,8 @@ The automated end-to-end user journey test suite driving headless Chromium and m
 _Avoid_: Unit test runner, mock-only integration test
 
 **Requirements Traceability Matrix (RTM) & Wave 6 E2E Strategy**:
-The formal system-wide audit mapping 70 identifiable user workflows across all 9 workspaces to Vitest unit tests (611 tests across 56 suites, 100% coverage) and Playwright E2E suites (26 tests across 6 journey specs). Codified in `.scratch/qa-e2e-traceability-matrix.md` and executed across 3 prioritized waves:
-1. *Tier 1 (Critical User Paths & Statutory Blockers)*: `e2e/bureaucracy_gating.spec.ts` (#37.1), `e2e/transit_execution.spec.ts` (#37.2), `e2e/property_ingestion_modes.spec.ts` (#37.3).
+The formal system-wide audit mapping 70 identifiable user workflows across all 9 workspaces to Vitest unit tests (611 tests across 56 suites, 100% coverage) and Playwright E2E suites (41 tests across 9 journey specs). Codified in `.scratch/qa-e2e-traceability-matrix.md` and executed across 3 prioritized waves:
+1. *Tier 1 (Critical User Paths & Statutory Blockers — complete)*: `e2e/bureaucracy_gating.spec.ts` (#37.1), `e2e/transit_execution.spec.ts` (#37.2), `e2e/property_ingestion_modes.spec.ts` (#37.3).
 2. *Tier 2 (Interactive UI & Power-User Tools)*: `e2e/command_palette.spec.ts` (#38.1), `e2e/setup_wizard_settings.spec.ts` (#38.2), `e2e/i18n_localization.spec.ts` (#38.3).
 3. *Tier 3 (Edge Cases, Resilience & Mobile Experience)*: `e2e/offline_pwa_resilience.spec.ts` (#39.1), `e2e/mobile_touch_drawer.spec.ts` (#39.2).
 _Avoid_: Ad-hoc testing, unmapped specs, untraced coverage

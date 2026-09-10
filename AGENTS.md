@@ -8,7 +8,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
   - **Dev Server**: `pnpm dev` (serves on `http://localhost:3000`)
   - **Build App**: `pnpm build`
   - **Run Tests (`vitest`)**: `pnpm test` (611+ tests passing across 56 test suites)
-  - **Run E2E Tests (`playwright`)**: `pnpm test:e2e` (26 baseline user journey tests + Wave 6 Tier 1 critical path suites: `bureaucracy_gating.spec.ts`, `transit_execution.spec.ts`, `property_ingestion_modes.spec.ts`)
+  - **Run E2E Tests (`playwright`)**: `pnpm test:e2e` (41 tests across 9 user-journey specs, including the Wave 6 Tier 1 critical paths: `bureaucracy_gating.spec.ts`, `transit_execution.spec.ts`, and `property_ingestion_modes.spec.ts`)
   - **Full Validation**: `pnpm verify` (lint + test + build)
   - **Seed SQLite DB**: `pnpm db:seed`
 - **Legacy Python Services (Optional)**:
