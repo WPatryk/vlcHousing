@@ -57,9 +57,9 @@ Playwright will drive real browser sessions against the Next.js local server to 
 ---
 
 ## ✅ Acceptance Criteria
-- [ ] `@playwright/test` configured with clean `playwright.config.ts` and automated dev server orchestration.
-- [ ] 6 comprehensive Playwright test specs implemented in `e2e/` covering all core user journeys.
-- [ ] All Playwright E2E tests pass cleanly in headless mode (`pnpm test:e2e`).
-- [ ] `package.json` updated with `"test:e2e"` script.
-- [ ] Production build and existing Vitest unit test suite (573 tests) remain 100% passing.
+- [x] `@playwright/test` configured with clean `playwright.config.ts` and automated dev server orchestration.
+- [x] 6 comprehensive Playwright test specs implemented in `e2e/` covering all core user journeys.
+- [x] All Playwright E2E tests pass cleanly in headless mode (`pnpm test:e2e`).
+- [x] `package.json` updated with `"test:e2e"` script.
+- [x] Production build and existing Vitest unit test suite (573 tests) remain 100% passing.
 

@@ -141,6 +141,7 @@ export default function LoginPage() {
                     key={key}
                     type="button"
                     onClick={() => handleKeypadPress(key)}
+                    aria-label={key}
                     className={`h-12 min-h-[44px] rounded-xl font-bold text-lg transition-all active:scale-95 flex items-center justify-center cursor-pointer ${
                       isControl
                         ? "bg-stone-100 hover:bg-stone-200 border border-stone-200 text-stone-500 text-xs uppercase"
