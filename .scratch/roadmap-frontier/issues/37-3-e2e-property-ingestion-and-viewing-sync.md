@@ -47,7 +47,7 @@ Implement test cases covering:
 ---
 
 ## ✅ Acceptance Criteria
-- [ ] Spec `e2e/property_ingestion_modes.spec.ts` created with 5 comprehensive E2E tests.
-- [ ] Snippet parsing, OCR modal review, viewing milestone synchronization, LAU auditor, and bulk deletion verified in live DOM.
-- [ ] Tests pass cleanly in headless Playwright runner (`pnpm test:e2e`).
-- [ ] Zero regressions across existing Vitest unit test suite (611 tests).
+- [x] Spec `e2e/property_ingestion_modes.spec.ts` created with 5 comprehensive E2E tests.
+- [x] Snippet parsing, OCR modal review, viewing milestone synchronization, LAU auditor, and bulk deletion verified in live DOM.
+- [x] Tests pass cleanly in headless Playwright runner (`pnpm test:e2e`).
+- [x] Zero regressions across existing Vitest unit test suite (611 tests).

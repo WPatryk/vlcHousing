@@ -42,8 +42,8 @@ Implement test cases covering:
 ---
 
 ## ✅ Acceptance Criteria
-- [ ] Spec `e2e/bureaucracy_gating.spec.ts` created with 5 robust, isolated E2E tests.
-- [ ] Prerequisite gating from Padrón to EX-18 verified in live DOM.
-- [ ] Cita Previa, SIP, SEPA, and RIVIA modals tested with valid and invalid inputs.
-- [ ] Tests execute cleanly in headless Playwright runner (`pnpm test:e2e`).
-- [ ] Zero regressions across existing Vitest unit test suite (611 tests).
+- [x] Spec `e2e/bureaucracy_gating.spec.ts` created with 5 robust, isolated E2E tests.
+- [x] Prerequisite gating from Padrón to EX-18 verified in live DOM.
+- [x] Cita Previa, SIP, SEPA, and RIVIA modals tested with valid and invalid inputs.
+- [x] Tests execute cleanly in headless Playwright runner (`pnpm test:e2e`).
+- [x] Zero regressions across existing Vitest unit test suite (611 tests).

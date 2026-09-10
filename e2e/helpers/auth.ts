@@ -1,4 +1,4 @@
-import { Page, BrowserContext } from "@playwright/test";
+import { Page, BrowserContext, expect } from "@playwright/test";
 import crypto from "crypto";
 
 const DEV_FALLBACK_SECRET = "vlc_housing_default_session_secret_2026";
@@ -35,16 +35,20 @@ export async function loginViaKeypad(
   pin: string = partner === "Patryk" ? "0070" : "7496"
 ): Promise<void> {
   await page.goto("/login");
+  await page.waitForLoadState("domcontentloaded");
 
   const partnerBtn = page.getByRole("button", { name: partner }).first();
   await partnerBtn.click();
 
-  for (const digit of pin) {
+  for (let index = 0; index < pin.length; index += 1) {
+    const digit = pin[index];
     const digitBtn = page.getByRole("button", { name: digit, exact: true });
     await digitBtn.click();
+    await expect(page.locator('input[name="pin"]')).toHaveValue(pin.slice(0, index + 1));
   }
 
   const unlockBtn = page.getByRole("button", { name: /Unlock Relocation Hub|Odblokuj/i });
+  await expect(unlockBtn).toBeEnabled({ timeout: 5000 });
   await unlockBtn.click();
   await page.waitForURL("**/", { timeout: 15000 });
 }

@@ -1,12 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { authenticateContext } from "./helpers/auth";
+import { loginViaKeypad } from "./helpers/auth";
 import { closeModal, dismissSetupWizardIfPresent } from "./helpers/navigation";
 
 test.describe("Statutory Dossiers Binder and A4 Pre-flight Verification (E2E)", () => {
-  test.beforeEach(async ({ context, page }) => {
-    await authenticateContext(context, "Patryk");
-    await page.goto("/");
-    await page.waitForLoadState("domcontentloaded");
+  test.beforeEach(async ({ page }) => {
+    await loginViaKeypad(page, "Patryk");
     await dismissSetupWizardIfPresent(page);
   });
 

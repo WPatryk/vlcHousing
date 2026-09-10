@@ -31,5 +31,9 @@ export default defineConfig({
     port: 3000,
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
+    env: {
+      TURSO_DATABASE_URL: "",
+      TURSO_AUTH_TOKEN: "",
+    },
   },
 });

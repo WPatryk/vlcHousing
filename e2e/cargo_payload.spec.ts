@@ -1,12 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { authenticateContext } from "./helpers/auth";
+import { loginViaKeypad } from "./helpers/auth";
 import { switchWorkspace, closeModal } from "./helpers/navigation";
 
 test.describe("Cargo Payload and Vehicle Weight Budgeting (E2E)", () => {
-  test.beforeEach(async ({ context, page }) => {
-    await authenticateContext(context, "Patryk");
-    await page.goto("/");
-    await page.waitForLoadState("domcontentloaded");
+  test.beforeEach(async ({ page }) => {
+    await loginViaKeypad(page, "Patryk");
     await switchWorkspace(page, "cargo");
   });
 

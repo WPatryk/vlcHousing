@@ -42,8 +42,8 @@ Implement test cases covering:
 ---
 
 ## ✅ Acceptance Criteria
-- [ ] Spec `e2e/transit_execution.spec.ts` created with 5 comprehensive E2E tests.
-- [ ] Checkpoint status toggles, fuel variance logs, and expense sync verified in live DOM.
-- [ ] Hotel pass modal, emergency breakdown protocols, and 4-panel pocket card verified.
-- [ ] Tests pass cleanly in headless Playwright runner (`pnpm test:e2e`).
-- [ ] Zero regressions across existing Vitest unit test suite (611 tests).
+- [x] Spec `e2e/transit_execution.spec.ts` created with 5 comprehensive E2E tests.
+- [x] Checkpoint status toggles, fuel variance logs, and expense sync verified in live DOM.
+- [x] Hotel pass modal, emergency breakdown protocols, and 4-panel pocket card verified.
+- [x] Tests pass cleanly in headless Playwright runner (`pnpm test:e2e`).
+- [x] Zero regressions across existing Vitest unit test suite (611 tests).

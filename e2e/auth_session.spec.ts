@@ -1,23 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { AUTH_COOKIE_NAME } from "./helpers/auth";
+import { AUTH_COOKIE_NAME, loginViaKeypad } from "./helpers/auth";
+
+const KEYPAD_STATE_UPDATE_DELAY_MS = 100;
 
 test.describe("Authentication & Session Lifecycle (E2E)", () => {
   test("should authenticate Patryk via keypad PIN 0070 and set session cookie", async ({ page, context }) => {
-    await page.goto("/login");
-
-    const patrykBtn = page.getByRole("button", { name: "Patryk" }).first();
-    await expect(patrykBtn).toBeVisible();
-    await patrykBtn.click();
-
-    // Keypad PIN 0070
-    await page.getByRole("button", { name: "0", exact: true }).click();
-    await page.getByRole("button", { name: "0", exact: true }).click();
-    await page.getByRole("button", { name: "7", exact: true }).click();
-    await page.getByRole("button", { name: "0", exact: true }).click();
-
-    const unlockBtn = page.getByRole("button", { name: /Unlock Relocation Hub/i });
-    await expect(unlockBtn).toBeEnabled();
-    await unlockBtn.click();
+    await loginViaKeypad(page, "Patryk");
 
     // Assert redirection to home
     await expect(page).toHaveURL("http://localhost:3000/");
@@ -31,21 +19,7 @@ test.describe("Authentication & Session Lifecycle (E2E)", () => {
   });
 
   test("should authenticate Marlena via keypad PIN 7496 and set session cookie", async ({ page, context }) => {
-    await page.goto("/login");
-
-    const marlenaBtn = page.getByRole("button", { name: "Marlena" }).first();
-    await expect(marlenaBtn).toBeVisible();
-    await marlenaBtn.click();
-
-    // Keypad PIN 7496
-    await page.getByRole("button", { name: "7", exact: true }).click();
-    await page.getByRole("button", { name: "4", exact: true }).click();
-    await page.getByRole("button", { name: "9", exact: true }).click();
-    await page.getByRole("button", { name: "6", exact: true }).click();
-
-    const unlockBtn = page.getByRole("button", { name: /Unlock Relocation Hub/i });
-    await expect(unlockBtn).toBeEnabled();
-    await unlockBtn.click();
+    await loginViaKeypad(page, "Marlena");
 
     // Assert redirection to home
     await expect(page).toHaveURL("http://localhost:3000/");
@@ -100,13 +74,17 @@ test.describe("Authentication & Session Lifecycle (E2E)", () => {
     for (let i = 0; i < 5; i++) {
       await page.getByRole("button", { name: "C", exact: true }).click();
       await page.getByRole("button", { name: "8", exact: true }).click();
+      await page.waitForTimeout(KEYPAD_STATE_UPDATE_DELAY_MS);
       await page.getByRole("button", { name: "8", exact: true }).click();
+      await page.waitForTimeout(KEYPAD_STATE_UPDATE_DELAY_MS);
       await page.getByRole("button", { name: "8", exact: true }).click();
+      await page.waitForTimeout(KEYPAD_STATE_UPDATE_DELAY_MS);
       await page.getByRole("button", { name: "8", exact: true }).click();
+      await page.waitForTimeout(KEYPAD_STATE_UPDATE_DELAY_MS);
 
       const unlockBtn = page.getByRole("button", { name: /Unlock Relocation Hub/i });
       await unlockBtn.click();
-      await page.waitForTimeout(150);
+      await page.waitForTimeout(KEYPAD_STATE_UPDATE_DELAY_MS);
     }
 
     const errorMsg = page.locator("p.text-rose-700");
@@ -115,14 +93,7 @@ test.describe("Authentication & Session Lifecycle (E2E)", () => {
   });
 
   test("should support partner context filtering in Header HUD after login", async ({ page }) => {
-    await page.goto("/login");
-
-    const patrykBtn = page.getByRole("button", { name: "Patryk" }).first();
-    await patrykBtn.click();
-    for (const d of "0070") {
-      await page.getByRole("button", { name: d, exact: true }).click();
-    }
-    await page.getByRole("button", { name: /Unlock Relocation Hub/i }).click();
+    await loginViaKeypad(page, "Patryk");
     await expect(page).toHaveURL("http://localhost:3000/");
 
     const partnerGroup = page.getByRole("group", { name: /Filter by partner/i });

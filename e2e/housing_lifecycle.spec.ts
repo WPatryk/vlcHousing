@@ -1,12 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { authenticateContext } from "./helpers/auth";
+import { loginViaKeypad } from "./helpers/auth";
 import { switchWorkspace, closeModal } from "./helpers/navigation";
 
 test.describe("Housing Lifecycle and Solvency Pipeline (E2E)", () => {
-  test.beforeEach(async ({ context, page }) => {
-    await authenticateContext(context, "Patryk");
-    await page.goto("/");
-    await page.waitForLoadState("domcontentloaded");
+  test.beforeEach(async ({ page }) => {
+    await loginViaKeypad(page, "Patryk");
     await switchWorkspace(page, "housing");
   });
 
@@ -17,8 +15,9 @@ test.describe("Housing Lifecycle and Solvency Pipeline (E2E)", () => {
     await expect(page.getByText("Multi-Channel Property Ingestion Engine")).toBeVisible();
 
     const testTitle = "E2E Piso Gran Via " + Date.now();
+    await page.getByRole("button", { name: /Screenshot OCR/i }).first().click();
+    await page.locator("textarea").first().fill("Piso en Ruzafa, 1350€/mes, 85m2, 2 hab, 1 baño");
     await page.locator("input[placeholder*='Luminoso']").fill(testTitle);
-    await page.locator("input[type='number']").first().fill("1350");
 
     const saveBtn = page.getByRole("button", { name: /Save to Candidate Properties|Zapisz/i });
     await saveBtn.click();
@@ -98,17 +97,18 @@ test.describe("Housing Lifecycle and Solvency Pipeline (E2E)", () => {
     await addPropBtn.click();
 
     const tempTitle = "Delete Target " + Date.now();
+    await page.getByRole("button", { name: /Screenshot OCR/i }).first().click();
+    await page.locator("textarea").first().fill("Piso en Ruzafa, 1100€/mes, 85m2, 2 hab, 1 baño");
     await page.locator("input[placeholder*='Luminoso']").fill(tempTitle);
-    await page.locator("input[type='number']").first().fill("1100");
     await page.getByRole("button", { name: /Save to Candidate Properties|Zapisz/i }).click();
 
-    await expect(page.getByText(tempTitle)).toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(tempTitle, { exact: true })).toBeVisible({ timeout: 10000 });
 
     page.on("dialog", (dialog) => dialog.accept());
 
     const deleteBtn = page.locator("tr, div.group").filter({ hasText: tempTitle }).locator("button[title*='Usuń'], button[title*='Delete'], button:has(svg.lucide-trash-2)").first();
     await deleteBtn.click();
 
-    await expect(page.getByText(tempTitle)).not.toBeVisible({ timeout: 10000 });
+    await expect(page.getByText(tempTitle, { exact: true })).not.toBeVisible({ timeout: 10000 });
   });
 });
