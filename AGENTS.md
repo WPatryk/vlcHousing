@@ -7,7 +7,8 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 - **TypeScript App (Next.js)**:
   - **Dev Server**: `pnpm dev` (serves on `http://localhost:3000`)
   - **Build App**: `pnpm build`
-  - **Run Tests (`vitest`)**: `pnpm test` (573+ tests passing across 53 test suites)
+  - **Run Tests (`vitest`)**: `pnpm test` (611+ tests passing across 56 test suites)
+  - **Run E2E Tests (`playwright`)**: `pnpm test:e2e` (26 tests passing across 6 user journeys)
   - **Full Validation**: `pnpm verify` (lint + test + build)
   - **Seed SQLite DB**: `pnpm db:seed`
 - **Legacy Python Services (Optional)**:

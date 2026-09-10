@@ -358,3 +358,11 @@ _Avoid_: Unchecked action handler, raw FormData parser
 **Typed Test Mock Factories (`tests/fixtures/factories.ts`)**:
 The centralized mock entity creation functions (`buildMockProperty`, `buildMockCargoBox`, `buildMockExpense`, `buildMockTask`, `buildMockProfile`, `buildMockHandoverItem`) providing schema-compliant default test objects with type-safe partial override capabilities to eliminate test suite drift.
 _Avoid_: Inline ad-hoc mock objects, hardcoded JSON fixtures
+
+**Playwright E2E Regression Suite (`playwright.config.ts`, `e2e/`)**:
+The automated end-to-end user journey test suite driving headless Chromium and mobile browser sessions against the local Next.js server to prevent regressions across authentication (`0070`/`7496`), property ingestion/CRUD, cargo payload calculations, Warsaw handover meter ledgers, runway expense settlement, and statutory A4 printable dossiers.
+_Avoid_: Unit test runner, mock-only integration test
+
+**Client Form Hardening Engine (`form_validators.ts`)**:
+Standardized client-side validation, inline field error rendering (`fieldErrors` in `text-rose-600 text-xs`), loading spinners (`isPending`), disabled buttons on submission, automatic clean form resets, and robust multi-channel modal dismissal (`Escape` key, backdrop click, and $\ge 44\text{px}$ touch targets).
+_Avoid_: Unchecked form, unhandled action rejection

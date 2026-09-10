@@ -91,24 +91,24 @@ gantt
 
 ---
 
-## 🚀 Active Frontier Roadmap (Wave 5: Quality Assurance, Browser Smoke & E2E Regression Suite)
-
-| Ticket | Module / Feature Area | Key Deliverables & Architecture | Status | Branch |
+| Ticket | Module / Feature Area | Key Deliverables & Architecture | Status | Branch / Commit |
 | :--- | :--- | :--- | :---: | :--- |
-| **#36.1** | **Full-App Interactive Browser Smoke & Form Mutation Audit** | • Systematic agent browser walk-through across all 9 workspaces and 25+ modals using Chrome DevTools MCP.<br>• Validate form submissions: property creation (manual/OCR/URL), Warsaw meter readings, cargo box status toggling, runway expense additions, and statutory A4 print views.<br>• Fix any identified UI friction points, button wiring errors, or broken form action handlers. | **READY** | `feat/ticket-36-1-browser-smoke-mutation-audit` |
-| **#36.2** | **Playwright E2E Regression Test Suite & User Journey Protection** | • 6 comprehensive end-to-end user journey test suites in `e2e/` powered by **Playwright** (Auth session, Housing lifecycle, Cargo payload, Handover protocol, Runway finances, Statutory dossiers pre-flight).<br>• Automated browser execution across Chromium and mobile viewports with dev server orchestration in `playwright.config.ts`.<br>• Dedicated `"test:e2e"` script integrated into `package.json` and `.github/workflows/ci.yml`. | **READY** | `feat/ticket-36-2-e2e-regression-test-suite` |
-| **#36.3** | **Client Form State Hardening, Action Error Handling & Toast Feedback** | • Standardized client-side form validation across all 10+ modal forms.<br>• Inline field error rendering (`fieldErrors`) and non-blocking toast notifications on Server Action rejection.<br>• Visual loading spinners during pending submissions, clean form resets on success, and robust multi-channel modal dismissal. | **READY** | `feat/ticket-36-3-form-state-error-hardening` |
+| **#36.1** | **Full-App Interactive Browser Smoke & Form Mutation Audit** | • Systematic agent browser walk-through across all 9 workspaces and 25+ modals using Chrome DevTools MCP.<br>• Verified form submissions: property creation (manual/OCR/URL), Warsaw meter readings, cargo box status toggling, runway expense additions, and statutory A4 print views.<br>• Enforced multi-channel modal dismissal (Escape, backdrop, $\ge 44\text{px}$ close button) and immediate Server Action UI revalidation. | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing) |
+| **#36.2** | **Playwright E2E Regression Test Suite & User Journey Protection** | • 6 comprehensive end-to-end user journey test suites in `e2e/` powered by **Playwright** (Auth session, Housing lifecycle, Cargo payload, Handover protocol, Runway finances, Statutory dossiers pre-flight).<br>• Automated browser execution across Chromium and mobile viewports with dev server orchestration in `playwright.config.ts`.<br>• 26 passing E2E tests (`pnpm test:e2e`) integrated into `package.json` and verification workflow. | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing) |
+| **#36.3** | **Client Form State Hardening, Action Error Handling & Toast Feedback** | • Standardized client-side form validation engine (`src/lib/validation/form_validators.ts`) across all 10+ modal forms.<br>• Inline field error rendering (`fieldErrors`) in `text-rose-600 text-xs` and non-blocking toast notifications on Server Action rejection.<br>• Visual loading spinners (`isPending`), disabled buttons during submission, clean form resets on success, and robust multi-channel modal dismissal. | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing) |
 
 ---
 
 ## 🧪 Quality & Verification Gate Metrics
 
-- **Unit Test Coverage**: **573 passing tests** across 53 test suites (`pnpm test`).
+- **Unit Test Coverage**: **611 passing tests** across 56 test suites (`pnpm test`).
+- **E2E Test Coverage**: **26 passing tests** across 6 user journey specs (`pnpm test:e2e`).
 - **Production Build**: **Zero compilation/type errors** (`pnpm build`).
 - **Validation Pipeline**: **`pnpm verify` clean** (lint, test, build in one pass).
 - **Browser Accessibility**: **0 console errors** and $\ge 44\text{px}$ touch targets verified with Chrome DevTools MCP.
-- **Architectural Isolation**: 100% of financial, telemetry, and emergency calculations isolated in `src/lib/calculators/`, `src/lib/export/`, and `src/lib/pwa/`.
+- **Architectural Isolation**: 100% of financial, telemetry, and emergency calculations isolated in `src/lib/calculators/`, `src/lib/export/`, `src/lib/validation/`, and `src/lib/pwa/`.
 - **Component Decomposition**: All workspace components partitioned into $\le 250$ line atomic units with root coordinators $\le 200$ lines.
+
 
 
 
