@@ -25,7 +25,7 @@ Playwright will drive real browser sessions against the Next.js local server to 
 ### 2. Core Playwright User Journey Specs (`e2e/`)
 - **`e2e/auth_session.spec.ts`**:
   - Partner profile selection (`Patryk` / `Marlena`).
-  - Keypad PIN entry (`0070` / `5678`), rate limiting lockout checks on invalid attempts, 90-day session cookie verification, and context switching.
+  - Keypad PIN entry (`0070` / `7496`), rate limiting lockout checks on invalid attempts, 90-day session cookie verification, and context switching.
 - **`e2e/housing_lifecycle.spec.ts`**:
   - Add property manually (title, neighborhood, rent, deposit, partner attribution).
   - Test listing import modal (URL scraper and clipboard image paste).

@@ -58,7 +58,7 @@ describe("Auth Utilities (HMAC Cookie & Constant Time)", () => {
     expect(PARTNERS.Patryk.name).toBe("Patryk");
     expect(PARTNERS.Patryk.pin).toBe("0070");
     expect(PARTNERS.Marlena.name).toBe("Marlena");
-    expect(PARTNERS.Marlena.pin).toBe("5678");
+    expect(PARTNERS.Marlena.pin).toBe("7496");
   });
 
   it("signs and verifies valid Patryk cookie", async () => {
@@ -148,15 +148,15 @@ describe("Auth Utilities (HMAC Cookie & Constant Time)", () => {
       expect(await verifyPartnerPin("0071", "Patryk")).toBe(false);
     });
 
-    it("validates Marlena default PIN (5678)", async () => {
-      expect(await verifyPartnerPin("5678", "Marlena")).toBe(true);
-      expect(await verifyPartnerPin(" 5678", "Marlena")).toBe(true);
+    it("validates Marlena default PIN (7496)", async () => {
+      expect(await verifyPartnerPin("7496", "Marlena")).toBe(true);
+      expect(await verifyPartnerPin(" 7496", "Marlena")).toBe(true);
       expect(await verifyPartnerPin("0000", "Marlena")).toBe(false);
     });
 
     it("supports inverted argument order (partner, pin)", async () => {
       expect(await verifyPartnerPin("Patryk", "0070")).toBe(true);
-      expect(await verifyPartnerPin("Marlena", "5678")).toBe(true);
+      expect(await verifyPartnerPin("Marlena", "7496")).toBe(true);
       expect(await verifyPartnerPin("Patryk", "9999")).toBe(false);
     });
 
@@ -176,7 +176,7 @@ describe("Auth Utilities (HMAC Cookie & Constant Time)", () => {
       expect(await verifyPartnerPin("0070", "Patryk")).toBe(false);
 
       expect(await verifyPartnerPin("3344", "Marlena")).toBe(true);
-      expect(await verifyPartnerPin("5678", "Marlena")).toBe(false);
+      expect(await verifyPartnerPin("7496", "Marlena")).toBe(false);
     });
   });
 });

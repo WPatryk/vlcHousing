@@ -1,4 +1,4 @@
-﻿# 🇪🇸 Warsaw ➔ Valencia Relocation & Housing Command Center
+# 🇪🇸 Warsaw ➔ Valencia Relocation & Housing Command Center
 
 A comprehensive, private digital command center for managing the end-to-end relocation from Warsaw to Valencia, Spain. Designed for **Patryk & Marlena** to orchestrate apartment hunting, moving logistics, pet transit, road-trip routes, Spanish bureaucracy, financial runways, and official tenant solvency dossiers.
 
@@ -61,7 +61,7 @@ A comprehensive, private digital command center for managing the end-to-end relo
 
 8. **👥 Dual-Partner Collaboration & Session Security**
    - Granular ownership tags on every task, cargo box, document, and viewing: `👤 Patryk`, `👩 Marlena`, `👥 Both`.
-   - **HMAC SHA-256 Signed Session Authentication**: Secure PIN entry (`0070` for Patryk, `5678` for Marlena) with 90-day persistence.
+   - **HMAC SHA-256 Signed Session Authentication**: Secure PIN entry (`0070` for Patryk, `7496` for Marlena) with 90-day persistence.
    - **Universal Polish ⇄ English Localization**: Full bilingual toggle across all UI workspaces.
 
 9. **💶 Relocation Runway & Monthly Living Budget**
@@ -142,7 +142,7 @@ pnpm build
 ### 3. Login & Credentials
 - Open: **`http://localhost:3000`** (redirects to `/login`)
 - **Patryk**: Select Patryk ➔ PIN `0070`
-- **Marlena**: Select Marlena ➔ PIN `5678`
+- **Marlena**: Select Marlena ➔ PIN `7496`
 
 ---
 

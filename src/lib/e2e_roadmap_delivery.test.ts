@@ -90,8 +90,8 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
         expect(isValid).toBe(true);
       });
 
-      it("T1.F1.2: validates Marlena canonical PIN 5678 successfully", async () => {
-        const isValid = await verifyPartnerPin("5678", "Marlena");
+      it("T1.F1.2: validates Marlena canonical PIN 7496 successfully", async () => {
+        const isValid = await verifyPartnerPin("7496", "Marlena");
         expect(isValid).toBe(true);
       });
 
@@ -102,7 +102,7 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       });
 
       it("T1.F1.4: rejects wrong PIN codes for Marlena", async () => {
-        expect(await verifyPartnerPin("5679", "Marlena")).toBe(false);
+        expect(await verifyPartnerPin("7497", "Marlena")).toBe(false);
         expect(await verifyPartnerPin("0070", "Marlena")).toBe(false);
         expect(await verifyPartnerPin("0000", "Marlena")).toBe(false);
       });
@@ -548,7 +548,7 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
 
       it("T2.BC1.4: handles leading and trailing whitespaces in verifyPartnerPin", async () => {
         expect(await verifyPartnerPin("  0070  ", "Patryk")).toBe(true);
-        expect(await verifyPartnerPin("  5678  ", "Marlena")).toBe(true);
+        expect(await verifyPartnerPin("  7496  ", "Marlena")).toBe(true);
       });
 
       it("T2.BC1.5: detects single-bit Hamming distance differences on identical lengths", async () => {

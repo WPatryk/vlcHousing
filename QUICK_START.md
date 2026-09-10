@@ -1,4 +1,4 @@
-﻿# ⚡ Quick Start Guide
+# ⚡ Quick Start Guide
 
 Get up and running with the **Warsaw ➔ Valencia Relocation & Housing Command Center** in 2 minutes.
 
@@ -32,7 +32,7 @@ When you open `http://localhost:3000`, the app will direct you to the **Mediterr
 | Partner | Role Focus | Default 4-Digit PIN |
 | :--- | :--- | :---: |
 | **Patryk** | Financials, B2B & Cargo Logistics | **`0070`** |
-| **Marlena** | Pet Transit, Warsaw Handover & Relocation | **`5678`** |
+| **Marlena** | Pet Transit, Warsaw Handover & Relocation | **`7496`** |
 
 > Sessions are cryptographically signed with HMAC SHA-256 and persist for 90 days. You can switch profiles at any time via the top navigation bar.
 

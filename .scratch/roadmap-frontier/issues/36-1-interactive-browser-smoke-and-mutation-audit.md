@@ -17,7 +17,7 @@ Specifically, verify that creating new listings on the Valencia housing tracker 
 
 ### 1. Workspace-by-Workspace Smoke Checklist
 1. **Login & Partner Session Gate (`/login`)**:
-   - Verify PIN pad entry for Patryk (`0070`) and Marlena (`5678`).
+   - Verify PIN pad entry for Patryk (`0070`) and Marlena (`7496`).
    - Verify invalid PIN attempts show error message and rate limit countdown.
    - Verify successful unlock sets 90-day cookie and redirects to `/`.
 2. **Housing Workspace**:

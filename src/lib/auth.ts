@@ -21,7 +21,7 @@ export const PARTNERS: Record<Partner, PartnerConfig> = {
     const envPin = process.env.APP_PIN_MARLENA;
     return {
       name: "Marlena",
-      pin: envPin && envPin !== "undefined" ? envPin : "5678",
+      pin: envPin && envPin !== "undefined" ? envPin : "7496",
     };
   },
 };
