@@ -20,6 +20,7 @@ import {
   ArrowRight,
   ShieldCheck,
   Scale,
+  Loader2,
 } from "lucide-react";
 import {
   ingestListingPayload,
@@ -31,6 +32,8 @@ import {
 import { generateBookmarkletSnippet } from "@/lib/parsers/listing_url_parser";
 import { VALENCIA_NEIGHBORHOODS } from "@/lib/maps/route_map_data";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { validateHousingForm } from "@/lib/validation/form_validators";
+import { showToast } from "@/lib/ui/toast_store";
 
 interface PropertyIngestionModalProps {
   isOpen: boolean;
@@ -70,6 +73,7 @@ export function PropertyIngestionModal({
     message?: string;
   } | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -88,7 +92,16 @@ export function PropertyIngestionModal({
   // 1. URL Fetch & Parse Handler
   const handleFetchUrl = async (urlToFetch?: string) => {
     const targetUrl = (urlToFetch || urlInput).trim();
-    if (!targetUrl) return;
+    if (!targetUrl) {
+      setErrors({ url: "Please enter a portal listing URL to scrape." });
+      return;
+    }
+    if (!targetUrl.startsWith("http://") && !targetUrl.startsWith("https://")) {
+      setErrors({ url: "URL must begin with https:// or http://" });
+      showToast({ type: "error", message: "Invalid URL format." });
+      return;
+    }
+    setErrors({});
 
     setIsLoadingFetch(true);
     setStatusMessage(null);
@@ -189,7 +202,25 @@ export function PropertyIngestionModal({
   // 6. Form Submission / Save Property
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!ingestedData) return;
+    if (!ingestedData) {
+      showToast({ type: "error", message: "Please scrape or enter property details first." });
+      return;
+    }
+    const validation = validateHousingForm({
+      title: ingestedData.title,
+      price: ingestedData.price,
+      neighborhood: ingestedData.neighborhood,
+      usefulSqm: ingestedData.usefulSqm,
+      bedrooms: ingestedData.bedrooms,
+      bathrooms: ingestedData.bathrooms,
+      assignedTo: ingestedData.assignedTo,
+    });
+    if (!validation.isValid) {
+      setErrors(validation.errors);
+      showToast({ type: "error", message: "Please complete all required listing fields." });
+      return;
+    }
+    setErrors({});
 
     startTransition(async () => {
       await onSaveProperty({
@@ -227,6 +258,11 @@ export function PropertyIngestionModal({
         privateNotes: ingestedData.privateNotes || null,
         description: ingestedData.description || null,
       });
+      showToast({ type: "success", message: `Listing "${ingestedData.title || "Valencia Rental"}" saved to candidates!` });
+      setIngestedData(null);
+      setPastedText("");
+      setBridgeHtml("");
+      setUrlInput("");
       onClose();
     });
   };
@@ -328,7 +364,7 @@ export function PropertyIngestionModal({
                 onChange={(e) => setUrlInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleFetchUrl()}
                 placeholder="https://www.fotocasa.es/es/alquiler/vivienda/valencia-capital/ruzafa/18273645/d"
-                className="flex-1 bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs text-stone-900 font-mono focus:outline-none focus:border-terracotta-500 shadow-inner"
+                className="flex-1 bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs text-stone-900 font-mono focus:outline-none focus:border-terracotta-500 shadow-inner min-h-[44px]"
               />
               <button
                 type="button"
@@ -560,8 +596,9 @@ export function PropertyIngestionModal({
               value={ingestedData?.title || ""}
               onChange={(e) => setIngestedData((prev) => ({ ...prev, title: e.target.value }))}
               placeholder="e.g. Luminoso 2BR Apartment with Terrace in Ruzafa"
-              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-semibold"
+              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-semibold min-h-[40px]"
             />
+            {errors.title && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.title}</p>}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -574,8 +611,9 @@ export function PropertyIngestionModal({
                 onChange={(e) =>
                   setIngestedData((prev) => ({ ...prev, price: Number(e.target.value) || 0 }))
                 }
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono font-bold"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono font-bold min-h-[40px]"
               />
+              {errors.price && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.price}</p>}
             </div>
 
             <div>
@@ -652,8 +690,9 @@ export function PropertyIngestionModal({
                 onChange={(e) =>
                   setIngestedData((prev) => ({ ...prev, usefulSqm: Number(e.target.value) || 0 }))
                 }
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono min-h-[40px]"
               />
+              {errors.usefulSqm && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.usefulSqm}</p>}
             </div>
             <div>
               <label className="block text-stone-700 font-semibold mb-1">Floor Number</label>
@@ -751,6 +790,7 @@ export function PropertyIngestionModal({
               disabled={isPending}
               className="min-h-[44px] px-6 py-2.5 rounded-full bg-terracotta-600 hover:bg-terracotta-700 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer transition-all"
             >
+              {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
               {isPending ? "Saving Listing..." : "💾 Save to Candidate Properties"}
             </button>
           </div>

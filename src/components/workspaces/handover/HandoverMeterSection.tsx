@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { UtilityMeterItem } from "@/lib/calculators/warsaw_inventory";
+import { validateMeterReading } from "@/lib/validation/form_validators";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
   Zap,
@@ -13,6 +14,7 @@ import {
   TrendingUp,
   Image as ImageIcon,
   HelpCircle,
+  AlertTriangle,
 } from "lucide-react";
 
 export interface HandoverMeterSectionProps {
@@ -120,6 +122,7 @@ export function HandoverMeterSection({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {meters.map((meter) => {
           const diffResult = computeMeterDiff(meter.initialReading, meter.finalReading);
+          const meterValidation = validateMeterReading(meter.initialReading, meter.finalReading);
           const hasPhoto = photoUploaded[meter.id];
 
           return (
@@ -176,6 +179,7 @@ export function HandoverMeterSection({
                     placeholder="0.00"
                     className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs text-stone-900 font-mono font-bold focus:outline-none focus:border-amber-500 shadow-2xs"
                   />
+                  {meterValidation.errors.initialReading && <p className="text-rose-600 text-[10px] mt-0.5 font-medium">{meterValidation.errors.initialReading}</p>}
                 </div>
 
                 <div>
@@ -191,8 +195,15 @@ export function HandoverMeterSection({
                     placeholder={language === "pl" ? "np. bieżący" : "e.g. current"}
                     className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs text-stone-900 font-mono focus:outline-none focus:border-amber-500 shadow-2xs"
                   />
+                  {meterValidation.errors.finalReading && <p className="text-rose-600 text-[10px] mt-0.5 font-medium">{meterValidation.errors.finalReading}</p>}
                 </div>
               </div>
+              {meterValidation.warning && (
+                <div className="flex items-center gap-1 text-[10px] font-medium text-amber-800 bg-amber-100/90 px-2 py-0.5 rounded-md border border-amber-300">
+                  <AlertTriangle className="w-3 h-3 text-amber-700 shrink-0" />
+                  <span>{meterValidation.warning}</span>
+                </div>
+              )}
 
               {/* Diff Calculation & Serial / Tariff Details */}
               <div className="flex items-center justify-between pt-1 text-[11px] border-t border-stone-200/60">

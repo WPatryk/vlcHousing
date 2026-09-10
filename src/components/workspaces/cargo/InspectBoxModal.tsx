@@ -15,10 +15,9 @@ export function InspectBoxModal({ box, onClose }: InspectBoxModalProps) {
   const { t, language } = useLanguage();
 
   React.useEffect(() => {
+    if (!box) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && box) {
-        onClose();
-      }
+      if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);

@@ -3,7 +3,9 @@
 import React from "react";
 import { CargoBox } from "@/db/schema";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { Box, Pencil, X } from "lucide-react";
+import { Box, Pencil, X, Loader2 } from "lucide-react";
+import { validateCargoBoxForm } from "@/lib/validation/form_validators";
+import { showToast } from "@/lib/ui/toast_store";
 
 export interface CargoFormData {
   boxNumber: string;
@@ -37,6 +39,19 @@ export function CargoBoxFormModal({
   isPending = false,
 }: CargoBoxFormModalProps) {
   const { t, language } = useLanguage();
+  const [errors, setErrors] = React.useState<Record<string, string>>({});
+
+  React.useEffect(() => {
+    if (!isOpen) {
+      setErrors({});
+      return;
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
 
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -56,19 +71,36 @@ export function CargoBoxFormModal({
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const boxInput: CargoFormData = {
-      boxNumber: (fd.get("boxNumber") as string) || "",
+      boxNumber: ((fd.get("boxNumber") as string) || "").trim(),
       channel: (fd.get("channel") as string) || "Car Trunk",
-      title: (fd.get("title") as string) || "",
-      carrierName: (fd.get("carrierName") as string) || "DPD",
-      trackingCode: (fd.get("trackingCode") as string) || undefined,
-      trackingUrl: (fd.get("trackingUrl") as string) || undefined,
+      title: ((fd.get("title") as string) || "").trim(),
+      carrierName: ((fd.get("carrierName") as string) || "DPD").trim(),
+      trackingCode: (fd.get("trackingCode") as string)?.trim() || undefined,
+      trackingUrl: (fd.get("trackingUrl") as string)?.trim() || undefined,
       weightKg: Number(fd.get("weightKg") || 0),
-      destinationRoom: (fd.get("destinationRoom") as string) || undefined,
+      destinationRoom: (fd.get("destinationRoom") as string)?.trim() || undefined,
       assignedTo: (fd.get("assignedTo") as string) || "Both",
       priority: (fd.get("priority") as string) || "medium",
-      notes: (fd.get("notes") as string) || undefined,
+      notes: (fd.get("notes") as string)?.trim() || undefined,
     };
+    const validation = validateCargoBoxForm(boxInput);
+    if (!validation.isValid) {
+      setErrors(validation.errors);
+      showToast({
+        type: "error",
+        message: language === "pl" ? "Uzupełnij wymagane pola kartonu." : "Please correct box form errors.",
+      });
+      return;
+    }
+    setErrors({});
     onSubmit(boxInput, isEdit, editingBox?.id);
+    showToast({
+      type: "success",
+      message: isEdit
+        ? (language === "pl" ? `Zaktualizowano ${boxInput.title}` : `Updated ${boxInput.title}`)
+        : (language === "pl" ? `Dodano ${boxInput.boxNumber} do ładunku` : `Added ${boxInput.boxNumber} to cargo`),
+    });
+    onClose();
   };
 
   return (
@@ -113,6 +145,7 @@ export function CargoBoxFormModal({
                 placeholder="e.g. Box #10"
                 className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
               />
+              {errors.boxNumber && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.boxNumber}</p>}
             </div>
             <div>
               <label className="block text-stone-700 font-semibold mb-1">
@@ -142,6 +175,7 @@ export function CargoBoxFormModal({
               placeholder={language === "pl" ? "np. Zimowe kurtki i buty trekkingowe" : "e.g. Winter Coats & Snow Boots"}
               className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
             />
+            {errors.title && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.title}</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -178,6 +212,7 @@ export function CargoBoxFormModal({
                 defaultValue={editingBox?.weightKg ?? 15}
                 className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono min-h-[40px]"
               />
+              {errors.weightKg && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.weightKg}</p>}
             </div>
             <div>
               <label className="block text-stone-700 font-semibold mb-1">{t.common.assigned}</label>
@@ -239,9 +274,10 @@ export function CargoBoxFormModal({
             <button
               type="submit"
               disabled={isPending}
-              className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm min-h-[40px]"
+              className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 disabled:opacity-50 text-white font-semibold text-xs cursor-pointer shadow-sm min-h-[40px] flex items-center gap-1.5"
             >
-              {t.common.save}
+              {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {isPending ? (language === "pl" ? "Zapisywanie..." : "Saving...") : t.common.save}
             </button>
           </div>
         </form>

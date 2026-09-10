@@ -14,7 +14,9 @@ import {
   X,
   AlertTriangle,
   Info,
+  Loader2,
 } from "lucide-react";
+import { showToast } from "@/lib/ui/toast_store";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
   RelocationProfileData,
@@ -68,6 +70,7 @@ export function SetupWizardModal({
     const validation = validateRelocationProfileInput(formData);
     if (!validation.isValid) {
       setErrors(validation.errors);
+      showToast({ type: "error", message: "Please fix the highlighted fields before proceeding." });
       return;
     }
     setErrors({});
@@ -94,9 +97,11 @@ export function SetupWizardModal({
       if (onProfileSaved) {
         onProfileSaved({ ...formData, hasCompletedOnboarding: true });
       }
+      showToast({ type: "success", message: "Relocation profile configured successfully!" });
       onClose();
     } catch (err) {
       console.error("Failed to save relocation profile:", err);
+      showToast({ type: "error", message: "Failed to complete setup." });
     } finally {
       setIsSaving(false);
     }
@@ -188,7 +193,7 @@ export function SetupWizardModal({
                     onChange={(e) => setFormData({ ...formData, moveDate: e.target.value })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.moveDate && <p className="text-xs text-red-600 mt-1">{errors.moveDate}</p>}
+                  {errors.moveDate && <p className="text-xs text-rose-600 font-medium mt-1">{errors.moveDate}</p>}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -367,7 +372,7 @@ export function SetupWizardModal({
                 >
                   <span className="font-medium flex items-center gap-1.5">
                     {metrics.isPayloadOverloaded ? (
-                      <AlertTriangle className="w-4 h-4 text-red-600" />
+                      <AlertTriangle className="w-4 h-4 text-rose-600 font-medium" />
                     ) : (
                       <Check className="w-4 h-4 text-emerald-600" />
                     )}
