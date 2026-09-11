@@ -25,6 +25,8 @@ export default async function startE2eServer() {
     env: {
       ...process.env,
       E2E_DATABASE_PATH: path.join(process.cwd(), ".e2e/properties.db"),
+      APP_PIN_MARLENA: "7496",
+      APP_PIN_PATRYK: "0070",
       SESSION_SECRET: "vlc_housing_default_session_secret_2026",
       TURSO_AUTH_TOKEN: "",
       TURSO_DATABASE_URL: "",

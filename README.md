@@ -150,8 +150,8 @@ pnpm build
 
 ### 3. Login & Credentials
 - Open: **`http://localhost:3000`** (redirects to `/login`)
-- **Patryk**: Select Patryk ➔ PIN `0070`
-- **Marlena**: Select Marlena ➔ PIN `7496`
+- Configure `SESSION_SECRET`, `APP_PIN_PATRYK`, and `APP_PIN_MARLENA` in `.env.local` before starting the app.
+- The sample PINs (`0070` and `7496`) are available only to the isolated automated test environment.
 
 ---
 

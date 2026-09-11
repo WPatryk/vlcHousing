@@ -1,6 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ingestListingPayload, detectAntiBotChallenge } from "@/lib/parsers/property_ingestion";
 
+const SUPPORTED_PORTAL_DOMAINS = [
+  "idealista.com",
+  "fotocasa.es",
+  "habitaclia.com",
+  "pisos.com",
+  "spotahome.com",
+];
+
+function isSupportedListingUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === "https:" &&
+      !url.username &&
+      !url.password &&
+      !url.port &&
+      SUPPORTED_PORTAL_DOMAINS.some(
+        (domain) => url.hostname === domain || url.hostname.endsWith(`.${domain}`)
+      )
+    );
+  } catch {
+    return false;
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -21,11 +46,20 @@ export async function POST(req: NextRequest) {
     // 2. If URL provided, attempt direct fetch with standard browser headers
     if (url && typeof url === "string") {
       const targetUrl = url.trim();
+      if (!isSupportedListingUrl(targetUrl)) {
+        return NextResponse.json(
+          { success: false, error: "Use an HTTPS URL from a supported property portal" },
+          { status: 400 }
+        );
+      }
+
+      let timeout: ReturnType<typeof setTimeout> | undefined;
       try {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 8000);
+        timeout = setTimeout(() => controller.abort(), 8000);
 
         const res = await fetch(targetUrl, {
+          redirect: "error",
           signal: controller.signal,
           headers: {
             "User-Agent":
@@ -37,8 +71,6 @@ export async function POST(req: NextRequest) {
             Pragma: "no-cache",
           },
         });
-        clearTimeout(timeout);
-
         const html = await res.text();
         const antiBot = detectAntiBotChallenge(html, res.status);
 
@@ -83,6 +115,8 @@ export async function POST(req: NextRequest) {
             message: `Could not fetch directly (${err.message || "Timeout"}). Try pasting listing text or use the Live Browser Bridge.`,
           },
         });
+      } finally {
+        if (timeout) clearTimeout(timeout);
       }
     }
 

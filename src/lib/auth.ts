@@ -2,26 +2,38 @@ export type Partner = "Patryk" | "Marlena";
 
 export const AUTH_COOKIE_NAME = "vlc_partner_session";
 
-const DEV_FALLBACK_SECRET = "vlc_housing_default_session_secret_2026";
+const TEST_FALLBACK_SECRET = "vlc_housing_default_session_secret_2026";
+const TEST_FALLBACK_PINS: Record<Partner, string> = {
+  Patryk: "0070",
+  Marlena: "7496",
+};
 
 export interface PartnerConfig {
   name: string;
   pin: string;
 }
 
+function getConfiguredValue(name: string): string | undefined {
+  const value = process.env[name];
+  return value && value !== "undefined" ? value : undefined;
+}
+
+function getPartnerPin(partner: Partner): string | undefined {
+  const configuredPin = getConfiguredValue(`APP_PIN_${partner.toUpperCase()}`);
+  return configuredPin ?? (process.env.NODE_ENV === "test" ? TEST_FALLBACK_PINS[partner] : undefined);
+}
+
 export const PARTNERS: Record<Partner, PartnerConfig> = {
   get Patryk() {
-    const envPin = process.env.APP_PIN_PATRYK;
     return {
       name: "Patryk",
-      pin: envPin && envPin !== "undefined" ? envPin : "0070",
+      pin: getPartnerPin("Patryk") ?? "",
     };
   },
   get Marlena() {
-    const envPin = process.env.APP_PIN_MARLENA;
     return {
       name: "Marlena",
-      pin: envPin && envPin !== "undefined" ? envPin : "7496",
+      pin: getPartnerPin("Marlena") ?? "",
     };
   },
 };
@@ -81,11 +93,14 @@ export async function verifyPartnerPin(arg1: string, arg2: string): Promise<bool
 }
 
 async function getHmacKey(): Promise<CryptoKey> {
-  const secret = process.env.SESSION_SECRET || DEV_FALLBACK_SECRET;
+  const secret = getConfiguredValue("SESSION_SECRET");
+  if (!secret && process.env.NODE_ENV !== "test") {
+    throw new Error("SESSION_SECRET must be configured outside tests.");
+  }
   const enc = new TextEncoder();
   return globalThis.crypto.subtle.importKey(
     "raw",
-    enc.encode(secret),
+    enc.encode(secret ?? TEST_FALLBACK_SECRET),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign", "verify"]
@@ -119,7 +134,12 @@ export async function verifyCookie(cookieValue?: string | null): Promise<Partner
   const partner = cookieValue.slice(0, dotIndex);
   if (partner !== "Patryk" && partner !== "Marlena") return null;
 
-  const expectedCookie = await signCookie(partner as Partner);
+  let expectedCookie: string;
+  try {
+    expectedCookie = await signCookie(partner as Partner);
+  } catch {
+    return null;
+  }
   const isValid = await timingSafeStringEqual(expectedCookie, cookieValue);
   if (!isValid) return null;
 

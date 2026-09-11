@@ -25,7 +25,7 @@ An assigned owner of tasks, cargo boxes, document submissions, or property candi
 _Avoid_: User, assignee, collaborator
 
 **Partner Session Gate**:
-Secure HMAC SHA-256 signed session cookie (`vlc_partner_session`) authenticating Patryk (PIN `0070`) and Marlena (PIN `7496`) for 90 days with automatic context switching.
+Secure HMAC SHA-256 signed session cookie (`vlc_partner_session`) authenticating partners with configured PINs for 90 days with automatic context switching. Non-test environments require `SESSION_SECRET`, `APP_PIN_PATRYK`, and `APP_PIN_MARLENA`.
 _Avoid_: Simple password, token login
 
 ### Universal Search & Command Palette

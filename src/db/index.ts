@@ -19,17 +19,26 @@ export const client = createClient({
 
 export const db = drizzle(client, { schema });
 
-async function checkTableSchema(table: string, requiredCols: string[]) {
-  try {
-    const tableInfo = await client.execute(`PRAGMA table_info(${table})`);
-    const colNames = tableInfo.rows.map((r) => String(r.name));
-    if (colNames.length === 0) return;
-    if (requiredCols.some((col) => !colNames.includes(col))) {
-      console.log(`Upgrading ${table} table schema...`);
-      await client.execute(`DROP TABLE IF EXISTS ${table}`);
+const localSchemaAdditions = [
+  ["milestones", [{ name: "phase", definition: "phase TEXT NOT NULL DEFAULT 'Phase 1: Warsaw Exit'" }]],
+  [
+    "properties",
+    [
+      { name: "listing_type", definition: "listing_type TEXT DEFAULT 'rent'" },
+      { name: "assigned_to", definition: "assigned_to TEXT DEFAULT 'Both'" },
+    ],
+  ],
+  ["neighborhoods", [{ name: "avg_rent_per_sqm", definition: "avg_rent_per_sqm REAL" }]],
+] as const;
+
+async function addMissingLocalColumns(table: string, columns: readonly { name: string; definition: string }[]) {
+  const tableInfo = await client.execute(`PRAGMA table_info(${table})`);
+  const existingColumns = new Set(tableInfo.rows.map((row) => String(row.name)));
+
+  for (const column of columns) {
+    if (!existingColumns.has(column.name)) {
+      await client.execute(`ALTER TABLE ${table} ADD COLUMN ${column.definition}`);
     }
-  } catch {
-    // Ignore error
   }
 }
 
@@ -37,15 +46,14 @@ async function checkTableSchema(table: string, requiredCols: string[]) {
  * Ensures required tables and indices are created in the SQLite database.
  */
 export async function initializeDatabase() {
-  // Only run column upgrade checks in local development
-  if (!process.env.TURSO_DATABASE_URL && process.env.NODE_ENV !== "production") {
-    await checkTableSchema("milestones", ["phase"]);
-    await checkTableSchema("properties", ["listing_type", "assigned_to"]);
-    await checkTableSchema("neighborhoods", ["avg_rent_per_sqm"]);
-  }
-
   // Idempotent CREATE TABLE IF NOT EXISTS across all environments (Cloud & Local)
   await createAllTables(client);
+
+  if (!process.env.TURSO_DATABASE_URL) {
+    for (const [table, columns] of localSchemaAdditions) {
+      await addMissingLocalColumns(table, columns);
+    }
+  }
 }
 
 /**

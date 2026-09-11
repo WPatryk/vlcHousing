@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import {
   signCookie,
   verifyCookie,
@@ -46,6 +46,8 @@ describe("Auth Utilities (HMAC Cookie & Constant Time)", () => {
     } else {
       delete process.env.APP_PIN_MARLENA;
     }
+
+    vi.unstubAllEnvs();
 
     authRateLimiter.clearAll();
   });
@@ -177,6 +179,36 @@ describe("Auth Utilities (HMAC Cookie & Constant Time)", () => {
 
       expect(await verifyPartnerPin("3344", "Marlena")).toBe(true);
       expect(await verifyPartnerPin("7496", "Marlena")).toBe(false);
+    });
+
+    it("fails closed outside tests when a partner PIN is not configured", async () => {
+      vi.stubEnv("NODE_ENV", "production");
+      delete process.env.APP_PIN_PATRYK;
+
+      expect(await verifyPartnerPin("0070", "Patryk")).toBe(false);
+    });
+
+    it("keeps deterministic fallback PINs available only in tests", async () => {
+      vi.stubEnv("NODE_ENV", "test");
+      delete process.env.APP_PIN_PATRYK;
+
+      expect(await verifyPartnerPin("0070", "Patryk")).toBe(true);
+    });
+  });
+
+  describe("Session secret configuration", () => {
+    it("does not sign cookies without a configured secret outside tests", async () => {
+      vi.stubEnv("NODE_ENV", "production");
+      delete process.env.SESSION_SECRET;
+
+      await expect(signCookie("Patryk")).rejects.toThrow("SESSION_SECRET");
+    });
+
+    it("rejects cookies without a configured secret outside tests", async () => {
+      vi.stubEnv("NODE_ENV", "production");
+      delete process.env.SESSION_SECRET;
+
+      await expect(verifyCookie("Patryk.invalid-signature")).resolves.toBeNull();
     });
   });
 });

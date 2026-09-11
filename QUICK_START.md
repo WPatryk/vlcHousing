@@ -29,10 +29,7 @@ The command center will be live at: **[http://localhost:3000](http://localhost:3
 
 When you open `http://localhost:3000`, the app will direct you to the **Mediterranean Login Gate**:
 
-| Partner | Role Focus | Default 4-Digit PIN |
-| :--- | :--- | :---: |
-| **Patryk** | Financials, B2B & Cargo Logistics | **`0070`** |
-| **Marlena** | Pet Transit, Warsaw Handover & Relocation | **`7496`** |
+Set `SESSION_SECRET`, `APP_PIN_PATRYK`, and `APP_PIN_MARLENA` in `.env.local` before starting the app. The sample PINs (`0070` and `7496`) are reserved for the isolated automated test environment.
 
 > Sessions are cryptographically signed with HMAC SHA-256 and persist for 90 days. You can switch profiles at any time via the top navigation bar.
 
