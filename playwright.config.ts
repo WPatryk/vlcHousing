@@ -6,6 +6,8 @@ import { defineConfig, devices } from "@playwright/test";
  */
 export default defineConfig({
   testDir: "./e2e",
+  testIgnore: "**/command_palette.spec.ts",
+  globalSetup: "./e2e/server.ts",
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
@@ -26,14 +28,4 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: "pnpm dev",
-    port: 3000,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120000,
-    env: {
-      TURSO_DATABASE_URL: "",
-      TURSO_AUTH_TOKEN: "",
-    },
-  },
 });

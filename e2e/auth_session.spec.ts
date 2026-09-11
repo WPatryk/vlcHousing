@@ -1,9 +1,22 @@
 import { test, expect } from "@playwright/test";
 import { AUTH_COOKIE_NAME, loginViaKeypad } from "./helpers/auth";
 
-const KEYPAD_STATE_UPDATE_DELAY_MS = 100;
-
 test.describe("Authentication & Session Lifecycle (E2E)", () => {
+  test("redirects an unauthenticated visitor from the protected home route", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole("button", { name: "Patryk" }).first()).toBeVisible();
+  });
+
+  test("allows a valid partner session to open the protected home route", async ({ page }) => {
+    await loginViaKeypad(page, "Patryk");
+    await page.goto("/");
+
+    await expect(page).toHaveURL("http://localhost:3000/");
+    await expect(page.getByRole("group", { name: /Filter by partner/i })).toBeVisible();
+  });
+
   test("should authenticate Patryk via keypad PIN 0070 and set session cookie", async ({ page, context }) => {
     await loginViaKeypad(page, "Patryk");
 
@@ -74,17 +87,12 @@ test.describe("Authentication & Session Lifecycle (E2E)", () => {
     for (let i = 0; i < 5; i++) {
       await page.getByRole("button", { name: "C", exact: true }).click();
       await page.getByRole("button", { name: "8", exact: true }).click();
-      await page.waitForTimeout(KEYPAD_STATE_UPDATE_DELAY_MS);
       await page.getByRole("button", { name: "8", exact: true }).click();
-      await page.waitForTimeout(KEYPAD_STATE_UPDATE_DELAY_MS);
       await page.getByRole("button", { name: "8", exact: true }).click();
-      await page.waitForTimeout(KEYPAD_STATE_UPDATE_DELAY_MS);
       await page.getByRole("button", { name: "8", exact: true }).click();
-      await page.waitForTimeout(KEYPAD_STATE_UPDATE_DELAY_MS);
 
       const unlockBtn = page.getByRole("button", { name: /Unlock Relocation Hub/i });
       await unlockBtn.click();
-      await page.waitForTimeout(KEYPAD_STATE_UPDATE_DELAY_MS);
     }
 
     const errorMsg = page.locator("p.text-rose-700");

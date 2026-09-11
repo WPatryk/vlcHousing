@@ -17,7 +17,6 @@ test.describe("Valencia Landing & Statutory Bureaucracy Gating (E2E)", () => {
     const padronCard = page.locator("div").filter({ has: page.locator("h4").filter({ hasText: /Empadronamiento|Padrón/i }) }).first();
     const padronSelect = padronCard.locator("select").first();
     await padronSelect.selectOption("completed");
-    await page.waitForTimeout(300);
 
     // After Padrón is completed, the prerequisite warning on NIE Verde should disappear
     await expect(page.getByText(/Padrón Prerequisite Pending|Wymagane Zameldowanie/i)).not.toBeVisible({ timeout: 5000 });
@@ -37,7 +36,6 @@ test.describe("Valencia Landing & Statutory Bureaucracy Gating (E2E)", () => {
     // Switch to EX-18 tab
     const ex18Tab = dialog.getByRole("button", { name: /EX-18|NIE Verde/i }).first();
     await ex18Tab.click();
-    await page.waitForTimeout(200);
 
     // Verify EX-18 content (Policía Nacional reference)
     await expect(dialog.getByText(/Policía Nacional/i).first()).toBeVisible();
@@ -45,7 +43,6 @@ test.describe("Valencia Landing & Statutory Bureaucracy Gating (E2E)", () => {
     // Switch to Tasa 790 tab
     const tasa790Tab = dialog.getByRole("button", { name: /Tasa 790|Código 012/i }).first();
     await tasa790Tab.click();
-    await page.waitForTimeout(200);
 
     // Verify Tasa 790 content: fee displayed and bank payment steps
     await expect(dialog.getByText(/790/).first()).toBeVisible();
@@ -74,12 +71,10 @@ test.describe("Valencia Landing & Statutory Bureaucracy Gating (E2E)", () => {
     // Click S1 pathway to select it
     const s1Card = dialog.locator("div").filter({ hasText: /Form S1|Polish NFZ/i }).first();
     await s1Card.click();
-    await page.waitForTimeout(200);
 
     // Navigate to Health Center tab
     const healthCenterTab = dialog.getByRole("button", { name: /Health Center|Centro de Salud|Doctor/i }).first();
     await healthCenterTab.click();
-    await page.waitForTimeout(200);
 
     // Verify health center selector is visible with neighborhood options
     const centerSelect = dialog.locator("select").first();
@@ -109,7 +104,6 @@ test.describe("Valencia Landing & Statutory Bureaucracy Gating (E2E)", () => {
     // Now clear the IBAN and input an invalid one
     const ibanInput = dialog.locator("input.font-mono, input[type='text']").first();
     await ibanInput.fill("ES0000000000000000000000");
-    await page.waitForTimeout(300);
 
     // Verify invalid IBAN error feedback
     const invalidBadge = dialog.getByText(/Invalid.*IBAN|IBAN.*Invalid|Inválido/i).first();
@@ -117,7 +111,6 @@ test.describe("Valencia Landing & Statutory Bureaucracy Gating (E2E)", () => {
 
     // Restore valid IBAN
     await ibanInput.fill("ES9121000418450200051332");
-    await page.waitForTimeout(300);
 
     // Verify valid state is restored
     await expect(dialog.getByText(/Valid.*IBAN|IBAN.*Verified|Válido/i).first()).toBeVisible();

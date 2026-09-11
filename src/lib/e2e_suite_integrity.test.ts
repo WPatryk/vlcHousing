@@ -14,9 +14,7 @@ describe("Playwright E2E Test Suite Integrity & Invariants", () => {
     const content = fs.readFileSync(configPath, "utf8");
     expect(content).toContain("testDir: \"./e2e\"");
     expect(content).toContain("baseURL: \"http://localhost:3000\"");
-    expect(content).toContain("webServer:");
-    expect(content).toContain("command: \"pnpm dev\"");
-    expect(content).toContain("port: 3000");
+    expect(content).toContain('globalSetup: "./e2e/server.ts"');
     expect(content).toContain("trace: \"on-first-retry\"");
   });
 
@@ -24,8 +22,8 @@ describe("Playwright E2E Test Suite Integrity & Invariants", () => {
     const pkgPath = path.join(rootDir, "package.json");
     const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
 
-    expect(pkg.scripts["test:e2e"]).toBe("playwright test");
-    expect(pkg.scripts["test:e2e:ui"]).toBe("playwright test --ui");
+    expect(pkg.scripts["test:e2e"]).toBe("tsx e2e/database_bootstrap.ts && playwright test");
+    expect(pkg.scripts["test:e2e:ui"]).toBe("tsx e2e/database_bootstrap.ts && playwright test --ui");
   });
 
   it("should verify all 6 required E2E user journey spec files exist", () => {

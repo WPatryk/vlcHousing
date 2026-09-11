@@ -85,8 +85,16 @@ When you open `http://localhost:3000`, the app will direct you to the **Mediterr
 ## 🧪 4. Testing & Building
 
 ```bash
-# Run the 482-test Vitest suite across 45 test suites
+# Run the Vitest suite
 pnpm test
+
+# Run the Playwright browser suite. It recreates seeded `.e2e/properties.db`;
+# developer data and Turso are never used.
+pnpm test:e2e
+
+# Fast validation: lint, Vitest, and production build (does not include E2E).
+# Pull-request CI also runs the isolated Chromium E2E suite.
+pnpm verify
 
 # Build production bundle
 pnpm build

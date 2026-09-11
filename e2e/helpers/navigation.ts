@@ -1,4 +1,4 @@
-import { Page } from "@playwright/test";
+import { expect, Page } from "@playwright/test";
 
 export type WorkspaceTab =
   | "mission-control"
@@ -23,49 +23,14 @@ const WORKSPACE_PATTERNS: Record<WorkspaceTab, RegExp> = {
   "valencia-landing": /Lądowanie w Walencji|Valencia Landing|Lądowanie VLC/i,
 };
 
-const WORKSPACE_SHORTCUTS: Record<WorkspaceTab, string> = {
-  "mission-control": "1",
-  "housing": "2",
-  "cargo": "3",
-  "warsaw-handover": "4",
-  "timeline": "5",
-  "pet-transit": "6",
-  "road-trip": "7",
-  "runway": "8",
-  "valencia-landing": "9",
-};
-
-export async function dismissOnboardingIfPresent(page: Page): Promise<void> {
-  try {
-    const wizardModal = page.locator("div[role='dialog']").filter({ hasText: /Kreator Konfiguracji|Setup Wizard|Witaj w Panelu/i }).first();
-    if (await wizardModal.isVisible({ timeout: 1000 })) {
-      await page.keyboard.press("Escape");
-      await page.waitForTimeout(200);
-    }
-  } catch {}
-}
-
-export const dismissSetupWizardIfPresent = dismissOnboardingIfPresent;
-
 export async function switchWorkspace(page: Page, tab: WorkspaceTab): Promise<void> {
-  await dismissOnboardingIfPresent(page);
   const pattern = WORKSPACE_PATTERNS[tab];
-  if (pattern) {
-    const tabBtn = page.locator("button[role='tab']").filter({ hasText: pattern }).first();
-    if (await tabBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await tabBtn.click();
-      await page.waitForTimeout(150);
-      return;
-    }
-  }
-  const shortcut = WORKSPACE_SHORTCUTS[tab];
-  if (shortcut) {
-    await page.keyboard.press(shortcut);
-    await page.waitForTimeout(150);
-  }
+  const tabBtn = page.locator("button[role='tab']").filter({ hasText: pattern }).first();
+  await expect(tabBtn).toBeVisible();
+  await tabBtn.click();
+  await expect(tabBtn).toHaveAttribute("aria-selected", "true");
 }
 
 export async function closeModal(page: Page): Promise<void> {
   await page.keyboard.press("Escape");
-  await page.waitForTimeout(150);
 }

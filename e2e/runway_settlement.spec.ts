@@ -28,11 +28,9 @@ test.describe("Relocation Runway & Dual-Currency Split Settlement (E2E)", () => 
 
   test("should toggle expense payment status between estimated and paid", async ({ page }) => {
     const statusSelect = page.locator("select").filter({ hasText: /Szacowany|Estimated|Opłacony|Paid|Zarezerwowany|Booked/i }).first();
-    if (await statusSelect.isVisible()) {
-      await statusSelect.selectOption("paid");
-      await page.waitForTimeout(200);
-      await expect(statusSelect).toHaveValue("paid");
-    }
+    await expect(statusSelect).toBeVisible();
+    await statusSelect.selectOption("paid");
+    await expect(statusSelect).toHaveValue("paid");
   });
 
   test("should toggle dual-currency PLN ⇄ EUR live FX calculations", async ({ page }) => {
@@ -40,8 +38,6 @@ test.describe("Relocation Runway & Dual-Currency Split Settlement (E2E)", () => 
     await expect(currencyToggle).toBeVisible();
 
     await currencyToggle.click();
-    await page.waitForTimeout(200);
-
     await expect(page.getByText(/€|PLN|zł/i).first()).toBeVisible();
   });
 

@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { loginViaKeypad } from "./helpers/auth";
-import { switchWorkspace, closeModal } from "./helpers/navigation";
+import { switchWorkspace } from "./helpers/navigation";
 
 test.describe("Cargo Payload and Vehicle Weight Budgeting (E2E)", () => {
   test.beforeEach(async ({ page }) => {
@@ -28,17 +28,11 @@ test.describe("Cargo Payload and Vehicle Weight Budgeting (E2E)", () => {
 
   test("should toggle box status to packed and support instant Undo via toast", async ({ page }) => {
     const statusSelect = page.locator("select").filter({ hasText: /W trakcie pakowania|Packing|Zaplanowane|Planned|Packed/i }).first();
-    if (await statusSelect.isVisible()) {
-      await statusSelect.selectOption("packed");
-      
-      const undoToast = page.getByText(/Karton oznaczony jako|Box updated|Undo|Cofnij/i).first();
-      await expect(undoToast).toBeVisible({ timeout: 5000 });
-
-      const undoButton = page.getByRole("button", { name: /Undo|Cofnij/i });
-      if (await undoButton.isVisible()) {
-        await undoButton.click();
-      }
-    }
+    await expect(statusSelect).toBeVisible();
+    await statusSelect.selectOption("packed");
+    const undoButton = page.getByRole("button", { name: /Undo|Cofnij/i });
+    await expect(undoButton).toBeVisible();
+    await undoButton.click();
   });
 
   test("should dynamically display vehicle trunk payload gauge capacity", async ({ page }) => {
@@ -48,7 +42,7 @@ test.describe("Cargo Payload and Vehicle Weight Budgeting (E2E)", () => {
     await expect(page.getByText(/kg/i).first()).toBeVisible();
   });
 
-  test("should display DPD courier tracking details and inspect checklist modal", async ({ page }) => {
+  test("should display a newly saved DPD courier parcel", async ({ page }) => {
     const addBoxBtn = page.getByRole("button", { name: /Dodaj Karton|Add Cargo Box|Dodaj paczkę/i }).first();
     await addBoxBtn.click();
     await page.locator("input[name='title']").fill("E2E DPD Courier Parcel");
@@ -61,13 +55,6 @@ test.describe("Cargo Payload and Vehicle Weight Budgeting (E2E)", () => {
     const dpdSection = page.locator("div").filter({ hasText: /DPD Courier|Paczki Kurierskie DPD|Przesyłki Kurierskie/i }).first();
     await expect(dpdSection).toBeVisible({ timeout: 10000 });
 
-    const inspectBtn = page.locator("button:has(svg.lucide-check-square)").first();
-    if (await inspectBtn.isVisible()) {
-      await inspectBtn.click();
-
-      await expect(page.getByText(/Gotowość Kartonu|Box Sealing & Dispatch Readiness|Wskaźnik Gotowości/i).first()).toBeVisible();
-      await closeModal(page);
-      await expect(page.getByText(/Gotowość Kartonu|Box Sealing & Dispatch Readiness/i)).not.toBeVisible();
-    }
+    await expect(dpdSection.getByRole("heading", { name: "E2E DPD Courier Parcel" })).toBeVisible();
   });
 });

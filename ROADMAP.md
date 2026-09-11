@@ -94,7 +94,7 @@ gantt
 | Ticket | Module / Feature Area | Key Deliverables & Architecture | Status | Branch / Commit |
 | :--- | :--- | :--- | :---: | :--- |
 | **#36.1** | **Full-App Interactive Browser Smoke & Form Mutation Audit** | • Systematic agent browser walk-through across all 9 workspaces and 25+ modals using Chrome DevTools MCP.<br>• Verified form submissions: property creation (manual/OCR/URL), Warsaw meter readings, cargo box status toggling, runway expense additions, and statutory A4 print views.<br>• Enforced multi-channel modal dismissal (Escape, backdrop, $\ge 44\text{px}$ close button) and immediate Server Action UI revalidation. | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing) |
-| **#36.2** | **Playwright E2E Regression Test Suite & User Journey Protection** | • Initial 6 comprehensive end-to-end user journey test suites in `e2e/` powered by **Playwright** (Auth session, Housing lifecycle, Cargo payload, Handover protocol, Runway finances, Statutory dossiers pre-flight).<br>• Automated browser execution across Chromium and mobile viewports with dev server orchestration in `playwright.config.ts`.<br>• Established the initial 26-test E2E baseline; current coverage is tracked in Wave 6. | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing) |
+| **#36.2** | **Playwright E2E Regression Test Suite & User Journey Protection** | • Initial browser journeys cover authentication, housing, cargo, handover, runway, and statutory dossiers.<br>• The current configuration runs desktop Chromium on a recreated, seeded `.e2e/properties.db`; it cannot use developer data or Turso. Mobile coverage, assertion hardening, and CI enforcement remain tracked in [RD-41](https://github.com/WPatryk/vlcHousing/issues/19)–[RD-46](https://github.com/WPatryk/vlcHousing/issues/24). | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing) |
 | **#36.3** | **Client Form State Hardening, Action Error Handling & Toast Feedback** | • Standardized client-side form validation engine (`src/lib/validation/form_validators.ts`) across all 10+ modal forms.<br>• Inline field error rendering (`fieldErrors`) in `text-rose-600 text-xs` and non-blocking toast notifications on Server Action rejection.<br>• Visual loading spinners (`isPending`), disabled buttons during submission, clean form resets on success, and robust multi-channel modal dismissal. | **DONE** | [`master`](https://github.com/WPatryk/vlcHousing) |
 
 ---
@@ -110,22 +110,37 @@ Prioritized implementation roadmap for comprehensive browser integration testing
 | **#37.1** | **Valencia Landing & Bureaucracy Gating E2E Suite** | • Padrón prerequisite lockout enforcing <90d Padrón before EX-18 progression.<br>• Cita Previa appointment tab navigation (Padrón, EX-18, Tasa 790 €12 fee checklist).<br>• SIP Centro de Salud selection, SEPA IBAN Modulo-97 validation, and RIVIA 30d registry.<br>• Implemented in `e2e/bureaucracy_gating.spec.ts`. | **Tier 1 (Critical)** | **COMPLETE** | [Issue #37.1](.scratch/roadmap-frontier/issues/37-1-e2e-bureaucracy-statutory-gating.md) |
 | **#37.2** | **Route A Transit Execution & Emergency Telemetry E2E Suite** | • Waypoint check-ins (Poznań, Schwabach, Valence, Girona) with live distance progress.<br>• Fuel fill-up and toll receipt logger with automatic Runway expense reconciliation.<br>• Overnight pet-friendly hotel QR pass and 1-click WhatsApp GPS emergency beacon.<br>• Implemented in `e2e/transit_execution.spec.ts`. | **Tier 1 (Critical)** | **COMPLETE** | [Issue #37.2](.scratch/roadmap-frontier/issues/37-2-e2e-transit-execution-telemetry.md) |
 | **#37.3** | **Multi-Channel Property Ingestion & Viewing Sync E2E Suite** | • Raw text snippet paste parsing into structured candidate properties.<br>• Screenshot OCR visual parsing review flow and bookmarklet integration.<br>• Property viewing scheduling syncing automatically to Timeline milestones and Table bulk deletion.<br>• Implemented in `e2e/property_ingestion_modes.spec.ts`. | **Tier 1 (Critical)** | **COMPLETE** | [Issue #37.3](.scratch/roadmap-frontier/issues/37-3-e2e-property-ingestion-and-viewing-sync.md) |
-| **#38.1** | **Command Palette (`Cmd+K`) & Universal Search E2E Suite** | • Shortcut invocation (`Cmd+K`, `Ctrl+K`, `/`) and `Escape` dismissal.<br>• Multi-domain fuzzy search filtering across properties, cargo, tasks, dossiers, and pet care.<br>• Keyboard arrow navigation (`ArrowDown`/`ArrowUp`), `Enter` tab jumping, and action dispatch. | **Tier 2 (Interactive)** | **PLANNED** | [Issue #38.1](.scratch/roadmap-frontier/issues/38-1-e2e-command-palette-universal-search.md) |
-| **#38.2** | **Setup Wizard & Settings Persistence E2E Suite** | • First-run Onboarding Setup Wizard 5-step stepper execution and LibSQL profile creation.<br>• Settings modal profile overrides (move dates, vehicle payload) re-rendering HUD countdown and budget cards.<br>• System health diagnostics sync HUD and JSON database backup snapshot trigger. | **Tier 2 (Interactive)** | **PLANNED** | [Issue #38.2](.scratch/roadmap-frontier/issues/38-2-e2e-onboarding-wizard-and-settings-persistence.md) |
-| **#38.3** | **Universal I18n Localization & Date Parity E2E Suite** | • Instant bilingual language switching (🇵🇱 PL ⇄ 🇬🇧 EN) across all 9 workspaces.<br>• Modal header, button label, and date format symmetry according to locale.<br>• `/no-ai-slop` natural copy verification and language preference persistence across reloads. | **Tier 2 (Interactive)** | **PLANNED** | [Issue #38.3](.scratch/roadmap-frontier/issues/38-3-e2e-i18n-localization-and-date-parity.md) |
-| **#39.1** | **Offline PWA Resilience & Service Worker Caching E2E Suite** | • Pyrenees network drop simulation with `OfflineStatusBar` banner activation.<br>• Direct offline access to 4-panel foldable Transit Pocket Card and cached Master Dossiers.<br>• Seamless auto-dismissal on online reconnection. | **Tier 3 (Resilience)** | **PLANNED** | [Issue #39.1](.scratch/roadmap-frontier/issues/39-1-e2e-offline-pwa-resilience-and-caching.md) |
-| **#39.2** | **Mobile Viewport Navigation & Touch Drawer E2E Suite** | • Mobile device viewport testing (`iPhone 14`, `390x844`).<br>• Sticky mobile bottom bar navigation, badge counters, and expandable bottom sheet drawer.<br>• Bounding box touch target validation enforcing accessible $\ge 44\text{px} \times 44\text{px}$ targets. | **Tier 3 (Mobile)** | **PLANNED** | [Issue #39.2](.scratch/roadmap-frontier/issues/39-2-e2e-mobile-viewport-touch-drawer.md) |
+| **#38.1** | **Command Palette (`Cmd+K`) & Universal Search E2E Suite** | • A working-tree spec exists but is not committed or part of the checked-in E2E baseline.<br>• It must use the isolated fixture lifecycle and meaningful-assertion standards in [RD-40](https://github.com/WPatryk/vlcHousing/issues/18) and [RD-41](https://github.com/WPatryk/vlcHousing/issues/19) before being treated as coverage. | **Tier 2 (Interactive)** | **IN PROGRESS** | Working tree only |
+| **#38.2** | **Setup Wizard & Settings Persistence E2E Suite** | • Requires a deterministic relocation-profile reset and a true first-run state.<br>• It can use the isolated E2E database lifecycle from issue #18. | **Tier 2 (Interactive)** | **BLOCKED** | Requires scoped fixture reset |
+| **#38.3** | **Universal I18n Localization & Date Parity E2E Suite** | • Cross-workspace translation and preference persistence remain an unplanned browser gap. | **Tier 2 (Interactive)** | **DEFERRED** | Requires follow-up ticket |
+| **#39.1** | **Offline PWA Resilience & Service Worker Caching E2E Suite** | • Replanned as deterministic mobile/offline smoke coverage; cache proof must use a registered worker and offline navigation rather than a synthetic UI event. | **Tier 3 (Resilience)** | **PLANNED** | [Issue #22](https://github.com/WPatryk/vlcHousing/issues/22) |
+| **#39.2** | **Mobile Viewport Navigation & Touch Drawer E2E Suite** | • Replanned as an iPhone-class Chromium smoke path after stable fixtures and core assertion hardening. | **Tier 3 (Mobile)** | **PLANNED** | [Issue #22](https://github.com/WPatryk/vlcHousing/issues/22) |
+
+---
+
+### Test-automation hardening queue (2026-09-10)
+
+Tier 1 statutory, transit, and property-ingestion journeys are complete. The desktop-only browser suite recreates its seeded `.e2e/properties.db` and is required in pull-request CI. The published queue expands coverage after this stable baseline.
+
+| Order | Ticket | Queue state | What it delivers | Blocked by |
+| :---: | :--- | :---: | :--- | :--- |
+| 1 | [#18](https://github.com/WPatryk/vlcHousing/issues/18) E2E data lifecycle | **Implemented** | Disposable, seeded browser data that cannot alter developer or remote data. | — |
+| 2 | [#19](https://github.com/WPatryk/vlcHousing/issues/19) Core journey assertions | **Implemented** | Required controls and business outcomes, without optional paths or timing guesses. | — |
+| 3 | [#20](https://github.com/WPatryk/vlcHousing/issues/20) Partner Session Gate | **Implemented** | Browser proof of protected-route enforcement. | — |
+| 4 | [#21](https://github.com/WPatryk/vlcHousing/issues/21) Required CI E2E | **Implemented** | Pull-request browser gate and retained diagnostics. | — |
+| 5 | [#22](https://github.com/WPatryk/vlcHousing/issues/22) Mobile/offline journeys | **Blocked** | Focused mobile and PWA smoke coverage. | #18, #19 |
+| 6 | [#23](https://github.com/WPatryk/vlcHousing/issues/23) Authenticated exports | **Blocked** | Safe export and diagnostics response contracts. | #18, #20 |
+| 7 | [#24](https://github.com/WPatryk/vlcHousing/issues/24) Mutation/ingestion boundaries | **Blocked** | Integration contracts for viewing sync, receipt reconciliation, and property ingestion. | #18 |
 
 ---
 
 ## 🧪 Quality & Verification Gate Metrics
 
-- **Unit Test Coverage**: **611 passing tests** across 56 test suites (`pnpm test`).
-- **Current E2E Test Coverage**: **41 passing tests** across 9 user journey specs (`pnpm test:e2e`).
-- **Target Wave 6 E2E Coverage**: **~58 passing tests** across 14 specs ($\ge 85\%$ total workflow coverage).
-- **Requirements Traceability Matrix (RTM)**: Formally audited in `.scratch/qa-e2e-traceability-matrix.md` (70 identifiable workflows, 100% unit-tested).
+- **Unit tests**: run with `pnpm test`; do not treat historical test counts as a release metric.
+- **Browser tests**: run with `pnpm test:e2e`; desktop Chromium only, isolated from developer and remote data, and required in pull-request CI.
+- **Requirements Traceability Matrix (RTM)**: 70 workflows identified; browser coverage totals are not a release metric until the isolated suite is re-audited.
 - **Production Build**: **Zero compilation/type errors** (`pnpm build`).
-- **Validation Pipeline**: **`pnpm verify` clean** (lint, test, build in one pass).
+- **Fast validation**: `pnpm verify` runs lint, Vitest, and build; it does not include Playwright yet.
 - **Browser Accessibility**: **0 console errors** and $\ge 44\text{px}$ touch targets verified with Chrome DevTools MCP.
 - **Architectural Isolation**: 100% of financial, telemetry, and emergency calculations isolated in `src/lib/calculators/`, `src/lib/export/`, `src/lib/validation/`, and `src/lib/pwa/`.
 - **Component Decomposition**: All workspace components partitioned into $\le 250$ line atomic units with root coordinators $\le 200$ lines.

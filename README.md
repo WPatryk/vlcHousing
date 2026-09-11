@@ -132,8 +132,17 @@ pnpm db:seed
 # Start the dev server (serves on http://localhost:3000)
 pnpm dev
 
-# Run Vitest unit test suite (487/487 passing across 45 test suites)
+# Run the Vitest suite
 pnpm test
+
+# Run the Playwright browser suite. It uses desktop Chromium and recreates a
+# seeded `.e2e/properties.db` on every run; developer data and Turso are never used.
+# The same Chromium suite is required on pull requests.
+pnpm test:e2e
+
+# Fast validation: lint, Vitest, and production build. This command does not
+# include Playwright.
+pnpm verify
 
 # Build production bundle
 pnpm build

@@ -18,7 +18,6 @@ test.describe("Multi-Channel Property Ingestion & Viewing Sync (E2E)", () => {
     // Switch to the OCR tab, which accepts raw listing text as a clipboard fallback.
     const snippetTab = page.getByRole("button", { name: /Screenshot OCR/i }).first();
     await snippetTab.click();
-    await page.waitForTimeout(200);
 
     // Paste sample listing text into the textarea
     const snippetInput = page.locator("textarea").first();
@@ -27,7 +26,6 @@ test.describe("Multi-Channel Property Ingestion & Viewing Sync (E2E)", () => {
 
     const parseBtn = page.getByRole("button", { name: /Re-parse Text/i });
     await parseBtn.click();
-    await page.waitForTimeout(500);
 
     // Verify the parser populated the rent field from the pasted listing.
     const priceInput = page.getByText("Monthly Rent (€) *", { exact: true }).locator("..").locator("input");
@@ -46,7 +44,6 @@ test.describe("Multi-Channel Property Ingestion & Viewing Sync (E2E)", () => {
     // Switch to OCR / Screenshot tab
     const ocrTab = page.getByRole("button", { name: /Screenshot OCR/i }).first();
     await ocrTab.click();
-    await page.waitForTimeout(200);
 
     // Verify OCR tab content is displayed
     const ocrContent = page.getByText("Or Paste Listing Text Snippet:");

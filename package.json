@@ -18,8 +18,8 @@
     "verify": "pnpm lint && pnpm test && pnpm build",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e": "tsx e2e/database_bootstrap.ts && playwright test",
+    "test:e2e:ui": "tsx e2e/database_bootstrap.ts && playwright test --ui"
   },
   "dependencies": {
     "@libsql/client": "^0.17.4",

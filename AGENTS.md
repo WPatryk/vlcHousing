@@ -7,9 +7,9 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 - **TypeScript App (Next.js)**:
   - **Dev Server**: `pnpm dev` (serves on `http://localhost:3000`)
   - **Build App**: `pnpm build`
-  - **Run Tests (`vitest`)**: `pnpm test` (611+ tests passing across 56 test suites)
-  - **Run E2E Tests (`playwright`)**: `pnpm test:e2e` (41 tests across 9 user-journey specs, including the Wave 6 Tier 1 critical paths: `bureaucracy_gating.spec.ts`, `transit_execution.spec.ts`, and `property_ingestion_modes.spec.ts`)
-  - **Full Validation**: `pnpm verify` (lint + test + build)
+  - **Run Tests (`vitest`)**: `pnpm test`
+  - **Run E2E Tests (`playwright`)**: `pnpm test:e2e` (desktop Chromium only; each run recreates and seeds `.e2e/properties.db`). It never uses `data/properties.db` or Turso and is required on pull requests.
+  - **Fast Validation**: `pnpm verify` (lint + test + build; does not include Playwright yet)
   - **Seed SQLite DB**: `pnpm db:seed`
 - **Legacy Python Services (Optional)**:
   - **Run app**: `.\venv\Scripts\python.exe app.py` (serves on `http://localhost:5000`)
@@ -51,7 +51,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
   - `tests/fixtures/factories.ts`: Centralized typed mock entity factories for properties, boxes, expenses, tasks, profiles, and handover items.
 - **Authentication & Partner Ownership**: Constant-time PIN verification (`crypto.subtle` SHA-256 length normalization) and sliding-window IP rate limiting with HMAC SHA-256 signed `vlc_partner_session` cookie for `Patryk` (PIN `0070`) and `Marlena` (PIN `7496`), with ownership tagging across tasks, cargo inventory, and property viewings (`Patryk`, `Marlena`, `Both`).
 - **Security Headers & CSP Perimeter**: Enterprise security response headers in `next.config.ts` and `src/middleware.ts` (`Strict-Transport-Security` with HSTS preload, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`), with a strict Content Security Policy allowing Next.js runtime scripts/styles, OpenStreetMap / CartoDB map tiles, and PWA service worker `/sw.js` whitelist.
-- **CI/CD Workflow Conventions**: Automated GitHub Actions pipeline (`.github/workflows/ci.yml`) triggering on pull requests and pushes to `master` under Node.js 20.x and pnpm 9 with store caching. Enforces four sequential verification gates: non-interactive ESLint (`pnpm lint`), Vitest test suite (`pnpm test`), zero-tolerance dependency vulnerability audit (`pnpm audit --audit-level=high`), and production compilation (`pnpm build`).
+- **CI/CD Workflow Conventions**: Automated GitHub Actions pipeline (`.github/workflows/ci.yml`) triggering on pull requests and pushes to `master` under Node.js 20.x and pnpm 9 with store caching. It runs ESLint, Vitest, the isolated Chromium Playwright suite, dependency audit, and production compilation; failure artifacts retain Playwright diagnostics.
 - **Universal Localization**: Bilingual Polish ⇄ English dictionary in `src/lib/i18n/translations.ts`.
 - **A4 Print Engine**: Dedicated `@page { size: A4 portrait; margin: 12mm 15mm; }` stylesheet and `@media print` rules for browser PDF export (`window.print()`).
 - **Offline & Live Feeds**: Service Worker offline caching (`/sw.js`), dynamic RFC 5545 `.ics` & `webcal://` calendar generator (with alarms) at `/api/export/calendar`, database backup snapshots at `/api/export/backup`, and Todoist CSV export at `/api/export/todoist`.

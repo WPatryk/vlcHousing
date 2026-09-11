@@ -1,11 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { loginViaKeypad } from "./helpers/auth";
-import { closeModal, dismissSetupWizardIfPresent } from "./helpers/navigation";
+import { closeModal } from "./helpers/navigation";
 
 test.describe("Statutory Dossiers Binder and A4 Pre-flight Verification (E2E)", () => {
   test.beforeEach(async ({ page }) => {
     await loginViaKeypad(page, "Patryk");
-    await dismissSetupWizardIfPresent(page);
   });
 
   test("should open Master Dossier binder from Header HUD and display catalog", async ({ page }) => {
@@ -38,22 +37,21 @@ test.describe("Statutory Dossiers Binder and A4 Pre-flight Verification (E2E)", 
     const previewModal = page.getByRole("dialog", { name: /Centrum Podglądu|Podgląd Wydruku A4|A4 Document Preview/i });
     await expect(previewModal).toBeVisible();
 
-    const zoomInBtn = previewModal.locator("button:has(svg.lucide-zoom-in)");
-    const zoomOutBtn = previewModal.locator("button:has(svg.lucide-zoom-out)");
-    const fitBtn = previewModal.locator("button:has(svg.lucide-maximize-2)");
+    const zoomInBtn = previewModal.getByRole("button", { name: /Zoom In/i });
+    const zoomOutBtn = previewModal.getByRole("button", { name: /Zoom Out/i });
+    const fitBtn = previewModal.getByRole("button", { name: /Fit Width/i });
 
-    if (await zoomInBtn.isVisible()) await zoomInBtn.click();
-    await page.waitForTimeout(100);
-    if (await zoomOutBtn.isVisible()) await zoomOutBtn.click();
-    await page.waitForTimeout(100);
-    if (await fitBtn.isVisible()) await fitBtn.click();
-    await page.waitForTimeout(100);
+    await expect(zoomInBtn).toBeVisible();
+    await zoomInBtn.click();
+    await expect(zoomOutBtn).toBeVisible();
+    await zoomOutBtn.click();
+    await expect(fitBtn).toBeVisible();
+    await fitBtn.click();
 
     const preflightToggle = previewModal.locator("button[aria-label='Toggle pre-flight checklist details']").first();
-    if (await preflightToggle.isVisible()) {
-      await preflightToggle.click();
-      await expect(previewModal.getByText(/Pre-flight Verification|Pre-flight Checklist|Weryfikacji Formalnej/i)).toBeVisible();
-    }
+    await expect(preflightToggle).toBeVisible();
+    await preflightToggle.click();
+    await expect(previewModal.getByText(/Pre-flight Verification|Pre-flight Checklist|Weryfikacji Formalnej/i)).toBeVisible();
 
     const closeBtn = previewModal.locator("button[aria-label*='Close'], button[aria-label*='Zamknij'], button:has(svg.lucide-x)").first();
     await closeBtn.click();

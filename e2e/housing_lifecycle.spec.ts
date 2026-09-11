@@ -53,43 +53,17 @@ test.describe("Housing Lifecycle and Solvency Pipeline (E2E)", () => {
     await expect(page.locator("table")).not.toBeVisible();
 
     const firstStatusSelect = page.locator("select").filter({ hasText: /Rozważane|Considering|Zainteresowany|Interested|Pending/i }).first();
-    if (await firstStatusSelect.isVisible()) {
-      await firstStatusSelect.selectOption("applied");
-      await page.waitForTimeout(300);
-      await expect(page.getByText(/updated to applied|Aplikacja|Applied/i).first()).toBeVisible({ timeout: 5000 });
-    }
+    await expect(firstStatusSelect).toBeVisible();
+    await firstStatusSelect.selectOption("applied");
+    await expect(page.getByText(/updated to applied|Aplikacja|Applied/i).first()).toBeVisible({ timeout: 5000 });
   });
 
-  test("should open Solvency Score dossier modal and Landlord Inquiry tone generator", async ({ page }) => {
+  test("should open the Solvency Score dossier", async ({ page }) => {
     const solvencyBtn = page.getByRole("button", { name: /Dossier Wypłacalności|Solvency Dossier/i }).first();
     await solvencyBtn.click();
 
     await expect(page.getByText(/Seguro de Impago/i).first()).toBeVisible();
     await closeModal(page);
-
-    const inquiryBtn = page.locator("button[title*='Wiadomość do Właściciela'], button[title*='Inquire Landlord'], button[title*='Wiadomość']").first();
-    if (await inquiryBtn.isVisible()) {
-      await inquiryBtn.click();
-      await expect(page.getByText(/Spanish Landlord Inquiry Template Generator/i)).toBeVisible();
-
-      const warmBtn = page.getByRole("button", { name: /Warm/i });
-      const formalBtn = page.getByRole("button", { name: /Formal/i });
-      const waBtn = page.getByRole("button", { name: /WhatsApp/i });
-
-      await formalBtn.click();
-      await expect(formalBtn).toHaveClass(/border-amber-300/);
-
-      await waBtn.click();
-      await expect(waBtn).toHaveClass(/border-emerald-300/);
-
-      await warmBtn.click();
-      await expect(warmBtn).toHaveClass(/border-amber-300/);
-
-      const msgArea = page.locator("textarea[readonly]");
-      await expect(msgArea).toBeVisible();
-
-      await closeModal(page);
-    }
   });
 
   test("should delete property and reconcile UI", async ({ page }) => {

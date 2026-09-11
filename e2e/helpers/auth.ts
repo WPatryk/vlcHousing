@@ -2,6 +2,8 @@ import { Page, BrowserContext, expect } from "@playwright/test";
 import crypto from "crypto";
 
 const DEV_FALLBACK_SECRET = "vlc_housing_default_session_secret_2026";
+const HYDRATION_RETRY_TIMEOUT_MS = 1000;
+const MAX_KEYPAD_CLICK_ATTEMPTS = 2;
 export const AUTH_COOKIE_NAME = "vlc_partner_session";
 
 export function generateSignedSessionCookie(partner: "Patryk" | "Marlena"): string {
@@ -37,14 +39,26 @@ export async function loginViaKeypad(
   await page.goto("/login");
   await page.waitForLoadState("domcontentloaded");
 
-  const partnerBtn = page.getByRole("button", { name: partner }).first();
-  await partnerBtn.click();
+  if (partner === "Marlena") {
+    await page.getByRole("button", { name: partner }).first().click();
+    await expect(page.locator('input[name="partner"]')).toHaveValue(partner);
+  }
 
   for (let index = 0; index < pin.length; index += 1) {
     const digit = pin[index];
     const digitBtn = page.getByRole("button", { name: digit, exact: true });
-    await digitBtn.click();
-    await expect(page.locator('input[name="pin"]')).toHaveValue(pin.slice(0, index + 1));
+    const pinInput = page.locator('input[name="pin"]');
+    const expectedPin = pin.slice(0, index + 1);
+
+    for (let attempt = 0; attempt < MAX_KEYPAD_CLICK_ATTEMPTS; attempt += 1) {
+      await digitBtn.click();
+      try {
+        await expect(pinInput).toHaveValue(expectedPin, { timeout: HYDRATION_RETRY_TIMEOUT_MS });
+        break;
+      } catch {
+        if (attempt === MAX_KEYPAD_CLICK_ATTEMPTS - 1) throw new Error("Login keypad did not accept input.");
+      }
+    }
   }
 
   const unlockBtn = page.getByRole("button", { name: /Unlock Relocation Hub|Odblokuj/i });

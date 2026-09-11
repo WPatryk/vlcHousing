@@ -26,11 +26,9 @@ test.describe("Warsaw Handover Protocol and Meter Ledgers (E2E)", () => {
     const keySection = page.locator("div").filter({ hasText: /Klucze, Chipy i Piloty Dostępu|Handover Keys/i }).first();
     const plusBtn = keySection.locator("button[aria-label='Increase quantity']").first();
     await plusBtn.click();
-    await page.waitForTimeout(200);
 
     const minusBtn = keySection.locator("button[aria-label='Decrease quantity']").first();
     await minusBtn.click();
-    await page.waitForTimeout(200);
   });
 
   test("should add room inventory item and update condition ratings", async ({ page }) => {
@@ -52,7 +50,6 @@ test.describe("Warsaw Handover Protocol and Meter Ledgers (E2E)", () => {
     const row = page.locator("tr").filter({ hasText: testItemName });
     const conditionSelect = row.locator("select");
     await conditionSelect.selectOption("brand_new");
-    await page.waitForTimeout(200);
     await expect(conditionSelect).toHaveValue("brand_new");
   });
 

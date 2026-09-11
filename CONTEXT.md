@@ -360,14 +360,11 @@ The centralized mock entity creation functions (`buildMockProperty`, `buildMockC
 _Avoid_: Inline ad-hoc mock objects, hardcoded JSON fixtures
 
 **Playwright E2E Regression Suite (`playwright.config.ts`, `e2e/`)**:
-The automated end-to-end user journey test suite driving headless Chromium and mobile browser sessions against the local Next.js server to prevent regressions across authentication (`0070`/`7496`), property ingestion/CRUD, cargo payload calculations, Warsaw handover meter ledgers, runway expense settlement, and statutory A4 printable dossiers.
+The automated end-to-end user journey suite drives desktop Chromium against its own Next.js server across authentication, property ingestion/CRUD, cargo payload calculations, Warsaw handover meter ledgers, runway expense settlement, and statutory A4 printable dossiers. Each run recreates and seeds `.e2e/properties.db`; it cannot use the developer database or Turso. It is a pull-request CI gate with retained failure diagnostics. Mobile coverage is a planned contract, not current coverage.
 _Avoid_: Unit test runner, mock-only integration test
 
 **Requirements Traceability Matrix (RTM) & Wave 6 E2E Strategy**:
-The formal system-wide audit mapping 70 identifiable user workflows across all 9 workspaces to Vitest unit tests (611 tests across 56 suites, 100% coverage) and Playwright E2E suites (41 tests across 9 journey specs). Codified in `.scratch/qa-e2e-traceability-matrix.md` and executed across 3 prioritized waves:
-1. *Tier 1 (Critical User Paths & Statutory Blockers — complete)*: `e2e/bureaucracy_gating.spec.ts` (#37.1), `e2e/transit_execution.spec.ts` (#37.2), `e2e/property_ingestion_modes.spec.ts` (#37.3).
-2. *Tier 2 (Interactive UI & Power-User Tools)*: `e2e/command_palette.spec.ts` (#38.1), `e2e/setup_wizard_settings.spec.ts` (#38.2), `e2e/i18n_localization.spec.ts` (#38.3).
-3. *Tier 3 (Edge Cases, Resilience & Mobile Experience)*: `e2e/offline_pwa_resilience.spec.ts` (#39.1), `e2e/mobile_touch_drawer.spec.ts` (#39.2).
+The RTM records browser-test scope and current limitations; it is not a coverage percentage or release metric. Tier 1 statutory, transit, and property-ingestion journeys exist. The approved hardening queue is [RD-41](https://github.com/WPatryk/vlcHousing/issues/19) through [RD-46](https://github.com/WPatryk/vlcHousing/issues/24): trustworthy assertions, Partner Session Gate enforcement, CI, mobile/offline coverage, authenticated exports, and mutation/ingestion integration contracts.
 _Avoid_: Ad-hoc testing, unmapped specs, untraced coverage
 
 **Client Form Hardening Engine (`form_validators.ts`)**:

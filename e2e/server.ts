@@ -1,0 +1,57 @@
+import { spawn } from "child_process";
+import path from "path";
+
+const SERVER_PORT = 3000;
+const SERVER_URL = `http://localhost:${SERVER_PORT}`;
+const STARTUP_TIMEOUT_MS = 120_000;
+const POLL_INTERVAL_MS = 250;
+
+async function waitForServer() {
+  const deadline = Date.now() + STARTUP_TIMEOUT_MS;
+
+  while (Date.now() < deadline) {
+    try {
+      if ((await fetch(SERVER_URL)).ok) return;
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
+  }
+
+  throw new Error(`E2E server did not start at ${SERVER_URL}.`);
+}
+
+export default async function startE2eServer() {
+  const server = spawn(process.execPath, [path.join(process.cwd(), "node_modules/next/dist/bin/next"), "dev"], {
+    detached: process.platform !== "win32",
+    env: {
+      ...process.env,
+      E2E_DATABASE_PATH: path.join(process.cwd(), ".e2e/properties.db"),
+      SESSION_SECRET: "vlc_housing_default_session_secret_2026",
+      TURSO_AUTH_TOKEN: "",
+      TURSO_DATABASE_URL: "",
+    },
+    stdio: "inherit",
+  });
+
+  const stopServer = async () => {
+    if (!server.pid) return;
+    if (process.platform === "win32") {
+      await new Promise<void>((resolve) => {
+        const cleanup = spawn("taskkill", ["/pid", String(server.pid), "/T", "/F"]);
+        cleanup.on("close", resolve);
+        cleanup.on("error", resolve);
+      });
+      return;
+    }
+
+    process.kill(-server.pid, "SIGTERM");
+  };
+
+  try {
+    await waitForServer();
+  } catch (error) {
+    await stopServer();
+    throw error;
+  }
+
+  return stopServer;
+}
