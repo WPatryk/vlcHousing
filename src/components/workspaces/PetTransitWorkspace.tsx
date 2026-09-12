@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { PetTransitStep } from "@/db/schema";
+import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import {
   togglePetStepStatusAction,
   updatePetTransitStepAction,
@@ -33,9 +34,10 @@ import {
 interface PetTransitWorkspaceProps {
   petSteps: PetTransitStep[];
   selectedPartner: string;
+  profile?: RelocationProfileData;
 }
 
-export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWorkspaceProps) {
+export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetTransitWorkspaceProps) {
   const { t } = useLanguage();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -93,6 +95,7 @@ export function PetTransitWorkspace({ petSteps, selectedPartner }: PetTransitWor
           <p className="text-xs text-stone-600 mt-1.5 leading-relaxed">
             {t.petTransit.workspaceSubtitle}
           </p>
+          {profile && <p className="text-xs text-stone-500 mt-1">Travel profile: {profile.petsCount} {profile.petsType}{profile.petNames ? ` — ${profile.petNames}` : ""}</p>}
         </div>
 
         <div className="flex items-center gap-3">

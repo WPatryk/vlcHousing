@@ -351,6 +351,7 @@ export function CommandCenterApp({
             <PetTransitWorkspace
               petSteps={petSteps}
               selectedPartner={selectedPartner}
+              profile={profile}
             />
           )}
 
