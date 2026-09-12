@@ -19,9 +19,11 @@ import {
   deletePropertyAction,
   deletePropertiesBulkAction,
   schedulePropertyViewingAction,
+  updateRelocationProfileAction,
 } from "@/app/actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { CurrencyMode, ViewMode, HousingFiltersState, HousingWorkspaceProps } from "./types";
+import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import { filterProperties, getStatusCounts } from "./filterProperties";
 
 export function useHousingWorkspace({ properties, selectedPartner, profile }: HousingWorkspaceProps) {
@@ -50,18 +52,24 @@ export function useHousingWorkspace({ properties, selectedPartner, profile }: Ho
     searchQuery: "", status: "all", partner: "all", selectedNeighborhood: null,
   });
 
-  const [warsawGrossPln, setWarsawGrossPln] = useState<number>(profile?.warsawApartmentRentPln ?? 3000);
-  const [warsawCzynszPln, setWarsawCzynszPln] = useState<number>(profile?.warsawApartmentAdminFeePln ?? 800);
-  const [warsawTaxRate, setWarsawTaxRate] = useState<number>(DEFAULT_RYCZALT_TAX_RATE);
-  const [warsawReservePln, setWarsawReservePln] = useState<number>(0);
-  const [exchangeRate, setExchangeRate] = useState<number>(DEFAULT_EXCHANGE_RATE);
-  const [includeWarsawInSolvency, setIncludeWarsawInSolvency] = useState<boolean>(true);
-  const [patrykIncome, setPatrykIncome] = useState<number>(2500);
-  const [patrykCurrency, setPatrykCurrency] = useState<"EUR" | "PLN">("EUR");
-  const [marlenaIncome, setMarlenaIncome] = useState<number>(1700);
-  const [marlenaCurrency, setMarlenaCurrency] = useState<"EUR" | "PLN">("EUR");
-  const [simDebts, setSimDebts] = useState<number>(0);
-  const [debtsCurrency, setDebtsCurrency] = useState<"EUR" | "PLN">("EUR");
+  const [warsawGrossPln, setWarsawGrossPln] = useState<number>(profile?.housingWarsawGrossPln ?? 3000);
+  const [warsawCzynszPln, setWarsawCzynszPln] = useState<number>(profile?.housingWarsawCzynszPln ?? 800);
+  const [warsawTaxRate, setWarsawTaxRate] = useState<number>(profile?.housingWarsawTaxRate ?? DEFAULT_RYCZALT_TAX_RATE);
+  const [warsawReservePln, setWarsawReservePln] = useState<number>(profile?.housingWarsawReservePln ?? 0);
+  const [exchangeRate, setExchangeRate] = useState<number>(profile?.housingExchangeRate ?? DEFAULT_EXCHANGE_RATE);
+  const [includeWarsawInSolvency, setIncludeWarsawInSolvency] = useState<boolean>(profile?.housingIncludeWarsawInSolvency ?? true);
+  const [patrykIncome, setPatrykIncome] = useState<number>(profile?.housingPatrykIncome ?? 2500);
+  const [patrykCurrency, setPatrykCurrency] = useState<"EUR" | "PLN">(profile?.housingPatrykCurrency ?? "EUR");
+  const [marlenaIncome, setMarlenaIncome] = useState<number>(profile?.housingMarlenaIncome ?? 1700);
+  const [marlenaCurrency, setMarlenaCurrency] = useState<"EUR" | "PLN">(profile?.housingMarlenaCurrency ?? "EUR");
+  const [simDebts, setSimDebts] = useState<number>(profile?.housingDebts ?? 0);
+  const [debtsCurrency, setDebtsCurrency] = useState<"EUR" | "PLN">(profile?.housingDebtsCurrency ?? "EUR");
+
+  const saveSimulatorSettings = (settings: Partial<RelocationProfileData>) => {
+    startTransition(async () => {
+      await updateRelocationProfileAction(settings);
+    });
+  };
 
   const warsawYieldResult = calculateWarsawRentalYield({
     grossRentPln: warsawGrossPln,
@@ -164,12 +172,12 @@ export function useHousingWorkspace({ properties, selectedPartner, profile }: Ho
       isPending,
     },
     statsProps: {
-      properties, warsawGrossPln, onWarsawGrossPlnChange: setWarsawGrossPln, warsawCzynszPln, onWarsawCzynszPlnChange: setWarsawCzynszPln,
-      warsawTaxRate, onWarsawTaxRateChange: setWarsawTaxRate, warsawReservePln, onWarsawReservePlnChange: setWarsawReservePln,
-      exchangeRate, onExchangeRateChange: setExchangeRate, warsawYieldResult, patrykIncome, onPatrykIncomeChange: setPatrykIncome,
-      patrykCurrency, onPatrykCurrencyChange: setPatrykCurrency, marlenaIncome, onMarlenaIncomeChange: setMarlenaIncome,
-      marlenaCurrency, onMarlenaCurrencyChange: setMarlenaCurrency, simDebts, onSimDebtsChange: setSimDebts,
-      debtsCurrency, onDebtsCurrencyChange: setDebtsCurrency, includeWarsawInSolvency, onIncludeWarsawInSolvencyChange: setIncludeWarsawInSolvency,
+      properties, warsawGrossPln, onWarsawGrossPlnChange: (value: number) => { setWarsawGrossPln(value); saveSimulatorSettings({ housingWarsawGrossPln: value }); }, warsawCzynszPln, onWarsawCzynszPlnChange: (value: number) => { setWarsawCzynszPln(value); saveSimulatorSettings({ housingWarsawCzynszPln: value }); },
+      warsawTaxRate, onWarsawTaxRateChange: (value: number) => { setWarsawTaxRate(value); saveSimulatorSettings({ housingWarsawTaxRate: value }); }, warsawReservePln, onWarsawReservePlnChange: (value: number) => { setWarsawReservePln(value); saveSimulatorSettings({ housingWarsawReservePln: value }); },
+      exchangeRate, onExchangeRateChange: (value: number) => { setExchangeRate(value); saveSimulatorSettings({ housingExchangeRate: value }); }, warsawYieldResult, patrykIncome, onPatrykIncomeChange: (value: number) => { setPatrykIncome(value); saveSimulatorSettings({ housingPatrykIncome: value }); },
+      patrykCurrency, onPatrykCurrencyChange: (value: "EUR" | "PLN") => { setPatrykCurrency(value); saveSimulatorSettings({ housingPatrykCurrency: value }); }, marlenaIncome, onMarlenaIncomeChange: (value: number) => { setMarlenaIncome(value); saveSimulatorSettings({ housingMarlenaIncome: value }); },
+      marlenaCurrency, onMarlenaCurrencyChange: (value: "EUR" | "PLN") => { setMarlenaCurrency(value); saveSimulatorSettings({ housingMarlenaCurrency: value }); }, simDebts, onSimDebtsChange: (value: number) => { setSimDebts(value); saveSimulatorSettings({ housingDebts: value }); },
+      debtsCurrency, onDebtsCurrencyChange: (value: "EUR" | "PLN") => { setDebtsCurrency(value); saveSimulatorSettings({ housingDebtsCurrency: value }); }, includeWarsawInSolvency, onIncludeWarsawInSolvencyChange: (value: boolean) => { setIncludeWarsawInSolvency(value); saveSimulatorSettings({ housingIncludeWarsawInSolvency: value }); },
       householdIncomeResult, solvencyResult, baselineSolvency,
     },
     modalsProps: {

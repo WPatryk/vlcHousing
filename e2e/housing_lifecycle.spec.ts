@@ -66,6 +66,25 @@ test.describe("Housing Lifecycle and Solvency Pipeline (E2E)", () => {
     await closeModal(page);
   });
 
+  test("should retain rental and household simulator inputs after reload", async ({ page }) => {
+    const grossRentInput = page.getByText(/Warsaw Gross Rent|Czynsz Najmu w Warszawie/i).locator("..").locator("input");
+    const patrykIncomeInput = page.getByText(/Patryk: Dochód Netto/i).locator("..").locator("..").locator("input");
+
+    const saveWarsawRent = page.waitForResponse((response) => response.request().method() === "POST" && response.url() === `${page.url().split("?")[0]}`);
+    await grossRentInput.fill("3210");
+    await grossRentInput.blur();
+    await saveWarsawRent;
+    const saveIncome = page.waitForResponse((response) => response.request().method() === "POST" && response.url() === `${page.url().split("?")[0]}`);
+    await patrykIncomeInput.fill("2789");
+    await patrykIncomeInput.blur();
+    await saveIncome;
+    await page.reload();
+    await switchWorkspace(page, "housing");
+
+    await expect(grossRentInput).toHaveValue("3210");
+    await expect(patrykIncomeInput).toHaveValue("2789");
+  });
+
   test("should delete property and reconcile UI", async ({ page }) => {
     const addPropBtn = page.getByRole("button", { name: /Dodaj Mieszkanie|Dodaj ofertę|Add Property/i }).first();
     await addPropBtn.click();
