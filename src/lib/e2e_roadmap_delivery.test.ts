@@ -738,7 +738,7 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
         expect(isWhitelisted("/")).toBe(false);
         expect(isWhitelisted("/landing")).toBe(false);
         expect(isWhitelisted("/transit")).toBe(false);
-        expect(isWhitelisted("/api/diagnostics/health")).toBe(false);
+        expect(isWhitelisted("/api/diagnostics/health")).toBe(true);
       });
     });
 

@@ -2,8 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { milestones } from "@/db/schema";
 import { generateTodoistCsv } from "@/lib/export/todoist";
+import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 
 export async function GET(request: NextRequest) {
+  const partner = await verifyCookie(request.cookies.get(AUTH_COOKIE_NAME)?.value);
+  if (!partner) {
+    return NextResponse.json({ error: "Unauthorized. Please log in to export Todoist CSV." }, { status: 401 });
+  }
+
   try {
     const { searchParams } = new URL(request.url);
     const partner = searchParams.get("partner") || "all";

@@ -18,9 +18,9 @@ Updated 2026-09-11. This is a scope and risk register, not a coverage percentage
 | Core journey assertions | State-based waits and required outcomes in committed baseline | [RD-41](https://github.com/WPatryk/vlcHousing/issues/19) |
 | Partner Session Gate | Unauthenticated redirect and valid keypad session access are covered | [RD-42](https://github.com/WPatryk/vlcHousing/issues/20) |
 | CI | Chromium E2E is required on pull requests; failures retain diagnostics | [RD-43](https://github.com/WPatryk/vlcHousing/issues/21) |
-| Mobile and offline | No mobile project or deterministic offline smoke path | [RD-44](https://github.com/WPatryk/vlcHousing/issues/22) |
-| Exports | Authenticated browser/API export contracts are untested | [RD-45](https://github.com/WPatryk/vlcHousing/issues/23) |
-| Multi-write and ingestion boundaries | Viewing synchronization, receipt reconciliation, and ingestion branches lack isolated integration characterization | [RD-46](https://github.com/WPatryk/vlcHousing/issues/24) |
+| Mobile and offline | iPhone-class drawer navigation and registered-worker offline shell | [RD-44](https://github.com/WPatryk/vlcHousing/issues/22) |
+| Exports | Anonymous 401 and authenticated calendar, Todoist, backup, and diagnostics contracts | [RD-45](https://github.com/WPatryk/vlcHousing/issues/23) |
+| Multi-write and ingestion boundaries | Viewing-to-timeline, idempotent receipt reconciliation, and ingestion success/rejection branches | [RD-46](https://github.com/WPatryk/vlcHousing/issues/24) |
 
 ## Deferred scope
 

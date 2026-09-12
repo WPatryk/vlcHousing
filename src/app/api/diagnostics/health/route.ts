@@ -10,6 +10,10 @@ export async function GET(request: NextRequest) {
   const partner = await verifyCookie(sessionCookie);
   const isDevBypass = process.env.NODE_ENV === "development" && !process.env.SESSION_SECRET;
 
+  if (!partner && !isDevBypass) {
+    return NextResponse.json({ error: "Unauthorized. Please log in to view diagnostics." }, { status: 401 });
+  }
+
   const storageInfo = getStorageEngineInfo();
   const sessionInfo = getSessionStatus(partner, isDevBypass);
 

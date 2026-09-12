@@ -8,7 +8,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
   - **Dev Server**: `pnpm dev` (serves on `http://localhost:3000`)
   - **Build App**: `pnpm build`
   - **Run Tests (`vitest`)**: `pnpm test`
-  - **Run E2E Tests (`playwright`)**: `pnpm test:e2e` (desktop Chromium only; each run recreates and seeds `.e2e/properties.db`). It never uses `data/properties.db` or Turso and is required on pull requests.
+  - **Run E2E Tests (`playwright`)**: `pnpm test:e2e` (desktop Chromium plus one iPhone-class mobile/offline journey; each run recreates and seeds `.e2e/properties.db`). It never uses `data/properties.db` or Turso and is required on pull requests.
   - **Fast Validation**: `pnpm verify` (lint + test + build; does not include Playwright yet)
   - **Seed SQLite DB**: `pnpm db:seed`
 - **Legacy Python Services (Optional)**:

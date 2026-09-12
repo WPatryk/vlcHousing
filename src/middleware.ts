@@ -12,7 +12,8 @@ export function isWhitelisted(pathname: string): boolean {
   }
   if (
     pathname.startsWith("/icons/") ||
-    pathname.startsWith("/api/export/calendar")
+    pathname.startsWith("/api/export/") ||
+    pathname === "/api/diagnostics/health"
   ) {
     return true;
   }

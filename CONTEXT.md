@@ -360,7 +360,7 @@ The centralized mock entity creation functions (`buildMockProperty`, `buildMockC
 _Avoid_: Inline ad-hoc mock objects, hardcoded JSON fixtures
 
 **Playwright E2E Regression Suite (`playwright.config.ts`, `e2e/`)**:
-The automated end-to-end user journey suite drives desktop Chromium against its own Next.js server across authentication, property ingestion/CRUD, cargo payload calculations, Warsaw handover meter ledgers, runway expense settlement, and statutory A4 printable dossiers. Each run recreates and seeds `.e2e/properties.db`; it cannot use the developer database or Turso. It is a pull-request CI gate with retained failure diagnostics. Mobile coverage is a planned contract, not current coverage.
+The automated end-to-end user journey suite drives Chromium against its own Next.js server across authentication, property ingestion/CRUD, cargo payload calculations, Warsaw handover meter ledgers, runway expense settlement, and statutory A4 printable dossiers. A focused iPhone-class journey proves the mobile drawer and registered-service-worker offline shell. Export, backup, and diagnostics contracts reject anonymous requests. Each run recreates and seeds `.e2e/properties.db`; it cannot use the developer database or Turso. It is a pull-request CI gate with retained failure diagnostics.
 _Avoid_: Unit test runner, mock-only integration test
 
 **Requirements Traceability Matrix (RTM) & Wave 6 E2E Strategy**:

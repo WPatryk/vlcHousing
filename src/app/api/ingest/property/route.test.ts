@@ -91,4 +91,34 @@ describe("POST /api/ingest/property", () => {
     expect(response.status).toBe(200);
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it("returns controlled anti-bot guidance without persisting a remote listing", async () => {
+    fetchMock.mockResolvedValue(new Response("<title>Just a moment...</title>", { status: 403 }));
+
+    const response = await POST(
+      new NextRequest("http://localhost/api/ingest/property", {
+        method: "POST",
+        body: JSON.stringify({ url: "https://www.idealista.com/inmueble/98234123/" }),
+      })
+    );
+
+    await expect(response.json()).resolves.toMatchObject({
+      antiBotWarning: { isBlocked: true },
+    });
+  });
+
+  it("returns controlled network guidance when a supported portal times out", async () => {
+    fetchMock.mockRejectedValue(new Error("The operation was aborted"));
+
+    const response = await POST(
+      new NextRequest("http://localhost/api/ingest/property", {
+        method: "POST",
+        body: JSON.stringify({ url: "https://www.idealista.com/inmueble/98234123/" }),
+      })
+    );
+
+    await expect(response.json()).resolves.toMatchObject({
+      antiBotWarning: { isBlocked: true, provider: "network" },
+    });
+  });
 });

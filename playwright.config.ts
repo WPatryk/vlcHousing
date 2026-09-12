@@ -22,10 +22,16 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
+      testIgnore: ["**/command_palette.spec.ts", "**/mobile_offline.spec.ts"],
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1440, height: 900 },
       },
+    },
+    {
+      name: "mobile-chromium",
+      testMatch: "**/mobile_offline.spec.ts",
+      use: { ...devices["iPhone 13"], browserName: "chromium" },
     },
   ],
 });

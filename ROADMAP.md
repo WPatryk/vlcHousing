@@ -128,9 +128,9 @@ Tier 1 statutory, transit, and property-ingestion journeys are complete. The des
 | 2 | [#19](https://github.com/WPatryk/vlcHousing/issues/19) Core journey assertions | **Implemented** | Required controls and business outcomes, without optional paths or timing guesses. | — |
 | 3 | [#20](https://github.com/WPatryk/vlcHousing/issues/20) Partner Session Gate | **Implemented** | Browser proof of protected-route enforcement. | — |
 | 4 | [#21](https://github.com/WPatryk/vlcHousing/issues/21) Required CI E2E | **Implemented** | Pull-request browser gate and retained diagnostics. | — |
-| 5 | [#22](https://github.com/WPatryk/vlcHousing/issues/22) Mobile/offline journeys | **Blocked** | Focused mobile and PWA smoke coverage. | #18, #19 |
-| 6 | [#23](https://github.com/WPatryk/vlcHousing/issues/23) Authenticated exports | **Blocked** | Safe export and diagnostics response contracts. | #18, #20 |
-| 7 | [#24](https://github.com/WPatryk/vlcHousing/issues/24) Mutation/ingestion boundaries | **Blocked** | Integration contracts for viewing sync, receipt reconciliation, and property ingestion. | #18 |
+| 5 | [#22](https://github.com/WPatryk/vlcHousing/issues/22) Mobile/offline journeys | **Complete** | iPhone-class drawer and registered-worker offline shell. | — |
+| 6 | [#23](https://github.com/WPatryk/vlcHousing/issues/23) Authenticated exports | **Complete** | Safe export and diagnostics response contracts. | — |
+| 7 | [#24](https://github.com/WPatryk/vlcHousing/issues/24) Mutation/ingestion boundaries | **Complete** | Viewing sync, receipt reconciliation, and property ingestion contracts. | — |
 
 ---
 

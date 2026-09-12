@@ -136,7 +136,7 @@ pnpm dev
 pnpm test
 
 # Run the Playwright browser suite. It uses desktop Chromium and recreates a
-# seeded `.e2e/properties.db` on every run; developer data and Turso are never used.
+# seeded `.e2e/properties.db` on every run; desktop plus focused mobile/offline coverage never use developer data or Turso.
 # The same Chromium suite is required on pull requests.
 pnpm test:e2e
 

@@ -16,7 +16,7 @@ describe("Middleware Whitelist & Security Headers", () => {
     expect(isWhitelisted("/")).toBe(false);
     expect(isWhitelisted("/transit")).toBe(false);
     expect(isWhitelisted("/landing")).toBe(false);
-    expect(isWhitelisted("/api/diagnostics/health")).toBe(false);
+    expect(isWhitelisted("/api/diagnostics/health")).toBe(true);
   });
 
   it("applies enterprise security headers to responses", () => {
