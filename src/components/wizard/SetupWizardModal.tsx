@@ -24,7 +24,7 @@ import {
   calculateProfileDerivedMetrics,
   validateRelocationProfileInput,
 } from "@/lib/calculators/relocation_profile";
-import { completeOnboardingAction } from "@/app/actions";
+import { saveSetupCoreAction } from "@/app/actions";
 
 interface SetupWizardModalProps {
   isOpen: boolean;
@@ -66,44 +66,36 @@ export function SetupWizardModal({
 
   const metrics = calculateProfileDerivedMetrics(formData);
 
-  const handleNext = () => {
-    const validation = validateRelocationProfileInput(formData);
+  const handleNext = async () => {
+    const validation = validateRelocationProfileInput({
+      moveDate: formData.moveDate,
+      originCity: formData.originCity,
+      destinationCity: formData.destinationCity,
+    });
     if (!validation.isValid) {
       setErrors(validation.errors);
       showToast({ type: "error", message: "Please fix the highlighted fields before proceeding." });
       return;
     }
     setErrors({});
-    if (step < 4) {
-      setStep((prev) => prev + 1);
-    } else {
-      handleComplete();
+    setIsSaving(true);
+    try {
+      await saveSetupCoreAction({ moveDate: formData.moveDate, originCity: formData.originCity, destinationCity: formData.destinationCity });
+      const saved = { ...formData, setupCoreCompleted: true, hasCompletedOnboarding: true };
+      onProfileSaved?.(saved);
+      showToast({ type: "success", message: "Route and move date saved. You can finish the optional sections later." });
+      onClose();
+    } catch (err) {
+      console.error("Failed to save setup:", err);
+      showToast({ type: "error", message: "Failed to save setup." });
+    } finally {
+      setIsSaving(false);
     }
   };
 
   const handleBack = () => {
     if (step > 1) {
       setStep((prev) => prev - 1);
-    }
-  };
-
-  const handleComplete = async () => {
-    setIsSaving(true);
-    try {
-      await completeOnboardingAction({
-        ...formData,
-        hasCompletedOnboarding: true,
-      });
-      if (onProfileSaved) {
-        onProfileSaved({ ...formData, hasCompletedOnboarding: true });
-      }
-      showToast({ type: "success", message: "Relocation profile configured successfully!" });
-      onClose();
-    } catch (err) {
-      console.error("Failed to save relocation profile:", err);
-      showToast({ type: "error", message: "Failed to complete setup." });
-    } finally {
-      setIsSaving(false);
     }
   };
 
@@ -148,21 +140,16 @@ export function SetupWizardModal({
         <div className="px-6 pt-4 pb-2 bg-stone-100/70 border-b border-stone-200/80 shrink-0">
           <div className="flex items-center justify-between text-xs font-mono font-medium text-stone-600 mb-2">
             <span>
-              {(t.wizard?.stepProgress || "Step {step} of {total}")
-                .replace("{step}", step.toString())
-                .replace("{total}", "4")}
+              Initialize project
             </span>
             <span className="font-bold text-terracotta-700">
-              {step === 1 && (t.wizard?.step1Title || "Move Date & Corridor")}
-              {step === 2 && (t.wizard?.step2Title || "Pets Profile")}
-              {step === 3 && (t.wizard?.step3Title || "Vehicle & Payload")}
-              {step === 4 && (t.wizard?.step4Title || "Incomes & Warsaw Rental")}
+              Route and move date required
             </span>
           </div>
           <div className="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
             <div
               className="h-full bg-gradient-to-r from-amber-500 to-terracotta-600 transition-all duration-300 rounded-full"
-              style={{ width: `${(step / 4) * 100}%` }}
+              style={{ width: "100%" }}
             />
           </div>
         </div>
@@ -506,18 +493,7 @@ export function SetupWizardModal({
 
         {/* Modal Footer / Navigation Buttons */}
         <div className="bg-white border-t border-stone-200 px-6 py-4 flex items-center justify-between shrink-0 gap-3">
-          {step > 1 ? (
-            <button
-              onClick={handleBack}
-              disabled={isSaving}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span>{t.wizard?.back || "Back"}</span>
-            </button>
-          ) : (
-            <div />
-          )}
+          <div />
 
           <button
             onClick={handleNext}
@@ -526,15 +502,10 @@ export function SetupWizardModal({
           >
             {isSaving ? (
               <span>{t.wizard?.saving || "Saving..."}</span>
-            ) : step < 4 ? (
-              <>
-                <span>{t.wizard?.next || "Next Step"}</span>
-                <ChevronRight className="w-4 h-4" />
-              </>
             ) : (
               <>
                 <Check className="w-4 h-4" />
-                <span>{t.wizard?.finish || "Save & Launch Command Center"}</span>
+                <span>Initialize project</span>
               </>
             )}
           </button>

@@ -189,6 +189,22 @@ export function CommandCenterApp({
 
       {/* Main Command Center Container */}
       <main className="max-w-[1680px] mx-auto px-3 sm:px-8 py-4 sm:py-6 pb-24 lg:pb-12 space-y-5 sm:space-y-6">
+        {!profile.setupCoreCompleted && (
+          <section className="bg-amber-50 border border-amber-200 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 className="font-serif font-bold text-stone-900">Initialize project</h1>
+              <p className="text-sm text-stone-700">Add the route and move date to start. Household, housing, logistics, and companion animals remain optional.</p>
+            </div>
+            <button onClick={() => setIsWizardOpen(true)} className="min-h-[44px] px-4 rounded-xl bg-terracotta-600 text-white text-sm font-semibold">Initialize project</button>
+          </section>
+        )}
+        <section className="bg-white border border-stone-200 rounded-2xl px-4 py-3 text-xs text-stone-600 flex flex-wrap gap-x-5 gap-y-2">
+          <span>Route &amp; move date: {profile.setupCoreCompleted ? "complete" : "incomplete"}</span>
+          <span>Household &amp; housing: incomplete</span>
+          <span>Logistics: incomplete</span>
+          <span>Companion animals: incomplete</span>
+          {profile.setupLastUpdatedBy && profile.setupLastUpdatedAt && <span>Shared setup last changed by {profile.setupLastUpdatedBy} on {new Date(profile.setupLastUpdatedAt).toLocaleString()}</span>}
+        </section>
         {/* Phase Stepper & Horizontal Workspace Bar (Desktop/Tablet) */}
         <section
           aria-label="Relocation Phases and Workspaces"

@@ -20,6 +20,8 @@ import { eq, inArray } from "drizzle-orm";
 import { PHASE_NAMES } from "@/lib/milestones/milestone_filters";
 import { generateDpdTrackingUrl } from "@/lib/calculators/cargo_budget";
 import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
+import { cookies } from "next/headers";
+import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 
 function pruneUndefined<T extends Record<string, any>>(obj: T): Partial<T> {
   return Object.fromEntries(
@@ -873,9 +875,14 @@ export async function getRelocationProfileAction() {
 }
 
 export async function updateRelocationProfileAction(formData: Partial<RelocationProfileData> | Partial<NewRelocationProfile>) {
+  const partner = await verifyCookie((await cookies()).get(AUTH_COOKIE_NAME)?.value);
+  if (!partner) throw new Error("Authentication required to update shared setup.");
   const existing = await db.query.relocationProfile.findFirst();
   const updateData = pruneUndefined(formData);
-  updateData.updatedAt = new Date().toISOString();
+  const now = new Date().toISOString();
+  updateData.updatedAt = now;
+  updateData.setupLastUpdatedBy = partner;
+  updateData.setupLastUpdatedAt = now;
 
   if (existing) {
     await db
@@ -900,4 +907,12 @@ export async function completeOnboardingAction(formData?: Partial<RelocationProf
     hasCompletedOnboarding: true,
   };
   return updateRelocationProfileAction(payload);
+}
+
+export async function saveSetupCoreAction(formData: Pick<RelocationProfileData, "moveDate" | "originCity" | "destinationCity">) {
+  return updateRelocationProfileAction({
+    ...formData,
+    setupCoreCompleted: true,
+    hasCompletedOnboarding: true,
+  });
 }

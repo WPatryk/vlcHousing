@@ -25,7 +25,22 @@ export interface RelocationProfileData {
   warsawRyczaltTaxRate: number;
   liquidReservesEur: number;
   exchangeRateEurPln: number;
+  housingWarsawGrossPln: number;
+  housingWarsawCzynszPln: number;
+  housingWarsawTaxRate: number;
+  housingWarsawReservePln: number;
+  housingExchangeRate: number;
+  housingIncludeWarsawInSolvency: boolean;
+  housingPatrykIncome: number;
+  housingPatrykCurrency: "EUR" | "PLN";
+  housingMarlenaIncome: number;
+  housingMarlenaCurrency: "EUR" | "PLN";
+  housingDebts: number;
+  housingDebtsCurrency: "EUR" | "PLN";
   hasCompletedOnboarding?: boolean;
+  setupCoreCompleted?: boolean;
+  setupLastUpdatedBy?: "Patryk" | "Marlena";
+  setupLastUpdatedAt?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -50,7 +65,20 @@ export const DEFAULT_RELOCATION_PROFILE: RelocationProfileData = {
   warsawRyczaltTaxRate: 0.085,
   liquidReservesEur: 15000,
   exchangeRateEurPln: 4.30,
-  hasCompletedOnboarding: true,
+  housingWarsawGrossPln: 3000,
+  housingWarsawCzynszPln: 800,
+  housingWarsawTaxRate: 0.085,
+  housingWarsawReservePln: 0,
+  housingExchangeRate: 4.30,
+  housingIncludeWarsawInSolvency: true,
+  housingPatrykIncome: 2500,
+  housingPatrykCurrency: "EUR",
+  housingMarlenaIncome: 1700,
+  housingMarlenaCurrency: "EUR",
+  housingDebts: 0,
+  housingDebtsCurrency: "EUR",
+  hasCompletedOnboarding: false,
+  setupCoreCompleted: false,
 };
 
 export interface ProfileDerivedMetrics {
@@ -259,7 +287,22 @@ export function normalizeRelocationProfile(raw?: Partial<RelocationProfileData> 
     warsawRyczaltTaxRate: typeof raw.warsawRyczaltTaxRate === "number" ? raw.warsawRyczaltTaxRate : DEFAULT_RELOCATION_PROFILE.warsawRyczaltTaxRate,
     liquidReservesEur: typeof raw.liquidReservesEur === "number" ? raw.liquidReservesEur : DEFAULT_RELOCATION_PROFILE.liquidReservesEur,
     exchangeRateEurPln: typeof raw.exchangeRateEurPln === "number" ? raw.exchangeRateEurPln : DEFAULT_RELOCATION_PROFILE.exchangeRateEurPln,
+    housingWarsawGrossPln: typeof raw.housingWarsawGrossPln === "number" ? raw.housingWarsawGrossPln : DEFAULT_RELOCATION_PROFILE.housingWarsawGrossPln,
+    housingWarsawCzynszPln: typeof raw.housingWarsawCzynszPln === "number" ? raw.housingWarsawCzynszPln : DEFAULT_RELOCATION_PROFILE.housingWarsawCzynszPln,
+    housingWarsawTaxRate: typeof raw.housingWarsawTaxRate === "number" ? raw.housingWarsawTaxRate : DEFAULT_RELOCATION_PROFILE.housingWarsawTaxRate,
+    housingWarsawReservePln: typeof raw.housingWarsawReservePln === "number" ? raw.housingWarsawReservePln : DEFAULT_RELOCATION_PROFILE.housingWarsawReservePln,
+    housingExchangeRate: typeof raw.housingExchangeRate === "number" ? raw.housingExchangeRate : DEFAULT_RELOCATION_PROFILE.housingExchangeRate,
+    housingIncludeWarsawInSolvency: raw.housingIncludeWarsawInSolvency ?? DEFAULT_RELOCATION_PROFILE.housingIncludeWarsawInSolvency,
+    housingPatrykIncome: typeof raw.housingPatrykIncome === "number" ? raw.housingPatrykIncome : DEFAULT_RELOCATION_PROFILE.housingPatrykIncome,
+    housingPatrykCurrency: raw.housingPatrykCurrency === "PLN" ? "PLN" : "EUR",
+    housingMarlenaIncome: typeof raw.housingMarlenaIncome === "number" ? raw.housingMarlenaIncome : DEFAULT_RELOCATION_PROFILE.housingMarlenaIncome,
+    housingMarlenaCurrency: raw.housingMarlenaCurrency === "PLN" ? "PLN" : "EUR",
+    housingDebts: typeof raw.housingDebts === "number" ? raw.housingDebts : DEFAULT_RELOCATION_PROFILE.housingDebts,
+    housingDebtsCurrency: raw.housingDebtsCurrency === "PLN" ? "PLN" : "EUR",
     hasCompletedOnboarding: raw.hasCompletedOnboarding ?? DEFAULT_RELOCATION_PROFILE.hasCompletedOnboarding,
+    setupCoreCompleted: raw.setupCoreCompleted ?? false,
+    setupLastUpdatedBy: raw.setupLastUpdatedBy === "Patryk" || raw.setupLastUpdatedBy === "Marlena" ? raw.setupLastUpdatedBy : undefined,
+    setupLastUpdatedAt: raw.setupLastUpdatedAt ?? undefined,
     createdAt: raw.createdAt ?? undefined,
     updatedAt: raw.updatedAt ?? undefined,
   };

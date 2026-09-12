@@ -26,7 +26,8 @@ describe("relocation_profile calculator", () => {
       expect(DEFAULT_RELOCATION_PROFILE.warsawRyczaltTaxRate).toBe(0.085);
       expect(DEFAULT_RELOCATION_PROFILE.liquidReservesEur).toBe(15000);
       expect(DEFAULT_RELOCATION_PROFILE.exchangeRateEurPln).toBe(4.30);
-      expect(DEFAULT_RELOCATION_PROFILE.hasCompletedOnboarding).toBe(true);
+      expect(DEFAULT_RELOCATION_PROFILE.hasCompletedOnboarding).toBe(false);
+      expect(DEFAULT_RELOCATION_PROFILE.setupCoreCompleted).toBe(false);
     });
   });
 
