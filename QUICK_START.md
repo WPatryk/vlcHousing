@@ -39,14 +39,8 @@ Set `SESSION_SECRET`, `APP_PIN_PATRYK`, and `APP_PIN_MARLENA` in `.env.local` be
 
 ### 🔍 Global Command Palette & Universal Search (`Cmd+K` / `Ctrl+K` / `/`)
 - **Instant Search**: Press `Cmd+K` (macOS), `Ctrl+K` (Windows/Linux), `/`, or click the search button in the top HUD to open the universal search palette.
-- **Find Anything**: Search properties (Ruzafa, Botanic), cargo boxes (Box #04, DPD tracking), milestones, Warsaw handover items, pet documents, or statutory dossiers (NIE Verde, Padrón, SIP).
+- **Find Anything**: Search properties (Ruzafa, Botanic), cargo boxes (Box #04, DPD/InPost tracking), milestones, Warsaw handover items, pet documents, or statutory dossiers (NIE Verde, Padrón, SIP).
 - **Keyboard Navigation**: Use `↑` and `↓` arrow keys to highlight results, and `Enter` to jump directly to any tab or execute quick actions.
-
-### 🔍 Global Command Palette & Universal Search (`Cmd+K` / `Ctrl+K` / `/`)
-- **Instant Search**: Press `Cmd+K` (macOS), `Ctrl+K` (Windows/Linux), `/`, or click the search button in the top HUD to open the universal search palette.
-- **Find Anything**: Search properties (Ruzafa, Botanic), cargo boxes (Box #04, DPD tracking), milestones, Warsaw handover items, pet documents, or statutory dossiers (NIE Verde, Padrón, SIP).
-- **Keyboard Navigation**: Use `↑` and `↓` arrow keys to highlight results, and `Enter` to jump directly to any tab or execute quick actions.
-
 
 ### ⚡ Optimistic UI Updates & Instant Undo
 - **Tactile Notifications**: High-frequency actions (marking cargo boxes as packed/in-transit, toggling milestone tasks, updating property candidate status) provide instantaneous visual feedback via toast notifications.
@@ -60,7 +54,7 @@ Set `SESSION_SECRET`, `APP_PIN_PATRYK`, and `APP_PIN_MARLENA` in `.env.local` be
 
 ### 📦 Cargo Logistics & Trunk Hub (`Cargo`)
 - **Live Vehicle Trunk Weight**: Watch the top HUD gauge as you assign boxes to the `Car Trunk` channel (alerts at $>75\%$ and $>100\%$ capacity).
-- **DPD Freight Tracking**: Tracking numbers automatically convert to 1-click official DPD tracking portal URLs.
+- **Multi-Carrier Logistics**: Support for InPost (Paczkomat 25 kg / Kurier 30 kg), DPD (31.5 kg), DHL, and GLS with 1-click tracking portal links.
 - **Box Sealing Checklist**: Open the sealing modal to mark fragile stickers, tape sealing, and essential gear.
 
 ### 🏢 Warsaw Handover & Inventory (`Warsaw Handover`)
@@ -68,7 +62,9 @@ Set `SESSION_SECRET`, `APP_PIN_PATRYK`, and `APP_PIN_MARLENA` in `.env.local` be
 - **Print Protocol A4**: Click **"Generate Protocol / Print A4"** to configure live meter readings (Electricity, Cold/Hot Water, Heating) and key counts, then export the official Polish *Protokół zdawczo-odbiorczy*.
 
 ### 💶 Runway & Living Budget (`Runway & CapEx`)
-- **B2B & Yield Simulator**: Adjust Polish gross B2B invoices and Ryczałt tax rates (8.5% / 12% / Linear) to see net earnings and the **Effective Spanish Rent** offset in real-time.
+- **Universal Dual-Currency Controls**: Instant segmented `[ € EUR | zł PLN ]` currency toggle on all budget controls, expense dialogs, Warsaw rental yields, and reserve pots with live counterpart conversion.
+- **Multi-Partner Separate & Combined Budget**: Individual income & tax simulators for **Patryk** (Polish B2B Ryczałt with ZUS/health deduction) and **Marlena** (Flat Net or B2B), individual & joint liquid reserve pots, and combined household surplus.
+- **Warsaw Rental Yield & Solvency Indicator**: Toggle passive Warsaw rental surplus inclusion into *Seguro de Impago* solvency scoring with live 35% DTI checks.
 - **Dossier Solvencia**: Launch the tenant solvency dossier directly from the runway header.
 
 ### 🐾 Pet Transit Compliance (`Pet Transit`)
