@@ -156,6 +156,9 @@ export function validateCargoBoxForm(input: {
 export function validateRunwayExpenseForm(input: {
   name?: string;
   amountEur?: number | string;
+  amountOriginal?: number | string;
+  currencyOriginal?: string;
+  exchangeRateUsed?: number | string;
   category?: string;
   payer?: string;
 }): ValidationResult {
@@ -178,6 +181,17 @@ export function validateRunwayExpenseForm(input: {
 
   if (input.payer && !["Patryk", "Marlena", "Both"].includes(input.payer)) {
     errors.payer = "Payer must be Patryk, Marlena, or Both";
+  }
+
+  if (input.currencyOriginal && !["EUR", "PLN"].includes(input.currencyOriginal)) {
+    errors.currencyOriginal = "Currency must be EUR or PLN";
+  }
+
+  if (input.exchangeRateUsed !== undefined && input.exchangeRateUsed !== null && input.exchangeRateUsed !== "") {
+    const rate = Number(input.exchangeRateUsed);
+    if (isNaN(rate) || rate <= 0) {
+      errors.exchangeRateUsed = "Exchange rate must be greater than 0";
+    }
   }
 
   return { isValid: Object.keys(errors).length === 0, errors };

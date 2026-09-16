@@ -74,6 +74,9 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
     name: string;
     category: string;
     amountEur: number;
+    amountOriginal?: number;
+    currencyOriginal?: string;
+    exchangeRateUsed?: number;
     paymentStatus: string;
     payer: string;
     notes?: string;
@@ -177,6 +180,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
         isOpen={isAddModalOpen || Boolean(editingExpense)}
         onClose={() => { setIsAddModalOpen(false); setEditingExpense(null); }}
         expense={editingExpense}
+        exchangeRate={exchangeRate}
         onSave={handleSaveExpense}
         isPending={isPending}
       />

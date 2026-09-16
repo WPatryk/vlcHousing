@@ -157,6 +157,9 @@ export const relocationExpenses = sqliteTable("relocation_expenses", {
   category: text("category").notNull(), // 'rental_deposit' | 'freight_courier' | 'fuel_tolls' | 'hotels_transit' | 'pet_transit' | 'furniture_ikea' | 'car_matriculation' | 'admin_fees' | 'other'
   name: text("name").notNull(),
   amountEur: real("amount_eur").notNull(),
+  amountOriginal: real("amount_original"),
+  currencyOriginal: text("currency_original").default("EUR"),
+  exchangeRateUsed: real("exchange_rate_used").default(4.30),
   paymentStatus: text("payment_status").default("estimated"), // 'estimated' | 'booked' | 'paid'
   payer: text("payer").default("Both"), // 'Patryk' | 'Marlena' | 'Both'
   dueDate: text("due_date"),

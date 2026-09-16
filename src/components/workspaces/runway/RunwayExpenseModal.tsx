@@ -1,20 +1,26 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { RelocationExpense } from "@/db/schema";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { CreditCard, Pencil, X, Loader2 } from "lucide-react";
 import { validateRunwayExpenseForm } from "@/lib/validation/form_validators";
 import { showToast } from "@/lib/ui/toast_store";
+import { DualCurrencyInput, CurrencyCode } from "@/components/ui/DualCurrencyInput";
+import { convertPlnToEur, DEFAULT_EUR_PLN_RATE } from "@/lib/calculators/currency_converter";
 
 export interface RunwayExpenseModalProps {
   isOpen: boolean;
   onClose: () => void;
   expense?: RelocationExpense | null;
+  exchangeRate?: number;
   onSave: (expenseData: {
     name: string;
     category: string;
     amountEur: number;
+    amountOriginal?: number;
+    currencyOriginal?: string;
+    exchangeRateUsed?: number;
     paymentStatus: string;
     payer: string;
     notes?: string;
@@ -26,36 +32,70 @@ export function RunwayExpenseModal({
   isOpen,
   onClose,
   expense,
+  exchangeRate = DEFAULT_EUR_PLN_RATE,
   onSave,
   isPending = false,
 }: RunwayExpenseModalProps) {
   const { t, language } = useLanguage();
-  const [errors, setErrors] = React.useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [amount, setAmount] = useState<number>(250);
+  const [currency, setCurrency] = useState<CurrencyCode>("EUR");
 
   useEffect(() => {
     if (!isOpen) {
       setErrors({});
       return;
     }
+    setAmount(expense?.amountOriginal ?? expense?.amountEur ?? 250);
+    setCurrency((expense?.currencyOriginal as CurrencyCode) || "EUR");
+  }, [isOpen, expense]);
+
+  useEffect(() => {
     if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
+    const handleKeyDown = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
-
   const isEditing = Boolean(expense);
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const rate = exchangeRate > 0 ? exchangeRate : DEFAULT_EUR_PLN_RATE;
+    const computedEur = currency === "EUR" ? amount : convertPlnToEur(amount, rate);
+    const data = {
+      name: ((fd.get("name") as string) || "").trim(),
+      category: (fd.get("category") as string) || "rental_deposit",
+      amountEur: computedEur,
+      amountOriginal: amount,
+      currencyOriginal: currency,
+      exchangeRateUsed: rate,
+      paymentStatus: (fd.get("paymentStatus") as string) || "estimated",
+      payer: (fd.get("payer") as string) || "Both",
+      notes: (fd.get("notes") as string)?.trim() || undefined,
+    };
+    const validation = validateRunwayExpenseForm(data);
+    if (!validation.isValid) {
+      setErrors(validation.errors);
+      showToast({ type: "error", message: language === "pl" ? "Uzupełnij wymagane pola wydatku." : "Please correct expense fields." });
+      return;
+    }
+    setErrors({});
+    onSave(data);
+    showToast({
+      type: "success",
+      message: isEditing
+        ? (language === "pl" ? `Zaktualizowano "${data.name}"` : `Updated "${data.name}"`)
+        : (language === "pl" ? `Dodano "${data.name}" (€${data.amountEur})` : `Added "${data.name}" (€${data.amountEur})`),
+    });
+    onClose();
+  };
 
   return (
     <div
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
       data-testid="runway-expense-modal"
     >
@@ -63,13 +103,9 @@ export function RunwayExpenseModal({
         <div className="flex justify-between items-center border-b border-stone-200 pb-3">
           <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
             {isEditing ? (
-              <>
-                <Pencil className="w-4 h-4 text-terracotta-600" /> {t.common.edit} ({expense?.name})
-              </>
+              <><Pencil className="w-4 h-4 text-terracotta-600" /> {t.common.edit} ({expense?.name})</>
             ) : (
-              <>
-                <CreditCard className="w-4 h-4 text-terracotta-600" /> {t.runway.addExpenseBtn}
-              </>
+              <><CreditCard className="w-4 h-4 text-terracotta-600" /> {t.runway.addExpenseBtn}</>
             )}
           </h3>
           <button
@@ -82,39 +118,7 @@ export function RunwayExpenseModal({
           </button>
         </div>
 
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const fd = new FormData(e.currentTarget);
-            const data = {
-              name: ((fd.get("name") as string) || "").trim(),
-              category: (fd.get("category") as string) || "rental_deposit",
-              amountEur: Number(fd.get("amountEur") || 0),
-              paymentStatus: (fd.get("paymentStatus") as string) || "estimated",
-              payer: (fd.get("payer") as string) || "Both",
-              notes: (fd.get("notes") as string)?.trim() || undefined,
-            };
-            const validation = validateRunwayExpenseForm(data);
-            if (!validation.isValid) {
-              setErrors(validation.errors);
-              showToast({
-                type: "error",
-                message: language === "pl" ? "Uzupełnij wymagane pola wydatku." : "Please correct expense fields.",
-              });
-              return;
-            }
-            setErrors({});
-            onSave(data);
-            showToast({
-              type: "success",
-              message: isEditing
-                ? (language === "pl" ? `Zaktualizowano "${data.name}"` : `Updated "${data.name}"`)
-                : (language === "pl" ? `Dodano "${data.name}" (€${data.amountEur})` : `Added "${data.name}" (€${data.amountEur})`),
-            });
-            onClose();
-          }}
-          className="space-y-3 text-xs"
-        >
+        <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
           <div>
             <label className="block text-stone-700 font-semibold mb-1">
               {language === "pl" ? "Nazwa Wydatku *" : "Expense Name *"}
@@ -123,25 +127,19 @@ export function RunwayExpenseModal({
               name="name"
               required
               defaultValue={expense?.name || ""}
-              placeholder={
-                language === "pl"
-                  ? "np. Tłumaczenie przysięgłe dokumentów"
-                  : "e.g. Sworn translation of Polish rental records"
-              }
-              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
+              placeholder={language === "pl" ? "np. Tłumaczenie przysięgłe dokumentów" : "e.g. Sworn translation"}
+              className="w-full bg-stone-50 border border-stone-200 rounded-2xl px-3.5 py-2 text-stone-900 min-h-[44px]"
             />
             {errors.name && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.name}</p>}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-stone-700 font-semibold mb-1">
-                {t.runway.colCategory} *
-              </label>
+              <label className="block text-stone-700 font-semibold mb-1">{t.runway.colCategory} *</label>
               <select
                 name="category"
                 defaultValue={expense?.category || "rental_deposit"}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                className="w-full bg-stone-50 border border-stone-200 rounded-2xl px-3 py-2 text-stone-900 min-h-[44px]"
               >
                 <option value="rental_deposit">{t.runway.categoryRentalDeposit}</option>
                 <option value="freight_courier">{t.runway.categoryFreightCourier}</option>
@@ -154,20 +152,16 @@ export function RunwayExpenseModal({
                 <option value="other">{t.runway.categoryOther}</option>
               </select>
             </div>
-            <div>
-              <label className="block text-stone-700 font-semibold mb-1">
-                {t.runway.colAmount} *
-              </label>
-              <input
-                name="amountEur"
-                type="number"
-                required
-                defaultValue={expense?.amountEur ?? 250}
-                placeholder="250"
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono min-h-[40px]"
-              />
-              {errors.amountEur && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.amountEur}</p>}
-            </div>
+            <DualCurrencyInput
+              label={t.runway.colAmount}
+              value={amount}
+              currency={currency}
+              exchangeRate={exchangeRate}
+              onValueChange={setAmount}
+              onCurrencyChange={setCurrency}
+              required
+              error={errors.amountEur}
+            />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -176,7 +170,7 @@ export function RunwayExpenseModal({
               <select
                 name="payer"
                 defaultValue={expense?.payer || "Both"}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                className="w-full bg-stone-50 border border-stone-200 rounded-2xl px-3 py-2 text-stone-900 min-h-[44px]"
               >
                 <option value="Both">{t.common.jointBoth}</option>
                 <option value="Patryk">Patryk</option>
@@ -188,7 +182,7 @@ export function RunwayExpenseModal({
               <select
                 name="paymentStatus"
                 defaultValue={expense?.paymentStatus || "estimated"}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                className="w-full bg-stone-50 border border-stone-200 rounded-2xl px-3 py-2 text-stone-900 min-h-[44px]"
               >
                 <option value="estimated">{language === "pl" ? "Szacowany" : "Estimated"}</option>
                 <option value="booked">{language === "pl" ? "Zarezerwowany" : "Booked"}</option>
@@ -203,12 +197,8 @@ export function RunwayExpenseModal({
               name="notes"
               rows={2}
               defaultValue={expense?.notes || ""}
-              placeholder={
-                language === "pl"
-                  ? "Szczegóły rachunku, numer faktury, termin..."
-                  : "Receipt details, invoice numbers, deadline..."
-              }
-              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs"
+              placeholder={language === "pl" ? "Szczegóły rachunku, numer faktury..." : "Receipt details..."}
+              className="w-full bg-stone-50 border border-stone-200 rounded-2xl px-3.5 py-2 text-stone-900 text-xs"
             />
           </div>
 
@@ -216,14 +206,14 @@ export function RunwayExpenseModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer"
+              className="px-4 py-2 min-h-[44px] rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer"
             >
               {t.common.cancel}
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="px-4 py-2 min-h-[44px] rounded-full bg-terracotta-600 hover:bg-terracotta-700 disabled:opacity-50 text-white font-semibold text-xs cursor-pointer shadow-sm flex items-center gap-1.5"
+              className="px-5 py-2 min-h-[44px] rounded-full bg-terracotta-600 hover:bg-terracotta-700 disabled:opacity-50 text-white font-semibold text-xs cursor-pointer shadow-sm flex items-center gap-1.5"
             >
               {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {isPending ? (language === "pl" ? "Zapisywanie..." : "Saving...") : t.common.save}

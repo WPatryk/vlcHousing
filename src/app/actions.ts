@@ -521,6 +521,9 @@ export async function addRelocationExpenseAction(formData: {
   category: string;
   name: string;
   amountEur: number;
+  amountOriginal?: number;
+  currencyOriginal?: string;
+  exchangeRateUsed?: number;
   paymentStatus: string;
   payer: string;
   notes?: string;
@@ -529,6 +532,9 @@ export async function addRelocationExpenseAction(formData: {
     category: formData.category,
     name: formData.name,
     amountEur: formData.amountEur,
+    amountOriginal: formData.amountOriginal ?? formData.amountEur,
+    currencyOriginal: formData.currencyOriginal || "EUR",
+    exchangeRateUsed: formData.exchangeRateUsed ?? 4.30,
     paymentStatus: formData.paymentStatus || "estimated",
     payer: formData.payer || "Both",
     notes: formData.notes || null,
@@ -544,6 +550,9 @@ export async function updateRelocationExpenseAction(
     category?: string;
     name?: string;
     amountEur?: number;
+    amountOriginal?: number;
+    currencyOriginal?: string;
+    exchangeRateUsed?: number;
     paymentStatus?: string;
     payer?: string;
     dueDate?: string;

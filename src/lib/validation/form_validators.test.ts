@@ -156,6 +156,20 @@ describe("validateRunwayExpenseForm", () => {
     expect(res.errors).toEqual({});
   });
 
+  it("passes for valid dual-currency expense", () => {
+    const res = validateRunwayExpenseForm({
+      name: "DPD Courier Freight",
+      amountEur: 232.56,
+      amountOriginal: 1000,
+      currencyOriginal: "PLN",
+      exchangeRateUsed: 4.30,
+      category: "freight_courier",
+      payer: "Both",
+    });
+    expect(res.isValid).toBe(true);
+    expect(res.errors).toEqual({});
+  });
+
   it("fails on empty name, zero amount, or missing category", () => {
     const res = validateRunwayExpenseForm({
       name: "",
@@ -166,6 +180,27 @@ describe("validateRunwayExpenseForm", () => {
     expect(res.errors.name).toBeDefined();
     expect(res.errors.amountEur).toBeDefined();
     expect(res.errors.category).toBeDefined();
+  });
+
+  it("fails on invalid currency or non-positive exchange rate", () => {
+    const resInvalidCurrency = validateRunwayExpenseForm({
+      name: "IKEA Bed",
+      amountEur: 500,
+      category: "furniture_ikea",
+      currencyOriginal: "USD",
+    });
+    expect(resInvalidCurrency.isValid).toBe(false);
+    expect(resInvalidCurrency.errors.currencyOriginal).toBeDefined();
+
+    const resNegativeRate = validateRunwayExpenseForm({
+      name: "IKEA Bed",
+      amountEur: 500,
+      category: "furniture_ikea",
+      currencyOriginal: "EUR",
+      exchangeRateUsed: -1,
+    });
+    expect(resNegativeRate.isValid).toBe(false);
+    expect(resNegativeRate.errors.exchangeRateUsed).toBeDefined();
   });
 });
 
