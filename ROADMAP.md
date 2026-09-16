@@ -134,6 +134,16 @@ Tier 1 statutory, transit, and property-ingestion journeys are complete. The des
 
 ---
 
+## 📦 Wave 7: Cargo Ergonomics, InPost Multi-Carrier & Unified Navigation
+
+| Ticket | Module / Feature Area | Key Deliverables & Scope | Priority / Tier | Status | Branch / Issue |
+| :--- | :--- | :--- | :--- | :---: | :--- |
+| **#40.1** | **Cargo Card Ergonomics & Dispatch Parity** | • Click-to-edit on card surface with keyboard accessibility (`Enter`/`Space`).<br>• Event isolation on nested controls (`e.stopPropagation`).<br>• Full action parity between Courier Dispatch and Kanban columns.<br>• 6-second optimistic Undo deletion toast. | **Tier 1 (Core)** | **[COMPLETED ✅]** | `feat/40-1-cargo-card-ergonomics` |
+| **#40.2** | **InPost Multi-Carrier Engine & Dynamic Limits** | • Data-driven `CARRIER_REGISTRY` (`inpost_kurier`, `inpost_paczkomat`, `dpd`, `dhl`, `gls`, `other`).<br>• Dynamic carrier weight cap validation (25kg Paczkomat, 30kg Kurier, 31.5kg DPD/DHL).<br>• 24-digit InPost barcode auto-detection and 1-click tracking URL generation.<br>• Neutral multi-carrier bilingual terminology. | **Tier 1 (Core)** | **[COMPLETED ✅]** | `feat/40-2-inpost-multi-carrier` |
+| **#40.3** | **Single Consolidated Navigation & Layout Cleanup** | • Consolidated single high-contrast workspace navigation bar with `[1]`-`[9]` shortcut indicators.<br>• Removed redundant secondary top stepper strip.<br>• Removed developer raw debug text status strip.<br>• URL search param synchronization (`?tab=<id>`). | **Tier 1 (Core)** | **[COMPLETED ✅]** | `feat/40-3-navigation-consolidation` |
+
+---
+
 ## 🧪 Quality & Verification Gate Metrics
 
 - **Unit tests**: run with `pnpm test`; do not treat historical test counts as a release metric.
@@ -144,6 +154,7 @@ Tier 1 statutory, transit, and property-ingestion journeys are complete. The des
 - **Browser Accessibility**: **0 console errors** and $\ge 44\text{px}$ touch targets verified with Chrome DevTools MCP.
 - **Architectural Isolation**: 100% of financial, telemetry, and emergency calculations isolated in `src/lib/calculators/`, `src/lib/export/`, `src/lib/validation/`, and `src/lib/pwa/`.
 - **Component Decomposition**: All workspace components partitioned into $\le 250$ line atomic units with root coordinators $\le 200$ lines.
+
 
 
 
