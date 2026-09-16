@@ -20,14 +20,14 @@ A comprehensive, private digital command center for managing the end-to-end relo
    - **Liquid Reserves Coverage**: Tracks cash reserves in EU bank accounts (e.g. €15,000 = 12.5 months of rent).
    - **Document Verification Index & Dual Signature Blocks**: Acknowledges passports, CEIDG registration, PIT declarations, invoices, and bank statements.
 
-3. **📦 Multi-Channel Cargo Logistics & DPD Dispatch Hub**
+3. **📦 Multi-Channel Cargo Logistics & Multi-Carrier Dispatch Engine**
    - Multi-channel inventory routing:
      - 🚗 **Car Trunk**: Fragile electronics, monitors, document safe box.
-     - 🚚 **Courier / Freight Van**: Heavy freight boxes with DPD courier integration.
+     - 🚚 **Courier Freight**: Native **InPost** support (Paczkomat 25.0 kg & Kurier 30.0 kg), DPD (31.5 kg), DHL (31.5 kg), and GLS (31.5 kg) with 24-digit barcode auto-detection and 1-click tracking.
      - 🏷️ **Sell / Donate in Warsaw**: Pre-relocation liquidation on OLX / Allegro.
      - 🛒 **Buy in Valencia**: Large furniture budgeted for IKEA Valencia.
    - **Live Trunk Payload Warning HUD**: Real-time vehicle weight gauge with Green ($<75\%$), Amber ($75\%-100\%$), and Red/Overweight ($>100\%$) warnings.
-   - **DPD Dispatch Hub**: Auto-generated 1-click official tracking links (`https://tracktrace.dpd.com.pl/...`).
+   - **Click-to-Edit Ergonomics & Dispatch Parity**: Seamless card surface click-to-edit, event isolation, full action parity between Courier Dispatch and Kanban columns, and 6-second optimistic Undo deletion toast.
    - **Box Sealing Checklist**: Essential gear flags ("first night box"), fragile stickers, and tape verification.
 
 4. **🏢 Official Warsaw Handover Protocol Print & PDF Engine (*Protokół zdawczo-odbiorczy*)**
@@ -101,7 +101,7 @@ A comprehensive, private digital command center for managing the end-to-end relo
   - `calculators/spanish_tax_simulator.ts`: Spanish tax residency & income simulator (Autónomo Tarifa Plana €80 vs Valencian IRPF brackets vs Polish B2B Ryczałt vs Beckham Law 24% flat + 183-day DTT rules).
   - `calculators/transit_checklist.ts`: European cross-border vehicle emergency equipment checklist & pet travel rest intervals (every 3.5h / ≤350 km).
   - `calculators/landlord_inquiry.ts`: Spanish landlord contact message generator across 3 tones with WhatsApp link builder.
-  - `calculators/cargo_budget.ts`: Vehicle trunk payload capacity, freight courier budgeting, and DPD tracking normalization.
+  - `calculators/cargo_budget.ts`: Vehicle trunk payload capacity, multi-carrier courier budgeting (InPost 25/30kg, DPD/DHL/GLS 31.5kg), 24-digit barcode auto-detection, dynamic weight caps, and 1-click tracking normalization.
   - `calculators/warsaw_inventory.ts`: Retained Warsaw apartment inventory, utility meter readings, key counts, and official Polish handover protocol generator.
   - `calculators/warsaw_rental_yield.ts`: Polish Ryczałt tax (8.5%/12.5%), net rental yield in EUR, and Effective Spanish Rent offset.
   - `calculators/valencia_rental_costs.ts`: LAU Art. 36 1m fianza + max 2m garantía adicional cap, Ley 12/2023 0€ tenant fees, 35% DTI formula, move-in runway.

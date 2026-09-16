@@ -105,9 +105,9 @@ _Avoid_: Shipping method, box type
 The live vehicle cargo weight limit calculation (default 350 kg) warning against car overloading with Green (<75%), Amber (75–100%), and Red (>100%) alerts.
 _Avoid_: Car limit, trunk size
 
-**DPD Courier Dispatch Hub**:
-The automated freight tracking system normalizing package tracking numbers into direct 1-click official tracking URLs alongside a box sealing & fragile labeling checklist.
-_Avoid_: Shipping manager, parcel list
+**Multi-Carrier Courier Dispatch Hub (`CourierDispatchSection.tsx`, `cargo_budget.ts`)**:
+The automated multi-carrier freight tracking engine normalizing tracking numbers into direct 1-click official tracking URLs across InPost (Paczkomat 25.0 kg & Kurier 30.0 kg), DPD (31.5 kg), DHL (31.5 kg), and GLS (31.5 kg), with 24-digit barcode auto-detection, dynamic overweight alerts, click-to-edit card ergonomics, event isolation, full action parity, and 6-second optimistic Undo deletion toast.
+_Avoid_: DPD-only manager, shipping list, flat parcel viewer
 
 **Moving Cargo Inventory**:
 The structured catalog of personal possessions with volume, weight, priority, box numbering, and channel assignment.
@@ -344,6 +344,12 @@ _Avoid_: Alert box, notification popup
 **Optimistic Action Reconciliation**:
 The immediate optimistic user interface update on high-frequency state changes (cargo box status transitions, milestone task completions, property status updates) paired with an actionable *"Undo"* toast callback for seamless error recovery without UI blocking.
 _Avoid_: Delayed spinner update, blocking wait
+
+### UI Navigation & Ergonomics
+
+**Unified Workspace Navigation Bar (`CommandCenterApp.tsx`)**:
+The single high-contrast horizontal navigation bar rendering all 9 relocation workspaces (`Overview [1]` to `Valencia Landing [9]`) with counter badges, keyboard shortcut indicators (`[1]`–`[9]`), instant keyboard navigation (`1`–`9`, `/`, `Alt + ←/→`), and bidirectional URL search parameter synchronization (`?tab=<id>`).
+_Avoid_: Multi-row navigation, duplicate flight plan stepper, tab dropdown
 
 ### Autonomous Agent Orchestration & Execution Infrastructure
 

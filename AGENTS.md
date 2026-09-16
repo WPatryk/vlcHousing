@@ -36,7 +36,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
   - `calculators/spanish_tax_simulator.ts`: Spanish tax residency & income simulator (Autónomo Tarifa Plana €80 vs Valencian IRPF brackets vs Polish B2B Ryczałt vs Beckham Law 24% flat + 183-day DTT rules).
   - `calculators/transit_checklist.ts`: European cross-border vehicle emergency equipment checklist & pet travel rest intervals (every 3.5h / ≤350 km).
   - `calculators/landlord_inquiry.ts`: Spanish landlord contact message generator across 3 tones (*Formal*, *Warm*, *WhatsApp*), phone sanitizer, and click-to-chat URL builder.
-  - `calculators/cargo_budget.ts`: Vehicle trunk payload capacity budgeting, overweight threshold warnings (Green/Amber/Red), freight allocation, and box sealing checklist.
+  - `calculators/cargo_budget.ts`: Vehicle trunk payload capacity budgeting, multi-carrier courier budgeting (InPost 25/30kg, DPD/DHL/GLS 31.5kg), 24-digit barcode auto-detection, dynamic weight caps, and 1-click tracking normalization.
   - `calculators/valencia_rental_costs.ts`: Spanish LAU & Ley 12/2023 rules (1m fianza + max 2m garantía adicional cap, 0€ tenant agency fees, 30-35% DTI seguro de impago solvency formulas, move-in capital runway).
   - `calculators/warsaw_rental_yield.ts`: Polish *najem prywatny* 8.5%/12.5% Ryczałt tax, Warsaw Net Rental Yield (PLN ➔ EUR), Effective Spanish Rent offset, multi-partner income aggregation, and live *Seguro de Impago* solvency scoring.
   - `calculators/valencia_purchase_costs.ts`: Purchase taxes (10% ITP, IVA+AJD), notary, registry, gestoría, mortgage amortization formulas.
