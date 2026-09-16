@@ -32,6 +32,20 @@ gantt
 
 ---
 
+## ⚡ Active Priority Polish & Bugfixes (Tickets #40.1 — #40.5)
+
+User-reported usability, multi-carrier, and multi-partner financial engine improvements prioritized ahead of scheduled feature extensions:
+
+| Ticket | Module / Feature Area | Key Deliverables & Scope | Priority / Tier | Status | Branch / Issue |
+| :--- | :--- | :--- | :--- | :---: | :--- |
+| **#40.1** | **Cargo Package In-Place Editing & Interactive Dispatch Cards** | • Interactive controls on Courier Freight summary cards (Edit, Inspect, Delete, Status change) in `DpdDispatchSection.tsx`.<br>• Full-card click-to-edit interactions across all Cargo views.<br>• Elimination of dead-end read-only cards for registered parcels. | **Tier 1 (Critical UX)** | **IN DESIGN** | Ticket #40.1 |
+| **#40.2** | **InPost & Multi-Carrier Freight Integration (Tracking, Limits & Dynamic UI)** | • Multi-carrier dropdown selection in `CargoBoxFormModal` (InPost Paczkomat, InPost Kurier, DPD, DHL, GLS, Other).<br>• Automated InPost tracking URL generator (`inpost.pl/sledzenie-przesylek?number=...`) & dynamic 1-click tracking buttons.<br>• Generalization of hardcoded "DPD" labels to neutral courier nomenclature ("Wysyłka Kurierska" / "Courier Freight").<br>• Carrier-specific weight limit warnings (e.g. InPost Paczkomat 25 kg vs DPD 31.5 kg). | **Tier 1 (Logistics)** | **IN DESIGN** | Ticket #40.2 |
+| **#40.3** | **Navigation Hierarchy Consolidation (Single Workspace Bar & Contextual Flight Plan)** | • Consolidation to ONE primary navigation bar: 9 dedicated workspace tabs.<br>• Removal of the redundant/disconnected 4-phase stepper row from the global header.<br>• Preserved chronological flight plan tracking in Mission Control (Readiness HUD) and Timeline & Tasks (Milestone filters).<br>• Streamlined top status bar for cleaner mental model and elimination of conflicting navigation pills. | **Tier 1 (Mental Model)** | **IN DESIGN** | Ticket #40.3 |
+| **#40.4** | **Universal Dual-Currency (EUR ⇄ PLN) Input Toggle on All Budget Controls** | • Dual-currency selector (`EUR` / `PLN`) on all financial input fields (Expense modal, Target runway budget, Monthly burn, Warsaw rental yield, Liquid reserves).<br>• Real-time conversion display based on configured exchange rate.<br>• Elimination of single-currency locked fields across Runway, Profile, and Settings. | **Tier 1 (Financial UX)** | **IN DESIGN** | Ticket #40.4 |
+| **#40.5** | **Multi-Partner Separate & Combined Household Budget & Runway Engine** | • First-class inclusion of Marlena in Runway & B2B/Contract simulation.<br>• Dedicated individual budget/income/burn configurations for both Patryk and Marlena.<br>• Aggregated Household Runway computing combined net monthly surplus, joint liquid reserves, and unified months of runway. | **Tier 1 (Financial Core)** | **IN DESIGN** | Ticket #40.5 |
+
+---
+
 ## 🎯 Completed Deliverables Tracker (Tickets #8 — #34.2)
 
 | Ticket | Module / Feature Area | Key Deliverables & Achievements | Status | Branch / Commit |

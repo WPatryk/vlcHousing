@@ -52,9 +52,9 @@ test.describe("Cargo Payload and Vehicle Weight Budgeting (E2E)", () => {
     await page.locator("input[name='trackingCode']").fill("0035981234567890PL");
     await page.locator("form").getByRole("button", { name: /Dodaj Karton|Add Cargo Box|Zapisz|Save/i }).first().click();
 
-    const dpdSection = page.locator("div").filter({ hasText: /DPD Courier|Paczki Kurierskie DPD|Przesyłki Kurierskie/i }).first();
+    const dpdSection = page.locator("div").filter({ hasText: /DPD Courier|Paczki Kurierskie|Przesyłki Kurierskie|Wysyłka Kurierska|Courier Freight/i }).first();
     await expect(dpdSection).toBeVisible({ timeout: 10000 });
 
-    await expect(dpdSection.getByRole("heading", { name: "E2E DPD Courier Parcel" })).toBeVisible();
+    await expect(dpdSection.getByRole("heading", { name: "E2E DPD Courier Parcel" }).first()).toBeVisible();
   });
 });

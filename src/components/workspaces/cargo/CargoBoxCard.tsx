@@ -88,9 +88,9 @@ export function CargoBoxCard({
     >
       <div className="flex justify-between items-start gap-2">
         <div>
-          <strong className="text-stone-900 font-bold leading-tight group-hover:text-amber-900 transition-colors block">
+          <h4 className="text-stone-900 font-bold leading-tight group-hover:text-amber-900 transition-colors block">
             {box.title}
-          </strong>
+          </h4>
           {isCourier && (
             <span className="text-[10px] text-stone-500 font-mono">
               {carrier.name}

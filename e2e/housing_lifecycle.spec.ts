@@ -70,11 +70,11 @@ test.describe("Housing Lifecycle and Solvency Pipeline (E2E)", () => {
     const grossRentInput = page.getByText(/Warsaw Gross Rent|Czynsz Najmu w Warszawie/i).locator("..").locator("input");
     const patrykIncomeInput = page.getByText(/Patryk: Dochód Netto/i).locator("..").locator("..").locator("input");
 
-    const saveWarsawRent = page.waitForResponse((response) => response.request().method() === "POST" && response.url() === `${page.url().split("?")[0]}`);
+    const saveWarsawRent = page.waitForResponse((response) => response.request().method() === "POST" && response.url().split("?")[0] === page.url().split("?")[0]);
     await grossRentInput.fill("3210");
     await grossRentInput.blur();
     await saveWarsawRent;
-    const saveIncome = page.waitForResponse((response) => response.request().method() === "POST" && response.url() === `${page.url().split("?")[0]}`);
+    const saveIncome = page.waitForResponse((response) => response.request().method() === "POST" && response.url().split("?")[0] === page.url().split("?")[0]);
     await patrykIncomeInput.fill("2789");
     await patrykIncomeInput.blur();
     await saveIncome;
