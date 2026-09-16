@@ -18,7 +18,7 @@ import {
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { Package, Plus } from "lucide-react";
 import { PayloadBudgetGauge } from "./cargo/PayloadBudgetGauge";
-import { DpdDispatchSection } from "./cargo/DpdDispatchSection";
+import { CourierDispatchSection } from "./cargo/CourierDispatchSection";
 import { CargoChannelTabs } from "./cargo/CargoChannelTabs";
 import { InspectBoxModal } from "./cargo/InspectBoxModal";
 import { CargoBoxFormModal, CargoFormData } from "./cargo/CargoBoxFormModal";
@@ -77,6 +77,7 @@ export function CargoWorkspace({
     showToast({
       message: `${boxLabel} marked as ${statusFormatted}`,
       type: "success",
+      duration: 6000,
       action: {
         label: "Undo",
         onClick: async () => {
@@ -90,16 +91,42 @@ export function CargoWorkspace({
   };
 
   const handleDeleteBox = (id: number, title: string) => {
-    const msg =
-      language === "pl"
-        ? `Czy na pewno chcesz usunąć "${title}"?`
-        : `Are you sure you want to delete "${title}"?`;
-    if (confirm(msg)) {
-      startTransition(async () => {
-        await deleteCargoBoxAction(id);
-        router.refresh();
-      });
-    }
+    const targetBox = cargoBoxes.find((b) => b.id === id);
+    if (!targetBox) return;
+
+    startTransition(async () => {
+      await deleteCargoBoxAction(id);
+      router.refresh();
+    });
+
+    showToast({
+      message: language === "pl" ? `Usunięto "${title}"` : `Deleted "${title}"`,
+      type: "info",
+      duration: 6000,
+      action: {
+        label: "Undo",
+        onClick: async () => {
+          startTransition(async () => {
+            await addCargoBoxAction({
+              boxNumber: targetBox.boxNumber,
+              channel: targetBox.channel,
+              title: targetBox.title,
+              trackingCode: targetBox.trackingCode ?? undefined,
+              trackingUrl: targetBox.trackingUrl ?? undefined,
+              carrierName: targetBox.carrierName ?? undefined,
+              weightKg: targetBox.weightKg ?? undefined,
+              volumeM3: targetBox.volumeM3 ?? undefined,
+              destinationRoom: targetBox.destinationRoom ?? undefined,
+              assignedTo: targetBox.assignedTo ?? undefined,
+              priority: targetBox.priority ?? undefined,
+              notes: targetBox.notes ?? undefined,
+              estimatedValueEur: targetBox.estimatedValueEur ?? undefined,
+            });
+            router.refresh();
+          });
+        },
+      },
+    });
   };
 
   const handleFormSubmit = (data: CargoFormData, isEdit: boolean, boxId?: number) => {
@@ -162,10 +189,15 @@ export function CargoWorkspace({
         onTrunkCapacityChange={setTrunkCapacityKg}
       />
 
-      {/* DPD Courier Tracking Dispatch Hub */}
-      <DpdDispatchSection
+      {/* Courier Tracking Dispatch Hub */}
+      <CourierDispatchSection
         freightBoxes={freightBoxes}
         courierSummary={courierSummary}
+        onStatusChange={handleStatusChange}
+        onInspect={setInspectingBox}
+        onEdit={setEditingBox}
+        onDelete={handleDeleteBox}
+        isPending={isPending}
       />
 
       {/* 4 Multi-Channel Kanban Columns */}

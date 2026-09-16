@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { CargoBox } from "@/db/schema";
 import {
   calculateCargoBudget,
@@ -8,6 +8,7 @@ import {
   DEFAULT_TRUNK_CAPACITY_KG,
   DPD_MAX_PARCEL_WEIGHT_KG,
 } from "@/lib/calculators/cargo_budget";
+import { CargoCardActionHandlers } from "./types";
 
 const mockBoxes: CargoBox[] = [
   {
@@ -124,6 +125,26 @@ describe("Cargo Workspace Subcomponents & Architecture", () => {
       const url = generateDpdTrackingUrl("123", customUrl);
       expect(url).toBe(customUrl);
     });
+
+    it("validates CargoCardActionHandlers contract structure", () => {
+      const handlers: CargoCardActionHandlers = {
+        onStatusChange: vi.fn(),
+        onInspect: vi.fn(),
+        onEdit: vi.fn(),
+        onDelete: vi.fn(),
+        isPending: false,
+      };
+
+      handlers.onStatusChange(1, "packed");
+      handlers.onInspect(mockBoxes[0]);
+      handlers.onEdit(mockBoxes[0]);
+      handlers.onDelete(1, "Kitchen Essentials");
+
+      expect(handlers.onStatusChange).toHaveBeenCalledWith(1, "packed");
+      expect(handlers.onInspect).toHaveBeenCalledWith(mockBoxes[0]);
+      expect(handlers.onEdit).toHaveBeenCalledWith(mockBoxes[0]);
+      expect(handlers.onDelete).toHaveBeenCalledWith(1, "Kitchen Essentials");
+    });
   });
 
   describe("2. PayloadBudgetGauge Calculations & Thresholds", () => {
@@ -163,7 +184,7 @@ describe("Cargo Workspace Subcomponents & Architecture", () => {
     });
   });
 
-  describe("3. DpdDispatchSection Freight Hub Aggregation", () => {
+  describe("3. CourierDispatchSection Freight Hub Aggregation & Parity", () => {
     it("aggregates freight parcel metrics, active in-transit count and overweight warnings", () => {
       const budget = calculateCargoBudget(mockBoxes, { trunkCapacityKg: DEFAULT_TRUNK_CAPACITY_KG });
       const { courierSummary } = budget;

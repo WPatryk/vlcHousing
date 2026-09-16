@@ -4,9 +4,10 @@ import React from "react";
 import { CargoBox } from "@/db/schema";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { CargoBoxCard } from "./CargoBoxCard";
+import { CargoCardActionHandlers } from "./types";
 import { Car, Truck, Tag, ShoppingCart } from "lucide-react";
 
-export interface CargoChannelTabsProps {
+export interface CargoChannelTabsProps extends CargoCardActionHandlers {
   channels: {
     carTrunk: { totalWeightKg: number };
     courierFreight: { totalWeightKg: number };
@@ -17,11 +18,6 @@ export interface CargoChannelTabsProps {
   freightBoxes: CargoBox[];
   sellBoxes: CargoBox[];
   buyBoxes: CargoBox[];
-  onStatusChange: (id: number, newStatus: string) => void;
-  onInspect: (box: CargoBox) => void;
-  onEdit: (box: CargoBox) => void;
-  onDelete: (id: number, title: string) => void;
-  isPending?: boolean;
 }
 
 export function CargoChannelTabs({

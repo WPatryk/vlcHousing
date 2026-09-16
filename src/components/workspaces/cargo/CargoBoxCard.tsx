@@ -16,14 +16,10 @@ import {
   Copy,
   Check,
 } from "lucide-react";
+import { CargoCardActionHandlers } from "./types";
 
-export interface CargoBoxCardProps {
+export interface CargoBoxCardProps extends CargoCardActionHandlers {
   box: CargoBox;
-  onStatusChange: (id: number, newStatus: string) => void;
-  onInspect: (box: CargoBox) => void;
-  onEdit: (box: CargoBox) => void;
-  onDelete: (id: number, title: string) => void;
-  isPending?: boolean;
 }
 
 export function CargoBoxCard({
@@ -41,11 +37,19 @@ export function CargoBoxCard({
   const isOverweight = isCourier && (box.weightKg || 0) > DPD_MAX_PARCEL_WEIGHT_KG;
   const trackingUrl = generateDpdTrackingUrl(box.trackingCode, box.trackingUrl);
 
-  const handleCopyTrackingCode = (code: string) => {
+  const handleCopyTrackingCode = (e: React.MouseEvent, code: string) => {
+    e.stopPropagation();
     const clean = extractDpdTrackingNumber(code) || code;
     navigator.clipboard.writeText(clean);
     setCopiedCode(code);
     setTimeout(() => setCopiedCode(null), 2500);
+  };
+
+  const handleCardKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onEdit(box);
+    }
   };
 
   const renderPartnerBadge = (assignedTo: string | null) => {
@@ -73,32 +77,50 @@ export function CargoBoxCard({
 
   return (
     <div
-      className={`bg-stone-50/90 border rounded-2xl p-3.5 text-xs space-y-2.5 shadow-2xs transition-all group ${
-        isOverweight ? "border-rose-300 bg-rose-50/30" : "border-stone-200 hover:border-amber-300"
+      role="button"
+      tabIndex={0}
+      onClick={() => onEdit(box)}
+      onKeyDown={handleCardKeyDown}
+      className={`bg-stone-50/90 border rounded-2xl p-3.5 text-xs space-y-2.5 shadow-2xs transition-all group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+        isOverweight ? "border-rose-300 bg-rose-50/30 hover:border-rose-400" : "border-stone-200 hover:border-amber-300 hover:shadow-xs"
       }`}
     >
       <div className="flex justify-between items-start gap-2">
-        <strong className="text-stone-900 font-bold leading-tight">{box.title}</strong>
+        <strong className="text-stone-900 font-bold leading-tight group-hover:text-amber-900 transition-colors">
+          {box.title}
+        </strong>
         <div className="flex items-center gap-1 flex-shrink-0">
           <span className="text-[10px] font-mono font-bold text-stone-600 bg-white border border-stone-200 px-2 py-0.5 rounded-full shadow-2xs">
             {box.boxNumber}
           </span>
           <button
-            onClick={() => onInspect(box)}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onInspect(box);
+            }}
             className="min-h-[36px] min-w-[36px] flex items-center justify-center text-stone-400 hover:text-amber-700 p-1.5 rounded-lg hover:bg-amber-100 transition-colors cursor-pointer"
             title={t.cargo.inspectBox}
           >
             <CheckSquare className="w-3.5 h-3.5" />
           </button>
           <button
-            onClick={() => onEdit(box)}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onEdit(box);
+            }}
             className="min-h-[36px] min-w-[36px] flex items-center justify-center text-stone-400 hover:text-stone-700 p-1.5 rounded-lg hover:bg-stone-200/60 transition-colors cursor-pointer"
             title={t.cargo.editBox}
           >
             <Pencil className="w-3.5 h-3.5" />
           </button>
           <button
-            onClick={() => onDelete(box.id, box.title)}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(box.id, box.title);
+            }}
             disabled={isPending}
             className="min-h-[36px] min-w-[36px] flex items-center justify-center text-stone-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
             title={t.cargo.deleteBox}
@@ -134,7 +156,8 @@ export function CargoBoxCard({
           </span>
           <div className="flex items-center gap-1.5 flex-shrink-0">
             <button
-              onClick={() => handleCopyTrackingCode(box.trackingCode!)}
+              type="button"
+              onClick={(e) => handleCopyTrackingCode(e, box.trackingCode!)}
               className="text-stone-400 hover:text-stone-700 cursor-pointer p-0.5"
               title={t.cargo.copyTracking}
             >
@@ -149,6 +172,7 @@ export function CargoBoxCard({
                 href={trackingUrl}
                 target="_blank"
                 rel="noreferrer"
+                onClick={(e) => e.stopPropagation()}
                 className="text-terracotta-600 hover:text-terracotta-800 flex items-center gap-0.5 font-semibold"
               >
                 {t.cargo.trackDpd} <ExternalLink className="w-2.5 h-2.5" />
@@ -174,7 +198,11 @@ export function CargoBoxCard({
 
         <select
           value={box.status || "planning"}
-          onChange={(e) => onStatusChange(box.id, e.target.value)}
+          onClick={(e) => e.stopPropagation()}
+          onChange={(e) => {
+            e.stopPropagation();
+            onStatusChange(box.id, e.target.value);
+          }}
           disabled={isPending}
           className="bg-white border border-stone-200 text-stone-700 text-[11px] rounded-xl px-2.5 py-1 min-h-[36px] focus:outline-none focus:border-amber-500 shadow-2xs cursor-pointer"
         >
