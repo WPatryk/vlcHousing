@@ -5,6 +5,10 @@ import {
   RunwayCategoryLedger,
   RunwayB2BSimulator,
   RunwayExpenseModal,
+  PartnerIncomeCard,
+  WarsawRentalCard,
+  HouseholdCommandCard,
+  LiquidReservesPotsCard,
 } from "./index";
 import { RunwayWorkspace } from "../RunwayWorkspace";
 import { calculatePartnerSettlement } from "@/lib/calculators/relocation_runway";
@@ -34,6 +38,18 @@ describe("Runway Workspace Decomposition (#35.4)", () => {
     expect(RunwayExpenseModal).toBeDefined();
     expect(typeof RunwayExpenseModal).toBe("function");
 
+    expect(PartnerIncomeCard).toBeDefined();
+    expect(typeof PartnerIncomeCard).toBe("function");
+
+    expect(WarsawRentalCard).toBeDefined();
+    expect(typeof WarsawRentalCard).toBe("function");
+
+    expect(HouseholdCommandCard).toBeDefined();
+    expect(typeof HouseholdCommandCard).toBe("function");
+
+    expect(LiquidReservesPotsCard).toBeDefined();
+    expect(typeof LiquidReservesPotsCard).toBe("function");
+
     expect(RunwayWorkspace).toBeDefined();
     expect(typeof RunwayWorkspace).toBe("function");
   });
@@ -46,6 +62,10 @@ describe("Runway Workspace Decomposition (#35.4)", () => {
       { name: "RunwayCategoryLedger.tsx", maxLines: 250 },
       { name: "RunwayB2BSimulator.tsx", maxLines: 250 },
       { name: "RunwayExpenseModal.tsx", maxLines: 250 },
+      { name: "PartnerIncomeCard.tsx", maxLines: 250 },
+      { name: "WarsawRentalCard.tsx", maxLines: 250 },
+      { name: "HouseholdCommandCard.tsx", maxLines: 250 },
+      { name: "LiquidReservesPotsCard.tsx", maxLines: 250 },
       { name: "index.ts", maxLines: 250 },
     ];
 

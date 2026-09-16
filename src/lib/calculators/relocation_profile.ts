@@ -18,11 +18,42 @@ export interface RelocationProfileData {
   vehicleMaxPayloadKg: number;
   trunkCapacityKg: number;
   passengerWeightKg: number;
+
+  // Multi-Partner Incomes & Regimes
   patrykMonthlyIncomePln: number;
   marlenaMonthlyIncomePln: number;
+  patrykIncomeRegime: "b2b_ryczalt" | "flat_net";
+  patrykIncomeCurrency: "EUR" | "PLN";
+  patrykGrossIncome: number;
+  patrykNetIncome: number;
+  patrykRyczaltRate: number;
+  patrykZusSocialPln: number;
+  patrykHealthPln: number;
+  patrykReserves: number;
+  patrykReservesCurrency: "EUR" | "PLN";
+
+  marlenaIncomeRegime: "b2b_ryczalt" | "flat_net";
+  marlenaIncomeCurrency: "EUR" | "PLN";
+  marlenaGrossIncome: number;
+  marlenaNetIncome: number;
+  marlenaRyczaltRate: number;
+  marlenaZusSocialPln: number;
+  marlenaHealthPln: number;
+  marlenaReserves: number;
+  marlenaReservesCurrency: "EUR" | "PLN";
+
+  jointReserves: number;
+  jointReservesCurrency: "EUR" | "PLN";
+  valenciaBurnAmount: number;
+  valenciaBurnCurrency: "EUR" | "PLN";
+
+  // Warsaw Rental Yield
   warsawApartmentRentPln: number;
+  warsawApartmentRentCurrency: "EUR" | "PLN";
   warsawApartmentAdminFeePln: number;
+  warsawApartmentAdminFeeCurrency: "EUR" | "PLN";
   warsawRyczaltTaxRate: number;
+
   liquidReservesEur: number;
   exchangeRateEurPln: number;
   housingWarsawGrossPln: number;
@@ -58,11 +89,40 @@ export const DEFAULT_RELOCATION_PROFILE: RelocationProfileData = {
   vehicleMaxPayloadKg: 450,
   trunkCapacityKg: 180,
   passengerWeightKg: 160,
+
   patrykMonthlyIncomePln: 26000,
   marlenaMonthlyIncomePln: 12000,
+  patrykIncomeRegime: "b2b_ryczalt",
+  patrykIncomeCurrency: "PLN",
+  patrykGrossIncome: 25000,
+  patrykNetIncome: 4626,
+  patrykRyczaltRate: 0.12,
+  patrykZusSocialPln: 1600,
+  patrykHealthPln: 700,
+  patrykReserves: 5000,
+  patrykReservesCurrency: "EUR",
+
+  marlenaIncomeRegime: "flat_net",
+  marlenaIncomeCurrency: "EUR",
+  marlenaGrossIncome: 1700,
+  marlenaNetIncome: 1700,
+  marlenaRyczaltRate: 0.12,
+  marlenaZusSocialPln: 1600,
+  marlenaHealthPln: 700,
+  marlenaReserves: 5000,
+  marlenaReservesCurrency: "EUR",
+
+  jointReserves: 5000,
+  jointReservesCurrency: "EUR",
+  valenciaBurnAmount: 2350,
+  valenciaBurnCurrency: "EUR",
+
   warsawApartmentRentPln: 3000,
+  warsawApartmentRentCurrency: "PLN",
   warsawApartmentAdminFeePln: 800,
+  warsawApartmentAdminFeeCurrency: "PLN",
   warsawRyczaltTaxRate: 0.085,
+
   liquidReservesEur: 15000,
   exchangeRateEurPln: 4.30,
   housingWarsawGrossPln: 3000,
@@ -280,11 +340,40 @@ export function normalizeRelocationProfile(raw?: Partial<RelocationProfileData> 
     vehicleMaxPayloadKg: typeof raw.vehicleMaxPayloadKg === "number" ? raw.vehicleMaxPayloadKg : DEFAULT_RELOCATION_PROFILE.vehicleMaxPayloadKg,
     trunkCapacityKg: typeof raw.trunkCapacityKg === "number" ? raw.trunkCapacityKg : DEFAULT_RELOCATION_PROFILE.trunkCapacityKg,
     passengerWeightKg: typeof raw.passengerWeightKg === "number" ? raw.passengerWeightKg : DEFAULT_RELOCATION_PROFILE.passengerWeightKg,
+
     patrykMonthlyIncomePln: typeof raw.patrykMonthlyIncomePln === "number" ? raw.patrykMonthlyIncomePln : DEFAULT_RELOCATION_PROFILE.patrykMonthlyIncomePln,
     marlenaMonthlyIncomePln: typeof raw.marlenaMonthlyIncomePln === "number" ? raw.marlenaMonthlyIncomePln : DEFAULT_RELOCATION_PROFILE.marlenaMonthlyIncomePln,
+    patrykIncomeRegime: raw.patrykIncomeRegime === "flat_net" ? "flat_net" : "b2b_ryczalt",
+    patrykIncomeCurrency: raw.patrykIncomeCurrency === "EUR" ? "EUR" : "PLN",
+    patrykGrossIncome: typeof raw.patrykGrossIncome === "number" ? raw.patrykGrossIncome : DEFAULT_RELOCATION_PROFILE.patrykGrossIncome,
+    patrykNetIncome: typeof raw.patrykNetIncome === "number" ? raw.patrykNetIncome : DEFAULT_RELOCATION_PROFILE.patrykNetIncome,
+    patrykRyczaltRate: typeof raw.patrykRyczaltRate === "number" ? raw.patrykRyczaltRate : DEFAULT_RELOCATION_PROFILE.patrykRyczaltRate,
+    patrykZusSocialPln: typeof raw.patrykZusSocialPln === "number" ? raw.patrykZusSocialPln : DEFAULT_RELOCATION_PROFILE.patrykZusSocialPln,
+    patrykHealthPln: typeof raw.patrykHealthPln === "number" ? raw.patrykHealthPln : DEFAULT_RELOCATION_PROFILE.patrykHealthPln,
+    patrykReserves: typeof raw.patrykReserves === "number" ? raw.patrykReserves : DEFAULT_RELOCATION_PROFILE.patrykReserves,
+    patrykReservesCurrency: raw.patrykReservesCurrency === "PLN" ? "PLN" : "EUR",
+
+    marlenaIncomeRegime: raw.marlenaIncomeRegime === "b2b_ryczalt" ? "b2b_ryczalt" : "flat_net",
+    marlenaIncomeCurrency: raw.marlenaIncomeCurrency === "PLN" ? "PLN" : "EUR",
+    marlenaGrossIncome: typeof raw.marlenaGrossIncome === "number" ? raw.marlenaGrossIncome : DEFAULT_RELOCATION_PROFILE.marlenaGrossIncome,
+    marlenaNetIncome: typeof raw.marlenaNetIncome === "number" ? raw.marlenaNetIncome : DEFAULT_RELOCATION_PROFILE.marlenaNetIncome,
+    marlenaRyczaltRate: typeof raw.marlenaRyczaltRate === "number" ? raw.marlenaRyczaltRate : DEFAULT_RELOCATION_PROFILE.marlenaRyczaltRate,
+    marlenaZusSocialPln: typeof raw.marlenaZusSocialPln === "number" ? raw.marlenaZusSocialPln : DEFAULT_RELOCATION_PROFILE.marlenaZusSocialPln,
+    marlenaHealthPln: typeof raw.marlenaHealthPln === "number" ? raw.marlenaHealthPln : DEFAULT_RELOCATION_PROFILE.marlenaHealthPln,
+    marlenaReserves: typeof raw.marlenaReserves === "number" ? raw.marlenaReserves : DEFAULT_RELOCATION_PROFILE.marlenaReserves,
+    marlenaReservesCurrency: raw.marlenaReservesCurrency === "PLN" ? "PLN" : "EUR",
+
+    jointReserves: typeof raw.jointReserves === "number" ? raw.jointReserves : DEFAULT_RELOCATION_PROFILE.jointReserves,
+    jointReservesCurrency: raw.jointReservesCurrency === "PLN" ? "PLN" : "EUR",
+    valenciaBurnAmount: typeof raw.valenciaBurnAmount === "number" ? raw.valenciaBurnAmount : DEFAULT_RELOCATION_PROFILE.valenciaBurnAmount,
+    valenciaBurnCurrency: raw.valenciaBurnCurrency === "PLN" ? "PLN" : "EUR",
+
     warsawApartmentRentPln: typeof raw.warsawApartmentRentPln === "number" ? raw.warsawApartmentRentPln : DEFAULT_RELOCATION_PROFILE.warsawApartmentRentPln,
+    warsawApartmentRentCurrency: raw.warsawApartmentRentCurrency === "EUR" ? "EUR" : "PLN",
     warsawApartmentAdminFeePln: typeof raw.warsawApartmentAdminFeePln === "number" ? raw.warsawApartmentAdminFeePln : DEFAULT_RELOCATION_PROFILE.warsawApartmentAdminFeePln,
+    warsawApartmentAdminFeeCurrency: raw.warsawApartmentAdminFeeCurrency === "EUR" ? "EUR" : "PLN",
     warsawRyczaltTaxRate: typeof raw.warsawRyczaltTaxRate === "number" ? raw.warsawRyczaltTaxRate : DEFAULT_RELOCATION_PROFILE.warsawRyczaltTaxRate,
+
     liquidReservesEur: typeof raw.liquidReservesEur === "number" ? raw.liquidReservesEur : DEFAULT_RELOCATION_PROFILE.liquidReservesEur,
     exchangeRateEurPln: typeof raw.exchangeRateEurPln === "number" ? raw.exchangeRateEurPln : DEFAULT_RELOCATION_PROFILE.exchangeRateEurPln,
     housingWarsawGrossPln: typeof raw.housingWarsawGrossPln === "number" ? raw.housingWarsawGrossPln : DEFAULT_RELOCATION_PROFILE.housingWarsawGrossPln,
