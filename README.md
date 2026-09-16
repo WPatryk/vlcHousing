@@ -64,9 +64,11 @@ A comprehensive, private digital command center for managing the end-to-end relo
    - **HMAC SHA-256 Signed Session Authentication**: Secure PIN entry (`0070` for Patryk, `7496` for Marlena) with 90-day persistence.
    - **Universal Polish ⇄ English Localization**: Full bilingual toggle across all UI workspaces.
 
-9. **💶 Relocation Runway & Monthly Living Budget**
-   - One-time transition cashflow (fuel/tolls/hotels, freight shipping, move-in deposits, furnishing buffer, DGT fees).
+9. **💶 Multi-Partner Household Runway & Monthly Living Budget**
+   - **Universal Dual-Currency (`EUR` ⇄ `PLN`) Controls**: Instant segmented currency pill toggle on all budget fields, expense dialogs, Warsaw rental yields, and reserve pots with live counterpart conversion.
+   - **Individual & Combined Partner Income Modeling**: First-class configurations for **Patryk** (B2B Polish Ryczałt with ZUS/health deduction) and **Marlena** (Flat Net contract or B2B), individual cash reserve pots, and combined household surplus.
    - **Warsaw Net Rental Yield Simulator**: Polish *najem prywatny* 8.5%/12.5% Ryczałt tax calculation with live **Effective Spanish Rent** offset.
+   - **Solvency & Runway Coverage HUD**: Live debt-to-income (DTI) ratio for Spanish *Seguro de Impago* (<35% legal ceiling) and total months of liquid runway coverage.
 
 10. **🔍 Global Command Palette (`Cmd+K` / `Ctrl+K`) & Universal Relocation Search**
     - Instant keyboard-driven global search and action launcher across all properties, cargo boxes, tasks, Warsaw handover items, pet transit steps, and statutory dossiers.

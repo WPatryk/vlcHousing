@@ -351,6 +351,14 @@ _Avoid_: Delayed spinner update, blocking wait
 The single high-contrast horizontal navigation bar rendering all 9 relocation workspaces (`Overview [1]` to `Valencia Landing [9]`) with counter badges, keyboard shortcut indicators (`[1]`–`[9]`), instant keyboard navigation (`1`–`9`, `/`, `Alt + ←/→`), and bidirectional URL search parameter synchronization (`?tab=<id>`).
 _Avoid_: Multi-row navigation, duplicate flight plan stepper, tab dropdown
 
+**Universal Dual-Currency Input Switcher (`DualCurrencyInput.tsx`)**:
+The reusable currency input control providing instant nominal toggle between EUR and PLN (`[ € EUR | zł PLN ]`), live real-time counterpart conversion display (`≈ €X` / `≈ X zł`), face-value numeric preservation across currency shifts, and touch-optimized $\ge 44\text{px}$ segments across all budget forms and modal dialogs.
+_Avoid_: Currency dropdown, locked-currency input, raw number field
+
+**Multi-Partner Household Runway Engine (`RunwayTab.tsx`, `PartnerIncomeCard.tsx`, `HouseholdCommandCard.tsx`)**:
+The granular financial planning and simulation engine providing separate income, tax regime (B2B Polish Ryczałt vs Flat Net contracts), social security (ZUS), health contributions, and individual liquid reserve tracking for both Patryk and Marlena alongside combined household cashflow aggregation, joint runway coverage, and Seguro de Impago solvency underwriting.
+_Avoid_: Single-user budget, blended lump-sum salary, flat expense sheet
+
 ### Autonomous Agent Orchestration & Execution Infrastructure
 
 **Parallel Wave Execution Engine (`execute-parallel`)**:
