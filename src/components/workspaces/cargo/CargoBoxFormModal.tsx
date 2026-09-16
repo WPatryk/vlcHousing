@@ -1,11 +1,15 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { CargoBox } from "@/db/schema";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { Box, Pencil, X, Loader2 } from "lucide-react";
+import { Box, Pencil, X, Loader2, Info } from "lucide-react";
 import { validateCargoBoxForm } from "@/lib/validation/form_validators";
 import { showToast } from "@/lib/ui/toast_store";
+import {
+  CARRIER_REGISTRY,
+  resolveCarrier,
+} from "@/lib/calculators/cargo_budget";
 
 export interface CargoFormData {
   boxNumber: string;
@@ -39,9 +43,20 @@ export function CargoBoxFormModal({
   isPending = false,
 }: CargoBoxFormModalProps) {
   const { t, language } = useLanguage();
-  const [errors, setErrors] = React.useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [carrierInput, setCarrierInput] = useState<string>(
+    editingBox?.carrierName || "InPost (Kurier)"
+  );
 
-  React.useEffect(() => {
+  useEffect(() => {
+    if (editingBox) {
+      setCarrierInput(editingBox.carrierName || "InPost (Kurier)");
+    } else {
+      setCarrierInput("InPost (Kurier)");
+    }
+  }, [editingBox, isOpen]);
+
+  useEffect(() => {
     if (!isOpen) {
       setErrors({});
       return;
@@ -53,19 +68,10 @@ export function CargoBoxFormModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  React.useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
-
   if (!isOpen) return null;
 
   const isEdit = Boolean(editingBox);
+  const resolvedCarrier = resolveCarrier(carrierInput);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -74,7 +80,7 @@ export function CargoBoxFormModal({
       boxNumber: ((fd.get("boxNumber") as string) || "").trim(),
       channel: (fd.get("channel") as string) || "Car Trunk",
       title: ((fd.get("title") as string) || "").trim(),
-      carrierName: ((fd.get("carrierName") as string) || "DPD").trim(),
+      carrierName: ((fd.get("carrierName") as string) || "InPost (Kurier)").trim(),
       trackingCode: (fd.get("trackingCode") as string)?.trim() || undefined,
       trackingUrl: (fd.get("trackingUrl") as string)?.trim() || undefined,
       weightKg: Number(fd.get("weightKg") || 0),
@@ -181,25 +187,43 @@ export function CargoBoxFormModal({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-stone-700 font-semibold mb-1">
-                {language === "pl" ? "Numer Przesyłki (DPD)" : "Tracking Code (DPD)"}
+                {language === "pl" ? "Przewoźnik" : "Courier Carrier"}
+              </label>
+              <select
+                name="carrierName"
+                value={carrierInput}
+                onChange={(e) => setCarrierInput(e.target.value)}
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px] cursor-pointer"
+              >
+                <option value="InPost (Kurier)">InPost (Kurier) — max 30.0 kg</option>
+                <option value="InPost (Paczkomat)">InPost (Paczkomat) — max 25.0 kg</option>
+                <option value="DPD">DPD — max 31.5 kg</option>
+                <option value="DHL">DHL — max 31.5 kg</option>
+                <option value="GLS">GLS — max 31.5 kg</option>
+                <option value="Other">Inny przewoźnik / Other — max 31.5 kg</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-stone-700 font-semibold mb-1">
+                {language === "pl" ? "Numer Przesyłki" : "Tracking Code"}
               </label>
               <input
                 name="trackingCode"
                 defaultValue={editingBox?.trackingCode || ""}
-                placeholder="e.g. 0192837205"
+                placeholder={resolvedCarrier.id.includes("inpost") ? "24 cyfry / e.g. 5200..." : "e.g. 0192837205"}
                 className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
               />
             </div>
-            <div>
-              <label className="block text-stone-700 font-semibold mb-1">
-                {language === "pl" ? "Przewoźnik" : "Carrier Name"}
-              </label>
-              <input
-                name="carrierName"
-                defaultValue={editingBox?.carrierName || "DPD"}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
-              />
-            </div>
+          </div>
+
+          {/* Dynamic Weight Cap Helper Hint */}
+          <div className="flex items-center gap-1.5 px-3 py-1.5 bg-sky-50 text-sky-800 rounded-xl text-[11px] font-mono border border-sky-200">
+            <Info className="w-3.5 h-3.5 flex-shrink-0" />
+            <span>
+              {language === "pl"
+                ? `Limit wagi dla wybranego przewoźnika: ${resolvedCarrier.maxWeightKg} kg (${resolvedCarrier.name})`
+                : `Max weight limit for selected carrier: ${resolvedCarrier.maxWeightKg} kg (${resolvedCarrier.name})`}
+            </span>
           </div>
 
           <div className="grid grid-cols-3 gap-3">

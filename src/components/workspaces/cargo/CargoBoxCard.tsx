@@ -3,9 +3,9 @@
 import React, { useState } from "react";
 import { CargoBox } from "@/db/schema";
 import {
-  generateDpdTrackingUrl,
-  extractDpdTrackingNumber,
-  DPD_MAX_PARCEL_WEIGHT_KG,
+  generateCarrierTrackingUrl,
+  extractCarrierTrackingCode,
+  resolveCarrier,
 } from "@/lib/calculators/cargo_budget";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
@@ -33,13 +33,14 @@ export function CargoBoxCard({
   const { t, language } = useLanguage();
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
-  const isCourier = (box.channel || "").toLowerCase().includes("courier");
-  const isOverweight = isCourier && (box.weightKg || 0) > DPD_MAX_PARCEL_WEIGHT_KG;
-  const trackingUrl = generateDpdTrackingUrl(box.trackingCode, box.trackingUrl);
+  const isCourier = (box.channel || "").toLowerCase().includes("courier") || (box.channel || "").toLowerCase().includes("freight");
+  const carrier = resolveCarrier(box.carrierName, box.trackingCode);
+  const isOverweight = isCourier && (box.weightKg || 0) > carrier.maxWeightKg;
+  const trackingUrl = generateCarrierTrackingUrl(box.carrierName, box.trackingCode, box.trackingUrl);
 
   const handleCopyTrackingCode = (e: React.MouseEvent, code: string) => {
     e.stopPropagation();
-    const clean = extractDpdTrackingNumber(code) || code;
+    const clean = extractCarrierTrackingCode(code) || code;
     navigator.clipboard.writeText(clean);
     setCopiedCode(code);
     setTimeout(() => setCopiedCode(null), 2500);
@@ -86,9 +87,16 @@ export function CargoBoxCard({
       }`}
     >
       <div className="flex justify-between items-start gap-2">
-        <strong className="text-stone-900 font-bold leading-tight group-hover:text-amber-900 transition-colors">
-          {box.title}
-        </strong>
+        <div>
+          <strong className="text-stone-900 font-bold leading-tight group-hover:text-amber-900 transition-colors block">
+            {box.title}
+          </strong>
+          {isCourier && (
+            <span className="text-[10px] text-stone-500 font-mono">
+              {carrier.name}
+            </span>
+          )}
+        </div>
         <div className="flex items-center gap-1 flex-shrink-0">
           <span className="text-[10px] font-mono font-bold text-stone-600 bg-white border border-stone-200 px-2 py-0.5 rounded-full shadow-2xs">
             {box.boxNumber}
@@ -138,7 +146,7 @@ export function CargoBoxCard({
           </strong>
           {isOverweight && (
             <span className="text-[9px] bg-rose-100 text-rose-800 border border-rose-200 px-1 rounded font-sans font-semibold">
-              &gt;{DPD_MAX_PARCEL_WEIGHT_KG}kg
+              &gt;{carrier.maxWeightKg}kg ({carrier.name})
             </span>
           )}
         </span>
@@ -152,7 +160,7 @@ export function CargoBoxCard({
       {box.trackingCode && (
         <div className="flex items-center justify-between text-[11px] text-stone-600 bg-white border border-stone-200/80 px-2.5 py-1 rounded-xl font-mono">
           <span className="truncate max-w-[130px]" title={box.trackingCode}>
-            {extractDpdTrackingNumber(box.trackingCode) || box.trackingCode}
+            {extractCarrierTrackingCode(box.trackingCode) || box.trackingCode}
           </span>
           <div className="flex items-center gap-1.5 flex-shrink-0">
             <button
@@ -175,7 +183,7 @@ export function CargoBoxCard({
                 onClick={(e) => e.stopPropagation()}
                 className="text-terracotta-600 hover:text-terracotta-800 flex items-center gap-0.5 font-semibold"
               >
-                {t.cargo.trackDpd} <ExternalLink className="w-2.5 h-2.5" />
+                {carrier.name} <ExternalLink className="w-2.5 h-2.5" />
               </a>
             )}
           </div>

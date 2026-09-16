@@ -53,7 +53,7 @@ export function CourierDispatchSection({
         {courierSummary.heavyParcelsCount > 0 && (
           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200 font-mono">
             <AlertTriangle className="w-3.5 h-3.5" />
-            {courierSummary.heavyParcelsCount} {language === "pl" ? "paczek > 31.5kg" : `parcel(s) > ${DPD_MAX_PARCEL_WEIGHT_KG}kg`}
+            {courierSummary.heavyParcelsCount} {language === "pl" ? "przeciążonych paczek" : "overweight parcel(s)"}
           </span>
         )}
       </div>
