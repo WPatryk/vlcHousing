@@ -30,6 +30,20 @@ const localSchemaAdditions = [
   ],
   ["neighborhoods", [{ name: "avg_rent_per_sqm", definition: "avg_rent_per_sqm REAL" }]],
   [
+    "cargo_boxes",
+    [
+      { name: "tracking_url", definition: "tracking_url TEXT" },
+      { name: "carrier_name", definition: "carrier_name TEXT" },
+    ],
+  ],
+  [
+    "transit_receipts",
+    [
+      { name: "currency_original", definition: "currency_original TEXT DEFAULT 'EUR'" },
+      { name: "amount_original", definition: "amount_original REAL" },
+    ],
+  ],
+  [
     "relocation_expenses",
     [
       { name: "amount_original", definition: "amount_original REAL" },
@@ -84,27 +98,30 @@ const localSchemaAdditions = [
 ] as const;
 
 async function addMissingLocalColumns(table: string, columns: readonly { name: string; definition: string }[]) {
-  const tableInfo = await client.execute(`PRAGMA table_info(${table})`);
-  const existingColumns = new Set(tableInfo.rows.map((row) => String(row.name)));
+  try {
+    const tableInfo = await client.execute(`PRAGMA table_info(${table})`);
+    const existingColumns = new Set(tableInfo.rows.map((row) => String(row.name)));
 
-  for (const column of columns) {
-    if (!existingColumns.has(column.name)) {
-      await client.execute(`ALTER TABLE ${table} ADD COLUMN ${column.definition}`);
+    for (const column of columns) {
+      if (!existingColumns.has(column.name)) {
+        await client.execute(`ALTER TABLE ${table} ADD COLUMN ${column.definition}`);
+      }
     }
+  } catch (err) {
+    console.error(`Error checking/adding missing columns for ${table}:`, err);
   }
 }
 
 /**
- * Ensures required tables and indices are created in the SQLite database.
+ * Ensures required tables and indices are created in the SQLite/LibSQL database.
+ * Runs idempotently on local SQLite and Turso Cloud.
  */
 export async function initializeDatabase() {
   // Idempotent CREATE TABLE IF NOT EXISTS across all environments (Cloud & Local)
   await createAllTables(client);
 
-  if (!process.env.TURSO_DATABASE_URL) {
-    for (const [table, columns] of localSchemaAdditions) {
-      await addMissingLocalColumns(table, columns);
-    }
+  for (const [table, columns] of localSchemaAdditions) {
+    await addMissingLocalColumns(table, columns);
   }
 }
 
