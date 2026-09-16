@@ -154,6 +154,8 @@ export function RunwayExpenseModal({
             </div>
             <DualCurrencyInput
               label={t.runway.colAmount}
+              id="amountEur"
+              name="amountEur"
               value={amount}
               currency={currency}
               exchangeRate={exchangeRate}
