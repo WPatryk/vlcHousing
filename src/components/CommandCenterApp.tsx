@@ -37,9 +37,6 @@ import {
   HeartHandshake,
   Car,
   CreditCard,
-  CheckCircle2,
-  Clock,
-  ChevronRight,
   Landmark,
 } from "lucide-react";
 import { formatNumber } from "@/lib/calculators/currency_converter";
@@ -78,7 +75,7 @@ export function CommandCenterApp({
   const [activeTab, setActiveTab] = useState<string>("mission-control");
   const [selectedPartner, setSelectedPartner] = useState<string>("all");
   const [currency, setCurrency] = useState<"EUR" | "PLN">("EUR");
-  const [activePhaseId, setActivePhaseId] = useState<number>(2);
+  const [activePhaseId] = useState<number>(2);
 
   // Core Relocation Statistics
   const pendingTasks = milestones.filter((m) => m.status !== "completed");
@@ -101,13 +98,25 @@ export function CommandCenterApp({
     { id: "valencia-landing", label: t.nav.valenciaLanding, shortcut: "9", icon: Landmark, count: "Phase 4" },
   ], [t, rentalListings.length, packedBoxes, cargoBoxes.length, warsawItems.length, pendingTasks.length, currency, totalExpensesEur]);
 
-  // 4 Relocation Phases
-  const phases = [
-    { id: 1, tag: "01", name: t.phases.phase1, time: "T-90d", state: "done" },
-    { id: 2, tag: "02", name: t.phases.phase2, time: "T-30d", state: "active" },
-    { id: 3, tag: "03", name: t.phases.phase3, time: "T-0d", state: "pending" },
-    { id: 4, tag: "04", name: t.phases.phase4, time: "Day 1-30", state: "pending" },
-  ];
+  // Tab selection with URL search params synchronization
+  const handleSelectTab = (tabId: string) => {
+    setActiveTab(tabId);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", tabId);
+      window.history.replaceState({}, "", url.toString());
+    }
+  };
+
+  // Sync initial tab from URL search params if present
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    const tabParam = url.searchParams.get("tab");
+    if (tabParam && navTabs.some((tab) => tab.id === tabParam)) {
+      setActiveTab(tabParam);
+    }
+  }, [navTabs]);
 
   // Search Index Dataset
   const searchData = useMemo(() => ({
@@ -151,7 +160,7 @@ export function CommandCenterApp({
       const keyNum = parseInt(e.key, 10);
       if (!isNaN(keyNum) && keyNum >= 1 && keyNum <= navTabs.length && !e.altKey && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
-        setActiveTab(navTabs[keyNum - 1].id);
+        handleSelectTab(navTabs[keyNum - 1].id);
         return;
       }
 
@@ -164,7 +173,7 @@ export function CommandCenterApp({
             e.key === "ArrowRight"
               ? (currentIndex + 1) % navTabs.length
               : (currentIndex - 1 + navTabs.length) % navTabs.length;
-          setActiveTab(navTabs[nextIndex].id);
+          handleSelectTab(navTabs[nextIndex].id);
         }
       }
     };
@@ -195,108 +204,56 @@ export function CommandCenterApp({
               <h1 className="font-serif font-bold text-stone-900">Initialize project</h1>
               <p className="text-sm text-stone-700">Add the route and move date to start. Household, housing, logistics, and companion animals remain optional.</p>
             </div>
-            <button onClick={() => setIsWizardOpen(true)} className="min-h-[44px] px-4 rounded-xl bg-terracotta-600 text-white text-sm font-semibold">Initialize project</button>
+            <button onClick={() => setIsWizardOpen(true)} className="min-h-[44px] px-4 rounded-xl bg-terracotta-600 text-white text-sm font-semibold cursor-pointer hover:bg-terracotta-700 transition-colors">Initialize project</button>
           </section>
         )}
-        <section className="bg-white border border-stone-200 rounded-2xl px-4 py-3 text-xs text-stone-600 flex flex-wrap gap-x-5 gap-y-2">
-          <span>Route &amp; move date: {profile.setupCoreCompleted ? "complete" : "incomplete"}</span>
-          <span>Household &amp; housing: incomplete</span>
-          <span>Logistics: incomplete</span>
-          <span>Companion animals: incomplete</span>
-          {profile.setupLastUpdatedBy && profile.setupLastUpdatedAt && <span>Shared setup last changed by {profile.setupLastUpdatedBy} on {new Date(profile.setupLastUpdatedAt).toLocaleString()}</span>}
-        </section>
-        {/* Phase Stepper & Horizontal Workspace Bar (Desktop/Tablet) */}
-        <section
-          aria-label="Relocation Phases and Workspaces"
-          className="bg-white border border-stone-200/90 rounded-3xl p-4 sm:p-5 shadow-xs space-y-4"
+
+        {/* Single Consolidated Horizontal Workspace Navigation Bar */}
+        <nav
+          role="tablist"
+          aria-label="Workspaces"
+          className="bg-white border border-stone-200/90 rounded-3xl p-2.5 sm:p-3 shadow-xs flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar"
         >
-          {/* Top Phase Stepper */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200/70">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-terracotta-500 animate-pulse" />
-              <span className="text-xs font-serif font-bold text-stone-800 uppercase tracking-widest">
-                {t.phases.flightPlan}
-              </span>
-            </div>
+          {navTabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
 
-            {/* Stepper Steps */}
-            <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
-              {phases.map((phase) => {
-                const isActive = phase.id === activePhaseId;
-                const isDone = phase.state === "done";
-
-                return (
-                  <button
-                    key={phase.id}
-                    onClick={() => setActivePhaseId(phase.id)}
-                    className={`flex items-center gap-2 px-3.5 py-2 min-h-[40px] sm:min-h-[38px] rounded-full text-xs transition-all cursor-pointer border ${
+            return (
+              <button
+                key={tab.id}
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => handleSelectTab(tab.id)}
+                className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 min-h-[44px] rounded-2xl text-xs font-medium shrink-0 transition-all cursor-pointer border ${
+                  isActive
+                    ? "bg-stone-900 text-white border-stone-900 shadow-sm font-semibold"
+                    : "bg-stone-50/80 border-stone-200 text-stone-700 hover:bg-stone-100 hover:text-stone-900 hover:border-stone-300"
+                }`}
+              >
+                <Icon className={`w-4 h-4 ${isActive ? "text-amber-400" : "text-stone-500"}`} />
+                <span>{tab.label}</span>
+                {tab.count !== undefined && tab.count !== null && (
+                  <span
+                    className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold ${
                       isActive
-                        ? "bg-amber-100/90 border-amber-300 text-terracotta-800 font-semibold shadow-xs"
-                        : isDone
-                        ? "bg-sage-50 border-sage-200 text-sage-800 font-medium"
-                        : "bg-stone-50 border-stone-200 text-stone-500 hover:text-stone-800"
+                        ? "bg-white/20 text-white"
+                        : "bg-amber-100/90 text-amber-900 border border-amber-200/70"
                     }`}
                   >
-                    <span className="font-mono text-[10px] font-bold opacity-75">
-                      {phase.tag}
-                    </span>
-                    <span className="font-medium">{phase.name}</span>
-                    <span className="text-[10px] font-mono opacity-80 ml-auto sm:ml-0">
-                      {phase.time}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Horizontal Desktop Workspaces Tabs */}
-          <div
-            role="tablist"
-            aria-label="Workspaces"
-            className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
-          >
-            {navTabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-
-              return (
-                <button
-                  key={tab.id}
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-full text-xs font-medium shrink-0 transition-all cursor-pointer border ${
-                    isActive
-                      ? "bg-stone-900 text-white border-stone-900 shadow-md font-semibold"
-                      : "bg-stone-100/80 border-stone-200 text-stone-600 hover:bg-stone-200/80 hover:text-stone-900"
+                    {tab.count}
+                  </span>
+                )}
+                <span
+                  className={`hidden xl:inline-block text-[9px] font-mono px-1 rounded ${
+                    isActive ? "text-amber-300" : "text-stone-400"
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? "text-amber-400" : "text-stone-500"}`} />
-                  <span>{tab.label}</span>
-                  {tab.count !== undefined && tab.count !== null && (
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold ${
-                        isActive
-                          ? "bg-white/20 text-white"
-                          : "bg-amber-100/80 text-amber-900 border border-amber-200/60"
-                      }`}
-                    >
-                      {tab.count}
-                    </span>
-                  )}
-                  <span
-                    className={`hidden xl:inline-block text-[9px] font-mono px-1 rounded ${
-                      isActive ? "text-amber-300" : "text-stone-400"
-                    }`}
-                  >
-                    [{tab.shortcut}]
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
+                  [{tab.shortcut}]
+                </span>
+              </button>
+            );
+          })}
+        </nav>
 
         {/* Active Workspace View Rendering */}
         <section aria-label="Active Workspace" className="transition-opacity duration-200">
@@ -312,7 +269,7 @@ export function CommandCenterApp({
               selectedPartner={selectedPartner}
               activePhaseId={activePhaseId}
               profile={profile}
-              onNavigateTab={setActiveTab}
+              onNavigateTab={handleSelectTab}
             />
           )}
 
@@ -385,7 +342,7 @@ export function CommandCenterApp({
         data={searchData}
         activePartner={selectedPartner}
         onSelectPartner={setSelectedPartner}
-        onNavigateTab={setActiveTab}
+        onNavigateTab={handleSelectTab}
         onOpenSettings={() => setIsSettingsOpen(true)}
       />
 
@@ -414,7 +371,7 @@ export function CommandCenterApp({
       {/* Mobile Fixed Bottom Navigation Bar & Drawer */}
       <MobileNav
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={handleSelectTab}
         partner={selectedPartner}
         counts={{
           housing: rentalListings.length,
