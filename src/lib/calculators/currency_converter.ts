@@ -1,23 +1,61 @@
 /**
  * PLN ➔ EUR Dual-Currency Financial Simulator & Multi-Partner Household Budget Engine
- * Converts Polish earnings, simulates Polish tax/ZUS deductions, models Spanish living runway,
- * and aggregates Patryk + Marlena household contributions and liquid reserves.
+ * Converts Polish earnings, simulates Polish multi-regime tax/ZUS deductions (Ryczałt, Linear, Scale),
+ * models Spanish living runway, and aggregates Patryk + Marlena household contributions and liquid reserves.
  */
 
 export const DEFAULT_EUR_PLN_RATE = 4.30;
 
-export type IncomeRegime = "b2b_ryczalt" | "flat_net";
+export type PolishB2BRegime = "b2b_ryczalt" | "b2b_linear" | "b2b_scale";
+export type IncomeRegime = PolishB2BRegime | "flat_net";
+export type PolishTaxForm = "ryczalt" | "linear" | "scale";
+export type ZusOption = "standard" | "maly_zus" | "ulga_na_start" | "custom";
+
+export const STATUTORY_ZUS_RATES = {
+  standard: 1600,
+  maly_zus: 430,
+  ulga_na_start: 0,
+} as const;
+
+export const STATUTORY_HEALTH_MIN_FLOOR = 430;
+
+/**
+ * Returns the statutory or custom monthly ZUS social contribution amount in PLN.
+ */
+export function getZusAmountForType(type: ZusOption, customAmount?: number): number {
+  if (type === "standard") return STATUTORY_ZUS_RATES.standard;
+  if (type === "maly_zus") return STATUTORY_ZUS_RATES.maly_zus;
+  if (type === "ulga_na_start") return STATUTORY_ZUS_RATES.ulga_na_start;
+  return Math.max(0, customAmount ?? STATUTORY_ZUS_RATES.standard);
+}
+
+/**
+ * Tiered statutory monthly health insurance contribution under Polish Ryczałt model.
+ * Tier 1: <= 60,000 PLN/yr (~460 PLN/mo)
+ * Tier 2: 60,000 - 300,000 PLN/yr (~770 PLN/mo)
+ * Tier 3: > 300,000 PLN/yr (~1380 PLN/mo)
+ */
+export function calculateRyczaltHealthContribution(annualRevenuePln: number): number {
+  if (annualRevenuePln <= 60000) return 460;
+  if (annualRevenuePln <= 300000) return 770;
+  return 1380;
+}
 
 export interface PolishB2BInput {
   grossMonthlyPln: number;
+  regime?: PolishB2BRegime; // Default "b2b_ryczalt"
   ryczaltTaxRate?: number; // Default 0.12 (12% for IT software activities)
-  zusSocialPln?: number; // Default 1600 PLN (standard full ZUS social)
-  healthContributionPln?: number; // Default 700 PLN (standard Tier 2/3 ryczałt health contribution)
+  deductibleCostsPln?: number; // Default 0 (Koszty uzyskania przychodów for Linear/Scale)
+  zusSocialPln?: number; // Default 1600 PLN
+  zusType?: ZusOption;
+  healthContributionPln?: number; // Default calculated from statutory rules
   exchangeRate?: number; // Default 4.30
 }
 
 export interface PolishB2BResult {
+  regime: PolishB2BRegime;
   grossMonthlyPln: number;
+  deductibleCostsPln: number;
   zusSocialPln: number;
   healthContributionPln: number;
   taxableBasePln: number;
@@ -37,7 +75,29 @@ export type PartnerIncomeConfig =
       grossAmount: number;
       ryczaltTaxRate?: number; // Default 0.12
       zusSocialPln?: number; // Default 1600
-      healthContributionPln?: number; // Default 700
+      zusType?: ZusOption;
+      healthContributionPln?: number;
+      deductibleCostsPln?: number;
+    }
+  | {
+      partner: "Patryk" | "Marlena";
+      regime: "b2b_linear";
+      currency: "EUR" | "PLN";
+      grossAmount: number;
+      deductibleCostsPln?: number; // Default 0
+      zusSocialPln?: number; // Default 1600
+      zusType?: ZusOption;
+      healthContributionPln?: number;
+    }
+  | {
+      partner: "Patryk" | "Marlena";
+      regime: "b2b_scale";
+      currency: "EUR" | "PLN";
+      grossAmount: number;
+      deductibleCostsPln?: number; // Default 0
+      zusSocialPln?: number; // Default 1600
+      zusType?: ZusOption;
+      healthContributionPln?: number;
     }
   | {
       partner: "Patryk" | "Marlena";
@@ -57,6 +117,8 @@ export interface PartnerEarningsResult {
   incomeTaxPln: number;
   zusSocialPln: number;
   healthContributionPln: number;
+  deductibleCostsPln: number;
+  taxableBasePln: number;
   totalDeductionsPln: number;
   effectiveTaxRatePercentage: number;
   exchangeRateUsed: number;
@@ -201,34 +263,94 @@ export function formatNumber(val: number, decimals: number = 0): string {
   }).format(val);
 }
 
+function calculateRyczaltNet(
+  grossPln: number,
+  taxRate: number,
+  zusSocial: number,
+  customHealth?: number
+) {
+  const taxableBase = Math.max(0, grossPln - zusSocial);
+  const tax = Math.round(taxableBase * taxRate);
+  const health = customHealth !== undefined ? customHealth : calculateRyczaltHealthContribution(grossPln * 12);
+  const totalDeductions = zusSocial + health + tax;
+  const netPln = Math.max(0, grossPln - totalDeductions);
+  return { taxableBase, tax, health, deductibleCosts: 0, totalDeductions, netPln };
+}
+
+function calculateLinearNet(
+  grossPln: number,
+  costsPln: number,
+  zusSocial: number,
+  customHealth?: number
+) {
+  const taxableBase = Math.max(0, grossPln - costsPln - zusSocial);
+  const tax = Math.round(taxableBase * 0.19);
+  const statutoryHealth = Math.max(STATUTORY_HEALTH_MIN_FLOOR, Math.round(taxableBase * 0.049));
+  const health = customHealth !== undefined ? customHealth : statutoryHealth;
+  const totalDeductions = costsPln + zusSocial + health + tax;
+  const netPln = Math.max(0, grossPln - totalDeductions);
+  return { taxableBase, tax, health, deductibleCosts: costsPln, totalDeductions, netPln };
+}
+
+function calculateScaleNet(
+  grossPln: number,
+  costsPln: number,
+  zusSocial: number,
+  customHealth?: number
+) {
+  const taxableBase = Math.max(0, grossPln - costsPln - zusSocial);
+  const rawTax = taxableBase <= 10000
+    ? Math.max(0, taxableBase * 0.12 - 300)
+    : 900 + (taxableBase - 10000) * 0.32;
+  const tax = Math.round(rawTax);
+  const statutoryHealth = Math.max(STATUTORY_HEALTH_MIN_FLOOR, Math.round(taxableBase * 0.09));
+  const health = customHealth !== undefined ? customHealth : statutoryHealth;
+  const totalDeductions = costsPln + zusSocial + health + tax;
+  const netPln = Math.max(0, grossPln - totalDeductions);
+  return { taxableBase, tax, health, deductibleCosts: costsPln, totalDeductions, netPln };
+}
+
 /**
- * Calculates Polish B2B net monthly earnings under standard Ryczałt (Lump-sum) tax model.
+ * Calculates Polish B2B net monthly earnings under multi-regime models (Ryczałt, Linear 19%, Scale 12/32%).
  */
 export function calculatePolishB2BNetEarnings(input: PolishB2BInput): PolishB2BResult {
   const {
     grossMonthlyPln,
+    regime = "b2b_ryczalt",
     ryczaltTaxRate = 0.12,
-    zusSocialPln = 1600,
-    healthContributionPln = 700,
+    deductibleCostsPln = 0,
+    healthContributionPln,
     exchangeRate = DEFAULT_EUR_PLN_RATE,
   } = input;
 
-  const taxableBasePln = Math.max(0, grossMonthlyPln - zusSocialPln);
-  const incomeTaxPln = Math.round(taxableBasePln * ryczaltTaxRate);
-  const totalDeductionsPln = zusSocialPln + healthContributionPln + incomeTaxPln;
-  const netMonthlyPln = Math.max(0, grossMonthlyPln - totalDeductionsPln);
-  const netMonthlyEur = convertPlnToEur(netMonthlyPln, exchangeRate);
-  const effectiveTaxRatePercentage =
-    grossMonthlyPln > 0 ? Math.round((totalDeductionsPln / grossMonthlyPln) * 10000) / 100 : 0;
+  const zusSocial = input.zusSocialPln !== undefined
+    ? input.zusSocialPln
+    : (input.zusType ? getZusAmountForType(input.zusType) : 1600);
+
+  let calcResult;
+  if (regime === "b2b_linear") {
+    calcResult = calculateLinearNet(grossMonthlyPln, deductibleCostsPln, zusSocial, healthContributionPln);
+  } else if (regime === "b2b_scale") {
+    calcResult = calculateScaleNet(grossMonthlyPln, deductibleCostsPln, zusSocial, healthContributionPln);
+  } else {
+    calcResult = calculateRyczaltNet(grossMonthlyPln, ryczaltTaxRate, zusSocial, healthContributionPln);
+  }
+
+  const netMonthlyEur = convertPlnToEur(calcResult.netPln, exchangeRate);
+  const effectiveTaxRatePercentage = grossMonthlyPln > 0
+    ? Math.round((calcResult.totalDeductions / grossMonthlyPln) * 10000) / 100
+    : 0;
 
   return {
+    regime,
     grossMonthlyPln,
-    zusSocialPln,
-    healthContributionPln,
-    taxableBasePln,
-    incomeTaxPln,
-    totalDeductionsPln,
-    netMonthlyPln,
+    deductibleCostsPln: calcResult.deductibleCosts,
+    zusSocialPln: zusSocial,
+    healthContributionPln: calcResult.health,
+    taxableBasePln: calcResult.taxableBase,
+    incomeTaxPln: calcResult.tax,
+    totalDeductionsPln: calcResult.totalDeductions,
+    netMonthlyPln: calcResult.netPln,
     netMonthlyEur,
     effectiveTaxRatePercentage,
     exchangeRateUsed: exchangeRate,
@@ -236,7 +358,7 @@ export function calculatePolishB2BNetEarnings(input: PolishB2BInput): PolishB2BR
 }
 
 /**
- * Calculates earnings for an individual partner (B2B Ryczałt vs Flat Net).
+ * Calculates earnings for an individual partner (B2B Ryczałt / Linear / Scale vs Flat Net).
  */
 export function calculatePartnerEarnings(
   config: PartnerIncomeConfig,
@@ -244,49 +366,56 @@ export function calculatePartnerEarnings(
 ): PartnerEarningsResult {
   const rate = exchangeRate > 0 ? exchangeRate : DEFAULT_EUR_PLN_RATE;
 
-  if (config.regime === "b2b_ryczalt") {
-    const grossPln = config.currency === "PLN" ? config.grossAmount : convertEurToPln(config.grossAmount, rate);
-    const b2b = calculatePolishB2BNetEarnings({
-      grossMonthlyPln: grossPln,
-      ryczaltTaxRate: config.ryczaltTaxRate ?? 0.12,
-      zusSocialPln: config.zusSocialPln ?? 1600,
-      healthContributionPln: config.healthContributionPln ?? 700,
-      exchangeRate: rate,
-    });
+  if (config.regime === "flat_net") {
+    const netEur = config.currency === "EUR" ? config.netAmount : convertPlnToEur(config.netAmount, rate);
+    const netPln = config.currency === "PLN" ? config.netAmount : convertEurToPln(config.netAmount, rate);
+
     return {
       partner: config.partner,
-      regime: "b2b_ryczalt",
+      regime: "flat_net",
       currencyOriginal: config.currency,
-      grossMonthlyPln: b2b.grossMonthlyPln,
-      grossMonthlyEur: convertPlnToEur(b2b.grossMonthlyPln, rate),
-      netMonthlyPln: b2b.netMonthlyPln,
-      netMonthlyEur: b2b.netMonthlyEur,
-      incomeTaxPln: b2b.incomeTaxPln,
-      zusSocialPln: b2b.zusSocialPln,
-      healthContributionPln: b2b.healthContributionPln,
-      totalDeductionsPln: b2b.totalDeductionsPln,
-      effectiveTaxRatePercentage: b2b.effectiveTaxRatePercentage,
+      grossMonthlyPln: netPln,
+      grossMonthlyEur: netEur,
+      netMonthlyPln: netPln,
+      netMonthlyEur: netEur,
+      incomeTaxPln: 0,
+      zusSocialPln: 0,
+      healthContributionPln: 0,
+      deductibleCostsPln: 0,
+      taxableBasePln: netPln,
+      totalDeductionsPln: 0,
+      effectiveTaxRatePercentage: 0,
       exchangeRateUsed: rate,
     };
   }
 
-  // Flat Net
-  const netEur = config.currency === "EUR" ? config.netAmount : convertPlnToEur(config.netAmount, rate);
-  const netPln = config.currency === "PLN" ? config.netAmount : convertEurToPln(config.netAmount, rate);
+  const grossPln = config.currency === "PLN" ? config.grossAmount : convertEurToPln(config.grossAmount, rate);
+  const b2b = calculatePolishB2BNetEarnings({
+    grossMonthlyPln: grossPln,
+    regime: config.regime,
+    ryczaltTaxRate: config.regime === "b2b_ryczalt" ? config.ryczaltTaxRate : undefined,
+    deductibleCostsPln: config.deductibleCostsPln,
+    zusSocialPln: config.zusSocialPln,
+    zusType: config.zusType,
+    healthContributionPln: config.healthContributionPln,
+    exchangeRate: rate,
+  });
 
   return {
     partner: config.partner,
-    regime: "flat_net",
+    regime: config.regime,
     currencyOriginal: config.currency,
-    grossMonthlyPln: netPln,
-    grossMonthlyEur: netEur,
-    netMonthlyPln: netPln,
-    netMonthlyEur: netEur,
-    incomeTaxPln: 0,
-    zusSocialPln: 0,
-    healthContributionPln: 0,
-    totalDeductionsPln: 0,
-    effectiveTaxRatePercentage: 0,
+    grossMonthlyPln: b2b.grossMonthlyPln,
+    grossMonthlyEur: convertPlnToEur(b2b.grossMonthlyPln, rate),
+    netMonthlyPln: b2b.netMonthlyPln,
+    netMonthlyEur: b2b.netMonthlyEur,
+    incomeTaxPln: b2b.incomeTaxPln,
+    zusSocialPln: b2b.zusSocialPln,
+    healthContributionPln: b2b.healthContributionPln,
+    deductibleCostsPln: b2b.deductibleCostsPln,
+    taxableBasePln: b2b.taxableBasePln,
+    totalDeductionsPln: b2b.totalDeductionsPln,
+    effectiveTaxRatePercentage: b2b.effectiveTaxRatePercentage,
     exchangeRateUsed: rate,
   };
 }

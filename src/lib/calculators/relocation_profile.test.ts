@@ -3,6 +3,7 @@ import {
   DEFAULT_RELOCATION_PROFILE,
   calculateProfileDerivedMetrics,
   validateRelocationProfileInput,
+  normalizeRelocationProfile,
   formatRelocationDate,
   RelocationProfileData,
 } from "./relocation_profile";
@@ -20,7 +21,13 @@ describe("relocation_profile calculator", () => {
       expect(DEFAULT_RELOCATION_PROFILE.trunkCapacityKg).toBe(180);
       expect(DEFAULT_RELOCATION_PROFILE.passengerWeightKg).toBe(160);
       expect(DEFAULT_RELOCATION_PROFILE.patrykMonthlyIncomePln).toBe(26000);
+      expect(DEFAULT_RELOCATION_PROFILE.patrykTaxForm).toBe("ryczalt");
+      expect(DEFAULT_RELOCATION_PROFILE.patrykDeductibleCostsPln).toBe(0);
+      expect(DEFAULT_RELOCATION_PROFILE.patrykZusType).toBe("standard");
       expect(DEFAULT_RELOCATION_PROFILE.marlenaMonthlyIncomePln).toBe(12000);
+      expect(DEFAULT_RELOCATION_PROFILE.marlenaTaxForm).toBe("ryczalt");
+      expect(DEFAULT_RELOCATION_PROFILE.marlenaDeductibleCostsPln).toBe(0);
+      expect(DEFAULT_RELOCATION_PROFILE.marlenaZusType).toBe("standard");
       expect(DEFAULT_RELOCATION_PROFILE.warsawApartmentRentPln).toBe(3000);
       expect(DEFAULT_RELOCATION_PROFILE.warsawApartmentAdminFeePln).toBe(800);
       expect(DEFAULT_RELOCATION_PROFILE.warsawRyczaltTaxRate).toBe(0.085);
@@ -112,7 +119,7 @@ describe("relocation_profile calculator", () => {
         ...DEFAULT_RELOCATION_PROFILE,
         patrykMonthlyIncomePln: 0,
         marlenaMonthlyIncomePln: 0,
-       warsawApartmentRentPln: 0,
+        warsawApartmentRentPln: 0,
         warsawApartmentAdminFeePln: 0,
         exchangeRateEurPln: 0,
       };
@@ -145,11 +152,13 @@ describe("relocation_profile calculator", () => {
         ...DEFAULT_RELOCATION_PROFILE,
         vehicleMaxPayloadKg: -50,
         patrykMonthlyIncomePln: -100,
+        patrykDeductibleCostsPln: -500,
         petsCount: -1,
       });
       expect(result.isValid).toBe(false);
       expect(result.errors.vehicleMaxPayloadKg).toBeDefined();
       expect(result.errors.patrykMonthlyIncomePln).toBeDefined();
+      expect(result.errors.patrykDeductibleCostsPln).toBeDefined();
       expect(result.errors.petsCount).toBeDefined();
     });
 
@@ -162,6 +171,22 @@ describe("relocation_profile calculator", () => {
       expect(result.isValid).toBe(false);
       expect(result.errors.originCity).toBeDefined();
       expect(result.errors.destinationCity).toBeDefined();
+    });
+  });
+
+  describe("normalizeRelocationProfile", () => {
+    it("normalizes and fills missing B2B regime fields with default values", () => {
+      const normalized = normalizeRelocationProfile({
+        patrykMonthlyIncomePln: 20000,
+        patrykTaxForm: "linear",
+        patrykDeductibleCostsPln: 1500,
+        patrykZusType: "maly_zus",
+      });
+      expect(normalized.patrykTaxForm).toBe("linear");
+      expect(normalized.patrykDeductibleCostsPln).toBe(1500);
+      expect(normalized.patrykZusType).toBe("maly_zus");
+      expect(normalized.marlenaTaxForm).toBe("ryczalt");
+      expect(normalized.marlenaZusType).toBe("standard");
     });
   });
 
@@ -179,4 +204,3 @@ describe("relocation_profile calculator", () => {
     });
   });
 });
-

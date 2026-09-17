@@ -13,6 +13,8 @@ import {
   PartnerIncomeConfig,
   calculateHouseholdBudget,
   IncomeRegime,
+  PolishTaxForm,
+  ZusOption,
 } from "@/lib/calculators/currency_converter";
 import { CurrencyCode } from "@/components/ui/DualCurrencyInput";
 import { calculatePartnerSettlement } from "@/lib/calculators/relocation_runway";
@@ -48,9 +50,12 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
 
   // Patryk State
   const [patrykRegime, setPatrykRegime] = useState<IncomeRegime>("b2b_ryczalt");
+  const [patrykTaxForm, setPatrykTaxForm] = useState<PolishTaxForm>("ryczalt");
   const [patrykCurrency, setPatrykCurrency] = useState<CurrencyCode>("PLN");
   const [patrykAmount, setPatrykAmount] = useState<number>(25000);
   const [patrykRyczaltRate, setPatrykRyczaltRate] = useState<number>(0.12);
+  const [patrykDeductibleCosts, setPatrykDeductibleCosts] = useState<number>(0);
+  const [patrykZusType, setPatrykZusType] = useState<ZusOption>("standard");
   const [patrykZusSocialPln, setPatrykZusSocialPln] = useState<number>(1600);
   const [patrykHealthPln, setPatrykHealthPln] = useState<number>(700);
   const [patrykReserves, setPatrykReserves] = useState<number>(5000);
@@ -58,9 +63,12 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
 
   // Marlena State
   const [marlenaRegime, setMarlenaRegime] = useState<IncomeRegime>("flat_net");
+  const [marlenaTaxForm, setMarlenaTaxForm] = useState<PolishTaxForm>("ryczalt");
   const [marlenaCurrency, setMarlenaCurrency] = useState<CurrencyCode>("EUR");
   const [marlenaAmount, setMarlenaAmount] = useState<number>(1700);
   const [marlenaRyczaltRate, setMarlenaRyczaltRate] = useState<number>(0.12);
+  const [marlenaDeductibleCosts, setMarlenaDeductibleCosts] = useState<number>(0);
+  const [marlenaZusType, setMarlenaZusType] = useState<ZusOption>("standard");
   const [marlenaZusSocialPln, setMarlenaZusSocialPln] = useState<number>(1600);
   const [marlenaHealthPln, setMarlenaHealthPln] = useState<number>(700);
   const [marlenaReserves, setMarlenaReserves] = useState<number>(5000);
@@ -90,12 +98,12 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
   const partnerSplit = calculatePartnerSettlement(expenses, exchangeRate);
 
   const householdBudget = calculateHouseholdBudget({
-    patryk: (patrykRegime === "b2b_ryczalt"
-      ? { partner: "Patryk", regime: "b2b_ryczalt", currency: patrykCurrency, grossAmount: patrykAmount, ryczaltTaxRate: patrykRyczaltRate, zusSocialPln: patrykZusSocialPln, healthContributionPln: patrykHealthPln }
-      : { partner: "Patryk", regime: "flat_net", currency: patrykCurrency, netAmount: patrykAmount }) as PartnerIncomeConfig,
-    marlena: (marlenaRegime === "b2b_ryczalt"
-      ? { partner: "Marlena", regime: "b2b_ryczalt", currency: marlenaCurrency, grossAmount: marlenaAmount, ryczaltTaxRate: marlenaRyczaltRate, zusSocialPln: marlenaZusSocialPln, healthContributionPln: marlenaHealthPln }
-      : { partner: "Marlena", regime: "flat_net", currency: marlenaCurrency, netAmount: marlenaAmount }) as PartnerIncomeConfig,
+    patryk: (patrykRegime === "flat_net"
+      ? { partner: "Patryk", regime: "flat_net", currency: patrykCurrency, netAmount: patrykAmount }
+      : { partner: "Patryk", regime: patrykRegime, currency: patrykCurrency, grossAmount: patrykAmount, ryczaltTaxRate: patrykRyczaltRate, deductibleCostsPln: patrykDeductibleCosts, zusType: patrykZusType, zusSocialPln: patrykZusSocialPln, healthContributionPln: patrykHealthPln }) as PartnerIncomeConfig,
+    marlena: (marlenaRegime === "flat_net"
+      ? { partner: "Marlena", regime: "flat_net", currency: marlenaCurrency, netAmount: marlenaAmount }
+      : { partner: "Marlena", regime: marlenaRegime, currency: marlenaCurrency, grossAmount: marlenaAmount, ryczaltTaxRate: marlenaRyczaltRate, deductibleCostsPln: marlenaDeductibleCosts, zusType: marlenaZusType, zusSocialPln: marlenaZusSocialPln, healthContributionPln: marlenaHealthPln }) as PartnerIncomeConfig,
     warsawRental: { grossRent: warsawGrossRent, grossRentCurrency: warsawGrossRentCurrency, czynszAdminFee: warsawCzynsz, czynszAdminFeeCurrency: warsawCzynszCurrency, ryczaltTaxRate: warsawTaxRate, includeInSolvency: includeWarsawYield },
     valenciaMonthlyBurnAmount: valenciaBurnAmount,
     valenciaMonthlyBurnCurrency: valenciaBurnCurrency,
@@ -157,8 +165,8 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
 
       {/* 2. Multi-Partner Incomes & Warsaw Rental Yield */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <PartnerIncomeCard partner="Patryk" regime={patrykRegime} onRegimeChange={setPatrykRegime} currency={patrykCurrency} onCurrencyChange={setPatrykCurrency} amount={patrykAmount} onAmountChange={setPatrykAmount} ryczaltRate={patrykRyczaltRate} onRyczaltRateChange={setPatrykRyczaltRate} zusSocialPln={patrykZusSocialPln} onZusSocialPlnChange={setPatrykZusSocialPln} healthPln={patrykHealthPln} onHealthPlnChange={setPatrykHealthPln} earnings={householdBudget.patrykEarnings} exchangeRate={exchangeRate} />
-        <PartnerIncomeCard partner="Marlena" regime={marlenaRegime} onRegimeChange={setMarlenaRegime} currency={marlenaCurrency} onCurrencyChange={setMarlenaCurrency} amount={marlenaAmount} onAmountChange={setMarlenaAmount} ryczaltRate={marlenaRyczaltRate} onRyczaltRateChange={setMarlenaRyczaltRate} zusSocialPln={marlenaZusSocialPln} onZusSocialPlnChange={setMarlenaZusSocialPln} healthPln={marlenaHealthPln} onHealthPlnChange={setMarlenaHealthPln} earnings={householdBudget.marlenaEarnings} exchangeRate={exchangeRate} />
+        <PartnerIncomeCard partner="Patryk" regime={patrykRegime} onRegimeChange={setPatrykRegime} taxForm={patrykTaxForm} onTaxFormChange={setPatrykTaxForm} currency={patrykCurrency} onCurrencyChange={setPatrykCurrency} amount={patrykAmount} onAmountChange={setPatrykAmount} ryczaltRate={patrykRyczaltRate} onRyczaltRateChange={setPatrykRyczaltRate} deductibleCostsPln={patrykDeductibleCosts} onDeductibleCostsPlnChange={setPatrykDeductibleCosts} zusType={patrykZusType} onZusTypeChange={setPatrykZusType} zusSocialPln={patrykZusSocialPln} onZusSocialPlnChange={setPatrykZusSocialPln} healthPln={patrykHealthPln} onHealthPlnChange={setPatrykHealthPln} earnings={householdBudget.patrykEarnings} exchangeRate={exchangeRate} />
+        <PartnerIncomeCard partner="Marlena" regime={marlenaRegime} onRegimeChange={setMarlenaRegime} taxForm={marlenaTaxForm} onTaxFormChange={setMarlenaTaxForm} currency={marlenaCurrency} onCurrencyChange={setMarlenaCurrency} amount={marlenaAmount} onAmountChange={setMarlenaAmount} ryczaltRate={marlenaRyczaltRate} onRyczaltRateChange={setMarlenaRyczaltRate} deductibleCostsPln={marlenaDeductibleCosts} onDeductibleCostsPlnChange={setMarlenaDeductibleCosts} zusType={marlenaZusType} onZusTypeChange={setMarlenaZusType} zusSocialPln={marlenaZusSocialPln} onZusSocialPlnChange={setMarlenaZusSocialPln} healthPln={marlenaHealthPln} onHealthPlnChange={setMarlenaHealthPln} earnings={householdBudget.marlenaEarnings} exchangeRate={exchangeRate} />
       </div>
 
       <WarsawRentalCard grossRent={warsawGrossRent} onGrossRentChange={setWarsawGrossRent} grossRentCurrency={warsawGrossRentCurrency} onGrossRentCurrencyChange={setWarsawGrossRentCurrency} czynszFee={warsawCzynsz} onCzynszFeeChange={setWarsawCzynsz} czynszCurrency={warsawCzynszCurrency} onCzynszCurrencyChange={setWarsawCzynszCurrency} taxRate={warsawTaxRate} onTaxRateChange={setWarsawTaxRate} includeInSolvency={includeWarsawYield} onIncludeInSolvencyChange={setIncludeWarsawYield} netSurplusEur={householdBudget.warsawYield.netMonthlySurplusEur} netSurplusPln={householdBudget.warsawYield.netMonthlySurplusPln} exchangeRate={exchangeRate} />
