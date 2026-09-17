@@ -13,12 +13,16 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
   - **Seed SQLite DB**: `pnpm db:seed`
 - **Legacy Python Services (Optional)**:
   - **Run app**: `.\venv\Scripts\python.exe app.py` (serves on `http://localhost:5000`)
+  - **Seed SQLite DB**: `pnpm db:seed`
+- **Legacy Python Services (Optional)**:
+  - **Run app**: `.\venv\Scripts\python.exe app.py` (serves on `http://localhost:5000`)
   - **Verify DB & schema**: `.\venv\Scripts\python.exe test_db.py`
 
 ## Architecture & Invariants
 
 - **Database**: Dual-mode LibSQL database architecture connecting to local SQLite (`data/properties.db`) or remote Turso Cloud (AWS EU-West) via LibSQL + Drizzle ORM (`src/db/schema.ts`, `src/db/index.ts`).
 - **Domain Calculations & Diagnostics**: Keep financial, tax, legal, and telemetry formulas strictly isolated inside `src/lib/`:
+  - `calculators/currency_converter.ts`: Multi-Regime Polish B2B income engine (Ryczałt 8.5%–17% with 3-tiered health contributions, Podatek liniowy 19%, Skala podatkowa 12%/32% with 30,000 PLN tax-free amount, deductible business costs, ZUS social tiers), PLN ⇄ EUR dual-currency converter, and aggregated household runway/solvency simulator.
   - `calculators/relocation_profile.ts`: Centralized relocation profile configuration engine, dynamic countdown timer, household B2B income aggregation, Warsaw rental surplus offset, vehicle payload headroom calculation, and input validation.
   - `calculators/sip_healthcare.ts`: Valencian public healthcare (*Conselleria de Sanitat Universal i Salut Pública*) onboarding assistant, neighborhood Centro de Salud & PAC directory (Ruzafa, Botànic, Benimaclet, Pla del Real, Camins al Grau, Patraix), primary care doctor (*Médico de Cabecera*) finder, prerequisite gating validator (<90d Empadronamiento), S1 Form vs Alta Autónomo entitlement checklists, and A4 printable SIP Card Dossier.
   - `calculators/sepa_migration.ts`: Spanish Banking & SEPA Direct Debit Migration engine, ISO 7064 Modulo-97 & CCC control digit validator, Spanish financial entity directory (BBVA, Santander, Sabadell, CaixaBank, Openbank, ING, Caixa Popular), utility migration cost aggregator, and official Spanish SEPA Direct Debit Mandate (*Orden de Domiciliación de Adeudo Directo SEPA*) generator.
@@ -55,7 +59,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 - **Universal Localization**: Bilingual Polish ⇄ English dictionary in `src/lib/i18n/translations.ts`.
 - **A4 Print Engine**: Dedicated `@page { size: A4 portrait; margin: 12mm 15mm; }` stylesheet and `@media print` rules for browser PDF export (`window.print()`).
 - **Offline & Live Feeds**: Service Worker offline caching (`/sw.js`), dynamic RFC 5545 `.ics` & `webcal://` calendar generator (with alarms) at `/api/export/calendar`, database backup snapshots at `/api/export/backup`, and Todoist CSV export at `/api/export/todoist`.
-- **UI Architecture & Standalone PWA**: Hybrid Master Command Center (Top Overview HUD + Active Phase T-30 Tasks + Horizontal Stepper + Modular Sidebar Workspaces) styled in the Mediterranean Valencia Atelier palette (`#FAF8F5`, `#EA580C`) with $\ge 44\text{px}$ touch targets, standalone PWA manifest, and sticky mobile navigation drawer.
+- **UI Architecture & Standalone PWA**: Hybrid Master Command Center (Top Overview HUD + Active Phase T-30 Tasks + Categorized Dual-Group Workspace Navigation + Modular Workspace Cards) styled in the Mediterranean Valencia Atelier palette (`#FAF8F5`, `#EA580C`) with $\ge 44\text{px}$ touch targets, standalone PWA manifest, and responsive mobile navigation drawer.
 
 ## Agent Skills for Implementation
 

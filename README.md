@@ -64,13 +64,23 @@ A comprehensive, private digital command center for managing the end-to-end relo
    - **HMAC SHA-256 Signed Session Authentication**: Secure PIN entry (`0070` for Patryk, `7496` for Marlena) with 90-day persistence.
    - **Universal Polish ⇄ English Localization**: Full bilingual toggle across all UI workspaces.
 
-9. **💶 Multi-Partner Household Runway & Monthly Living Budget**
+9. **💶 Multi-Regime Polish B2B Income Engine & Household Living Budget**
    - **Universal Dual-Currency (`EUR` ⇄ `PLN`) Controls**: Instant segmented currency pill toggle on all budget fields, expense dialogs, Warsaw rental yields, and reserve pots with live counterpart conversion.
-   - **Individual & Combined Partner Income Modeling**: First-class configurations for **Patryk** (B2B Polish Ryczałt with ZUS/health deduction) and **Marlena** (Flat Net contract or B2B), individual cash reserve pots, and combined household surplus.
+   - **Multi-Regime Polish B2B Simulation**: First-class support for Polish tax regimes:
+     - **Ryczałt ewidencjonowany**: Revenue $\times$ rate (8.5%, 12%, 14%, 15%, 17%) with 3-tiered health contributions (Tier 1 $\le 60\text{k zł}$, Tier 2 $60\text{k}–300\text{k zł}$, Tier 3 $>300\text{k zł}$).
+     - **Podatek liniowy 19%**: Flat 19% on profit after deductible business costs (*Koszty uzyskania przychodów*) and ZUS social, with 4.9% health contribution floor.
+     - **Skala podatkowa (12% / 32%)**: Progressive taxation with 3,600 zł/yr tax-reducing amount and 30,000 zł tax-free allowance.
+     - **Flexible ZUS Social Tiers**: *Pełny standard* (~1,600 zł), *Mały ZUS Plus* (~430 zł), *Ulga na start* (0 zł social), and custom amounts.
+   - **Multi-Partner Separate & Combined Modeling**: Dedicated configurations for **Patryk** and **Marlena** with individual cash reserve pots and combined household surplus.
    - **Warsaw Net Rental Yield Simulator**: Polish *najem prywatny* 8.5%/12.5% Ryczałt tax calculation with live **Effective Spanish Rent** offset.
    - **Solvency & Runway Coverage HUD**: Live debt-to-income (DTI) ratio for Spanish *Seguro de Impago* (<35% legal ceiling) and total months of liquid runway coverage.
 
-10. **🔍 Global Command Palette (`Cmd+K` / `Ctrl+K`) & Universal Relocation Search**
+10. **🧭 Categorized Workspace Navigation & Global Operations Hierarchy**
+    - Dual-group workspace navigation architecture partitioning into **Global Command & Operations** (*Mission Control (1)*, *Timeline & Tasks (2)*, *Finances & Budget (3)*) and **Relocation Execution Corridors** (*Housing Hunt (4)*, *Warsaw Handover (5)*, *Cargo Logistics (6)*, *Pet Transit (7)*, *Road Trip (8)*, *Valencia Landing (9)*).
+    - Unified direct numeric key jumping `1`–`9`, `Alt+Left/Right` cycling, and URL query param synchronization (`?tab=...`).
+    - Responsive mobile navigation bottom sheet with categorized drawers and $\ge 44\text{px}$ touch targets.
+
+11. **🔍 Global Command Palette (`Cmd+K` / `Ctrl+K`) & Universal Relocation Search**
     - Instant keyboard-driven global search and action launcher across all properties, cargo boxes, tasks, Warsaw handover items, pet transit steps, and statutory dossiers.
     - Zero-dependency multi-domain indexing engine with diacritic normalization and bilingual English/Polish keyword search.
     - Direct quick actions for language switching, partner filtering, relocation settings, diagnostics, and master dossier print preview.

@@ -10,7 +10,7 @@ test.describe("Mobile offline relocation journey", () => {
     expect((await drawerButton.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     await drawerButton.tap();
 
-    const roadTripButton = page.getByRole("button", { name: /Route A Transit|Trasa Samochodowa A/i });
+    const roadTripButton = page.getByRole("button", { name: /Road Trip|Route A Transit|Trasa Samochodowa A/i });
     await expect(roadTripButton).toBeVisible();
     await roadTripButton.tap();
     await expect(page.getByText(/2,650 km|2650 km/i).first()).toBeVisible();

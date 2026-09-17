@@ -20,7 +20,7 @@ import {
 
 export async function seedDatabase() {
   console.log("Ensuring database schema tables exist...");
-  await createAllTables(client);
+  await initializeDatabase();
 
   console.log("Checking if data already exists...");
   await seedRelocationProfileIfEmpty();

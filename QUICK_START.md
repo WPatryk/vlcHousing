@@ -61,9 +61,14 @@ Set `SESSION_SECRET`, `APP_PIN_PATRYK`, and `APP_PIN_MARLENA` in `.env.local` be
 - **Room Inventory**: Manage room-by-room items with condition ratings and replacement costs.
 - **Print Protocol A4**: Click **"Generate Protocol / Print A4"** to configure live meter readings (Electricity, Cold/Hot Water, Heating) and key counts, then export the official Polish *Protokół zdawczo-odbiorczy*.
 
+### 🧭 Categorized Navigation (`1`–`9` Keys)
+- **Dual-Group Workspace Layout**: Partitioned into **Global Command & Operations** (`1` Mission Control, `2` Timeline & Tasks, `3` Finances & Budget) and **Relocation Execution Corridors** (`4` Housing Hunt, `5` Warsaw Handover, `6` Cargo Logistics, `7` Pet Transit, `8` Road Trip, `9` Valencia Landing).
+- **Instant Shortcuts**: Press number keys `1`–`9` to jump to any workspace, or `Alt+Left/Right` to cycle.
+
 ### 💶 Runway & Living Budget (`Runway & CapEx`)
 - **Universal Dual-Currency Controls**: Instant segmented `[ € EUR | zł PLN ]` currency toggle on all budget controls, expense dialogs, Warsaw rental yields, and reserve pots with live counterpart conversion.
-- **Multi-Partner Separate & Combined Budget**: Individual income & tax simulators for **Patryk** (Polish B2B Ryczałt with ZUS/health deduction) and **Marlena** (Flat Net or B2B), individual & joint liquid reserve pots, and combined household surplus.
+- **Multi-Regime Polish B2B Income Engine**: First-class individual income & tax simulators supporting Polish **Ryczałt ewidencjonowany** (8.5%–17% with 3-tier health contributions), **Podatek liniowy 19%** (flat on profit after deductible costs), **Skala podatkowa** (12%/32% progressive with 30,000 zł tax-free amount), and **Flat Net salary** for Patryk and Marlena.
+- **Deductible Costs & ZUS Social Tiers**: Configure deductible business expenses (*Koszty uzyskania przychodów*) and ZUS social brackets (*Pełny standard*, *Mały ZUS Plus*, *Ulga na start*).
 - **Warsaw Rental Yield & Solvency Indicator**: Toggle passive Warsaw rental surplus inclusion into *Seguro de Impago* solvency scoring with live 35% DTI checks.
 - **Dossier Solvencia**: Launch the tenant solvency dossier directly from the runway header.
 

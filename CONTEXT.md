@@ -28,6 +28,22 @@ _Avoid_: User, assignee, collaborator
 Secure HMAC SHA-256 signed session cookie (`vlc_partner_session`) authenticating partners with configured PINs for 90 days with automatic context switching. Non-test environments require `SESSION_SECRET`, `APP_PIN_PATRYK`, and `APP_PIN_MARLENA`.
 _Avoid_: Simple password, token login
 
+### Multi-Regime Polish B2B Income Engine & Financial Modeling
+
+**Multi-Regime Polish B2B Income Engine (`currency_converter.ts`)**:
+The comprehensive statutory Polish tax calculation engine supporting Ryczałt ewidencjonowany (8.5%–17% with 3-tiered health contributions), Podatek liniowy (19% flat on profit with 4.9% health floor), Skala podatkowa (12%/32% progressive with 3,600 PLN/yr tax-reducing amount and 30,000 PLN tax-free amount), deductible business costs (*Koszty uzyskania przychodów*), and flexible ZUS social tiers (*Pełny standard ~1,600 zł*, *Mały ZUS Plus*, *Ulga na start 0 zł*).
+_Avoid_: Simple tax calc, flat percent
+
+**Partner Income Card (`PartnerIncomeCard.tsx`)**:
+The interactive financial configuration card featuring a 2-pill toggle (B2B vs Flat Net salary), expandable tax drawer with dynamic rate/deductibles inputs, ZUS tier selector, and real-time statutory deductions breakdown (BASE, TAX, ZUS, HEALTH).
+_Avoid_: Income widget, salary box
+
+### Categorized Workspace Navigation & Layout
+
+**Categorized Workspace Navigation (`CommandCenterApp.tsx`, `MobileNav.tsx`)**:
+The dual-group workspace navigation architecture partitioning the 9 workspaces into **Global Command & Operations** (*Mission Control (1)*, *Timeline & Tasks (2)*, *Finances & Budget (3)*) and **Relocation Execution Corridors** (*Housing Hunt (4)*, *Warsaw Handover (5)*, *Cargo Logistics (6)*, *Pet Transit (7)*, *Road Trip (8)*, *Valencia Landing (9)*) with unified numeric shortcuts `1`–`9`, `Alt+Left/Right` cycling, responsive mobile drawer sheet, and URL search param sync (`?tab=...`).
+_Avoid_: Tab list, generic menu
+
 ### Universal Search & Command Palette
 
 **Command Palette (`CommandPaletteModal.tsx`)**:
