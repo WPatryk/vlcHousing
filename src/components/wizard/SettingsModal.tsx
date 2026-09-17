@@ -399,30 +399,103 @@ export function SettingsModal({
           {/* TAB 4: Incomes & Warsaw Rental */}
           {activeTab === "financial" && (
             <div className="space-y-4 animate-in fade-in duration-200">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard?.patrykIncomeLabel || "Patryk Net Monthly (PLN)"}
-                  </label>
-                  <input
-                    type="number"
-                    value={formData.patrykMonthlyIncomePln}
-                    onChange={(e) => setFormData({ ...formData, patrykMonthlyIncomePln: parseFloat(e.target.value) || 0 })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                  />
-                  {errors.patrykMonthlyIncomePln && <p className="text-xs text-rose-600 font-medium mt-1">{errors.patrykMonthlyIncomePln}</p>}
+              <div className="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-3">
+                <span className="text-xs font-bold text-stone-800 font-mono uppercase">Patryk Income & B2B Tax Regime</span>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
+                      {t.wizard?.patrykIncomeLabel || "Income (PLN)"}
+                    </label>
+                    <input
+                      type="number"
+                      value={formData.patrykMonthlyIncomePln}
+                      onChange={(e) => setFormData({ ...formData, patrykMonthlyIncomePln: parseFloat(e.target.value) || 0 })}
+                      className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                    />
+                    {errors.patrykMonthlyIncomePln && <p className="text-xs text-rose-600 font-medium mt-1">{errors.patrykMonthlyIncomePln}</p>}
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">Tax Regime</label>
+                    <select
+                      value={formData.patrykTaxForm}
+                      onChange={(e) => setFormData({ ...formData, patrykTaxForm: e.target.value as "ryczalt" | "linear" | "scale" })}
+                      className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer"
+                    >
+                      <option value="ryczalt">Ryczałt</option>
+                      <option value="linear">Liniowy 19%</option>
+                      <option value="scale">Skala 12/32%</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">ZUS Type</label>
+                    <select
+                      value={formData.patrykZusType}
+                      onChange={(e) => {
+                        const zType = e.target.value as "standard" | "maly_zus" | "ulga_na_start" | "custom";
+                        setFormData({
+                          ...formData,
+                          patrykZusType: zType,
+                          patrykZusSocialPln: zType === "standard" ? 1600 : zType === "maly_zus" ? 430 : zType === "ulga_na_start" ? 0 : formData.patrykZusSocialPln,
+                        });
+                      }}
+                      className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer"
+                    >
+                      <option value="standard">Pełny (1600 zł)</option>
+                      <option value="maly_zus">Mały ZUS (430 zł)</option>
+                      <option value="ulga_na_start">Ulga start (0 zł)</option>
+                      <option value="custom">Własny</option>
+                    </select>
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard?.marlenaIncomeLabel || "Marlena Net Monthly (PLN)"}
-                  </label>
-                  <input
-                    type="number"
-                    value={formData.marlenaMonthlyIncomePln}
-                    onChange={(e) => setFormData({ ...formData, marlenaMonthlyIncomePln: parseFloat(e.target.value) || 0 })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                  />
-                  {errors.marlenaMonthlyIncomePln && <p className="text-xs text-rose-600 font-medium mt-1">{errors.marlenaMonthlyIncomePln}</p>}
+              </div>
+
+              <div className="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-3">
+                <span className="text-xs font-bold text-stone-800 font-mono uppercase">Marlena Income & Regime</span>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
+                      {t.wizard?.marlenaIncomeLabel || "Income (PLN)"}
+                    </label>
+                    <input
+                      type="number"
+                      value={formData.marlenaMonthlyIncomePln}
+                      onChange={(e) => setFormData({ ...formData, marlenaMonthlyIncomePln: parseFloat(e.target.value) || 0 })}
+                      className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                    />
+                    {errors.marlenaMonthlyIncomePln && <p className="text-xs text-rose-600 font-medium mt-1">{errors.marlenaMonthlyIncomePln}</p>}
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">Tax Regime</label>
+                    <select
+                      value={formData.marlenaTaxForm}
+                      onChange={(e) => setFormData({ ...formData, marlenaTaxForm: e.target.value as "ryczalt" | "linear" | "scale" })}
+                      className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer"
+                    >
+                      <option value="ryczalt">Ryczałt</option>
+                      <option value="linear">Liniowy 19%</option>
+                      <option value="scale">Skala 12/32%</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">ZUS Type</label>
+                    <select
+                      value={formData.marlenaZusType}
+                      onChange={(e) => {
+                        const zType = e.target.value as "standard" | "maly_zus" | "ulga_na_start" | "custom";
+                        setFormData({
+                          ...formData,
+                          marlenaZusType: zType,
+                          marlenaZusSocialPln: zType === "standard" ? 1600 : zType === "maly_zus" ? 430 : zType === "ulga_na_start" ? 0 : formData.marlenaZusSocialPln,
+                        });
+                      }}
+                      className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer"
+                    >
+                      <option value="standard">Pełny (1600 zł)</option>
+                      <option value="maly_zus">Mały ZUS (430 zł)</option>
+                      <option value="ulga_na_start">Ulga start (0 zł)</option>
+                      <option value="custom">Własny</option>
+                    </select>
+                  </div>
                 </div>
               </div>
 

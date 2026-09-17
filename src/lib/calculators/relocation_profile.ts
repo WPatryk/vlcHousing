@@ -22,7 +22,10 @@ export interface RelocationProfileData {
   // Multi-Partner Incomes & Regimes
   patrykMonthlyIncomePln: number;
   marlenaMonthlyIncomePln: number;
-  patrykIncomeRegime: "b2b_ryczalt" | "flat_net";
+  patrykIncomeRegime: "b2b_ryczalt" | "b2b_linear" | "b2b_scale" | "flat_net";
+  patrykTaxForm: "ryczalt" | "linear" | "scale";
+  patrykDeductibleCostsPln: number;
+  patrykZusType: "standard" | "maly_zus" | "ulga_na_start" | "custom";
   patrykIncomeCurrency: "EUR" | "PLN";
   patrykGrossIncome: number;
   patrykNetIncome: number;
@@ -32,7 +35,10 @@ export interface RelocationProfileData {
   patrykReserves: number;
   patrykReservesCurrency: "EUR" | "PLN";
 
-  marlenaIncomeRegime: "b2b_ryczalt" | "flat_net";
+  marlenaIncomeRegime: "b2b_ryczalt" | "b2b_linear" | "b2b_scale" | "flat_net";
+  marlenaTaxForm: "ryczalt" | "linear" | "scale";
+  marlenaDeductibleCostsPln: number;
+  marlenaZusType: "standard" | "maly_zus" | "ulga_na_start" | "custom";
   marlenaIncomeCurrency: "EUR" | "PLN";
   marlenaGrossIncome: number;
   marlenaNetIncome: number;
@@ -93,6 +99,9 @@ export const DEFAULT_RELOCATION_PROFILE: RelocationProfileData = {
   patrykMonthlyIncomePln: 26000,
   marlenaMonthlyIncomePln: 12000,
   patrykIncomeRegime: "b2b_ryczalt",
+  patrykTaxForm: "ryczalt",
+  patrykDeductibleCostsPln: 0,
+  patrykZusType: "standard",
   patrykIncomeCurrency: "PLN",
   patrykGrossIncome: 25000,
   patrykNetIncome: 4626,
@@ -103,6 +112,9 @@ export const DEFAULT_RELOCATION_PROFILE: RelocationProfileData = {
   patrykReservesCurrency: "EUR",
 
   marlenaIncomeRegime: "flat_net",
+  marlenaTaxForm: "ryczalt",
+  marlenaDeductibleCostsPln: 0,
+  marlenaZusType: "standard",
   marlenaIncomeCurrency: "EUR",
   marlenaGrossIncome: 1700,
   marlenaNetIncome: 1700,
@@ -277,6 +289,14 @@ export function validateRelocationProfileInput(input: Partial<RelocationProfileD
     errors.marlenaMonthlyIncomePln = "Marlena monthly income cannot be negative";
   }
 
+  if (input.patrykDeductibleCostsPln !== undefined && input.patrykDeductibleCostsPln < 0) {
+    errors.patrykDeductibleCostsPln = "Patryk deductible costs cannot be negative";
+  }
+
+  if (input.marlenaDeductibleCostsPln !== undefined && input.marlenaDeductibleCostsPln < 0) {
+    errors.marlenaDeductibleCostsPln = "Marlena deductible costs cannot be negative";
+  }
+
   if (input.warsawApartmentRentPln !== undefined && input.warsawApartmentRentPln < 0) {
     errors.warsawApartmentRentPln = "Warsaw apartment rent cannot be negative";
   }
@@ -343,7 +363,10 @@ export function normalizeRelocationProfile(raw?: Partial<RelocationProfileData> 
 
     patrykMonthlyIncomePln: typeof raw.patrykMonthlyIncomePln === "number" ? raw.patrykMonthlyIncomePln : DEFAULT_RELOCATION_PROFILE.patrykMonthlyIncomePln,
     marlenaMonthlyIncomePln: typeof raw.marlenaMonthlyIncomePln === "number" ? raw.marlenaMonthlyIncomePln : DEFAULT_RELOCATION_PROFILE.marlenaMonthlyIncomePln,
-    patrykIncomeRegime: raw.patrykIncomeRegime === "flat_net" ? "flat_net" : "b2b_ryczalt",
+    patrykIncomeRegime: raw.patrykIncomeRegime === "flat_net" || raw.patrykIncomeRegime === "b2b_linear" || raw.patrykIncomeRegime === "b2b_scale" ? raw.patrykIncomeRegime : "b2b_ryczalt",
+    patrykTaxForm: raw.patrykTaxForm === "linear" || raw.patrykTaxForm === "scale" ? raw.patrykTaxForm : "ryczalt",
+    patrykDeductibleCostsPln: typeof raw.patrykDeductibleCostsPln === "number" ? Math.max(0, raw.patrykDeductibleCostsPln) : DEFAULT_RELOCATION_PROFILE.patrykDeductibleCostsPln,
+    patrykZusType: raw.patrykZusType === "maly_zus" || raw.patrykZusType === "ulga_na_start" || raw.patrykZusType === "custom" ? raw.patrykZusType : "standard",
     patrykIncomeCurrency: raw.patrykIncomeCurrency === "EUR" ? "EUR" : "PLN",
     patrykGrossIncome: typeof raw.patrykGrossIncome === "number" ? raw.patrykGrossIncome : DEFAULT_RELOCATION_PROFILE.patrykGrossIncome,
     patrykNetIncome: typeof raw.patrykNetIncome === "number" ? raw.patrykNetIncome : DEFAULT_RELOCATION_PROFILE.patrykNetIncome,
@@ -353,7 +376,10 @@ export function normalizeRelocationProfile(raw?: Partial<RelocationProfileData> 
     patrykReserves: typeof raw.patrykReserves === "number" ? raw.patrykReserves : DEFAULT_RELOCATION_PROFILE.patrykReserves,
     patrykReservesCurrency: raw.patrykReservesCurrency === "PLN" ? "PLN" : "EUR",
 
-    marlenaIncomeRegime: raw.marlenaIncomeRegime === "b2b_ryczalt" ? "b2b_ryczalt" : "flat_net",
+    marlenaIncomeRegime: raw.marlenaIncomeRegime === "b2b_ryczalt" || raw.marlenaIncomeRegime === "b2b_linear" || raw.marlenaIncomeRegime === "b2b_scale" ? raw.marlenaIncomeRegime : "flat_net",
+    marlenaTaxForm: raw.marlenaTaxForm === "linear" || raw.marlenaTaxForm === "scale" ? raw.marlenaTaxForm : "ryczalt",
+    marlenaDeductibleCostsPln: typeof raw.marlenaDeductibleCostsPln === "number" ? Math.max(0, raw.marlenaDeductibleCostsPln) : DEFAULT_RELOCATION_PROFILE.marlenaDeductibleCostsPln,
+    marlenaZusType: raw.marlenaZusType === "maly_zus" || raw.marlenaZusType === "ulga_na_start" || raw.marlenaZusType === "custom" ? raw.marlenaZusType : "standard",
     marlenaIncomeCurrency: raw.marlenaIncomeCurrency === "PLN" ? "PLN" : "EUR",
     marlenaGrossIncome: typeof raw.marlenaGrossIncome === "number" ? raw.marlenaGrossIncome : DEFAULT_RELOCATION_PROFILE.marlenaGrossIncome,
     marlenaNetIncome: typeof raw.marlenaNetIncome === "number" ? raw.marlenaNetIncome : DEFAULT_RELOCATION_PROFILE.marlenaNetIncome,
