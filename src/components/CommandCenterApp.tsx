@@ -85,18 +85,20 @@ export function CommandCenterApp({
   ).length;
   const totalExpensesEur = expenses.reduce((acc, e) => acc + e.amountEur, 0);
 
-  // 9 Workspace Navigation Items
+  // 9 Workspace Navigation Items in 2 Distinct Visual/Semantic Groups
   const navTabs = useMemo(() => [
-    { id: "mission-control", label: t.nav.missionControl, shortcut: "1", icon: Compass, count: null },
-    { id: "housing", label: t.nav.housing, shortcut: "2", icon: Home, count: rentalListings.length },
-    { id: "cargo", label: t.nav.cargo, shortcut: "3", icon: Package, count: `${packedBoxes}/${cargoBoxes.length}` },
-    { id: "warsaw-handover", label: t.nav.warsawHandover, shortcut: "4", icon: Building2, count: warsawItems.length },
-    { id: "timeline", label: t.nav.timeline, shortcut: "5", icon: Calendar, count: pendingTasks.length },
-    { id: "pet-transit", label: t.nav.petTransit, shortcut: "6", icon: HeartHandshake, count: "LOT" },
-    { id: "road-trip", label: t.nav.roadTrip, shortcut: "7", icon: Car, count: "2,650 km" },
-    { id: "runway", label: t.nav.runway, shortcut: "8", icon: CreditCard, count: currency === "PLN" ? `${formatNumber(Math.round(totalExpensesEur * 4.3))} zł` : `€${formatNumber(totalExpensesEur)}` },
-    { id: "valencia-landing", label: t.nav.valenciaLanding, shortcut: "9", icon: Landmark, count: "Phase 4" },
-  ], [t, rentalListings.length, packedBoxes, cargoBoxes.length, warsawItems.length, pendingTasks.length, currency, totalExpensesEur]);
+    // Group 1: Global Command & Operations (1-3)
+    { id: "mission-control", group: "command", label: t.nav.missionControl, shortcut: "1", icon: Compass, count: null },
+    { id: "timeline", group: "command", label: t.nav.timeline, shortcut: "2", icon: Calendar, count: pendingTasks.length },
+    { id: "runway", group: "command", label: t.nav.runway, shortcut: "3", icon: CreditCard, count: currency === "PLN" ? `${formatNumber(Math.round(totalExpensesEur * 4.3))} zł` : `€${formatNumber(totalExpensesEur)}` },
+    // Group 2: Relocation Execution Corridors (4-9)
+    { id: "housing", group: "corridors", label: t.nav.housing, shortcut: "4", icon: Home, count: rentalListings.length },
+    { id: "warsaw-handover", group: "corridors", label: t.nav.warsawHandover, shortcut: "5", icon: Building2, count: warsawItems.length },
+    { id: "cargo", group: "corridors", label: t.nav.cargo, shortcut: "6", icon: Package, count: `${packedBoxes}/${cargoBoxes.length}` },
+    { id: "pet-transit", group: "corridors", label: t.nav.petTransit, shortcut: "7", icon: HeartHandshake, count: "LOT" },
+    { id: "road-trip", group: "corridors", label: t.nav.roadTrip, shortcut: "8", icon: Car, count: "2,650 km" },
+    { id: "valencia-landing", group: "corridors", label: t.nav.valenciaLanding, shortcut: "9", icon: Landmark, count: "Phase 4" },
+  ], [t, pendingTasks.length, currency, totalExpensesEur, rentalListings.length, warsawItems.length, packedBoxes, cargoBoxes.length]);
 
   // Tab selection with URL search params synchronization
   const handleSelectTab = (tabId: string) => {
@@ -208,51 +210,108 @@ export function CommandCenterApp({
           </section>
         )}
 
-        {/* Single Consolidated Horizontal Workspace Navigation Bar */}
+        {/* Dual-Group Consolidated Horizontal Workspace Navigation Bar */}
         <nav
           role="tablist"
           aria-label="Workspaces"
-          className="bg-white border border-stone-200/90 rounded-3xl p-2.5 sm:p-3 shadow-xs flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar"
+          className="bg-white border border-stone-200/90 rounded-3xl p-2 sm:p-2.5 shadow-xs flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar"
         >
-          {navTabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
+          {/* Group 1: Global Command & Operations */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="hidden md:flex items-center gap-1.5 px-2 py-1 text-[10px] font-bold font-mono uppercase tracking-wider text-stone-500 shrink-0 select-none">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+              <span>{t.nav.groupCommand}</span>
+            </div>
+            {navTabs.filter((tab) => tab.group === "command").map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
 
-            return (
-              <button
-                key={tab.id}
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => handleSelectTab(tab.id)}
-                className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 min-h-[44px] rounded-2xl text-xs font-medium shrink-0 transition-all cursor-pointer border ${
-                  isActive
-                    ? "bg-stone-900 text-white border-stone-900 shadow-sm font-semibold"
-                    : "bg-stone-50/80 border-stone-200 text-stone-700 hover:bg-stone-100 hover:text-stone-900 hover:border-stone-300"
-                }`}
-              >
-                <Icon className={`w-4 h-4 ${isActive ? "text-amber-400" : "text-stone-500"}`} />
-                <span>{tab.label}</span>
-                {tab.count !== undefined && tab.count !== null && (
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold ${
-                      isActive
-                        ? "bg-white/20 text-white"
-                        : "bg-amber-100/90 text-amber-900 border border-amber-200/70"
-                    }`}
-                  >
-                    {tab.count}
-                  </span>
-                )}
-                <span
-                  className={`hidden xl:inline-block text-[9px] font-mono px-1 rounded ${
-                    isActive ? "text-amber-300" : "text-stone-400"
+              return (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => handleSelectTab(tab.id)}
+                  className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 min-h-[44px] rounded-2xl text-xs font-medium shrink-0 transition-all cursor-pointer border ${
+                    isActive
+                      ? "bg-stone-900 text-white border-stone-900 shadow-sm font-semibold"
+                      : "bg-stone-50/80 border-stone-200 text-stone-700 hover:bg-stone-100 hover:text-stone-900 hover:border-stone-300"
                   }`}
                 >
-                  [{tab.shortcut}]
-                </span>
-              </button>
-            );
-          })}
+                  <Icon className={`w-4 h-4 ${isActive ? "text-amber-400" : "text-stone-500"}`} />
+                  <span>{tab.label}</span>
+                  {tab.count !== undefined && tab.count !== null && (
+                    <span
+                      className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold ${
+                        isActive
+                          ? "bg-white/20 text-white"
+                          : "bg-amber-100/90 text-amber-900 border border-amber-200/70"
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  )}
+                  <span
+                    className={`hidden xl:inline-block text-[9px] font-mono px-1 rounded ${
+                      isActive ? "text-amber-300" : "text-stone-400"
+                    }`}
+                  >
+                    [{tab.shortcut}]
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Group Separator */}
+          <div className="h-7 w-[1px] bg-stone-200 mx-1 shrink-0" aria-hidden="true" />
+
+          {/* Group 2: Relocation Execution Corridors */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="hidden md:flex items-center gap-1.5 px-2 py-1 text-[10px] font-bold font-mono uppercase tracking-wider text-stone-500 shrink-0 select-none">
+              <span className="w-1.5 h-1.5 rounded-full bg-terracotta-600" />
+              <span>{t.nav.groupCorridors}</span>
+            </div>
+            {navTabs.filter((tab) => tab.group === "corridors").map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+
+              return (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => handleSelectTab(tab.id)}
+                  className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 min-h-[44px] rounded-2xl text-xs font-medium shrink-0 transition-all cursor-pointer border ${
+                    isActive
+                      ? "bg-stone-900 text-white border-stone-900 shadow-sm font-semibold"
+                      : "bg-stone-50/80 border-stone-200 text-stone-700 hover:bg-stone-100 hover:text-stone-900 hover:border-stone-300"
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 ${isActive ? "text-amber-400" : "text-stone-500"}`} />
+                  <span>{tab.label}</span>
+                  {tab.count !== undefined && tab.count !== null && (
+                    <span
+                      className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold ${
+                        isActive
+                          ? "bg-white/20 text-white"
+                          : "bg-amber-100/90 text-amber-900 border border-amber-200/70"
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  )}
+                  <span
+                    className={`hidden xl:inline-block text-[9px] font-mono px-1 rounded ${
+                      isActive ? "text-amber-300" : "text-stone-400"
+                    }`}
+                  >
+                    [{tab.shortcut}]
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </nav>
 
         {/* Active Workspace View Rendering */}
@@ -365,7 +424,7 @@ export function CommandCenterApp({
         onClose={() => setIsWizardOpen(false)}
       />
 
-      {/* Mobile Fixed Bottom Navigation Bar & Drawer */}
+      {/* Toast Notification Container */}
       <ToastContainer />
 
       {/* Mobile Fixed Bottom Navigation Bar & Drawer */}
@@ -378,7 +437,7 @@ export function CommandCenterApp({
           cargo: `${packedBoxes}/${cargoBoxes.length}`,
           warsaw: warsawItems.length,
           timeline: pendingTasks.length,
-          runway: `€${totalExpensesEur}`,
+          runway: currency === "PLN" ? `${formatNumber(Math.round(totalExpensesEur * 4.3))} zł` : `€${formatNumber(totalExpensesEur)}`,
         }}
       />
     </div>

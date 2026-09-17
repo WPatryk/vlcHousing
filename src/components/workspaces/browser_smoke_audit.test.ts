@@ -8,6 +8,7 @@ import { validateMicrochipFormat } from '@/lib/calculators/rivia_registry';
 import { calculateRabiesQuarantineStatus } from '@/lib/calculators/dossier_deadlines';
 import { validateSpanishIban, calculateUtilityMigrationSummary, type UtilityItem } from '@/lib/calculators/sepa_migration';
 import { buildSearchIndex, searchIndex } from '@/lib/search/command_palette_index';
+import { translations } from '@/lib/i18n/translations';
 import { buildMockProperty, buildMockCargoBox, buildMockTask } from '../../../tests/fixtures/factories';
 
 describe('Ticket #36.1: Full-App Interactive Browser Smoke & Form Mutation Audit Suite', () => {
@@ -210,6 +211,40 @@ describe('Ticket #36.1: Full-App Interactive Browser Smoke & Form Mutation Audit
 
       const cargoResults = searchIndex(items, 'Mac', { partner: 'all' });
       expect(cargoResults.some(r => r.item.titleEn.includes('Mac'))).toBe(true);
+    });
+  });
+
+  describe('8. Workspace Navigation Hierarchy & Dual-Group Structure (Ticket #34)', () => {
+    it('indexes all 9 workspaces with correct 1-9 shortcuts and sequential tab order', () => {
+      const index = buildSearchIndex({});
+      const workspaces = index.filter(i => i.category === 'workspaces');
+      expect(workspaces.length).toBe(9);
+
+      const expectedSequence = [
+        { shortcut: '1', routeTab: 'mission-control', titleSub: 'Mission Control' },
+        { shortcut: '2', routeTab: 'timeline', titleSub: 'Timeline' },
+        { shortcut: '3', routeTab: 'runway', titleSub: 'Budget' },
+        { shortcut: '4', routeTab: 'housing', titleSub: 'Housing Hunter' },
+        { shortcut: '5', routeTab: 'warsaw-handover', titleSub: 'Warsaw' },
+        { shortcut: '6', routeTab: 'cargo', titleSub: 'Cargo' },
+        { shortcut: '7', routeTab: 'pet-transit', titleSub: 'Pet Transit' },
+        { shortcut: '8', routeTab: 'road-trip', titleSub: 'Route A' },
+        { shortcut: '9', routeTab: 'valencia-landing', titleSub: 'Valencia Landing' },
+      ];
+
+      expectedSequence.forEach((expected) => {
+        const item = workspaces.find(w => w.shortcut === expected.shortcut);
+        expect(item).toBeDefined();
+        expect(item?.routeTab).toBe(expected.routeTab);
+        expect(item?.badge).toBe(`Workspace [${expected.shortcut}]`);
+      });
+    });
+
+    it('provides bilingual labels for both navigation groups in Polish and English', () => {
+      expect(translations.en.nav.groupCommand).toBe('Global Command & Operations');
+      expect(translations.pl.nav.groupCommand).toBe('Zarządzanie i Operacje');
+      expect(translations.en.nav.groupCorridors).toBe('Relocation Execution Corridors');
+      expect(translations.pl.nav.groupCorridors).toBe('Korytarze Wykonawcze Relokacji');
     });
   });
 });

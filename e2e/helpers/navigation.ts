@@ -13,13 +13,13 @@ export type WorkspaceTab =
 
 const WORKSPACE_PATTERNS: Record<WorkspaceTab, RegExp> = {
   "mission-control": /Pulpit Główny|Overview|Centrum Dowodzenia|Mission Control/i,
-  "housing": /Mieszkania Walencja|Housing Hunter|Mieszkanie|Housing/i,
+  "housing": /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i,
   "cargo": /Logistyka i Bagaż|Cargo Logistics|Ładunek|Cargo/i,
   "warsaw-handover": /Zdanie Mieszkania WAW|Warsaw Handover|Przekazanie WAW/i,
   "timeline": /Oś Czasu i Zadania|Timeline & Tasks|Oś Czasu|Timeline/i,
   "pet-transit": /Koty: Dokumenty i Podróż|Pet Documents & Travel|Pupil|Pet Transit/i,
   "road-trip": /Trasa Samochodowa A|Route A Transit|Trasa Autem|Road Trip/i,
-  "runway": /Budżet i Wydatki|Budget & Runway|Budżet Runway|Runway/i,
+  "runway": /Budżet i Wydatki|Budget & Runway|Finances & Budget|Finanse i Budżet|Budżet Runway|Runway/i,
   "valencia-landing": /Lądowanie w Walencji|Valencia Landing|Lądowanie VLC/i,
 };
 

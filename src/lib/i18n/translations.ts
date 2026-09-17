@@ -82,14 +82,16 @@ export const translations = {
       "optional": "Optional"
     },
     "nav": {
-      "missionControl": "Overview",
-      "housing": "Housing Hunter",
-      "cargo": "Cargo Logistics",
-      "warsawHandover": "Warsaw Handover",
+      "groupCommand": "Global Command & Operations",
+      "groupCorridors": "Relocation Execution Corridors",
+      "missionControl": "Mission Control",
       "timeline": "Timeline & Tasks",
-      "petTransit": "Pet Documents & Travel",
-      "roadTrip": "Route A Transit",
-      "runway": "Budget & Runway",
+      "runway": "Finances & Budget",
+      "housing": "Housing Hunt",
+      "warsawHandover": "Warsaw Handover",
+      "cargo": "Cargo Logistics",
+      "petTransit": "Pet Transit",
+      "roadTrip": "Road Trip",
       "valenciaLanding": "Valencia Landing"
     },
     "phases": {
@@ -909,14 +911,16 @@ export const translations = {
       "optional": "Opcjonalne"
     },
     "nav": {
+      "groupCommand": "Zarządzanie i Operacje",
+      "groupCorridors": "Korytarze Wykonawcze Relokacji",
       "missionControl": "Pulpit Główny",
-      "housing": "Mieszkania Walencja",
-      "cargo": "Logistyka i Bagaż",
-      "warsawHandover": "Zdanie Mieszkania WAW",
       "timeline": "Oś Czasu i Zadania",
+      "runway": "Finanse i Budżet",
+      "housing": "Mieszkania Walencja",
+      "warsawHandover": "Zdanie Mieszkania WAW",
+      "cargo": "Logistyka i Bagaż",
       "petTransit": "Koty: Dokumenty i Podróż",
       "roadTrip": "Trasa Samochodowa A",
-      "runway": "Budżet i Wydatki",
       "valenciaLanding": "Lądowanie w Walencji"
     },
     "phases": {

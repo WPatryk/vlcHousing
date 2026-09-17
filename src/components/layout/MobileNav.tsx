@@ -27,6 +27,7 @@ export interface MobileNavItem {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   count?: string | number | null;
+  shortcut?: string;
 }
 
 interface MobileNavProps {
@@ -49,22 +50,32 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
   const [isMasterDossierOpen, setIsMasterDossierOpen] = useState(false);
 
+  // 4 Primary bottom bar tabs: Mission Control, Timeline, Runway, Housing
   const primaryTabs: MobileNavItem[] = [
     { id: "mission-control", label: t.nav.missionControl, icon: Compass },
-    { id: "housing", label: t.nav.housing, icon: Home, count: counts.housing },
-    { id: "cargo", label: t.nav.cargo, icon: Package, count: counts.cargo },
-    { id: "warsaw-handover", label: t.nav.warsawHandover, icon: Building2, count: counts.warsaw },
-  ];
-
-  const secondaryTabs: MobileNavItem[] = [
     { id: "timeline", label: t.nav.timeline, icon: Calendar, count: counts.timeline },
-    { id: "pet-transit", label: t.nav.petTransit, icon: HeartHandshake, count: "LOT" },
-    { id: "road-trip", label: t.nav.roadTrip, icon: Car, count: "2,650 km" },
     { id: "runway", label: t.nav.runway, icon: CreditCard, count: counts.runway },
-    { id: "valencia-landing", label: t.nav.valenciaLanding, icon: Landmark, count: "Phase 4" },
+    { id: "housing", label: t.nav.housing, icon: Home, count: counts.housing },
   ];
 
-  const isSecondaryActive = secondaryTabs.some((t) => t.id === activeTab);
+  // Group 1: Global Command & Operations (in drawer)
+  const commandTabs: MobileNavItem[] = [
+    { id: "mission-control", label: t.nav.missionControl, icon: Compass, shortcut: "1" },
+    { id: "timeline", label: t.nav.timeline, icon: Calendar, count: counts.timeline, shortcut: "2" },
+    { id: "runway", label: t.nav.runway, icon: CreditCard, count: counts.runway, shortcut: "3" },
+  ];
+
+  // Group 2: Relocation Execution Corridors (in drawer)
+  const corridorTabs: MobileNavItem[] = [
+    { id: "housing", label: t.nav.housing, icon: Home, count: counts.housing, shortcut: "4" },
+    { id: "warsaw-handover", label: t.nav.warsawHandover, icon: Building2, count: counts.warsaw, shortcut: "5" },
+    { id: "cargo", label: t.nav.cargo, icon: Package, count: counts.cargo, shortcut: "6" },
+    { id: "pet-transit", label: t.nav.petTransit, icon: HeartHandshake, count: "LOT", shortcut: "7" },
+    { id: "road-trip", label: t.nav.roadTrip, icon: Car, count: "2,650 km", shortcut: "8" },
+    { id: "valencia-landing", label: t.nav.valenciaLanding, icon: Landmark, count: "Phase 4", shortcut: "9" },
+  ];
+
+  const isSecondaryActive = !primaryTabs.some((t) => t.id === activeTab);
 
   const handleTabClick = (tabId: string) => {
     onSelectTab(tabId);
@@ -143,7 +154,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
           />
 
           {/* Drawer Sheet */}
-          <div className="relative bg-[#FAF8F5] border-t border-stone-200/90 rounded-t-3xl p-5 pb-safe z-10 shadow-2xl animate-in slide-in-from-bottom duration-200">
+          <div className="relative bg-[#FAF8F5] border-t border-stone-200/90 rounded-t-3xl p-5 max-h-[85vh] overflow-y-auto pb-safe z-10 shadow-2xl animate-in slide-in-from-bottom duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-stone-200 mb-4">
               <div>
                 <h3 className="text-sm font-serif font-bold text-stone-900 tracking-wide">All Relocation Workspaces</h3>
@@ -158,38 +169,84 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
               </button>
             </div>
 
-            {/* Secondary Workspaces Grid */}
-            <div className="grid grid-cols-2 gap-2.5 mb-5">
-              {secondaryTabs.map((tab) => {
-                const Icon = tab.icon;
-                const isActive = activeTab === tab.id;
+            {/* Group 1: Global Command & Operations */}
+            <div className="mb-4">
+              <div className="flex items-center gap-1.5 mb-2 text-[10px] font-bold font-mono uppercase tracking-wider text-stone-500">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                <span>{t.nav.groupCommand}</span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {commandTabs.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = activeTab === tab.id;
 
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => handleTabClick(tab.id)}
-                    className={`flex items-center gap-3 p-3 min-h-[52px] rounded-2xl border text-left transition-all cursor-pointer ${
-                      isActive
-                        ? "bg-amber-100/90 border-amber-300 text-terracotta-800 font-semibold shadow-sm"
-                        : "bg-white border-stone-200 text-stone-700 hover:bg-stone-50 shadow-sm"
-                    }`}
-                  >
-                    <div
-                      className={`p-2 rounded-xl ${
-                        isActive ? "bg-terracotta-600 text-white" : "bg-stone-100 text-stone-600"
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => handleTabClick(tab.id)}
+                      className={`flex items-center gap-2.5 p-2.5 min-h-[48px] rounded-2xl border text-left transition-all cursor-pointer ${
+                        isActive
+                          ? "bg-amber-100/90 border-amber-300 text-terracotta-800 font-semibold shadow-sm"
+                          : "bg-white border-stone-200 text-stone-700 hover:bg-stone-50 shadow-sm"
                       }`}
                     >
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-xs font-semibold truncate">{tab.label}</div>
-                      {tab.count !== undefined && tab.count !== null && (
-                        <div className="text-[10px] text-stone-500 font-mono">{tab.count}</div>
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
+                      <div
+                        className={`p-1.5 rounded-xl shrink-0 ${
+                          isActive ? "bg-terracotta-600 text-white" : "bg-stone-100 text-stone-600"
+                        }`}
+                      >
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-xs font-semibold truncate">{tab.label}</div>
+                        {tab.count !== undefined && tab.count !== null && (
+                          <div className="text-[10px] text-stone-500 font-mono truncate">{tab.count}</div>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Group 2: Relocation Execution Corridors */}
+            <div className="mb-5">
+              <div className="flex items-center gap-1.5 mb-2 text-[10px] font-bold font-mono uppercase tracking-wider text-stone-500">
+                <span className="w-1.5 h-1.5 rounded-full bg-terracotta-600" />
+                <span>{t.nav.groupCorridors}</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {corridorTabs.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = activeTab === tab.id;
+
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => handleTabClick(tab.id)}
+                      className={`flex items-center gap-2.5 p-2.5 min-h-[48px] rounded-2xl border text-left transition-all cursor-pointer ${
+                        isActive
+                          ? "bg-amber-100/90 border-amber-300 text-terracotta-800 font-semibold shadow-sm"
+                          : "bg-white border-stone-200 text-stone-700 hover:bg-stone-50 shadow-sm"
+                      }`}
+                    >
+                      <div
+                        className={`p-1.5 rounded-xl shrink-0 ${
+                          isActive ? "bg-terracotta-600 text-white" : "bg-stone-100 text-stone-600"
+                        }`}
+                      >
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-xs font-semibold truncate">{tab.label}</div>
+                        {tab.count !== undefined && tab.count !== null && (
+                          <div className="text-[10px] text-stone-500 font-mono truncate">{tab.count}</div>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Offline Data & Sync Action Controls */}
