@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import { Property } from "@/db/schema";
@@ -10,11 +10,12 @@ import {
   HouseholdIncomeResult,
   CombinedSolvencyResult,
 } from "@/lib/calculators/warsaw_rental_yield";
+import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import { HousingWarsawYieldCard } from "./HousingWarsawYieldCard";
 import { HousingSolvencyCard } from "./HousingSolvencyCard";
 import { Coins, ShieldCheck, Home, TrendingUp } from "lucide-react";
 
-interface HousingStatsHUDProps {
+export interface HousingStatsHUDProps {
   properties: Property[];
   warsawGrossPln: number;
   onWarsawGrossPlnChange: (val: number) => void;
@@ -44,6 +45,9 @@ interface HousingStatsHUDProps {
   householdIncomeResult: HouseholdIncomeResult;
   solvencyResult: CombinedSolvencyResult;
   baselineSolvency: CombinedSolvencyResult;
+  profile?: RelocationProfileData;
+  onNavigateTab?: (tab: string) => void;
+  onOpenSettings?: () => void;
 }
 
 export function HousingStatsHUD(props: HousingStatsHUDProps) {
@@ -140,6 +144,9 @@ export function HousingStatsHUD(props: HousingStatsHUDProps) {
         householdIncomeResult={props.householdIncomeResult}
         solvencyResult={props.solvencyResult}
         baselineSolvency={props.baselineSolvency}
+        profile={props.profile}
+        onNavigateTab={props.onNavigateTab}
+        onOpenSettings={props.onOpenSettings}
       />
     </div>
   );

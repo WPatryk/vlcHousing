@@ -1,10 +1,12 @@
-"use client";
+﻿"use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import {
   simulateSpanishTaxScenarios,
   SpanishTaxSimulatorInput,
 } from "@/lib/calculators/spanish_tax_simulator";
+import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
+import { convertPlnToEur, formatNumber } from "@/lib/calculators/currency_converter";
 import { SpanishTaxDossierPrintView } from "./SpanishTaxDossierPrintView";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
@@ -20,23 +22,64 @@ import {
   TrendingDown,
   Info,
   Layers,
+  Sparkles,
+  CreditCard,
+  Settings,
+  ArrowUpRight,
 } from "lucide-react";
 
-interface SpanishTaxSimulatorCardProps {
+export interface SpanishTaxSimulatorCardProps {
   initialGrossMonthly?: number;
+  profile?: RelocationProfileData;
+  polishRyczaltRatePercent?: number;
+  onNavigateTab?: (tab: string) => void;
+  onOpenSettings?: () => void;
 }
 
 export function SpanishTaxSimulatorCard({
-  initialGrossMonthly = 3500,
+  initialGrossMonthly,
+  profile,
+  polishRyczaltRatePercent,
+  onNavigateTab,
+  onOpenSettings,
 }: SpanishTaxSimulatorCardProps) {
   const { t, language } = useLanguage();
-  const [grossMonthly, setGrossMonthly] = useState<number>(initialGrossMonthly);
+  const isPl = language === "pl";
+
+  // Derive default gross revenue and tax rate from unified relocation profile
+  const defaultGross = useMemo(() => {
+    if (initialGrossMonthly !== undefined) return initialGrossMonthly;
+    if (profile) {
+      const rate = profile.exchangeRateEurPln > 0 ? profile.exchangeRateEurPln : 4.30;
+      if (profile.patrykIncomeCurrency === "EUR" && profile.patrykGrossIncome) {
+        return Math.round(profile.patrykGrossIncome);
+      }
+      const plnGross = profile.patrykGrossIncome || profile.patrykMonthlyIncomePln || 25000;
+      return Math.round(convertPlnToEur(plnGross, rate));
+    }
+    return 3500;
+  }, [initialGrossMonthly, profile]);
+
+  const defaultRyczaltRate = useMemo(() => {
+    if (polishRyczaltRatePercent !== undefined) return polishRyczaltRatePercent;
+    if (profile?.patrykRyczaltRate) return Math.round(profile.patrykRyczaltRate * 1000) / 10;
+    return 12.0;
+  }, [polishRyczaltRatePercent, profile]);
+
+  const [grossMonthly, setGrossMonthly] = useState<number>(defaultGross);
   const [isTarifaPlana, setIsTarifaPlana] = useState<boolean>(true);
   const [isPrintModalOpen, setIsPrintModalOpen] = useState<boolean>(false);
 
+  // Sync if defaultGross updates from profile
+  React.useEffect(() => {
+    if (initialGrossMonthly === undefined && profile) {
+      setGrossMonthly(defaultGross);
+    }
+  }, [defaultGross, initialGrossMonthly, profile]);
+
   const simulationInput: SpanishTaxSimulatorInput = {
     monthlyGrossRevenueEur: grossMonthly,
-    polishRyczaltRatePercent: 12.0,
+    polishRyczaltRatePercent: defaultRyczaltRate,
     autonomoExpenseRatioPercent: 10,
     autonomoIsTarifaPlana: isTarifaPlana,
   };
@@ -51,6 +94,16 @@ export function SpanishTaxSimulatorCard({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  const handleNavigateRunway = () => {
+    if (onNavigateTab) {
+      onNavigateTab("runway");
+    } else if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", "runway");
+      window.location.href = url.toString();
+    }
+  };
+
   return (
     <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-6">
       {/* Top Header & Quick Action */}
@@ -60,38 +113,78 @@ export function SpanishTaxSimulatorCard({
             <BadgePercent className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm font-serif font-bold text-stone-900">
-              {t.spanishTax.cardTitle}
-            </h3>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-sm font-serif font-bold text-stone-900">
+                {t.spanishTax.cardTitle}
+              </h3>
+              <span
+                data-testid="tax-simulator-sync-badge"
+                className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold px-2 py-0.5 rounded-full"
+              >
+                <Sparkles className="w-3 h-3 text-emerald-600" />
+                {isPl
+                  ? `Zsynchronizowano: Patryk B2B (${defaultRyczaltRate}% Ryczałt)`
+                  : `Synced: Patryk B2B (${defaultRyczaltRate}% Ryczałt)`}
+              </span>
+            </div>
             <p className="text-xs text-stone-500">{t.spanishTax.cardSubtitle}</p>
           </div>
         </div>
 
-        <button
-          onClick={() => setIsPrintModalOpen(true)}
-          className="min-h-[44px] bg-stone-900 hover:bg-black text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer self-start sm:self-auto"
-        >
-          <Printer className="w-3.5 h-3.5 text-amber-400" /> {t.spanishTax.exportDossier}
-        </button>
+        <div className="flex items-center gap-2 flex-wrap self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={handleNavigateRunway}
+            className="min-h-[40px] bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold px-3.5 py-2 rounded-full flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+          >
+            <CreditCard className="w-3.5 h-3.5 text-amber-700" />
+            <span>{isPl ? "Finanse i Budżet" : "Finances & Budget"}</span>
+            <ArrowUpRight className="w-3 h-3 opacity-60" />
+          </button>
+
+          {onOpenSettings && (
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              className="min-h-[40px] bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold px-3.5 py-2 rounded-full flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+            >
+              <Settings className="w-3.5 h-3.5 text-stone-600" />
+              <span>{isPl ? "Ustawienia B2B" : "Tax Settings"}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setIsPrintModalOpen(true)}
+            className="min-h-[40px] bg-stone-900 hover:bg-black text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+          >
+            <Printer className="w-3.5 h-3.5 text-amber-400" /> {t.spanishTax.exportDossier}
+          </button>
+        </div>
       </div>
 
       {/* Inputs Bar */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-stone-50 p-4 rounded-2xl border border-stone-200 text-xs">
         <div>
-          <label className="block font-semibold text-stone-700 mb-1">
-            {t.spanishTax.monthlyRevenue} (€)
-          </label>
+          <div className="flex justify-between items-center mb-1">
+            <label className="block font-semibold text-stone-700">
+              {t.spanishTax.monthlyRevenue} (€)
+            </label>
+            <span className="text-[11px] text-stone-500 font-mono">
+              {isPl ? "Przychód brutto Patryka" : "Patryk's Gross Revenue"}
+            </span>
+          </div>
           <input
             type="number"
             step="100"
             value={grossMonthly}
             onChange={(e) => setGrossMonthly(Number(e.target.value) || 0)}
-            className="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono shadow-2xs"
+            className="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono shadow-2xs min-h-[40px]"
           />
         </div>
 
         <div className="flex items-end">
-          <label className="min-h-[44px] w-full flex items-center justify-between p-2.5 rounded-xl bg-white border border-stone-200 cursor-pointer">
+          <label className="min-h-[40px] w-full flex items-center justify-between p-2.5 rounded-xl bg-white border border-stone-200 cursor-pointer">
             <span className="font-semibold text-stone-800">
               {t.spanishTax.tarifaPlanaToggle} (€80/mo)
             </span>
@@ -99,7 +192,7 @@ export function SpanishTaxSimulatorCard({
               type="checkbox"
               checked={isTarifaPlana}
               onChange={(e) => setIsTarifaPlana(e.target.checked)}
-              className="w-4 h-4 text-amber-800 rounded border-stone-300 cursor-pointer"
+              className="w-4 h-4 text-amber-800 rounded border-stone-300 cursor-pointer min-h-[20px] min-w-[20px]"
             />
           </label>
         </div>
@@ -212,12 +305,14 @@ export function SpanishTaxSimulatorCard({
               </span>
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={() => window.print()}
                   className="min-h-[44px] bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <Printer className="w-3.5 h-3.5" /> Print / Save PDF
                 </button>
                 <button
+                  type="button"
                   onClick={() => setIsPrintModalOpen(false)}
                   className="min-h-[44px] min-w-[44px] rounded-2xl bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-500 hover:text-stone-900 cursor-pointer shadow-2xs transition-colors"
                   aria-label="Close modal"

@@ -1,10 +1,18 @@
-/**
+﻿/**
  * Spanish Tenant Solvency Dossier Calculator & Seguro de Impago Package Generator
  * Pure domain calculation engine creating professional Spanish financial solvency reports,
  * underwriting metrics (DTI <30-35%), Warsaw rental yield offset calculations,
  * liquid reserves coverage, and document verification manifests for Spanish insurers
  * (ARAG, Caser Seguros, Mutua de Propietarios, DAS) and Valencia real estate agencies.
  */
+
+import {
+  calculatePartnerEarnings,
+  convertPlnToEur,
+  DEFAULT_EUR_PLN_RATE,
+  PartnerIncomeConfig,
+} from "./currency_converter";
+import type { RelocationProfileData } from "./relocation_profile";
 
 export type InsurabilityRating = "approved" | "acceptable" | "borderline" | "rejected";
 
@@ -268,6 +276,264 @@ export function getSolvencyRatingConfig(rating: InsurabilityRating): SolvencyRat
 }
 
 /**
+ * Standalone DTI ratio & insurability rating calculator.
+ */
+export function calculateSolvencyDTI(
+  targetMonthlyRentEur: number,
+  totalEffectiveMonthlyIncomeEur: number
+): {
+  dtiRatio: number;
+  dtiPercentage: number;
+  rating: InsurabilityRating;
+  ratingConfig: SolvencyRatingConfig;
+  maxRecommendedRent30Eur: number;
+  maxRecommendedRent35Eur: number;
+  minRequiredMonthlyIncome35Eur: number;
+  solvencyMargin35Eur: number;
+} {
+  const rent = Math.max(0, Number(targetMonthlyRentEur) || 0);
+  const income = Math.max(0, Number(totalEffectiveMonthlyIncomeEur) || 0);
+  const dtiRatio = income > 0 ? rent / income : rent > 0 ? 1.0 : 0;
+  const dtiPercentage = Math.round(dtiRatio * 1000) / 10;
+
+  const maxRecommendedRent30Eur = Math.round(income * 0.30 * 100) / 100;
+  const maxRecommendedRent35Eur = Math.round(income * 0.35 * 100) / 100;
+  const minRequiredMonthlyIncome35Eur = Math.round((rent / 0.35) * 100) / 100;
+  const solvencyMargin35Eur = Math.round((maxRecommendedRent35Eur - rent) * 100) / 100;
+
+  let rating: InsurabilityRating = "approved";
+  if (dtiPercentage > 40 || income <= 0) {
+    rating = "rejected";
+  } else if (dtiPercentage > 35) {
+    rating = "borderline";
+  } else if (dtiPercentage > 30) {
+    rating = "acceptable";
+  } else {
+    rating = "approved";
+  }
+
+  return {
+    dtiRatio,
+    dtiPercentage,
+    rating,
+    ratingConfig: getSolvencyRatingConfig(rating),
+    maxRecommendedRent30Eur,
+    maxRecommendedRent35Eur,
+    minRequiredMonthlyIncome35Eur,
+    solvencyMargin35Eur,
+  };
+}
+
+/**
+ * Calculates liquid reserves coverage in months of rent.
+ */
+export function calculateLiquidReservesCoverage(
+  liquidReservesEur: number,
+  monthlyRentEur: number
+): number {
+  const reserves = Math.max(0, Number(liquidReservesEur) || 0);
+  const rent = Math.max(0, Number(monthlyRentEur) || 0);
+  return rent > 0 ? Math.round((reserves / rent) * 10) / 10 : 0;
+}
+
+function derivePatrykNetIncome(profile: Partial<RelocationProfileData> | undefined | null, rate: number): number {
+  if (!profile) return DEFAULT_PATRYK_SOLVENCY_PROFILE.monthlyNetEur;
+
+  if (profile.patrykIncomeRegime === "flat_net") {
+    const net = profile.patrykNetIncome ?? profile.patrykGrossIncome ?? 2500;
+    return profile.patrykIncomeCurrency === "PLN" ? convertPlnToEur(net, rate) : net;
+  }
+
+  if (profile.patrykGrossIncome !== undefined || profile.patrykMonthlyIncomePln !== undefined) {
+    const gross = profile.patrykGrossIncome ?? profile.patrykMonthlyIncomePln ?? 25000;
+    const regime = profile.patrykIncomeRegime === "b2b_linear" || profile.patrykIncomeRegime === "b2b_scale"
+      ? profile.patrykIncomeRegime
+      : "b2b_ryczalt";
+
+    let config: PartnerIncomeConfig;
+    if (regime === "b2b_linear") {
+      config = {
+        partner: "Patryk",
+        regime: "b2b_linear",
+        currency: profile.patrykIncomeCurrency || "PLN",
+        grossAmount: gross,
+        deductibleCostsPln: profile.patrykDeductibleCostsPln ?? 0,
+        zusSocialPln: profile.patrykZusSocialPln ?? 1600,
+        zusType: profile.patrykZusType ?? "standard",
+        healthContributionPln: profile.patrykHealthPln ?? 700,
+      };
+    } else if (regime === "b2b_scale") {
+      config = {
+        partner: "Patryk",
+        regime: "b2b_scale",
+        currency: profile.patrykIncomeCurrency || "PLN",
+        grossAmount: gross,
+        deductibleCostsPln: profile.patrykDeductibleCostsPln ?? 0,
+        zusSocialPln: profile.patrykZusSocialPln ?? 1600,
+        zusType: profile.patrykZusType ?? "standard",
+        healthContributionPln: profile.patrykHealthPln ?? 700,
+      };
+    } else {
+      config = {
+        partner: "Patryk",
+        regime: "b2b_ryczalt",
+        currency: profile.patrykIncomeCurrency || "PLN",
+        grossAmount: gross,
+        ryczaltTaxRate: profile.patrykRyczaltRate ?? 0.12,
+        zusSocialPln: profile.patrykZusSocialPln ?? 1600,
+        zusType: profile.patrykZusType ?? "standard",
+        healthContributionPln: profile.patrykHealthPln ?? 700,
+        deductibleCostsPln: profile.patrykDeductibleCostsPln ?? 0,
+      };
+    }
+
+    const earnings = calculatePartnerEarnings(config, rate);
+    return earnings.netMonthlyEur;
+  }
+
+  if (profile.patrykNetIncome !== undefined) {
+    return profile.patrykNetIncome;
+  }
+
+  return DEFAULT_PATRYK_SOLVENCY_PROFILE.monthlyNetEur;
+}
+
+function deriveMarlenaNetIncome(profile: Partial<RelocationProfileData> | undefined | null, rate: number): number {
+  if (!profile) return DEFAULT_MARLENA_SOLVENCY_PROFILE.monthlyNetEur;
+
+  if (profile.marlenaIncomeRegime === "flat_net" || !profile.marlenaIncomeRegime) {
+    const net = profile.marlenaNetIncome ?? profile.marlenaGrossIncome ?? 1700;
+    return profile.marlenaIncomeCurrency === "PLN" ? convertPlnToEur(net, rate) : net;
+  }
+
+  if (profile.marlenaGrossIncome !== undefined || profile.marlenaMonthlyIncomePln !== undefined) {
+    const gross = profile.marlenaGrossIncome ?? profile.marlenaMonthlyIncomePln ?? 1700;
+    const regime = profile.marlenaIncomeRegime === "b2b_linear" || profile.marlenaIncomeRegime === "b2b_scale"
+      ? profile.marlenaIncomeRegime
+      : "b2b_ryczalt";
+
+    let config: PartnerIncomeConfig;
+    if (regime === "b2b_linear") {
+      config = {
+        partner: "Marlena",
+        regime: "b2b_linear",
+        currency: profile.marlenaIncomeCurrency || "EUR",
+        grossAmount: gross,
+        deductibleCostsPln: profile.marlenaDeductibleCostsPln ?? 0,
+        zusSocialPln: profile.marlenaZusSocialPln ?? 1600,
+        zusType: profile.marlenaZusType ?? "standard",
+        healthContributionPln: profile.marlenaHealthPln ?? 700,
+      };
+    } else if (regime === "b2b_scale") {
+      config = {
+        partner: "Marlena",
+        regime: "b2b_scale",
+        currency: profile.marlenaIncomeCurrency || "EUR",
+        grossAmount: gross,
+        deductibleCostsPln: profile.marlenaDeductibleCostsPln ?? 0,
+        zusSocialPln: profile.marlenaZusSocialPln ?? 1600,
+        zusType: profile.marlenaZusType ?? "standard",
+        healthContributionPln: profile.marlenaHealthPln ?? 700,
+      };
+    } else {
+      config = {
+        partner: "Marlena",
+        regime: "b2b_ryczalt",
+        currency: profile.marlenaIncomeCurrency || "EUR",
+        grossAmount: gross,
+        ryczaltTaxRate: profile.marlenaRyczaltRate ?? 0.12,
+        zusSocialPln: profile.marlenaZusSocialPln ?? 1600,
+        zusType: profile.marlenaZusType ?? "standard",
+        healthContributionPln: profile.marlenaHealthPln ?? 700,
+        deductibleCostsPln: profile.marlenaDeductibleCostsPln ?? 0,
+      };
+    }
+
+    const earnings = calculatePartnerEarnings(config, rate);
+    return earnings.netMonthlyEur;
+  }
+
+  if (profile.marlenaNetIncome !== undefined) {
+    return profile.marlenaNetIncome;
+  }
+
+  return DEFAULT_MARLENA_SOLVENCY_PROFILE.monthlyNetEur;
+}
+
+/**
+ * Derives a complete, synchronized SolvencyDossierInput from the centralized RelocationProfileData.
+ */
+export function deriveSolvencyInputFromProfile(
+  profile?: Partial<RelocationProfileData> | null,
+  options?: {
+    targetMonthlyRentEur?: number;
+    targetNeighborhood?: string;
+    targetPropertyTitle?: string;
+    targetPropertyAddress?: string;
+    includeWarsawYield?: boolean;
+    customChecklist?: DocumentChecklistItem[];
+    overrides?: Partial<SolvencyDossierInput>;
+  }
+): SolvencyDossierInput {
+  const rate = profile?.exchangeRateEurPln && profile.exchangeRateEurPln > 0
+    ? profile.exchangeRateEurPln
+    : DEFAULT_EUR_PLN_RATE;
+
+  const patrykNet = derivePatrykNetIncome(profile, rate);
+  const marlenaNet = deriveMarlenaNetIncome(profile, rate);
+
+  // Derive Warsaw rental net surplus
+  const rentPln = profile?.warsawApartmentRentPln ?? profile?.housingWarsawGrossPln ?? DEFAULT_WARSAW_YIELD_SOLVENCY.grossMonthlyRentPln;
+  const czynszPln = profile?.warsawApartmentAdminFeePln ?? profile?.housingWarsawCzynszPln ?? DEFAULT_WARSAW_YIELD_SOLVENCY.czynszAdminFeePln;
+  const taxRate = profile?.warsawRyczaltTaxRate ?? profile?.housingWarsawTaxRate ?? DEFAULT_WARSAW_YIELD_SOLVENCY.ryczaltTaxRate;
+  const warsawTaxPln = Math.round(rentPln * taxRate * 100) / 100;
+  const warsawNetPln = Math.max(0, Math.round((rentPln - czynszPln - warsawTaxPln) * 100) / 100);
+  const warsawNetEur = convertPlnToEur(warsawNetPln, rate);
+
+  // Derive Liquid Reserves
+  const liquidReserves = profile?.liquidReservesEur ?? 15000;
+  const debts = profile?.housingDebts
+    ? (profile.housingDebtsCurrency === "PLN" ? convertPlnToEur(profile.housingDebts, rate) : profile.housingDebts)
+    : 0;
+
+  const baseInput: SolvencyDossierInput = {
+    patryk: {
+      ...DEFAULT_PATRYK_SOLVENCY_PROFILE,
+      monthlyNetEur: patrykNet,
+      annualNetEur: Math.round(patrykNet * 12 * 100) / 100,
+    },
+    marlena: {
+      ...DEFAULT_MARLENA_SOLVENCY_PROFILE,
+      monthlyNetEur: marlenaNet,
+      annualNetEur: Math.round(marlenaNet * 12 * 100) / 100,
+    },
+    warsawYield: {
+      ...DEFAULT_WARSAW_YIELD_SOLVENCY,
+      grossMonthlyRentPln: rentPln,
+      czynszAdminFeePln: czynszPln,
+      ryczaltTaxRate: taxRate,
+      netMonthlySurplusPln: warsawNetPln,
+      netMonthlySurplusEur: warsawNetEur,
+      exchangeRateUsed: rate,
+    },
+    includeWarsawYieldInSolvency: options?.includeWarsawYield ?? profile?.housingIncludeWarsawInSolvency ?? true,
+    targetMonthlyRentEur: options?.targetMonthlyRentEur ?? 1200,
+    targetNeighborhood: options?.targetNeighborhood || "Valencia",
+    targetPropertyTitle: options?.targetPropertyTitle || "Vivienda en Alquiler",
+    targetPropertyAddress: options?.targetPropertyAddress,
+    liquidReservesEur: liquidReserves,
+    existingMonthlyDebtsEur: debts,
+    checklist: options?.customChecklist ?? DEFAULT_SOLVENCY_CHECKLIST,
+    generationDate: new Date().toISOString().split("T")[0],
+  };
+
+  return {
+    ...baseInput,
+    ...(options?.overrides || {}),
+  };
+}
+
+/**
  * Calculates complete Seguro de Impago and landlord solvency underwriting metrics.
  */
 export function calculateSolvencyDossierMetrics(
@@ -294,34 +560,15 @@ export function calculateSolvencyDossierMetrics(
   );
 
   const rent = Math.max(0, Number(input.targetMonthlyRentEur) || 0);
-  const dtiRatio = totalEffectiveMonthly > 0 ? rent / totalEffectiveMonthly : rent > 0 ? 1.0 : 0;
-  const dtiPercentage = Math.round(dtiRatio * 1000) / 10;
+  const dtiMetrics = calculateSolvencyDTI(rent, totalEffectiveMonthly);
 
   const baselineEffectiveMonthly = Math.max(0, baseMonthlyNet - debts);
   const baselineDtiRatio =
     baselineEffectiveMonthly > 0 ? rent / baselineEffectiveMonthly : rent > 0 ? 1.0 : 0;
   const baselineDtiPercentage = Math.round(baselineDtiRatio * 1000) / 10;
 
-  const maxRecommendedRent30Eur = Math.round(totalEffectiveMonthly * 0.30 * 100) / 100;
-  const maxRecommendedRent35Eur = Math.round(totalEffectiveMonthly * 0.35 * 100) / 100;
-  const minRequiredMonthlyIncome35Eur = Math.round((rent / 0.35) * 100) / 100;
-  const solvencyMargin35Eur = Math.round((maxRecommendedRent35Eur - rent) * 100) / 100;
-
   const reserves = Math.max(0, Number(input.liquidReservesEur) || 0);
-  const reserveMonthsCoverage = rent > 0 ? Math.round((reserves / rent) * 10) / 10 : 0;
-
-  let rating: InsurabilityRating = "approved";
-  if (dtiPercentage > 40 || totalEffectiveMonthly <= 0) {
-    rating = "rejected";
-  } else if (dtiPercentage > 35) {
-    rating = "borderline";
-  } else if (dtiPercentage > 30) {
-    rating = "acceptable";
-  } else {
-    rating = "approved";
-  }
-
-  const ratingConfig = getSolvencyRatingConfig(rating);
+  const reserveMonthsCoverage = calculateLiquidReservesCoverage(reserves, rent);
 
   return {
     monthlyBaseNetIncomeEur: baseMonthlyNet,
@@ -332,17 +579,17 @@ export function calculateSolvencyDossierMetrics(
     totalEffectiveAnnualIncomeEur: totalEffectiveAnnual,
     existingMonthlyDebtsEur: debts,
     targetMonthlyRentEur: rent,
-    dtiRatio,
-    dtiPercentage,
+    dtiRatio: dtiMetrics.dtiRatio,
+    dtiPercentage: dtiMetrics.dtiPercentage,
     baselineDtiPercentage,
-    maxRecommendedRent30Eur,
-    maxRecommendedRent35Eur,
-    minRequiredMonthlyIncome35Eur,
-    solvencyMargin35Eur,
+    maxRecommendedRent30Eur: dtiMetrics.maxRecommendedRent30Eur,
+    maxRecommendedRent35Eur: dtiMetrics.maxRecommendedRent35Eur,
+    minRequiredMonthlyIncome35Eur: dtiMetrics.minRequiredMonthlyIncome35Eur,
+    solvencyMargin35Eur: dtiMetrics.solvencyMargin35Eur,
     liquidReservesEur: reserves,
     reserveMonthsCoverage,
-    rating,
-    ratingConfig,
+    rating: dtiMetrics.rating,
+    ratingConfig: dtiMetrics.ratingConfig,
     statutoryDepositFianzaEur: rent,
     maxLegalAdditionalGuaranteeEur: rent * 2,
     agencyFeeTenantEur: 0,
@@ -395,6 +642,10 @@ Dossier de Solvencia para Arrendamiento en ${neighborhood} (${propertyTitle}):
 • Estado Documental: ${attachedCount}/${totalDocuments} documentos verificados y listos para Seguro de Impago (ARAG/Caser).
   `.trim();
 
+  const marginFormatted = metrics.solvencyMargin35Eur >= 0
+    ? "+€" + metrics.solvencyMargin35Eur.toLocaleString()
+    : "-€" + Math.abs(metrics.solvencyMargin35Eur).toLocaleString();
+
   let markdownSolvencyReport = `
 # DOSSIER DE SOLVENCIA Y GARANTÍAS DE ARRENDAMIENTO
 **Informe Oficial de Suscripción para Seguro de Impago y Arrendador**  
@@ -407,7 +658,7 @@ Dossier de Solvencia para Arrendamiento en ${neighborhood} (${propertyTitle}):
 - **Ingresos Netos Computables**: €${metrics.totalEffectiveMonthlyIncomeEur.toLocaleString()} / mes (€${metrics.totalEffectiveAnnualIncomeEur.toLocaleString()} / año)
 - **Tasa de Esfuerzo (DTI)**: **${metrics.dtiPercentage}%** (Límite asegurador: 35.0%)
 - **Calificación Aseguradora**: **${metrics.ratingConfig.labelEs}**
-- **Margen de Seguridad de Pago**: +€${metrics.solvencyMargin35Eur.toLocaleString()} / mes sobre el límite del 35%
+- **Margen de Seguridad de Pago**: ${marginFormatted} / mes sobre el límite del 35%
 - **Fondos Líquidos en Cuenta UE**: €${metrics.liquidReservesEur.toLocaleString()} (${metrics.reserveMonthsCoverage} meses de renta en reservas)
 
 ## 2. CO-TITULARES Y PERFIL PROFESIONAL
