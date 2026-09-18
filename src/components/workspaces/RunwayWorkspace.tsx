@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -32,12 +32,17 @@ import {
 } from "./runway";
 import { CreditCard, Plus, ArrowRightLeft, ShieldCheck } from "lucide-react";
 
+import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
+
 export interface RunwayWorkspaceProps {
   expenses: RelocationExpense[];
   selectedPartner: string;
+  profile?: RelocationProfileData;
+  onNavigateTab?: (tab: string) => void;
+  onOpenSettings?: () => void;
 }
 
-export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspaceProps) {
+export function RunwayWorkspace({ expenses, selectedPartner, profile, onNavigateTab, onOpenSettings }: RunwayWorkspaceProps) {
   const { t, language } = useLanguage();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -180,7 +185,7 @@ export function RunwayWorkspace({ expenses, selectedPartner }: RunwayWorkspacePr
       <RunwayCategoryLedger expenses={expenses} selectedPartner={selectedPartner} showPlnValues={showPlnValues} exchangeRate={exchangeRate} onEditExpense={setEditingExpense} onDeleteExpense={handleDeleteExpense} onStatusChange={handleStatusChange} isPending={isPending} />
 
       <RunwayExpenseModal isOpen={isAddModalOpen || Boolean(editingExpense)} onClose={() => { setIsAddModalOpen(false); setEditingExpense(null); }} expense={editingExpense} exchangeRate={exchangeRate} onSave={handleSaveExpense} isPending={isPending} />
-      <SolvencyDossierModal isOpen={isSolvencyModalOpen} onClose={() => setIsSolvencyModalOpen(false)} initialTargetRent={1200} initialNeighborhood="Valencia" initialPropertyTitle="Piso en Valencia" />
+      <SolvencyDossierModal isOpen={isSolvencyModalOpen} onClose={() => setIsSolvencyModalOpen(false)} initialTargetRent={1200} initialNeighborhood="Valencia" initialPropertyTitle="Piso en Valencia" profile={profile} onNavigateTab={onNavigateTab} onOpenSettings={onOpenSettings} />
     </div>
   );
 }

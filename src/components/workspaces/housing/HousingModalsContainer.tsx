@@ -1,7 +1,8 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import { Property } from "@/db/schema";
+import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import { PropertyIngestionModal } from "@/components/housing/PropertyIngestionModal";
 import { InquiryGeneratorModal } from "@/components/housing/InquiryGeneratorModal";
 import { ScheduleViewingModal } from "@/components/housing/ScheduleViewingModal";
@@ -10,7 +11,7 @@ import { LauContractAuditorModal } from "@/components/housing/LauContractAuditor
 import { HousingEditModal } from "./HousingEditModal";
 import { HousingBookmarkletModal } from "./HousingBookmarkletModal";
 
-interface HousingModalsContainerProps {
+export interface HousingModalsContainerProps {
   isAddModalOpen: boolean;
   onCloseAddModal: () => void;
   fastUrlInput: string;
@@ -35,6 +36,9 @@ interface HousingModalsContainerProps {
   lauAuditProperty: Property | null;
   onCloseLauModal: () => void;
   isPending?: boolean;
+  profile?: RelocationProfileData;
+  onNavigateTab?: (tab: string) => void;
+  onOpenSettings?: () => void;
 }
 
 export function HousingModalsContainer({
@@ -62,6 +66,9 @@ export function HousingModalsContainer({
   lauAuditProperty,
   onCloseLauModal,
   isPending,
+  profile,
+  onNavigateTab,
+  onOpenSettings,
 }: HousingModalsContainerProps) {
   return (
     <>
@@ -107,6 +114,10 @@ export function HousingModalsContainer({
         initialTargetRent={solvencyProperty?.price || 1200}
         initialNeighborhood={solvencyProperty?.neighborhood || "Valencia"}
         initialPropertyTitle={solvencyProperty?.title || "Piso en Valencia"}
+        initialPropertyAddress={solvencyProperty?.address || undefined}
+        profile={profile}
+        onNavigateTab={onNavigateTab}
+        onOpenSettings={onOpenSettings}
       />
 
       <LauContractAuditorModal

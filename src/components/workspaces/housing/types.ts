@@ -1,4 +1,4 @@
-import { Property } from "@/db/schema";
+﻿import { Property } from "@/db/schema";
 import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 
 export type CurrencyMode = "dual" | "eur" | "pln";
@@ -31,4 +31,6 @@ export interface HousingWorkspaceProps {
   properties: Property[];
   selectedPartner: string;
   profile?: RelocationProfileData;
+  onNavigateTab?: (tab: string) => void;
+  onOpenSettings?: () => void;
 }

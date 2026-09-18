@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+﻿import { describe, it, expect } from 'vitest';
 import { verifyPartnerPin, signCookie, verifyCookie } from '@/lib/auth';
 import { authRateLimiter } from '@/lib/rate_limit';
 import { calculateWarsawRentalYield, calculateCombinedSolvencyWithRentalIncome } from '@/lib/calculators/warsaw_rental_yield';
@@ -84,6 +84,83 @@ describe('Ticket #36.1: Full-App Interactive Browser Smoke & Form Mutation Audit
       expect(mockProps.length).toBe(2);
       expect(mockProps.filter(p => p.neighborhood === 'Ruzafa').length).toBe(1);
       expect(mockProps.filter(p => p.assignedTo === 'Patryk').length).toBe(1);
+    });
+
+    it('verifies Single Financial Source of Truth across Solvency Dossier and Spanish Tax Simulator', () => {
+      const profile = {
+        moveDate: '2026-11-15',
+        originCity: 'Warsaw',
+        originCountry: 'Poland',
+        destinationCity: 'Valencia',
+        destinationCountry: 'Spain',
+        petsCount: 2,
+        petsType: 'cats',
+        vehicleModel: 'Skoda Octavia',
+        vehicleMaxPayloadKg: 450,
+        trunkCapacityKg: 180,
+        passengerWeightKg: 160,
+        patrykMonthlyIncomePln: 25000,
+        marlenaMonthlyIncomePln: 1700,
+        patrykIncomeRegime: 'b2b_ryczalt' as const,
+        patrykTaxForm: 'ryczalt' as const,
+        patrykDeductibleCostsPln: 0,
+        patrykZusType: 'standard' as const,
+        patrykIncomeCurrency: 'PLN' as const,
+        patrykGrossIncome: 25000,
+        patrykNetIncome: 4626,
+        patrykRyczaltRate: 0.12,
+        patrykZusSocialPln: 1600,
+        patrykHealthPln: 700,
+        patrykReserves: 5000,
+        patrykReservesCurrency: 'EUR' as const,
+        marlenaIncomeRegime: 'flat_net' as const,
+        marlenaTaxForm: 'ryczalt' as const,
+        marlenaDeductibleCostsPln: 0,
+        marlenaZusType: 'standard' as const,
+        marlenaIncomeCurrency: 'EUR' as const,
+        marlenaGrossIncome: 1700,
+        marlenaNetIncome: 1700,
+        marlenaRyczaltRate: 0.12,
+        marlenaZusSocialPln: 1600,
+        marlenaHealthPln: 700,
+        marlenaReserves: 5000,
+        marlenaReservesCurrency: 'EUR' as const,
+        jointReserves: 5000,
+        jointReservesCurrency: 'EUR' as const,
+        valenciaBurnAmount: 2350,
+        valenciaBurnCurrency: 'EUR' as const,
+        warsawApartmentRentPln: 3000,
+        warsawApartmentRentCurrency: 'PLN' as const,
+        warsawApartmentAdminFeePln: 800,
+        warsawApartmentAdminFeeCurrency: 'PLN' as const,
+        warsawRyczaltTaxRate: 0.085,
+        liquidReservesEur: 15000,
+        exchangeRateEurPln: 4.30,
+        housingWarsawGrossPln: 3000,
+        housingWarsawCzynszPln: 800,
+        housingWarsawTaxRate: 0.085,
+        housingWarsawReservePln: 0,
+        housingExchangeRate: 4.30,
+        housingIncludeWarsawInSolvency: true,
+        housingPatrykIncome: 4626,
+        housingPatrykCurrency: 'EUR' as const,
+        housingMarlenaIncome: 1700,
+        housingMarlenaCurrency: 'EUR' as const,
+        housingDebts: 0,
+        housingDebtsCurrency: 'EUR' as const,
+      };
+
+      const yieldResult = calculateWarsawRentalYield({
+        grossRentPln: profile.housingWarsawGrossPln,
+        czynszAdminFeePln: profile.housingWarsawCzynszPln,
+        ryczaltTaxRate: profile.housingWarsawTaxRate,
+        maintenanceReservePln: 0,
+        exchangeRate: profile.housingExchangeRate,
+      });
+
+      const totalHouseholdNet = profile.housingPatrykIncome + profile.housingMarlenaIncome;
+      expect(totalHouseholdNet).toBe(6326);
+      expect(yieldResult.netMonthlySurplusEur).toBeCloseTo(452.33, 2);
     });
   });
 

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import {
@@ -7,6 +7,7 @@ import {
   updateStreamStatus,
   BureaucracyStream,
 } from "@/lib/calculators/valencia_landing";
+import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import { BureaucracyStreamCard } from "@/components/landing/BureaucracyStreamCard";
 import { SpanishTaxSimulatorCard } from "@/components/landing/SpanishTaxSimulatorCard";
 import { DgtMatriculationModal } from "@/components/transit/DgtMatriculationModal";
@@ -32,11 +33,19 @@ import {
   Printer,
 } from "lucide-react";
 
-interface ValenciaLandingWorkspaceProps {
+export interface ValenciaLandingWorkspaceProps {
   selectedPartner: string;
+  profile?: RelocationProfileData;
+  onNavigateTab?: (tab: string) => void;
+  onOpenSettings?: () => void;
 }
 
-export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWorkspaceProps) {
+export function ValenciaLandingWorkspace({
+  selectedPartner,
+  profile,
+  onNavigateTab,
+  onOpenSettings,
+}: ValenciaLandingWorkspaceProps) {
   const { t } = useLanguage();
   const [streams, setStreams] = useState<BureaucracyStream[]>(getDefaultLandingStreams());
   const [isDgtModalOpen, setIsDgtModalOpen] = useState(false);
@@ -108,6 +117,7 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
           </div>
 
           <button
+            type="button"
             onClick={() => {
               setCitaPreviaTab("padron");
               setIsCitaPreviaModalOpen(true);
@@ -118,6 +128,7 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
           </button>
 
           <button
+            type="button"
             onClick={() => setIsSipModalOpen(true)}
             className="bg-terracotta-700 hover:bg-terracotta-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
           >
@@ -125,6 +136,7 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
           </button>
 
           <button
+            type="button"
             onClick={() => setIsSepaModalOpen(true)}
             className="bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
           >
@@ -132,6 +144,7 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
           </button>
 
           <button
+            type="button"
             onClick={() => setIsRiviaModalOpen(true)}
             className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
           >
@@ -139,6 +152,7 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
           </button>
 
           <button
+            type="button"
             onClick={() => setIsDgtModalOpen(true)}
             className="bg-stone-900 hover:bg-black text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
           >
@@ -172,7 +186,11 @@ export function ValenciaLandingWorkspace({ selectedPartner }: ValenciaLandingWor
       </div>
 
       {/* Spanish Autónomo vs Polish B2B Tax Residency Simulator */}
-      <SpanishTaxSimulatorCard initialGrossMonthly={3500} />
+      <SpanishTaxSimulatorCard
+        profile={profile}
+        onNavigateTab={onNavigateTab}
+        onOpenSettings={onOpenSettings}
+      />
 
       {/* Cita Previa & Padrón / EX-18 Modal */}
       <CitaPreviaModal
