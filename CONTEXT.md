@@ -38,6 +38,14 @@ _Avoid_: Simple tax calc, flat percent
 The interactive financial configuration card featuring a 2-pill toggle (B2B vs Flat Net salary), expandable tax drawer with dynamic rate/deductibles inputs, ZUS tier selector, and real-time statutory deductions breakdown (BASE, TAX, ZUS, HEALTH).
 _Avoid_: Income widget, salary box
 
+**Interactive Partner Expense Split Slider (`RunwaySettlementCard.tsx`, `relocation_runway.ts`)**:
+The dynamic multi-partner expense allocation and rebalancing control featuring configurable split ratios (0%–100%), quick presets (`50/50`, `60/40`, `70/30`), 1-click income-proportional matching derived from multi-regime B2B take-home earnings, and live EUR/PLN settlement balances.
+_Avoid_: Hardcoded 50/50, manual balance calculator
+
+**Single Financial Source of Truth (`solvency_dossier.ts`, `SolvencyDossierModal.tsx`, `HousingSolvencyCard.tsx`)**:
+The centralized architectural pipeline binding tenant solvency underwriting, Spanish default insurance calculations (*Seguro de Impago*), and housing affordability directly to verified B2B net earnings and profile defaults with visual sync status indicators and direct navigation deep-links.
+_Avoid_: Disconnected income inputs, duplicate financial forms
+
 ### Categorized Workspace Navigation & Layout
 
 **Categorized Workspace Navigation (`CommandCenterApp.tsx`, `MobileNav.tsx`)**:
