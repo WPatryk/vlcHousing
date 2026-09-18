@@ -212,6 +212,7 @@ export function buildMockProfile(overrides: Partial<RelocationProfile> = {}): Re
     housingMarlenaCurrency: "EUR",
     housingDebts: 0.0,
     housingDebtsCurrency: "EUR",
+    splitRatioPatrykPercent: 50.0,
     hasCompletedOnboarding: true,
     setupCoreCompleted: true,
     setupLastUpdatedBy: "Patryk",

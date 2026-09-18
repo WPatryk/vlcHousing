@@ -552,6 +552,26 @@ export function SettingsModal({
                 </div>
               </div>
 
+              <div className="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="text-xs font-bold text-stone-800 font-mono uppercase">
+                    Partner Expense Split Ratio
+                  </span>
+                  <span className="text-xs font-mono font-bold text-stone-900 bg-white px-2.5 py-1 rounded-lg border border-stone-200">
+                    {formData.splitRatioPatrykPercent}% Patryk / {(100 - formData.splitRatioPatrykPercent).toFixed(0)}% Marlena
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={formData.splitRatioPatrykPercent}
+                  onChange={(e) => setFormData({ ...formData, splitRatioPatrykPercent: parseFloat(e.target.value) || 50 })}
+                  className="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-amber-600 min-h-[44px]"
+                />
+              </div>
+
               <div className="bg-stone-100 rounded-2xl p-4 border border-stone-200 text-xs space-y-2">
                 <div className="flex items-center justify-between text-stone-700">
                   <span>Household Base Net Income:</span>

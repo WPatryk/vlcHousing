@@ -291,6 +291,7 @@ export const relocationProfile = sqliteTable("relocation_profile", {
   housingMarlenaCurrency: text("housing_marlena_currency").notNull().default("EUR"),
   housingDebts: real("housing_debts").notNull().default(0.0),
   housingDebtsCurrency: text("housing_debts_currency").notNull().default("EUR"),
+  splitRatioPatrykPercent: real("split_ratio_patryk_percent").notNull().default(50.0),
   hasCompletedOnboarding: integer("has_completed_onboarding", { mode: "boolean" }).notNull().default(false),
   setupCoreCompleted: integer("setup_core_completed", { mode: "boolean" }).notNull().default(false),
   setupLastUpdatedBy: text("setup_last_updated_by"),

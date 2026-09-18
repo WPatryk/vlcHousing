@@ -35,6 +35,7 @@ describe("initializeDatabase", () => {
     expect(statements).toContain("ALTER TABLE neighborhoods ADD COLUMN avg_rent_per_sqm REAL");
     expect(statements).toContain("ALTER TABLE relocation_profile ADD COLUMN housing_warsaw_gross_pln REAL NOT NULL DEFAULT 3000.0");
     expect(statements).toContain("ALTER TABLE relocation_profile ADD COLUMN housing_debts_currency TEXT NOT NULL DEFAULT 'EUR'");
+    expect(statements).toContain("ALTER TABLE relocation_profile ADD COLUMN split_ratio_patryk_percent REAL NOT NULL DEFAULT 50.0");
     expect(statements.some((sql) => sql.includes("CREATE TABLE IF NOT EXISTS transit_receipts"))).toBe(true);
   });
 });

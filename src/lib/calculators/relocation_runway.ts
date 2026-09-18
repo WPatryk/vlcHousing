@@ -1,6 +1,6 @@
 /**
  * Relocation Capital Runway & Partner Financial Split Calculator
- * Computes multi-partner expenses, individual vs shared contributions, and settlement balances.
+ * Computes multi-partner expenses, individual vs shared contributions, dynamic split ratios, and settlement balances.
  */
 
 export interface RelocationExpenseItem {
@@ -26,6 +26,8 @@ export interface PartnerSplitResult {
   debtor: "Patryk" | "Marlena" | "None";
   creditor: "Patryk" | "Marlena" | "None";
   settlementSummaryText: string;
+  splitRatioPatrykPercent: number;
+  splitRatioMarlenaPercent: number;
 }
 
 export interface CategorySummary {
@@ -50,11 +52,27 @@ export const EXPENSE_CATEGORY_LABELS: Record<string, string> = {
 };
 
 /**
- * Calculates multi-partner financial contributions and net settlement balance (who owes whom).
+ * Pure helper computing Patryk's net income percentage share.
+ * Returns 50.0 if combined income is <= 0.
+ */
+export function calculateIncomeProportionalSplit(
+  patrykNetEur: number,
+  marlenaNetEur: number
+): number {
+  const total = patrykNetEur + marlenaNetEur;
+  if (total <= 0) return 50.0;
+  const patrykRatio = (patrykNetEur / total) * 100;
+  return Math.round(patrykRatio * 10) / 10;
+}
+
+/**
+ * Calculates multi-partner financial contributions and net settlement balance (who owes whom)
+ * with support for custom split ratios (default 50/50).
  */
 export function calculatePartnerSettlement(
   expenses: RelocationExpenseItem[],
-  exchangeRate: number = 4.30
+  exchangeRate: number = 4.30,
+  splitRatioPatrykPercent: number = 50.0
 ): PartnerSplitResult {
   let totalExpensesEur = 0;
   let patrykPaidEur = 0;
@@ -75,11 +93,16 @@ export function calculatePartnerSettlement(
     }
   }
 
-  // Shared expenses are divided equally between both partners (50/50)
-  // Target share for each partner is half of total expenses (assuming equal split of all relocation costs)
+  // Clamped ratio between 0% and 100%
+  const safePatrykRatio = typeof splitRatioPatrykPercent === "number" && !isNaN(splitRatioPatrykPercent)
+    ? Math.max(0, Math.min(100, splitRatioPatrykPercent))
+    : 50.0;
+  const safeMarlenaRatio = Math.round((100 - safePatrykRatio) * 10) / 10;
+
+  // Individual expenses are divided based on selected ratio
   const totalIndividualPaid = patrykPaidEur + marlenaPaidEur;
-  const patrykTargetShareEur = Math.round((totalIndividualPaid / 2) * 100) / 100;
-  const marlenaTargetShareEur = patrykTargetShareEur;
+  const patrykTargetShareEur = Math.round(totalIndividualPaid * (safePatrykRatio / 100) * 100) / 100;
+  const marlenaTargetShareEur = Math.round(totalIndividualPaid * (safeMarlenaRatio / 100) * 100) / 100;
 
   // Settlement balance: what Patryk paid minus his target share
   const netSettlementBalanceEur = Math.round((patrykPaidEur - patrykTargetShareEur) * 100) / 100;
@@ -92,7 +115,9 @@ export function calculatePartnerSettlement(
   if (netSettlementBalanceEur > 0) {
     debtor = "Marlena";
     creditor = "Patryk";
-    settlementSummaryText = `Marlena owes Patryk €${netSettlementBalanceEur.toFixed(2)} (${Math.abs(netSettlementBalancePln).toFixed(2)} PLN) to equalize individual relocation payments.`;
+    const absEur = netSettlementBalanceEur.toFixed(2);
+    const absPln = Math.abs(netSettlementBalancePln).toFixed(2);
+    settlementSummaryText = `Marlena owes Patryk €${absEur} (${absPln} PLN) to equalize individual relocation payments.`;
   } else if (netSettlementBalanceEur < 0) {
     debtor = "Patryk";
     creditor = "Marlena";
@@ -115,6 +140,8 @@ export function calculatePartnerSettlement(
     debtor,
     creditor,
     settlementSummaryText,
+    splitRatioPatrykPercent: safePatrykRatio,
+    splitRatioMarlenaPercent: safeMarlenaRatio,
   };
 }
 

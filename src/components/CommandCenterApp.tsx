@@ -383,6 +383,7 @@ export function CommandCenterApp({
             <RunwayWorkspace
               expenses={expenses}
               selectedPartner={selectedPartner}
+              profile={profile}
             />
           )}
 

@@ -74,6 +74,7 @@ export interface RelocationProfileData {
   housingMarlenaCurrency: "EUR" | "PLN";
   housingDebts: number;
   housingDebtsCurrency: "EUR" | "PLN";
+  splitRatioPatrykPercent: number;
   hasCompletedOnboarding?: boolean;
   setupCoreCompleted?: boolean;
   setupLastUpdatedBy?: "Patryk" | "Marlena";
@@ -149,6 +150,7 @@ export const DEFAULT_RELOCATION_PROFILE: RelocationProfileData = {
   housingMarlenaCurrency: "EUR",
   housingDebts: 0,
   housingDebtsCurrency: "EUR",
+  splitRatioPatrykPercent: 50.0,
   hasCompletedOnboarding: false,
   setupCoreCompleted: false,
 };
@@ -309,6 +311,10 @@ export function validateRelocationProfileInput(input: Partial<RelocationProfileD
     errors.liquidReservesEur = "Liquid reserves cannot be negative";
   }
 
+  if (input.splitRatioPatrykPercent !== undefined && (input.splitRatioPatrykPercent < 0 || input.splitRatioPatrykPercent > 100)) {
+    errors.splitRatioPatrykPercent = "Split ratio must be between 0% and 100%";
+  }
+
   if (input.exchangeRateEurPln !== undefined && input.exchangeRateEurPln <= 0) {
     errors.exchangeRateEurPln = "Exchange rate must be positive (e.g., 4.30)";
   }
@@ -414,6 +420,7 @@ export function normalizeRelocationProfile(raw?: Partial<RelocationProfileData> 
     housingMarlenaCurrency: raw.housingMarlenaCurrency === "PLN" ? "PLN" : "EUR",
     housingDebts: typeof raw.housingDebts === "number" ? raw.housingDebts : DEFAULT_RELOCATION_PROFILE.housingDebts,
     housingDebtsCurrency: raw.housingDebtsCurrency === "PLN" ? "PLN" : "EUR",
+    splitRatioPatrykPercent: typeof raw.splitRatioPatrykPercent === "number" ? raw.splitRatioPatrykPercent : DEFAULT_RELOCATION_PROFILE.splitRatioPatrykPercent,
     hasCompletedOnboarding: raw.hasCompletedOnboarding ?? DEFAULT_RELOCATION_PROFILE.hasCompletedOnboarding,
     setupCoreCompleted: raw.setupCoreCompleted ?? false,
     setupLastUpdatedBy: raw.setupLastUpdatedBy === "Patryk" || raw.setupLastUpdatedBy === "Marlena" ? raw.setupLastUpdatedBy : undefined,
