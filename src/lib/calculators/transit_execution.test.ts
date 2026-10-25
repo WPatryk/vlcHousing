@@ -10,11 +10,11 @@ import {
 } from "./transit_execution";
 
 describe("transit_execution calculator", () => {
-  it("provides canonical 4-day route checkpoints with day 1 start checked in", () => {
+  it("provides canonical 4-day route checkpoints without fabricated departure progress", () => {
     const checkpoints = getDefaultCheckpoints();
     expect(checkpoints.length).toBe(8);
     expect(checkpoints[0].id).toBe("chk-day1-start");
-    expect(checkpoints[0].status).toBe("checked_in");
+    expect(checkpoints[0].status).toBe("pending");
     expect(checkpoints[checkpoints.length - 1].location).toContain("Valencia");
   });
 
@@ -66,19 +66,19 @@ describe("transit_execution calculator", () => {
     const overnight = updated.find((c) => c.id === "chk-day1-overnight");
     expect(overnight?.status).toBe("checked_in");
     expect(overnight?.actualArrivalTime).toBe("17:45");
-    expect(overnight?.hotelName).toBe("Holiday Inn Express Schwabach");
+    expect(overnight?.hotelName).toBeUndefined(); // no invented hotel bookings
   });
 
   it("calculates trip progress accurately across checkpoints", () => {
     let checkpoints = getDefaultCheckpoints();
     const initialProgress = calculateTripProgress(checkpoints);
-    expect(initialProgress.completedCount).toBe(1);
-    expect(initialProgress.progressPercent).toBe(13); // 1 / 8
+    expect(initialProgress.completedCount).toBe(0);
+    expect(initialProgress.progressPercent).toBe(0);
 
     checkpoints = updateCheckpointStatus(checkpoints, "chk-day1-border", "checked_in");
     checkpoints = updateCheckpointStatus(checkpoints, "chk-day1-overnight", "checked_in");
     const midProgress = calculateTripProgress(checkpoints);
-    expect(midProgress.completedCount).toBe(3);
+    expect(midProgress.completedCount).toBe(2);
     expect(midProgress.totalKmCompleted).toBe(780);
     expect(midProgress.remainingKm).toBe(1987);
   });

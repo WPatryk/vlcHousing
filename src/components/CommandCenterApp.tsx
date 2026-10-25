@@ -2,6 +2,8 @@
 
 import { DEFAULT_ROUTE_DISTANCE_LABEL } from "@/lib/routes/route_catalog";
 
+import { TripAnchorContext } from "@/lib/TripAnchorContext";
+import { OfflineStatusBar } from "./pwa/OfflineStatusBar";
 import React, { useState, useEffect, useMemo } from "react";
 import {
   Property,
@@ -187,6 +189,8 @@ export function CommandCenterApp({
   }, [activeTab, navTabs]);
 
   return (
+    <TripAnchorContext.Provider value={{ departureAt: profile.departureAt, arrivalAt: profile.arrivalAt }}>
+    <OfflineStatusBar />
     <div className="min-h-screen bg-[#FAF8F5] text-stone-900 font-sans selection:bg-amber-200 selection:text-stone-900">
       {/* Master Top Command HUD */}
       <HeaderHUD
@@ -444,5 +448,6 @@ export function CommandCenterApp({
         }}
       />
     </div>
+    </TripAnchorContext.Provider>
   );
 }

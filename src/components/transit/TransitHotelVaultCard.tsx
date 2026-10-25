@@ -1,9 +1,9 @@
 "use client";
 
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import React, { useState } from "react";
 import {
   TransitHotel,
-  getDefaultTransitHotels,
   calculateHotelVaultBudget,
   generateNavigationDeepLink,
   updateHotelBookingRef,
@@ -29,7 +29,8 @@ interface TransitHotelVaultCardProps {
 }
 
 export function TransitHotelVaultCard({ selectedPartner }: TransitHotelVaultCardProps) {
-  const [hotels, setHotels] = useState<TransitHotel[]>(getDefaultTransitHotels());
+  const { t } = useLanguage();
+  const [hotels, setHotels] = useState<TransitHotel[]>([]);
   const [selectedPassHotel, setSelectedPassHotel] = useState<TransitHotel | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editRefVal, setEditRefVal] = useState("");
@@ -62,14 +63,14 @@ export function TransitHotelVaultCard({ selectedPartner }: TransitHotelVaultCard
             </h3>
           </div>
           <p className="text-xs text-stone-600 mt-1">
-            Verified dog-friendly rooms and monitored/enclosed parking for cargo-loaded estate across the 3 stops.
+            {t.tripAnchors.noBookedStays}
           </p>
         </div>
 
         {/* Budget Badge */}
         <div className="bg-stone-50 border border-stone-200 rounded-2xl px-4 py-2 text-right shadow-2xs self-start sm:self-auto">
           <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono">
-            3-Night Total Budget
+            {t.tripAnchors.savedStayBudget}
           </div>
           <div className="text-base font-serif font-bold text-amber-800 font-mono">
             €{summary.grandTotalHotelCostEur.toFixed(2)}
@@ -80,6 +81,7 @@ export function TransitHotelVaultCard({ selectedPartner }: TransitHotelVaultCard
         </div>
       </div>
 
+      {hotels.length === 0 && <p className="text-sm text-stone-600">{t.tripAnchors.noBookedStays}</p>}
       {/* Hotel Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {hotels.map((hotel) => (

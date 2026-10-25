@@ -1,0 +1,18 @@
+D:\workspace\vlcHousing\worktrees\41-3-trip-plan-persistence\src\app\actions.ts:86: Async function 'updateMilestoneAction' has a complexity of 12. Maximum allowed is 10.
+D:\workspace\vlcHousing\worktrees\41-3-trip-plan-persistence\src\app\actions.ts:202: Async function 'addCargoBoxAction' has a complexity of 13. Maximum allowed is 10.
+D:\workspace\vlcHousing\worktrees\41-3-trip-plan-persistence\src\app\actions.ts:242: Async function 'addPropertyAction' has a complexity of 32. Maximum allowed is 10.
+D:\workspace\vlcHousing\worktrees\41-3-trip-plan-persistence\src\app\actions.ts:382: Async function 'schedulePropertyViewingAction' has a complexity of 20. Maximum allowed is 10.
+D:\workspace\vlcHousing\worktrees\41-3-trip-plan-persistence\src\app\actions.ts:744: Async function 'addTransitReceiptAction' has a complexity of 13. Maximum allowed is 10.
+D:\workspace\vlcHousing\worktrees\41-3-trip-plan-persistence\src\components\CommandCenterApp.tsx:62: Function 'CommandCenterApp' has a complexity of 23. Maximum allowed is 10.
+D:\workspace\vlcHousing\worktrees\41-3-trip-plan-persistence\src\components\CommandCenterApp.tsx:139: Arrow function has a complexity of 21. Maximum allowed is 10.
+D:\workspace\vlcHousing\worktrees\41-3-trip-plan-persistence\src\components\layout\HeaderHUD.tsx:27: Function 'HeaderHUD' has a complexity of 25. Maximum allowed is 10.
+D:\workspace\vlcHousing\worktrees\41-3-trip-plan-persistence\src\components\layout\MasterDossierModal.tsx:181: Arrow function has a complexity of 11. Maximum allowed is 10.
+D:\workspace\vlcHousing\worktrees\41-3-trip-plan-persistence\src\components\transit\TransitExpenseLogCard.tsx:51: Function 'TransitExpenseLogCard' has a complexity of 20. Maximum allowed is 10.
+D:\workspace\vlcHousing\worktrees\41-3-trip-plan-persistence\src\components\wizard\SettingsModal.tsx:40: Function 'SettingsModal' has a complexity of 83. Maximum allowed is 10.
+D:\workspace\vlcHousing\worktrees\41-3-trip-plan-persistence\src\components\wizard\SetupWizardModal.tsx:40: Function 'SetupWizardModal' has a complexity of 63. Maximum allowed is 10.
+D:\workspace\vlcHousing\worktrees\41-3-trip-plan-persistence\src\lib\calculators\dossier_deadlines.ts:207: Function 'calculateDossierDeadlines' has a complexity of 12. Maximum allowed is 10.
+D:\workspace\vlcHousing\worktrees\41-3-trip-plan-persistence\src\lib\calculators\pet_transit_compliance.ts:139: Function 'validatePetTransitCompliance' has a complexity of 11. Maximum allowed is 10.
+D:\workspace\vlcHousing\worktrees\41-3-trip-plan-persistence\src\lib\calculators\relocation_profile.ts:195: Function 'calculateProfileDerivedMetrics' has a complexity of 21. Maximum allowed is 10.
+D:\workspace\vlcHousing\worktrees\41-3-trip-plan-persistence\src\lib\calculators\relocation_profile.ts:274: Function 'validateRelocationProfileInput' has a complexity of 34. Maximum allowed is 10.
+D:\workspace\vlcHousing\worktrees\41-3-trip-plan-persistence\src\lib\calculators\relocation_profile.ts:367: Function 'normalizeRelocationProfile' has a complexity of 89. Maximum allowed is 10.
+D:\workspace\vlcHousing\worktrees\41-3-trip-plan-persistence\src\lib\calculators\transit_expense_log.ts:223: Function 'calculateStintTelemetry' has a complexity of 12. Maximum allowed is 10.

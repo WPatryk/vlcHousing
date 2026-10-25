@@ -1332,7 +1332,7 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
 
   describe("Ticket #30.3: Relocation Profile Setup Wizard & Dynamic Configuration Engine", () => {
     it("Tier 1.1: Canonical default profile initializes with expected relocation attributes", () => {
-      expect(DEFAULT_RELOCATION_PROFILE.moveDate).toBe("2026-11-15");
+      expect(DEFAULT_RELOCATION_PROFILE.moveDate).toBe("2026-11-06");
       expect(DEFAULT_RELOCATION_PROFILE.originCity).toBe("Warsaw");
       expect(DEFAULT_RELOCATION_PROFILE.destinationCity).toBe("Valencia");
       expect(DEFAULT_RELOCATION_PROFILE.petsCount).toBe(2);
@@ -1351,10 +1351,10 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
 
     it("Tier 1.2: Profile derived metrics compute accurate countdown, Warsaw rental surplus, and household solvency", () => {
       const metrics = calculateProfileDerivedMetrics(DEFAULT_RELOCATION_PROFILE, new Date("2026-10-15T00:00:00Z"));
-      expect(metrics.daysRemaining).toBe(31);
+      expect(metrics.daysRemaining).toBe(19);
       expect(metrics.isMovingDay).toBe(false);
       expect(metrics.isPostArrival).toBe(false);
-      expect(metrics.countdownDisplay).toBe("T-31 Days");
+      expect(metrics.countdownDisplay).toBe("T-19 Days");
 
       expect(metrics.patrykIncomeEur).toBe(6046.51);
       expect(metrics.marlenaIncomeEur).toBe(2790.7);
@@ -1445,6 +1445,8 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       const customProfile: RelocationProfileData = {
         ...DEFAULT_RELOCATION_PROFILE,
         moveDate: "2026-11-20",
+        departureAt: "2026-11-20T07:00:00+01:00",
+        arrivalAt: "2026-11-23T15:00:00+01:00",
         patrykMonthlyIncomePln: 30000,
         marlenaMonthlyIncomePln: 15000,
         warsawApartmentRentPln: 3500,

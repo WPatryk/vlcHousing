@@ -1,0 +1,5 @@
+Desktop EN: server rejected year 0001; inline error displayed, saved anchors unchanged.
+Patryk saved arrival 2026-11-07 through existing form/server action; reload retained it.
+Marlena reads Patryk's saved arrival; desktop PL and mobile PL form rejection verified.
+Empty transit data renders without fake booking passes.
+Console/page errors: 0. Arrival input touch size: {"width":351,"height":44}.

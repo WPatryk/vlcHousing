@@ -12,9 +12,6 @@ import {
   calculateStintTelemetry,
   calculateStintPace,
   checkRestCompliance,
-  getDefaultFuelEntries,
-  getDefaultTollWaypoints,
-  getDefaultStints,
   ROUTE_A_DEFAULT_RUNWAY_BUDGET_EUR,
   DEFAULT_FX_PLN_EUR,
 } from "@/lib/calculators/transit_expense_log";
@@ -77,7 +74,7 @@ export function TransitExpenseLogCard({
             receiptRef: r.receiptRef || undefined,
             payer: (r.payer as any) || "Both",
           }))
-      : getDefaultFuelEntries();
+      : [];
 
   const initialTollLogs: TollExpenseEntry[] =
     transitReceipts.filter((r) => r.category === "toll").length > 0
@@ -95,7 +92,7 @@ export function TransitExpenseLogCard({
             isElectronicBadge: Boolean(r.isElectronicBadge),
             payer: (r.payer as any) || "Both",
           }))
-      : getDefaultTollWaypoints();
+      : [];
 
   const initialStints: StintLogEntry[] =
     transitLogs.length > 0
@@ -114,7 +111,7 @@ export function TransitExpenseLogCard({
           gpsLatitude: l.gpsLatitude || undefined,
           gpsLongitude: l.gpsLongitude || undefined,
         }))
-      : getDefaultStints();
+      : [];
 
   const [fuelLogs, setFuelLogs] = useState<FuelExpenseEntry[]>(initialFuelLogs);
   const [tollLogs, setTollLogs] = useState<TollExpenseEntry[]>(initialTollLogs);

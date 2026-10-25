@@ -1,5 +1,7 @@
 "use client";
 
+import { useTripAnchors } from "@/lib/TripAnchorContext";
+import { getTripDeparture, getTripArrival } from "@/lib/calculators/trip_settings";
 import React, { useState } from "react";
 import {
   TransitPocketCardData,
@@ -23,7 +25,8 @@ interface TransitPocketCardModalProps {
 }
 
 export function TransitPocketCardModal({ isOpen, onClose }: TransitPocketCardModalProps) {
-  const [data, setData] = useState<TransitPocketCardData>(generateTransitPocketCardData());
+  const anchors = useTripAnchors();
+  const [data, setData] = useState<TransitPocketCardData>(generateTransitPocketCardData({ departureAt: getTripDeparture(anchors), arrivalAt: getTripArrival(anchors), targetMoveDate: getTripArrival(anchors).slice(0, 10) }));
   const [copied, setCopied] = useState(false);
 
   React.useEffect(() => {
@@ -47,7 +50,7 @@ export function TransitPocketCardModal({ isOpen, onClose }: TransitPocketCardMod
       `🚗 Vehicle: ${data.panel2_vehicle.model} (${data.panel2_vehicle.licensePlate})\n` +
       `🛡️ PZU Policy: ${data.panel2_vehicle.insurancePolicyNumber} | Green Card: ${data.panel2_vehicle.greenCardNumber}\n` +
       `🐕 Baron Microchip: ${data.panel3_pet.microchipNumber} | Passport: ${data.panel3_pet.passportNumber}\n` +
-      `🏨 Hotels: Schwabach (${data.panel4_hotels.stops[0].bookingRef}), Valence (${data.panel4_hotels.stops[1].bookingRef}), Girona (${data.panel4_hotels.stops[2].bookingRef})\n` +
+      `🏨 Hotels: ${data.panel4_hotels.stops.map(stay => `${stay.city}: ${stay.bookingRef}`).join(", ") || "—"}\n` +
       `🚨 Emergency: 112 (EU) | +49 89 22 22 22 (ADAC) | 0806 004 004 (APRR) | 061 (DGT)`;
 
     try {
@@ -132,7 +135,7 @@ export function TransitPocketCardModal({ isOpen, onClose }: TransitPocketCardMod
 
         {/* Footer */}
         <div className="px-6 py-3 bg-stone-50 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500 font-mono">
-          <span>Target Move: {data.targetMoveDate}</span>
+          <span>{data.departureAt} → {data.arrivalAt}</span>
           <span className="text-emerald-700 font-semibold flex items-center gap-1">
             <ShieldCheck className="w-3.5 h-3.5" /> 100% Statutory Compliance Verified
           </span>

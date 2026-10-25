@@ -59,6 +59,8 @@ Don't build offline-first. The app is useless offline anyway — the whole point
 
 ---
 
+> **Superseded (2026-10-25):** This section's advice to keep initializeDatabase() out of production is superseded by the #41.3 user decision and [docs/deployment-runbook.md](./deployment-runbook.md). Every environment, Turso included, now runs idempotent additive migrations at startup (CREATE TABLE IF NOT EXISTS, missing columns, default trip_plan row). Only destructive or data-rewriting steps are kept out of production until an approved runbook step.
+
 ### 5. The `initializeDatabase()` Migration Pattern (not in doc, but relevant)
 
 The doc's Step 2 says "Update `src/db/index.ts`" — but the current [`index.ts`](file:///d:/workspace/vlcHousing/vlcHousing/src/db/index.ts) has a 200-line `initializeDatabase()` that does `CREATE TABLE IF NOT EXISTS` for every table and `DROP TABLE` migration checks via `PRAGMA table_info`. 
@@ -91,6 +93,8 @@ Lazy fix: add a `?token=<random-uuid>` query parameter. Generate it once, put it
 | **Dual-mode DB client** (§1 code sample) | `TURSO_DATABASE_URL || file:local` is the right pattern. |
 
 ---
+
+> **Superseded (2026-10-25):** The "Guard initializeDatabase() in production" checklist item and the `initializeDatabase()` in prod row below are superseded by the #41.3 user decision and [docs/deployment-runbook.md](./deployment-runbook.md); see the banner on section 5. Additive migrations run on every environment, Turso included; only destructive steps are gated.
 
 ## 📝 Suggested Rewrites
 
@@ -126,6 +130,8 @@ The whole doc could be **~60 lines** instead of 190. Here's the structure:
 Everything else in the current doc is either YAGNI (scraper, alt auth options, alt hosting platforms) or marketing copy (emojis, comparison matrices, "comprehensive architectural analysis").
 
 ---
+
+> **Superseded (2026-10-25):** The "Guard initializeDatabase() in production" checklist item and the `initializeDatabase()` in prod row below are superseded by the #41.3 user decision and [docs/deployment-runbook.md](./deployment-runbook.md); see the banner on section 5. Additive migrations run on every environment, Turso included; only destructive steps are gated.
 
 ## Summary
 

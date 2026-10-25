@@ -1,8 +1,15 @@
 "use server";
 
+import { z } from "zod";
+import { createSafeAction } from "@/lib/actions/safe_action";
+import { overnightStaySchema, nightSchema, checkinSchema, undoCheckinSchema } from "@/lib/actions/trip_validation";
+import { tripSettingsSchema, computeSavedTrip, getTripArrival } from "@/lib/calculators/trip_settings";
+import { getSavedTrip, readTripSettings } from "@/db/trip_persistence";
+import { composeRoute, kmFromStart } from "@/lib/routes/route_catalog";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import {
+  tripPlan, tripOvernightStays, tripCheckins,
   milestones,
   cargoBoxes,
   cargoItems,
@@ -22,6 +29,8 @@ import { generateDpdTrackingUrl } from "@/lib/calculators/cargo_budget";
 import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import { cookies } from "next/headers";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
+
+const VEHICLE_HEIGHT_MARGIN_M = 0.05;
 
 function pruneUndefined<T extends Record<string, any>>(obj: T): Partial<T> {
   return Object.fromEntries(
@@ -857,7 +866,7 @@ export async function getRelocationProfileAction() {
   const [created] = await db
     .insert(relocationProfile)
     .values({
-      moveDate: "2026-11-15",
+      moveDate: (await getSavedTrip()).arrivalAt.slice(0, 10),
       originCity: "Warsaw",
       originCountry: "Poland",
       destinationCity: "Valencia",
@@ -884,26 +893,37 @@ export async function getRelocationProfileAction() {
 }
 
 export async function updateRelocationProfileAction(formData: Partial<RelocationProfileData> | Partial<NewRelocationProfile>) {
+  return createSafeAction(z.looseObject({ moveDate: z.iso.date().optional(), roofBoxFitted: z.boolean().optional(),
+    vehicleHeightWithBoxM: z.number().positive().nullable().optional(), roofLoadLimitKg: z.number().positive().optional(),
+    roofBoxSpeedCapKmh: z.number().positive().optional(), loadedConsumptionLPer100Km: z.number().positive().optional(),
+  }), async () => {
   const partner = await verifyCookie((await cookies()).get(AUTH_COOKIE_NAME)?.value);
   if (!partner) throw new Error("Authentication required to update shared setup.");
-  const existing = await db.query.relocationProfile.findFirst();
-  const updateData = pruneUndefined(formData);
-  const now = new Date().toISOString();
-  updateData.updatedAt = now;
-  updateData.setupLastUpdatedBy = partner;
-  updateData.setupLastUpdatedAt = now;
-
-  if (existing) {
-    await db
-      .update(relocationProfile)
-      .set(updateData)
-      .where(eq(relocationProfile.id, existing.id));
-  } else {
-    await db.insert(relocationProfile).values(formData as NewRelocationProfile);
-  }
+  const { departureAt: _departure, arrivalAt: _arrival, ...profileInput } = formData as Partial<RelocationProfileData>;
+  const result = await db.transaction(async tx => {
+    const existing = await tx.query.relocationProfile.findFirst();
+    const currentTrip = await tx.query.tripPlan.findFirst();
+    if (!currentTrip) throw new Error("Household trip is missing");
+    const now = new Date().toISOString();
+    let trip = currentTrip;
+    if (profileInput.moveDate !== undefined && profileInput.moveDate !== currentTrip.arrivalAt.slice(0, 10)) {
+      const date = z.iso.date().parse(profileInput.moveDate);
+      const settings = readTripSettings(currentTrip);
+      const pins = settings.pinnedAnchors.includes("days") ? ["arrival", "days"] : ["departure", "arrival"];
+      const stays = await tx.select().from(tripOvernightStays).where(eq(tripOvernightStays.status, "locked"));
+      const plan = computeSavedTrip({ ...settings, arrivalAt: `${date}${currentTrip.arrivalAt.slice(10)}`, pinnedAnchors: pins }, stays);
+      [trip] = await tx.update(tripPlan).set({ ...plan, pinnedAnchors: plan.pinnedAnchors.join(","), updatedBy: partner, updatedAt: now }).where(eq(tripPlan.id, 1)).returning();
+    }
+    const updateData = { ...pruneUndefined(profileInput), moveDate: getTripArrival(trip).slice(0, 10), updatedAt: now, setupLastUpdatedBy: partner, setupLastUpdatedAt: now };
+    const [profile] = existing
+      ? await tx.update(relocationProfile).set(updateData).where(eq(relocationProfile.id, existing.id)).returning()
+      : await tx.insert(relocationProfile).values(updateData).returning();
+    return { ...profile, departureAt: trip.departureAt, arrivalAt: trip.arrivalAt };
+  });
 
   revalidatePath("/");
-  return { success: true };
+  return result;
+  })(formData);
 }
 
 export async function saveRelocationProfileAction(formData: RelocationProfileData | NewRelocationProfile) {
@@ -924,4 +944,121 @@ export async function saveSetupCoreAction(formData: Pick<RelocationProfileData, 
     setupCoreCompleted: true,
     hasCompletedOnboarding: true,
   });
+}
+
+async function requireTripPartner() {
+  const partner = await verifyCookie((await cookies()).get(AUTH_COOKIE_NAME)?.value);
+  if (!partner) throw new Error("Authentication required to update the household trip.");
+  return partner;
+}
+
+export async function getTripStateAction() {
+  return createSafeAction(z.object({}).strict(), async () => {
+    await requireTripPartner();
+    return { plan: await getSavedTrip(), stays: await db.select().from(tripOvernightStays), checkins: await db.select().from(tripCheckins).orderBy(tripCheckins.id) };
+  })({});
+}
+
+export async function saveTripSettingsAction(input: unknown) {
+  const schema = tripSettingsSchema.superRefine((settings, ctx) => {
+    try { computeSavedTrip(settings, []); }
+    catch (error) { ctx.addIssue({ code: "custom", path: ["pinnedAnchors"], message: error instanceof Error ? error.message : "Invalid trip settings" }); }
+  });
+  return createSafeAction(schema, async settings => {
+    const partner = await requireTripPartner();
+    const saved = await db.transaction(async tx => {
+      const stays = await tx.select().from(tripOvernightStays).where(eq(tripOvernightStays.status, "locked"));
+      const plan = computeSavedTrip(settings, stays);
+      const [row] = await tx.update(tripPlan).set({ ...plan, pinnedAnchors: plan.pinnedAnchors.join(","), updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripPlan.id, 1)).returning();
+      if (!row) throw new Error("Household trip is missing");
+      await tx.update(relocationProfile).set({ moveDate: getTripArrival(row).slice(0, 10) });
+      return row;
+    });
+    revalidatePath("/");
+    return saved;
+  })(input);
+}
+
+export async function upsertOvernightStayAction(input: unknown) {
+  return createSafeAction(overnightStaySchema, async stay => {
+    const partner = await requireTripPartner();
+    const row = await db.transaction(async tx => {
+      const plan = await tx.query.tripPlan.findFirst();
+      if (!plan) throw new Error("Household trip is missing");
+      const route = composeRoute(plan.activeRouteId, plan.entryLeg);
+      if (stay.nightIndex >= plan.days || !route.nodes.some(node => node.id === stay.nodeId && node.kind !== "origin" && node.kind !== "destination")) throw new Error("Stay must be a route overnight node within the trip nights");
+      const existing = await tx.query.tripOvernightStays.findFirst({ where: eq(tripOvernightStays.nightIndex, stay.nightIndex) });
+      if (existing?.status === "locked") throw new Error("Cancel a locked stay before changing it");
+      const values = { ...stay, status: "suggested" as const, updatedBy: partner, updatedAt: new Date().toISOString() };
+      const [result] = await tx.insert(tripOvernightStays).values(values).onConflictDoUpdate({ target: tripOvernightStays.nightIndex, set: values }).returning();
+      return result;
+    });
+    revalidatePath("/");
+    return row;
+  })(input);
+}
+
+export async function lockOvernightStayAction(input: unknown) {
+  return createSafeAction(nightSchema, async ({ nightIndex }) => {
+    const partner = await requireTripPartner();
+    const result = await db.transaction(async tx => {
+      const plan = await tx.query.tripPlan.findFirst();
+      const stays = await tx.select().from(tripOvernightStays);
+      const stay = stays.find(row => row.nightIndex === nightIndex);
+      if (!plan || !stay || stay.status === "cancelled") throw new Error("Suggested stay is missing");
+      const profile = await tx.query.relocationProfile.findFirst();
+      if (profile?.roofBoxFitted && profile.vehicleHeightWithBoxM && stay.garageHeightLimitM && stay.garageHeightLimitM < profile.vehicleHeightWithBoxM + VEHICLE_HEIGHT_MARGIN_M) throw new Error("Garage clearance is too low for the measured vehicle");
+      const computed = computeSavedTrip(readTripSettings(plan), stays.filter(row => row.status === "locked" || row.nightIndex === nightIndex));
+      await tx.update(tripPlan).set({ ...computed, pinnedAnchors: computed.pinnedAnchors.join(","), updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripPlan.id, 1));
+      const [row] = await tx.update(tripOvernightStays).set({ status: "locked", updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripOvernightStays.nightIndex, nightIndex)).returning();
+      return row;
+    });
+    revalidatePath("/");
+    return result;
+  })(input);
+}
+
+export async function cancelOvernightStayAction(input: unknown) {
+  return createSafeAction(nightSchema, async ({ nightIndex }) => {
+    const partner = await requireTripPartner();
+    const row = await db.transaction(async tx => {
+      const [stay] = await tx.update(tripOvernightStays).set({ status: "cancelled", updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripOvernightStays.nightIndex, nightIndex)).returning();
+      if (!stay) throw new Error("Stay is missing");
+      const plan = await tx.query.tripPlan.findFirst();
+      if (!plan) throw new Error("Household trip is missing");
+      const stays = await tx.select().from(tripOvernightStays).where(eq(tripOvernightStays.status, "locked"));
+      const computed = computeSavedTrip(readTripSettings(plan), stays);
+      await tx.update(tripPlan).set({ ...computed, pinnedAnchors: computed.pinnedAnchors.join(","), updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripPlan.id, 1));
+      return stay;
+    });
+    revalidatePath("/");
+    return row;
+  })(input);
+}
+
+export async function recordCheckinAction(input: unknown) {
+  return createSafeAction(checkinSchema, async checkin => {
+    const partner = await requireTripPartner();
+    const [row] = await db.transaction(async tx => {
+      const plan = await tx.query.tripPlan.findFirst();
+      if (!plan) throw new Error("Household trip is missing");
+      const route = composeRoute(plan.activeRouteId, plan.entryLeg);
+      const totalKm = kmFromStart(route, route.nodes[route.nodes.length - 1].id);
+      if (checkin.kmFromStart > totalKm) throw new Error("Check-in is beyond the active route");
+      if (checkin.nodeId && kmFromStart(route, checkin.nodeId) !== checkin.kmFromStart) throw new Error("Check-in kilometres do not match the route node");
+      return tx.insert(tripCheckins).values({ ...checkin, createdBy: partner }).returning();
+    });
+    revalidatePath("/");
+    return row;
+  })(input);
+}
+
+export async function undoCheckinAction(input: unknown) {
+  return createSafeAction(undoCheckinSchema, async ({ id }) => {
+    await requireTripPartner();
+    const [row] = await db.delete(tripCheckins).where(eq(tripCheckins.id, id)).returning();
+    if (!row) throw new Error("Check-in is missing");
+    revalidatePath("/");
+    return { id: row.id };
+  })(input);
 }

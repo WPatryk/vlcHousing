@@ -230,7 +230,7 @@ export const transitReceipts = sqliteTable("transit_receipts", {
 
 export const relocationProfile = sqliteTable("relocation_profile", {
   id: integer("id").primaryKey({ autoIncrement: true }),
-  moveDate: text("move_date").notNull().default("2026-11-15"),
+  moveDate: text("move_date").notNull().default("2026-11-06"),
   originCity: text("origin_city").notNull().default("Warsaw"),
   originCountry: text("origin_country").notNull().default("Poland"),
   destinationCity: text("destination_city").notNull().default("Valencia"),
@@ -238,6 +238,11 @@ export const relocationProfile = sqliteTable("relocation_profile", {
   petsCount: integer("pets_count").notNull().default(2),
   petsType: text("pets_type").notNull().default("cats"),
   petNames: text("pet_names").default("Mimi & Gucio"),
+  roofBoxFitted: integer("roof_box_fitted", { mode: "boolean" }).notNull().default(true),
+  vehicleHeightWithBoxM: real("vehicle_height_with_box_m"),
+  roofLoadLimitKg: real("roof_load_limit_kg").notNull().default(75),
+  roofBoxSpeedCapKmh: real("roof_box_speed_cap_kmh").notNull().default(130),
+  loadedConsumptionLPer100Km: real("loaded_consumption_l_per_100_km").notNull().default(8.5),
   vehicleModel: text("vehicle_model").notNull().default("Skoda Octavia Combi"),
   vehicleMaxPayloadKg: real("vehicle_max_payload_kg").notNull().default(450.0),
   trunkCapacityKg: real("trunk_capacity_kg").notNull().default(180.0),
@@ -322,3 +327,36 @@ export type NewTransitLog = typeof transitLogs.$inferInsert;
 export type TransitReceipt = typeof transitReceipts.$inferSelect;
 export type NewTransitReceipt = typeof transitReceipts.$inferInsert;
 
+
+export const tripPlan = sqliteTable("trip_plan", {
+  id: integer("id").primaryKey().$type<1>(),
+  activeRouteId: text("active_route_id").notNull(), entryLeg: text("entry_leg").notNull(),
+  departureAt: text("departure_at").notNull(), arrivalAt: text("arrival_at").notNull(), days: integer("days").notNull(),
+  pinnedAnchors: text("pinned_anchors").notNull(),
+  scheduledArrivalAt: text("scheduled_arrival_at").notNull(), slackMinutes: integer("slack_minutes").notNull(),
+  preferredBlockMinutes: real("preferred_block_minutes").notNull(), maxBlockMinutes: real("max_block_minutes").notNull(),
+  maxBlocksPerDay: integer("max_blocks_per_day").notNull(), maxDailyDrivingMinutes: real("max_daily_driving_minutes").notNull(),
+  dayElapsedWarnMinutes: real("day_elapsed_warn_minutes").notNull(), midBlockStopMinutes: real("mid_block_stop_minutes").notNull(),
+  mainBreakMinutes: real("main_break_minutes").notNull(), earliestStartLocalTime: text("earliest_start_local_time").notNull(),
+  darkness: text("darkness", { enum: ["warn", "forbid", "ignore"] }).notNull(), paceKmh: real("pace_kmh").notNull(), speedCapKmh: real("speed_cap_kmh"),
+  equipment3pmsf: text("equipment_3pmsf", { enum: ["yes", "no", "unknown"] }).notNull(),
+  carriesSocksOrChains: integer("carries_socks_or_chains", { mode: "boolean" }).notNull(),
+  updatedBy: text("updated_by", { enum: ["Patryk", "Marlena"] }), updatedAt: text("updated_at").notNull(),
+});
+export const tripOvernightStays = sqliteTable("trip_overnight_stays", {
+  nightIndex: integer("night_index").primaryKey(), nodeId: text("node_id").notNull(),
+  status: text("status", { enum: ["suggested", "locked", "cancelled"] }).notNull(),
+  hotelName: text("hotel_name"), address: text("address"), phone: text("phone"), bookingRef: text("booking_ref"),
+  nightRateEur: real("night_rate_eur"), parkingFeeEur: real("parking_fee_eur"), garageHeightLimitM: real("garage_height_limit_m"),
+  parkingSecurityType: text("parking_security_type"), notes: text("notes"),
+  updatedBy: text("updated_by", { enum: ["Patryk", "Marlena"] }).notNull(), updatedAt: text("updated_at").notNull(),
+});
+export const tripCheckins = sqliteTable("trip_checkins", {
+  id: integer("id").primaryKey({ autoIncrement: true }), nodeId: text("node_id"), kmFromStart: real("km_from_start").notNull(),
+  source: text("source", { enum: ["tap", "gps", "odometer"] }).notNull(), odometerKm: real("odometer_km"),
+  lat: real("lat"), lng: real("lng"), accuracyM: real("accuracy_m"), at: text("at").notNull(),
+  createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+});
+export type SavedTripPlan = typeof tripPlan.$inferSelect;
+export type TripOvernightStay = typeof tripOvernightStays.$inferSelect;
+export type TripCheckin = typeof tripCheckins.$inferSelect;

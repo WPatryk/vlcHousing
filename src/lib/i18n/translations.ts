@@ -4,6 +4,7 @@ export type Language = "en" | "pl";
 
 export const translations = {
   "en": {
+    tripAnchors: { departure: "Departure", arrival: "Target arrival", noBookedStays: "No overnight stays booked. Confirm hotel details and measured vehicle clearance before booking.", savedStayBudget: "Saved stays total" },
     readinessIndex: {
       title: "Relocation Readiness Index",
       subtitle: "Macro readiness score across all 4 flight plan milestones",
@@ -709,7 +710,7 @@ export const translations = {
       "stepProgress": "Step {step} of {total}",
       "step1Title": "Move Dates & Corridor",
       "step1Desc": "Configure your departure timeline and moving cities",
-      "moveDateLabel": "Target Move Date",
+      "moveDateLabel": "Target arrival date",
       "originCityLabel": "Origin City & Country",
       "destinationCityLabel": "Destination City & Country",
       "step2Title": "Pet Transit Profile",
@@ -858,6 +859,7 @@ export const translations = {
     },
   },
   "pl": {
+    tripAnchors: { departure: "Wyjazd", arrival: "Docelowy przyjazd", noBookedStays: "Brak rezerwacji noclegów. Przed rezerwacją potwierdź dane hotelu i zmierz wysokość samochodu.", savedStayBudget: "Suma zapisanych noclegów" },
     readinessIndex: {
       title: "Wskaźnik Gotowości Relokacji",
       subtitle: "Zbiorczy wynik gotowości we wszystkich 4 filarach planu",
@@ -1563,7 +1565,7 @@ export const translations = {
       "stepProgress": "Krok {step} z {total}",
       "step1Title": "Terminy i Korytarz",
       "step1Desc": "Skonfiguruj harmonogram wyjazdu i miasta na trasie",
-      "moveDateLabel": "Data Przeprowadzki",
+      "moveDateLabel": "Docelowa data przyjazdu",
       "originCityLabel": "Miasto Początkowe i Kraj",
       "destinationCityLabel": "Miasto Docelowe i Kraj",
       "step2Title": "Profil Zwierząt",

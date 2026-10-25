@@ -23,6 +23,7 @@ import { showToast } from "@/lib/ui/toast_store";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
   RelocationProfileData,
+  normalizeRelocationProfile,
   DEFAULT_RELOCATION_PROFILE,
   calculateProfileDerivedMetrics,
   validateRelocationProfileInput,
@@ -83,8 +84,12 @@ export function SetupWizardModal({
     setErrors({});
     setIsSaving(true);
     try {
-      await saveSetupCoreAction({ moveDate: formData.moveDate, originCity: formData.originCity, destinationCity: formData.destinationCity });
-      const saved = { ...formData, setupCoreCompleted: true, hasCompletedOnboarding: true };
+      const result = await saveSetupCoreAction({ moveDate: formData.moveDate, originCity: formData.originCity, destinationCity: formData.destinationCity });
+      if (!result.success) {
+        setErrors({ moveDate: result.fieldErrors?.moveDate?.[0] ?? result.error });
+        return;
+      }
+      const saved = normalizeRelocationProfile(result.data);
       onProfileSaved?.(saved);
       showToast({ type: "success", message: "Route and move date saved. You can finish the optional sections later." });
       onClose();
@@ -175,7 +180,7 @@ export function SetupWizardModal({
               <div className="space-y-3">
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard?.moveDateLabel || "Target Move Date"} *
+                    {t.wizard?.moveDateLabel || "Target arrival date"} *
                   </label>
                   <input
                     type="date"

@@ -1,3 +1,4 @@
+import { computeSavedTrip, DEFAULT_TRIP_SETTINGS, getTripDeparture } from "./trip_settings";
 /**
  * Document Dossier & Statutory Expiration Deadline Calculations
  * Handles DGT Modelo 06 (60 days), RIVIA (30 days), and Rabies 21-day quarantine rules.
@@ -214,7 +215,7 @@ export function calculateDossierDeadlines(params: {
     empadronamientoDate,
     arrivalDate,
     rabiesVaccinationDate = "2026-06-10",
-    targetTravelDate = "2026-11-15",
+    targetTravelDate = getTripDeparture(computeSavedTrip(DEFAULT_TRIP_SETTINGS, [])).slice(0, 10),
     currentDate = new Date().toISOString().split("T")[0],
   } = params;
 

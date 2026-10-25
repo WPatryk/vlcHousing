@@ -1,5 +1,7 @@
 "use client";
 
+import { useTripAnchors } from "@/lib/TripAnchorContext";
+import { getTripDeparture, getTripArrival } from "@/lib/calculators/trip_settings";
 import React, { useState } from "react";
 import {
   getMasterDossierCatalog,
@@ -77,6 +79,7 @@ export function MasterDossierModal({
   onClose,
   onOpenDossier,
 }: MasterDossierModalProps) {
+  const anchors = useTripAnchors();
   const { t, language } = useLanguage();
   const [dossiers] = useState<MasterDossierItem[]>(getMasterDossierCatalog());
   const [previewDossierId, setPreviewDossierId] = useState<string | null>(null);
@@ -98,7 +101,7 @@ export function MasterDossierModal({
 
   if (!isOpen) return null;
 
-  const summary = calculateMasterDossierBundleSummary("2026-11-15", dossiers);
+  const summary = calculateMasterDossierBundleSummary(getTripArrival(anchors).slice(0, 10), dossiers);
 
   const getDossierIcon = (category: string) => {
     switch (category) {
@@ -140,7 +143,7 @@ export function MasterDossierModal({
   const defaultWarsawDetails: HandoverProtocolDetails = {
     protocolType: "handover_to_tenant",
     propertyAddress: "ul. Mokotowska 45 m. 12, 00-542 Warszawa",
-    handoverDate: "2026-11-15",
+    handoverDate: getTripDeparture(anchors).slice(0, 10),
     landlordName: "Patryk Wieczorek",
     landlordId: "PESEL: 90010199999",
     landlordPhone: "+48 600 123 456",
@@ -259,6 +262,7 @@ export function MasterDossierModal({
                 <h3 className="text-base font-serif font-bold text-stone-900">
                   {t.masterDossier.modalTitle}
                 </h3>
+                <p className="text-xs">{t.tripAnchors.departure}: {getTripDeparture(anchors)} · {t.tripAnchors.arrival}: {getTripArrival(anchors)}</p>
                 <p className="text-xs text-stone-500 font-mono">
                   {t.masterDossier.modalSubtitle}
                 </p>

@@ -16,13 +16,13 @@ test.describe("Route A Transit Execution & Emergency Telemetry (E2E)", () => {
       name: /Live Checkpoint Tracker|Postępy na Trasie/i,
     });
     await expect(checkpointsTitle).toBeVisible();
-    await expect(page.getByText(/1 of 8 checkpoints logged|Zarejestrowane punkty trasy: 1 z 8/i)).toBeVisible();
+    await expect(page.getByText(/0 of 8 checkpoints logged|Zarejestrowane punkty trasy: 0 z 8/i)).toBeVisible();
 
     const firstCheckpointBtn = page.getByRole("button", { name: "Check In" }).first();
     await firstCheckpointBtn.click();
 
-    await expect(page.getByRole("button", { name: "Reset" })).toHaveCount(2);
-    await expect(page.getByText(/2 of 8 checkpoints logged|Zarejestrowane punkty trasy: 2 z 8/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Reset" })).toHaveCount(1);
+    await expect(page.getByText(/1 of 8 checkpoints logged|Zarejestrowane punkty trasy: 1 z 8/i)).toBeVisible();
   });
 
   test("should display transit expense log card with fuel and toll variance tracking", async ({ page }) => {
@@ -35,19 +35,10 @@ test.describe("Route A Transit Execution & Emergency Telemetry (E2E)", () => {
     await expect(tollSection).toBeVisible();
   });
 
-  test("should display overnight transit hotel vault with pet-friendly details", async ({ page }) => {
-    // Verify the Hotel Vault section is visible
-    await expect(page.getByText(/Overnight.*Transit Hotel|Hotel Vault|Pet-Friendly/i).first()).toBeVisible();
-
-    // Verify hotel stops are listed (Schwabach, Valence, Girona)
-    await expect(page.getByText(/Schwabach/).first()).toBeVisible();
-    await expect(page.getByText(/Valence/).first()).toBeVisible();
-    await expect(page.getByText(/Girona/).first()).toBeVisible();
-
-    const qrBtn = page.getByRole("button", { name: "Check-in QR Pass" }).first();
-    await qrBtn.click();
-    await expect(page.getByRole("heading", { name: /Overnight Hotel Check-in Pass/i })).toBeVisible();
-    await closeModal(page);
+  test("shows an empty hotel vault without fictional bookings or check-in passes", async ({ page }) => {
+    await expect(page.getByText(/No overnight stays booked|Brak rezerwacji noclegów/).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Check-in QR Pass" })).toHaveCount(0);
+    await expect(page.getByText(/IHG-99281-WAW|ACCOR-VAL-8831|HCG-GIR-4419/)).toHaveCount(0);
   });
 
   test("should open emergency breakdown protocols and switch between countries", async ({ page }) => {

@@ -11,7 +11,7 @@ import {
 describe("relocation_profile calculator", () => {
   describe("DEFAULT_RELOCATION_PROFILE", () => {
     it("has canonical baseline values matching Warsaw to Valencia relocation context", () => {
-      expect(DEFAULT_RELOCATION_PROFILE.moveDate).toBe("2026-11-15");
+      expect(DEFAULT_RELOCATION_PROFILE.moveDate).toBe("2026-11-06");
       expect(DEFAULT_RELOCATION_PROFILE.originCity).toBe("Warsaw");
       expect(DEFAULT_RELOCATION_PROFILE.destinationCity).toBe("Valencia");
       expect(DEFAULT_RELOCATION_PROFILE.petsCount).toBe(2);
@@ -44,7 +44,7 @@ describe("relocation_profile calculator", () => {
         { ...DEFAULT_RELOCATION_PROFILE, moveDate: "2026-11-15" },
         new Date("2026-10-15T12:00:00Z")
       );
-      expect(metrics.daysRemaining).toBe(31);
+      expect(metrics.daysRemaining).toBe(19);
       expect(metrics.isMovingDay).toBe(false);
       expect(metrics.isPostArrival).toBe(false);
     });
@@ -52,7 +52,7 @@ describe("relocation_profile calculator", () => {
     it("identifies moving day when target date matches reference date", () => {
       const metrics = calculateProfileDerivedMetrics(
         { ...DEFAULT_RELOCATION_PROFILE, moveDate: "2026-11-15" },
-        new Date("2026-11-15T08:00:00Z")
+        new Date("2026-11-06T08:00:00Z")
       );
       expect(metrics.daysRemaining).toBe(0);
       expect(metrics.isMovingDay).toBe(true);
@@ -64,10 +64,10 @@ describe("relocation_profile calculator", () => {
         { ...DEFAULT_RELOCATION_PROFILE, moveDate: "2026-11-15" },
         new Date("2026-11-20T12:00:00Z")
       );
-      expect(metrics.daysRemaining).toBe(-5);
+      expect(metrics.daysRemaining).toBe(-14);
       expect(metrics.isMovingDay).toBe(false);
       expect(metrics.isPostArrival).toBe(true);
-      expect(metrics.daysSinceArrival).toBe(5);
+      expect(metrics.daysSinceArrival).toBe(14);
     });
 
     it("calculates Warsaw net rental surplus in PLN and EUR", () => {

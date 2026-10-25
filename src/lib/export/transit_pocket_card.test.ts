@@ -32,10 +32,9 @@ describe("Ticket #26.2: Mobile Offline Transit Pocket Card & Road Dossier", () =
       expect(data.panel3_pet.emergencyVet24hPhone).toBeDefined();
 
       // Panel 4: Overnight Hotels
-      expect(data.panel4_hotels.stops).toHaveLength(3);
-      expect(data.panel4_hotels.stops[0].bookingRef).toBeDefined();
-      expect(data.panel4_hotels.stops[1].bookingRef).toBeDefined();
-      expect(data.panel4_hotels.stops[2].bookingRef).toBeDefined();
+      expect(data.panel4_hotels.stops).toHaveLength(0);
+      expect(data.departureAt).toBe("2026-11-03T07:00:00+01:00");
+      expect(data.arrivalAt).toBe("2026-11-06T15:00:00+01:00");
     });
 
     it("allows custom overrides for vehicle plate or booking refs", () => {
