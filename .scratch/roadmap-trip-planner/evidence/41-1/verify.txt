@@ -1,0 +1,142 @@
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.overrides". See https://pnpm.io/settings for the new home of each setting.
+
+> vlc-housing-command-center@0.1.0 verify D:\workspace\vlcHousing\worktrees\41-1-route-catalog
+> pnpm lint && pnpm test && pnpm build
+
+
+> vlc-housing-command-center@0.1.0 lint D:\workspace\vlcHousing\worktrees\41-1-route-catalog
+> next lint
+
+`next lint` is deprecated and will be removed in Next.js 16.
+For new projects, use create-next-app to choose your preferred linter.
+For existing projects, migrate to the ESLint CLI:
+npx @next/codemod@canary next-lint-to-eslint-cli .
+
+
+./src/components/housing/PropertyIngestionModal.tsx
+414:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/maps/ValenciaNeighborhoodMap.tsx
+417:6  Warning: React Hook useEffect has missing dependencies: 'getPropertyCount' and 'handleSelect'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+
+> vlc-housing-command-center@0.1.0 test D:\workspace\vlcHousing\worktrees\41-1-route-catalog
+> vitest run
+
+
+ RUN  v3.2.7 D:/workspace/vlcHousing/worktrees/41-1-route-catalog
+
+ ✓ src/lib/pwa_manifest.test.ts (2 tests) 4ms
+ ✓ src/lib/calculators/warsaw_inventory.test.ts (8 tests) 30ms
+ ✓ src/lib/calculators/sepa_migration.test.ts (14 tests) 38ms
+ ✓ src/lib/calculators/relocation_profile.test.ts (17 tests) 32ms
+ ✓ src/lib/calculators/solvency_dossier.test.ts (9 tests) 38ms
+ ✓ src/lib/auth.test.ts (32 tests) 37ms
+ ✓ src/lib/export/document_preview.test.ts (16 tests) 56ms
+ ✓ src/lib/search/command_palette.test.ts (20 tests) 27ms
+ ✓ src/lib/i18n/translations.test.ts (6 tests) 95ms
+ ✓ src/app/api/ingest/property/route.test.ts (9 tests) 42ms
+ ✓ src/lib/routes/route_catalog.test.ts (30 tests) 205ms
+ ✓ src/components/workspaces/browser_smoke_audit.test.ts (17 tests) 38ms
+ ✓ src/lib/e2e_roadmap_delivery.test.ts (113 tests) 205ms
+ ✓ src/lib/ui/toast.test.ts (13 tests) 24ms
+ ✓ src/lib/calculators/readiness_index.test.ts (8 tests) 31ms
+ ✓ src/lib/e2e_suite_integrity.test.ts (4 tests) 230ms
+ ✓ src/lib/parsers/property_ingestion.test.ts (18 tests) 21ms
+ ✓ src/lib/calculators/rivia_registry.test.ts (20 tests) 15ms
+ ✓ src/lib/calculators/cita_previa_dossier.test.ts (19 tests) 15ms
+ ✓ src/lib/diagnostics/backup_scheduler.test.ts (10 tests) 13ms
+ ✓ src/lib/calculators/currency_converter.test.ts (18 tests) 13ms
+ ✓ src/db/index.test.ts (1 test) 1218ms
+   ✓ initializeDatabase > preserves an older local table while creating missing tables  1216ms
+ ✓ src/lib/validation/form_validators.test.ts (22 tests) 12ms
+ ✓ tests/fixtures/factories.test.ts (13 tests) 12ms
+ ✓ src/lib/pwa/service_worker_config.test.ts (12 tests) 13ms
+ ✓ src/lib/calculators/cargo_budget.test.ts (12 tests) 11ms
+ ✓ src/lib/export/calendar_feed.test.ts (5 tests) 10ms
+ ✓ src/lib/maps/route_map_data.test.ts (7 tests) 11ms
+ ✓ src/lib/actions/safe_action.test.ts (6 tests) 12ms
+ ✓ src/lib/calculators/relocation_runway.test.ts (14 tests) 10ms
+ ✓ src/lib/calculators/sip_healthcare.test.ts (16 tests) 14ms
+ ✓ src/lib/calculators/road_emergency_protocols.test.ts (8 tests) 10ms
+ ✓ src/lib/calculators/transit_hotels.test.ts (6 tests) 12ms
+ ✓ src/lib/calculators/warsaw_rental_yield.test.ts (14 tests) 10ms
+ ✓ src/lib/calculators/pet_transit_compliance.test.ts (8 tests) 12ms
+ ✓ src/lib/diagnostics/health.test.ts (9 tests) 10ms
+ ✓ src/lib/export/transit_pocket_card.test.ts (4 tests) 9ms
+ ✓ src/lib/calculators/dossier_deadlines.test.ts (6 tests) 9ms
+ ✓ src/components/workspaces/cargo/cargo_workspace.test.ts (16 tests) 17ms
+ ✓ src/lib/milestones/milestone_filters.test.ts (5 tests) 9ms
+ ✓ src/lib/calculators/valencia_landing.test.ts (5 tests) 9ms
+ ✓ src/lib/export/master_dossier.test.ts (3 tests) 8ms
+ ✓ src/lib/security_headers.test.ts (3 tests) 8ms
+ ✓ src/lib/calculators/lau_contract_compliance.test.ts (5 tests) 7ms
+ ✓ src/lib/parsers/listing_url_parser.test.ts (5 tests) 7ms
+ ✓ src/lib/calculators/dgt_matriculation.test.ts (8 tests) 6ms
+ ✓ src/lib/export/calendar.test.ts (2 tests) 7ms
+ ✓ src/lib/calculators/spanish_tax_simulator.test.ts (4 tests) 6ms
+ ✓ src/lib/calculators/valencia_rental_costs.test.ts (6 tests) 7ms
+ ✓ src/lib/calculators/landlord_inquiry.test.ts (5 tests) 7ms
+ ✓ src/lib/calculators/transit_expense_log.test.ts (9 tests) 12ms
+ ✓ src/lib/calculators/valencia_purchase_costs.test.ts (4 tests) 6ms
+ ✓ src/lib/crud_invariants.test.ts (4 tests) 7ms
+ ✓ src/lib/e2e_database.test.ts (2 tests) 6ms
+ ✓ src/lib/calculators/transit_checklist.test.ts (6 tests) 8ms
+ ✓ src/lib/calculators/transit_execution.test.ts (7 tests) 9ms
+ ✓ src/lib/calculators/driving_transit_costs.test.ts (3 tests) 7ms
+ ✓ src/components/workspaces/handover/handover_workspace.test.ts (11 tests) 7ms
+ ✓ src/components/workspaces/runway/runway_workspace.test.ts (4 tests) 7ms
+ ✓ src/components/workspaces/housing/housing_workspace.test.ts (12 tests) 7ms
+
+ Test Files  60 passed (60)
+      Tests  695 passed (695)
+   Start at  06:28:05
+   Duration  6.45s (transform 4.82s, setup 0ms, collect 21.88s, tests 2.78s, environment 17ms, prepare 13.23s)
+
+
+> vlc-housing-command-center@0.1.0 build D:\workspace\vlcHousing\worktrees\41-1-route-catalog
+> next build
+
+   ▲ Next.js 15.5.24
+   - Environments: .env.local
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 16.6s
+   Linting and checking validity of types ...
+
+./src/components/housing/PropertyIngestionModal.tsx
+414:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/maps/ValenciaNeighborhoodMap.tsx
+417:6  Warning: React Hook useEffect has missing dependencies: 'getPropertyCount' and 'handleSelect'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+   Collecting page data ...
+   Generating static pages (0/9) ...
+   Generating static pages (2/9)
+   Generating static pages (4/9)
+   Generating static pages (6/9)
+ ✓ Generating static pages (9/9)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ƒ /                                     171 kB         381 kB
+├ ○ /_not-found                            995 B         104 kB
+├ ƒ /api/diagnostics/health                135 B         103 kB
+├ ƒ /api/export/backup                     135 B         103 kB
+├ ƒ /api/export/calendar                   135 B         103 kB
+├ ƒ /api/export/todoist                    135 B         103 kB
+├ ƒ /api/ingest/property                   135 B         103 kB
+└ ○ /login                                3.5 kB         106 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/255-c5a697ddbf82d774.js       46.4 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
+  └ other shared chunks (total)          2.04 kB
+
+
+ƒ Middleware                             34.9 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

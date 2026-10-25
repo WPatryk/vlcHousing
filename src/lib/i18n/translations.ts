@@ -1,3 +1,5 @@
+import { DEFAULT_ROUTE_DISTANCE_LABEL } from "@/lib/routes/route_catalog";
+
 export type Language = "en" | "pl";
 
 export const translations = {
@@ -321,7 +323,7 @@ export const translations = {
     "roadTrip": {
       "workspaceTitle": "Warsaw ➔ Valencia Road Trip & Live Transit Hub",
       "workspaceSubtitle": "Optimized via Germany (Autobahn 0€), France (Rhône Valley), and Spain (AP-7 Toll-Free).",
-      "routeBadge": "Route A: 2,650 km",
+      "routeBadge": `Route A: ${DEFAULT_ROUTE_DISTANCE_LABEL}`,
       "tripProgressTitle": "Trip Progress",
       "pocketCardBtn": "Pocket Card (A4)",
       "emergencyDossierBtn": "Emergency Dossier (A4)",
@@ -1175,7 +1177,7 @@ export const translations = {
     "roadTrip": {
       "workspaceTitle": "Trasa Samochodowa Warszawa ➔ Walencja (Trasa A)",
       "workspaceSubtitle": "Optymalny przejazd przez Niemcy (bezpłatne autostrady), Francję (Dolina Rodanu) i Hiszpanię (bezpłatna AP-7).",
-      "routeBadge": "Trasa A: 2 650 km",
+      "routeBadge": `Trasa A: ${DEFAULT_ROUTE_DISTANCE_LABEL}`,
       "tripProgressTitle": "Postęp Podróży",
       "pocketCardBtn": "Karta Kieszonkowa (A4)",
       "emergencyDossierBtn": "Raport Awaryjny (A4)",

@@ -1,0 +1,7 @@
+{
+  "baseCommit": "e27ead6",
+  "source": "git archive e27ead6, unmodified application snapshot",
+  "errors": [
+    "The result of getServerSnapshot should be cached to avoid an infinite loop"
+  ]
+}

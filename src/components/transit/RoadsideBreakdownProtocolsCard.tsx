@@ -1,5 +1,8 @@
 "use client";
 
+import { DEFAULT_ROUTE_DISTANCE_LABEL, DEFAULT_ROUTE_TOTAL_KM } from "@/lib/routes/route_catalog";
+
+
 import React, { useState } from "react";
 import {
   getCountryBreakdownProtocol,
@@ -309,12 +312,12 @@ export function RoadsideBreakdownProtocolsCard({ selectedPartner }: RoadsideBrea
             <div>
               <div className="flex justify-between text-[11px] text-stone-500 mb-1">
                 <span>Current Route Progress:</span>
-                <strong className="text-stone-800 font-mono">{currentKmMark} km / 2,650 km</strong>
+                <strong className="text-stone-800 font-mono">{currentKmMark} km / {DEFAULT_ROUTE_DISTANCE_LABEL}</strong>
               </div>
               <input
                 type="range"
                 min="0"
-                max="2650"
+                max={DEFAULT_ROUTE_TOTAL_KM}
                 step="50"
                 value={currentKmMark}
                 onChange={(e) => setCurrentKmMark(Number(e.target.value))}

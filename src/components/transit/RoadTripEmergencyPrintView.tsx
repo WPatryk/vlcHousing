@@ -1,5 +1,8 @@
 "use client";
 
+import { DEFAULT_ROUTE_DISTANCE_LABEL } from "@/lib/routes/route_catalog";
+
+
 import React from "react";
 import {
   TransitCheckpoint,
@@ -43,7 +46,7 @@ export function RoadTripEmergencyPrintView({
             </h1>
           </div>
           <p className="text-[11px] text-slate-600 font-medium mt-0.5">
-            Route A (2,650 km Corridor) • Vehicle Transit, Hotel Garages & Highway Emergency Quick-Dial Sheet
+            Route A ({DEFAULT_ROUTE_DISTANCE_LABEL} Corridor) • Vehicle Transit, Hotel Garages & Highway Emergency Quick-Dial Sheet
           </p>
         </div>
         <div className="text-right text-[10px] font-mono text-slate-500 space-y-0.5 self-end">

@@ -1,3 +1,5 @@
+import { DEFAULT_ROUTE_TOTAL_KM } from "@/lib/routes/route_catalog";
+
 import { describe, it, expect } from "vitest";
 import {
   calculatePetComfortIntervals,
@@ -8,18 +10,18 @@ import {
 
 describe("transit_checklist calculator", () => {
   describe("calculatePetComfortIntervals", () => {
-    it("computes comfort stops accurately for canonical 2,650 km Route A", () => {
+    it("computes comfort stops accurately for default catalog route", () => {
       const intervals = calculatePetComfortIntervals({
-        totalDistanceKm: 2650,
+        totalDistanceKm: DEFAULT_ROUTE_TOTAL_KM,
         avgSpeedKmh: 95,
         maxDriveIntervalHours: 3.5,
         dogWeightKg: 20,
       });
 
-      expect(intervals.totalDriveHours).toBeCloseTo(27.89, 1);
-      expect(intervals.recommendedStops).toBe(8);
+      expect(intervals.totalDriveHours).toBeCloseTo(29.13, 1);
+      expect(intervals.recommendedStops).toBe(9);
       expect(intervals.stopDurationMinutes).toBe(25);
-      expect(intervals.totalRestHours).toBeCloseTo(3.33, 1);
+      expect(intervals.totalRestHours).toBeCloseTo(3.75, 1);
       expect(intervals.recommendedWaterLiters).toBeGreaterThanOrEqual(1.5);
       expect(intervals.intervalDistanceKm).toBeLessThanOrEqual(350);
     });

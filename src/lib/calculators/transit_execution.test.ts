@@ -80,7 +80,7 @@ describe("transit_execution calculator", () => {
     const midProgress = calculateTripProgress(checkpoints);
     expect(midProgress.completedCount).toBe(3);
     expect(midProgress.totalKmCompleted).toBe(780);
-    expect(midProgress.remainingKm).toBe(1870);
+    expect(midProgress.remainingKm).toBe(1987);
   });
 
   it("provides toll transponder guidance with Bip&Go/Fulli and French motorway tip", () => {

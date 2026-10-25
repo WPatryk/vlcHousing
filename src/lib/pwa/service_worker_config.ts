@@ -1,3 +1,5 @@
+import { DEFAULT_ROUTE_DISTANCE_LABEL } from "@/lib/routes/route_catalog";
+
 /**
  * Service Worker & Pyrenees Offline PWA Cache Configuration
  *
@@ -147,8 +149,8 @@ export function getOfflineDossierManifest(): OfflineDossierManifestItem[] {
     },
     {
       id: "road_emergency_dossier",
-      nameEn: "Route A 2,650 km Road Trip & Emergency Dossier",
-      namePl: "Trasa A 2650 km: Karta Drogowa & Procedury Awaryjne",
+      nameEn: `Route A ${DEFAULT_ROUTE_DISTANCE_LABEL} Road Trip & Emergency Dossier`,
+      namePl: `Trasa A ${DEFAULT_ROUTE_DISTANCE_LABEL}: Karta Drogowa & Procedury Awaryjne`,
       category: "transit",
       offlineReady: true,
       refPrefix: "ROAD-EMERG",

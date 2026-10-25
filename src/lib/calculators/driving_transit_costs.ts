@@ -1,6 +1,8 @@
+import { DEFAULT_ROUTE_TOTAL_KM } from "@/lib/routes/route_catalog";
+
 /**
  * Warsaw to Valencia Driving Route Transit & Vehicle Legalization Calculator
- * Implements Route A (2,650 km corridor), tolls (PL A2, FR A36/A9, ES AP-7), and DGT Modelo 06 tax exemption rules.
+ * Uses the default Route Catalog distance with legacy Route A costs, tolls (PL A2, FR A36/A9, ES AP-7), and DGT Modelo 06 tax exemption rules.
  */
 
 export interface RouteACostInput {
@@ -50,10 +52,9 @@ export interface Modelo06EligibilityResult {
   requiredDocuments: string[];
 }
 
-export const ROUTE_A_DISTANCE_KM = 2650;
-export const PL_A2_TOLL_EUR = 32.0; // 138 PLN
+export const PL_A2_TOLL_EUR = 32.0; // Legacy budget assumption; current sourced fees live in the Route Catalog.
 export const DE_AUTOBAHN_TOLL_EUR = 0.0; // Free for cars
-export const FR_MOTORWAY_TOLL_EUR = 92.0; // A36 + A39 + A7 + A9
+export const FR_MOTORWAY_TOLL_EUR = 92.0; // Legacy estimate; current French route totals remain unverified.
 export const ES_AP7_TOLL_EUR = 0.0; // Free concession expired
 
 /**
@@ -68,7 +69,7 @@ export function calculateRouteACosts(input: RouteACostInput = {}): RouteACostRes
     badgeFee = 14,
   } = input;
 
-  const totalDistanceKm = ROUTE_A_DISTANCE_KM;
+  const totalDistanceKm = DEFAULT_ROUTE_TOTAL_KM;
   const litersRequired = Math.round(((totalDistanceKm / 100) * fuelConsumptionLPer100Km) * 100) / 100;
   const fuelCostEur = Math.round(litersRequired * fuelPricePerLiter * 100) / 100;
 

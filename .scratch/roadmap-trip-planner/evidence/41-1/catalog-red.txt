@@ -1,0 +1,169 @@
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.overrides". See https://pnpm.io/settings for the new home of each setting.
+
+> vlc-housing-command-center@0.1.0 test D:\workspace\vlcHousing\worktrees\41-1-route-catalog
+> vitest run "src/lib/routes/route_catalog.test.ts"
+
+
+ RUN  v3.2.7 D:/workspace/vlcHousing/worktrees/41-1-route-catalog
+
+ ❯ src/lib/routes/route_catalog.test.ts (30 tests | 19 failed) 96ms
+   ✓ offline route catalog > composes R1 with PL_S8_A4 into a continuous corridor near 2740.8 km 11ms
+   ✓ offline route catalog > composes R1 with PL_A2 into a continuous corridor near 2753.2 km 7ms
+   ✓ offline route catalog > composes R1B with PL_S8_A4 into a continuous corridor near 2821.9 km 7ms
+   ✓ offline route catalog > composes R1B with PL_A2 into a continuous corridor near 2834.3 km 7ms
+   ✓ offline route catalog > composes R2 with PL_S8_A4 into a continuous corridor near 2842.8 km 6ms
+   ✓ offline route catalog > composes R2 with PL_A2 into a continuous corridor near 2855.2 km 7ms
+   ✓ offline route catalog > composes R3 with PL_S8_A4 into a continuous corridor near 2834.5 km 6ms
+   ✓ offline route catalog > composes R3 with PL_A2 into a continuous corridor near 2846.9 km 7ms
+   × offline route catalog > retains provenance for every priced and seasonal fact on R1 / PL_S8_A4 4ms
+     → expected 0 to be greater than 0
+   × offline route catalog > retains provenance for every priced and seasonal fact on R1 / PL_A2 1ms
+     → expected 0 to be greater than 0
+   × offline route catalog > retains provenance for every priced and seasonal fact on R1B / PL_S8_A4 0ms
+     → expected 0 to be greater than 0
+   × offline route catalog > retains provenance for every priced and seasonal fact on R1B / PL_A2 0ms
+     → expected 0 to be greater than 0
+   × offline route catalog > retains provenance for every priced and seasonal fact on R2 / PL_S8_A4 0ms
+     → expected 0 to be greater than 0
+   × offline route catalog > retains provenance for every priced and seasonal fact on R2 / PL_A2 0ms
+     → expected 0 to be greater than 0
+   × offline route catalog > retains provenance for every priced and seasonal fact on R3 / PL_S8_A4 0ms
+     → expected 0 to be greater than 0
+   × offline route catalog > retains provenance for every priced and seasonal fact on R3 / PL_A2 0ms
+     → expected 0 to be greater than 0
+   ✓ offline route catalog > rejects an unknown route, entry leg, and distance node with typed errors 0ms
+   ✓ offline route catalog > derives distance from segment distances when a caller supplies a changed route 0ms
+   × offline route catalog > retains the sourced Polish entry prices and November Swiss and Millau charges 3ms
+     → expected +0 to be 141 // Object.is equality
+   × offline route catalog > distinguishes quoted French fees from unknown prices without claiming free travel 1ms
+     → expected undefined to be 3.1 // Object.is equality
+   × offline route catalog > keeps German tyre obligations separate from French carried-equipment alternatives 0ms
+     → expected 0 to be greater than 0
+   × offline route catalog > provides overnight towns at most about 250 km apart on R1 / PL_S8_A4 0ms
+     → expected 273.50000000000006 to be less than or equal to 260
+   × offline route catalog > provides overnight towns at most about 250 km apart on R1 / PL_A2 0ms
+     → expected 272.29999999999995 to be less than or equal to 260
+   × offline route catalog > provides overnight towns at most about 250 km apart on R1B / PL_S8_A4 0ms
+     → expected 273.50000000000006 to be less than or equal to 260
+   × offline route catalog > provides overnight towns at most about 250 km apart on R1B / PL_A2 1ms
+     → expected 272.29999999999995 to be less than or equal to 260
+   × offline route catalog > provides overnight towns at most about 250 km apart on R2 / PL_S8_A4 0ms
+     → expected 273.50000000000006 to be less than or equal to 260
+   × offline route catalog > provides overnight towns at most about 250 km apart on R2 / PL_A2 0ms
+     → expected 272.29999999999995 to be less than or equal to 260
+   × offline route catalog > provides overnight towns at most about 250 km apart on R3 / PL_S8_A4 0ms
+     → expected 273.50000000000006 to be less than or equal to 260
+   × offline route catalog > provides overnight towns at most about 250 km apart on R3 / PL_A2 0ms
+     → expected 272.29999999999995 to be less than or equal to 260
+   ✓ offline route catalog > contains no reads of legacy distance constants in source modules 22ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 19 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > retains provenance for every priced and seasonal fact on R1 / PL_S8_A4
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > retains provenance for every priced and seasonal fact on R1 / PL_A2
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > retains provenance for every priced and seasonal fact on R1B / PL_S8_A4
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > retains provenance for every priced and seasonal fact on R1B / PL_A2
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > retains provenance for every priced and seasonal fact on R2 / PL_S8_A4
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > retains provenance for every priced and seasonal fact on R2 / PL_A2
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > retains provenance for every priced and seasonal fact on R3 / PL_S8_A4
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > retains provenance for every priced and seasonal fact on R3 / PL_A2
+AssertionError: expected 0 to be greater than 0
+ ❯ src/lib/routes/route_catalog.test.ts:57:26
+     55|     const route = composeRoute(id, leg);
+     56|     const facts = [...route.vignettes, ...route.segments.flatMap(s => …
+     57|     expect(facts.length).toBeGreaterThan(0);
+       |                          ^
+     58|     facts.forEach(fact => {
+     59|       expect(fact.sourceUrl).toMatch(/^https:\/\//);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/19]⎯
+
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > retains the sourced Polish entry prices and November Swiss and Millau charges
+AssertionError: expected +0 to be 141 // Object.is equality
+
+- Expected
++ Received
+
+- 141
++ 0
+
+ ❯ src/lib/routes/route_catalog.test.ts:81:36
+     79|       .flatMap(s => s.tolls).filter(t => t.currencyOriginal === "PLN")
+     80|       .reduce((sum, t) => sum + (t.amountOriginal ?? 0), 0);
+     81|     expect(polishCharges("PL_A2")).toBe(141);
+       |                                    ^
+     82|     expect(polishCharges("PL_S8_A4")).toBe(0);
+     83|     const millau = composeRoute("R2", "PL_S8_A4").segments.flatMap(s =…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/19]⎯
+
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > distinguishes quoted French fees from unknown prices without claiming free travel
+AssertionError: expected undefined to be 3.1 // Object.is equality
+
+- Expected:
+3.1
+
++ Received:
+undefined
+
+ ❯ src/lib/routes/route_catalog.test.ts:93:67
+     91|   it("distinguishes quoted French fees from unknown prices without cla…
+     92|     const r1 = composeRoute("R1", "PL_S8_A4").segments.flatMap(s => s.…
+     93|     expect(r1.find(t => t.label.includes("Fontaine"))?.amountEur).toBe…
+       |                                                                   ^
+     94|     expect(r1.find(t => t.label.includes("La Boisse"))?.amountEur).toB…
+     95|     expect(r1.find(t => t.label.includes("Spanish frontier"))?.amountE…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/19]⎯
+
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > keeps German tyre obligations separate from French carried-equipment alternatives
+AssertionError: expected 0 to be greater than 0
+ ❯ src/lib/routes/route_catalog.test.ts:104:32
+    102|   it("keeps German tyre obligations separate from French carried-equip…
+    103|     const germanRules = composeRoute("R1", "PL_S8_A4").segments.flatMa…
+    104|     expect(germanRules.length).toBeGreaterThan(0);
+       |                                ^
+    105|     germanRules.forEach(rule => {
+    106|       expect(rule.kind).toBe("weather_triggered");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/19]⎯
+
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > provides overnight towns at most about 250 km apart on R1 / PL_S8_A4
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > provides overnight towns at most about 250 km apart on R1B / PL_S8_A4
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > provides overnight towns at most about 250 km apart on R2 / PL_S8_A4
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > provides overnight towns at most about 250 km apart on R3 / PL_S8_A4
+AssertionError: expected 273.50000000000006 to be less than or equal to 260
+ ❯ src/lib/routes/route_catalog.test.ts:121:71
+    119|     const stopKm = route.nodes.filter(n => n.kind === "overnight_candi…
+    120|       .map(n => kmFromStart(route, n.id));
+    121|     stopKm.slice(1).forEach((km, index) => expect(km - stopKm[index]).…
+       |                                                                       ^
+    122|   });
+    123|
+ ❯ src/lib/routes/route_catalog.test.ts:121:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/19]⎯
+
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > provides overnight towns at most about 250 km apart on R1 / PL_A2
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > provides overnight towns at most about 250 km apart on R1B / PL_A2
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > provides overnight towns at most about 250 km apart on R2 / PL_A2
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > provides overnight towns at most about 250 km apart on R3 / PL_A2
+AssertionError: expected 272.29999999999995 to be less than or equal to 260
+ ❯ src/lib/routes/route_catalog.test.ts:121:71
+    119|     const stopKm = route.nodes.filter(n => n.kind === "overnight_candi…
+    120|       .map(n => kmFromStart(route, n.id));
+    121|     stopKm.slice(1).forEach((km, index) => expect(km - stopKm[index]).…
+       |                                                                       ^
+    122|   });
+    123|
+ ❯ src/lib/routes/route_catalog.test.ts:121:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/19]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  19 failed | 11 passed (30)
+   Start at  06:25:36
+   Duration  995ms (transform 83ms, setup 0ms, collect 168ms, tests 96ms, environment 0ms, prepare 164ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

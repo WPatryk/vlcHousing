@@ -1,5 +1,8 @@
 "use client";
 
+import { DEFAULT_ROUTE_TOTAL_KM } from "@/lib/routes/route_catalog";
+
+
 import React, { useState, useTransition } from "react";
 import {
   FuelExpenseEntry,
@@ -153,7 +156,7 @@ export function TransitExpenseLogCard({
 
   const stintTelemetry = calculateStintTelemetry({
     stints,
-    totalRouteKm: 2650,
+    totalRouteKm: DEFAULT_ROUTE_TOTAL_KM,
   });
 
   const handleAddFuel = async (e: React.FormEvent) => {

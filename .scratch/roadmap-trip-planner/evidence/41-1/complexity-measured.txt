@@ -1,0 +1,16 @@
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.overrides". See https://pnpm.io/settings for the new home of each setting.
+
+D:\workspace\vlcHousing\worktrees\41-1-route-catalog\src\lib\routes\route_catalog.ts
+  49:1   warning  Function 'node' has a complexity of 8. Maximum allowed is 0          complexity
+  60:1   warning  Function 'segment' has a complexity of 8. Maximum allowed is 0       complexity
+  76:8   warning  Function 'composeRoute' has a complexity of 6. Maximum allowed is 0  complexity
+  83:44  warning  Arrow function has a complexity of 1. Maximum allowed is 0           complexity
+  93:8   warning  Function 'kmFromStart' has a complexity of 5. Maximum allowed is 0   complexity
+
+D:\workspace\vlcHousing\worktrees\41-1-route-catalog\src\lib\routes\route_types.ts
+  95:3  warning  Constructor has a complexity of 1. Maximum allowed is 0  complexity
+
+✖ 6 problems (0 errors, 6 warnings)
+
+(node:33692) ESLintRCWarning: You are using an eslintrc configuration file, which is deprecated and support will be removed in v10.0.0. Please migrate to an eslint.config.js file. See https://eslint.org/docs/latest/use/configure/migration-guide for details. An eslintrc configuration file is used because you have the ESLINT_USE_FLAT_CONFIG environment variable set to false. If you want to use an eslint.config.js file, remove the environment variable. If you want to find the location of the eslintrc configuration file, use the --debug flag.
+(Use `node --trace-warnings ...` to show where the warning was created)

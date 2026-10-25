@@ -1,3 +1,5 @@
+import { DEFAULT_ROUTE_TOTAL_KM } from "@/lib/routes/route_catalog";
+
 /**
  * Warsaw ➔ Valencia Route A Live Telemetry, Fuel Log & Expense Variance Tracker
  * Pure domain calculators for tracking fuel receipts, toll ledgers, and stint telemetry.
@@ -94,7 +96,6 @@ export interface ExpenseSyncSummary {
 }
 
 export const ROUTE_A_DEFAULT_RUNWAY_BUDGET_EUR = 662.33;
-export const ROUTE_A_DEFAULT_TOTAL_KM = 2650;
 export const DEFAULT_HIGHWAY_PACE_KMH = 100;
 export const DEFAULT_FX_PLN_EUR = 4.30;
 export const MAX_SAFE_STINT_MINUTES = 210; // 3.5 hours
@@ -224,7 +225,7 @@ export function calculateStintTelemetry(params: {
   totalRouteKm?: number;
   baseAvgSpeedKmh?: number;
 }): StintTelemetryResult {
-  const { stints, totalRouteKm = ROUTE_A_DEFAULT_TOTAL_KM, baseAvgSpeedKmh = DEFAULT_HIGHWAY_PACE_KMH } = params;
+  const { stints, totalRouteKm = DEFAULT_ROUTE_TOTAL_KM, baseAvgSpeedKmh = DEFAULT_HIGHWAY_PACE_KMH } = params;
 
   let totalDrivingMinutes = 0;
   let totalRestMinutes = 0;

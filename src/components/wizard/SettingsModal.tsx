@@ -1,5 +1,8 @@
 "use client";
 
+import { DEFAULT_ROUTE_DISTANCE_LABEL } from "@/lib/routes/route_catalog";
+
+
 import React, { useState, useEffect } from "react";
 import {
   Settings,
@@ -257,7 +260,7 @@ export function SettingsModal({
                   <MapPin className="w-4 h-4 text-terracotta-600" />
                   <span>Route A Itinerary: {formData.originCity} ➔ Nuremberg ➔ Valence ➔ Girona ➔ {formData.destinationCity}</span>
                 </div>
-                <span className="font-mono font-bold text-amber-800">2,650 km</span>
+                <span className="font-mono font-bold text-amber-800">{DEFAULT_ROUTE_DISTANCE_LABEL}</span>
               </div>
             </div>
           )}

@@ -1,3 +1,5 @@
+import { DEFAULT_ROUTE_TOTAL_KM } from "@/lib/routes/route_catalog";
+
 /**
  * Warsaw ➔ Valencia Route A Live Transit Execution & Emergency Support
  * Pure domain functions for tracking trip checkpoints, fuel variance, toll transponders, and emergency contacts.
@@ -64,7 +66,6 @@ export interface TollTransponderGuide {
   nonStopLaneSpeed: string;
 }
 
-export const ROUTE_A_TOTAL_KM = 2650;
 
 /**
  * Returns canonical Route A 4-day transit checkpoints.
@@ -270,7 +271,7 @@ export function calculateTripProgress(checkpoints: TransitCheckpoint[]): TripPro
   const progressPercent = totalCheckpoints > 0 ? Math.round((completedCount / totalCheckpoints) * 100) : 0;
 
   const maxCompletedKm = completed.reduce((max, c) => Math.max(max, c.distanceKm), 0);
-  const remainingKm = Math.max(0, ROUTE_A_TOTAL_KM - maxCompletedKm);
+  const remainingKm = Math.max(0, DEFAULT_ROUTE_TOTAL_KM - maxCompletedKm);
 
   const activeCheckpoint = checkpoints.find((c) => c.status === "in_progress") ||
     checkpoints.find((c) => c.status === "pending") ||

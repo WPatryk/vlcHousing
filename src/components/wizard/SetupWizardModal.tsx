@@ -1,5 +1,8 @@
 "use client";
 
+import { DEFAULT_ROUTE_DISTANCE_LABEL } from "@/lib/routes/route_catalog";
+
+
 import React, { useState, useEffect } from "react";
 import {
   Sparkles,
@@ -216,7 +219,7 @@ export function SetupWizardModal({
                     {formData.originCity || "Warsaw"} ➔ {formData.destinationCity || "Valencia"}
                   </span>
                   <span className="font-mono font-bold text-amber-800 bg-amber-100 px-2 py-1 rounded-md">
-                    2,650 km • Route A
+                    {DEFAULT_ROUTE_DISTANCE_LABEL} • Route A
                   </span>
                 </div>
               </div>

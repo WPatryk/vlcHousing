@@ -1,3 +1,5 @@
+import { DEFAULT_ROUTE_DISTANCE_LABEL } from "@/lib/routes/route_catalog";
+
 import {
   Property,
   CargoBox,
@@ -253,8 +255,8 @@ function getWorkspaceItems(): SearchItem[] {
     {
       id: "ws_road_trip",
       category: "workspaces",
-      titleEn: "Route A Transit: 2,650 km Driving Corridor",
-      titlePl: "Trasa Samochodowa A: 2650 km z Kotami",
+      titleEn: `Route A Transit: ${DEFAULT_ROUTE_DISTANCE_LABEL} Driving Corridor`,
+      titlePl: `Trasa Samochodowa A: ${DEFAULT_ROUTE_DISTANCE_LABEL} z Kotami`,
       subtitleEn: "PL->DE->FR->ES stops, fuel & toll ledger, pet hotels & emergency hotline",
       subtitlePl: "Odcinki trasy, koszty paliwa i autostrad, hotele dla kotów i pomoc drogowa",
       keywords: ["road", "driving", "transit", "route", "fuel", "tolls", "samochod", "trasa", "autostrady", "paliwo"],

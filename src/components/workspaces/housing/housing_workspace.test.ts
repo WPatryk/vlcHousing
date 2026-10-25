@@ -1,3 +1,4 @@
+import { buildMockProperty } from "../../../../tests/fixtures/factories";
 ﻿import { describe, it, expect } from "vitest";
 import { Property } from "@/db/schema";
 import { HousingWorkspace } from "../HousingWorkspace";
@@ -21,6 +22,7 @@ import {
 
 const mockProperties: Property[] = [
   {
+    ...buildMockProperty(),
     id: 1,
     title: "Bright 2BR Penthouse in Ruzafa",
     price: 1200,
@@ -67,6 +69,7 @@ const mockProperties: Property[] = [
     communityFees: 50,
   },
   {
+    ...buildMockProperty(),
     id: 2,
     title: "Cozy Studio in El Carmen",
     price: 850,
@@ -113,6 +116,7 @@ const mockProperties: Property[] = [
     communityFees: 30,
   },
   {
+    ...buildMockProperty(),
     id: 3,
     title: "Spacious 3BR Flat near Cabanyal Beach",
     price: 1600,
@@ -159,6 +163,7 @@ const mockProperties: Property[] = [
     communityFees: 70,
   },
   {
+    ...buildMockProperty(),
     id: 4,
     title: "Modern 2BR in Benimaclet",
     price: 1100,
@@ -205,6 +210,7 @@ const mockProperties: Property[] = [
     communityFees: 40,
   },
   {
+    ...buildMockProperty(),
     id: 5,
     title: "Overpriced Flat in Pla del Real",
     price: 2200,

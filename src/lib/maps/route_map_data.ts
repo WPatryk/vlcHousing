@@ -1,3 +1,5 @@
+import { DEFAULT_ROUTE_TOTAL_KM } from "@/lib/routes/route_catalog";
+
 /**
  * Warsaw to Valencia Route A & Valencia Neighborhood Geo & SVG Projection Utilities
  */
@@ -112,7 +114,7 @@ export const ROUTE_A_WAYPOINTS: RouteWaypoint[] = [
     day: 4,
     lat: 39.4699,
     lng: -0.3763,
-    distanceFromStartKm: 2650,
+    distanceFromStartKm: DEFAULT_ROUTE_TOTAL_KM,
     segmentDistanceKm: 450,
     driveTime: "4h 30m",
     hotelName: "Target Apartment / Temporary Base",

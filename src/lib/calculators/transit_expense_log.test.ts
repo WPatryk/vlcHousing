@@ -1,3 +1,5 @@
+import { DEFAULT_ROUTE_TOTAL_KM } from "@/lib/routes/route_catalog";
+
 import { describe, it, expect } from "vitest";
 import {
   calculateTransitExpenseVariance,
@@ -177,7 +179,7 @@ describe("Ticket #27.2: Live Check-in Telemetry & Receipt Capture Engine", () =>
 
       const telemetry = calculateStintTelemetry({
         stints,
-        totalRouteKm: 2650,
+        totalRouteKm: DEFAULT_ROUTE_TOTAL_KM,
       });
 
       expect(telemetry.totalStints).toBe(2);
@@ -185,7 +187,7 @@ describe("Ticket #27.2: Live Check-in Telemetry & Receipt Capture Engine", () =>
       expect(telemetry.totalDrivingMinutes).toBe(450); // 7.5h
       expect(telemetry.totalRestMinutes).toBe(50);
       expect(telemetry.totalDistanceCoveredKm).toBe(780);
-      expect(telemetry.remainingDistanceKm).toBe(1870);
+      expect(telemetry.remainingDistanceKm).toBe(1987);
       expect(telemetry.avgSpeedKmh).toBeCloseTo(104, 0); // 780 km / 7.5h = 104 km/h
       expect(telemetry.estimatedRemainingDrivingMinutes).toBeGreaterThan(1000);
       expect(telemetry.estimatedArrivalEtaIso).toBeDefined();
@@ -218,13 +220,13 @@ describe("Ticket #27.2: Live Check-in Telemetry & Receipt Capture Engine", () =>
 
       const telemetry = calculateStintTelemetry({
         stints,
-        totalRouteKm: 2650,
+        totalRouteKm: DEFAULT_ROUTE_TOTAL_KM,
       });
 
       expect(telemetry.totalStints).toBe(2);
       expect(telemetry.completedStints).toBe(1);
       expect(telemetry.totalDistanceCoveredKm).toBe(600);
-      expect(telemetry.remainingDistanceKm).toBe(2050);
+      expect(telemetry.remainingDistanceKm).toBe(2167);
     });
 
     it("computes individual stint pace accurately", () => {

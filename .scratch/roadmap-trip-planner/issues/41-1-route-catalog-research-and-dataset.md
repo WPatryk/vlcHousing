@@ -107,12 +107,18 @@ Add to `CONTEXT.md`:
 ---
 
 ## ✅ Acceptance Criteria
-- [ ] 4 routes × 2 entry legs compose without gaps (`composeRoute` unit tests: contiguous node ids, monotonic km, polyline endpoints match nodes).
-- [ ] Every toll, vignette and seasonal rule has `sourceUrl`, plus `verifiedAt` or `confidence`. Unit test fails on missing provenance.
-- [ ] Total km per composed route sits within ±3% of the research report figure (asserted against fixture numbers from the report).
-- [ ] R1 French tolls, R2 Millau viaduct, R3 vignette, and PL A2 vs S8/A4 Polish tolls are all present and match the report.
-- [ ] No remaining reads of the three legacy distance constants outside deprecated shims (grep check in test).
-- [ ] `pnpm verify` green.
+- [x] 4 routes × 2 entry legs compose without gaps (`composeRoute` unit tests: contiguous node ids, monotonic km, polyline endpoints match nodes).
+- [x] Every toll, vignette and seasonal rule has `sourceUrl`, plus `verifiedAt` or `confidence`. Unit test fails on missing provenance.
+- [x] Total km per composed route sits within ±3% of the research report figure (asserted against fixture numbers from the report).
+- [x] R1 French tolls, R2 Millau viaduct, R3 vignette, and PL A2 vs S8/A4 Polish tolls are all present and match the report.
+- [x] No remaining reads of the three legacy distance constants outside deprecated shims (grep check in test).
+- [x] `pnpm verify` green.
+
+### Implementation evidence — 2026-10-25
+
+Default R1/S8–A4: **2,766.8 road km, displayed 2,767 km**. Catalog: 30 tests; full unit suite: 695 tests in 60 files. Full E2E rerun: 49 passed, after one transient housing timeout in the first run. See [real-run evidence](../evidence/41-1/real-run.md) and [documentation handoff](../evidence/41-1/docs-impact.md).
+
+**Not fully clear for integration:** the additional zero-console-error real-run gate is blocked by a toast-store warning reproduced on e27ead6. French price assertions match scoped report quotes and explicit unknowns, not verified complete route toll totals. Unknown amounts remain NaN with unverified confidence; the A9 zone boundary and other report uncertainties remain unresolved. Independent review is still owned by the coordinator. Shared glossary/inventory changes are requested in docs-impact.md rather than editing concurrently owned root documents.
 
 ## 🚫 Out of scope
 Live routing APIs, traffic, ferries, routes via Italy/Austria.

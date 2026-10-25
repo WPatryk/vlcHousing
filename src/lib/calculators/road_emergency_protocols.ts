@@ -1,3 +1,5 @@
+import { DEFAULT_ROUTE_TOTAL_KM } from "@/lib/routes/route_catalog";
+
 /**
  * Warsaw ➔ Valencia Route A European Corridor Emergency & Breakdown Protocol Engine
  * Pure domain calculators for cross-border roadside assistance, GPS beacons, symptom triage, and 24h emergency vet clinics.
@@ -387,14 +389,14 @@ export function getEmergencyVetClinicsAlongRoute(): EmergencyVetClinic[] {
       phone24h: "+34 963 78 78 88",
       lat: 39.4512,
       lng: -0.3891,
-      distanceAlongRouteKm: 2650,
+      distanceAlongRouteKm: DEFAULT_ROUTE_TOTAL_KM,
       speaksEnglish: true,
     },
   ];
 }
 
 /**
- * Finds the closest emergency vet clinic along the 2,650 km corridor based on current kilometer mark.
+ * Finds the closest emergency vet clinic along the default Route Catalog corridor based on current kilometer mark.
  */
 export function findNearestVetClinic(currentKm: number): EmergencyVetClinic {
   const clinics = getEmergencyVetClinicsAlongRoute();
