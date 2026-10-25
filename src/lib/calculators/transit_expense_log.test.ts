@@ -5,7 +5,6 @@ import { describe, it, expect } from "vitest";
 import {
   calculateTransitExpenseVariance,
   calculateStintTelemetry,
-  ROUTE_A_DEFAULT_RUNWAY_BUDGET_EUR,
   DEFAULT_FX_PLN_EUR,
   calculateStintPace,
   checkRestCompliance,
@@ -19,6 +18,7 @@ describe("Ticket #27.2: Live Check-in Telemetry & Receipt Capture Engine", () =>
   describe("calculateTransitExpenseVariance (Dual-Currency PLN / EUR)", () => {
     it("computes zero variance on empty logs against baseline in both EUR and PLN", () => {
       const report = calculateTransitExpenseVariance({
+        targetBudgetEur: 662.33,
         fuelLogs: [],
         tollLogs: [],
       });
@@ -28,7 +28,7 @@ describe("Ticket #27.2: Live Check-in Telemetry & Receipt Capture Engine", () =>
       expect(report.avgFuelPriceEur).toBe(0);
       expect(report.totalTollsSpentEur).toBe(0);
       expect(report.totalActualSpentEur).toBe(0);
-      expect(report.budgetBaselineEur).toBe(ROUTE_A_DEFAULT_RUNWAY_BUDGET_EUR);
+      expect(report.budgetBaselineEur).toBe(662.33);
       expect(report.varianceEur).toBe(-662.33);
       expect(report.variancePercentage).toBe(-100);
       expect(report.isOverBudget).toBe(false);
@@ -91,6 +91,7 @@ describe("Ticket #27.2: Live Check-in Telemetry & Receipt Capture Engine", () =>
       ];
 
       const report = calculateTransitExpenseVariance({
+        
         fuelLogs,
         tollLogs,
         otherExpensesEur: 300, // 3 hotel nights
@@ -129,6 +130,7 @@ describe("Ticket #27.2: Live Check-in Telemetry & Receipt Capture Engine", () =>
       ];
 
       const report = calculateTransitExpenseVariance({
+        
         fuelLogs,
         tollLogs: [],
         otherExpensesEur: 200,
@@ -272,6 +274,7 @@ describe("Ticket #27.2: Live Check-in Telemetry & Receipt Capture Engine", () =>
       const defaultTolls = getDefaultTollWaypoints();
 
       const sampleReport = calculateTransitExpenseVariance({
+        targetBudgetEur: 662.33,
         fuelLogs: defaultFuel,
         tollLogs: defaultTolls,
         otherExpensesEur: 300,

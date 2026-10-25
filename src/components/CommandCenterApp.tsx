@@ -1,6 +1,7 @@
 "use client";
 
-import { DEFAULT_ROUTE_DISTANCE_LABEL } from "@/lib/routes/route_catalog";
+import { composeRoute, kmFromStart } from "@/lib/routes/route_catalog";
+import { TripCostContext, type TripCostSettings } from "@/lib/TripCostContext";
 
 import { TripAnchorContext } from "@/lib/TripAnchorContext";
 import { OfflineStatusBar } from "./pwa/OfflineStatusBar";
@@ -57,6 +58,7 @@ interface CommandCenterAppProps {
   transitLogs?: TransitLog[];
   transitReceipts?: TransitReceipt[];
   initialProfile?: RelocationProfileData;
+  tripCostSettings: TripCostSettings;
 }
 
 export function CommandCenterApp({
@@ -70,6 +72,7 @@ export function CommandCenterApp({
   transitLogs = [],
   transitReceipts = [],
   initialProfile,
+  tripCostSettings,
 }: CommandCenterAppProps) {
   const [profile, setProfile] = useState<RelocationProfileData>(initialProfile || DEFAULT_RELOCATION_PROFILE);
   const [isWizardOpen, setIsWizardOpen] = useState<boolean>(Boolean(initialProfile && !initialProfile.hasCompletedOnboarding));
@@ -80,6 +83,9 @@ export function CommandCenterApp({
   const [selectedPartner, setSelectedPartner] = useState<string>("all");
   const [currency, setCurrency] = useState<"EUR" | "PLN">("EUR");
   const [activePhaseId] = useState<number>(2);
+
+  const activeRoute = composeRoute(tripCostSettings.settings.activeRouteId, tripCostSettings.settings.entryLeg);
+  const routeDistanceLabel = `${formatNumber(Math.round(kmFromStart(activeRoute, "es-valencia")))} km`;
 
   // Core Relocation Statistics
   const pendingTasks = milestones.filter((m) => m.status !== "completed");
@@ -100,9 +106,9 @@ export function CommandCenterApp({
     { id: "warsaw-handover", group: "corridors", label: t.nav.warsawHandover, shortcut: "5", icon: Building2, count: warsawItems.length },
     { id: "cargo", group: "corridors", label: t.nav.cargo, shortcut: "6", icon: Package, count: `${packedBoxes}/${cargoBoxes.length}` },
     { id: "pet-transit", group: "corridors", label: t.nav.petTransit, shortcut: "7", icon: HeartHandshake, count: "LOT" },
-    { id: "road-trip", group: "corridors", label: t.nav.roadTrip, shortcut: "8", icon: Car, count: `${DEFAULT_ROUTE_DISTANCE_LABEL}` },
+    { id: "road-trip", group: "corridors", label: t.nav.roadTrip, shortcut: "8", icon: Car, count: `${routeDistanceLabel}` },
     { id: "valencia-landing", group: "corridors", label: t.nav.valenciaLanding, shortcut: "9", icon: Landmark, count: "Phase 4" },
-  ], [t, pendingTasks.length, currency, totalExpensesEur, rentalListings.length, warsawItems.length, packedBoxes, cargoBoxes.length]);
+  ], [routeDistanceLabel, t, pendingTasks.length, currency, totalExpensesEur, rentalListings.length, warsawItems.length, packedBoxes, cargoBoxes.length]);
 
   // Tab selection with URL search params synchronization
   const handleSelectTab = (tabId: string) => {
@@ -189,6 +195,7 @@ export function CommandCenterApp({
   }, [activeTab, navTabs]);
 
   return (
+    <TripCostContext.Provider value={{ ...tripCostSettings, consumptionLPer100Km: profile.loadedConsumptionLPer100Km, heightM: profile.vehicleHeightWithBoxM, fxPlnEur: profile.housingExchangeRate }}>
     <TripAnchorContext.Provider value={{ departureAt: profile.departureAt, arrivalAt: profile.arrivalAt }}>
     <OfflineStatusBar />
     <div className="min-h-screen bg-[#FAF8F5] text-stone-900 font-sans selection:bg-amber-200 selection:text-stone-900">
@@ -449,5 +456,6 @@ export function CommandCenterApp({
       />
     </div>
     </TripAnchorContext.Provider>
+    </TripCostContext.Provider>
   );
 }

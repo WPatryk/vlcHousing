@@ -1,6 +1,7 @@
 "use client";
 
-import { DEFAULT_ROUTE_DISTANCE_LABEL } from "@/lib/routes/route_catalog";
+import { useTripCosts } from "@/lib/TripCostContext";
+import { formatNumber } from "@/lib/calculators/currency_converter";
 
 
 import React, { useState } from "react";
@@ -48,6 +49,7 @@ interface MobileNavProps {
 
 export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNavProps) {
   const { t } = useLanguage();
+  const { plan } = useTripCosts();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isCalendarHubOpen, setIsCalendarHubOpen] = useState(false);
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
@@ -74,7 +76,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
     { id: "warsaw-handover", label: t.nav.warsawHandover, icon: Building2, count: counts.warsaw, shortcut: "5" },
     { id: "cargo", label: t.nav.cargo, icon: Package, count: counts.cargo, shortcut: "6" },
     { id: "pet-transit", label: t.nav.petTransit, icon: HeartHandshake, count: "LOT", shortcut: "7" },
-    { id: "road-trip", label: t.nav.roadTrip, icon: Car, count: `${DEFAULT_ROUTE_DISTANCE_LABEL}`, shortcut: "8" },
+    { id: "road-trip", label: t.nav.roadTrip, icon: Car, count: `${formatNumber(Math.round(plan.totals.km))} km`, shortcut: "8" },
     { id: "valencia-landing", label: t.nav.valenciaLanding, icon: Landmark, count: "Phase 4", shortcut: "9" },
   ];
 

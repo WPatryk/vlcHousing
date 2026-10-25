@@ -95,7 +95,6 @@ export interface ExpenseSyncSummary {
   totalFuelAndTollsPln: number;
 }
 
-export const ROUTE_A_DEFAULT_RUNWAY_BUDGET_EUR = 662.33;
 export const DEFAULT_HIGHWAY_PACE_KMH = 100;
 export const DEFAULT_FX_PLN_EUR = 4.30;
 export const MAX_SAFE_STINT_MINUTES = 210; // 3.5 hours
@@ -130,14 +129,14 @@ export function calculateTransitExpenseVariance(params: {
   fuelLogs: FuelExpenseEntry[];
   tollLogs: TollExpenseEntry[];
   otherExpensesEur?: number;
-  targetBudgetEur?: number;
+  targetBudgetEur: number;
   fxPlnEur?: number;
 }): TransitExpenseVarianceReport {
   const {
     fuelLogs,
     tollLogs,
     otherExpensesEur = 0,
-    targetBudgetEur = ROUTE_A_DEFAULT_RUNWAY_BUDGET_EUR,
+    targetBudgetEur,
     fxPlnEur = DEFAULT_FX_PLN_EUR,
   } = params;
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTripCosts } from "@/lib/TripCostContext";
+import { formatNumber } from "@/lib/calculators/currency_converter";
 import { useTripAnchors } from "@/lib/TripAnchorContext";
 import { getNextTripAnchor } from "@/lib/calculators/trip_settings";
 import React, { useState } from "react";
@@ -42,6 +44,7 @@ export function HeaderHUD({
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   const anchors = useTripAnchors();
+  const { plan } = useTripCosts();
   const activeMoveDate = getNextTripAnchor(anchors, new Date());
   const targetDate = new Date(activeMoveDate);
   const today = new Date();
@@ -65,7 +68,7 @@ export function HeaderHUD({
     <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 border-b border-stone-200/80 backdrop-blur-md px-3 sm:px-8 py-3.5 shadow-xs">
       <div className="max-w-[1680px] mx-auto flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4">
         {/* Brand Logo & Editorial Title */}
-        <BrandLogo />
+        <div><BrandLogo /><p className="text-xs text-stone-600" data-testid="active-route-km">{t.routeCosts.activeDistance}: {formatNumber(Math.round(plan.totals.km))} km</p></div>
 
         {/* Global HUD Controls, Partner Filter, Language, Currency & Telemetry */}
         <div className="flex flex-wrap items-center justify-between w-full md:w-auto gap-2 sm:gap-3.5">

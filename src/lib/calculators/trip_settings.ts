@@ -10,6 +10,7 @@ export const DEFAULT_DRIVING_LIMITS: DrivingLimits = {
 };
 const instant = z.iso.datetime({ offset: true });
 export const tripSettingsSchema = z.object({
+  hotelNightRateEur: z.number().nonnegative().default(100),
   activeRouteId: z.enum(["R1", "R1B", "R2", "R3"]),
   entryLeg: z.enum(["PL_S8_A4", "PL_A2"]),
   departureAt: instant.optional(), arrivalAt: instant.optional(), days: z.number().int().positive().optional(),
@@ -23,7 +24,7 @@ export const tripSettingsSchema = z.object({
 }).strict();
 export type TripSettings = z.infer<typeof tripSettingsSchema>;
 export const DEFAULT_TRIP_SETTINGS: TripSettings = {
-  ...DEFAULT_DRIVING_LIMITS, activeRouteId: "R1", entryLeg: "PL_S8_A4",
+  ...DEFAULT_DRIVING_LIMITS, hotelNightRateEur: 100, activeRouteId: "R1", entryLeg: "PL_S8_A4",
   arrivalAt: "2026-11-06T15:00:00+01:00", days: 4, pinnedAnchors: ["arrival", "days"],
   equipment3pmsf: "unknown", carriesSocksOrChains: false,
 };

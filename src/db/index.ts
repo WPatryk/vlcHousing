@@ -21,6 +21,7 @@ export const client = createClient({
 export const db = drizzle(client, { schema });
 
 const localSchemaAdditions = [
+  ["trip_plan", [{ name: "hotel_night_rate_eur", definition: "hotel_night_rate_eur REAL NOT NULL DEFAULT 100" }]],
   ["milestones", [{ name: "phase", definition: "phase TEXT NOT NULL DEFAULT 'Phase 1: Warsaw Exit'" }]],
   [
     "properties",
@@ -162,6 +163,7 @@ export async function initializeDatabase() {
  */
 export async function createAllTables(c = client) {
   await c.execute(`CREATE TABLE IF NOT EXISTS trip_plan (
+    hotel_night_rate_eur REAL NOT NULL DEFAULT 100,
     id INTEGER PRIMARY KEY CHECK (id = 1),
     active_route_id TEXT NOT NULL,
     entry_leg TEXT NOT NULL,
