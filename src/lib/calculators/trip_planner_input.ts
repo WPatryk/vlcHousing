@@ -4,7 +4,7 @@
  * the other two (days equals the local calendar days from departure date to arrival date, inclusive); otherwise it rejects.
  */
 import type { RouteDefinition } from "../routes/route_types";
-import { daysBetween, localDate, localInstant, MS_PER_MINUTE, shiftDate, zoneOf } from "./trip_planner_time";
+import { CALENDAR_SPAN_MS, daysBetween, isInCalendar, localDate, localInstant, MS_PER_DAY, MS_PER_MINUTE, shiftDate, zoneOf } from "./trip_planner_time";
 import type { DrivingLimits, LockedStay, PlanTripInput, TripAnchors, TripPosition } from "./trip_planner_types";
 
 export type TripPlanErrorCode = "INVALID_ANCHORS" | "INVALID_INPUT";
@@ -86,6 +86,14 @@ function parseAnchorInstant(value: string | undefined, field: string): number | 
   return value === undefined ? undefined : parseInstant(value, field, "INVALID_ANCHORS");
 }
 
+/** The pinned days must stay inside the calendar the planner can name (from the departure forward, or from the arrival back); otherwise every later date calculation would fail, so reject before planning. */
+function assertHorizonInCalendar(pins: { departureMs?: number; pinMs?: number }, days?: number): void {
+  if (days === undefined) return;
+  const reach = (days + 1) * MS_PER_DAY;
+  const end = pins.departureMs === undefined ? (pins.pinMs as number) - reach : pins.departureMs + reach;
+  reject(!isInCalendar(end), "INVALID_ANCHORS", "days reaches beyond the dates the planner can represent");
+}
+
 export function resolveAnchors(anchors: TripAnchors, limits: DrivingLimits, route: RouteDefinition): ResolvedAnchors {
   const pinned = [anchors.departureAt, anchors.arrivalAt, anchors.days].filter(value => value !== undefined).length;
   reject(pinned < PINNED_ANCHORS_REQUIRED, "INVALID_ANCHORS", "Exactly two of departureAt, arrivalAt and days must be pinned");
@@ -95,6 +103,7 @@ export function resolveAnchors(anchors: TripAnchors, limits: DrivingLimits, rout
   const destinationZone = zoneOf(route.nodes[route.nodes.length - 1].country);
   const departure = parseAnchorInstant(anchors.departureAt, "departureAt");
   const pinMs = parseAnchorInstant(anchors.arrivalAt, "arrivalAt");
+  assertHorizonInCalendar({ departureMs: departure, pinMs }, days);
   if (departure === undefined) {
     // arrival + days: day 1 starts at the earliest start on arrival date - (days - 1).
     const firstDate = shiftDate(localDate(pinMs as number, destinationZone), 1 - (days as number));
@@ -116,6 +125,13 @@ export function assertValidRoute(route: RouteDefinition): void {
   reject(nodes.some(node => !Number.isFinite(node.lat) || !Number.isFinite(node.lng)), "INVALID_INPUT", "route node coordinates must be finite numbers");
   reject(segments.some((segment, index) => segment.fromNodeId !== nodes[index].id || segment.toNodeId !== nodes[index + 1].id), "INVALID_INPUT", "route segments must connect the nodes in order");
   reject(segments.some(segment => !isPositive(segment.roadKm) || !isPositive(segment.speedLimitKmh)), "INVALID_INPUT", "route segments need a positive finite distance and speed limit");
+}
+
+/** Cumulative distances and effective driving minutes are derived (summed, rounded, divided by speed), so finite inputs can still overflow or leave the calendar. */
+export function assertValidTravel(nodeKms: number[], legMinutes: number[]): void {
+  const totalMs = legMinutes.reduce((sum, minutes) => sum + minutes, 0) * MS_PER_MINUTE;
+  reject(!nodeKms.every(value => Number.isFinite(value)), "INVALID_INPUT", "route distances are too large to add up");
+  reject(!(totalMs >= 0 && totalMs <= CALENDAR_SPAN_MS), "INVALID_INPUT", "route driving time is too long to schedule in the calendar");
 }
 
 export function assertValidLimits(limits: DrivingLimits): void {

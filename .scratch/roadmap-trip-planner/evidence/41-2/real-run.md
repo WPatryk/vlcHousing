@@ -39,3 +39,21 @@ No UI, schema, server-action, translation or E2E-harness file changed (only `src
 - `tsc --noEmit`: clean ([round2-typecheck.txt](round2-typecheck.txt)). Scoped lint: clean ([round2-scoped-lint.txt](round2-scoped-lint.txt)).
 - Complexity ([round2-complexity-le10.txt](round2-complexity-le10.txt)): ESLint `complexity` passes at 10 and at 7; failures begin at 6, so the highest is **7**.
 - Earlier round-1 mutation checks are not re-run.
+
+## Round 3 (review 2 findings; round-2 sections above are history and are not rewritten)
+Head at start `c2c9db1`. Regressions for all seven findings were written first and run red ([round3-red.txt](round3-red.txt): 12 failed / 135 passed, the 1e12-day cases excluded because the old engine never returns; [round3-red-long-input.txt](round3-red-long-input.txt): that case was killed by a 25 s timeout, exit 124). Then fixed ([round3-green-focused.txt](round3-green-focused.txt): **154 tests** in the two #41.2 files).
+
+Changed scheduling semantics:
+1. **Hotels and rest nights.** A night can be spent at an overnight candidate or a locked node; staying where the vehicle is (a rest day) and arriving at a locked hotel before its night are normal choices, ranked like any other. A lock is attached only to its own night (no fabricated locked nights); the old overflow fallback that marked an earlier night as locked is gone.
+2. **Fixed horizon.** A pinned day count yields exactly that many days (zero-driving rest days are valid, no forced driving). Only the cap-ignoring best effort with no hotel to rest at can end early, and then `derived.days` is the real count.
+3. **One-day early start.** The earlier-final-day rule also covers day 1 = final day of arrival + days (never before local midnight; explicit departure and position times untouched); `derived.departureAt` follows.
+4. **Forbidden darkness** is checked inside the search; dark-free sequences are tried first, best effort only after all fail.
+5. **Long input.** Iterative search with an explicit stack; locks are entries, not calendar slots; pinned days beyond the representable calendar (years 0100-9999) reject with `INVALID_ANCHORS` before any iteration; cached `Intl` formatters. No trip-length cap otherwise.
+6. **Derived arithmetic.** Cumulative km and total driving time must be finite and fit the calendar span, else `INVALID_INPUT`; NaN tolls still allowed.
+7. **Segment boundary stops.** A mid-block stop at a segment boundary delays entering the next segment and not leaving the previous one.
+
+Evidence: real-module probe [round3-probe-output.txt](round3-probe-output.txt) (golden 2 still 04:10 → 15:00 slack 0; golden 1 unchanged; free-night gap, fixed horizon, 06:30 one-day start, forbid-dark 800 km choice, numeric/date rejections, stop boundary). Long-input check [round3-longinput.txt](round3-longinput.txt): all 1e12 / MAX_SAFE_INTEGER / 4,000,000-day cases reject as `TripPlanError INVALID_ANCHORS` in ≤1 ms; 4,000 consecutive locked nights plan in ~0.3-0.5 s; far-future arrival 9999-12-31 finds 4 days in ~2 ms.
+
+Gates: bare `pnpm` = temp shim, 9.15.5 ([round3-pnpm-resolution.txt](round3-pnpm-resolution.txt)); `pnpm verify` from PowerShell: **EXIT=0**, 62 files / **850 tests**, build compiled, same 2 pre-existing lint warnings ([round3-verify-actual.txt](round3-verify-actual.txt)). `tsc --noEmit` clean ([round3-typecheck.txt](round3-typecheck.txt)); scoped lint clean ([round3-scoped-lint.txt](round3-scoped-lint.txt)); ESLint complexity passes at 10, 8 and 7, first failures at 6, highest **7** ([round3-complexity.txt](round3-complexity.txt)).
+
+Live app (unchanged foundation only; no planner UI exists or is claimed): `next dev -p 3042`, local DB, `TURSO_DATABASE_URL` unset and 0 TURSO keys in `.env.local` ([round3-dev-server.txt](round3-dev-server.txt)). T3 `preview_open` worked; `preview_snapshot` failed twice with the identical raw error `Preview snapshot failed: Preview automation snapshot timed out after 15000ms.`, so the existing Playwright script ran ([round3-smoke-output.txt](round3-smoke-output.txt), round3-smoke-desktop.png / round3-smoke-mobile.png): 1440x900 and 390x844 HTTP 200, 0 console errors, 0 page errors. Dev server stopped. Full E2E not re-run: no UI/schema/E2E-harness file changed.

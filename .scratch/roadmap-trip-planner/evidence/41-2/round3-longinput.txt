@@ -1,0 +1,9 @@
+departure + 1000000000000 days: TripPlanError INVALID_ANCHORS - days reaches beyond the dates the planner can represent in 1 ms
+arrival + 1000000000000 days: TripPlanError INVALID_ANCHORS - days reaches beyond the dates the planner can represent in 0 ms
+departure + 9007199254740991 days: TripPlanError INVALID_ANCHORS - days reaches beyond the dates the planner can represent in 0 ms
+arrival + 9007199254740991 days: TripPlanError INVALID_ANCHORS - days reaches beyond the dates the planner can represent in 0 ms
+departure + 4000000 days: TripPlanError INVALID_ANCHORS - days reaches beyond the dates the planner can represent in 0 ms
+arrival + 4000000 days: TripPlanError INVALID_ANCHORS - days reaches beyond the dates the planner can represent in 0 ms
+4000 consecutive locked nights at one hotel (valid): OK feasible=false days=4001 in 266 ms
+far-future arrival 9999-12-31 (days unset; minimum found at once): OK feasible=true days=4 in 1 ms
+EXIT=0

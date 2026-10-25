@@ -1,0 +1,20 @@
+TURSO_DATABASE_URL unset in shell; 0 TURSO keys in .env.local
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3042
+   - Network:      http://192.168.0.222:3042
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 1774ms
+ ✓ Compiled /middleware in 156ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2s (826 modules)
+ ✓ Compiled in 790ms (337 modules)
+ GET /login 200 in 2814ms
+ GET /login 200 in 89ms
+ ○ Compiling / ...
+ ✓ Compiled / in 1482ms (1643 modules)
+ GET / 200 in 3787ms
+ GET / 200 in 181ms
+ GET / 200 in 196ms
+ GET / 200 in 179ms

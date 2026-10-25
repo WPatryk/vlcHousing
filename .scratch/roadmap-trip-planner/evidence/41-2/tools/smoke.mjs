@@ -14,7 +14,7 @@ for (const [name, width, height] of [["desktop", 1440, 900], ["mobile", 390, 844
   page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
   page.on("pageerror", e => errors.push(String(e)));
   const response = await page.goto("http://localhost:3042/", { waitUntil: "networkidle" });
-  await page.screenshot({ path: `${out}/round2-smoke-${name}.png` });
+  await page.screenshot({ path: `${out}/round3-smoke-${name}.png` });
   console.log(name, width + "x" + height, "status", response.status(), "url", page.url(), "title", await page.title(), "consoleErrors", errors.length, errors.slice(0, 3));
   await context.close();
 }

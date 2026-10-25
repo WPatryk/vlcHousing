@@ -6,7 +6,10 @@ import type { CountryCode } from "../routes/route_types";
 
 export const MS_PER_MINUTE = 60_000;
 const MINUTES_PER_HOUR = 60;
-const MS_PER_DAY = 86_400_000;
+export const MS_PER_DAY = 86_400_000;
+/** Local dates are "YYYY-MM-DD" strings, and `Date.UTC` reads years 0-99 as 19xx, so the calendar this engine can name runs from 0100-01-01 to 9999-12-31 (UTC). */
+const FIRST_CALENDAR_MS = -59_011_459_200_000;
+const LAST_CALENDAR_MS = 253_402_300_799_999;
 
 const ZONE_BY_COUNTRY: Record<CountryCode, string> = {
   PL: "Europe/Warsaw", DE: "Europe/Berlin", CH: "Europe/Zurich", FR: "Europe/Paris", ES: "Europe/Madrid",
@@ -16,9 +19,26 @@ export function zoneOf(country: CountryCode): string {
   return ZONE_BY_COUNTRY[country];
 }
 
+/** Building a formatter costs far more than using one, and a long plan formats thousands of instants. */
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+function formatterOf(zone: string): Intl.DateTimeFormat {
+  const known = formatters.get(zone);
+  if (known) return known;
+  const created = new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit",
+    day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  formatters.set(zone, created);
+  return created;
+}
+
+/** The longest stretch of time between two representable dates; nothing can take longer. */
+export const CALENDAR_SPAN_MS = LAST_CALENDAR_MS - FIRST_CALENDAR_MS;
+
+/** Whether an instant lies inside the dates the planner can name and calculate with. */
+export const isInCalendar = (ms: number): boolean => ms >= FIRST_CALENDAR_MS && ms <= LAST_CALENDAR_MS;
+
 function localParts(ms: number, zone: string): Record<string, number> {
-  const parts = new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit",
-    day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(new Date(ms));
+  const parts = formatterOf(zone).formatToParts(new Date(ms));
   return Object.fromEntries(parts.filter(part => part.type !== "literal").map(part => [part.type, Number(part.value)]));
 }
 

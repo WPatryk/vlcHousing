@@ -44,3 +44,31 @@ summary("accept r2-5: 29 February 2028", { route: r1, limits, anchors: { departu
 summary("reject r2-4: NaN speed limit", { route: { ...r1, segments: r1.segments.map((s, i) => (i === 0 ? { ...s, speedLimitKmh: Number.NaN } : s)) }, limits, anchors: { arrivalAt: arrival, days: 4 } });
 summary("reject r2-4: negative distance", { route: { ...r1, segments: r1.segments.map((s, i) => (i === 1 ? { ...s, roadKm: -5 } : s)) }, limits, anchors: { arrivalAt: arrival, days: 4 } });
 summary("accept: catalog NaN tolls remain allowed", { route: r1, limits, anchors: { arrivalAt: arrival, days: 4 } });
+
+// Round 3 additions: free/repeat nights, fixed horizon, one-day early start, darkness alternative, numeric/date rejection, stop boundary.
+type Stops = Array<[string, "origin" | "overnight_candidate" | "destination" | "city", number]>;
+const line = (stops: Stops, speedLimitKmh = 130) => ({ ...r1, nodes: stops.map(([id, kind], index) => ({ id, name: id, country: (["PL", "DE", "FR", "ES"] as const)[Math.min(index, 3)], lat: 50, lng: 10 + index, kind })),
+  segments: stops.slice(1).map(([id, , roadKm], index) => ({ fromNodeId: stops[index][0], toNodeId: id, roadKm, typicalMinutes: 0, roads: [], speedLimitKmh, fuelPriceEurPerL: 1.5, tolls: [], seasonalRules: [], polyline: [] as [number, number][] })) });
+const fast = { ...limits, paceKmh: 100 };
+const hotelLine = line([["start", "origin", 0], ["hotel", "overnight_candidate", 500], ["end", "destination", 500]]);
+summary("r3-1 free night between locks 1 and 3 (hotel 500 km, arrival 11-06 10:00 + 4 days)", { route: hotelLine, limits: fast, anchors: { arrivalAt: "2026-11-06T10:00:00+01:00", days: 4 }, lockedStays: [{ nightIndex: 1, nodeId: "hotel" }, { nightIndex: 3, nodeId: "hotel" }] });
+summary("r3-1 same, position already at the hotel", { route: hotelLine, limits: fast, anchors: { departureAt: "2026-11-03T07:00:00+01:00", days: 4 }, position: { kmFromStart: 500, at: "2026-11-03T20:00:00+01:00" }, lockedStays: [{ nightIndex: 1, nodeId: "hotel" }, { nightIndex: 3, nodeId: "hotel" }] });
+summary("r3-1 actual catalog R1: locks night 1 Dresden, night 3 Mulhouse, free night 2, 5 days", { route: r1, limits, anchors: { departureAt: "2026-11-03T07:00:00+01:00", days: 5 }, lockedStays: [{ nightIndex: 1, nodeId: "de-dresden" }, { nightIndex: 3, nodeId: "fr-mulhouse" }] });
+summary("r3-2 departure 11-03 + 4 days on the 1000 km line: rest days keep the horizon", { route: hotelLine, limits: fast, anchors: { departureAt: "2026-11-03T07:00:00+01:00", days: 4 } });
+summary("r3-2 arrival 11-06 15:00 + 4 days on the 1000 km line", { route: hotelLine, limits: fast, anchors: { arrivalAt: arrival, days: 4 } });
+const shortLine = line([["start", "origin", 0], ["end", "destination", 100]]);
+summary("r3-3 100 km, arrival 07:30 + 1 day: leaves 06:30", { route: shortLine, limits: fast, anchors: { arrivalAt: "2026-11-06T07:30:00+01:00", days: 1 } });
+summary("r3-3 explicit departure 07:00 + arrival 07:30 stays late", { route: shortLine, limits: fast, anchors: { departureAt: "2026-11-06T07:00:00+01:00", arrivalAt: "2026-11-06T07:30:00+01:00" } });
+const darkLine = line([["start", "origin", 0], ["c600", "overnight_candidate", 600], ["c800", "overnight_candidate", 800], ["end", "destination", 1400]].map(([id, kind, km], i, all) => [id, kind, (km as number) - (i ? (all[i - 1][2] as number) : 0)]) as Stops);
+const sun = (date: string, _lat: number, lng: number) => ({ sunrise: `${date}T06:00:00+01:00`, sunset: `${date}T${lng === 10 ? "17" : "16"}:00:00+01:00` });
+summary("r3-4 darkness forbidden: 800 km candidate chosen over 600", { route: darkLine, limits: { ...fast, darkness: "forbid" }, anchors: { departureAt: "2026-11-03T07:00:00+01:00", days: 2 }, daylight: sun });
+summary("r3-4 darkness warn: nearest tie-break (600) with AFTER_DARK", { route: darkLine, limits: { ...fast, darkness: "warn" }, anchors: { departureAt: "2026-11-03T07:00:00+01:00", days: 2 }, daylight: sun });
+const huge = (km: number, speed = 130) => line([["start", "origin", 0], ["mid", "overnight_candidate", km], ["end", "destination", 100]], speed);
+summary("r3-6 reject: finite segments 1e308 + 7e307 (cumulative km overflows)", { route: { ...hotelLine, segments: hotelLine.segments.map((s, i) => ({ ...s, roadKm: i === 0 ? 1e308 : 7e307 })) }, limits, anchors: { departureAt: "2026-11-03T07:00:00+01:00", days: 1 } });
+summary("r3-6 reject: driving duration overflows (1e300 km at 1e-300 km/h)", { route: huge(1e300, 1e-300), limits, anchors: { departureAt: "2026-11-03T07:00:00+01:00", days: 1 } });
+summary("r3-5 reject: departure + 1e12 days", { route: r1, limits, anchors: { departureAt: "2026-11-03T07:00:00+01:00", days: 1e12 } });
+summary("r3-5 reject: arrival + 1e12 days", { route: r1, limits, anchors: { arrivalAt: arrival, days: 1e12 } });
+// Stop boundary: two 200 km segments at 100 km/h from 21:50 on Mar 31 (+02:00); the break at km 200 runs 23:50-00:05; the rule is only on segment 2.
+const rule = { id: "demo-zone", kind: "dated_zone" as const, country: "FR" as const, activeFrom: "11-01", activeTo: "03-31", satisfiedBy: ["3PMSF_TYRES" as const, "CHAINS_OR_SOCKS_CARRIED" as const], summary: "demo", confidence: "verified" as const, sourceUrl: "" };
+const boundary = line([["start", "origin", 0], ["mid", "overnight_candidate", 200], ["end", "destination", 200]]);
+summary("r3-7 stop boundary: Nov-Mar rule on segment 2, driven entirely on April 1 (expect no SEASONAL_RULE_UNMET)", { route: { ...boundary, segments: boundary.segments.map((s, i) => (i === 1 ? { ...s, seasonalRules: [rule] } : s)) }, limits: fast, equipment: noSocks, anchors: { departureAt: "2027-03-31T21:50:00+02:00", days: 1 } });
