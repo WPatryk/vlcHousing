@@ -1,7 +1,7 @@
 import { DEFAULT_ROUTE_TOTAL_KM } from "@/lib/routes/route_catalog";
 
 /**
- * Warsaw ➔ Valencia Route A Live Telemetry, Fuel Log & Expense Variance Tracker
+ * Warsaw ➔ Valencia Live Telemetry, Fuel Log & Expense Variance Tracker
  * Pure domain calculators for tracking fuel receipts, toll ledgers, and stint telemetry.
  */
 
@@ -122,7 +122,7 @@ function computeTollBreakdown(tollLogs: TollExpenseEntry[]): Record<"PL" | "DE" 
 }
 
 /**
- * Calculates live financial variance comparing logged road trip expenses against the estimated runway.
+ * Calculates live financial variance comparing logged road trip expenses against an explicit computed route budget.
  * Supports dual-currency outputs (EUR and PLN).
  */
 export function calculateTransitExpenseVariance(params: {

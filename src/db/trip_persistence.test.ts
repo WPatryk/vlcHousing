@@ -129,5 +129,10 @@ it("reloads hotel default, equipment and vehicle edits from real SQLite and reje
   session.value = await signCookie("Marlena");
   expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: { hotelNightRateEur: 125, equipment3pmsf: "yes", carriesSocksOrChains: true } } });
   expect(await actions.getRelocationProfileAction()).toMatchObject({ loadedConsumptionLPer100Km: 9, vehicleHeightWithBoxM: 2.1 });
+  const { createClient } = await import("@libsql/client");
+  const reloaded = createClient({ url: `file:${path.join(directory, "trip.db").replace(/\\/g, "/")}` });
+  try {
+    expect((await reloaded.execute("SELECT hotel_night_rate_eur, equipment_3pmsf, carries_socks_or_chains FROM trip_plan")).rows[0]).toMatchObject({ hotel_night_rate_eur: 125, equipment_3pmsf: "yes", carries_socks_or_chains: 1 });
+  } finally { reloaded.close(); }
   expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTINGS, hotelNightRateEur: -1 })).toMatchObject({ success: false, fieldErrors: { hotelNightRateEur: expect.any(Array) } });
 });

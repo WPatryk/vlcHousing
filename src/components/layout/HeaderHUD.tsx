@@ -154,7 +154,7 @@ export function HeaderHUD({
             <button
               onClick={() => setLanguage("pl")}
               aria-pressed={language === "pl"}
-              className={`inline-flex items-center justify-center px-3 py-2 min-h-[36px] rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center justify-center px-3 py-2 min-h-[44px] min-w-[44px] rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
                 language === "pl"
                   ? "bg-amber-600 text-white shadow-xs"
                   : "text-stone-600 hover:text-stone-900"
@@ -165,7 +165,7 @@ export function HeaderHUD({
             <button
               onClick={() => setLanguage("en")}
               aria-pressed={language === "en"}
-              className={`inline-flex items-center justify-center px-3 py-2 min-h-[36px] rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center justify-center px-3 py-2 min-h-[44px] min-w-[44px] rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
                 language === "en"
                   ? "bg-amber-600 text-white shadow-xs"
                   : "text-stone-600 hover:text-stone-900"

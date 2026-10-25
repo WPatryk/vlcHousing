@@ -41,3 +41,12 @@ describe("route costs", () => {
     expect(estimateRouteBudget(result)).toEqual({ totalEur: result.fuel.totalEur + 300 + 92, isEstimate: true });
   });
 });
+
+it("pins per-country fuel and partial cost ordering from the saved catalog observation, without claiming full route ordering", () => {
+  expect(costs("R1").fuel.byCountry.PL.km).toBeCloseTo(547.4, 1);
+  expect(costs("R1").fuel.byCountry.PL.eur).toBeCloseTo(72.58765888972263, 8);
+  expect(costs("R1").fuel.totalEur).toBeCloseTo(470.4585139837501, 8);
+  expect(costs("R2").knownTotalEur).toBeCloseTo(820.67298234375, 8);
+  expect(costs("R1").knownTotalEur).toBeCloseTo(863.0585139837501, 8);
+  expect(costs("R3").knownTotalEur).toBeCloseTo(889.7511214514342, 8);
+});

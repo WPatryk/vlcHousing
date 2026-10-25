@@ -16,7 +16,7 @@ import {
 
 describe("Ticket #27.2: Live Check-in Telemetry & Receipt Capture Engine", () => {
   describe("calculateTransitExpenseVariance (Dual-Currency PLN / EUR)", () => {
-    it("computes zero variance on empty logs against baseline in both EUR and PLN", () => {
+    it("shows the unspent explicit budget when no receipts exist", () => {
       const report = calculateTransitExpenseVariance({
         targetBudgetEur: 662.33,
         fuelLogs: [],
@@ -28,7 +28,6 @@ describe("Ticket #27.2: Live Check-in Telemetry & Receipt Capture Engine", () =>
       expect(report.avgFuelPriceEur).toBe(0);
       expect(report.totalTollsSpentEur).toBe(0);
       expect(report.totalActualSpentEur).toBe(0);
-      expect(report.budgetBaselineEur).toBe(662.33);
       expect(report.varianceEur).toBe(-662.33);
       expect(report.variancePercentage).toBe(-100);
       expect(report.isOverBudget).toBe(false);
@@ -91,7 +90,6 @@ describe("Ticket #27.2: Live Check-in Telemetry & Receipt Capture Engine", () =>
       ];
 
       const report = calculateTransitExpenseVariance({
-        
         fuelLogs,
         tollLogs,
         otherExpensesEur: 300, // 3 hotel nights
@@ -130,7 +128,6 @@ describe("Ticket #27.2: Live Check-in Telemetry & Receipt Capture Engine", () =>
       ];
 
       const report = calculateTransitExpenseVariance({
-        
         fuelLogs,
         tollLogs: [],
         otherExpensesEur: 200,

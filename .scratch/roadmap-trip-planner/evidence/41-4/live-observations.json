@@ -1,0 +1,214 @@
+{
+  "observations": [
+    {
+      "width": 1440,
+      "height": 900,
+      "language": "en",
+      "budget": "€862.46",
+      "remainingAfterReload": "€762.46 (3279 PLN buffer)",
+      "header": "Active route: 2,767 km",
+      "touched": [
+        {
+          "name": "language",
+          "width": 57.765625,
+          "height": 44
+        },
+        {
+          "name": "tolls tab",
+          "width": 72.53125,
+          "height": 44
+        },
+        {
+          "name": "save receipt",
+          "width": 252.8125,
+          "height": 44
+        },
+        {
+          "name": "receipt location",
+          "width": 513.59375,
+          "height": 44
+        },
+        {
+          "name": "receipt amount",
+          "width": 252.796875,
+          "height": 44
+        },
+        {
+          "name": "overview tab",
+          "width": 83.875,
+          "height": 44
+        },
+        {
+          "name": "delete receipt",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "blankReceiptRejected": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "language": "pl",
+      "budget": "€862.46",
+      "remainingAfterReload": "€762.46 (3279 PLN buffer)",
+      "header": "Aktywna trasa: 2,767 km",
+      "touched": [
+        {
+          "name": "language",
+          "width": 55.765625,
+          "height": 44
+        },
+        {
+          "name": "tolls tab",
+          "width": 72.53125,
+          "height": 44
+        },
+        {
+          "name": "save receipt",
+          "width": 252.8125,
+          "height": 44
+        },
+        {
+          "name": "receipt location",
+          "width": 513.59375,
+          "height": 44
+        },
+        {
+          "name": "receipt amount",
+          "width": 252.796875,
+          "height": 44
+        },
+        {
+          "name": "overview tab",
+          "width": 83.875,
+          "height": 44
+        },
+        {
+          "name": "delete receipt",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "blankReceiptRejected": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "language": "en",
+      "budget": "€862.46",
+      "remainingAfterReload": "€762.46 (3279 PLN buffer)",
+      "header": "Active route: 2,767 km",
+      "touched": [
+        {
+          "name": "language",
+          "width": 57.765625,
+          "height": 44
+        },
+        {
+          "name": "mobile drawer trigger",
+          "width": 44.03125,
+          "height": 55
+        },
+        {
+          "name": "mobile road trip",
+          "width": 171,
+          "height": 53
+        },
+        {
+          "name": "tolls tab",
+          "width": 72.53125,
+          "height": 44
+        },
+        {
+          "name": "save receipt",
+          "width": 294,
+          "height": 44
+        },
+        {
+          "name": "receipt location",
+          "width": 294,
+          "height": 44
+        },
+        {
+          "name": "receipt amount",
+          "width": 294,
+          "height": 44
+        },
+        {
+          "name": "overview tab",
+          "width": 83.875,
+          "height": 44
+        },
+        {
+          "name": "delete receipt",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "blankReceiptRejected": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "language": "pl",
+      "budget": "€862.46",
+      "remainingAfterReload": "€762.46 (3279 PLN buffer)",
+      "header": "Aktywna trasa: 2,767 km",
+      "touched": [
+        {
+          "name": "language",
+          "width": 55.765625,
+          "height": 44
+        },
+        {
+          "name": "mobile drawer trigger",
+          "width": 44.03125,
+          "height": 55
+        },
+        {
+          "name": "mobile road trip",
+          "width": 171,
+          "height": 53
+        },
+        {
+          "name": "tolls tab",
+          "width": 72.53125,
+          "height": 44
+        },
+        {
+          "name": "save receipt",
+          "width": 294,
+          "height": 44
+        },
+        {
+          "name": "receipt location",
+          "width": 294,
+          "height": 44
+        },
+        {
+          "name": "receipt amount",
+          "width": 294,
+          "height": 44
+        },
+        {
+          "name": "overview tab",
+          "width": 83.875,
+          "height": 44
+        },
+        {
+          "name": "delete receipt",
+          "width": 44,
+          "height": 44
+        }
+      ],
+      "blankReceiptRejected": true
+    },
+    {
+      "savedRoute": "R3",
+      "header": "Aktywna trasa: 2,862 km",
+      "budget": "€926.25"
+    }
+  ],
+  "consoleAndPageErrors": []
+}

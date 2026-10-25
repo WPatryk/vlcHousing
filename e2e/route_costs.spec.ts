@@ -10,8 +10,11 @@ test("a EUR 100 receipt reduces the computed route budget and survives reload", 
   await page.getByRole("button", { name: /^Tolls/ }).click();
   await page.getByPlaceholder("Highway section (e.g. A36 Mulhouse)").fill("Route cost E2E receipt");
   await page.getByPlaceholder("Amount €").fill("100");
-  await page.getByRole("button", { name: "Log Toll" }).click();
-  await page.getByRole("button", { name: /^Variance/ }).click();
+  await Promise.all([
+    page.waitForResponse(response => response.request().method() === "POST" && response.status() === 200),
+    page.getByRole("button", { name: "Log Toll" }).click(),
+  ]);
+  await page.getByRole("button", { name: "Overview", exact: true }).click();
   await expect(page.getByTestId("remaining-budget")).toContainText("€762.46");
   await page.reload();
   await expect(page.getByTestId("remaining-budget")).toContainText("€762.46");

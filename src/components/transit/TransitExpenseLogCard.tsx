@@ -58,7 +58,6 @@ export function TransitExpenseLogCard({
   const [activeTab, setActiveTab] = useState<"variance" | "fuel" | "tolls" | "stints">("variance");
   const [syncStatus, setSyncStatus] = useState<string | null>(null);
 
-  // Map database records or fallback to default canonical entries
   const initialFuelLogs: FuelExpenseEntry[] =
     transitReceipts
           .filter((r) => r.category === "fuel")
