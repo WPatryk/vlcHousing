@@ -232,7 +232,7 @@ The expense and pace telemetry engine uses the default Route Catalog distance. I
 _Avoid_: Fuel list, gas calculator
 
 **Overnight Pet-Friendly Transit Hotel Vault**:
-The legacy three-stop accommodations vault and check-in passes remain until configurable, locked overnight stays ship in #41.6. Current fixtures are not mandatory bookings or verified garage-clearance promises. Household pet services remain; no animals ride in the car.
+Legacy hotel fixtures and booking references were removed in #41.3. Overnight stays are persisted in `trip_overnight_stays`; the configurable hotel workspace remains planned for #41.6. Stays are not mandatory bookings or verified garage-clearance promises. Household pet services remain; no animals ride in the car.
 _Avoid_: Hotel list, booking tracker
 
 **European Corridor Breakdown Protocol Engine**:
