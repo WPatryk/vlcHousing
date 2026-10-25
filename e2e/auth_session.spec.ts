@@ -13,7 +13,7 @@ test.describe("Authentication & Session Lifecycle (E2E)", () => {
     await loginViaKeypad(page, "Patryk");
     await page.goto("/");
 
-    await expect(page).toHaveURL("http://localhost:3000/");
+    await expect(page).toHaveURL("/");
     await expect(page.getByRole("group", { name: /Filter by partner/i })).toBeVisible();
   });
 
@@ -21,7 +21,7 @@ test.describe("Authentication & Session Lifecycle (E2E)", () => {
     await loginViaKeypad(page, "Patryk");
 
     // Assert redirection to home
-    await expect(page).toHaveURL("http://localhost:3000/");
+    await expect(page).toHaveURL("/");
     await expect(page.locator("header")).toBeVisible();
 
     // Assert session cookie is set
@@ -35,7 +35,7 @@ test.describe("Authentication & Session Lifecycle (E2E)", () => {
     await loginViaKeypad(page, "Marlena");
 
     // Assert redirection to home
-    await expect(page).toHaveURL("http://localhost:3000/");
+    await expect(page).toHaveURL("/");
     await expect(page.locator("header")).toBeVisible();
 
     const cookies = await context.cookies();
@@ -102,7 +102,7 @@ test.describe("Authentication & Session Lifecycle (E2E)", () => {
 
   test("should support partner context filtering in Header HUD after login", async ({ page }) => {
     await loginViaKeypad(page, "Patryk");
-    await expect(page).toHaveURL("http://localhost:3000/");
+    await expect(page).toHaveURL("/");
 
     const partnerGroup = page.getByRole("group", { name: /Filter by partner/i });
     await expect(partnerGroup).toBeVisible();

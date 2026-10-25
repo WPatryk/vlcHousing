@@ -63,7 +63,20 @@ Rewrite `e2e/transit_execution.spec.ts` around the new journey:
 - [ ] Rewritten E2E spec green on desktop and the mobile project.
 - [ ] PL/EN parity, 0 console errors, ≥ 44 px touch targets verified via Chrome DevTools MCP.
 - [ ] `ROADMAP.md`, `CONTEXT.md` and `AGENTS.md` module list updated: remove the "3 stops (Schwabach, Valence, Girona)" and "€662.33" claims.
-- [ ] `pnpm verify` and `pnpm test:e2e` green.
+- [x] `pnpm verify` and `pnpm test:e2e` green. (#41.6c branch: 1,010 unit / 74 files, 54 E2E; does not complete the other sub-tickets.)
 
 ## 🚫 Out of scope
 Sunset computation (#41.7), map changes (#41.8), push notifications.
+
+
+## #41.6c delivery — 2026-10-25
+
+- [x] Trunk capacity initializes from the saved trunk budget (default 180 kg).
+- [x] Zero-capacity fitted roof box shows a full red bar with cargo and an empty bar without cargo.
+- [x] Settings → vehicle fitted switch persists through the existing profile action; existing cargo remains counted; new roof placement is rejected when unfitted.
+- [x] Browser regression covers switch off → hidden roof bar/rejected placement → switch on → restored bar, including reloads.
+- [x] Unused EN/PL transit expense subtitle removed after confirming no readers.
+- [x] Three OFL font families use local Latin/Latin Extended WOFF2; CSS variables, weights and italics retained; blocked-Google-host build passes.
+- [x] Both viewport sizes and EN/PL live journeys passed with zero errors and measured 44 px controls; typography comparison passed.
+
+Evidence: [real run](../evidence/41-6c/real-run.md), [docs impact](../evidence/41-6c/docs-impact.md). The parent replan/workspace/vault ACs and coordinator-owned root docs remain outside 6c; no other whole AC is checked here.

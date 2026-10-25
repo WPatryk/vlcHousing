@@ -1,0 +1,314 @@
+ExpectError: expect(locator).toBeVisible() failed
+
+Locator: getByRole('status').filter({ hasText: /Settings saved successfully|Ustawienia zostały zapisane/ })
+Expected: visible
+Timeout: 5000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeVisible" getByRole('status').filter({ hasText: /Settings saved successfully|Ustawienia zostały zapisane/ }) with timeout 5000ms
+  - waiting for getByRole('status').filter({ hasText: /Settings saved successfully|Ustawienia zostały zapisane/ })
+
+    at captureRawStack (C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-8c7e0c38\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+    at callMatcherAsStep (C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-8c7e0c38\node_modules\playwright\lib\matchers\expect.js:13310:57)
+    at Object.toBeVisible (C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-8c7e0c38\node_modules\playwright\lib\matchers\expect.js:13302:23)
+    at save (C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-8c7e0c38\.scratch\roadmap-trip-planner\evidence\41-6c\live-run.cjs:10:220)
+    at async C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-8c7e0c38\.scratch\roadmap-trip-planner\evidence\41-6c\live-run.cjs:16:150 {
+  matcherResult: {
+    message: 'expect(locator).toBeVisible() failed\n' +
+      '\n' +
+      "Locator: getByRole('status').filter({ hasText: /Settings saved successfully|Ustawienia zostały zapisane/ })\n" +
+      'Expected: visible\n' +
+      'Timeout: 5000ms\n' +
+      'Error: element(s) not found\n' +
+      '\n' +
+      'Call log:\n' +
+      `  - Expect "toBeVisible" getByRole('status').filter({ hasText: /Settings saved successfully|Ustawienia zostały zapisane/ }) with timeout 5000ms\n` +
+      "  - waiting for getByRole('status').filter({ hasText: /Settings saved successfully|Ustawienia zostały zapisane/ })\n",
+    pass: false,
+    actual: undefined,
+    name: 'toBeVisible',
+    expected: 'visible',
+    log: [
+      `  - Expect "toBeVisible" getByRole('status').filter({ hasText: /Settings saved successfully|Ustawienia zostały zapisane/ }) with timeout 5000ms`,
+      "  - waiting for getByRole('status').filter({ hasText: /Settings saved successfully|Ustawienia zostały zapisane/ })"
+    ],
+    timeout: 5000,
+    ariaSnapshot: '- banner:\n' +
+      '  - img\n' +
+      '  - text: VALENCIA ATELIER Vol. 02 Warsaw ➔ Valencia Relocation & Living\n' +
+      '  - paragraph: "Aktywna trasa: 2,767 km"\n' +
+      '  - button "Wyszukiwarka mieszkań, bagażu, zadań i dokumentów (Cmd+K / Ctrl+K / /)":\n' +
+      '    - img\n' +
+      '    - text: Szukaj... ⌘K\n' +
+      '  - group "Filter by partner":\n' +
+      '    - text: "WIDOK:"\n' +
+      '    - button "Cała Rodzina" [pressed]\n' +
+      '    - button "Patryk":\n' +
+      '      - img\n' +
+      '      - text: Patryk\n' +
+      '    - button "Marlena":\n' +
+      '      - img\n' +
+      '      - text: Marlena\n' +
+      '    - button "Razem":\n' +
+      '      - img\n' +
+      '      - text: Razem\n' +
+      '  - group "Language selection":\n' +
+      '    - button "🇵🇱 PL" [pressed]\n' +
+      '    - button "🇬🇧 EN"\n' +
+      '  - group "Currency selection":\n' +
+      '    - button "€ EUR" [pressed]\n' +
+      '    - button "zł PLN"\n' +
+      '  - button "Ustawienia":\n' +
+      '    - img\n' +
+      '    - text: Ustawienia\n' +
+      '  - button "Dossiers":\n' +
+      '    - img\n' +
+      '    - text: Dossiers\n' +
+      '  - button "Sync HUD":\n' +
+      '    - img\n' +
+      '    - text: Sync HUD\n' +
+      '  - button ".ICS":\n' +
+      '    - img\n' +
+      '    - text: .ICS\n' +
+      '  - link "Todoist":\n' +
+      '    - /url: /api/export/todoist?partner=all\n' +
+      '    - img\n' +
+      '    - text: Todoist\n' +
+      '  - text: Wyjazd 3 lis 2026 T-9 Dni\n' +
+      '- main:\n' +
+      '  - heading "Initialize project" [level=1]\n' +
+      '  - paragraph: Add the route and move date to start. Household, housing, logistics, and companion animals remain optional.\n' +
+      '  - button "Initialize project"\n' +
+      '  - tablist "Workspaces":\n' +
+      '    - text: Zarządzanie i Operacje\n' +
+      '    - tab "Pulpit Główny [1]":\n' +
+      '      - img\n' +
+      '      - text: Pulpit Główny [1]\n' +
+      '    - tab "Oś Czasu i Zadania 11 [2]":\n' +
+      '      - img\n' +
+      '      - text: Oś Czasu i Zadania 11 [2]\n' +
+      '    - tab "Finanse i Budżet €7,338 [3]":\n' +
+      '      - img\n' +
+      '      - text: Finanse i Budżet €7,338 [3]\n' +
+      '    - text: Korytarze Wykonawcze Relokacji\n' +
+      '    - tab "Mieszkania Walencja 3 [4]":\n' +
+      '      - img\n' +
+      '      - text: Mieszkania Walencja 3 [4]\n' +
+      '    - tab "Zdanie Mieszkania WAW 18 [5]":\n' +
+      '      - img\n' +
+      '      - text: Zdanie Mieszkania WAW 18 [5]\n' +
+      '    - tab "Logistyka i Bagaż 9/11 [6]" [selected]:\n' +
+      '      - img\n' +
+      '      - text: Logistyka i Bagaż 9/11 [6]\n' +
+      `    - 'tab "Koty: Dokumenty i Podróż LOT [7]"':\n` +
+      '      - img\n' +
+      '      - text: "Koty: Dokumenty i Podróż LOT [7]"\n' +
+      '    - tab "Trasa Samochodowa A 2,767 km [8]":\n' +
+      '      - img\n' +
+      '      - text: Trasa Samochodowa A 2,767 km [8]\n' +
+      '    - tab "Lądowanie w Walencji Phase 4 [9]":\n' +
+      '      - img\n' +
+      '      - text: Lądowanie w Walencji Phase 4 [9]\n' +
+      '  - region "Active Workspace":\n' +
+      '    - img\n' +
+      '    - heading "Logistyka Bagażu, Ładowność Auta i Wysyłka Kurierska" [level=2]\n' +
+      '    - paragraph: "Całość ładunku: 3.7 m³ • 168 kg • 11 kartonów / pozycji"\n' +
+      '    - button "Dodaj Karton":\n' +
+      '      - img\n' +
+      '      - text: Dodaj Karton\n' +
+      '    - img\n' +
+      '    - heading "Limit Ładowności Bagażnika Samochodu" [level=3]\n' +
+      '    - text: Optymalnie\n' +
+      '    - paragraph: Trunk payload optimal (147.5 kg headroom remaining).\n' +
+      '    - text: "Limit Bagażnika:"\n' +
+      '    - button "150 kg"\n' +
+      '    - button "180 kg"\n' +
+      '    - button "220 kg"\n' +
+      '    - text: "Waga w Bagażniku:"\n' +
+      '    - strong: 32.5 kg\n' +
+      '    - text: "/ 180 kg (18.1%) 147.5 kg Pozostały Zapas Wagi 🚗 Masa Całkowita Pojazdu:"\n' +
+      '    - strong: 204.5 kg\n' +
+      '    - text: "(pasażerowie + koty + ładunek) Maks. Dopuszczalna Ładowność:"\n' +
+      '    - strong: 450 kg\n' +
+      '    - text: (45.4% załadowane)\n' +
+      '    - img\n' +
+      '    - heading "Limit Ładowności Boxa Dachowego" [level=3]\n' +
+      '    - text: "Zawartość Boxa Dachowego:"\n' +
+      '    - strong: 12 kg\n' +
+      '    - text: / 0 kg (100%) +12 kg\n' +
+      '    - progressbar "Limit Ładowności Boxa Dachowego"\n' +
+      '    - paragraph: Pojemność = limit dachu 75 kg - belki 5 kg - pusty box 75 kg\n' +
+      '    - list:\n' +
+      '      - listitem:\n' +
+      '        - img\n' +
+      '        - text: Box dachowy przekracza pojemność 0 kg o 12 kg. Przenieś rzeczy do bagażnika lub kabiny.\n' +
+      '    - img\n' +
+      '    - heading "Wysyłka Kurierska (Polska ➔ Walencja)" [level=3]\n' +
+      '    - paragraph: 2 paczek • 33.7 kg • 2 w drodze\n' +
+      `    - 'button "Winter Wardrobe & Outerwear DPD Box #04 (DPD) Waga: 19.2 kg Master Bedroom 0192837192 DPD Heavy coats, boots, winter knitwear. Scheduled delivery in Valencia Nov 19. 👩 Marlena Wysłany / W Drodze"':\n` +
+      '      - heading "Winter Wardrobe & Outerwear" [level=4]\n' +
+      '      - text: "DPD Box #04 (DPD)"\n' +
+      '      - button "Zobacz Zawartość":\n' +
+      '        - img\n' +
+      '      - button "Edytuj Karton":\n' +
+      '        - img\n' +
+      '      - button "Usuń Karton":\n' +
+      '        - img\n' +
+      '      - text: "Waga:"\n' +
+      '      - strong: 19.2 kg\n' +
+      '      - text: Master Bedroom 0192837192\n' +
+      '      - button "Kopiuj Numer":\n' +
+      '        - img\n' +
+      '      - link "DPD":\n' +
+      '        - /url: https://track.dpd.com/p/0192837192\n' +
+      '        - text: DPD\n' +
+      '        - img\n' +
+      '      - paragraph: Heavy coats, boots, winter knitwear. Scheduled delivery in Valencia Nov 19.\n' +
+      '      - text: 👩 Marlena\n' +
+      '      - combobox:\n' +
+      '        - option "Planowanie"\n' +
+      '        - option "W trakcie pakowania"\n' +
+      '        - option "Spakowany"\n' +
+      '        - option "Wysłany / W Drodze" [selected]\n' +
+      '        - option "Dostarczony i Rozpakowany"\n' +
+      '        - option "Wystawione"\n' +
+      '        - option "Sprzedane"\n' +
+      `    - 'button "Kitchenware & Espresso Machine DPD Box #07 (DPD) Waga: 14.5 kg Kitchen 0192837195 DPD Sage Barista Express espresso machine (double-bubble wrapped), favorite pans, Japanese chef knives. Pilne 👥 Wspólne (Razem) Wysłany / W Drodze"':\n` +
+      '      - heading "Kitchenware & Espresso Machine" [level=4]\n' +
+      '      - text: "DPD Box #07 (DPD)"\n' +
+      '      - button "Zobacz Zawartość":\n' +
+      '        - img\n' +
+      '      - button "Edytuj Karton":\n' +
+      '        - img\n' +
+      '      - button "Usuń Karton":\n' +
+      '        - img\n' +
+      '      - text: "Waga:"\n' +
+      '      - strong: 14.5 kg\n' +
+      '      - text: Kitchen 0192837195\n' +
+      '      - button "Kopiuj Numer":\n' +
+      '        - img\n' +
+      '      - link "DPD":\n' +
+      '        - /url: https://track.dpd.com/p/0192837195\n' +
+      '        - text: DPD\n' +
+      '        - img\n' +
+      '      - paragraph: Sage Barista Express espresso machine (double-bubble wrapped), favorite pans, Japanese chef knives.\n' +
+      '      - text: Pilne 👥 Wspólne (Razem)\n' +
+      '      - combobox:\n' +
+      '        - option "Planowanie"\n' +
+      '        - option "W trakcie pakowania"\n' +
+      '        - option "Spakowany"\n' +
+      '        - option "Wysłany / W Drodze" [selected]\n' +
+      '        - option "Dostarczony i Rozpakowany"\n' +
+      '        - option "Wystawione"\n' +
+      '        - option "Sprzedane"\n' +
+      '    - img\n' +
+      '    - text: 🚗 Bagażnik Auta (Trasa A) (44.5 kg) 7\n' +
+      `    - 'button "Work Mac, Monitors & Peripherals Box #01 (Trunk) Waga: 18 kg Home Office MacBook Pro, 27-inch 4K monitor in original padded box, ergonomic keyboard. Pilne 👤 Patryk Spakowany"':\n` +
+      '      - heading "Work Mac, Monitors & Peripherals" [level=4]\n' +
+      '      - text: "Box #01 (Trunk)"\n' +
+      '      - button "Zobacz Zawartość":\n' +
+      '        - img\n' +
+      '      - button "Edytuj Karton":\n' +
+      '        - img\n' +
+      '      - button "Usuń Karton":\n' +
+      '        - img\n' +
+      '      - text: "Waga:"\n' +
+      '      - strong: 18 kg\n' +
+      '      - text: Home Office\n' +
+      '      - paragraph: MacBook Pro, 27-inch 4K monitor in original padded box, ergonomic keyboard.\n' +
+      '      - text: Pilne 👤 Patryk\n' +
+      '      - combobox:\n' +
+      '        - option "Planowanie"\n' +
+      '        - option "W trakcie pakowania"\n' +
+      '        - option "Spakowany" [selected]\n' +
+      '        - option "Wysłany / W Drodze"\n' +
+      '        - option "Dostarczony i Rozpakowany"\n' +
+      '        - option "Wystawione"\n' +
+      '        - option "Sprzedane"\n' +
+      `    - 'button "Document Safe & NIE / Relocation Dossier Box #02 (Trunk) Waga: 8.5 kg Living Room Original Passports, Polish IDs, Sworn translations of payslips, Pet Passports, Rental contracts. Pilne 👩 Marlena Spakowany"':\n` +
+      '      - heading "Document Safe & NIE / Relocation Dossier" [level=4]\n' +
+      '      - text: "Box #02 (Trunk)"\n' +
+      '      - button "Zobacz Zawartość":\n' +
+      '        - img\n' +
+      '      - button "Edytuj Karton":\n' +
+      '        - img\n' +
+      '      - button "Usuń Karton":\n' +
+      '        - img\n' +
+      '      - text: "Waga:"\n' +
+      '      - strong: 8.5 kg\n' +
+      '      - text: Living Room\n' +
+      '      - paragraph: Original Passports, Polish IDs, Sworn translations of payslips, Pet Passports, Rental contracts.\n' +
+      '      - text: Pilne 👩 Marlena\n' +
+      '      - combobox:\n' +
+      '        - option "Planowanie"\n' +
+      '        - option "W trakcie pakowania"\n' +
+      '        - option "Spakowany" [selected]\n' +
+      '        - option "Wysłany / W Drodze"\n' +
+      '        - option "Dostarczony i Rozpakowany"\n' +
+      '        - option "Wystawione"\n' +
+      '        - option "Sprzedane"\n' +
+      `    - 'button "Pet Road Essentials & Medical Kit Box #03 (Trunk) Waga: 6 kg Living Room Pet travel carrier, portable water dispenser, calming treats, vet records, leash & harness. Pilne 👩 Marlena Spakowany"':\n` +
+      '      - heading "Pet Road Essentials & Medical Kit" [level=4]\n' +
+      '      - text: "Box #03 (Trunk)"\n' +
+      '      - button "Zobacz Zawartość":\n' +
+      '        - img\n' +
+      '      - button "Edytuj Karton":\n' +
+      '        - img\n' +
+      '      - button "Usuń Karton":\n' +
+      '        - img\n' +
+      '      - text: "Waga:"\n' +
+      '      - strong: 6 kg\n' +
+      '      - text: Living Room\n' +
+      '      - paragraph: Pet travel carrier, portable water dispenser, calming treats, vet records, leash & harness.\n' +
+      '      - text: Pilne 👩 Marlena\n' +
+      '      - combobox:\n' +
+      '        - option "Planowanie"\n' +
+      '        - option "W trakcie pakowania"\n' +
+      '        - option "Spakowany" [selected]\n' +
+      '        - option "Wysłany / W Drodze"\n' +
+      '        - option "Dostarczony i Rozpakowany"\n' +
+      '        - option "Wystawione"\n' +
+      '        - option "Sprzedane"\n' +
+      `    - 'button "Live roof 1440 en Live roof 1440 en Waga: 3 kg Living Room 👥 Wspólne (Razem) Box dachowy Spakowany"':\n` +
+      '      - heading "Live roof 1440 en" [level=4]\n' +
+      '      - text: Live roof 1440 en\n' +
+      '      - button "Zobacz Zawartość":\n' +
+      '        - img\n' +
+      '      - button "Edytuj Karton":\n' +
+      '        - img\n' +
+      '      - button "Usuń Karton":\n' +
+      '        - img\n' +
+      '      - text: "Waga:"\n' +
+      '      - strong: 3 kg\n' +
+      '      - text: Living Room 👥 Wspólne (Razem) Box dachowy\n' +
+      '      - combobox:\n' +
+      '        - option "Planowanie"\n' +
+      '        - option "W trakcie pakowania"\n' +
+      '        - option "Spakowany" [selected]\n' +
+      '        - option "Wysłany / W Drodze"\n' +
+      '        - option "Dostarczony i Rozpakowany"\n' +
+      '        - option "Wystawione"\n' +
+      '        - option "Sprzedane"\n' +
+      `    - 'button "Live roof 1440 en Live roof 1440 en Waga: 3 kg Living Room 👥 Wspólne (Razem) Box dachowy Spakowany"':\n` +
+      '      - heading "Live roof 1440 en" [level=4]\n' +
+      '      - text: Live roof 1440 en\n' +
+      '      - button "Zobacz Zawartość":\n' +
+      '        - img\n' +
+      '      - button "Edytuj Karton":\n' +
+      '        - img\n' +
+      '      - button "Usuń Karton":\n' +
+      '        - img\n' +
+      '      - text: "Waga:"\n' +
+      '      - strong: 3 kg\n' +
+      '      - text: Living Room 👥 Wspólne (Razem) Box dachowy\n' +
+      '      - combobox:\n' +
+      '        - option "Planowanie"\n' +
+      '        - option "W trakcie pakowania"\n' +
+      '        - option "Spakowany" [selected]\n' +
+      '        - option "Wysłany / W Drodze"\n' +
+      '        - option "Dostarczony i Rozpakowany"\n' +
+      '        - option "Wystawione"\n' +
+      '      '... 7495 more characters
+  }
+}

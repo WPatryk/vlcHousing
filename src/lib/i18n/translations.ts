@@ -243,6 +243,8 @@ export const translations = {
       "vehicleOverloaded": "Total vehicle payload exceeds {max} kg.",
       "roofBoxBarsLabel": "Roof Bars (kg)",
       "roofBoxEmptyLabel": "Empty Roof Box (kg)",
+      "roofBoxFittedLabel": "Roof box fitted",
+      "roofBoxFittedHelp": "Turn off when travelling without a roof box. Items already assigned to the roof still count toward the vehicle load.",
       "roofBoxSettingsHint": "Roof load limit {limit} kg includes the bars and the box itself."
     },
     "warsawHandover": {
@@ -694,7 +696,6 @@ export const translations = {
     },
     "transitExpense": {
       "cardTitle": "Route A Fuel Log & Expense Tracker",
-      "cardSubtitle": "Log fuel stops, toll receipts, and driving stints against the €662.33 transit budget.",
       "runwayTarget": "Budget Target",
       "actualSpent": "Actual Spent",
       "variance": "Budget Difference",
@@ -1220,6 +1221,8 @@ export const translations = {
       "vehicleOverloaded": "Łączna ładowność auta przekracza {max} kg.",
       "roofBoxBarsLabel": "Belki Dachowe (kg)",
       "roofBoxEmptyLabel": "Pusty Box Dachowy (kg)",
+      "roofBoxFittedLabel": "Box dachowy zamontowany",
+      "roofBoxFittedHelp": "Wyłącz, jeśli jedziesz bez boxa dachowego. Rzeczy już przypisane do dachu nadal liczą się do obciążenia auta.",
       "roofBoxSettingsHint": "Limit obciążenia dachu {limit} kg obejmuje belki i sam box."
     },
     "warsawHandover": {
@@ -1671,7 +1674,6 @@ export const translations = {
     },
     "transitExpense": {
       "cardTitle": "Dziennik Kosztów i Paliwa (Trasa A)",
-      "cardSubtitle": "Bieżąca ewidencja tankowań, opłat drogowych i zmian kierowców w budżecie €662,33.",
       "runwayTarget": "Budżet na Trasę",
       "actualSpent": "Wydano",
       "variance": "Różnica w Budżecie",

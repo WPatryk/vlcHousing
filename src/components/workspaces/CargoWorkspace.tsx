@@ -44,7 +44,7 @@ export function CargoWorkspace({
   const [editingBox, setEditingBox] = useState<CargoBox | null>(null);
   const [inspectingBox, setInspectingBox] = useState<CargoBox | null>(null);
   const [trunkCapacityKg, setTrunkCapacityKg] = useState<number>(
-    profile?.vehicleMaxPayloadKg ?? DEFAULT_TRUNK_CAPACITY_KG
+    profile?.trunkCapacityKg ?? DEFAULT_TRUNK_CAPACITY_KG
   );
 
   const filteredBoxes = cargoBoxes.filter((b) => {

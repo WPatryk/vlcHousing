@@ -248,6 +248,18 @@ describe("Cargo Weight Budgeting & Multi-Carrier Tracking Engine", () => {
       expect(result.roof.excessKg).toBe(3);
     });
 
+    it("shows a full red bar when capacity is zero and the roof has contents", () => {
+      const result = calculateTrunkPayload([box("roof_box", 3)], { roofBox: { ...FITTED, loadLimitKg: 18 } });
+      expect(result.roof.utilizationPercent).toBe(100);
+      expect(result.roof.warningLevel).toBe("danger");
+    });
+
+    it("shows an empty bar when capacity is zero and the roof is empty", () => {
+      const result = calculateTrunkPayload([], { roofBox: { ...FITTED, loadLimitKg: 18 } });
+      expect(result.roof.utilizationPercent).toBe(0);
+      expect(result.roof.warningLevel).toBe("safe");
+    });
+
     it("warns when roof contents exceed capacity", () => {
       const result = calculateTrunkPayload([box("roof_box", 30, "Skis"), box("roof_box", 30, "Bags")], { roofBox: FITTED });
       expect(result.roof.excessKg).toBe(5);
