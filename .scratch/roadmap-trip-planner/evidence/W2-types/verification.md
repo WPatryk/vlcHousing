@@ -6,11 +6,11 @@ Branch `feat/41-planner-types`, parent `1050dec`. One new production file: `src/
 The file exports interfaces and type aliases only; nothing executes, so there is no app behaviour, route, schema or UI to run. A runtime test would only assert constants the test sets itself. No database bootstrap, seed, server or `.env` file was used or read.
 
 ## Commands (corepack pnpm 9.15.5, remote DB/auth variables blanked, `E2E_DATABASE_PATH` local)
-- `pnpm install --frozen-lockfile`: lockfile satisfied; the optional `better-sqlite3` native build failed (node-gyp) on this machine. Tests and build do not need it; this is an environment limit, not caused by the change.
+- `corepack pnpm@9.15.5 install --frozen-lockfile`: **exit 0** (fix round 2; output [install-frozen.txt](install-frozen.txt)). "Lockfile is up to date", reused 127 packages, no lifecycle/node-gyp diagnostic in this run. The earlier claim of a failed optional `better-sqlite3` native build is **withdrawn**: it has no committed proof and was not reproduced. Observation only: `node_modules/better-sqlite3/build/Release/*.node` is absent here (not built); nothing in lint, test or build needs it, and it is not attributed to the base or to this change.
 - `tsc --noEmit -p .`: pass.
 - Temporary uncommitted consumer (deleted, not committed): built a `PlanTripInput` from `RouteDefinition` with arrival+days anchors, locked stay, daylight provider and equipment; assigned a `TripPlan`, `PlannedDay` and `PlanWarning[]`. `tsc --noEmit` passed.
 - `next lint --file src/lib/calculators/trip_planner_types.ts`: no warnings or errors.
-- `pnpm verify` equivalent: `pnpm verify` itself cannot run here because its nested `pnpm` resolves to a global v11 that refuses the pinned 9.15.5, so its three stages ran separately via corepack: `lint` pass, `test` 60 files / 696 tests pass, `build` pass. Full output: `verify.log`.
+- **Actual `corepack pnpm@9.15.5 verify`: exit 0** ([verify-actual.txt](verify-actual.txt), ends `EXIT=0`). lint pass (the same 2 pre-existing warnings: `no-img-element`, `exhaustive-deps`), test 60 files / 696 tests passed, build compiled successfully. The global pnpm (newer major) shadows nested `pnpm` calls, so a temporary uncommitted PATH shim routing to `corepack pnpm@9.15.5` was used, as in W1 (`.scratch/deps-audit-2026-10/real-run.md`); nested resolution proof in [pnpm-resolution.txt](pnpm-resolution.txt) (`pnpm -v` = 9.15.5 under the shim). `packageManager`, lockfile and globals untouched. The earlier separate-stage run (`verify.log`, git-ignored, local only) gave the same results and is superseded.
 
 ## Contract notes (signature compatibility with ticket #41.2)
 - `route: ComposedRoute` in the ticket is `RouteDefinition` from `../routes/route_types`; no duplicate route model was added.
@@ -22,4 +22,4 @@ The file exports interfaces and type aliases only; nothing executes, so there is
 - No planner function exported; #41.2 is not delivered by this change.
 
 ## Limitations
-Independent review and CI are coordinator-owned. The type-only change cannot prove engine behaviour.
+Independent review and CI are coordinator-owned. Env during all commands: `E2E_DATABASE_PATH` local, `TURSO_*`/OIDC variables blank; no env files read. The type-only change cannot prove engine behaviour.
