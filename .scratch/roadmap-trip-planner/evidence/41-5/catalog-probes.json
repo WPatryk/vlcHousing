@@ -1,0 +1,37 @@
+[
+  {
+    "place": "Görlitz A4",
+    "kmFromStart": 547.4,
+    "offRouteKm": 0,
+    "nearestNodeId": "pl-de-zgorzelec-gorlitz",
+    "status": "on_route"
+  },
+  {
+    "place": "Dresden A4",
+    "kmFromStart": 647.1999999999999,
+    "offRouteKm": 0,
+    "nearestNodeId": "de-dresden",
+    "status": "on_route"
+  },
+  {
+    "place": "Paris centre",
+    "kmFromStart": 1587.5994690240013,
+    "offRouteKm": 300.96895307750464,
+    "nearestNodeId": "fr-besancon",
+    "status": "off_route"
+  },
+  {
+    "place": "Mulhouse",
+    "kmFromStart": 1409.1,
+    "offRouteKm": 0,
+    "nearestNodeId": "fr-mulhouse",
+    "status": "on_route"
+  },
+  {
+    "place": "Valencia",
+    "kmFromStart": 2766.7999999999997,
+    "offRouteKm": 0,
+    "nearestNodeId": "es-valencia",
+    "status": "on_route"
+  }
+]

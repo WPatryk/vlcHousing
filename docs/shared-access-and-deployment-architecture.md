@@ -9,7 +9,7 @@ Lean deployment blueprint for exposing the **Warsaw ➔ Valencia Relocation & Ho
 - **Database: Turso (LibSQL)** — Free tier cloud SQLite. Zero code change for query layer (`@libsql/client` is already installed). Instant synchronization between devices.
 - **Hosting: Vercel** — Free Hobby tier with native Next.js 15 App Router & Server Actions support.
 - **Auth: PIN Cookie** — Signed 90-day HTTP-only session cookie via standard Web Crypto HMAC (`crypto.subtle`). No external OAuth providers or complex identity brokers.
-- **Mobile: Standalone PWA** — `manifest.json` + iOS web app meta tags. No service worker needed (always-online shared data).
+- **Mobile: Standalone PWA** — `manifest.json`, iOS web app meta tags and the existing service worker cache the shell, dossiers and tiles. #41.5 provides a localStorage check-in outbox and an unmounted `WhereAreWeCard`, to be integrated in #41.6. Check-ins replay through authenticated server actions on reconnect or manual sync while the card is mounted; there is no background tracking or service-worker POST caching. Pending check-ins stay on the device that recorded them until acknowledged by the server.
 - **Calendar Feed: Dual-Auth Webcal** — Live dynamic `.ics` subscription authenticated via `?token=` parameter for calendar clients and session cookie for in-app downloads.
 
 ---
