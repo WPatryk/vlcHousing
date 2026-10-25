@@ -28,6 +28,8 @@ Adjusted by this change:
 src/lib/calculators/relocation_profile.ts normalizeRelocationProfile | 82 | 82 | worker's first pass raised it to 89; new fields extracted into normalizeTripAnchors/normalizeRoofBoxEquipment -> back to base
 src/components/wizard/SettingsModal.tsx handleSave (anonymous arrow) | <=10 | <=10 | first pass 13; failure/message formatting extracted to module helpers (moveDateFailure, saveErrorMessage, savedSuccessMessage); SettingsModal itself 83 -> 85 -> 83 (base)
 src/components/layout/HeaderHUD.tsx HeaderHUD | 28 | 26 | decreased
-src/db/index.ts initializeDatabase | 2 | 3 | still <=10
+src/db/index.ts initializeDatabase | 2 | 3 | round 3: loop + destructive gate, still <=10
+src/db/index.ts isRemoteDatabase / shouldRunDestructiveMigrations | - | 1 / 1 | new, round 3
+src/db/trip_persistence.ts bootstrapTripPersistence | 2 | 3 | round 3: syncMoveDate option, still <=10
 Unchanged anonymous arrows: CommandCenterApp:139 (21 -> 21), MasterDossierModal:181 (11 -> 11), TransitExpenseLogCard (20 -> 20), calculateStintTelemetry (12 -> 12), dossier_deadlines/pet_transit_compliance (12/11 unchanged).
 Pre-existing >10 functions were not refactored (large legacy components/validators), per instruction.

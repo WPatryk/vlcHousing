@@ -174,17 +174,18 @@ pnpm dev
 
 ---
 
-## 🧭 Trip Plan Persistence Migration (#41.3) — DOCUMENTED ONLY, NOT YET RUN
+## 🧭 Trip Plan Persistence Migration (#41.3) — additive part automatic, destructive part manual
 
-> **Status (2026-10-25): nothing below has been executed against Turso.** Ticket #41.3 was implemented and verified against local SQLite only. Do **not** run any step until the user explicitly approves it after Tier 1. Until then the application code must not be deployed against the production database: when `TURSO_DATABASE_URL` is set, `initializeDatabase()` deliberately returns early (no remote DDL, no remote data purge) and `/` throws `Household trip plan has not been initialized` because `trip_plan` does not exist.
+> **Status (2026-10-25): nothing below has been executed against Turso.** Ticket #41.3 was verified against local SQLite and a local simulation of remote mode only.
+>
+> **Deploy behaviour.** On every start (`initializeDatabase()`, all environments including Turso) the app runs only idempotent, **additive** steps: `CREATE TABLE IF NOT EXISTS` for the three trip tables, `ALTER TABLE … ADD COLUMN` for missing columns, and `INSERT … ON CONFLICT DO NOTHING` of the default `trip_plan` row (only if none exists). Existing rows are never updated. When `TURSO_DATABASE_URL` is set (`isRemoteDatabase()` in `src/db/index.ts`) the **destructive / data-rewriting** steps are skipped (`shouldRunDestructiveMigrations()` is false): the fake-fixture purge, the sample-milestone replacement and the `relocation_profile.move_date` mirror rewrite. Local SQLite runs everything. Merging therefore does **not** 500 production, but production keeps its old fake receipts/stints, sample "Route A Leg" milestones and old `move_date` until the manual steps below are approved and run. Take the backup (step 1) **before the first deploy** anyway, because the deploy itself adds tables, columns and one row.
 
 ### What changes
-- New tables `trip_plan` (single row, `id = 1`), `trip_overnight_stays`, `trip_checkins` (DDL in `createAllTables()` in `src/db/index.ts`).
-- `relocation_profile` gains `roof_box_fitted` (default 1), `vehicle_height_with_box_m`, `roof_load_limit_kg` (75), `roof_box_speed_cap_kmh` (130), `loaded_consumption_l_per_100_km` (8.5). `move_date` is now a deprecated mirror of the **arrival** date.
-- The default plan row is arrival `2026-11-06T15:00:00+01:00`, 4 days, pinned `arrival,days`; engine-derived departure `2026-11-03T07:00:00+01:00`, scheduled arrival `2026-11-06T14:22:00+01:00`, slack 38 min.
-- Exact historical sample receipts/stints (Nov 15–18 `ORL-WAW-01`, `ARAL-SCW-02`, `TOT-BES-03`, `REP-JON-04`, `AW-A2-TOLL-01`, `APRR-A36-02`, `VINCI-A9-03`, `DGT-AP7-FREE` and the two sample stints) are removed by matching **all** columns listed in `src/db/trip_migration.ts`; the four sample "Route A Leg" milestones are replaced by one `Trip day N: <town>` milestone per planned day. Real household rows are never matched.
+- Automatic on deploy (additive): tables `trip_plan` (single row, `id = 1`), `trip_overnight_stays`, `trip_checkins`; `relocation_profile` columns `roof_box_fitted` (default 1), `vehicle_height_with_box_m`, `roof_load_limit_kg` (75), `roof_box_speed_cap_kmh` (130), `loaded_consumption_l_per_100_km` (8.5); the default plan row arrival `2026-11-06T15:00:00+01:00`, 4 days, pinned `arrival,days` (derived departure `2026-11-03T07:00:00+01:00`, scheduled arrival `2026-11-06T14:22:00+01:00`, slack 38 min).
+- Manual, user-approved (destructive): removal of the exact historical sample receipts/stints (Nov 15–18 `ORL-WAW-01`, `ARAL-SCW-02`, `TOT-BES-03`, `REP-JON-04`, `AW-A2-TOLL-01`, `APRR-A36-02`, `VINCI-A9-03`, `DGT-AP7-FREE` and the two sample stints), matched on **all** columns in `src/db/trip_migration.ts`; replacement of the four sample "Route A Leg" milestones by one `Trip day N: <town>` milestone per planned day; optional `move_date` mirror re-sync. Real household rows are never matched.
+- Until the manual steps run, consumers read the anchors from `trip_plan`; `relocation_profile.move_date` is a deprecated mirror that re-syncs on the next user save (profile, setup or trip settings).
 
-### 1. Backup (read-only, before anything else)
+### 1. Backup (read-only, before the first deploy of this change)
 ```bash
 turso db shell vlc-housing-db .dump > backups/vlc-housing-pre-41-3-$(date +%F).sql
 turso db create vlc-housing-db-pre-41-3 --from-db vlc-housing-db   # point-in-time copy; keep it until verification passes
@@ -195,11 +196,10 @@ Record row counts of `relocation_profile`, `transit_receipts`, `transit_logs`, `
 ### 2. Dry run (SELECT only)
 Run the `SELECT` form of each purge `DELETE` from `src/db/trip_migration.ts` and confirm it matches only the sample rows (expected: 8 receipts and 2 stints at most; zero if the household already removed them).
 
-### 3. Migrate (in this order, in one `turso db shell` session)
-1. Create the three tables with the DDL from `createAllTables()` (`CREATE TABLE IF NOT EXISTS`).
-2. `ALTER TABLE relocation_profile ADD COLUMN …` for the five vehicle columns with the defaults above (skip a column if `PRAGMA table_info(relocation_profile)` already lists it).
-3. `INSERT OR IGNORE INTO trip_plan …` with the default values above and the default limits (`DEFAULT_DRIVING_LIMITS` in `src/lib/calculators/trip_settings.ts`). Only if the row was inserted, `UPDATE relocation_profile SET move_date = '2026-11-06'` — if the household already chose another arrival date, insert that date as the pinned arrival instead and re-derive the other fields through the app, never by hand.
-4. Run the purge `DELETE`s from step 2 (receipts, stints) and replace the four sample milestones (`track = 'road_trip'`, `status = 'pending'`, exact titles in `migrateTripMilestonesIfNeeded`).
+### 3. Destructive migration (manual, only after explicit approval; the additive schema and default plan row already exist after deploy)
+1. Run the purge `DELETE`s from step 2 (receipts, stints) in one `turso db shell` session.
+2. Replace the four sample milestones (`track = 'road_trip'`, `status = 'pending'`, exact titles in `migrateTripMilestonesIfNeeded`) with one `Trip day N: <town>` milestone per planned day from the saved plan.
+3. Optional: re-sync the mirror with `UPDATE relocation_profile SET move_date = substr((SELECT arrival_at FROM trip_plan WHERE id = 1), 1, 10)`; skipping it is safe because the next user save re-syncs it.
 
 ### 4. Verify
 ```sql
@@ -209,7 +209,7 @@ SELECT count(*) FROM trip_overnight_stays;                        -- 0 (no inven
 SELECT count(*) FROM transit_receipts WHERE receipt_ref IN ('ORL-WAW-01','ARAL-SCW-02','TOT-BES-03','REP-JON-04','AW-A2-TOLL-01','APRR-A36-02','VINCI-A9-03','DGT-AP7-FREE'); -- 0 unless a real row re-used a ref
 SELECT pets_count, pet_names FROM relocation_profile;             -- unchanged
 ```
-Then deploy the application and check `/api/diagnostics/health`, sign in as both partners, change a limit as one and confirm the other sees it, and confirm the header counts down to the departure instant.
+Check `/api/diagnostics/health`, sign in as both partners, change a limit as one and confirm the other sees it, and confirm the header counts down to the departure instant.
 
 ### 5. Rollback
 - Before the deploy: restore from the point-in-time copy (`vlc-housing-db-pre-41-3`) or replay the `.dump` into a fresh database and re-point `TURSO_DATABASE_URL`.

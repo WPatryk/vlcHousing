@@ -16,12 +16,12 @@ export async function getSavedTrip() {
   return plan;
 }
 
-/** Inserts defaults once; repeat startup never resets the household's choices. */
-export async function bootstrapTripPersistence() {
+/** Inserts defaults once; repeat startup never resets the household's choices. `syncMoveDate: false` keeps it purely additive (remote DBs). */
+export async function bootstrapTripPersistence({ syncMoveDate = true } = {}) {
   const plan = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
   await db.transaction(async tx => {
     const inserted = await tx.insert(tripPlan).values({ ...plan, id: 1, pinnedAnchors: plan.pinnedAnchors.join(","), updatedAt: new Date().toISOString() }).onConflictDoNothing().returning();
-    if (inserted.length) await tx.update(relocationProfile).set({ moveDate: plan.arrivalAt.slice(0, 10) });
+    if (inserted.length && syncMoveDate) await tx.update(relocationProfile).set({ moveDate: plan.arrivalAt.slice(0, 10) });
   });
 }
 

@@ -126,19 +126,32 @@ async function addMissingLocalColumns(table: string, columns: readonly { name: s
 }
 
 /**
- * Ensures required tables and indices are created in the SQLite/LibSQL database.
- * Runs idempotently on local SQLite. Remote migration requires a separately approved deployment.
+ * True when the app points at a remote (Turso) database. Read at call time so tests can simulate it.
+ * Remote databases only receive additive startup migrations; see shouldRunDestructiveMigrations.
+ */
+export function isRemoteDatabase() {
+  return Boolean(process.env.TURSO_DATABASE_URL);
+}
+
+/** Data-rewriting steps (fixture purge, sample-milestone replacement, mirror updates) run on local SQLite only until a runbook step is approved. */
+export function shouldRunDestructiveMigrations() {
+  return !isRemoteDatabase();
+}
+
+/**
+ * Applies idempotent, additive schema steps on every environment: CREATE TABLE IF NOT EXISTS,
+ * missing columns and the default trip_plan row. Destructive steps run on local SQLite only.
  */
 export async function initializeDatabase() {
-  if (process.env.TURSO_DATABASE_URL) return;
-  // Idempotent CREATE TABLE IF NOT EXISTS across all environments (Cloud & Local)
   await createAllTables(client);
 
   for (const [table, columns] of localSchemaAdditions) {
     await addMissingLocalColumns(table, columns);
   }
+  const destructive = shouldRunDestructiveMigrations();
   const { bootstrapTripPersistence, migrateTripMilestonesIfNeeded } = await import("./trip_persistence");
-  await bootstrapTripPersistence();
+  await bootstrapTripPersistence({ syncMoveDate: destructive });
+  if (!destructive) return;
   await purgeLegacyTransitFixtures(client);
   await migrateTripMilestonesIfNeeded();
 }
@@ -426,6 +439,11 @@ export async function createAllTables(c = client) {
       pets_type TEXT NOT NULL DEFAULT 'cats',
       pet_names TEXT DEFAULT 'Mimi & Gucio',
       vehicle_model TEXT DEFAULT 'Skoda Octavia Combi',
+      roof_box_fitted INTEGER NOT NULL DEFAULT 1,
+      vehicle_height_with_box_m REAL,
+      roof_load_limit_kg REAL NOT NULL DEFAULT 75,
+      roof_box_speed_cap_kmh REAL NOT NULL DEFAULT 130,
+      loaded_consumption_l_per_100_km REAL NOT NULL DEFAULT 8.5,
       vehicle_max_payload_kg REAL DEFAULT 450.0,
       trunk_capacity_kg REAL DEFAULT 180.0,
       passenger_weight_kg REAL DEFAULT 160.0,
