@@ -8,7 +8,7 @@ Get up and running with the **Warsaw ➔ Valencia Relocation & Housing Command C
 
 ### Prerequisites
 - **Node.js**: v20+ / v22+ / v24+
-- **pnpm**: `corepack enable && corepack prepare pnpm@latest --activate`
+- **pnpm**: `corepack enable && corepack prepare pnpm@9.15.5 --activate` (pnpm 11+ ignores `package.json` `pnpm.overrides`, which carry security fixes — do not use it for this repo)
 
 ```bash
 # Clone and install dependencies
