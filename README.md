@@ -131,7 +131,7 @@ A comprehensive, private digital command center for managing the end-to-end relo
 
 ### 1. Prerequisites
 - Node.js 20+ / 22+ / 24+
-- `pnpm` (v9+ / v10+ / v11+)
+- `pnpm` 9.15.5 (pinned via `packageManager`; enable with `corepack enable`). pnpm 11+ ignores `package.json` `pnpm.overrides`, which carry security fixes — do not use it for this repo.
 
 ### 2. Run the Next.js TypeScript Command Center
 ```bash
