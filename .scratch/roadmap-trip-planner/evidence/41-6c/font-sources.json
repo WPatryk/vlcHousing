@@ -1,0 +1,53 @@
+{
+  "url": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300..800&family=JetBrains+Mono:wght@400..700&family=Newsreader:ital,wght@0,400..700;1,400..700&display=swap",
+  "records": [
+    {
+      "file": "JetBrainsMono-normal-latin-ext.woff2",
+      "source": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPx7cwgknk-6nFg.woff2",
+      "subset": "latin-ext",
+      "style": "normal"
+    },
+    {
+      "file": "JetBrainsMono-normal-latin.woff2",
+      "source": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2",
+      "subset": "latin",
+      "style": "normal"
+    },
+    {
+      "file": "Newsreader-italic-latin-ext.woff2",
+      "source": "https://fonts.gstatic.com/s/newsreader/v26/cY9XfjOCX1hbuyalUrK439vogqC9yFZCYg7oRZaLFYgzbARA_n8IsQ.woff2",
+      "subset": "latin-ext",
+      "style": "italic"
+    },
+    {
+      "file": "Newsreader-italic-latin.woff2",
+      "source": "https://fonts.gstatic.com/s/newsreader/v26/cY9XfjOCX1hbuyalUrK439vogqC9yFZCYg7oRZaLFYYzbARA_n8.woff2",
+      "subset": "latin",
+      "style": "italic"
+    },
+    {
+      "file": "Newsreader-normal-latin-ext.woff2",
+      "source": "https://fonts.gstatic.com/s/newsreader/v26/cY9VfjOCX1hbuyalUrK49dLac06G1ZGsZBtoBAbDJYQ5ayZCzn4.woff2",
+      "subset": "latin-ext",
+      "style": "normal"
+    },
+    {
+      "file": "Newsreader-normal-latin.woff2",
+      "source": "https://fonts.gstatic.com/s/newsreader/v26/cY9VfjOCX1hbuyalUrK49dLac06G1ZGsZBtoBAbNJYQ5ayZC.woff2",
+      "subset": "latin",
+      "style": "normal"
+    },
+    {
+      "file": "PlusJakartaSans-normal-latin-ext.woff2",
+      "source": "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko40yygg_vbd-E.woff2",
+      "subset": "latin-ext",
+      "style": "normal"
+    },
+    {
+      "file": "PlusJakartaSans-normal-latin.woff2",
+      "source": "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yygg_vb.woff2",
+      "subset": "latin",
+      "style": "normal"
+    }
+  ]
+}

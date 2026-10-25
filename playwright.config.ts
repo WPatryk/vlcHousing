@@ -14,7 +14,7 @@ export default defineConfig({
   workers: 1,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: `http://localhost:${process.env.E2E_PORT ?? 3000}`,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     video: "on-first-retry",

@@ -14,6 +14,14 @@ Step-by-step checklist to deploy the **Valencia MoveOS Relocation Command Center
 
 ---
 
+## Self-hosted fonts (#41.6c, 2026-10-25)
+
+The app bundles Plus Jakarta Sans (300–800), Newsreader (400–700, normal and italic), and JetBrains Mono (400–700) through `next/font/local`. Latin and Latin Extended WOFF2 assets and their SIL Open Font Licences live in `src/app/fonts/`. Font builds do not require access to Google Fonts. Keep the three existing CSS variables when updating fonts. Source URLs and the blocked-host build proof are in [#41.6c evidence](../.scratch/roadmap-trip-planner/evidence/41-6c/real-run.md).
+
+Settings → vehicle now saves the roof-box fitted flag through the existing profile action. Turning it off preserves existing roof cargo and its weight; new roof placement is rejected. No schema migration is added. Trunk capacity starts from the saved trunk budget (180 kg by default); a fitted roof box with zero capacity and cargo shows a full red bar.
+
+For isolated parallel checks, `E2E_PORT` selects the browser and test-server port (default 3000). #41.6c uses 3003.
+
 ## 📋 Pre-Deployment Checklist
 
 - [ ] GitHub repository is up to date: `https://github.com/WPatryk/vlcHousing`

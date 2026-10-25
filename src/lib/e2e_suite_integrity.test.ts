@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import fs from "fs";
 import path from "path";
 import { generateSignedSessionCookie } from "../../e2e/helpers/auth";
@@ -13,9 +13,23 @@ describe("Playwright E2E Test Suite Integrity & Invariants", () => {
 
     const content = fs.readFileSync(configPath, "utf8");
     expect(content).toContain("testDir: \"./e2e\"");
-    expect(content).toContain("baseURL: \"http://localhost:3000\"");
     expect(content).toContain('globalSetup: "./e2e/server.ts"');
     expect(content).toContain("trace: \"on-first-retry\"");
+  });
+
+  it.each([
+    { port: undefined, expectedUrl: "http://localhost:3000" },
+    { port: "3003", expectedUrl: "http://localhost:3003" },
+  ])("connects the browser to the configured local port ($expectedUrl)", async ({ port, expectedUrl }) => {
+    vi.stubEnv("E2E_PORT", port);
+    vi.resetModules();
+    try {
+      const { default: config } = await import("../../playwright.config");
+      expect(config.use?.baseURL).toBe(expectedUrl);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 
   it("should verify package.json has test:e2e and test:e2e:ui scripts", () => {

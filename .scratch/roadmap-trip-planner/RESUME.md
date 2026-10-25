@@ -1,6 +1,6 @@
 # RESUME — taking over the Wave 8 coordinator (any model)
 
-Use this file when you wake up as the coordinator: after a scheduled watchdog tick, a context compaction, or a provider switch (Claude → Codex → Gemini). The full instructions are in `IMPLEMENTATION_PROMPT_W3.md`; this is the short checklist.
+Use this file when you wake up as the coordinator: after a scheduled watchdog tick, a context compaction, or a provider switch (Claude → Codex → Gemini). The full instructions are in the active wave prompt (`IMPLEMENTATION_PROMPT_W4.md` for W4; W3's prompt still defines the operating model); this is the short checklist.
 
 ## 1. Orient (read-only, ~2 minutes)
 1. Read `LEDGER.md` (the ticket table and the last ~20 transition-log lines) and the active `groups/GROUP-W<n>.md` (the first unchecked item is your next step).
@@ -33,3 +33,9 @@ Use this file when you wake up as the coordinator: after a scheduled watchdog ti
 - Global pnpm 11 shadows the repo's pnpm 9.15.5 for nested calls. Use corepack or a PATH shim (see `evidence/W2-types`, `evidence/41-2`). pnpm 11 ignores `pnpm.overrides`.
 - `pnpm dev -- -p 300X` fails; use `pnpm dev -p 300X`.
 - `master` auto-deploys to Vercel Production (Turso). Schema changes must be additive. Destructive migrations stay local-only.
+- Switching branches in the main checkout hides untracked coordinator files (W3 Step 0). Commit coordinator state from a separate worktree, or restore the files afterwards.
+- A delegated task's completion summary can be empty or uninformative. Read the child thread (`t3_thread_read`, `view:"messages"`) for the real verdict.
+- T3 worktree isolation may create local branch `t3/<id>`; workers then push `HEAD:<branch>`. Stray T3 worktree `C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-ffc8dd05` holds local `feat/41-10-roof-box-cargo` (merged, remote deleted).
+- Merge with `gh pr merge <n> --merge --match-head-commit <reviewed SHA>`.
+- CI build flake until W4 6c self-hosts fonts: `next/font` "Cannot read properties of null (reading '1')". If it is the only failure, re-run the failed job once.
+- `pnpm verify` doesn't type-check test files; workers must also run `tsc --noEmit`.
