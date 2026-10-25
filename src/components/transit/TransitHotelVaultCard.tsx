@@ -1,218 +1,136 @@
 "use client";
 
+import React, { useContext, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import React, { useState } from "react";
-import {
-  TransitHotel,
-  calculateHotelVaultBudget,
-  generateNavigationDeepLink,
-  updateHotelBookingRef,
-} from "@/lib/calculators/transit_hotels";
+import { TripCostContext } from "@/lib/TripCostContext";
+import { compareRoute } from "@/lib/calculators/route_comparison";
+import { tripSettingsSchema } from "@/lib/calculators/trip_settings";
+import { buildHotelVault, calculateHotelVaultBudget, checkGarageClearance, generateNavigationDeepLink, type TransitHotel } from "@/lib/calculators/transit_hotels";
+import { getTripStateAction, upsertOvernightStayAction, lockOvernightStayAction, cancelOvernightStayAction } from "@/app/actions";
 import { TransitHotelPassModal } from "./TransitHotelPassModal";
-import {
-  Building2,
-  Dog,
-  ShieldCheck,
-  MapPin,
-  Phone,
-  Navigation,
-  ExternalLink,
-  QrCode,
-  Edit2,
-  Check,
-  Calendar,
-  Sparkles,
-} from "lucide-react";
 
-interface TransitHotelVaultCardProps {
-  selectedPartner?: string;
-}
+const controlClass = "min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 py-2";
 
-export function TransitHotelVaultCard({ selectedPartner }: TransitHotelVaultCardProps) {
+export function TransitHotelVaultCard({ selectedPartner }: { selectedPartner?: string }) {
   const { t } = useLanguage();
+  const labels = t.transitHotels;
+  const { heightM } = useContext(TripCostContext);
+  const router = useRouter();
   const [hotels, setHotels] = useState<TransitHotel[]>([]);
   const [selectedPassHotel, setSelectedPassHotel] = useState<TransitHotel | null>(null);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editRefVal, setEditRefVal] = useState("");
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [revision, setRevision] = useState(0);
 
-  const summary = calculateHotelVaultBudget(hotels);
-
-  const handleStartEdit = (hotel: TransitHotel) => {
-    setEditingId(hotel.id);
-    setEditRefVal(hotel.bookingConfirmationRef);
-  };
-
-  const handleSaveEdit = (hotelId: string) => {
-    if (editRefVal.trim()) {
-      setHotels((prev) => updateHotelBookingRef(prev, hotelId, editRefVal.trim(), "confirmed"));
+  useEffect(() => {
+    let isActive = true;
+    async function load() {
+      try {
+        const result = await getTripStateAction();
+        if (!isActive) return;
+        if (!result.success) throw new Error(result.error);
+        const { plan: saved, stays } = result.data;
+        const fields = Object.fromEntries(Object.keys(tripSettingsSchema.shape).map(key => [key, saved[key as keyof typeof saved]]));
+        const settings = tripSettingsSchema.parse({ ...fields, pinnedAnchors: saved.pinnedAnchors.split(","), speedCapKmh: saved.speedCapKmh ?? undefined });
+        const comparison = compareRoute(settings, settings.activeRouteId, { consumptionLPer100Km: 8.5 }, stays.filter(stay => stay.status === "locked"), 4.3);
+        setHotels(buildHotelVault({ ...comparison, stays, hotelNightRateEur: settings.hotelNightRateEur }));
+        setError("");
+      } catch {
+        if (isActive) setError(labels.loadError);
+      } finally {
+        if (isActive) setIsLoading(false);
+      }
     }
-    setEditingId(null);
-  };
+    void load();
+    const reload = () => { void load(); };
+    window.addEventListener("focus", reload);
+    return () => { isActive = false; window.removeEventListener("focus", reload); };
+  }, [revision, selectedPartner, labels.loadError]);
 
-  return (
-    <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200/80 pb-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-800">
-              <Building2 className="w-4 h-4" />
-            </div>
-            <h3 className="text-base font-serif font-bold text-stone-900">
-              Overnight Pet-Friendly Transit Hotel Vault & Check-in Pass
-            </h3>
-          </div>
-          <p className="text-xs text-stone-600 mt-1">
-            {t.tripAnchors.noBookedStays}
-          </p>
-        </div>
+  function reload() {
+    setRevision(value => value + 1);
+    router.refresh();
+  }
 
-        {/* Budget Badge */}
-        <div className="bg-stone-50 border border-stone-200 rounded-2xl px-4 py-2 text-right shadow-2xs self-start sm:self-auto">
-          <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono">
-            {t.tripAnchors.savedStayBudget}
-          </div>
-          <div className="text-base font-serif font-bold text-amber-800 font-mono">
-            €{summary.grandTotalHotelCostEur.toFixed(2)}
-          </div>
-          <div className="text-[10px] text-stone-500">
-            Base €{summary.totalBaseCostEur} + Dog €{summary.totalPetFeesEur} + Parking €{summary.totalParkingFeesEur}
-          </div>
-        </div>
-      </div>
-
-      {hotels.length === 0 && <p className="text-sm text-stone-600">{t.tripAnchors.noBookedStays}</p>}
-      {/* Hotel Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {hotels.map((hotel) => (
-          <div
-            key={hotel.id}
-            className="flex flex-col justify-between bg-stone-50/70 border border-stone-200 rounded-2xl p-4 space-y-4 hover:shadow-xs transition-shadow"
-          >
-            {/* Top Night Pill & Name */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-full font-mono uppercase">
-                  Night {hotel.nightNumber} • {hotel.locationCity}
-                </span>
-                <span className="text-xs">{hotel.country === "DE" ? "🇩🇪" : hotel.country === "FR" ? "🇫🇷" : "🇪🇸"}</span>
-              </div>
-
-              <h4 className="text-sm font-serif font-bold text-stone-900 leading-tight">
-                {hotel.name}
-              </h4>
-
-              <p className="text-[11px] text-stone-500 flex items-start gap-1">
-                <MapPin className="w-3.5 h-3.5 text-stone-400 shrink-0 mt-0.5" />
-                <span>{hotel.address}</span>
-              </p>
-            </div>
-
-            {/* Middle Policy & Garage Details */}
-            <div className="space-y-2 text-xs border-t border-stone-200/80 pt-3">
-              {/* Pet Info */}
-              <div className="flex items-center justify-between text-[11px] bg-emerald-50/70 border border-emerald-200/70 rounded-xl p-2">
-                <span className="flex items-center gap-1 font-semibold text-emerald-900">
-                  <Dog className="w-3.5 h-3.5 text-emerald-700" /> Baron Allowed
-                </span>
-                <span className="font-mono font-bold text-emerald-900">
-                  +€{hotel.petPolicy.dogFeePerNightEur}/night
-                </span>
-              </div>
-
-              {/* Parking Info */}
-              <div className="flex items-center justify-between text-[11px] bg-stone-100 border border-stone-200 rounded-xl p-2">
-                <span className="flex items-center gap-1 font-semibold text-stone-800">
-                  <ShieldCheck className="w-3.5 h-3.5 text-stone-600" /> Monitored Parking
-                </span>
-                <span className="font-mono text-stone-700">
-                  {hotel.parkingSecurity.parkingFeeEur === 0 ? "Included" : `+€${hotel.parkingSecurity.parkingFeeEur}`}
-                </span>
-              </div>
-
-              {/* Booking Ref */}
-              <div className="flex items-center justify-between text-[11px] bg-white border border-stone-200 rounded-xl p-2">
-                <span className="text-stone-500 font-mono">Ref:</span>
-                {editingId === hotel.id ? (
-                  <div className="flex items-center gap-1">
-                    <input
-                      type="text"
-                      value={editRefVal}
-                      onChange={(e) => setEditRefVal(e.target.value)}
-                      className="w-28 text-[11px] px-1.5 py-0.5 border border-stone-300 rounded font-mono"
-                    />
-                    <button
-                      onClick={() => handleSaveEdit(hotel.id)}
-                      className="min-h-[32px] px-2 bg-emerald-700 text-white rounded text-[10px] font-bold"
-                    >
-                      <Check className="w-3 h-3" />
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-1.5 font-mono font-bold text-amber-900">
-                    <span>{hotel.bookingConfirmationRef}</span>
-                    <button
-                      onClick={() => handleStartEdit(hotel)}
-                      className="min-h-[32px] px-1 text-stone-400 hover:text-stone-700 cursor-pointer"
-                    >
-                      <Edit2 className="w-3 h-3" />
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Bottom Actions */}
-            <div className="space-y-2 border-t border-stone-200/80 pt-3">
-              {/* Check-in QR Pass Button */}
-              <button
-                onClick={() => setSelectedPassHotel(hotel)}
-                className="w-full min-h-[44px] bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
-              >
-                <QrCode className="w-3.5 h-3.5" /> Check-in QR Pass
-              </button>
-
-              {/* Navigation Deep Links */}
-              <div className="grid grid-cols-3 gap-1.5 text-[10px]">
-                <a
-                  href={generateNavigationDeepLink({ address: hotel.address, lat: hotel.coordinates.lat, lng: hotel.coordinates.lng, provider: "google" })}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[44px] flex flex-col items-center justify-center bg-white hover:bg-stone-100 border border-stone-200 rounded-xl font-medium text-stone-700 transition-colors"
-                >
-                  <Navigation className="w-3 h-3 text-amber-600 mb-0.5" />
-                  Google
-                </a>
-                <a
-                  href={generateNavigationDeepLink({ address: hotel.address, lat: hotel.coordinates.lat, lng: hotel.coordinates.lng, provider: "apple" })}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[44px] flex flex-col items-center justify-center bg-white hover:bg-stone-100 border border-stone-200 rounded-xl font-medium text-stone-700 transition-colors"
-                >
-                  <Navigation className="w-3 h-3 text-stone-700 mb-0.5" />
-                  Apple
-                </a>
-                <a
-                  href={generateNavigationDeepLink({ address: hotel.address, lat: hotel.coordinates.lat, lng: hotel.coordinates.lng, provider: "waze" })}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[44px] flex flex-col items-center justify-center bg-white hover:bg-stone-100 border border-stone-200 rounded-xl font-medium text-stone-700 transition-colors"
-                >
-                  <Navigation className="w-3 h-3 text-sky-600 mb-0.5" />
-                  Waze
-                </a>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Check-in Pass Modal */}
-      <TransitHotelPassModal
-        hotel={selectedPassHotel}
-        isOpen={!!selectedPassHotel}
-        onClose={() => setSelectedPassHotel(null)}
-      />
+  const summary = calculateHotelVaultBudget(hotels.filter(hotel => hotel.status === "locked"));
+  return <section aria-label={labels.vaultTitle} className="bg-white border border-stone-200 rounded-3xl p-5 sm:p-6 space-y-5">
+    <h3 className="text-base font-serif font-bold">{labels.vaultTitle}</h3>
+    <p className="text-sm text-stone-600">{labels.vaultSubtitle}</p>
+    <p>{labels.hotelBudget}: €{summary.grandTotalHotelCostEur.toFixed(2)}</p>
+    {isLoading && <p role="status">{labels.loading}</p>}
+    {error && <p role="alert">{error}</p>}
+    {!isLoading && hotels.length === 0 && <p>{labels.noNights}</p>}
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      {hotels.map(hotel => <OvernightStayCard key={JSON.stringify(hotel)} hotel={hotel} vehicleHeightWithBoxM={heightM} onSaved={reload} onPass={() => setSelectedPassHotel(hotel)} />)}
     </div>
-  );
+    <TransitHotelPassModal hotel={selectedPassHotel} isOpen={!!selectedPassHotel} onClose={() => setSelectedPassHotel(null)} />
+  </section>;
+}
+
+function OvernightStayCard({ hotel, vehicleHeightWithBoxM, onSaved, onPass }: {
+  hotel: TransitHotel; vehicleHeightWithBoxM: number | null; onSaved: () => void; onPass: () => void;
+}) {
+  const { t } = useLanguage();
+  const labels = t.transitHotels;
+  const [garageHeight, setGarageHeight] = useState(hotel.parkingSecurity.heightLimitMeters?.toString() ?? "");
+  const [isBusy, setIsBusy] = useState(false);
+  const [error, setError] = useState("");
+  const isLocked = hotel.status === "locked";
+  const clearance = checkGarageClearance({ garageHeightLimitM: garageHeight === "" ? null : Number(garageHeight), vehicleHeightWithBoxM });
+
+  async function save(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setIsBusy(true);
+    setError("");
+    const data = new FormData(event.currentTarget);
+    try {
+      const saved = await upsertOvernightStayAction({ nightIndex: hotel.nightIndex, nodeId: hotel.nodeId,
+        hotelName: String(data.get("hotelName")).trim(), address: String(data.get("address")).trim(),
+        bookingRef: String(data.get("bookingRef")).trim(), nightRateEur: Number(data.get("nightRateEur")),
+        parkingFeeEur: Number(data.get("parkingFeeEur")), garageHeightLimitM: garageHeight === "" ? null : Number(garageHeight),
+      });
+      if (!saved.success) throw new Error(saved.error);
+      const locked = await lockOvernightStayAction({ nightIndex: hotel.nightIndex });
+      if (!locked.success) throw new Error(locked.error);
+      onSaved();
+    } catch {
+      setError(labels.saveError);
+    } finally { setIsBusy(false); }
+  }
+
+  async function cancel() {
+    setIsBusy(true);
+    setError("");
+    try {
+      const result = await cancelOvernightStayAction({ nightIndex: hotel.nightIndex });
+      if (!result.success) throw new Error(result.error);
+      onSaved();
+    } catch { setError(labels.saveError); }
+    finally { setIsBusy(false); }
+  }
+
+  return <article data-testid={`overnight-${hotel.nightIndex}`} className="border border-stone-200 bg-stone-50 rounded-2xl p-4 space-y-3">
+    <h4 className="font-bold">{labels.night.replace("{number}", String(hotel.nightIndex))} · {hotel.locationCity}</h4>
+    <p role="status">{isLocked ? labels.locked : labels.suggested}</p>
+    <p className={clearance === "fits" ? "text-emerald-800" : "text-amber-900"}>{labels[clearance]}</p>
+    {error && <p role="alert">{error}</p>}
+    {isLocked ? <>
+      <p className="font-semibold">{hotel.name}</p><p>{hotel.address}</p><p>{labels.bookingRef}: {hotel.bookingConfirmationRef}</p>
+      <p>€{hotel.baseNightRateEur.toFixed(2)} + {labels.parkingFee}: €{hotel.parkingSecurity.parkingFeeEur.toFixed(2)}</p>
+      <button className={`${controlClass} bg-amber-800 text-white w-full`} onClick={onPass}>{labels.checkInPass}</button>
+      <div className="flex flex-wrap gap-2">{(["google", "apple", "waze"] as const).map(provider => <a key={provider} className={controlClass} href={generateNavigationDeepLink({ address: hotel.address, provider })} target="_blank" rel="noopener noreferrer">{provider}</a>)}</div>
+      <button className={controlClass} disabled={isBusy} onClick={cancel}>{labels.cancel}</button>
+    </> : <form onSubmit={save} className="space-y-3">
+      <fieldset disabled={isBusy} className="space-y-3">
+        <label className="block">{labels.hotelName}<input className={`${controlClass} w-full`} name="hotelName" required maxLength={300} defaultValue={hotel.name} /></label>
+        <label className="block">{labels.address}<input className={`${controlClass} w-full`} name="address" required maxLength={1000} defaultValue={hotel.address} /></label>
+        <label className="block">{labels.bookingRef}<input className={`${controlClass} w-full`} name="bookingRef" maxLength={300} defaultValue={hotel.bookingConfirmationRef} /></label>
+        <label className="block">{labels.nightRate}<input className={`${controlClass} w-full`} name="nightRateEur" type="number" min="0" step="0.01" required defaultValue={hotel.baseNightRateEur} /></label>
+        <label className="block">{labels.parkingFee}<input className={`${controlClass} w-full`} name="parkingFeeEur" type="number" min="0" step="0.01" required defaultValue={hotel.parkingSecurity.parkingFeeEur} /></label>
+        <label className="block">{labels.garageHeight}<input className={`${controlClass} w-full`} name="garageHeightLimitM" type="number" min="0.01" step="0.01" value={garageHeight} onChange={event => setGarageHeight(event.target.value)} /></label>
+        <button className={`${controlClass} bg-amber-800 text-white w-full`} disabled={clearance === "too_low"}>{labels.lock}</button>
+      </fieldset>
+    </form>}
+  </article>;
 }

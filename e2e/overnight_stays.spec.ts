@@ -1,0 +1,60 @@
+import { test, expect } from "@playwright/test";
+import { createClient } from "@libsql/client";
+import path from "node:path";
+import { loginViaKeypad } from "./helpers/auth";
+
+const database = createClient({ url: `file:${path.join(process.cwd(), ".e2e/properties.db")}` });
+test.beforeAll(async () => {
+  await database.execute("UPDATE relocation_profile SET vehicle_height_with_box_m = 2");
+});
+test.afterAll(async () => {
+  await database.execute("UPDATE relocation_profile SET vehicle_height_with_box_m = NULL");
+  database.close();
+});
+
+test("warns about a low garage, persists a locked night for both partners, and cancels it", async ({ page, browser }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+  await loginViaKeypad(page, "Patryk");
+  await page.goto("/?tab=road-trip");
+  const night = page.getByTestId("overnight-1");
+  await expect(night.getByText(/Suggested · not booked/)).toBeVisible();
+  await expect(night.getByLabel("Night rate (€)")).toHaveValue("100");
+  await night.getByLabel("Hotel name").fill("Journey hotel");
+  await night.getByLabel("Address", { exact: true }).fill("1 Journey Street");
+  await night.getByLabel("Booking reference").fill("STAY-416D");
+  await night.getByLabel("Parking fee (€)").fill("12");
+  await night.getByLabel("Garage height limit (m)").fill("2.04");
+  await expect(night.getByText(/Garage is too low/)).toBeVisible();
+  await expect(night.getByRole("button", { name: "Lock stay", exact: true })).toBeDisabled();
+  await night.getByLabel("Garage height limit (m)").fill("2.05");
+  await expect(night.getByText(/passes the 5 cm margin/)).toBeVisible();
+  await night.getByRole("button", { name: "Lock stay", exact: true }).click();
+  await expect(night.getByText("Locked", { exact: true })).toBeVisible();
+  await page.reload();
+  await page.goto("/?tab=road-trip");
+  await expect(night.getByText("Journey hotel", { exact: true })).toBeVisible();
+  await night.getByRole("button", { name: "Check-in QR Pass" }).click();
+  const dialog = page.getByRole("dialog", { name: "Overnight hotel check-in pass" });
+  await expect(dialog.getByText("STAY-416D", { exact: true })).toBeVisible();
+  await expect(dialog.locator("svg path").last()).toHaveAttribute("d", /M/);
+  await expect(dialog).not.toContainText(/Dog|Pet|Baron/);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(night.getByRole("link", { name: "google", exact: true })).toHaveAttribute("href", "https://www.google.com/maps/search/?api=1&query=1%20Journey%20Street");
+  const partnerContext = await browser.newContext();
+  const partner = await partnerContext.newPage();
+  await partner.goto(page.url());
+  await loginViaKeypad(partner, "Marlena");
+  await partner.goto("/?tab=road-trip");
+  await expect(partner.getByTestId("overnight-1").getByText("Journey hotel", { exact: true })).toBeVisible();
+  await partnerContext.close();
+  await night.getByRole("button", { name: "Cancel stay" }).click();
+  await expect(night.getByText(/Suggested · not booked/)).toBeVisible();
+  await page.reload();
+  await page.goto("/?tab=road-trip");
+  await expect(night.getByText(/Suggested · not booked/)).toBeVisible();
+  await expect(night.getByRole("button", { name: "Check-in QR Pass" })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

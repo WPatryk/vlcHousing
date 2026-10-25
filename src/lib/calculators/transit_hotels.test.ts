@@ -8,18 +8,16 @@ import {
   TransitHotel,
 } from "./transit_hotels";
 
-describe("Ticket #25.2: Overnight Pet-Friendly Transit Hotel Vault & Check-in Pass", () => {
+describe("Ticket #25.2: Overnight Transit Hotel Vault & Check-in Pass", () => {
   describe("calculateHotelVaultBudget", () => {
-    it("calculates total base cost, pet surcharges, and parking fees correctly", () => {
+    it("calculates base cost and parking fees correctly", () => {
       const hotels = getDefaultTransitHotels();
       const summary = calculateHotelVaultBudget(hotels);
 
       expect(summary.totalNights).toBe(3);
       expect(summary.totalBaseCostEur).toBe(330); // 105 + 115 + 110
-      expect(summary.totalPetFeesEur).toBe(42); // 15 + 15 + 12
       expect(summary.totalParkingFeesEur).toBe(25); // 0 + 10 + 15
-      expect(summary.grandTotalHotelCostEur).toBe(397);
-      expect(summary.allPetFriendlyVerified).toBe(true);
+      expect(summary.grandTotalHotelCostEur).toBe(355);
       expect(summary.allSecureParkingVerified).toBe(true);
     });
 
@@ -29,7 +27,6 @@ describe("Ticket #25.2: Overnight Pet-Friendly Transit Hotel Vault & Check-in Pa
       expect(summary.totalNights).toBe(0);
       expect(summary.confirmedNights).toBe(0);
       expect(summary.grandTotalHotelCostEur).toBe(0);
-      expect(summary.allPetFriendlyVerified).toBe(true);
       expect(summary.allSecureParkingVerified).toBe(true);
     });
   });
@@ -60,16 +57,15 @@ describe("Ticket #25.2: Overnight Pet-Friendly Transit Hotel Vault & Check-in Pa
       const pass = generateHotelCheckinPass({
         hotel: valenceHotel,
         guestNames: "Patryk & Marlena",
-        dogName: "Baron",
         vehiclePlate: "WI 9928X",
       });
 
       expect(pass.passId).toContain("PASS-NIGHT-2");
-      expect(pass.hotelName).toBe(valenceHotel.name);
+      expect(pass.hotelName).toBe("Novotel Valence Sud");
       expect(pass.guestNames).toBe("Patryk & Marlena");
-      expect(pass.dogName).toBe("Baron");
+      expect(JSON.parse(pass.qrPayload)).not.toHaveProperty("dog");
       expect(pass.vehiclePlate).toBe("WI 9928X");
-      expect(pass.qrPayload).toContain(valenceHotel.bookingConfirmationRef);
+      expect(pass.qrPayload).toContain("ACCOR-VAL-8831");
       expect(pass.qrPayload).toContain("WI 9928X");
     });
   });
@@ -77,10 +73,10 @@ describe("Ticket #25.2: Overnight Pet-Friendly Transit Hotel Vault & Check-in Pa
   describe("updateHotelBookingRef", () => {
     it("updates hotel booking confirmation reference and status", () => {
       const hotels = getDefaultTransitHotels();
-      const updated = updateHotelBookingRef(hotels, hotels[0].id, "CONF-NEW-9988", "confirmed");
+      const updated = updateHotelBookingRef(hotels, hotels[0].id, "CONF-NEW-9988", "locked");
 
       expect(updated[0].bookingConfirmationRef).toBe("CONF-NEW-9988");
-      expect(updated[0].status).toBe("confirmed");
+      expect(updated[0].status).toBe("locked");
       expect(updated[1].bookingConfirmationRef).toBe(hotels[1].bookingConfirmationRef);
     });
   });

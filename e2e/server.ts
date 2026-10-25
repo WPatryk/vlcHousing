@@ -1,7 +1,7 @@
 import { spawn } from "child_process";
 import path from "path";
 
-const SERVER_PORT = 3000;
+const SERVER_PORT = Number(process.env.E2E_PORT ?? 3000);
 const SERVER_URL = `http://localhost:${SERVER_PORT}`;
 const STARTUP_TIMEOUT_MS = 120_000;
 const POLL_INTERVAL_MS = 250;
@@ -20,7 +20,7 @@ async function waitForServer() {
 }
 
 export default async function startE2eServer() {
-  const server = spawn(process.execPath, [path.join(process.cwd(), "node_modules/next/dist/bin/next"), "dev"], {
+  const server = spawn(process.execPath, [path.join(process.cwd(), "node_modules/next/dist/bin/next"), "dev", "-p", String(SERVER_PORT)], {
     detached: process.platform !== "win32",
     env: {
       ...process.env,
