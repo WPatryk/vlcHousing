@@ -1,0 +1,622 @@
+{
+  "report": [
+    {
+      "width": 1440,
+      "lang": "en",
+      "result": "passed"
+    },
+    {
+      "width": 1440,
+      "lang": "pl",
+      "result": "passed"
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "result": "passed"
+    },
+    {
+      "width": 390,
+      "lang": "pl",
+      "result": "passed"
+    }
+  ],
+  "errors": [],
+  "touches": [
+    {
+      "text": "0",
+      "x": 590,
+      "y": 568,
+      "width": 100,
+      "height": 48
+    },
+    {
+      "text": "0",
+      "x": 590,
+      "y": 568,
+      "width": 100,
+      "height": 48
+    },
+    {
+      "text": "7",
+      "x": 480,
+      "y": 510,
+      "width": 100,
+      "height": 48
+    },
+    {
+      "text": "0",
+      "x": 590,
+      "y": 568,
+      "width": 100,
+      "height": 48
+    },
+    {
+      "text": "Unlock Relocation Hub",
+      "x": 449,
+      "y": 640,
+      "width": 382,
+      "height": 50
+    },
+    {
+      "text": "Add Cargo Box",
+      "x": 1242.140625,
+      "y": 394,
+      "width": 140.859375,
+      "height": 44
+    },
+    {
+      "text": "Save Changes",
+      "x": 832.90625,
+      "y": 783,
+      "width": 114.09375,
+      "height": 44
+    },
+    {
+      "text": "Relocation Profile Settings & Target Move Date\nEdit target m",
+      "x": 397,
+      "y": 247.5,
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "text": "Vehicle & Trunk",
+      "x": 640.765625,
+      "y": 304.5,
+      "width": 138.859375,
+      "height": 44
+    },
+    {
+      "text": "Save Changes",
+      "x": 934.90625,
+      "y": 714.25,
+      "width": 144.09375,
+      "height": 44
+    },
+    {
+      "text": "Relocation Profile Settings & Target Move Date\nEdit target m",
+      "x": 397,
+      "y": 247.5,
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "text": "Vehicle & Trunk",
+      "x": 640.765625,
+      "y": 304.5,
+      "width": 138.859375,
+      "height": 44
+    },
+    {
+      "text": "",
+      "x": 361,
+      "y": 443.75,
+      "width": 44,
+      "height": 44
+    },
+    {
+      "text": "Save Changes",
+      "x": 934.90625,
+      "y": 714.25,
+      "width": 144.09375,
+      "height": 44
+    },
+    {
+      "text": "Add Cargo Box",
+      "x": 1242.140625,
+      "y": 394,
+      "width": 140.859375,
+      "height": 44
+    },
+    {
+      "text": "Save Changes",
+      "x": 832.90625,
+      "y": 783,
+      "width": 114.09375,
+      "height": 44
+    },
+    {
+      "text": "Relocation Profile Settings & Target Move Date\nEdit target m",
+      "x": 397,
+      "y": 247.5,
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "text": "Vehicle & Trunk",
+      "x": 640.765625,
+      "y": 304.5,
+      "width": 138.859375,
+      "height": 44
+    },
+    {
+      "text": "",
+      "x": 361,
+      "y": 443.75,
+      "width": 44,
+      "height": 44
+    },
+    {
+      "text": "Save Changes",
+      "x": 934.90625,
+      "y": 714.25,
+      "width": 144.09375,
+      "height": 44
+    },
+    {
+      "text": "Relocation Profile Settings & Target Move Date\nEdit target m",
+      "x": 397,
+      "y": 247.5,
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "text": "Vehicle & Trunk",
+      "x": 640.765625,
+      "y": 304.5,
+      "width": 138.859375,
+      "height": 44
+    },
+    {
+      "text": "",
+      "x": 1035,
+      "y": 141.75,
+      "width": 44,
+      "height": 44
+    },
+    {
+      "text": "Relocation Profile Settings & Target Move Date\nEdit target m",
+      "x": 397,
+      "y": 247.5,
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "text": "Vehicle & Trunk",
+      "x": 640.765625,
+      "y": 214.75,
+      "width": 138.859375,
+      "height": 44
+    },
+    {
+      "text": "Dodaj Karton",
+      "x": 1253.3125,
+      "y": 394,
+      "width": 129.6875,
+      "height": 44
+    },
+    {
+      "text": "Zapisz Zmiany",
+      "x": 834.71875,
+      "y": 775,
+      "width": 112.28125,
+      "height": 44
+    },
+    {
+      "text": "Ustawienia Profilu Relokacji i Data Wyjazdu\nEdytuj datę prze",
+      "x": 397,
+      "y": 247.5,
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "text": "Samochód i Ładowność",
+      "x": 657.265625,
+      "y": 304.5,
+      "width": 191.328125,
+      "height": 44
+    },
+    {
+      "text": "Zapisz Zmiany",
+      "x": 936.71875,
+      "y": 722.25,
+      "width": 142.28125,
+      "height": 44
+    },
+    {
+      "text": "Ustawienia Profilu Relokacji i Data Wyjazdu\nEdytuj datę prze",
+      "x": 397,
+      "y": 247.5,
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "text": "Samochód i Ładowność",
+      "x": 657.265625,
+      "y": 304.5,
+      "width": 191.328125,
+      "height": 44
+    },
+    {
+      "text": "",
+      "x": 361,
+      "y": 451.75,
+      "width": 44,
+      "height": 44
+    },
+    {
+      "text": "Zapisz Zmiany",
+      "x": 936.71875,
+      "y": 722.25,
+      "width": 142.28125,
+      "height": 44
+    },
+    {
+      "text": "Dodaj Karton",
+      "x": 1253.3125,
+      "y": 394,
+      "width": 129.6875,
+      "height": 44
+    },
+    {
+      "text": "Zapisz Zmiany",
+      "x": 834.71875,
+      "y": 775,
+      "width": 112.28125,
+      "height": 44
+    },
+    {
+      "text": "Ustawienia Profilu Relokacji i Data Wyjazdu\nEdytuj datę prze",
+      "x": 397,
+      "y": 247.5,
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "text": "Samochód i Ładowność",
+      "x": 657.265625,
+      "y": 304.5,
+      "width": 191.328125,
+      "height": 44
+    },
+    {
+      "text": "",
+      "x": 361,
+      "y": 451.75,
+      "width": 44,
+      "height": 44
+    },
+    {
+      "text": "Zapisz Zmiany",
+      "x": 936.71875,
+      "y": 722.25,
+      "width": 142.28125,
+      "height": 44
+    },
+    {
+      "text": "Ustawienia Profilu Relokacji i Data Wyjazdu\nEdytuj datę prze",
+      "x": 397,
+      "y": 247.5,
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "text": "Samochód i Ładowność",
+      "x": 657.265625,
+      "y": 304.5,
+      "width": 191.328125,
+      "height": 44
+    },
+    {
+      "text": "",
+      "x": 1035,
+      "y": 133.75,
+      "width": 44,
+      "height": 44
+    },
+    {
+      "text": "Ustawienia Profilu Relokacji i Data Wyjazdu\nEdytuj datę prze",
+      "x": 397,
+      "y": 247.5,
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "text": "Samochód i Ładowność",
+      "x": 657.265625,
+      "y": 206.75,
+      "width": 191.328125,
+      "height": 44
+    },
+    {
+      "text": "Add Cargo Box",
+      "x": 33,
+      "y": 750.5,
+      "width": 140.859375,
+      "height": 44
+    },
+    {
+      "text": "Save Changes",
+      "x": 234.90625,
+      "y": 755,
+      "width": 114.09375,
+      "height": 44
+    },
+    {
+      "text": "Relocation Profile Settings & Target Move Date\nEdit target m",
+      "x": 21,
+      "y": 211.5,
+      "width": 348,
+      "height": 60.5
+    },
+    {
+      "text": "Vehicle & Trunk",
+      "x": 243.25,
+      "y": 195.5,
+      "width": 94.484375,
+      "height": 54
+    },
+    {
+      "text": "Save Changes",
+      "x": 239.3125,
+      "y": 741.234375,
+      "width": 113.6875,
+      "height": 52
+    },
+    {
+      "text": "Relocation Profile Settings & Target Move Date\nEdit target m",
+      "x": 21,
+      "y": 211.5,
+      "width": 348,
+      "height": 60.5
+    },
+    {
+      "text": "Vehicle & Trunk",
+      "x": 243.25,
+      "y": 195.5,
+      "width": 94.484375,
+      "height": 54
+    },
+    {
+      "text": "",
+      "x": 37,
+      "y": 554.765625,
+      "width": 44,
+      "height": 44
+    },
+    {
+      "text": "Save Changes",
+      "x": 239.3125,
+      "y": 741.234375,
+      "width": 113.6875,
+      "height": 52
+    },
+    {
+      "text": "Add Cargo Box",
+      "x": 33,
+      "y": 750.5,
+      "width": 140.859375,
+      "height": 44
+    },
+    {
+      "text": "Save Changes",
+      "x": 234.90625,
+      "y": 755,
+      "width": 114.09375,
+      "height": 44
+    },
+    {
+      "text": "Relocation Profile Settings & Target Move Date\nEdit target m",
+      "x": 21,
+      "y": 211.5,
+      "width": 348,
+      "height": 60.5
+    },
+    {
+      "text": "Vehicle & Trunk",
+      "x": 243.25,
+      "y": 195.5,
+      "width": 94.484375,
+      "height": 54
+    },
+    {
+      "text": "",
+      "x": 37,
+      "y": 554.765625,
+      "width": 44,
+      "height": 44
+    },
+    {
+      "text": "Save Changes",
+      "x": 239.3125,
+      "y": 741.234375,
+      "width": 113.6875,
+      "height": 52
+    },
+    {
+      "text": "Relocation Profile Settings & Target Move Date\nEdit target m",
+      "x": 21,
+      "y": 211.5,
+      "width": 348,
+      "height": 60.5
+    },
+    {
+      "text": "Vehicle & Trunk",
+      "x": 243.25,
+      "y": 195.5,
+      "width": 94.484375,
+      "height": 54
+    },
+    {
+      "text": "",
+      "x": 309,
+      "y": 66.765625,
+      "width": 44,
+      "height": 44
+    },
+    {
+      "text": "Relocation Profile Settings & Target Move Date\nEdit target m",
+      "x": 21,
+      "y": 211.5,
+      "width": 348,
+      "height": 60.5
+    },
+    {
+      "text": "Vehicle & Trunk",
+      "x": 243.25,
+      "y": 155.765625,
+      "width": 94.484375,
+      "height": 54
+    },
+    {
+      "text": "Dodaj Karton",
+      "x": 33,
+      "y": 750.5,
+      "width": 129.6875,
+      "height": 44
+    },
+    {
+      "text": "Zapisz Zmiany",
+      "x": 236.71875,
+      "y": 763,
+      "width": 112.28125,
+      "height": 44
+    },
+    {
+      "text": "Ustawienia Profilu Relokacji i Data Wyjazdu\nEdytuj datę prze",
+      "x": 21,
+      "y": 211.5,
+      "width": 348,
+      "height": 60.5
+    },
+    {
+      "text": "Samochód i Ładowność",
+      "x": 253.515625,
+      "y": 201.5,
+      "width": 120.5625,
+      "height": 54
+    },
+    {
+      "text": "Zapisz Zmiany",
+      "x": 249.453125,
+      "y": 741.234375,
+      "width": 103.546875,
+      "height": 52
+    },
+    {
+      "text": "Ustawienia Profilu Relokacji i Data Wyjazdu\nEdytuj datę prze",
+      "x": 21,
+      "y": 211.5,
+      "width": 348,
+      "height": 60.5
+    },
+    {
+      "text": "Samochód i Ładowność",
+      "x": 253.515625,
+      "y": 201.5,
+      "width": 120.5625,
+      "height": 54
+    },
+    {
+      "text": "",
+      "x": 37,
+      "y": 566.765625,
+      "width": 44,
+      "height": 44
+    },
+    {
+      "text": "Zapisz Zmiany",
+      "x": 249.453125,
+      "y": 741.234375,
+      "width": 103.546875,
+      "height": 52
+    },
+    {
+      "text": "Dodaj Karton",
+      "x": 33,
+      "y": 750.5,
+      "width": 129.6875,
+      "height": 44
+    },
+    {
+      "text": "Zapisz Zmiany",
+      "x": 236.71875,
+      "y": 763,
+      "width": 112.28125,
+      "height": 44
+    },
+    {
+      "text": "Ustawienia Profilu Relokacji i Data Wyjazdu\nEdytuj datę prze",
+      "x": 21,
+      "y": 211.5,
+      "width": 348,
+      "height": 60.5
+    },
+    {
+      "text": "Samochód i Ładowność",
+      "x": 253.515625,
+      "y": 201.5,
+      "width": 120.5625,
+      "height": 54
+    },
+    {
+      "text": "",
+      "x": 37,
+      "y": 566.765625,
+      "width": 44,
+      "height": 44
+    },
+    {
+      "text": "Zapisz Zmiany",
+      "x": 249.453125,
+      "y": 741.234375,
+      "width": 103.546875,
+      "height": 52
+    },
+    {
+      "text": "Ustawienia Profilu Relokacji i Data Wyjazdu\nEdytuj datę prze",
+      "x": 21,
+      "y": 211.5,
+      "width": 348,
+      "height": 60.5
+    },
+    {
+      "text": "Samochód i Ładowność",
+      "x": 253.515625,
+      "y": 201.5,
+      "width": 120.5625,
+      "height": 54
+    },
+    {
+      "text": "",
+      "x": 309,
+      "y": 72.765625,
+      "width": 44,
+      "height": 44
+    },
+    {
+      "text": "Ustawienia Profilu Relokacji i Data Wyjazdu\nEdytuj datę prze",
+      "x": 21,
+      "y": 211.5,
+      "width": 348,
+      "height": 60.5
+    },
+    {
+      "text": "Samochód i Ładowność",
+      "x": 253.515625,
+      "y": 167.765625,
+      "width": 120.5625,
+      "height": 54
+    }
+  ]
+}

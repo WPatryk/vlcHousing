@@ -2,6 +2,7 @@
  * Cargo Weight Budgeting & Multi-Carrier Tracking Dispatch Calculator
  * Pure domain calculations for vehicle trunk payload capacity, courier freight split,
  * multi-carrier tracking URL generation (InPost, DPD, DHL, GLS), and box dispatch readiness.
+ * A fitted roof box with no remaining capacity displays full utilization when cargo is present.
  */
 
 /** Default maximum car trunk cargo weight budget in kg (excluding passengers) */
@@ -305,7 +306,7 @@ function summarizeRoofBox(roofBoxes: CargoBoxInput[], options?: RoofBoxOptions):
   }
 
   const capacityKg = roofCapacityKg(options);
-  const ratio = capacityKg > 0 ? contentsWeightKg / capacityKg : contentsWeightKg > 0 ? 1 : 0;
+  const ratio = capacityKg > 0 ? contentsWeightKg / capacityKg : Math.sign(contentsWeightKg);
   const excessKg = roundTenth(Math.max(0, contentsWeightKg - capacityKg));
   return {
     ...base,
@@ -333,6 +334,7 @@ function buildPayloadWarnings(roof: RoofBoxSummary, isVehicleOverloaded: boolean
  * `roofLoadLimitKg - bars - empty box`, cabin cargo, and the overall vehicle payload, which
  * adds passengers, trunk, cabin and roof-box contents. Only "Car Trunk" channel boxes are
  * car-borne; their `placement` (default trunk) decides which bucket they count in.
+ * A zero-capacity fitted roof box reports 100% utilization with cargo, or 0% when empty.
  */
 export function calculateTrunkPayload(
   boxes: CargoBoxInput[],

@@ -1,0 +1,271 @@
+MMAND & OPERATIONS
+Mission Control
+[1]
+Timeline & Tasks
+11
+[2]
+Finances & Budget
+€7,338
+[3]
+RELOCATION EXECUTION CORRIDORS
+Housing Hunt
+3
+[4]
+Warsaw Handover
+18
+[5]
+Cargo Logistics
+6/8
+[6]
+Pet Transit
+LOT
+[7]
+Road Trip
+2,767 km
+[8]
+Valencia Landing
+Phase 4
+[9]
+Cargo Logistics, Trunk Payload & Courier Dispatch
+
+Total Inventory: 3.7 m³ • 159 kg • 8 Items/Boxes
+
+Add Cargo Box
+Vehicle Trunk Load Budget
+OPTIMAL
+
+Trunk payload optimal (147.5 kg headroom remaining).
+
+TRUNK LIMIT:
+150 kg
+180 kg
+220 kg
+Trunk Load: 32.5 kg / 180 kg (18.1%)
+147.5 kg Headroom Remaining
+🚗 Total Vehicle Weight: 195.5 kg (passengers + pet + trunk cargo)
+Max Payload Capacity: 450 kg (43.4% loaded)
+Roof Box Load Budget
+Roof Box Contents: 3 kg / 55 kg (5.5%)
+52 kg Headroom Remaining
+
+Capacity = roof limit 75 kg - bars 5 kg - empty box 15 kg
+
+Courier Freight Dispatch
+
+2 Parcels • 33.7 kg • 2 In Transit
+
+Winter Wardrobe & Outerwear
+DPD
+Box #04 (DPD)
+Weight:
+19.2 kg
+Master Bedroom
+0192837192
+DPD
+
+Heavy coats, boots, winter knitwear. Scheduled delivery in Valencia Nov 19.
+
+👩 Marlena
+Planning
+Packing
+Packed
+Dispatched / In Transit
+Delivered & Unpacked
+Listed
+Sold
+Kitchenware & Espresso Machine
+DPD
+Box #07 (DPD)
+Weight:
+14.5 kg
+Kitchen
+0192837195
+DPD
+
+Sage Barista Express espresso machine (double-bubble wrapped), favorite pans, Japanese chef knives.
+
+High Urgency
+👥 Joint (Both)
+Planning
+Packing
+Packed
+Dispatched / In Transit
+Delivered & Unpacked
+Listed
+Sold
+🚗 Car Trunk (Route A) (35.5 kg)
+4
+Work Mac, Monitors & Peripherals
+Box #01 (Trunk)
+Weight:
+18 kg
+Home Office
+
+MacBook Pro, 27-inch 4K monitor in original padded box, ergonomic keyboard.
+
+High Urgency
+👤 Patryk
+Planning
+Packing
+Packed
+Dispatched / In Transit
+Delivered & Unpacked
+Listed
+Sold
+Document Safe & NIE / Relocation Dossier
+Box #02 (Trunk)
+Weight:
+8.5 kg
+Living Room
+
+Original Passports, Polish IDs, Sworn translations of payslips, Pet Passports, Rental contracts.
+
+High Urgency
+👩 Marlena
+Planning
+Packing
+Packed
+Dispatched / In Transit
+Delivered & Unpacked
+Listed
+Sold
+Pet Road Essentials & Medical Kit
+Box #03 (Trunk)
+Weight:
+6 kg
+Living Room
+
+Pet travel carrier, portable water dispenser, calming treats, vet records, leash & harness.
+
+High Urgency
+👩 Marlena
+Planning
+Packing
+Packed
+Dispatched / In Transit
+Delivered & Unpacked
+Listed
+Sold
+Live roof 1440 en
+Live roof 1440 en
+Weight:
+3 kg
+Living Room
+👥 Joint (Both)
+Roof box
+Planning
+Packing
+Packed
+Dispatched / In Transit
+Delivered & Unpacked
+Listed
+Sold
+🚚 Courier Freight (33.7 kg)
+2
+Winter Wardrobe & Outerwear
+DPD
+Box #04 (DPD)
+Weight:
+19.2 kg
+Master Bedroom
+0192837192
+DPD
+
+Heavy coats, boots, winter knitwear. Scheduled delivery in Valencia Nov 19.
+
+👩 Marlena
+Planning
+Packing
+Packed
+Dispatched / In Transit
+Delivered & Unpacked
+Listed
+Sold
+Kitchenware & Espresso Machine
+DPD
+Box #07 (DPD)
+Weight:
+14.5 kg
+Kitchen
+0192837195
+DPD
+
+Sage Barista Express espresso machine (double-bubble wrapped), favorite pans, Japanese chef knives.
+
+High Urgency
+👥 Joint (Both)
+Planning
+Packing
+Packed
+Dispatched / In Transit
+Delivered & Unpacked
+Listed
+Sold
+🏷️ Sell in Warsaw (55 kg)
+1
+Living Room Sofa (OLX Active)
+Item #15 (OLX)
+Weight:
+55 kg
+Living Room
+OLX-PL-982137
+Other Carrier
+
+Listed on OLX Warsaw for 1,500 PLN (~€350). Buyer pickup scheduled for Oct 28.
+
+👤 Patryk
+Planning
+Packing
+Packed
+Dispatched / In Transit
+Delivered & Unpacked
+Listed
+Sold
+🛒 Buy in Valencia (IKEA) (35 kg)
+1
+King Mattress & Ergonomic Pillows (IKEA Alfafar)
+Item #20 (IKEA)
+Weight:
+35 kg
+Master Bedroom
+
+Pre-selected IKEA Vågstranda pocket spring mattress 180x200cm. Pick up from IKEA Alfafar.
+
+High Urgency
+👩 Marlena
+Planning
+Packing
+Packed
+Dispatched / In Transit
+Delivered & Unpacked
+Listed
+Sold
+ESC
+PARTNER FILTER:
+Whole Family
+Patryk
+Marlena
+Both
+Navigate
+Select
+QUICK ACTIONS
+1
+Relocation Profile Settings & Target Move Date
+Edit target move date, monthly revenues, vehicle payload and savings runway
+Settings
+Valencia Housing & Relocation Universal Command Palette
+1 result
+
+Added Live roof 1440 en to cargo
+locator.boundingBox: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button').filter({ hasText: /Relocation Profile Settings & Target Move Date|Ustawienia Profilu Relokacji i Data Wyjazdu/ })
+
+    at click (C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-8c7e0c38\.scratch\roadmap-trip-planner\evidence\41-6c\live-run.cjs:7:55)
+    at settings (C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-8c7e0c38\.scratch\roadmap-trip-planner\evidence\41-6c\live-run.cjs:9:188)
+    at async C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-8c7e0c38\.scratch\roadmap-trip-planner\evidence\41-6c\live-run.cjs:16:12 {
+  log: [
+    "  - waiting for getByRole('button').filter({ hasText: /Relocation Profile Settings & Target Move Date|Ustawienia Profilu Relokacji i Data Wyjazdu/ })"
+  ],
+  name: 'TimeoutError'
+}
