@@ -1,6 +1,7 @@
 "use client";
 
-import { DEFAULT_ROUTE_TOTAL_KM } from "@/lib/routes/route_catalog";
+import { useTripCosts } from "@/lib/TripCostContext";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 
 import React, { useState, useTransition } from "react";
@@ -12,8 +13,6 @@ import {
   calculateStintTelemetry,
   calculateStintPace,
   checkRestCompliance,
-  ROUTE_A_DEFAULT_RUNWAY_BUDGET_EUR,
-  DEFAULT_FX_PLN_EUR,
 } from "@/lib/calculators/transit_expense_log";
 import {
   addTransitLogAction,
@@ -53,14 +52,14 @@ export function TransitExpenseLogCard({
   transitLogs = [],
   transitReceipts = [],
 }: TransitExpenseLogCardProps) {
+  const { budget, plan, fxPlnEur } = useTripCosts();
+  const { t } = useLanguage();
   const [isPending, startTransition] = useTransition();
   const [activeTab, setActiveTab] = useState<"variance" | "fuel" | "tolls" | "stints">("variance");
   const [syncStatus, setSyncStatus] = useState<string | null>(null);
 
-  // Map database records or fallback to default canonical entries
   const initialFuelLogs: FuelExpenseEntry[] =
-    transitReceipts.filter((r) => r.category === "fuel").length > 0
-      ? transitReceipts
+    transitReceipts
           .filter((r) => r.category === "fuel")
           .map((r) => ({
             id: String(r.id),
@@ -73,12 +72,10 @@ export function TransitExpenseLogCard({
             odometerKm: r.odometerKm || undefined,
             receiptRef: r.receiptRef || undefined,
             payer: (r.payer as any) || "Both",
-          }))
-      : [];
+          }));
 
   const initialTollLogs: TollExpenseEntry[] =
-    transitReceipts.filter((r) => r.category === "toll").length > 0
-      ? transitReceipts
+    transitReceipts
           .filter((r) => r.category === "toll")
           .map((r) => ({
             id: String(r.id),
@@ -91,12 +88,10 @@ export function TransitExpenseLogCard({
             receiptRef: r.receiptRef || undefined,
             isElectronicBadge: Boolean(r.isElectronicBadge),
             payer: (r.payer as any) || "Both",
-          }))
-      : [];
+          }));
 
   const initialStints: StintLogEntry[] =
-    transitLogs.length > 0
-      ? transitLogs.map((l) => ({
+    transitLogs.map((l) => ({
           id: String(l.id),
           legNumber: l.legNumber,
           driver: (l.driver as any) || "Patryk",
@@ -110,8 +105,7 @@ export function TransitExpenseLogCard({
           notes: l.notes || undefined,
           gpsLatitude: l.gpsLatitude || undefined,
           gpsLongitude: l.gpsLongitude || undefined,
-        }))
-      : [];
+        }));
 
   const [fuelLogs, setFuelLogs] = useState<FuelExpenseEntry[]>(initialFuelLogs);
   const [tollLogs, setTollLogs] = useState<TollExpenseEntry[]>(initialTollLogs);
@@ -146,14 +140,13 @@ export function TransitExpenseLogCard({
   const varianceReport = calculateTransitExpenseVariance({
     fuelLogs,
     tollLogs,
-    otherExpensesEur: 300, // 3 hotel nights baseline
-    targetBudgetEur: ROUTE_A_DEFAULT_RUNWAY_BUDGET_EUR,
-    fxPlnEur: DEFAULT_FX_PLN_EUR,
+    targetBudgetEur: budget.totalEur,
+    fxPlnEur,
   });
 
   const stintTelemetry = calculateStintTelemetry({
     stints,
-    totalRouteKm: DEFAULT_ROUTE_TOTAL_KM,
+    totalRouteKm: plan.totals.km,
   });
 
   const handleAddFuel = async (e: React.FormEvent) => {
@@ -325,7 +318,7 @@ export function TransitExpenseLogCard({
             </h3>
           </div>
           <p className="text-xs text-stone-600 mt-1">
-            Real-time fuel fill-ups, motorway toll receipts, and pace telemetry vs €662.33 (2,848 zł) runway.
+            {t.routeCosts.expenseBaseline} €{budget.totalEur.toFixed(2)}. {budget.isEstimate && t.routeCosts.estimateNote}
           </p>
         </div>
 
@@ -391,7 +384,7 @@ export function TransitExpenseLogCard({
                 Runway Target
               </span>
               <div className="text-xl font-serif font-bold text-stone-900 font-mono">
-                €{varianceReport.budgetBaselineEur.toFixed(2)}
+                <span data-testid="route-budget">€{varianceReport.budgetBaselineEur.toFixed(2)}</span>
               </div>
               <p className="text-[11px] text-stone-500 font-mono">~{varianceReport.budgetBaselinePln.toFixed(0)} PLN</p>
             </div>
@@ -404,7 +397,7 @@ export function TransitExpenseLogCard({
                 €{varianceReport.totalActualSpentEur.toFixed(2)}
               </div>
               <p className="text-[11px] text-stone-500 font-mono">
-                ~{varianceReport.totalActualSpentPln.toFixed(0)} PLN (Fuel+Tolls+Hotels)
+                ~{varianceReport.totalActualSpentPln.toFixed(0)} PLN ({t.routeCosts.receiptSpending})
               </p>
             </div>
 
@@ -428,7 +421,7 @@ export function TransitExpenseLogCard({
               <div className="text-xl font-serif font-bold font-mono">
                 {varianceReport.varianceEur >= 0 ? "+" : ""}€{varianceReport.varianceEur.toFixed(2)}
               </div>
-              <p className="text-[11px] font-medium font-mono">
+              <p data-testid="remaining-budget" className="text-[11px] font-medium font-mono">
                 {varianceReport.isOverBudget
                   ? `+${varianceReport.variancePln.toFixed(0)} PLN (${varianceReport.variancePercentage}% Over)`
                   : `€${varianceReport.remainingBudgetEur.toFixed(2)} (${varianceReport.remainingBudgetPln.toFixed(0)} PLN buffer)`}

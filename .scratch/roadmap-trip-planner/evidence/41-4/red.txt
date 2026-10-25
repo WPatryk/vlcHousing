@@ -1,0 +1,73 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-03b2182c
+
+ ❯ src/lib/calculators/route_costs.test.ts (0 test)
+ ❯ src/db/trip_persistence.test.ts (8 tests | 1 failed) 1483ms
+   × reloads hotel default, equipment and vehicle edits from real SQLite and rejects invalid hotel prices 9ms
+ ❯ src/db/remote_migration.test.ts (6 tests | 1 failed) 1662ms
+     × adds the hotel default to an existing trip row without rewriting choices, twice 164ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/route_costs.test.ts [ src/lib/calculators/route_costs.test.ts ]
+Error: Cannot find module './route_costs' imported from C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-03b2182c/src/lib/calculators/route_costs.test.ts
+ ❯ src/lib/calculators/route_costs.test.ts:5:1
+      3| import { planTrip } from "./trip_planner";
+      4| import { DEFAULT_TRIP_SETTINGS } from "./trip_settings";
+      5| import { calculateRouteCosts, estimateRouteBudget } from "./route_cost…
+       | ^
+      6| import type { RouteId } from "../routes/route_types";
+      7|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/remote_migration.test.ts > additive startup migrations on a remote-mode database (simulated with a local file) > adds the hotel default to an existing trip row without rewriting choices, twice
+LibsqlError: SQLITE_ERROR: no such column: "hotel_night_rate_eur"
+ ❯ mapSqliteError node_modules/@libsql/client/lib-esm/sqlite3.js:435:16
+ ❯ executeStmt node_modules/@libsql/client/lib-esm/sqlite3.js:338:15
+ ❯ Sqlite3Client.execute node_modules/@libsql/client/lib-esm/sqlite3.js:83:16
+ ❯ src/db/remote_migration.test.ts:70:13
+
+
+Caused by: SqliteError: no such column: "hotel_night_rate_eur"
+ ❯ convertError node_modules/libsql/index.js:59:12
+ ❯ Database.prepare node_modules/libsql/index.js:131:13
+ ❯ executeStmt node_modules/@libsql/client/lib-esm/sqlite3.js:309:28
+ ❯ Sqlite3Client.execute node_modules/@libsql/client/lib-esm/sqlite3.js:83:16
+ ❯ src/db/remote_migration.test.ts:70:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'SQLITE_ERROR', rawCode: 1 }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/db/trip_persistence.test.ts > reloads hotel default, equipment and vehicle edits from real SQLite and rejects invalid hotel prices
+AssertionError: expected { success: false, …(2) } to match object { success: true }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "success": true,
++   "success": false,
+  }
+
+ ❯ src/db/trip_persistence.test.ts:126:153
+    124|   const { DEFAULT_TRIP_SETTINGS } = await import("@/lib/calculators/tr…
+    125|   session.value = await signCookie("Patryk");
+    126|   expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTIN…
+       |                                                                                                                                                         ^
+    127|   expect(await actions.updateRelocationProfileAction({ loadedConsumpti…
+    128|   await database.initializeDatabase();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  2 failed | 12 passed (14)
+   Start at  14:46:16
+   Duration  2.46s (transform 555ms, setup 0ms, import 221ms, tests 3.14s, environment 0ms)
+

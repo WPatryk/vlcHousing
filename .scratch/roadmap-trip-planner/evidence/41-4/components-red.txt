@@ -1,0 +1,33 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-03b2182c
+
+ ❯ src/components/transit/route_settings.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/transit/route_settings.test.ts [ src/components/transit/route_settings.test.ts ]
+Error: Failed to resolve import "./RouteComparisonCards" from "src/components/transit/route_settings.test.ts". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-03b2182c/src/components/transit/route_settings.test.ts:5:0
+  4  |  const __vi_import_0__ = await import("react");
+  5  |  const __vi_import_1__ = await import("@testing-library/react");
+  6  |  const __vi_import_2__ = await import("./RouteComparisonCards");
+     |                                       ^
+  7  |  const __vi_import_3__ = await import("./TripSettingsPanel");
+  8  |  const __vi_import_4__ = await import("@/lib/calculators/trip_settings");
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/dep-CkSfqg8D.js:42846:41
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/dep-CkSfqg8D.js:42843:16
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/dep-CkSfqg8D.js:40820:23
+ ❯ node_modules/vite/dist/node/chunks/dep-CkSfqg8D.js:40939:37
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/dep-CkSfqg8D.js:40866:7
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/dep-CkSfqg8D.js:42641:18
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-CkSfqg8D.js:36053:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  14:48:53
+   Duration  1.32s (transform 0ms, setup 0ms, import 0ms, tests 0ms, environment 605ms)
+

@@ -329,6 +329,7 @@ export type NewTransitReceipt = typeof transitReceipts.$inferInsert;
 
 
 export const tripPlan = sqliteTable("trip_plan", {
+  hotelNightRateEur: real("hotel_night_rate_eur").notNull().default(100),
   id: integer("id").primaryKey().$type<1>(),
   activeRouteId: text("active_route_id").notNull(), entryLeg: text("entry_leg").notNull(),
   departureAt: text("departure_at").notNull(), arrivalAt: text("arrival_at").notNull(), days: integer("days").notNull(),
