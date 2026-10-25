@@ -40,3 +40,7 @@ Only this branch's calculator, tests, owned research, ticket and evidence were e
 - `docs/research/route-alternatives-2026.md` — **no change needed**: catalog geometry, distances, money and seasonal facts unchanged; daylight has its own sourced report.
 - `docs/research/spanish-rental-regulations.md` — **no change needed**: unrelated legal research.
 - `docs/research/warsaw-valencia-driving-route.md` — **no change needed**: historical route report already distinguished from the current catalog; new provider does not supersede it.
+
+## Evidence
+
+Fresh gates and live proof: `verify.txt` (971 tests, 71 files), `e2e.txt` (50 passed), `real-run.md`, `complexity.txt` (max cyclomatic complexity 8, `getDaylight`).
