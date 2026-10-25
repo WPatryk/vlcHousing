@@ -26,6 +26,7 @@ import {
   calculateProfileDerivedMetrics,
   validateRelocationProfileInput,
   formatRelocationDate,
+  normalizeRelocationProfile,
 } from "@/lib/calculators/relocation_profile";
 import { updateRelocationProfileAction } from "@/app/actions";
 
@@ -34,6 +35,18 @@ interface SettingsModalProps {
   onClose: () => void;
   profile?: RelocationProfileData;
   onProfileSaved?: (profile: RelocationProfileData) => void;
+}
+
+function moveDateFailure(result: { error: string; fieldErrors?: Record<string, string[] | undefined> }) {
+  return result.fieldErrors?.moveDate?.[0] ?? result.error;
+}
+
+function savedSuccessMessage(t: { settings?: { savedSuccess?: string } }) {
+  return t.settings?.savedSuccess || "Settings saved successfully!";
+}
+
+function saveErrorMessage(err: unknown) {
+  return err instanceof Error ? err.message : "Could not save the arrival date";
 }
 
 export function SettingsModal({
@@ -70,6 +83,8 @@ export function SettingsModal({
 
   const metrics = calculateProfileDerivedMetrics(formData);
 
+  const savedMessage = savedSuccessMessage(t);
+
   const handleSave = async () => {
     const validation = validateRelocationProfileInput(formData);
     if (!validation.isValid) {
@@ -80,17 +95,21 @@ export function SettingsModal({
     setErrors({});
     setIsSaving(true);
     try {
-      await updateRelocationProfileAction(formData);
-      if (onProfileSaved) {
-        onProfileSaved(formData);
+      const result = await updateRelocationProfileAction(formData);
+      if (!result.success) {
+        setErrors({ moveDate: moveDateFailure(result) });
+        return;
       }
-      showToast({ type: "success", message: t.settings?.savedSuccess || "Settings saved successfully!" });
-      setToastMessage(t.settings?.savedSuccess || "Settings saved successfully!");
+      if (onProfileSaved) {
+        onProfileSaved(normalizeRelocationProfile(result.data));
+      }
+      showToast({ type: "success", message: savedMessage });
+      setToastMessage(savedMessage);
       setTimeout(() => {
         setToastMessage(null);
       }, 3000);
     } catch (err) {
-      console.error("Failed to update profile:", err);
+      setErrors({ moveDate: saveErrorMessage(err) });
       showToast({ type: "error", message: "Failed to update profile." });
     } finally {
       setIsSaving(false);
@@ -205,10 +224,11 @@ export function SettingsModal({
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard?.moveDateLabel || "Target Move Date"} *
+                  <label htmlFor="trip-arrival-date" className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
+                    {t.wizard?.moveDateLabel || "Target arrival date"} *
                   </label>
                   <input
+                    id="trip-arrival-date"
                     type="date"
                     value={formData.moveDate}
                     onChange={(e) => setFormData({ ...formData, moveDate: e.target.value })}

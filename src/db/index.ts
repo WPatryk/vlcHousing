@@ -1,3 +1,4 @@
+import { purgeLegacyTransitFixtures } from "./trip_migration";
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 import * as schema from "./schema";
@@ -54,6 +55,11 @@ const localSchemaAdditions = [
   [
     "relocation_profile",
     [
+      { name: "roof_box_fitted", definition: "roof_box_fitted INTEGER NOT NULL DEFAULT 1" },
+      { name: "vehicle_height_with_box_m", definition: "vehicle_height_with_box_m REAL" },
+      { name: "roof_load_limit_kg", definition: "roof_load_limit_kg REAL NOT NULL DEFAULT 75" },
+      { name: "roof_box_speed_cap_kmh", definition: "roof_box_speed_cap_kmh REAL NOT NULL DEFAULT 130" },
+      { name: "loaded_consumption_l_per_100_km", definition: "loaded_consumption_l_per_100_km REAL NOT NULL DEFAULT 8.5" },
       { name: "patryk_income_regime", definition: "patryk_income_regime TEXT NOT NULL DEFAULT 'b2b_ryczalt'" },
       { name: "patryk_income_currency", definition: "patryk_income_currency TEXT NOT NULL DEFAULT 'PLN'" },
       { name: "patryk_gross_income", definition: "patryk_gross_income REAL NOT NULL DEFAULT 25000.0" },
@@ -115,21 +121,26 @@ async function addMissingLocalColumns(table: string, columns: readonly { name: s
       }
     }
   } catch (err) {
-    console.error(`Error checking/adding missing columns for ${table}:`, err);
+    throw new Error(`Failed to migrate ${table}`, { cause: err });
   }
 }
 
 /**
  * Ensures required tables and indices are created in the SQLite/LibSQL database.
- * Runs idempotently on local SQLite and Turso Cloud.
+ * Runs idempotently on local SQLite. Remote migration requires a separately approved deployment.
  */
 export async function initializeDatabase() {
+  if (process.env.TURSO_DATABASE_URL) return;
   // Idempotent CREATE TABLE IF NOT EXISTS across all environments (Cloud & Local)
   await createAllTables(client);
 
   for (const [table, columns] of localSchemaAdditions) {
     await addMissingLocalColumns(table, columns);
   }
+  const { bootstrapTripPersistence, migrateTripMilestonesIfNeeded } = await import("./trip_persistence");
+  await bootstrapTripPersistence();
+  await purgeLegacyTransitFixtures(client);
+  await migrateTripMilestonesIfNeeded();
 }
 
 /**
@@ -137,6 +148,60 @@ export async function initializeDatabase() {
  * Safe to run against both local SQLite and remote Turso LibSQL.
  */
 export async function createAllTables(c = client) {
+  await c.execute(`CREATE TABLE IF NOT EXISTS trip_plan (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    active_route_id TEXT NOT NULL,
+    entry_leg TEXT NOT NULL,
+    departure_at TEXT NOT NULL,
+    arrival_at TEXT NOT NULL,
+    days INTEGER NOT NULL,
+    pinned_anchors TEXT NOT NULL,
+    scheduled_arrival_at TEXT NOT NULL,
+    slack_minutes INTEGER NOT NULL,
+    preferred_block_minutes REAL NOT NULL,
+    max_block_minutes REAL NOT NULL,
+    max_blocks_per_day INTEGER NOT NULL,
+    max_daily_driving_minutes REAL NOT NULL,
+    day_elapsed_warn_minutes REAL NOT NULL,
+    mid_block_stop_minutes REAL NOT NULL,
+    main_break_minutes REAL NOT NULL,
+    earliest_start_local_time TEXT NOT NULL,
+    darkness TEXT NOT NULL,
+    pace_kmh REAL NOT NULL,
+    speed_cap_kmh REAL,
+    equipment_3pmsf TEXT NOT NULL,
+    carries_socks_or_chains INTEGER NOT NULL,
+    updated_by TEXT,
+    updated_at TEXT NOT NULL
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS trip_overnight_stays (
+    night_index INTEGER PRIMARY KEY,
+    node_id TEXT NOT NULL,
+    status TEXT NOT NULL,
+    hotel_name TEXT,
+    address TEXT,
+    phone TEXT,
+    booking_ref TEXT,
+    night_rate_eur REAL,
+    parking_fee_eur REAL,
+    garage_height_limit_m REAL,
+    parking_security_type TEXT,
+    notes TEXT,
+    updated_by TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS trip_checkins (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    node_id TEXT,
+    km_from_start REAL NOT NULL,
+    source TEXT NOT NULL,
+    odometer_km REAL,
+    lat REAL,
+    lng REAL,
+    accuracy_m REAL,
+    at TEXT NOT NULL,
+    created_by TEXT NOT NULL
+  )`);
   await c.execute(`
     CREATE TABLE IF NOT EXISTS properties (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -352,7 +417,7 @@ export async function createAllTables(c = client) {
   await c.execute(`
     CREATE TABLE IF NOT EXISTS relocation_profile (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      move_date TEXT NOT NULL DEFAULT '2026-11-15',
+      move_date TEXT NOT NULL DEFAULT '2026-11-06',
       origin_city TEXT NOT NULL DEFAULT 'Warsaw',
       origin_country TEXT NOT NULL DEFAULT 'Poland',
       destination_city TEXT NOT NULL DEFAULT 'Valencia',

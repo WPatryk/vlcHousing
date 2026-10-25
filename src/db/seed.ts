@@ -8,15 +8,9 @@ import {
   relocationExpenses,
   neighborhoods,
   warsawApartmentItems,
-  transitLogs,
-  transitReceipts,
   relocationProfile,
 } from "./schema";
-import {
-  getDefaultFuelEntries,
-  getDefaultTollWaypoints,
-  getDefaultStints,
-} from "@/lib/calculators/transit_expense_log";
+import { bootstrapTripPersistence, generateTripMilestones } from "./trip_persistence";
 
 export async function seedDatabase() {
   console.log("Ensuring database schema tables exist...");
@@ -25,7 +19,7 @@ export async function seedDatabase() {
   console.log("Checking if data already exists...");
   await seedRelocationProfileIfEmpty();
   await seedWarsawInventoryIfEmpty();
-  await seedTransitDataIfEmpty();
+  await bootstrapTripPersistence();
 
   const existingMilestones = await db.select().from(milestones);
   if (existingMilestones.length > 0) {
@@ -423,55 +417,7 @@ export async function seedDatabase() {
       isPriorityT30: true,
     },
 
-    // Phase 3: Road & Pet Transit (T-0)
-    {
-      phase: "Phase 3: Road & Pet Transit",
-      phaseId: 3,
-      track: "road_trip",
-      title: "Route A Leg 1: Warsaw ➔ Nuremberg (780 km, secure garage)",
-      description: "Drive via PL A2 and DE A10/A9. Overnight at business hotel with secure underground parking.",
-      targetDate: "2026-11-15",
-      priority: "high",
-      status: "pending",
-      assignedTo: "Patryk",
-      location: "Nuremberg, Germany",
-    },
-    {
-      phase: "Phase 3: Road & Pet Transit",
-      phaseId: 3,
-      track: "road_trip",
-      title: "Route A Leg 2: Nuremberg ➔ Valence (730 km, gated hotel)",
-      description: "Drive via DE A5 into France A36/A39/A7 bypass Lyon. Overnight at hotel with closed perimeter gate.",
-      targetDate: "2026-11-16",
-      priority: "high",
-      status: "pending",
-      assignedTo: "Both",
-      location: "Valence, France",
-    },
-    {
-      phase: "Phase 3: Road & Pet Transit",
-      phaseId: 3,
-      track: "road_trip",
-      title: "Route A Leg 3: Valence ➔ Girona (620 km, CCTV monitored garage)",
-      description: "Drive down French A9 to Spanish border (La Jonquera). Overnight in Girona with underground parking.",
-      targetDate: "2026-11-17",
-      priority: "high",
-      status: "pending",
-      assignedTo: "Both",
-      location: "Girona, Spain",
-    },
-    {
-      phase: "Phase 3: Road & Pet Transit",
-      phaseId: 3,
-      track: "road_trip",
-      title: "Route A Leg 4: Girona ➔ Valencia (450 km toll-free AP-7)",
-      description: "Final leg down the Mediterranean AP-7 highway directly to Valencia property.",
-      targetDate: "2026-11-18",
-      priority: "high",
-      status: "pending",
-      assignedTo: "Both",
-      location: "Valencia, Spain",
-    },
+    ...(await generateTripMilestones()),
 
     // Phase 4: Valencia Landing (Day 1–30)
     {
@@ -889,70 +835,6 @@ export async function seedWarsawInventoryIfEmpty() {
   ]);
 }
 
-export async function seedTransitDataIfEmpty() {
-  const existingLogs = await db.select().from(transitLogs);
-  if (existingLogs.length === 0) {
-    console.log("Seeding canonical Route A stint logs...");
-    const stints = getDefaultStints();
-    await db.insert(transitLogs).values(
-      stints.map((s) => ({
-        legNumber: s.legNumber,
-        driver: s.driver,
-        departureTime: s.departureTime,
-        arrivalTime: s.arrivalTime || null,
-        startLocation: s.startLocation,
-        endLocation: s.endLocation,
-        startKm: s.startKm,
-        endKm: s.endKm,
-        restStopDurationMinutes: s.restStopDurationMinutes || 0,
-        notes: s.notes || null,
-      }))
-    );
-  }
-
-  const existingReceipts = await db.select().from(transitReceipts);
-  if (existingReceipts.length === 0) {
-    console.log("Seeding canonical Route A fuel and toll receipts...");
-    const fuels = getDefaultFuelEntries();
-    const tolls = getDefaultTollWaypoints();
-
-    await db.insert(transitReceipts).values([
-      ...fuels.map((f) => ({
-        category: "fuel",
-        timestamp: f.timestamp,
-        locationOrHighway: f.location,
-        country: f.country,
-        amountEur: f.totalCostEur,
-        currencyOriginal: "EUR",
-        amountOriginal: f.totalCostEur,
-        liters: f.liters,
-        pricePerLiterEur: f.pricePerLiterEur,
-        odometerKm: f.odometerKm || 0,
-        receiptRef: f.receiptRef || null,
-        isElectronicBadge: false,
-        payer: f.payer || "Both",
-        notes: `Fuel Fill-up: ${f.liters}L @ €${f.pricePerLiterEur}/L`,
-      })),
-      ...tolls.map((t) => ({
-        category: "toll",
-        timestamp: t.timestamp,
-        locationOrHighway: t.highwayName,
-        country: t.country,
-        amountEur: t.amountEur,
-        currencyOriginal: t.currencyOriginal || "EUR",
-        amountOriginal: t.amountOriginal || t.amountEur,
-        liters: null,
-        pricePerLiterEur: null,
-        odometerKm: null,
-        receiptRef: t.receiptRef || null,
-        isElectronicBadge: t.isElectronicBadge || false,
-        payer: t.payer || "Both",
-        notes: t.isElectronicBadge ? "Télépéage Liber-t / Fulli transponder" : "Manual toll barrier",
-      })),
-    ]);
-  }
-}
-
 export async function seedRelocationProfileIfEmpty() {
   const existingProfiles = await db.select().from(relocationProfile);
   if (existingProfiles.length > 0) {
@@ -961,7 +843,7 @@ export async function seedRelocationProfileIfEmpty() {
 
   console.log("Seeding canonical relocation profile...");
   await db.insert(relocationProfile).values({
-    moveDate: "2026-11-15",
+    moveDate: "2026-11-06",
     originCity: "Warsaw",
     originCountry: "Poland",
     destinationCity: "Valencia",

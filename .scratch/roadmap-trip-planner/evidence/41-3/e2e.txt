@@ -1,0 +1,331 @@
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.overrides". See https://pnpm.io/settings for the new home of each setting.
+
+> vlc-housing-command-center@0.1.0 test:e2e D:\workspace\vlcHousing\worktrees\41-3-trip-plan-persistence
+> tsx e2e/database_bootstrap.ts && playwright test
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.0.222:3000
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 1873ms
+ ✓ Compiled /middleware in 154ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 1805ms (673 modules)
+ ✓ Compiled in 491ms (261 modules)
+ GET /login 200 in 2316ms
+
+Running 50 tests using 1 worker
+
+ GET /login 200 in 52ms
+  ok  1 [chromium] › e2e\auth_session.spec.ts:5:7 › Authentication & Session Lifecycle (E2E) › redirects an unauthenticated visitor from the protected home route (726ms)
+ GET /login 200 in 53ms
+ GET /login 200 in 52ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.4s (2060 modules)
+ GET / 200 in 4634ms
+ POST /login 303 in 4727ms
+ GET / 200 in 445ms
+  ok  2 [chromium] › e2e\auth_session.spec.ts:12:7 › Authentication & Session Lifecycle (E2E) › allows a valid partner session to open the protected home route (7.1s)
+ GET /login 200 in 84ms
+ GET /login 200 in 59ms
+ GET / 200 in 51ms
+ POST /login 303 in 119ms
+  ok  3 [chromium] › e2e\auth_session.spec.ts:20:7 › Authentication & Session Lifecycle (E2E) › should authenticate Patryk via keypad PIN 0070 and set session cookie (1.6s)
+ GET /login 200 in 57ms
+ GET /login 200 in 69ms
+ GET / 200 in 48ms
+ POST /login 303 in 96ms
+  ok  4 [chromium] › e2e\auth_session.spec.ts:34:7 › Authentication & Session Lifecycle (E2E) › should authenticate Marlena via keypad PIN 7496 and set session cookie (1.6s)
+ GET /login 200 in 66ms
+ GET /login 200 in 61ms
+ POST /login 200 in 20ms
+  ok  5 [chromium] › e2e\auth_session.spec.ts:47:7 › Authentication & Session Lifecycle (E2E) › should display error message on invalid PIN and support keypad clear/delete (1.0s)
+ GET /login 200 in 60ms
+ GET /login 200 in 61ms
+ POST /login 200 in 20ms
+ POST /login 200 in 23ms
+ POST /login 200 in 26ms
+ POST /login 200 in 14ms
+ POST /login 200 in 28ms
+  ok  6 [chromium] › e2e\auth_session.spec.ts:79:7 › Authentication & Session Lifecycle (E2E) › should trigger temporary rate limit lockout after multiple invalid attempts (1.8s)
+ GET /login 200 in 57ms
+ GET /login 200 in 62ms
+ GET / 200 in 63ms
+ POST /login 303 in 118ms
+  ok  7 [chromium] › e2e\auth_session.spec.ts:103:7 › Authentication & Session Lifecycle (E2E) › should support partner context filtering in Header HUD after login (2.1s)
+ ○ Compiling /api/export/calendar ...
+ ✓ Compiled /api/export/calendar in 588ms (2082 modules)
+ GET /api/export/calendar 401 in 772ms
+ ✓ Compiled /api/export/todoist in 367ms (2085 modules)
+ GET /api/export/todoist 401 in 447ms
+ ✓ Compiled /api/export/backup in 345ms (2088 modules)
+ GET /api/export/backup 401 in 416ms
+ ✓ Compiled /api/diagnostics/health in 361ms (2090 modules)
+ GET /api/diagnostics/health 401 in 2641ms
+  ok  8 [chromium] › e2e\authenticated_contracts.spec.ts:12:7 › Authenticated export and diagnostics contracts › rejects anonymous export and diagnostics requests with JSON errors (4.3s)
+ GET /login 200 in 211ms
+ GET /login 200 in 52ms
+ GET / 200 in 197ms
+ POST /login 303 in 283ms
+ GET /api/export/calendar?partner=Patryk 200 in 24ms
+ GET /api/export/backup 200 in 59ms
+ GET /api/export/todoist?partner=Patryk 200 in 61ms
+ GET /api/diagnostics/health 200 in 64ms
+  ok  9 [chromium] › e2e\authenticated_contracts.spec.ts:22:7 › Authenticated export and diagnostics contracts › serves seeded exports and diagnostics to a signed partner session (1.9s)
+ GET /login 200 in 50ms
+ GET /login 200 in 59ms
+ GET / 200 in 64ms
+ POST /login 303 in 109ms
+  ok 10 [chromium] › e2e\bureaucracy_gating.spec.ts:11:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should display Padrón prerequisite lockout warning on EX-18 and unlock after completion (1.7s)
+ GET /login 200 in 57ms
+ GET /login 200 in 60ms
+ GET / 200 in 51ms
+ POST /login 303 in 90ms
+  ok 11 [chromium] › e2e\bureaucracy_gating.spec.ts:25:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should navigate Cita Previa modal tabs: Padrón, EX-18, and Tasa 790 Code 012 (1.9s)
+ GET /login 200 in 59ms
+ GET /login 200 in 58ms
+ GET / 200 in 51ms
+ POST /login 303 in 77ms
+  ok 12 [chromium] › e2e\bureaucracy_gating.spec.ts:57:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should open SIP Healthcare modal, select neighborhood, and switch entitlement pathways (1.9s)
+ GET /login 200 in 57ms
+ GET /login 200 in 122ms
+ GET / 200 in 76ms
+ POST /login 303 in 152ms
+  ok 13 [chromium] › e2e\bureaucracy_gating.spec.ts:89:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should validate SEPA IBAN in modal with valid and invalid inputs (2.2s)
+ GET /login 200 in 96ms
+ GET /login 200 in 63ms
+ GET / 200 in 49ms
+ POST /login 303 in 97ms
+  ok 14 [chromium] › e2e\bureaucracy_gating.spec.ts:121:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should open RIVIA modal with 30-day countdown and verify statutory fee breakdown (1.9s)
+ GET /login 200 in 57ms
+ GET /login 200 in 62ms
+ GET / 200 in 51ms
+ POST /login 303 in 91ms
+ POST /?tab=cargo 200 in 195ms
+  ok 15 [chromium] › e2e\cargo_payload.spec.ts:11:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should create a new cargo box with channel and weight allocation (2.4s)
+ GET /login 200 in 59ms
+ GET /login 200 in 61ms
+ GET / 200 in 51ms
+ POST /login 303 in 92ms
+ POST /?tab=cargo 200 in 84ms
+ POST /?tab=cargo 200 in 60ms
+  ok 16 [chromium] › e2e\cargo_payload.spec.ts:29:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should toggle box status to packed and support instant Undo via toast (1.8s)
+ GET /login 200 in 57ms
+ GET /login 200 in 64ms
+ GET / 200 in 71ms
+ POST /login 303 in 119ms
+  ok 17 [chromium] › e2e\cargo_payload.spec.ts:38:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should dynamically display vehicle trunk payload gauge capacity (1.8s)
+ GET /login 200 in 65ms
+ GET /login 200 in 68ms
+ GET / 200 in 52ms
+ POST /login 303 in 107ms
+ POST /?tab=cargo 200 in 95ms
+  ok 18 [chromium] › e2e\cargo_payload.spec.ts:45:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should display a newly saved DPD courier parcel (2.3s)
+ GET /login 200 in 85ms
+ GET /login 200 in 75ms
+ GET / 200 in 57ms
+ POST /login 303 in 98ms
+ POST /?tab=housing 200 in 108ms
+  ok 19 [chromium] › e2e\housing_lifecycle.spec.ts:11:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should add property manually via form modal and display in list (2.4s)
+ GET /?tab=housing 200 in 101ms
+ GET /login 200 in 60ms
+ GET /login 200 in 60ms
+ GET / 200 in 48ms
+ POST /login 303 in 87ms
+  ok 20 [chromium] › e2e\housing_lifecycle.spec.ts:28:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should support listing fast-ingest URL input and modal triggers (2.0s)
+ GET /login 200 in 61ms
+ GET /login 200 in 64ms
+ GET / 200 in 54ms
+ POST /login 303 in 96ms
+ POST /?tab=housing 200 in 61ms
+  ok 21 [chromium] › e2e\housing_lifecycle.spec.ts:46:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should switch between Kanban and Table views and update status pipeline (2.1s)
+ GET /?tab=housing 200 in 54ms
+ GET /login 200 in 72ms
+ GET /login 200 in 72ms
+ GET / 200 in 61ms
+ POST /login 303 in 104ms
+  ok 22 [chromium] › e2e\housing_lifecycle.spec.ts:61:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should open the Solvency Score dossier (2.1s)
+ GET /login 200 in 70ms
+ GET /login 200 in 84ms
+ GET / 200 in 51ms
+ POST /login 303 in 103ms
+ POST /?tab=housing 200 in 123ms
+ POST /?tab=housing 200 in 100ms
+ GET /?tab=housing 200 in 563ms
+  ok 23 [chromium] › e2e\housing_lifecycle.spec.ts:69:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should retain rental and household simulator inputs after reload (3.8s)
+ GET /login 200 in 60ms
+ GET /login 200 in 119ms
+ GET / 200 in 62ms
+ POST /login 303 in 104ms
+ POST /?tab=housing 200 in 61ms
+ GET /?tab=housing 200 in 48ms
+ POST /?tab=housing 200 in 62ms
+  ok 24 [chromium] › e2e\housing_lifecycle.spec.ts:88:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should delete property and reconcile UI (2.8s)
+ GET /login 200 in 64ms
+ GET /login 200 in 60ms
+ GET / 200 in 48ms
+ POST /login 303 in 91ms
+ POST /?tab=housing 200 in 89ms
+ GET /?tab=timeline 200 in 55ms
+ GET /?tab=timeline 200 in 70ms
+  ok 25 [chromium] › e2e\mutation_boundaries.spec.ts:9:7 › Viewing and receipt mutation boundaries › synchronizes a seeded property viewing to the timeline (2.5s)
+ GET /login 200 in 58ms
+ GET /login 200 in 62ms
+ GET / 200 in 54ms
+ POST /login 303 in 107ms
+ POST /?tab=road-trip 200 in 71ms
+ POST /?tab=road-trip 200 in 74ms
+  ok 26 [chromium] › e2e\mutation_boundaries.spec.ts:26:7 › Viewing and receipt mutation boundaries › reconciles seeded Route A receipts into the runway once (2.3s)
+ GET /login 200 in 59ms
+ GET /login 200 in 67ms
+ GET / 200 in 57ms
+ POST /login 303 in 108ms
+  ok 27 [chromium] › e2e\property_ingestion_modes.spec.ts:11:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should parse raw snippet text and populate candidate form fields (2.3s)
+ GET /login 200 in 62ms
+ GET /login 200 in 66ms
+ GET / 200 in 65ms
+ POST /login 303 in 126ms
+  ok 28 [chromium] › e2e\property_ingestion_modes.spec.ts:37:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should display OCR screenshot ingestion tab in ingestion modal (2.3s)
+ GET /login 200 in 76ms
+ GET /login 200 in 68ms
+ GET / 200 in 59ms
+ POST /login 303 in 126ms
+ POST /?tab=housing 200 in 84ms
+  ok 29 [chromium] › e2e\property_ingestion_modes.spec.ts:55:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should schedule property viewing and verify status update (2.4s)
+ GET /?tab=housing 200 in 63ms
+ GET /login 200 in 63ms
+ GET /login 200 in 84ms
+ GET / 200 in 64ms
+ POST /login 303 in 112ms
+  ok 30 [chromium] › e2e\property_ingestion_modes.spec.ts:63:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should open LAU Contract Auditor modal and validate compliance evaluation (2.1s)
+ GET /login 200 in 69ms
+ GET /login 200 in 86ms
+ GET / 200 in 70ms
+ POST /login 303 in 117ms
+ POST /?tab=housing 200 in 64ms
+ GET /?tab=housing 200 in 55ms
+ POST /?tab=housing 200 in 63ms
+ GET /?tab=housing 200 in 49ms
+ POST /?tab=housing 200 in 70ms
+  ok 31 [chromium] › e2e\property_ingestion_modes.spec.ts:76:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should support table view bulk selection and deletion of multiple properties (3.9s)
+ GET /login 200 in 62ms
+ GET /login 200 in 65ms
+ GET / 200 in 50ms
+ POST /login 303 in 96ms
+ POST /?tab=runway 200 in 62ms
+  ok 32 [chromium] › e2e\runway_settlement.spec.ts:11:7 › Relocation Runway & Dual-Currency Split Settlement (E2E) › should add relocation expense across categories with partner assignment (2.0s)
+ GET /login 200 in 72ms
+ GET /login 200 in 66ms
+ GET / 200 in 47ms
+ POST /login 303 in 88ms
+ POST /?tab=runway 200 in 60ms
+ GET /?tab=runway 200 in 49ms
+  ok 33 [chromium] › e2e\runway_settlement.spec.ts:29:7 › Relocation Runway & Dual-Currency Split Settlement (E2E) › should toggle expense payment status between estimated and paid (2.1s)
+ GET /login 200 in 83ms
+ GET / 200 in 153ms
+ GET /login 200 in 151ms
+ POST /login 303 in 249ms
+  ok 34 [chromium] › e2e\runway_settlement.spec.ts:36:7 › Relocation Runway & Dual-Currency Split Settlement (E2E) › should toggle dual-currency PLN ⇄ EUR live FX calculations (2.9s)
+ GET /login 200 in 71ms
+ GET /login 200 in 116ms
+ GET / 200 in 51ms
+ POST /login 303 in 92ms
+  ok 35 [chromium] › e2e\runway_settlement.spec.ts:44:7 › Relocation Runway & Dual-Currency Split Settlement (E2E) › should recalculate partner settlement balance breakdown (2.0s)
+ GET /login 200 in 61ms
+ GET /login 200 in 61ms
+ GET / 200 in 80ms
+ POST /login 303 in 128ms
+  ok 36 [chromium] › e2e\statutory_dossiers.spec.ts:10:7 › Statutory Dossiers Binder and A4 Pre-flight Verification (E2E) › should open Master Dossier binder from Header HUD and display catalog (1.9s)
+ GET /login 200 in 73ms
+ GET /login 200 in 62ms
+ GET / 200 in 50ms
+ POST /login 303 in 95ms
+  ok 37 [chromium] › e2e\statutory_dossiers.spec.ts:26:7 › Statutory Dossiers Binder and A4 Pre-flight Verification (E2E) › should preview Solvency Dossier with zoom controls and preflight checklist (2.1s)
+ GET /login 200 in 62ms
+ GET /login 200 in 62ms
+ GET / 200 in 62ms
+ POST /login 303 in 104ms
+  ok 38 [chromium] › e2e\statutory_dossiers.spec.ts:62:7 › Statutory Dossiers Binder and A4 Pre-flight Verification (E2E) › should preview SIP Healthcare and SEPA Direct Debit dossiers with preflight validation (1.9s)
+ GET /login 200 in 60ms
+ GET /login 200 in 70ms
+ GET / 200 in 57ms
+ POST /login 303 in 112ms
+  ok 39 [chromium] › e2e\statutory_dossiers.spec.ts:87:7 › Statutory Dossiers Binder and A4 Pre-flight Verification (E2E) › should preview Pet Transit and DGT Modelo 06 matriculation dossiers (1.9s)
+ GET /login 200 in 76ms
+ GET /login 200 in 83ms
+ GET / 200 in 56ms
+ POST /login 303 in 105ms
+  ok 40 [chromium] › e2e\transit_execution.spec.ts:11:7 › Route A Transit Execution & Emergency Telemetry (E2E) › should toggle checkpoint check-in status and update trip progress HUD (2.2s)
+ GET /login 200 in 59ms
+ GET /login 200 in 62ms
+ GET / 200 in 47ms
+ POST /login 303 in 70ms
+  ok 41 [chromium] › e2e\transit_execution.spec.ts:28:7 › Route A Transit Execution & Emergency Telemetry (E2E) › should display transit expense log card with fuel and toll variance tracking (1.8s)
+ GET /login 200 in 61ms
+ GET /login 200 in 60ms
+ GET / 200 in 49ms
+ POST /login 303 in 94ms
+  ok 42 [chromium] › e2e\transit_execution.spec.ts:38:7 › Route A Transit Execution & Emergency Telemetry (E2E) › shows an empty hotel vault without fictional bookings or check-in passes (1.8s)
+ GET /login 200 in 60ms
+ GET /login 200 in 64ms
+ GET / 200 in 48ms
+ POST /login 303 in 90ms
+  ok 43 [chromium] › e2e\transit_execution.spec.ts:44:7 › Route A Transit Execution & Emergency Telemetry (E2E) › should open emergency breakdown protocols and switch between countries (1.9s)
+ GET /login 200 in 63ms
+ GET /login 200 in 61ms
+ GET / 200 in 49ms
+ POST /login 303 in 91ms
+  ok 44 [chromium] › e2e\transit_execution.spec.ts:63:7 › Route A Transit Execution & Emergency Telemetry (E2E) › should open transit pocket card modal with 4-panel A4 print layout (2.0s)
+ GET /login 200 in 61ms
+ GET /login 200 in 60ms
+ GET / 200 in 64ms
+ POST /login 303 in 101ms
+ POST / 200 in 91ms
+ GET / 200 in 241ms
+ GET /login 200 in 68ms
+ GET / 200 in 48ms
+ POST /login 303 in 93ms
+ POST / 200 in 22ms
+ GET / 200 in 212ms
+ POST / 200 in 78ms
+  ok 45 [chromium] › e2e\trip_persistence.spec.ts:4:5 › shares saved arrival anchors between partner sessions and rejects invalid arrival dates (5.3s)
+ GET /login 200 in 58ms
+ GET /login 200 in 61ms
+ GET / 200 in 48ms
+ POST /login 303 in 92ms
+  ok 46 [chromium] › e2e\warsaw_handover.spec.ts:11:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should record utility meter readings and compute delta differences (1.8s)
+ GET /login 200 in 60ms
+ GET /login 200 in 73ms
+ GET / 200 in 50ms
+ POST /login 303 in 102ms
+  ok 47 [chromium] › e2e\warsaw_handover.spec.ts:23:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should increment and decrement key and RFID tag counters (1.8s)
+ GET /login 200 in 61ms
+ GET /login 200 in 68ms
+ GET / 200 in 71ms
+ POST /login 303 in 120ms
+ POST /?tab=warsaw-handover 200 in 61ms
+ POST /?tab=warsaw-handover 200 in 57ms
+ GET /?tab=warsaw-handover 200 in 48ms
+  ok 48 [chromium] › e2e\warsaw_handover.spec.ts:34:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should add room inventory item and update condition ratings (2.5s)
+ GET /login 200 in 65ms
+ GET /login 200 in 73ms
+ GET / 200 in 50ms
+ POST /login 303 in 88ms
+  ok 49 [chromium] › e2e\warsaw_handover.spec.ts:56:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should open Warsaw Handover Protocol modal and validate A4 print view (2.0s)
+ GET /login 200 in 62ms
+ GET /login 200 in 61ms
+ GET / 200 in 49ms
+ POST /login 303 in 100ms
+ GET /?tab=road-trip 200 in 331ms
+  ok 50 [mobile-chromium] › e2e\mobile_offline.spec.ts:5:7 › Mobile offline relocation journey › uses the mobile drawer, then serves the registered-worker shell offline (3.4s)
+
+  50 passed (2.1m)
+exit 0

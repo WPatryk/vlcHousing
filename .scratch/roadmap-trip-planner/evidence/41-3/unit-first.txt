@@ -1,0 +1,250 @@
+
+> vlc-housing-command-center@0.1.0 test D:\workspace\vlcHousing\worktrees\41-3-trip-plan-persistence
+> vitest run
+
+
+ RUN  v4.1.12 D:/workspace/vlcHousing/worktrees/41-3-trip-plan-persistence
+
+ ❯ src/lib/calculators/relocation_profile.test.ts (17 tests | 4 failed) 31ms
+       × has canonical baseline values matching Warsaw to Valencia relocation context 12ms
+       × computes countdown days accurately for future move dates 4ms
+       × identifies moving day when target date matches reference date 1ms
+       × computes post-arrival days when target date is in the past 1ms
+ ❯ src/lib/e2e_roadmap_delivery.test.ts (113 tests | 3 failed) 176ms
+       × Tier 1.1: Canonical default profile initializes with expected relocation attributes 17ms
+       × Tier 1.2: Profile derived metrics compute accurate countdown, Warsaw rental surplus, and household solvency 14ms
+       × Tier 4.1: Real-world workflow: User updates profile settings with custom rent and verify instantaneous metrics shift 1ms
+ ❯ src/lib/calculators/transit_execution.test.ts (7 tests | 2 failed) 22ms
+     × provides canonical 4-day route checkpoints with day 1 start checked in 13ms
+     × calculates trip progress accurately across checkpoints 3ms
+ ❯ src/lib/export/transit_pocket_card.test.ts (4 tests | 2 failed) 115ms
+       × generates complete 4-panel structured dataset for foldable A4 pocket card 52ms
+       × validates that all required safety and legal fields are populated 12ms
+ ❯ src/db/index.test.ts (1 test | 1 failed) 907ms
+     × preserves an older local table while creating missing tables 904ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/index.test.ts > initializeDatabase > preserves an older local table while creating missing tables
+TypeError: this.client.transaction is not a function
+ ❯ LibSQLSession.transaction node_modules/src/libsql/session.ts:112:37
+ ❯ LibSQLDatabase.transaction node_modules/src/sqlite-core/db.ts:593:22
+ ❯ bootstrapTripPersistence src/db/trip_persistence.ts:22:12
+     20| export async function bootstrapTripPersistence() {
+     21|   const plan = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
+     22|   await db.transaction(async tx => {
+       |            ^
+     23|     const inserted = await tx.insert(tripPlan).values({ ...plan, id: 1…
+     24|     if (inserted.length) await tx.update(relocationProfile).set({ move…
+ ❯ initializeDatabase src/db/index.ts:140:9
+ ❯ src/db/index.test.ts:24:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  src/lib/e2e_roadmap_delivery.test.ts > E2E Roadmap Delivery Suite (4-Tier Verification) > Ticket #30.3: Relocation Profile Setup Wizard & Dynamic Configuration Engine > Tier 1.1: Canonical default profile initializes with expected relocation attributes
+AssertionError: expected '2026-11-06' to be '2026-11-15' // Object.is equality
+
+Expected: "2026-11-15"
+Received: "2026-11-06"
+
+ ❯ src/lib/e2e_roadmap_delivery.test.ts:1335:51
+    1333|   describe("Ticket #30.3: Relocation Profile Setup Wizard & Dynamic Co…
+    1334|     it("Tier 1.1: Canonical default profile initializes with expected …
+    1335|       expect(DEFAULT_RELOCATION_PROFILE.moveDate).toBe("2026-11-15");
+       |                                                   ^
+    1336|       expect(DEFAULT_RELOCATION_PROFILE.originCity).toBe("Warsaw");
+    1337|       expect(DEFAULT_RELOCATION_PROFILE.destinationCity).toBe("Valenci…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  src/lib/e2e_roadmap_delivery.test.ts > E2E Roadmap Delivery Suite (4-Tier Verification) > Ticket #30.3: Relocation Profile Setup Wizard & Dynamic Configuration Engine > Tier 1.2: Profile derived metrics compute accurate countdown, Warsaw rental surplus, and household solvency
+AssertionError: expected 19 to be 31 // Object.is equality
+
+- Expected
++ Received
+
+- 31
++ 19
+
+ ❯ src/lib/e2e_roadmap_delivery.test.ts:1354:37
+    1352|     it("Tier 1.2: Profile derived metrics compute accurate countdown, …
+    1353|       const metrics = calculateProfileDerivedMetrics(DEFAULT_RELOCATIO…
+    1354|       expect(metrics.daysRemaining).toBe(31);
+       |                                     ^
+    1355|       expect(metrics.isMovingDay).toBe(false);
+    1356|       expect(metrics.isPostArrival).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  src/lib/e2e_roadmap_delivery.test.ts > E2E Roadmap Delivery Suite (4-Tier Verification) > Ticket #30.3: Relocation Profile Setup Wizard & Dynamic Configuration Engine > Tier 4.1: Real-world workflow: User updates profile settings with custom rent and verify instantaneous metrics shift
+AssertionError: expected 2 to be 19 // Object.is equality
+
+- Expected
++ Received
+
+- 19
++ 2
+
+ ❯ src/lib/e2e_roadmap_delivery.test.ts:1458:37
+    1456|       const metrics = calculateProfileDerivedMetrics(customProfile, re…
+    1457|
+    1458|       expect(metrics.daysRemaining).toBe(19);
+       |                                     ^
+    1459|       expect(metrics.countdownDisplay).toBe("T-19 Days");
+    1460|       expect(metrics.totalBaseIncomePln).toBe(45000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+ FAIL  src/lib/calculators/relocation_profile.test.ts > relocation_profile calculator > DEFAULT_RELOCATION_PROFILE > has canonical baseline values matching Warsaw to Valencia relocation context
+AssertionError: expected '2026-11-06' to be '2026-11-15' // Object.is equality
+
+Expected: "2026-11-15"
+Received: "2026-11-06"
+
+ ❯ src/lib/calculators/relocation_profile.test.ts:14:51
+     12|   describe("DEFAULT_RELOCATION_PROFILE", () => {
+     13|     it("has canonical baseline values matching Warsaw to Valencia relo…
+     14|       expect(DEFAULT_RELOCATION_PROFILE.moveDate).toBe("2026-11-15");
+       |                                                   ^
+     15|       expect(DEFAULT_RELOCATION_PROFILE.originCity).toBe("Warsaw");
+     16|       expect(DEFAULT_RELOCATION_PROFILE.destinationCity).toBe("Valenci…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+
+ FAIL  src/lib/calculators/relocation_profile.test.ts > relocation_profile calculator > calculateProfileDerivedMetrics > computes countdown days accurately for future move dates
+AssertionError: expected 19 to be 31 // Object.is equality
+
+- Expected
++ Received
+
+- 31
++ 19
+
+ ❯ src/lib/calculators/relocation_profile.test.ts:47:37
+     45|         new Date("2026-10-15T12:00:00Z")
+     46|       );
+     47|       expect(metrics.daysRemaining).toBe(31);
+       |                                     ^
+     48|       expect(metrics.isMovingDay).toBe(false);
+     49|       expect(metrics.isPostArrival).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+
+ FAIL  src/lib/calculators/relocation_profile.test.ts > relocation_profile calculator > calculateProfileDerivedMetrics > identifies moving day when target date matches reference date
+AssertionError: expected -9 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ -9
+
+ ❯ src/lib/calculators/relocation_profile.test.ts:57:37
+     55|         new Date("2026-11-15T08:00:00Z")
+     56|       );
+     57|       expect(metrics.daysRemaining).toBe(0);
+       |                                     ^
+     58|       expect(metrics.isMovingDay).toBe(true);
+     59|       expect(metrics.isPostArrival).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+ FAIL  src/lib/calculators/relocation_profile.test.ts > relocation_profile calculator > calculateProfileDerivedMetrics > computes post-arrival days when target date is in the past
+AssertionError: expected -14 to be -5 // Object.is equality
+
+- Expected
++ Received
+
+- -5
++ -14
+
+ ❯ src/lib/calculators/relocation_profile.test.ts:67:37
+     65|         new Date("2026-11-20T12:00:00Z")
+     66|       );
+     67|       expect(metrics.daysRemaining).toBe(-5);
+       |                                     ^
+     68|       expect(metrics.isMovingDay).toBe(false);
+     69|       expect(metrics.isPostArrival).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+
+ FAIL  src/lib/calculators/transit_execution.test.ts > transit_execution calculator > provides canonical 4-day route checkpoints with day 1 start checked in
+AssertionError: expected 'pending' to be 'checked_in' // Object.is equality
+
+Expected: "checked_in"
+Received: "pending"
+
+ ❯ src/lib/calculators/transit_execution.test.ts:17:35
+     15|     expect(checkpoints.length).toBe(8);
+     16|     expect(checkpoints[0].id).toBe("chk-day1-start");
+     17|     expect(checkpoints[0].status).toBe("checked_in");
+       |                                   ^
+     18|     expect(checkpoints[checkpoints.length - 1].location).toContain("Va…
+     19|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+
+ FAIL  src/lib/calculators/transit_execution.test.ts > transit_execution calculator > calculates trip progress accurately across checkpoints
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/lib/calculators/transit_execution.test.ts:75:44
+     73|     let checkpoints = getDefaultCheckpoints();
+     74|     const initialProgress = calculateTripProgress(checkpoints);
+     75|     expect(initialProgress.completedCount).toBe(1);
+       |                                            ^
+     76|     expect(initialProgress.progressPercent).toBe(13); // 1 / 8
+     77|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+
+ FAIL  src/lib/export/transit_pocket_card.test.ts > Ticket #26.2: Mobile Offline Transit Pocket Card & Road Dossier > generateTransitPocketCardData > generates complete 4-panel structured dataset for foldable A4 pocket card
+AssertionError: expected [] to have a length of 3 but got +0
+
+- Expected
++ Received
+
+- 3
++ 0
+
+ ❯ src/lib/export/transit_pocket_card.test.ts:35:40
+     33|
+     34|       // Panel 4: Overnight Hotels
+     35|       expect(data.panel4_hotels.stops).toHaveLength(3);
+       |                                        ^
+     36|       expect(data.panel4_hotels.stops[0].bookingRef).toBeDefined();
+     37|       expect(data.panel4_hotels.stops[1].bookingRef).toBeDefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+
+ FAIL  src/lib/export/transit_pocket_card.test.ts > Ticket #26.2: Mobile Offline Transit Pocket Card & Road Dossier > validateTransitPocketCard > validates that all required safety and legal fields are populated
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/export/transit_pocket_card.test.ts:67:34
+     65|       const validation = validateTransitPocketCard(validData);
+     66|
+     67|       expect(validation.isValid).toBe(true);
+       |                                  ^
+     68|       expect(validation.errors).toHaveLength(0);
+     69|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
+
+
+ Test Files  5 failed | 59 passed (64)
+      Tests  12 failed | 881 passed (893)
+   Start at  11:24:33
+   Duration  5.56s (transform 7.03s, setup 0ms, import 26.48s, tests 7.13s, environment 13ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

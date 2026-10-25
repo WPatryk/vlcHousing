@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import {
+  relocationProfile, transitLogs, transitReceipts, tripPlan, tripOvernightStays, tripCheckins,
   properties,
   viewings,
   cargoBoxes,
@@ -49,7 +50,7 @@ export async function GET(request: NextRequest) {
       allPetSteps,
       allExpenses,
       allNeighborhoods,
-      allWarsawItems,
+      allWarsawItems, allProfiles, allLogs, allReceipts, allPlans, allStays, allCheckins,
     ] = await Promise.all([
       db.select().from(properties),
       db.select().from(viewings),
@@ -60,6 +61,8 @@ export async function GET(request: NextRequest) {
       db.select().from(relocationExpenses),
       db.select().from(neighborhoods),
       db.select().from(warsawApartmentItems),
+      db.select().from(relocationProfile), db.select().from(transitLogs), db.select().from(transitReceipts),
+      db.select().from(tripPlan), db.select().from(tripOvernightStays), db.select().from(tripCheckins),
     ]);
 
     const snapshot = buildBackupSnapshot({
@@ -72,6 +75,8 @@ export async function GET(request: NextRequest) {
       relocation_expenses: allExpenses,
       neighborhoods: allNeighborhoods,
       warsaw_apartment_items: allWarsawItems,
+      relocation_profile: allProfiles, transit_logs: allLogs, transit_receipts: allReceipts,
+      trip_plan: allPlans, trip_overnight_stays: allStays, trip_checkins: allCheckins,
     });
 
     const dateStr = new Date().toISOString().split("T")[0];

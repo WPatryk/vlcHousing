@@ -1,3 +1,6 @@
+import { computeSavedTrip, DEFAULT_TRIP_SETTINGS, getNextTripAnchor } from "./trip_settings";
+const DEFAULT_TRIP = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
+const MS_PER_DAY = 86_400_000;
 /**
  * Relocation Profile & Dynamic Configuration Engine
  * Pure domain calculations for dynamic relocation parameters, countdowns,
@@ -6,7 +9,10 @@
 
 export interface RelocationProfileData {
   id?: number;
-  moveDate: string; // YYYY-MM-DD
+  /** @deprecated Arrival-date mirror. Use trip anchor helpers for travel and deadline calculations. */
+  moveDate: string;
+  departureAt: string;
+  arrivalAt: string;
   originCity: string;
   originCountry: string;
   destinationCity: string;
@@ -14,6 +20,11 @@ export interface RelocationProfileData {
   petsCount: number;
   petsType: string; // 'cats' | 'dogs' | 'mixed' | 'other'
   petNames?: string;
+  roofBoxFitted: boolean;
+  vehicleHeightWithBoxM: number | null;
+  roofLoadLimitKg: number;
+  roofBoxSpeedCapKmh: number;
+  loadedConsumptionLPer100Km: number;
   vehicleModel: string;
   vehicleMaxPayloadKg: number;
   trunkCapacityKg: number;
@@ -84,7 +95,9 @@ export interface RelocationProfileData {
 }
 
 export const DEFAULT_RELOCATION_PROFILE: RelocationProfileData = {
-  moveDate: "2026-11-15",
+  moveDate: "2026-11-06",
+  departureAt: DEFAULT_TRIP.departureAt,
+  arrivalAt: DEFAULT_TRIP.arrivalAt,
   originCity: "Warsaw",
   originCountry: "Poland",
   destinationCity: "Valencia",
@@ -92,6 +105,7 @@ export const DEFAULT_RELOCATION_PROFILE: RelocationProfileData = {
   petsCount: 2,
   petsType: "cats",
   petNames: "Mimi & Gucio",
+  roofBoxFitted: true, vehicleHeightWithBoxM: null, roofLoadLimitKg: 75, roofBoxSpeedCapKmh: 130, loadedConsumptionLPer100Km: 8.5,
   vehicleModel: "Skoda Octavia Combi",
   vehicleMaxPayloadKg: 450,
   trunkCapacityKg: 180,
@@ -183,13 +197,13 @@ export function calculateProfileDerivedMetrics(
   referenceDate?: Date
 ): ProfileDerivedMetrics {
   const refDate = referenceDate || new Date("2026-10-15T00:00:00Z");
-  const moveDate = new Date(`${profile.moveDate}T00:00:00Z`);
+  const moveDate = new Date(getNextTripAnchor(profile, refDate));
 
   const utcRef = Date.UTC(refDate.getUTCFullYear(), refDate.getUTCMonth(), refDate.getUTCDate());
   const utcMove = Date.UTC(moveDate.getUTCFullYear(), moveDate.getUTCMonth(), moveDate.getUTCDate());
 
   const diffTime = utcMove - utcRef;
-  const daysRemaining = Math.round(diffTime / (1000 * 60 * 60 * 24));
+  const daysRemaining = Math.round(diffTime / MS_PER_DAY);
   const isMovingDay = daysRemaining === 0;
   const isPostArrival = daysRemaining < 0;
   const daysSinceArrival = isPostArrival ? Math.abs(daysRemaining) : 0;
@@ -350,11 +364,26 @@ export function formatRelocationDate(
   }
 }
 
+function normalizeTripAnchors(raw: Partial<RelocationProfileData>) {
+  return { departureAt: raw.departureAt || DEFAULT_TRIP.departureAt, arrivalAt: raw.arrivalAt || DEFAULT_TRIP.arrivalAt };
+}
+
+function normalizeRoofBoxEquipment(raw: Partial<RelocationProfileData>) {
+  return {
+    roofBoxFitted: raw.roofBoxFitted ?? true,
+    vehicleHeightWithBoxM: raw.vehicleHeightWithBoxM ?? null,
+    roofLoadLimitKg: raw.roofLoadLimitKg ?? 75,
+    roofBoxSpeedCapKmh: raw.roofBoxSpeedCapKmh ?? 130,
+    loadedConsumptionLPer100Km: raw.loadedConsumptionLPer100Km ?? 8.5,
+  };
+}
+
 export function normalizeRelocationProfile(raw?: Partial<RelocationProfileData> | Record<string, any> | null): RelocationProfileData {
   if (!raw) return { ...DEFAULT_RELOCATION_PROFILE };
   return {
     id: raw.id ?? undefined,
     moveDate: raw.moveDate || DEFAULT_RELOCATION_PROFILE.moveDate,
+    ...normalizeTripAnchors(raw),
     originCity: raw.originCity || DEFAULT_RELOCATION_PROFILE.originCity,
     originCountry: raw.originCountry || DEFAULT_RELOCATION_PROFILE.originCountry,
     destinationCity: raw.destinationCity || DEFAULT_RELOCATION_PROFILE.destinationCity,
@@ -362,6 +391,7 @@ export function normalizeRelocationProfile(raw?: Partial<RelocationProfileData> 
     petsCount: typeof raw.petsCount === "number" ? raw.petsCount : DEFAULT_RELOCATION_PROFILE.petsCount,
     petsType: raw.petsType || DEFAULT_RELOCATION_PROFILE.petsType,
     petNames: raw.petNames || DEFAULT_RELOCATION_PROFILE.petNames,
+    ...normalizeRoofBoxEquipment(raw),
     vehicleModel: raw.vehicleModel || DEFAULT_RELOCATION_PROFILE.vehicleModel,
     vehicleMaxPayloadKg: typeof raw.vehicleMaxPayloadKg === "number" ? raw.vehicleMaxPayloadKg : DEFAULT_RELOCATION_PROFILE.vehicleMaxPayloadKg,
     trunkCapacityKg: typeof raw.trunkCapacityKg === "number" ? raw.trunkCapacityKg : DEFAULT_RELOCATION_PROFILE.trunkCapacityKg,

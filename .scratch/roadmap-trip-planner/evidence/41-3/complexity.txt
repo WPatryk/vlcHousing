@@ -1,0 +1,33 @@
+Cyclomatic complexity (eslint complexity rule, threshold 10) — base 4f9f626 vs this change. Tool: .scratch/roadmap-trip-planner/evidence/41-3/complexity-compare.cjs (named functions matched by name) + .scratch/roadmap-trip-planner/evidence/41-3/anon.cjs (anonymous arrows by position).
+No function in new files (trip_migration, trip_persistence, trip_settings, trip_validation, TripAnchorContext) or newly added functions exceeds 10.
+
+Function | base | after | verdict
+src/app/actions.ts Async function 'updateMilestoneAction' | 12 | 12 | pre-existing, not increased
+src/app/actions.ts Async function 'addCargoBoxAction' | 13 | 13 | pre-existing, not increased
+src/app/actions.ts Async function 'addPropertyAction' | 32 | 32 | pre-existing, not increased
+src/app/actions.ts Async function 'schedulePropertyViewingAction' | 20 | 20 | pre-existing, not increased
+src/app/actions.ts Async function 'addTransitReceiptAction' | 13 | 13 | pre-existing, not increased
+src/components/CommandCenterApp.tsx Function 'CommandCenterApp' | 23 | 23 | pre-existing, not increased
+src/components/CommandCenterApp.tsx Arrow function | (new/anon) | 21 | pre-existing, not increased
+src/components/layout/HeaderHUD.tsx Function 'HeaderHUD' | 28 | 26 | pre-existing, not increased
+src/components/layout/MasterDossierModal.tsx Arrow function | (new/anon) | 11 | pre-existing, not increased
+src/components/transit/TransitExpenseLogCard.tsx Function 'TransitExpenseLogCard' | 20 | 20 | pre-existing, not increased
+src/components/wizard/SettingsModal.tsx Function 'SettingsModal' | 83 | 83 | pre-existing, not increased
+src/components/wizard/SetupWizardModal.tsx Function 'SetupWizardModal' | 63 | 63 | pre-existing, not increased
+src/components/workspaces/housing/useHousingWorkspace.ts Function 'useHousingWorkspace' | 40 | 40 | pre-existing, not increased
+src/db/index.ts Async function 'initializeDatabase' | 2 | 3 | pre-existing, not increased
+src/lib/calculators/dossier_deadlines.ts Function 'calculateDossierDeadlines' | 12 | 12 | pre-existing, not increased
+src/lib/calculators/pet_transit_compliance.ts Function 'validatePetTransitCompliance' | 11 | 11 | pre-existing, not increased
+src/lib/calculators/relocation_profile.ts Function 'calculateProfileDerivedMetrics' | 21 | 21 | pre-existing, not increased
+src/lib/calculators/relocation_profile.ts Function 'validateRelocationProfileInput' | 34 | 34 | pre-existing, not increased
+src/lib/calculators/relocation_profile.ts Function 'normalizeRelocationProfile' | 82 | 82 | pre-existing, not increased
+src/lib/calculators/transit_expense_log.ts Function 'calculateStintTelemetry' | 12 | 12 | pre-existing, not increased
+src/lib/export/transit_pocket_card.ts Function 'validateTransitPocketCard' | 10 | 9 | pre-existing, not increased
+
+Adjusted by this change:
+src/lib/calculators/relocation_profile.ts normalizeRelocationProfile | 82 | 82 | worker's first pass raised it to 89; new fields extracted into normalizeTripAnchors/normalizeRoofBoxEquipment -> back to base
+src/components/wizard/SettingsModal.tsx handleSave (anonymous arrow) | <=10 | <=10 | first pass 13; failure/message formatting extracted to module helpers (moveDateFailure, saveErrorMessage, savedSuccessMessage); SettingsModal itself 83 -> 85 -> 83 (base)
+src/components/layout/HeaderHUD.tsx HeaderHUD | 28 | 26 | decreased
+src/db/index.ts initializeDatabase | 2 | 3 | still <=10
+Unchanged anonymous arrows: CommandCenterApp:139 (21 -> 21), MasterDossierModal:181 (11 -> 11), TransitExpenseLogCard (20 -> 20), calculateStintTelemetry (12 -> 12), dossier_deadlines/pet_transit_compliance (12/11 unchanged).
+Pre-existing >10 functions were not refactored (large legacy components/validators), per instruction.

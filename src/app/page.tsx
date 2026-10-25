@@ -1,3 +1,4 @@
+import { getSavedTrip } from "@/db/trip_persistence";
 import { db, initializeDatabase } from "@/db";
 import {
   properties,
@@ -44,7 +45,8 @@ export default async function HomePage() {
     db.query.relocationProfile.findFirst(),
   ]);
 
-  const profile = normalizeRelocationProfile(dbProfile);
+  const trip = await getSavedTrip();
+  const profile = normalizeRelocationProfile({ ...dbProfile, departureAt: trip.departureAt, arrivalAt: trip.arrivalAt });
 
   return (
     <CommandCenterApp

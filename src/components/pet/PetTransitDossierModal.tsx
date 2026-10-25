@@ -1,5 +1,7 @@
 "use client";
 
+import { useTripAnchors } from "@/lib/TripAnchorContext";
+import { getTripDeparture, getTripArrival } from "@/lib/calculators/trip_settings";
 import React, { useState } from "react";
 import {
   CANONICAL_PET_PROFILE,
@@ -17,9 +19,10 @@ interface PetTransitDossierModalProps {
 }
 
 export function PetTransitDossierModal({ isOpen, onClose }: PetTransitDossierModalProps) {
+  const anchors = useTripAnchors();
   const { t } = useLanguage();
   const [pet, setPet] = useState<PetProfile>(CANONICAL_PET_PROFILE);
-  const compliance = validatePetTransitCompliance(pet, "2026-11-15");
+  const compliance = validatePetTransitCompliance(pet, getTripDeparture(anchors).slice(0, 10));
   const vetClinics = getValenciaEmergencyVetClinics();
 
   React.useEffect(() => {

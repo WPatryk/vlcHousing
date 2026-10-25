@@ -19,6 +19,9 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
+import { useTripAnchors } from "@/lib/TripAnchorContext";
+import { getTripDeparture, getTripArrival } from "@/lib/calculators/trip_settings";
+
 interface RoadTripEmergencyPrintViewProps {
   checkpoints: TransitCheckpoint[];
   emergencyContacts: EmergencyContact[];
@@ -30,8 +33,10 @@ export function RoadTripEmergencyPrintView({
   checkpoints,
   emergencyContacts,
   transponderGuide,
-  travelDate = "November 15–18, 2026",
+  travelDate,
 }: RoadTripEmergencyPrintViewProps) {
+  const anchors = useTripAnchors();
+  const dates = travelDate ?? `${getTripDeparture(anchors).slice(0, 10)} → ${getTripArrival(anchors).slice(0, 10)}`;
   const printDate = new Date().toISOString().split("T")[0];
 
   return (
@@ -50,7 +55,7 @@ export function RoadTripEmergencyPrintView({
           </p>
         </div>
         <div className="text-right text-[10px] font-mono text-slate-500 space-y-0.5 self-end">
-          <div>Dates: <strong className="text-slate-900">{travelDate}</strong></div>
+          <div>Dates: <strong className="text-slate-900">{dates}</strong></div>
           <div>Printed: <strong className="text-slate-900">{printDate}</strong></div>
           <div className="text-amber-800 font-bold">KEEP IN GLOVEBOX</div>
         </div>

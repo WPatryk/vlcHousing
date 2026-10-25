@@ -97,7 +97,8 @@ export function useHousingWorkspace({
 
   const saveSimulatorSettings = (settings: Partial<RelocationProfileData>) => {
     startTransition(async () => {
-      await updateRelocationProfileAction(settings);
+      const result = await updateRelocationProfileAction(settings);
+      if (!result.success) throw new Error(result.error);
     });
   };
 

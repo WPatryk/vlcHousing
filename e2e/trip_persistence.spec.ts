@@ -1,0 +1,30 @@
+import { test, expect } from "@playwright/test";
+import { loginViaKeypad } from "./helpers/auth";
+
+test("shares saved arrival anchors between partner sessions and rejects invalid arrival dates", async ({ page, context }) => {
+  await loginViaKeypad(page, "Patryk");
+  await page.locator("header").getByRole("button", { name: "Settings", exact: true }).click();
+  let dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Target arrival date", { exact: false }).fill("2026-11-07");
+  await dialog.getByRole("button", { name: "Save Changes" }).click();
+  await expect(dialog.getByText("Settings saved successfully!", { exact: true }).first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await expect(page.locator("header").getByText("Nov 4, 2026")).toBeVisible();
+  await context.clearCookies();
+  await loginViaKeypad(page, "Marlena");
+  await page.locator("header").getByRole("button", { name: "Settings", exact: true }).click();
+  dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Target arrival date", { exact: false })).toHaveValue("2026-11-07");
+  await dialog.getByLabel("Target arrival date", { exact: false }).fill("0001-01-01");
+  await dialog.getByRole("button", { name: "Save Changes" }).click();
+  await expect(dialog.getByText(/outside the years/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await page.locator("header").getByRole("button", { name: "Settings", exact: true }).click();
+  dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Target arrival date", { exact: false })).toHaveValue("2026-11-07");
+  await dialog.getByLabel("Target arrival date", { exact: false }).fill("2026-11-06");
+  await dialog.getByRole("button", { name: "Save Changes" }).click();
+  await expect(dialog.getByText("Settings saved successfully!", { exact: true }).first()).toBeVisible();
+});

@@ -68,7 +68,7 @@ export interface TollTransponderGuide {
 
 
 /**
- * Returns canonical Route A 4-day transit checkpoints.
+ * Legacy workspace checkpoints until #41.6; all start pending and carry no booked-hotel claims.
  */
 export function getDefaultCheckpoints(): TransitCheckpoint[] {
   return [
@@ -79,8 +79,7 @@ export function getDefaultCheckpoints(): TransitCheckpoint[] {
       country: "PL",
       distanceKm: 0,
       plannedDriveTime: "08:00",
-      status: "checked_in",
-      actualArrivalTime: "08:00",
+      status: "pending",
       parkingNotes: "Apartment garage departure",
     },
     {
@@ -101,8 +100,6 @@ export function getDefaultCheckpoints(): TransitCheckpoint[] {
       distanceKm: 780,
       plannedDriveTime: "7h 45m",
       status: "pending",
-      hotelName: "Holiday Inn Express Schwabach",
-      hotelAddress: "Wendelsteiner Str. 4, 91126 Schwabach, Germany",
       parkingNotes: "Private enclosed barrier & CCTV parking",
     },
     {
@@ -123,9 +120,7 @@ export function getDefaultCheckpoints(): TransitCheckpoint[] {
       distanceKm: 1510,
       plannedDriveTime: "7h 30m",
       status: "pending",
-      hotelName: "Novotel Valence Sud",
-      hotelAddress: "217 Avenue de Provence, 26000 Valence, France",
-      parkingNotes: "Closed perimeter gate & locked night access",
+      parkingNotes: "Hotel and parking details are not verified",
     },
     {
       id: "chk-day3-border",
@@ -145,9 +140,7 @@ export function getDefaultCheckpoints(): TransitCheckpoint[] {
       distanceKm: 2200,
       plannedDriveTime: "6h 15m",
       status: "pending",
-      hotelName: "Hotel Ciutat de Girona",
-      hotelAddress: "Carrer Nord 2, 17001 Girona, Spain",
-      parkingNotes: "Monitored subterranean hotel garage",
+      parkingNotes: "Hotel and parking details are not verified",
     },
     {
       id: "chk-day4-final",

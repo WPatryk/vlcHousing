@@ -1,5 +1,7 @@
 "use client";
 
+import { useTripAnchors } from "@/lib/TripAnchorContext";
+import { getTripDeparture, getTripArrival } from "@/lib/calculators/trip_settings";
 import React, { useState } from "react";
 import {
   calculateDossierDeadlines,
@@ -27,18 +29,19 @@ interface DocumentExpiryTrackerProps {
 
 export function DocumentExpiryTracker({
   empadronamientoDate = "2026-11-20",
-  arrivalDate = "2026-11-18",
+  arrivalDate,
   rabiesDate = "2026-06-10",
-  targetMoveDate = "2026-11-15",
+  targetMoveDate,
 }: DocumentExpiryTrackerProps) {
+  const anchors = useTripAnchors();
   const [empDate, setEmpDate] = useState<string>(empadronamientoDate);
-  const [arrDate, setArrDate] = useState<string>(arrivalDate);
+  const [arrDate, setArrDate] = useState<string>(arrivalDate ?? getTripArrival(anchors).slice(0, 10));
 
   const dossier = calculateDossierDeadlines({
     empadronamientoDate: empDate,
     arrivalDate: arrDate,
     rabiesVaccinationDate: rabiesDate,
-    targetTravelDate: targetMoveDate,
+    targetTravelDate: targetMoveDate ?? getTripDeparture(anchors).slice(0, 10),
   });
 
   const getStatusBadge = (status: string) => {

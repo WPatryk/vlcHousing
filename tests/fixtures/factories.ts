@@ -159,6 +159,7 @@ export function buildMockProfile(overrides: Partial<RelocationProfile> = {}): Re
     petsCount: 2,
     petsType: "cats",
     petNames: "Mimi & Gucio",
+    roofBoxFitted: true, vehicleHeightWithBoxM: null, roofLoadLimitKg: 75, roofBoxSpeedCapKmh: 130, loadedConsumptionLPer100Km: 8.5,
     vehicleModel: "Skoda Octavia Combi",
     vehicleMaxPayloadKg: 450.0,
     trunkCapacityKg: 180.0,

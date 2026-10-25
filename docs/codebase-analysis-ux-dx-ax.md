@@ -8,7 +8,7 @@ Comprehensive architectural evaluation and non-breaking enhancement blueprint fo
 
 ## 1. Executive Summary & Codebase Health
 
-The **vlcHousing Command Center** is an end-to-end relocation management platform built for **Patryk & Marlena** to manage their move from Warsaw to Valencia (Target Move Date: November 2026). It combines property evaluation, moving logistics, cross-border road transit, post-arrival bureaucracy, multi-partner task delegation, Polish B2B tax residency modeling, and Spanish *Seguro de Impago* solvency underwriting.
+The **vlcHousing Command Center** is an end-to-end relocation management platform built for **Patryk & Marlena** to manage their move from Warsaw to Valencia (target arrival: 2026-11-06 15:00 CET; departure derived by the trip planner). It combines property evaluation, moving logistics, cross-border road transit, post-arrival bureaucracy, multi-partner task delegation, Polish B2B tax residency modeling, and Spanish *Seguro de Impago* solvency underwriting.
 
 ### Core Metrics & Quality Gates
 - **Framework**: Next.js 15.1.7 (App Router), React 19, TypeScript 5.7, Tailwind CSS 3.4.

@@ -1,12 +1,10 @@
+import { getDefaultFuelEntries, getDefaultTollWaypoints } from "@/tests/fixtures/legacy_transit";
 import { DEFAULT_ROUTE_TOTAL_KM } from "@/lib/routes/route_catalog";
 
 import { describe, it, expect } from "vitest";
 import {
   calculateTransitExpenseVariance,
   calculateStintTelemetry,
-  getDefaultFuelEntries,
-  getDefaultTollWaypoints,
-  getDefaultStints,
   ROUTE_A_DEFAULT_RUNWAY_BUDGET_EUR,
   DEFAULT_FX_PLN_EUR,
   calculateStintPace,
@@ -269,14 +267,9 @@ describe("Ticket #27.2: Live Check-in Telemetry & Receipt Capture Engine", () =>
   });
 
   describe("Defaults and helpers", () => {
-    it("provides valid default fuel entries, toll waypoints, and stints", () => {
+    it("calculates the expense report for historical receipt fixtures", () => {
       const defaultFuel = getDefaultFuelEntries();
       const defaultTolls = getDefaultTollWaypoints();
-      const defaultStints = getDefaultStints();
-
-      expect(defaultFuel.length).toBeGreaterThan(0);
-      expect(defaultTolls.length).toBeGreaterThan(0);
-      expect(defaultStints.length).toBeGreaterThan(0);
 
       const sampleReport = calculateTransitExpenseVariance({
         fuelLogs: defaultFuel,

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTripAnchors } from "@/lib/TripAnchorContext";
+import { getNextTripAnchor } from "@/lib/calculators/trip_settings";
 import React, { useState } from "react";
 import { BrandLogo } from "../brand/BrandLogo";
 import { Calendar, FileSpreadsheet, User, Users, Database, Layers, Settings, Search } from "lucide-react";
@@ -39,7 +41,8 @@ export function HeaderHUD({
   const [isMasterDossierOpen, setIsMasterDossierOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
-  const activeMoveDate = profile?.moveDate || targetMoveDateStr || "2026-11-15";
+  const anchors = useTripAnchors();
+  const activeMoveDate = getNextTripAnchor(anchors, new Date());
   const targetDate = new Date(activeMoveDate);
   const today = new Date();
   const targetUtc = Date.UTC(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
@@ -254,7 +257,7 @@ export function HeaderHUD({
           <div className="flex items-center gap-3 border-l border-stone-200 pl-3">
             <div className="hidden sm:block text-right">
               <div className="text-[9px] font-bold text-stone-400 uppercase tracking-wider font-mono">
-                Target Move
+                {activeMoveDate === anchors.departureAt ? t.tripAnchors.departure : t.tripAnchors.arrival}
               </div>
               <div className="text-xs font-semibold text-stone-700 font-serif italic">
                 {formattedTargetDate}

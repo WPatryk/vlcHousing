@@ -1,41 +1,18 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-
-const { execute, mockClient } = vi.hoisted(() => {
-  const execute = vi.fn();
-  return { execute, mockClient: { execute } };
-});
-
-vi.mock("@libsql/client", () => ({ createClient: () => mockClient }));
-
-afterEach(() => {
-  vi.resetModules();
-  vi.unstubAllEnvs();
-  execute.mockReset();
-});
-
-describe("initializeDatabase", () => {
-  it("preserves an older local table while creating missing tables", async () => {
-    vi.stubEnv("NODE_ENV", "development");
-    execute.mockImplementation(async (sql: string) => ({
-      rows: sql.startsWith("PRAGMA") ? [{ name: "id" }] : [],
-    }));
-    const { initializeDatabase } = await import("./index");
-
-    await initializeDatabase();
-
-    const statements = execute.mock.calls.map(([sql]) => String(sql));
-    expect(statements.some((sql) => sql.includes("DROP TABLE"))).toBe(false);
-    expect(statements.some((sql) => sql.includes("DELETE FROM"))).toBe(false);
-    expect(statements.findIndex((sql) => sql.includes("CREATE TABLE IF NOT EXISTS properties"))).toBeLessThan(
-      statements.findIndex((sql) => sql.includes("ALTER TABLE properties ADD COLUMN listing_type")),
-    );
-    expect(statements).toContain("ALTER TABLE milestones ADD COLUMN phase TEXT NOT NULL DEFAULT 'Phase 1: Warsaw Exit'");
-    expect(statements).toContain("ALTER TABLE properties ADD COLUMN listing_type TEXT DEFAULT 'rent'");
-    expect(statements).toContain("ALTER TABLE properties ADD COLUMN assigned_to TEXT DEFAULT 'Both'");
-    expect(statements).toContain("ALTER TABLE neighborhoods ADD COLUMN avg_rent_per_sqm REAL");
-    expect(statements).toContain("ALTER TABLE relocation_profile ADD COLUMN housing_warsaw_gross_pln REAL NOT NULL DEFAULT 3000.0");
-    expect(statements).toContain("ALTER TABLE relocation_profile ADD COLUMN housing_debts_currency TEXT NOT NULL DEFAULT 'EUR'");
-    expect(statements).toContain("ALTER TABLE relocation_profile ADD COLUMN split_ratio_patryk_percent REAL NOT NULL DEFAULT 50.0");
-    expect(statements.some((sql) => sql.includes("CREATE TABLE IF NOT EXISTS transit_receipts"))).toBe(true);
-  });
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterAll, expect, it, vi } from "vitest";
+const directory = mkdtempSync(path.join(tmpdir(), "vlc-schema-"));
+vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "old.db"));
+vi.stubEnv("TURSO_DATABASE_URL", "");
+let database: typeof import("./index");
+afterAll(() => { database?.client.close(); vi.unstubAllEnvs(); });
+it("upgrades an older local table without losing real household rows", async () => {
+  database = await import("./index");
+  await database.client.execute("CREATE TABLE properties (id INTEGER PRIMARY KEY, title TEXT, price REAL)");
+  await database.client.execute("INSERT INTO properties (id, title, price) VALUES (27, 'Household saved listing', 1200)");
+  await database.initializeDatabase();
+  await database.initializeDatabase();
+  expect((await database.client.execute("SELECT id, title, price, listing_type, assigned_to FROM properties")).rows).toEqual([expect.objectContaining({ id: 27, title: "Household saved listing", price: 1200, listing_type: "rent", assigned_to: "Both" })]);
+  await expect(database.client.execute("SELECT vehicle_height_with_box_m, roof_load_limit_kg FROM relocation_profile")).resolves.toBeDefined();
 });

@@ -1,0 +1,21 @@
+src/app/actions.ts:86 Async function 'updateMilestoneAction' base=12 after=12
+src/app/actions.ts:202 Async function 'addCargoBoxAction' base=13 after=13
+src/app/actions.ts:242 Async function 'addPropertyAction' base=32 after=32
+src/app/actions.ts:382 Async function 'schedulePropertyViewingAction' base=20 after=20
+src/app/actions.ts:744 Async function 'addTransitReceiptAction' base=13 after=13
+src/components/CommandCenterApp.tsx:62 Function 'CommandCenterApp' base=23 after=23
+src/components/CommandCenterApp.tsx:139 Arrow function base=(new/anon) after=21
+src/components/layout/HeaderHUD.tsx:27 Function 'HeaderHUD' base=28 after=26
+src/components/layout/MasterDossierModal.tsx:181 Arrow function base=(new/anon) after=11
+src/components/transit/TransitExpenseLogCard.tsx:51 Function 'TransitExpenseLogCard' base=20 after=20
+src/components/wizard/SettingsModal.tsx:52 Function 'SettingsModal' base=83 after=83
+src/components/wizard/SetupWizardModal.tsx:40 Function 'SetupWizardModal' base=63 after=63
+src/components/workspaces/housing/useHousingWorkspace.ts:29 Function 'useHousingWorkspace' base=40 after=40
+src/db/index.ts:132 Async function 'initializeDatabase' base=2 after=3
+src/lib/calculators/dossier_deadlines.ts:207 Function 'calculateDossierDeadlines' base=12 after=12
+src/lib/calculators/pet_transit_compliance.ts:139 Function 'validatePetTransitCompliance' base=11 after=11
+src/lib/calculators/relocation_profile.ts:195 Function 'calculateProfileDerivedMetrics' base=21 after=21
+src/lib/calculators/relocation_profile.ts:274 Function 'validateRelocationProfileInput' base=34 after=34
+src/lib/calculators/relocation_profile.ts:381 Function 'normalizeRelocationProfile' base=82 after=82
+src/lib/calculators/transit_expense_log.ts:223 Function 'calculateStintTelemetry' base=12 after=12
+src/lib/export/transit_pocket_card.ts:189 Function 'validateTransitPocketCard' base=10 after=9

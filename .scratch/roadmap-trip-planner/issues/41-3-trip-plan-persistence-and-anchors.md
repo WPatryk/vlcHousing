@@ -67,13 +67,13 @@ This ticket persists the plan and its settings, introduces separate **departure*
 ---
 
 ## ✅ Acceptance Criteria
-- [ ] Settings, stays and check-ins persist across reloads and across partner sessions (E2E: change limits as Patryk → visible as Marlena).
-- [ ] Exactly-two-anchors rule is enforced on the server, with field errors surfaced in the form.
-- [ ] No string matching `2026-11-15` remains outside the migration/deprecation notes (grep test). Every former consumer reads an anchor helper.
-- [ ] No seeded receipts, stints or booking references exist in a fresh `pnpm db:seed`.
-- [ ] Turso production migration steps are documented in `docs/deployment-runbook.md`.
-- [ ] PL/EN translation parity for all new labels.
-- [ ] `pnpm verify` and `pnpm test:e2e` green.
+- [x] Settings, stays and check-ins persist across reloads and across partner sessions (real-SQLite action tests: limits/stays/check-ins as Patryk visible as Marlena; browser E2E covers the arrival date because no limits UI exists until #41.4/#41.6).
+- [ ] Exactly-two-anchors rule is enforced on the server, with field errors surfaced in the form. *(Server enforcement and field errors are done and tested; no anchor-pin form exists yet (#41.4/#41.6). Arrival-date errors surface in the existing Settings form.)*
+- [x] No string matching `2026-11-15` remains outside the migration/deprecation notes (grep test `src/lib/trip_date_audit.test.ts`). Every former consumer reads an anchor helper.
+- [x] No seeded receipts, stints or booking references exist in a fresh `pnpm db:seed`.
+- [x] Turso production migration steps are documented in `docs/deployment-runbook.md` (documented only; not run, awaiting explicit user approval).
+- [x] PL/EN translation parity for all new labels.
+- [x] `pnpm verify` (898 tests) and `pnpm test:e2e` (50) green.
 
 ## 🚫 Out of scope
 The UI for editing settings (#41.4 / #41.6), GPS (#41.5).

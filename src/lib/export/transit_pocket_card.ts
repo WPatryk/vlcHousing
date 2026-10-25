@@ -1,3 +1,4 @@
+import { computeSavedTrip, DEFAULT_TRIP_SETTINGS, getTripDeparture, getTripArrival } from "@/lib/calculators/trip_settings";
 /**
  * Warsaw ➔ Valencia Route A Mobile Offline Transit Pocket Card & Road Dossier
  * Generates structured 4-panel data for a foldable pocket-sized A4 emergency card.
@@ -25,6 +26,8 @@ export interface TransitPocketCardData {
   generatedDate: string;
   travelers: string;
   targetMoveDate: string;
+  departureAt: string;
+  arrivalAt: string;
   panel1_emergency: {
     title: string;
     contacts: PocketCardContact[];
@@ -73,7 +76,9 @@ export function generateTransitPocketCardData(
     serialCode,
     generatedDate: dateStr,
     travelers: "Patryk & Marlena",
-    targetMoveDate: "2026-11-15",
+    targetMoveDate: getTripArrival(computeSavedTrip(DEFAULT_TRIP_SETTINGS, [])).slice(0, 10),
+    departureAt: getTripDeparture(computeSavedTrip(DEFAULT_TRIP_SETTINGS, [])),
+    arrivalAt: getTripArrival(computeSavedTrip(DEFAULT_TRIP_SETTINGS, [])),
     panel1_emergency: {
       title: "Panel 1: Emergency & Assistance Hotlines",
       contacts: [
@@ -150,35 +155,7 @@ export function generateTransitPocketCardData(
     },
     panel4_hotels: {
       title: "Panel 4: Overnight Stops & Check-in Pass",
-      stops: [
-        {
-          night: 1,
-          city: "Schwabach / Nuremberg",
-          country: "DE",
-          hotelName: "Holiday Inn Express Schwabach",
-          phone: "+49 9122 88990",
-          bookingRef: "IHG-99281-WAW",
-          parkingCode: "CCTV Courtyard Gated Barrier",
-        },
-        {
-          night: 2,
-          city: "Valence / Rhône Valley",
-          country: "FR",
-          hotelName: "Novotel Valence Sud",
-          phone: "+33 4 75 82 56 56",
-          bookingRef: "ACCOR-VAL-8831",
-          parkingCode: "Closed Night Perimeter Gate",
-        },
-        {
-          night: 3,
-          city: "Girona / Costa Brava",
-          country: "ES",
-          hotelName: "Hotel Ciutat de Girona",
-          phone: "+34 972 41 46 00",
-          bookingRef: "HCG-GIR-4419",
-          parkingCode: "Monitored Subterranean Garage",
-        },
-      ],
+      stops: [],
     },
   };
 
@@ -228,9 +205,6 @@ export function validateTransitPocketCard(data: TransitPocketCardData): PocketCa
     errors.push("EU Pet passport number is required.");
   }
 
-  if (data.panel4_hotels.stops.length < 3) {
-    errors.push("All 3 overnight hotel stops must be recorded.");
-  }
 
   return {
     isValid: errors.length === 0,

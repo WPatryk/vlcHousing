@@ -1,6 +1,6 @@
+import { getDefaultTransitHotels } from "@/tests/fixtures/legacy_transit";
 import { describe, it, expect } from "vitest";
 import {
-  getDefaultTransitHotels,
   calculateHotelVaultBudget,
   generateNavigationDeepLink,
   generateHotelCheckinPass,
@@ -9,27 +9,6 @@ import {
 } from "./transit_hotels";
 
 describe("Ticket #25.2: Overnight Pet-Friendly Transit Hotel Vault & Check-in Pass", () => {
-  describe("getDefaultTransitHotels", () => {
-    it("returns 3 mandatory overnight stops with pet policies and secure parking", () => {
-      const hotels = getDefaultTransitHotels();
-
-      expect(hotels).toHaveLength(3);
-      expect(hotels.map((h) => h.nightNumber)).toEqual([1, 2, 3]);
-
-      hotels.forEach((hotel) => {
-        expect(hotel.name).toBeDefined();
-        expect(hotel.address).toBeDefined();
-        expect(hotel.phone).toBeDefined();
-        expect(hotel.petPolicy.allowsDogs).toBe(true);
-        expect(hotel.petPolicy.dogFeePerNightEur).toBeGreaterThan(0);
-        expect(hotel.parkingSecurity.isEnclosed).toBe(true);
-        expect(hotel.parkingSecurity.hasCctv).toBe(true);
-        expect(hotel.coordinates.lat).toBeGreaterThan(0);
-        expect(hotel.coordinates.lng).toBeGreaterThan(0);
-      });
-    });
-  });
-
   describe("calculateHotelVaultBudget", () => {
     it("calculates total base cost, pet surcharges, and parking fees correctly", () => {
       const hotels = getDefaultTransitHotels();
