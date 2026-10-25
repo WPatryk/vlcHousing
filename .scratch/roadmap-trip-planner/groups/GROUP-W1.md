@@ -52,7 +52,7 @@ Excluded from approved W1. Checkboxes below are dormant, not unfinished W1 work.
 - [ ] C.4 PR opened, linked, watched; merged; `master` pulled.
 
 ### Phase D — Wave close
-- [ ] D.1 Docs sync PR `docs(#41-W1): sync project documentation` + `evidence/W1/docs-sync.md`; light independent review; merged.
+- [x] D.1 Docs sync PR `docs(#41-W1): sync project documentation` + `evidence/W1/docs-sync.md`; light independent review; merged.
 - [x] D.2 `pnpm test && pnpm build` on updated `master` (696 tests; build passed; W1 logs).
 - [x] D.3 `evidence/W1/summary.html` from `ticket-group-executor/resources/summary-template.html`; `html_preview` + `html_render`; included in docs PR.
-- [ ] D.4 Wave report to the user + W2 Gate 1 plans. Stop.
+- [x] D.4 Wave report to the user + W2 Gate 1 plans. Stop.
