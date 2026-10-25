@@ -394,6 +394,20 @@ export function SettingsModal({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label htmlFor="roof-box-fitted" className="sm:col-span-2 flex items-start gap-3 min-h-[44px] cursor-pointer">
+                  <input
+                    id="roof-box-fitted"
+                    type="checkbox"
+                    role="switch"
+                    checked={formData.roofBoxFitted}
+                    onChange={(e) => setFormData({ ...formData, roofBoxFitted: e.target.checked })}
+                    className="mt-1 h-5 w-5 accent-amber-600"
+                  />
+                  <span>
+                    <span className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider">{t.cargo.roofBoxFittedLabel}</span>
+                    <span className="block text-[11px] text-stone-500 font-mono mt-0.5">{t.cargo.roofBoxFittedHelp}</span>
+                  </span>
+                </label>
                 <div>
                   <label htmlFor="roof-bars-kg" className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
                     {t.cargo.roofBoxBarsLabel}

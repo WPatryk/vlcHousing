@@ -305,7 +305,7 @@ function summarizeRoofBox(roofBoxes: CargoBoxInput[], options?: RoofBoxOptions):
   }
 
   const capacityKg = roofCapacityKg(options);
-  const ratio = capacityKg > 0 ? contentsWeightKg / capacityKg : 0;
+  const ratio = capacityKg > 0 ? contentsWeightKg / capacityKg : contentsWeightKg > 0 ? 1 : 0;
   const excessKg = roundTenth(Math.max(0, contentsWeightKg - capacityKg));
   return {
     ...base,
