@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysBetween, formatInstant, localDate, localInstant, shiftDate, zoneOf } from "./trip_planner_time";
+import { daysBetween, formatInstant, isRepresentable, localDate, localInstant, shiftDate, zoneOf } from "./trip_planner_time";
 
 // Known facts: Europe/Warsaw is CEST (+02:00) until 2026-10-25 03:00 local, then CET (+01:00). Madrid, Paris and Berlin switch on the same UTC instant.
 const WARSAW = zoneOf("PL");
@@ -47,5 +47,22 @@ describe("four-digit years", () => {
     const text = formatInstant(instant, WARSAW);
     expect(text).toMatch(/[+-]\d\d:\d\d$/);
     expect(Date.parse(text)).toBe(instant);
+  });
+});
+
+describe("local calendar offset margins", () => {
+  it("uses year-safe offset arithmetic when local 0100 is UTC 0099", () => {
+    expect(new Date(localInstant("0100-01-01", "00:30", WARSAW)).toISOString()).toBe("0099-12-31T23:06:00.000Z");
+    expect(formatInstant(Date.parse("0099-12-31T23:06:00Z"), WARSAW)).toBe("0100-01-01T00:30:00+01:24");
+  });
+});
+
+
+describe("local year limits", () => {
+  it("permits the upper UTC margin only when the local year is still 9999", () => {
+    const instant = Date.parse("+010000-01-01T00:30:00Z");
+    expect(isRepresentable(instant, "Etc/GMT+1")).toBe(true);
+    expect(isRepresentable(instant, WARSAW)).toBe(false);
+    expect(isRepresentable(Date.parse("0099-12-31T20:00:00Z"), WARSAW)).toBe(false);
   });
 });

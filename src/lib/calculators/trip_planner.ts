@@ -2,7 +2,7 @@
  * Trip Planner engine (#41.2): a pure, deterministic day/block scheduler. No clock, I/O or randomness: time enters only
  * through `anchors` and `position.at`. Computed in UTC and formatted per node time zone (see `trip_planner_time.ts`).
  *
- * Strategy: for each mode, in order of preference, try the day counts from the smallest the fixed points allow: (1) preferred blocks,
+ * Strategy: try modes in order of preference: (1) preferred blocks,
  * (2) blocks stretched up to the maximum, both required to meet every pin (and, when darkness is forbidden and a provider is supplied,
  * to be dark-free: tried first); then (3) stretched but late, (4) cap-ignoring best effort, which is always infeasible. Before
  * searching a capped mode, the hotel graph is walked once (`lockChain`): if some stretch between the position, the locked stays
@@ -14,7 +14,9 @@
  * forbidden darkness, the last day on time and, with a pinned day count, on its own calendar date); otherwise it backtracks to the
  * next nearest. A hotel is an overnight candidate or a locked node; staying where the vehicle already is (a rest day) and arriving
  * at a locked hotel before its night are ordinary choices, and a lock belongs only to its own night. Failed (day, km, start time)
- * states are remembered, and locks are searched as entries, never per calendar slot.
+ * states are remembered, and locks are searched as entries, never per calendar slot. When days are unset, a breadth-first
+ * feasibility pass visits each reachable (day, km, start time) once per mode to find the minimum count, then the ranked search
+ * chooses its nights. This shares mandatory prefixes without treating a date-dependent daylight failure as permanent.
  *
  * Interpretations: days never start before `earliestStartLocalTime`, except the final day of an arrival-plus-days plan (also when
  * it is the only day), which may start earlier, never before local midnight or the end of the previous day, when that is the only
@@ -24,7 +26,10 @@
  * A pinned day count is a fixed calendar horizon: the plan is feasible only when it spans exactly that many local calendar dates
  * (a drive that crosses local midnight spans one more), so a fallback that cannot keep the pin returns an infeasible plan whose
  * `derived` anchors still agree with each other (`derived.days` is the calendar days between the derived departure and arrival).
- * Every elapsed sum is checked against the representable calendar (years 0100-9999) before it is used or formatted, else `INVALID_INPUT`.
+ * Elapsed dates advance the next day's calendar index and labels. A locked night must be reached by the next local day's
+ * earliest departure; later arrival is rejected during pin-meeting search and warned in best effort.
+ * Every elapsed sum is checked against local years 0100-9999, allowing the UTC offset margin internally. An unrepresentable
+ * candidate fails its branch; if no representable schedule remains the result is `INVALID_INPUT`.
  */
 import { kmFromStart } from "../routes/route_catalog";
 import type { RouteDefinition, RouteNode } from "../routes/route_types";
@@ -33,7 +38,7 @@ import {
   TripPlanError,
   type ResolvedAnchors,
 } from "./trip_planner_input";
-import { daysBetween, formatInstant, isInCalendar, isRepresentable, localDate, localInstant, MS_PER_MINUTE, shiftDate, zoneOf } from "./trip_planner_time";
+import { daysBetween, formatInstant, isRepresentable, localDate, localInstant, MS_PER_MINUTE, shiftDate, zoneOf } from "./trip_planner_time";
 import type { BlockStop, DrivingLimits, PlanTripInput, PlanWarning, PlannedBlock, PlannedDay, TripPlan } from "./trip_planner_types";
 import { darknessWarnings, exceeds, hardCapMinutes, loadWarnings, MINUTE_TOLERANCE, seasonalWarnings, type WarningBlock, type WhenDriven } from "./trip_planner_warnings";
 
@@ -60,6 +65,8 @@ interface Frame { walk: Walk; options: Stop[]; next: number }
 interface DayStep { dayIndex: number; dayCount: number; fromKm: number; previousEndMs: number }
 interface Block extends WarningBlock { toKm: number; stops: BlockStop[] }
 interface DayDraft { day: PlannedDay; endMs: number; driving: number }
+class CalendarBranchError extends TripPlanError {}
+
 interface Schedule { days: DayDraft[]; arrivalMs: number; startMs: number }
 
 interface Context {
@@ -82,15 +89,15 @@ interface Context {
 
 const roundKm = (km: number): number => Math.round(km * DISTANCE_DECIMAL_FACTOR) / DISTANCE_DECIMAL_FACTOR;
 
-/** Elapsed arithmetic on instants: a sum that is not finite, or lands outside the representable calendar, is rejected before it is used. */
-function representable(ms: number): number {
-  if (!isInCalendar(ms)) throw new TripPlanError("INVALID_INPUT", "A computed time lies outside the dates the planner can represent");
+/** Reject elapsed arithmetic outside the endpoint local calendar before using or formatting it. */
+function representable(ms: number, zone: string): number {
+  if (!isRepresentable(ms, zone)) throw new CalendarBranchError("INVALID_INPUT", "A computed time lies outside the dates the planner can represent");
   return ms;
 }
 
 /** `formatInstant` for an instant whose local date must still have a four-digit year. */
 function format(ms: number, zone: string): string {
-  if (!isRepresentable(ms, zone)) throw new TripPlanError("INVALID_INPUT", "A computed time lies outside the dates the planner can represent");
+  if (!isRepresentable(ms, zone)) throw new CalendarBranchError("INVALID_INPUT", "A computed time lies outside the dates the planner can represent");
   return formatInstant(ms, zone);
 }
 
@@ -186,7 +193,7 @@ function makeBlock(ctx: Context, range: { fromKm: number; toKm: number; hasBreak
   const stops: BlockStop[] = [];
   if (midStop > 0) stops.push({ atKm: roundKm(kmAfter(ctx.legs, range.fromKm, driving / 2)), minutes: midStop, kind: "mid_block" });
   if (range.hasBreakAfter && limits.mainBreakMinutes > 0) stops.push({ atKm: range.toKm, minutes: limits.mainBreakMinutes, kind: "main_break" });
-  return { fromKm: range.fromKm, toKm: range.toKm, startMs, driving, stops, endMs: representable(startMs + (driving + midStop) * MS_PER_MINUTE) };
+  return { fromKm: range.fromKm, toKm: range.toKm, startMs, driving, stops, endMs: representable(startMs + (driving + midStop) * MS_PER_MINUTE, zoneAt(ctx, range.toKm)) };
 }
 
 /** Split a day's wheel time into equal blocks: as few as the preferred length allows, at most `maxBlocksPerDay`. */
@@ -203,7 +210,7 @@ function planBlocks(ctx: Context, startKm: number, endKm: number, startMs: numbe
     const block = makeBlock(ctx, { fromKm, toKm, hasBreakAfter: index < count - 1 }, at);
     blocks.push(block);
     fromKm = toKm;
-    at = representable(block.endMs + (index < count - 1 ? limits.mainBreakMinutes * MS_PER_MINUTE : 0));
+    at = representable(block.endMs + (index < count - 1 ? limits.mainBreakMinutes * MS_PER_MINUTE : 0), zoneAt(ctx, toKm));
   }
   return { blocks, wheel, endMs: blocks.length > 0 ? blocks[blocks.length - 1].endMs : startMs };
 }
@@ -292,21 +299,36 @@ function isForbiddenDark(ctx: Context, planned: { blocks: Block[] }, dayIndex: n
   return darknessWarnings(planned.blocks, date, km => nodeAt(ctx, km), ctx.input.daylight).length > 0;
 }
 
+function isLockDateMissed(ctx: Context, stop: Stop, endMs: number): boolean {
+  return stop.lock !== undefined && endMs > localInstant(shiftDate(ctx.firstDate, stop.lock.dayIndex + 1), ctx.input.limits.earliestStartLocalTime, zoneAt(ctx, stop.km));
+}
+
+/** Only calendar failures belong to a candidate; invalid provider answers and programming errors still escape. */
+function tryAdvance(ctx: Context, mode: Mode, dayCount: number, step: { walk: Walk; stop: Stop }): ReturnType<typeof advance> {
+  try { return advance(ctx, mode, dayCount, step); }
+  catch (error) {
+    if (!(error instanceof CalendarBranchError)) throw error;
+    return undefined;
+  }
+}
+
 /** After ending the day at `walk` with `stop`: "arrived", the next day's start, or undefined when the plan cannot go on (cap, darkness, late arrival, no day left). */
 function advance(ctx: Context, mode: Mode, dayCount: number, step: { walk: Walk; stop: Stop }): Walk | "arrived" | undefined {
   const { walk, stop } = step;
   const planned = planBlocks(ctx, walk.fromKm, stop.km, walk.startMs);
+  if (mode.shouldMeetPin && isLockDateMissed(ctx, stop, planned.endMs)) return undefined;
   if (mode.shouldAvoidDark && isForbiddenDark(ctx, planned, walk.dayIndex)) return undefined;
   if (stop.km >= ctx.totalKm) return isArrivalRejected(ctx, mode, { dayCount, dayIndex: walk.dayIndex, endMs: planned.endMs }) ? undefined : "arrived";
-  if (walk.dayIndex + 1 >= dayCount) return undefined;
-  const dayIndex = walk.dayIndex + 1;
+  const dayIndex = Math.max(walk.dayIndex + 1, daysBetween(ctx.firstDate, localDate(planned.endMs, zoneAt(ctx, stop.km))));
+  if (mode.shouldMeetPin && ctx.locks.some(lock => lock.dayIndex > walk.dayIndex && lock.dayIndex < dayIndex)) return undefined;
+  if (dayIndex >= dayCount) return undefined;
   return { dayIndex, fromKm: stop.km, startMs: dayStartMs(ctx, mode, { dayIndex, dayCount, fromKm: stop.km, previousEndMs: planned.endMs }) };
 }
 
 const walkKey = (walk: Walk): string => `${walk.dayIndex}|${walk.fromKm}|${walk.startMs}`;
 
 /** Iterative depth-first search for the stops of every day. Nearest options first; a state that failed once is never retried. */
-function search(ctx: Context, mode: Mode, dayCount: number): Stop[] | undefined {
+function search(ctx: Context, mode: Mode, dayCount: number): Array<{ walk: Walk; stop: Stop }> | undefined {
   const firstStart = dayStartMs(ctx, mode, { dayIndex: 0, dayCount, fromKm: ctx.startKm, previousEndMs: Number.NEGATIVE_INFINITY });
   const open = (walk: Walk): Frame => ({ walk, options: stopOptions(ctx, mode, dayCount, walk), next: 0 });
   const frames = [open({ dayIndex: 0, fromKm: ctx.startKm, startMs: firstStart })];
@@ -318,14 +340,14 @@ function search(ctx: Context, mode: Mode, dayCount: number): Stop[] | undefined 
       frames.pop();
       continue;
     }
-    const outcome = advance(ctx, mode, dayCount, { walk: frame.walk, stop: frame.options[frame.next++] });
-    if (outcome === "arrived") return frames.map(item => item.options[item.next - 1]);
+    const outcome = tryAdvance(ctx, mode, dayCount, { walk: frame.walk, stop: frame.options[frame.next++] });
+    if (outcome === "arrived") return frames.map(item => ({ walk: item.walk, stop: item.options[item.next - 1] }));
     if (outcome && !failed.has(walkKey(outcome))) frames.push(open(outcome));
   }
   return undefined;
 }
 
-function chooseStops(ctx: Context, dayCount: number, mode: Mode): Stop[] | undefined {
+function chooseStops(ctx: Context, dayCount: number, mode: Mode): ReturnType<typeof search> {
   const lastLock = ctx.locks[ctx.locks.length - 1];
   const hasLockBeyondTrip = lastLock !== undefined && lastLock.dayIndex >= dayCount - 1;
   return hasLockBeyondTrip && !mode.canOverflow ? undefined : search(ctx, mode, dayCount);
@@ -349,15 +371,16 @@ function toPlannedBlock(ctx: Context, block: Block): PlannedBlock {
     fromKm: block.fromKm, toKm: block.toKm, stops: block.stops };
 }
 
-function buildDay(ctx: Context, dayIndex: number, startKm: number, startMs: number, stop: Stop): DayDraft {
+function buildDay(ctx: Context, startKm: number, startMs: number, stop: Stop): DayDraft {
   const { limits, route } = ctx.input;
   const planned = planBlocks(ctx, startKm, stop.km, startMs);
-  const date = shiftDate(ctx.firstDate, dayIndex);
+  const date = localDate(startMs, zoneAt(ctx, startKm));
   const isFinal = stop.km >= ctx.totalKm;
   const load = { startKm, wheelMinutes: planned.wheel, elapsedMinutes: (planned.endMs - startMs) / MS_PER_MINUTE, blocks: planned.blocks,
     lockedNightIndex: stop.lock?.nightIndex, isLockBehind: stop.isBehind === true };
   const sunlit = limits.darkness === "ignore" ? undefined : ctx.input.daylight;
-  const warnings = [...loadWarnings(load, limits), ...darknessWarnings(planned.blocks, date, km => nodeAt(ctx, km), sunlit),
+  const warnings = [...loadWarnings(load, limits),
+    ...(isLockDateMissed(ctx, stop, planned.endMs) ? [{ code: "LOCKED_STAY_UNREACHABLE" as const, nightIndex: stop.lock?.nightIndex, atKm: stop.km }] : []), ...darknessWarnings(planned.blocks, date, km => nodeAt(ctx, km), sunlit),
     ...seasonalWarnings(route, ctx.nodeKms, { fromKm: startKm, toKm: stop.km }, drivenWindow(ctx, planned.blocks), ctx.input.equipment)];
   const day: PlannedDay = { date, startAt: format(startMs, zoneAt(ctx, startKm)), endAt: format(planned.endMs, zoneAt(ctx, stop.km)),
     startKm, endKm: stop.km, blocks: planned.blocks.map(block => toPlannedBlock(ctx, block)),
@@ -368,17 +391,8 @@ function buildDay(ctx: Context, dayIndex: number, startKm: number, startMs: numb
 function solve(ctx: Context, dayCount: number, mode: Mode): Schedule | undefined {
   const stops = chooseStops(ctx, dayCount, mode);
   if (!stops) return undefined;
-  const days: DayDraft[] = [];
-  let startKm = ctx.startKm;
-  let startMs = dayStartMs(ctx, mode, { dayIndex: 0, dayCount, fromKm: startKm, previousEndMs: Number.NEGATIVE_INFINITY });
-  const firstStartMs = startMs;
-  stops.forEach((stop, dayIndex) => {
-    const draft = buildDay(ctx, dayIndex, startKm, startMs, stop);
-    days.push(draft);
-    startKm = stop.km;
-    if (dayIndex < stops.length - 1) startMs = dayStartMs(ctx, mode, { dayIndex: dayIndex + 1, dayCount, fromKm: stop.km, previousEndMs: draft.endMs });
-  });
-  return { days, arrivalMs: days[days.length - 1].endMs, startMs: firstStartMs };
+  const days = stops.map(({ walk, stop }) => buildDay(ctx, walk.fromKm, walk.startMs, stop));
+  return { days, arrivalMs: days[days.length - 1].endMs, startMs: stops[0].walk.startMs };
 }
 
 /** Most preferred first. With forbidden darkness and a provider, dark-free plans are tried before any that has to break the rule. */
@@ -435,10 +449,36 @@ function firstCountFor(ctx: Context, mode: Mode, firstCount: number): number {
   return chain.isReachable ? Math.max(firstCount, chain.minDayCount) : Number.POSITIVE_INFINITY;
 }
 
+/** With no pinned count, visit each reachable clock/position once per mode, in day order. A provider may change on any date. */
+function discoverCount(ctx: Context, mode: Mode, range: { first: number; last: number }): number {
+  let frontier: Walk[] = [{ dayIndex: 0, fromKm: ctx.startKm, startMs: ctx.startMs }];
+  while (frontier.length > 0) {
+    const next = new Map<string, Walk>();
+    for (const walk of frontier) {
+      const target = nextTarget(ctx, walk.dayIndex, range.last);
+      const options = stopOptions(ctx, mode, range.last, walk);
+      if (!target.lock) {
+        const final = endAtTarget(ctx, mode, walk.fromKm, target);
+        if (final && !options.some(stop => stop.km === final.km)) options.push(final);
+      }
+      for (const stop of options) {
+        const outcome = tryAdvance(ctx, mode, range.last, { walk, stop });
+        if (outcome === "arrived") return Math.max(range.first, walk.dayIndex + 1);
+        if (outcome) next.set(walkKey(outcome), outcome);
+      }
+    }
+    frontier = [...next.values()];
+  }
+  return Number.POSITIVE_INFINITY;
+}
+
 function findSchedule(ctx: Context): Schedule {
   const { first, last } = dayRange(ctx);
   for (const mode of modesFor(ctx.input)) {
-    for (let count = firstCountFor(ctx, mode, first); count <= last; count++) {
+    const minimum = firstCountFor(ctx, mode, first);
+    if (minimum > last) continue;
+    const count = ctx.anchors.days === undefined ? discoverCount(ctx, mode, { first: minimum, last }) : minimum;
+    if (count <= last) {
       const schedule = solve(ctx, count, mode);
       if (schedule) return schedule;
     }
@@ -448,7 +488,8 @@ function findSchedule(ctx: Context): Schedule {
 
 function planWarnings(ctx: Context, schedule: Schedule): PlanWarning[] {
   const warnings = schedule.days.flatMap(draft => draft.day.warnings);
-  const beyond = ctx.locks.filter(lock => lock.dayIndex >= schedule.days.length - 1);
+  const kept = new Set(schedule.days.filter(draft => draft.day.lockedStay).map(draft => `${draft.day.overnightNodeId}|${draft.day.date}`));
+  const beyond = ctx.locks.filter(lock => !kept.has(`${lock.nodeId}|${shiftDate(ctx.firstDate, lock.dayIndex)}`));
   warnings.push(...beyond.map((lock): PlanWarning => ({ code: "LOCKED_STAY_UNREACHABLE", atKm: lock.km, nightIndex: lock.nightIndex })));
   if (ctx.hasNoFittingOvernight && schedule.days.length > 1) warnings.push({ code: "NO_OVERNIGHT_FITS_HEIGHT" });
   if (isAfterPin(ctx, schedule.arrivalMs)) warnings.push({ code: "ARRIVAL_LATE" });

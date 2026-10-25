@@ -1,0 +1,74 @@
+
+ RUN  v4.1.12 D:/workspace/vlcHousing/worktrees/41-2-trip-planner-engine
+
+ ❯ src/lib/calculators/trip_planner.test.ts (173 tests | 3 failed | 170 skipped) 15ms
+     × does not certify a hotel reached after its locked night 10ms
+     × tries a representable hotel after another branch overflows 2ms
+     × accepts the lower local boundary when its UTC instant is in year 0099 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > review 4 elapsed calendar and search regressions > does not certify a hotel reached after its locked night
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/lib/calculators/trip_planner.test.ts:1134:29
+    1132|     const result = plan({ route, anchors: { departureAt: "2026-11-03T2…
+    1133|       limits: { ...LIMITS, paceKmh: 100, mainBreakMinutes: 1500 }, loc…
+    1134|     expect(result.feasible).toBe(false);
+       |                             ^
+    1135|     expect(allCodes(result)).toContain("LOCKED_STAY_UNREACHABLE");
+    1136|     expect(result.days[1].date).toBe("2026-11-05");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > review 4 elapsed calendar and search regressions > tries a representable hotel after another branch overflows
+TripPlanError: A computed time lies outside the dates the planner can represent
+ ❯ representable src/lib/calculators/trip_planner.ts:87:32
+
+     85| /** Elapsed arithmetic on instants: a sum that is not finite, or lands…
+     86| function representable(ms: number): number {
+     87|   if (!isInCalendar(ms)) throw new TripPlanError("INVALID_INPUT", "A c…
+       |                                ^
+     88|   return ms;
+     89| }
+ Test Files  1 failed (1)
+      Tests  3 failed | 170 skipped (173)
+   Start at  10:51:18
+   Duration  578ms (transform 166ms, setup 0ms, import 349ms, tests 15ms, environment 0ms)
+
+ ❯ planBlocks src/lib/calculators/trip_planner.ts:206:10
+ ❯ advance src/lib/calculators/trip_planner.ts:298:19
+ ❯ search src/lib/calculators/trip_planner.ts:321:21
+ ❯ chooseStops src/lib/calculators/trip_planner.ts:331:63
+ ❯ solve src/lib/calculators/trip_planner.ts:369:17
+ ❯ findSchedule src/lib/calculators/trip_planner.ts:442:24
+ ❯ planTrip src/lib/calculators/trip_planner.ts:503:100
+ ❯ plan src/lib/calculators/trip_planner.test.ts:19:96
+ ❯ src/lib/calculators/trip_planner.test.ts:1143:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > review 4 elapsed calendar and search regressions > accepts the lower local boundary when its UTC instant is in year 0099
+TripPlanError: departureAt lies outside the years 0100-9999 the planner can represent
+ ❯ reject src/lib/calculators/trip_planner_input.ts:45:24
+     43|
+     44| function reject(isInvalid: boolean, code: TripPlanErrorCode, message: …
+     45|   if (isInvalid) throw new TripPlanError(code, message);
+       |                        ^
+     46| }
+     47|
+ ❯ parseAnchorInstant src/lib/calculators/trip_planner_input.ts:89:3
+ ❯ resolveAnchors src/lib/calculators/trip_planner_input.ts:113:21
+ ❯ createContext src/lib/calculators/trip_planner.ts:162:19
+ ❯ planTrip src/lib/calculators/trip_planner.ts:501:15
+ ❯ plan src/lib/calculators/trip_planner.test.ts:19:96
+ ❯ src/lib/calculators/trip_planner.test.ts:1153:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

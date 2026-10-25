@@ -1,0 +1,1 @@
+real catalog R1, 4000 consecutive locked nights at fr-beziers (first night is 2151 km away: unreachable): OK feasible=false days=4001 warnings=LOCKED_STAY_UNREACHABLE,BLOCK_STRETCHED,DAY_TOO_LONG,WEATHER_TRIGGERED_RULE in 370 ms

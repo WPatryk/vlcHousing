@@ -1125,3 +1125,83 @@ describe("round 4, finding 6: locks that no day count can reach", () => {
     expect(result.days[99]).toMatchObject({ lockedStay: true, endKm: 600 });
   }, 10_000);
 });
+
+describe("review 4 elapsed calendar and search regressions", () => {
+  it("does not certify a hotel reached after its locked night", () => {
+    const route = lineRoute([["start", "origin", 0], ["hotel", "overnight_candidate", 500], ["end", "destination", 100]]);
+    const result = plan({ route, anchors: { departureAt: "2026-11-03T23:30:00+01:00", days: 4 },
+      limits: { ...LIMITS, paceKmh: 100, mainBreakMinutes: 1500 }, lockedStays: [{ nightIndex: 1, nodeId: "hotel" }] });
+    expect(result.feasible).toBe(false);
+    expect(allCodes(result)).toContain("LOCKED_STAY_UNREACHABLE");
+    expect(result.days[1].date).toBe("2026-11-05");
+  });
+
+  it("tries a representable hotel after another branch overflows", () => {
+    const route = lineRoute([["start", "origin", 0], ["early", "overnight_candidate", 200], ["near", "overnight_candidate", 200], ["end", "destination", 300]]);
+    const speeds = [200 / 225 * 60, 200 / 75 * 60, 300 / 150 * 60];
+    route.segments = route.segments.map((segment, index) => ({ ...segment, speedLimitKmh: speeds[index] }));
+    const result = plan({ route, anchors: { departureAt: "9999-12-30T23:30:00+01:00", days: 2 },
+      limits: { ...LIMITS, paceKmh: 200, mainBreakMinutes: 1500 } });
+    expect(result.feasible).toBe(true);
+    expect(nights(result)).toEqual(["early", undefined]);
+    expect(result.days[1].endAt).toBe("9999-12-31T11:00:00+01:00");
+  });
+
+  it("accepts the lower local boundary when its UTC instant is in year 0099", () => {
+    const route = lineRoute([["start", "origin", 0], ["end", "destination", 100]]);
+    route.nodes = route.nodes.map(node => ({ ...node, country: "PL" }));
+    const result = plan({ route, anchors: { departureAt: "0100-01-01T00:30:00+01:24", days: 1 }, limits: { ...LIMITS, paceKmh: 100 } });
+    expect(result.feasible).toBe(true);
+    expect(result.days[0].endAt).toBe("0100-01-01T01:30:00+01:24");
+  });
+});
+
+describe("review 4 count search performance", () => {
+  const SEARCH_TIMEOUT_MS = 10_000;
+  it.each(["mandatory departure", "fixed night continuation"])("reuses %s failures across counts", (scenario) => {
+    const route = lineRoute([["start", "origin", 0], ["hotel", "overnight_candidate", 500], ["end", "destination", 500]]);
+    const isDeparture = scenario === "mandatory departure";
+    const started = performance.now();
+    const result = plan({ route, limits: { ...LIMITS, paceKmh: 100, darkness: "forbid" },
+      anchors: { departureAt: DEPARTURE, arrivalAt: isDeparture ? "9999-11-03T15:00:00+01:00" : "2030-11-03T15:00:00+01:00" },
+      lockedStays: isDeparture ? [] : [{ nightIndex: 1000, nodeId: "hotel" }],
+      daylight: (date, _lat, lng) => ({ sunrise: `${date}T${isDeparture ? "08" : "06"}:00:00+01:00`, sunset: `${date}T${isDeparture || lng < 11 ? "18" : "12"}:00:00+01:00` }) });
+    expect(result.feasible).toBe(false);
+    expect(allCodes(result)).toContain("AFTER_DARK");
+    expect(performance.now() - started).toBeLessThan(SEARCH_TIMEOUT_MS);
+  }, SEARCH_TIMEOUT_MS);
+});
+
+describe("review 4 nearby search controls", () => {
+  it.each(["departure daylight", "later daylight after a fixed night"])("keeps the feasible %s alternative", scenario => {
+    const route = lineRoute([["start", "origin", 0], ["hotel", "overnight_candidate", 500], ["end", "destination", 500]]);
+    const isFixedNight = scenario === "later daylight after a fixed night";
+    const result = plan({ route, limits: { ...LIMITS, paceKmh: 100, darkness: "forbid" },
+      anchors: { departureAt: DEPARTURE, arrivalAt: "2030-11-03T15:00:00+01:00" },
+      lockedStays: isFixedNight ? [{ nightIndex: 1000, nodeId: "hotel" }] : [],
+      daylight: (date, _lat, lng) => ({ sunrise: `${date}T06:00:00+01:00`, sunset: `${date}T${isFixedNight && lng >= 11 && date < "2030-01-01" ? "12:00" : "18:00"}:00+01:00` }) });
+    expect(result.feasible).toBe(true);
+    expect(allCodes(result)).not.toContain("AFTER_DARK");
+    expect(result.days.at(-1)?.endKm).toBe(1000);
+  });
+
+  it("retains an ordinary infeasible result rather than converting it to an overflow error", () => {
+    const route = lineRoute([["start", "origin", 0], ["end", "destination", 100]]);
+    expect(plan({ route, anchors: { departureAt: DEPARTURE, days: 4 } }).feasible).toBe(false);
+  });
+
+  it("allows a long break when enough actual calendar dates are available", () => {
+    const route = lineRoute([["start", "origin", 0], ["hotel", "overnight_candidate", 500], ["end", "destination", 100]]);
+    const result = plan({ route, limits: { ...LIMITS, paceKmh: 100, mainBreakMinutes: 1500 },
+      anchors: { departureAt: DEPARTURE, days: 3 } });
+    expect(result.feasible).toBe(true);
+    expect(result.days[1].date).toBe("2026-11-04");
+    expect(result.days[0].endAt).toBe("2026-11-04T13:30:00+01:00");
+  });
+
+  it("does not swallow errors thrown by a supplied daylight provider", () => {
+    const route = lineRoute([["start", "origin", 0], ["end", "destination", 100]]);
+    const failure = new Error("provider defect");
+    expect(() => plan({ route, anchors: { departureAt: DEPARTURE, days: 1 }, daylight: () => { throw failure; } })).toThrow(failure);
+  });
+});

@@ -7,7 +7,7 @@ import type { CountryCode } from "../routes/route_types";
 export const MS_PER_MINUTE = 60_000;
 const MINUTES_PER_HOUR = 60;
 export const MS_PER_DAY = 86_400_000;
-/** Local dates are "YYYY-MM-DD" strings, and `Date.UTC` reads years 0-99 as 19xx, so the calendar this engine can name runs from 0100-01-01 to 9999-12-31 (UTC). */
+/** The advertised local calendar runs from 0100-01-01 to 9999-12-31. UTC instants may cross either boundary by an offset. */
 const FIRST_CALENDAR_MS = -59_011_459_200_000;
 const LAST_CALENDAR_MS = 253_402_300_799_999;
 
@@ -34,8 +34,8 @@ function formatterOf(zone: string): Intl.DateTimeFormat {
 /** The longest stretch of time between two representable dates; nothing can take longer. */
 export const CALENDAR_SPAN_MS = LAST_CALENDAR_MS - FIRST_CALENDAR_MS;
 
-/** Whether an instant lies inside the dates the planner can name and calculate with. */
-export const isInCalendar = (ms: number): boolean => ms >= FIRST_CALENDAR_MS && ms <= LAST_CALENDAR_MS;
+/** Internal offset margin only; callers must also check the endpoint local year with `isRepresentable`. */
+export const isInCalendar = (ms: number): boolean => ms >= FIRST_CALENDAR_MS - MS_PER_DAY && ms <= LAST_CALENDAR_MS + MS_PER_DAY;
 
 /** The zone's wall clock at an instant, as the formatter reports it. */
 function wallClock(ms: number, zone: string): Record<string, number> {
@@ -49,7 +49,10 @@ function wallClock(ms: number, zone: string): Record<string, number> {
  */
 function offsetMinutes(ms: number, zone: string): number {
   const p = wallClock(ms, zone);
-  return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1000) * 1000) / MS_PER_MINUTE);
+  const wallAsUtc = new Date(0);
+  wallAsUtc.setUTCFullYear(p.year, p.month - 1, p.day);
+  wallAsUtc.setUTCHours(p.hour, p.minute, p.second, 0);
+  return Math.round((wallAsUtc.getTime() - Math.floor(ms / 1000) * 1000) / MS_PER_MINUTE);
 }
 
 function localParts(ms: number, zone: string): Record<string, number> {
@@ -88,7 +91,10 @@ export function formatInstant(ms: number, zone: string): string {
 export function localInstant(date: string, time: string, zone: string): number {
   const [year, month, day] = date.split("-").map(Number);
   const [hour, minute] = time.split(":").map(Number);
-  const wallAsUtc = Date.UTC(year, month - 1, day, hour, minute);
+  const wall = new Date(0);
+  wall.setUTCFullYear(year, month - 1, day);
+  wall.setUTCHours(hour, minute, 0, 0);
+  const wallAsUtc = wall.getTime();
   const first = wallAsUtc - offsetMinutes(wallAsUtc, zone) * MS_PER_MINUTE;
   return wallAsUtc - offsetMinutes(first, zone) * MS_PER_MINUTE;
 }

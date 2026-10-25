@@ -4,7 +4,7 @@
  * the other two (days equals the local calendar days from departure date to arrival date, inclusive); otherwise it rejects.
  */
 import type { RouteDefinition } from "../routes/route_types";
-import { CALENDAR_SPAN_MS, daysBetween, isInCalendar, isRepresentable, localDate, localInstant, MS_PER_DAY, MS_PER_MINUTE, shiftDate, zoneOf } from "./trip_planner_time";
+import { CALENDAR_SPAN_MS, daysBetween, isRepresentable, localDate, localInstant, MS_PER_DAY, MS_PER_MINUTE, shiftDate, zoneOf } from "./trip_planner_time";
 import type { DrivingLimits, LockedStay, PlanTripInput, TripAnchors, TripPosition } from "./trip_planner_types";
 
 export type TripPlanErrorCode = "INVALID_ANCHORS" | "INVALID_INPUT";
@@ -100,7 +100,7 @@ function assertHorizonInCalendar(pins: { departureMs?: number; pinMs?: number },
   const anchorDate = isForward ? localDate(pins.departureMs as number, zones.origin) : localDate(pins.pinMs as number, zones.destination);
   const shiftMs = (days - 1) * MS_PER_DAY;
   const endMs = Date.parse(`${anchorDate}T00:00:00Z`) + (isForward ? shiftMs : -shiftMs);
-  reject(!isInCalendar(endMs), "INVALID_ANCHORS", "days reaches beyond the dates the planner can represent");
+  reject(!isRepresentable(endMs, "UTC"), "INVALID_ANCHORS", "days reaches beyond the dates the planner can represent");
 }
 
 export function resolveAnchors(anchors: TripAnchors, limits: DrivingLimits, route: RouteDefinition): ResolvedAnchors {

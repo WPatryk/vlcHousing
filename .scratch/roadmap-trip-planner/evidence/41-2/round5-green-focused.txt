@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 D:/workspace/vlcHousing/worktrees/41-2-trip-planner-engine
+
+
+ Test Files  2 passed (2)
+      Tests  189 passed (189)
+   Start at  11:00:12
+   Duration  1.92s (transform 231ms, setup 0ms, import 447ms, tests 1.41s, environment 0ms)
+

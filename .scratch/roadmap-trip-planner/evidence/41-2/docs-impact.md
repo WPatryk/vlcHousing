@@ -1,6 +1,6 @@
-# #41.2 documentation impact (round 4)
+# #41.2 documentation impact (round 5)
 
-Shared root docs are not edited by this ticket; exact replacement text is under "Requested text". Every project document is listed individually. Counts are the actual figures at this head: `pnpm verify` = **62 test files, 873 tests** ([round4-verify-actual.txt](round4-verify-actual.txt); the round-3 log with 850 and the round-2 log with 829 are kept as history); 177 of those are in the two #41.2 test files. No E2E count is claimed (not re-run; no UI/schema/E2E file touched).
+Shared root docs are not edited by this ticket; exact replacement text is under "Requested text". Every project document is listed individually. Counts are the actual figures at this head: `pnpm verify` = **62 test files, 885 tests** ([round5-verify-actual.txt](round5-verify-actual.txt); earlier round logs remain as history); 189 of those are in the two #41.2 test files. No E2E count is claimed (not re-run; no UI/schema/E2E file touched).
 
 | Document | Status | Reason |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ Shared root docs are not edited by this ticket; exact replacement text is under 
 | `docs/research/spanish-rental-regulations.md` | no change needed | Unrelated. |
 | `docs/research/warsaw-valencia-driving-route.md` | no change needed | Already bannered in W1; unaffected. |
 | `.scratch/roadmap-trip-planner/issues/41-2-trip-planner-engine.md` | changed | Own acceptance boxes: all four ticked after the required golden 2 was restored (see below). |
-| In-code docs | changed | Module headers of `trip_planner.ts` (round 4: lock-chain pruning, fixed calendar horizon and feasibility, four-digit years and elapsed-arithmetic checks; search strategy, early final day, zero-driving repeat nights), `trip_planner_input.ts` (calendar round-trip, route validation) and `trip_planner_warnings.ts` (seasonal window) describe the behaviour; JSDoc added on new helpers. |
+| In-code docs | changed | Module headers of `trip_planner.ts` (round 5: one feasibility pass across day counts, actual elapsed calendar/night accounting, branch-local calendar failures and local-year bounds with UTC margin; search strategy, early final day, zero-driving repeat nights), `trip_planner_input.ts` (calendar round-trip, route validation) and `trip_planner_warnings.ts` (seasonal window) describe the behaviour; JSDoc added on new helpers. |
 
 ## Requested text
 
@@ -50,3 +50,10 @@ Coordinator: change `IN REVIEW` to the merged/commit form after merge, and re-co
 - Night numbering: `lockedStays[].nightIndex` counts nights of the whole trip (night 1 follows the departure date), including when `position` is given.
 - Unknown garage heights are not "verified clearance" but are kept; the shared types have no code for that, so a future `OVERNIGHT_HEIGHT_UNVERIFIED` would need a types change (shared types stayed read-only).
 - The earlier-final-day behaviour is the one the ticket already states ("unless the last day needs an earlier start"); it uses no new warning code (`BLOCK_STRETCHED` and optional `AFTER_DARK` already cover it). It applies only to arrival + days plans that otherwise meet the caps; plans that are late anyway keep the regular start.
+
+
+## Round 5 changes
+
+The individual document inventory above still applies. No UI, schema, persistence, shared types, route facts, commands or dependencies changed. In-code docs now explain that an assigned night must be reached by the following local day's earliest departure, elapsed dates advance the next calendar index, and only computed calendar failures are caught at the candidate boundary. Days-unset search finds the minimum count in a breadth-first feasibility pass before applying the existing nearest-first ranking for that count. Future daylight dates remain searchable. Local years stay 0100-9999; UTC arithmetic permits an offset margin and avoids Date.UTC's year-0-99 normalization.
+
+Earlier rounds remain historical, including their disclosed limitations and original test-first lapse. Review 4's semantic clarification is preserved: departure+arrival specify a target/deadline, so minimum days can be smaller than that pin span. Persistence must reload its selected pinnedAnchors, not promote the computed third anchor into another pin.
