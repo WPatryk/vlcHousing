@@ -7,7 +7,7 @@ import { kmFromStart } from "../routes/route_catalog";
 import type { RouteDefinition } from "../routes/route_types";
 import { calculateRouteCosts } from "./route_costs";
 import { planTrip } from "./trip_planner";
-import { parseInstant, resolveAnchors, TripPlanError } from "./trip_planner_input";
+import { parseInstant, TripPlanError } from "./trip_planner_input";
 import { daysBetween, formatInstant, localDate, localInstant, MS_PER_MINUTE, shiftDate, zoneOf } from "./trip_planner_time";
 import type { DaylightProvider, LockedStay, PlanWarning, TripAnchors, TripPlan, TripPosition } from "./trip_planner_types";
 import { hardCapMinutes } from "./trip_planner_warnings";
@@ -48,7 +48,6 @@ interface Context {
   departureAt: string;
   arrivalAt: string;
   position: TripPosition;
-  firstDate: string;
   firstNightIndex: number;
   drivenTodayMinutes: number;
   baseline: TripPlan;
@@ -85,7 +84,7 @@ function contextFor(input: SuggestReplansInput): Context {
   const day = original.days.find(item => item.date === firstDate);
   const drivenTodayMinutes = wheelMinutes(input, day?.startKm ?? input.position.kmFromStart, input.position.kmFromStart);
   const ctx: Context = { input, settings: { ...settings, days: original.derived.days, departureAt, arrivalAt }, departureAt, arrivalAt,
-    position: { ...input.position, at: input.now }, firstDate,
+    position: { ...input.position, at: input.now },
     firstNightIndex: daysBetween(localDate(Date.parse(departureAt), zone), firstDate) + 1,
     drivenTodayMinutes, baseline: original };
   ctx.baseline = runPlan(ctx, ctx.settings, []);
@@ -200,7 +199,7 @@ function aheadOptions(ctx: Context): ReplanOption[] {
   return [finish, longerBreak];
 }
 
-const hasHardLimit = (option: ReplanOption): boolean => option.plan.warnings.some(warning => HARD_WARNINGS.has(warning.code)) ||
+const hasHardLimit = (option: Pick<ReplanOption, "plan" | "settings">): boolean => option.plan.warnings.some(warning => HARD_WARNINGS.has(warning.code)) ||
   (option.settings.darkness === "forbid" && option.plan.warnings.some(warning => warning.code === "AFTER_DARK"));
 
 function rank(ctx: Context, first: ReplanOption, second: ReplanOption): number {
@@ -213,7 +212,8 @@ function rank(ctx: Context, first: ReplanOption, second: ReplanOption): number {
 export function suggestReplans(input: SuggestReplansInput): ReplanOption[] {
   const ctx = contextFor(input);
   if (ctx.baseline.days.length === 0) return [];
-  const hasBrokenLimit = ctx.baseline.warnings.some(warning => HARD_WARNINGS.has(warning.code) || warning.code === "DAY_TOO_LONG" || warning.code === "BLOCK_STRETCHED");
+  const hasBrokenLimit = hasHardLimit({ plan: ctx.baseline, settings: ctx.settings }) ||
+    ctx.baseline.warnings.some(warning => warning.code === "DAY_TOO_LONG" || warning.code === "BLOCK_STRETCHED");
   if (!hasBrokenLimit && ctx.baseline.slackMinutes > AHEAD_THRESHOLD_MINUTES) return aheadOptions(ctx).sort((a, b) => rank(ctx, a, b));
   if (ctx.baseline.slackMinutes >= 0 && !hasBrokenLimit) return [];
   const options = [...stayOptions(ctx), ...laterArrivalOptions(ctx), earlierStartOption(ctx)];

@@ -73,4 +73,3 @@ Sunset computation (#41.7), map changes (#41.8), push notifications.
 The pure re-plan engine delivers all five behind-schedule kinds, finish-earlier and longer-break variants, deterministic ranking, explicit arrival-move and unlock flags, and hotel-only cost differences. Suggested nights never become bookings. Daylight samples block ends along segment geometry and reports minutes before sunrise/after sunset. `forbid` rescheduling remains deferred by D12.
 
 The workspace, persistence/apply/undo, hotel vault, translations, rewritten E2E journey and mounted daylight UI belong to other W4 sub-tickets. Their checkboxes remain open. See evidence/41-6a/real-run.md and docs-impact.md for the verified boundary and coordinator changes.
-

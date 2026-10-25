@@ -109,4 +109,13 @@ describe("re-plan suggestions", () => {
     const options = suggestReplans(input);
     expect(options.every(option => !option.plan.warnings.some(warning => warning.code === "LOCKED_STAY_UNREACHABLE"))).toBe(true);
   });
+
+  it("treats forbidden darkness as a broken limit even with positive slack", () => {
+    const now = "2026-11-05T15:00:00+01:00";
+    const options = suggestReplans({ ...input, now, position: { kmFromStart: 1800, at: now },
+      settings: { ...input.settings, darkness: "forbid" },
+      daylight: date => ({ sunrise: `${date}T00:00:00+01:00`, sunset: `${date}T00:01:00+01:00` }) });
+    expect(options.map(option => option.kind)).toContain("add_night");
+    expect(options.map(option => option.kind)).not.toContain("finish_earlier");
+  });
 });

@@ -480,3 +480,4 @@
   ],
   "rejection": "earlier now rejected"
 }
+Exit code: 0
