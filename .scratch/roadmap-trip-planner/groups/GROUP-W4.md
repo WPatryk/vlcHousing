@@ -171,7 +171,7 @@ Also add the four checks moved from W3 (D3):
 ## 5. Checklist
 - [x] Gate 1 approved (D11–D20) — 2026-10-25.
 - [ ] Step 0: coordinator state committed via a docs PR, merged and pulled; watchdog active for the executing thread.
-- [ ] 6a, 6c, 6d dispatched (`w8-41.6a-impl-1`, `w8-41.6c-impl-1`, `w8-41.6d-impl-1`).
+- [x] 6a, 6c, 6d dispatched (`w8-41.6a-impl-1`, `w8-41.6c-impl-1`, `w8-41.6d-impl-1`) — 2026-10-25, before coordinator docs merge as permitted.
 - [ ] 6a reviewed CLEAR, CI, merged, pulled.
 - [ ] 6c reviewed CLEAR, CI, merged, pulled.
 - [ ] 6d reviewed CLEAR, CI, merged, pulled.
