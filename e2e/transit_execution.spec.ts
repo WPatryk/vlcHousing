@@ -1,84 +1,135 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { loginViaKeypad } from "./helpers/auth";
-import { switchWorkspace, closeModal } from "./helpers/navigation";
+import { switchWorkspace } from "./helpers/navigation";
+import { resetTripState, setVehicleHeight } from "./helpers/trip_state";
 
-test.describe("Route A Transit Execution & Emergency Telemetry (E2E)", () => {
+const ON_SCHEDULE = new Date("2026-11-03T09:00:00+01:00");
+const DELAYED = new Date("2026-11-04T10:00:00+01:00");
+const NEXT_MORNING = new Date("2026-11-05T10:00:00+01:00");
+const SIERADZ_KM = /^225 \/ 2,767 km$/;
+
+async function openRoadTripAt(page: Page, time?: Date) {
+  if (time) await page.clock.setFixedTime(time);
+  await page.goto("/?tab=road-trip");
+  await expect(page.getByTestId("trip-header")).toBeVisible();
+}
+
+test.describe.configure({ mode: "serial" });
+
+test.describe("Road Trip workspace journey (E2E)", () => {
   test.beforeEach(async ({ page }) => {
+    await resetTripState();
     await loginViaKeypad(page, "Patryk");
+  });
+  test.afterAll(resetTripState);
+
+  test("plans four days, flags a delay, applies extend-today and vetoes moving a locked hotel", async ({ page }) => {
+    await openRoadTripAt(page);
+    await expect(page.getByTestId("trip-dates")).toContainText("Tue 3 Nov, 07:00");
+    await expect(page.getByTestId("trip-dates")).toContainText("Fri 6 Nov, 15:00");
+    await expect(page.getByTestId("plan-day-1")).toContainText("Dresden");
+    await expect(page.getByTestId("plan-day-2")).toContainText("Mulhouse");
+    await expect(page.getByTestId("plan-day-3")).toContainText("Béziers");
+    await expect(page.getByTestId("plan-day-4")).toContainText("Valencia");
+    await expect(page.getByTestId("plan-day-2")).toContainText(/Sunrise \d\d:\d\d · Sunset \d\d:\d\d/);
+
+    await openRoadTripAt(page, ON_SCHEDULE);
+    await page.getByRole("button", { name: "We're at Sieradz" }).click();
+    await expect(page.getByTestId("trip-km-progress")).toHaveText(SIERADZ_KM);
+    await expect(page.getByTestId("replan-banner")).toHaveCount(0);
+
+    await openRoadTripAt(page, DELAYED);
+    await page.getByRole("button", { name: "We're at Wrocław" }).click();
+    await expect(page.getByTestId("replan-banner")).toBeVisible();
+    await expect(page.getByTestId("plan-day-2")).toContainText("Karlsruhe");
+
+    await page.getByTestId("replan-option-extend_today").getByRole("button", { name: "Apply" }).click();
+    await expect(page.getByTestId("plan-day-2")).toContainText("Mulhouse");
+    await expect(page.getByTestId("plan-day-2-lock")).toHaveText("Held, not booked");
+    await expect(page.getByRole("region", { name: "Notifications" })).toContainText("Applied");
+    await openRoadTripAt(page, DELAYED);
+    await expect(page.getByTestId("plan-day-2")).toContainText("Mulhouse");
+
+    await setVehicleHeight(2);
+    await openRoadTripAt(page, DELAYED);
+    const night = page.getByTestId("overnight-3");
+    await night.getByLabel("Hotel name").fill("Journey hotel");
+    await night.getByLabel("Address", { exact: true }).fill("1 Journey Street");
+    await night.getByLabel("Booking reference").fill("JOURNEY-3");
+    await night.getByLabel("Garage height limit (m)").fill("2.05");
+    await night.getByRole("button", { name: "Lock stay", exact: true }).click();
+    await expect(night.getByText("Locked", { exact: true })).toBeVisible();
+
+    await openRoadTripAt(page, NEXT_MORNING);
+    await page.getByRole("button", { name: "We're at Dresden" }).click();
+    const blocked = page.getByTestId("replan-option-add_night");
+    await expect(blocked).toContainText("Unlock first");
+    await expect(blocked.getByRole("button")).toHaveCount(0);
+  });
+
+  test("asks for confirmation before moving the target arrival", async ({ page }) => {
+    await openRoadTripAt(page, DELAYED);
+    await page.getByRole("button", { name: "We're at Sieradz" }).click();
+    const option = page.getByTestId("replan-option-add_night");
+    await option.getByRole("button", { name: "Apply" }).click();
+    await expect(page.getByRole("dialog")).toContainText("Fri 6 Nov, 15:00 → Sat 7 Nov, 15:00");
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByTestId("trip-dates")).toContainText("Fri 6 Nov, 15:00");
+  });
+
+  test("switching the route updates the header", async ({ page }) => {
+    await openRoadTripAt(page);
+    await expect(page.getByTestId("route-name")).toContainText("R1");
+    await page.getByRole("article", { name: "R1B" }).getByRole("button", { name: "Use this route" }).click();
+    await expect(page.getByTestId("route-name")).toContainText("R1B");
+    await page.getByRole("article", { name: "R1", exact: true }).getByRole("button", { name: "Use this route" }).click();
+    await expect(page.getByTestId("route-name")).toContainText("R1 ·");
+  });
+
+  test("the seasonal badge follows the tyre setting", async ({ page }) => {
+    await openRoadTripAt(page);
+    const card = page.getByRole("article", { name: "R2", exact: true });
+    await expect(card).toContainText("Compliance unverified");
+    await page.getByRole("button", { name: "Trip settings" }).click();
+    await page.getByLabel("3PMSF tyres").selectOption("no");
+    await page.getByRole("button", { name: "Save settings" }).click();
+    await expect(page.getByText("Settings saved.")).toBeVisible();
+    await expect(card).toContainText("Not compliant in this period");
+    await page.getByLabel("3PMSF tyres").selectOption("unknown");
+    await page.getByRole("button", { name: "Save settings" }).click();
+    await expect(card).toContainText("Compliance unverified");
+  });
+
+  test("a tapped check-in survives a reload and is visible to the other partner", async ({ page, browser }) => {
+    await openRoadTripAt(page);
+    await page.getByRole("button", { name: "We're at Sieradz" }).click();
+    await expect(page.getByTestId("trip-km-progress")).toHaveText(SIERADZ_KM);
+    await page.reload();
+    await expect(page.getByTestId("trip-km-progress")).toHaveText(SIERADZ_KM);
+
+    const partnerContext = await browser.newContext();
+    const partner = await partnerContext.newPage();
+    await loginViaKeypad(partner, "Marlena");
+    await openRoadTripAt(partner);
+    await expect(partner.getByTestId("trip-km-progress")).toHaveText(SIERADZ_KM);
+    await partnerContext.close();
+  });
+
+  test("keeps the expense log, protocols and pocket card, with suggested nights unbooked", async ({ page }) => {
     await switchWorkspace(page, "road-trip");
-  });
-
-  test("should toggle checkpoint check-in status and update trip progress HUD", async ({ page }) => {
-    // Verify the Road Trip progress HUD shows the catalog distance.
-    await expect(page.getByText(/2,767 km|2767 km/i).first()).toBeVisible();
-
-    const checkpointsTitle = page.getByRole("heading", {
-      name: /Live Checkpoint Tracker|Postępy na Trasie/i,
-    });
-    await expect(checkpointsTitle).toBeVisible();
-    await expect(page.getByText(/0 of 8 checkpoints logged|Zarejestrowane punkty trasy: 0 z 8/i)).toBeVisible();
-
-    const firstCheckpointBtn = page.getByRole("button", { name: "Check In" }).first();
-    await firstCheckpointBtn.click();
-
-    await expect(page.getByRole("button", { name: "Reset" })).toHaveCount(1);
-    await expect(page.getByText(/1 of 8 checkpoints logged|Zarejestrowane punkty trasy: 1 z 8/i)).toBeVisible();
-  });
-
-  test("should display transit expense log card with fuel and toll variance tracking", async ({ page }) => {
-    // Verify fuel section is present in the workspace
-    const fuelSection = page.getByText(/Fuel|Paliwo|⛽/i).first();
-    await expect(fuelSection).toBeVisible();
-
-    // Verify toll breakdown section exists
-    const tollSection = page.getByText(/Toll|Opłaty|A2|AP-7/i).first();
-    await expect(tollSection).toBeVisible();
-  });
-
-  test("shows suggested nights without fictional bookings or check-in passes", async ({ page }) => {
+    await expect(page.getByText(/Fuel|Paliwo|⛽/i).first()).toBeVisible();
     await expect(page.getByTestId("overnight-1").getByText(/Suggested · not booked|Propozycja · bez rezerwacji/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Check-in QR Pass" })).toHaveCount(0);
     await expect(page.getByText(/IHG-99281-WAW|ACCOR-VAL-8831|HCG-GIR-4419/)).toHaveCount(0);
-  });
 
-  test("should open emergency breakdown protocols and switch between countries", async ({ page }) => {
-    // Verify emergency breakdown card is visible
-    await expect(page.getByText(/Emergency|Breakdown|Awaryjne|Roadside/i).first()).toBeVisible();
-
-    // Verify country-specific protocol buttons exist (at least 2 countries)
-    const countrySelectors = page.locator("button").filter({ hasText: /🇵🇱|🇩🇪|🇫🇷|🇪🇸|PL|DE|FR|ES/ });
-    const count = await countrySelectors.count();
-    expect(count).toBeGreaterThanOrEqual(2);
-
-    // Click France country button and verify French-specific content
-    const frBtn = page.getByRole("button", { name: "🇫🇷 France" });
-    await frBtn.click();
+    await page.getByRole("button", { name: "🇫🇷 France" }).click();
     await expect(page.getByText(/Orange Emergency Call Box/i).first()).toBeVisible();
 
-    // Verify WhatsApp SOS beacon builder is available
-    const whatsappLink = page.locator("a[href*='wa.me'], a[href*='whatsapp'], button").filter({ hasText: /WhatsApp|SOS|GPS/i }).first();
-    await expect(whatsappLink).toBeVisible();
-  });
-
-  test("should open transit pocket card modal with 4-panel A4 print layout", async ({ page }) => {
-    // Open pocket card modal from workspace header button (text: Pocket Card or Karta Kieszonkowa)
-    const pocketCardBtn = page.getByRole("button", { name: /Pocket Card|Karta Kieszonkowa/i }).first();
-    await pocketCardBtn.click();
-
+    await page.getByRole("button", { name: /Pocket Card|Karta Kieszonkowa/i }).first().click();
     const dialog = page.locator("div[role='dialog']").first();
-    await expect(dialog).toBeVisible();
-
-    // Verify pocket card content: emergency phone numbers
-    await expect(dialog.getByText(/112|Emergency|Alarmowy/i).first()).toBeVisible();
-
-    // Verify green card insurance section
     await expect(dialog.getByText(/Green Card|Insurance|Ubezpieczenie|Zielona Karta/i).first()).toBeVisible();
-
-    // Verify the modal has close button
-    const closeBtn = dialog.locator("button[aria-label*='Close'], button[aria-label*='Zamknij'], button:has(svg.lucide-x)").first();
-    await expect(closeBtn).toBeVisible();
-
-    await closeBtn.click();
+    await page.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible();
   });
 });

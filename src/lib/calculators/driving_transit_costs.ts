@@ -58,7 +58,7 @@ export const FR_MOTORWAY_TOLL_EUR = 92.0; // Legacy estimate; current French rou
 export const ES_AP7_TOLL_EUR = 0.0; // Free concession expired
 
 /**
- * @deprecated Legacy workspace shim until #41.6. Use calculateRouteCosts for route/plan costs.
+ * @deprecated Legacy shim, no longer read by the Road Trip workspace; #41.8 deletes it. Use calculateRouteCosts for route/plan costs.
  */
 export function calculateRouteACosts(input: RouteACostInput = {}): RouteACostResult {
   const {

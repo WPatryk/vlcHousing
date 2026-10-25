@@ -1,0 +1,17 @@
+import { chromium } from "@playwright/test";
+import crypto from "node:crypto";
+import fs from "node:fs";
+const env = Object.fromEntries(fs.readFileSync(".env.local", "utf8").split(/\r?\n/).filter(l => l.includes("=")).map(l => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
+const cookie = "Patryk." + crypto.createHmac("sha256", env.SESSION_SECRET).update("Patryk").digest("hex");
+const base = "http://localhost:3002";
+const browser = await chromium.launch();
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+await context.addCookies([{ name: "vlc_partner_session", value: cookie, url: base, httpOnly: true }]);
+const page = await context.newPage();
+await page.clock.setFixedTime(new Date("2026-11-04T10:00:00+01:00"));
+await page.goto(base + "/?tab=road-trip");
+await page.getByRole("button", { name: "We're at Sieradz" }).click();
+await page.getByTestId("replan-option-add_night").getByRole("button", { name: "Apply" }).click();
+await page.waitForTimeout(1500);
+console.log(await page.getByRole("button", { name: "Cancel" }).count(), await page.getByRole("dialog").getByRole("button").allInnerTexts());
+await browser.close();

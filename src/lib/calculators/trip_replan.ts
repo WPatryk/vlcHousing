@@ -16,7 +16,7 @@ import { tripSettingsSchema, type TripSettings } from "./trip_settings";
 const MINUTES_PER_HOUR = 60;
 const EARLIEST_START = "05:30";
 const EARLY_START_GAIN_MINUTES = 90;
-const AHEAD_THRESHOLD_MINUTES = 90;
+export const AHEAD_THRESHOLD_MINUTES = 90;
 const DEFAULT_CONSUMPTION_L_PER_100_KM = 8.5;
 const HARD_WARNINGS = new Set<PlanWarning["code"]>(["DAILY_CAP_EXCEEDED", "LOCKED_STAY_UNREACHABLE", "NO_OVERNIGHT_FITS_HEIGHT"]);
 
@@ -199,8 +199,12 @@ function aheadOptions(ctx: Context): ReplanOption[] {
   return [finish, longerBreak];
 }
 
-const hasHardLimit = (option: Pick<ReplanOption, "plan" | "settings">): boolean => option.plan.warnings.some(warning => HARD_WARNINGS.has(warning.code)) ||
+export const hasHardLimit = (option: Pick<ReplanOption, "plan" | "settings">): boolean => option.plan.warnings.some(warning => HARD_WARNINGS.has(warning.code)) ||
   (option.settings.darkness === "forbid" && option.plan.warnings.some(warning => warning.code === "AFTER_DARK"));
+
+/** A hard limit, or a soft limit the engine also treats as a reason to propose changes. */
+export const hasBrokenLimit = (plan: TripPlan, settings: TripSettings): boolean => hasHardLimit({ plan, settings }) ||
+  plan.warnings.some(warning => warning.code === "DAY_TOO_LONG" || warning.code === "BLOCK_STRETCHED");
 
 function rank(ctx: Context, first: ReplanOption, second: ReplanOption): number {
   const pinChange = (option: ReplanOption): number => Math.abs(Date.parse(option.settings.arrivalAt!) - Date.parse(ctx.arrivalAt));
@@ -212,10 +216,9 @@ function rank(ctx: Context, first: ReplanOption, second: ReplanOption): number {
 export function suggestReplans(input: SuggestReplansInput): ReplanOption[] {
   const ctx = contextFor(input);
   if (ctx.baseline.days.length === 0) return [];
-  const hasBrokenLimit = hasHardLimit({ plan: ctx.baseline, settings: ctx.settings }) ||
-    ctx.baseline.warnings.some(warning => warning.code === "DAY_TOO_LONG" || warning.code === "BLOCK_STRETCHED");
-  if (!hasBrokenLimit && ctx.baseline.slackMinutes > AHEAD_THRESHOLD_MINUTES) return aheadOptions(ctx).sort((a, b) => rank(ctx, a, b));
-  if (ctx.baseline.slackMinutes >= 0 && !hasBrokenLimit) return [];
+  const isBroken = hasBrokenLimit(ctx.baseline, ctx.settings);
+  if (!isBroken && ctx.baseline.slackMinutes > AHEAD_THRESHOLD_MINUTES) return aheadOptions(ctx).sort((a, b) => rank(ctx, a, b));
+  if (ctx.baseline.slackMinutes >= 0 && !isBroken) return [];
   const options = [...stayOptions(ctx), ...laterArrivalOptions(ctx), earlierStartOption(ctx)];
   return options.filter((option): option is ReplanOption => option !== undefined).sort((a, b) => rank(ctx, a, b));
 }

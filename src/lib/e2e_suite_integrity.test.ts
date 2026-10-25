@@ -22,6 +22,14 @@ describe("Playwright E2E Test Suite Integrity & Invariants", () => {
     }
   });
 
+  it("runs the offline check-in journey only on the mobile project", async () => {
+    const { default: config } = await import("../../playwright.config");
+    const spec = "**/transit_checkin_offline.spec.ts";
+    const projects = Object.fromEntries((config.projects ?? []).map((project) => [project.name, project]));
+    expect(projects["mobile-chromium"].testMatch).toContain(spec);
+    expect(projects["chromium"].testIgnore).toContain(spec);
+  });
+
   it.each([
     { port: undefined, expectedUrl: "http://localhost:3000" },
     { port: "3003", expectedUrl: "http://localhost:3003" },

@@ -1,5 +1,5 @@
 import { readTripSettings } from "@/db/trip_persistence";
-import { tripOvernightStays } from "@/db/schema";
+import { tripCheckins, tripOvernightStays } from "@/db/schema";
 import { getSavedTrip } from "@/db/trip_persistence";
 import { db, initializeDatabase } from "@/db";
 import {
@@ -16,7 +16,7 @@ import {
 } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { normalizeRelocationProfile } from "@/lib/calculators/relocation_profile";
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +34,8 @@ export default async function HomePage() {
     allTransitLogs,
     allTransitReceipts,
     dbProfile,
+    tripStays,
+    allTripCheckins,
   ] = await Promise.all([
     db.select().from(properties).orderBy(desc(properties.createdAt)),
     db.select().from(cargoBoxes).orderBy(asc(cargoBoxes.id)),
@@ -45,6 +47,8 @@ export default async function HomePage() {
     db.select().from(transitLogs).orderBy(asc(transitLogs.legNumber), asc(transitLogs.id)),
     db.select().from(transitReceipts).orderBy(desc(transitReceipts.timestamp)),
     db.query.relocationProfile.findFirst(),
+    db.select().from(tripOvernightStays).orderBy(asc(tripOvernightStays.nightIndex)),
+    db.select().from(tripCheckins).orderBy(asc(tripCheckins.id)),
   ]);
 
   const trip = await getSavedTrip();
@@ -62,7 +66,9 @@ export default async function HomePage() {
       transitLogs={allTransitLogs}
       transitReceipts={allTransitReceipts}
       initialProfile={profile}
-      tripCostSettings={{ settings: readTripSettings(trip), lockedStays: await db.select().from(tripOvernightStays).where(eq(tripOvernightStays.status, "locked")) }}
+      tripCostSettings={{ settings: readTripSettings(trip), lockedStays: tripStays.filter((stay) => stay.status === "locked") }}
+      tripStays={tripStays}
+      tripCheckins={allTripCheckins}
     />
   );
 }

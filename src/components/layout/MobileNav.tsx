@@ -133,7 +133,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
             onClick={() => setDrawerOpen(true)}
             aria-expanded={drawerOpen}
             aria-label="Open more workspaces"
-            className={`relative flex flex-col items-center justify-center py-2 px-2.5 min-h-[48px] rounded-2xl transition-all cursor-pointer ${
+            className={`relative flex flex-col items-center justify-center py-2 px-2.5 min-h-[48px] min-w-[44px] rounded-2xl transition-all cursor-pointer ${
               isSecondaryActive || drawerOpen
                 ? "text-stone-900 font-semibold"
                 : "text-stone-500 hover:text-stone-800"

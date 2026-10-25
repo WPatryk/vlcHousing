@@ -19,7 +19,7 @@ export interface TransitCheckpoint {
   id: string;
   day: number;
   location: string;
-  country: "PL" | "DE" | "FR" | "ES";
+  country: "PL" | "DE" | "CH" | "FR" | "ES";
   distanceKm: number;
   plannedDriveTime: string;
   status: "pending" | "in_progress" | "checked_in" | "delayed";
@@ -68,7 +68,7 @@ export interface TollTransponderGuide {
 
 
 /**
- * Legacy workspace checkpoints until #41.6; all start pending and carry no booked-hotel claims.
+ * Legacy checkpoints, no longer read by the Road Trip workspace (it uses deriveCheckpoints); the dossier modal still uses them until #41.8. All start pending and carry no booked-hotel claims.
  */
 export function getDefaultCheckpoints(): TransitCheckpoint[] {
   return [

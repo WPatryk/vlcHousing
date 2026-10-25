@@ -1,0 +1,25 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-8eb2f19c
+
+ ❯ src/lib/calculators/trip_workspace.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/trip_workspace.test.ts [ src/lib/calculators/trip_workspace.test.ts ]
+Error: Cannot find module './trip_workspace' imported from C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-8eb2f19c/src/lib/calculators/trip_workspace.test.ts
+ ❯ src/lib/calculators/trip_workspace.test.ts:7:1
+      5| import { suggestReplans, type ReplanOption } from "./trip_replan";
+      6| import { DEFAULT_TRIP_SETTINGS } from "./trip_settings";
+      7| import {
+       | ^
+      8|   buildActivePlan, classifyApplication, classifySlack, findStayLockSta…
+      9|   selectBannerOptions, toEmergencyCheckpoints,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  22:54:07
+   Duration  981ms (transform 176ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+

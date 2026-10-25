@@ -4,7 +4,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { TripCostContext } from "@/lib/TripCostContext";
-import { compareRoute } from "@/lib/calculators/route_comparison";
+import { buildActivePlan } from "@/lib/calculators/trip_workspace";
 import { tripSettingsSchema } from "@/lib/calculators/trip_settings";
 import {
   buildHotelVault,
@@ -31,8 +31,7 @@ export function TransitHotelVaultCard({
 }) {
   const { t } = useLanguage();
   const labels = t.transitHotels;
-  const { heightM, consumptionLPer100Km, fxPlnEur } =
-    useContext(TripCostContext);
+  const { heightM } = useContext(TripCostContext);
   const router = useRouter();
   const [hotels, setHotels] = useState<TransitHotel[]>([]);
   const [selectedPassHotel, setSelectedPassHotel] =
@@ -60,16 +59,11 @@ export function TransitHotelVaultCard({
           pinnedAnchors: saved.pinnedAnchors.split(","),
           speedCapKmh: saved.speedCapKmh ?? undefined,
         });
-        const comparison = compareRoute(
-          settings,
-          settings.activeRouteId,
-          { consumptionLPer100Km },
-          stays.filter((stay) => stay.status === "locked"),
-          fxPlnEur,
-        );
+        const { route, plan } = buildActivePlan({ settings, stays });
         setHotels(
           buildHotelVault({
-            ...comparison,
+            route,
+            plan,
             stays,
             hotelNightRateEur: settings.hotelNightRateEur,
           }),
@@ -90,13 +84,7 @@ export function TransitHotelVaultCard({
       isActive = false;
       window.removeEventListener("focus", reload);
     };
-  }, [
-    revision,
-    selectedPartner,
-    labels.loadError,
-    consumptionLPer100Km,
-    fxPlnEur,
-  ]);
+  }, [revision, selectedPartner, labels.loadError]);
 
   function reload() {
     setRevision((value) => value + 1);
