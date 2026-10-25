@@ -2,7 +2,7 @@
 
 Delivered code: #41.5 live position and check-ins [PR #45](https://github.com/WPatryk/vlcHousing/pull/45) (merge `303a2aa`), #41.4 route costs, comparison cards and trip settings panel [PR #46](https://github.com/WPatryk/vlcHousing/pull/46) (merge `fa976df`), #41.7 NOAA daylight provider [PR #47](https://github.com/WPatryk/vlcHousing/pull/47) (merge `ad3e27b`), #41.10 roof box as a cargo space [PR #48](https://github.com/WPatryk/vlcHousing/pull/48) (merge `69d6451`); coordinator docs PR #44 (`543ee6b`). Reviews: all four final reviews by Google (Gemini) CLEAR; #41.7 had one changes-requested round; Claude/OpenAI review attempts on #41.5/#41.10 failed on rate/usage limits with no findings.
 
-This sync applies every "change requested" entry from `../41-4/docs-impact.md`, `../41-5/docs-impact.md`, `../41-7/docs-impact.md` and `../41-10/docs-impact.md` against merged `master` `69d6451`, then sweeps all root and `docs/` files. Documentation and delivery evidence only; no code or tests changed. Decision D3: the #41.4/#41.5 cards, the settings panel and `WhereAreWeCard` are unmounted until #41.6, and all docs say so.
+This sync applies the "change requested" entries from `../41-4/docs-impact.md`, `../41-5/docs-impact.md`, `../41-7/docs-impact.md` and `../41-10/docs-impact.md` against merged `master` `69d6451`, then sweeps all root and `docs/` files. Documentation and delivery evidence only; no code or tests changed. Decision D3: the #41.4/#41.5 cards, the settings panel and `WhereAreWeCard` are unmounted until #41.6, and all docs say so.
 
 ## Root documents
 
@@ -11,8 +11,8 @@ This sync applies every "change requested" entry from `../41-4/docs-impact.md`, 
 | `ROADMAP.md` | changed | Rows #41.4 (PR #46, `fa976df`), #41.5 (PR #45, `303a2aa`), #41.7 (PR #47, `ad3e27b`, engine gaps open) and #41.10 (PR #48, `69d6451`) updated with real deliverables, per-ticket counts and the unmounted/deferred notes; #41.6 row now lists the mounts and moved E2E journeys; Wave 8 intro says Tier 1 (#41.4, #41.5) is merged; #25.1 annotated that the €662.33 baseline is historical; W3 verification line (1006 unit / 74 files). #41.8 and #41.9 stay PLANNED. |
 | `CONTEXT.md` | changed | Trunk Payload Budget replaced (180 kg trunk / 450 kg vehicle, placements, 55 kg roof budget, un-fit rule, follow-ups); the old "default 350 kg" was stale and is fixed; Telemetry & Fuel Variance Logger entry no longer says a fixed budget remains; Hotel Vault mentions the saved €100 rate; new section "Route Costs, Check-ins & Daylight (W3)": Route Cost Estimate, French tolls unverified, Check-in, Off-route, Check-in Outbox, Offline Daylight Provider, Placement. |
 | `AGENTS.md` | changed | Duplicated "Legacy Python Services" block removed; inventory adds `daylight.ts`, `routes/position.ts`, `pwa/checkin_queue.ts`, `route_costs.ts`/`route_comparison.ts`/`TripCostContext`, the additive persistence columns; `transit_expense_log.ts`, `cargo_budget.ts`, `driving_transit_costs.ts` bullets replaced; the "Adaptive trip planning" section rewritten as W1–W3 with delivered/mounted/unmounted/deferred/PLANNED status and counts (1006 unit / 74 files). |
-| `README.md` | changed | Intro paragraph (costs follow the active route; cards, panel and check-in card unmounted until #41.6; daylight provider has no UI); Roof Box Capacity Bar bullet; Road Trip bullet; module inventory (expense log, route costs, daylight, position/outbox, cargo budget, deprecated shim); Node 20.19+; W3 validation snapshot. |
-| `QUICK_START.md` | changed | Road Trip section (computed budget, €100/night, labelled €92 French estimate, unmounted controls, live roof box capacity); Node 20.19+ (Node 20 jsdom/undici fix in #41.5); W3 snapshot. #41.5's "no change" for this file was overruled because the old "fixed €662.33 baseline remains" sentence became false with #41.4. |
+| `README.md` | changed | Intro paragraph (costs follow the active route; cards, panel and check-in card unmounted until #41.6; daylight provider has no UI); Roof Box Capacity Bar bullet; Road Trip bullet; module inventory (expense log, route costs, daylight, position/outbox, cargo budget, deprecated shim); Node 20.19+ / 22.13+ / 24+ (jsdom 29.1.1 engines in `pnpm-lock.yaml`); W3 validation snapshot. |
+| `QUICK_START.md` | changed | Road Trip section (computed budget, €100/night, labelled €92 French estimate, unmounted controls, live roof box capacity); Node 20.19+ / 22.13+ / 24+ (Node 20 jsdom/undici fix in #41.5); W3 snapshot. #41.5's "no change" for this file was overruled because the old "fixed €662.33 baseline remains" sentence became false with #41.4. |
 
 ## `docs/`
 
@@ -48,3 +48,8 @@ This sync applies every "change requested" entry from `../41-4/docs-impact.md`, 
 - `pnpm build`: attempt 1 failed with the `next/font` `TypeError` (`master-build-attempt1-failed.txt`); after `rm -rf .next` the build passed, exit 0, 9/9 static pages (`master-build.txt`).
 - E2E not re-run; quoted from PR #48 evidence (52 passed) and CI.
 - `git diff --check`: exit 0.
+
+## Review round 1 fixes
+
+- `README.md` and `QUICK_START.md`: Node prerequisite narrowed to 20.19+ / 22.13+ / 24+, matching the `jsdom@29.1.1` engines range in `pnpm-lock.yaml` (`^20.19.0 || ^22.13.0 || >=24.0.0`). Other docs only state CI's Node 20.x, which is consistent; `summary.html` makes no version claim.
+- `.scratch/roadmap-trip-planner/README.md`: the earlier claim that every requested change was applied was wrong; this file's #41.5 request had been missed. Stale "only #41.1 is delivered" replaced with W1–W3 delivery status plus the #41.5 implemented/unmounted-card/browser-journeys-move-to-#41.6 note. Decision log untouched.

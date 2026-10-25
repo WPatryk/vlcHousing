@@ -141,7 +141,7 @@ Household pets remain in the profile and pet services; no animals ride in the ca
 ## 🚀 Quick Start
 
 ### 1. Prerequisites
-- Node.js 20.19+ / 22+ / 24+
+- Node.js 20.19+ / 22.13+ / 24+
 - `pnpm` 9.15.5 (pinned via `packageManager`; enable with `corepack enable`). pnpm 11+ ignores `package.json` `pnpm.overrides`, which carry security fixes — do not use it for this repo.
 
 ### 2. Run the Next.js TypeScript Command Center

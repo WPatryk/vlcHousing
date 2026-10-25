@@ -2,7 +2,9 @@
 
 Replaces the hard-coded 4-day "Route A" road trip (Nuremberg / Valence / Girona, 2,650 km, Nov 15–18) with an adjustable planner. It answers three questions at any moment: **where are we**, **when do we leave**, **when must we arrive**. It also compares several routes so the household can choose.
 
-Decisions agreed on 2026-10-24, updated after user clarifications and W1 research on 2026-10-25. The decision log describes the target; only #41.1 is delivered so far. Target trip: **arrive in Valencia Fri 2026-11-06 around 15:00**, one driver, no animals in the car (household pets remain), Skoda Octavia Combi with roof box.
+Decisions agreed on 2026-10-24, updated after user clarifications and W1 research on 2026-10-25. The decision log describes the target; delivery status follows. Target trip: **arrive in Valencia Fri 2026-11-06 around 15:00**, one driver, no animals in the car (household pets remain), Skoda Octavia Combi with roof box.
+
+**Delivery status (2026-10-25, W1–W3 merged):** W1 #41.1 (route catalog); W2 shared types, #41.2 (planner engine) and #41.3 (persisted anchors); W3 #41.4 (route costs and comparison cards), #41.5 (live position and check-ins), #41.7 (daylight provider) and #41.10 (roof box cargo). 2026-10-25, #41.5: position helpers, check-in outbox and card are implemented and verified; the card remains unmounted and the workspace rewrite plus both new browser journeys move to #41.6 (D3). The #41.4 cards and settings panel are likewise unmounted until #41.6. See evidence/41-5/real-run.md. The decision log's target behavior is unchanged.
 
 ---
 
