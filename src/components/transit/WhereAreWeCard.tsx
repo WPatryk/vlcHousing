@@ -1,0 +1,135 @@
+"use client";
+
+import React, { useState } from "react";
+import type { TripCheckin } from "@/db/schema";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import type { RouteDefinition } from "@/lib/routes/route_types";
+import { kmFromStart } from "@/lib/routes/route_catalog";
+import { currentPosition, deriveCheckpoints, kmFromOdometer, snapToRoute, type PositionCheckin } from "@/lib/routes/position";
+import type { CheckinInput } from "@/lib/pwa/checkin_queue";
+import { useCheckinQueue } from "./useCheckinQueue";
+
+const NEXT_CHECKPOINT_COUNT = 3;
+const GEOLOCATION_TIMEOUT_MS = 10000;
+const buttonClass = "min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600";
+
+type SaveCheckin = (input: CheckinInput) => Promise<void>;
+
+function LocationCheckin({ route, isDisabled, save }: { route: RouteDefinition; isDisabled: boolean; save: SaveCheckin }) {
+  const { t } = useLanguage();
+  const text = t.whereAreWe;
+  const [candidate, setCandidate] = useState<CheckinInput | null>(null);
+  const [message, setMessage] = useState("");
+  const [isLocating, setIsLocating] = useState(false);
+
+  const locate = () => {
+    setCandidate(null);
+    setMessage("");
+    if (!navigator.geolocation) { setMessage(text.locationUnavailable); return; }
+    setIsLocating(true);
+    try {
+      navigator.geolocation.getCurrentPosition(position => {
+        setIsLocating(false);
+        try {
+          const { latitude: lat, longitude: lng, accuracy: accuracyM } = position.coords;
+          const snap = snapToRoute(route, lat, lng);
+          if (snap.status === "off_route") { setMessage(text.offRoute); return; }
+          setCandidate({ source: "gps", kmFromStart: snap.kmFromStart, lat, lng, accuracyM, at: new Date().toISOString() });
+        } catch { setMessage(text.locationUnavailable); }
+      }, () => { setIsLocating(false); setMessage(text.locationUnavailable); }, { timeout: GEOLOCATION_TIMEOUT_MS, maximumAge: 0 });
+    } catch { setIsLocating(false); setMessage(text.locationUnavailable); }
+  };
+
+  const nextNode = route.nodes.find(node => kmFromStart(route, node.id) >= (candidate?.kmFromStart ?? 0)) ?? route.nodes[route.nodes.length - 1];
+  return <div className="space-y-3">
+    <button type="button" className={buttonClass} disabled={isDisabled || isLocating} onClick={locate}>{isLocating ? text.locating : text.useLocation}</button>
+    {message && <p role="alert" className="text-amber-900">{message}</p>}
+    {candidate && <div className="space-y-2 rounded-xl bg-orange-50 p-4">
+      <p>{text.before.replace("{km}", String(Math.round(kmFromStart(route, nextNode.id) - candidate.kmFromStart))).replace("{place}", nextNode.name)}</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={buttonClass} disabled={isDisabled} onClick={async () => { await save(candidate); setCandidate(null); }}>{text.confirmLocation}</button>
+        <button type="button" className={buttonClass} onClick={() => setCandidate(null)}>{text.cancel}</button>
+      </div>
+    </div>}
+  </div>;
+}
+
+function OdometerCheckin({ route, startOdometerKm, isDisabled, save }: { route: RouteDefinition; startOdometerKm: number | undefined; isDisabled: boolean; save: SaveCheckin }) {
+  const { t } = useLanguage();
+  const text = t.whereAreWe;
+  const [reading, setReading] = useState("");
+  const [error, setError] = useState("");
+  const totalKm = kmFromStart(route, route.nodes[route.nodes.length - 1].id);
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const odometerKm = Number(reading);
+    if (reading.trim() === "" || !Number.isFinite(odometerKm) || odometerKm < 0) { setError(text.invalidOdometer); return; }
+    const km = kmFromOdometer(startOdometerKm ?? odometerKm, odometerKm, totalKm);
+    await save({ source: "odometer", kmFromStart: km, odometerKm, at: new Date().toISOString(), ...(startOdometerKm === undefined ? { nodeId: route.nodes[0].id } : {}) });
+    setReading(""); setError("");
+  };
+  return <form onSubmit={submit} className="space-y-2 border-t border-stone-200 pt-4">
+    <label htmlFor="trip-odometer" className="block font-medium">{text.odometer}</label>
+    <p id="trip-odometer-hint" className="text-sm text-stone-600">{startOdometerKm === undefined ? text.startOdometer : text.currentOdometer}</p>
+    <div className="flex flex-wrap gap-2">
+      <input id="trip-odometer" type="number" min="0" step="any" inputMode="decimal" value={reading} onChange={event => setReading(event.target.value)} aria-describedby="trip-odometer-hint" className="min-h-[44px] w-40 rounded-xl border border-stone-300 px-3" />
+      <button type="submit" className={buttonClass} disabled={isDisabled}>{startOdometerKm === undefined ? text.saveDeparture : text.saveOdometer}</button>
+    </div>
+    {error && <p role="alert">{error}</p>}
+  </form>;
+}
+
+/** Prepared for #41.6; deliberately not mounted in RoadTripWorkspace during W3. */
+export function WhereAreWeCard({ route, checkins }: { route: RouteDefinition; checkins: TripCheckin[] }) {
+  const { t } = useLanguage();
+  const text = t.whereAreWe;
+  const routeKey = `${route.id}:${route.entryLeg}`;
+  const outbox = useCheckinQueue(routeKey, checkins);
+  const pending = outbox.queue.filter(item => item.routeKey === routeKey && !item.error);
+  const positions = [...outbox.checkins.map(item => ({ ...item, canUndo: true })), ...pending.map(item => ({ ...item.input, id: item.id, canUndo: !item.hasAttempted }))];
+  const position = currentPosition(positions);
+  const lastTap = currentPosition(positions.filter(item => item.source === "tap"));
+  const checkpoints = deriveCheckpoints(route, positions);
+  const next = checkpoints.filter(node => !node.isPassed).slice(0, NEXT_CHECKPOINT_COUNT);
+  const start = positions.filter(item => item.kmFromStart === 0 && item.odometerKm != null).sort((a, b) => Date.parse(a.at) - Date.parse(b.at))[0];
+  const isDisabled = !outbox.isReady || outbox.isBusy;
+
+  return <section aria-label={text.title} className="space-y-4 rounded-3xl border border-stone-200 bg-white p-5 text-stone-900 shadow-sm sm:p-6" aria-busy={outbox.isBusy}>
+    <PositionReadout route={route} position={position} />
+    <div className="grid gap-2 sm:grid-cols-3">
+      {next.map(node => <button type="button" className={`${buttonClass} border-orange-700 bg-orange-700 text-white`} key={node.id} disabled={isDisabled} onClick={() => outbox.enqueue({ source: "tap", nodeId: node.id, kmFromStart: node.kmFromStart, at: new Date().toISOString() })}>{text.atCheckpoint.replace("{place}", node.name)}</button>)}
+    </div>
+    {lastTap && <button type="button" className={buttonClass} disabled={isDisabled || !lastTap.canUndo} onClick={() => typeof lastTap.id === "string" ? outbox.discard(lastTap.id) : outbox.undo(lastTap.id)}>{text.undo.replace("{place}", route.nodes.find(node => node.id === lastTap.nodeId)?.name ?? "")}</button>}
+    <div role="status" aria-live="polite">{text.pending.replace("{count}", String(outbox.queue.length))}</div>
+    <QueueFeedback outbox={outbox} />
+    <LocationCheckin key={routeKey} route={route} isDisabled={isDisabled} save={outbox.enqueue} />
+    <OdometerCheckin key={`odometer-${routeKey}`} route={route} startOdometerKm={start?.odometerKm ?? undefined} isDisabled={isDisabled} save={outbox.enqueue} />
+  </section>;
+}
+
+function PositionReadout({ route, position }: { route: RouteDefinition; position: (PositionCheckin & { nodeId?: string | null }) | undefined }) {
+  const { t, language } = useLanguage();
+  const text = t.whereAreWe;
+  const totalKm = kmFromStart(route, route.nodes[route.nodes.length - 1].id);
+  const doneKm = position?.kmFromStart ?? 0;
+  const currentNode = route.nodes.find(node => node.id === position?.nodeId);
+  return <>
+    <h3 className="font-serif text-xl font-bold">{text.title}</h3>
+    <p>{currentNode?.name ?? text.betweenCheckpoints}</p>
+    <p className="text-lg font-semibold">{text.progress.replace("{done}", String(Math.round(doneKm))).replace("{remaining}", String(Math.round(totalKm - doneKm)))}</p>
+    {position ? <p className="text-sm text-stone-600">{text.lastCheckin} <time dateTime={position.at}>{new Date(position.at).toLocaleString(language === "pl" ? "pl-PL" : "en-GB")}</time></p> : <p>{text.noCheckin}</p>}
+  </>;
+}
+
+function QueueFeedback({ outbox }: { outbox: ReturnType<typeof useCheckinQueue> }) {
+  const { t } = useLanguage();
+  const text = t.whereAreWe;
+  return <div className="space-y-2">
+    {outbox.error && <p role="alert">{outbox.error === "storage" ? text.storageError : text.syncError}</p>}
+    {outbox.queue.filter(item => item.error).map(item => <div key={item.id} className="rounded-xl bg-amber-50 p-3">
+      <p role="alert">{text.rejected} {item.error === "route_changed" ? text.routeChanged : item.error}</p>
+      <button type="button" className={buttonClass} disabled={outbox.isBusy} onClick={() => outbox.discard(item.id)}>{text.discard}</button>
+    </div>)}
+    <button type="button" className={buttonClass} disabled={outbox.isBusy || !outbox.isReady} onClick={() => outbox.synchronize()}>{text.sync}</button>
+  </div>;
+}

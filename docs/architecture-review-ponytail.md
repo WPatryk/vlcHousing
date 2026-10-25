@@ -1,5 +1,7 @@
 # 🧹 Ponytail Review: Shared Access & Deployment Architecture
 
+> **Superseded 2026-10-25:** the no-service-worker and no-offline recommendations below are superseded by the approved Pyrenees offline requirement and [#41.5 check-in outbox](../.scratch/roadmap-trip-planner/evidence/41-5/real-run.md). The outbox and card are implemented but remain unmounted until #41.6; the other review findings remain historical recommendations.
+
 Review of [`shared-access-and-deployment-architecture.md`](file:///d:/workspace/vlcHousing/vlcHousing/docs/shared-access-and-deployment-architecture.md) — the laziest improvements that actually matter.
 
 ---

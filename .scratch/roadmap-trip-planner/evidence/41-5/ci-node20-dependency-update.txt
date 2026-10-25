@@ -1,0 +1,15 @@
+(node:37584) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Progress: resolved 1, reused 0, downloaded 0, added 0
+ WARN  deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+Progress: resolved 169, reused 0, downloaded 0, added 0
+Progress: resolved 573, reused 0, downloaded 0, added 0
+ WARN  3 deprecated subdependencies found: @esbuild-kit/core-utils@3.3.2, @esbuild-kit/esm-loader@2.6.5, prebuild-install@7.1.3
+
+Progress: resolved 633, reused 28, downloaded 0, added 0
+Packages: +19 -127
+++++++++++----------------------------------------------------------------------
+Progress: resolved 633, reused 134, downloaded 10, added 17
+Progress: resolved 633, reused 134, downloaded 12, added 18
+Progress: resolved 633, reused 134, downloaded 12, added 19, done
+Done in 6.2s
