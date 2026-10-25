@@ -496,7 +496,7 @@ describe("darkness", () => {
     const result = plan({ anchors, daylight: sun });
     // Day 2 ends 15:46: its second block (1028.1 → 1409.1) finishes after the 15:00 sunset. Day 1 ends 14:40.
     expect(result.days[0].warnings.filter(warning => warning.code === "AFTER_DARK")).toEqual([]);
-    expect(result.days[1].warnings).toContainEqual({ code: "AFTER_DARK", atKm: 1028.1 });
+    expect(result.days[1].warnings).toContainEqual({ code: "AFTER_DARK", atKm: 1028.1, minutesAfterSunset: 46 });
     expect(result.feasible).toBe(true);
   });
 
@@ -866,8 +866,8 @@ describe("round 3, finding 4: forbidden darkness in the candidate search", () =>
   const stops: Stops = [["start", "origin", 0], ["c600", "overnight_candidate", 600], ["c800", "overnight_candidate", 200], ["end", "destination", 600]];
   const flat = { ...LIMITS, paceKmh: 100 };
   const anchors = { departureAt: DEPARTURE, days: 2 };
-  // Up 06:00 everywhere; down 17:00 at the origin (lng 10) and 16:00 at every later node.
-  const sun: DaylightProvider = (date, _lat, lng) => ({ sunrise: `${date}T06:00:00+01:00`, sunset: `${date}T${lng === 10 ? "17" : "16"}:00:00+01:00` });
+  // End-coordinate sampling: day 1 permits the longer hop; day 2 must finish by 16:00.
+  const sun: DaylightProvider = date => ({ sunrise: `${date}T06:00:00+01:00`, sunset: `${date}T${date === "2026-11-03" ? "17" : "16"}:00:00+01:00` });
   const darkWarnings = (result: TripPlan): string[] => allCodes(result).filter(code => code === "AFTER_DARK");
 
   it("chooses the 800 km candidate when 600 km would force day 2 to finish after sunset", () => {
@@ -1179,7 +1179,7 @@ describe("review 4 nearby search controls", () => {
     const result = plan({ route, limits: { ...LIMITS, paceKmh: 100, darkness: "forbid" },
       anchors: { departureAt: DEPARTURE, arrivalAt: "2030-11-03T15:00:00+01:00" },
       lockedStays: isFixedNight ? [{ nightIndex: 1000, nodeId: "hotel" }] : [],
-      daylight: (date, _lat, lng) => ({ sunrise: `${date}T06:00:00+01:00`, sunset: `${date}T${isFixedNight && lng >= 11 && date < "2030-01-01" ? "12:00" : "18:00"}:00+01:00` }) });
+      daylight: (date, _lat, lng) => ({ sunrise: `${date}T06:00:00+01:00`, sunset: `${date}T${isFixedNight && lng >= 12 && date < "2030-01-01" ? "12:00" : "18:00"}:00+01:00` }) });
     expect(result.feasible).toBe(true);
     expect(allCodes(result)).not.toContain("AFTER_DARK");
     expect(result.days.at(-1)?.endKm).toBe(1000);

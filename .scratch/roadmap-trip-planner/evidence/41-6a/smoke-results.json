@@ -1,0 +1,218 @@
+[
+  {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "lang": "en",
+    "routeKm": "2767",
+    "errors": [],
+    "drawerRect": null,
+    "touchedControls": [
+      {
+        "label": "keypad",
+        "width": 100,
+        "height": 48
+      },
+      {
+        "label": "keypad",
+        "width": 100,
+        "height": 48
+      },
+      {
+        "label": "keypad",
+        "width": 100,
+        "height": 48
+      },
+      {
+        "label": "keypad",
+        "width": 100,
+        "height": 48
+      },
+      {
+        "label": "unlock",
+        "width": 382,
+        "height": 50
+      },
+      {
+        "label": "clear keypad",
+        "width": 100,
+        "height": 48
+      },
+      {
+        "label": "keypad",
+        "width": 100,
+        "height": 48
+      },
+      {
+        "label": "keypad",
+        "width": 100,
+        "height": 48
+      },
+      {
+        "label": "keypad",
+        "width": 100,
+        "height": 48
+      },
+      {
+        "label": "keypad",
+        "width": 100,
+        "height": 48
+      },
+      {
+        "label": "unlock",
+        "width": 382,
+        "height": 50
+      },
+      {
+        "label": "desktop road trip tab",
+        "width": 217.109375,
+        "height": 44
+      }
+    ],
+    "rejection": "incorrect PIN rejected",
+    "result": "PASS"
+  },
+  {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "lang": "pl",
+    "routeKm": "2767",
+    "errors": [],
+    "drawerRect": null,
+    "touchedControls": [
+      {
+        "label": "keypad",
+        "width": 100,
+        "height": 48
+      },
+      {
+        "label": "keypad",
+        "width": 100,
+        "height": 48
+      },
+      {
+        "label": "keypad",
+        "width": 100,
+        "height": 48
+      },
+      {
+        "label": "keypad",
+        "width": 100,
+        "height": 48
+      },
+      {
+        "label": "unlock",
+        "width": 382,
+        "height": 50
+      },
+      {
+        "label": "desktop road trip tab",
+        "width": 293.765625,
+        "height": 44
+      }
+    ],
+    "rejection": "covered by desktop EN",
+    "result": "PASS"
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "lang": "en",
+    "routeKm": "2767",
+    "errors": [],
+    "drawerRect": {
+      "x": 343.78125,
+      "y": 789,
+      "width": 43.453125,
+      "height": 55
+    },
+    "touchedControls": [
+      {
+        "label": "keypad",
+        "width": 97.328125,
+        "height": 48
+      },
+      {
+        "label": "keypad",
+        "width": 97.328125,
+        "height": 48
+      },
+      {
+        "label": "keypad",
+        "width": 97.328125,
+        "height": 48
+      },
+      {
+        "label": "keypad",
+        "width": 97.328125,
+        "height": 48
+      },
+      {
+        "label": "unlock",
+        "width": 308,
+        "height": 50
+      },
+      {
+        "label": "mobile road trip tab",
+        "width": 180.890625,
+        "height": 44
+      }
+    ],
+    "rejection": "covered by desktop EN",
+    "result": "PASS"
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "lang": "pl",
+    "routeKm": "2767",
+    "errors": [],
+    "drawerRect": {
+      "x": 347.546875,
+      "y": 789,
+      "width": 43.453125,
+      "height": 55
+    },
+    "touchedControls": [
+      {
+        "label": "keypad",
+        "width": 97.328125,
+        "height": 48
+      },
+      {
+        "label": "keypad",
+        "width": 97.328125,
+        "height": 48
+      },
+      {
+        "label": "keypad",
+        "width": 97.328125,
+        "height": 48
+      },
+      {
+        "label": "keypad",
+        "width": 97.328125,
+        "height": 48
+      },
+      {
+        "label": "unlock",
+        "width": 308,
+        "height": 50
+      },
+      {
+        "label": "mobile road trip tab",
+        "width": 257.546875,
+        "height": 44
+      }
+    ],
+    "rejection": "covered by desktop EN",
+    "result": "PASS"
+  }
+]

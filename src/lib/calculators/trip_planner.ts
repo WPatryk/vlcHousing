@@ -47,6 +47,7 @@ export { TripPlanError } from "./trip_planner_input";
 const MINUTES_PER_HOUR = 60;
 const DISTANCE_DECIMAL_FACTOR = 10;
 const HEIGHT_MARGIN_M = 0.05;
+const RADIANS_PER_DEGREE = Math.PI / 180;
 /** Shorter blocks than this get no mid-block stop. */
 const MIN_BLOCK_FOR_MID_STOP_MINUTES = 120;
 const INFEASIBLE_CODES: PlanWarning["code"][] = ["DAILY_CAP_EXCEEDED", "LOCKED_STAY_UNREACHABLE", "ARRIVAL_LATE", "NO_OVERNIGHT_FITS_HEIGHT"];
@@ -129,6 +130,27 @@ function nodeIndexAt(ctx: Context, km: number): number {
 }
 
 const nodeAt = (ctx: Context, km: number): RouteNode => ctx.input.route.nodes[nodeIndexAt(ctx, km)];
+/** Road km is scaled along the segment polyline; fixtures without geometry fall back to the two nodes. */
+function pointAt(ctx: Context, km: number): { lat: number; lng: number } {
+  const { nodes } = ctx.input.route;
+  const index = nodeIndexAt(ctx, km);
+  const from = nodes[index];
+  const to = nodes[index + 1];
+  if (!to) return from;
+  const fraction = Math.min(1, Math.max(0, (km - ctx.nodeKms[index]) / (ctx.nodeKms[index + 1] - ctx.nodeKms[index])));
+  const geometry = ctx.input.route.segments[index].polyline;
+  const points = geometry.length >= 2 ? geometry : [[from.lat, from.lng], [to.lat, to.lng]];
+  const lengths = points.slice(1).map((point, edge) => Math.hypot(point[0] - points[edge][0],
+    (point[1] - points[edge][1]) * Math.cos((point[0] + points[edge][0]) / 2 * RADIANS_PER_DEGREE)));
+  let left = lengths.reduce((sum, length) => sum + length, 0) * fraction;
+  for (const [edge, length] of lengths.entries()) {
+    if (left > length) { left -= length; continue; }
+    const ratio = length === 0 ? 0 : left / length;
+    return { lat: points[edge][0] + (points[edge + 1][0] - points[edge][0]) * ratio,
+      lng: points[edge][1] + (points[edge + 1][1] - points[edge][1]) * ratio };
+  }
+  return to;
+}
 const zoneAt = (ctx: Context, km: number): string => zoneOf(nodeAt(ctx, km).country);
 
 function isClearanceTooLow(node: RouteNode, vehicleHeightM?: number): boolean {
@@ -296,7 +318,7 @@ function isArrivalRejected(ctx: Context, mode: Mode, arrival: Arrival): boolean 
 /** Whether the day breaks the forbidden-darkness rule; only `shouldAvoidDark` modes, which exist when darkness is forbidden and a provider was supplied, ask. */
 function isForbiddenDark(ctx: Context, planned: { blocks: Block[] }, dayIndex: number): boolean {
   const date = shiftDate(ctx.firstDate, dayIndex);
-  return darknessWarnings(planned.blocks, date, km => nodeAt(ctx, km), ctx.input.daylight).length > 0;
+  return darknessWarnings(planned.blocks, date, km => pointAt(ctx, km), ctx.input.daylight).length > 0;
 }
 
 function isLockDateMissed(ctx: Context, stop: Stop, endMs: number): boolean {
@@ -380,7 +402,7 @@ function buildDay(ctx: Context, startKm: number, startMs: number, stop: Stop): D
     lockedNightIndex: stop.lock?.nightIndex, isLockBehind: stop.isBehind === true };
   const sunlit = limits.darkness === "ignore" ? undefined : ctx.input.daylight;
   const warnings = [...loadWarnings(load, limits),
-    ...(isLockDateMissed(ctx, stop, planned.endMs) ? [{ code: "LOCKED_STAY_UNREACHABLE" as const, nightIndex: stop.lock?.nightIndex, atKm: stop.km }] : []), ...darknessWarnings(planned.blocks, date, km => nodeAt(ctx, km), sunlit),
+    ...(isLockDateMissed(ctx, stop, planned.endMs) ? [{ code: "LOCKED_STAY_UNREACHABLE" as const, nightIndex: stop.lock?.nightIndex, atKm: stop.km }] : []), ...darknessWarnings(planned.blocks, date, km => pointAt(ctx, km), sunlit),
     ...seasonalWarnings(route, ctx.nodeKms, { fromKm: startKm, toKm: stop.km }, drivenWindow(ctx, planned.blocks), ctx.input.equipment)];
   const day: PlannedDay = { date, startAt: format(startMs, zoneAt(ctx, startKm)), endAt: format(planned.endMs, zoneAt(ctx, stop.km)),
     startKm, endKm: stop.km, blocks: planned.blocks.map(block => toPlannedBlock(ctx, block)),

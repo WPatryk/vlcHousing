@@ -1,0 +1,62 @@
+
+> vlc-housing-command-center@0.1.0 test C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-f7d5e732
+> vitest run "src/lib/calculators/trip_replan.test.ts" "src/lib/calculators/daylight_planner.test.ts"
+
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-f7d5e732
+
+ ❯ src/lib/calculators/daylight_planner.test.ts (3 tests | 2 failed) 48ms
+     × flags the three predawn starts in golden 1 with warn 30ms
+     × flags the three predawn starts in golden 1 with forbid 13ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/daylight_planner.test.ts > real daylight with the merged planner > flags the three predawn starts in golden 1 with warn
+ FAIL  src/lib/calculators/daylight_planner.test.ts > real daylight with the merged planner > flags the three predawn starts in golden 1 with forbid
+AssertionError: expected [ [], …(3) ] to deeply equal [ [], …(3) ]
+
+- Expected
++ Received
+
+@@ -2,20 +2,23 @@
+    [],
+    [
+      {
+        "atKm": 647.2,
+        "code": "AFTER_DARK",
++       "minutesBeforeSunrise": 3,
+      },
+    ],
+    [
+      {
+        "atKm": 1409.1,
+        "code": "AFTER_DARK",
++       "minutesBeforeSunrise": 21,
+      },
+    ],
+    [
+      {
+        "atKm": 2151,
+        "code": "AFTER_DARK",
++       "minutesBeforeSunrise": 29,
+      },
+    ],
+  ]
+
+ ❯ src/lib/calculators/daylight_planner.test.ts:23:99
+     21|     expect(result.feasible).toBe(darkness === "warn");
+     22|     expect(result.derived).toEqual({ departureAt: "2026-11-03T07:00:00…
+     23|     expect(result.days.map(day => day.warnings.filter(warning => warni…
+       |                                                                                                   ^
+     24|       [], [{ code: "AFTER_DARK", atKm: 647.2 }], [{ code: "AFTER_DARK"…
+     25|     ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 2 passed (4)
+   Start at  21:35:18
+   Duration  1.10s (transform 324ms, setup 0ms, import 844ms, tests 96ms, environment 0ms)
+
+ ELIFECYCLE  Test failed. See above for more details.
