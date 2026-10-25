@@ -21,7 +21,7 @@ export function createSafeAction<TInput, TOutput>(
       return {
         success: false,
         error: "Validation failed",
-        fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]>,
+        fieldErrors: z.flattenError(parsed.error).fieldErrors as Record<string, string[]>,
       };
     }
     try {

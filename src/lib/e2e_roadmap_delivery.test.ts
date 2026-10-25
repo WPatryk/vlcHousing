@@ -780,14 +780,14 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
         fs.readFileSync(path.join(projectRoot, "package.json"), "utf-8")
       );
 
-      it("T2.BC5.1: pins pnpm overrides for postcss >= 8.5.28 to remediate prototype pollution", () => {
+      it("T2.BC5.1: pins pnpm overrides for postcss to the patched major line", () => {
         expect(packageJson.pnpm?.overrides?.postcss).toBeDefined();
-        expect(packageJson.pnpm.overrides.postcss).toBe(">=8.5.28");
+        expect(packageJson.pnpm.overrides.postcss).toBe(">=8.5.28 <9");
       });
 
-      it("T2.BC5.2: pins pnpm overrides for esbuild >= 0.25.0 to remediate dev server vulnerability", () => {
+      it("T2.BC5.2: pins pnpm overrides for esbuild to the patched minor line", () => {
         expect(packageJson.pnpm?.overrides?.esbuild).toBeDefined();
-        expect(packageJson.pnpm.overrides.esbuild).toBe(">=0.25.0");
+        expect(packageJson.pnpm.overrides.esbuild).toBe(">=0.28.2 <0.29");
       });
 
       it("T2.BC5.3: specifies drizzle-orm >= 0.45.2 in dependencies", () => {
@@ -1230,8 +1230,8 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(pkg.packageManager).toBe("pnpm@9.15.5");
 
       // Verify dependency overrides eliminate security audit advisories
-      expect(pkg.pnpm.overrides.postcss).toBe(">=8.5.28");
-      expect(pkg.pnpm.overrides.esbuild).toBe(">=0.25.0");
+      expect(pkg.pnpm.overrides.postcss).toBe(">=8.5.28 <9");
+      expect(pkg.pnpm.overrides.esbuild).toBe(">=0.28.2 <0.29");
     });
 
     it("Scenario 4.4: Pet relocation arrival countdown from Poland to Valencia with clinic selection and A4 request print", () => {
