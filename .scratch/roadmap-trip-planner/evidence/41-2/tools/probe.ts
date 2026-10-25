@@ -72,3 +72,25 @@ summary("r3-5 reject: arrival + 1e12 days", { route: r1, limits, anchors: { arri
 const rule = { id: "demo-zone", kind: "dated_zone" as const, country: "FR" as const, activeFrom: "11-01", activeTo: "03-31", satisfiedBy: ["3PMSF_TYRES" as const, "CHAINS_OR_SOCKS_CARRIED" as const], summary: "demo", confidence: "verified" as const, sourceUrl: "" };
 const boundary = line([["start", "origin", 0], ["mid", "overnight_candidate", 200], ["end", "destination", 200]]);
 summary("r3-7 stop boundary: Nov-Mar rule on segment 2, driven entirely on April 1 (expect no SEASONAL_RULE_UNMET)", { route: { ...boundary, segments: boundary.segments.map((s, i) => (i === 1 ? { ...s, seasonalRules: [rule] } : s)) }, limits: fast, equipment: noSocks, anchors: { departureAt: "2027-03-31T21:50:00+02:00", days: 1 } });
+
+// Round 4 additions: pins that a fallback abandons, local-midnight horizon, representable years, elapsed overflow, unreachable locks.
+const shortFast = line([["start", "origin", 0], ["end", "destination", 100]]);
+summary("r4-1 100 km, no hotel, departure 11-03 07:00 + 4 days (expect feasible=false, derived consistent)", { route: shortFast, limits: fast, anchors: { departureAt: "2026-11-03T07:00:00+01:00", days: 4 } });
+summary("r4-1 100 km, no hotel, arrival 11-06 15:00 + 4 days (expect feasible=false, derived days 4)", { route: shortFast, limits: fast, anchors: { arrivalAt: arrival, days: 4 } });
+summary("r4-2 100 km departing 23:30 + 1 day crosses local midnight (expect feasible=false, derived days 2)", { route: shortFast, limits: fast, anchors: { departureAt: "2026-11-03T23:30:00+01:00", days: 1 } });
+summary("r4-2 same drive with 2 days (expect feasible)", { route: shortFast, limits: fast, anchors: { departureAt: "2026-11-03T23:30:00+01:00", days: 2 } });
+summary("r4-3 9999-12-31 07:00 + 1 day (expect feasible)", { route: shortFast, limits: fast, anchors: { departureAt: "9999-12-31T07:00:00+01:00", days: 1 } });
+summary("r4-3 arrival 0100-01-02 15:00 + 1 day (expect feasible, 4-digit years)", { route: shortFast, limits: fast, anchors: { arrivalAt: "0100-01-02T15:00:00+01:00", days: 1 } });
+summary("r4-4 0999-11-03 07:00 + 1 day (expect feasible, 4-digit years)", { route: shortFast, limits: fast, anchors: { departureAt: "0999-11-03T07:00:00+01:00", days: 1 } });
+summary("r4-4 9999-12-31 07:00 -> 12:00 same day (expect feasible, no RangeError)", { route: shortFast, limits: fast, anchors: { departureAt: "9999-12-31T07:00:00+01:00", arrivalAt: "9999-12-31T12:00:00+01:00" } });
+summary("r4-4 reject: 3000 km from 9999-12-31 07:00 would end in year 10000", { route: line([["start", "origin", 0], ["end", "destination", 3000]]), limits: fast, anchors: { departureAt: "9999-12-31T07:00:00+01:00", days: 1 } });
+summary("r4-5 reject: 300 km, midBlockStopMinutes 1e308", { route: line([["start", "origin", 0], ["end", "destination", 300]]), limits: { ...fast, midBlockStopMinutes: 1e308 }, anchors: { departureAt: "2026-11-03T07:00:00+01:00", days: 1 } });
+summary("r4-5 reject: 500 km, mainBreakMinutes 1e308", { route: line([["start", "origin", 0], ["end", "destination", 500]]), limits: { ...fast, mainBreakMinutes: 1e308 }, anchors: { departureAt: "2026-11-03T07:00:00+01:00", days: 1 } });
+const gap1200 = line([["start", "origin", 0], ["hotel", "overnight_candidate", 100], ["town", "city", 1200], ["end", "destination", 100]]);
+for (const year of ["2030", "9999"]) {
+  const began = performance.now();
+  summary(`r4-6 hotel 100 km, locked town 1300 km, night 1000, 11-03-2026 -> ${year} (expect feasible=false, LOCKED_STAY_UNREACHABLE)`, { route: gap1200, limits: fast, anchors: { departureAt: "2026-11-03T07:00:00+01:00", arrivalAt: `${year}-11-03T15:00:00+01:00` }, lockedStays: [{ nightIndex: 1000, nodeId: "town" }] });
+  console.log(`  (took ${(performance.now() - began).toFixed(0)} ms)`);
+}
+const gap1000 = line([["start", "origin", 0], ["hotel", "overnight_candidate", 100], ["town", "city", 1000], ["end", "destination", 100]]);
+summary("r4-6 near-control: 1000 km gap fits the hard cap (expect feasible, night 100 locked at 1100 km)", { route: gap1000, limits: fast, anchors: { departureAt: "2026-11-03T07:00:00+01:00", days: 101 }, lockedStays: [{ nightIndex: 100, nodeId: "town" }] });

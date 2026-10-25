@@ -1,6 +1,6 @@
-# #41.2 documentation impact (round 2)
+# #41.2 documentation impact (round 4)
 
-Shared root docs are not edited by this ticket; exact replacement text is under "Requested text". Every project document is listed individually. Counts are the actual figures at this head: `pnpm verify` = **62 test files, 850 tests** ([round3-verify-actual.txt](round3-verify-actual.txt); the earlier round-2 log with 829 is kept as history); 154 of those are in the two #41.2 test files. No E2E count is claimed (not re-run; no UI/schema/E2E file touched).
+Shared root docs are not edited by this ticket; exact replacement text is under "Requested text". Every project document is listed individually. Counts are the actual figures at this head: `pnpm verify` = **62 test files, 873 tests** ([round4-verify-actual.txt](round4-verify-actual.txt); the round-3 log with 850 and the round-2 log with 829 are kept as history); 177 of those are in the two #41.2 test files. No E2E count is claimed (not re-run; no UI/schema/E2E file touched).
 
 | Document | Status | Reason |
 | --- | --- | --- |
@@ -22,14 +22,14 @@ Shared root docs are not edited by this ticket; exact replacement text is under 
 | `docs/research/spanish-rental-regulations.md` | no change needed | Unrelated. |
 | `docs/research/warsaw-valencia-driving-route.md` | no change needed | Already bannered in W1; unaffected. |
 | `.scratch/roadmap-trip-planner/issues/41-2-trip-planner-engine.md` | changed | Own acceptance boxes: all four ticked after the required golden 2 was restored (see below). |
-| In-code docs | changed | Module headers of `trip_planner.ts` (search strategy, early final day, zero-driving repeat nights), `trip_planner_input.ts` (calendar round-trip, route validation) and `trip_planner_warnings.ts` (seasonal window) describe the behaviour; JSDoc added on new helpers. |
+| In-code docs | changed | Module headers of `trip_planner.ts` (round 4: lock-chain pruning, fixed calendar horizon and feasibility, four-digit years and elapsed-arithmetic checks; search strategy, early final day, zero-driving repeat nights), `trip_planner_input.ts` (calendar round-trip, route validation) and `trip_planner_warnings.ts` (seasonal window) describe the behaviour; JSDoc added on new helpers. |
 
 ## Requested text
 
 **ROADMAP.md**: replace the whole row for #41.2 (currently status `**PLANNED**`) with:
 
 ```
-| **#41.2** | **Trip Planner Engine** | • Pure `planTrip`: pin any 2 of departure / arrival / days.<br>• 2 × 4h preferred blocks (5h max, 10h cap), breaks, overnight snapping with backtracking (dark-free first when darkness is forbidden), locked stays (including repeat and rest nights, and early arrival at a locked hotel), a fixed day horizon, vehicle height, seasonal compliance by when each segment is driven.<br>• With arrival + days pinned, the final day may start before the earliest start when needed to arrive on time.<br>• 850 unit tests in 62 files at this head; no planner UI yet (#41.3+). | **Tier 1** | **IN REVIEW** | [Issue #41.2](.scratch/roadmap-trip-planner/issues/41-2-trip-planner-engine.md) |
+| **#41.2** | **Trip Planner Engine** | • Pure `planTrip`: pin any 2 of departure / arrival / days.<br>• 2 × 4h preferred blocks (5h max, 10h cap), breaks, overnight snapping with backtracking (dark-free first when darkness is forbidden), locked stays (including repeat and rest nights, and early arrival at a locked hotel), a fixed day horizon (feasible only when the plan spans exactly the pinned local calendar dates), unreachable-lock pruning, years 0100-9999, vehicle height, seasonal compliance by when each segment is driven.<br>• With arrival + days pinned, the final day may start before the earliest start when needed to arrive on time.<br>• 873 unit tests in 62 files at this head; no planner UI yet (#41.3+). | **Tier 1** | **IN REVIEW** | [Issue #41.2](.scratch/roadmap-trip-planner/issues/41-2-trip-planner-engine.md) |
 ```
 
 Coordinator: change `IN REVIEW` to the merged/commit form after merge, and re-count tests on the merged `master`.
@@ -37,7 +37,7 @@ Coordinator: change `IN REVIEW` to the merged/commit form after merge, and re-co
 **AGENTS.md**: (a) calculator list, after the `route_catalog` entry:
 > `calculators/trip_planner.ts` (+ `trip_planner_input.ts`, `trip_planner_warnings.ts`, `trip_planner_time.ts`, types in `trip_planner_types.ts`): pure day/block scheduler. Exactly two of {departureAt, arrivalAt, days} are pinned (a third must agree, else `TripPlanError`); anchors and positions must be real calendar instants with an offset; the route must be a connected chain with finite positive distances and speeds (NaN toll prices are allowed). Preferred 4h blocks first, stretched to 5h only when needed (`BLOCK_STRETCHED`), 10h wheel cap (`DAILY_CAP_EXCEEDED`); nights come from a bounded nearest-first search over overnight candidates that backtracks when a choice leaves no feasible continuation (vehicle height margin 0.05 m, unknown garage heights kept); with arrival + days the final day may start before 07:00 to make the pin; locked stays are fixed waypoints (`LOCKED_STAY_UNREACHABLE`), repeated nights at one hotel are zero-driving days; re-plan from `position`; dated seasonal rules apply by the local dates on which the segment is actually driven, weather rules are informational, unverified facts are never certified compliant; optional daylight provider. No clock, I/O or randomness.
 
-(b) In the "Adaptive trip planning (W1, 2026-10-25)" paragraph, after "W1 validation: 696 unit tests and 49 E2E tests." append: " #41.2 head: 850 unit tests in 62 files (`pnpm verify`; E2E not re-run, nothing UI/schema touched)."
+(b) In the "Adaptive trip planning (W1, 2026-10-25)" paragraph, after "W1 validation: 696 unit tests and 49 E2E tests." append: " #41.2 head: 873 unit tests in 62 files (`pnpm verify`; E2E not re-run, nothing UI/schema touched)."
 
 **CONTEXT.md**:
 > **Driving Block**: an uninterrupted stretch of driving within one day, preferred 4h and at most 5h, with a 15-minute stop mid-block; at most two per day, separated by a 60-minute main break.

@@ -1,0 +1,14 @@
+npm warn Unknown project config "node-linker". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+fixture line, 4000 consecutive locked nights at a hotel (reachable): OK feasible=true days=4001 warnings=- in 308 ms
+npm warn Unknown project config "node-linker". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+real catalog R1, 4000 consecutive locked nights at fr-beziers (first night is 2151 km away: unreachable): OK feasible=false days=4001 warnings=LOCKED_STAY_UNREACHABLE,BLOCK_STRETCHED,DAY_TOO_LONG,WEATHER_TRIGGERED_RULE in 313 ms
+npm warn Unknown project config "node-linker". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+unreachable 1200 km hotel-to-lock gap, night 1000, 2026-11-03 -> 2030-11-03: OK feasible=false days=1 warnings=DAILY_CAP_EXCEEDED,BLOCK_STRETCHED,DAY_TOO_LONG,LOCKED_STAY_UNREACHABLE in 8 ms
+npm warn Unknown project config "node-linker". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+unreachable 1200 km hotel-to-lock gap, night 1000, 2026-11-03 -> 9999-11-03: OK feasible=false days=1 warnings=DAILY_CAP_EXCEEDED,BLOCK_STRETCHED,DAY_TOO_LONG,LOCKED_STAY_UNREACHABLE in 9 ms
+npm warn Unknown project config "node-linker". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+unreachable gap, night 100, one-year arrival (control): OK feasible=false days=1 warnings=DAILY_CAP_EXCEEDED,BLOCK_STRETCHED,DAY_TOO_LONG,LOCKED_STAY_UNREACHABLE in 8 ms
+npm warn Unknown project config "node-linker". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+departure + 1e12 days: TripPlanError INVALID_ANCHORS - days reaches beyond the dates the planner can represent in 6 ms
+npm warn Unknown project config "node-linker". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+far-future arrival 9999-12-31 on the real catalog (days unset): OK feasible=true days=4 warnings=WEATHER_TRIGGERED_RULE,SEASONAL_RULE_UNVERIFIED in 11 ms

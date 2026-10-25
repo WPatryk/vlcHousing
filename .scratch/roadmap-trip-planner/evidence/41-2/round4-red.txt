@@ -1,0 +1,291 @@
+npm warn Unknown project config "node-linker". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v4.1.12 D:/workspace/vlcHousing/worktrees/41-2-trip-planner-engine
+
+ ❯ src/lib/calculators/trip_planner_time.test.ts (7 tests | 2 failed | 5 skipped) 25ms
+     × pads local dates and formatted instants for years before 1000 21ms
+     × formats offsets as whole minutes where the zone had a local mean time with seconds, and parses back to the same instant 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 4, finding 1: a fallback never claims a pin it abandoned > is infeasible, with consistent derived anchors, when departure + 4 days cannot be kept without a hotel to rest at
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/lib/calculators/trip_planner.test.ts:983:29
+    981|   it("is infeasible, with consistent derived anchors, when departure +…
+    982|     const result = planTrip({ route: short, limits: fast, anchors: { d…
+    983|     expect(result.feasible).toBe(false);
+       |                             ^
+    984|     expect(result.derived).toEqual({ departureAt: DEPARTURE, arrivalAt…
+    985|     expect(() => planTrip({ route: short, limits: fast, anchors: resul…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 4, finding 1: a fallback never claims a pin it abandoned > is infeasible, with consistent derived anchors, when arrival + 4 days cannot be kept without a hotel to rest at
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/lib/calculators/trip_planner.test.ts:990:29
+    988|   it("is infeasible, with consistent derived anchors, when arrival + 4…
+    989|     const result = planTrip({ route: short, limits: fast, anchors: { a…
+    990|     expect(result.feasible).toBe(false);
+       |                             ^
+    991|     expect(result.derived).toEqual({ departureAt: DEPARTURE, arrivalAt…
+    992|     expect(() => planTrip({ route: short, limits: fast, anchors: resul…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 4, finding 2: the local calendar span must match the fixed horizon > is infeasible when a one-day plan crosses local midnight, and its derived anchors are internally consistent
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/lib/calculators/trip_planner.test.ts:1002:29
+    1000|   it("is infeasible when a one-day plan crosses local midnight, and it…
+    1001|     const result = planTrip({ route: short, limits: fast, anchors: { d…
+    1002|     expect(result.feasible).toBe(false);
+       |                             ^
+    1003|     expect(result.derived).toEqual({ departureAt: "2026-11-03T23:30:00…
+    1004|     expect(() => planTrip({ route: short, limits: fast, anchors: resul…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 4, finding 2: the local calendar span must match the fixed horizon > keeps legitimate overnight driving: the same drive is feasible when two calendar days are allowed, or the arrival is pinned
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ src/lib/calculators/trip_planner.test.ts:1010:34
+    1008|     const twoDays = planTrip({ route: short, limits: fast, anchors: { …
+    1009|     expect(twoDays.feasible).toBe(true);
+    1010|     expect(twoDays.derived.days).toBe(2);
+       |                                  ^
+    1011|     const pinned = planTrip({ route: short, limits: fast, anchors: { d…
+    1012|     expect(pinned.feasible).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 4, findings 3 and 4: representable years > accepts a one-hour trip departing 9999-12-30T07:00:00+01:00 with one day
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 4, findings 3 and 4: representable years > accepts a one-hour trip departing 9999-12-31T07:00:00+01:00 with one day
+TripPlanError: days reaches beyond the dates the planner can represent
+ ❯ reject src/lib/calculators/trip_planner_input.ts:45:24
+     43|
+     44| function reject(isInvalid: boolean, code: TripPlanErrorCode, message: …
+     45|   if (isInvalid) throw new TripPlanError(code, message);
+       |                        ^
+     46| }
+     47|
+ ❯ assertHorizonInCalendar src/lib/calculators/trip_planner_input.ts:94:3
+ ❯ resolveAnchors src/lib/calculators/trip_planner_input.ts:106:3
+ ❯ createContext src/lib/calculators/trip_planner.ts:144:19
+ ❯ planTrip src/lib/calculators/trip_planner.ts:418:15
+ ❯ src/lib/calculators/trip_planner.test.ts:1026:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 4, findings 3 and 4: representable years > accepts arrival January 2, year 0100, with one day, padding the year to four digits
+TripPlanError: days reaches beyond the dates the planner can represent
+ ❯ reject src/lib/calculators/trip_planner_input.ts:45:24
+     43|
+     44| function reject(isInvalid: boolean, code: TripPlanErrorCode, message: …
+     45|   if (isInvalid) throw new TripPlanError(code, message);
+       |                        ^
+     46| }
+     47|
+ ❯ assertHorizonInCalendar src/lib/calculators/trip_planner_input.ts:94:3
+ ❯ resolveAnchors src/lib/calculators/trip_planner_input.ts:106:3
+ ❯ createContext src/lib/calculators/trip_planner.ts:144:19
+ ❯ planTrip src/lib/calculators/trip_planner.ts:418:15
+ ❯ src/lib/calculators/trip_planner.test.ts:1032:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 4, findings 3 and 4: representable years > plans a one-hour trip departing 0100-01-03T07:00:00+01:00
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 4, findings 3 and 4: representable years > plans a one-hour trip departing 0999-11-03T07:00:00+01:00
+TripPlanError: No schedule could be produced
+ ❯ findSchedule src/lib/calculators/trip_planner.ts:375:9
+    373|     }
+    374|   }
+    375|   throw new TripPlanError("INVALID_INPUT", "No schedule could be produ…
+       |         ^
+    376| }
+    377|
+ ❯ planTrip src/lib/calculators/trip_planner.ts:420:100
+ ❯ src/lib/calculators/trip_planner.test.ts:1039:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 4, findings 3 and 4: representable years > plans the last representable day without computing the day after it
+RangeError: Invalid time value
+ ❯ localParts src/lib/calculators/trip_planner_time.ts:41:35
+     39|
+     40| function localParts(ms: number, zone: string): Record<string, number> {
+     41|   const parts = formatterOf(zone).formatToParts(new Date(ms));
+       |                                   ^
+     42|   return Object.fromEntries(parts.filter(part => part.type !== "litera…
+     43| }
+ ❯ offsetMinutes src/lib/calculators/trip_planner_time.ts:47:13
+ ❯ localInstant src/lib/calculators/trip_planner_time.ts:73:29
+ ❯ nextDayStart src/lib/calculators/trip_planner.ts:195:39
+ ❯ dayStartMs src/lib/calculators/trip_planner.ts:211:55
+ ❯ src/lib/calculators/trip_planner.ts:348:15
+ ❯ solve src/lib/calculators/trip_planner.ts:344:9
+ ❯ findSchedule src/lib/calculators/trip_planner.ts:371:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 4, findings 3 and 4: representable years > rejects, with a typed error, a computed time that would fall in year 10000 or later
+AssertionError: expected error to match asymmetric matcher
+
+- Expected
++ Received
+
+- ObjectContaining {
+-   "code": "INVALID_INPUT",
++ TripPlanError {
++   "message": "days reaches beyond the dates the planner can represent",
++   "code": "INVALID_ANCHORS",
+    "name": "TripPlanError",
+  }
+
+ ❯ rejects src/lib/calculators/trip_planner.test.ts:1060:90
+    1058|     const long = lineRoute([["start", "origin", 0], ["end", "destinati…
+    1059|     const rejects = (route: RouteDefinition, departureAt: string): voi…
+    1060|       expect(() => planTrip({ route, limits: fast, anchors: { departur…
+       |                                                                                          ^
+    1061|     };
+    1062|     rejects(long, "9999-12-31T07:00:00+01:00");
+ ❯ src/lib/calculators/trip_planner.test.ts:1062:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 4, finding 5: elapsed arithmetic > rejects a finite mid-block stop or main break that overflows the elapsed time
+AssertionError: expected error to match asymmetric matcher
+
+- Expected
++ Received
+
+- ObjectContaining {
+-   "code": "INVALID_INPUT",
+-   "name": "TripPlanError",
++ RangeError {
++   "message": "Invalid time value",
+  }
+
+ ❯ rejectsInput src/lib/calculators/trip_planner.test.ts:1070:93
+    1068|   const fast = { ...LIMITS, paceKmh: 100 };
+    1069|   const rejectsInput = (route: RouteDefinition, limits: DrivingLimits)…
+    1070|     expect(() => planTrip({ route, limits, anchors: { departureAt: DEP…
+       |                                                                                             ^
+    1071|   };
+    1072|
+ ❯ src/lib/calculators/trip_planner.test.ts:1074:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 4, finding 5: elapsed arithmetic > rejects a stop that fits the calendar alone but pushes the end past it when added to the start
+AssertionError: expected function to throw an error, but it didn't
+ ❯ rejectsInput src/lib/calculators/trip_planner.test.ts:1070:93
+    1068|   const fast = { ...LIMITS, paceKmh: 100 };
+    1069|   const rejectsInput = (route: RouteDefinition, limits: DrivingLimits)…
+    1070|     expect(() => planTrip({ route, limits, anchors: { departureAt: DEP…
+       |                                                                                             ^
+    1071|   };
+    1072|
+ ❯ src/lib/calculators/trip_planner.test.ts:1079:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 4, finding 6: locks that no day count can reach > answers promptly and infeasibly for a 1200 km hotel-to-lock gap with arrival 2030-11-03T15:00:00+01:00
+AssertionError: expected 12619.5781 to be less than 2000
+ ❯ src/lib/calculators/trip_planner.test.ts:1103:16
+    1101|     expect(result.feasible).toBe(false);
+    1102|     expect(allCodes(result)).toContain("LOCKED_STAY_UNREACHABLE");
+    1103|     expect(ms).toBeLessThan(2000);
+       |                ^
+    1104|   }, 10_000);
+    1105|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯
+
+ FAIL  src/lib/calculators/trip_planner_time.test.ts > four-digit years > pads local dates and formatted instants for years before 1000
+AssertionError: expected '100-01-03' to be '0100-01-03' // Object.is equality
+
+Expected: "0100-01-03"
+Received: "100-01-03"
+
+ ❯ src/lib/calculators/trip_planner_time.test.ts:41:67
+     39| describe("four-digit years", () => {
+     40|   it("pads local dates and formatted instants for years before 1000", …
+     41|     expect(localDate(Date.parse("0100-01-03T12:00:00Z"), WARSAW)).toBe…
+       |                                                                   ^
+     42|     expect(formatInstant(Date.parse("0999-11-03T12:00:00Z"), WARSAW).s…
+     43|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯
+
+ FAIL  src/lib/calculators/trip_planner_time.test.ts > four-digit years > formats offsets as whole minutes where the zone had a local mean time with seconds, and parses back to the same instant
+AssertionError: expected NaN to be -59011243200000 // Object.is equality
+
+- Expected
++ Received
+
+- -59011243200000
++ NaN
+
+ ❯ src/lib/calculators/trip_planner_time.test.ts:49:30
+     47|     const text = formatInstant(instant, WARSAW);
+     48|     expect(text).toMatch(/[+-]\d\d:\d\d$/);
+     49|     expect(Date.parse(text)).toBe(instant);
+       |                              ^
+     50|   });
+     51| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: [vitest-pool]: Worker forks emitted error.
+ ❯ EventEmitter.onTaskError node_modules/vitest/dist/chunks/cli-api.B0Pz1_R7.js:3526:21
+ ❯ EventEmitter.emit node:events:514:28
+ ❯ ChildProcess.emitUnexpectedExit node_modules/vitest/dist/chunks/cli-api.B0Pz1_R7.js:3092:22
+ ❯ ChildProcess.emit node:events:514:28
+ ❯ Process.ChildProcess._handle.onexit node:internal/child_process:295:12
+
+Caused by: Error: Worker exited unexpectedly
+ ❯ ChildProcess.emitUnexpectedExit node_modules/vitest/dist/chunks/cli-api.B0Pz1_R7.js:3090:33
+ ❯ ChildProcess.emit node:events:514:28
+ ❯ Process.ChildProcess._handle.onexit node:internal/child_process:295:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (2)
+      Tests  16 failed | 3 passed | 154 skipped (177)
+     Errors  1 error
+   Start at  10:20:24
+   Duration  148.25s (transform 235ms, setup 0ms, import 432ms, tests 25ms, environment 0ms)
+

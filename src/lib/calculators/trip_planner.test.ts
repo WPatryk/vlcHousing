@@ -971,3 +971,157 @@ describe("round 3, finding 7: a stop at a segment boundary delays the following 
     expect(drive(1, zone("04-01", "10-31"), "2027-03-31T22:00:00+02:00")).toEqual(["SEASONAL_RULE_UNMET"]);
   });
 });
+
+// Review round 4: a plan is feasible only when every supplied pin holds; the calendar horizon, representable years, elapsed
+// arithmetic and unreachable locks. Expected values are hand arithmetic on 100 km/h lines (100 km = 1 h).
+describe("round 4, finding 1: a fallback never claims a pin it abandoned", () => {
+  const short = lineRoute([["start", "origin", 0], ["end", "destination", 100]]);
+  const fast = { ...LIMITS, paceKmh: 100 };
+
+  it("is infeasible, with consistent derived anchors, when departure + 4 days cannot be kept without a hotel to rest at", () => {
+    const result = planTrip({ route: short, limits: fast, anchors: { departureAt: DEPARTURE, days: 4 } });
+    expect(result.feasible).toBe(false);
+    expect(result.derived).toEqual({ departureAt: DEPARTURE, arrivalAt: "2026-11-03T08:00:00+01:00", days: 1 });
+    expect(() => planTrip({ route: short, limits: fast, anchors: result.derived })).not.toThrow();
+  });
+
+  it("is infeasible, with consistent derived anchors, when arrival + 4 days cannot be kept without a hotel to rest at", () => {
+    const result = planTrip({ route: short, limits: fast, anchors: { arrivalAt: ARRIVAL, days: 4 } });
+    expect(result.feasible).toBe(false);
+    expect(result.derived).toEqual({ departureAt: DEPARTURE, arrivalAt: ARRIVAL, days: 4 });
+    expect(() => planTrip({ route: short, limits: fast, anchors: result.derived })).not.toThrow();
+  });
+});
+
+describe("round 4, finding 2: the local calendar span must match the fixed horizon", () => {
+  const short = lineRoute([["start", "origin", 0], ["end", "destination", 100]]);
+  const fast = { ...LIMITS, paceKmh: 100 };
+
+  it("is infeasible when a one-day plan crosses local midnight, and its derived anchors are internally consistent", () => {
+    const result = planTrip({ route: short, limits: fast, anchors: { departureAt: "2026-11-03T23:30:00+01:00", days: 1 } });
+    expect(result.feasible).toBe(false);
+    expect(result.derived).toEqual({ departureAt: "2026-11-03T23:30:00+01:00", arrivalAt: "2026-11-04T00:30:00+01:00", days: 2 });
+    expect(() => planTrip({ route: short, limits: fast, anchors: result.derived })).not.toThrow();
+  });
+
+  it("keeps legitimate overnight driving: the same drive is feasible when two calendar days are allowed, or the arrival is pinned", () => {
+    const twoDays = planTrip({ route: short, limits: fast, anchors: { departureAt: "2026-11-03T23:30:00+01:00", days: 2 } });
+    expect(twoDays.feasible).toBe(true);
+    expect(twoDays.derived.days).toBe(2);
+    const pinned = planTrip({ route: short, limits: fast, anchors: { departureAt: "2026-11-03T23:30:00+01:00", arrivalAt: "2026-11-04T00:30:00+01:00" } });
+    expect(pinned.feasible).toBe(true);
+    expect(pinned.derived.days).toBe(2);
+  });
+
+  it("stays feasible for a one-day plan that ends before midnight", () => {
+    expect(planTrip({ route: short, limits: fast, anchors: { departureAt: "2026-11-03T22:00:00+01:00", days: 1 } }).feasible).toBe(true);
+  });
+});
+
+describe("round 4, findings 3 and 4: representable years", () => {
+  const short = lineRoute([["start", "origin", 0], ["end", "destination", 100]]);
+  const fast = { ...LIMITS, paceKmh: 100 };
+
+  it.each(["9999-12-30T07:00:00+01:00", "9999-12-31T07:00:00+01:00"])("accepts a one-hour trip departing %s with one day", departureAt => {
+    const result = planTrip({ route: short, limits: fast, anchors: { departureAt, days: 1 } });
+    expect(result.feasible).toBe(true);
+    expect(result.derived.arrivalAt).toBe(`${departureAt.slice(0, 11)}08:00:00+01:00`);
+  });
+
+  it("accepts arrival January 2, year 0100, with one day, padding the year to four digits", () => {
+    const result = planTrip({ route: short, limits: fast, anchors: { arrivalAt: "0100-01-02T15:00:00+01:00", days: 1 } });
+    expect(result.feasible).toBe(true);
+    expect(result.days[0].date).toBe("0100-01-02");
+    expect(result.derived.departureAt.startsWith("0100-01-02T07:")).toBe(true);
+  });
+
+  it.each(["0100-01-03T07:00:00+01:00", "0999-11-03T07:00:00+01:00"])("plans a one-hour trip departing %s", departureAt => {
+    const result = planTrip({ route: short, limits: fast, anchors: { departureAt, days: 1 } });
+    expect(result.feasible).toBe(true);
+    expect(result.days[0].date).toBe(departureAt.slice(0, 10));
+    expect(result.days[0].endAt.startsWith(departureAt.slice(0, 11))).toBe(true);
+  });
+
+  it("plans the last representable day without computing the day after it", () => {
+    const result = planTrip({ route: short, limits: fast, anchors: { departureAt: "9999-12-31T07:00:00+01:00", arrivalAt: "9999-12-31T12:00:00+01:00" } });
+    expect(result.feasible).toBe(true);
+    expect(result.derived.days).toBe(1);
+  });
+
+  it("still rejects a horizon whose last day lies beyond year 9999, and one that starts before year 0100", () => {
+    for (const anchors of [{ departureAt: "9999-12-31T07:00:00+01:00", days: 2 }, { arrivalAt: "0100-01-02T15:00:00+01:00", days: 3 }]) {
+      expect(() => planTrip({ route: short, limits: fast, anchors })).toThrowError(expect.objectContaining({ name: "TripPlanError", code: "INVALID_ANCHORS" }));
+    }
+  });
+
+  it("rejects, with a typed error, a computed time that would fall in year 10000 or later", () => {
+    const long = lineRoute([["start", "origin", 0], ["end", "destination", 3000]]);
+    const rejects = (route: RouteDefinition, departureAt: string): void => {
+      expect(() => planTrip({ route, limits: fast, anchors: { departureAt, days: 1 } })).toThrowError(expect.objectContaining({ name: "TripPlanError", code: "INVALID_INPUT" }));
+    };
+    rejects(long, "9999-12-31T07:00:00+01:00");
+    rejects(short, "9999-12-31T23:30:00+01:00");
+  });
+});
+
+describe("round 4, finding 5: elapsed arithmetic", () => {
+  const fast = { ...LIMITS, paceKmh: 100 };
+  const rejectsInput = (route: RouteDefinition, limits: DrivingLimits): void => {
+    expect(() => planTrip({ route, limits, anchors: { departureAt: DEPARTURE, days: 1 } })).toThrowError(expect.objectContaining({ name: "TripPlanError", code: "INVALID_INPUT" }));
+  };
+
+  it("rejects a finite mid-block stop or main break that overflows the elapsed time", () => {
+    rejectsInput(lineRoute([["start", "origin", 0], ["end", "destination", 300]]), { ...fast, midBlockStopMinutes: 1e308 });
+    rejectsInput(lineRoute([["start", "origin", 0], ["end", "destination", 500]]), { ...fast, mainBreakMinutes: 1e308 });
+  });
+
+  it("rejects a stop that fits the calendar alone but pushes the end past it when added to the start", () => {
+    rejectsInput(lineRoute([["start", "origin", 0], ["end", "destination", 500]]), { ...fast, mainBreakMinutes: 5.2e9 });
+  });
+
+  it("does not limit legitimate break sizes", () => {
+    const result = planTrip({ route: lineRoute([["start", "origin", 0], ["end", "destination", 500]]), limits: { ...fast, mainBreakMinutes: 600 }, anchors: { departureAt: DEPARTURE, days: 2 } });
+    expect(result.days[0].blocks[0].stops.find(stop => stop.kind === "main_break")?.minutes).toBe(600);
+  });
+});
+
+describe("round 4, finding 6: locks that no day count can reach", () => {
+  const fast = { ...LIMITS, paceKmh: 100 };
+  // Hotel at 100 km, locked town `gap` km further, destination 100 km after it. At 100 km/h the preferred cap (2 x 4h) is 800 km a day, the hard cap 1000 km.
+  const gapRoute = (gap: number): RouteDefinition => lineRoute([["start", "origin", 0], ["hotel", "overnight_candidate", 100], ["town", "city", gap], ["end", "destination", 100]]);
+  const town = (nightIndex: number): { nightIndex: number; nodeId: string } => ({ nightIndex, nodeId: "town" });
+  const timed = (run: () => TripPlan): { result: TripPlan; ms: number } => {
+    const began = performance.now();
+    const result = run();
+    return { result, ms: performance.now() - began };
+  };
+
+  it.each(["2030-11-03T15:00:00+01:00", "9999-11-03T15:00:00+01:00"])("answers promptly and infeasibly for a 1200 km hotel-to-lock gap with arrival %s", arrivalAt => {
+    const { result, ms } = timed(() => planTrip({ route: gapRoute(1200), limits: fast, anchors: { departureAt: DEPARTURE, arrivalAt }, lockedStays: [town(1000)] }));
+    expect(result.feasible).toBe(false);
+    expect(allCodes(result)).toContain("LOCKED_STAY_UNREACHABLE");
+    expect(ms).toBeLessThan(2000);
+  }, 10_000);
+
+  it("is the same with a pinned day count", () => {
+    const { result, ms } = timed(() => planTrip({ route: gapRoute(1200), limits: fast, anchors: { departureAt: DEPARTURE, days: 1001 }, lockedStays: [town(1000)] }));
+    expect(result.feasible).toBe(false);
+    expect(ms).toBeLessThan(2000);
+  }, 10_000);
+
+  it("keeps reachable near-controls: a 1000 km gap is exactly the 600 min hard cap at 100 km/h, 1001 km is not", () => {
+    const reach = planTrip({ route: gapRoute(1000), limits: fast, anchors: { departureAt: DEPARTURE, days: 101 }, lockedStays: [town(100)] });
+    expect(reach.feasible).toBe(true);
+    expect(reach.days[99]).toMatchObject({ endKm: 1100, lockedStay: true, overnightNodeId: "town" });
+    const miss = planTrip({ route: gapRoute(1001), limits: fast, anchors: { departureAt: DEPARTURE, days: 101 }, lockedStays: [town(100)] });
+    expect(miss.feasible).toBe(false);
+    expect(allCodes(miss)).toContain("LOCKED_STAY_UNREACHABLE");
+  });
+
+  it("derives the smallest day count a reachable lock chain allows, with a hotel to rest at", () => {
+    const result = planTrip({ route: gapRoute(500), limits: fast, anchors: { departureAt: DEPARTURE, arrivalAt: "2030-11-03T15:00:00+01:00" }, lockedStays: [town(100)] });
+    expect(result.feasible).toBe(true);
+    expect(result.days).toHaveLength(101);
+    expect(result.days[99]).toMatchObject({ lockedStay: true, endKm: 600 });
+  }, 10_000);
+});

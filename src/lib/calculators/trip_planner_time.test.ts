@@ -35,3 +35,17 @@ describe("trip planner time helpers", () => {
     expect(daysBetween("2026-11-06", "2026-11-03")).toBe(-3);
   });
 });
+
+describe("four-digit years", () => {
+  it("pads local dates and formatted instants for years before 1000", () => {
+    expect(localDate(Date.parse("0100-01-03T12:00:00Z"), WARSAW)).toBe("0100-01-03");
+    expect(formatInstant(Date.parse("0999-11-03T12:00:00Z"), WARSAW).startsWith("0999-11-03T")).toBe(true);
+  });
+
+  it("formats offsets as whole minutes where the zone had a local mean time with seconds, and parses back to the same instant", () => {
+    const instant = Date.parse("0100-01-03T12:00:00Z");
+    const text = formatInstant(instant, WARSAW);
+    expect(text).toMatch(/[+-]\d\d:\d\d$/);
+    expect(Date.parse(text)).toBe(instant);
+  });
+});

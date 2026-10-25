@@ -1,0 +1,12 @@
+--- ESLint complexity threshold 10
+eslint_exit=0
+--- ESLint complexity threshold 8
+eslint_exit=0
+--- ESLint complexity threshold 7
+eslint_exit=0
+--- ESLint complexity threshold 6
+  480:1  error  Function 'toTripPlan' has a complexity of 7. Maximum allowed is 6  complexity
+  81:1   error  Function 'classifyRule' has a complexity of 7. Maximum allowed is 6  complexity
+  92:43  error  Arrow function has a complexity of 7. Maximum allowed is 6           complexity
+✖ 3 problems (3 errors, 0 warnings)
+eslint_exit=1

@@ -4,7 +4,7 @@
  * the other two (days equals the local calendar days from departure date to arrival date, inclusive); otherwise it rejects.
  */
 import type { RouteDefinition } from "../routes/route_types";
-import { CALENDAR_SPAN_MS, daysBetween, isInCalendar, localDate, localInstant, MS_PER_DAY, MS_PER_MINUTE, shiftDate, zoneOf } from "./trip_planner_time";
+import { CALENDAR_SPAN_MS, daysBetween, isInCalendar, isRepresentable, localDate, localInstant, MS_PER_DAY, MS_PER_MINUTE, shiftDate, zoneOf } from "./trip_planner_time";
 import type { DrivingLimits, LockedStay, PlanTripInput, TripAnchors, TripPosition } from "./trip_planner_types";
 
 export type TripPlanErrorCode = "INVALID_ANCHORS" | "INVALID_INPUT";
@@ -82,16 +82,25 @@ function offsetMinutesOf(match: RegExpExecArray): number {
   return (match[8] === "-" ? -1 : 1) * (hours * MINUTES_PER_HOUR + minutes);
 }
 
-function parseAnchorInstant(value: string | undefined, field: string): number | undefined {
-  return value === undefined ? undefined : parseInstant(value, field, "INVALID_ANCHORS");
+/** A pinned instant must also be one whose local date, in the zone it is read in, has a four-digit year. */
+function parseAnchorInstant(value: string | undefined, field: string, zone: string): number | undefined {
+  if (value === undefined) return undefined;
+  const ms = parseInstant(value, field, "INVALID_ANCHORS");
+  reject(!isRepresentable(ms, zone), "INVALID_ANCHORS", `${field} lies outside the years 0100-9999 the planner can represent`);
+  return ms;
 }
 
-/** The pinned days must stay inside the calendar the planner can name (from the departure forward, or from the arrival back); otherwise every later date calculation would fail, so reject before planning. */
-function assertHorizonInCalendar(pins: { departureMs?: number; pinMs?: number }, days?: number): void {
+/**
+ * The pinned days are an inclusive run of local dates: `days - 1` calendar shifts from the departure date forward, or from the
+ * arrival date back. Both ends must be dates the planner can name, or every later date calculation would fail, so reject before planning.
+ */
+function assertHorizonInCalendar(pins: { departureMs?: number; pinMs?: number }, zones: { origin: string; destination: string }, days?: number): void {
   if (days === undefined) return;
-  const reach = (days + 1) * MS_PER_DAY;
-  const end = pins.departureMs === undefined ? (pins.pinMs as number) - reach : pins.departureMs + reach;
-  reject(!isInCalendar(end), "INVALID_ANCHORS", "days reaches beyond the dates the planner can represent");
+  const isForward = pins.departureMs !== undefined;
+  const anchorDate = isForward ? localDate(pins.departureMs as number, zones.origin) : localDate(pins.pinMs as number, zones.destination);
+  const shiftMs = (days - 1) * MS_PER_DAY;
+  const endMs = Date.parse(`${anchorDate}T00:00:00Z`) + (isForward ? shiftMs : -shiftMs);
+  reject(!isInCalendar(endMs), "INVALID_ANCHORS", "days reaches beyond the dates the planner can represent");
 }
 
 export function resolveAnchors(anchors: TripAnchors, limits: DrivingLimits, route: RouteDefinition): ResolvedAnchors {
@@ -101,9 +110,9 @@ export function resolveAnchors(anchors: TripAnchors, limits: DrivingLimits, rout
   reject(days !== undefined && !(Number.isInteger(days) && days >= 1), "INVALID_ANCHORS", "days must be a whole number of at least 1");
   const originZone = zoneOf(route.nodes[0].country);
   const destinationZone = zoneOf(route.nodes[route.nodes.length - 1].country);
-  const departure = parseAnchorInstant(anchors.departureAt, "departureAt");
-  const pinMs = parseAnchorInstant(anchors.arrivalAt, "arrivalAt");
-  assertHorizonInCalendar({ departureMs: departure, pinMs }, days);
+  const departure = parseAnchorInstant(anchors.departureAt, "departureAt", originZone);
+  const pinMs = parseAnchorInstant(anchors.arrivalAt, "arrivalAt", destinationZone);
+  assertHorizonInCalendar({ departureMs: departure, pinMs }, { origin: originZone, destination: destinationZone }, days);
   if (departure === undefined) {
     // arrival + days: day 1 starts at the earliest start on arrival date - (days - 1).
     const firstDate = shiftDate(localDate(pinMs as number, destinationZone), 1 - (days as number));
@@ -137,6 +146,7 @@ export function assertValidTravel(nodeKms: number[], legMinutes: number[]): void
 export function assertValidLimits(limits: DrivingLimits): void {
   reject(!POSITIVE_LIMITS.every(key => isPositive(limits[key])), "INVALID_INPUT", "Block, daily, warning and pace limits must be positive numbers");
   reject(!NON_NEGATIVE_LIMITS.every(key => Number.isFinite(limits[key]) && limits[key] >= 0), "INVALID_INPUT", "Stop minutes must be zero or more");
+  reject(NON_NEGATIVE_LIMITS.some(key => limits[key] * MS_PER_MINUTE > CALENDAR_SPAN_MS), "INVALID_INPUT", "A stop cannot last longer than the whole calendar the planner can represent");
   reject(!Number.isInteger(limits.maxBlocksPerDay) || limits.maxBlocksPerDay < 1, "INVALID_INPUT", "maxBlocksPerDay must be a whole number of at least 1");
   reject(limits.preferredBlockMinutes > limits.maxBlockMinutes, "INVALID_INPUT", "preferredBlockMinutes cannot exceed maxBlockMinutes");
   reject(!LOCAL_TIME.test(limits.earliestStartLocalTime), "INVALID_INPUT", "earliestStartLocalTime must be HH:mm");
