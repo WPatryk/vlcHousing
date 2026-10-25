@@ -1,0 +1,27 @@
+(node:40920) ESLintRCWarning: You are using an eslintrc configuration file, which is deprecated and support will be removed in v10.0.0. Please migrate to an eslint.config.js file. See https://eslint.org/docs/latest/use/configure/migration-guide for details. An eslintrc configuration file is used because you have the ESLINT_USE_FLAT_CONFIG environment variable set to false. If you want to use an eslint.config.js file, remove the environment variable. If you want to find the location of the eslintrc configuration file, use the --debug flag.
+(Use `node --trace-warnings ...` to show where the warning was created)
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight.test.ts:7 Arrow function has a complexity of 1. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight.test.ts:8 Arrow function has a complexity of 2. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight.test.ts:35 Arrow function has a complexity of 2. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight.test.ts:43 Arrow function has a complexity of 1. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight.test.ts:44 Arrow function has a complexity of 1. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight.test.ts:47 Arrow function has a complexity of 1. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight.test.ts:48 Arrow function has a complexity of 1. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight.test.ts:51 Arrow function has a complexity of 1. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight.test.ts:61 Arrow function has a complexity of 1. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight.test.ts:62 Arrow function has a complexity of 1. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight.test.ts:65 Arrow function has a complexity of 1. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight.test.ts:66 Arrow function has a complexity of 1. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight.ts:17 Function 'solarTerms' has a complexity of 1. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight.ts:36 Function 'hourAngleDegrees' has a complexity of 2. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight.ts:44 Function 'eventMinutes' has a complexity of 1. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight.ts:56 Function 'getDaylight' has a complexity of 8. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight.ts:63 Arrow function has a complexity of 1. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight_planner.test.ts:16 Arrow function has a complexity of 1. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight_planner.test.ts:19 Arrow function has a complexity of 1. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight_planner.test.ts:23 Arrow function has a complexity of 1. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight_planner.test.ts:23 Arrow function has a complexity of 1. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight_planner.test.ts:26 Arrow function has a complexity of 1. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight_planner.test.ts:31 Arrow function has a complexity of 1. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight_planner.test.ts:33 Method 'daylight' has a complexity of 1. Maximum allowed is 0.
+C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256\src\lib\calculators\daylight_planner.test.ts:35 Arrow function has a complexity of 1. Maximum allowed is 0.

@@ -1,0 +1,99 @@
+[
+ {
+  "viewport": "1440x900",
+  "lang": "en",
+  "tab": "(home)",
+  "status": 200,
+  "htmlLang": "en",
+  "errors": []
+ },
+ {
+  "viewport": "1440x900",
+  "lang": "en",
+  "tab": "?tab=road-trip",
+  "status": 200,
+  "htmlLang": "en",
+  "errors": []
+ },
+ {
+  "viewport": "1440x900",
+  "lang": "en",
+  "tab": "?tab=warsaw-handover",
+  "status": 200,
+  "htmlLang": "en",
+  "errors": []
+ },
+ {
+  "viewport": "1440x900",
+  "lang": "pl",
+  "tab": "(home)",
+  "status": 200,
+  "htmlLang": "en",
+  "errors": []
+ },
+ {
+  "viewport": "1440x900",
+  "lang": "pl",
+  "tab": "?tab=road-trip",
+  "status": 200,
+  "htmlLang": "en",
+  "errors": []
+ },
+ {
+  "viewport": "1440x900",
+  "lang": "pl",
+  "tab": "?tab=warsaw-handover",
+  "status": 200,
+  "htmlLang": "en",
+  "errors": []
+ },
+ {
+  "viewport": "390x844",
+  "lang": "en",
+  "tab": "(home)",
+  "status": 200,
+  "htmlLang": "en",
+  "errors": []
+ },
+ {
+  "viewport": "390x844",
+  "lang": "en",
+  "tab": "?tab=road-trip",
+  "status": 200,
+  "htmlLang": "en",
+  "errors": []
+ },
+ {
+  "viewport": "390x844",
+  "lang": "en",
+  "tab": "?tab=warsaw-handover",
+  "status": 200,
+  "htmlLang": "en",
+  "errors": []
+ },
+ {
+  "viewport": "390x844",
+  "lang": "pl",
+  "tab": "(home)",
+  "status": 200,
+  "htmlLang": "en",
+  "errors": []
+ },
+ {
+  "viewport": "390x844",
+  "lang": "pl",
+  "tab": "?tab=road-trip",
+  "status": 200,
+  "htmlLang": "en",
+  "errors": []
+ },
+ {
+  "viewport": "390x844",
+  "lang": "pl",
+  "tab": "?tab=warsaw-handover",
+  "status": 200,
+  "htmlLang": "en",
+  "errors": []
+ }
+]
+TOTAL_ERRORS 0
