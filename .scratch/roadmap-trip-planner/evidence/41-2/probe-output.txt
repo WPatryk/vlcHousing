@@ -1,0 +1,118 @@
+npm warn Unknown project config "node-linker". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+## 1 dep+arrival
+feasible=true derived={"departureAt":"2026-11-03T07:00:00+01:00","arrivalAt":"2026-11-06T15:00:00+01:00","days":4} slack=38 totals={"km":2766.8,"drivingMinutes":1582,"nights":3}
+  2026-11-03 2026-11-03T07:00:00+01:00 -> 2026-11-03T14:40:00+01:00 km 0-647.2 night=de-dresden locked=false blocks=0-323.6|323.6-647.2 warn=WEATHER_TRIGGERED_RULE
+  2026-11-04 2026-11-04T07:00:00+01:00 -> 2026-11-04T15:46:00+01:00 km 647.2-1409.1 night=fr-mulhouse locked=false blocks=647.2-1028.1|1028.1-1409.1 warn=WEATHER_TRIGGERED_RULE
+  2026-11-05 2026-11-05T07:00:00+01:00 -> 2026-11-05T15:34:00+01:00 km 1409.1-2151 night=fr-beziers locked=false blocks=1409.1-1780.1|1780.1-2151 warn=
+  2026-11-06 2026-11-06T07:00:00+01:00 -> 2026-11-06T14:22:00+01:00 km 2151-2766.8 night=undefined locked=false blocks=2151-2458.9|2458.9-2766.8 warn=SEASONAL_RULE_UNVERIFIED
+  plan warnings: WEATHER_TRIGGERED_RULE:de-stvo-2-3a@547.4, WEATHER_TRIGGERED_RULE:de-stvo-2-3a@647.2, SEASONAL_RULE_UNVERIFIED:fr-a9-border-boundary-unresolved@2237
+
+## 2 arrival+3 days
+feasible=true derived={"departureAt":"2026-11-04T07:00:00+01:00","arrivalAt":"2026-11-06T15:00:00+01:00","days":3} slack=0 totals={"km":2766.8,"drivingMinutes":1580,"nights":2}
+  2026-11-04 2026-11-04T07:00:00+01:00 -> 2026-11-04T17:56:00+01:00 km 0-991.2 night=de-nuernberg locked=false blocks=0-495.6|495.6-991.2 warn=BLOCK_STRETCHED,WEATHER_TRIGGERED_RULE
+  2026-11-05 2026-11-05T07:00:00+01:00 -> 2026-11-05T16:04:00+01:00 km 991.2-1785.8 night=fr-lyon locked=false blocks=991.2-1388.5|1388.5-1785.8 warn=WEATHER_TRIGGERED_RULE
+  2026-11-06 2026-11-06T04:10:00+01:00 -> 2026-11-06T15:00:00+01:00 km 1785.8-2766.8 night=undefined locked=false blocks=1785.8-2276.3|2276.3-2766.8 warn=BLOCK_STRETCHED,SEASONAL_RULE_UNVERIFIED
+  plan warnings: BLOCK_STRETCHED@0, WEATHER_TRIGGERED_RULE:de-stvo-2-3a@547.4, WEATHER_TRIGGERED_RULE:de-stvo-2-3a@991.2, BLOCK_STRETCHED@1785.8, SEASONAL_RULE_UNVERIFIED:fr-a9-border-boundary-unresolved@2237
+
+## 2b dep+3 days
+feasible=true derived={"departureAt":"2026-11-04T07:00:00+01:00","arrivalAt":"2026-11-06T17:50:00+01:00","days":3} slack=0 totals={"km":2766.8,"drivingMinutes":1580,"nights":2}
+  2026-11-04 2026-11-04T07:00:00+01:00 -> 2026-11-04T17:56:00+01:00 km 0-991.2 night=de-nuernberg locked=false blocks=0-495.6|495.6-991.2 warn=BLOCK_STRETCHED,WEATHER_TRIGGERED_RULE
+  2026-11-05 2026-11-05T07:00:00+01:00 -> 2026-11-05T16:04:00+01:00 km 991.2-1785.8 night=fr-lyon locked=false blocks=991.2-1388.5|1388.5-1785.8 warn=WEATHER_TRIGGERED_RULE
+  2026-11-06 2026-11-06T07:00:00+01:00 -> 2026-11-06T17:50:00+01:00 km 1785.8-2766.8 night=undefined locked=false blocks=1785.8-2276.3|2276.3-2766.8 warn=BLOCK_STRETCHED,SEASONAL_RULE_UNVERIFIED
+  plan warnings: BLOCK_STRETCHED@0, WEATHER_TRIGGERED_RULE:de-stvo-2-3a@547.4, WEATHER_TRIGGERED_RULE:de-stvo-2-3a@991.2, BLOCK_STRETCHED@1785.8, SEASONAL_RULE_UNVERIFIED:fr-a9-border-boundary-unresolved@2237
+
+## 3 arrival+2 days
+feasible=false derived={"departureAt":"2026-11-05T07:00:00+01:00","arrivalAt":"2026-11-06T15:00:00+01:00","days":2} slack=-386 totals={"km":2766.8,"drivingMinutes":1582,"nights":1}
+  2026-11-05 2026-11-05T07:00:00+01:00 -> 2026-11-05T21:56:00+01:00 km 0-1409.1 night=fr-mulhouse locked=false blocks=0-704.5|704.5-1409.1 warn=DAILY_CAP_EXCEEDED,BLOCK_STRETCHED,DAY_TOO_LONG,WEATHER_TRIGGERED_RULE
+  2026-11-06 2026-11-06T07:00:00+01:00 -> 2026-11-06T21:26:00+01:00 km 1409.1-2766.8 night=undefined locked=false blocks=1409.1-2088|2088-2766.8 warn=DAILY_CAP_EXCEEDED,BLOCK_STRETCHED,DAY_TOO_LONG,SEASONAL_RULE_UNVERIFIED
+  plan warnings: DAILY_CAP_EXCEEDED@0, BLOCK_STRETCHED@0, DAY_TOO_LONG@0, WEATHER_TRIGGERED_RULE:de-stvo-2-3a@547.4, DAILY_CAP_EXCEEDED@1409.1, BLOCK_STRETCHED@1409.1, DAY_TOO_LONG@1409.1, SEASONAL_RULE_UNVERIFIED:fr-a9-border-boundary-unresolved@2237, ARRIVAL_LATE@-
+
+## seed arrival+4
+feasible=true derived={"departureAt":"2026-11-03T07:00:00+01:00","arrivalAt":"2026-11-06T15:00:00+01:00","days":4} slack=38 totals={"km":2766.8,"drivingMinutes":1582,"nights":3}
+  2026-11-03 2026-11-03T07:00:00+01:00 -> 2026-11-03T14:40:00+01:00 km 0-647.2 night=de-dresden locked=false blocks=0-323.6|323.6-647.2 warn=WEATHER_TRIGGERED_RULE
+  2026-11-04 2026-11-04T07:00:00+01:00 -> 2026-11-04T15:46:00+01:00 km 647.2-1409.1 night=fr-mulhouse locked=false blocks=647.2-1028.1|1028.1-1409.1 warn=WEATHER_TRIGGERED_RULE
+  2026-11-05 2026-11-05T07:00:00+01:00 -> 2026-11-05T15:34:00+01:00 km 1409.1-2151 night=fr-beziers locked=false blocks=1409.1-1780.1|1780.1-2151 warn=
+  2026-11-06 2026-11-06T07:00:00+01:00 -> 2026-11-06T14:22:00+01:00 km 2151-2766.8 night=undefined locked=false blocks=2151-2458.9|2458.9-2766.8 warn=SEASONAL_RULE_UNVERIFIED
+  plan warnings: WEATHER_TRIGGERED_RULE:de-stvo-2-3a@547.4, WEATHER_TRIGGERED_RULE:de-stvo-2-3a@647.2, SEASONAL_RULE_UNVERIFIED:fr-a9-border-boundary-unresolved@2237
+
+## 4 R2 no socks
+feasible=true derived={"departureAt":"2026-11-03T07:00:00+01:00","arrivalAt":"2026-11-06T15:00:00+01:00","days":4} slack=0 totals={"km":2892.5,"drivingMinutes":1652,"nights":3}
+  2026-11-03 2026-11-03T07:00:00+01:00 -> 2026-11-03T16:02:00+01:00 km 0-791.6 night=de-hermsdorfer-kreuz locked=false blocks=0-395.8|395.8-791.6 warn=WEATHER_TRIGGERED_RULE
+  2026-11-04 2026-11-04T07:00:00+01:00 -> 2026-11-04T15:36:00+01:00 km 791.6-1536.9 night=fr-besancon locked=false blocks=791.6-1164.3|1164.3-1536.9 warn=WEATHER_TRIGGERED_RULE
+  2026-11-05 2026-11-05T07:00:00+01:00 -> 2026-11-05T14:22:00+01:00 km 1536.9-2153.9 night=fr-millau locked=false blocks=1536.9-1845.4|1845.4-2153.9 warn=SEASONAL_RULE_UNMET
+  2026-11-06 2026-11-06T06:28:00+01:00 -> 2026-11-06T15:00:00+01:00 km 2153.9-2892.5 night=undefined locked=false blocks=2153.9-2523.2|2523.2-2892.5 warn=SEASONAL_RULE_UNVERIFIED
+  plan warnings: WEATHER_TRIGGERED_RULE:de-stvo-2-3a@547.4, WEATHER_TRIGGERED_RULE:de-stvo-2-3a@791.6, SEASONAL_RULE_UNMET:fr-a75-cantal-lozere-aveyron@1935, SEASONAL_RULE_UNVERIFIED:fr-a9-border-boundary-unresolved@2362.7
+
+## 4 R2 socks
+feasible=true derived={"departureAt":"2026-11-03T07:00:00+01:00","arrivalAt":"2026-11-06T15:00:00+01:00","days":4} slack=0 totals={"km":2892.5,"drivingMinutes":1652,"nights":3}
+  2026-11-03 2026-11-03T07:00:00+01:00 -> 2026-11-03T16:02:00+01:00 km 0-791.6 night=de-hermsdorfer-kreuz locked=false blocks=0-395.8|395.8-791.6 warn=WEATHER_TRIGGERED_RULE
+  2026-11-04 2026-11-04T07:00:00+01:00 -> 2026-11-04T15:36:00+01:00 km 791.6-1536.9 night=fr-besancon locked=false blocks=791.6-1164.3|1164.3-1536.9 warn=WEATHER_TRIGGERED_RULE
+  2026-11-05 2026-11-05T07:00:00+01:00 -> 2026-11-05T14:22:00+01:00 km 1536.9-2153.9 night=fr-millau locked=false blocks=1536.9-1845.4|1845.4-2153.9 warn=
+  2026-11-06 2026-11-06T06:28:00+01:00 -> 2026-11-06T15:00:00+01:00 km 2153.9-2892.5 night=undefined locked=false blocks=2153.9-2523.2|2523.2-2892.5 warn=SEASONAL_RULE_UNVERIFIED
+  plan warnings: WEATHER_TRIGGERED_RULE:de-stvo-2-3a@547.4, WEATHER_TRIGGERED_RULE:de-stvo-2-3a@791.6, SEASONAL_RULE_UNVERIFIED:fr-a9-border-boundary-unresolved@2362.7
+
+## 5 position
+feasible=true derived={"departureAt":"2026-11-03T07:00:00+01:00","arrivalAt":"2026-11-06T15:00:00+01:00","days":4} slack=38 totals={"km":1357.7,"drivingMinutes":776,"nights":2}
+  2026-11-04 2026-11-04T18:00:00+01:00 -> 2026-11-04T21:50:00+01:00 km 1409.1-1785.8 night=fr-lyon locked=false blocks=1409.1-1785.8 warn=
+  2026-11-05 2026-11-05T07:00:00+01:00 -> 2026-11-05T10:44:00+01:00 km 1785.8-2151 night=fr-beziers locked=true blocks=1785.8-2151 warn=
+  2026-11-06 2026-11-06T07:00:00+01:00 -> 2026-11-06T14:22:00+01:00 km 2151-2766.8 night=undefined locked=false blocks=2151-2458.9|2458.9-2766.8 warn=SEASONAL_RULE_UNVERIFIED
+  plan warnings: SEASONAL_RULE_UNVERIFIED:fr-a9-border-boundary-unresolved@2237
+
+## reject: one anchor
+REJECTED INVALID_ANCHORS: Exactly two of departureAt, arrivalAt and days must be pinned
+
+## reject: no offset
+REJECTED INVALID_ANCHORS: arrivalAt must be a real calendar date and time (ISO 8601) with a UTC offset
+
+## r2-1 arrival+3 days is feasible: final day starts early
+feasible=true derived={"departureAt":"2026-11-04T07:00:00+01:00","arrivalAt":"2026-11-06T15:00:00+01:00","days":3} slack=0 totals={"km":2766.8,"drivingMinutes":1580,"nights":2}
+  2026-11-04 2026-11-04T07:00:00+01:00 -> 2026-11-04T17:56:00+01:00 km 0-991.2 night=de-nuernberg locked=false blocks=0-495.6|495.6-991.2 warn=BLOCK_STRETCHED,WEATHER_TRIGGERED_RULE
+  2026-11-05 2026-11-05T07:00:00+01:00 -> 2026-11-05T16:04:00+01:00 km 991.2-1785.8 night=fr-lyon locked=false blocks=991.2-1388.5|1388.5-1785.8 warn=WEATHER_TRIGGERED_RULE
+  2026-11-06 2026-11-06T04:10:00+01:00 -> 2026-11-06T15:00:00+01:00 km 1785.8-2766.8 night=undefined locked=false blocks=1785.8-2276.3|2276.3-2766.8 warn=BLOCK_STRETCHED,SEASONAL_RULE_UNVERIFIED
+  plan warnings: BLOCK_STRETCHED@0, WEATHER_TRIGGERED_RULE:de-stvo-2-3a@547.4, WEATHER_TRIGGERED_RULE:de-stvo-2-3a@991.2, BLOCK_STRETCHED@1785.8, SEASONAL_RULE_UNVERIFIED:fr-a9-border-boundary-unresolved@2237
+
+## r2-3 two nights at Dresden (locks 1 and 2), zero-driving second night
+feasible=true derived={"departureAt":"2026-11-03T07:00:00+01:00","arrivalAt":"2026-11-07T14:22:00+01:00","days":5} slack=0 totals={"km":2766.8,"drivingMinutes":1582,"nights":4}
+  2026-11-03 2026-11-03T07:00:00+01:00 -> 2026-11-03T14:40:00+01:00 km 0-647.2 night=de-dresden locked=true blocks=0-323.6|323.6-647.2 warn=WEATHER_TRIGGERED_RULE
+  2026-11-04 2026-11-04T07:00:00+01:00 -> 2026-11-04T07:00:00+01:00 km 647.2-647.2 night=de-dresden locked=true blocks= warn=
+  2026-11-05 2026-11-05T07:00:00+01:00 -> 2026-11-05T15:46:00+01:00 km 647.2-1409.1 night=fr-mulhouse locked=false blocks=647.2-1028.1|1028.1-1409.1 warn=WEATHER_TRIGGERED_RULE
+  2026-11-06 2026-11-06T07:00:00+01:00 -> 2026-11-06T15:34:00+01:00 km 1409.1-2151 night=fr-beziers locked=false blocks=1409.1-1780.1|1780.1-2151 warn=
+  2026-11-07 2026-11-07T07:00:00+01:00 -> 2026-11-07T14:22:00+01:00 km 2151-2766.8 night=undefined locked=false blocks=2151-2458.9|2458.9-2766.8 warn=SEASONAL_RULE_UNVERIFIED
+  plan warnings: WEATHER_TRIGGERED_RULE:de-stvo-2-3a@547.4, WEATHER_TRIGGERED_RULE:de-stvo-2-3a@647.2, SEASONAL_RULE_UNVERIFIED:fr-a9-border-boundary-unresolved@2237
+
+## r2-6 R2 A75 driven across midnight into Nov 1 (no socks)
+feasible=true derived={"departureAt":"2026-10-31T07:00:00+01:00","arrivalAt":"2026-11-01T09:38:00+01:00","days":1} slack=0 totals={"km":957.5,"drivingMinutes":548,"nights":0}
+  2026-10-31 2026-10-31T23:00:00+01:00 -> 2026-11-01T09:38:00+01:00 km 1935-2892.5 night=undefined locked=false blocks=1935-2413.8|2413.8-2892.5 warn=BLOCK_STRETCHED,SEASONAL_RULE_UNMET,SEASONAL_RULE_UNVERIFIED
+  plan warnings: BLOCK_STRETCHED@1935, SEASONAL_RULE_UNMET:fr-a75-cantal-lozere-aveyron@1935, SEASONAL_RULE_UNVERIFIED:fr-a9-border-boundary-unresolved@2362.7
+
+## r2-6 same drive on Oct 31 morning (outside the window)
+feasible=true derived={"departureAt":"2026-10-31T07:00:00+01:00","arrivalAt":"2026-10-31T17:38:00+01:00","days":1} slack=0 totals={"km":957.5,"drivingMinutes":548,"nights":0}
+  2026-10-31 2026-10-31T07:00:00+01:00 -> 2026-10-31T17:38:00+01:00 km 1935-2892.5 night=undefined locked=false blocks=1935-2413.8|2413.8-2892.5 warn=BLOCK_STRETCHED
+  plan warnings: BLOCK_STRETCHED@1935
+
+## reject r2-5: 30 February
+REJECTED INVALID_ANCHORS: departureAt must be a real calendar date and time (ISO 8601) with a UTC offset
+
+## accept r2-5: 29 February 2028
+feasible=true derived={"departureAt":"2028-02-29T07:00:00+01:00","arrivalAt":"2028-03-03T14:22:00+01:00","days":4} slack=0 totals={"km":2766.8,"drivingMinutes":1582,"nights":3}
+  2028-02-29 2028-02-29T07:00:00+01:00 -> 2028-02-29T14:40:00+01:00 km 0-647.2 night=de-dresden locked=false blocks=0-323.6|323.6-647.2 warn=WEATHER_TRIGGERED_RULE
+  2028-03-01 2028-03-01T07:00:00+01:00 -> 2028-03-01T15:46:00+01:00 km 647.2-1409.1 night=fr-mulhouse locked=false blocks=647.2-1028.1|1028.1-1409.1 warn=WEATHER_TRIGGERED_RULE
+  2028-03-02 2028-03-02T07:00:00+01:00 -> 2028-03-02T15:34:00+01:00 km 1409.1-2151 night=fr-beziers locked=false blocks=1409.1-1780.1|1780.1-2151 warn=
+  2028-03-03 2028-03-03T07:00:00+01:00 -> 2028-03-03T14:22:00+01:00 km 2151-2766.8 night=undefined locked=false blocks=2151-2458.9|2458.9-2766.8 warn=SEASONAL_RULE_UNVERIFIED
+  plan warnings: WEATHER_TRIGGERED_RULE:de-stvo-2-3a@547.4, WEATHER_TRIGGERED_RULE:de-stvo-2-3a@647.2, SEASONAL_RULE_UNVERIFIED:fr-a9-border-boundary-unresolved@2237
+
+## reject r2-4: NaN speed limit
+REJECTED INVALID_INPUT: route segments need a positive finite distance and speed limit
+
+## reject r2-4: negative distance
+REJECTED INVALID_INPUT: route segments need a positive finite distance and speed limit
+
+## accept: catalog NaN tolls remain allowed
+feasible=true derived={"departureAt":"2026-11-03T07:00:00+01:00","arrivalAt":"2026-11-06T15:00:00+01:00","days":4} slack=38 totals={"km":2766.8,"drivingMinutes":1582,"nights":3}
+  2026-11-03 2026-11-03T07:00:00+01:00 -> 2026-11-03T14:40:00+01:00 km 0-647.2 night=de-dresden locked=false blocks=0-323.6|323.6-647.2 warn=WEATHER_TRIGGERED_RULE
+  2026-11-04 2026-11-04T07:00:00+01:00 -> 2026-11-04T15:46:00+01:00 km 647.2-1409.1 night=fr-mulhouse locked=false blocks=647.2-1028.1|1028.1-1409.1 warn=WEATHER_TRIGGERED_RULE
+  2026-11-05 2026-11-05T07:00:00+01:00 -> 2026-11-05T15:34:00+01:00 km 1409.1-2151 night=fr-beziers locked=false blocks=1409.1-1780.1|1780.1-2151 warn=
+  2026-11-06 2026-11-06T07:00:00+01:00 -> 2026-11-06T14:22:00+01:00 km 2151-2766.8 night=undefined locked=false blocks=2151-2458.9|2458.9-2766.8 warn=SEASONAL_RULE_UNVERIFIED
+  plan warnings: WEATHER_TRIGGERED_RULE:de-stvo-2-3a@547.4, WEATHER_TRIGGERED_RULE:de-stvo-2-3a@647.2, SEASONAL_RULE_UNVERIFIED:fr-a9-border-boundary-unresolved@2237
+EXIT=0

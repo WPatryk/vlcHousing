@@ -1,0 +1,6 @@
+mandatory first day darkness, arrival 9999: OK feasible=false days=2 warnings=AFTER_DARK in 11 ms
+night 1000 continuation darkness, arrival 2030: OK feasible=false days=1001 warnings=AFTER_DARK in 244 ms
+reachable departure daylight control: OK feasible=true days=2 warnings=- in 10 ms
+reachable later daylight after fixed night control: OK feasible=true days=1156 warnings=- in 152 ms
+unreachable geometric lock control: OK feasible=false days=1001 warnings=LOCKED_STAY_UNREACHABLE,BLOCK_STRETCHED,DAY_TOO_LONG in 203 ms
+reachable fixture 4000 locks control: OK feasible=true days=4001 warnings=- in 553 ms

@@ -1,0 +1,4 @@
+
+ RUN  v4.1.12 D:/workspace/vlcHousing/worktrees/41-2-trip-planner-engine
+
+Aborted process tree after 15000 ms

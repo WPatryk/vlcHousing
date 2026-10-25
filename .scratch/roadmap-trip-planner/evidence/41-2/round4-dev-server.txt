@@ -1,0 +1,21 @@
+TURSO_DATABASE_URL unset in shell; 0 TURSO keys in .env.local
+npm warn Unknown project config "node-linker". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3042
+   - Network:      http://192.168.0.222:3042
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 1987ms
+ ✓ Compiled /middleware in 156ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 1918ms (826 modules)
+ ✓ Compiled in 512ms (337 modules)
+ GET /login 200 in 2450ms
+ ○ Compiling / ...
+ ✓ Compiled / in 1734ms (1643 modules)
+ GET / 200 in 4318ms
+ GET / 200 in 189ms
+ GET / 200 in 187ms
+ GET / 200 in 192ms
+[?25h

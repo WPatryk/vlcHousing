@@ -1,0 +1,18 @@
+--- ESLint complexity threshold 10
+eslint_exit=0
+--- ESLint complexity threshold 8
+eslint_exit=0
+--- ESLint complexity threshold 7
+eslint_exit=0
+--- ESLint complexity threshold 6
+
+D:\workspace\vlcHousing\worktrees\41-2-trip-planner-engine\src\lib\calculators\trip_planner.ts
+  265:1  error  Function 'advance' has a complexity of 7. Maximum allowed is 6  complexity
+
+D:\workspace\vlcHousing\worktrees\41-2-trip-planner-engine\src\lib\calculators\trip_planner_warnings.ts
+  81:1   error  Function 'classifyRule' has a complexity of 7. Maximum allowed is 6  complexity
+  92:43  error  Arrow function has a complexity of 7. Maximum allowed is 6           complexity
+
+✖ 3 problems (3 errors, 0 warnings)
+
+eslint_exit=1

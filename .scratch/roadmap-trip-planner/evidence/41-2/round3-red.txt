@@ -1,0 +1,279 @@
+npm warn Unknown project config "node-linker". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v4.1.12 D:/workspace/vlcHousing/worktrees/41-2-trip-planner-engine
+
+ ❯ src/lib/calculators/trip_planner.test.ts (149 tests | 12 failed | 2 skipped) 1240ms
+     × is feasible with a free night between locks on nights 1 and 3, the same itinerary as locking night 2 too 16ms
+     × attaches a lock only to its assigned night and never fabricates locked nights 7ms
+     × arrives at a locked hotel early and rests there, and handles a position already at the hotel 19ms
+     × rests at a locked non-candidate hotel on the free nights around it 5ms
+     × keeps all four days for departure + days, with zero-driving rest days and consistent derived anchors 4ms
+     × keeps all four days for arrival + days instead of finishing after two 5ms
+     × departs at 06:30 for a 07:30 arrival and updates the derived departure 2ms
+     × chooses the 800 km candidate when 600 km would force day 2 to finish after sunset 3ms
+     × plans 4000 valid consecutive locked nights without exhausting the call stack 519ms
+     × rejects finite segments whose rounded cumulative distance overflows 2ms
+     × rejects a driving duration that overflows or leaves the representable calendar 2ms
+     × does not activate a November–March rule on the second segment when it is driven entirely on April 1 (23:50 → 00:05 stop) 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 3, finding 1: repeat and rest nights around locks > is feasible with a free night between locks on nights 1 and 3, the same itinerary as locking night 2 too
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/calculators/trip_planner.test.ts:773:26
+    771|     const all = planTrip({ route: lineRoute(hotel), limits: fast, anch…
+    772|     // Last day: 500 km = 300 min wheel in two 150 min blocks + 2 mid …
+    773|     expect(gap.feasible).toBe(true);
+       |                          ^
+    774|     expect(gap.slackMinutes).toBe(0);
+    775|     expect(gap.days[3]).toMatchObject({ startAt: "2026-11-06T03:30:00+…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 3, finding 1: repeat and rest nights around locks > attaches a lock only to its assigned night and never fabricates locked nights
+AssertionError: expected [ true, true, true, false ] to deeply equal [ true, false, true, false ]
+
+- Expected
++ Received
+
+  [
+    true,
+-   false,
++   true,
+    true,
+    false,
+  ]
+
+ ❯ src/lib/calculators/trip_planner.test.ts:783:30
+    781|   it("attaches a lock only to its assigned night and never fabricates …
+    782|     const gap = planTrip({ route: lineRoute(hotel), limits: fast, anch…
+    783|     expect(lockedFlags(gap)).toEqual([true, false, true, false]);
+       |                              ^
+    784|     expect(nights(gap)).toEqual(["hotel", "hotel", "hotel", undefined]…
+    785|     expect(gap.warnings.some(warning => warning.code === "LOCKED_STAY_…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 3, finding 1: repeat and rest nights around locks > arrives at a locked hotel early and rests there, and handles a position already at the hotel
+AssertionError: expected [ true, true, true, true, false ] to deeply equal [ false, false, false, true, false ]
+
+- Expected
++ Received
+
+  [
+-   false,
+-   false,
+-   false,
++   true,
++   true,
++   true,
+    true,
+    false,
+  ]
+
+ ❯ src/lib/calculators/trip_planner.test.ts:795:32
+    793|     const early = planTrip({ route: lineRoute(hotel), limits: fast, an…
+    794|     expect(early.feasible).toBe(true);
+    795|     expect(lockedFlags(early)).toEqual([false, false, false, true, fal…
+       |                                ^
+    796|     expect(early.days[0].endKm).toBe(500);
+    797|     const there = planTrip({ route: lineRoute(hotel), limits: fast, an…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 3, finding 1: repeat and rest nights around locks > rests at a locked non-candidate hotel on the free nights around it
+AssertionError: expected [ true, true, false ] to deeply equal [ false, true, false, false ]
+
+- Expected
++ Received
+
+  [
+-   false,
+    true,
+-   false,
++   true,
+    false,
+  ]
+
+ ❯ src/lib/calculators/trip_planner.test.ts:808:33
+    806|     const result = planTrip({ route: lineRoute(city), limits: fast, an…
+    807|     expect(result.feasible).toBe(true);
+    808|     expect(lockedFlags(result)).toEqual([false, true, false, false]);
+       |                                 ^
+    809|     expect(result.days.map(day => day.endKm)).toEqual([500, 500, 500, …
+    810|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 3, finding 2: a fixed calendar horizon > keeps all four days for departure + days, with zero-driving rest days and consistent derived anchors
+AssertionError: expected [ '2026-11-03', '2026-11-04' ] to deeply equal [ '2026-11-03', '2026-11-04', …(2) ]
+
+- Expected
++ Received
+
+  [
+    "2026-11-03",
+    "2026-11-04",
+-   "2026-11-05",
+-   "2026-11-06",
+  ]
+
+ ❯ src/lib/calculators/trip_planner.test.ts:820:46
+    818|     const result = planTrip({ route: lineRoute(hotel), limits: fast, a…
+    819|     expect(result.feasible).toBe(true);
+    820|     expect(result.days.map(day => day.date)).toEqual(["2026-11-03", "2…
+       |                                              ^
+    821|     expect(result.days.map(day => day.blocks.length)).toEqual([2, 0, 0…
+    822|     expect(result.derived).toEqual({ departureAt: DEPARTURE, arrivalAt…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 3, finding 2: a fixed calendar horizon > keeps all four days for arrival + days instead of finishing after two
+AssertionError: expected [ { date: '2026-11-03', …(8) }, …(1) ] to have a length of 4 but got 2
+
+- Expected
++ Received
+
+- 4
++ 2
+
+ ❯ src/lib/calculators/trip_planner.test.ts:831:25
+    829|     const result = planTrip({ route: lineRoute(hotel), limits: fast, a…
+    830|     expect(result.feasible).toBe(true);
+    831|     expect(result.days).toHaveLength(4);
+       |                         ^
+    832|     expect(result.derived).toEqual({ departureAt: DEPARTURE, arrivalAt…
+    833|     expect(result.days.map(day => day.endKm)).toEqual([500, 500, 500, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 3, finding 3: the earlier final day also covers a one-day trip > departs at 06:30 for a 07:30 arrival and updates the derived departure
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/calculators/trip_planner.test.ts:846:29
+    844|   it("departs at 06:30 for a 07:30 arrival and updates the derived dep…
+    845|     const result = planTrip({ route, limits: fast, anchors: { arrivalA…
+    846|     expect(result.feasible).toBe(true);
+       |                             ^
+    847|     expect(result.derived.departureAt).toBe("2026-11-06T06:30:00+01:00…
+    848|     expect(result.days[0]).toMatchObject({ startAt: "2026-11-06T06:30:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 3, finding 4: forbidden darkness in the candidate search > chooses the 800 km candidate when 600 km would force day 2 to finish after sunset
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/calculators/trip_planner.test.ts:875:29
+    873|   it("chooses the 800 km candidate when 600 km would force day 2 to fi…
+    874|     const result = planTrip({ route: lineRoute(stops), limits: { ...fl…
+    875|     expect(result.feasible).toBe(true);
+       |                             ^
+    876|     expect(result.days.map(day => day.endKm)).toEqual([800, 1400]);
+    877|     expect(darkWarnings(result)).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 3, finding 5: long inputs > plans 4000 valid consecutive locked nights without exhausting the call stack
+RangeError: Maximum call stack size exceeded
+ ❯ localParts src/lib/calculators/trip_planner_time.ts:21:78
+     19| function localParts(ms: number, zone: string): Record<string, number> {
+     20|   const parts = new Intl.DateTimeFormat("en-US", { timeZone: zone, hou…
+     21|     day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-dig…
+       |                                                                              ^
+     22|   return Object.fromEntries(parts.filter(part => part.type !== "litera…
+     23| }
+ ❯ offsetMinutes src/lib/calculators/trip_planner_time.ts:27:13
+ ❯ localInstant src/lib/calculators/trip_planner_time.ts:53:29
+ ❯ nextDayStart src/lib/calculators/trip_planner.ts:179:34
+ ❯ dayStartMs src/lib/calculators/trip_planner.ts:192:19
+ ❯ completeAfter src/lib/calculators/trip_planner.ts:241:19
+ ❯ search src/lib/calculators/trip_planner.ts:251:18
+ ❯ completeAfter src/lib/calculators/trip_planner.ts:242:10
+ ❯ search src/lib/calculators/trip_planner.ts:251:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 3, finding 6: derived route arithmetic > rejects finite segments whose rounded cumulative distance overflows
+AssertionError: expected function to throw an error, but it didn't
+ ❯ rejects src/lib/calculators/trip_planner.test.ts:923:56
+    921|   const anchors = { departureAt: DEPARTURE, days: 1 };
+    922|   const rejects = (route: RouteDefinition, limits: DrivingLimits = LIM…
+    923|     expect(() => planTrip({ route, limits, anchors })).toThrowError(ex…
+       |                                                        ^
+    924|   };
+    925|
+ ❯ src/lib/calculators/trip_planner.test.ts:927:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 3, finding 6: derived route arithmetic > rejects a driving duration that overflows or leaves the representable calendar
+AssertionError: expected error to match asymmetric matcher
+
+- Expected
++ Received
+
+- ObjectContaining {
+-   "code": "INVALID_INPUT",
+-   "name": "TripPlanError",
++ RangeError {
++   "message": "Invalid time value",
+  }
+
+ ❯ rejects src/lib/calculators/trip_planner.test.ts:923:56
+    921|   const anchors = { departureAt: DEPARTURE, days: 1 };
+    922|   const rejects = (route: RouteDefinition, limits: DrivingLimits = LIM…
+    923|     expect(() => planTrip({ route, limits, anchors })).toThrowError(ex…
+       |                                                        ^
+    924|   };
+    925|
+ ❯ src/lib/calculators/trip_planner.test.ts:932:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > round 3, finding 7: a stop at a segment boundary delays the following segment > does not activate a November–March rule on the second segment when it is driven entirely on April 1 (23:50 → 00:05 stop)
+AssertionError: expected [ 'SEASONAL_RULE_UNMET' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "SEASONAL_RULE_UNMET",
++ ]
+
+ ❯ src/lib/calculators/trip_planner.test.ts:955:75
+    953|
+    954|   it("does not activate a November–March rule on the second segment wh…
+    955|     expect(drive(1, zone("11-01", "03-31"), "2027-03-31T21:50:00+02:00…
+       |                                                                           ^
+    956|   });
+    957|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  12 failed | 135 passed | 2 skipped (149)
+   Start at  09:57:30
+   Duration  1.82s (transform 155ms, setup 0ms, import 343ms, tests 1.24s, environment 0ms)
+
+VITEST_EXIT=1

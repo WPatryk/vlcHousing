@@ -1,0 +1,29 @@
+Local guard: TURSO_DATABASE_URL unset; only four whitelisted keys; local DB exists=True
+
+> vlc-housing-command-center@0.1.0 dev D:\workspace\vlcHousing\worktrees\41-2-trip-planner-engine
+> next dev "--" "-p" "3042"
+
+Invalid project directory provided, no such directory: D:\workspace\vlcHousing\worktrees\41-2-trip-planner-engine\-p
+ ELIFECYCLE  Command failed with exit code 1.
+
+> vlc-housing-command-center@0.1.0 dev D:\workspace\vlcHousing\worktrees\41-2-trip-planner-engine
+> next dev "-p" "3042"
+
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3042
+   - Network:      http://192.168.0.222:3042
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 1795ms
+ ✓ Compiled /middleware in 169ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.1s (826 modules)
+ ✓ Compiled in 561ms (337 modules)
+ GET /login 200 in 2655ms
+ ○ Compiling / ...
+ ✓ Compiled / in 1527ms (1643 modules)
+ GET / 200 in 3880ms
+ GET / 200 in 187ms
+ GET / 200 in 175ms
+ GET / 200 in 187ms

@@ -1,0 +1,3 @@
+bare pnpm resolves to: C:\Users\wiecz\AppData\Local\Temp\vlc-41-1-pnpm9\pnpm.cmd
+shim pnpm -v: 9.15.5
+corepack pnpm -v: 9.15.5

@@ -1,0 +1,18 @@
+--- ESLint complexity threshold 10
+eslint_exit=0
+--- ESLint complexity threshold 7
+eslint_exit=0
+--- ESLint complexity threshold 6
+
+D:\workspace\vlcHousing\worktrees\41-2-trip-planner-engine\src\lib\calculators\trip_planner.ts
+  191:1  error  Function 'dayStartMs' has a complexity of 7. Maximum allowed is 6  complexity
+  342:1  error  Function 'toTripPlan' has a complexity of 7. Maximum allowed is 6  complexity
+
+D:\workspace\vlcHousing\worktrees\41-2-trip-planner-engine\src\lib\calculators\trip_planner_warnings.ts
+  81:1   error  Function 'classifyRule' has a complexity of 7. Maximum allowed is 6  complexity
+  92:43  error  Arrow function has a complexity of 7. Maximum allowed is 6           complexity
+
+✖ 4 problems (4 errors, 0 warnings)
+
+eslint_exit=1
+Result: passes at 10 and 7; first failures appear at 6 (dayStartMs, toTripPlan, classifyRule, one arrow = 7), so the highest complexity is 7.

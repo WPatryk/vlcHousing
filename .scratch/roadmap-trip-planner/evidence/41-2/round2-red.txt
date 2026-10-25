@@ -1,0 +1,327 @@
+npm warn Unknown project config "node-linker". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v4.1.12 D:/workspace/vlcHousing/worktrees/41-2-trip-planner-engine
+
+ ❯ src/lib/calculators/trip_planner.test.ts (126 tests | 29 failed) 496ms
+     × is feasible when only the final day starts earlier: arrival 2026-11-06 15:00 + days 3 11ms
+     × backtracks to the next nearest candidate when the nearest one leaves no feasible continuation 4ms
+     × backtracks around a fixed waypoint: night 3 locked at 2000 km 6ms
+     × plans a zero-driving second night with both locks kept 4ms
+     × supports three nights in a row and a zero-driving first night when the position is already at the hotel 4ms
+     × rejects NaN speed limit 1ms
+     × rejects zero speed limit 2ms
+     × rejects negative speed limit 2ms
+     × rejects infinite speed limit 2ms
+     × rejects negative distance 1ms
+     × rejects NaN distance 1ms
+     × rejects infinite distance 1ms
+     × rejects zero distance 2ms
+     × rejects a segment that starts at the wrong node 1ms
+     × rejects a segment that ends at the wrong node 1ms
+     × rejects a missing segment 0ms
+     × rejects an extra segment 1ms
+     × rejects a single-node route 1ms
+     × rejects a repeated node id 1ms
+     × rejects a non-finite coordinate 1ms
+     × rejects the impossible anchor 2026-02-30T07:00:00+01:00 5ms
+     × rejects the impossible anchor 2026-02-29T07:00:00+01:00 5ms
+     × rejects the impossible anchor 2026-04-31T07:00:00+02:00 5ms
+     × rejects the impossible anchor 2026-11-03T24:00:00+01:00 5ms
+     × rejects the impossible position time 2026-02-30T07:00:00+01:00 6ms
+     × rejects the impossible position time 2026-02-29T07:00:00+01:00 7ms
+     × rejects the impossible position time 2026-04-31T07:00:00+02:00 6ms
+     × rejects the impossible position time 2026-11-03T24:00:00+01:00 5ms
+     × flags a night drive that crosses midnight into the active window (23:30 Oct 31 → 00:30 Nov 1) 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 29 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > golden 2: three days > is feasible when only the final day starts earlier: arrival 2026-11-06 15:00 + days 3
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/calculators/trip_planner.test.ts:185:29
+    183|     const result = plan({ anchors: { arrivalAt: ARRIVAL, days: 3 } });
+    184|     expect(result.derived).toEqual({ departureAt: "2026-11-04T07:00:00…
+    185|     expect(result.feasible).toBe(true);
+       |                             ^
+    186|     expect(nights(result)).toEqual(["de-nuernberg", "fr-lyon", undefin…
+    187|     // Lyon → Valencia 981 km = 561 min wheel in two stretched blocks …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/29]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > overnight continuation (review round 2, finding 2) > backtracks to the next nearest candidate when the nearest one leaves no feasible continuation
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/calculators/trip_planner.test.ts:549:29
+    547|     const result = planTrip({ route: lineRoute(stops), limits: flat, a…
+    548|     // 800 is nearest to the even split (833 km) but leaves 1700 km fo…
+    549|     expect(result.feasible).toBe(true);
+       |                             ^
+    550|     expect(result.days.map(day => day.endKm)).toEqual([1000, 2000, 250…
+    551|     expect(nights(result)).toEqual(["c1000", "c2000", undefined]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/29]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > overnight continuation (review round 2, finding 2) > backtracks around a fixed waypoint: night 3 locked at 2000 km
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/calculators/trip_planner.test.ts:565:29
+    563|     const result = planTrip({ route: lineRoute(stops), limits: flat, a…
+    564|     // 600 is nearest the even split (667) but then no candidate reach…
+    565|     expect(result.feasible).toBe(true);
+       |                             ^
+    566|     expect(result.days.map(day => day.endKm)).toEqual([900, 1700, 2000…
+    567|     expect(result.days.map(day => day.lockedStay)).toEqual([false, fal…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/29]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > consecutive nights at one hotel (review round 2, finding 3) > plans a zero-driving second night with both locks kept
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/calculators/trip_planner.test.ts:594:29
+    592|   it("plans a zero-driving second night with both locks kept", () => {
+    593|     const result = planTrip({ route: lineRoute(hotel), limits: fast, a…
+    594|     expect(result.feasible).toBe(true);
+       |                             ^
+    595|     expect(allCodes(result)).not.toContain("LOCKED_STAY_UNREACHABLE");
+    596|     expect(result.days.map(day => day.lockedStay)).toEqual([true, true…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/29]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > consecutive nights at one hotel (review round 2, finding 3) > supports three nights in a row and a zero-driving first night when the position is already at the hotel
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/calculators/trip_planner.test.ts:604:28
+    602|   it("supports three nights in a row and a zero-driving first night wh…
+    603|     const three = planTrip({ route: lineRoute(hotel), limits: fast, an…
+    604|     expect(three.feasible).toBe(true);
+       |                            ^
+    605|     expect(nights(three)).toEqual(["hotel", "hotel", "hotel", undefine…
+    606|     const there = planTrip({ route: lineRoute(hotel), limits: fast, an…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/29]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > route validation (review round 2, finding 4) > rejects NaN speed limit
+ FAIL  src/lib/calculators/trip_planner.test.ts > route validation (review round 2, finding 4) > rejects negative speed limit
+ FAIL  src/lib/calculators/trip_planner.test.ts > route validation (review round 2, finding 4) > rejects infinite speed limit
+ FAIL  src/lib/calculators/trip_planner.test.ts > route validation (review round 2, finding 4) > rejects negative distance
+ FAIL  src/lib/calculators/trip_planner.test.ts > route validation (review round 2, finding 4) > rejects zero distance
+AssertionError: expected function to throw an error, but it didn't
+ ❯ rejects src/lib/calculators/trip_planner.test.ts:625:64
+    623|   const anchors = { departureAt: DEPARTURE, days: 1 };
+    624|   const rejects = (route: RouteDefinition): void => {
+    625|     expect(() => planTrip({ route, limits: LIMITS, anchors })).toThrow…
+       |                                                                ^
+    626|   };
+    627|
+ ❯ src/lib/calculators/trip_planner.test.ts:637:38
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/29]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > route validation (review round 2, finding 4) > rejects zero speed limit
+ FAIL  src/lib/calculators/trip_planner.test.ts > route validation (review round 2, finding 4) > rejects infinite distance
+AssertionError: expected error to match asymmetric matcher
+
+- Expected
++ Received
+
+- ObjectContaining {
+-   "code": "INVALID_INPUT",
+-   "name": "TripPlanError",
++ RangeError {
++   "message": "Invalid time value",
+  }
+
+ ❯ rejects src/lib/calculators/trip_planner.test.ts:625:64
+    623|   const anchors = { departureAt: DEPARTURE, days: 1 };
+    624|   const rejects = (route: RouteDefinition): void => {
+    625|     expect(() => planTrip({ route, limits: LIMITS, anchors })).toThrow…
+       |                                                                ^
+    626|   };
+    627|
+ ❯ src/lib/calculators/trip_planner.test.ts:637:38
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/29]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > route validation (review round 2, finding 4) > rejects NaN distance
+AssertionError: expected error to match asymmetric matcher
+
+- Expected
++ Received
+
+- ObjectContaining {
+-   "code": "INVALID_INPUT",
+-   "name": "TripPlanError",
++ TypeError {
++   "message": "Cannot read properties of undefined (reading 'endMs')",
+  }
+
+ ❯ rejects src/lib/calculators/trip_planner.test.ts:625:64
+    623|   const anchors = { departureAt: DEPARTURE, days: 1 };
+    624|   const rejects = (route: RouteDefinition): void => {
+    625|     expect(() => planTrip({ route, limits: LIMITS, anchors })).toThrow…
+       |                                                                ^
+    626|   };
+    627|
+ ❯ src/lib/calculators/trip_planner.test.ts:637:38
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/29]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > route validation (review round 2, finding 4) > rejects a segment that starts at the wrong node
+ FAIL  src/lib/calculators/trip_planner.test.ts > route validation (review round 2, finding 4) > rejects an extra segment
+ FAIL  src/lib/calculators/trip_planner.test.ts > route validation (review round 2, finding 4) > rejects a single-node route
+ FAIL  src/lib/calculators/trip_planner.test.ts > route validation (review round 2, finding 4) > rejects a repeated node id
+ FAIL  src/lib/calculators/trip_planner.test.ts > route validation (review round 2, finding 4) > rejects a non-finite coordinate
+AssertionError: expected function to throw an error, but it didn't
+ ❯ rejects src/lib/calculators/trip_planner.test.ts:625:64
+    623|   const anchors = { departureAt: DEPARTURE, days: 1 };
+    624|   const rejects = (route: RouteDefinition): void => {
+    625|     expect(() => planTrip({ route, limits: LIMITS, anchors })).toThrow…
+       |                                                                ^
+    626|   };
+    627|
+ ❯ src/lib/calculators/trip_planner.test.ts:647:38
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/29]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > route validation (review round 2, finding 4) > rejects a segment that ends at the wrong node
+AssertionError: expected error to match asymmetric matcher
+
+- Expected
++ Received
+
+- ObjectContaining {
+-   "code": "INVALID_INPUT",
+-   "name": "TripPlanError",
++ RouteCatalogError {
++   "message": "Node mid is not on route R1",
++   "code": "UNKNOWN_NODE",
++   "name": "RouteCatalogError",
+  }
+
+ ❯ rejects src/lib/calculators/trip_planner.test.ts:625:64
+    623|   const anchors = { departureAt: DEPARTURE, days: 1 };
+    624|   const rejects = (route: RouteDefinition): void => {
+    625|     expect(() => planTrip({ route, limits: LIMITS, anchors })).toThrow…
+       |                                                                ^
+    626|   };
+    627|
+ ❯ src/lib/calculators/trip_planner.test.ts:647:38
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/29]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > route validation (review round 2, finding 4) > rejects a missing segment
+AssertionError: expected error to match asymmetric matcher
+
+- Expected
++ Received
+
+- ObjectContaining {
+-   "code": "INVALID_INPUT",
+-   "name": "TripPlanError",
++ RouteCatalogError {
++   "message": "Node end is not on route R1",
++   "code": "UNKNOWN_NODE",
++   "name": "RouteCatalogError",
+  }
+
+ ❯ rejects src/lib/calculators/trip_planner.test.ts:625:64
+    623|   const anchors = { departureAt: DEPARTURE, days: 1 };
+    624|   const rejects = (route: RouteDefinition): void => {
+    625|     expect(() => planTrip({ route, limits: LIMITS, anchors })).toThrow…
+       |                                                                ^
+    626|   };
+    627|
+ ❯ src/lib/calculators/trip_planner.test.ts:647:38
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/29]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > calendar validation (review round 2, finding 5) > rejects the impossible anchor 2026-02-30T07:00:00+01:00
+ FAIL  src/lib/calculators/trip_planner.test.ts > calendar validation (review round 2, finding 5) > rejects the impossible anchor 2026-02-29T07:00:00+01:00
+ FAIL  src/lib/calculators/trip_planner.test.ts > calendar validation (review round 2, finding 5) > rejects the impossible anchor 2026-04-31T07:00:00+02:00
+ FAIL  src/lib/calculators/trip_planner.test.ts > calendar validation (review round 2, finding 5) > rejects the impossible anchor 2026-11-03T24:00:00+01:00
+AssertionError: expected function to throw an error, but it didn't
+ ❯ src/lib/calculators/trip_planner.test.ts:667:70
+    665|
+    666|   it.each(invalid)("rejects the impossible anchor %s", value => {
+    667|     expect(() => plan({ anchors: { departureAt: value, days: 4 } })).t…
+       |                                                                      ^
+    668|     expect(() => plan({ anchors: { arrivalAt: value, days: 4 } })).toT…
+    669|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/29]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > calendar validation (review round 2, finding 5) > rejects the impossible position time 2026-02-30T07:00:00+01:00
+ FAIL  src/lib/calculators/trip_planner.test.ts > calendar validation (review round 2, finding 5) > rejects the impossible position time 2026-02-29T07:00:00+01:00
+ FAIL  src/lib/calculators/trip_planner.test.ts > calendar validation (review round 2, finding 5) > rejects the impossible position time 2026-04-31T07:00:00+02:00
+ FAIL  src/lib/calculators/trip_planner.test.ts > calendar validation (review round 2, finding 5) > rejects the impossible position time 2026-11-03T24:00:00+01:00
+AssertionError: expected function to throw an error, but it didn't
+ ❯ src/lib/calculators/trip_planner.test.ts:672:112
+    670|
+    671|   it.each(invalid)("rejects the impossible position time %s", value =>…
+    672|     expect(() => plan({ anchors: { arrivalAt: ARRIVAL, days: 4 }, posi…
+       |                                                                                                                ^
+    673|   });
+    674|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/29]⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > seasonal rules follow when the segment is driven (review round 2, finding 6) > flags a night drive that crosses midnight into the active window (23:30 Oct 31 → 00:30 Nov 1)
+AssertionError: expected [] to deep equally contain { code: 'SEASONAL_RULE_UNMET', …(2) }
+
+- Expected:
+{
+  "atKm": 200,
+  "code": "SEASONAL_RULE_UNMET",
+  "ruleId": "test-zone",
+}
+
++ Received:
+[]
+
+ ❯ src/lib/calculators/trip_planner.test.ts:704:37
+    702|     expect(result.days[0].date).toBe("2026-10-31");
+    703|     expect(result.days[0].endAt).toBe("2026-11-01T00:30:00+01:00");
+    704|     expect(result.days[0].warnings).toContainEqual({ code: "SEASONAL_R…
+       |                                     ^
+    705|   });
+    706|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/29]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  29 failed | 97 passed (126)
+   Start at  09:36:20
+   Duration  1.12s (transform 174ms, setup 0ms, import 381ms, tests 496ms, environment 0ms)
+
+EXIT=1
