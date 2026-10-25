@@ -19,7 +19,7 @@ export interface TransitCheckpoint {
   id: string;
   day: number;
   location: string;
-  country: "PL" | "DE" | "FR" | "ES";
+  country: "PL" | "DE" | "CH" | "FR" | "ES";
   distanceKm: number;
   plannedDriveTime: string;
   status: "pending" | "in_progress" | "checked_in" | "delayed";

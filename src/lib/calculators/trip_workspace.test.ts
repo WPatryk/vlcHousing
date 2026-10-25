@@ -1,0 +1,192 @@
+import { describe, expect, it } from "vitest";
+import type { TripOvernightStay } from "@/db/schema";
+import { composeRoute, kmFromStart } from "../routes/route_catalog";
+import { getDaylight } from "./daylight";
+import { suggestReplans, type ReplanOption } from "./trip_replan";
+import { DEFAULT_TRIP_SETTINGS } from "./trip_settings";
+import {
+  buildActivePlan, classifyApplication, classifySlack, findStayLockState, optionTarget, planTransition, planningStays,
+  selectBannerOptions, toEmergencyCheckpoints,
+} from "./trip_workspace";
+
+const route = composeRoute("R1", "PL_S8_A4");
+const settings = { ...DEFAULT_TRIP_SETTINGS, departureAt: "2026-11-03T07:00:00+01:00" };
+const delayedAt = "2026-11-04T10:00:00+01:00";
+const wroclaw = { kmFromStart: kmFromStart(route, "pl-wroclaw"), at: delayedAt };
+
+function stay(overrides: Partial<TripOvernightStay>): TripOvernightStay {
+  return { nightIndex: 1, nodeId: "de-dresden", status: "suggested", hotelName: null, address: null, phone: null, bookingRef: null, nightRateEur: null,
+    parkingFeeEur: null, garageHeightLimitM: null, parkingSecurityType: null, notes: null, updatedBy: "Patryk", updatedAt: "2026-11-01T10:00:00Z", ...overrides };
+}
+const replans = (position = wroclaw, lockedStays: { nightIndex: number; nodeId: string }[] = []) =>
+  suggestReplans({ route, settings, position, now: position.at, lockedStays, daylight: getDaylight });
+const optionOfKind = (options: ReplanOption[], kind: ReplanOption["kind"]) => options.find(option => option.kind === kind)!;
+
+describe("slack badge", () => {
+  it.each([
+    [-45, { kind: "behind", minutes: 45 }],
+    [0, { kind: "on_track", minutes: 0 }],
+    [38, { kind: "on_track", minutes: 38 }],
+    [90, { kind: "on_track", minutes: 90 }],
+    [91, { kind: "ahead", minutes: 91 }],
+  ])("classifies %i minutes of slack", (slackMinutes, expected) => {
+    expect(classifySlack(slackMinutes)).toEqual(expected);
+  });
+});
+
+describe("applying a re-plan option", () => {
+  it("applies a plain driving change with one tap", () => {
+    expect(classifyApplication(optionOfKind(replans(), "extend_today"))).toBe("one_tap");
+  });
+
+  it("asks before moving the pinned arrival", () => {
+    expect(classifyApplication(optionOfKind(replans(), "add_night"))).toBe("needs_confirmation");
+    expect(classifyApplication(optionOfKind(replans(), "shift_arrival"))).toBe("needs_confirmation");
+  });
+
+  it("never applies an option that would move a locked stay", () => {
+    const sieradz = { kmFromStart: kmFromStart(route, "pl-sieradz"), at: delayedAt };
+    const options = replans(sieradz, [{ nightIndex: 3, nodeId: "fr-beziers" }]);
+    const locked = options.filter(option => option.requiresUnlock);
+    expect(locked.length).toBeGreaterThan(0);
+    expect(locked.map(classifyApplication)).toEqual(locked.map(() => "needs_unlock"));
+  });
+
+  it("keeps an unlock veto even when the option is otherwise a plain change", () => {
+    const option = { ...optionOfKind(replans(), "extend_today"), requiresUnlock: true };
+    expect(classifyApplication(option)).toBe("needs_unlock");
+  });
+
+  it("does not offer a one-tap apply for an option over a hard limit or arriving late", () => {
+    const option = optionOfKind(replans(), "extend_today");
+    const capped = { ...option, plan: { ...option.plan, warnings: [{ code: "DAILY_CAP_EXCEEDED" as const }] } };
+    const late = { ...option, summary: { ...option.summary, slackMinutes: -1 } };
+    expect(classifyApplication(capped)).toBe("not_applicable");
+    expect(classifyApplication(late)).toBe("not_applicable");
+  });
+});
+
+describe("persisted re-plan state transitions", () => {
+  const base = { settings, heldStays: [] };
+
+  it("replays a suggested overnight as a held stop without touching the settings", () => {
+    const option = optionOfKind(replans(), "extend_today");
+    const transition = planTransition(base, optionTarget(option));
+    expect(transition.isSettingsChanged).toBe(false);
+    expect(transition.upserts).toEqual(option.suggestedStays);
+    expect(transition.upserts.length).toBeGreaterThan(0);
+    expect(transition.cancelNights).toEqual([]);
+  });
+
+  it("saves the new arrival pin and releases held stops that the option does not keep", () => {
+    const option = optionOfKind(replans(), "add_night");
+    const transition = planTransition({ settings, heldStays: [{ nightIndex: 2, nodeId: "fr-orange" }] }, optionTarget(option));
+    expect(transition.isSettingsChanged).toBe(true);
+    expect(transition.cancelNights).toEqual([2]);
+    expect(transition.upserts).toEqual([]);
+  });
+
+  it("moves a held stop on the same night with one upsert and no cancel", () => {
+    const transition = planTransition({ settings, heldStays: [{ nightIndex: 2, nodeId: "fr-orange" }] },
+      { settings, heldStays: [{ nightIndex: 2, nodeId: "fr-lyon" }] });
+    expect(transition).toMatchObject({ upserts: [{ nightIndex: 2, nodeId: "fr-lyon" }], cancelNights: [], isNoOp: false });
+  });
+
+  it("undoes an applied option by returning to the previous settings and held stops", () => {
+    const option = optionOfKind(replans(), "add_night");
+    const applied = optionTarget(option);
+    const undo = planTransition(applied, { settings, heldStays: [{ nightIndex: 2, nodeId: "fr-orange" }] });
+    expect(undo).toMatchObject({ isSettingsChanged: true, upserts: [{ nightIndex: 2, nodeId: "fr-orange" }], cancelNights: [] });
+  });
+
+  it("recognises an option that is already in effect", () => {
+    const option = optionOfKind(replans(), "extend_today");
+    expect(planTransition(optionTarget(option), optionTarget(option)).isNoOp).toBe(true);
+  });
+});
+
+describe("re-plan banner options", () => {
+  it("shows at most the top three ranked options", () => {
+    const options = replans();
+    expect(options.length).toBeGreaterThan(3);
+    expect(selectBannerOptions(options, { settings, heldStays: [] }).map(option => option.id)).toEqual(options.slice(0, 3).map(option => option.id));
+  });
+
+  it("hides an option that has already been applied", () => {
+    const options = replans();
+    const applied = optionTarget(optionOfKind(options, "extend_today"));
+    expect(selectBannerOptions(options, applied).some(option => option.kind === "extend_today")).toBe(false);
+  });
+});
+
+describe("overnight stay constraints", () => {
+  it("keeps locked and held stays as planning constraints and ignores cancelled ones", () => {
+    const stays = [stay({ nightIndex: 1, status: "locked" }), stay({ nightIndex: 2, nodeId: "fr-orange", status: "suggested" }),
+      stay({ nightIndex: 3, nodeId: "fr-beziers", status: "cancelled" })];
+    expect(planningStays(stays)).toEqual({ locked: [{ nightIndex: 1, nodeId: "de-dresden" }], held: [{ nightIndex: 2, nodeId: "fr-orange" }] });
+  });
+
+  it("reports the lock state of a planned night from the saved rows", () => {
+    const stays = [stay({ nightIndex: 1, status: "locked" }), stay({ nightIndex: 2, nodeId: "fr-orange" })];
+    expect(findStayLockState(stays, 1, "de-dresden")).toBe("locked");
+    expect(findStayLockState(stays, 2, "fr-orange")).toBe("held");
+    expect(findStayLockState(stays, 2, "fr-lyon")).toBe("suggested");
+    expect(findStayLockState(stays, 3, "fr-beziers")).toBe("suggested");
+  });
+});
+
+describe("active trip plan", () => {
+  const overnights = (plan: ReturnType<typeof buildActivePlan>["plan"]) => plan.days.map(day => day.overnightNodeId);
+
+  it("derives the four-day plan for arrival on Friday 6 November", () => {
+    const { plan, isFromPosition } = buildActivePlan({ settings, stays: [], daylight: getDaylight });
+    expect(isFromPosition).toBe(false);
+    expect(plan.derived).toMatchObject({ departureAt: "2026-11-03T07:00:00+01:00", arrivalAt: "2026-11-06T15:00:00+01:00", days: 4 });
+    expect(overnights(plan)).toEqual(["de-dresden", "fr-mulhouse", "fr-beziers", undefined]);
+  });
+
+  it("reports minutes after sunset when a daylight provider is supplied", () => {
+    const { plan } = buildActivePlan({ settings, stays: [], daylight: getDaylight });
+    const dark = plan.days.flatMap(day => day.warnings).filter(warning => warning.code === "AFTER_DARK");
+    expect(dark.length).toBeGreaterThan(0);
+    expect(dark.some(warning => warning.minutesAfterSunset !== undefined || warning.minutesBeforeSunrise !== undefined)).toBe(true);
+  });
+
+  it("follows a held overnight stop", () => {
+    const { plan } = buildActivePlan({ settings, stays: [stay({ nightIndex: 1, nodeId: "de-nuernberg" })] });
+    expect(overnights(plan)[0]).toBe("de-nuernberg");
+  });
+
+  it("drops a held stop that can no longer be reached instead of failing the plan", () => {
+    const result = buildActivePlan({ settings, stays: [stay({ nightIndex: 1, nodeId: "fr-orange" })] });
+    expect(result.isHeldDropped).toBe(true);
+    expect(overnights(result.plan)[0]).toBe("de-dresden");
+  });
+
+  it("re-plans from the latest check-in once the trip has started", () => {
+    const result = buildActivePlan({ settings, stays: [], position: wroclaw, now: delayedAt, daylight: getDaylight });
+    expect(result.isFromPosition).toBe(true);
+    expect(result.plan.days[0].startKm).toBe(wroclaw.kmFromStart);
+  });
+
+  it("ignores check-ins made before the departure", () => {
+    const early = { kmFromStart: wroclaw.kmFromStart, at: "2026-10-25T09:00:00+01:00" };
+    const result = buildActivePlan({ settings, stays: [], position: early, now: "2026-10-25T10:00:00+01:00" });
+    expect(result.isFromPosition).toBe(false);
+    expect(result.plan.days).toHaveLength(4);
+  });
+
+  it("tolerates a partner's phone clock running behind the check-in", () => {
+    const result = buildActivePlan({ settings, stays: [], position: wroclaw, now: "2026-11-04T09:58:00+01:00" });
+    expect(result.isFromPosition).toBe(true);
+  });
+});
+
+describe("road-trip emergency sheet", () => {
+  it("lists only booked hotels, with their saved details", () => {
+    const stays = [stay({ nightIndex: 1, status: "locked", hotelName: "Hotel Elbe", address: "1 Elbe Street", notes: "Barrier garage" }),
+      stay({ nightIndex: 2, nodeId: "fr-mulhouse", status: "suggested", hotelName: "Hotel Draft" })];
+    expect(toEmergencyCheckpoints(route, stays)).toEqual([expect.objectContaining({
+      day: 1, location: "Dresden", country: "DE", hotelName: "Hotel Elbe", hotelAddress: "1 Elbe Street", parkingNotes: "Barrier garage" })]);
+  });
+});
