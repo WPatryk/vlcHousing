@@ -94,10 +94,10 @@ Add **Driving Block**, **Pinned Anchor**, **Slack**, **Locked Stay** and **Re-pl
 ---
 
 ## ✅ Acceptance Criteria
-- [ ] `planTrip` is pure: no `Date.now()`, no I/O. The clock comes in through `position.at` / anchors.
-- [ ] All 6 golden scenarios pass, plus edge cases: zero remaining km (arrived), position past a locked stay, invalid anchors.
-- [ ] Cyclomatic complexity per function ≤ 10 (repo `cyclomatic-complexity` skill).
-- [ ] `pnpm verify` green.
+- [x] `planTrip` is pure: no `Date.now()`, no I/O. The clock comes in through `position.at` / anchors.
+- [ ] All 6 golden scenarios pass, plus edge cases: zero remaining km (arrived), position past a locked stay, invalid anchors. **Partly met:** goldens 1, 3, 4, 5, 6 and all edge cases pass; golden 2 as written (arrival pinned 15:00 + days 3 → feasible) is infeasible on the real catalog, see `evidence/41-2/real-run.md`.
+- [x] Cyclomatic complexity per function ≤ 10 (repo `cyclomatic-complexity` skill).
+- [x] `pnpm verify` green.
 
 ## 🚫 Out of scope
 Persistence (#41.3), UI (#41.4 / #41.6), sunset maths (#41.7), traffic.

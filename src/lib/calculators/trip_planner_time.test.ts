@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import { daysBetween, formatInstant, localDate, localInstant, shiftDate, zoneOf } from "./trip_planner_time";
+
+// Known facts: Europe/Warsaw is CEST (+02:00) until 2026-10-25 03:00 local, then CET (+01:00). Madrid, Paris and Berlin switch on the same UTC instant.
+const WARSAW = zoneOf("PL");
+const MADRID = zoneOf("ES");
+const CEST_ENDS_UTC = Date.UTC(2026, 9, 25, 1, 0);
+
+describe("trip planner time helpers", () => {
+  it("maps each corridor country to its IANA zone", () => {
+    expect([zoneOf("PL"), zoneOf("DE"), zoneOf("CH"), zoneOf("FR"), zoneOf("ES")])
+      .toEqual(["Europe/Warsaw", "Europe/Berlin", "Europe/Zurich", "Europe/Paris", "Europe/Madrid"]);
+  });
+
+  it("formats an instant with the offset valid at that instant, on both sides of the DST change", () => {
+    expect(formatInstant(CEST_ENDS_UTC - 60_000, WARSAW)).toBe("2026-10-25T02:59:00+02:00");
+    expect(formatInstant(CEST_ENDS_UTC, WARSAW)).toBe("2026-10-25T02:00:00+01:00");
+    expect(formatInstant(Date.parse("2026-11-06T14:00:00Z"), MADRID)).toBe("2026-11-06T15:00:00+01:00");
+  });
+
+  it("resolves a local wall-clock time to the right instant either side of the DST change", () => {
+    expect(new Date(localInstant("2026-10-24", "07:00", WARSAW)).toISOString()).toBe("2026-10-24T05:00:00.000Z");
+    expect(new Date(localInstant("2026-10-26", "07:00", WARSAW)).toISOString()).toBe("2026-10-26T06:00:00.000Z");
+  });
+
+  it("derives the local date, which differs from the UTC date late in the evening", () => {
+    expect(localDate(Date.parse("2026-11-03T23:30:00Z"), MADRID)).toBe("2026-11-04");
+    expect(localDate(Date.parse("2026-11-03T22:30:00Z"), MADRID)).toBe("2026-11-03");
+  });
+
+  it("shifts dates across month ends and counts calendar days", () => {
+    expect(shiftDate("2026-10-31", 1)).toBe("2026-11-01");
+    expect(shiftDate("2026-11-06", -3)).toBe("2026-11-03");
+    expect(daysBetween("2026-11-03", "2026-11-06")).toBe(3);
+    expect(daysBetween("2026-11-06", "2026-11-03")).toBe(-3);
+  });
+});

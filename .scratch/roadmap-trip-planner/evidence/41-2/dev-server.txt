@@ -1,0 +1,21 @@
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3042
+   - Network:      http://192.168.0.222:3042
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 1738ms
+ ✓ Compiled /middleware in 434ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 4.5s (870 modules)
+ GET /login 200 in 4911ms
+ ✓ Compiled in 556ms (337 modules)
+ GET /login 200 in 76ms
+ GET /login 200 in 49ms
+ ○ Compiling / ...
+ ✓ Compiled / in 3.2s (1643 modules)
+ GET / 200 in 4978ms
+ GET / 200 in 178ms
+ GET / 200 in 166ms
+ GET / 200 in 179ms
+[?25h

@@ -1,0 +1,2 @@
+desktop 1440x900 status 200 url http://localhost:3042/ title Valencia Atelier • Warsaw ➔ Valencia Relocation & Housing consoleErrors 0 []
+mobile 390x844 status 200 url http://localhost:3042/ title Valencia Atelier • Warsaw ➔ Valencia Relocation & Housing consoleErrors 0 []
