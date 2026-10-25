@@ -1,0 +1,25 @@
+import { createClient } from "@libsql/client";
+import path from "node:path";
+
+async function withDatabase(work: (database: ReturnType<typeof createClient>) => Promise<void>): Promise<void> {
+  const database = createClient({ url: `file:${path.join(process.cwd(), ".e2e/properties.db")}` });
+  try {
+    await work(database);
+  } finally {
+    database.close();
+  }
+}
+
+export async function resetTripState(): Promise<void> {
+  await withDatabase(async (database) => {
+    await database.execute("DELETE FROM trip_checkins");
+    await database.execute("DELETE FROM trip_overnight_stays");
+    await database.execute("UPDATE relocation_profile SET vehicle_height_with_box_m = NULL");
+  });
+}
+
+export async function setVehicleHeight(heightM: number): Promise<void> {
+  await withDatabase(async (database) => {
+    await database.execute({ sql: "UPDATE relocation_profile SET vehicle_height_with_box_m = ?", args: [heightM] });
+  });
+}

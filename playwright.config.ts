@@ -22,7 +22,7 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      testIgnore: ["**/command_palette.spec.ts", "**/mobile_offline.spec.ts"],
+      testIgnore: ["**/command_palette.spec.ts", "**/mobile_offline.spec.ts", "**/transit_checkin_offline.spec.ts"],
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1440, height: 900 },
@@ -30,7 +30,7 @@ export default defineConfig({
     },
     {
       name: "mobile-chromium",
-      testMatch: ["**/mobile_offline.spec.ts", "**/overnight_stays.spec.ts"],
+      testMatch: ["**/mobile_offline.spec.ts", "**/overnight_stays.spec.ts", "**/transit_checkin_offline.spec.ts"],
       use: { ...devices["iPhone 13"], browserName: "chromium" },
     },
   ],

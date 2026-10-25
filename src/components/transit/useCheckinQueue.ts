@@ -45,8 +45,8 @@ export function useCheckinQueue(routeKey: string, initialCheckins: TripCheckin[]
       if (result.status === "retry") { setError("connection"); break; }
       const latest = parseCheckinQueue(localStorage.getItem(CHECKIN_QUEUE_KEY));
       if (result.status === "confirmed") {
-        persist(latest.filter(entry => entry.id !== item.id));
         await refresh();
+        persist(parseCheckinQueue(localStorage.getItem(CHECKIN_QUEUE_KEY)).filter(entry => entry.id !== item.id));
       } else {
         persist(latest.map(entry => entry.id === item.id ? { ...entry, error: result.error } : entry));
       }
