@@ -164,6 +164,25 @@ Tier 1 statutory, transit, and property-ingestion journeys are complete. The des
 
 ---
 
+## 🧭 Wave 8: Adaptive Trip Planner & Route Alternatives
+
+Replaces the fixed 4-day Route A (Nov 15–18, 2,650 km) with a planner that recalculates from **where we are**, **when we leave** and **when we must arrive**. Target: arrive in Valencia **Fri 2026-11-06 ~15:00**, one driver, no animals, roof box. Decision log and dependency graph: [`.scratch/roadmap-trip-planner/README.md`](.scratch/roadmap-trip-planner/README.md). Tier 1 must land before **2026-11-01**.
+
+| Ticket | Module / Feature Area | Key Deliverables & Scope | Priority / Tier | Status | Branch / Issue |
+| :--- | :--- | :--- | :--- | :---: | :--- |
+| **#41.1** | **Route Catalog (4 Routes, Researched Offline Data)** | • R1 Mulhouse–Lyon, R1b Metz–Dijon (avoids Loi Montagne zones), R2 A75 (cheapest), R3 Switzerland, plus switchable Polish entry leg (S8/A4 free vs A2).<br>• Per-segment road km, tolls, vignettes, fuel prices, seasonal rules with sources.<br>• Removes the duplicated 2,650 km constants. | **Tier 1** | **PLANNED** | [Issue #41.1](.scratch/roadmap-trip-planner/issues/41-1-route-catalog-research-and-dataset.md) |
+| **#41.2** | **Trip Planner Engine** | • Pure `planTrip`: pin any 2 of departure / arrival / days.<br>• 2 × 4h preferred blocks (5h max, 10h cap), breaks, overnight snapping, locked stays, vehicle height, seasonal compliance. | **Tier 1** | **PLANNED** | [Issue #41.2](.scratch/roadmap-trip-planner/issues/41-2-trip-planner-engine.md) |
+| **#41.3** | **Trip Plan Persistence & Departure/Arrival Anchors** | • `trip_plan`, `trip_overnight_stays`, `trip_checkins` tables, plus roof box vehicle fields.<br>• Countdown to next anchor; Warsaw deadlines follow departure, Spain deadlines follow arrival.<br>• Purges fake receipts and booking references. | **Tier 1** | **PLANNED** | [Issue #41.3](.scratch/roadmap-trip-planner/issues/41-3-trip-plan-persistence-and-anchors.md) |
+| **#41.4** | **Route Costs & Comparison Cards** | • Per-segment fuel, tolls, vignettes and hotel nights from the plan.<br>• Computed runway replaces €662.33.<br>• Side-by-side route cards and trip settings panel. | **Tier 1** | **PLANNED** | [Issue #41.4](.scratch/roadmap-trip-planner/issues/41-4-route-costs-and-comparison-cards.md) |
+| **#41.5** | **Live Position & Check-ins** | • Tap-a-checkpoint (main), GPS snap-to-route, odometer fallback.<br>• Saved and offline-queued check-ins. | **Tier 1** | **PLANNED** | [Issue #41.5](.scratch/roadmap-trip-planner/issues/41-5-live-position-and-checkins.md) |
+| **#41.6** | **Re-plan Options & Workspace Rewire** | • Ranked re-plan options that never move locked stays or the pinned arrival.<br>• Day-by-day plan, N-night hotel vault with garage height check.<br>• Rewritten transit E2E spec. | **Tier 1** | **PLANNED** | [Issue #41.6](.scratch/roadmap-trip-planner/issues/41-6-replan-options-and-overnight-locking.md) |
+| **#41.7** | **Daylight Model** | • Offline NOAA sunrise/sunset feeding darkness warn / forbid. | **Tier 2** | **PLANNED** | [Issue #41.7](.scratch/roadmap-trip-planner/issues/41-7-daylight-model.md) |
+| **#41.8** | **Map, Offline Tiles & Dossier Sync** | • Active and alternative routes on the map.<br>• Route corridor tile pre-download.<br>• Pocket card and emergency dossier per active route. | **Tier 2** | **PLANNED** | [Issue #41.8](.scratch/roadmap-trip-planner/issues/41-8-map-pocket-card-and-dossier-sync.md) |
+| **#41.9** | **Profile-Driven Pet Features** | • Profile corrected to 0 pets.<br>• All pet surfaces hidden via `hasPets(profile)`. | **Tier 2** | **PLANNED** | [Issue #41.9](.scratch/roadmap-trip-planner/issues/41-9-profile-driven-pet-features.md) |
+| **#41.10** | **Roof Box Cargo Space** | • Roof box placement with roof-load cap (~75 kg incl. bars and box) and heavy-item warnings. | **Tier 2** | **PLANNED** | [Issue #41.10](.scratch/roadmap-trip-planner/issues/41-10-roof-box-cargo-space.md) |
+
+---
+
 ## 🧪 Quality & Verification Gate Metrics
 
 - **Unit tests**: run with `pnpm test`; do not treat historical test counts as a release metric.
