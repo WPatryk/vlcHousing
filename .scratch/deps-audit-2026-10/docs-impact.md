@@ -2,11 +2,11 @@
 
 | Doc | Status | Reason |
 |---|---|---|
-| ROADMAP.md | change requested | #29.1 states pnpm overrides (postcss, esbuild) "achieving 0 audit vulnerabilities". Suggested text: append "; 2026-10-24 refresh added overrides for shell-quote, source-map-js, brace-expansion and bumped next 15.5.28, vite 6.4.5, vitest 4, zod 4 to clear high/critical advisories." Optional: #35.5 mention Zod 4 (`z.flattenError`). |
+| ROADMAP.md | changed | Replaced the outdated override list and zero-vulnerabilities claim with the bounded overrides and dated zero high/critical audit result; moderate findings may remain. |
 | CONTEXT.md | no change needed | Domain glossary; no dependency versions. |
 | AGENTS.md | no change needed | CI line says "dependency audit" generically; `safe_action.ts` described as "Zod Server Action pipeline" — still true. Node 20/pnpm 9 unchanged. |
-| README.md | no change needed | No pinned dependency versions affected. |
-| QUICK_START.md | no change needed | Commands unchanged. |
+| README.md | changed | Pin setup to pnpm 9.15.5 and warn that pnpm 11+ ignores the package.json security overrides. |
+| QUICK_START.md | changed | Replace pnpm@latest with pnpm@9.15.5 and explain the pnpm 11+ override incompatibility. |
 | docs/agents/domain.md | no change needed | Not dependency related. |
 | docs/agents/issue-tracker.md | no change needed | Not dependency related. |
 | docs/agents/triage-labels.md | no change needed | Not dependency related. |

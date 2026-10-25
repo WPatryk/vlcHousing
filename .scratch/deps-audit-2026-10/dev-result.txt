@@ -1,18 +1,15 @@
 desktop login: ok
 desktop mission-control: ok
-desktop onboarding wizard not shown (profile already initialised)
-desktop onboarding-invalid: ok
-desktop onboarding-valid: ok
+desktop onboarding-invalid: SKIP onboarding wizard not shown (profile already initialised)
+desktop onboarding-valid: SKIP onboarding wizard not shown
 desktop settings invalid input -> field errors shown: 1
 desktop settings-valid: ok
 desktop road-trip: ok
 desktop console errors: 0
 mobile login: ok
 mobile mission-control: ok
-mobile onboarding wizard not shown (profile already initialised)
-mobile onboarding-invalid: ok
-mobile onboarding-valid: ok
-mobile settings: entry not exposed at this viewport (skipped)
-mobile settings-valid: ok
+mobile onboarding-invalid: SKIP onboarding wizard not shown (profile already initialised)
+mobile onboarding-valid: SKIP onboarding wizard not shown
+mobile settings-valid: SKIP settings entry not exposed at this viewport
 mobile road-trip: ok
 mobile console errors: 0
