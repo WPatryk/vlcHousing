@@ -4,6 +4,6 @@
 
  Test Files  3 passed (3)
       Tests  10 passed (10)
-   Start at  21:42:12
-   Duration  1.75s (transform 390ms, setup 0ms, import 936ms, tests 22ms, environment 0ms)
+   Start at  21:48:34
+   Duration  1.33s (transform 263ms, setup 0ms, import 754ms, tests 22ms, environment 0ms)
 

@@ -1,4 +1,4 @@
-import { chromium, expect } from '@playwright/test';
+import { chromium } from '@playwright/test';
 import { createClient } from '@libsql/client';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHmac } from 'node:crypto';
@@ -46,7 +46,9 @@ try {
     const dialog=page.getByRole('dialog',{name:/Overnight hotel check-in pass|Karta zameldowania w hotelu/});
     await dialog.waitFor();
     if(/Dog|Pet|Baron/.test(await dialog.innerText())) throw new Error('Pet fields remained');
-    const qr=await dialog.locator('svg path').count();
+    const dialogSizes = await dialog.locator('button').evaluateAll(elements => elements.map(el => ({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height})).filter(box => box.width < 44 || box.height < 44));
+    if(dialogSizes.length) throw new Error('Small pass controls');
+    const qr=await dialog.locator('svg[viewBox="0 0 160 160"] path').count();
     if(!qr) throw new Error('Missing QR');
     await page.screenshot({path:`${evidence}/${language}-${width}-pass.png`});
     await page.keyboard.press('Escape');
@@ -56,6 +58,8 @@ try {
     await night.getByRole('button',{name:/Check-in QR Pass|Karta zameldowania QR/}).click();
     await page.locator('.fixed.inset-0.z-50').click({position:{x:2,y:2}});
     await dialog.waitFor({state:'detached'});
+    const lockedSizes = await night.locator('button,a').evaluateAll(elements => elements.map(el => ({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height})).filter(box => box.width < 44 || box.height < 44));
+    if(lockedSizes.length) throw new Error('Small locked-stay controls');
     const links=await night.locator('a').evaluateAll(elements=>elements.map(el=>el.href));
     if(!links.every(href=>href.includes('1%20Verified%20Street'))) throw new Error('Wrong navigation address');
     await night.getByRole('button',{name:/Cancel stay|Anuluj nocleg/}).click();
@@ -63,8 +67,14 @@ try {
     await page.reload();
     await night.locator('input[name=hotelName]').waitFor();
     if(await night.locator('input[name=hotelName]').inputValue()!=='') throw new Error('Cancelled booking remained');
+    await db.execute('UPDATE relocation_profile SET vehicle_height_with_box_m = NULL');
+    await page.reload();
+    await night.getByText(/Vehicle height is unknown|Wysokość auta jest nieznana/).waitFor();
+    await night.scrollIntoViewIfNeeded();
+    await page.screenshot({path:`${evidence}/${language}-${width}-unknown.png`});
+    await db.execute('UPDATE relocation_profile SET vehicle_height_with_box_m = 2');
     if(errors.length) throw new Error(`Console errors: ${errors.join('; ')}`);
-    results.push({language,width,height,errors,smallControls:sizes,lowGarageRejected:true,reloadLock:true,reloadCancel:true,qr:true,navigation:true,modalDismissals:['Escape','close','backdrop']});
+    results.push({language,width,height,errors,smallControls:[...sizes,...lockedSizes,...dialogSizes],unknownVehicleWarning:true,lowGarageRejected:true,reloadLock:true,reloadCancel:true,qr:true,navigation:true,modalDismissals:['Escape','close','backdrop']});
     await context.close();
   }
 } finally {

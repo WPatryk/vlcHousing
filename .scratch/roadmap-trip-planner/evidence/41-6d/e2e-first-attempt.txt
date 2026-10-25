@@ -1,0 +1,77 @@
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-0154cb9d
+> tsx e2e/database_bootstrap.ts && playwright test
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3004
+   - Network:      http://192.168.0.222:3004
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 2.4s
+ ✓ Compiled /middleware in 243ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 3.4s (673 modules)
+ ✓ Compiled in 631ms (261 modules)
+ GET /login 200 in 4075ms
+
+Running 54 tests using 1 worker
+
+(node:41076) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 156ms
+  ok  1 [chromium] › e2e\auth_session.spec.ts:5:7 › Authentication & Session Lifecycle (E2E) › redirects an unauthenticated visitor from the protected home route (973ms)
+ GET /login 200 in 71ms
+ GET /login 200 in 70ms
+ GET /login 200 in 118ms
+ ○ Compiling / ...
+ ✓ Compiled / in 3s (2072 modules)
+ GET / 200 in 5426ms
+ POST /login 303 in 5549ms
+ GET / 200 in 708ms
+  x   2 [chromium] › e2e\auth_session.spec.ts:12:7 › Authentication & Session Lifecycle (E2E) › allows a valid partner session to open the protected home route (13.6s)
+(node:42588) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 374ms
+ GET /login 200 in 269ms
+ GET / 200 in 890ms
+ POST /login 303 in 1375ms
+  x   3 [chromium] › e2e\auth_session.spec.ts:20:7 › Authentication & Session Lifecycle (E2E) › should authenticate Patryk via keypad PIN 0070 and set session cookie (11.3s)
+(node:39764) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 71ms
+ GET /login 200 in 64ms
+ GET / 200 in 68ms
+ POST /login 303 in 128ms
+  x   4 [chromium] › e2e\auth_session.spec.ts:34:7 › Authentication & Session Lifecycle (E2E) › should authenticate Marlena via keypad PIN 7496 and set session cookie (6.8s)
+(node:41048) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 67ms
+ GET /login 200 in 60ms
+ POST /login 200 in 29ms
+  ok  5 [chromium] › e2e\auth_session.spec.ts:47:7 › Authentication & Session Lifecycle (E2E) › should display error message on invalid PIN and support keypad clear/delete (1.2s)
+ GET /login 200 in 59ms
+ GET /login 200 in 72ms
+ POST /login 200 in 30ms
+ POST /login 200 in 24ms
+ POST /login 200 in 26ms
+ POST /login 200 in 31ms
+ POST /login 200 in 25ms
+  ok  6 [chromium] › e2e\auth_session.spec.ts:79:7 › Authentication & Session Lifecycle (E2E) › should trigger temporary rate limit lockout after multiple invalid attempts (2.3s)
+ GET /login 200 in 65ms
+ GET /login 200 in 70ms
+ GET / 200 in 91ms
+ POST /login 303 in 133ms
+  x   7 [chromium] › e2e\auth_session.spec.ts:103:7 › Authentication & Session Lifecycle (E2E) › should support partner context filtering in Header HUD after login (6.8s)
+(node:41916) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ○ Compiling /api/export/calendar ...
+ ✓ Compiled /api/export/calendar in 711ms (2094 modules)
+ GET /api/export/calendar 401 in 882ms
+ ✓ Compiled /api/export/todoist in 471ms (2097 modules)
