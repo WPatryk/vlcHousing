@@ -6,6 +6,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { Box, Pencil, X, Loader2, Info } from "lucide-react";
 import { validateCargoBoxForm } from "@/lib/validation/form_validators";
 import { showToast } from "@/lib/ui/toast_store";
+import { PlacementSelect } from "./PlacementSelect";
 import {
   CARRIER_REGISTRY,
   resolveCarrier,
@@ -34,10 +35,11 @@ export interface CargoBoxFormModalProps {
   onClose: () => void;
   onSubmit: (data: CargoFormData, isEdit: boolean, boxId?: number) => void;
   isPending?: boolean;
-  isRoofBoxFitted?: boolean;
+  isRoofBoxFitted: boolean;
 }
 
-const boxChannel = (fd: FormData) => (fd.get("channel") as string) || "Car Trunk";
+const placementFromForm = (fd: FormData) =>
+  fd.get("channel") === "Car Trunk" ? String(fd.get("placement") ?? "trunk") : "trunk";
 
 export function CargoBoxFormModal({
   isOpen,
@@ -45,7 +47,7 @@ export function CargoBoxFormModal({
   onClose,
   onSubmit,
   isPending = false,
-  isRoofBoxFitted = true,
+  isRoofBoxFitted,
 }: CargoBoxFormModalProps) {
   const { t, language } = useLanguage();
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -53,12 +55,12 @@ export function CargoBoxFormModal({
     editingBox?.carrierName || "InPost (Kurier)"
   );
 
-  const [channelInput, setChannelInput] = useState<string>(editingBox?.channel || "Car Trunk");
+  const [channelInput, setChannelInput] = useState<string>("Car Trunk");
 
   useEffect(() => {
     if (editingBox) {
       setCarrierInput(editingBox.carrierName || "InPost (Kurier)");
-      setChannelInput(editingBox.channel || "Car Trunk");
+      setChannelInput(editingBox.channel);
     } else {
       setCarrierInput("InPost (Kurier)");
       setChannelInput("Car Trunk");
@@ -96,7 +98,7 @@ export function CargoBoxFormModal({
       destinationRoom: (fd.get("destinationRoom") as string)?.trim() || undefined,
       assignedTo: (fd.get("assignedTo") as string) || "Both",
       priority: (fd.get("priority") as string) || "medium",
-      placement: boxChannel(fd) === "Car Trunk" ? ((fd.get("placement") as string) || "trunk") : "trunk",
+      placement: placementFromForm(fd),
       notes: (fd.get("notes") as string)?.trim() || undefined,
     };
     const validation = validateCargoBoxForm(boxInput);
@@ -159,7 +161,7 @@ export function CargoBoxFormModal({
                 required
                 defaultValue={editingBox?.boxNumber || ""}
                 placeholder="e.g. Box #10"
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[44px]"
               />
               {errors.boxNumber && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.boxNumber}</p>}
             </div>
@@ -171,7 +173,7 @@ export function CargoBoxFormModal({
                 name="channel"
                 value={channelInput}
                 onChange={(e) => setChannelInput(e.target.value)}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px] cursor-pointer"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[44px] cursor-pointer"
               >
                 <option value="Car Trunk">{t.cargo.channelTrunk}</option>
                 <option value="Courier Freight">{t.cargo.channelCourier}</option>
@@ -181,24 +183,11 @@ export function CargoBoxFormModal({
             </div>
           </div>
 
-          {channelInput === "Car Trunk" && (
-            <div>
-              <label className="block text-stone-700 font-semibold mb-1">{t.cargo.placementLabel}</label>
-              <select
-                name="placement"
-                defaultValue={editingBox?.placement || "trunk"}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[44px] cursor-pointer"
-              >
-                <option value="trunk">{t.cargo.placementTrunk}</option>
-                <option value="cabin">{t.cargo.placementCabin}</option>
-                {(isRoofBoxFitted || editingBox?.placement === "roof_box") && (
-                  <option value="roof_box">
-                    {isRoofBoxFitted ? t.cargo.placementRoofBox : t.cargo.placementRoofBoxNotFitted}
-                  </option>
-                )}
-              </select>
-            </div>
-          )}
+          <PlacementSelect
+            channel={channelInput}
+            currentPlacement={editingBox?.placement}
+            isRoofBoxFitted={isRoofBoxFitted}
+          />
 
           <div>
             <label className="block text-stone-700 font-semibold mb-1">
@@ -209,7 +198,7 @@ export function CargoBoxFormModal({
               required
               defaultValue={editingBox?.title || ""}
               placeholder={language === "pl" ? "np. Zimowe kurtki i buty trekkingowe" : "e.g. Winter Coats & Snow Boots"}
-              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
+              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[44px]"
             />
             {errors.title && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.title}</p>}
           </div>
@@ -223,7 +212,7 @@ export function CargoBoxFormModal({
                 name="carrierName"
                 value={carrierInput}
                 onChange={(e) => setCarrierInput(e.target.value)}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px] cursor-pointer"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[44px] cursor-pointer"
               >
                 <option value="InPost (Kurier)">InPost (Kurier) — max 30.0 kg</option>
                 <option value="InPost (Paczkomat)">InPost (Paczkomat) — max 25.0 kg</option>
@@ -241,7 +230,7 @@ export function CargoBoxFormModal({
                 name="trackingCode"
                 defaultValue={editingBox?.trackingCode || ""}
                 placeholder={resolvedCarrier.id.includes("inpost") ? "24 cyfry / e.g. 5200..." : "e.g. 0192837205"}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[44px]"
               />
             </div>
           </div>
@@ -264,7 +253,7 @@ export function CargoBoxFormModal({
                 type="number"
                 step="0.5"
                 defaultValue={editingBox?.weightKg ?? 15}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono min-h-[40px]"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono min-h-[44px]"
               />
               {errors.weightKg && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.weightKg}</p>}
             </div>
@@ -273,7 +262,7 @@ export function CargoBoxFormModal({
               <select
                 name="assignedTo"
                 defaultValue={editingBox?.assignedTo || "Both"}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px] cursor-pointer"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[44px] cursor-pointer"
               >
                 <option value="Both">👥 {t.common.jointBoth}</option>
                 <option value="Patryk">👤 Patryk</option>
@@ -285,7 +274,7 @@ export function CargoBoxFormModal({
               <select
                 name="priority"
                 defaultValue={editingBox?.priority || "medium"}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px] cursor-pointer"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[44px] cursor-pointer"
               >
                 <option value="high">{language === "pl" ? "Pilne (Pierwsza Noc)" : "High (First Night)"}</option>
                 <option value="medium">{t.common.medium}</option>
@@ -302,7 +291,7 @@ export function CargoBoxFormModal({
               name="destinationRoom"
               defaultValue={editingBox?.destinationRoom || ""}
               placeholder="e.g. Master Bedroom, Office, Kitchen"
-              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
+              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[44px]"
             />
           </div>
 
@@ -321,14 +310,14 @@ export function CargoBoxFormModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer min-h-[40px]"
+              className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer min-h-[44px]"
             >
               {t.common.cancel}
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 disabled:opacity-50 text-white font-semibold text-xs cursor-pointer shadow-sm min-h-[40px] flex items-center gap-1.5"
+              className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 disabled:opacity-50 text-white font-semibold text-xs cursor-pointer shadow-sm min-h-[44px] flex items-center gap-1.5"
             >
               {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {isPending ? (language === "pl" ? "Zapisywanie..." : "Saving...") : t.common.save}

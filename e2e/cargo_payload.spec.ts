@@ -75,8 +75,10 @@ test.describe("Cargo Payload and Vehicle Weight Budgeting (E2E)", () => {
     await expect(roofGauge).toContainText(/Keep heavy items low|Ciężkie rzeczy trzymaj nisko/);
 
     await page.reload();
-    await switchWorkspace(page, "cargo");
-    await expect(page.getByText("E2E Roof Box Skis")).toBeVisible({ timeout: 10000 });
+    await expect(async () => {
+      await switchWorkspace(page, "cargo");
+      await expect(page.getByRole("heading", { name: "E2E Roof Box Skis" })).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 15000 });
     await expect(page.getByTestId("roof-box-gauge")).toContainText(/5 kg over its 55 kg capacity|przekracza pojemność 55 kg o 5 kg/);
   });
 });

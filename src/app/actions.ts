@@ -210,7 +210,7 @@ export async function deleteCargoBoxAction(id: number) {
   return { success: true as const };
 }
 
-export async function addCargoBoxAction(formData: {
+type NewCargoBoxInput = {
   boxNumber: string;
   channel: string;
   title: string;
@@ -225,10 +225,16 @@ export async function addCargoBoxAction(formData: {
   estimatedValueEur?: number;
   notes?: string;
   placement?: string;
-}) {
+};
+
+export async function addCargoBoxAction(formData: NewCargoBoxInput) {
   const placement = formData.placement ?? "trunk";
   const placementError = await checkCargoPlacement(placement);
   if (placementError) return { success: false as const, error: placementError };
+  return insertCargoBox(formData, placement);
+}
+
+async function insertCargoBox(formData: NewCargoBoxInput, placement: string) {
   const trackingUrl =
     formData.trackingUrl ||
     (formData.trackingCode ? generateDpdTrackingUrl(formData.trackingCode) : null);

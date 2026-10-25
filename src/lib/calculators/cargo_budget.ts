@@ -261,6 +261,18 @@ export function validateCargoPlacement(input: {
   return null;
 }
 
+/** Resolves roof box settings from a relocation profile, applying the Octavia defaults (fitted, 75 / 5 / 15 kg). */
+export function resolveRoofBoxOptions(
+  profile?: { roofBoxFitted?: boolean; roofLoadLimitKg?: number; roofBarsKg?: number; roofBoxEmptyKg?: number } | null
+): Required<RoofBoxOptions> {
+  return {
+    isFitted: profile?.roofBoxFitted ?? true,
+    loadLimitKg: profile?.roofLoadLimitKg ?? DEFAULT_ROOF_LOAD_LIMIT_KG,
+    barsKg: profile?.roofBarsKg ?? DEFAULT_ROOF_BARS_KG,
+    boxEmptyKg: profile?.roofBoxEmptyKg ?? DEFAULT_ROOF_BOX_EMPTY_KG,
+  };
+}
+
 const roundTenth = (value: number) => Math.round(value * 10) / 10;
 
 const isCarBorne = (box: CargoBoxInput) => (box.channel || "").trim().toLowerCase().includes("trunk");
@@ -274,6 +286,13 @@ function levelFor(ratio: number): PayloadWarningLevel {
   return ratio >= PAYLOAD_THRESHOLDS.OPTIMAL_MAX ? "warning" : "safe";
 }
 
+function roofCapacityKg(options?: RoofBoxOptions): number {
+  const loadLimitKg = options?.loadLimitKg ?? DEFAULT_ROOF_LOAD_LIMIT_KG;
+  const barsKg = Math.max(0, options?.barsKg ?? DEFAULT_ROOF_BARS_KG);
+  const boxEmptyKg = Math.max(0, options?.boxEmptyKg ?? DEFAULT_ROOF_BOX_EMPTY_KG);
+  return roundTenth(Math.max(0, loadLimitKg - barsKg - boxEmptyKg));
+}
+
 function summarizeRoofBox(roofBoxes: CargoBoxInput[], options?: RoofBoxOptions): RoofBoxSummary {
   const isFitted = options?.isFitted ?? false;
   const contentsWeightKg = sumWeight(roofBoxes);
@@ -281,30 +300,20 @@ function summarizeRoofBox(roofBoxes: CargoBoxInput[], options?: RoofBoxOptions):
   const base = { isFitted, boxCount: roofBoxes.length, contentsWeightKg, heavyBoxTitles };
 
   if (!isFitted) {
-    return {
-      ...base,
-      capacityKg: 0,
-      utilizationPercent: 0,
-      remainingKg: 0,
-      excessKg: 0,
-      warningLevel: roofBoxes.length > 0 ? "warning" : "safe",
-    };
+    const warningLevel: PayloadWarningLevel = roofBoxes.length > 0 ? "warning" : "safe";
+    return { ...base, capacityKg: 0, utilizationPercent: 0, remainingKg: 0, excessKg: 0, warningLevel };
   }
 
-  const loadLimitKg = options?.loadLimitKg ?? DEFAULT_ROOF_LOAD_LIMIT_KG;
-  const barsKg = Math.max(0, options?.barsKg ?? DEFAULT_ROOF_BARS_KG);
-  const boxEmptyKg = Math.max(0, options?.boxEmptyKg ?? DEFAULT_ROOF_BOX_EMPTY_KG);
-  const capacityKg = roundTenth(Math.max(0, loadLimitKg - barsKg - boxEmptyKg));
+  const capacityKg = roofCapacityKg(options);
+  const ratio = capacityKg > 0 ? contentsWeightKg / capacityKg : 0;
   const excessKg = roundTenth(Math.max(0, contentsWeightKg - capacityKg));
-  const utilizationPercent = capacityKg > 0 ? Math.round((contentsWeightKg / capacityKg) * 1000) / 10 : 0;
-  const warningLevel = excessKg > 0 ? "danger" : levelFor(capacityKg > 0 ? contentsWeightKg / capacityKg : 0);
   return {
     ...base,
     capacityKg,
-    utilizationPercent,
+    utilizationPercent: Math.round(ratio * 1000) / 10,
     remainingKg: roundTenth(Math.max(0, capacityKg - contentsWeightKg)),
     excessKg,
-    warningLevel,
+    warningLevel: excessKg > 0 ? "danger" : levelFor(ratio),
   };
 }
 

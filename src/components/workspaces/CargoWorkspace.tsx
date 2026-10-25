@@ -14,9 +14,7 @@ import {
 import {
   calculateCargoBudget,
   DEFAULT_TRUNK_CAPACITY_KG,
-  DEFAULT_ROOF_LOAD_LIMIT_KG,
-  DEFAULT_ROOF_BARS_KG,
-  DEFAULT_ROOF_BOX_EMPTY_KG,
+  resolveRoofBoxOptions,
 } from "@/lib/calculators/cargo_budget";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { Package, Plus } from "lucide-react";
@@ -56,15 +54,8 @@ export function CargoWorkspace({
     return assigned === target || assigned === "both";
   });
 
-  const isRoofBoxFitted = profile?.roofBoxFitted ?? true;
-  const roofLoadLimitKg = profile?.roofLoadLimitKg ?? DEFAULT_ROOF_LOAD_LIMIT_KG;
-  const roofBarsKg = profile?.roofBarsKg ?? DEFAULT_ROOF_BARS_KG;
-  const roofBoxEmptyKg = profile?.roofBoxEmptyKg ?? DEFAULT_ROOF_BOX_EMPTY_KG;
-
-  const budgetSummary = calculateCargoBudget(filteredBoxes, {
-    trunkCapacityKg,
-    roofBox: { isFitted: isRoofBoxFitted, loadLimitKg: roofLoadLimitKg, barsKg: roofBarsKg, boxEmptyKg: roofBoxEmptyKg },
-  });
+  const roofBox = resolveRoofBoxOptions(profile);
+  const budgetSummary = calculateCargoBudget(filteredBoxes, { trunkCapacityKg, roofBox });
   const { trunkPayload, channels, courierSummary } = budgetSummary;
 
   const trunkBoxes = filteredBoxes.filter((b) => (b.channel || "").includes("Trunk"));
@@ -207,9 +198,7 @@ export function CargoWorkspace({
       <RoofBoxGauge
         roof={trunkPayload.roof}
         warnings={trunkPayload.warnings}
-        roofLoadLimitKg={roofLoadLimitKg}
-        roofBarsKg={roofBarsKg}
-        roofBoxEmptyKg={roofBoxEmptyKg}
+        roofBox={roofBox}
       />
 
       {/* Courier Tracking Dispatch Hub */}
@@ -253,7 +242,7 @@ export function CargoWorkspace({
         }}
         onSubmit={handleFormSubmit}
         isPending={isPending}
-        isRoofBoxFitted={isRoofBoxFitted}
+        isRoofBoxFitted={roofBox.isFitted}
       />
     </div>
   );

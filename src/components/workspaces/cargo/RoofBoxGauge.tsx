@@ -1,16 +1,14 @@
 "use client";
 
 import React from "react";
-import { CargoWarning, PayloadWarningLevel, RoofBoxSummary, ROOF_HEAVY_ITEM_KG } from "@/lib/calculators/cargo_budget";
+import { CargoWarning, PayloadWarningLevel, RoofBoxOptions, RoofBoxSummary, ROOF_HEAVY_ITEM_KG } from "@/lib/calculators/cargo_budget";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { AlertTriangle, Package } from "lucide-react";
 
 export interface RoofBoxGaugeProps {
   roof: RoofBoxSummary;
   warnings: CargoWarning[];
-  roofLoadLimitKg: number;
-  roofBarsKg: number;
-  roofBoxEmptyKg: number;
+  roofBox: Required<RoofBoxOptions>;
 }
 
 const BAR_COLOR: Record<PayloadWarningLevel, string> = {
@@ -21,7 +19,7 @@ const BAR_COLOR: Record<PayloadWarningLevel, string> = {
 
 const ROOF_WARNING_CODES: CargoWarning["code"][] = ["roof_over_capacity", "roof_heavy_item", "roof_box_not_fitted"];
 
-export function RoofBoxGauge({ roof, warnings, roofLoadLimitKg, roofBarsKg, roofBoxEmptyKg }: RoofBoxGaugeProps) {
+export function RoofBoxGauge({ roof, warnings, roofBox }: RoofBoxGaugeProps) {
   const { t } = useLanguage();
   const roofWarnings = warnings.filter((w) => ROOF_WARNING_CODES.includes(w.code));
 
@@ -74,9 +72,9 @@ export function RoofBoxGauge({ roof, warnings, roofLoadLimitKg, roofBarsKg, roof
           </div>
           <p className="text-[11px] text-stone-500 font-mono">
             {t.cargo.roofBoxCapacityHint
-              .replace("{limit}", String(roofLoadLimitKg))
-              .replace("{bars}", String(roofBarsKg))
-              .replace("{box}", String(roofBoxEmptyKg))}
+              .replace("{limit}", String(roofBox.loadLimitKg))
+              .replace("{bars}", String(roofBox.barsKg))
+              .replace("{box}", String(roofBox.boxEmptyKg))}
           </p>
         </div>
       )}
