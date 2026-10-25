@@ -1,0 +1,13 @@
+{
+  "findings": [
+    "Real local database login as Patryk passed",
+    "desktop 1440x900 EN: Mission Control, Settings open/close, Road Trip show 2,767 km; no stale navigation label",
+    "desktop 1440x900 PL: Mission Control, Settings open/close, Road Trip show 2,767 km; no stale navigation label",
+    "mobile 390x844 EN: Mission Control, Settings open/close, Road Trip show 2,767 km; no stale navigation label",
+    "mobile 390x844 PL: Mission Control, Settings open/close, Road Trip show 2,767 km; no stale navigation label",
+    "Mobile drawer route target height: 53px"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "consoleWarnings": []
+}

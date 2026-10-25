@@ -1,0 +1,26 @@
+{
+  "findings": [
+    "Real local database login as Patryk passed",
+    "desktop 1440x900 EN: Mission Control, Settings open/close, Road Trip show 2,767 km; no stale navigation label",
+    "desktop 1440x900 PL: Mission Control, Settings open/close, Road Trip show 2,767 km; no stale navigation label"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "consoleWarnings": []
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Settings', exact: true })
+
+    at D:\workspace\vlcHousing\worktrees\41-1-route-catalog\.scratch\roadmap-trip-planner\evidence\41-1\tools\toast_real_run.mjs:45:108 {
+  log: [
+    "  - waiting for getByRole('button', { name: 'Settings', exact: true })"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.21.0

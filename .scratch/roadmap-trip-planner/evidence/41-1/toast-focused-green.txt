@@ -1,0 +1,12 @@
+
+> vlc-housing-command-center@0.1.0 test D:\workspace\vlcHousing\worktrees\41-1-route-catalog
+> vitest run "src/lib/ui/toast.test.ts" "src/lib/routes/route_catalog.test.ts"
+
+
+ RUN  v4.1.12 D:/workspace/vlcHousing/worktrees/41-1-route-catalog
+
+
+ Test Files  2 passed (2)
+      Tests  44 passed (44)
+   Start at  06:55:02
+   Duration  576ms (transform 175ms, setup 0ms, import 327ms, tests 109ms, environment 0ms)

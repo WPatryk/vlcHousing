@@ -1,5 +1,17 @@
 # #41.1 documentation impact — 2026-10-25
 
+## Current authorized toast-fix impact
+
+The user approved the small production change after starting head 379a44d: the toast hook's server callback now returns one module-level empty `Toast[]`. No client-store behavior or public API changed. One regression test captures the React server-snapshot callback and fails before the fix on unstable identity. Existing toast and catalog tests pass (44), full verify passes (696 unit tests, lint/build), typecheck and changed-file complexity <=10 pass, and fresh full E2E passes (49). Real local browser login/Mission Control/Settings/Road Trip in EN/PL at both requested viewport sizes records **zero console errors, page errors or console warnings**, with no message exclusions. See [current integration evidence](integration.md#authorized-toast-fix-and-current-validation).
+
+Only the owned evidence and browser-check script/artifacts were added or refreshed alongside the toast source/test. No shared root document, coordinator ledger/group, catalog, household data or security pins changed. No new setup key, dependency, migration, glossary term or user-facing workflow requires root documentation. The module inventory description of the toast store remains accurate; the code needs no added explanatory comment for this two-line fix.
+
+Historical failing logs/screenshots remain intact. The historical root-document proposals below remain a coordinator handoff; their 695-test count and real-run-blocker wording predate this fix and should be refreshed to 696 and pending independent review when W1 synchronizes them. Independent Google/Gemini review of the new final commit remains required; the old nested review of 379a44d is stale and is not approval of the fix. This worker did not delegate a review.
+
+## Historical documentation handoff before the authorized toast fix
+
+The remaining inventory and requested text record the earlier implementation/master-sync state. Claims below that production was untouched, approval was pending or the console gate remained blocked are historical and superseded by current validation above.
+
 Integration refresh: origin/master 49c469e was merged normally as c9af5ce. Dependency/security changes remain identical to master; no production code was edited during this refresh. [Integration evidence](integration.md) records the fresh install, audit, verify, E2E, local browser results and unchanged console blocker. Gemini review is requested on the committed integration head; its durable task result supplies the independent verdict. Root and decision-log changes below still belong to W1 synchronization. The original implementation/review handoff below is historical.
 
 The coordinator owns shared documents. No shared root document, decision log, ledger or group file was edited. Implementation contributors: Anthropic (recovered types, routing/research tools and evidence) and OpenAI (recovered-source research report, corrected geometry, tests, catalog, distance migration and verification). Independent Gemini review remains the coordinator's responsibility.

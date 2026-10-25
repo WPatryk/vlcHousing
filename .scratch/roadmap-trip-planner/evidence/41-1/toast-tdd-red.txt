@@ -1,0 +1,40 @@
+
+> vlc-housing-command-center@0.1.0 test D:\workspace\vlcHousing\worktrees\41-1-route-catalog
+> vitest run "src/lib/ui/toast.test.ts"
+
+
+ RUN  v4.1.12 D:/workspace/vlcHousing/worktrees/41-1-route-catalog
+
+ ❯ src/lib/ui/toast.test.ts (14 tests | 1 failed) 19ms
+     × keeps the empty server snapshot stable when client toasts change 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/ui/toast.test.ts > Toast Notification State Store > keeps the empty server snapshot stable when client toasts change
+AssertionError: expected [] to be [] // Object.is equality
+
+If it should pass with deep equality, replace "toBe" with "toStrictEqual"
+
+Expected: []
+Received: serializes to the same string
+
+
+Compared values have no visual difference.
+
+ ❯ src/lib/ui/toast.test.ts:34:33
+     32|     const serverSnapshot = getServerSnapshot();
+     33|     expect(serverSnapshot).toEqual([]);
+     34|     expect(getServerSnapshot()).toBe(serverSnapshot);
+       |                                 ^
+     35|
+     36|     showToast('Client-only notification');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed (14)
+   Start at  06:54:52
+   Duration  322ms (transform 52ms, setup 0ms, import 101ms, tests 19ms, environment 0ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

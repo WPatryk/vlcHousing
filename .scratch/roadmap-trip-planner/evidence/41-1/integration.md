@@ -1,5 +1,32 @@
 # #41.1 integration refresh — 2026-10-25
 
+## Authorized toast fix and current validation
+
+Starting head: `379a44dae83e39a3abebafb55ba14acd2de6c0a5`, already containing origin/master `49c469e9ec781c3dbe5b509c578da0673fdd826b`. The user explicitly authorized the small production toast-store fix to unblock the browser gate. One module-level empty `Toast[]` now supplies the React server snapshot. Client snapshots, subscriptions, notifications, timers and queue behavior are unchanged. No catalog, household, security-pin, root-document or coordinator-ledger/group changes.
+
+**Current result: required zero-console-error browser gate passes. Fresh independent Gemini review of the final commit remains required and belongs to the coordinator.** The previous nested review of 379a44d is stale after this fix and cannot approve it. No PR, merge, force push or review delegation was performed by this worker.
+
+### Checks after the fix
+
+- TDD: the new test captures React's actual third hook argument and checks an empty, referentially stable server snapshot across repeated reads, hook calls and client toast creation/dismissal. It fails on the original callback at the identity assertion (`toast-tdd-red.txt`); the source fix then passes. An initial direct ESM spy attempt failed at test setup, so Vitest's supported module-spy mode was used before obtaining the actual regression failure.
+- Focused toast/catalog tests: **44 passed / 2 files** (`toast-focused-green.txt`).
+- `corepack pnpm verify`: exit **0**, **696 tests / 60 files**, lint and Next.js 15.5.28 build pass (`toast-verify.txt`). The two existing lint warnings remain in unrelated image/map files; no warnings were suppressed.
+- Typecheck: `corepack pnpm exec tsc --noEmit`, exit **0** (`toast-typecheck.txt`, empty successful output).
+- Complexity: changed toast source and test pass ESLint `complexity: [error, 10]` (`toast-complexity.txt`). Next lint does not accept `--rule`; the direct installed ESLint CLI with the existing eslintrc configuration supplied this check.
+- Fresh full E2E: **49 passed (1.8m)** (`toast-e2e.txt`), including mobile/offline. The same four harness files were temporarily redirected to reserved port 3001 and restored byte-for-byte in `finally`; no retained E2E/config diff. This is newer than the 49-pass run at 379a44d below.
+- Real local app: actual Patryk keypad login, Mission Control, Settings open/close and Road Trip in **EN and PL at both 1440×900 and 390×844** all pass. Catalog labels remain **2,767 km**, navigation has no old 2,650 label, mobile drawer route target is **53 px**. Mobile Settings uses the existing command palette because the header Settings button is desktop-only.
+- Browser console: **0 console.error messages, 0 page errors, 0 console warnings**. Every error/warning event was recorded without exclusions; no browser console warning was hidden. Script `tools/toast_real_run.mjs`, results `toast-browser.txt` and `toast-browser/browser-observations.json`, 13 screenshots in `toast-browser/`. Desktop EN Road Trip, mobile PL Settings and mobile PL Road Trip screenshots visually inspected.
+
+T3 preview was tried first (status, open, navigate). Opening before server startup initially reached `chrome-error://chromewebdata/`; navigation after startup reached `/login`. Both subsequent snapshots failed verbatim: `Preview snapshot failed: Preview automation snapshot timed out after 15000ms.` The authorized Playwright fallback then ran. Its first attempt completed desktop EN/PL with no console errors but timed out on the desktop-only Settings selector at mobile width (`toast-browser-initial.txt`); the corrected script reran the complete matrix successfully. This harness correction required no app change.
+
+All checks used Corepack pnpm **9.15.5**, with the temporary `%TEMP%/vlc-41-1-pnpm9/pnpm.cmd` PATH shim for nested commands. Before verification, E2E, dev server and browser commands, `TURSO_DATABASE_URL` was asserted absent from the shell and worktree `.env.local`; its key allowlist passed. No `.env.prod` read, remote database, new dependency, or secret output. E2E used its isolated `.e2e/properties.db`; the real browser used existing `data/properties.db` on port 3001 with no reseed or profile save. Dev server stopped after checks. Untracked `.scratch/41-1-baseline/` remains untouched.
+
+The research limits and W1 shared-document handoff below remain unchanged. Only the console blocker is resolved by this authorized fix; independent final review is still outstanding.
+
+## Historical master-sync validation at 379a44d
+
+Everything below records the state **before** the authorized toast fix. Its blocked console result and approval/review statements are historical, not the current gate result.
+
 Status: automated checks pass; **overall integration remains blocked by the required console gate**. No overall CLEAR claim, PR, or merge to master.
 
 ## Git and scope

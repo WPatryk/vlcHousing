@@ -1,6 +1,12 @@
 # #41.1 real-run evidence — 2026-10-25
 
-Latest integration: [master-sync validation](integration.md), after merging origin/master 49c469e. The historical implementation evidence below remains intact. Automated checks pass; the console gate remains blocked.
+Current validation: [authorized toast fix and fresh checks](integration.md#authorized-toast-fix-and-current-validation), starting from 379a44d after origin/master 49c469e was merged. The user approved reusing one module-level empty toast server snapshot. Focused tests (44), full verify (696 unit tests plus lint/build), typecheck, complexity limit 10 and fresh full E2E (49) pass. Real local app login and Mission Control/Settings/Road Trip pass in EN/PL at 1440×900 and 390×844, with **zero console.error messages, zero page errors and zero console warnings**, without exclusions. Results and screenshots: `toast-browser/`; regression red and green: `toast-tdd-red.txt`, `toast-focused-green.txt`.
+
+Fresh independent Gemini review of the final commit remains the coordinator's responsibility. No overall review approval is claimed.
+
+## Historical implementation validation before the authorized toast fix
+
+All evidence below, including the original failing console gate, is retained as historical. Its statements that the toast store was untouched and the console gate unresolved describe the earlier run, not current validation.
 
 Branch: `feat/41-1-route-catalog`. Base: `e27ead6`. Worktree: `D:/workspace/vlcHousing/worktrees/41-1-route-catalog`.
 

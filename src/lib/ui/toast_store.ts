@@ -26,6 +26,7 @@ export interface ToastInput {
 
 const DEFAULT_DURATION_MS = 4000;
 const MAX_TOASTS = 5;
+const EMPTY_SERVER_TOASTS: Toast[] = [];
 
 let toasts: Toast[] = [];
 const listeners = new Set<(toasts: Toast[]) => void>();
@@ -117,6 +118,6 @@ export function useToasts(): Toast[] {
   return useSyncExternalStore(
     subscribeToasts,
     getToasts,
-    () => []
+    () => EMPTY_SERVER_TOASTS
   );
 }
