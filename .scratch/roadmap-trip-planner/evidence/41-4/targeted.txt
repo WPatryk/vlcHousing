@@ -1,35 +1,9 @@
 
  RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-03b2182c
 
- ❯ src/components/transit/route_settings.test.ts (0 test)
 
-⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  src/components/transit/route_settings.test.ts [ src/components/transit/route_settings.test.ts ]
-Error: Transform failed with 1 error:
-C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-03b2182c/src/components/transit/route_settings.test.ts:13:75: ERROR: Expected "}" but found ")"
-  Plugin: vite:esbuild
-  File: C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-03b2182c/src/components/transit/route_settings.test.ts:13:75
-  
-  Expected "}" but found ")"
-  11 |  const actions = vi.hoisted(() => ({ saveTripSettingsAction: vi.fn(), updateRelocationProfileAction: vi.fn() }));
-  12 |  vi.mock("@/app/actions", () => actions);
-  13 |  vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() })));
-     |                                                                             ^
-  14 |  afterEach(() => { cleanup(); vi.clearAllMocks(); });
-  15 |  it("rejects a one-pin form before sending any write", async () => {
-  
- ❯ failureErrorWithLog node_modules/esbuild/lib/main.js:1752:15
-
- ❯ node_modules/esbuild/lib/main.js:1019:50
- ❯ responseCallbacks.<computed> node_modules/esbuild/lib/main.js:886:9
- ❯ handleIncomingPacket node_modules/esbuild/lib/main.js:941:12
- ❯ Socket.readFromStdout node_modules/esbuild/lib/main.js:864:7
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
- Test Files  1 failed | 4 passed (5)
-      Tests  28 passed (28)
-   Start at  14:55:51
-   Duration  2.68s (transform 743ms, setup 0ms, import 1.18s, tests 3.52s, environment 758ms)
-
+ Test Files  5 passed (5)
+      Tests  34 passed (34)
+   Start at  14:57:25
+   Duration  2.05s (transform 808ms, setup 0ms, import 1.85s, tests 3.39s, environment 681ms)
 

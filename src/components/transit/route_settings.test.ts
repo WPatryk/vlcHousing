@@ -10,7 +10,7 @@ import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import { translations } from "@/lib/i18n/translations";
 const actions = vi.hoisted(() => ({ saveTripSettingsAction: vi.fn(), updateRelocationProfileAction: vi.fn() }));
 vi.mock("@/app/actions", () => actions);
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() })));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 it("rejects a one-pin form before sending any write", async () => {
   render(React.createElement(LanguageProvider, null, React.createElement(TripSettingsPanel, { settings: DEFAULT_TRIP_SETTINGS, profile: DEFAULT_RELOCATION_PROFILE })));
