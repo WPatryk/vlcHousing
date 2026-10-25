@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W3: Route costs, live position, daylight and roof box - ELI5 Summary Report</title>
+<script>
+(function(){
+  try {
+    var saved = localStorage.getItem('theme-preference');
+    var isDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (isDark) document.documentElement.classList.add('dark');
+  } catch(e) {}
+})();
+function toggleTheme() {
+  var isDark = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('theme-preference', isDark ? 'dark' : 'light'); } catch(e) {}
+}
+</script>
+<style>
+:root {
+  --bg: var(--background, #F8FAFC);
+  --surface: var(--card, #FFFFFF);
+  --surface-subtle: var(--muted, #F1F5F9);
+  --line: var(--border, #E2E8F0);
+  --text: var(--foreground, #0F172A);
+  --text-muted: var(--muted-foreground, #64748B);
+  --accent: #0284C7;
+  --accent-soft: var(--accent-surface, #E0F2FE);
+  --accent-text: var(--accent-foreground, #0369A1);
+  --ok: var(--success, #16A34A);
+  --ok-bg: var(--success-surface, #DCFCE7);
+  --ok-text: var(--success-foreground, #15803D);
+  --warn: var(--warning, #D97706);
+  --warn-bg: var(--warning-surface, #FEF3C7);
+  --warn-text: var(--warning-foreground, #B45309);
+  --bad: var(--destructive, #DC2626);
+  --bad-bg: var(--destructive-surface, #FEE2E2);
+  --bad-text: var(--destructive-foreground, #B91C1C);
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+html.dark {
+  --bg: var(--background, #0B0F17);
+  --surface: var(--card, #131B26);
+  --surface-subtle: var(--muted, #1C2636);
+  --line: var(--border, #26354A);
+  --text: var(--foreground, #F1F5F9);
+  --text-muted: var(--muted-foreground, #94A3B8);
+  --accent: #38BDF8;
+  --accent-soft: var(--accent-surface, #0C4A6E);
+  --accent-text: var(--accent-foreground, #BAE6FD);
+  --ok: var(--success, #4ADE80);
+  --ok-bg: var(--success-surface, #14532D);
+  --ok-text: var(--success-foreground, #BBF7D0);
+  --warn: var(--warning, #FBBF24);
+  --warn-bg: var(--warning-surface, #78350F);
+  --warn-text: var(--warning-foreground, #FDE68A);
+  --bad: var(--destructive, #F87171);
+  --bad-bg: var(--destructive-surface, #7F1D1D);
+  --bad-text: var(--destructive-foreground, #FECACA);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  padding: 32px 20px 80px;
+}
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+}
+header {
+  margin-bottom: 28px;
+  position: relative;
+}
+.theme-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 5px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.theme-btn:hover { background: var(--surface-subtle); }
+
+.tag-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+.badge-info { background: var(--accent-soft); color: var(--accent-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+
+h1 {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.25;
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+}
+.subtitle {
+  font-size: 16px;
+  color: var(--text-muted);
+  max-width: 720px;
+}
+
+/* Stat Tiles */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+.tile {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.tile-val {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text);
+}
+.tile-label {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Section styling */
+section {
+  margin-top: 32px;
+}
+h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h2 .num {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+/* Story Card */
+.story-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+}
+.story-role {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.story-text {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text);
+}
+.story-benefit {
+  font-size: 14.5px;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+
+/* Before & After Grid */
+.comparison-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 18px 0;
+}
+@media (max-width: 650px) {
+  .comparison-grid { grid-template-columns: 1fr; }
+}
+.comp-card {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+}
+.comp-card.before {
+  border-top: 4px solid var(--bad);
+}
+.comp-card.after {
+  border-top: 4px solid var(--ok);
+}
+.comp-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.before .comp-badge { background: var(--bad-bg); color: var(--bad-text); }
+.after .comp-badge { background: var(--ok-bg); color: var(--ok-text); }
+.comp-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.comp-list {
+  font-size: 14px;
+  color: var(--text-muted);
+  padding-left: 18px;
+}
+.comp-list li { margin-bottom: 6px; }
+
+/* Visual Flow / Pipeline Strip */
+.flow-strip {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.flow-step {
+  flex: 1;
+  min-width: 160px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+}
+.flow-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.flow-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  margin: 4px 0 6px;
+}
+.flow-desc {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* Callout Box */
+.callout {
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 16px 0;
+  font-size: 14.5px;
+}
+.callout strong { color: var(--text); }
+
+/* Technical Appendix */
+details.technical-details {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-top: 24px;
+  overflow: hidden;
+}
+details.technical-details summary {
+  padding: 14px 18px;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--surface-subtle);
+  user-select: none;
+  font-size: 14px;
+}
+.tech-body {
+  padding: 16px 18px;
+  font-size: 13.5px;
+}
+.tech-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tech-table th, .tech-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.tech-table th {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--surface-subtle);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+footer {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+html,body { background:transparent; }
+body { padding:0; }
+.container { max-width:none; margin:0; }
+header { background:transparent; }
+a { color:var(--accent-text); overflow-wrap:anywhere; }
+code { overflow-wrap:anywhere; white-space:normal; }
+.tech-body { overflow-x:auto; }
+.theme-btn { min-height:44px; }
+.badge-info, .num { color:var(--text); background:var(--surface-subtle); }
+p, .subtitle, .comp-list, .flow-desc, footer { color:var(--text); }
+:focus-visible { outline:3px solid var(--accent-text); outline-offset:3px; }
+@media(max-width:450px) { .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); } .flow-strip { display:grid; grid-template-columns:1fr; } h1 { font-size:26px; padding-right:0; } .theme-btn { position:static; margin-bottom:12px; } }
+@media print { .theme-btn { display:none; } details .tech-body { display:block; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme">◐ Toggle Theme</button>
+    <div class="tag-row">
+      <span class="badge badge-info">W3 / #41.4 + #41.5 + #41.7 + #41.10</span>
+      <span class="badge badge-ok">MERGED &amp; VERIFIED</span>
+      <span class="badge badge-warn">PARTLY NOT ON SCREEN YET</span>
+      <span class="badge badge-info">25 October 2026</span>
+    </div>
+    <h1>Route costs, live position, daylight and a roof box that counts</h1>
+    <p class="subtitle">The engine now prices each route from the saved trip, can record where we are even offline, knows when the sun rises and sets, and weighs the roof box on its own. Only some of this is visible in the app today; the rest switches on in the next ticket (#41.6).</p>
+  </header>
+
+  <div class="tiles">
+    <div class="tile"><div class="tile-val">4</div><div class="tile-label">PRs Merged (#45, #46, #47, #48)</div></div>
+    <div class="tile"><div class="tile-val" style="color:var(--ok);">1006</div><div class="tile-label">Unit Tests Passing (74 files, master)</div></div>
+    <div class="tile"><div class="tile-val">52</div><div class="tile-label">E2E Tests Passing (last PR #48)</div></div>
+    <div class="tile"><div class="tile-val">CLEAR</div><div class="tile-label">Final Reviews (all four)</div></div>
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> The Human Story</h2>
+    <div class="story-card">
+      <div class="story-role">User Story</div>
+      <div class="story-text">"As the household driving to Valencia, I want the app to price the route we actually chose, remember where we are even without signal, know about daylight, and tell me whether the roof box is overloaded, so that the budget and the packing match the real trip."</div>
+      <div class="story-benefit"><strong>ELI5:</strong> Before, the app guessed a fixed fuel-and-toll budget and treated the roof box like part of the trunk. Now it adds up fuel, tolls and hotel nights for the route in the saved plan (and says plainly when a French toll price is unknown), and it weighs the roof box separately because the roof can carry much less than the trunk.</div>
+    </div>
+
+    <div class="comparison-grid">
+      <div class="comp-card before">
+        <span class="comp-badge">The Problem Before</span>
+        <div class="comp-title">One fixed budget, no roof limit</div>
+        <ul class="comp-list">
+          <li>A fixed &euro;662.33 runway ignored which route we picked and how many nights we sleep.</li>
+          <li>Boxes counted against one trunk limit, with no roof-load limit and no heavy-item warning.</li>
+          <li>No way to record where we are, and no knowledge of sunrise or sunset.</li>
+        </ul>
+      </div>
+      <div class="comp-card after">
+        <span class="comp-badge">How It Works Now</span>
+        <div class="comp-title">Computed from the saved trip</div>
+        <ul class="comp-list">
+          <li>The expense budget is computed from the saved route, loaded consumption and planned hotel nights (default &euro;100 per night, saved in the plan).</li>
+          <li>French tolls are unverified, so totals stay incomplete and the expense budget shows a labelled &euro;92 French estimate, never a quote and never zero.</li>
+          <li>Each box has a placement: trunk, cabin or roof box. The roof allows 55 kg of contents (75 kg limit minus 5 kg bars minus 15 kg empty box) with warnings above that and for single items over 10 kg.</li>
+          <li>Position, an offline check-in outbox and a sunrise/sunset calculator are built and tested, ready to be switched on.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> What You Can Try Today (3 Steps)</h2>
+    <p style="margin-bottom:14px; color:var(--text-muted);">
+      Only the cargo roof box and the computed expense budget are visible in the app right now.
+    </p>
+
+    <div class="flow-strip">
+      <div class="flow-step">
+        <div class="flow-num">Step 1: Set up</div>
+        <div class="flow-title">Settings &rarr; vehicle</div>
+        <div class="flow-desc">Open Settings and the vehicle tab. Check the roof bars and empty roof box weights (5 kg and 15 kg by default; both can be edited).</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">Step 2: Place</div>
+        <div class="flow-title">Pick trunk, cabin or roof</div>
+        <div class="flow-desc">In the Cargo workspace choose a placement for each car-borne box. The roof capacity bar shows the 55 kg budget and warns when it is exceeded or a single item is over 10 kg.</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">Step 3: Track</div>
+        <div class="flow-title">Expenses vs. the route</div>
+        <div class="flow-desc">Log fuel and toll receipts. They are compared with a budget computed from the saved route and nights; French tolls show as an estimate.</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Not yet mounted / deferred to #41.6:</strong> the route comparison cards, the full trip settings panel and the &ldquo;Where are we?&rdquo; check-in card (with its offline outbox) are built and tested but not shown anywhere yet. Their browser journeys (route-switch header, seasonal badge, partner check-in reload, mobile offline sync) and any daylight screen move to #41.6. Known engine gaps for #41.6 Gate 1: daylight is sampled at the start of a driving block, there is no &ldquo;minutes after sunset&rdquo; setting, and <code>forbid</code> marks a plan impossible without rescheduling it. Roof-box follow-ups: no &ldquo;roof box fitted&rdquo; switch in the UI yet, the roof gauge reads 0% when capacity is 0, and the trunk gauge starts from the vehicle maximum payload (an older bug). Also still planned: the map and offline tiles (#41.8) and #41.9 (trip-specific pet features, deferred pending a revised Gate 1; the household pets exist but do not ride in the car). One stale label remains in the translation file: an unused expense-card subtitle still mentions &euro;662.33.
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> How We Proved It Works</h2>
+    <p style="margin-bottom:14px; color:var(--text-muted);">
+      Automated checks on the merged code plus independent reviews:
+    </p>
+    <div class="comp-card" style="margin-bottom:12px;">
+      <ul class="comp-list" style="color:var(--text);">
+        <li><strong>1006 unit tests in 74 files and the production build pass on master</strong> (frozen install, pnpm 9.15.5, local database only; the first build attempt hit a stale-cache font error and passed after clearing <code>.next</code>).</li>
+        <li>52 browser (E2E) tests passed in #41.10&rsquo;s evidence; every PR&rsquo;s CI (3 checks, Node 20) was green on the exact reviewed head. E2E was not re-run for this documentation sync.</li>
+        <li>#41.4 routes and costs: Google CLEAR, then CLEAR again after merging master. #41.5 position: Google CLEAR, then CLEAR after a Node 20 test fix (a Claude review failed on a rate limit, no findings).</li>
+        <li>#41.7 daylight: Google changes requested (a type error in a test), fixed, then CLEAR. #41.10 roof box: Google CLEAR (an OpenAI review failed on a usage limit, no findings).</li>
+        <li>Work was implemented by OpenAI (#41.4, #41.5, part of #41.7) and Anthropic (#41.7, #41.10); every final review was by Google.</li>
+        <li>Nothing was run against the cloud (Turso) database; the new columns are additive and safe on startup.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <details class="technical-details">
+      <summary>Technical Details &amp; Engineering Artifacts (Expand for Audit)</summary>
+      <div class="tech-body">
+        <table class="tech-table">
+          <tr><th>Item</th><th>Reference / Detail</th></tr>
+          <tr><td><strong>#41.5 Live position &amp; check-ins</strong></td><td><a href="https://github.com/WPatryk/vlcHousing/pull/45" target="_blank">PR #45</a> &middot; merge <code>303a2aabe3f71768e99f07b907c0e4c59563f95c</code></td></tr>
+          <tr><td><strong>#41.4 Route costs &amp; comparison cards</strong></td><td><a href="https://github.com/WPatryk/vlcHousing/pull/46" target="_blank">PR #46</a> &middot; merge <code>fa976df6d78ec4f048d4afdac8847d563f6dcb2d</code> (approved additive hotel-rate column)</td></tr>
+          <tr><td><strong>#41.7 Daylight model</strong></td><td><a href="https://github.com/WPatryk/vlcHousing/pull/47" target="_blank">PR #47</a> &middot; merge <code>ad3e27b6dac9d2ba6562d117990bf759167bfd6e</code></td></tr>
+          <tr><td><strong>#41.10 Roof box cargo space</strong></td><td><a href="https://github.com/WPatryk/vlcHousing/pull/48" target="_blank">PR #48</a> &middot; merge <code>69d6451de6d6fa6bedcb2c05d2663e14dc7947f1</code></td></tr>
+          <tr><td><strong>Coordinator docs</strong></td><td><a href="https://github.com/WPatryk/vlcHousing/pull/44" target="_blank">PR #44</a> &middot; merge <code>543ee6bc8c6b6c28ff9e90e153315e3372162eeb</code></td></tr>
+          <tr><td><strong>Master verification</strong></td><td><code>evidence/W3/master-install.txt</code>, <code>master-test.txt</code>, <code>master-build.txt</code>, <code>master-build-attempt1-failed.txt</code></td></tr>
+          <tr><td><strong>Docs sync</strong></td><td><code>evidence/W3/docs-sync.md</code></td></tr>
+          <tr><td><strong>Next gate</strong></td><td>#41.6 (re-plan options and workspace rewire) Gate 1, carrying every deferral above; then #41.8 and #41.9.</td></tr>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <footer>
+    <div>Warsaw → Valencia &bull; Wave 3 delivery report</div>
+    <div>25 October 2026</div>
+  </footer>
+
+</div>
+</body>
+</html>

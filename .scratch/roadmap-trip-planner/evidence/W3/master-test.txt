@@ -1,0 +1,14 @@
+
+> vlc-housing-command-center@0.1.0 test D:\workspace\vlcHousing\worktrees\41-w3-sync
+> vitest run
+
+
+ RUN  v4.1.12 D:/workspace/vlcHousing/worktrees/41-w3-sync
+
+
+ Test Files  74 passed (74)
+      Tests  1006 passed (1006)
+   Start at  17:59:46
+   Duration  28.48s (transform 7.65s, setup 0ms, import 104.16s, tests 26.12s, environment 3.17s)
+
+exit 0

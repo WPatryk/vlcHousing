@@ -53,10 +53,14 @@ Without editing `RoadTripWorkspace.tsx`, the new cards (#41.4 comparison cards +
 
 ## 5. Checklist
 - [x] Gate 1 approved (incl. §2 resolution and §3 deviation) — 2026-10-25, decisions D1–D10.
-- [ ] Worktrees created from updated master; workers dispatched (`w8-41.4-impl-1`, `w8-41.5-impl-1`, `w8-41.7-impl-1`, `w8-41.10-impl-1`).
-- [ ] #41.4 reviewed CLEAR, CI, merged, pulled.
-- [ ] #41.5 reviewed CLEAR, CI, merged, pulled.
-- [ ] #41.7 reviewed CLEAR, CI, merged, pulled.
-- [ ] #41.10 reviewed CLEAR, CI, merged, pulled.
+- [x] Worktrees created from updated master; workers dispatched (`w8-41.4-impl-1`, `w8-41.5-impl-1`, `w8-41.7-impl-1`, `w8-41.10-impl-1`; continuations in the ledger).
+- [x] #41.4 reviewed CLEAR, CI, merged, pulled — PR46 / fa976df.
+- [x] #41.5 reviewed CLEAR, CI, merged, pulled — PR45 / 303a2aa.
+- [x] #41.7 reviewed CLEAR, CI, merged, pulled — PR47 / ad3e27b.
+- [x] #41.10 reviewed CLEAR, CI, merged, pulled — PR48 / 69d6451.
 - [ ] W3 docs sync + summary reviewed, CI, merged.
 - [ ] Updated-master tests/build; wave report; W4 Gate 1 presented.
+
+## 4c. Approved persistence amendment (2026-10-25)
+
+User APPROVED minimal persistence changes: #41.4 may add one saved hotel-default-rate field (default EUR100) with additive schema/base DDL/localSchemaAdditions, validation and save support. 3PMSF and socks stay in existing trip settings and save via the existing trip-settings action; vehicle fields remain on the existing profile action. This overrides the no-schema/action restriction in sections2/4 only for these required changes and revises D6 action routing. Require local reload persistence coverage and remote-mode additive-migration tests using local temporary SQLite only. No duplicate equipment profile fields or remote database access. Conflict scout amendment: #41.4 now touches trip regions of schema/index/actions; #41.10 stays held until #41.4 merges and its base is updated, then re-scout those shared files. #41.5 continues independently.

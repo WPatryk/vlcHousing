@@ -7,7 +7,7 @@ Get up and running with the **Warsaw ➔ Valencia Relocation & Housing Command C
 ## 🛠️ 1. Setup & Installation
 
 ### Prerequisites
-- **Node.js**: v20+ / v22+ / v24+
+- **Node.js**: v20.19+ / v22.13+ / v24+
 - **pnpm**: `corepack enable && corepack prepare pnpm@9.15.5 --activate` (pnpm 11+ ignores `package.json` `pnpm.overrides`, which carry security fixes — do not use it for this repo)
 
 ```bash
@@ -78,7 +78,7 @@ Set `SESSION_SECRET`, `APP_PIN_PATRYK`, and `APP_PIN_MARLENA` in `.env.local` be
 ### 🚗 Road Trip & Field Transit Hub (`Road Trip`)
 
 The saved household trip departs 2026-11-03 07:00 and targets arrival on 2026-11-06 15:00 CET (two anchors pinned, the third derived by the trip planner; the header countdown targets departure, then arrival). The old Nov 15 default and its sample receipts and hotel bookings are retired (#41.3). Pets remain in the household profile and services but do not ride in the car. See [route research and limits](docs/research/route-alternatives-2026.md).
-- Road Trip displays use the catalog distance (default 2,767 km). The existing map, waypoint telemetry and fixed €662.33 expense baseline remain until the later Wave 8 tickets (#41.4–#41.8); there is no planner settings screen yet. Emergency location beacons, vet contacts and pocket cards remain available.
+- Road Trip displays use the catalog distance (default 2,767 km). Trip expense tracking uses the saved route, loaded consumption and planned hotel nights (default €100/night); French tolls are unverified, so the budget shows a labelled €92 French toll estimate, not a quote. Route comparison, the full trip settings panel and the "Where are we?" check-in card are implemented but become available only when #41.6 mounts them; the map and waypoint telemetry follow in #41.6/#41.8. Roof box cargo placement and its capacity bar are live in the Cargo workspace. Emergency location beacons, vet contacts and pocket cards remain available.
 
 ---
 
@@ -112,4 +112,4 @@ pnpm build
   `http://localhost:3000/api/export/todoist?partner=Marlena`
 
 
-W2 validation snapshot (2026-10-25): 903 unit tests in 66 files; 50 desktop/mobile E2E tests (#41.3 evidence). Earlier W1 snapshot: 696 unit tests, 49 desktop/mobile E2E tests, production build and zero-console-error EN/PL browser checks. Counts describe this delivery, not a permanent release threshold.
+W3 validation snapshot (2026-10-25): 1006 unit tests in 74 files and a passing production build; 52 desktop/mobile E2E tests in the last merged W3 PR (#48) evidence (not re-run for this documentation sync). Earlier snapshots: W2 903 unit tests / 50 E2E; W1 696 unit tests / 49 E2E. Counts describe this delivery, not a permanent release threshold.

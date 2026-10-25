@@ -1,0 +1,25 @@
+
+> vlc-housing-command-center@0.1.0 build D:\workspace\vlcHousing\worktrees\41-w3-sync
+> next build
+
+   ▲ Next.js 15.5.28
+
+   Creating an optimized production build ...
+Failed to compile.
+
+src\app\layout.tsx
+An error occurred in `next/font`.
+
+TypeError: Cannot read properties of null (reading '1')
+    at D:\workspace\vlcHousing\worktrees\41-w3-sync\node_modules\next\dist\compiled\@next\font\dist\google\loader.js:122:78
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Promise.all (index 0)
+    at async nextFontGoogleFontLoader (D:\workspace\vlcHousing\worktrees\41-w3-sync\node_modules\next\dist\compiled\@next\font\dist\google\loader.js:104:33)
+    at async Span.traceAsyncFn (D:\workspace\vlcHousing\worktrees\41-w3-sync\node_modules\next\dist\trace\trace.js:157:20)
+    at async D:\workspace\vlcHousing\worktrees\41-w3-sync\node_modules\next\dist\build\webpack\loaders\next-font-loader\index.js:84:87
+    at async Span.traceAsyncFn (D:\workspace\vlcHousing\worktrees\41-w3-sync\node_modules\next\dist\trace\trace.js:157:20)
+
+
+> Build failed because of webpack errors
+ ELIFECYCLE  Command failed with exit code 1.
+exit 1
