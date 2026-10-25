@@ -115,7 +115,7 @@ it("can undo a pending tap without contacting the server", async () => {
 
 it("shows Polish controls and does not silently drop a rejected item", async () => {
   vi.mocked(recordCheckinAction).mockResolvedValueOnce({ success: false, error: "Validation failed", fieldErrors: {} });
-  render(React.createElement(LanguageProvider, { initialLanguage: "pl" }, React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), checkins: [] })));
+  render(<LanguageProvider initialLanguage="pl"><WhereAreWeCard route={composeRoute("R1", "PL_S8_A4")} checkins={[]} /></LanguageProvider>);
   fireEvent.click(await screen.findByRole("button", { name: "Jesteśmy w: Sieradz" }));
   await screen.findByText("Meldunek wymaga uwagi: Validation failed");
   expect(screen.getByText("Meldunki oczekujące na synchronizację: 1")).toBeTruthy();
@@ -128,6 +128,8 @@ it("undoes a saved tap through the action and restores the next checkpoint", asy
   render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), checkins: [] }));
   await waitFor(() => expect(screen.getByRole("button", { name: "We're at Sieradz" }).hasAttribute("disabled")).toBe(false));
   fireEvent.click(screen.getByRole("button", { name: "We're at Sieradz" }));
+  await waitFor(() => expect(recordCheckinAction).toHaveBeenCalledWith(expect.objectContaining({ source: "tap", nodeId: "pl-sieradz" })));
+  await screen.findByText("0 check-ins waiting to sync");
   await waitFor(() => expect(screen.getByRole("button", { name: "Undo check-in at Sieradz" }).hasAttribute("disabled")).toBe(false));
   fireEvent.click(screen.getByRole("button", { name: "Undo check-in at Sieradz" }));
   await waitFor(() => expect(undoCheckinAction).toHaveBeenCalledWith({ id: 1 }));

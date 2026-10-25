@@ -1,0 +1,34 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-45522f71
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: [vitest-pool]: Failed to start forks worker for test files C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-45522f71/src/components/transit/WhereAreWeCard.test.ts.
+ ❯ node_modules/vitest/dist/chunks/cli-api.B0Pz1_R7.js:3532:94
+ ❯ processTicksAndRejections node:internal/process/task_queues:95:5
+ ❯ Pool.schedule node_modules/vitest/dist/chunks/cli-api.B0Pz1_R7.js:3532:5
+
+Caused by: TypeError: Cannot read properties of undefined (reading 'bind')
+ ❯ Object.<anonymous> node_modules/undici/lib/interceptor/decompress.js:78:30
+ ❯ Module._compile node:internal/modules/cjs/loader:1521:14
+ ❯ Module._extensions..js node:internal/modules/cjs/loader:1623:10
+ ❯ Module.load node:internal/modules/cjs/loader:1266:32
+ ❯ Module._load node:internal/modules/cjs/loader:1091:12
+ ❯ Module.require node:internal/modules/cjs/loader:1289:19
+ ❯ require node:internal/modules/helpers:182:18
+ ❯ Object.<anonymous> node_modules/undici/index.js:56:15
+ ❯ Module._compile node:internal/modules/cjs/loader:1521:14
+ ❯ Module._extensions..js node:internal/modules/cjs/loader:1623:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  no tests
+      Tests  no tests
+     Errors  1 error
+   Start at  15:06:59
+   Duration  480ms (transform 0ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)

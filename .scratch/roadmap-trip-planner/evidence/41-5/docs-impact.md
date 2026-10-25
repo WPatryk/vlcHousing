@@ -79,3 +79,9 @@ The pure position helpers, durable check-in outbox and PL/EN `WhereAreWeCard` ar
 ## Scope and coordination
 
 No disagreement with the decision log's target behavior. D3 deliberately stages the mount in #41.6; the old ticket's workspace rewrite is superseded by that inline approval. Step 0 docs PR #44 was CI-pending when dispatch happened; the coordinator owns the recorded sequencing deviation. No other branch, PR, main-checkout file or GitHub issue was changed.
+
+## CI compatibility follow-up — 2026-10-25
+
+**Changed**: `package.json`, `pnpm-lock.yaml`, the renamed `WhereAreWeCard.test.tsx`, and `vitest.config.ts` restore Node 20 test-environment compatibility, await saved-state completion before saved undo, and fix the provider wrapper's type contract with JSX discovery. `real-run.md` and `ci-node20-*` evidence logs record actual Node 20.20.2 / pnpm 9.15.5 red/green results. Earlier green evidence alone did not cover the CI runtime.
+
+**No additional document changes needed**: every root document, every `docs/` file listed in the inventory, the ticket, shared decision log, module header and JSDoc retains its previous impact status and requested text. Production functionality, route facts, schema, deployment procedure and the deferred #41.6 integration are unchanged. No CI Node upgrade or new environment setup requirement is introduced; the selected test environment requires Node 20.19+ within the existing CI 20.x line. Root package engine metadata is unchanged by this test-only compatibility fix.
