@@ -1,0 +1,39 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-0154cb9d
+
+ ❯ src/lib/calculators/transit_hotels_clearance.test.ts (2 tests | 2 failed) 6ms
+     × requires the full 5 cm margin 4ms
+     × does not certify an unknown vehicle or garage height 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/transit_hotels_clearance.test.ts > measured garage clearance > requires the full 5 cm margin
+TypeError: checkGarageClearance is not a function
+ ❯ src/lib/calculators/transit_hotels_clearance.test.ts:6:12
+      4| describe("measured garage clearance", () => {
+      5|   it("requires the full 5 cm margin", () => {
+      6|     expect(checkGarageClearance({ garageHeightLimitM: 2.04, vehicleHei…
+       |            ^
+      7|     expect(checkGarageClearance({ garageHeightLimitM: 2.05, vehicleHei…
+      8|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/lib/calculators/transit_hotels_clearance.test.ts > measured garage clearance > does not certify an unknown vehicle or garage height
+TypeError: checkGarageClearance is not a function
+ ❯ src/lib/calculators/transit_hotels_clearance.test.ts:10:12
+      8|   });
+      9|   it("does not certify an unknown vehicle or garage height", () => {
+     10|     expect(checkGarageClearance({ garageHeightLimitM: 2.5, vehicleHeig…
+       |            ^
+     11|     expect(checkGarageClearance({ garageHeightLimitM: null, vehicleHei…
+     12|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  21:33:09
+   Duration  721ms (transform 49ms, setup 0ms, import 98ms, tests 6ms, environment 0ms)
+
