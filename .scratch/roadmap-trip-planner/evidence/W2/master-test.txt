@@ -1,0 +1,15 @@
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.overrides". See https://pnpm.io/settings for the new home of each setting.
+
+> vlc-housing-command-center@0.1.0 test D:\workspace\vlcHousing\worktrees\41-w2-sync
+> vitest run
+
+
+ RUN  v4.1.12 D:/workspace/vlcHousing/worktrees/41-w2-sync
+
+
+ Test Files  66 passed (66)
+      Tests  903 passed (903)
+   Start at  13:02:53
+   Duration  27.81s (transform 9.29s, setup 0ms, import 93.84s, tests 12.90s, environment 13ms)
+
+test exit 0

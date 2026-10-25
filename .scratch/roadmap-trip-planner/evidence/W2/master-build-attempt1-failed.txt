@@ -1,0 +1,70 @@
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.overrides". See https://pnpm.io/settings for the new home of each setting.
+
+> vlc-housing-command-center@0.1.0 build D:\workspace\vlcHousing\worktrees\41-w2-sync
+> next build
+
+   ▲ Next.js 15.5.28
+   - Environments: .env.local
+
+   Creating an optimized production build ...
+Failed to compile.
+
+src\app\layout.tsx
+An error occurred in `next/font`.
+
+TypeError: Cannot read properties of null (reading '1')
+    at D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\@next\font\dist\google\loader.js:122:78
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Promise.all (index 0)
+    at async nextFontGoogleFontLoader (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\@next\font\dist\google\loader.js:104:33)
+    at async Span.traceAsyncFn (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\trace\trace.js:157:20)
+    at async D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\build\webpack\loaders\next-font-loader\index.js:84:87
+    at async Span.traceAsyncFn (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\trace\trace.js:157:20)
+
+src\app\layout.tsx
+An error occurred in `next/font`.
+
+TypeError: Cannot read properties of null (reading '1')
+    at D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\@next\font\dist\google\loader.js:122:78
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Promise.all (index 0)
+    at async nextFontGoogleFontLoader (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\@next\font\dist\google\loader.js:104:33)
+    at async Span.traceAsyncFn (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\trace\trace.js:157:20)
+    at async D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\build\webpack\loaders\next-font-loader\index.js:84:87
+    at async Span.traceAsyncFn (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\trace\trace.js:157:20)
+    at tryRunOrWebpackError (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\webpack\bundle5.js:29:316119)
+    at __webpack_require_module__ (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\webpack\bundle5.js:29:131532)
+    at __nested_webpack_require_161494__ (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\webpack\bundle5.js:29:130967)
+    at D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\webpack\bundle5.js:29:131824
+    at symbolIterator (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\neo-async\async.js:1:14444)
+    at done (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\neo-async\async.js:1:14824)
+    at Hook.eval [as callAsync] (eval at create (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\webpack\bundle5.js:14:9224), <anonymous>:15:1)
+    at Hook.CALL_ASYNC_DELEGATE [as _callAsync] (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\webpack\bundle5.js:14:6378)
+    at D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\webpack\bundle5.js:29:130687
+    at symbolIterator (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\neo-async\async.js:1:14402)
+-- inner error --
+TypeError: Cannot read properties of null (reading '1')
+    at D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\@next\font\dist\google\loader.js:122:78
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Promise.all (index 0)
+    at async nextFontGoogleFontLoader (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\@next\font\dist\google\loader.js:104:33)
+    at async Span.traceAsyncFn (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\trace\trace.js:157:20)
+    at async D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\build\webpack\loaders\next-font-loader\index.js:84:87
+    at async Span.traceAsyncFn (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\trace\trace.js:157:20)
+    at Object.<anonymous> (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\build\webpack\loaders\css-loader\src\index.js??ruleSet[1].rules[14].oneOf[2].use[1]!D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\build\webpack\loaders\next-font-loader\index.js??ruleSet[1].rules[14].oneOf[2].use[2]!D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\font\google\target.css?{"path":"src\\app\\layout.tsx","import":"Plus_Jakarta_Sans","arguments":[{"subsets":["latin"],"variable":"--font-sans","display":"swap","weight":["300","400","500","600","700","800"]}],"variableName":"plusJakartaSans"}:1:7)
+    at D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\webpack\bundle5.js:29:962717
+    at Hook.eval [as call] (eval at create (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\webpack\bundle5.js:14:9002), <anonymous>:7:1)
+    at Hook.CALL_DELEGATE [as _call] (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\webpack\bundle5.js:14:6272)
+    at D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\webpack\bundle5.js:29:131565
+    at tryRunOrWebpackError (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\webpack\bundle5.js:29:316073)
+    at __webpack_require_module__ (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\webpack\bundle5.js:29:131532)
+    at __nested_webpack_require_161494__ (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\webpack\bundle5.js:29:130967)
+    at D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\webpack\bundle5.js:29:131824
+    at symbolIterator (D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\compiled\neo-async\async.js:1:14444)
+
+Generated code for D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\build\webpack\loaders\css-loader\src\index.js??ruleSet[1].rules[14].oneOf[2].use[1]!D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\dist\build\webpack\loaders\next-font-loader\index.js??ruleSet[1].rules[14].oneOf[2].use[2]!D:\workspace\vlcHousing\worktrees\41-w2-sync\node_modules\next\font\google\target.css?{"path":"src\\app\\layout.tsx","import":"Plus_Jakarta_Sans","arguments":[{"subsets":["latin"],"variable":"--font-sans","display":"swap","weight":["300","400","500","600","700","800"]}],"variableName":"plusJakartaSans"}
+
+
+> Build failed because of webpack errors
+ ELIFECYCLE  Command failed with exit code 1.
+build exit 1
