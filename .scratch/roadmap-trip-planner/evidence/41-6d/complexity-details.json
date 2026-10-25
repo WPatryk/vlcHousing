@@ -1,0 +1,286 @@
+[
+  {
+    "file": "src/lib/calculators/transit_hotels.ts",
+    "version": "base",
+    "functions": [
+      {
+        "line": 75,
+        "message": "Function 'round2' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 82,
+        "message": "Function 'calculateHotelVaultBudget' has a complexity of 7. Maximum allowed is 0."
+      },
+      {
+        "line": 135,
+        "message": "Function 'generateNavigationDeepLink' has a complexity of 9. Maximum allowed is 0."
+      },
+      {
+        "line": 167,
+        "message": "Function 'generateHotelCheckinPass' has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 212,
+        "message": "Function 'updateHotelBookingRef' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 218,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "file": "src/lib/calculators/transit_hotels.ts",
+    "version": "final",
+    "functions": [
+      {
+        "line": 67,
+        "message": "Function 'round2' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 74,
+        "message": "Function 'calculateHotelVaultBudget' has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 119,
+        "message": "Function 'generateNavigationDeepLink' has a complexity of 9. Maximum allowed is 0."
+      },
+      {
+        "line": 151,
+        "message": "Function 'generateHotelCheckinPass' has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 192,
+        "message": "Function 'updateHotelBookingRef' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 198,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 208,
+        "message": "Function 'checkGarageClearance' has a complexity of 8. Maximum allowed is 0."
+      },
+      {
+        "line": 231,
+        "message": "Function 'buildHotelVault' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 237,
+        "message": "Arrow function has a complexity of 9. Maximum allowed is 0."
+      },
+      {
+        "line": 239,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 244,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 279,
+        "message": "Function 'stayParking' has a complexity of 4. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "file": "src/components/transit/TransitHotelVaultCard.tsx",
+    "version": "base",
+    "functions": [
+      {
+        "line": 31,
+        "message": "Function 'TransitHotelVaultCard' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 40,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 45,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 47,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 87,
+        "message": "Arrow function has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 141,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 145,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 155,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 169,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 214,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "file": "src/components/transit/TransitHotelVaultCard.tsx",
+    "version": "final",
+    "functions": [
+      {
+        "line": 27,
+        "message": "Function 'TransitHotelVaultCard' has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 44,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 46,
+        "message": "Async function 'load' has a complexity of 7. Maximum allowed is 0."
+      },
+      {
+        "line": 53,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 67,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 85,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 89,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 101,
+        "message": "Function 'reload' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 102,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 107,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 123,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 129,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 136,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 142,
+        "message": "Function 'OvernightStayCard' has a complexity of 8. Maximum allowed is 0."
+      },
+      {
+        "line": 166,
+        "message": "Async function 'save' has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 195,
+        "message": "Async function 'cancel' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 245,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 329,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "file": "src/components/transit/TransitHotelPassModal.tsx",
+    "version": "base",
+    "functions": [
+      {
+        "line": 32,
+        "message": "Function 'TransitHotelPassModal' has a complexity of 7. Maximum allowed is 0."
+      },
+      {
+        "line": 40,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 50,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 56,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 58,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 62,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 65,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 73,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "file": "src/components/transit/TransitHotelPassModal.tsx",
+    "version": "final",
+    "functions": [
+      {
+        "line": 28,
+        "message": "Function 'TransitHotelPassModal' has a complexity of 7. Maximum allowed is 0."
+      },
+      {
+        "line": 37,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 46,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 52,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 54,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 58,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 61,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 69,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      }
+    ]
+  }
+]

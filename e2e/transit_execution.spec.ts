@@ -35,8 +35,8 @@ test.describe("Route A Transit Execution & Emergency Telemetry (E2E)", () => {
     await expect(tollSection).toBeVisible();
   });
 
-  test("shows an empty hotel vault without fictional bookings or check-in passes", async ({ page }) => {
-    await expect(page.getByText(/No overnight stays booked|Brak rezerwacji noclegów/).first()).toBeVisible();
+  test("shows suggested nights without fictional bookings or check-in passes", async ({ page }) => {
+    await expect(page.getByTestId("overnight-1").getByText(/Suggested · not booked|Propozycja · bez rezerwacji/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Check-in QR Pass" })).toHaveCount(0);
     await expect(page.getByText(/IHG-99281-WAW|ACCOR-VAL-8831|HCG-GIR-4419/)).toHaveCount(0);
   });

@@ -1,0 +1,74 @@
+[
+  {
+    "language": "en",
+    "width": 1440,
+    "height": 900,
+    "errors": [],
+    "smallControls": [],
+    "unknownVehicleWarning": true,
+    "lowGarageRejected": true,
+    "reloadLock": true,
+    "reloadCancel": true,
+    "qr": true,
+    "navigation": true,
+    "modalDismissals": [
+      "Escape",
+      "close",
+      "backdrop"
+    ]
+  },
+  {
+    "language": "pl",
+    "width": 1440,
+    "height": 900,
+    "errors": [],
+    "smallControls": [],
+    "unknownVehicleWarning": true,
+    "lowGarageRejected": true,
+    "reloadLock": true,
+    "reloadCancel": true,
+    "qr": true,
+    "navigation": true,
+    "modalDismissals": [
+      "Escape",
+      "close",
+      "backdrop"
+    ]
+  },
+  {
+    "language": "en",
+    "width": 390,
+    "height": 844,
+    "errors": [],
+    "smallControls": [],
+    "unknownVehicleWarning": true,
+    "lowGarageRejected": true,
+    "reloadLock": true,
+    "reloadCancel": true,
+    "qr": true,
+    "navigation": true,
+    "modalDismissals": [
+      "Escape",
+      "close",
+      "backdrop"
+    ]
+  },
+  {
+    "language": "pl",
+    "width": 390,
+    "height": 844,
+    "errors": [],
+    "smallControls": [],
+    "unknownVehicleWarning": true,
+    "lowGarageRejected": true,
+    "reloadLock": true,
+    "reloadCancel": true,
+    "qr": true,
+    "navigation": true,
+    "modalDismissals": [
+      "Escape",
+      "close",
+      "backdrop"
+    ]
+  }
+]

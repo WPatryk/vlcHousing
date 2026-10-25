@@ -7,14 +7,19 @@ import { verifyCookie } from "./auth";
 describe("Playwright E2E Test Suite Integrity & Invariants", () => {
   const rootDir = process.cwd();
 
-  it("should verify playwright.config.ts exists with mandatory invariants", () => {
-    const configPath = path.join(rootDir, "playwright.config.ts");
-    expect(fs.existsSync(configPath)).toBe(true);
-
-    const content = fs.readFileSync(configPath, "utf8");
-    expect(content).toContain("testDir: \"./e2e\"");
-    expect(content).toContain('globalSetup: "./e2e/server.ts"');
-    expect(content).toContain("trace: \"on-first-retry\"");
+  it("runs isolated browser journeys on the configured port with diagnostics", async () => {
+    vi.stubEnv("E2E_PORT", "3004");
+    try {
+      vi.resetModules();
+      const { default: config } = await import("../../playwright.config");
+      expect(config).toMatchObject({
+        testDir: "./e2e",
+        globalSetup: "./e2e/server.ts",
+        use: { baseURL: "http://localhost:3004", trace: "on-first-retry" },
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it.each([

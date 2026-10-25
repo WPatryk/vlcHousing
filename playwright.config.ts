@@ -30,7 +30,7 @@ export default defineConfig({
     },
     {
       name: "mobile-chromium",
-      testMatch: "**/mobile_offline.spec.ts",
+      testMatch: ["**/mobile_offline.spec.ts", "**/overnight_stays.spec.ts"],
       use: { ...devices["iPhone 13"], browserName: "chromium" },
     },
   ],

@@ -1,0 +1,5 @@
+node v24.21.0
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.overrides". See https://pnpm.io/settings for the new home of each setting.
+pnpm 9.15.5
+34ed0785dfb3833b99e52bd3a59cc01bbfd1495f
+977245b5e50b71dc09f65086183cf241634af148
