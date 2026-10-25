@@ -1,11 +1,8 @@
 "use client";
 
-import React, { useContext, useMemo, useState } from "react";
-import { getDaylight } from "@/lib/calculators/daylight";
-import { buildActivePlan, findBanner, planningStays, toEmergencyCheckpoints } from "@/lib/calculators/trip_workspace";
+import React, { useContext, useState } from "react";
+import { toEmergencyCheckpoints } from "@/lib/calculators/trip_workspace";
 import type { RelocationProfileData } from "@/lib/calculators/relocation_profile";
-import { composeRoute, kmFromStart } from "@/lib/routes/route_catalog";
-import { currentPosition, type PositionCheckin } from "@/lib/routes/position";
 import { TripCostContext } from "@/lib/TripCostContext";
 import { RouteAMap } from "@/components/maps/RouteAMap";
 import { EmergencyQuickDial } from "@/components/transit/EmergencyQuickDial";
@@ -22,7 +19,7 @@ import { TripDayPlan } from "@/components/transit/TripDayPlan";
 import { TripHeader } from "@/components/transit/TripHeader";
 import { TripSettingsPanel } from "@/components/transit/TripSettingsPanel";
 import { WhereAreWeCard } from "@/components/transit/WhereAreWeCard";
-import { useNow } from "@/components/transit/useNow";
+import { useActiveTrip } from "@/components/transit/useActiveTrip";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { TransitLog, TransitReceipt, TripCheckin, TripOvernightStay } from "@/db/schema";
 import { BadgePercent, FileText } from "lucide-react";
@@ -30,10 +27,10 @@ import { BadgePercent, FileText } from "lucide-react";
 interface RoadTripWorkspaceProps {
   selectedPartner: string;
   profile: RelocationProfileData;
-  transitLogs?: TransitLog[];
-  transitReceipts?: TransitReceipt[];
-  tripStays?: TripOvernightStay[];
-  tripCheckins?: TripCheckin[];
+  transitLogs: TransitLog[];
+  transitReceipts: TransitReceipt[];
+  tripStays: TripOvernightStay[];
+  tripCheckins: TripCheckin[];
 }
 
 function DgtExemptionCard({ onExport }: { onExport: () => void }) {
@@ -79,34 +76,21 @@ function DgtExemptionCard({ onExport }: { onExport: () => void }) {
 export function RoadTripWorkspace({
   selectedPartner,
   profile,
-  transitLogs = [],
-  transitReceipts = [],
-  tripStays = [],
-  tripCheckins = [],
+  transitLogs,
+  transitReceipts,
+  tripStays,
+  tripCheckins,
 }: RoadTripWorkspaceProps) {
   const { t } = useLanguage();
   const { settings, lockedStays, fxPlnEur, heightM } = useContext(TripCostContext);
-  const now = useNow();
-  const [position, setPosition] = useState<PositionCheckin | undefined>(() => currentPosition(tripCheckins));
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isComparisonOpen, setIsComparisonOpen] = useState<boolean | undefined>(undefined);
   const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
   const [isPocketCardModalOpen, setIsPocketCardModalOpen] = useState(false);
   const [isDgtModalOpen, setIsDgtModalOpen] = useState(false);
-
-  const route = useMemo(() => composeRoute(settings.activeRouteId, settings.entryLeg), [settings.activeRouteId, settings.entryLeg]);
-  const active = useMemo(
-    () => buildActivePlan({ settings, stays: tripStays, position, now, daylight: getDaylight, vehicleHeightM: heightM ?? undefined }),
-    [settings, tripStays, position, now, heightM],
-  );
-  const banner = useMemo(
-    () => findBanner({ settings, stays: tripStays, active, position, now, daylight: getDaylight }),
-    [settings, tripStays, active, position, now],
-  );
-  const heldStays = useMemo(() => planningStays(tripStays).held, [tripStays]);
-  const hasTripStarted = now !== undefined && Date.parse(now) >= Date.parse(active.plan.derived.departureAt);
+  const { active, banner, heldStays, position, setPosition, hasTripStarted, kmTotal } = useActiveTrip({ settings, stays: tripStays, checkins: tripCheckins, heightM });
+  const { route } = active;
   const isComparisonShown = isComparisonOpen ?? !hasTripStarted;
-  const kmTotal = kmFromStart(route, route.nodes[route.nodes.length - 1].id);
   const vaultKey = `${settings.activeRouteId}:${tripStays.map((stay) => `${stay.nightIndex}${stay.nodeId}${stay.status}`).join(",")}`;
 
   return (

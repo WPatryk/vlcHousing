@@ -58,9 +58,9 @@ Rewrite `e2e/transit_execution.spec.ts` around the new journey:
 
 ## ✅ Acceptance Criteria
 - [x] Unit tests: each option kind is generated where applicable. Locked stays are never moved. Ranking order is deterministic. Being ahead of schedule produces the right variants.
-- [ ] No in-memory-only trip state remains in the workspace (reload keeps everything).
+- [x] No in-memory-only trip state remains in the workspace (reload keeps everything). (#41.6b)
 - [x] Hotel vault supports 0–6 nights and the height check. No pet fields remain. (#41.6d; vault/pass only, D17.)
-- [ ] Rewritten E2E spec green on desktop and the mobile project.
+- [x] Rewritten E2E spec green on desktop and the mobile project. (#41.6b: journey and D3 checks on chromium, offline check-in on mobile-chromium; 58 E2E passed.)
 - [ ] PL/EN parity, 0 console errors, ≥ 44 px touch targets verified via Chrome DevTools MCP.
 - [ ] `ROADMAP.md`, `CONTEXT.md` and `AGENTS.md` module list updated: remove the "3 stops (Schwabach, Valence, Girona)" and "€662.33" claims.
 - [ ] `pnpm verify` and `pnpm test:e2e` green for the completed parent ticket. Scoped delivery: #41.6a passed 1,025 unit / 75 files and 52 E2E; #41.6c passed 1,010 unit / 74 files and 54 E2E. #41.6d scoped gates are recorded in evidence/41-6d. These branch gates do not complete the remaining sub-tickets.
@@ -93,3 +93,9 @@ Scoped automated gates: 1,010 unit tests in 74 files and 54 E2E passed on the #4
 - [x] Both viewport sizes and EN/PL live journeys passed with zero errors and measured 44 px controls; typography comparison passed.
 
 Evidence: [real run](../evidence/41-6c/real-run.md), [docs impact](../evidence/41-6c/docs-impact.md). The parent replan/workspace/vault ACs and coordinator-owned root docs remain outside 6c; no other whole AC is checked here.
+
+## #41.6b delivery - 2026-10-25
+
+Road Trip workspace rewired: header with route, derived departure/target arrival, slack badge and km done/total; `WhereAreWeCard` with the check-in outbox; re-plan banner (top 3 options, D18 apply semantics, undo toast); `TripDayPlan` with daylight; `RouteComparisonCards` (collapsed once the trip has started) and `TripSettingsPanel`. `getDaylight` is the default provider in `compareRoute` (header cost context, comparison cards) and the workspace plan; persisted `computeSavedTrip` columns stay daylight-free so `darkness: forbid` cannot block saving (D12). Applied suggested overnights are saved as suggested stay rows (held stops), never locked bookings.
+
+Scoped gates: 1,072 unit tests in 80 files, tsc exit 0, `pnpm verify` exit 0, 58 E2E passed. Still open on the parent: the PL/EN + 0 console errors + 44 px AC (measured with Playwright on the touched surface, not Chrome DevTools MCP, and pre-existing sub-44 px controls remain in the map and packing card), the root-docs AC (coordinator-owned) and the whole-parent gate AC. Evidence: [real run](../evidence/41-6b/real-run.md), [docs impact](../evidence/41-6b/docs-impact.md).

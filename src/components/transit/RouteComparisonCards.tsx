@@ -15,7 +15,7 @@ function seasonalStatus(plan: TripPlan, settings: TripSettings) {
   if (plan.warnings.some(warning => warning.code === "SEASONAL_RULE_UNVERIFIED")) return "unverified";
   return settings.equipment3pmsf !== "yes" && settings.carriesSocksOrChains ? "socksCompliant" : "compliant";
 }
-/** Four offline comparisons; deliberately unmounted until the #41.6 workspace integration. */
+/** Four offline comparisons, mounted in the Road Trip workspace (collapsed by default once the trip has started). */
 export function RouteComparisonCards({ settings, profile, lockedStays, fxPlnEur }: { settings: TripSettings; profile: RelocationProfileData; lockedStays: CostedStay[]; fxPlnEur: number }) {
   const { t, language } = useLanguage();
   const copy = t.routeCosts;

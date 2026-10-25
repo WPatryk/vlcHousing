@@ -10,7 +10,7 @@ const inputClass = "min-h-[44px] min-w-[44px] w-full rounded-xl border border-st
 const limitFields = ["preferredBlockMinutes", "maxBlockMinutes", "maxBlocksPerDay", "maxDailyDrivingMinutes", "dayElapsedWarnMinutes", "midBlockStopMinutes", "mainBreakMinutes", "paceKmh", "speedCapKmh"] as const;
 const pins = ["departure", "arrival", "days"] as const;
 const pinLabels = { departure: "pinDeparture", arrival: "pinArrival", days: "pinDays" } as const;
-/** Unmounted until #41.6. Trip/equipment and vehicle writes use their existing separate contracts. */
+/** Mounted from the Road Trip header. Trip/equipment and vehicle writes use their existing separate contracts. */
 export function TripSettingsPanel({ settings, profile }: { settings: TripSettings; profile: RelocationProfileData }) {
   const { t } = useLanguage();
   const copy = t.routeCosts;

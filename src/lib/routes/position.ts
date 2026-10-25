@@ -73,7 +73,7 @@ export function currentPosition<T extends PositionCheckin>(checkins: readonly T[
   }, undefined);
 }
 
-/** For the #41.6 workspace mount; states follow the latest position, including backward corrections. */
+/** Passed state for route nodes follows the latest position, including backward corrections. */
 export function deriveCheckpoints(route: RouteDefinition, checkins: readonly PositionCheckin[]) {
   const position = currentPosition(checkins);
   return route.nodes.filter(node => ["border", "city", "overnight_candidate"].includes(node.kind)).map(node => {
