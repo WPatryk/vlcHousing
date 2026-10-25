@@ -4,10 +4,11 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { composeRoute } from "@/lib/routes/route_catalog";
 import { WhereAreWeCard } from "./WhereAreWeCard";
-import { getTripStateAction, recordCheckinAction } from "@/app/actions";
+import { recordCheckinAction, undoCheckinAction } from "@/app/actions";
 import { CHECKIN_QUEUE_KEY } from "@/lib/pwa/checkin_queue";
 import type { TripCheckin } from "@/db/schema";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
+import { checkinSchema } from "@/lib/actions/trip_validation";
 
 const backend = vi.hoisted(() => { const checkins: TripCheckin[] = []; return { checkins }; });
 
@@ -18,7 +19,10 @@ vi.mock("@/app/actions", () => ({
     backend.checkins.push(row);
     return { success: true, data: row };
   }),
-  undoCheckinAction: vi.fn().mockResolvedValue({ success: true, data: { id: 1 } }),
+  undoCheckinAction: vi.fn(async ({ id }) => {
+    backend.checkins = backend.checkins.filter(row => row.id !== id);
+    return { success: true, data: { id } };
+  }),
 }));
 
 beforeEach(() => {
@@ -111,11 +115,47 @@ it("can undo a pending tap without contacting the server", async () => {
 
 it("shows Polish controls and does not silently drop a rejected item", async () => {
   vi.mocked(recordCheckinAction).mockResolvedValueOnce({ success: false, error: "Validation failed", fieldErrors: {} });
-  render(React.createElement(LanguageProvider, { initialLanguage: "pl", children: React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), checkins: [] }) }));
+  render(React.createElement(LanguageProvider, { initialLanguage: "pl" }, React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), checkins: [] })));
   fireEvent.click(await screen.findByRole("button", { name: "Jesteśmy w: Sieradz" }));
   await screen.findByText("Meldunek wymaga uwagi: Validation failed");
   expect(screen.getByText("Meldunki oczekujące na synchronizację: 1")).toBeTruthy();
   fireEvent(window, new Event("online"));
   await waitFor(() => expect(recordCheckinAction).toHaveBeenCalledTimes(1));
   expect(screen.getByLabelText("Licznik przebiegu (km)")).toBeTruthy();
+});
+
+it("undoes a saved tap through the action and restores the next checkpoint", async () => {
+  render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), checkins: [] }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "We're at Sieradz" }).hasAttribute("disabled")).toBe(false));
+  fireEvent.click(screen.getByRole("button", { name: "We're at Sieradz" }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Undo check-in at Sieradz" }).hasAttribute("disabled")).toBe(false));
+  fireEvent.click(screen.getByRole("button", { name: "Undo check-in at Sieradz" }));
+  await waitFor(() => expect(undoCheckinAction).toHaveBeenCalledWith({ id: 1 }));
+  await screen.findByRole("button", { name: "We're at Sieradz" });
+});
+
+it("keeps a lost response queued and avoids inserting it twice on the next sync", async () => {
+  vi.mocked(recordCheckinAction).mockImplementationOnce(async input => {
+    backend.checkins.push({ nodeId: null, odometerKm: null, lat: null, lng: null, accuracyM: null, ...checkinSchema.parse(input), id: 42, createdBy: "Patryk" });
+    throw new TypeError("Failed to fetch");
+  });
+  render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), checkins: [] }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "We're at Sieradz" }).hasAttribute("disabled")).toBe(false));
+  fireEvent.click(screen.getByRole("button", { name: "We're at Sieradz" }));
+  await screen.findByText("Unable to sync. Pending check-ins are kept on this device. Try again when connected.");
+  expect(screen.getByText("1 check-ins waiting to sync")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Undo check-in at Sieradz" }).hasAttribute("disabled")).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Sync pending check-ins" }));
+  await screen.findByText("0 check-ins waiting to sync");
+  expect(recordCheckinAction).toHaveBeenCalledTimes(1);
+});
+
+it("shows storage failure instead of claiming an offline check-in was queued", async () => {
+  Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("Quota exceeded", "QuotaExceededError"); });
+  render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), checkins: [] }));
+  fireEvent.click(await screen.findByRole("button", { name: "We're at Sieradz" }));
+  await screen.findByText("Local storage is unavailable or damaged. Check-in was not queued. Restore storage before continuing.");
+  expect(screen.getByText("0 check-ins waiting to sync")).toBeTruthy();
+  expect(recordCheckinAction).not.toHaveBeenCalled();
 });

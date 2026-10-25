@@ -37,7 +37,11 @@ export function useCheckinQueue(routeKey: string, initialCheckins: TripCheckin[]
     for (const item of items) {
       if (item.error) continue;
       const state = await refresh();
-      const result = await replayCheckin(item, state, recordCheckinAction);
+      const result = await replayCheckin(item, state, async input => {
+        const current = parseCheckinQueue(localStorage.getItem(CHECKIN_QUEUE_KEY));
+        persist(current.map(entry => entry.id === item.id ? { ...entry, hasAttempted: true } : entry));
+        return recordCheckinAction(input);
+      });
       if (result.status === "retry") { setError("connection"); break; }
       const latest = parseCheckinQueue(localStorage.getItem(CHECKIN_QUEUE_KEY));
       if (result.status === "confirmed") {
@@ -47,6 +51,7 @@ export function useCheckinQueue(routeKey: string, initialCheckins: TripCheckin[]
         persist(latest.map(entry => entry.id === item.id ? { ...entry, error: result.error } : entry));
       }
     }
+    await refresh();
   }, [persist, refresh]);
 
   const synchronize = useCallback(async () => {
@@ -71,6 +76,7 @@ export function useCheckinQueue(routeKey: string, initialCheckins: TripCheckin[]
     const handleStorage = () => {
       try { setQueue(parseCheckinQueue(localStorage.getItem(CHECKIN_QUEUE_KEY))); }
       catch { setError("storage"); }
+      void synchronize();
     };
     void synchronize();
     window.addEventListener("online", handleOnline);
@@ -89,7 +95,12 @@ export function useCheckinQueue(routeKey: string, initialCheckins: TripCheckin[]
   };
 
   const discard = async (id: string) => {
-    try { await withQueueLock(async () => { persist(parseCheckinQueue(localStorage.getItem(CHECKIN_QUEUE_KEY)).filter(item => item.id !== id)); }); }
+    try { await withQueueLock(async () => {
+      const items = parseCheckinQueue(localStorage.getItem(CHECKIN_QUEUE_KEY));
+      const item = items.find(entry => entry.id === id);
+      if (item?.hasAttempted && !item.error) { setError("sync"); return; }
+      persist(items.filter(entry => entry.id !== id));
+    }); }
     catch { setError("storage"); }
   };
 

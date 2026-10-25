@@ -6,7 +6,7 @@ import type { TripCheckin } from "@/db/schema";
 
 export type CheckinInput = z.infer<typeof checkinSchema>;
 const queuedCheckinSchema = z.object({
-  id: z.string().min(1), routeKey: z.string().min(1), input: checkinSchema, error: z.string().optional(),
+  id: z.string().min(1), routeKey: z.string().min(1), input: checkinSchema, error: z.string().optional(), hasAttempted: z.boolean().optional(),
 }).strict();
 export type QueuedCheckin = z.infer<typeof queuedCheckinSchema>;
 export const CHECKIN_QUEUE_KEY = "vlc-checkins-v1";

@@ -86,7 +86,7 @@ export function WhereAreWeCard({ route, checkins }: { route: RouteDefinition; ch
   const routeKey = `${route.id}:${route.entryLeg}`;
   const outbox = useCheckinQueue(routeKey, checkins);
   const pending = outbox.queue.filter(item => item.routeKey === routeKey && !item.error);
-  const positions = [...outbox.checkins.map(item => ({ ...item, isPending: false })), ...pending.map(item => ({ ...item.input, id: item.id, isPending: true }))];
+  const positions = [...outbox.checkins.map(item => ({ ...item, canUndo: true })), ...pending.map(item => ({ ...item.input, id: item.id, canUndo: !item.hasAttempted }))];
   const position = currentPosition(positions);
   const lastTap = currentPosition(positions.filter(item => item.source === "tap"));
   const checkpoints = deriveCheckpoints(route, positions);
@@ -99,7 +99,7 @@ export function WhereAreWeCard({ route, checkins }: { route: RouteDefinition; ch
     <div className="grid gap-2 sm:grid-cols-3">
       {next.map(node => <button type="button" className={`${buttonClass} border-orange-700 bg-orange-700 text-white`} key={node.id} disabled={isDisabled} onClick={() => outbox.enqueue({ source: "tap", nodeId: node.id, kmFromStart: node.kmFromStart, at: new Date().toISOString() })}>{text.atCheckpoint.replace("{place}", node.name)}</button>)}
     </div>
-    {lastTap && <button type="button" className={buttonClass} disabled={isDisabled} onClick={() => typeof lastTap.id === "string" ? outbox.discard(lastTap.id) : outbox.undo(lastTap.id)}>{text.undo.replace("{place}", route.nodes.find(node => node.id === lastTap.nodeId)?.name ?? "")}</button>}
+    {lastTap && <button type="button" className={buttonClass} disabled={isDisabled || !lastTap.canUndo} onClick={() => typeof lastTap.id === "string" ? outbox.discard(lastTap.id) : outbox.undo(lastTap.id)}>{text.undo.replace("{place}", route.nodes.find(node => node.id === lastTap.nodeId)?.name ?? "")}</button>}
     <div role="status" aria-live="polite">{text.pending.replace("{count}", String(outbox.queue.length))}</div>
     <QueueFeedback outbox={outbox} />
     <LocationCheckin key={routeKey} route={route} isDisabled={isDisabled} save={outbox.enqueue} />
