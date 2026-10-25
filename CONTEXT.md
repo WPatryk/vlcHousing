@@ -126,7 +126,7 @@ The assigned routing destination for a household item during relocation: `Car Tr
 _Avoid_: Shipping method, box type
 
 **Trunk Payload Budget**:
-The live vehicle cargo weight limit calculation (default 350 kg) warning against car overloading with Green (<75%), Amber (75–100%), and Red (>100%) alerts.
+The live car cargo calculation (default trunk 180 kg, vehicle max 450 kg) with Green (<75%), Amber (75–100%) and Red (>100%) alerts. Car-borne boxes have a placement: trunk, cabin or roof box. The **Roof Box Budget** is roof load limit (75 kg, including bars and the box) − roof bars (5 kg) − empty roof box (15 kg) = 55 kg for contents; it warns when over capacity and for any single roof item over 10 kg ("keep heavy items low"). Overall vehicle payload = passengers + trunk + cabin + roof contents. Roof items are never deleted when the roof box is un-fitted: they stay counted and a warning shows. Roof-box placement is rejected server-side when no roof box is fitted. Open for #41.6: no `roofBoxFitted` toggle in the UI, the roof gauge shows 0% at zero capacity, and the trunk gauge is initialised from `vehicleMaxPayloadKg`.
 _Avoid_: Car limit, trunk size
 
 **Multi-Carrier Courier Dispatch Hub (`CourierDispatchSection.tsx`, `cargo_budget.ts`)**:
@@ -228,11 +228,11 @@ The cross-border vehicle equipment checklist (2x warning triangles, high-vis ves
 _Avoid_: Car checklist, road items
 
 **Route A Telemetry & Fuel Variance Logger**:
-The expense and pace telemetry engine uses the default Route Catalog distance. Its fixed legacy budget remains until route-aware costs in #41.4; it is not a verified current route quote.
+The expense and pace telemetry engine compares receipts with a computed budget for the active route (see **Route Cost Estimate**) and uses the active-route or default Route Catalog distance for remaining distance and ETA. The old fixed €662.33 runway is gone from the calculation; it is not a verified route quote.
 _Avoid_: Fuel list, gas calculator
 
 **Overnight Pet-Friendly Transit Hotel Vault**:
-Legacy hotel fixtures and booking references were removed in #41.3. Overnight stays are persisted in `trip_overnight_stays`; the configurable hotel workspace remains planned for #41.6. Stays are not mandatory bookings or verified garage-clearance promises. Household pet services remain; no animals ride in the car.
+Legacy hotel fixtures and booking references were removed in #41.3. Overnight stays are persisted in `trip_overnight_stays`; the configurable hotel workspace remains planned for #41.6, and the default night rate (€100) is saved in `trip_plan`. Stays are not mandatory bookings or verified garage-clearance promises. Household pet services remain; no animals ride in the car.
 _Avoid_: Hotel list, booking tracker
 
 **European Corridor Breakdown Protocol Engine**:
@@ -460,3 +460,33 @@ _Avoid_: Move date, single trip date, provisional departure.
 **Additive vs Destructive Migration**:
 Startup applies only additive, idempotent schema steps (create missing tables and columns, default `trip_plan` row) on every environment including Turso. Fixture purge, sample-milestone replacement and `move_date` mirror re-sync are destructive: they run on local SQLite only and in production only as an approved step of `docs/deployment-runbook.md`.
 _Avoid_: Auto-migrate production data.
+
+### Route Costs, Check-ins & Daylight (W3)
+
+**Route Cost Estimate**:
+Per-segment fuel, country tolls, vignettes and planned hotel nights for the selected route and pinned plan. Unverified tolls prevent a full quote: known costs stay a separate subtotal and cheapest markers need complete quotes. The expense budget uses a labelled legacy €92 French toll estimate in place of the whole French subtotal. The trip plan saves the default hotel night rate (€100); locked stays override it. Route comparison cards and the trip settings panel are implemented but not mounted until #41.6.
+_Avoid_: Verified quote, total toll price, cheapest route.
+
+**French tolls unverified**:
+French motorway toll amounts in the Route Catalog are unknown (NaN), never zero. Route cards show them as unverified and any total that includes them is incomplete.
+_Avoid_: Free, 0 EUR, assumed toll.
+
+**Check-in**:
+A timestamped household position recorded by tap, confirmed GPS snap or odometer. The latest instant determines position; equal instants prefer tap, then odometer, then GPS. An odometer departure reading establishes the 0 km baseline.
+_Avoid_: Continuous tracking, inferred live location.
+
+**Off-route**:
+A GPS fix more than 25 km from the selected catalog polyline. It is shown as off-route and cannot be saved through GPS confirmation; the user can choose a checkpoint or odometer instead.
+_Avoid_: Automatically rerouted, verified road location.
+
+**Check-in Outbox**:
+Pending check-ins durably stored on the originating browser before submission. Writes leave only after server acknowledgment or reconciliation with an identical saved payload. Server rejections remain visible for discard; transport failures stay queued. Replay happens while the card is mounted, on reconnect, remount or manual sync. This is not database-enforced exactly-once delivery, and `WhereAreWeCard` is unmounted until #41.6.
+_Avoid_: Shared unsynced position, background GPS tracking.
+
+**Offline Daylight Provider**:
+Pure NOAA/Meeus calculation for a calendar date and decimal latitude/longitude, returning UTC sunrise, sunset and civil dusk. Invalid inputs or absent polar events throw `RangeError`. Directly compatible with `DaylightProvider`; no default UI wiring yet. The current planner samples block-start coordinates, has no minutes-after-sunset field and may return an infeasible unchanged schedule in `forbid` mode; these gaps go to #41.6 Gate 1. See `docs/research/daylight-model-2026.md`.
+_Avoid_: Live weather, sunset guarantee.
+
+**Placement**:
+Where a car-borne cargo box rides: trunk (default), cabin or roof box. Only roof-box placement draws on the **Roof Box Budget** (see **Trunk Payload Budget**).
+_Avoid_: Channel, destination.

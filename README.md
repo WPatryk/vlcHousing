@@ -4,7 +4,7 @@ A comprehensive, private digital command center for managing the end-to-end relo
 
 The offline Route Catalog compares four Warsaw–Valencia corridors with S8/A4 or A2 Polish entry legs. The default R1/S8–A4 corridor is 2,767 km. Distances, geometry, fuel defaults and toll/seasonal provenance are documented in [Route alternatives 2026](docs/research/route-alternatives-2026.md); complete French toll totals and some road-zone boundaries remain unverified. Existing checkpoint, hotel and active-route planner integration is delivered by the remaining Wave 8 tickets. Verification evidence: [#41.1 real run](.scratch/roadmap-trip-planner/evidence/41-1/real-run.md).
 
-Household pets remain in the profile and pet services; no animals ride in the car for this trip. The household trip is saved in the database: departure 2026-11-03 07:00 (derived) and target arrival 2026-11-06 15:00 CET, computed by the pure trip planner engine from two pinned anchors (#41.2, #41.3). The planner settings UI, route-aware costs, live check-ins and re-plan options follow in #41.4–#41.6; the old fixed Nov 15 trip and its sample receipts and hotel bookings are retired.
+Household pets remain in the profile and pet services; no animals ride in the car for this trip. The household trip is saved in the database: departure 2026-11-03 07:00 (derived) and target arrival 2026-11-06 15:00 CET, computed by the pure trip planner engine from two pinned anchors (#41.2, #41.3). Route costs and navigation distance follow the saved active route; expense budgets are estimates while French tolls remain unverified. Implemented in W3 but not yet mounted in the workspace (arriving with #41.6): route comparison cards, the full trip settings panel, and the PL/EN check-in card with its durable offline outbox (position helpers and the outbox are #41.5). The offline NOAA daylight provider (#41.7) exists as a calculator with no user-facing daylight feature yet. The old fixed Nov 15 trip and its sample receipts and hotel bookings are retired.
 
 ---
 
@@ -31,6 +31,7 @@ Household pets remain in the profile and pet services; no animals ride in the ca
      - 🏷️ **Sell / Donate in Warsaw**: Pre-relocation liquidation on OLX / Allegro.
      - 🛒 **Buy in Valencia**: Large furniture budgeted for IKEA Valencia.
    - **Live Trunk Payload Warning HUD**: Real-time vehicle weight gauge with Green ($<75\%$), Amber ($75\%-100\%$), and Red/Overweight ($>100\%$) warnings.
+   - **Roof Box Capacity Bar**: per-box placement (trunk / cabin / roof box) with a roof-load budget (75 kg limit minus bars and empty box = 55 kg for contents), over-capacity and heavy-item (>10 kg) warnings; hidden when no roof box is fitted. Bars and empty-box weights are editable in Settings → vehicle.
    - **Click-to-Edit Ergonomics & Dispatch Parity**: Seamless card surface click-to-edit, event isolation, full action parity between Courier Dispatch and Kanban columns, and 6-second optimistic Undo deletion toast.
    - **Box Sealing Checklist**: Essential gear flags ("first night box"), fragile stickers, and tape verification.
 
@@ -57,7 +58,7 @@ Household pets remain in the profile and pet services; no animals ride in the ca
    - Valencia companion animal registration in RIVIA database under Valencian *Ley 2/2023*.
 
 7. **🚗 Route A Road Trip Itinerary & Field Execution Hub**
-   - Catalog-derived distance (default 2,767 km), with legacy waypoint telemetry pending #41.5–#41.6 (sample receipts, stints and hotel bookings were removed in #41.3). Route-aware costs replace the legacy fixed expense baseline in #41.4.
+   - Catalog-derived distance (default 2,767 km) and an expense budget computed from the saved active route, loaded consumption and planned hotel nights (the fixed €662.33 baseline is gone; French tolls are unverified, so the budget uses a labelled €92 estimate). Legacy waypoint telemetry and the map are rewired in #41.6/#41.8; the comparison cards, settings panel and check-in card are implemented but unmounted until #41.6 (sample receipts, stints and hotel bookings were removed in #41.3).
    - **Overnight Pet-Friendly Transit Hotel Vault**: Pet surcharge verification (€12–€15/night), enclosed/CCTV parking validation, 1-click navigation links (Google/Apple/Waze), and contactless check-in QR passes.
    - **European Corridor Breakdown Protocol Engine**: Multilingual breakdown rules (PL, DE, FR, ES), French Orange Call Box procedures, 1-click WhatsApp GPS emergency location beacons, and 24h corridor veterinary clinic locator.
    - **Mobile Offline Transit Pocket Card**: Foldable 4-panel A4 emergency pass with Green Card insurance, microchip IDs, and hotel vouchers with local offline PWA caching.
@@ -109,7 +110,10 @@ Household pets remain in the profile and pet services; no animals ride in the ca
   - `diagnostics/backup_scheduler.ts`: Automated Turso Cloud backup snapshot validator, table record counters, JSON export integrity verifiers, and disaster recovery runners.
   - `pwa/service_worker_config.ts`: Service Worker & Pyrenees offline PWA cache bucket partitioning (`vlc-static-v1`, `vlc-dossiers-v1`, `vlc-tiles-v1`), Cache-First static asset policies, and Stale-While-Revalidate dossier/map tile caches.
   - `parsers/property_ingestion.ts`: Multi-channel listing extraction engine (Schema.org JSON-LD, OpenGraph microdata, multimodal text regex heuristics, Leaflet centroid resolution, anti-bot challenge detection, LAU deposit normalization).
-  - `calculators/transit_expense_log.ts`: Fuel/toll receipts and stint telemetry using catalog distance; the fixed legacy budget remains until #41.4.
+  - `calculators/transit_expense_log.ts`: Fuel/toll receipt variance against an explicit computed active-route budget (no fixed runway) and stint telemetry using active-route km.
+  - `calculators/route_costs.ts` / `calculators/route_comparison.ts` and `TripCostContext.tsx`: pure route and plan costs (fuel, tolls, vignettes, hotel nights) for the selected pins; NaN/unverified tolls stay incomplete, never zero. Comparison cards and the settings panel are unmounted until #41.6.
+  - `calculators/daylight.ts`: pure offline NOAA/Meeus sunrise, sunset and civil dusk (UTC); no UI or default-provider wiring yet.
+  - `routes/position.ts` and `pwa/checkin_queue.ts`: road-scaled GPS snap, odometer conversion and source-priority check-ins; durable check-in outbox (the `WhereAreWeCard` is unmounted until #41.6).
   - `calculators/transit_hotels.ts`: Hotel types (incl. stored parking height limit), vault budget, navigation deep links, check-in passes and booking-reference updates; no vehicle-height filtering (the planner, `trip_planner.ts`, filters clearance with a 0.05 m margin). No seeded hotels; overnight stays are user data in `trip_overnight_stays`. Configurable stay workspace with measured-height checks is PLANNED (#41.6).
   - `calculators/trip_planner.ts` (+ `trip_planner_input.ts`, `trip_planner_warnings.ts`, `trip_planner_time.ts`, `trip_planner_types.ts`): pure day/block scheduler; pin any two of departure, arrival and days, the third is derived (no clock or I/O).
   - `calculators/trip_settings.ts`: Zod trip settings, `computeSavedTrip` and the `getTripDeparture` / `getTripArrival` / `getNextTripAnchor` helpers; `actions/trip_validation.ts`; `TripAnchorContext.tsx`.
@@ -120,12 +124,12 @@ Household pets remain in the profile and pet services; no animals ride in the ca
   - `calculators/spanish_tax_simulator.ts`: Spanish tax residency & income simulator (Autónomo Tarifa Plana €80 vs Valencian IRPF brackets vs Polish B2B Ryczałt vs Beckham Law 24% flat + 183-day DTT rules).
   - `calculators/transit_checklist.ts`: European cross-border vehicle emergency equipment checklist & pet travel rest intervals (every 3.5h / ≤350 km).
   - `calculators/landlord_inquiry.ts`: Spanish landlord contact message generator across 3 tones with WhatsApp link builder.
-  - `calculators/cargo_budget.ts`: Vehicle trunk payload capacity, multi-carrier courier budgeting (InPost 25/30kg, DPD/DHL/GLS 31.5kg), 24-digit barcode auto-detection, dynamic weight caps, and 1-click tracking normalization.
+  - `calculators/cargo_budget.ts`: Vehicle payload (trunk / cabin / roof-box placement, roof capacity = roof limit − bars − empty box, roof over-capacity and heavy-item warnings), multi-carrier courier budgeting (InPost 25/30kg, DPD/DHL/GLS 31.5kg), 24-digit barcode auto-detection, dynamic weight caps, and 1-click tracking normalization.
   - `calculators/warsaw_inventory.ts`: Retained Warsaw apartment inventory, utility meter readings, key counts, and official Polish handover protocol generator.
   - `calculators/warsaw_rental_yield.ts`: Polish Ryczałt tax (8.5%/12.5%), net rental yield in EUR, and Effective Spanish Rent offset.
   - `calculators/valencia_rental_costs.ts`: LAU Art. 36 1m fianza + max 2m garantía adicional cap, Ley 12/2023 0€ tenant fees, 35% DTI formula, move-in runway.
   - `calculators/valencia_purchase_costs.ts`: Purchase taxes (10% ITP, IVA+AJD), notary, registry, gestoría, and mortgage amortization formulas.
-  - `calculators/driving_transit_costs.ts`: Catalog-derived distance for legacy fuel calculations, existing toll/hotel estimates and DGT exemption checks; active-route costs are planned in #41.4.
+  - `calculators/driving_transit_costs.ts`: Catalog-derived distance for legacy fuel calculations, existing toll/hotel estimates and DGT exemption checks; the `calculateRouteACosts` shim is deprecated and kept only for the legacy `RoadTripWorkspace` until #41.6 (active-route costs live in `route_costs.ts`).
   - `diagnostics/health.ts`: Storage engine detection, roundtrip query latency calculation, partner session TTL status, and 1-click JSON backup snapshot builder.
   - `export/master_dossier.ts`: Central relocation document binder coordinator across all statutory A4 printable dossiers.
   - `export/calendar_feed.ts` & `export/qr.ts`: RFC 5545 feed URL generation (`webcal://`), token verifier, and zero-dependency ISO/IEC 18004 QR code matrix/SVG generator.
@@ -137,7 +141,7 @@ Household pets remain in the profile and pet services; no animals ride in the ca
 ## 🚀 Quick Start
 
 ### 1. Prerequisites
-- Node.js 20+ / 22+ / 24+
+- Node.js 20.19+ / 22+ / 24+
 - `pnpm` 9.15.5 (pinned via `packageManager`; enable with `corepack enable`). pnpm 11+ ignores `package.json` `pnpm.overrides`, which carry security fixes — do not use it for this repo.
 
 ### 2. Run the Next.js TypeScript Command Center
@@ -225,4 +229,4 @@ vlcHousing/
 - 📑 [Architecture Review & Simplifications](docs/architecture-review-ponytail.md)
 
 
-W2 validation snapshot (2026-10-25): 903 unit tests in 66 files on master `90318e5` plus this sync; 50 desktop/mobile E2E tests from the #41.3 evidence (PR #42). Earlier W1 snapshot: 696 unit tests, 49 desktop/mobile E2E tests, production build and zero-console-error EN/PL browser checks. Counts describe this delivery, not a permanent release threshold.
+W3 validation snapshot (2026-10-25): 1006 unit tests in 74 files and a passing production build on master `69d6451` plus this sync; the last merged W3 PR (#48) showed 52 desktop/mobile E2E tests passing in its evidence and CI (E2E not re-run for this documentation sync). Earlier snapshots: W2 903 unit tests in 66 files / 50 E2E; W1 696 unit tests / 49 E2E. Counts describe this delivery, not a permanent release threshold.
