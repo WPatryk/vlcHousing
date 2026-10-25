@@ -1,0 +1,377 @@
+{
+  "darkness": "warn",
+  "feasible": true,
+  "derived": {
+    "departureAt": "2026-11-03T07:00:00+01:00",
+    "arrivalAt": "2026-11-06T15:00:00+01:00",
+    "days": 4
+  },
+  "days": [
+    {
+      "date": "2026-11-03",
+      "warnings": [],
+      "blocks": [
+        {
+          "fromKm": 0,
+          "toKm": 323.6,
+          "startAt": "2026-11-03T07:00:00+01:00",
+          "endAt": "2026-11-03T10:20:00+01:00",
+          "sampledNode": "pl-warszawa",
+          "sunrise": "2026-11-03T05:34:48.278Z",
+          "sunset": "2026-11-03T15:03:23.709Z",
+          "civilDusk": "2026-11-03T15:39:25.857Z"
+        },
+        {
+          "fromKm": 323.6,
+          "toKm": 647.2,
+          "startAt": "2026-11-03T11:20:00+01:00",
+          "endAt": "2026-11-03T14:40:00+01:00",
+          "sampledNode": "pl-sieradz",
+          "sunrise": "2026-11-03T05:42:08.894Z",
+          "sunset": "2026-11-03T15:14:21.438Z",
+          "civilDusk": "2026-11-03T15:49:49.630Z"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-04",
+      "warnings": [
+        {
+          "code": "AFTER_DARK",
+          "atKm": 647.2
+        }
+      ],
+      "blocks": [
+        {
+          "fromKm": 647.2,
+          "toKm": 1028.1,
+          "startAt": "2026-11-04T07:00:00+01:00",
+          "endAt": "2026-11-04T10:53:00+01:00",
+          "sampledNode": "de-dresden",
+          "sunrise": "2026-11-04T06:02:38.170Z",
+          "sunset": "2026-11-04T15:34:14.634Z",
+          "civilDusk": "2026-11-04T16:09:23.185Z"
+        },
+        {
+          "fromKm": 1028.1,
+          "toKm": 1409.1,
+          "startAt": "2026-11-04T11:53:00+01:00",
+          "endAt": "2026-11-04T15:46:00+01:00",
+          "sampledNode": "de-nuernberg",
+          "sunrise": "2026-11-04T06:08:11.605Z",
+          "sunset": "2026-11-04T15:48:58.660Z",
+          "civilDusk": "2026-11-04T16:22:45.287Z"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-05",
+      "warnings": [
+        {
+          "code": "AFTER_DARK",
+          "atKm": 1409.1
+        }
+      ],
+      "blocks": [
+        {
+          "fromKm": 1409.1,
+          "toKm": 1780.1,
+          "startAt": "2026-11-05T07:00:00+01:00",
+          "endAt": "2026-11-05T10:47:00+01:00",
+          "sampledNode": "fr-mulhouse",
+          "sunrise": "2026-11-05T06:20:55.860Z",
+          "sunset": "2026-11-05T16:06:53.807Z",
+          "civilDusk": "2026-11-05T16:39:35.354Z"
+        },
+        {
+          "fromKm": 1780.1,
+          "toKm": 2151,
+          "startAt": "2026-11-05T11:47:00+01:00",
+          "endAt": "2026-11-05T15:34:00+01:00",
+          "sampledNode": "fr-bourg-en-bresse",
+          "sunrise": "2026-11-05T06:25:26.498Z",
+          "sunset": "2026-11-05T16:18:49.460Z",
+          "civilDusk": "2026-11-05T16:50:29.828Z"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-06",
+      "warnings": [
+        {
+          "code": "AFTER_DARK",
+          "atKm": 2151
+        }
+      ],
+      "blocks": [
+        {
+          "fromKm": 2151,
+          "toKm": 2458.9,
+          "startAt": "2026-11-06T07:00:00+01:00",
+          "endAt": "2026-11-06T10:11:00+01:00",
+          "sampledNode": "fr-beziers",
+          "sunrise": "2026-11-06T06:28:26.296Z",
+          "sunset": "2026-11-06T16:32:23.415Z",
+          "civilDusk": "2026-11-06T17:02:25.376Z"
+        },
+        {
+          "fromKm": 2458.9,
+          "toKm": 2766.8,
+          "startAt": "2026-11-06T11:11:00+01:00",
+          "endAt": "2026-11-06T14:22:00+01:00",
+          "sampledNode": "es-barcelona",
+          "sunrise": "2026-11-06T06:29:07.632Z",
+          "sunset": "2026-11-06T16:40:40.342Z",
+          "civilDusk": "2026-11-06T17:09:46.419Z"
+        }
+      ]
+    }
+  ]
+}
+{
+  "darkness": "forbid",
+  "feasible": false,
+  "derived": {
+    "departureAt": "2026-11-03T07:00:00+01:00",
+    "arrivalAt": "2026-11-06T15:00:00+01:00",
+    "days": 4
+  },
+  "days": [
+    {
+      "date": "2026-11-03",
+      "warnings": [],
+      "blocks": [
+        {
+          "fromKm": 0,
+          "toKm": 323.6,
+          "startAt": "2026-11-03T07:00:00+01:00",
+          "endAt": "2026-11-03T10:20:00+01:00",
+          "sampledNode": "pl-warszawa",
+          "sunrise": "2026-11-03T05:34:48.278Z",
+          "sunset": "2026-11-03T15:03:23.709Z",
+          "civilDusk": "2026-11-03T15:39:25.857Z"
+        },
+        {
+          "fromKm": 323.6,
+          "toKm": 647.2,
+          "startAt": "2026-11-03T11:20:00+01:00",
+          "endAt": "2026-11-03T14:40:00+01:00",
+          "sampledNode": "pl-sieradz",
+          "sunrise": "2026-11-03T05:42:08.894Z",
+          "sunset": "2026-11-03T15:14:21.438Z",
+          "civilDusk": "2026-11-03T15:49:49.630Z"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-04",
+      "warnings": [
+        {
+          "code": "AFTER_DARK",
+          "atKm": 647.2
+        }
+      ],
+      "blocks": [
+        {
+          "fromKm": 647.2,
+          "toKm": 1028.1,
+          "startAt": "2026-11-04T07:00:00+01:00",
+          "endAt": "2026-11-04T10:53:00+01:00",
+          "sampledNode": "de-dresden",
+          "sunrise": "2026-11-04T06:02:38.170Z",
+          "sunset": "2026-11-04T15:34:14.634Z",
+          "civilDusk": "2026-11-04T16:09:23.185Z"
+        },
+        {
+          "fromKm": 1028.1,
+          "toKm": 1409.1,
+          "startAt": "2026-11-04T11:53:00+01:00",
+          "endAt": "2026-11-04T15:46:00+01:00",
+          "sampledNode": "de-nuernberg",
+          "sunrise": "2026-11-04T06:08:11.605Z",
+          "sunset": "2026-11-04T15:48:58.660Z",
+          "civilDusk": "2026-11-04T16:22:45.287Z"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-05",
+      "warnings": [
+        {
+          "code": "AFTER_DARK",
+          "atKm": 1409.1
+        }
+      ],
+      "blocks": [
+        {
+          "fromKm": 1409.1,
+          "toKm": 1780.1,
+          "startAt": "2026-11-05T07:00:00+01:00",
+          "endAt": "2026-11-05T10:47:00+01:00",
+          "sampledNode": "fr-mulhouse",
+          "sunrise": "2026-11-05T06:20:55.860Z",
+          "sunset": "2026-11-05T16:06:53.807Z",
+          "civilDusk": "2026-11-05T16:39:35.354Z"
+        },
+        {
+          "fromKm": 1780.1,
+          "toKm": 2151,
+          "startAt": "2026-11-05T11:47:00+01:00",
+          "endAt": "2026-11-05T15:34:00+01:00",
+          "sampledNode": "fr-bourg-en-bresse",
+          "sunrise": "2026-11-05T06:25:26.498Z",
+          "sunset": "2026-11-05T16:18:49.460Z",
+          "civilDusk": "2026-11-05T16:50:29.828Z"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-06",
+      "warnings": [
+        {
+          "code": "AFTER_DARK",
+          "atKm": 2151
+        }
+      ],
+      "blocks": [
+        {
+          "fromKm": 2151,
+          "toKm": 2458.9,
+          "startAt": "2026-11-06T07:00:00+01:00",
+          "endAt": "2026-11-06T10:11:00+01:00",
+          "sampledNode": "fr-beziers",
+          "sunrise": "2026-11-06T06:28:26.296Z",
+          "sunset": "2026-11-06T16:32:23.415Z",
+          "civilDusk": "2026-11-06T17:02:25.376Z"
+        },
+        {
+          "fromKm": 2458.9,
+          "toKm": 2766.8,
+          "startAt": "2026-11-06T11:11:00+01:00",
+          "endAt": "2026-11-06T14:22:00+01:00",
+          "sampledNode": "es-barcelona",
+          "sunrise": "2026-11-06T06:29:07.632Z",
+          "sunset": "2026-11-06T16:40:40.342Z",
+          "civilDusk": "2026-11-06T17:09:46.419Z"
+        }
+      ]
+    }
+  ]
+}
+{
+  "darkness": "ignore",
+  "feasible": true,
+  "derived": {
+    "departureAt": "2026-11-03T07:00:00+01:00",
+    "arrivalAt": "2026-11-06T15:00:00+01:00",
+    "days": 4
+  },
+  "days": [
+    {
+      "date": "2026-11-03",
+      "warnings": [],
+      "blocks": [
+        {
+          "fromKm": 0,
+          "toKm": 323.6,
+          "startAt": "2026-11-03T07:00:00+01:00",
+          "endAt": "2026-11-03T10:20:00+01:00",
+          "sampledNode": "pl-warszawa",
+          "sunrise": "2026-11-03T05:34:48.278Z",
+          "sunset": "2026-11-03T15:03:23.709Z",
+          "civilDusk": "2026-11-03T15:39:25.857Z"
+        },
+        {
+          "fromKm": 323.6,
+          "toKm": 647.2,
+          "startAt": "2026-11-03T11:20:00+01:00",
+          "endAt": "2026-11-03T14:40:00+01:00",
+          "sampledNode": "pl-sieradz",
+          "sunrise": "2026-11-03T05:42:08.894Z",
+          "sunset": "2026-11-03T15:14:21.438Z",
+          "civilDusk": "2026-11-03T15:49:49.630Z"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-04",
+      "warnings": [],
+      "blocks": [
+        {
+          "fromKm": 647.2,
+          "toKm": 1028.1,
+          "startAt": "2026-11-04T07:00:00+01:00",
+          "endAt": "2026-11-04T10:53:00+01:00",
+          "sampledNode": "de-dresden",
+          "sunrise": "2026-11-04T06:02:38.170Z",
+          "sunset": "2026-11-04T15:34:14.634Z",
+          "civilDusk": "2026-11-04T16:09:23.185Z"
+        },
+        {
+          "fromKm": 1028.1,
+          "toKm": 1409.1,
+          "startAt": "2026-11-04T11:53:00+01:00",
+          "endAt": "2026-11-04T15:46:00+01:00",
+          "sampledNode": "de-nuernberg",
+          "sunrise": "2026-11-04T06:08:11.605Z",
+          "sunset": "2026-11-04T15:48:58.660Z",
+          "civilDusk": "2026-11-04T16:22:45.287Z"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-05",
+      "warnings": [],
+      "blocks": [
+        {
+          "fromKm": 1409.1,
+          "toKm": 1780.1,
+          "startAt": "2026-11-05T07:00:00+01:00",
+          "endAt": "2026-11-05T10:47:00+01:00",
+          "sampledNode": "fr-mulhouse",
+          "sunrise": "2026-11-05T06:20:55.860Z",
+          "sunset": "2026-11-05T16:06:53.807Z",
+          "civilDusk": "2026-11-05T16:39:35.354Z"
+        },
+        {
+          "fromKm": 1780.1,
+          "toKm": 2151,
+          "startAt": "2026-11-05T11:47:00+01:00",
+          "endAt": "2026-11-05T15:34:00+01:00",
+          "sampledNode": "fr-bourg-en-bresse",
+          "sunrise": "2026-11-05T06:25:26.498Z",
+          "sunset": "2026-11-05T16:18:49.460Z",
+          "civilDusk": "2026-11-05T16:50:29.828Z"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-06",
+      "warnings": [],
+      "blocks": [
+        {
+          "fromKm": 2151,
+          "toKm": 2458.9,
+          "startAt": "2026-11-06T07:00:00+01:00",
+          "endAt": "2026-11-06T10:11:00+01:00",
+          "sampledNode": "fr-beziers",
+          "sunrise": "2026-11-06T06:28:26.296Z",
+          "sunset": "2026-11-06T16:32:23.415Z",
+          "civilDusk": "2026-11-06T17:02:25.376Z"
+        },
+        {
+          "fromKm": 2458.9,
+          "toKm": 2766.8,
+          "startAt": "2026-11-06T11:11:00+01:00",
+          "endAt": "2026-11-06T14:22:00+01:00",
+          "sampledNode": "es-barcelona",
+          "sunrise": "2026-11-06T06:29:07.632Z",
+          "sunset": "2026-11-06T16:40:40.342Z",
+          "civilDusk": "2026-11-06T17:09:46.419Z"
+        }
+      ]
+    }
+  ]
+}
+{"date":"2026-02-29","rejection":"RangeError: Invalid calendar date"}
+{"date":"tomorrow","rejection":"RangeError: Expected a calendar date YYYY-MM-DD"}

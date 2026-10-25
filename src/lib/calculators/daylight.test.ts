@@ -44,6 +44,20 @@ describe("offline daylight", () => {
     expect(() => getDaylight(date, 52, 21)).toThrow(RangeError);
   });
 
+  it("accepts an actual leap day", () => {
+    expect(() => getDaylight("2024-02-29", 39.4699, -0.3763)).not.toThrow();
+  });
+
+  it("preserves UTC day rollover at both sides of the date line", () => {
+    // Near the equinox at the equator, sunrise is before solar noon and sunset after it.
+    const east = getDaylight("2026-03-20", 0, 180);
+    const west = getDaylight("2026-03-20", 0, -180);
+    expect(east.sunrise.slice(0, 10)).toBe("2026-03-19");
+    expect(east.sunset.slice(0, 10)).toBe("2026-03-20");
+    expect(west.sunrise.slice(0, 10)).toBe("2026-03-20");
+    expect(west.sunset.slice(0, 10)).toBe("2026-03-21");
+  });
+
   it.each([[91, 21], [-91, 21], [NaN, 21], [Infinity, 21], [52, 181], [52, -181], [52, NaN], [52, -Infinity]])("rejects invalid coordinates %s, %s", (lat, lng) => {
     expect(() => getDaylight("2026-11-03", lat, lng)).toThrow(RangeError);
   });
