@@ -1,0 +1,4 @@
+node v24.21.0
+outer: 9.15.5
+shim 'pnpm -v' (nested resolution): 9.15.5
+shim: temporary /tmp/pshim/pnpm + pnpm.cmd -> 'corepack pnpm@9.15.5 "$@"', prepended to PATH for this task only (uncommitted); packageManager and global installs unchanged. Global pnpm at /c/nvm4w/nodejs/pnpm is a newer major (prints the 'pnpm field in package.json is no longer read' warning).
