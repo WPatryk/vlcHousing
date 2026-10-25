@@ -63,6 +63,18 @@ describe("additive startup migrations on a remote-mode database (simulated with 
     expect((await c.execute("SELECT title FROM milestones WHERE track = 'road_trip'")).rows.map(row => String(row.title)).sort()).toEqual([...SAMPLE_TITLES].sort());
   });
 
+  it("adds the hotel default to an existing trip row without rewriting choices, twice", async () => {
+    await database.initializeDatabase();
+    const c = database.client;
+    await c.execute("UPDATE trip_plan SET active_route_id = 'R2', equipment_3pmsf = 'yes'");
+    await c.execute("ALTER TABLE trip_plan DROP COLUMN hotel_night_rate_eur");
+    await database.initializeDatabase();
+    expect((await c.execute("SELECT hotel_night_rate_eur, active_route_id, equipment_3pmsf FROM trip_plan")).rows[0]).toMatchObject({ hotel_night_rate_eur: 100, active_route_id: "R2", equipment_3pmsf: "yes" });
+    await c.execute("UPDATE trip_plan SET hotel_night_rate_eur = 135");
+    await database.initializeDatabase();
+    expect((await c.execute("SELECT hotel_night_rate_eur FROM trip_plan")).rows[0].hotel_night_rate_eur).toBe(135);
+  });
+
   it("keeps the page, profile and backup reads working afterwards", async () => {
     await database.initializeDatabase();
     const { getSavedTrip } = await import("./trip_persistence");
