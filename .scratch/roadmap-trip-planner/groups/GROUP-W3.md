@@ -58,8 +58,8 @@ Without editing `RoadTripWorkspace.tsx`, the new cards (#41.4 comparison cards +
 - [x] #41.5 reviewed CLEAR, CI, merged, pulled — PR45 / 303a2aa.
 - [x] #41.7 reviewed CLEAR, CI, merged, pulled — PR47 / ad3e27b.
 - [x] #41.10 reviewed CLEAR, CI, merged, pulled — PR48 / 69d6451.
-- [ ] W3 docs sync + summary reviewed, CI, merged.
-- [ ] Updated-master tests/build; wave report; W4 Gate 1 presented.
+- [x] W3 docs sync + summary reviewed, CI, merged — PR49 / cdb65fe.
+- [x] Updated-master tests/build; wave report; W4 Gate 1 presented — 2026-10-25.
 
 ## 4c. Approved persistence amendment (2026-10-25)
 
