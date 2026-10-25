@@ -176,6 +176,12 @@ pnpm dev
 
 ## 🧭 Trip Plan Persistence Migration (#41.3) — additive part automatic, destructive part manual
 
+### #41.5 check-in delivery (2026-10-25)
+
+This ticket adds pure position helpers and a client check-in outbox; it changes no database schema, startup migration or server action. `WhereAreWeCard` remains unmounted until #41.6, so this deploy adds no live check-in controls. There is no production data step for #41.5.
+
+When mounted, pending writes live under `vlc-checkins-v1` in the originating browser's localStorage. Reconnect, remount or manual sync replays them while the card is open. Clearing site storage removes pending writes. Server rejections stay visible for explicit discard; transport failures stay queued. A write with a lost response is reconciled against saved payloads before retrying. Web Locks serialize local tabs where supported; this is not database-enforced exactly-once delivery. See the [real-run evidence and limitations](../.scratch/roadmap-trip-planner/evidence/41-5/real-run.md).
+
 > **Status (2026-10-25): nothing below has been executed against Turso.** Ticket #41.3 was verified against local SQLite and a local simulation of remote mode only.
 >
 > **Deploy behaviour.** On every start (`initializeDatabase()`, all environments including Turso) the app runs only idempotent, **additive** steps: `CREATE TABLE IF NOT EXISTS` for the three trip tables, `ALTER TABLE … ADD COLUMN` for missing columns, and `INSERT … ON CONFLICT DO NOTHING` of the default `trip_plan` row (only if none exists). Existing rows are never updated. When `TURSO_DATABASE_URL` is set (`isRemoteDatabase()` in `src/db/index.ts`) the **destructive / data-rewriting** steps are skipped (`shouldRunDestructiveMigrations()` is false): the fake-fixture purge, the sample-milestone replacement and the `relocation_profile.move_date` mirror rewrite. Local SQLite runs everything. Merging therefore does **not** 500 production, but production keeps its old fake receipts/stints, sample "Route A Leg" milestones and old `move_date` until the manual steps below are approved and run. Take the backup (step 1) **before the first deploy** anyway, because the deploy itself adds tables, columns and one row.

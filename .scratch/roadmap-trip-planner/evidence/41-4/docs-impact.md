@@ -47,3 +47,10 @@ Trip expense tracking uses the saved route, loaded consumption and planned hotel
 ## Research disagreement resolved
 
 The original cost-ordering AC cannot establish R2 as cheapest: the authoritative README/report explicitly say it is not proven. Tests pin fuel/known costs and incomplete full totals; cheapest markers require complete quotes. Route-switch and seasonal E2E checks are moved to #41.6 by D3, with component coverage here.
+
+## Master integration (2026-10-25)
+
+- **Changed:** this evidence inventory, implementation history, real-run addendum and ticket validation counts for the merge of master `303a2aabe3f71768e99f07b907c0e4c59563f95c` into the reviewed #41.4 head `4f65152fb1ea962409d9036259583459877b9dd4`.
+- **No further change needed:** every root document and every `docs/` file classified above. The automatic deployment-runbook merge retains both the hotel-rate migration and the check-in delivery section. Master updates to historical architecture reports and shared-access documentation are retained verbatim. No new deployment step or terminology was introduced by conflict resolution.
+- **No change needed:** source module headers/JSDoc; no production function changed during integration. The only adapted test now uses the shared jsdom environment.
+- Root-document replacement requests above remain coordinator-owned and should be combined with #41.5's requests; do not remove the new check-in documentation. #41.5's client-only delivery limitation remains documented and unchanged.

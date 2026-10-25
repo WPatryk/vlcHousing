@@ -30,20 +30,28 @@ The planner can only re-plan if it knows **where we are**. With one driver, gett
 - **Offline:** check-ins made offline are queued and replayed when the connection returns. Reuse the existing offline status (`OfflineStatusBar`) and service worker conventions. The pending queue is visible ("2 check-ins waiting to sync").
 
 ### 3. Replace in-memory checkpoints
-`RoadTripWorkspace` stops using `useState(getDefaultCheckpoints())`. Checkpoints become the active route's `border`, `city` and `overnight` nodes, with their passed/pending state derived from saved check-ins.
+**Moved to #41.6 (D3, approved 2026-10-25).** `RoadTripWorkspace` and `getDefaultCheckpoints` stay unchanged in W3. #41.5 supplies `deriveCheckpoints(route, checkins)` for the later mount, using `border`, `city` and `overnight_candidate` catalog nodes.
 
 ---
 
 ## ✅ Acceptance Criteria
-- [ ] Unit tests for `snapToRoute`:
+- [x] Unit tests for `snapToRoute`:
   - a point on the A4 near Görlitz snaps within ±5 km of the catalog km;
   - a point in central Paris is `off_route`;
   - node boundaries are continuous.
-- [ ] Odometer conversion and tie-breaking tests.
-- [ ] E2E: tap "We're at <node>" → reload → position persists. The other partner session sees it.
-- [ ] E2E (mobile project): an offline check-in is queued and synced on reconnect.
-- [ ] Geolocation denied or unavailable falls back gracefully, with no console errors.
-- [ ] PL/EN parity. `pnpm verify` and `pnpm test:e2e` green.
+- [x] Odometer conversion and tie-breaking tests.
+- [ ] **Moved to #41.6 (D3):** E2E: tap "We're at <node>" → reload → position persists. The other partner session sees it.
+- [ ] **Moved to #41.6 (D3):** E2E (mobile project): an offline check-in is queued and synced on reconnect.
+- [x] Geolocation denied or unavailable falls back gracefully, with no console errors (Testing Library component tests).
+- [x] PL/EN parity. `pnpm verify` green (926 tests / 69 files, lint and build); `pnpm test:e2e` green (50 passed).
 
 ## 🚫 Out of scope
 Continuous background tracking (`watchPosition`), sharing location with third parties, WhatsApp beacon changes.
+
+## W3 implementation handoff (2026-10-25)
+
+The card remains unmounted until #41.6. It accepts the active composed `route` and saved `checkins`; #41.6 owns keeping both props current when the route or partner data changes. `kmFromOdometer(start, current, totalKm)` receives an explicit route total. The first odometer input records a 0 km departure reading; later readings use that baseline. GPS snaps always require confirmation, and off-route fixes have no save control.
+
+The queue is persisted before submission. Only acknowledged or reconciled writes leave it. Structured server errors remain visible and are skipped on automatic replay; rejected entries can be discarded. Ambiguous attempted writes must sync before undo, so removing a local item cannot pretend to undo a possibly committed server write. Exact payload reconciliation and Web Locks reduce duplicate submissions without changing the frozen actions/schema; the remaining concurrency limits are documented in [real-run.md](../evidence/41-5/real-run.md).
+
+Real catalog and local SQLite action probes are in the evidence folder. Browser smoke covers existing mounted pages at both requested sizes and languages. Source contributions observed: OpenAI/Codex only; the previous Claude task hit its API limit without observed implementation changes. Dispatch preceded the CI-pending Step 0 docs PR #44 merge; the coordinator owns that recorded deviation.

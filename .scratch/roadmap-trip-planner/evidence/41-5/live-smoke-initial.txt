@@ -1,0 +1,177 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+ExpectError: expect(received).toEqual(expected) // deep equality
+
+- Expected  -  1
++ Received  + 50
+
+- Array []
++ Array [
++   "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
++
++ - A server/client branch `if (typeof window !== 'undefined')`.
++ - Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
++ - Date formatting in a user's locale which doesn't match the server.
++ - External changing data without sending a snapshot of it along with the HTML.
++ - Invalid HTML tag nesting.
++
++ It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
++
++ %s%s https://react.dev/link/hydration-mismatch 
++
++   ...
++     <InnerLayoutRouter url=\"/\" tree={[...]} cacheNode={{lazyData:null, ...}} segmentPath={[...]}>
++       <SegmentViewNode type=\"page\" pagePath=\"page.tsx\">
++         <SegmentTrieNode>
++         <HomePage>
++           <CommandCenterApp properties={[...]} cargoBoxes={[...]} milestones={[...]} petSteps={[...]} expenses={[...]} ...>
++             <OfflineStatusBar>
++             <div className=\"min-h-scre...\">
++               <HeaderHUD>
++               <main className=\"max-w-[168...\">
++                 <section>
++                 <nav>
++                 <section aria-label=\"Active Wor...\" className=\"transition...\">
++                   <MissionControlWorkspace properties={[...]} cargoBoxes={[...]} milestones={[...]} expenses={[...]} ...>
++                     <div className=\"space-y-6\">
++                       <RelocationReadinessCard>
++                       <div>
++                       <div>
++                       <DocumentExpiryTracker>
++                         <div className=\"bg-white b...\">
++                           <div className=\"flex flex-...\">
++                             <div>
++                             <div className=\"flex items...\">
++                               <span>
++                               <input
++                                 type=\"date\"
++                                 value=\"2026-11-20\"
++                                 onChange={function onChange}
++                                 className=\"bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1 text-xs text-sto...\"
++ -                               style={{caret-color:\"transparent\"}}
++                               >
++                           ...
++                       ...
++               ...
++       ...
++ ",
++ ]
+    at captureRawStack (C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-45522f71\node_modules\playwright-core\lib\coreBundle.js:8588:17)
+    at callMatcherAsStep (C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-45522f71\node_modules\playwright\lib\matchers\expect.js:13310:57)
+    at Object.toEqual (C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-45522f71\node_modules\playwright\lib\matchers\expect.js:13302:23)
+    at <anonymous> (C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-45522f71\.scratch\roadmap-trip-planner\evidence\41-5\live-smoke.mts:37:29) {
+  matcherResult: {
+    actual: [
+      "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n" +
+        '\n' +
+        "- A server/client branch `if (typeof window !== 'undefined')`.\n" +
+        "- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n" +
+        "- Date formatting in a user's locale which doesn't match the server.\n" +
+        '- External changing data without sending a snapshot of it along with the HTML.\n' +
+        '- Invalid HTML tag nesting.\n' +
+        '\n' +
+        'It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n' +
+        '\n' +
+        '%s%s https://react.dev/link/hydration-mismatch \n' +
+        '\n' +
+        '  ...\n' +
+        '    <InnerLayoutRouter url="/" tree={[...]} cacheNode={{lazyData:null, ...}} segmentPath={[...]}>\n' +
+        '      <SegmentViewNode type="page" pagePath="page.tsx">\n' +
+        '        <SegmentTrieNode>\n' +
+        '        <HomePage>\n' +
+        '          <CommandCenterApp properties={[...]} cargoBoxes={[...]} milestones={[...]} petSteps={[...]} expenses={[...]} ...>\n' +
+        '            <OfflineStatusBar>\n' +
+        '            <div className="min-h-scre...">\n' +
+        '              <HeaderHUD>\n' +
+        '              <main className="max-w-[168...">\n' +
+        '                <section>\n' +
+        '                <nav>\n' +
+        '                <section aria-label="Active Wor..." className="transition...">\n' +
+        '                  <MissionControlWorkspace properties={[...]} cargoBoxes={[...]} milestones={[...]} expenses={[...]} ...>\n' +
+        '                    <div className="space-y-6">\n' +
+        '                      <RelocationReadinessCard>\n' +
+        '                      <div>\n' +
+        '                      <div>\n' +
+        '                      <DocumentExpiryTracker>\n' +
+        '                        <div className="bg-white b...">\n' +
+        '                          <div className="flex flex-...">\n' +
+        '                            <div>\n' +
+        '                            <div className="flex items...">\n' +
+        '                              <span>\n' +
+        '                              <input\n' +
+        '                                type="date"\n' +
+        '                                value="2026-11-20"\n' +
+        '                                onChange={function onChange}\n' +
+        '                                className="bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1 text-xs text-sto..."\n' +
+        '-                               style={{caret-color:"transparent"}}\n' +
+        '                              >\n' +
+        '                          ...\n' +
+        '                      ...\n' +
+        '              ...\n' +
+        '      ...\n'
+    ],
+    expected: [],
+    message: 'expect(received).toEqual(expected) // deep equality\n' +
+      '\n' +
+      '- Expected  -  1\n' +
+      '+ Received  + 50\n' +
+      '\n' +
+      '- Array []\n' +
+      '+ Array [\n' +
+      `+   "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:\n` +
+      '+\n' +
+      "+ - A server/client branch `if (typeof window !== 'undefined')`.\n" +
+      "+ - Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n" +
+      "+ - Date formatting in a user's locale which doesn't match the server.\n" +
+      '+ - External changing data without sending a snapshot of it along with the HTML.\n' +
+      '+ - Invalid HTML tag nesting.\n' +
+      '+\n' +
+      '+ It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n' +
+      '+\n' +
+      '+ %s%s https://react.dev/link/hydration-mismatch \n' +
+      '+\n' +
+      '+   ...\n' +
+      '+     <InnerLayoutRouter url=\\"/\\" tree={[...]} cacheNode={{lazyData:null, ...}} segmentPath={[...]}>\n' +
+      '+       <SegmentViewNode type=\\"page\\" pagePath=\\"page.tsx\\">\n' +
+      '+         <SegmentTrieNode>\n' +
+      '+         <HomePage>\n' +
+      '+           <CommandCenterApp properties={[...]} cargoBoxes={[...]} milestones={[...]} petSteps={[...]} expenses={[...]} ...>\n' +
+      '+             <OfflineStatusBar>\n' +
+      '+             <div className=\\"min-h-scre...\\">\n' +
+      '+               <HeaderHUD>\n' +
+      '+               <main className=\\"max-w-[168...\\">\n' +
+      '+                 <section>\n' +
+      '+                 <nav>\n' +
+      '+                 <section aria-label=\\"Active Wor...\\" className=\\"transition...\\">\n' +
+      '+                   <MissionControlWorkspace properties={[...]} cargoBoxes={[...]} milestones={[...]} expenses={[...]} ...>\n' +
+      '+                     <div className=\\"space-y-6\\">\n' +
+      '+                       <RelocationReadinessCard>\n' +
+      '+                       <div>\n' +
+      '+                       <div>\n' +
+      '+                       <DocumentExpiryTracker>\n' +
+      '+                         <div className=\\"bg-white b...\\">\n' +
+      '+                           <div className=\\"flex flex-...\\">\n' +
+      '+                             <div>\n' +
+      '+                             <div className=\\"flex items...\\">\n' +
+      '+                               <span>\n' +
+      '+                               <input\n' +
+      '+                                 type=\\"date\\"\n' +
+      '+                                 value=\\"2026-11-20\\"\n' +
+      '+                                 onChange={function onChange}\n' +
+      '+                                 className=\\"bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1 text-xs text-sto...\\"\n' +
+      '+ -                               style={{caret-color:\\"transparent\\"}}\n' +
+      '+                               >\n' +
+      '+                           ...\n' +
+      '+                       ...\n' +
+      '+               ...\n' +
+      '+       ...\n' +
+      '+ ",\n' +
+      '+ ]',
+    name: 'toEqual',
+    pass: false
+  }
+}
+
+Node.js v24.21.0

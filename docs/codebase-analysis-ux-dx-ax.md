@@ -122,11 +122,8 @@ flowchart TD
   * Add a sleek toast notification (e.g., *"Box #04 marked as Packed • Undo"*) confirming successful database writes.
 
 ### 3. Offline Mutation Queue (IndexedDB / Background Sync)
-* **Need**: While driving through the Pyrenees or crossing borders without cellular signal, Patryk and Marlena may want to log fuel fill-ups or mark transit legs completed.
-* **Proposal**:
-  * When `navigator.onLine === false`, intercept mutations and store them in an IndexedDB action queue.
-  * Automatically replay queued actions in order when internet connectivity is re-established.
-  * Update `OfflineStatusBar.tsx` to display pending sync count (e.g., *"3 actions queued for sync"*).
+* **Check-in implementation (#41.5, 2026-10-25)**: a localStorage outbox retains tap, confirmed GPS and odometer check-ins until server acknowledgment. The unmounted `WhereAreWeCard` shows the pending count, listens for the same browser connectivity events as `OfflineStatusBar`, and replays through existing server actions. #41.6 owns mounting and browser journey acceptance. Service-worker POST caching and Background Sync are not used.
+* **Remaining proposal**: buffering fuel receipts and other mutations is separate work. This check-in outbox does not queue arbitrary actions or change the shared offline banner.
 
 ### 4. Interactive A4 Document Previewer Modal
 * **Need**: Print buttons currently trigger native `window.print()` directly without letting users preview filled data on-screen.

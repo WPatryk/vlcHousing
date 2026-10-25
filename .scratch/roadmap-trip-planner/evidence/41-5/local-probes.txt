@@ -1,0 +1,53 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-45522f71
+
+stdout | .scratch/roadmap-trip-planner/evidence/41-5/local-checkins.test.ts > records tap and odometer check-ins in local SQLite, rejects invalid positions, reads across partners and undoes
+SQLite action probe: tap, odometer, both invalid positions, cross-partner read and undo passed
+
+ ✓ .scratch/roadmap-trip-planner/evidence/41-5/local-checkins.test.ts > records tap and odometer check-ins in local SQLite, rejects invalid positions, reads across partners and undoes 1003ms
+stdout | .scratch/roadmap-trip-planner/evidence/41-5/local-checkins.test.ts > probes real catalog coordinates without routing services
+[
+  {
+    "place": "Görlitz A4",
+    "kmFromStart": 547.4,
+    "offRouteKm": 0,
+    "nearestNodeId": "pl-de-zgorzelec-gorlitz",
+    "status": "on_route"
+  },
+  {
+    "place": "Dresden A4",
+    "kmFromStart": 647.1999999999999,
+    "offRouteKm": 0,
+    "nearestNodeId": "de-dresden",
+    "status": "on_route"
+  },
+  {
+    "place": "Paris centre",
+    "kmFromStart": 1587.5994690240013,
+    "offRouteKm": 300.96895307750464,
+    "nearestNodeId": "fr-besancon",
+    "status": "off_route"
+  },
+  {
+    "place": "Mulhouse",
+    "kmFromStart": 1409.1,
+    "offRouteKm": 0,
+    "nearestNodeId": "fr-mulhouse",
+    "status": "on_route"
+  },
+  {
+    "place": "Valencia",
+    "kmFromStart": 2766.7999999999997,
+    "offRouteKm": 0,
+    "nearestNodeId": "es-valencia",
+    "status": "on_route"
+  }
+]
+
+ ✓ .scratch/roadmap-trip-planner/evidence/41-5/local-checkins.test.ts > probes real catalog coordinates without routing services 5ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  14:48:00
+   Duration  1.86s (transform 257ms, setup 0ms, import 231ms, tests 1.01s, environment 0ms)
+

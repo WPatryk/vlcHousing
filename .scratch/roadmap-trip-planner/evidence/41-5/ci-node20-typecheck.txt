@@ -1,0 +1,2 @@
+Node v20.20.2 / pnpm 9.15.5: pnpm exec tsc --noEmit
+Exit code: 0

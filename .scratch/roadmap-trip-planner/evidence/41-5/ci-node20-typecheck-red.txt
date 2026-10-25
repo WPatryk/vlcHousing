@@ -1,0 +1,4 @@
+src/components/transit/WhereAreWeCard.test.ts(118,48): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '{ initialLanguage: "pl"; }' is not assignable to parameter of type 'Attributes & { children: ReactNode; initialLanguage?: Language | undefined; }'.
+      Property 'children' is missing in type '{ initialLanguage: "pl"; }' but required in type '{ children: ReactNode; initialLanguage?: Language | undefined; }'.

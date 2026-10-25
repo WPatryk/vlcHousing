@@ -81,3 +81,7 @@ Contributing model family: OpenAI Codex only. No Claude source edits. The final 
 - `src/lib/calculators/transit_expense_log.ts`
 - `src/lib/calculators/trip_settings.ts`
 - `src/lib/i18n/translations.ts`
+
+## Updated-master integration
+
+Master `303a2aa` (#41.5) is incorporated through a normal merge preserving all WIP history. Current Node 20 verification is 940 tests in 71 files, lint, production build and explicit tsc; focused integration tests are 58 in eight files. Both cards and translation namespaces survive, with a shared jsdom 29 environment. See `integration.md` and `integration-*.txt` for current-head evidence; the original counts and browser proof above describe the pre-merge reviewed head.

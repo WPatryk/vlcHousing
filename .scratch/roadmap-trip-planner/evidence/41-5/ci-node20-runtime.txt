@@ -1,0 +1,8 @@
+Runtime used for every ci-node20 validation log:
+v20.20.2 win32 x64
+pnpm 9.15.5
+node executable: C:\Users\wiecz\AppData\Local\pnpm-cache\dlx\azsw6zw4ru3dxmk6djcmf7vmye\1a173629690-8bfc\node_modules\node\bin\node.exe
+Shell and worktree remote-DB guards: passed
+{"name":"jsdom","version":"29.1.1","engines":{"node":"^20.19.0 || ^22.13.0 || >=24.0.0"},"undici":"^7.25.0"}
+{"name":"undici","version":"7.30.1","engines":{"node":">=20.18.1"}}
+createZstdDecompress: undefined

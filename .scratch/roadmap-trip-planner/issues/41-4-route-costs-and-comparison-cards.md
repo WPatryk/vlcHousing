@@ -57,7 +57,7 @@ All copy goes in `src/lib/i18n/translations.ts`, with PL/EN parity.
 - [x] Transit expense variance uses the computed baseline (E2E: logging a €100 receipt changes remaining budget relative to the computed total).
 - [ ] **Moved to #41.6 (D3):** mounted equipment/seasonal badge E2E. Component test covers unmet → unverified with socks; unknown zone applicability is never certified.
 - [x] PL/EN parity and component coverage; mounted live checks at desktop/mobile in EN/PL with 0 console/page errors and all touched controls ≥44×44 px. T3 snapshot timed out twice; permitted Playwright fallback used (see real-run.md).
-- [x] `pnpm verify` (917 tests / 68 files + lint + build) and `pnpm test:e2e` (51 passed) green.
+- [x] `pnpm verify` (940 tests / 71 files + lint + build on Node 20.20.2 after master integration) and `pnpm test:e2e` (51 passed) green.
 
 ## 🚫 Out of scope
 Check-ins (#41.5), re-plan options and hotel locking UI (#41.6), map rendering of alternatives (#41.8).

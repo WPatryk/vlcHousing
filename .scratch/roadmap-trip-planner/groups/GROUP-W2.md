@@ -37,7 +37,7 @@ The reviewed catalog contains unverified prices and seasonal applicability. W2 d
 - [x] Shared types prerequisite reviewed, CI passed, merged and pulled.
 - [x] #41.2 implemented, tested, independently clear, CI passed, merged and pulled.
 - [x] #41.3 implemented, tested, independently clear, CI passed, merged and pulled (PR #42, `90318e5`).
-- [ ] W2 docs sync and summary reviewed, CI passed, merged and pulled.
-- [ ] Updated-master tests/build and wave report; next Gate 1 presented.
+- [x] W2 docs sync and summary reviewed, CI passed, merged and pulled (PR #43, `e8ae6d9`).
+- [x] Updated-master tests/build (903 unit / 66 files, build green; evidence/W2) and wave report; W3 Gate 1 presented.
 
 All batch guards remain: one active worker per owned checkout, stripped local environment, no production database, no force push/direct master push, exact reviewed-head merge gate, fresh independent review after any change. Recheck model capabilities and quota/provider availability before dispatch.

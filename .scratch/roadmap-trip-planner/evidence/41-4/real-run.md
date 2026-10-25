@@ -22,3 +22,9 @@ T3 preview opened and navigated to the worktree login page. Both inspection atte
 Final automated results: `pnpm verify` passed (917 tests, 68 files, lint + production build); `pnpm test:e2e` passed **51/51**, including the isolated €100 receipt/reload case and mobile offline journey. Existing lint warnings in PropertyIngestionModal and ValenciaNeighborhoodMap remain warnings; there are no failing gates. The initial dependency install reported an optional better-sqlite3 build failure under Node 24 (Visual Studio tooling absent); installation completed, LibSQL-backed tests and both full gates passed.
 
 The live script reads the worktree session secret privately to sign a session cookie; no key, PIN, cookie or environment value is logged or committed. It never opens a remote database.
+
+## Integration browser decision (2026-10-25)
+
+The merge introduces no mounted UI change: `WhereAreWeCard`, `RouteComparisonCards` and `TripSettingsPanel` are all still unmounted. The only #41.4 adaptation is its component-test environment (happy-dom to jsdom 29.1.1). Under the coordinator's instruction to resmoke only if integration changes behavior, the earlier desktop/mobile EN/PL screenshots and manual observations remain historical proof; no new manual browser run is claimed. New Node 20 automated results are in `integration-verify.txt`, `integration-targeted.txt` and `integration-e2e.txt`.
+
+Post-merge automated result: **940 unit tests in 71 files; 51 E2E tests; lint/build/tsc passed on Node 20.20.2 and pnpm 9.15.5**. See `integration.md` for conflicts and scope; old manual screenshots were not regenerated because the merge changes no mounted UI behavior.

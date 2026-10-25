@@ -1,0 +1,3 @@
+{"node":"v20.20.2","execPath":"C:\\Users\\wiecz\\AppData\\Local\\pnpm-cache\\dlx\\azsw6zw4ru3dxmk6djcmf7vmye\\1a173629690-8bfc\\node_modules\\node\\bin\\node.exe","jsdom":"29.1.1","undici":"^7.25.0"}
+9.15.5
+v20.20.2
