@@ -4,6 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const ROOF_COLUMNS = ["roof_box_fitted", "vehicle_height_with_box_m", "roof_load_limit_kg", "roof_box_speed_cap_kmh", "loaded_consumption_l_per_100_km"];
+const CARGO_ROOF_COLUMNS = ["roof_bars_kg", "roof_box_empty_kg"];
 const SAMPLE_TITLES = ["Route A Leg 1: Warsaw ➔ Nuremberg (780 km, secure garage)", "Route A Leg 2: Nuremberg ➔ Valence (730 km, gated hotel)",
   "Route A Leg 3: Valence ➔ Girona (620 km, CCTV monitored garage)", "Route A Leg 4: Girona ➔ Valencia (450 km toll-free AP-7)"];
 
@@ -25,6 +26,9 @@ async function seedOldProductionShape() {
   await database.createAllTables(c);
   for (const table of ["trip_plan", "trip_overnight_stays", "trip_checkins"]) await c.execute(`DROP TABLE ${table}`);
   for (const column of ROOF_COLUMNS) await c.execute(`ALTER TABLE relocation_profile DROP COLUMN ${column}`);
+  for (const column of CARGO_ROOF_COLUMNS) await c.execute(`ALTER TABLE relocation_profile DROP COLUMN ${column}`);
+  await c.execute("ALTER TABLE cargo_boxes DROP COLUMN placement");
+  await c.execute("INSERT INTO cargo_boxes (box_number, channel, title, weight_kg) VALUES ('Box #07', 'Car Trunk', 'Existing household box', 12.5)");
   await c.execute("INSERT INTO relocation_profile (move_date) VALUES ('2026-11-15')");
   await c.execute({ sql: "INSERT INTO transit_receipts (timestamp, location_or_highway, amount_eur, receipt_ref, notes) VALUES (?, ?, ?, ?, ?)", args: ["2026-11-15T09:30:00Z", "Orlen Konin Północ (A2 Motorway)", 74.69, "ORL-WAW-01", "Fuel Fill-up: 48.5L @ €1.54/L"] });
   await c.execute({ sql: "INSERT INTO transit_logs (departure_time, arrival_time, start_location, end_location, start_km, end_km, driver, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", args: ["2026-11-15T08:00:00Z", "2026-11-15T12:30:00Z", "Warsaw (Departure)", "Frankfurt (Oder) Border", 0, 480, "Patryk", "Smooth run on A2, quick dog walk at MOP."] });
@@ -53,7 +57,10 @@ describe("additive startup migrations on a remote-mode database (simulated with 
     await database.initializeDatabase();
     const tables = (await c.execute("SELECT name FROM sqlite_master WHERE type='table'")).rows.map(row => String(row.name));
     expect(tables).toEqual(expect.arrayContaining(["trip_plan", "trip_overnight_stays", "trip_checkins"]));
-    expect(await columnNames("relocation_profile")).toEqual(expect.arrayContaining(ROOF_COLUMNS));
+    expect(await columnNames("relocation_profile")).toEqual(expect.arrayContaining([...ROOF_COLUMNS, ...CARGO_ROOF_COLUMNS]));
+    expect(await columnNames("cargo_boxes")).toContain("placement");
+    expect((await c.execute("SELECT title, weight_kg, placement FROM cargo_boxes")).rows).toEqual([expect.objectContaining({ title: "Existing household box", weight_kg: 12.5, placement: "trunk" })]);
+    expect((await c.execute("SELECT roof_bars_kg, roof_box_empty_kg FROM relocation_profile")).rows[0]).toMatchObject({ roof_bars_kg: 5, roof_box_empty_kg: 15 });
     const plan = (await c.execute("SELECT arrival_at, days, active_route_id, pinned_anchors FROM trip_plan")).rows;
     expect(plan).toHaveLength(1);
     expect(plan[0]).toMatchObject({ arrival_at: "2026-11-06T15:00:00+01:00", days: 4, active_route_id: "R1", pinned_anchors: "arrival,days" });
@@ -80,7 +87,8 @@ describe("additive startup migrations on a remote-mode database (simulated with 
     const { getSavedTrip } = await import("./trip_persistence");
     const schema = await import("./schema");
     expect(await getSavedTrip()).toMatchObject({ id: 1, activeRouteId: "R1" });
-    expect(await database.db.query.relocationProfile.findFirst()).toMatchObject({ moveDate: "2026-11-15", roofBoxFitted: true, roofLoadLimitKg: 75 });
+    expect(await database.db.query.relocationProfile.findFirst()).toMatchObject({ moveDate: "2026-11-15", roofBoxFitted: true, roofLoadLimitKg: 75, roofBarsKg: 5, roofBoxEmptyKg: 15 });
+    expect(await database.db.select().from(schema.cargoBoxes)).toEqual([expect.objectContaining({ title: "Existing household box", placement: "trunk" })]);
     expect(await database.db.select().from(schema.tripPlan)).toHaveLength(1);
     expect(await database.db.select().from(schema.tripOvernightStays)).toEqual([]);
     expect(await database.db.select().from(schema.tripCheckins)).toEqual([]);
@@ -105,6 +113,7 @@ describe("local mode and fresh databases", () => {
   it("creates the roof-box columns from createAllTables alone", async () => {
     await openDatabase(false);
     await database.createAllTables();
-    expect(await columnNames("relocation_profile")).toEqual(expect.arrayContaining(ROOF_COLUMNS));
+    expect(await columnNames("relocation_profile")).toEqual(expect.arrayContaining([...ROOF_COLUMNS, ...CARGO_ROOF_COLUMNS]));
+    expect(await columnNames("cargo_boxes")).toContain("placement");
   });
 });

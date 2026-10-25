@@ -16,6 +16,18 @@ export const DEFAULT_PASSENGER_WEIGHT_KG = 160;
 /** Standard DPD single parcel maximum weight limit in kg before freight surcharges (backward compatibility) */
 export const DPD_MAX_PARCEL_WEIGHT_KG = 31.5;
 
+/** Default roof load limit in kg for the Skoda Octavia Combi, INCLUDING roof bars and the roof box itself */
+export const DEFAULT_ROOF_LOAD_LIMIT_KG = 75;
+
+/** Default weight of the roof bars in kg */
+export const DEFAULT_ROOF_BARS_KG = 5;
+
+/** Default weight of the empty roof box in kg */
+export const DEFAULT_ROOF_BOX_EMPTY_KG = 15;
+
+/** A single roof-box item heavier than this (kg) triggers a "keep heavy items low" warning */
+export const ROOF_HEAVY_ITEM_KG = 10;
+
 /** Threshold boundaries for trunk payload capacity */
 export const PAYLOAD_THRESHOLDS = {
   OPTIMAL_MAX: 0.75, // Under 75% -> Safe (Green)
@@ -23,6 +35,40 @@ export const PAYLOAD_THRESHOLDS = {
 } as const;
 
 export type PayloadWarningLevel = "safe" | "warning" | "danger";
+
+export const CARGO_PLACEMENTS = ["trunk", "cabin", "roof_box"] as const;
+export type CargoPlacement = (typeof CARGO_PLACEMENTS)[number];
+
+export type CargoWarningCode =
+  | "roof_over_capacity"
+  | "roof_heavy_item"
+  | "roof_box_not_fitted"
+  | "vehicle_overloaded";
+
+export interface CargoWarning {
+  code: CargoWarningCode;
+  level: PayloadWarningLevel;
+  titles?: string[];
+}
+
+export interface RoofBoxOptions {
+  isFitted: boolean;
+  loadLimitKg?: number;
+  barsKg?: number;
+  boxEmptyKg?: number;
+}
+
+export interface RoofBoxSummary {
+  isFitted: boolean;
+  boxCount: number;
+  contentsWeightKg: number;
+  capacityKg: number;
+  utilizationPercent: number;
+  remainingKg: number;
+  excessKg: number;
+  warningLevel: PayloadWarningLevel;
+  heavyBoxTitles: string[];
+}
 
 export type SupportedCarrier =
   | "inpost_kurier"
@@ -107,10 +153,15 @@ export interface CargoBoxInput {
   destinationRoom?: string | null;
   notes?: string | null;
   estimatedValueEur?: number | null;
+  /** Where a car-borne box sits: trunk (default), cabin or roof_box. Ignored on non-car channels. */
+  placement?: string | null;
 }
 
 export interface TrunkPayloadSummary {
   trunkWeightKg: number;
+  cabinWeightKg: number;
+  roof: RoofBoxSummary;
+  warnings: CargoWarning[];
   trunkCapacityKg: number;
   trunkUtilizationPercent: number; // e.g. 78.5
   remainingTrunkKg: number; // Headroom (positive) or 0 if overweight
@@ -178,35 +229,122 @@ export interface BoxDispatchReadiness {
   warnings: string[];
 }
 
+export interface CargoBudgetOptions {
+  trunkCapacityKg?: number;
+  passengerWeightKg?: number;
+  vehicleMaxPayloadKg?: number;
+  roofBox?: RoofBoxOptions;
+}
+
+/** Normalises an arbitrary stored placement to a known one; unknown or missing means trunk. */
+export function resolveCargoPlacement(value?: string | null): CargoPlacement {
+  return (CARGO_PLACEMENTS as readonly string[]).includes(value ?? "") ? (value as CargoPlacement) : "trunk";
+}
+
 /**
- * Calculates live car trunk payload utilization and warning levels.
+ * Returns an error message when the placement is invalid or needs a roof box that is not fitted,
+ * otherwise null. A box already on the roof may keep that placement after the box is un-fitted,
+ * so its other fields stay editable.
+ */
+export function validateCargoPlacement(input: {
+  placement: string;
+  isRoofBoxFitted: boolean;
+  currentPlacement?: string | null;
+}): string | null {
+  if (!(CARGO_PLACEMENTS as readonly string[]).includes(input.placement)) {
+    return "Invalid cargo placement";
+  }
+  const isNewRoofPlacement = input.placement === "roof_box" && input.currentPlacement !== "roof_box";
+  if (isNewRoofPlacement && !input.isRoofBoxFitted) {
+    return "No roof box is fitted: roof box placement is unavailable";
+  }
+  return null;
+}
+
+const roundTenth = (value: number) => Math.round(value * 10) / 10;
+
+const isCarBorne = (box: CargoBoxInput) => (box.channel || "").trim().toLowerCase().includes("trunk");
+
+const weightOf = (box: CargoBoxInput) => Math.max(0, Number(box.weightKg) || 0);
+
+const sumWeight = (boxes: CargoBoxInput[]) => roundTenth(boxes.reduce((acc, b) => acc + weightOf(b), 0));
+
+function levelFor(ratio: number): PayloadWarningLevel {
+  if (ratio > PAYLOAD_THRESHOLDS.WARNING_MAX) return "danger";
+  return ratio >= PAYLOAD_THRESHOLDS.OPTIMAL_MAX ? "warning" : "safe";
+}
+
+function summarizeRoofBox(roofBoxes: CargoBoxInput[], options?: RoofBoxOptions): RoofBoxSummary {
+  const isFitted = options?.isFitted ?? false;
+  const contentsWeightKg = sumWeight(roofBoxes);
+  const heavyBoxTitles = roofBoxes.filter((b) => weightOf(b) > ROOF_HEAVY_ITEM_KG).map((b) => b.title);
+  const base = { isFitted, boxCount: roofBoxes.length, contentsWeightKg, heavyBoxTitles };
+
+  if (!isFitted) {
+    return {
+      ...base,
+      capacityKg: 0,
+      utilizationPercent: 0,
+      remainingKg: 0,
+      excessKg: 0,
+      warningLevel: roofBoxes.length > 0 ? "warning" : "safe",
+    };
+  }
+
+  const loadLimitKg = options?.loadLimitKg ?? DEFAULT_ROOF_LOAD_LIMIT_KG;
+  const barsKg = Math.max(0, options?.barsKg ?? DEFAULT_ROOF_BARS_KG);
+  const boxEmptyKg = Math.max(0, options?.boxEmptyKg ?? DEFAULT_ROOF_BOX_EMPTY_KG);
+  const capacityKg = roundTenth(Math.max(0, loadLimitKg - barsKg - boxEmptyKg));
+  const excessKg = roundTenth(Math.max(0, contentsWeightKg - capacityKg));
+  const utilizationPercent = capacityKg > 0 ? Math.round((contentsWeightKg / capacityKg) * 1000) / 10 : 0;
+  const warningLevel = excessKg > 0 ? "danger" : levelFor(capacityKg > 0 ? contentsWeightKg / capacityKg : 0);
+  return {
+    ...base,
+    capacityKg,
+    utilizationPercent,
+    remainingKg: roundTenth(Math.max(0, capacityKg - contentsWeightKg)),
+    excessKg,
+    warningLevel,
+  };
+}
+
+function buildPayloadWarnings(roof: RoofBoxSummary, isVehicleOverloaded: boolean): CargoWarning[] {
+  const warnings: CargoWarning[] = [];
+  if (!roof.isFitted && roof.boxCount > 0) warnings.push({ code: "roof_box_not_fitted", level: "warning" });
+  if (roof.isFitted && roof.excessKg > 0) warnings.push({ code: "roof_over_capacity", level: "danger" });
+  if (roof.heavyBoxTitles.length > 0) {
+    warnings.push({ code: "roof_heavy_item", level: "warning", titles: roof.heavyBoxTitles });
+  }
+  if (isVehicleOverloaded) warnings.push({ code: "vehicle_overloaded", level: "danger" });
+  return warnings;
+}
+
+/**
+ * Calculates live car payload: trunk utilization and warning levels, roof-box usage against
+ * `roofLoadLimitKg - bars - empty box`, cabin cargo, and the overall vehicle payload, which
+ * adds passengers, trunk, cabin and roof-box contents. Only "Car Trunk" channel boxes are
+ * car-borne; their `placement` (default trunk) decides which bucket they count in.
  */
 export function calculateTrunkPayload(
   boxes: CargoBoxInput[],
-  options?: {
-    trunkCapacityKg?: number;
-    passengerWeightKg?: number;
-    vehicleMaxPayloadKg?: number;
-  }
+  options?: CargoBudgetOptions
 ): TrunkPayloadSummary {
   const trunkCapacityKg = Math.max(1, options?.trunkCapacityKg ?? DEFAULT_TRUNK_CAPACITY_KG);
   const passengerWeightKg = Math.max(0, options?.passengerWeightKg ?? DEFAULT_PASSENGER_WEIGHT_KG);
   const vehicleMaxPayloadKg = Math.max(1, options?.vehicleMaxPayloadKg ?? DEFAULT_TOTAL_VEHICLE_PAYLOAD_KG);
 
-  const trunkBoxes = boxes.filter((b) =>
-    (b.channel || "").trim().toLowerCase().includes("trunk")
-  );
+  const carBoxes = boxes.filter(isCarBorne);
+  const inPlacement = (placement: CargoPlacement) =>
+    carBoxes.filter((b) => resolveCargoPlacement(b.placement) === placement);
 
-  const rawTrunkWeight = trunkBoxes.reduce(
-    (acc, b) => acc + Math.max(0, Number(b.weightKg) || 0),
-    0
-  );
-  const trunkWeightKg = Math.round(rawTrunkWeight * 10) / 10;
+  const trunkWeightKg = sumWeight(inPlacement("trunk"));
+  const cabinWeightKg = sumWeight(inPlacement("cabin"));
+  const roof = summarizeRoofBox(inPlacement("roof_box"), options?.roofBox);
 
   const trunkUtilizationRatio = trunkWeightKg / trunkCapacityKg;
   const trunkUtilizationPercent = Math.round(trunkUtilizationRatio * 1000) / 10;
-  const remainingTrunkKg = Math.round(Math.max(0, trunkCapacityKg - trunkWeightKg) * 10) / 10;
-  const excessWeightKg = Math.round(Math.max(0, trunkWeightKg - trunkCapacityKg) * 10) / 10;
+  const remainingTrunkKg = roundTenth(Math.max(0, trunkCapacityKg - trunkWeightKg));
+  const excessWeightKg = roundTenth(Math.max(0, trunkWeightKg - trunkCapacityKg));
 
   let warningLevel: PayloadWarningLevel = "safe";
   let warningMessage = `Trunk payload optimal (${remainingTrunkKg} kg headroom remaining).`;
@@ -219,12 +357,17 @@ export function calculateTrunkPayload(
     warningMessage = `Trunk near capacity (${remainingTrunkKg} kg headroom remaining). Monitor additional items.`;
   }
 
-  const totalVehicleWeightKg = Math.round((passengerWeightKg + trunkWeightKg) * 10) / 10;
+  const totalVehicleWeightKg = roundTenth(
+    passengerWeightKg + trunkWeightKg + cabinWeightKg + roof.contentsWeightKg
+  );
   const vehicleUtilizationPercent = Math.round((totalVehicleWeightKg / vehicleMaxPayloadKg) * 1000) / 10;
   const isVehicleOverloaded = totalVehicleWeightKg > vehicleMaxPayloadKg;
 
   return {
     trunkWeightKg,
+    cabinWeightKg,
+    roof,
+    warnings: buildPayloadWarnings(roof, isVehicleOverloaded),
     trunkCapacityKg,
     trunkUtilizationPercent,
     remainingTrunkKg,
@@ -243,11 +386,7 @@ export function calculateTrunkPayload(
  */
 export function calculateCargoBudget(
   boxes: CargoBoxInput[],
-  options?: {
-    trunkCapacityKg?: number;
-    passengerWeightKg?: number;
-    vehicleMaxPayloadKg?: number;
-  }
+  options?: CargoBudgetOptions
 ): CargoBudgetSummary {
   const sanitizedBoxes = boxes.map((b) => ({
     ...b,
