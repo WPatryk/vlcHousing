@@ -1,5 +1,7 @@
 # #41.1 documentation impact — 2026-10-25
 
+Integration refresh: origin/master 49c469e was merged normally as c9af5ce. Dependency/security changes remain identical to master; no production code was edited during this refresh. [Integration evidence](integration.md) records the fresh install, audit, verify, E2E, local browser results and unchanged console blocker. Gemini review is requested on the committed integration head; its durable task result supplies the independent verdict. Root and decision-log changes below still belong to W1 synchronization. The original implementation/review handoff below is historical.
+
 The coordinator owns shared documents. No shared root document, decision log, ledger or group file was edited. Implementation contributors: Anthropic (recovered types, routing/research tools and evidence) and OpenAI (recovered-source research report, corrected geometry, tests, catalog, distance migration and verification). Independent Gemini review remains the coordinator's responsibility.
 
 ## Complete document inventory

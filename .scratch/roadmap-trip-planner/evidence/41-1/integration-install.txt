@@ -1,0 +1,12 @@
+(node:45544) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 0, reused 1, downloaded 0, added 0
+Packages: +29 -137
++++++++++++++-------------------------------------------------------------------
+Progress: resolved 0, reused 155, downloaded 0, added 28
+Progress: resolved 0, reused 156, downloaded 0, added 28
+Progress: resolved 0, reused 156, downloaded 0, added 29
+Progress: resolved 0, reused 156, downloaded 0, added 29, done
+
+Done in 5.2s

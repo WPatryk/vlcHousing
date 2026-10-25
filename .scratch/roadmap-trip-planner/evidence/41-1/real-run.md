@@ -1,5 +1,7 @@
 # #41.1 real-run evidence — 2026-10-25
 
+Latest integration: [master-sync validation](integration.md), after merging origin/master 49c469e. The historical implementation evidence below remains intact. Automated checks pass; the console gate remains blocked.
+
 Branch: `feat/41-1-route-catalog`. Base: `e27ead6`. Worktree: `D:/workspace/vlcHousing/worktrees/41-1-route-catalog`.
 
 **Status:** catalog implementation and automated checks pass; the additional **zero-console-error real-run gate is blocked** by a pre-existing toast-store warning reproduced on the unmodified base. This is not a claim that every requested gate is green. French research uncertainties are retained explicitly, not invented away.
