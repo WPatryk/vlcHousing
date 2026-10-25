@@ -23,7 +23,7 @@ export async function authenticateContext(
     {
       name: AUTH_COOKIE_NAME,
       value: cookieValue,
-      url: "http://localhost:3000",
+      url: `http://localhost:${process.env.E2E_PORT ?? 3000}`,
       httpOnly: true,
       secure: false,
       sameSite: "Lax",

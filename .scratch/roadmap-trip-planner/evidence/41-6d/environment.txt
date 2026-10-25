@@ -1,0 +1,4 @@
+Node:
+v24.21.0
+pnpm via PATH shim:
+9.15.5

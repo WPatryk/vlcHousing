@@ -37,14 +37,34 @@ describe("Ticket #25.2: Overnight Transit Hotel Vault & Check-in Pass", () => {
       const lat = 44.9125;
       const lng = 4.8856;
 
-      const googleCoordUrl = generateNavigationDeepLink({ address: testAddr, lat, lng, provider: "google" });
-      const googleAddrUrl = generateNavigationDeepLink({ address: testAddr, provider: "google" });
-      const appleUrl = generateNavigationDeepLink({ address: testAddr, lat, lng, provider: "apple" });
-      const wazeUrl = generateNavigationDeepLink({ address: testAddr, lat, lng, provider: "waze" });
+      const googleCoordUrl = generateNavigationDeepLink({
+        address: testAddr,
+        lat,
+        lng,
+        provider: "google",
+      });
+      const googleAddrUrl = generateNavigationDeepLink({
+        address: testAddr,
+        provider: "google",
+      });
+      const appleUrl = generateNavigationDeepLink({
+        address: testAddr,
+        lat,
+        lng,
+        provider: "apple",
+      });
+      const wazeUrl = generateNavigationDeepLink({
+        address: testAddr,
+        lat,
+        lng,
+        provider: "waze",
+      });
 
       expect(googleCoordUrl).toContain("44.9125,4.8856");
       expect(googleAddrUrl).toContain("217%20Avenue%20de%20Provence");
-      expect(appleUrl).toContain("https://maps.apple.com/?daddr=44.9125,4.8856");
+      expect(appleUrl).toContain(
+        "https://maps.apple.com/?daddr=44.9125,4.8856",
+      );
       expect(wazeUrl).toContain("https://waze.com/ul?ll=44.9125,4.8856");
     });
   });
@@ -73,11 +93,18 @@ describe("Ticket #25.2: Overnight Transit Hotel Vault & Check-in Pass", () => {
   describe("updateHotelBookingRef", () => {
     it("updates hotel booking confirmation reference and status", () => {
       const hotels = getDefaultTransitHotels();
-      const updated = updateHotelBookingRef(hotels, hotels[0].id, "CONF-NEW-9988", "locked");
+      const updated = updateHotelBookingRef(
+        hotels,
+        hotels[0].id,
+        "CONF-NEW-9988",
+        "locked",
+      );
 
       expect(updated[0].bookingConfirmationRef).toBe("CONF-NEW-9988");
       expect(updated[0].status).toBe("locked");
-      expect(updated[1].bookingConfirmationRef).toBe(hotels[1].bookingConfirmationRef);
+      expect(updated[1].bookingConfirmationRef).toBe(
+        hotels[1].bookingConfirmationRef,
+      );
     });
   });
 });

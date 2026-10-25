@@ -59,7 +59,7 @@ Rewrite `e2e/transit_execution.spec.ts` around the new journey:
 ## ✅ Acceptance Criteria
 - [ ] Unit tests: each option kind is generated where applicable. Locked stays are never moved. Ranking order is deterministic. Being ahead of schedule produces the right variants.
 - [ ] No in-memory-only trip state remains in the workspace (reload keeps everything).
-- [ ] Hotel vault supports 0–6 nights and the height check. No pet fields remain.
+- [x] Hotel vault supports 0–6 nights and the height check. No pet fields remain. (#41.6d; vault/pass only, D17.)
 - [ ] Rewritten E2E spec green on desktop and the mobile project.
 - [ ] PL/EN parity, 0 console errors, ≥ 44 px touch targets verified via Chrome DevTools MCP.
 - [ ] `ROADMAP.md`, `CONTEXT.md` and `AGENTS.md` module list updated: remove the "3 stops (Schwabach, Valence, Girona)" and "€662.33" claims.
@@ -67,3 +67,10 @@ Rewrite `e2e/transit_execution.spec.ts` around the new journey:
 
 ## 🚫 Out of scope
 Sunset computation (#41.7), map changes (#41.8), push notifications.
+
+
+## #41.6d delivery scope (2026-10-25)
+
+The vault now derives suggestions from the saved plan and reads persisted overnight details. Hotel name, address, booking reference, nightly rate, parking fee and garage height are saved through the existing stay actions. Measured clearance uses a 0.05 m margin; unknown vehicle or garage height never shows a passed check. Lock and cancel survive reload and are shared by both partners. Navigation uses the booked address, not approximate town coordinates. The QR pass has no pet fields. Household pet data and the pocket-card pet panel are unchanged.
+
+Only the vault acceptance criterion is checked here. Workspace rewiring, re-plan options and the remaining shared criteria belong to the other W4 sub-tickets. See `../evidence/41-6d/` for verification and coordinator-owned documentation requests.

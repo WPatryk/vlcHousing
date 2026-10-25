@@ -69,9 +69,11 @@ function round2(val: number): number {
 }
 
 /**
- * Calculates itemized costs and verifies policies across all booked overnight hotels.
+ * Calculates room and parking costs and the locked-night count; no pet surcharges.
  */
-export function calculateHotelVaultBudget(hotels: TransitHotel[]): HotelVaultSummary {
+export function calculateHotelVaultBudget(
+  hotels: TransitHotel[],
+): HotelVaultSummary {
   if (hotels.length === 0) {
     return {
       totalNights: 0,
@@ -191,7 +193,7 @@ export function updateHotelBookingRef(
   hotels: TransitHotel[],
   hotelId: string,
   bookingRef: string,
-  status?: TransitHotel["status"]
+  status?: TransitHotel["status"],
 ): TransitHotel[] {
   return hotels.map((h) => {
     if (h.id !== hotelId) return h;
@@ -203,33 +205,86 @@ export function updateHotelBookingRef(
   });
 }
 
-export function checkGarageClearance(input: { garageHeightLimitM: number | null; vehicleHeightWithBoxM: number | null }) {
+export function checkGarageClearance(input: {
+  garageHeightLimitM: number | null;
+  vehicleHeightWithBoxM: number | null;
+}) {
   const { garageHeightLimitM, vehicleHeightWithBoxM } = input;
-  if (vehicleHeightWithBoxM === null || !Number.isFinite(vehicleHeightWithBoxM) || vehicleHeightWithBoxM <= 0) return "unknown_vehicle";
-  if (garageHeightLimitM === null || !Number.isFinite(garageHeightLimitM) || garageHeightLimitM <= 0) return "unknown_garage";
-  return garageHeightLimitM < vehicleHeightWithBoxM + VEHICLE_HEIGHT_MARGIN_M ? "too_low" : "fits";
+  if (
+    vehicleHeightWithBoxM === null ||
+    !Number.isFinite(vehicleHeightWithBoxM) ||
+    vehicleHeightWithBoxM <= 0
+  )
+    return "unknown_vehicle";
+  if (
+    garageHeightLimitM === null ||
+    !Number.isFinite(garageHeightLimitM) ||
+    garageHeightLimitM <= 0
+  )
+    return "unknown_garage";
+  return garageHeightLimitM < vehicleHeightWithBoxM + VEHICLE_HEIGHT_MARGIN_M
+    ? "too_low"
+    : "fits";
 }
 
 /** Saved details only belong to their original route node; cancelled bookings become fresh suggestions. */
-export function buildHotelVault(input: { route: RouteDefinition; plan: TripPlan; stays: TripOvernightStay[]; hotelNightRateEur: number }): TransitHotel[] {
+export function buildHotelVault(input: {
+  route: RouteDefinition;
+  plan: TripPlan;
+  stays: TripOvernightStay[];
+  hotelNightRateEur: number;
+}): TransitHotel[] {
   return input.plan.days.flatMap((day, index) => {
-    const node = input.route.nodes.find(candidate => candidate.id === day.overnightNodeId);
+    const node = input.route.nodes.find(
+      (candidate) => candidate.id === day.overnightNodeId,
+    );
     if (!node) return [];
     const nightIndex = index + 1;
-    const stay = input.stays.find(candidate => candidate.nightIndex === nightIndex && candidate.nodeId === node.id && candidate.status !== "cancelled") ?? { hotelName: null, address: null, phone: null, nightRateEur: null, bookingRef: null, status: "suggested" as const };
-    return [{
-      id: `night-${nightIndex}`, nightIndex, nodeId: node.id, locationCity: node.name, country: node.country,
-      name: stay.hotelName ?? "", address: stay.address ?? "", phone: stay.phone ?? "",
-      checkInWindow: day.endAt, checkOutWindow: "", baseNightRateEur: stay.nightRateEur ?? input.hotelNightRateEur,
-      parkingSecurity: stayParking(stay),
-      bookingConfirmationRef: stay.bookingRef ?? "", status: stay.status ?? "suggested",
-      coordinates: { lat: node.lat, lng: node.lng }, amenities: [],
-    }];
+    const stay = input.stays.find(
+      (candidate) =>
+        candidate.nightIndex === nightIndex &&
+        candidate.nodeId === node.id &&
+        candidate.status !== "cancelled",
+    ) ?? {
+      hotelName: null,
+      address: null,
+      phone: null,
+      nightRateEur: null,
+      bookingRef: null,
+      status: "suggested" as const,
+    };
+    return [
+      {
+        id: `night-${nightIndex}`,
+        nightIndex,
+        nodeId: node.id,
+        locationCity: node.name,
+        country: node.country,
+        name: stay.hotelName ?? "",
+        address: stay.address ?? "",
+        phone: stay.phone ?? "",
+        checkInWindow: day.endAt,
+        checkOutWindow: "",
+        baseNightRateEur: stay.nightRateEur ?? input.hotelNightRateEur,
+        parkingSecurity: stayParking(stay),
+        bookingConfirmationRef: stay.bookingRef ?? "",
+        status: stay.status ?? "suggested",
+        coordinates: { lat: node.lat, lng: node.lng },
+        amenities: [],
+      },
+    ];
   });
 }
 
-function stayParking(stay: Partial<TripOvernightStay>): TransitHotel["parkingSecurity"] {
-  return { type: "street_unsecured", hasCctv: false, isEnclosed: false,
+function stayParking(
+  stay: Partial<TripOvernightStay>,
+): TransitHotel["parkingSecurity"] {
+  return {
+    type: "street_unsecured",
+    hasCctv: false,
+    isEnclosed: false,
     heightLimitMeters: stay.garageHeightLimitM ?? undefined,
-    parkingFeeEur: stay.parkingFeeEur ?? 0, description: stay.notes ?? "" };
+    parkingFeeEur: stay.parkingFeeEur ?? 0,
+    description: stay.notes ?? "",
+  };
 }

@@ -71,7 +71,12 @@ export function TransitHotelPassModal({
       }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs animate-in fade-in duration-200"
     >
-      <div role="dialog" aria-modal="true" aria-label={labels.passTitle} className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={labels.passTitle}
+        className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[90vh]"
+      >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50/80">
           <div className="flex items-center gap-2">
@@ -83,7 +88,8 @@ export function TransitHotelPassModal({
                 {labels.passTitle}
               </h3>
               <p className="text-[11px] text-stone-500 font-mono">
-                {labels.night.replace("{number}", String(hotel.nightIndex))} • {hotel.locationCity}
+                {labels.night.replace("{number}", String(hotel.nightIndex))} •{" "}
+                {hotel.locationCity}
               </p>
             </div>
           </div>
@@ -113,7 +119,9 @@ export function TransitHotelPassModal({
                 <span className="text-[10px] font-bold text-amber-900 uppercase tracking-wider font-mono">
                   {labels.bookingRef}
                 </span>
-                <h4 className="text-base font-serif font-bold text-stone-900">{hotel.name}</h4>
+                <h4 className="text-base font-serif font-bold text-stone-900">
+                  {hotel.name}
+                </h4>
               </div>
               <span className="bg-amber-800 text-white font-mono text-xs font-bold px-2.5 py-1 rounded-lg">
                 {hotel.bookingConfirmationRef}
@@ -150,12 +158,15 @@ export function TransitHotelPassModal({
               <div className="flex justify-between border-b border-stone-200/80 pb-1.5">
                 <span className="text-stone-500">{labels.vehicle}:</span>
                 <strong className="text-stone-900 font-mono flex items-center gap-1">
-                  <Car className="w-3.5 h-3.5 text-stone-500" /> {pass.vehiclePlate}
+                  <Car className="w-3.5 h-3.5 text-stone-500" />{" "}
+                  {pass.vehiclePlate}
                 </strong>
               </div>
               <div className="flex justify-between border-b border-stone-200/80 pb-1.5">
                 <span className="text-stone-500">{labels.checkIn}:</span>
-                <strong className="text-stone-900 font-mono">{pass.checkInWindow}</strong>
+                <strong className="text-stone-900 font-mono">
+                  {pass.checkInWindow}
+                </strong>
               </div>
             </div>
           </div>
@@ -169,14 +180,14 @@ export function TransitHotelPassModal({
             <p className="text-stone-600 leading-relaxed">
               {hotel.parkingSecurity.description || labels.parkingUnknown}
             </p>
-
           </div>
         </div>
 
         {/* Footer */}
         <div className="px-6 py-3.5 bg-stone-50 border-t border-stone-100 flex items-center justify-between text-xs text-stone-500 font-mono">
-          <span>{labels.passId}: {pass.passId}</span>
-
+          <span>
+            {labels.passId}: {pass.passId}
+          </span>
         </div>
       </div>
     </div>

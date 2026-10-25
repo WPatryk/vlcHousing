@@ -6,19 +6,37 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { TripCostContext } from "@/lib/TripCostContext";
 import { compareRoute } from "@/lib/calculators/route_comparison";
 import { tripSettingsSchema } from "@/lib/calculators/trip_settings";
-import { buildHotelVault, calculateHotelVaultBudget, checkGarageClearance, generateNavigationDeepLink, type TransitHotel } from "@/lib/calculators/transit_hotels";
-import { getTripStateAction, upsertOvernightStayAction, lockOvernightStayAction, cancelOvernightStayAction } from "@/app/actions";
+import {
+  buildHotelVault,
+  calculateHotelVaultBudget,
+  checkGarageClearance,
+  generateNavigationDeepLink,
+  type TransitHotel,
+} from "@/lib/calculators/transit_hotels";
+import {
+  getTripStateAction,
+  upsertOvernightStayAction,
+  lockOvernightStayAction,
+  cancelOvernightStayAction,
+} from "@/app/actions";
 import { TransitHotelPassModal } from "./TransitHotelPassModal";
 
-const controlClass = "min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 py-2";
+const controlClass =
+  "min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 py-2";
 
-export function TransitHotelVaultCard({ selectedPartner }: { selectedPartner?: string }) {
+export function TransitHotelVaultCard({
+  selectedPartner,
+}: {
+  selectedPartner?: string;
+}) {
   const { t } = useLanguage();
   const labels = t.transitHotels;
-  const { heightM } = useContext(TripCostContext);
+  const { heightM, consumptionLPer100Km, fxPlnEur } =
+    useContext(TripCostContext);
   const router = useRouter();
   const [hotels, setHotels] = useState<TransitHotel[]>([]);
-  const [selectedPassHotel, setSelectedPassHotel] = useState<TransitHotel | null>(null);
+  const [selectedPassHotel, setSelectedPassHotel] =
+    useState<TransitHotel | null>(null);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [revision, setRevision] = useState(0);
@@ -31,10 +49,31 @@ export function TransitHotelVaultCard({ selectedPartner }: { selectedPartner?: s
         if (!isActive) return;
         if (!result.success) throw new Error(result.error);
         const { plan: saved, stays } = result.data;
-        const fields = Object.fromEntries(Object.keys(tripSettingsSchema.shape).map(key => [key, saved[key as keyof typeof saved]]));
-        const settings = tripSettingsSchema.parse({ ...fields, pinnedAnchors: saved.pinnedAnchors.split(","), speedCapKmh: saved.speedCapKmh ?? undefined });
-        const comparison = compareRoute(settings, settings.activeRouteId, { consumptionLPer100Km: 8.5 }, stays.filter(stay => stay.status === "locked"), 4.3);
-        setHotels(buildHotelVault({ ...comparison, stays, hotelNightRateEur: settings.hotelNightRateEur }));
+        const fields = Object.fromEntries(
+          Object.keys(tripSettingsSchema.shape).map((key) => [
+            key,
+            saved[key as keyof typeof saved],
+          ]),
+        );
+        const settings = tripSettingsSchema.parse({
+          ...fields,
+          pinnedAnchors: saved.pinnedAnchors.split(","),
+          speedCapKmh: saved.speedCapKmh ?? undefined,
+        });
+        const comparison = compareRoute(
+          settings,
+          settings.activeRouteId,
+          { consumptionLPer100Km },
+          stays.filter((stay) => stay.status === "locked"),
+          fxPlnEur,
+        );
+        setHotels(
+          buildHotelVault({
+            ...comparison,
+            stays,
+            hotelNightRateEur: settings.hotelNightRateEur,
+          }),
+        );
         setError("");
       } catch {
         if (isActive) setError(labels.loadError);
@@ -43,41 +82,86 @@ export function TransitHotelVaultCard({ selectedPartner }: { selectedPartner?: s
       }
     }
     void load();
-    const reload = () => { void load(); };
+    const reload = () => {
+      void load();
+    };
     window.addEventListener("focus", reload);
-    return () => { isActive = false; window.removeEventListener("focus", reload); };
-  }, [revision, selectedPartner, labels.loadError]);
+    return () => {
+      isActive = false;
+      window.removeEventListener("focus", reload);
+    };
+  }, [
+    revision,
+    selectedPartner,
+    labels.loadError,
+    consumptionLPer100Km,
+    fxPlnEur,
+  ]);
 
   function reload() {
-    setRevision(value => value + 1);
+    setRevision((value) => value + 1);
     router.refresh();
   }
 
-  const summary = calculateHotelVaultBudget(hotels.filter(hotel => hotel.status === "locked"));
-  return <section aria-label={labels.vaultTitle} className="bg-white border border-stone-200 rounded-3xl p-5 sm:p-6 space-y-5">
-    <h3 className="text-base font-serif font-bold">{labels.vaultTitle}</h3>
-    <p className="text-sm text-stone-600">{labels.vaultSubtitle}</p>
-    <p>{labels.hotelBudget}: €{summary.grandTotalHotelCostEur.toFixed(2)}</p>
-    {isLoading && <p role="status">{labels.loading}</p>}
-    {error && <p role="alert">{error}</p>}
-    {!isLoading && hotels.length === 0 && <p>{labels.noNights}</p>}
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      {hotels.map(hotel => <OvernightStayCard key={JSON.stringify(hotel)} hotel={hotel} vehicleHeightWithBoxM={heightM} onSaved={reload} onPass={() => setSelectedPassHotel(hotel)} />)}
-    </div>
-    <TransitHotelPassModal hotel={selectedPassHotel} isOpen={!!selectedPassHotel} onClose={() => setSelectedPassHotel(null)} />
-  </section>;
+  const summary = calculateHotelVaultBudget(
+    hotels.filter((hotel) => hotel.status === "locked"),
+  );
+  return (
+    <section
+      aria-label={labels.vaultTitle}
+      className="bg-white border border-stone-200 rounded-3xl p-5 sm:p-6 space-y-5"
+    >
+      <h3 className="text-base font-serif font-bold">{labels.vaultTitle}</h3>
+      <p className="text-sm text-stone-600">{labels.vaultSubtitle}</p>
+      <p>
+        {labels.hotelBudget}: €{summary.grandTotalHotelCostEur.toFixed(2)}
+      </p>
+      {isLoading && <p role="status">{labels.loading}</p>}
+      {error && <p role="alert">{error}</p>}
+      {!isLoading && hotels.length === 0 && <p>{labels.noNights}</p>}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {hotels.map((hotel) => (
+          <OvernightStayCard
+            key={JSON.stringify(hotel)}
+            hotel={hotel}
+            vehicleHeightWithBoxM={heightM}
+            onSaved={reload}
+            onPass={() => setSelectedPassHotel(hotel)}
+          />
+        ))}
+      </div>
+      <TransitHotelPassModal
+        hotel={selectedPassHotel}
+        isOpen={!!selectedPassHotel}
+        onClose={() => setSelectedPassHotel(null)}
+      />
+    </section>
+  );
 }
 
-function OvernightStayCard({ hotel, vehicleHeightWithBoxM, onSaved, onPass }: {
-  hotel: TransitHotel; vehicleHeightWithBoxM: number | null; onSaved: () => void; onPass: () => void;
+function OvernightStayCard({
+  hotel,
+  vehicleHeightWithBoxM,
+  onSaved,
+  onPass,
+}: {
+  hotel: TransitHotel;
+  vehicleHeightWithBoxM: number | null;
+  onSaved: () => void;
+  onPass: () => void;
 }) {
   const { t } = useLanguage();
   const labels = t.transitHotels;
-  const [garageHeight, setGarageHeight] = useState(hotel.parkingSecurity.heightLimitMeters?.toString() ?? "");
+  const [garageHeight, setGarageHeight] = useState(
+    hotel.parkingSecurity.heightLimitMeters?.toString() ?? "",
+  );
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState("");
   const isLocked = hotel.status === "locked";
-  const clearance = checkGarageClearance({ garageHeightLimitM: garageHeight === "" ? null : Number(garageHeight), vehicleHeightWithBoxM });
+  const clearance = checkGarageClearance({
+    garageHeightLimitM: garageHeight === "" ? null : Number(garageHeight),
+    vehicleHeightWithBoxM,
+  });
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -85,52 +169,175 @@ function OvernightStayCard({ hotel, vehicleHeightWithBoxM, onSaved, onPass }: {
     setError("");
     const data = new FormData(event.currentTarget);
     try {
-      const saved = await upsertOvernightStayAction({ nightIndex: hotel.nightIndex, nodeId: hotel.nodeId,
-        hotelName: String(data.get("hotelName")).trim(), address: String(data.get("address")).trim(),
-        bookingRef: String(data.get("bookingRef")).trim(), nightRateEur: Number(data.get("nightRateEur")),
-        parkingFeeEur: Number(data.get("parkingFeeEur")), garageHeightLimitM: garageHeight === "" ? null : Number(garageHeight),
+      const saved = await upsertOvernightStayAction({
+        nightIndex: hotel.nightIndex,
+        nodeId: hotel.nodeId,
+        hotelName: String(data.get("hotelName")).trim(),
+        address: String(data.get("address")).trim(),
+        bookingRef: String(data.get("bookingRef")).trim(),
+        nightRateEur: Number(data.get("nightRateEur")),
+        parkingFeeEur: Number(data.get("parkingFeeEur")),
+        garageHeightLimitM: garageHeight === "" ? null : Number(garageHeight),
       });
       if (!saved.success) throw new Error(saved.error);
-      const locked = await lockOvernightStayAction({ nightIndex: hotel.nightIndex });
+      const locked = await lockOvernightStayAction({
+        nightIndex: hotel.nightIndex,
+      });
       if (!locked.success) throw new Error(locked.error);
       onSaved();
     } catch {
       setError(labels.saveError);
-    } finally { setIsBusy(false); }
+    } finally {
+      setIsBusy(false);
+    }
   }
 
   async function cancel() {
     setIsBusy(true);
     setError("");
     try {
-      const result = await cancelOvernightStayAction({ nightIndex: hotel.nightIndex });
+      const result = await cancelOvernightStayAction({
+        nightIndex: hotel.nightIndex,
+      });
       if (!result.success) throw new Error(result.error);
       onSaved();
-    } catch { setError(labels.saveError); }
-    finally { setIsBusy(false); }
+    } catch {
+      setError(labels.saveError);
+    } finally {
+      setIsBusy(false);
+    }
   }
 
-  return <article data-testid={`overnight-${hotel.nightIndex}`} className="border border-stone-200 bg-stone-50 rounded-2xl p-4 space-y-3">
-    <h4 className="font-bold">{labels.night.replace("{number}", String(hotel.nightIndex))} · {hotel.locationCity}</h4>
-    <p role="status">{isLocked ? labels.locked : labels.suggested}</p>
-    <p className={clearance === "fits" ? "text-emerald-800" : "text-amber-900"}>{labels[clearance]}</p>
-    {error && <p role="alert">{error}</p>}
-    {isLocked ? <>
-      <p className="font-semibold">{hotel.name}</p><p>{hotel.address}</p><p>{labels.bookingRef}: {hotel.bookingConfirmationRef}</p>
-      <p>€{hotel.baseNightRateEur.toFixed(2)} + {labels.parkingFee}: €{hotel.parkingSecurity.parkingFeeEur.toFixed(2)}</p>
-      <button className={`${controlClass} bg-amber-800 text-white w-full`} onClick={onPass}>{labels.checkInPass}</button>
-      <div className="flex flex-wrap gap-2">{(["google", "apple", "waze"] as const).map(provider => <a key={provider} className={controlClass} href={generateNavigationDeepLink({ address: hotel.address, provider })} target="_blank" rel="noopener noreferrer">{provider}</a>)}</div>
-      <button className={controlClass} disabled={isBusy} onClick={cancel}>{labels.cancel}</button>
-    </> : <form onSubmit={save} className="space-y-3">
-      <fieldset disabled={isBusy} className="space-y-3">
-        <label className="block">{labels.hotelName}<input className={`${controlClass} w-full`} name="hotelName" required maxLength={300} defaultValue={hotel.name} /></label>
-        <label className="block">{labels.address}<input className={`${controlClass} w-full`} name="address" required maxLength={1000} defaultValue={hotel.address} /></label>
-        <label className="block">{labels.bookingRef}<input className={`${controlClass} w-full`} name="bookingRef" maxLength={300} defaultValue={hotel.bookingConfirmationRef} /></label>
-        <label className="block">{labels.nightRate}<input className={`${controlClass} w-full`} name="nightRateEur" type="number" min="0" step="0.01" required defaultValue={hotel.baseNightRateEur} /></label>
-        <label className="block">{labels.parkingFee}<input className={`${controlClass} w-full`} name="parkingFeeEur" type="number" min="0" step="0.01" required defaultValue={hotel.parkingSecurity.parkingFeeEur} /></label>
-        <label className="block">{labels.garageHeight}<input className={`${controlClass} w-full`} name="garageHeightLimitM" type="number" min="0.01" step="0.01" value={garageHeight} onChange={event => setGarageHeight(event.target.value)} /></label>
-        <button className={`${controlClass} bg-amber-800 text-white w-full`} disabled={clearance === "too_low"}>{labels.lock}</button>
-      </fieldset>
-    </form>}
-  </article>;
+  return (
+    <article
+      data-testid={`overnight-${hotel.nightIndex}`}
+      className="border border-stone-200 bg-stone-50 rounded-2xl p-4 space-y-3"
+    >
+      <h4 className="font-bold">
+        {labels.night.replace("{number}", String(hotel.nightIndex))} ·{" "}
+        {hotel.locationCity}
+      </h4>
+      <p role="status">{isLocked ? labels.locked : labels.suggested}</p>
+      <p
+        className={clearance === "fits" ? "text-emerald-800" : "text-amber-900"}
+      >
+        {labels[clearance]}
+      </p>
+      {error && <p role="alert">{error}</p>}
+      {isLocked ? (
+        <>
+          <p className="font-semibold">{hotel.name}</p>
+          <p>{hotel.address}</p>
+          <p>
+            {labels.bookingRef}: {hotel.bookingConfirmationRef}
+          </p>
+          <p>
+            €{hotel.baseNightRateEur.toFixed(2)} + {labels.parkingFee}: €
+            {hotel.parkingSecurity.parkingFeeEur.toFixed(2)}
+          </p>
+          <button
+            className={`${controlClass} bg-amber-800 text-white w-full`}
+            onClick={onPass}
+          >
+            {labels.checkInPass}
+          </button>
+          <div className="flex flex-wrap gap-2">
+            {(["google", "apple", "waze"] as const).map((provider) => (
+              <a
+                key={provider}
+                className={controlClass}
+                href={generateNavigationDeepLink({
+                  address: hotel.address,
+                  provider,
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {provider}
+              </a>
+            ))}
+          </div>
+          <button className={controlClass} disabled={isBusy} onClick={cancel}>
+            {labels.cancel}
+          </button>
+        </>
+      ) : (
+        <form onSubmit={save} className="space-y-3">
+          <fieldset disabled={isBusy} className="space-y-3">
+            <label className="block">
+              {labels.hotelName}
+              <input
+                className={`${controlClass} w-full`}
+                name="hotelName"
+                required
+                maxLength={300}
+                defaultValue={hotel.name}
+              />
+            </label>
+            <label className="block">
+              {labels.address}
+              <input
+                className={`${controlClass} w-full`}
+                name="address"
+                required
+                maxLength={1000}
+                defaultValue={hotel.address}
+              />
+            </label>
+            <label className="block">
+              {labels.bookingRef}
+              <input
+                className={`${controlClass} w-full`}
+                name="bookingRef"
+                maxLength={300}
+                defaultValue={hotel.bookingConfirmationRef}
+              />
+            </label>
+            <label className="block">
+              {labels.nightRate}
+              <input
+                className={`${controlClass} w-full`}
+                name="nightRateEur"
+                type="number"
+                min="0"
+                step="0.01"
+                required
+                defaultValue={hotel.baseNightRateEur}
+              />
+            </label>
+            <label className="block">
+              {labels.parkingFee}
+              <input
+                className={`${controlClass} w-full`}
+                name="parkingFeeEur"
+                type="number"
+                min="0"
+                step="0.01"
+                required
+                defaultValue={hotel.parkingSecurity.parkingFeeEur}
+              />
+            </label>
+            <label className="block">
+              {labels.garageHeight}
+              <input
+                className={`${controlClass} w-full`}
+                name="garageHeightLimitM"
+                type="number"
+                min="0.01"
+                step="0.01"
+                value={garageHeight}
+                onChange={(event) => setGarageHeight(event.target.value)}
+              />
+            </label>
+            <button
+              className={`${controlClass} bg-amber-800 text-white w-full`}
+              disabled={clearance === "too_low"}
+            >
+              {labels.lock}
+            </button>
+          </fieldset>
+        </form>
+      )}
+    </article>
+  );
 }

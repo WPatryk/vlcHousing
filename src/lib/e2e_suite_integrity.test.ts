@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import fs from "fs";
 import path from "path";
 import { generateSignedSessionCookie } from "../../e2e/helpers/auth";
@@ -7,15 +7,19 @@ import { verifyCookie } from "./auth";
 describe("Playwright E2E Test Suite Integrity & Invariants", () => {
   const rootDir = process.cwd();
 
-  it("should verify playwright.config.ts exists with mandatory invariants", () => {
-    const configPath = path.join(rootDir, "playwright.config.ts");
-    expect(fs.existsSync(configPath)).toBe(true);
-
-    const content = fs.readFileSync(configPath, "utf8");
-    expect(content).toContain("testDir: \"./e2e\"");
-    expect(content).toContain("baseURL: \"http://localhost:3000\"");
-    expect(content).toContain('globalSetup: "./e2e/server.ts"');
-    expect(content).toContain("trace: \"on-first-retry\"");
+  it("runs isolated browser journeys on the configured port with diagnostics", async () => {
+    vi.stubEnv("E2E_PORT", "3004");
+    try {
+      vi.resetModules();
+      const { default: config } = await import("../../playwright.config");
+      expect(config).toMatchObject({
+        testDir: "./e2e",
+        globalSetup: "./e2e/server.ts",
+        use: { baseURL: "http://localhost:3004", trace: "on-first-retry" },
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("should verify package.json has test:e2e and test:e2e:ui scripts", () => {
