@@ -1,4 +1,4 @@
-# Group W1: Route catalog + pet gating (Tickets: #41.1, #41.9)
+# Group W1: Route catalog (Ticket #41.1; #41.9 deferred)
 
 ## 0. Resumption & Handover Protocol
 > **For any agent resuming this group:**
@@ -34,16 +34,18 @@ Expected edit paths:
 - [x] A.1 Step 0 checks: `master == origin/master` (`003cca5`), no open PRs, last CI green.
 - [x] A.2 `orchestrator_capabilities` recorded in ledger.
 - [x] A.3 Conflict scout recorded (above).
-- [ ] A.4 Step 0 planning PR merged after CI; local `master` pulled.
-- [ ] A.5 Gate 1 plans approved by the user (wave composition decided).
+- [x] A.4 Step 0 planning PR merged after CI; local `master` pulled.
+- [x] A.5 Gate 1 plans approved by the user (wave composition decided).
 
 ### Phase B — #41.1 Route catalog
-- [ ] B.1 Worker dispatched (`w8-41.1-impl-1`), task ID in ledger.
-- [ ] B.2 Worker report received: commit, tests, real-run, `docs-impact.md`.
-- [ ] B.3 Independent review round(s) until CLEAR (fresh task per round).
-- [ ] B.4 PR opened, linked, watched; merge gate satisfied; merged; `master` pulled.
+- [x] B.1 Worker dispatched (`w8-41.1-impl-1`), task ID in ledger.
+- [x] B.2 Worker report received: commit, tests, real-run, `docs-impact.md`.
+- [x] B.3 Independent review round(s) until CLEAR (fresh task per round).
+- [x] B.4 PR opened, linked, watched; merge gate satisfied; merged; `master` pulled.
 
-### Phase C — #41.9 Pet gating (only if kept in W1 by the Gate 1 decision)
+### Phase C — #41.9 deferred
+
+Excluded from approved W1. Checkboxes below are dormant, not unfinished W1 work. A revised Gate 1 must preserve household pets and services.
 - [ ] C.1 Worker dispatched (`w8-41.9-impl-1`).
 - [ ] C.2 Worker report received.
 - [ ] C.3 Independent review until CLEAR.
@@ -51,6 +53,6 @@ Expected edit paths:
 
 ### Phase D — Wave close
 - [ ] D.1 Docs sync PR `docs(#41-W1): sync project documentation` + `evidence/W1/docs-sync.md`; light independent review; merged.
-- [ ] D.2 `pnpm test && pnpm build` on updated `master`.
-- [ ] D.3 `evidence/W1/summary.html` from `ticket-group-executor/resources/summary-template.html`; `html_preview` + `html_render`; included in docs PR.
+- [x] D.2 `pnpm test && pnpm build` on updated `master` (696 tests; build passed; W1 logs).
+- [x] D.3 `evidence/W1/summary.html` from `ticket-group-executor/resources/summary-template.html`; `html_preview` + `html_render`; included in docs PR.
 - [ ] D.4 Wave report to the user + W2 Gate 1 plans. Stop.

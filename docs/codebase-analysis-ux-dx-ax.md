@@ -1,4 +1,6 @@
 # 🏛️ Warsaw ➔ Valencia Relocation Assistant: Complete Codebase Breakdown & UX / DX / AX Elevation Blueprint
+> **Historical snapshot:** Inventory and test counts below describe the original analysis. For the 2026-10-25 W1 delivery, see [the current wave summary](../.scratch/roadmap-trip-planner/evidence/W1/summary.html); it records 696 unit tests and 49 E2E tests. Route research is in [Route alternatives 2026](research/route-alternatives-2026.md).
+
 
 Comprehensive architectural evaluation and non-breaking enhancement blueprint for the **Warsaw ➔ Valencia Relocation & Housing Assistant** (`vlcHousing`).
 

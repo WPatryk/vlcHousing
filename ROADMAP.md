@@ -6,9 +6,11 @@ Central product roadmap and delivery tracking for **Patryk & Marlena's** relocat
 
 ## 📍 Overall Timeline & Phases
 
+Current household target: arrive 2026-11-06 around 15:00 CET. Departure around November 3 is provisional until the planner ships. Earlier completed-ticket descriptions below record historical deliveries; their old distances, dates, hotel stops and budgets are not current trip guidance.
+
 ```mermaid
 gantt
-    title Relocation Lifecycle (Target Move Date: November 15, 2026)
+    title Relocation Lifecycle (Target Arrival: November 6, 2026 at 15:00 CET)
     dateFormat  YYYY-MM-DD
     section Phase 1: Warsaw Exit
     Administrative wrap-up & pet passport          :done, p1, 2026-09-01, 2026-10-25
@@ -25,9 +27,9 @@ gantt
     Warsaw Handover Protocol Print Engine (#16)    :done, p2_print, 2026-10-31, 2026-10-31
     Tenant Solvency Dossier Exporter (#17)         :done, p2_solv, 2026-10-31, 2026-10-31
     section Phase 3: Road & Transit
-    Route A 2,650 km 4-Day Road Trip               :p3_road, 2026-11-15, 2026-11-18
+    Planned road trip (departure provisional)       :p3_road, 2026-11-03, 2026-11-06
     section Phase 4: Valencia Landing
-    Empadronamiento, RIVIA & DGT Modelo 06         :p4_land, 2026-11-19, 2026-12-19
+    Empadronamiento, RIVIA & DGT Modelo 06         :p4_land, 2026-11-06, 2026-12-06
 ```
 
 ---
@@ -166,11 +168,11 @@ Tier 1 statutory, transit, and property-ingestion journeys are complete. The des
 
 ## 🧭 Wave 8: Adaptive Trip Planner & Route Alternatives
 
-Replaces the fixed 4-day Route A (Nov 15–18, 2,650 km) with a planner that recalculates from **where we are**, **when we leave** and **when we must arrive**. Target: arrive in Valencia **Fri 2026-11-06 ~15:00**, one driver, no animals, roof box. Decision log and dependency graph: [`.scratch/roadmap-trip-planner/README.md`](.scratch/roadmap-trip-planner/README.md). Tier 1 must land before **2026-11-01**.
+Replaces the fixed 4-day Route A (Nov 15–18, 2,650 km) with a planner that recalculates from **where we are**, **when we leave** and **when we must arrive**. Target: arrive in Valencia **Fri 2026-11-06 ~15:00**, one driver, no animals in the car, roof box; household pets and their services remain. Decision log and dependency graph: [`.scratch/roadmap-trip-planner/README.md`](.scratch/roadmap-trip-planner/README.md). Tier 1 must land before **2026-11-01**.
 
 | Ticket | Module / Feature Area | Key Deliverables & Scope | Priority / Tier | Status | Branch / Issue |
 | :--- | :--- | :--- | :--- | :---: | :--- |
-| **#41.1** | **Route Catalog (4 Routes, Researched Offline Data)** | • R1 Mulhouse–Lyon, R1b Metz–Dijon (avoids Loi Montagne zones), R2 A75 (cheapest), R3 Switzerland, plus switchable Polish entry leg (S8/A4 free vs A2).<br>• Per-segment road km, tolls, vignettes, fuel prices, seasonal rules with sources.<br>• Removes the duplicated 2,650 km constants. | **Tier 1** | **PLANNED** | [Issue #41.1](.scratch/roadmap-trip-planner/issues/41-1-route-catalog-research-and-dataset.md) |
+| **#41.1** | **Route Catalog (4 Routes, Researched Offline Data)** | • R1 Rhône, R1B Lorraine, R2 Massif Central and R3 Switzerland; two Polish entries join at Hermsdorfer Kreuz.<br>• Offline road geometry, derived distances, town candidates, fuel defaults and sourced toll/seasonal facts; unknown French prices remain explicit.<br>• Default R1/S8–A4 distance 2,767 km replaces duplicated totals; legacy checkpoint/hotel/map rewires remain in later tickets.<br>• 696 unit tests; 49 E2E tests; zero browser console errors; [PR #38](https://github.com/WPatryk/vlcHousing/pull/38). | **Tier 1** | **MERGED** | [Issue #41.1](.scratch/roadmap-trip-planner/issues/41-1-route-catalog-research-and-dataset.md) |
 | **#41.2** | **Trip Planner Engine** | • Pure `planTrip`: pin any 2 of departure / arrival / days.<br>• 2 × 4h preferred blocks (5h max, 10h cap), breaks, overnight snapping, locked stays, vehicle height, seasonal compliance. | **Tier 1** | **PLANNED** | [Issue #41.2](.scratch/roadmap-trip-planner/issues/41-2-trip-planner-engine.md) |
 | **#41.3** | **Trip Plan Persistence & Departure/Arrival Anchors** | • `trip_plan`, `trip_overnight_stays`, `trip_checkins` tables, plus roof box vehicle fields.<br>• Countdown to next anchor; Warsaw deadlines follow departure, Spain deadlines follow arrival.<br>• Purges fake receipts and booking references. | **Tier 1** | **PLANNED** | [Issue #41.3](.scratch/roadmap-trip-planner/issues/41-3-trip-plan-persistence-and-anchors.md) |
 | **#41.4** | **Route Costs & Comparison Cards** | • Per-segment fuel, tolls, vignettes and hotel nights from the plan.<br>• Computed runway replaces €662.33.<br>• Side-by-side route cards and trip settings panel. | **Tier 1** | **PLANNED** | [Issue #41.4](.scratch/roadmap-trip-planner/issues/41-4-route-costs-and-comparison-cards.md) |
@@ -178,7 +180,7 @@ Replaces the fixed 4-day Route A (Nov 15–18, 2,650 km) with a planner that rec
 | **#41.6** | **Re-plan Options & Workspace Rewire** | • Ranked re-plan options that never move locked stays or the pinned arrival.<br>• Day-by-day plan, N-night hotel vault with garage height check.<br>• Rewritten transit E2E spec. | **Tier 1** | **PLANNED** | [Issue #41.6](.scratch/roadmap-trip-planner/issues/41-6-replan-options-and-overnight-locking.md) |
 | **#41.7** | **Daylight Model** | • Offline NOAA sunrise/sunset feeding darkness warn / forbid. | **Tier 2** | **PLANNED** | [Issue #41.7](.scratch/roadmap-trip-planner/issues/41-7-daylight-model.md) |
 | **#41.8** | **Map, Offline Tiles & Dossier Sync** | • Active and alternative routes on the map.<br>• Route corridor tile pre-download.<br>• Pocket card and emergency dossier per active route. | **Tier 2** | **PLANNED** | [Issue #41.8](.scratch/roadmap-trip-planner/issues/41-8-map-pocket-card-and-dossier-sync.md) |
-| **#41.9** | **Profile-Driven Pet Features** | • Profile corrected to 0 pets.<br>• All pet surfaces hidden via `hasPets(profile)`. | **Tier 2** | **PLANNED** | [Issue #41.9](.scratch/roadmap-trip-planner/issues/41-9-profile-driven-pet-features.md) |
+| **#41.9** | **Trip-Specific Pet Features** | • Preserve household pets and their services; no animals ride in the car.<br>• Re-plan in-car pet visibility at Gate 1; no profile reset. | **Tier 2** | **PLANNED** | [Issue #41.9](.scratch/roadmap-trip-planner/issues/41-9-profile-driven-pet-features.md) |
 | **#41.10** | **Roof Box Cargo Space** | • Roof box placement with roof-load cap (~75 kg incl. bars and box) and heavy-item warnings. | **Tier 2** | **PLANNED** | [Issue #41.10](.scratch/roadmap-trip-planner/issues/41-10-roof-box-cargo-space.md) |
 
 ---
@@ -186,7 +188,7 @@ Replaces the fixed 4-day Route A (Nov 15–18, 2,650 km) with a planner that rec
 ## 🧪 Quality & Verification Gate Metrics
 
 - **Unit tests**: run with `pnpm test`; do not treat historical test counts as a release metric.
-- **Browser tests**: run with `pnpm test:e2e`; desktop Chromium only, isolated from developer and remote data, and required in pull-request CI.
+- **Browser tests**: run with `pnpm test:e2e`; desktop Chromium plus a mobile/offline journey, isolated from developer and remote data, and required in pull-request CI.
 - **Requirements Traceability Matrix (RTM)**: 70 workflows identified; browser coverage totals are not a release metric until the isolated suite is re-audited.
 - **Production Build**: **Zero compilation/type errors** (`pnpm build`).
 - **Fast validation**: `pnpm verify` runs lint, Vitest, and build; it does not include Playwright yet.
@@ -199,3 +201,5 @@ Replaces the fixed 4-day Route A (Nov 15–18, 2,650 km) with a planner that rec
 
 
 
+
+W1 verification (2026-10-25): 696 unit tests, 49 E2E tests, production build and browser checks pass on the delivered catalog change. [Wave summary](.scratch/roadmap-trip-planner/evidence/W1/summary.html).

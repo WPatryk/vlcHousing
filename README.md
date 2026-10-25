@@ -2,6 +2,10 @@
 
 A comprehensive, private digital command center for managing the end-to-end relocation from Warsaw to Valencia, Spain. Designed for **Patryk & Marlena** to orchestrate apartment hunting, moving logistics, pet transit, road-trip routes, Spanish bureaucracy, financial runways, and official tenant solvency dossiers.
 
+The offline Route Catalog compares four Warsaw–Valencia corridors with S8/A4 or A2 Polish entry legs. The default R1/S8–A4 corridor is 2,767 km. Distances, geometry, fuel defaults and toll/seasonal provenance are documented in [Route alternatives 2026](docs/research/route-alternatives-2026.md); complete French toll totals and some road-zone boundaries remain unverified. Existing checkpoint, hotel and active-route planner integration is delivered by the remaining Wave 8 tickets. Verification evidence: [#41.1 real run](.scratch/roadmap-trip-planner/evidence/41-1/real-run.md).
+
+Household pets remain in the profile and pet services; no animals ride in the car for this trip. Target arrival is 2026-11-06 around 15:00 CET. Application dates and the adjustable planner follow in #41.3–#41.6.
+
 ---
 
 ## 🎯 Purpose & Core Capabilities
@@ -41,7 +45,7 @@ A comprehensive, private digital command center for managing the end-to-end relo
    - Reverse-scheduled from your **Target Move Date** across 4 distinct phases:
      - **Phase 1: Warsaw Exit ($T-90$ Days)** — Lease termination, utility cancellations, document prep.
      - **Phase 2: Cargo & Rentals ($T-30$ Days — *Active Focus*)** — Apartment viewings, pet bookings, box sealing.
-     - **Phase 3: Road & Pet Transit ($T-0$ Days)** — 2,650 km driving itinerary, flight departure, border crossings.
+     - **Phase 3: Road & Pet Transit ($T-0$ Days)** — catalog-derived road distance (default 2,767 km; itinerary rewire pending), flight departure, border crossings.
      - **Phase 4: Valencia Landing (Day 1–30 Post-Arrival)** — Empadronamiento, NIE/Certificado UE, Spanish bank, RIVIA pet register, DGT vehicle matriculation.
    - **Offline RFC 5545 `.ics` Calendar Feed**: Dynamic feed importing milestone events with alarms into Google Calendar, Apple Calendar, or Outlook.
    - **Todoist / Notion CSV Export**: 1-click template export for external task managers.
@@ -53,7 +57,7 @@ A comprehensive, private digital command center for managing the end-to-end relo
    - Valencia companion animal registration in RIVIA database under Valencian *Ley 2/2023*.
 
 7. **🚗 Route A Road Trip Itinerary & Field Execution Hub**
-   - 2,650 km Route A waypoint schedule (Warsaw ➔ Nuremberg/Schwabach ➔ Valence ➔ Girona ➔ Valencia) with live waypoint telemetry and fuel/toll variance logger against the €662.33 runway baseline.
+   - Catalog-derived distance (default 2,767 km), with legacy waypoint telemetry, receipts and hotel fixtures pending #41.3–#41.6. Route-aware costs replace the legacy fixed expense baseline in #41.4.
    - **Overnight Pet-Friendly Transit Hotel Vault**: Pet surcharge verification (€12–€15/night), enclosed/CCTV parking validation, 1-click navigation links (Google/Apple/Waze), and contactless check-in QR passes.
    - **European Corridor Breakdown Protocol Engine**: Multilingual breakdown rules (PL, DE, FR, ES), French Orange Call Box procedures, 1-click WhatsApp GPS emergency location beacons, and 24h corridor veterinary clinic locator.
    - **Mobile Offline Transit Pocket Card**: Foldable 4-panel A4 emergency pass with Green Card insurance, microchip IDs, and hotel vouchers with local offline PWA caching.
@@ -104,8 +108,8 @@ A comprehensive, private digital command center for managing the end-to-end relo
   - `diagnostics/backup_scheduler.ts`: Automated Turso Cloud backup snapshot validator, table record counters, JSON export integrity verifiers, and disaster recovery runners.
   - `pwa/service_worker_config.ts`: Service Worker & Pyrenees offline PWA cache bucket partitioning (`vlc-static-v1`, `vlc-dossiers-v1`, `vlc-tiles-v1`), Cache-First static asset policies, and Stale-While-Revalidate dossier/map tile caches.
   - `parsers/property_ingestion.ts`: Multi-channel listing extraction engine (Schema.org JSON-LD, OpenGraph microdata, multimodal text regex heuristics, Leaflet centroid resolution, anti-bot challenge detection, LAU deposit normalization).
-  - `calculators/transit_expense_log.ts`: Real-time fuel logs, toll ledgers (PL A2, FR A36/A9, ES AP-7), €662.33 runway variance, and driver stint pace/ETA telemetry.
-  - `calculators/transit_hotels.ts`: Overnight pet-friendly hotel vault across the 3 stops (Schwabach, Valence, Girona), pet surcharges, enclosed CCTV parking validation, and check-in QR passes.
+  - `calculators/transit_expense_log.ts`: Fuel/toll receipts and stint telemetry using catalog distance; the fixed legacy budget remains until #41.4.
+  - `calculators/transit_hotels.ts`: Legacy three-stop hotel vault and check-in passes; configurable overnight stays are planned in #41.6.
   - `calculators/road_emergency_protocols.ts`: European corridor breakdown protocols (PL, DE, FR, ES), French Orange Call Box rules, 1-click WhatsApp GPS emergency beacons, and 24h vet clinic locator.
   - `export/transit_pocket_card.ts`: 4-panel foldable pocket-size A4 emergency pass with green card insurance, microchip IDs, toll badges, and offline PWA cache.
   - `calculators/solvency_dossier.ts`: Spanish Seguro de Impago solvency underwriting engine, DTI ratio (<35%), liquid reserves coverage, and A4 dossier package builder.
@@ -118,7 +122,7 @@ A comprehensive, private digital command center for managing the end-to-end relo
   - `calculators/warsaw_rental_yield.ts`: Polish Ryczałt tax (8.5%/12.5%), net rental yield in EUR, and Effective Spanish Rent offset.
   - `calculators/valencia_rental_costs.ts`: LAU Art. 36 1m fianza + max 2m garantía adicional cap, Ley 12/2023 0€ tenant fees, 35% DTI formula, move-in runway.
   - `calculators/valencia_purchase_costs.ts`: Purchase taxes (10% ITP, IVA+AJD), notary, registry, gestoría, and mortgage amortization formulas.
-  - `calculators/driving_transit_costs.ts`: Route A 2,650 km fuel model, tolls, transit hotels, and DGT Modelo 06 100% tax exemption rules.
+  - `calculators/driving_transit_costs.ts`: Catalog-derived distance for legacy fuel calculations, existing toll/hotel estimates and DGT exemption checks; active-route costs are planned in #41.4.
   - `diagnostics/health.ts`: Storage engine detection, roundtrip query latency calculation, partner session TTL status, and 1-click JSON backup snapshot builder.
   - `export/master_dossier.ts`: Central relocation document binder coordinator across all statutory A4 printable dossiers.
   - `export/calendar_feed.ts` & `export/qr.ts`: RFC 5545 feed URL generation (`webcal://`), token verifier, and zero-dependency ISO/IEC 18004 QR code matrix/SVG generator.
@@ -217,3 +221,5 @@ vlcHousing/
 - 📑 [Warsaw to Valencia Driving Route & DGT Guide](docs/research/warsaw-valencia-driving-route.md)
 - 📑 [Architecture Review & Simplifications](docs/architecture-review-ponytail.md)
 
+
+W1 validation snapshot (2026-10-25): 696 unit tests, 49 desktop/mobile E2E tests, production build and zero-console-error EN/PL browser checks. Counts describe this delivery, not a permanent release threshold.

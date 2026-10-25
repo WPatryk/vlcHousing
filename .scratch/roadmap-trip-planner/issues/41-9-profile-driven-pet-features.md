@@ -8,6 +8,8 @@
 
 ---
 
+> **Superseded scope, 2026-10-25:** The household HAS pets; they do not ride in the car. The zero-pet reset and hiding of household pet services below are withdrawn proposals, not implementation authority. Preserve pet profiles, Pet Transit, RIVIA, landlord and solvency mentions. This ticket is deferred until a revised Gate 1 for trip-specific pet visibility is approved. The original proposal is retained below as history.
+
 ## 🎯 Context & Objective
 The household is relocating **without animals**. The profile currently seeds "2 cats, Mimi & Gucio", while other parts of the app assume a dog. Pet features should follow the profile: present when `petsCount > 0`, hidden completely when it's 0. Nothing is deleted from the codebase.
 

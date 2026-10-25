@@ -76,7 +76,9 @@ Set `SESSION_SECRET`, `APP_PIN_PATRYK`, and `APP_PIN_MARLENA` in `.env.local` be
 - Track EU Pet Passport, ISO microchip, 21-day rabies quarantine, and Renfe AVE train travel steps.
 
 ### 🚗 Road Trip & Field Transit Hub (`Road Trip`)
-- Interactive Leaflet OSM map of the 2,650 km Route A road trip with real-time waypoint telemetry, fuel/toll variance logger vs €662.33 runway, overnight transit hotel vault with QR check-in passes, 1-click WhatsApp GPS emergency location beacons, 24h vet finder, and foldable 4-panel A4 Transit Pocket Card.
+
+The household targets arrival on 2026-11-06 around 15:00 CET; the app's old move-date default is not yet migrated (#41.3). Pets remain in the household profile and services but do not ride in the car. See [route research and limits](docs/research/route-alternatives-2026.md).
+- Road Trip displays use the catalog distance (default 2,767 km). The existing map, waypoint telemetry, fixed expense baseline and three-stop hotel fixtures remain until the later Wave 8 integration tickets. Emergency location beacons, vet contacts and pocket cards remain available.
 
 ---
 
@@ -109,3 +111,5 @@ pnpm build
 - **Todoist Tasks Export (CSV)**:
   `http://localhost:3000/api/export/todoist?partner=Marlena`
 
+
+W1 validation snapshot (2026-10-25): 696 unit tests, 49 desktop/mobile E2E tests, production build and zero-console-error EN/PL browser checks. Counts describe this delivery, not a permanent release threshold.
