@@ -108,7 +108,7 @@ _Avoid_: Image reader, screenshot tool
 ### Profile & Dynamic Configuration Engine
 
 **Relocation Profile Configuration Engine**:
-The centralized dynamic parameter registry stored in SQLite/LibSQL (`relocation_profile` table) and managed via `src/lib/calculators/relocation_profile.ts`. It provides dynamic target move dates, origin/destination corridors, companion animal profile (2 cats: Mimi & Gucio), vehicle payload limits, multi-partner B2B income models, Warsaw rental surplus offsets, and liquid reserve runways across all workspaces.
+The centralized dynamic parameter registry stored in SQLite/LibSQL (`relocation_profile` table) and managed via `src/lib/calculators/relocation_profile.ts`. It provides dynamic target move dates, origin/destination corridors, household companion-animal profile (pets remain, but do not ride in the car), vehicle payload limits, multi-partner B2B income models, Warsaw rental surplus offsets, and liquid reserve runways across all workspaces.
 _Avoid_: Static config, hardcoded constants
 
 **First-Run Onboarding Setup Wizard**:
@@ -228,11 +228,11 @@ The cross-border vehicle equipment checklist (2x warning triangles, high-vis ves
 _Avoid_: Car checklist, road items
 
 **Route A Telemetry & Fuel Variance Logger**:
-The real-time expense and pace telemetry engine comparing actual fuel fill-ups, French/Polish highway tolls, and driver stint pace against the €662.33 estimated transit runway.
+The expense and pace telemetry engine uses the default Route Catalog distance. Its fixed legacy budget remains until route-aware costs in #41.4; it is not a verified current route quote.
 _Avoid_: Fuel list, gas calculator
 
 **Overnight Pet-Friendly Transit Hotel Vault**:
-The secure accommodations manager for the 3 mandatory transit stops (Schwabach, Valence, Girona) verifying dog acceptance policies, pet surcharges, enclosed/monitored parking for cargo-loaded estate, and 1-click contactless check-in QR passes.
+The legacy three-stop accommodations vault and check-in passes remain until configurable, locked overnight stays ship in #41.6. Current fixtures are not mandatory bookings or verified garage-clearance promises. Household pet services remain; no animals ride in the car.
 _Avoid_: Hotel list, booking tracker
 
 **European Corridor Breakdown Protocol Engine**:
@@ -409,3 +409,25 @@ _Avoid_: Ad-hoc testing, unmapped specs, untraced coverage
 Standardized client-side validation, inline field error rendering (`fieldErrors` in `text-rose-600 text-xs`), loading spinners (`isPending`), disabled buttons on submission, automatic clean form resets, and robust multi-channel modal dismissal (`Escape` key, backdrop click, and $\ge 44\text{px}$ touch targets).
 _Avoid_: Unchecked form, unhandled action rejection
 
+
+### Adaptive Trip Planner — Route Catalog
+
+**Route Catalog (`src/lib/routes/`)**:
+The sourced offline dataset for four Warsaw–Valencia corridors and two Polish entry legs. R1 plus PL_S8_A4 is the default selection. Total distance is derived from segment road kilometres; uncertain prices and rules retain provenance and confidence.
+_Avoid_: Fixed Route A distance, live routing API, guaranteed toll quote.
+
+**Entry Leg**:
+The switchable Polish approach: S8/A4 through Wrocław, Görlitz and Dresden, or A2 through Poznań, Świecko and Leipzig. Both connect to the same Hermsdorfer Kreuz join node before the route body.
+_Avoid_: Interchangeable city endpoints, a separate complete route.
+
+**Route Segment**:
+A directed road section between two consecutive route nodes, with road kilometres, typical driving minutes, offline geometry, road identifiers, fuel default, toll records and seasonal rules. Cumulative kilometres are derived by kmFromStart, never stored a second time.
+_Avoid_: Straight-line distance, cumulative checkpoint kilometre field.
+
+**Seasonal Rule**:
+A sourced equipment obligation attached to a segment: a dated_zone uses a recurring calendar window, while weather_triggered applies when specified road conditions occur. French qualifying tyres OR carried chains/socks are alternatives; German wintry-condition tyre requirements cannot be satisfied by carrying chains. Unverified zone applicability must not become a confirmed compliant result.
+_Avoid_: One Europe-wide winter rule, chains always sufficient, automatic whole-department restriction.
+
+**Overnight Candidate**:
+A corridor town suggested for a hotel search, not a booking or verified secure-parking guarantee. Parking security, availability, detour distance and roof-box clearance must be checked with the actual accommodation. A border-town node can also carry overnight search notes.
+_Avoid_: Booked hotel, verified garage height, mandatory stop.

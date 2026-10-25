@@ -61,7 +61,7 @@ You are the **coordinator** for Wave 8 of `vlcHousing`: tickets #41.1 – #41.10
 
 | Wave (group) | Tickets | Notes |
 | :--- | :--- | :--- |
-| W1 | #41.1, #41.9 | #41.1 does web research from primary sources. Unverifiable facts get `confidence: "unverified"` and are listed in the wave report. Never invent a toll, price or rule. |
+| W1 | #41.1 (#41.9 deferred; revised Gate 1 required) | #41.1 does web research from primary sources. Unverifiable facts get `confidence: "unverified"` and are listed in the wave report. Never invent a toll, price or rule. |
 | W2 | #41.2, #41.3 | Before dispatching, the coordinator commits `src/lib/calculators/trip_planner_types.ts` (the types from ticket #41.2) via a tiny PR and merges it. Both workers build against it. |
 | W3 | #41.4, #41.5, #41.7, #41.10 | #41.4 and #41.5 build components and pure modules **without editing `RoadTripWorkspace.tsx`**. The rewire belongs to #41.6. |
 | W4 | #41.6 | Integrates everything and rewrites `e2e/transit_execution.spec.ts`. |
@@ -94,7 +94,7 @@ The active `gh` account (`pwieczorkowski`) cannot see this repo. Run every `gh` 
 1. **Identity:** ticket path, branch `feat/41-<n>-<slug>` from the ticket header, and the README decision log path. The worker receives the full ticket text plus the README decisions. Worktrees don't contain uncommitted files, so everything must be committed or inlined in the prompt.
 2. **Worktree bootstrap:**
    - Run `pnpm install --frozen-lockfile` if `node_modules` is missing.
-   - Copy `.env.local` from `D:\workspace\vlcHousing\vlcHousing\.env.local`. It is gitignored. Never copy `.env.prod`.
+   - Create the worktree's `.env.local` using ONLY `APP_PIN_PATRYK`, `APP_PIN_MARLENA`, `SESSION_SECRET` and `CALENDAR_TOKEN` from the main checkout. Never copy `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` or `VERCEL_OIDC_TOKEN`; never read `.env.prod`; never print secrets. Before every database push/seed, dev server or E2E run, confirm `TURSO_DATABASE_URL` is unset in the shell and absent from the worktree environment file. Stop if it is present.
    - Run `pnpm db:push` and `pnpm db:seed` against the worktree's own local `data/properties.db`.
    - Use dev server port `3000 + <wave ticket index>` (`pnpm dev -- -p <port>`) so parallel workers don't collide.
 3. **Gates:** follow `execute-ticket` Gates 1–4, with these changes:

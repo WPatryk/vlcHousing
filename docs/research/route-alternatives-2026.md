@@ -1,6 +1,6 @@
 # Warsaw–Valencia route alternatives: evidence and offline fixtures
 
-Research date: **2026-10-25**. Travel brief: arrive **2026-11-06 at approximately 15:00 Europe/Madrid**, one driver, no animals, Škoda Octavia Combi with roof box, no trailer, authorised maximum mass below 3.5 tonnes. This report supports ticket #41.1; it does not certify live road conditions or hotel availability.
+Research date: **2026-10-25**. Travel brief: arrive **2026-11-06 at approximately 15:00 Europe/Madrid**, one driver, no animals in the car (household pets remain), Škoda Octavia Combi with roof box, no trailer, authorised maximum mass below 3.5 tonnes. This report supports ticket #41.1; it does not certify live road conditions or hotel availability.
 
 ## Findings for the catalog
 

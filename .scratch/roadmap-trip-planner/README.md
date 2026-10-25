@@ -2,7 +2,7 @@
 
 Replaces the hard-coded 4-day "Route A" road trip (Nuremberg / Valence / Girona, 2,650 km, Nov 15–18) with an adjustable planner. It answers three questions at any moment: **where are we**, **when do we leave**, **when must we arrive**. It also compares several routes so the household can choose.
 
-Grilled and agreed on 2026-10-24. Target trip: **arrive in Valencia Fri 2026-11-06 around 15:00**, one driver, no animals, Skoda Octavia Combi with roof box.
+Decisions agreed on 2026-10-24, updated after user clarifications and W1 research on 2026-10-25. The decision log describes the target; only #41.1 is delivered so far. Target trip: **arrive in Valencia Fri 2026-11-06 around 15:00**, one driver, no animals in the car (household pets remain), Skoda Octavia Combi with roof box.
 
 ---
 
@@ -23,11 +23,11 @@ Grilled and agreed on 2026-10-24. Target trip: **arrive in Valencia Fri 2026-11-
 
 ### Routes
 8. **Four routes**, each stored as researched offline data (no live routing service, so the Pyrenees offline requirement holds):
-   - **R1**: Wrocław / Dresden / Nuremberg / Mulhouse / A36-A39 / Lyon / A7 / A9 / AP-7. Recommended: easiest, ~€90 tolls.
-   - **R1b**: …Nuremberg / Saarbrücken / Metz / Nancy / A31 / Dijon / A6 / Lyon… Probably avoids French winter-equipment zones.
-   - **R2**: …Mulhouse / Beaune / Clermont-Ferrand / A75 / Millau / Béziers… Cheapest (~€50) but passes the Massif Central plateau above 1,000 m.
+   - **R1**: Wrocław / Dresden / Nuremberg / Mulhouse / A36-A39 / Lyon / A7 / A9 / AP-7. Motorway corridor; complete current French tolls remain unverified.
+   - **R1b**: …Nuremberg / Saarbrücken / Metz / Nancy / A31 / Dijon / A6 / Lyon… Some lowland sections avoid designated zones; no complete zone-free guarantee.
+   - **R2**: …Mulhouse / Beaune / Clermont-Ferrand / A75 / Millau / Béziers… Complete current tolls remain unverified; passes the Massif Central plateau above 1,000 m.
    - **R3**: …Basel / Bern / Geneva / A40 / Lyon… Swiss vignette CHF 40, non-EU customs. Kept for comparison.
-   - Polish entry leg is switchable: **S8 + A4 (free)** or **A2 via Poznań/Berlin (~138 PLN)**.
+   - Polish entry leg is switchable: **S8 + A4 (free for this under-3.5-tonne car)** or **A2 via Poznań/Berlin (141 PLN standard / 137 PLN eligible videotolling, September 2026 tariff)**. Both entries continue to Hermsdorfer Kreuz. See the #41.1 research report; earlier 111/138 PLN estimates are superseded.
 9. **Side-by-side route cards** show km, driving hours, days needed for the current pins, tolls and vignettes, fuel, total cost and warnings. The user picks the active route, and switching re-plans.
 10. **Seasonal rules are stored per segment**, either `dated_zone` (France, Loi Montagne, Nov 1 – Mar 31) or `weather_triggered` (Germany, § 2(3a) StVO). The user records their equipment (3PMSF tyres: yes/no/unknown, snow socks or chains carried). Cards show *compliant* / *compliant with socks* / *not compliant in this period*.
 
@@ -37,7 +37,7 @@ Grilled and agreed on 2026-10-24. Target trip: **arrive in Valencia Fri 2026-11-
 
 ### Costs & data
 13. Costs come from the **active route and plan**: per-segment road km, per-country fuel price, tolls, vignettes, and hotel nights from the plan. The fixed €662.33 "runway" figure becomes **calculated**.
-14. **Pets are hidden when the profile has 0 pets.** The profile is corrected to no animals (the seed's "2 cats" is sample data).
+14. Household pets remain in the profile and pet features. No animals ride in the car on this trip. Ticket #41.9 controls profile-driven visibility; #41.1 does not delete or change pet features. Ticket #41.9 is deferred and needs a revised Gate 1 before implementation.
 15. Fake transit data is **removed**: checkpoints, Nov 15–18 receipts, and booking references like `IHG-99281-WAW`. A real plan is generated from the defaults instead.
 
 ### Delivery
@@ -58,7 +58,7 @@ Grilled and agreed on 2026-10-24. Target trip: **arrive in Valencia Fri 2026-11-
 | [#41.6](issues/41-6-replan-options-and-overnight-locking.md) | Re-plan options, overnight locking & workspace rewire | Tier 1 | #41.2 – #41.5 |
 | [#41.7](issues/41-7-daylight-model.md) | Sunrise/sunset model for darkness warnings | Tier 2 | #41.2 |
 | [#41.8](issues/41-8-map-pocket-card-and-dossier-sync.md) | Active route on map, offline tiles, pocket card & dossiers | Tier 2 | #41.6 |
-| [#41.9](issues/41-9-profile-driven-pet-features.md) | Profile-driven pet features (hide at 0 pets) | Tier 2 | — |
+| [#41.9](issues/41-9-profile-driven-pet-features.md) | Trip-specific pet visibility (revised Gate 1 pending) | Tier 2 | — |
 | [#41.10](issues/41-10-roof-box-cargo-space.md) | Roof box as cargo space with roof-load cap | Tier 2 | #41.3 |
 
 ```mermaid
@@ -78,15 +78,13 @@ flowchart LR
   T3 --> T10[41.10 Roof box cargo]
 ```
 
-Execution: hybrid orchestration (`ticket-group-executor` rigour with parallel tickets inside each wave). See [IMPLEMENTATION_PROMPT.md](IMPLEMENTATION_PROMPT.md). Waves: W1 {#41.1, #41.9} → W2 {#41.2, #41.3 on agreed types} → W3 {#41.4, #41.5, #41.7, #41.10} → W4 {#41.6} → W5 {#41.8}.
+Execution: hybrid orchestration (`ticket-group-executor` rigour with parallel tickets inside each wave). See [IMPLEMENTATION_PROMPT.md](IMPLEMENTATION_PROMPT.md). Approved waves: W1 {#41.1}; #41.9 deferred pending a revised Gate 1. W2 {#41.2, #41.3 on agreed types} → W3 {#41.4, #41.5, #41.7, #41.10} → W4 {#41.6} → W5 {#41.8}.
 
-## Open facts to settle inside #41.1 (not user decisions)
-- Whether the A4 Zgorzelec–Wrocław section is free for cars under 3.5 t. The 2026 e-TOLL regulation, Dz.U. 2026 poz. 33, lists it as tolled, probably for vehicles over 3.5 t only.
-- The exact 2026 A2 Świecko–Konin car price (sources say both 111 and 138 PLN).
-- Which Loi Montagne communes sit on the A36 / A39 / A40 / A75 / A9 (Le Perthus) motorway sections, per each prefecture's 2026-2027 order.
-- Exact road km and class 1 tolls per segment, taken from operator calculators (APRR, VINCI/ASF, autostrada-a2.pl).
+## Research result after #41.1 (2026-10-25)
+
+[Current report](../../docs/research/route-alternatives-2026.md): A4/S8 is free for this under-3.5-tonne car; A2 standard tariff is 141 PLN, or 137 PLN for eligible videotolling. Le Perthus is absent from the listed communes, but A9 road-zone applicability remains unverified. Complete current French tolls, the June ASF revision, R2 A79/A71 charges and some seasonal boundaries remain unresolved. R2 is not proven cheapest and R1B is not certified zone-free.
 
 ## Pre-trip checklist for the household (not code)
 - Read the tyre sidewalls: is the **3PMSF** symbol (mountain + snowflake) on all four? Note the DOT age code and check tread is ≥ 4 mm.
 - Measure the car height **with the roof box fitted**.
-- If the tyres lack 3PMSF, buy **snow socks** (~€50–80). They satisfy French Loi Montagne on every route.
+- If the tyres lack 3PMSF, suitable carried chains/socks can satisfy the French dated-zone alternative, but they do not satisfy Germany's weather-triggered tyre obligation. Avoid German wintry conditions without qualifying tyres; check route conditions and all posted restrictions.

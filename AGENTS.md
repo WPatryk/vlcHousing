@@ -22,6 +22,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 
 - **Database**: Dual-mode LibSQL database architecture connecting to local SQLite (`data/properties.db`) or remote Turso Cloud (AWS EU-West) via LibSQL + Drizzle ORM (`src/db/schema.ts`, `src/db/index.ts`).
 - **Domain Calculations & Diagnostics**: Keep financial, tax, legal, and telemetry formulas strictly isolated inside `src/lib/`:
+  - `routes/route_catalog.ts`, `route_types.ts`, `route_geometry.ts`, `route_facts.ts`: Sourced offline Route Catalog for R1/R1B/R2/R3 and S8/A4 or A2 entry legs; Hermsdorfer Kreuz composition, typed invalid-selection errors, derived cumulative kilometres, approximate overnight town candidates, national petrol defaults, toll provenance and seasonal rules. Unknown toll amounts use NaN and must be rejected by money consumers; French route totals are not verified quotes. See `docs/research/route-alternatives-2026.md`.
   - `calculators/currency_converter.ts`: Multi-Regime Polish B2B income engine (Ryczałt 8.5%–17% with 3-tiered health contributions, Podatek liniowy 19%, Skala podatkowa 12%/32% with 30,000 PLN tax-free amount, deductible business costs, ZUS social tiers), PLN ⇄ EUR dual-currency converter, and aggregated household runway/solvency simulator.
   - `calculators/relocation_runway.ts`: Relocation capital runway & multi-partner expense settlement calculator, custom split ratio allocation (0%–100%), income-proportional rebalancing, and category summary ledgers.
   - `calculators/relocation_profile.ts`: Centralized relocation profile configuration engine, dynamic countdown timer, household B2B income aggregation, Warsaw rental surplus offset, vehicle payload headroom calculation, and input validation.
@@ -32,8 +33,8 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
   - `calculators/cita_previa_dossier.ts`: Cita Previa assistant, Empadronamiento (Ajuntament de València) & NIE Verde EX-18 (Policía Nacional) prerequisite gating validator, Tasa 790 Código 012 (€12/applicant) fee & bank payment checklist, and statutory timeline countdown timers.
   - `pwa/service_worker_config.ts`: Service Worker & Pyrenees offline PWA cache bucket partitioning (`vlc-static-v1`, `vlc-dossiers-v1`, `vlc-tiles-v1`), Cache-First static asset policies, and Stale-While-Revalidate dossier/map tile caches.
   - `parsers/property_ingestion.ts`: Multi-channel listing extraction engine (Schema.org JSON-LD, OpenGraph microdata, multimodal text regex heuristics, Leaflet centroid resolution, anti-bot challenge detection, LAU deposit normalization).
-  - `calculators/transit_expense_log.ts`: Route A real-time fuel fill-up logs, toll ledgers (PL A2, FR A36/A9, ES AP-7), €662.33 runway variance, driver stint durations, and live pace/ETA telemetry.
-  - `calculators/transit_hotels.ts`: Overnight pet-friendly hotel vault across the 3 stops (Schwabach, Valence, Girona), dog surcharges, enclosed CCTV parking validation, navigation deep-links, and check-in QR passes.
+  - `calculators/transit_expense_log.ts`: Fuel/toll receipt variance and driving-stint telemetry; default remaining-distance/ETA calculations read the Route Catalog total. Legacy runway, fake receipts and checkpoint rewiring remain owned by later Wave 8 tickets.
+  - `calculators/transit_hotels.ts`: Legacy three-stop hotel fixtures and check-in passes; configurable stays and measured vehicle-height checks arrive in #41.6. Household pet services stay available; animals are not riding in the car.
   - `calculators/road_emergency_protocols.ts`: European corridor breakdown protocol engine (PL, DE, FR, ES), French Orange Call Box rules, 1-click WhatsApp GPS emergency beacon builder, critical symptom triage, and 24h corridor vet locator.
   - `export/transit_pocket_card.ts`: 4-panel foldable pocket-size A4 emergency pass with green card insurance, microchip IDs, toll badges, and offline PWA cache.
   - `calculators/solvency_dossier.ts`: Spanish Tenant Solvency & *Seguro de Impago* underwriting formulas, 35% DTI ceiling, Warsaw rental yield offset, liquid reserves coverage ratio, and formal Spanish dossier package generator.
@@ -45,7 +46,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
   - `calculators/valencia_rental_costs.ts`: Spanish LAU & Ley 12/2023 rules (1m fianza + max 2m garantía adicional cap, 0€ tenant agency fees, 30-35% DTI seguro de impago solvency formulas, move-in capital runway).
   - `calculators/warsaw_rental_yield.ts`: Polish *najem prywatny* 8.5%/12.5% Ryczałt tax, Warsaw Net Rental Yield (PLN ➔ EUR), Effective Spanish Rent offset, multi-partner income aggregation, and live *Seguro de Impago* solvency scoring.
   - `calculators/valencia_purchase_costs.ts`: Purchase taxes (10% ITP, IVA+AJD), notary, registry, gestoría, mortgage amortization formulas.
-  - `calculators/driving_transit_costs.ts`: Route A 2,650 km fuel model, motorway tolls (PL A2, FR A36/A9, ES AP-7 €0), transit hotels, and DGT Modelo 06 100% tax exemption rules.
+  - `calculators/driving_transit_costs.ts`: Uses the default Route Catalog distance for the legacy fuel budget and retains the existing fixed toll/hotel/badge assumptions and DGT Modelo 06 exemption checks. Active-route costs and itinerary generation belong to later Wave 8 tickets.
   - `calculators/warsaw_inventory.ts`: Retained Warsaw apartment fixtures/furniture grouping, condition categorization, utility meter reading structures, key counts, and official Polish tenant handover protocol (*Protokół zdawczo-odbiorczy*) generator.
   - `diagnostics/health.ts`: Storage engine detection, roundtrip latency calculation, partner session TTL status, and one-click JSON backup snapshot builder.
   - `export/document_preview_helpers.ts`: Authentic A4 document viewport scaling (50%, 75%, 100%, 125%, Fit-to-Width), zoom step state machine, and statutory pre-flight data completeness validation across all relocation dossiers.
@@ -78,3 +79,7 @@ GitHub Issues on `WPatryk/vlcHousing`. See `docs/agents/issue-tracker.md`.
 - **Domain docs**: See `docs/agents/domain.md` and `CONTEXT.md`.
 
 
+
+## Adaptive trip planning (W1, 2026-10-25)
+
+Catalog distance is current; checkpoint, hotel, seed-receipt and active-route cost rewires remain in #41.3–#41.6/#41.8. Household target is 2026-11-06 15:00 Europe/Madrid; application date defaults change in #41.3. Keep household pet data; #41.9 is deferred pending a revised Gate 1. W1 validation: 696 unit tests and 49 E2E tests. For route data or prices, read `docs/research/route-alternatives-2026.md`; unknown toll amounts must stay incomplete, never zero.

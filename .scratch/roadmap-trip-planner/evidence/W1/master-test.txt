@@ -1,0 +1,13 @@
+
+> vlc-housing-command-center@0.1.0 test D:\workspace\vlcHousing\vlcHousing
+> vitest run
+
+
+ RUN  v4.1.12 D:/workspace/vlcHousing/vlcHousing
+
+
+ Test Files  60 passed (60)
+      Tests  696 passed (696)
+   Start at  07:13:41
+   Duration  5.36s (transform 7.73s, setup 0ms, import 21.18s, tests 3.08s, environment 11ms)
+
