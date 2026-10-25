@@ -1,3 +1,4 @@
+import { buildMockCargoBox } from "../../../../tests/fixtures/factories";
 import { describe, it, expect, vi } from "vitest";
 import { CargoBox } from "@/db/schema";
 import {
@@ -12,6 +13,7 @@ import { CargoCardActionHandlers } from "./types";
 
 const mockBoxes: CargoBox[] = [
   {
+    ...buildMockCargoBox(),
     id: 1,
     boxNumber: "Box #01",
     channel: "Car Trunk",
@@ -26,9 +28,10 @@ const mockBoxes: CargoBox[] = [
     status: "packed",
     notes: "Pots, pans, chef knives",
     createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+
   },
   {
+    ...buildMockCargoBox(),
     id: 2,
     boxNumber: "Box #02",
     channel: "Courier Freight",
@@ -43,9 +46,10 @@ const mockBoxes: CargoBox[] = [
     status: "in_transit",
     notes: "Coats, boots, ski wear",
     createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+
   },
   {
+    ...buildMockCargoBox(),
     id: 3,
     boxNumber: "Box #03",
     channel: "Courier Freight",
@@ -60,9 +64,10 @@ const mockBoxes: CargoBox[] = [
     status: "planning",
     notes: "Tax records, diplomas",
     createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+
   },
   {
+    ...buildMockCargoBox(),
     id: 4,
     boxNumber: "Box #04",
     channel: "Sell WAW",
@@ -77,9 +82,10 @@ const mockBoxes: CargoBox[] = [
     status: "listed",
     notes: "OLX listing active",
     createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+
   },
   {
+    ...buildMockCargoBox(),
     id: 5,
     boxNumber: "Box #05",
     channel: "Buy VLC",
@@ -94,7 +100,7 @@ const mockBoxes: CargoBox[] = [
     status: "planning",
     notes: "Buy at Alfafar IKEA",
     createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+
   },
 ];
 
@@ -236,7 +242,8 @@ describe("Cargo Workspace Subcomponents & Architecture", () => {
 
     it("flags missing tracking code warning for courier parcels in packed/transit status", () => {
       const untrackedCourierBox: CargoBox = {
-        id: 99,
+        ...buildMockCargoBox(),
+    id: 99,
         boxNumber: "Box #99",
         channel: "Courier Freight",
         title: "Untracked packed parcel",
@@ -250,7 +257,7 @@ describe("Cargo Workspace Subcomponents & Architecture", () => {
         status: "packed",
         notes: null,
         createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
+
       };
 
       const readiness = evaluateBoxDispatchReadiness(untrackedCourierBox);

@@ -1,5 +1,8 @@
 "use client";
 
+import { DEFAULT_ROUTE_TOTAL_KM } from "@/lib/routes/route_catalog";
+
+
 import React, { useState } from "react";
 import {
   calculatePetComfortIntervals,
@@ -24,7 +27,7 @@ interface TransitPackingCardProps {
   totalKm?: number;
 }
 
-export function TransitPackingCard({ totalKm = 2650 }: TransitPackingCardProps) {
+export function TransitPackingCard({ totalKm = DEFAULT_ROUTE_TOTAL_KM }: TransitPackingCardProps) {
   const { t, language } = useLanguage();
   const [gearItems, setGearItems] = useState<TransitGearItem[]>(getDefaultTransitGearList());
 

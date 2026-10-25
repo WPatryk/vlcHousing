@@ -13,16 +13,16 @@ describe("Warsaw to Valencia Driving Route & Legalization Calculator", () => {
       avgHotelNightCost: 100,
     });
 
-    expect(result.totalDistanceKm).toBe(2650);
-    expect(result.litersRequired).toBe(198.75);
-    expect(result.fuelCostEur).toBeCloseTo(341.85, 2);
+    expect(result.totalDistanceKm).toBe(2767);
+    expect(result.litersRequired).toBe(207.53);
+    expect(result.fuelCostEur).toBeCloseTo(356.95, 2);
     expect(result.polishTollsEur).toBe(32);
     expect(result.germanTollsEur).toBe(0);
     expect(result.frenchTollsEur).toBe(92);
     expect(result.spanishTollsEur).toBe(0); // AP-7 is toll-free
     expect(result.totalTollsEur).toBe(124);
     expect(result.hotelCostEur).toBe(300);
-    expect(result.totalTransitCostEur).toBeCloseTo(779.85, 2);
+    expect(result.totalTransitCostEur).toBeCloseTo(794.95, 2);
   });
 
   it("validates DGT Modelo 06 100% matriculation tax exemption eligibility", () => {

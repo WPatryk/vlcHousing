@@ -1,0 +1,84 @@
+leg-s8-a4 ok 777.1 km
+leg-a2 ok 787.8 km
+R1 ok 1018.0 km
+R1B ok 1123.2 km
+R3 ok 1123.7 km
+tail ok 996.6 km
+R2 ok 1506.3 km
+pl-warszawa>pl-wroclaw 348.8 348.3 225 226 pts 73
+pl-wroclaw>pl-de-zgorzelec-gorlitz 173.8 173.5 112 108 pts 35
+pl-de-zgorzelec-gorlitz>de-dresden 99.9 99.7 58 54 pts 26
+de-dresden>de-hermsdorfer-kreuz 154.6 158.2 105 105 pts 39
+pl-warszawa>pl-poznan 319.2 318.7 196 204 pts 53
+pl-poznan>pl-de-swiecko-frankfurt-oder 164.1 163.8 93 95 pts 25
+pl-de-swiecko-frankfurt-oder>de-dreieck-potsdam 108.5 108.3 63 63 pts 22
+de-dreieck-potsdam>de-leipzig-kreuz 127.3 127.2 70 69 pts 26
+de-leipzig-kreuz>de-hermsdorfer-kreuz 68.7 70.2 44 42 pts 14
+de-hermsdorfer-kreuz>de-nuernberg 199.5 199.6 117 114 pts 52
+de-nuernberg>de-karlsruhe 248.8 249.3 154 160 pts 54
+de-karlsruhe>de-fr-neuenburg-chalampe 174.3 174.5 105 109 pts 36
+de-fr-neuenburg-chalampe>fr-mulhouse 20.4 20.4 13 13 pts 6
+fr-mulhouse>fr-besancon 129.9 132.5 86 85 pts 35
+fr-besancon>fr-bourg-en-bresse 163.5 163.6 105 107 pts 52
+fr-bourg-en-bresse>fr-lyon 81.5 82.1 59 63 pts 24
+de-nuernberg>de-mannheim 250.1 250.5 156 159 pts 58
+de-mannheim>de-saarbruecken 121.9 122.1 83 87 pts 32
+de-saarbruecken>de-fr-saarbruecken-forbach 7.4 7.4 6 5 pts 4
+de-fr-saarbruecken-forbach>fr-metz 54 53.9 33 32 pts 17
+fr-metz>fr-nancy 54.1 54.1 38 33 pts 22
+fr-nancy>fr-dijon 240.6 240.6 166 167 pts 59
+fr-dijon>fr-lyon 195.6 201.0 153 177 pts 51
+de-karlsruhe>de-ch-basel-weil 202.2 202.4 123 136 pts 43
+de-ch-basel-weil>ch-basel 3 3.0 3 4 pts 3
+ch-basel>ch-bern 93.4 93.4 64 62 pts 27
+ch-bern>ch-geneve 165.6 169.4 116 111 pts 50
+ch-geneve>ch-fr-geneve-saint-julien 9.3 9.3 7 7 pts 5
+ch-fr-geneve-saint-julien>fr-bourg-en-bresse 131.6 131.9 104 100 pts 53
+fr-lyon>fr-orange 202.9 208.8 140 151 pts 58
+fr-orange>fr-beziers 178.2 183.1 129 146 pts 50
+fr-beziers>fr-perpignan 85.9 86.0 50 48 pts 20
+fr-perpignan>fr-es-le-perthus 30.3 30.3 19 18 pts 8
+fr-es-le-perthus>es-girona 57.1 57.2 36 33 pts 18
+es-girona>es-barcelona 91 91.1 59 55 pts 27
+es-barcelona>es-tarragona 94.7 94.7 61 57 pts 29
+es-tarragona>es-castello 184.5 184.6 121 106 pts 40
+es-castello>es-valencia 71.9 72.0 50 50 pts 19
+fr-besancon>fr-beaune 110.5 110.5 76 79 pts 35
+fr-beaune>fr-clermont-ferrand 299.5 297.0 211 218 pts 73
+fr-clermont-ferrand>fr-millau 228 226.9 153 147 pts 78
+fr-millau>fr-beziers 122.7 122.8 77 66 pts 43
+leg-s8-a4: pl-wroclaw snapped 6.6 km from nominal
+leg-s8-a4: pl-de-zgorzelec-gorlitz snapped 3.7 km from nominal
+leg-s8-a4: de-dresden snapped 4.8 km from nominal
+leg-a2: pl-poznan snapped 6.0 km from nominal
+leg-a2: pl-de-swiecko-frankfurt-oder snapped 2.6 km from nominal
+leg-a2: de-dreieck-potsdam snapped 0.2 km from nominal
+leg-a2: de-leipzig-kreuz snapped 4.2 km from nominal
+R1: de-nuernberg snapped 9.0 km from nominal
+R1: de-karlsruhe snapped 2.8 km from nominal
+R1: de-fr-neuenburg-chalampe snapped 0.5 km from nominal
+R1: fr-mulhouse snapped 1.6 km from nominal
+R1: fr-besancon snapped 5.2 km from nominal
+R1: fr-bourg-en-bresse snapped 5.3 km from nominal
+R1B: de-mannheim snapped 11.1 km from nominal
+R1B: de-saarbruecken snapped 3.2 km from nominal
+R1B: de-fr-saarbruecken-forbach snapped 1.5 km from nominal
+R1B: fr-metz snapped 4.3 km from nominal
+R1B: fr-nancy snapped 3.1 km from nominal
+R1B: fr-dijon snapped 8.3 km from nominal
+R3: de-ch-basel-weil snapped 1.0 km from nominal
+R3: ch-basel snapped 1.6 km from nominal
+R3: ch-bern snapped 2.2 km from nominal
+R3: ch-geneve snapped 3.7 km from nominal
+R3: ch-fr-geneve-saint-julien snapped 2.0 km from nominal
+tail: fr-orange snapped 1.8 km from nominal
+tail: fr-beziers snapped 4.5 km from nominal
+tail: fr-perpignan snapped 2.7 km from nominal
+tail: fr-es-le-perthus snapped 0.1 km from nominal
+tail: es-girona snapped 2.7 km from nominal
+tail: es-barcelona snapped 12.9 km from nominal
+tail: es-tarragona snapped 2.8 km from nominal
+tail: es-castello snapped 2.2 km from nominal
+R2: fr-beaune snapped 2.4 km from nominal
+R2: fr-clermont-ferrand snapped 4.1 km from nominal
+R2: fr-millau snapped 4.1 km from nominal

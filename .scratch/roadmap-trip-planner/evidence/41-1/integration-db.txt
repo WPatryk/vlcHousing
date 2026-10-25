@@ -1,0 +1,17 @@
+
+> vlc-housing-command-center@0.1.0 db:push D:\workspace\vlcHousing\worktrees\41-1-route-catalog
+> drizzle-kit push
+
+No config path provided, using default 'drizzle.config.ts'
+Reading config file 'D:\workspace\vlcHousing\worktrees\41-1-route-catalog\drizzle.config.ts'
+[⣷] Pulling schema from database...
+[2K[1G[✓] Pulling schema from database...
+[✓] Changes applied
+
+> vlc-housing-command-center@0.1.0 db:seed D:\workspace\vlcHousing\worktrees\41-1-route-catalog
+> tsx src/db/seed.ts
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Database already seeded with 14 milestones. Skipping full overwrite.
+Seed script completed.

@@ -1,5 +1,8 @@
 "use client";
 
+import { DEFAULT_ROUTE_DISTANCE_LABEL } from "@/lib/routes/route_catalog";
+
+
 import React, { useState } from "react";
 import {
   Compass,
@@ -71,7 +74,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
     { id: "warsaw-handover", label: t.nav.warsawHandover, icon: Building2, count: counts.warsaw, shortcut: "5" },
     { id: "cargo", label: t.nav.cargo, icon: Package, count: counts.cargo, shortcut: "6" },
     { id: "pet-transit", label: t.nav.petTransit, icon: HeartHandshake, count: "LOT", shortcut: "7" },
-    { id: "road-trip", label: t.nav.roadTrip, icon: Car, count: "2,650 km", shortcut: "8" },
+    { id: "road-trip", label: t.nav.roadTrip, icon: Car, count: `${DEFAULT_ROUTE_DISTANCE_LABEL}`, shortcut: "8" },
     { id: "valencia-landing", label: t.nav.valenciaLanding, icon: Landmark, count: "Phase 4", shortcut: "9" },
   ];
 

@@ -9,8 +9,8 @@ test.describe("Route A Transit Execution & Emergency Telemetry (E2E)", () => {
   });
 
   test("should toggle checkpoint check-in status and update trip progress HUD", async ({ page }) => {
-    // Verify Road Trip workspace is loaded with progress HUD showing 2,650 km
-    await expect(page.getByText(/2,650 km|2650 km/i).first()).toBeVisible();
+    // Verify the Road Trip progress HUD shows the catalog distance.
+    await expect(page.getByText(/2,767 km|2767 km/i).first()).toBeVisible();
 
     const checkpointsTitle = page.getByRole("heading", {
       name: /Live Checkpoint Tracker|Postępy na Trasie/i,

@@ -1,5 +1,7 @@
 # Research Report: Ticket #4 — Warsaw to Valencia Driving Itinerary, Tolls & Vehicle Matriculation
 
+> **Superseded 2026-10-25:** [Route alternatives 2026](route-alternatives-2026.md) replaces this document's route, distance, toll-budget and three-night planning sections. Those sections remain historical evidence, not current trip guidance. The DGT matriculation sections stay valid and are not superseded by the route catalog.
+
 **Target Document Path:** `docs/research/warsaw-valencia-driving-route.md`  
 **Project:** Warsaw ➔ Valencia Relocation & Housing Assistant (`vlcHousing`)  
 **Status:** Completed Investigation against Primary Sources (DGT, Agencia Tributaria, BOE, APRR, VINCI Autoroutes, Autostrada Wielkopolska, Ajuntament de València, Gov.pl)

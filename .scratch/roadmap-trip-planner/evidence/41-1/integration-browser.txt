@@ -1,0 +1,23 @@
+{
+  "findings": [
+    "Desktop navigation badge: 2,767 km",
+    "Mission Control corridor summary: 2,767 km",
+    "Settings corridor summary: 2,767 km",
+    "Desktop Road Trip progress HUD: 2,767 km",
+    "Mobile Road Trip progress HUD: 2,767 km",
+    "Mobile drawer badge: 2,767 km; route target height 53px",
+    "Polish Road Trip HUD: 2,767 km; English/Polish display uses existing deterministic formatter",
+    "Console errors: 1"
+  ],
+  "errors": [
+    "The result of getServerSnapshot should be cached to avoid an infinite loop"
+  ]
+}
+file:///D:/workspace/vlcHousing/worktrees/41-1-route-catalog/.scratch/roadmap-trip-planner/evidence/41-1/tools/real_run.mjs:58
+  if(errors.length) throw new Error('Browser console errors recorded');
+                          ^
+
+Error: Browser console errors recorded
+    at file:///D:/workspace/vlcHousing/worktrees/41-1-route-catalog/.scratch/roadmap-trip-planner/evidence/41-1/tools/real_run.mjs:58:27
+
+Node.js v24.21.0

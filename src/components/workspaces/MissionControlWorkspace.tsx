@@ -1,4 +1,6 @@
-﻿"use client";
+"use client";
+
+import { DEFAULT_ROUTE_DISTANCE_LABEL } from "@/lib/routes/route_catalog";
 
 import React, { useTransition } from "react";
 import { Property, CargoBox, Milestone, PetTransitStep, RelocationExpense, WarsawApartmentItem } from "@/db/schema";
@@ -477,7 +479,7 @@ export function MissionControlWorkspace({
           <div className="space-y-2.5 text-xs font-mono">
             <div className="flex justify-between items-center bg-stone-50/70 p-2.5 rounded-2xl border border-stone-200/80">
               <span className="text-stone-700 font-sans">Route A (WAW ➔ VLC)</span>
-              <strong className="text-stone-900 font-bold">2,650 km</strong>
+              <strong className="text-stone-900 font-bold">{DEFAULT_ROUTE_DISTANCE_LABEL}</strong>
             </div>
             <div className="flex justify-between items-center bg-stone-50/70 p-2.5 rounded-2xl border border-stone-200/80">
               <span className="text-stone-700 font-sans">EU Pet Passport & Rabies (21d)</span>

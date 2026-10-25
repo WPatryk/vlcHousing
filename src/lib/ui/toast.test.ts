@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import * as React from 'react';
 import {
   showToast,
   dismissToast,
@@ -6,7 +7,10 @@ import {
   getToasts,
   subscribeToasts,
   resetToastStore,
+  useToasts,
 } from './toast_store';
+
+vi.mock('react', { spy: true });
 
 describe('Toast Notification State Store', () => {
   beforeEach(() => {
@@ -15,7 +19,28 @@ describe('Toast Notification State Store', () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.useRealTimers();
+  });
+
+  it('keeps the empty server snapshot stable when client toasts change', () => {
+    const useSyncExternalStore = vi.mocked(React.useSyncExternalStore).mockReturnValue([]);
+    useToasts();
+    const getServerSnapshot = useSyncExternalStore.mock.calls[0][2];
+    if (!getServerSnapshot) throw new Error('Server snapshot callback missing');
+
+    const serverSnapshot = getServerSnapshot();
+    expect(serverSnapshot).toEqual([]);
+    expect(getServerSnapshot()).toBe(serverSnapshot);
+
+    showToast('Client-only notification');
+    useToasts();
+    const getNextServerSnapshot = useSyncExternalStore.mock.calls[1][2];
+    if (!getNextServerSnapshot) throw new Error('Server snapshot callback missing');
+    expect(getNextServerSnapshot()).toBe(serverSnapshot);
+
+    dismissAllToasts();
+    expect(getNextServerSnapshot()).toBe(serverSnapshot);
   });
 
   it('should create a toast with default parameters from string input', () => {

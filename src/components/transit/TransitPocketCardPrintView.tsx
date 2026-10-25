@@ -1,5 +1,8 @@
 "use client";
 
+import { DEFAULT_ROUTE_DISTANCE_LABEL } from "@/lib/routes/route_catalog";
+
+
 import React from "react";
 import {
   TransitPocketCardData,
@@ -36,7 +39,7 @@ export function TransitPocketCardPrintView({ data }: TransitPocketCardPrintViewP
               Warsaw ➔ Valencia • Foldable Transit Pocket Card
             </h1>
             <p className="text-[10px] text-stone-600">
-              4-Panel Emergency & Credential Pass for Offline Border Zones (Route A: 2,650 km)
+              4-Panel Emergency & Credential Pass for Offline Border Zones (Route A: {DEFAULT_ROUTE_DISTANCE_LABEL})
             </p>
           </div>
         </div>

@@ -1,3 +1,5 @@
+import { DEFAULT_ROUTE_DISTANCE_LABEL } from "@/lib/routes/route_catalog";
+
 /**
  * Relocation Master Document Binder & 1-Click Dossier Exporter
  * Bundles and coordinates all 10 statutory A4 printable dossiers.
@@ -69,8 +71,8 @@ export function getMasterDossierCatalog(): MasterDossierItem[] {
     {
       id: "road_emergency_dossier",
       category: "transit",
-      titleEn: "Route A 2,650 km Road Trip & Emergency Dossier",
-      titlePl: "Trasa A 2650 km: Karta Drogowa & Procedury Awaryjne",
+      titleEn: `Route A ${DEFAULT_ROUTE_DISTANCE_LABEL} Road Trip & Emergency Dossier`,
+      titlePl: `Trasa A ${DEFAULT_ROUTE_DISTANCE_LABEL}: Karta Drogowa & Procedury Awaryjne`,
       subtitleEn: "4-day checkpoint itinerary, 24h assistance hotlines in PL/DE/FR/ES, and toll badges",
       subtitlePl: "Plan 4 dni podróży, infolinie assistance PL/DE/FR/ES i transpondery",
       jurisdiction: "EU Transit Corridor",

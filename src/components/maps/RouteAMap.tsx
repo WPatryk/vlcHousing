@@ -1,5 +1,8 @@
 "use client";
 
+import { DEFAULT_ROUTE_DISTANCE_LABEL } from "@/lib/routes/route_catalog";
+
+
 import React, { useState, useEffect, useRef } from "react";
 import {
   ROUTE_A_WAYPOINTS,
@@ -54,7 +57,7 @@ function createWaypointPopupHtml(wp: RouteWaypoint) {
     ? `Day ${wp.day} Stop • ${wp.segmentDistanceKm} km (${wp.driveTime})`
     : wp.type === "origin"
     ? "Route Origin (0 km)"
-    : "Final Destination (2,650 km)";
+    : `Final Destination (${DEFAULT_ROUTE_DISTANCE_LABEL})`;
 
   const hotelHtml = wp.hotelName
     ? `<div class="text-[10px] text-amber-700 font-semibold mt-1">🏨 ${wp.hotelName}</div>`
@@ -332,8 +335,8 @@ export function RouteAMap() {
           <div>
             <h3 className="text-sm font-serif font-bold text-stone-900">
               {isPl
-                ? "Interaktywna Mapa Trasy A (2,650 km • 4 Dni Podróży)"
-                : "Interactive Route A Transit Map (2,650 km • 4-Day European Transit)"}
+                ? `Interaktywna Mapa Trasy A (${DEFAULT_ROUTE_DISTANCE_LABEL} • 4 Dni Podróży)`
+                : `Interactive Route A Transit Map (${DEFAULT_ROUTE_DISTANCE_LABEL} • 4-Day European Transit)`}
             </h3>
             <p className="text-xs text-stone-500 font-serif italic">
               {isPl

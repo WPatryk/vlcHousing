@@ -1,0 +1,42 @@
+pl-warszawa>pl-wroclaw: OSRM 373.7, Valhalla 373.9; 7 / S7 / S8 / 72; 707 / A1; S8 / 83 / 83; 482 / 480; 482 / 482 / 12 / A8
+pl-wroclaw>pl-de-zgorzelec-gorlitz: OSRM 173.8, Valhalla 173.5; A8 / A4; 5 / A4 / A 4
+pl-de-zgorzelec-gorlitz>de-dresden: OSRM 99.9, Valhalla 99.7; A 4
+de-dresden>de-hermsdorfer-kreuz: OSRM 144.6, Valhalla 144.3; A 4
+pl-warszawa>pl-poznan: OSRM 306.3, Valhalla 305.8; 7 / S8 / S2; S8 / A2 / A2; S5; S11
+pl-poznan>pl-de-swiecko-frankfurt-oder: OSRM 164.1, Valhalla 163.8; A2; S5; S11 / 2
+pl-de-swiecko-frankfurt-oder>de-dreieck-potsdam: OSRM 108.5, Valhalla 108.3; 2 / A 10
+de-dreieck-potsdam>de-leipzig-kreuz: OSRM 127.3, Valhalla 127.2; A 10 / A 9
+de-leipzig-kreuz>de-hermsdorfer-kreuz: OSRM 68.7, Valhalla 70.2; A 9 / L 1070
+de-hermsdorfer-kreuz>de-nuernberg: OSRM 199.5, Valhalla 199.6; L 1070 / L 1073 / L 1076 / A 9 / A 6
+de-nuernberg>de-karlsruhe: OSRM 237.6, Valhalla 237.3; A 6 / A 5
+de-karlsruhe>de-fr-neuenburg-chalampe: OSRM 160.1, Valhalla 160.1; A 5
+de-fr-neuenburg-chalampe>fr-mulhouse: OSRM 20.4, Valhalla 20.4; A 5 / A 36
+fr-mulhouse>fr-besancon: OSRM 127.9, Valhalla 127.8; A 36
+fr-besancon>fr-bourg-en-bresse: OSRM 167.1, Valhalla 167.1; A 36 / A 39 / A 40
+fr-bourg-en-bresse>fr-lyon: OSRM 81.5, Valhalla 82.1; A 40 / A 42 / D 383
+de-nuernberg>de-mannheim: OSRM 238.8, Valhalla 238.5; A 6 / A 61
+de-mannheim>de-saarbruecken: OSRM 118.2, Valhalla 118; A 61 / A 6
+de-saarbruecken>de-fr-saarbruecken-forbach: OSRM 7.4, Valhalla 7.4; A 6 / A 320
+de-fr-saarbruecken-forbach>fr-metz: OSRM 54, Valhalla 53.9; A 320 / A 4 / A 314 / Bretelle 8 / A 315 / N 431
+fr-metz>fr-nancy: OSRM 54.1, Valhalla 54.1; N 431 / A 31
+fr-nancy>fr-dijon: OSRM 220.6, Valhalla 220.6; A 31
+fr-dijon>fr-lyon: OSRM 184.4, Valhalla 184.6; A 31 / A 6
+de-karlsruhe>de-ch-basel-weil: OSRM 187.9, Valhalla 188; A 5
+de-ch-basel-weil>ch-basel: OSRM 3, Valhalla 3; A 5 / A2 / A2; A3
+ch-basel>ch-bern: OSRM 93.4, Valhalla 93.4; A2; A3 / A2 / A1
+ch-bern>ch-geneve: OSRM 155.2, Valhalla 155.2; A1
+ch-geneve>ch-fr-geneve-saint-julien: OSRM 9.3, Valhalla 9.3; A1
+ch-fr-geneve-saint-julien>fr-bourg-en-bresse: OSRM 122, Valhalla 121.9; A 41 / A 40
+fr-lyon>fr-orange: OSRM 199.3, Valhalla 199.5; M 7 / A 9
+fr-orange>fr-beziers: OSRM 165.8, Valhalla 165.8; A 9
+fr-beziers>fr-perpignan: OSRM 85.9, Valhalla 86; A 9
+fr-perpignan>fr-es-le-perthus: OSRM 30.3, Valhalla 30.3; A 9 / AP-7
+fr-es-le-perthus>es-girona: OSRM 57.1, Valhalla 57.2; AP-7
+es-girona>es-barcelona: OSRM 91, Valhalla 91.1; AP-7 / B-30
+es-barcelona>es-tarragona: OSRM 94.7, Valhalla 94.7; AP-7
+es-tarragona>es-castello: OSRM 184.5, Valhalla 184.6; AP-7
+es-castello>es-valencia: OSRM 71.9, Valhalla 72; AP-7 / A-7 / V-21
+fr-besancon>fr-beaune: OSRM 98.7, Valhalla 98.6; A 36 / A 31 / A 6
+fr-beaune>fr-clermont-ferrand: OSRM 299.5, Valhalla 299.2; A 6 / D 906 / D 69 / N 80 / N 70 / N 79 / C 9 / D 979 / A 79 / N 7 / D N7 / D 528 / D 2009 / A 71 / A 75
+fr-clermont-ferrand>fr-millau: OSRM 218.8, Valhalla 219; A 75
+fr-millau>fr-beziers: OSRM 122.7, Valhalla 122.8; A 75 / A 9

@@ -1,0 +1,51 @@
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.overrides". See https://pnpm.io/settings for the new home of each setting.
+
+> vlc-housing-command-center@0.1.0 test:e2e D:\workspace\vlcHousing\worktrees\41-1-route-catalog\.scratch\41-1-baseline
+> tsx e2e/database_bootstrap.ts && playwright test "--grep" "table view bulk selection"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical Route A stint logs...
+Seeding canonical Route A fuel and toll receipts...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+ ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of D:\workspace\vlcHousing\worktrees\41-1-route-catalog\pnpm-lock.yaml as the root directory.
+ To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/output#caveats for more information.
+ Detected additional lockfiles:
+   * D:\workspace\vlcHousing\worktrees\41-1-route-catalog\.scratch\41-1-baseline\pnpm-lock.yaml
+
+   ▲ Next.js 15.5.24
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.0.222:3000
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 1758ms
+ ✓ Compiled /middleware in 135ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.2s (808 modules)
+ ✓ Compiled in 504ms (333 modules)
+ GET /login 200 in 2764ms
+
+Running 1 test using 1 worker
+
+(node:48056) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 50ms
+ GET /login 200 in 55ms
+ ○ Compiling / ...
+ ✓ Compiled / in 3.4s (1625 modules)
+ GET / 200 in 5116ms
+ POST /login 303 in 5217ms
+ POST /?tab=housing 200 in 119ms
+ GET /?tab=housing 200 in 43ms
+ POST /?tab=housing 200 in 50ms
+ GET /?tab=housing 200 in 42ms
+ POST /?tab=housing 200 in 48ms
+  ok 1 [chromium] › e2e\property_ingestion_modes.spec.ts:76:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should support table view bulk selection and deletion of multiple properties (8.7s)
+
+  1 passed (15.5s)

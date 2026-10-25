@@ -1,0 +1,83 @@
+{
+  "defaultDisplayKm": 2767,
+  "rejections": [
+    {
+      "routeId": "invalid",
+      "entryLeg": "PL_S8_A4",
+      "error": "RouteCatalogError",
+      "code": "UNKNOWN_ROUTE"
+    },
+    {
+      "routeId": "R1",
+      "entryLeg": "invalid",
+      "error": "RouteCatalogError",
+      "code": "UNKNOWN_ENTRY_LEG"
+    }
+  ],
+  "routes": [
+    {
+      "id": "R1",
+      "leg": "PL_S8_A4",
+      "roadKm": 2766.8,
+      "nodes": 22,
+      "segments": 21,
+      "unknownTollAmounts": 0
+    },
+    {
+      "id": "R1",
+      "leg": "PL_A2",
+      "roadKm": 2750.4,
+      "nodes": 23,
+      "segments": 22,
+      "unknownTollAmounts": 0
+    },
+    {
+      "id": "R1B",
+      "leg": "PL_S8_A4",
+      "roadKm": 2849.6,
+      "nodes": 23,
+      "segments": 22,
+      "unknownTollAmounts": 1
+    },
+    {
+      "id": "R1B",
+      "leg": "PL_A2",
+      "roadKm": 2833.2,
+      "nodes": 24,
+      "segments": 23,
+      "unknownTollAmounts": 1
+    },
+    {
+      "id": "R2",
+      "leg": "PL_S8_A4",
+      "roadKm": 2892.5,
+      "nodes": 23,
+      "segments": 22,
+      "unknownTollAmounts": 5
+    },
+    {
+      "id": "R2",
+      "leg": "PL_A2",
+      "roadKm": 2876.1,
+      "nodes": 24,
+      "segments": 23,
+      "unknownTollAmounts": 5
+    },
+    {
+      "id": "R3",
+      "leg": "PL_S8_A4",
+      "roadKm": 2862.2,
+      "nodes": 24,
+      "segments": 23,
+      "unknownTollAmounts": 1
+    },
+    {
+      "id": "R3",
+      "leg": "PL_A2",
+      "roadKm": 2845.8,
+      "nodes": 25,
+      "segments": 24,
+      "unknownTollAmounts": 1
+    }
+  ]
+}

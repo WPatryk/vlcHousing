@@ -1,0 +1,58 @@
+{
+ "R1/PL_S8_A4": {
+  "osrmKm": 2739.1,
+  "valhallaKm": 2742.5,
+  "meanKm": 2740.8,
+  "osrmH": 28.1,
+  "valhallaH": 27.3
+ },
+ "R1B/PL_S8_A4": {
+  "osrmKm": 2822.1,
+  "valhallaKm": 2821.6,
+  "meanKm": 2821.9,
+  "osrmH": 29.1,
+  "valhallaH": 28
+ },
+ "R2/PL_S8_A4": {
+  "osrmKm": 2843.1,
+  "valhallaKm": 2842.5,
+  "meanKm": 2842.8,
+  "osrmH": 29.1,
+  "valhallaH": 27.9
+ },
+ "R3/PL_S8_A4": {
+  "osrmKm": 2834.4,
+  "valhallaKm": 2834.6,
+  "meanKm": 2834.5,
+  "osrmH": 29.5,
+  "valhallaH": 28.7
+ },
+ "R1/PL_A2": {
+  "osrmKm": 2750.7,
+  "valhallaKm": 2755.6,
+  "meanKm": 2753.2,
+  "osrmH": 27.7,
+  "valhallaH": 27.2
+ },
+ "R1B/PL_A2": {
+  "osrmKm": 2833.8,
+  "valhallaKm": 2834.7,
+  "meanKm": 2834.3,
+  "osrmH": 28.7,
+  "valhallaH": 27.9
+ },
+ "R2/PL_A2": {
+  "osrmKm": 2854.8,
+  "valhallaKm": 2855.6,
+  "meanKm": 2855.2,
+  "osrmH": 28.7,
+  "valhallaH": 27.8
+ },
+ "R3/PL_A2": {
+  "osrmKm": 2846.1,
+  "valhallaKm": 2847.7,
+  "meanKm": 2846.9,
+  "osrmH": 29.2,
+  "valhallaH": 28.6
+ }
+}

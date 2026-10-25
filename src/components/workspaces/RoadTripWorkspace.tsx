@@ -1,5 +1,8 @@
 "use client";
 
+import { DEFAULT_ROUTE_DISTANCE_LABEL, DEFAULT_ROUTE_TOTAL_KM } from "@/lib/routes/route_catalog";
+
+
 import React, { useState } from "react";
 import {
   calculateRouteACosts,
@@ -113,7 +116,7 @@ export function RoadTripWorkspace({
               {t.roadTrip.tripProgressTitle} ({tripProgress.progressPercent}%)
             </div>
             <div className="text-base font-serif font-bold text-amber-800 font-mono">
-              {tripProgress.totalKmCompleted} / 2,650 km
+              {tripProgress.totalKmCompleted} / {DEFAULT_ROUTE_DISTANCE_LABEL}
             </div>
           </div>
 
@@ -167,7 +170,7 @@ export function RoadTripWorkspace({
       <EmergencyQuickDial />
 
       {/* Cross-border Transit Checklist & Pet Comfort Intervals */}
-      <TransitPackingCard totalKm={2650} />
+      <TransitPackingCard totalKm={DEFAULT_ROUTE_TOTAL_KM} />
 
       {/* Live Route A Telemetry, Fuel Log & Expense Variance Tracker */}
       <TransitExpenseLogCard
