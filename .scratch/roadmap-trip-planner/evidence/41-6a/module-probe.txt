@@ -1,0 +1,482 @@
+{
+  "source": "worktree data/properties.db, read-only seeded plan",
+  "settings": {
+    "hotelNightRateEur": 100,
+    "activeRouteId": "R1",
+    "entryLeg": "PL_S8_A4",
+    "departureAt": "2026-11-03T07:00:00+01:00",
+    "arrivalAt": "2026-11-06T15:00:00+01:00",
+    "days": 4,
+    "pinnedAnchors": [
+      "arrival",
+      "days"
+    ],
+    "preferredBlockMinutes": 240,
+    "maxBlockMinutes": 300,
+    "maxBlocksPerDay": 2,
+    "maxDailyDrivingMinutes": 600,
+    "dayElapsedWarnMinutes": 660,
+    "midBlockStopMinutes": 15,
+    "mainBreakMinutes": 60,
+    "earliestStartLocalTime": "07:00",
+    "darkness": "warn",
+    "paceKmh": 105,
+    "speedCapKmh": 130,
+    "equipment3pmsf": "unknown",
+    "carriesSocksOrChains": false
+  },
+  "checkin": {
+    "kmFromStart": 1000,
+    "at": "2026-11-05T20:00:00+01:00"
+  },
+  "options": [
+    {
+      "kind": "shift_arrival",
+      "summary": {
+        "days": 4,
+        "arrivalAt": "2026-11-06T17:50:00+01:00",
+        "slackMinutes": 0,
+        "warnings": [
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1000,
+            "minutesAfterSunset": 414
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1392.9,
+            "minutesAfterSunset": 699
+          },
+          {
+            "code": "WEATHER_TRIGGERED_RULE",
+            "ruleId": "de-stvo-2-3a",
+            "atKm": 1000
+          },
+          {
+            "code": "BLOCK_STRETCHED",
+            "atKm": 1785.8
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1785.8,
+            "minutesBeforeSunrise": 28
+          },
+          {
+            "code": "SEASONAL_RULE_UNVERIFIED",
+            "ruleId": "fr-a9-border-boundary-unresolved",
+            "atKm": 2237
+          }
+        ]
+      },
+      "costDeltaEur": 0,
+      "movesPinnedArrival": true,
+      "requiresUnlock": false
+    },
+    {
+      "kind": "add_night",
+      "summary": {
+        "days": 5,
+        "arrivalAt": "2026-11-07T14:22:00+01:00",
+        "slackMinutes": 38,
+        "warnings": [
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1000,
+            "minutesAfterSunset": 347
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1268.5,
+            "minutesAfterSunset": 563
+          },
+          {
+            "code": "WEATHER_TRIGGERED_RULE",
+            "ruleId": "de-stvo-2-3a",
+            "atKm": 1000
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1536.9,
+            "minutesBeforeSunrise": 27
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 2151,
+            "minutesBeforeSunrise": 30
+          },
+          {
+            "code": "SEASONAL_RULE_UNVERIFIED",
+            "ruleId": "fr-a9-border-boundary-unresolved",
+            "atKm": 2237
+          }
+        ]
+      },
+      "costDeltaEur": 100,
+      "movesPinnedArrival": true,
+      "requiresUnlock": false
+    },
+    {
+      "kind": "change_unlocked_stay",
+      "summary": {
+        "days": 4,
+        "arrivalAt": "2026-11-06T15:56:00+01:00",
+        "slackMinutes": -56,
+        "warnings": [
+          {
+            "code": "BLOCK_STRETCHED",
+            "atKm": 1000
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1000,
+            "minutesAfterSunset": 465
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1492.6,
+            "minutesAfterSunset": 807
+          },
+          {
+            "code": "WEATHER_TRIGGERED_RULE",
+            "ruleId": "de-stvo-2-3a",
+            "atKm": 1000
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1985.2,
+            "minutesBeforeSunrise": 24
+          },
+          {
+            "code": "SEASONAL_RULE_UNVERIFIED",
+            "ruleId": "fr-a9-border-boundary-unresolved",
+            "atKm": 2237
+          },
+          {
+            "code": "ARRIVAL_LATE"
+          }
+        ]
+      },
+      "costDeltaEur": 0,
+      "movesPinnedArrival": false,
+      "requiresUnlock": false
+    },
+    {
+      "kind": "extend_today",
+      "summary": {
+        "days": 4,
+        "arrivalAt": "2026-11-06T15:56:00+01:00",
+        "slackMinutes": -56,
+        "warnings": [
+          {
+            "code": "BLOCK_STRETCHED",
+            "atKm": 1000
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1000,
+            "minutesAfterSunset": 465
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1492.6,
+            "minutesAfterSunset": 807
+          },
+          {
+            "code": "WEATHER_TRIGGERED_RULE",
+            "ruleId": "de-stvo-2-3a",
+            "atKm": 1000
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1985.2,
+            "minutesBeforeSunrise": 24
+          },
+          {
+            "code": "SEASONAL_RULE_UNVERIFIED",
+            "ruleId": "fr-a9-border-boundary-unresolved",
+            "atKm": 2237
+          },
+          {
+            "code": "ARRIVAL_LATE"
+          }
+        ]
+      },
+      "costDeltaEur": 0,
+      "movesPinnedArrival": false,
+      "requiresUnlock": false
+    },
+    {
+      "kind": "start_earlier_tomorrow",
+      "summary": {
+        "days": 4,
+        "arrivalAt": "2026-11-06T16:20:00+01:00",
+        "slackMinutes": -80,
+        "warnings": [
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1000,
+            "minutesAfterSunset": 414
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1392.9,
+            "minutesAfterSunset": 699
+          },
+          {
+            "code": "WEATHER_TRIGGERED_RULE",
+            "ruleId": "de-stvo-2-3a",
+            "atKm": 1000
+          },
+          {
+            "code": "BLOCK_STRETCHED",
+            "atKm": 1785.8
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1785.8,
+            "minutesBeforeSunrise": 118
+          },
+          {
+            "code": "SEASONAL_RULE_UNVERIFIED",
+            "ruleId": "fr-a9-border-boundary-unresolved",
+            "atKm": 2237
+          },
+          {
+            "code": "ARRIVAL_LATE"
+          }
+        ]
+      },
+      "costDeltaEur": 0,
+      "movesPinnedArrival": false,
+      "requiresUnlock": false
+    },
+    {
+      "kind": "change_unlocked_stay",
+      "summary": {
+        "days": 4,
+        "arrivalAt": "2026-11-06T21:26:00+01:00",
+        "slackMinutes": -386,
+        "warnings": [
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1000,
+            "minutesAfterSunset": 423
+          },
+          {
+            "code": "WEATHER_TRIGGERED_RULE",
+            "ruleId": "de-stvo-2-3a",
+            "atKm": 1000
+          },
+          {
+            "code": "DAILY_CAP_EXCEEDED",
+            "atKm": 1409.1
+          },
+          {
+            "code": "BLOCK_STRETCHED",
+            "atKm": 1409.1
+          },
+          {
+            "code": "DAY_TOO_LONG",
+            "atKm": 1409.1
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1409.1,
+            "minutesBeforeSunrise": 23
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 2088,
+            "minutesAfterSunset": 212
+          },
+          {
+            "code": "SEASONAL_RULE_UNVERIFIED",
+            "ruleId": "fr-a9-border-boundary-unresolved",
+            "atKm": 2237
+          },
+          {
+            "code": "ARRIVAL_LATE"
+          }
+        ]
+      },
+      "costDeltaEur": 0,
+      "movesPinnedArrival": false,
+      "requiresUnlock": false
+    },
+    {
+      "kind": "change_unlocked_stay",
+      "summary": {
+        "days": 4,
+        "arrivalAt": "2026-11-06T23:08:00+01:00",
+        "slackMinutes": -488,
+        "warnings": [
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1000,
+            "minutesAfterSunset": 327
+          },
+          {
+            "code": "WEATHER_TRIGGERED_RULE",
+            "ruleId": "de-stvo-2-3a",
+            "atKm": 1000
+          },
+          {
+            "code": "DAILY_CAP_EXCEEDED",
+            "atKm": 1228.6
+          },
+          {
+            "code": "BLOCK_STRETCHED",
+            "atKm": 1228.6
+          },
+          {
+            "code": "DAY_TOO_LONG",
+            "atKm": 1228.6
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1228.6,
+            "minutesBeforeSunrise": 22
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1997.7,
+            "minutesAfterSunset": 314
+          },
+          {
+            "code": "WEATHER_TRIGGERED_RULE",
+            "ruleId": "de-stvo-2-3a",
+            "atKm": 1228.6
+          },
+          {
+            "code": "SEASONAL_RULE_UNVERIFIED",
+            "ruleId": "fr-a9-border-boundary-unresolved",
+            "atKm": 2237
+          },
+          {
+            "code": "ARRIVAL_LATE"
+          }
+        ]
+      },
+      "costDeltaEur": 0,
+      "movesPinnedArrival": false,
+      "requiresUnlock": false
+    },
+    {
+      "kind": "change_unlocked_stay",
+      "summary": {
+        "days": 4,
+        "arrivalAt": "2026-11-06T20:12:00+01:00",
+        "slackMinutes": -312,
+        "warnings": [
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1000,
+            "minutesAfterSunset": 347
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1268.5,
+            "minutesAfterSunset": 563
+          },
+          {
+            "code": "WEATHER_TRIGGERED_RULE",
+            "ruleId": "de-stvo-2-3a",
+            "atKm": 1000
+          },
+          {
+            "code": "DAILY_CAP_EXCEEDED",
+            "atKm": 1536.9
+          },
+          {
+            "code": "BLOCK_STRETCHED",
+            "atKm": 1536.9
+          },
+          {
+            "code": "DAY_TOO_LONG",
+            "atKm": 1536.9
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1536.9,
+            "minutesBeforeSunrise": 27
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 2151.9,
+            "minutesAfterSunset": 138
+          },
+          {
+            "code": "SEASONAL_RULE_UNVERIFIED",
+            "ruleId": "fr-a9-border-boundary-unresolved",
+            "atKm": 2237
+          },
+          {
+            "code": "ARRIVAL_LATE"
+          }
+        ]
+      },
+      "costDeltaEur": 0,
+      "movesPinnedArrival": false,
+      "requiresUnlock": false
+    },
+    {
+      "kind": "change_unlocked_stay",
+      "summary": {
+        "days": 4,
+        "arrivalAt": "2026-11-06T18:38:00+01:00",
+        "slackMinutes": -218,
+        "warnings": [
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1000,
+            "minutesAfterSunset": 392
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1352,
+            "minutesAfterSunset": 654
+          },
+          {
+            "code": "WEATHER_TRIGGERED_RULE",
+            "ruleId": "de-stvo-2-3a",
+            "atKm": 1000
+          },
+          {
+            "code": "DAILY_CAP_EXCEEDED",
+            "atKm": 1704
+          },
+          {
+            "code": "BLOCK_STRETCHED",
+            "atKm": 1704
+          },
+          {
+            "code": "DAY_TOO_LONG",
+            "atKm": 1704
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 1704,
+            "minutesBeforeSunrise": 27
+          },
+          {
+            "code": "AFTER_DARK",
+            "atKm": 2235.4,
+            "minutesAfterSunset": 44
+          },
+          {
+            "code": "SEASONAL_RULE_UNVERIFIED",
+            "ruleId": "fr-a9-border-boundary-unresolved",
+            "atKm": 2237
+          },
+          {
+            "code": "ARRIVAL_LATE"
+          }
+        ]
+      },
+      "costDeltaEur": 0,
+      "movesPinnedArrival": false,
+      "requiresUnlock": false
+    }
+  ],
+  "rejection": "earlier now rejected"
+}

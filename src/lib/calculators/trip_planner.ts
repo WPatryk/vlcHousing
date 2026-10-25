@@ -47,6 +47,7 @@ export { TripPlanError } from "./trip_planner_input";
 const MINUTES_PER_HOUR = 60;
 const DISTANCE_DECIMAL_FACTOR = 10;
 const HEIGHT_MARGIN_M = 0.05;
+const RADIANS_PER_DEGREE = Math.PI / 180;
 /** Shorter blocks than this get no mid-block stop. */
 const MIN_BLOCK_FOR_MID_STOP_MINUTES = 120;
 const INFEASIBLE_CODES: PlanWarning["code"][] = ["DAILY_CAP_EXCEEDED", "LOCKED_STAY_UNREACHABLE", "ARRIVAL_LATE", "NO_OVERNIGHT_FITS_HEIGHT"];
@@ -129,7 +130,7 @@ function nodeIndexAt(ctx: Context, km: number): number {
 }
 
 const nodeAt = (ctx: Context, km: number): RouteNode => ctx.input.route.nodes[nodeIndexAt(ctx, km)];
-/** The coordinates at a route km: nodes exactly, otherwise a straight-line interpolation along the segment that contains it. */
+/** Road km is scaled along the segment polyline; fixtures without geometry fall back to the two nodes. */
 function pointAt(ctx: Context, km: number): { lat: number; lng: number } {
   const { nodes } = ctx.input.route;
   const index = nodeIndexAt(ctx, km);
@@ -137,7 +138,18 @@ function pointAt(ctx: Context, km: number): { lat: number; lng: number } {
   const to = nodes[index + 1];
   if (!to) return from;
   const fraction = Math.min(1, Math.max(0, (km - ctx.nodeKms[index]) / (ctx.nodeKms[index + 1] - ctx.nodeKms[index])));
-  return { lat: from.lat + (to.lat - from.lat) * fraction, lng: from.lng + (to.lng - from.lng) * fraction };
+  const geometry = ctx.input.route.segments[index].polyline;
+  const points = geometry.length >= 2 ? geometry : [[from.lat, from.lng], [to.lat, to.lng]];
+  const lengths = points.slice(1).map((point, edge) => Math.hypot(point[0] - points[edge][0],
+    (point[1] - points[edge][1]) * Math.cos((point[0] + points[edge][0]) / 2 * RADIANS_PER_DEGREE)));
+  let left = lengths.reduce((sum, length) => sum + length, 0) * fraction;
+  for (const [edge, length] of lengths.entries()) {
+    if (left > length) { left -= length; continue; }
+    const ratio = length === 0 ? 0 : left / length;
+    return { lat: points[edge][0] + (points[edge + 1][0] - points[edge][0]) * ratio,
+      lng: points[edge][1] + (points[edge + 1][1] - points[edge][1]) * ratio };
+  }
+  return to;
 }
 const zoneAt = (ctx: Context, km: number): string => zoneOf(nodeAt(ctx, km).country);
 

@@ -89,6 +89,7 @@ function classifyRule(rule: SeasonalRule, window: DrivenWindow, equipment?: Trip
 
 /** One warning per rule per day, anchored where the rule's segment is first driven; each segment is judged by when it is driven. */
 export function seasonalWarnings(route: RouteDefinition, nodeKms: number[], range: { fromKm: number; toKm: number }, whenDriven: WhenDriven, equipment?: TripEquipment): PlanWarning[] {
+  if (range.toKm <= range.fromKm) return [];
   const found = new Map<string, PlanWarning>();
   route.segments.forEach((segment, index) => {
     if (nodeKms[index + 1] <= range.fromKm || nodeKms[index] >= range.toKm || segment.seasonalRules.length === 0) return;
