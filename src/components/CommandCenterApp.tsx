@@ -16,6 +16,8 @@ import {
   WarsawApartmentItem,
   TransitLog,
   TransitReceipt,
+  TripCheckin,
+  TripOvernightStay,
 } from "@/db/schema";
 import { HeaderHUD } from "./layout/HeaderHUD";
 import { CommandPaletteModal } from "./layout/CommandPaletteModal";
@@ -59,6 +61,8 @@ interface CommandCenterAppProps {
   transitReceipts?: TransitReceipt[];
   initialProfile?: RelocationProfileData;
   tripCostSettings: TripCostSettings;
+  tripStays?: TripOvernightStay[];
+  tripCheckins?: TripCheckin[];
 }
 
 export function CommandCenterApp({
@@ -73,8 +77,16 @@ export function CommandCenterApp({
   transitReceipts = [],
   initialProfile,
   tripCostSettings,
+  tripStays = [],
+  tripCheckins = [],
 }: CommandCenterAppProps) {
   const [profile, setProfile] = useState<RelocationProfileData>(initialProfile || DEFAULT_RELOCATION_PROFILE);
+  const savedDepartureAt = initialProfile?.departureAt;
+  const savedArrivalAt = initialProfile?.arrivalAt;
+  useEffect(() => {
+    if (savedDepartureAt === undefined || savedArrivalAt === undefined) return;
+    setProfile((current) => ({ ...current, departureAt: savedDepartureAt, arrivalAt: savedArrivalAt }));
+  }, [savedDepartureAt, savedArrivalAt]);
   const [isWizardOpen, setIsWizardOpen] = useState<boolean>(Boolean(initialProfile && !initialProfile.hasCompletedOnboarding));
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
@@ -389,6 +401,9 @@ export function CommandCenterApp({
               selectedPartner={selectedPartner}
               transitLogs={transitLogs}
               transitReceipts={transitReceipts}
+              tripStays={tripStays}
+              tripCheckins={tripCheckins}
+              profile={profile}
             />
           )}
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import type { TripCheckin } from "@/db/schema";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import type { RouteDefinition } from "@/lib/routes/route_types";
@@ -79,15 +79,18 @@ function OdometerCheckin({ route, startOdometerKm, isDisabled, save }: { route: 
   </form>;
 }
 
-/** Prepared for #41.6; deliberately not mounted in RoadTripWorkspace during W3. */
-export function WhereAreWeCard({ route, checkins }: { route: RouteDefinition; checkins: TripCheckin[] }) {
+/** `onPositionChange` reports the latest position, including check-ins still waiting in the outbox. */
+export function WhereAreWeCard({ route, checkins, onPositionChange }: { route: RouteDefinition; checkins: TripCheckin[]; onPositionChange?: (position: PositionCheckin | undefined) => void }) {
   const { t } = useLanguage();
   const text = t.whereAreWe;
   const routeKey = `${route.id}:${route.entryLeg}`;
   const outbox = useCheckinQueue(routeKey, checkins);
-  const pending = outbox.queue.filter(item => item.routeKey === routeKey && !item.error);
-  const positions = [...outbox.checkins.map(item => ({ ...item, canUndo: true })), ...pending.map(item => ({ ...item.input, id: item.id, canUndo: !item.hasAttempted }))];
+  const positions = useMemo(() => {
+    const pending = outbox.queue.filter(item => item.routeKey === routeKey && !item.error);
+    return [...outbox.checkins.map(item => ({ ...item, canUndo: true })), ...pending.map(item => ({ ...item.input, id: item.id, canUndo: !item.hasAttempted }))];
+  }, [outbox.checkins, outbox.queue, routeKey]);
   const position = currentPosition(positions);
+  useEffect(() => { onPositionChange?.(position); }, [position, onPositionChange]);
   const lastTap = currentPosition(positions.filter(item => item.source === "tap"));
   const checkpoints = deriveCheckpoints(route, positions);
   const next = checkpoints.filter(node => !node.isPassed).slice(0, NEXT_CHECKPOINT_COUNT);

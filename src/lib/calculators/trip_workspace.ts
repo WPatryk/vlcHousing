@@ -5,7 +5,7 @@
 import type { TripOvernightStay } from "@/db/schema";
 import { composeRoute, kmFromStart } from "../routes/route_catalog";
 import type { RouteDefinition } from "../routes/route_types";
-import { AHEAD_THRESHOLD_MINUTES, hasHardLimit, type ReplanOption } from "./trip_replan";
+import { AHEAD_THRESHOLD_MINUTES, hasBrokenLimit, hasHardLimit, suggestReplans, type ReplanOption } from "./trip_replan";
 import type { TransitCheckpoint } from "./transit_execution";
 import { planTrip } from "./trip_planner";
 import type { DaylightProvider, LockedStay, TripAnchors, TripPlan, TripPosition } from "./trip_planner_types";
@@ -126,13 +126,17 @@ function planWithHeld(input: ActivePlanInput, route: RouteDefinition, locked: Lo
   return { plan: planSettings(input, route, anchors, locked), isHeldDropped: true };
 }
 
+/** A partner's phone clock can run behind a check-in made on another phone; the engine rejects a clock before the check-in. */
+export function effectiveNow(position: TripPosition, now: string): string {
+  return Date.parse(now) < Date.parse(position.at) ? position.at : now;
+}
+
 function planFromPosition(input: ActivePlanInput, route: RouteDefinition, base: TripPlan, stays: LockedStay[]): TripPlan | undefined {
   const { position, now, settings } = input;
   if (!position || !now || Date.parse(now) < Date.parse(base.derived.departureAt)) return undefined;
-  const at = Date.parse(now) < Date.parse(position.at) ? position.at : now;
   const anchors: TripAnchors = { departureAt: base.derived.departureAt, days: base.derived.days,
     ...(settings.pinnedAnchors.includes("arrival") ? { arrivalAt: settings.arrivalAt } : {}) };
-  try { return planSettings(input, route, anchors, stays, { kmFromStart: position.kmFromStart, at }); }
+  try { return planSettings(input, route, anchors, stays, { kmFromStart: position.kmFromStart, at: effectiveNow(position, now) }); }
   catch { return undefined; }
 }
 
@@ -154,4 +158,30 @@ export function toEmergencyCheckpoints(route: RouteDefinition, stays: TripOverni
     return [{ id: `night-${stay.nightIndex}`, day: stay.nightIndex, location: node.name, country: node.country, distanceKm: Math.round(kmFromStart(route, node.id)),
       plannedDriveTime: "", status: "pending" as const, hotelName: stay.hotelName ?? undefined, hotelAddress: stay.address ?? undefined, parkingNotes: stay.notes ?? undefined }];
   });
+}
+
+export interface BannerInput {
+  settings: TripSettings;
+  stays: TripOvernightStay[];
+  active: ActivePlan;
+  position?: TripPosition;
+  now?: string;
+  daylight?: DaylightProvider;
+}
+
+/** Options appear only when the plan being followed (held stops included) is behind, over a limit, or well ahead. */
+export function findBanner(input: BannerInput): { options: ReplanOption[]; isAhead: boolean } {
+  const { settings, stays, active, position, now } = input;
+  const none = { options: [], isAhead: false };
+  if (!active.isFromPosition || !position || !now) return none;
+  const isBroken = hasBrokenLimit(active.plan, settings);
+  const slack = classifySlack(active.plan.slackMinutes);
+  if (!isBroken && slack.kind === "on_track") return none;
+  const { locked, held } = planningStays(stays);
+  try {
+    const options = suggestReplans({ route: active.route, settings, position, now: effectiveNow(position, now), lockedStays: locked, daylight: input.daylight });
+    return { options: selectBannerOptions(options, { settings, heldStays: held }), isAhead: !isBroken && slack.kind === "ahead" };
+  } catch {
+    return none;
+  }
 }

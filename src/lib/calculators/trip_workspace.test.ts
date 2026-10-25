@@ -5,7 +5,7 @@ import { getDaylight } from "./daylight";
 import { suggestReplans, type ReplanOption } from "./trip_replan";
 import { DEFAULT_TRIP_SETTINGS } from "./trip_settings";
 import {
-  buildActivePlan, classifyApplication, classifySlack, findStayLockState, optionTarget, planTransition, planningStays,
+  buildActivePlan, classifyApplication, classifySlack, findBanner, findStayLockState, optionTarget, planTransition, planningStays,
   selectBannerOptions, toEmergencyCheckpoints,
 } from "./trip_workspace";
 
@@ -188,5 +188,31 @@ describe("road-trip emergency sheet", () => {
       stay({ nightIndex: 2, nodeId: "fr-mulhouse", status: "suggested", hotelName: "Hotel Draft" })];
     expect(toEmergencyCheckpoints(route, stays)).toEqual([expect.objectContaining({
       day: 1, location: "Dresden", country: "DE", hotelName: "Hotel Elbe", hotelAddress: "1 Elbe Street", parkingNotes: "Barrier garage" })]);
+  });
+});
+
+describe("re-plan banner gating", () => {
+  const onTrack = { kmFromStart: kmFromStart(route, "pl-sieradz"), at: "2026-11-03T09:00:00+01:00" };
+  const bannerFor = (position: { kmFromStart: number; at: string } | undefined, stays: TripOvernightStay[] = []) => {
+    const active = buildActivePlan({ settings, stays, position, now: position?.at, daylight: getDaylight });
+    return findBanner({ settings, stays, active, position, now: position?.at, daylight: getDaylight });
+  };
+
+  it("proposes the top options once the trip is behind its plan", () => {
+    const banner = bannerFor(wroclaw);
+    expect(banner.options).toHaveLength(3);
+    expect(banner.options.map(option => option.kind)).toContain("extend_today");
+    expect(banner.isAhead).toBe(false);
+  });
+
+  it("stays quiet before any check-in and when the check-in is on schedule", () => {
+    expect(bannerFor(undefined).options).toEqual([]);
+    expect(bannerFor(onTrack).options).toEqual([]);
+  });
+
+  it("stops proposing a stop that is already held", () => {
+    const extend = optionOfKind(replans(), "extend_today");
+    const held = extend.suggestedStays.map(item => stay({ nightIndex: item.nightIndex, nodeId: item.nodeId }));
+    expect(bannerFor(wroclaw, held).options.some(option => option.kind === "extend_today")).toBe(false);
   });
 });
