@@ -108,7 +108,7 @@ _Avoid_: Image reader, screenshot tool
 ### Profile & Dynamic Configuration Engine
 
 **Relocation Profile Configuration Engine**:
-The centralized dynamic parameter registry stored in SQLite/LibSQL (`relocation_profile` table) and managed via `src/lib/calculators/relocation_profile.ts`. It provides dynamic target move dates, origin/destination corridors, household companion-animal profile (pets remain, but do not ride in the car), vehicle payload limits, multi-partner B2B income models, Warsaw rental surplus offsets, and liquid reserve runways across all workspaces.
+The centralized dynamic parameter registry stored in SQLite/LibSQL (`relocation_profile` table) and managed via `src/lib/calculators/relocation_profile.ts`. It provides a target arrival date (the deprecated `moveDate` mirror of `trip_plan`; see Departure / Arrival Anchors) and roof-box vehicle fields, origin/destination corridors, household companion-animal profile (pets remain, but do not ride in the car), vehicle payload limits, multi-partner B2B income models, Warsaw rental surplus offsets, and liquid reserve runways across all workspaces.
 _Avoid_: Static config, hardcoded constants
 
 **First-Run Onboarding Setup Wizard**:
@@ -116,7 +116,7 @@ A 4-step progressive modal (`SetupWizardModal.tsx`) presented on initial launch 
 _Avoid_: Generic welcome modal, basic form
 
 **Relocation Profile Settings Modal**:
-A persistent 4-tab management modal (`SettingsModal.tsx`) triggered from the HeaderHUD settings gear button, enabling real-time editing and recalculation of move dates, pets, vehicle constraints, and household income models with instant database persistence and reset-to-defaults functionality.
+A persistent 4-tab management modal (`SettingsModal.tsx`) triggered from the HeaderHUD settings gear button, enabling real-time editing and recalculation of the target arrival date (which updates the trip plan), pets, vehicle constraints, and household income models with instant database persistence and reset-to-defaults functionality.
 _Avoid_: Preferences page, admin screen
 
 ### Relocation & Logistics
@@ -431,3 +431,32 @@ _Avoid_: One Europe-wide winter rule, chains always sufficient, automatic whole-
 **Overnight Candidate**:
 A corridor town suggested for a hotel search, not a booking or verified secure-parking guarantee. Parking security, availability, detour distance and roof-box clearance must be checked with the actual accommodation. A border-town node can also carry overnight search notes.
 _Avoid_: Booked hotel, verified garage height, mandatory stop.
+
+
+### Adaptive Trip Planner — Planner Engine & Persistence (W2)
+
+**Driving Block**:
+An uninterrupted stretch of driving within one day, preferred 4h and at most 5h, with a 15-minute stop mid-block; at most two per day, separated by a 60-minute main break.
+_Avoid_: Leg, stint.
+
+**Pinned Anchor**:
+One of departure time, arrival time or number of days fixed by the household; exactly two are pinned and the planner derives the third. With departure + arrival pinned, arrival is a target/deadline and the plan uses the minimum number of days.
+_Avoid_: Deadline (as a synonym for all anchors), target date.
+
+**Slack**:
+Minutes to spare between the planned arrival and the pinned arrival; negative means late. Zero when no arrival is pinned. Stored as `slack_minutes` next to the target arrival and the scheduled arrival.
+
+**Locked Stay**:
+A booked overnight at a named node and night number; a fixed waypoint the planner solves around and never moves. Consecutive nights at one node are allowed and cost no driving.
+_Avoid_: Suggested stay, overnight candidate.
+
+**Re-plan**:
+Planning only the kilometres beyond a given position, starting at the position's time, keeping locked stays and pins.
+
+**Departure / Arrival Anchors**:
+`trip_plan` holds the household trip. Two of departure, arrival and day count are pinned; the engine derives the third. The default household trip pins arrival 2026-11-06 15:00 Europe/Madrid and 4 days, so departure is derived as 2026-11-03 07:00 (scheduled arrival 14:22, slack 38 minutes; no longer provisional). The countdown targets departure until it passes, then arrival; Warsaw items, handover, pet departure and travel-document validity follow departure, Spain items follow arrival, and the Master Dossier and emergency print view show both. `relocation_profile.moveDate` is a **deprecated** mirror of the arrival date kept in sync by `updateRelocationProfileAction`, `saveSetupCoreAction` and `saveTripSettingsAction`; new code uses `getTripDeparture` / `getTripArrival` / `getNextTripAnchor`. The retired fixed-date trip (Nov 15–18, 2,650 km) is history only.
+_Avoid_: Move date, single trip date, provisional departure.
+
+**Additive vs Destructive Migration**:
+Startup applies only additive, idempotent schema steps (create missing tables and columns, default `trip_plan` row) on every environment including Turso. Fixture purge, sample-milestone replacement and `move_date` mirror re-sync are destructive: they run on local SQLite only and in production only as an approved step of `docs/deployment-runbook.md`.
+_Avoid_: Auto-migrate production data.

@@ -1,6 +1,6 @@
 # W2 Gate 1 — planner engine and persistence
 
-Status: **Gate 1 approved to start, 2026-10-25**. W1 docs PR #39 merged at `da5a0441df741ec8be2f642a084c713c246f7c8e`; local master equals origin/master. Shared-types prerequisite is starting; ticket implementation follows only after its PR merges.
+Status: **Gate 1 approved to start, 2026-10-25**. W1 docs PR #39 merged at `da5a0441df741ec8be2f642a084c713c246f7c8e`; local master equals origin/master. Shared types PR #40 merged at b02ab0c; #41.2 engine merged at 4f9f626; #41.3 persistence merged at 90318e5; W2 docs sync is next.
 
 ## Conflict scout (2026-10-25)
 
@@ -34,9 +34,9 @@ The reviewed catalog contains unverified prices and seasonal applicability. W2 d
 ## Checklist
 
 - [x] Combined Gate 1 approved, including sequencing and anchor clarification.
-- [ ] Shared types prerequisite reviewed, CI passed, merged and pulled.
-- [ ] #41.2 implemented, tested, independently clear, CI passed, merged and pulled.
-- [ ] #41.3 implemented, tested, independently clear, CI passed, merged and pulled.
+- [x] Shared types prerequisite reviewed, CI passed, merged and pulled.
+- [x] #41.2 implemented, tested, independently clear, CI passed, merged and pulled.
+- [x] #41.3 implemented, tested, independently clear, CI passed, merged and pulled (PR #42, `90318e5`).
 - [ ] W2 docs sync and summary reviewed, CI passed, merged and pulled.
 - [ ] Updated-master tests/build and wave report; next Gate 1 presented.
 

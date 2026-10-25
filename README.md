@@ -4,7 +4,7 @@ A comprehensive, private digital command center for managing the end-to-end relo
 
 The offline Route Catalog compares four Warsaw–Valencia corridors with S8/A4 or A2 Polish entry legs. The default R1/S8–A4 corridor is 2,767 km. Distances, geometry, fuel defaults and toll/seasonal provenance are documented in [Route alternatives 2026](docs/research/route-alternatives-2026.md); complete French toll totals and some road-zone boundaries remain unverified. Existing checkpoint, hotel and active-route planner integration is delivered by the remaining Wave 8 tickets. Verification evidence: [#41.1 real run](.scratch/roadmap-trip-planner/evidence/41-1/real-run.md).
 
-Household pets remain in the profile and pet services; no animals ride in the car for this trip. Target arrival is 2026-11-06 around 15:00 CET. Application dates and the adjustable planner follow in #41.3–#41.6.
+Household pets remain in the profile and pet services; no animals ride in the car for this trip. The household trip is saved in the database: departure 2026-11-03 07:00 (derived) and target arrival 2026-11-06 15:00 CET, computed by the pure trip planner engine from two pinned anchors (#41.2, #41.3). The planner settings UI, route-aware costs, live check-ins and re-plan options follow in #41.4–#41.6; the old fixed Nov 15 trip and its sample receipts and hotel bookings are retired.
 
 ---
 
@@ -42,7 +42,7 @@ Household pets remain in the profile and pet services; no animals ride in the ca
    - **Polish Civil Code Declarations**: Statutory clauses (*art. 675 & art. 681 k.c.*) for Handover (*Wydanie lokalu*) vs. Return (*Zwrot lokalu*) and dual formal signature blocks.
 
 5. **📅 Phased Relocation Timeline & Calendar Sync**
-   - Reverse-scheduled from your **Target Move Date** across 4 distinct phases:
+   - Reverse-scheduled from your saved trip anchors (departure and **target arrival date**; departure is derived by the trip planner) across 4 distinct phases:
      - **Phase 1: Warsaw Exit ($T-90$ Days)** — Lease termination, utility cancellations, document prep.
      - **Phase 2: Cargo & Rentals ($T-30$ Days — *Active Focus*)** — Apartment viewings, pet bookings, box sealing.
      - **Phase 3: Road & Pet Transit ($T-0$ Days)** — catalog-derived road distance (default 2,767 km; itinerary rewire pending), flight departure, border crossings.
@@ -57,7 +57,7 @@ Household pets remain in the profile and pet services; no animals ride in the ca
    - Valencia companion animal registration in RIVIA database under Valencian *Ley 2/2023*.
 
 7. **🚗 Route A Road Trip Itinerary & Field Execution Hub**
-   - Catalog-derived distance (default 2,767 km), with legacy waypoint telemetry, receipts and hotel fixtures pending #41.3–#41.6. Route-aware costs replace the legacy fixed expense baseline in #41.4.
+   - Catalog-derived distance (default 2,767 km), with legacy waypoint telemetry pending #41.5–#41.6 (sample receipts, stints and hotel bookings were removed in #41.3). Route-aware costs replace the legacy fixed expense baseline in #41.4.
    - **Overnight Pet-Friendly Transit Hotel Vault**: Pet surcharge verification (€12–€15/night), enclosed/CCTV parking validation, 1-click navigation links (Google/Apple/Waze), and contactless check-in QR passes.
    - **European Corridor Breakdown Protocol Engine**: Multilingual breakdown rules (PL, DE, FR, ES), French Orange Call Box procedures, 1-click WhatsApp GPS emergency location beacons, and 24h corridor veterinary clinic locator.
    - **Mobile Offline Transit Pocket Card**: Foldable 4-panel A4 emergency pass with Green Card insurance, microchip IDs, and hotel vouchers with local offline PWA caching.
@@ -109,7 +109,9 @@ Household pets remain in the profile and pet services; no animals ride in the ca
   - `pwa/service_worker_config.ts`: Service Worker & Pyrenees offline PWA cache bucket partitioning (`vlc-static-v1`, `vlc-dossiers-v1`, `vlc-tiles-v1`), Cache-First static asset policies, and Stale-While-Revalidate dossier/map tile caches.
   - `parsers/property_ingestion.ts`: Multi-channel listing extraction engine (Schema.org JSON-LD, OpenGraph microdata, multimodal text regex heuristics, Leaflet centroid resolution, anti-bot challenge detection, LAU deposit normalization).
   - `calculators/transit_expense_log.ts`: Fuel/toll receipts and stint telemetry using catalog distance; the fixed legacy budget remains until #41.4.
-  - `calculators/transit_hotels.ts`: Legacy three-stop hotel vault and check-in passes; configurable overnight stays are planned in #41.6.
+  - `calculators/transit_hotels.ts`: Types and vehicle-height checks only; no seeded hotels, overnight stays are user data in `trip_overnight_stays` (configurable stay UI in #41.6).
+  - `calculators/trip_planner.ts` (+ `trip_planner_input.ts`, `trip_planner_warnings.ts`, `trip_planner_time.ts`, `trip_planner_types.ts`): pure day/block scheduler; pin any two of departure, arrival and days, the third is derived (no clock or I/O).
+  - `calculators/trip_settings.ts`: Zod trip settings, `computeSavedTrip` and the `getTripDeparture` / `getTripArrival` / `getNextTripAnchor` helpers; `db/trip_persistence.ts` and `db/trip_migration.ts`: trip plan bootstrap, Phase 3 milestone generation and local-only fixture purge; `actions/trip_validation.ts`; `TripAnchorContext.tsx`.
   - `calculators/road_emergency_protocols.ts`: European corridor breakdown protocols (PL, DE, FR, ES), French Orange Call Box rules, 1-click WhatsApp GPS emergency beacons, and 24h vet clinic locator.
   - `export/transit_pocket_card.ts`: 4-panel foldable pocket-size A4 emergency pass with green card insurance, microchip IDs, toll badges, and offline PWA cache.
   - `calculators/solvency_dossier.ts`: Spanish Seguro de Impago solvency underwriting engine, DTI ratio (<35%), liquid reserves coverage, and A4 dossier package builder.
@@ -222,4 +224,4 @@ vlcHousing/
 - 📑 [Architecture Review & Simplifications](docs/architecture-review-ponytail.md)
 
 
-W1 validation snapshot (2026-10-25): 696 unit tests, 49 desktop/mobile E2E tests, production build and zero-console-error EN/PL browser checks. Counts describe this delivery, not a permanent release threshold.
+W2 validation snapshot (2026-10-25): 903 unit tests in 66 files on master `90318e5` plus this sync; 50 desktop/mobile E2E tests from the #41.3 evidence (PR #42). Earlier W1 snapshot: 696 unit tests, 49 desktop/mobile E2E tests, production build and zero-console-error EN/PL browser checks. Counts describe this delivery, not a permanent release threshold.

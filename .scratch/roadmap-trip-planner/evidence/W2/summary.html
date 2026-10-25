@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W2: Trip planner engine and saved trip plan - ELI5 Summary Report</title>
+<script>
+(function(){
+  try {
+    var saved = localStorage.getItem('theme-preference');
+    var isDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (isDark) document.documentElement.classList.add('dark');
+  } catch(e) {}
+})();
+function toggleTheme() {
+  var isDark = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('theme-preference', isDark ? 'dark' : 'light'); } catch(e) {}
+}
+</script>
+<style>
+:root {
+  --bg: var(--background, #F8FAFC);
+  --surface: var(--card, #FFFFFF);
+  --surface-subtle: var(--muted, #F1F5F9);
+  --line: var(--border, #E2E8F0);
+  --text: var(--foreground, #0F172A);
+  --text-muted: var(--muted-foreground, #64748B);
+  --accent: #0284C7;
+  --accent-soft: var(--accent-surface, #E0F2FE);
+  --accent-text: var(--accent-foreground, #0369A1);
+  --ok: var(--success, #16A34A);
+  --ok-bg: var(--success-surface, #DCFCE7);
+  --ok-text: var(--success-foreground, #15803D);
+  --warn: var(--warning, #D97706);
+  --warn-bg: var(--warning-surface, #FEF3C7);
+  --warn-text: var(--warning-foreground, #B45309);
+  --bad: var(--destructive, #DC2626);
+  --bad-bg: var(--destructive-surface, #FEE2E2);
+  --bad-text: var(--destructive-foreground, #B91C1C);
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+html.dark {
+  --bg: var(--background, #0B0F17);
+  --surface: var(--card, #131B26);
+  --surface-subtle: var(--muted, #1C2636);
+  --line: var(--border, #26354A);
+  --text: var(--foreground, #F1F5F9);
+  --text-muted: var(--muted-foreground, #94A3B8);
+  --accent: #38BDF8;
+  --accent-soft: var(--accent-surface, #0C4A6E);
+  --accent-text: var(--accent-foreground, #BAE6FD);
+  --ok: var(--success, #4ADE80);
+  --ok-bg: var(--success-surface, #14532D);
+  --ok-text: var(--success-foreground, #BBF7D0);
+  --warn: var(--warning, #FBBF24);
+  --warn-bg: var(--warning-surface, #78350F);
+  --warn-text: var(--warning-foreground, #FDE68A);
+  --bad: var(--destructive, #F87171);
+  --bad-bg: var(--destructive-surface, #7F1D1D);
+  --bad-text: var(--destructive-foreground, #FECACA);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  padding: 32px 20px 80px;
+}
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+}
+header {
+  margin-bottom: 28px;
+  position: relative;
+}
+.theme-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 5px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.theme-btn:hover { background: var(--surface-subtle); }
+
+.tag-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+.badge-info { background: var(--accent-soft); color: var(--accent-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+
+h1 {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.25;
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+}
+.subtitle {
+  font-size: 16px;
+  color: var(--text-muted);
+  max-width: 720px;
+}
+
+/* Stat Tiles */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+.tile {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.tile-val {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text);
+}
+.tile-label {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Section styling */
+section {
+  margin-top: 32px;
+}
+h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h2 .num {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+/* Story Card */
+.story-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+}
+.story-role {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.story-text {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text);
+}
+.story-benefit {
+  font-size: 14.5px;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+
+/* Before & After Grid */
+.comparison-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 18px 0;
+}
+@media (max-width: 650px) {
+  .comparison-grid { grid-template-columns: 1fr; }
+}
+.comp-card {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+}
+.comp-card.before {
+  border-top: 4px solid var(--bad);
+}
+.comp-card.after {
+  border-top: 4px solid var(--ok);
+}
+.comp-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.before .comp-badge { background: var(--bad-bg); color: var(--bad-text); }
+.after .comp-badge { background: var(--ok-bg); color: var(--ok-text); }
+.comp-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.comp-list {
+  font-size: 14px;
+  color: var(--text-muted);
+  padding-left: 18px;
+}
+.comp-list li { margin-bottom: 6px; }
+
+/* Visual Flow / Pipeline Strip */
+.flow-strip {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.flow-step {
+  flex: 1;
+  min-width: 160px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+}
+.flow-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.flow-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  margin: 4px 0 6px;
+}
+.flow-desc {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* Callout Box */
+.callout {
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 16px 0;
+  font-size: 14.5px;
+}
+.callout strong { color: var(--text); }
+
+/* Technical Appendix */
+details.technical-details {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-top: 24px;
+  overflow: hidden;
+}
+details.technical-details summary {
+  padding: 14px 18px;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--surface-subtle);
+  user-select: none;
+  font-size: 14px;
+}
+.tech-body {
+  padding: 16px 18px;
+  font-size: 13.5px;
+}
+.tech-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tech-table th, .tech-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.tech-table th {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--surface-subtle);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+footer {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+html,body { background:transparent; }
+body { padding:0; }
+.container { max-width:none; margin:0; }
+header { background:transparent; }
+a { color:var(--accent-text); overflow-wrap:anywhere; }
+code { overflow-wrap:anywhere; white-space:normal; }
+.tech-body { overflow-x:auto; }
+.theme-btn { min-height:44px; }
+.badge-info, .num { color:var(--text); background:var(--surface-subtle); }
+p, .subtitle, .comp-list, .flow-desc, footer { color:var(--text); }
+:focus-visible { outline:3px solid var(--accent-text); outline-offset:3px; }
+@media(max-width:450px) { .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); } .flow-strip { display:grid; grid-template-columns:1fr; } h1 { font-size:26px; padding-right:0; } .theme-btn { position:static; margin-bottom:12px; } }
+@media print { .theme-btn { display:none; } details .tech-body { display:block; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme">◐ Toggle Theme</button>
+    <div class="tag-row">
+      <span class="badge badge-info">W2 / #41.2 + #41.3</span>
+      <span class="badge badge-ok">MERGED &amp; VERIFIED</span>
+      <span class="badge badge-info">25 October 2026</span>
+    </div>
+    <h1>A real trip plan, saved for both of us</h1>
+    <p class="subtitle">The app now works out the driving days from two pinned dates, remembers the plan in the database, and counts down to leaving and arriving separately.</p>
+  </header>
+
+  <div class="tiles">
+    <div class="tile"><div class="tile-val">3</div><div class="tile-label">PRs Merged (#40, #41, #42)</div></div>
+    <div class="tile"><div class="tile-val" style="color:var(--ok);">903</div><div class="tile-label">Unit Tests Passing (66 files)</div></div>
+    <div class="tile"><div class="tile-val">50</div><div class="tile-label">E2E Tests Passing (PR #42)</div></div>
+    <div class="tile"><div class="tile-val">CLEAR</div><div class="tile-label">Final Reviews (all three)</div></div>
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> The Human Story</h2>
+    <div class="story-card">
+      <div class="story-role">User Story</div>
+      <div class="story-text">"As the household driving to Valencia, I want the app to work out my driving days from the two dates I care about and keep that plan saved for both of us, so that the countdown and every deadline follow the real trip instead of a made-up one."</div>
+      <div class="story-benefit"><strong>ELI5:</strong> Imagine telling a friend "we must be in Valencia on 6 November at 3 pm, and we want four days of driving". The friend does the sums and says when to leave: 3 November at 7:00. That friend now lives inside the app and writes the answer in a notebook that Patryk and Marlena share.</div>
+    </div>
+
+    <div class="comparison-grid">
+      <div class="comp-card before">
+        <span class="comp-badge">The Problem Before</span>
+        <div class="comp-title">One hard-coded date, nothing saved</div>
+        <ul class="comp-list">
+          <li>A single fixed 15 November date drove every deadline.</li>
+          <li>Fake receipts, driving stints and hotel booking references made the trip look further along than it was.</li>
+          <li>No plan was stored, so nothing could be shared between partners.</li>
+        </ul>
+      </div>
+      <div class="comp-card after">
+        <span class="comp-badge">How It Works Now</span>
+        <div class="comp-title">Two anchors in, a plan out, saved</div>
+        <ul class="comp-list">
+          <li>A planner computes the days from two pinned anchors: arrival 6 Nov 15:00 plus 4 days gives departure 3 Nov 07:00 (arrive 14:22, 38 minutes spare).</li>
+          <li>Settings, overnight stays and check-ins are saved in the database and shared by both partners.</li>
+          <li>Separate departure and arrival countdowns and deadlines: the header aims at departure, then arrival; Warsaw deadlines follow departure and Spain deadlines follow arrival.</li>
+          <li>The fake data is gone, and production gets only safe, additive updates when it starts.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> What Changed (No Jargon)</h2>
+    <p style="margin-bottom:14px; color:var(--text-muted);">
+      This wave adds the planner brain and the notebook that stores its answer. There is no screen to change the planner settings yet; that arrives with the next tickets.
+    </p>
+
+    <div class="flow-strip">
+      <div class="flow-step">
+        <div class="flow-num">Step 1: Pin</div>
+        <div class="flow-title">Fix two of three</div>
+        <div class="flow-desc">Choose any two of departure, arrival and number of days. The planner works out the third.</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">Step 2: Plan</div>
+        <div class="flow-title">Days and stops</div>
+        <div class="flow-desc">It splits the route into driving blocks of about 4 hours, adds breaks, picks overnight towns and respects booked hotels and the roof-box height.</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">Step 3: Save</div>
+        <div class="flow-title">Share the result</div>
+        <div class="flow-desc">The plan, stays and check-ins are stored. Both partners see the same departure and arrival, and the header counts down to whichever comes next.</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Honest limits:</strong> There is no planner settings screen yet (#41.4 and #41.6). The destructive production cleanup (removing fake receipts and stints, replacing sample milestones, re-syncing the old move date) has not been run on the cloud database and waits for your approval in the deployment runbook. The offline bar does not appear on the <code>/login</code> page. The fixed &euro;662.33 runway stays until route-aware costs arrive in #41.4; #41.4&ndash;#41.10 are still planned, and #41.9 is deferred pending a revised Gate 1 (the household pets stay home from the car).
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> How We Proved It Works</h2>
+    <p style="margin-bottom:14px; color:var(--text-muted);">
+      Automated checks on the merged code plus independent reviews:
+    </p>
+    <div class="comp-card" style="margin-bottom:12px;">
+      <ul class="comp-list" style="color:var(--text);">
+        <li><strong>903 unit tests in 66 files and the production build pass on master</strong> (frozen install, local database only).</li>
+        <li>50 browser (E2E) tests passed on #41.3 and in pull-request CI.</li>
+        <li>#41.2 engine: four Codex review rounds with changes requested, then Gemini CLEAR.</li>
+        <li>#41.3 persistence: three Gemini rounds (two requested changes, the third CLEAR).</li>
+        <li>Shared planner types (#40): Gemini CLEAR.</li>
+        <li>Nothing was run against the cloud (Turso) database.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <details class="technical-details">
+      <summary>Technical Details &amp; Engineering Artifacts (Expand for Audit)</summary>
+      <div class="tech-body">
+        <table class="tech-table">
+          <tr><th>Item</th><th>Reference / Detail</th></tr>
+          <tr><td><strong>Shared types</strong></td><td><a href="https://github.com/WPatryk/vlcHousing/pull/40" target="_blank">PR #40</a> &middot; merge <code>b02ab0c</code></td></tr>
+          <tr><td><strong>#41.2 Trip planner engine</strong></td><td><a href="https://github.com/WPatryk/vlcHousing/pull/41" target="_blank">PR #41</a> &middot; merge <code>4f9f62608a16477f1670b9076101cf64b66ee1dd</code></td></tr>
+          <tr><td><strong>#41.3 Persistence &amp; anchors</strong></td><td><a href="https://github.com/WPatryk/vlcHousing/pull/42" target="_blank">PR #42</a> &middot; merge <code>90318e5bdc647c0ddfabd918112f875961df1293</code></td></tr>
+          <tr><td><strong>Master verification</strong></td><td><code>evidence/W2/master-install.txt</code>, <code>master-test.txt</code>, <code>master-build.txt</code></td></tr>
+          <tr><td><strong>Docs sync</strong></td><td><code>evidence/W2/docs-sync.md</code></td></tr>
+          <tr><td><strong>Next gate</strong></td><td>W3 (route costs #41.4, live position #41.5, daylight #41.7, roof box #41.10) awaits Gate 1 approval. The production destructive cleanup awaits approval.</td></tr>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <footer>
+    <div>Warsaw → Valencia &bull; Wave 2 delivery report</div>
+    <div>25 October 2026</div>
+  </footer>
+
+</div>
+</body>
+</html>
