@@ -12,6 +12,8 @@ import {
   DEFAULT_TRUNK_CAPACITY_KG,
   DPD_MAX_PARCEL_WEIGHT_KG,
   CargoBoxInput,
+  resolveCargoPlacement,
+  validateCargoPlacement,
 } from "./cargo_budget";
 
 describe("Cargo Weight Budgeting & Multi-Carrier Tracking Engine", () => {
@@ -218,6 +220,108 @@ describe("Cargo Weight Budgeting & Multi-Carrier Tracking Engine", () => {
       expect(budget.courierSummary.totalCourierParcels).toBe(2);
       expect(budget.courierSummary.heavyParcelsCount).toBe(1); // BOX-04 (32kg) > 31.5kg
       expect(budget.courierSummary.activeShipmentsCount).toBe(1); // BOX-03 is in_transit
+    });
+  });
+
+  describe("5. Roof box placement and roof-load cap", () => {
+    const FITTED = { isFitted: true, loadLimitKg: 75, barsKg: 5, boxEmptyKg: 15 };
+    const box = (placement: string, weightKg: number, title = "Item"): CargoBoxInput => ({
+      boxNumber: title, channel: "Car Trunk", title, weightKg, placement,
+    });
+
+    it("computes roof capacity as the load limit minus bars minus the empty box", () => {
+      const result = calculateTrunkPayload([box("roof_box", 20)], { roofBox: FITTED });
+      expect(result.roof.capacityKg).toBe(55);
+      expect(result.roof.contentsWeightKg).toBe(20);
+      expect(result.roof.remainingKg).toBe(35);
+      expect(result.roof.utilizationPercent).toBe(36.4);
+      expect(result.roof.warningLevel).toBe("safe");
+    });
+
+    it("uses the 75 / 5 / 15 kg Octavia defaults when only fitted is given", () => {
+      expect(calculateTrunkPayload([], { roofBox: { isFitted: true } }).roof.capacityKg).toBe(55);
+    });
+
+    it("never reports negative capacity when bars and box outweigh the roof limit", () => {
+      const result = calculateTrunkPayload([box("roof_box", 3)], { roofBox: { ...FITTED, loadLimitKg: 18 } });
+      expect(result.roof.capacityKg).toBe(0);
+      expect(result.roof.excessKg).toBe(3);
+    });
+
+    it("warns when roof contents exceed capacity", () => {
+      const result = calculateTrunkPayload([box("roof_box", 30, "Skis"), box("roof_box", 30, "Bags")], { roofBox: FITTED });
+      expect(result.roof.excessKg).toBe(5);
+      expect(result.roof.warningLevel).toBe("danger");
+      expect(result.warnings.map((w) => w.code)).toContain("roof_over_capacity");
+    });
+
+    it("does not flag a roof load exactly at capacity", () => {
+      const result = calculateTrunkPayload([box("roof_box", 55)], { roofBox: FITTED });
+      expect(result.roof.excessKg).toBe(0);
+      expect(result.warnings.map((w) => w.code)).not.toContain("roof_over_capacity");
+    });
+
+    it("warns about each roof item heavier than 10 kg and names it", () => {
+      const result = calculateTrunkPayload([box("roof_box", 10.5, "Anvil"), box("roof_box", 10, "Pillows"), box("trunk", 40, "Tools")], { roofBox: FITTED });
+      const heavy = result.warnings.filter((w) => w.code === "roof_heavy_item");
+      expect(heavy).toHaveLength(1);
+      expect(heavy[0].titles).toEqual(["Anvil"]);
+      expect(result.roof.heavyBoxTitles).toEqual(["Anvil"]);
+    });
+
+    it("keeps trunk usage separate from roof and cabin cargo", () => {
+      const result = calculateTrunkPayload([box("trunk", 40), box("roof_box", 20), box("cabin", 7)], { roofBox: FITTED, trunkCapacityKg: 180 });
+      expect(result.trunkWeightKg).toBe(40);
+      expect(result.roof.contentsWeightKg).toBe(20);
+      expect(result.cabinWeightKg).toBe(7);
+      expect(result.remainingTrunkKg).toBe(140);
+    });
+
+    it("keeps overall vehicle payload additive over trunk, cabin, roof and passengers", () => {
+      const result = calculateTrunkPayload([box("trunk", 40), box("roof_box", 20), box("cabin", 7)], { roofBox: FITTED, passengerWeightKg: 160, vehicleMaxPayloadKg: 450 });
+      expect(result.totalVehicleWeightKg).toBe(227);
+      expect(result.isVehicleOverloaded).toBe(false);
+      const heavy = calculateTrunkPayload([box("trunk", 150), box("roof_box", 55), box("cabin", 90)], { roofBox: FITTED, passengerWeightKg: 160, vehicleMaxPayloadKg: 450 });
+      expect(heavy.totalVehicleWeightKg).toBe(455);
+      expect(heavy.isVehicleOverloaded).toBe(true);
+      expect(heavy.warnings.map((w) => w.code)).toContain("vehicle_overloaded");
+    });
+
+    it("treats missing or unknown placement as trunk and ignores placement on non-car channels", () => {
+      const legacy: CargoBoxInput = { boxNumber: "L", channel: "Car Trunk", title: "Legacy", weightKg: 12 };
+      const courier: CargoBoxInput = { boxNumber: "C", channel: "Courier Freight", title: "Parcel", weightKg: 25, placement: "roof_box" };
+      const result = calculateTrunkPayload([legacy, box("sideways", 8), courier], { roofBox: FITTED });
+      expect(result.trunkWeightKg).toBe(20);
+      expect(result.roof.contentsWeightKg).toBe(0);
+      expect(resolveCargoPlacement(undefined)).toBe("trunk");
+      expect(resolveCargoPlacement("roof_box")).toBe("roof_box");
+    });
+
+    it("keeps roof items counted and warns when the roof box is no longer fitted", () => {
+      const result = calculateTrunkPayload([box("roof_box", 20)], { roofBox: { ...FITTED, isFitted: false }, passengerWeightKg: 160 });
+      expect(result.roof.isFitted).toBe(false);
+      expect(result.roof.contentsWeightKg).toBe(20);
+      expect(result.totalVehicleWeightKg).toBe(180);
+      expect(result.warnings.map((w) => w.code)).toContain("roof_box_not_fitted");
+      expect(result.warnings.map((w) => w.code)).not.toContain("roof_over_capacity");
+    });
+
+    it("reports no roof warnings when nothing is placed on a missing roof box", () => {
+      expect(calculateTrunkPayload([box("trunk", 10)], { roofBox: { ...FITTED, isFitted: false } }).warnings).toEqual([]);
+    });
+
+    it("surfaces the roof summary through calculateCargoBudget", () => {
+      const budget = calculateCargoBudget([box("roof_box", 60)], { roofBox: FITTED });
+      expect(budget.trunkPayload.roof.excessKg).toBe(5);
+      expect(budget.channels.carTrunk.totalWeightKg).toBe(60);
+    });
+
+    it("rejects roof_box placement without a fitted roof box but allows existing roof items to be edited", () => {
+      expect(validateCargoPlacement({ placement: "roof_box", isRoofBoxFitted: false })).toMatch(/roof box/i);
+      expect(validateCargoPlacement({ placement: "roof_box", isRoofBoxFitted: false, currentPlacement: "roof_box" })).toBeNull();
+      expect(validateCargoPlacement({ placement: "roof_box", isRoofBoxFitted: true })).toBeNull();
+      expect(validateCargoPlacement({ placement: "cabin", isRoofBoxFitted: false })).toBeNull();
+      expect(validateCargoPlacement({ placement: "boot", isRoofBoxFitted: true })).toMatch(/placement/i);
     });
   });
 });

@@ -203,4 +203,21 @@ describe("relocation_profile calculator", () => {
       expect(formatted).toBe("not-a-date");
     });
   });
+
+  describe("roof bars and empty roof box weights", () => {
+    it("defaults to 5 kg bars and a 15 kg empty box, including for legacy rows", () => {
+      expect(DEFAULT_RELOCATION_PROFILE).toMatchObject({ roofBarsKg: 5, roofBoxEmptyKg: 15 });
+      expect(normalizeRelocationProfile({ roofLoadLimitKg: 75 })).toMatchObject({ roofBarsKg: 5, roofBoxEmptyKg: 15 });
+      expect(normalizeRelocationProfile({ roofBarsKg: 7, roofBoxEmptyKg: 12 })).toMatchObject({ roofBarsKg: 7, roofBoxEmptyKg: 12 });
+    });
+
+    it("rejects negative weights but accepts zero", () => {
+      const base = { moveDate: "2026-11-06", originCity: "Warsaw", destinationCity: "Valencia" };
+      expect(validateRelocationProfileInput({ ...base, roofBarsKg: -1, roofBoxEmptyKg: -0.5 }).errors).toMatchObject({
+        roofBarsKg: expect.any(String),
+        roofBoxEmptyKg: expect.any(String),
+      });
+      expect(validateRelocationProfileInput({ ...base, roofBarsKg: 0, roofBoxEmptyKg: 0 }).isValid).toBe(true);
+    });
+  });
 });

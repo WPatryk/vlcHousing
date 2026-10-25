@@ -36,6 +36,7 @@ const localSchemaAdditions = [
     [
       { name: "tracking_url", definition: "tracking_url TEXT" },
       { name: "carrier_name", definition: "carrier_name TEXT" },
+      { name: "placement", definition: "placement TEXT NOT NULL DEFAULT 'trunk'" },
     ],
   ],
   [
@@ -59,6 +60,8 @@ const localSchemaAdditions = [
       { name: "roof_box_fitted", definition: "roof_box_fitted INTEGER NOT NULL DEFAULT 1" },
       { name: "vehicle_height_with_box_m", definition: "vehicle_height_with_box_m REAL" },
       { name: "roof_load_limit_kg", definition: "roof_load_limit_kg REAL NOT NULL DEFAULT 75" },
+      { name: "roof_bars_kg", definition: "roof_bars_kg REAL NOT NULL DEFAULT 5" },
+      { name: "roof_box_empty_kg", definition: "roof_box_empty_kg REAL NOT NULL DEFAULT 15" },
       { name: "roof_box_speed_cap_kmh", definition: "roof_box_speed_cap_kmh REAL NOT NULL DEFAULT 130" },
       { name: "loaded_consumption_l_per_100_km", definition: "loaded_consumption_l_per_100_km REAL NOT NULL DEFAULT 8.5" },
       { name: "patryk_income_regime", definition: "patryk_income_regime TEXT NOT NULL DEFAULT 'b2b_ryczalt'" },
@@ -310,6 +313,7 @@ export async function createAllTables(c = client) {
       status TEXT DEFAULT 'planning',
       estimated_value_eur REAL DEFAULT 0.0,
       notes TEXT,
+      placement TEXT NOT NULL DEFAULT 'trunk',
       created_at TEXT DEFAULT CURRENT_TIMESTAMP
     );
   `);
@@ -444,6 +448,8 @@ export async function createAllTables(c = client) {
       roof_box_fitted INTEGER NOT NULL DEFAULT 1,
       vehicle_height_with_box_m REAL,
       roof_load_limit_kg REAL NOT NULL DEFAULT 75,
+      roof_bars_kg REAL NOT NULL DEFAULT 5,
+      roof_box_empty_kg REAL NOT NULL DEFAULT 15,
       roof_box_speed_cap_kmh REAL NOT NULL DEFAULT 130,
       loaded_consumption_l_per_100_km REAL NOT NULL DEFAULT 8.5,
       vehicle_max_payload_kg REAL DEFAULT 450.0,

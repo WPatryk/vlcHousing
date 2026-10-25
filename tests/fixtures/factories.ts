@@ -95,6 +95,7 @@ export function buildMockCargoBox(overrides: Partial<CargoBox> = {}): CargoBox {
     status: "packed",
     estimatedValueEur: 1200.0,
     notes: "Fragile electronics and audio interfaces",
+    placement: "trunk",
     createdAt: "2026-09-01T12:00:00.000Z",
     ...overrides,
   };
@@ -159,7 +160,7 @@ export function buildMockProfile(overrides: Partial<RelocationProfile> = {}): Re
     petsCount: 2,
     petsType: "cats",
     petNames: "Mimi & Gucio",
-    roofBoxFitted: true, vehicleHeightWithBoxM: null, roofLoadLimitKg: 75, roofBoxSpeedCapKmh: 130, loadedConsumptionLPer100Km: 8.5,
+    roofBoxFitted: true, vehicleHeightWithBoxM: null, roofLoadLimitKg: 75, roofBarsKg: 5, roofBoxEmptyKg: 15, roofBoxSpeedCapKmh: 130, loadedConsumptionLPer100Km: 8.5,
     vehicleModel: "Skoda Octavia Combi",
     vehicleMaxPayloadKg: 450.0,
     trunkCapacityKg: 180.0,

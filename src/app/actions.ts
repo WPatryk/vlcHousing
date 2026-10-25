@@ -25,7 +25,7 @@ import {
 } from "@/db/schema";
 import { eq, inArray } from "drizzle-orm";
 import { PHASE_NAMES } from "@/lib/milestones/milestone_filters";
-import { generateDpdTrackingUrl } from "@/lib/calculators/cargo_budget";
+import { generateDpdTrackingUrl, validateCargoPlacement } from "@/lib/calculators/cargo_budget";
 import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import { cookies } from "next/headers";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
@@ -156,6 +156,11 @@ export async function updateCargoStatusAction(id: number, status: string) {
   return { success: true };
 }
 
+async function checkCargoPlacement(placement: string, currentPlacement?: string | null) {
+  const profile = await db.query.relocationProfile.findFirst();
+  return validateCargoPlacement({ placement, isRoofBoxFitted: profile?.roofBoxFitted ?? true, currentPlacement });
+}
+
 export async function updateCargoBoxAction(
   id: number,
   formData: {
@@ -173,8 +178,14 @@ export async function updateCargoBoxAction(
     status?: string;
     estimatedValueEur?: number;
     notes?: string;
+    placement?: string;
   }
 ) {
+  if (formData.placement !== undefined) {
+    const [current] = await db.select({ placement: cargoBoxes.placement }).from(cargoBoxes).where(eq(cargoBoxes.id, id));
+    const placementError = await checkCargoPlacement(formData.placement, current?.placement);
+    if (placementError) return { success: false as const, error: placementError };
+  }
   const updateData = pruneUndefined(formData);
   if (formData.trackingCode && !formData.trackingUrl) {
     const generatedUrl = generateDpdTrackingUrl(formData.trackingCode);
@@ -187,7 +198,7 @@ export async function updateCargoBoxAction(
     .where(eq(cargoBoxes.id, id));
 
   revalidatePath("/");
-  return { success: true };
+  return { success: true as const };
 }
 
 export async function deleteCargoBoxAction(id: number) {
@@ -196,10 +207,10 @@ export async function deleteCargoBoxAction(id: number) {
     .where(eq(cargoBoxes.id, id));
 
   revalidatePath("/");
-  return { success: true };
+  return { success: true as const };
 }
 
-export async function addCargoBoxAction(formData: {
+type NewCargoBoxInput = {
   boxNumber: string;
   channel: string;
   title: string;
@@ -213,7 +224,17 @@ export async function addCargoBoxAction(formData: {
   priority?: string;
   estimatedValueEur?: number;
   notes?: string;
-}) {
+  placement?: string;
+};
+
+export async function addCargoBoxAction(formData: NewCargoBoxInput) {
+  const placement = formData.placement ?? "trunk";
+  const placementError = await checkCargoPlacement(placement);
+  if (placementError) return { success: false as const, error: placementError };
+  return insertCargoBox(formData, placement);
+}
+
+async function insertCargoBox(formData: NewCargoBoxInput, placement: string) {
   const trackingUrl =
     formData.trackingUrl ||
     (formData.trackingCode ? generateDpdTrackingUrl(formData.trackingCode) : null);
@@ -233,10 +254,11 @@ export async function addCargoBoxAction(formData: {
     status: formData.channel === "Car Trunk" ? "packed" : "planning",
     estimatedValueEur: formData.estimatedValueEur || 0,
     notes: formData.notes || null,
+    placement,
   });
 
   revalidatePath("/");
-  return { success: true };
+  return { success: true as const };
 }
 
 export async function addPropertyAction(formData: {
@@ -895,6 +917,7 @@ export async function getRelocationProfileAction() {
 export async function updateRelocationProfileAction(formData: Partial<RelocationProfileData> | Partial<NewRelocationProfile>) {
   return createSafeAction(z.looseObject({ moveDate: z.iso.date().optional(), roofBoxFitted: z.boolean().optional(),
     vehicleHeightWithBoxM: z.number().positive().nullable().optional(), roofLoadLimitKg: z.number().positive().optional(),
+    roofBarsKg: z.number().nonnegative().optional(), roofBoxEmptyKg: z.number().nonnegative().optional(),
     roofBoxSpeedCapKmh: z.number().positive().optional(), loadedConsumptionLPer100Km: z.number().positive().optional(),
   }), async () => {
   const partner = await verifyCookie((await cookies()).get(AUTH_COOKIE_NAME)?.value);

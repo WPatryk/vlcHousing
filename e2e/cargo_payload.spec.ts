@@ -57,4 +57,28 @@ test.describe("Cargo Payload and Vehicle Weight Budgeting (E2E)", () => {
 
     await expect(dpdSection.getByRole("heading", { name: "E2E DPD Courier Parcel" }).first()).toBeVisible();
   });
+
+  test("should place a box in the roof box, show the capacity bar and warnings, and persist after reload", async ({ page }) => {
+    await page.getByRole("button", { name: /Dodaj Karton|Add Cargo Box|Dodaj paczkę/i }).first().click();
+    await page.locator("input[name='title']").fill("E2E Roof Box Skis");
+    await page.locator("input[name='boxNumber']").fill("BOX-ROOF-E2E");
+    await page.locator("select[name='channel']").selectOption("Car Trunk");
+    await page.locator("select[name='placement']").selectOption("roof_box");
+    await page.locator("input[name='weightKg']").fill("60");
+    await page.locator("form").getByRole("button", { name: /Dodaj Karton|Add Cargo Box|Zapisz|Save/i }).first().click();
+
+    const roofGauge = page.getByTestId("roof-box-gauge");
+    await expect(roofGauge).toBeVisible({ timeout: 10000 });
+    await expect(roofGauge.getByRole("progressbar")).toHaveAttribute("aria-valuemax", "55");
+    await expect(roofGauge).toContainText("60 kg");
+    await expect(roofGauge).toContainText(/5 kg over its 55 kg capacity|przekracza pojemność 55 kg o 5 kg/);
+    await expect(roofGauge).toContainText(/Keep heavy items low|Ciężkie rzeczy trzymaj nisko/);
+
+    await page.reload();
+    await expect(async () => {
+      await switchWorkspace(page, "cargo");
+      await expect(page.getByRole("heading", { name: "E2E Roof Box Skis" })).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 15000 });
+    await expect(page.getByTestId("roof-box-gauge")).toContainText(/5 kg over its 55 kg capacity|przekracza pojemność 55 kg o 5 kg/);
+  });
 });

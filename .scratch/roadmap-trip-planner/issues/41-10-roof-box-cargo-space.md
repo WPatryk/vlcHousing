@@ -28,6 +28,15 @@ A roof box is planned. It adds volume but has its own **weight limit**: the Octa
 ---
 
 ## ✅ Acceptance Criteria
-- [ ] Unit tests: roof capacity math, overflow warnings, heavy-item warning, and overall payload still additive.
-- [ ] Without a roof box fitted, no roof UI appears and the `roof_box` placement is rejected.
-- [ ] PL/EN parity. `pnpm verify` green.
+- [x] Unit tests: roof capacity math, overflow warnings, heavy-item warning, and overall payload still additive.
+- [x] Without a roof box fitted, no roof UI appears and the `roof_box` placement is rejected.
+- [x] PL/EN parity. `pnpm verify` green.
+
+---
+
+## Implementation notes (2026-10-25)
+- Placement applies to car-borne boxes (`Car Trunk` channel); other channels ignore it. Unknown or missing placement counts as trunk.
+- Roof capacity = `roofLoadLimitKg - roofBarsKg - roofBoxEmptyKg` (defaults 75 - 5 - 15 = 55 kg), edited in Settings > vehicle tab. Overall vehicle payload adds passengers, trunk, cabin and roof contents; the empty box and bars are not added to it.
+- Heavy item = a single roof-placed box above 10 kg (`ROOF_HEAVY_ITEM_KG`).
+- Un-fitting the roof box never deletes data: roof items keep their placement, stay counted in the overall payload, and the workspace shows a "no roof box fitted" warning in place of the capacity bar. A box already on the roof can still be edited; moving any box onto the roof is rejected server-side (`addCargoBoxAction` / `updateCargoBoxAction`).
+- There is no UI toggle for `roofBoxFitted` yet; it is changed through `updateRelocationProfileAction`.

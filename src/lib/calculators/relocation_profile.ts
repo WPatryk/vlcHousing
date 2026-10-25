@@ -23,6 +23,8 @@ export interface RelocationProfileData {
   roofBoxFitted: boolean;
   vehicleHeightWithBoxM: number | null;
   roofLoadLimitKg: number;
+  roofBarsKg: number;
+  roofBoxEmptyKg: number;
   roofBoxSpeedCapKmh: number;
   loadedConsumptionLPer100Km: number;
   vehicleModel: string;
@@ -105,7 +107,7 @@ export const DEFAULT_RELOCATION_PROFILE: RelocationProfileData = {
   petsCount: 2,
   petsType: "cats",
   petNames: "Mimi & Gucio",
-  roofBoxFitted: true, vehicleHeightWithBoxM: null, roofLoadLimitKg: 75, roofBoxSpeedCapKmh: 130, loadedConsumptionLPer100Km: 8.5,
+  roofBoxFitted: true, vehicleHeightWithBoxM: null, roofLoadLimitKg: 75, roofBarsKg: 5, roofBoxEmptyKg: 15, roofBoxSpeedCapKmh: 130, loadedConsumptionLPer100Km: 8.5,
   vehicleModel: "Skoda Octavia Combi",
   vehicleMaxPayloadKg: 450,
   trunkCapacityKg: 180,
@@ -297,6 +299,14 @@ export function validateRelocationProfileInput(input: Partial<RelocationProfileD
     errors.vehicleMaxPayloadKg = "Vehicle maximum payload must be greater than 0 kg";
   }
 
+  if (input.roofBarsKg !== undefined && input.roofBarsKg < 0) {
+    errors.roofBarsKg = "Roof bars weight cannot be negative";
+  }
+
+  if (input.roofBoxEmptyKg !== undefined && input.roofBoxEmptyKg < 0) {
+    errors.roofBoxEmptyKg = "Empty roof box weight cannot be negative";
+  }
+
   if (input.patrykMonthlyIncomePln !== undefined && input.patrykMonthlyIncomePln < 0) {
     errors.patrykMonthlyIncomePln = "Patryk monthly income cannot be negative";
   }
@@ -373,6 +383,8 @@ function normalizeRoofBoxEquipment(raw: Partial<RelocationProfileData>) {
     roofBoxFitted: raw.roofBoxFitted ?? true,
     vehicleHeightWithBoxM: raw.vehicleHeightWithBoxM ?? null,
     roofLoadLimitKg: raw.roofLoadLimitKg ?? 75,
+    roofBarsKg: raw.roofBarsKg ?? 5,
+    roofBoxEmptyKg: raw.roofBoxEmptyKg ?? 15,
     roofBoxSpeedCapKmh: raw.roofBoxSpeedCapKmh ?? 130,
     loadedConsumptionLPer100Km: raw.loadedConsumptionLPer100Km ?? 8.5,
   };

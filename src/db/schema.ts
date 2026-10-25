@@ -105,6 +105,7 @@ export const cargoBoxes = sqliteTable("cargo_boxes", {
   status: text("status").default("planning"), // 'planning', 'packing', 'packed', 'loaded', 'in_transit', 'delivered', 'unpacked', 'listed', 'sold'
   estimatedValueEur: real("estimated_value_eur").default(0.0),
   notes: text("notes"),
+  placement: text("placement").notNull().default("trunk"), // 'trunk' | 'cabin' | 'roof_box' (car-borne boxes only)
   createdAt: text("created_at").default(sql`CURRENT_TIMESTAMP`),
 });
 
@@ -241,6 +242,8 @@ export const relocationProfile = sqliteTable("relocation_profile", {
   roofBoxFitted: integer("roof_box_fitted", { mode: "boolean" }).notNull().default(true),
   vehicleHeightWithBoxM: real("vehicle_height_with_box_m"),
   roofLoadLimitKg: real("roof_load_limit_kg").notNull().default(75),
+  roofBarsKg: real("roof_bars_kg").notNull().default(5),
+  roofBoxEmptyKg: real("roof_box_empty_kg").notNull().default(15),
   roofBoxSpeedCapKmh: real("roof_box_speed_cap_kmh").notNull().default(130),
   loadedConsumptionLPer100Km: real("loaded_consumption_l_per_100_km").notNull().default(8.5),
   vehicleModel: text("vehicle_model").notNull().default("Skoda Octavia Combi"),

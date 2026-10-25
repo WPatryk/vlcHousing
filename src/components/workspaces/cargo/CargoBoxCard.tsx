@@ -17,6 +17,7 @@ import {
   Check,
 } from "lucide-react";
 import { CargoCardActionHandlers } from "./types";
+import { PlacementBadge } from "./PlacementBadge";
 
 export interface CargoBoxCardProps extends CargoCardActionHandlers {
   box: CargoBox;
@@ -202,6 +203,7 @@ export function CargoBoxCard({
             </span>
           )}
           {renderPartnerBadge(box.assignedTo)}
+          <PlacementBadge box={box} />
         </div>
 
         <select

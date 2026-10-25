@@ -14,10 +14,12 @@ import {
 import {
   calculateCargoBudget,
   DEFAULT_TRUNK_CAPACITY_KG,
+  resolveRoofBoxOptions,
 } from "@/lib/calculators/cargo_budget";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { Package, Plus } from "lucide-react";
 import { PayloadBudgetGauge } from "./cargo/PayloadBudgetGauge";
+import { RoofBoxGauge } from "./cargo/RoofBoxGauge";
 import { CourierDispatchSection } from "./cargo/CourierDispatchSection";
 import { CargoChannelTabs } from "./cargo/CargoChannelTabs";
 import { InspectBoxModal } from "./cargo/InspectBoxModal";
@@ -52,7 +54,8 @@ export function CargoWorkspace({
     return assigned === target || assigned === "both";
   });
 
-  const budgetSummary = calculateCargoBudget(filteredBoxes, { trunkCapacityKg });
+  const roofBox = resolveRoofBoxOptions(profile);
+  const budgetSummary = calculateCargoBudget(filteredBoxes, { trunkCapacityKg, roofBox });
   const { trunkPayload, channels, courierSummary } = budgetSummary;
 
   const trunkBoxes = filteredBoxes.filter((b) => (b.channel || "").includes("Trunk"));
@@ -121,6 +124,7 @@ export function CargoWorkspace({
               priority: targetBox.priority ?? undefined,
               notes: targetBox.notes ?? undefined,
               estimatedValueEur: targetBox.estimatedValueEur ?? undefined,
+              placement: targetBox.placement,
             });
             router.refresh();
           });
@@ -131,13 +135,15 @@ export function CargoWorkspace({
 
   const handleFormSubmit = (data: CargoFormData, isEdit: boolean, boxId?: number) => {
     startTransition(async () => {
-      if (isEdit && boxId !== undefined) {
-        await updateCargoBoxAction(boxId, data);
-        setEditingBox(null);
-      } else {
-        await addCargoBoxAction(data);
-        setIsAddModalOpen(false);
+      const result =
+        isEdit && boxId !== undefined
+          ? await updateCargoBoxAction(boxId, data)
+          : await addCargoBoxAction(data);
+      if (!result.success) {
+        showToast({ type: "error", message: result.error });
       }
+      setEditingBox(null);
+      setIsAddModalOpen(false);
     });
   };
 
@@ -189,6 +195,12 @@ export function CargoWorkspace({
         onTrunkCapacityChange={setTrunkCapacityKg}
       />
 
+      <RoofBoxGauge
+        roof={trunkPayload.roof}
+        warnings={trunkPayload.warnings}
+        roofBox={roofBox}
+      />
+
       {/* Courier Tracking Dispatch Hub */}
       <CourierDispatchSection
         freightBoxes={freightBoxes}
@@ -230,6 +242,7 @@ export function CargoWorkspace({
         }}
         onSubmit={handleFormSubmit}
         isPending={isPending}
+        isRoofBoxFitted={roofBox.isFitted}
       />
     </div>
   );
