@@ -5,13 +5,14 @@
  */
 import type { RouteDefinition, SeasonalRule } from "../routes/route_types";
 import { parseInstant } from "./trip_planner_input";
-import { localDate, zoneOf } from "./trip_planner_time";
+import { localDate, MS_PER_MINUTE, zoneOf } from "./trip_planner_time";
 import type { DaylightProvider, DrivingLimits, PlanWarning, PlanWarningCode, TripEquipment } from "./trip_planner_types";
 
 export const MINUTE_TOLERANCE = 1e-6;
 
 export interface WarningBlock {
   fromKm: number;
+  toKm: number;
   startMs: number;
   endMs: number;
   /** Rounded wheel minutes. */
@@ -101,12 +102,18 @@ export function seasonalWarnings(route: RouteDefinition, nodeKms: number[], rang
   return [...found.values()];
 }
 
-/** Provider output is untrusted: an unparseable instant rejects instead of silently reading as daylight. */
+/** Provider output is untrusted: an unparseable instant rejects instead of silently reading as daylight. Sunrise is judged where the block starts, sunset where it ends. */
 export function darknessWarnings(blocks: WarningBlock[], date: string, locate: (km: number) => { lat: number; lng: number }, daylight?: DaylightProvider): PlanWarning[] {
   if (!daylight) return [];
-  return blocks.filter(block => {
-    const { lat, lng } = locate(block.fromKm);
-    const sun = daylight(date, lat, lng);
-    return block.startMs < parseInstant(sun.sunrise, "daylight sunrise") || block.endMs > parseInstant(sun.sunset, "daylight sunset");
-  }).map(block => ({ code: "AFTER_DARK", atKm: block.fromKm }));
+  return blocks.flatMap((block): PlanWarning[] => {
+    const start = locate(block.fromKm);
+    const end = locate(block.toKm);
+    const sunrise = parseInstant(daylight(date, start.lat, start.lng).sunrise, "daylight sunrise");
+    const sunset = parseInstant(daylight(date, end.lat, end.lng).sunset, "daylight sunset");
+    const beforeSunrise = Math.ceil((sunrise - block.startMs) / MS_PER_MINUTE);
+    const afterSunset = Math.ceil((block.endMs - sunset) / MS_PER_MINUTE);
+    if (beforeSunrise <= 0 && afterSunset <= 0) return [];
+    return [{ code: "AFTER_DARK", atKm: block.fromKm, ...(beforeSunrise > 0 ? { minutesBeforeSunrise: beforeSunrise } : {}),
+      ...(afterSunset > 0 ? { minutesAfterSunset: afterSunset } : {}) }];
+  });
 }

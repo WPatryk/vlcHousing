@@ -82,6 +82,10 @@ export interface PlanWarning {
   ruleId?: string;
   /** Night (1-based) for `LOCKED_STAY_UNREACHABLE`. */
   nightIndex?: number;
+  /** `AFTER_DARK`: whole minutes the block ends after sunset at its end point. */
+  minutesAfterSunset?: number;
+  /** `AFTER_DARK`: whole minutes the block starts before sunrise at its start point. */
+  minutesBeforeSunrise?: number;
 }
 
 export interface BlockStop {

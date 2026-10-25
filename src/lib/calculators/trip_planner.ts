@@ -129,6 +129,16 @@ function nodeIndexAt(ctx: Context, km: number): number {
 }
 
 const nodeAt = (ctx: Context, km: number): RouteNode => ctx.input.route.nodes[nodeIndexAt(ctx, km)];
+/** The coordinates at a route km: nodes exactly, otherwise a straight-line interpolation along the segment that contains it. */
+function pointAt(ctx: Context, km: number): { lat: number; lng: number } {
+  const { nodes } = ctx.input.route;
+  const index = nodeIndexAt(ctx, km);
+  const from = nodes[index];
+  const to = nodes[index + 1];
+  if (!to) return from;
+  const fraction = Math.min(1, Math.max(0, (km - ctx.nodeKms[index]) / (ctx.nodeKms[index + 1] - ctx.nodeKms[index])));
+  return { lat: from.lat + (to.lat - from.lat) * fraction, lng: from.lng + (to.lng - from.lng) * fraction };
+}
 const zoneAt = (ctx: Context, km: number): string => zoneOf(nodeAt(ctx, km).country);
 
 function isClearanceTooLow(node: RouteNode, vehicleHeightM?: number): boolean {
@@ -296,7 +306,7 @@ function isArrivalRejected(ctx: Context, mode: Mode, arrival: Arrival): boolean 
 /** Whether the day breaks the forbidden-darkness rule; only `shouldAvoidDark` modes, which exist when darkness is forbidden and a provider was supplied, ask. */
 function isForbiddenDark(ctx: Context, planned: { blocks: Block[] }, dayIndex: number): boolean {
   const date = shiftDate(ctx.firstDate, dayIndex);
-  return darknessWarnings(planned.blocks, date, km => nodeAt(ctx, km), ctx.input.daylight).length > 0;
+  return darknessWarnings(planned.blocks, date, km => pointAt(ctx, km), ctx.input.daylight).length > 0;
 }
 
 function isLockDateMissed(ctx: Context, stop: Stop, endMs: number): boolean {
@@ -380,7 +390,7 @@ function buildDay(ctx: Context, startKm: number, startMs: number, stop: Stop): D
     lockedNightIndex: stop.lock?.nightIndex, isLockBehind: stop.isBehind === true };
   const sunlit = limits.darkness === "ignore" ? undefined : ctx.input.daylight;
   const warnings = [...loadWarnings(load, limits),
-    ...(isLockDateMissed(ctx, stop, planned.endMs) ? [{ code: "LOCKED_STAY_UNREACHABLE" as const, nightIndex: stop.lock?.nightIndex, atKm: stop.km }] : []), ...darknessWarnings(planned.blocks, date, km => nodeAt(ctx, km), sunlit),
+    ...(isLockDateMissed(ctx, stop, planned.endMs) ? [{ code: "LOCKED_STAY_UNREACHABLE" as const, nightIndex: stop.lock?.nightIndex, atKm: stop.km }] : []), ...darknessWarnings(planned.blocks, date, km => pointAt(ctx, km), sunlit),
     ...seasonalWarnings(route, ctx.nodeKms, { fromKm: startKm, toKm: stop.km }, drivenWindow(ctx, planned.blocks), ctx.input.equipment)];
   const day: PlannedDay = { date, startAt: format(startMs, zoneAt(ctx, startKm)), endAt: format(planned.endMs, zoneAt(ctx, stop.km)),
     startKm, endKm: stop.km, blocks: planned.blocks.map(block => toPlannedBlock(ctx, block)),
