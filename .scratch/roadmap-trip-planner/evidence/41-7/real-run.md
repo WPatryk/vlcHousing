@@ -17,5 +17,5 @@ Playwright fallback script `live-smoke.mjs` → `live-smoke.txt`. Signed partner
 - No controls were added or touched, so the ≥44 px check is not applicable.
 
 ## 3. Gates (re-run this session)
-- `pnpm verify`: 71 test files, 971 tests passed, lint + build ok (`verify.txt`, exit 0).
+- `pnpm verify`: 71 test files, 972 tests passed, lint + build ok (`verify.txt`, exit 0); `tsc --noEmit` exit 0 (`tsc-noEmit.txt`).
 - `pnpm test:e2e`: 50 passed (`e2e.txt`, exit 0).

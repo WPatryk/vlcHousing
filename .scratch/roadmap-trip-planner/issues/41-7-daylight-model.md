@@ -32,4 +32,5 @@ Darkness is set to `warn` by default. Published November 3–6, 2026 sunsets run
   - Valencia on 2026-06-21 (summer sanity check).
 - [ ] Golden scenario 1 from #41.2 yields `AFTER_DARK` only where expected. Switching to `forbid` changes days or departure accordingly.
   - Captured then pinned: warn has predawn warnings on days 2–4; ignore skips the provider. Forbid returns the unchanged schedule as infeasible, so the scheduling-change clause remains unmet. See the sourced report; engine unchanged.
-- [ ] `pnpm verify` green.
+  - **Deferred to #41.6 Gate 1 (coordinator ruling, reviewer agreed):** (a) darkness is sampled at the block start, not the block end; (b) the warning has no minutes-after-sunset field; (c) `forbid` marks the plan infeasible instead of rescheduling. None is changed in #41.7.
+- [x] `pnpm verify` green (972 tests, exit 0) and `tsc --noEmit` exit 0 (see `evidence/41-7/verify.txt`, `tsc-noEmit.txt`).

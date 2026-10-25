@@ -45,3 +45,6 @@ At base `303a2aa`, `darknessWarnings` calls `locate(block.fromKm)`. `WarningBloc
 The warning contract has only `code`, `atKm`, `ruleId`, and `nightIndex`; it cannot report minutes after sunset. That needs an explicitly approved shared-contract/UI change.
 
 Golden 1 was first run with placeholder expectations (saved in `red-planner-capture.txt`), then pinned. Real-provider `warn` is feasible with four days; days 2–4 warn at km 647.2, 1409.1 and 2151 respectively. These are predawn starts, not late sunsets. `ignore` does not call the provider and emits no darkness warnings. `forbid` keeps the same four-day fallback but marks it infeasible. It does not shift an explicit departure or wait until sunrise on subsequent days; the engine's daily starts remain 07:00. Consequently the original acceptance criterion that forbid changes days/departure is **unmet**, not silently reinterpreted as delivered. Scheduling changes remain with the coordinator; this ticket changes no engine behavior.
+
+
+**Ruling (2026-10-25):** the three engine gaps above — (a) block-start sampling instead of block-end, (b) no minutes-after-sunset field, (c) `forbid` not rescheduling — are plainly deferred to #41.6 Gate 1. #41.7 delivers only the offline provider and does not change the engine.

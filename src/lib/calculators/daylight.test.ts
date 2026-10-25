@@ -62,8 +62,16 @@ describe("offline daylight", () => {
     expect(() => getDaylight("2026-11-03", lat, lng)).toThrow(RangeError);
   });
 
-  it.each([[90, "2026-06-21"], [90, "2026-12-21"], [-90, "2026-06-21"], [-90, "2026-12-21"], [69.65, "2026-06-21"], [69.65, "2026-12-21"], [60, "2026-06-21"]] as const)("rejects absent solar events at %s° on %s", (lat, date) => {
-    expect(() => getDaylight(date, 0)).toThrow(RangeError);
+  it.each([[90, "2026-06-21"], [90, "2026-12-21"], [-90, "2026-06-21"], [-90, "2026-12-21"], [69.65, "2026-06-21"], [69.65, "2026-12-21"], [65, "2026-06-21"]] as const)("rejects absent solar events at %s° on %s", (lat, date) => {
+    // The message is asserted so that a coordinate-validation error cannot mask the latitude case.
+    expect(() => getDaylight(date, lat, 0)).toThrow(/solar event does not occur/);
+  });
+
+  it("returns all events at 60°N on the June solstice (solar-midnight altitude about -6.56°)", () => {
+    const d = getDaylight("2026-06-21", 60, 0);
+    for (const iso of [d.sunrise, d.sunset, d.civilDusk]) expect(Number.isNaN(Date.parse(iso))).toBe(false);
+    expect(Date.parse(d.sunset)).toBeGreaterThan(Date.parse(d.sunrise));
+    expect(Date.parse(d.civilDusk)).toBeGreaterThan(Date.parse(d.sunset));
   });
 });
 

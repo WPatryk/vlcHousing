@@ -43,4 +43,4 @@ Only this branch's calculator, tests, owned research, ticket and evidence were e
 
 ## Evidence
 
-Fresh gates and live proof: `verify.txt` (971 tests, 71 files), `e2e.txt` (50 passed), `real-run.md`, `complexity.txt` (max cyclomatic complexity 8, `getDaylight`).
+Fresh gates and live proof: `verify.txt` (972 tests, 71 files; `tsc-noEmit.txt` exit 0), `e2e.txt` (50 passed), `real-run.md`, `complexity.txt` (max cyclomatic complexity 8, `getDaylight`).

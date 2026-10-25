@@ -1,4 +1,3 @@
-[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.overrides". See https://pnpm.io/settings for the new home of each setting.
 
 > vlc-housing-command-center@0.1.0 verify C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256
 > pnpm lint && pnpm test && pnpm build
@@ -29,9 +28,9 @@ info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/d
 
 
  Test Files  71 passed (71)
-      Tests  971 passed (971)
-   Start at  17:12:44
-   Duration  9.35s (transform 17.17s, setup 0ms, import 35.64s, tests 16.47s, environment 2.52s)
+      Tests  972 passed (972)
+   Start at  17:31:45
+   Duration  9.88s (transform 14.08s, setup 0ms, import 35.33s, tests 18.33s, environment 2.14s)
 
 
 > vlc-housing-command-center@0.1.0 build C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-2fbc5256
@@ -41,7 +40,7 @@ info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/d
    - Environments: .env.local
 
    Creating an optimized production build ...
- ✓ Compiled successfully in 3.1s
+ ✓ Compiled successfully in 14.2s
    Linting and checking validity of types ...
 
 ./src/components/housing/PropertyIngestionModal.tsx
@@ -68,7 +67,7 @@ Route (app)                                 Size  First Load JS
 ├ ƒ /api/export/calendar                   135 B         103 kB
 ├ ƒ /api/export/todoist                    135 B         103 kB
 ├ ƒ /api/ingest/property                   135 B         103 kB
-└ ○ /login                               3.51 kB         106 kB
+└ ○ /login                                3.5 kB         106 kB
 + First Load JS shared by all             103 kB
   ├ chunks/255-b1e2483a7e02feee.js       46.6 kB
   ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
