@@ -34,6 +34,7 @@ export function CargoBoxCard({
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
   const isCourier = (box.channel || "").toLowerCase().includes("courier") || (box.channel || "").toLowerCase().includes("freight");
+  const isCarBorne = (box.channel || "").toLowerCase().includes("trunk");
   const carrier = resolveCarrier(box.carrierName, box.trackingCode);
   const isOverweight = isCourier && (box.weightKg || 0) > carrier.maxWeightKg;
   const trackingUrl = generateCarrierTrackingUrl(box.carrierName, box.trackingCode, box.trackingUrl);
@@ -202,6 +203,11 @@ export function CargoBoxCard({
             </span>
           )}
           {renderPartnerBadge(box.assignedTo)}
+          {isCarBorne && box.placement !== "trunk" && (
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-stone-100 text-stone-700 border border-stone-200 font-mono">
+              {box.placement === "roof_box" ? t.cargo.placementRoofBox : t.cargo.placementCabin}
+            </span>
+          )}
         </div>
 
         <select

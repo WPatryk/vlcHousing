@@ -120,6 +120,16 @@ export function PayloadBudgetGauge({
             {language === "pl" ? "Maks. Dopuszczalna Ładowność:" : "Max Payload Capacity:"} <strong className="text-stone-700">{trunkPayload.vehicleMaxPayloadKg} kg</strong> ({trunkPayload.vehicleUtilizationPercent}% {language === "pl" ? "załadowane" : "loaded"})
           </span>
         </div>
+        {trunkPayload.cabinWeightKg > 0 && (
+          <p className="text-[11px] text-stone-500 font-mono">
+            {t.cargo.cabinWeight}: <strong className="text-stone-700">{trunkPayload.cabinWeightKg} kg</strong>
+          </p>
+        )}
+        {trunkPayload.isVehicleOverloaded && (
+          <p className="text-xs font-medium text-rose-700">
+            {t.cargo.vehicleOverloaded.replace("{max}", String(trunkPayload.vehicleMaxPayloadKg))}
+          </p>
+        )}
       </div>
     </div>
   );

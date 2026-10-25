@@ -25,6 +25,7 @@ export interface CargoFormData {
   priority?: string;
   estimatedValueEur?: number;
   notes?: string;
+  placement?: string;
 }
 
 export interface CargoBoxFormModalProps {
@@ -33,7 +34,10 @@ export interface CargoBoxFormModalProps {
   onClose: () => void;
   onSubmit: (data: CargoFormData, isEdit: boolean, boxId?: number) => void;
   isPending?: boolean;
+  isRoofBoxFitted?: boolean;
 }
+
+const boxChannel = (fd: FormData) => (fd.get("channel") as string) || "Car Trunk";
 
 export function CargoBoxFormModal({
   isOpen,
@@ -41,6 +45,7 @@ export function CargoBoxFormModal({
   onClose,
   onSubmit,
   isPending = false,
+  isRoofBoxFitted = true,
 }: CargoBoxFormModalProps) {
   const { t, language } = useLanguage();
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -48,11 +53,15 @@ export function CargoBoxFormModal({
     editingBox?.carrierName || "InPost (Kurier)"
   );
 
+  const [channelInput, setChannelInput] = useState<string>(editingBox?.channel || "Car Trunk");
+
   useEffect(() => {
     if (editingBox) {
       setCarrierInput(editingBox.carrierName || "InPost (Kurier)");
+      setChannelInput(editingBox.channel || "Car Trunk");
     } else {
       setCarrierInput("InPost (Kurier)");
+      setChannelInput("Car Trunk");
     }
   }, [editingBox, isOpen]);
 
@@ -87,6 +96,7 @@ export function CargoBoxFormModal({
       destinationRoom: (fd.get("destinationRoom") as string)?.trim() || undefined,
       assignedTo: (fd.get("assignedTo") as string) || "Both",
       priority: (fd.get("priority") as string) || "medium",
+      placement: boxChannel(fd) === "Car Trunk" ? ((fd.get("placement") as string) || "trunk") : "trunk",
       notes: (fd.get("notes") as string)?.trim() || undefined,
     };
     const validation = validateCargoBoxForm(boxInput);
@@ -159,7 +169,8 @@ export function CargoBoxFormModal({
               </label>
               <select
                 name="channel"
-                defaultValue={editingBox?.channel || "Car Trunk"}
+                value={channelInput}
+                onChange={(e) => setChannelInput(e.target.value)}
                 className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px] cursor-pointer"
               >
                 <option value="Car Trunk">{t.cargo.channelTrunk}</option>
@@ -169,6 +180,25 @@ export function CargoBoxFormModal({
               </select>
             </div>
           </div>
+
+          {channelInput === "Car Trunk" && (
+            <div>
+              <label className="block text-stone-700 font-semibold mb-1">{t.cargo.placementLabel}</label>
+              <select
+                name="placement"
+                defaultValue={editingBox?.placement || "trunk"}
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[44px] cursor-pointer"
+              >
+                <option value="trunk">{t.cargo.placementTrunk}</option>
+                <option value="cabin">{t.cargo.placementCabin}</option>
+                {(isRoofBoxFitted || editingBox?.placement === "roof_box") && (
+                  <option value="roof_box">
+                    {isRoofBoxFitted ? t.cargo.placementRoofBox : t.cargo.placementRoofBoxNotFitted}
+                  </option>
+                )}
+              </select>
+            </div>
+          )}
 
           <div>
             <label className="block text-stone-700 font-semibold mb-1">

@@ -198,7 +198,7 @@ export async function updateCargoBoxAction(
     .where(eq(cargoBoxes.id, id));
 
   revalidatePath("/");
-  return { success: true };
+  return { success: true as const };
 }
 
 export async function deleteCargoBoxAction(id: number) {
@@ -207,7 +207,7 @@ export async function deleteCargoBoxAction(id: number) {
     .where(eq(cargoBoxes.id, id));
 
   revalidatePath("/");
-  return { success: true };
+  return { success: true as const };
 }
 
 export async function addCargoBoxAction(formData: {
@@ -252,7 +252,7 @@ export async function addCargoBoxAction(formData: {
   });
 
   revalidatePath("/");
-  return { success: true };
+  return { success: true as const };
 }
 
 export async function addPropertyAction(formData: {
