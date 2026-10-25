@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import { composeRoute } from "../routes/route_catalog";
+import { getDaylight } from "./daylight";
+import { planTrip } from "./trip_planner";
+import type { DaylightProvider, DrivingLimits } from "./trip_planner_types";
+
+const LIMITS: DrivingLimits = {
+  preferredBlockMinutes: 240, maxBlockMinutes: 300, maxBlocksPerDay: 2, maxDailyDrivingMinutes: 600,
+  dayElapsedWarnMinutes: 660, midBlockStopMinutes: 15, mainBreakMinutes: 60,
+  earliestStartLocalTime: "07:00", darkness: "warn", paceKmh: 105,
+};
+const route = composeRoute("R1", "PL_S8_A4");
+const anchors = { departureAt: "2026-11-03T07:00:00+01:00", arrivalAt: "2026-11-06T15:00:00+01:00" };
+const daylight: DaylightProvider = getDaylight;
+
+describe("real daylight with the merged planner", () => {
+  // Literal expectations captured before pinning: evidence/41-7/red-planner-capture.txt.
+  // The three warnings are BEFORE sunrise. Existing engine limitations are recorded in research.md.
+  it.each(["warn", "forbid"] as const)("flags the three predawn starts in golden 1 with %s", darkness => {
+    const result = planTrip({ route, anchors, limits: { ...LIMITS, darkness }, daylight });
+    expect(result.feasible).toBe(darkness === "warn");
+    expect(result.derived).toEqual({ departureAt: "2026-11-03T07:00:00+01:00", arrivalAt: "2026-11-06T15:00:00+01:00", days: 4 });
+    expect(result.days.map(day => day.warnings.filter(warning => warning.code === "AFTER_DARK"))).toEqual([
+      [], [{ code: "AFTER_DARK", atKm: 647.2 }], [{ code: "AFTER_DARK", atKm: 1409.1 }], [{ code: "AFTER_DARK", atKm: 2151 }],
+    ]);
+    expect(result.days.map(day => day.endAt)).toEqual([
+      "2026-11-03T14:40:00+01:00", "2026-11-04T15:46:00+01:00", "2026-11-05T15:34:00+01:00", "2026-11-06T14:22:00+01:00",
+    ]);
+  });
+
+  it("skips the provider and darkness warnings in ignore mode", () => {
+    const result = planTrip({ route, anchors, limits: { ...LIMITS, darkness: "ignore" },
+      daylight: () => { throw new Error("Ignore mode must not request daylight"); } });
+    expect(result.feasible).toBe(true);
+    expect(result.warnings.filter(warning => warning.code === "AFTER_DARK")).toEqual([]);
+  });
+});
