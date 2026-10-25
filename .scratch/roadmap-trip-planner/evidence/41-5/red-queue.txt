@@ -1,0 +1,24 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-45522f71
+
+ ❯ src/lib/pwa/checkin_queue.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/pwa/checkin_queue.test.ts [ src/lib/pwa/checkin_queue.test.ts ]
+Error: Cannot find module './checkin_queue' imported from C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-45522f71/src/lib/pwa/checkin_queue.test.ts
+ ❯ src/lib/pwa/checkin_queue.test.ts:2:1
+      1| import { expect, it, vi } from "vitest";
+      2| import { replayCheckin, type QueuedCheckin } from "./checkin_queue";
+       | ^
+      3|
+      4| const queued: QueuedCheckin = {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  9 passed (9)
+   Start at  14:38:57
+   Duration  446ms (transform 145ms, setup 0ms, import 221ms, tests 8ms, environment 0ms)
+

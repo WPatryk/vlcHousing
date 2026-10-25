@@ -1,4 +1,25 @@
-'vitest' is not recognized as an internal or external command,
-operable program or batch file.
-undefined
- ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command "vitest" not found
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-45522f71
+
+ ❯ src/lib/routes/position.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/routes/position.test.ts [ src/lib/routes/position.test.ts ]
+Error: Cannot find module './position' imported from C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-45522f71/src/lib/routes/position.test.ts
+ ❯ src/lib/routes/position.test.ts:3:1
+      1| import { describe, expect, it } from "vitest";
+      2| import { composeRoute } from "./route_catalog";
+      3| import { snapToRoute } from "./position";
+       | ^
+      4|
+      5| const route = composeRoute("R1", "PL_S8_A4");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  14:37:36
+   Duration  7.11s (transform 116ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+
