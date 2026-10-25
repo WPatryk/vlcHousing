@@ -1,0 +1,1 @@
+tsc --noEmit exit 0 (corepack pnpm@9.15.5 exec tsc --noEmit, Node v24.21.0)

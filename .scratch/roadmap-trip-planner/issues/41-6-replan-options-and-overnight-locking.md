@@ -57,17 +57,22 @@ Rewrite `e2e/transit_execution.spec.ts` around the new journey:
 ---
 
 ## ✅ Acceptance Criteria
-- [ ] Unit tests: each option kind is generated where applicable. Locked stays are never moved. Ranking order is deterministic. Being ahead of schedule produces the right variants.
+- [x] Unit tests: each option kind is generated where applicable. Locked stays are never moved. Ranking order is deterministic. Being ahead of schedule produces the right variants.
 - [ ] No in-memory-only trip state remains in the workspace (reload keeps everything).
 - [ ] Hotel vault supports 0–6 nights and the height check. No pet fields remain.
 - [ ] Rewritten E2E spec green on desktop and the mobile project.
 - [ ] PL/EN parity, 0 console errors, ≥ 44 px touch targets verified via Chrome DevTools MCP.
 - [ ] `ROADMAP.md`, `CONTEXT.md` and `AGENTS.md` module list updated: remove the "3 stops (Schwabach, Valence, Girona)" and "€662.33" claims.
-- [x] `pnpm verify` and `pnpm test:e2e` green. (#41.6c branch: 1,010 unit / 74 files, 54 E2E; does not complete the other sub-tickets.)
+- [ ] `pnpm verify` and `pnpm test:e2e` green for the completed parent ticket. Scoped delivery: #41.6a passed 1,025 unit / 75 files and 52 E2E; #41.6c passed 1,010 unit / 74 files and 54 E2E. These branch gates do not complete the remaining sub-tickets.
 
 ## 🚫 Out of scope
 Sunset computation (#41.7), map changes (#41.8), push notifications.
 
+## #41.6a delivery boundary (2026-10-25)
+
+The pure re-plan engine delivers all five behind-schedule kinds, finish-earlier and longer-break variants, deterministic ranking, explicit arrival-move and unlock flags, and hotel-only cost differences. Suggested nights never become bookings. Daylight samples block ends along segment geometry and reports minutes before sunrise/after sunset. `forbid` rescheduling remains deferred by D12.
+
+The workspace, persistence/apply/undo, hotel vault, translations, rewritten E2E journey and mounted daylight UI belong to other W4 sub-tickets. Their checkboxes remain open. See evidence/41-6a/real-run.md and docs-impact.md for the verified boundary and coordinator changes.
 
 ## #41.6c delivery — 2026-10-25
 
