@@ -1,0 +1,32 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-8c7e0c38
+
+ ❯ .scratch/cargo-baseline/cargo_budget.test.ts (27 tests | 1 failed) 18ms
+       × shows a full red bar when capacity is zero and the roof has contents 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  .scratch/cargo-baseline/cargo_budget.test.ts > Cargo Weight Budgeting & Multi-Carrier Tracking Engine > 5. Roof box placement and roof-load cap > shows a full red bar when capacity is zero and the roof has contents
+AssertionError: expected +0 to be 100 // Object.is equality
+
+- Expected
++ Received
+
+- 100
++ 0
+
+ ❯ .scratch/cargo-baseline/cargo_budget.test.ts:253:46
+    251|     it("shows a full red bar when capacity is zero and the roof has co…
+    252|       const result = calculateTrunkPayload([box("roof_box", 3)], { roo…
+    253|       expect(result.roof.utilizationPercent).toBe(100);
+       |                                              ^
+    254|       expect(result.roof.warningLevel).toBe("danger");
+    255|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 26 passed (27)
+   Start at  21:37:28
+   Duration  820ms (transform 68ms, setup 0ms, import 126ms, tests 18ms, environment 0ms)

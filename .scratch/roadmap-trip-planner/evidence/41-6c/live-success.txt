@@ -1,0 +1,7 @@
+[
+  { width: 1440, lang: 'en', result: 'passed' },
+  { width: 1440, lang: 'pl', result: 'passed' },
+  { width: 390, lang: 'en', result: 'passed' },
+  { width: 390, lang: 'pl', result: 'passed' }
+]
+Console/page errors: 0

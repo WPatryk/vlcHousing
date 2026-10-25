@@ -63,7 +63,7 @@ Rewrite `e2e/transit_execution.spec.ts` around the new journey:
 - [ ] Rewritten E2E spec green on desktop and the mobile project.
 - [ ] PL/EN parity, 0 console errors, ≥ 44 px touch targets verified via Chrome DevTools MCP.
 - [ ] `ROADMAP.md`, `CONTEXT.md` and `AGENTS.md` module list updated: remove the "3 stops (Schwabach, Valence, Girona)" and "€662.33" claims.
-- [ ] `pnpm verify` and `pnpm test:e2e` green.
+- [ ] `pnpm verify` and `pnpm test:e2e` green. (Whole-parent gate remains open until all sub-tickets are integrated; scoped branch results are recorded below.)
 
 ## 🚫 Out of scope
 Sunset computation (#41.7), map changes (#41.8), push notifications.
@@ -74,3 +74,17 @@ Sunset computation (#41.7), map changes (#41.8), push notifications.
 The vault now derives suggestions from the saved plan and reads persisted overnight details. Hotel name, address, booking reference, nightly rate, parking fee and garage height are saved through the existing stay actions. Measured clearance uses a 0.05 m margin; unknown vehicle or garage height never shows a passed check. Lock and cancel survive reload and are shared by both partners. Navigation uses the booked address, not approximate town coordinates. The QR pass has no pet fields. Household pet data and the pocket-card pet panel are unchanged.
 
 Only the vault acceptance criterion is checked here. Workspace rewiring, re-plan options and the remaining shared criteria belong to the other W4 sub-tickets. See `../evidence/41-6d/` for verification and coordinator-owned documentation requests.
+
+## #41.6c delivery — 2026-10-25
+
+Scoped automated gates: 1,010 unit tests in 74 files and 54 E2E passed on the #41.6c branch. This does not complete the parent ticket.
+
+- [x] Trunk capacity initializes from the saved trunk budget (default 180 kg).
+- [x] Zero-capacity fitted roof box shows a full red bar with cargo and an empty bar without cargo.
+- [x] Settings → vehicle fitted switch persists through the existing profile action; existing cargo remains counted; new roof placement is rejected when unfitted.
+- [x] Browser regression covers switch off → hidden roof bar/rejected placement → switch on → restored bar, including reloads.
+- [x] Unused EN/PL transit expense subtitle removed after confirming no readers.
+- [x] Three OFL font families use local Latin/Latin Extended WOFF2; CSS variables, weights and italics retained; blocked-Google-host build passes.
+- [x] Both viewport sizes and EN/PL live journeys passed with zero errors and measured 44 px controls; typography comparison passed.
+
+Evidence: [real run](../evidence/41-6c/real-run.md), [docs impact](../evidence/41-6c/docs-impact.md). The parent replan/workspace/vault ACs and coordinator-owned root docs remain outside 6c; no other whole AC is checked here.

@@ -81,4 +81,58 @@ test.describe("Cargo Payload and Vehicle Weight Budgeting (E2E)", () => {
     }).toPass({ timeout: 15000 });
     await expect(page.getByTestId("roof-box-gauge")).toContainText(/5 kg over its 55 kg capacity|przekracza pojemność 55 kg o 5 kg/);
   });
+  test("uses the trunk capacity rather than the total vehicle payload on first render", async ({ page }) => {
+    await expect(page.getByText(/\/ 180 kg \(/)).toBeVisible();
+  });
+
+  test("persists the fitted switch, keeps roof cargo counted and rejects new roof placement while unfitted", async ({ page }) => {
+    await page.getByRole("button", { name: /Add Cargo Box|Dodaj Karton/ }).first().click();
+    await page.locator("input[name='title']").fill("Fitted switch roof cargo");
+    await page.locator("input[name='boxNumber']").fill("FITTED-SWITCH");
+    await page.locator("select[name='channel']").selectOption("Car Trunk");
+    await page.locator("select[name='placement']").selectOption("roof_box");
+    await page.locator("input[name='weightKg']").fill("3");
+    await page.locator("form").getByRole("button", { name: /Save|Zapisz/ }).click();
+    await expect(page.getByRole("heading", { name: "Fitted switch roof cargo" })).toBeVisible();
+    await page.getByRole("button", { name: /Settings|Ustawienia/, exact: true }).click();
+    const settings = page.getByRole("dialog", { name: /Relocation Profile|Ustawienia Profilu/i });
+    await settings.getByRole("button", { name: /Vehicle & Trunk|Samochód i Ładowność/i }).click();
+    const fittedSwitch = settings.getByRole("switch", { name: /Roof box fitted|Box dachowy zamontowany/ });
+    await expect(fittedSwitch).toBeChecked();
+    await fittedSwitch.uncheck();
+    await settings.getByRole("button", { name: /Save Changes|Zapisz Zmiany/i }).click();
+    await expect(settings.getByRole("button", { name: /Save Changes|Zapisz Zmiany/i })).toBeEnabled();
+    await page.keyboard.press("Escape");
+    await page.reload();
+    await switchWorkspace(page, "cargo");
+    await expect(page.getByTestId("roof-box-gauge").getByRole("progressbar")).toHaveCount(0);
+    await expect(page.getByTestId("roof-box-gauge")).toContainText(/no roof box is fitted|box nie jest zamontowany/);
+    await expect(page.getByRole("heading", { name: "Fitted switch roof cargo" })).toBeVisible();
+    await page.getByRole("button", { name: /Add Cargo Box|Dodaj Karton/ }).first().click();
+    await page.locator("input[name='title']").fill("Rejected roof cargo");
+    await page.locator("input[name='boxNumber']").fill("REJECT-ROOF");
+    await page.locator("select[name='channel']").selectOption("Car Trunk");
+    const placement = page.locator("select[name='placement']");
+    await expect(placement.locator("option[value='roof_box']")).toHaveCount(0);
+    await placement.evaluate((select) => {
+      select.appendChild(new Option("Roof box", "roof_box"));
+      select.value = "roof_box";
+    });
+    await page.locator("form").getByRole("button", { name: /Save|Zapisz/ }).click();
+    await expect(page.getByRole("status").filter({ hasText: /roof box/i })).toContainText(/roof box/i);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: /Settings|Ustawienia/, exact: true }).click();
+    await settings.getByRole("button", { name: /Vehicle & Trunk|Samochód i Ładowność/i }).click();
+    await expect(fittedSwitch).not.toBeChecked();
+    await fittedSwitch.check();
+    await settings.getByRole("button", { name: /Save Changes|Zapisz Zmiany/i }).click();
+    await expect(settings.getByRole("button", { name: /Save Changes|Zapisz Zmiany/i })).toBeEnabled();
+    await page.keyboard.press("Escape");
+    await page.reload();
+    await switchWorkspace(page, "cargo");
+    await expect(page.getByTestId("roof-box-gauge").getByRole("progressbar")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Rejected roof cargo" })).toHaveCount(0);
+  });
+
 });
+

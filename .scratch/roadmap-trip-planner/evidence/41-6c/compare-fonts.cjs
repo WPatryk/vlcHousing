@@ -1,0 +1,2 @@
+const sharp=require('sharp');
+(async()=>{for(const width of [1440,390]){const a=await sharp(`.scratch/roadmap-trip-planner/evidence/41-6c/before-${width}.png`).raw().toBuffer();const b=await sharp(`.scratch/roadmap-trip-planner/evidence/41-6c/after-${width}.png`).raw().toBuffer();let diff=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])diff++;console.log(width,a.length,b.length,diff,'different channels');}})();
