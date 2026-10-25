@@ -1,24 +1,41 @@
-# #41.2 real-run evidence
+# #41.2 real-run evidence (round 2 supersedes round 1)
 
-All commands from the worktree `D:/workspace/vlcHousing/worktrees/41-2-trip-planner-engine`, branch `feat/41-2-trip-planner-engine`, base `b02ab0c`. `TURSO_DATABASE_URL` asserted unset in the shell and absent from `.env.local` (only APP_PIN_PATRYK, APP_PIN_MARLENA, SESSION_SECRET, CALENDAR_TOKEN, copied privately; git-ignored) before db push/seed and the dev server. Local `data/properties.db` only.
+Worktree `D:/workspace/vlcHousing/worktrees/41-2-trip-planner-engine`, branch `feat/41-2-trip-planner-engine`, base `b02ab0c`, round-2 starting head `bc6c90e`. `TURSO_DATABASE_URL` was asserted unset in the shell and absent from `.env.local` (0 `TURSO*` keys; only APP_PIN_PATRYK, APP_PIN_MARLENA, SESSION_SECRET, CALENDAR_TOKEN, git-ignored) before the dev server and verify. Local `data/properties.db` only; no `.env.prod`, no remote database, no secret printed.
+
+## Process note
+The time helpers (`trip_planner_time.ts`) were written before their tests in round 1; that was a TDD lapse and is not retroactively claimed as test-first (`trip_planner_time.test.ts` was added afterwards). Round 2 followed failure-first: regressions for all six review findings were written and run red before any engine change ([round2-red.txt](round2-red.txt): 29 failed / 97 passed of 126), then fixed ([round2-green-focused.txt](round2-green-focused.txt): 133 passed in the two #41.2 test files).
+
+## Round 2: findings and what changed
+1. **Earlier final day.** For arrival + days, the final day starts at `pin - elapsed` when that is earlier than the regular start, not before the previous day ends, and only in plans that otherwise meet the caps. Golden 2 (arrival 2026-11-06 15:00 + 3 days) is now feasible: days start 2026-11-04 07:00 and 2026-11-05 07:00, the final day (Lyon → Valencia) starts **2026-11-06 04:10** and ends 15:00, slack 0, `BLOCK_STRETCHED` present, no `ARRIVAL_LATE`/`DAILY_CAP_EXCEEDED`. Departure + arrival keeps the 07:00 floor.
+2. **Overnight continuation.** Bounded depth-first search, nearest candidate first (ties earlier), failed (day, km, start) states memoised; no committing without a feasible continuation. Regressions: 800/1000/2000 km candidates, 2500 km, 3 days, pace 100 → nights 1000, 2000; a fixed-waypoint variant (lock at 2000 km) → nights 900, 1700.
+3. **Repeat nights.** A lock at the current km is a zero-driving day; only a lock behind the vehicle is `LOCKED_STAY_UNREACHABLE`.
+4. **Route validation.** Ordered chain, unique ids, finite coordinates, finite positive `roadKm` and `speedLimitKmh`, else `INVALID_INPUT`. NaN toll prices stay allowed (tolls are not read).
+5. **Calendar validation.** Components are parsed from the text and must survive UTC round-trip (Feb 30 / Apr 31 / hour 24 reject), offsets checked; `Date.parse` no longer normalises user input. Leap day 2028-02-29 accepted.
+6. **Seasonal rules.** Applicability is judged from the local dates (rule's country zone) between which each affected segment is actually driven; entering and leaving the window both flag, arriving exactly at midnight does not count as driving on the new date.
+
+Historical tests were not flattened: the two noon-arrival tests that encoded the 07:00 floor now pin departure explicitly (all three agreeing pins), and a new test shows the arrival + days variant meets the same noon arrival by leaving Béziers at 04:38.
 
 ## 1. Real-module probe (actual catalog, success and rejection)
-`npx tsx .scratch/roadmap-trip-planner/evidence/41-2/tools/probe.ts` → [probe-output.txt](probe-output.txt). It runs `planTrip` on `composeRoute("R1"|"R2","PL_S8_A4")`: dep+arrival (4 days, slack 38), arrival+3 days (late, -170), arrival+2 days (DAILY_CAP_EXCEEDED), dep+3 days (feasible, stretched), R2 with/without socks, position+lock, and rejections (one pin, arrival without offset).
+`npx tsx .scratch/roadmap-trip-planner/evidence/41-2/tools/probe.ts` → [probe-output.txt](probe-output.txt). Golden 2 on R1 S8/A4: feasible, **days 2026-11-04 07:00 → 17:56 (Nuremberg), 2026-11-05 07:00 → 16:04 (Lyon), 2026-11-06 04:10 → 15:00**, derived departure 2026-11-04T07:00+01:00. Golden 1 (4 days, departs 11-03 07:00, arrives 14:22, slack 38), golden 3 (2 days, infeasible `DAILY_CAP_EXCEEDED`, late) unchanged. New rows: two nights at Dresden (second day 07:00 → 07:00, 647.2 → 647.2 km, locked), R2 A75 driven 23:00 on Oct 31 into Nov 1 → `SEASONAL_RULE_UNMET` (same drive on the Oct 31 morning → none), rejection of 30 February, NaN speed limit and negative distance (`INVALID_ANCHORS` / `INVALID_INPUT`), leap day 2028-02-29 accepted, catalog NaN tolls still planning.
 
-## 2. Spec/data conflict (golden 2 as written)
-Ticket golden 2: arrival 2026-11-06 15:00 + `days: 3` → "feasible only by stretching". On the real catalog (R1 S8/A4 = 2766.8 km, 105 km/h) days 1-2 can cover at most 2 x 600 min of wheel time (Nuremberg 991.2 km, then Lyon/Orange). The last day then needs 447-561 min of wheel time plus stops/break (537-650 min) but only 480 min fit between 07:00 and 15:00. Proof: probe "2 arrival+3 days" → `feasible=false`, `ARRIVAL_LATE`, slack -170 (arrives 17:50). The same 3-day stretched plan with departure+days pinned ("2b") is feasible with `BLOCK_STRETCHED`. The spec's sentence "unless the last day needs an earlier start" would allow a last-day start before `earliestStartLocalTime`; I did not implement that (it contradicts the limit's name and needs a decision, plus a warning code the shared types lack). Test `golden 2` pins the actual late result and the feasible departure+days variant. Proposal for coordinator: either allow the final day to start earlier than `earliestStartLocalTime` with a new warning (e.g. `EARLY_START`), or accept 3 days as late.
+## 2. Remaining catalog accommodations (disclosed, not conflicts)
+- The catalog has no `typicalGarageHeightM`; golden 6 uses a fixture route with heights set.
+- It has no Narbonne node; golden 5 uses `fr-beziers`, the nearest overnight candidate.
+- Golden 2 is no longer a spec/data conflict: it passes with the ticket's own earlier-final-day clause on the unchanged catalog and shared types.
 
-Other data conflicts: the catalog has no `typicalGarageHeightM` (golden 6 is tested on a fixture route with heights set); it has no Narbonne node (golden 5 uses `fr-beziers`, the nearest night candidate); R1 S8/A4 is 2766.8 km, not 2740.8.
-
-## 3. Live app: unchanged foundation only (no UI/schema/E2E edits)
-The engine is pure and not wired to any screen (#41.3+ own that), so there is no planner UI to drive; no UI claim is made. As a regression smoke that the app still runs on the unchanged foundation: dev server `next dev -p 3042`, signed partner cookie, local DB seeded via `pnpm db:push`/`db:seed`. T3 preview: `preview_open` ok; `preview_snapshot` failed twice with the identical raw error `Preview snapshot failed: Preview automation snapshot timed out after 15000ms.` and the preview viewport measured 1280x800, so fell back to a Playwright script ([tools/smoke.mjs](tools/smoke.mjs), existing e2e cookie pattern). Result ([smoke-output.txt](smoke-output.txt), screenshots smoke-desktop.png / smoke-mobile.png):
-- 1440x900: HTTP 200 `/`, 0 console errors.
-- 390x844: HTTP 200 `/`, 0 console errors.
+## 3. Live app: unchanged foundation only (no planner UI exists; none claimed)
+Engine is pure and not wired to any screen. Regression smoke that the app still runs on the unchanged foundation: `next dev -p 3042` ([round2-dev-server.txt](round2-dev-server.txt)), local DB. T3 preview: `preview_open` ok; `preview_snapshot` failed twice with the identical raw error `Preview snapshot failed: Preview automation snapshot timed out after 15000ms.`, so the existing Playwright script ([tools/smoke.mjs](tools/smoke.mjs), signed-cookie pattern) was used ([round2-smoke-output.txt](round2-smoke-output.txt), screenshots round2-smoke-desktop.png / round2-smoke-mobile.png). Console errors and page errors are both collected:
+- 1440x900: HTTP 200 `/`, 0 console/page errors.
+- 390x844: HTTP 200 `/`, 0 console/page errors.
+Dev server stopped afterwards.
 
 ## 4. Full E2E decision
-No UI, schema, server-action or E2E-harness file changed (`git status`: only `src/lib/calculators/trip_planner*.ts`, tests, ticket checkboxes, evidence), so `pnpm test:e2e` was not re-run; the batch requires pure-logic proof for this ticket.
+No UI, schema, server-action, translation or E2E-harness file changed (only `src/lib/calculators/trip_planner*.ts`, its tests, the ticket checkboxes and evidence), no concrete broader risk, so `pnpm test:e2e` was not re-run; pure-logic proof is the batch requirement for this ticket.
 
-## 5. Gates
-- `pnpm verify` (corepack pnpm 9.15.5 via temporary PATH shim, [verify-actual.txt](verify-actual.txt)): EXIT=0; lint same 2 pre-existing warnings; 62 files / 776 tests (696 base + 80 new); build compiled. Install: [install-frozen.txt](install-frozen.txt) EXIT=0 (optional better-sqlite3 native build fails as in W2-types; not needed).
-- `tsc --noEmit`: clean. Complexity ([complexity-le10.txt](complexity-le10.txt)): ESLint `complexity` at 10 → EXIT=0; highest is 9 (`isNightReachable`).
-- Mutation checks (temporary, reverted): tie-to-later, no arrival deadline, ignored speed cap, margin 0, ignored locks, preferred cap = hard cap each failed ≥1 test.
+## 5. Gates (all at this round-2 head)
+- Install: the committed [install-frozen.txt](install-frozen.txt) (round 1) shows the optional `better-sqlite3` lifecycle script failing (no prebuilt binary, no Visual Studio) while the top-level command ends `EXIT=0`. Nothing about when that failure first appeared is claimed. `node_modules` was already installed; no reinstall in round 2.
+- pnpm: bare `pnpm` resolved to the temporary PATH shim, `shim pnpm -v` = 9.15.5 ([round2-pnpm-resolution.txt](round2-pnpm-resolution.txt)). An earlier attempt from Git Bash did not pick up the shim (the log opens with a pnpm ≥10 warning); it was discarded and `corepack pnpm verify` was re-run from PowerShell with the shim on PATH.
+- `pnpm verify` ([round2-verify-actual.txt](round2-verify-actual.txt)): **EXIT=0**; lint with the same 2 pre-existing warnings (`no-img-element`, `exhaustive-deps`); **62 files / 829 tests** passed; build compiled.
+- `tsc --noEmit`: clean ([round2-typecheck.txt](round2-typecheck.txt)). Scoped lint: clean ([round2-scoped-lint.txt](round2-scoped-lint.txt)).
+- Complexity ([round2-complexity-le10.txt](round2-complexity-le10.txt)): ESLint `complexity` passes at 10 and at 7; failures begin at 6, so the highest is **7**.
+- Earlier round-1 mutation checks are not re-run.

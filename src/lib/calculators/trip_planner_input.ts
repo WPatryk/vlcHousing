@@ -4,7 +4,7 @@
  * the other two (days equals the local calendar days from departure date to arrival date, inclusive); otherwise it rejects.
  */
 import type { RouteDefinition } from "../routes/route_types";
-import { daysBetween, localDate, localInstant, shiftDate, zoneOf } from "./trip_planner_time";
+import { daysBetween, localDate, localInstant, MS_PER_MINUTE, shiftDate, zoneOf } from "./trip_planner_time";
 import type { DrivingLimits, LockedStay, PlanTripInput, TripAnchors, TripPosition } from "./trip_planner_types";
 
 export type TripPlanErrorCode = "INVALID_ANCHORS" | "INVALID_INPUT";
@@ -25,26 +25,61 @@ export interface ResolvedAnchors {
   pinMs?: number;
   /** Total trip days; undefined when the planner must find the minimum. */
   days?: number;
+  /** Arrival + days derives the departure, so the final day may start before the earliest start when it must. */
+  canStartFinalDayEarly: boolean;
 }
 
-const ISO_WITH_OFFSET = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+/** Groups: year, month, day, hour, minute, second, fraction, then (for a numeric offset) sign, hours, minutes. */
+const ISO_WITH_OFFSET = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?(?:Z|([+-])(\d{2}):(\d{2}))$/;
+const MINUTES_PER_HOUR = 60;
+const MAX_OFFSET_HOURS = 23;
+const MAX_OFFSET_MINUTES = 59;
+const MS_DIGITS = 3;
 const LOCAL_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const POSITIVE_LIMITS = ["preferredBlockMinutes", "maxBlockMinutes", "maxDailyDrivingMinutes", "dayElapsedWarnMinutes", "paceKmh"] as const;
 const NON_NEGATIVE_LIMITS = ["midBlockStopMinutes", "mainBreakMinutes"] as const;
 const DARKNESS_MODES = ["warn", "forbid", "ignore"];
 const PINNED_ANCHORS_REQUIRED = 2;
 
-function reject(failed: boolean, code: TripPlanErrorCode, message: string): void {
-  if (failed) throw new TripPlanError(code, message);
+function reject(isInvalid: boolean, code: TripPlanErrorCode, message: string): void {
+  if (isInvalid) throw new TripPlanError(code, message);
 }
 
 const isPositive = (value: unknown): boolean => typeof value === "number" && Number.isFinite(value) && value > 0;
 
-/** Epoch ms of an ISO 8601 instant that carries an explicit offset or Z; anything else rejects. */
+/**
+ * Epoch ms of an ISO 8601 instant that carries an explicit offset or Z. The wall-clock components are read from the text,
+ * and must survive a round trip through UTC arithmetic: "2026-02-30" would normalise to March 2, so it rejects.
+ */
 export function parseInstant(value: unknown, field: string, code: TripPlanErrorCode = "INVALID_INPUT"): number {
-  const ms = typeof value === "string" && ISO_WITH_OFFSET.test(value) ? Date.parse(value) : Number.NaN;
-  reject(Number.isNaN(ms), code, `${field} must be an ISO 8601 instant with a UTC offset`);
+  const match = typeof value === "string" ? ISO_WITH_OFFSET.exec(value) : null;
+  const ms = match ? instantFromParts(match) : Number.NaN;
+  reject(Number.isNaN(ms), code, `${field} must be a real calendar date and time (ISO 8601) with a UTC offset`);
   return ms;
+}
+
+/** NaN when the wall clock or the offset is not a real one. */
+function instantFromParts(match: RegExpExecArray): number {
+  const wanted = match.slice(1, 7).map(part => Number(part ?? 0));
+  const [year, month, day, hour, minute, second] = wanted;
+  const wallClock = new Date(0);
+  wallClock.setUTCFullYear(year, month - 1, day);
+  wallClock.setUTCHours(hour, minute, second, 0);
+  const kept = [wallClock.getUTCFullYear(), wallClock.getUTCMonth() + 1, wallClock.getUTCDate(), wallClock.getUTCHours(), wallClock.getUTCMinutes(), wallClock.getUTCSeconds()];
+  const isReal = kept.every((part, index) => part === wanted[index]);
+  return isReal ? wallClock.getTime() + fractionMs(match[7]) - offsetMinutesOf(match) * MS_PER_MINUTE : Number.NaN;
+}
+
+/** Whole milliseconds of a decimal fraction of a second; digits beyond milliseconds are dropped. */
+const fractionMs = (digits = "0"): number => Number(digits.slice(0, MS_DIGITS).padEnd(MS_DIGITS, "0"));
+
+/** Minutes east of UTC from the sign, hour and minute groups (all undefined for "Z"); NaN when the offset is out of range. */
+function offsetMinutesOf(match: RegExpExecArray): number {
+  if (match[9] === undefined) return 0;
+  const hours = Number(match[9]);
+  const minutes = Number(match[10]);
+  if (hours > MAX_OFFSET_HOURS || minutes > MAX_OFFSET_MINUTES) return Number.NaN;
+  return (match[8] === "-" ? -1 : 1) * (hours * MINUTES_PER_HOUR + minutes);
 }
 
 function parseAnchorInstant(value: string | undefined, field: string): number | undefined {
@@ -63,14 +98,24 @@ export function resolveAnchors(anchors: TripAnchors, limits: DrivingLimits, rout
   if (departure === undefined) {
     // arrival + days: day 1 starts at the earliest start on arrival date - (days - 1).
     const firstDate = shiftDate(localDate(pinMs as number, destinationZone), 1 - (days as number));
-    return { departureMs: localInstant(firstDate, limits.earliestStartLocalTime, originZone), pinMs, days };
+    return { departureMs: localInstant(firstDate, limits.earliestStartLocalTime, originZone), pinMs, days, canStartFinalDayEarly: true };
   }
   if (pinMs !== undefined) {
     reject(pinMs <= departure, "INVALID_ANCHORS", "arrivalAt must be after departureAt");
     const spanDays = daysBetween(localDate(departure, originZone), localDate(pinMs, destinationZone)) + 1;
     reject(days !== undefined && days !== spanDays, "INVALID_ANCHORS", `days (${days}) contradicts departureAt and arrivalAt (${spanDays} calendar days)`);
   }
-  return { departureMs: departure, pinMs, days };
+  return { departureMs: departure, pinMs, days, canStartFinalDayEarly: false };
+}
+
+/** A route is an ordered chain: one segment between each pair of neighbouring nodes, with real distances and speeds. NaN tolls are allowed. */
+export function assertValidRoute(route: RouteDefinition): void {
+  const { nodes, segments } = route;
+  reject(nodes.length < 2 || segments.length !== nodes.length - 1, "INVALID_INPUT", "route needs at least two nodes and one segment between each neighbouring pair");
+  reject(new Set(nodes.map(node => node.id)).size !== nodes.length, "INVALID_INPUT", "route node ids must be unique");
+  reject(nodes.some(node => !Number.isFinite(node.lat) || !Number.isFinite(node.lng)), "INVALID_INPUT", "route node coordinates must be finite numbers");
+  reject(segments.some((segment, index) => segment.fromNodeId !== nodes[index].id || segment.toNodeId !== nodes[index + 1].id), "INVALID_INPUT", "route segments must connect the nodes in order");
+  reject(segments.some(segment => !isPositive(segment.roadKm) || !isPositive(segment.speedLimitKmh)), "INVALID_INPUT", "route segments need a positive finite distance and speed limit");
 }
 
 export function assertValidLimits(limits: DrivingLimits): void {

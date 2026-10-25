@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { composeRoute, kmFromStart } from "../routes/route_catalog";
-import type { RouteDefinition, RouteNode } from "../routes/route_types";
+import type { RouteDefinition, RouteNode, SeasonalRule } from "../routes/route_types";
 import { planTrip, TripPlanError } from "./trip_planner";
 import type { DaylightProvider, DrivingLimits, PlanTripInput, PlannedDay, TripPlan } from "./trip_planner_types";
 
@@ -178,19 +178,28 @@ describe("golden 2: three days", () => {
     expect(codes(plan({ anchors: { departureAt: "2026-11-04T07:00:00+01:00", days: 3 } }).days[0])).not.toContain("DAY_TOO_LONG");
   });
 
-  // SPEC/DATA CONFLICT (see evidence/41-2/real-run.md): with the arrival pinned at 15:00 and days = 3, no allowed plan arrives on time.
-  // Days 1-2 can cover at most 2 x 600 min of wheel time, which ends at Orange/Lyon; the last day then needs 447-561 min of wheel time
-  // plus stops, but only 480 min fit between 07:00 and 15:00. Day starts never move before the earliest start, so the plan is late, not silently squeezed.
-  it("reports the pinned-arrival variant as late instead of hiding it", () => {
+  // The ticket lets the final day start before `earliestStartLocalTime` when the arrival-plus-days pin needs it (review round 2).
+  it("is feasible when only the final day starts earlier: arrival 2026-11-06 15:00 + days 3", () => {
     const result = plan({ anchors: { arrivalAt: ARRIVAL, days: 3 } });
-    expect(result.derived.departureAt).toBe("2026-11-04T07:00:00+01:00");
-    expect(result.feasible).toBe(false);
-    expect(allCodes(result)).toContain("ARRIVAL_LATE");
+    expect(result.derived).toEqual({ departureAt: "2026-11-04T07:00:00+01:00", arrivalAt: ARRIVAL, days: 3 });
+    expect(result.feasible).toBe(true);
+    expect(nights(result)).toEqual(["de-nuernberg", "fr-lyon", undefined]);
+    // Lyon → Valencia 981 km = 561 min wheel in two stretched blocks (280 + 281) + 30 min stops + 60 min break = 650 min: 04:10 → 15:00.
+    expect(result.days[2]).toMatchObject({ startAt: "2026-11-06T04:10:00+01:00", endAt: ARRIVAL });
+    expect(result.days.slice(0, 2).map(day => day.startAt)).toEqual(["2026-11-04T07:00:00+01:00", "2026-11-05T07:00:00+01:00"]);
+    expect(result.slackMinutes).toBe(0);
     expect(allCodes(result)).toContain("BLOCK_STRETCHED");
-    // Lyon → Valencia 981 km = 561 min wheel in two stretched blocks (280 + 280), + 30 min stops + 60 min break: 07:00 + 650 min = 17:50.
-    expect(result.days[2].endAt).toBe("2026-11-06T17:50:00+01:00");
-    expect(result.slackMinutes).toBe(-170);
+    expect(allCodes(result)).not.toContain("ARRIVAL_LATE");
     expect(allCodes(result)).not.toContain("DAILY_CAP_EXCEEDED");
+  });
+
+  it("starts no day before the earliest start when departure is pinned, and keeps late plans honest", () => {
+    const fixedDeparture = plan({ anchors: { departureAt: "2026-11-04T07:00:00+01:00", arrivalAt: ARRIVAL } });
+    for (const day of fixedDeparture.days) expect(day.startAt.slice(11, 16)).toBe("07:00");
+    // Two days is still infeasible even with an early final day: day 1 ends far from Lyon and the caps hold.
+    const twoDays = plan({ anchors: { arrivalAt: ARRIVAL, days: 2 } });
+    expect(twoDays.feasible).toBe(false);
+    expect(twoDays.days[1].startAt.slice(11, 16)).toBe("07:00");
   });
 });
 
@@ -222,14 +231,24 @@ describe("preferred versus stretched, and caps", () => {
   });
 
   it("stretches only on the days that need it and warns on those days", () => {
-    const result = plan({ anchors: { arrivalAt: NOON_ARRIVAL, days: 4 } });
+    // All three pins (agreeing): every day starts at 07:00 or later, so the noon arrival has to be met by the choice of nights.
+    const result = plan({ anchors: { departureAt: DEPARTURE, arrivalAt: NOON_ARRIVAL, days: 4 } });
     // The noon deadline pushes the third night to Barcelona, so day 3 is 1006.4 km = 575 min of wheel time and is the only stretched day.
     expect(result.days.map(day => codes(day).includes("BLOCK_STRETCHED"))).toEqual([false, false, true, false]);
     expect(result.feasible).toBe(true);
   });
 
-  it("never snaps a night to a node that makes the last day miss the pinned arrival", () => {
+  it("with arrival + days pinned, meets the same noon arrival by starting the final day early instead", () => {
     const result = plan({ anchors: { arrivalAt: NOON_ARRIVAL, days: 4 } });
+    expect(nights(result)).toEqual(["de-dresden", "fr-mulhouse", "fr-beziers", undefined]);
+    // Béziers → Valencia is 442 min from the first step to the last, so a 12:00 arrival means leaving Béziers at 04:38.
+    expect(result.days[3]).toMatchObject({ startAt: "2026-11-06T04:38:00+01:00", endAt: NOON_ARRIVAL });
+    expect(result.slackMinutes).toBe(0);
+    expect(result.feasible).toBe(true);
+  });
+
+  it("never snaps a night to a node that makes the last day miss the pinned arrival", () => {
+    const result = plan({ anchors: { departureAt: DEPARTURE, arrivalAt: NOON_ARRIVAL, days: 4 } });
     // Béziers is nearest the even split but leaves 442 min for the last day; only 300 fit before 12:00, so the third night must be Barcelona or later.
     expect(km(R1, nights(result)[2] as string)).toBeGreaterThanOrEqual(km(R1, "es-barcelona"));
     expect(Date.parse(result.days[3].endAt)).toBeLessThanOrEqual(Date.parse(NOON_ARRIVAL));
@@ -522,6 +541,201 @@ describe("dates, offsets and daylight saving", () => {
   it("accepts an arrival pin given in UTC and matches the same instant in local time", () => {
     const utc = plan({ anchors: { departureAt: DEPARTURE, arrivalAt: "2026-11-06T14:00:00Z" } });
     expect(utc.slackMinutes).toBe(38);
+  });
+});
+
+type Stops = Array<[string, RouteNode["kind"], number]>;
+const withSegment = (route: RouteDefinition, index: number, patch: Partial<RouteDefinition["segments"][number]>): RouteDefinition =>
+  ({ ...route, segments: route.segments.map((segment, at) => (at === index ? { ...segment, ...patch } : segment)) });
+
+describe("overnight continuation (review round 2, finding 2)", () => {
+  // Pace 100 km/h: the preferred 2 x 4h cap is 800 km/day, the hard cap 600 min = 1000 km/day.
+  const flat = { ...LIMITS, paceKmh: 100 };
+
+  it("backtracks to the next nearest candidate when the nearest one leaves no feasible continuation", () => {
+    const stops: Stops = [["start", "origin", 0], ["c800", "overnight_candidate", 800], ["c1000", "overnight_candidate", 200], ["c2000", "overnight_candidate", 1000], ["end", "destination", 500]];
+    const result = planTrip({ route: lineRoute(stops), limits: flat, anchors: { departureAt: DEPARTURE, days: 3 } });
+    // 800 is nearest to the even split (833 km) but leaves 1700 km for two days where the only reachable night (1000) leaves 1500 km.
+    expect(result.feasible).toBe(true);
+    expect(result.days.map(day => day.endKm)).toEqual([1000, 2000, 2500]);
+    expect(nights(result)).toEqual(["c1000", "c2000", undefined]);
+    expect(allCodes(result)).not.toContain("DAILY_CAP_EXCEEDED");
+  });
+
+  it("still prefers the nearest candidate when its continuation works, and breaks ties to the earlier node", () => {
+    const stops: Stops = [["start", "origin", 0], ["a", "overnight_candidate", 100], ["b", "overnight_candidate", 200], ["end", "destination", 100]];
+    expect(nights(planTrip({ route: lineRoute(stops), limits: flat, anchors: { departureAt: DEPARTURE, days: 2 } }))).toEqual(["a", undefined]);
+  });
+
+  it("backtracks around a fixed waypoint: night 3 locked at 2000 km", () => {
+    const stops: Stops = [["start", "origin", 0], ["c600", "overnight_candidate", 600], ["c900", "overnight_candidate", 300], ["c1700", "overnight_candidate", 800],
+      ["c2000", "overnight_candidate", 300], ["end", "destination", 500]];
+    const result = planTrip({ route: lineRoute(stops), limits: flat, anchors: { departureAt: DEPARTURE, days: 4 }, lockedStays: [{ nightIndex: 3, nodeId: "c2000" }] });
+    // 600 is nearest the even split (667) but then no candidate reaches the lock within 1000 km; 900 → 1700 → lock does.
+    expect(result.feasible).toBe(true);
+    expect(result.days.map(day => day.endKm)).toEqual([900, 1700, 2000, 2500]);
+    expect(result.days.map(day => day.lockedStay)).toEqual([false, false, true, false]);
+    expect(allCodes(result)).not.toContain("LOCKED_STAY_UNREACHABLE");
+  });
+
+  it("agrees with the pinned version of the same stops", () => {
+    const stops: Stops = [["start", "origin", 0], ["c800", "overnight_candidate", 800], ["c1000", "overnight_candidate", 200], ["c2000", "overnight_candidate", 1000], ["end", "destination", 500]];
+    const pinned = planTrip({ route: lineRoute(stops), limits: flat, anchors: { departureAt: DEPARTURE, days: 3 },
+      lockedStays: [{ nightIndex: 1, nodeId: "c1000" }, { nightIndex: 2, nodeId: "c2000" }] });
+    expect(pinned.feasible).toBe(true);
+    expect(pinned.days.map(day => day.endKm)).toEqual([1000, 2000, 2500]);
+  });
+
+  it("stays infeasible, not looping or hiding it, when no sequence of candidates exists", () => {
+    const stops: Stops = [["start", "origin", 0], ["c1300", "overnight_candidate", 1300], ["end", "destination", 1200]];
+    const result = planTrip({ route: lineRoute(stops), limits: flat, anchors: { departureAt: DEPARTURE, days: 2 } });
+    expect(result.feasible).toBe(false);
+    expect(allCodes(result)).toContain("DAILY_CAP_EXCEEDED");
+  });
+});
+
+describe("consecutive nights at one hotel (review round 2, finding 3)", () => {
+  const hotel: Stops = [["start", "origin", 0], ["hotel", "overnight_candidate", 500], ["end", "destination", 500]];
+  const fast = { ...LIMITS, paceKmh: 100 };
+  const twice = [{ nightIndex: 1, nodeId: "hotel" }, { nightIndex: 2, nodeId: "hotel" }];
+
+  it("plans a zero-driving second night with both locks kept", () => {
+    const result = planTrip({ route: lineRoute(hotel), limits: fast, anchors: { departureAt: DEPARTURE, days: 3 }, lockedStays: twice });
+    expect(result.feasible).toBe(true);
+    expect(allCodes(result)).not.toContain("LOCKED_STAY_UNREACHABLE");
+    expect(result.days.map(day => day.lockedStay)).toEqual([true, true, false]);
+    expect(nights(result)).toEqual(["hotel", "hotel", undefined]);
+    expect(result.days[1]).toMatchObject({ startKm: 500, endKm: 500, blocks: [], warnings: [] });
+    expect(result.totals).toEqual({ km: 1000, drivingMinutes: 600, nights: 2 });
+  });
+
+  it("supports three nights in a row and a zero-driving first night when the position is already at the hotel", () => {
+    const three = planTrip({ route: lineRoute(hotel), limits: fast, anchors: { departureAt: DEPARTURE, days: 4 }, lockedStays: [...twice, { nightIndex: 3, nodeId: "hotel" }] });
+    expect(three.feasible).toBe(true);
+    expect(nights(three)).toEqual(["hotel", "hotel", "hotel", undefined]);
+    const there = planTrip({ route: lineRoute(hotel), limits: fast, anchors: { departureAt: DEPARTURE, days: 3 }, lockedStays: twice,
+      position: { kmFromStart: 500, at: "2026-11-03T20:00:00+01:00" } });
+    expect(there.feasible).toBe(true);
+    expect(there.days[0]).toMatchObject({ lockedStay: true, startKm: 500, endKm: 500, blocks: [] });
+  });
+
+  it("still reports a lock behind the vehicle as unreachable", () => {
+    const stops: Stops = [["start", "origin", 0], ["early", "overnight_candidate", 200], ["hotel", "overnight_candidate", 300], ["end", "destination", 500]];
+    const result = planTrip({ route: lineRoute(stops), limits: fast, anchors: { departureAt: DEPARTURE, days: 3 },
+      lockedStays: [{ nightIndex: 1, nodeId: "hotel" }, { nightIndex: 2, nodeId: "early" }] });
+    expect(result.feasible).toBe(false);
+    expect(result.warnings).toContainEqual(expect.objectContaining({ code: "LOCKED_STAY_UNREACHABLE", nightIndex: 2 }));
+  });
+});
+
+describe("route validation (review round 2, finding 4)", () => {
+  const base = lineRoute([["start", "origin", 0], ["mid", "overnight_candidate", 200], ["end", "destination", 100]]);
+  const anchors = { departureAt: DEPARTURE, days: 1 };
+  const rejects = (route: RouteDefinition): void => {
+    expect(() => planTrip({ route, limits: LIMITS, anchors })).toThrowError(expect.objectContaining({ name: "TripPlanError", code: "INVALID_INPUT" }));
+  };
+
+  it.each([
+    ["NaN speed limit", withSegment(base, 0, { speedLimitKmh: Number.NaN })],
+    ["zero speed limit", withSegment(base, 0, { speedLimitKmh: 0 })],
+    ["negative speed limit", withSegment(base, 1, { speedLimitKmh: -90 })],
+    ["infinite speed limit", withSegment(base, 1, { speedLimitKmh: Infinity })],
+    ["negative distance", withSegment(base, 0, { roadKm: -200 })],
+    ["NaN distance", withSegment(base, 1, { roadKm: Number.NaN })],
+    ["infinite distance", withSegment(base, 1, { roadKm: Infinity })],
+    ["zero distance", withSegment(base, 1, { roadKm: 0 })],
+  ])("rejects %s", (_name, route) => rejects(route));
+
+  it.each([
+    ["a segment that starts at the wrong node", withSegment(base, 1, { fromNodeId: "start" })],
+    ["a segment that ends at the wrong node", withSegment(base, 0, { toNodeId: "end" })],
+    ["a missing segment", { ...base, segments: base.segments.slice(0, 1) }],
+    ["an extra segment", { ...base, segments: [...base.segments, base.segments[1]] }],
+    ["a single-node route", { ...base, nodes: base.nodes.slice(0, 1), segments: [] }],
+    ["a repeated node id", { ...base, nodes: base.nodes.map((node, index) => (index === 2 ? { ...node, id: "start" } : node)) }],
+    ["a non-finite coordinate", { ...base, nodes: base.nodes.map((node, index) => (index === 1 ? { ...node, lat: Number.NaN } : node)) }],
+  ])("rejects %s", (_name, route) => rejects(route));
+
+  it("still allows an explicitly unverified toll price (NaN) and plans the same route", () => {
+    const toll = { label: "A", operator: "x", amountEur: Number.NaN, sourceUrl: "", verifiedAt: "2026-10-25", confidence: "unverified" as const };
+    const result = planTrip({ route: withSegment(base, 1, { tolls: [toll] }), limits: LIMITS, anchors });
+    expect(result.feasible).toBe(true);
+    expect(result.days).toHaveLength(1);
+  });
+
+  it("accepts the real catalog routes", () => {
+    expect(() => plan({ anchors: { arrivalAt: ARRIVAL, days: 4 } })).not.toThrow();
+    expect(() => plan({ route: R2, anchors: { arrivalAt: ARRIVAL, days: 4 } })).not.toThrow();
+  });
+});
+
+describe("calendar validation (review round 2, finding 5)", () => {
+  const invalid = ["2026-02-30T07:00:00+01:00", "2026-02-29T07:00:00+01:00", "2026-04-31T07:00:00+02:00", "2026-11-03T24:00:00+01:00",
+    "2026-11-03T07:60:00+01:00", "2026-11-03T07:00:60+01:00", "2026-11-00T07:00:00+01:00", "2026-11-03T07:00:00+24:00", "2026-11-03T07:00:00+01:60"];
+
+  it.each(invalid)("rejects the impossible anchor %s", value => {
+    expect(() => plan({ anchors: { departureAt: value, days: 4 } })).toThrowError(expect.objectContaining({ code: "INVALID_ANCHORS" }));
+    expect(() => plan({ anchors: { arrivalAt: value, days: 4 } })).toThrowError(expect.objectContaining({ code: "INVALID_ANCHORS" }));
+  });
+
+  it.each(invalid)("rejects the impossible position time %s", value => {
+    expect(() => plan({ anchors: { arrivalAt: ARRIVAL, days: 4 }, position: { kmFromStart: 10, at: value } })).toThrowError(expect.objectContaining({ code: "INVALID_INPUT" }));
+  });
+
+  it("accepts a real leap day in anchors and positions, keeping the date unnormalised", () => {
+    const fromDeparture = plan({ anchors: { departureAt: "2028-02-29T07:00:00+01:00", days: 4 } });
+    expect(fromDeparture.derived.departureAt).toBe("2028-02-29T07:00:00+01:00");
+    expect(fromDeparture.days.map(day => day.date)).toEqual(["2028-02-29", "2028-03-01", "2028-03-02", "2028-03-03"]);
+    const fromArrival = plan({ anchors: { arrivalAt: "2028-03-03T15:00:00+01:00", days: 4 } });
+    expect(fromArrival.derived.departureAt).toBe("2028-02-29T07:00:00+01:00");
+    const replanned = plan({ anchors: { departureAt: "2028-02-28T07:00:00+01:00", days: 4 }, position: { kmFromStart: km(R1, "de-dresden"), at: "2028-02-29T18:00:00+01:00" } });
+    expect(replanned.days[0]).toMatchObject({ date: "2028-02-29", startAt: "2028-02-29T18:00:00+01:00" });
+  });
+
+  it("treats the offset as part of the instant: +05:30 and +01:00 name the same arrival", () => {
+    expect(plan({ anchors: { departureAt: DEPARTURE, arrivalAt: "2026-11-06T19:30:00+05:30" } }).slackMinutes).toBe(38);
+  });
+
+  it("keeps fractional seconds as milliseconds without moving the minute", () => {
+    expect(plan({ anchors: { departureAt: DEPARTURE, arrivalAt: "2026-11-06T14:00:00.999Z" } }).slackMinutes).toBe(38);
+  });
+});
+
+describe("seasonal rules follow when the segment is driven (review round 2, finding 6)", () => {
+  const zone: SeasonalRule = { id: "test-zone", kind: "dated_zone", country: "FR", activeFrom: "11-01", activeTo: "03-31", satisfiedBy: ["3PMSF_TYRES", "CHAINS_OR_SOCKS_CARRIED"],
+    summary: "test", confidence: "verified", sourceUrl: "" };
+  // 200 km, then a 100 km zoned segment: at 100 km/h that is exactly 60 min of driving, with no mid-block stop.
+  const route = withSegment(lineRoute([["start", "origin", 0], ["mid", "overnight_candidate", 200], ["end", "destination", 100]]), 1, { seasonalRules: [zone] });
+  const flat = { ...LIMITS, paceKmh: 100 };
+  const driveFromMid = (at: string, equipment = NO_SOCKS as PlanTripInput["equipment"]): TripPlan => planTrip({ route, limits: flat, equipment, position: { kmFromStart: 200, at },
+    anchors: { departureAt: `${at.slice(0, 10)}T07:00:00${at.slice(-6)}`, days: 1 } });
+  const zoneCodes = (result: TripPlan): string[] => result.warnings.filter(warning => warning.ruleId === "test-zone").map(warning => warning.code);
+
+  it("flags a night drive that crosses midnight into the active window (23:30 Oct 31 → 00:30 Nov 1)", () => {
+    const result = driveFromMid("2026-10-31T23:30:00+01:00");
+    expect(result.days[0].date).toBe("2026-10-31");
+    expect(result.days[0].endAt).toBe("2026-11-01T00:30:00+01:00");
+    expect(result.days[0].warnings).toContainEqual({ code: "SEASONAL_RULE_UNMET", ruleId: "test-zone", atKm: 200 });
+  });
+
+  it("does not flag driving that finishes before midnight, or exactly at midnight, on the last inactive day", () => {
+    expect(zoneCodes(driveFromMid("2026-10-31T22:00:00+01:00"))).toEqual([]);
+    expect(driveFromMid("2026-10-31T23:00:00+01:00").days[0].endAt).toBe("2026-11-01T00:00:00+01:00");
+    expect(zoneCodes(driveFromMid("2026-10-31T23:00:00+01:00"))).toEqual([]);
+  });
+
+  it("flags driving that starts in the active window and crosses midnight out of it (23:30 Mar 31 → 00:30 Apr 1)", () => {
+    expect(zoneCodes(driveFromMid("2027-03-31T23:30:00+02:00"))).toEqual(["SEASONAL_RULE_UNMET"]);
+    expect(zoneCodes(driveFromMid("2027-03-31T23:00:00+02:00"))).toEqual(["SEASONAL_RULE_UNMET"]);
+  });
+
+  it("does not flag driving that happens entirely after the window closed", () => {
+    expect(zoneCodes(driveFromMid("2027-04-01T00:30:00+02:00"))).toEqual([]);
+  });
+
+  it("keeps the whole-day case: a daytime drive inside the window is flagged, and equipped drivers are clear", () => {
+    expect(zoneCodes(driveFromMid("2026-12-10T10:00:00+01:00"))).toEqual(["SEASONAL_RULE_UNMET"]);
+    expect(zoneCodes(driveFromMid("2026-10-31T23:30:00+01:00", { has3pmsf: "no", carriesSocksOrChains: true }))).toEqual([]);
   });
 });
 

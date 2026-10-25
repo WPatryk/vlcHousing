@@ -1,0 +1,11 @@
+npm warn Unknown project config "node-linker". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v4.1.12 D:/workspace/vlcHousing/worktrees/41-2-trip-planner-engine
+
+
+ Test Files  2 passed (2)
+      Tests  133 passed (133)
+   Start at  09:40:10
+   Duration  1.00s (transform 200ms, setup 0ms, import 401ms, tests 500ms, environment 0ms)
+
+EXIT=0

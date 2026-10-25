@@ -1,0 +1,2 @@
+--- scoped lint (repo config)
+LINT_EXIT=0
