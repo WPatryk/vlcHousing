@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, JetBrains_Mono, Newsreader } from "next/font/google";
+import localFont from "next/font/local";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import "leaflet/dist/leaflet.css";
@@ -33,26 +33,33 @@ export const metadata: Metadata = {
   },
 };
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
+const plusJakartaSans = localFont({
+  src: [
+    { path: "./fonts/PlusJakartaSans-normal-latin-ext.woff2", weight: "300 800", style: "normal" },
+    { path: "./fonts/PlusJakartaSans-normal-latin.woff2", weight: "300 800", style: "normal" },
+  ],
   variable: "--font-sans",
   display: "swap",
-  weight: ["300", "400", "500", "600", "700", "800"],
 });
 
-const newsreader = Newsreader({
-  subsets: ["latin"],
+const newsreader = localFont({
+  src: [
+    { path: "./fonts/Newsreader-normal-latin-ext.woff2", weight: "400 700", style: "normal" },
+    { path: "./fonts/Newsreader-normal-latin.woff2", weight: "400 700", style: "normal" },
+    { path: "./fonts/Newsreader-italic-latin-ext.woff2", weight: "400 700", style: "italic" },
+    { path: "./fonts/Newsreader-italic-latin.woff2", weight: "400 700", style: "italic" },
+  ],
   variable: "--font-serif",
   display: "swap",
-  style: ["normal", "italic"],
-  weight: ["400", "500", "600", "700"],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
+const jetbrainsMono = localFont({
+  src: [
+    { path: "./fonts/JetBrainsMono-normal-latin-ext.woff2", weight: "400 700", style: "normal" },
+    { path: "./fonts/JetBrainsMono-normal-latin.woff2", weight: "400 700", style: "normal" },
+  ],
   variable: "--font-mono",
   display: "swap",
-  weight: ["400", "500", "600", "700"],
 });
 
 export default function RootLayout({

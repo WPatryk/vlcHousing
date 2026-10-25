@@ -401,7 +401,7 @@ export function SettingsModal({
                     role="switch"
                     checked={formData.roofBoxFitted}
                     onChange={(e) => setFormData({ ...formData, roofBoxFitted: e.target.checked })}
-                    className="mt-1 h-5 w-5 accent-amber-600"
+                    className="h-11 w-11 shrink-0 accent-amber-600"
                   />
                   <span>
                     <span className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider">{t.cargo.roofBoxFittedLabel}</span>

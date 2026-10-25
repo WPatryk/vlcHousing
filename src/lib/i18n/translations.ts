@@ -244,7 +244,7 @@ export const translations = {
       "roofBoxBarsLabel": "Roof Bars (kg)",
       "roofBoxEmptyLabel": "Empty Roof Box (kg)",
       "roofBoxFittedLabel": "Roof box fitted",
-      "roofBoxFittedHelp": "Turn off if you travel without a roof box. Roof placement is then rejected and the roof gauge is hidden; items already on the roof still count toward the payload.",
+      "roofBoxFittedHelp": "Turn off when travelling without a roof box. Items already assigned to the roof still count toward the vehicle load.",
       "roofBoxSettingsHint": "Roof load limit {limit} kg includes the bars and the box itself."
     },
     "warsawHandover": {
@@ -1222,7 +1222,7 @@ export const translations = {
       "roofBoxBarsLabel": "Belki Dachowe (kg)",
       "roofBoxEmptyLabel": "Pusty Box Dachowy (kg)",
       "roofBoxFittedLabel": "Box dachowy zamontowany",
-      "roofBoxFittedHelp": "Wyłącz, jeśli jedziesz bez boxa dachowego. Umieszczanie rzeczy na dachu zostanie odrzucone, a wskaźnik dachu ukryty; rzeczy już przypisane do dachu nadal liczą się do ładowności.",
+      "roofBoxFittedHelp": "Wyłącz, jeśli jedziesz bez boxa dachowego. Rzeczy już przypisane do dachu nadal liczą się do obciążenia auta.",
       "roofBoxSettingsHint": "Limit obciążenia dachu {limit} kg obejmuje belki i sam box."
     },
     "warsawHandover": {
