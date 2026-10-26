@@ -16,11 +16,12 @@ function seasonalStatus(plan: TripPlan, settings: TripSettings) {
   return settings.equipment3pmsf !== "yes" && settings.carriesSocksOrChains ? "socksCompliant" : "compliant";
 }
 /** Four offline comparisons, mounted in the Road Trip workspace (collapsed by default once the trip has started). */
-export function RouteComparisonCards({ settings, profile, lockedStays, fxPlnEur }: { settings: TripSettings; profile: RelocationProfileData; lockedStays: CostedStay[]; fxPlnEur: number }) {
+export function RouteComparisonCards({ settings, profile, lockedStays, fxPlnEur, hasCheckins = false }: { settings: TripSettings; profile: RelocationProfileData; lockedStays: CostedStay[]; fxPlnEur: number; hasCheckins?: boolean }) {
   const { t, language } = useLanguage();
   const copy = t.routeCosts;
   const router = useRouter();
   const [message, setMessage] = useState("");
+  const [pendingRouteId, setPendingRouteId] = useState<RouteId | undefined>();
   const [isPending, startTransition] = useTransition();
   const comparisons = routeIds.map(id => {
     try { return { id, result: compareRoute(settings, id, { consumptionLPer100Km: profile.loadedConsumptionLPer100Km, heightM: profile.vehicleHeightWithBoxM ?? undefined }, lockedStays, fxPlnEur) }; }
@@ -30,6 +31,7 @@ export function RouteComparisonCards({ settings, profile, lockedStays, fxPlnEur 
   const fewestDays = Math.min(...feasible.map(item => item.plan.derived.days));
   const cheapest = Math.min(...feasible.filter(item => item.costs.isComplete).map(item => item.costs.totalEur));
   function activate(activeRouteId: RouteId) {
+    setPendingRouteId(undefined);
     startTransition(async () => {
       try {
         const result = await saveTripSettingsAction({ ...settings, activeRouteId });
@@ -41,6 +43,13 @@ export function RouteComparisonCards({ settings, profile, lockedStays, fxPlnEur 
   return <section aria-label={copy.title} className="space-y-3">
     <h2 className="font-serif text-xl font-bold">{copy.title}</h2>
     {message && <p role="alert">{message}</p>}
+    {pendingRouteId && <div role="alertdialog" aria-label={copy.switchConfirm} className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-4">
+      <p>{copy.switchWarning}</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" disabled={isPending} onClick={() => activate(pendingRouteId)} className="min-h-[44px] min-w-[44px] rounded-xl bg-orange-700 px-4 text-sm text-white disabled:opacity-50">{copy.switchConfirm}</button>
+        <button type="button" onClick={() => setPendingRouteId(undefined)} className="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 bg-white px-4 text-sm">{copy.switchCancel}</button>
+      </div>
+    </div>}
     <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 lg:grid lg:grid-cols-4 lg:overflow-visible">{comparisons.map(({ id, result }) => <article key={id} aria-label={id} className="w-[85vw] max-w-sm shrink-0 snap-start rounded-3xl border border-stone-200 bg-white p-5 lg:w-auto lg:min-w-0">
       <div className="flex flex-wrap gap-2"><h3 className="font-serif text-lg font-bold">{id} · {copy[id.toLowerCase() as "r1" | "r1b" | "r2" | "r3"]}</h3>{id === settings.activeRouteId && <span className="rounded-full bg-orange-100 px-2 py-1 text-xs">{copy.active}</span>}</div>
       {!result?.plan.feasible ? <p className="mt-4 text-sm">{copy.infeasible}</p> : <>
@@ -51,7 +60,7 @@ export function RouteComparisonCards({ settings, profile, lockedStays, fxPlnEur 
         <p className="my-3 rounded-xl bg-stone-100 p-2 text-sm">{copy[seasonalStatus(result.plan, settings)]}</p>
         <p className="text-xs text-stone-600">{copy.weatherNote}</p>
         <ul className="my-3 flex flex-wrap gap-2">{result.route.risks.map((risk, index) => <li key={risk} className="rounded-xl border border-stone-200 px-2 py-1 text-xs text-stone-700">{[copy.riskTolls, copy.riskSeason, copy.riskFuel, id === "R2" ? copy.riskR2 : copy.riskR3][index]}</li>)}</ul>
-        {id !== settings.activeRouteId && <button type="button" disabled={isPending} onClick={() => activate(id)} className="mt-3 min-h-[44px] min-w-[44px] w-full rounded-xl bg-orange-700 px-3 text-sm text-white disabled:opacity-50">{copy.useRoute}</button>}
+        {id !== settings.activeRouteId && <button type="button" disabled={isPending} onClick={() => hasCheckins ? setPendingRouteId(id) : activate(id)} className="mt-3 min-h-[44px] min-w-[44px] w-full rounded-xl bg-orange-700 px-3 text-sm text-white disabled:opacity-50">{copy.useRoute}</button>}
       </>}
     </article>)}</div>
   </section>;

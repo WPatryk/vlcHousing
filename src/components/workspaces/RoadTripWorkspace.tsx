@@ -20,6 +20,7 @@ import { TripHeader } from "@/components/transit/TripHeader";
 import { TripSettingsPanel } from "@/components/transit/TripSettingsPanel";
 import { WhereAreWeCard } from "@/components/transit/WhereAreWeCard";
 import { useActiveTrip } from "@/components/transit/useActiveTrip";
+import { checkinsForRoute } from "@/lib/routes/position";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { TransitLog, TransitReceipt, TripCheckin, TripOvernightStay } from "@/db/schema";
 import { BadgePercent, FileText } from "lucide-react";
@@ -132,7 +133,7 @@ export function RoadTripWorkspace({
           {isComparisonShown ? t.roadTrip.hideRouteComparison : t.roadTrip.showRouteComparison}
         </button>
         {isComparisonShown && (
-          <RouteComparisonCards settings={settings} profile={profile} lockedStays={lockedStays} fxPlnEur={fxPlnEur} />
+          <RouteComparisonCards settings={settings} profile={profile} lockedStays={lockedStays} fxPlnEur={fxPlnEur} hasCheckins={checkinsForRoute(tripCheckins, settings.activeRouteId).length > 0} />
         )}
       </section>
 

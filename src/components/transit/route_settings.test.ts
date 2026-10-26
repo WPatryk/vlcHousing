@@ -41,6 +41,19 @@ it("renders four route comparisons and persists the selected route with existing
   await waitFor(() => expect(actions.saveTripSettingsAction).toHaveBeenCalledWith({ ...DEFAULT_TRIP_SETTINGS, activeRouteId: "R2" }));
   expect(screen.queryByText("Cheapest")).toBeNull();
 });
+it("asks before switching away from a route that has check-ins and saves nothing until confirmed", async () => {
+  actions.saveTripSettingsAction.mockResolvedValue({ success: true });
+  render(React.createElement(LanguageProvider, null, React.createElement(RouteComparisonCards, { settings: DEFAULT_TRIP_SETTINGS, profile: DEFAULT_RELOCATION_PROFILE, lockedStays: [], fxPlnEur: 4.3, hasCheckins: true })));
+  fireEvent.click(within(screen.getByRole("article", { name: /R2/ })).getByRole("button", { name: "Use this route" }));
+  expect(screen.getByRole("alertdialog").textContent).toContain("Progress resets for this route; check-ins stay stored.");
+  expect(actions.saveTripSettingsAction).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Keep current route" }));
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(actions.saveTripSettingsAction).not.toHaveBeenCalled();
+  fireEvent.click(within(screen.getByRole("article", { name: /R2/ })).getByRole("button", { name: "Use this route" }));
+  fireEvent.click(screen.getByRole("button", { name: "Switch route" }));
+  await waitFor(() => expect(actions.saveTripSettingsAction).toHaveBeenCalledWith({ ...DEFAULT_TRIP_SETTINGS, activeRouteId: "R2" }));
+});
 it("shows infeasibility under tight limits and never offers to activate an infeasible route", () => {
   render(React.createElement(LanguageProvider, null, React.createElement(RouteComparisonCards, { settings: { ...DEFAULT_TRIP_SETTINGS, maxDailyDrivingMinutes: 1 }, profile: DEFAULT_RELOCATION_PROFILE, lockedStays: [], fxPlnEur: 4.3 })));
   expect(screen.getAllByText("Not feasible with these limits")).toHaveLength(4);
