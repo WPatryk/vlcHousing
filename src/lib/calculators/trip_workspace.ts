@@ -167,6 +167,7 @@ export interface BannerInput {
   position?: TripPosition;
   now?: string;
   daylight?: DaylightProvider;
+  vehicleHeightM?: number;
 }
 
 /** Options appear only when the plan being followed (held stops included) is behind, over a limit, or well ahead. */
@@ -179,7 +180,7 @@ export function findBanner(input: BannerInput): { options: ReplanOption[]; isAhe
   if (!isBroken && slack.kind === "on_track") return none;
   const { locked, held } = planningStays(stays);
   try {
-    const options = suggestReplans({ route: active.route, settings, position, now: effectiveNow(position, now), lockedStays: locked, daylight: input.daylight });
+    const options = suggestReplans({ route: active.route, settings, position, now: effectiveNow(position, now), lockedStays: locked, daylight: input.daylight, vehicleHeightM: input.vehicleHeightM });
     return { options: selectBannerOptions(options, { settings, heldStays: held }), isAhead: !isBroken && slack.kind === "ahead" };
   } catch {
     return none;

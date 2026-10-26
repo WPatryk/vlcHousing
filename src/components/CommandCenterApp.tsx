@@ -23,7 +23,8 @@ import { HeaderHUD } from "./layout/HeaderHUD";
 import { CommandPaletteModal } from "./layout/CommandPaletteModal";
 import { SetupWizardModal } from "./wizard/SetupWizardModal";
 import { SettingsModal } from "./wizard/SettingsModal";
-import { RelocationProfileData, DEFAULT_RELOCATION_PROFILE } from "@/lib/calculators/relocation_profile";
+import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
+import { useSyncedProfileDates } from "./useSyncedProfileDates";
 import { MobileNav } from "./layout/MobileNav";
 import { ToastContainer } from "./ui/ToastContainer";
 import { MissionControlWorkspace } from "./workspaces/MissionControlWorkspace";
@@ -65,28 +66,23 @@ interface CommandCenterAppProps {
   tripCheckins?: TripCheckin[];
 }
 
-export function CommandCenterApp({
-  properties = [],
-  cargoBoxes = [],
-  milestones = [],
-  petSteps = [],
-  expenses = [],
-  neighborhoods = [],
-  warsawItems = [],
-  transitLogs = [],
-  transitReceipts = [],
-  initialProfile,
-  tripCostSettings,
-  tripStays = [],
-  tripCheckins = [],
-}: CommandCenterAppProps) {
-  const [profile, setProfile] = useState<RelocationProfileData>(initialProfile || DEFAULT_RELOCATION_PROFILE);
-  const savedDepartureAt = initialProfile?.departureAt;
-  const savedArrivalAt = initialProfile?.arrivalAt;
-  useEffect(() => {
-    if (savedDepartureAt === undefined || savedArrivalAt === undefined) return;
-    setProfile((current) => ({ ...current, departureAt: savedDepartureAt, arrivalAt: savedArrivalAt }));
-  }, [savedDepartureAt, savedArrivalAt]);
+type EmptyListKey = "properties" | "cargoBoxes" | "milestones" | "petSteps" | "expenses" | "neighborhoods" | "warsawItems" | "transitLogs" | "transitReceipts" | "tripStays" | "tripCheckins";
+const EMPTY_LISTS: Required<Pick<CommandCenterAppProps, EmptyListKey>> = {
+  properties: [], cargoBoxes: [], milestones: [], petSteps: [], expenses: [], neighborhoods: [],
+  warsawItems: [], transitLogs: [], transitReceipts: [], tripStays: [], tripCheckins: [],
+};
+
+function withEmptyLists(props: CommandCenterAppProps) {
+  const definedProps: Partial<CommandCenterAppProps> = Object.fromEntries(Object.entries(props).filter(([, value]) => value !== undefined));
+  return { ...EMPTY_LISTS, ...definedProps } as CommandCenterAppProps & typeof EMPTY_LISTS;
+}
+
+export function CommandCenterApp(props: CommandCenterAppProps) {
+  const {
+    properties, cargoBoxes, milestones, petSteps, expenses, neighborhoods, warsawItems,
+    transitLogs, transitReceipts, initialProfile, tripCostSettings, tripStays, tripCheckins,
+  } = withEmptyLists(props);
+  const [profile, setProfile] = useSyncedProfileDates(initialProfile);
   const [isWizardOpen, setIsWizardOpen] = useState<boolean>(Boolean(initialProfile && !initialProfile.hasCompletedOnboarding));
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);

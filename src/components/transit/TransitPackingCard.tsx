@@ -146,8 +146,7 @@ export function TransitPackingCard({ totalKm = DEFAULT_ROUTE_TOTAL_KM }: Transit
             return (
               <label
                 key={item.id}
-                onClick={() => toggleItem(item.id)}
-                className={`min-h-[44px] flex items-center justify-between gap-3 p-3 rounded-2xl border transition-all cursor-pointer select-none ${
+                className={`relative min-h-[44px] flex items-center gap-3 p-3 rounded-2xl border transition-all cursor-pointer select-none focus-within:outline focus-within:outline-2 focus-within:outline-amber-700 ${
                   item.isChecked
                     ? "bg-stone-50/80 border-stone-200 text-stone-800"
                     : item.isMandatory
@@ -155,23 +154,24 @@ export function TransitPackingCard({ totalKm = DEFAULT_ROUTE_TOTAL_KM }: Transit
                     : "bg-white border-stone-200 text-stone-600"
                 }`}
               >
-                <div className="flex items-center gap-3">
-                  <input
-                    type="checkbox"
-                    checked={item.isChecked}
-                    onChange={() => {}} // handled by parent label
-                    className="w-4 h-4 text-amber-800 rounded border-stone-300 focus:ring-amber-700 cursor-pointer"
-                  />
-                  <div className="text-xs">
-                    <span className={`font-medium ${item.isChecked ? "line-through text-stone-400" : "text-stone-800"}`}>
-                      {label}
+                <input
+                  type="checkbox"
+                  checked={item.isChecked}
+                  onChange={() => toggleItem(item.id)}
+                  className="peer absolute inset-0 m-0 h-full w-full cursor-pointer opacity-0"
+                />
+                <span aria-hidden="true" className="flex h-4 w-4 shrink-0 items-center justify-center rounded border border-stone-300 bg-white text-[10px] leading-none text-white peer-checked:border-amber-800 peer-checked:bg-amber-800">
+                  {item.isChecked ? "✓" : ""}
+                </span>
+                <div className="flex-1 text-xs">
+                  <span className={`font-medium ${item.isChecked ? "line-through text-stone-400" : "text-stone-800"}`}>
+                    {label}
+                  </span>
+                  {item.jurisdiction && (
+                    <span className="block text-[10px] font-mono text-stone-500 mt-0.5">
+                      {item.jurisdiction}
                     </span>
-                    {item.jurisdiction && (
-                      <span className="block text-[10px] font-mono text-stone-500 mt-0.5">
-                        {item.jurisdiction}
-                      </span>
-                    )}
-                  </div>
+                  )}
                 </div>
 
                 {item.isMandatory && (

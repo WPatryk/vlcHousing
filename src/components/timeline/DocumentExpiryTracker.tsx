@@ -1,5 +1,6 @@
 "use client";
 
+import { useNow } from "@/components/transit/useNow";
 import { useTripAnchors } from "@/lib/TripAnchorContext";
 import { getTripDeparture, getTripArrival } from "@/lib/calculators/trip_settings";
 import React, { useState } from "react";
@@ -27,6 +28,8 @@ interface DocumentExpiryTrackerProps {
   targetMoveDate?: string;
 }
 
+const dayOf = (instant: string) => instant.slice(0, 10);
+
 export function DocumentExpiryTracker({
   empadronamientoDate = "2026-11-20",
   arrivalDate,
@@ -37,7 +40,9 @@ export function DocumentExpiryTracker({
   const [empDate, setEmpDate] = useState<string>(empadronamientoDate);
   const [arrDate, setArrDate] = useState<string>(arrivalDate ?? getTripArrival(anchors).slice(0, 10));
 
+  const now = useNow();
   const dossier = calculateDossierDeadlines({
+    currentDate: dayOf(now ?? getTripDeparture(anchors)),
     empadronamientoDate: empDate,
     arrivalDate: arrDate,
     rabiesVaccinationDate: rabiesDate,

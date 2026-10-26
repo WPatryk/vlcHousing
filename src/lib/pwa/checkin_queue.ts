@@ -17,7 +17,8 @@ export function parseCheckinQueue(value: string | null): QueuedCheckin[] {
 
 function matchesSavedCheckin(input: CheckinInput, saved: TripCheckin): boolean {
   const keys: (keyof CheckinInput)[] = ["at", "source", "nodeId", "kmFromStart", "odometerKm", "lat", "lng", "accuracyM"];
-  return keys.every(key => (input[key] ?? undefined) === (saved[key] ?? undefined));
+  const isSameRoute = input.routeId === undefined || saved.routeId == null || input.routeId === saved.routeId;
+  return isSameRoute && keys.every(key => (input[key] ?? undefined) === (saved[key] ?? undefined));
 }
 
 /** Reconcile the exact payload before retrying a lost response; no server/schema changes required. */
@@ -26,7 +27,7 @@ export async function replayCheckin(
   state: { routeKey: string; checkins: TripCheckin[] },
   record: (input: CheckinInput) => Promise<ActionResult<unknown>>,
 ): Promise<{ status: "confirmed" } | { status: "rejected"; error: string } | { status: "retry" }> {
-  if (queued.routeKey !== state.routeKey) return { status: "rejected", error: "route_changed" };
+  if (queued.routeKey.split(":")[1] !== state.routeKey.split(":")[1]) return { status: "rejected", error: "route_changed" };
   if (state.checkins.some(saved => matchesSavedCheckin(queued.input, saved))) return { status: "confirmed" };
   try {
     const result = await record(queued.input);

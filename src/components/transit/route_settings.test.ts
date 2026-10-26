@@ -38,8 +38,31 @@ it("renders four route comparisons and persists the selected route with existing
   const r2 = screen.getByRole("article", { name: /R2/ });
   expect(within(r2).getByText("French tolls unverified; full total unavailable.")).toBeTruthy();
   fireEvent.click(within(r2).getByRole("button", { name: "Use this route" }));
-  await waitFor(() => expect(actions.saveTripSettingsAction).toHaveBeenCalledWith({ ...DEFAULT_TRIP_SETTINGS, activeRouteId: "R2" }));
+  await waitFor(() => expect(actions.saveTripSettingsAction).toHaveBeenCalledWith({ ...DEFAULT_TRIP_SETTINGS, activeRouteId: "R2", expectedRouteId: "R1", confirmRouteChange: false }));
   expect(screen.queryByText("Cheapest")).toBeNull();
+});
+it("asks before switching away from a route that has check-ins and saves nothing until confirmed", async () => {
+  actions.saveTripSettingsAction.mockResolvedValue({ success: true });
+  render(React.createElement(LanguageProvider, null, React.createElement(RouteComparisonCards, { settings: DEFAULT_TRIP_SETTINGS, profile: DEFAULT_RELOCATION_PROFILE, lockedStays: [], fxPlnEur: 4.3, hasCheckins: true })));
+  fireEvent.click(within(screen.getByRole("article", { name: /R2/ })).getByRole("button", { name: "Use this route" }));
+  expect(screen.getByRole("alertdialog").textContent).toContain("Progress resets for this route; check-ins stay stored.");
+  expect(actions.saveTripSettingsAction).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Keep current route" }));
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(actions.saveTripSettingsAction).not.toHaveBeenCalled();
+  fireEvent.click(within(screen.getByRole("article", { name: /R2/ })).getByRole("button", { name: "Use this route" }));
+  fireEvent.click(screen.getByRole("button", { name: "Switch route" }));
+  await waitFor(() => expect(actions.saveTripSettingsAction).toHaveBeenCalledWith({ ...DEFAULT_TRIP_SETTINGS, activeRouteId: "R2", expectedRouteId: "R1", confirmRouteChange: true }));
+});
+it("asks for confirmation when the server finds progress added by the partner and reports a changed route", async () => {
+  actions.saveTripSettingsAction.mockResolvedValueOnce({ success: false, error: "ROUTE_CHANGE_CONFIRMATION_REQUIRED" });
+  render(React.createElement(LanguageProvider, null, React.createElement(RouteComparisonCards, { settings: DEFAULT_TRIP_SETTINGS, profile: DEFAULT_RELOCATION_PROFILE, lockedStays: [], fxPlnEur: 4.3 })));
+  fireEvent.click(within(screen.getByRole("article", { name: /R2/ })).getByRole("button", { name: "Use this route" }));
+  await waitFor(() => expect(screen.getByRole("alertdialog")).toBeTruthy());
+  actions.saveTripSettingsAction.mockResolvedValueOnce({ success: false, error: "The route was changed by your partner. Reload to see the current route." });
+  await waitFor(() => expect((screen.getByRole("button", { name: "Switch route" }) as HTMLButtonElement).disabled).toBe(false));
+  fireEvent.click(screen.getByRole("button", { name: "Switch route" }));
+  await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Your partner changed the route"));
 });
 it("shows infeasibility under tight limits and never offers to activate an infeasible route", () => {
   render(React.createElement(LanguageProvider, null, React.createElement(RouteComparisonCards, { settings: { ...DEFAULT_TRIP_SETTINGS, maxDailyDrivingMinutes: 1 }, profile: DEFAULT_RELOCATION_PROFILE, lockedStays: [], fxPlnEur: 4.3 })));

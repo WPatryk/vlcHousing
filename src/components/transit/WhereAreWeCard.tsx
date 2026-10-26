@@ -5,7 +5,7 @@ import type { TripCheckin } from "@/db/schema";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import type { RouteDefinition } from "@/lib/routes/route_types";
 import { kmFromStart } from "@/lib/routes/route_catalog";
-import { currentPosition, deriveCheckpoints, kmFromOdometer, snapToRoute, type PositionCheckin } from "@/lib/routes/position";
+import { checkinsForRoute, currentPosition, deriveCheckpoints, kmFromOdometer, snapToRoute, type PositionCheckin } from "@/lib/routes/position";
 import type { CheckinInput } from "@/lib/pwa/checkin_queue";
 import { useCheckinQueue } from "./useCheckinQueue";
 
@@ -87,8 +87,8 @@ export function WhereAreWeCard({ route, checkins, onPositionChange }: { route: R
   const outbox = useCheckinQueue(routeKey, checkins);
   const positions = useMemo(() => {
     const pending = outbox.queue.filter(item => item.routeKey === routeKey && !item.error);
-    return [...outbox.checkins.map(item => ({ ...item, canUndo: true })), ...pending.map(item => ({ ...item.input, id: item.id, canUndo: !item.hasAttempted }))];
-  }, [outbox.checkins, outbox.queue, routeKey]);
+    return [...checkinsForRoute(outbox.checkins, route.id).map(item => ({ ...item, canUndo: true })), ...pending.map(item => ({ ...item.input, id: item.id, canUndo: !item.hasAttempted }))];
+  }, [outbox.checkins, outbox.queue, routeKey, route.id]);
   const position = currentPosition(positions);
   useEffect(() => { onPositionChange?.(position); }, [position, onPositionChange]);
   const lastTap = currentPosition(positions.filter(item => item.source === "tap"));

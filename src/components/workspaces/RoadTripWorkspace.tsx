@@ -132,7 +132,7 @@ export function RoadTripWorkspace({
           {isComparisonShown ? t.roadTrip.hideRouteComparison : t.roadTrip.showRouteComparison}
         </button>
         {isComparisonShown && (
-          <RouteComparisonCards settings={settings} profile={profile} lockedStays={lockedStays} fxPlnEur={fxPlnEur} />
+          <RouteComparisonCards settings={settings} profile={profile} lockedStays={lockedStays} fxPlnEur={fxPlnEur} hasCheckins={position !== undefined} />
         )}
       </section>
 

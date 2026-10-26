@@ -92,6 +92,31 @@ it("keeps an offline tap through remount and replays it when connectivity return
   expect(JSON.parse(localStorage.getItem(CHECKIN_QUEUE_KEY) ?? "null")).toEqual([]);
 });
 
+const savedTap = (id: number, routeId: string | null, kmFromStart: number): TripCheckin => ({ id, routeId, nodeId: "pl-sieradz", kmFromStart, source: "tap", odometerKm: null, lat: null, lng: null, accuracyM: null, at: "2026-11-03T12:00:00Z", createdBy: "Patryk" });
+
+it("shows progress only from check-ins stored for the active route", async () => {
+  backend.checkins.push(savedTap(1, "R1", 225.1));
+  const props = { checkins: [...backend.checkins] };
+  const first = render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), ...props }));
+  await screen.findByText("225 km done · 2542 km remaining");
+  first.unmount();
+  render(React.createElement(WhereAreWeCard, { route: composeRoute("R2", "PL_S8_A4"), ...props }));
+  await screen.findByText(/^0 km done/);
+});
+
+it("replays an offline tap on the route it was tapped on after the active route changed", async () => {
+  Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
+  const first = render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), checkins: [] }));
+  fireEvent.click(await screen.findByRole("button", { name: "We're at Sieradz" }));
+  await screen.findByText("1 check-ins waiting to sync");
+  first.unmount();
+  render(React.createElement(WhereAreWeCard, { route: composeRoute("R2", "PL_S8_A4"), checkins: [] }));
+  await screen.findByText(/^0 km done/);
+  Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
+  fireEvent(window, new Event("online"));
+  await waitFor(() => expect(recordCheckinAction).toHaveBeenCalledWith(expect.objectContaining({ nodeId: "pl-sieradz", routeId: "R1" })));
+});
+
 it("records the departure odometer and uses it for a later reading while offline", async () => {
   Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
   render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), checkins: [] }));
@@ -138,7 +163,7 @@ it("undoes a saved tap through the action and restores the next checkpoint", asy
 
 it("keeps a lost response queued and avoids inserting it twice on the next sync", async () => {
   vi.mocked(recordCheckinAction).mockImplementationOnce(async input => {
-    backend.checkins.push({ nodeId: null, odometerKm: null, lat: null, lng: null, accuracyM: null, ...checkinSchema.parse(input), id: 42, createdBy: "Patryk" });
+    backend.checkins.push({ nodeId: null, odometerKm: null, lat: null, lng: null, accuracyM: null, routeId: null, ...checkinSchema.parse(input), id: 42, createdBy: "Patryk" });
     throw new TypeError("Failed to fetch");
   });
   render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), checkins: [] }));

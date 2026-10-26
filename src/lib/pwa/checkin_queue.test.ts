@@ -15,7 +15,7 @@ it("keeps a lost response queued and reconciles a committed write before retryin
   const record = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
   expect(await replayCheckin(queued, { routeKey: "R1:PL_S8_A4", checkins: [] }, record)).toEqual({ status: "retry" });
   record.mockClear();
-  const saved = { ...queued.input, id: 42, createdBy: "Patryk" as const, nodeId: "de-dresden", odometerKm: null, lat: null, lng: null, accuracyM: null };
+  const saved = { ...queued.input, id: 42, routeId: null, createdBy: "Patryk" as const, nodeId: "de-dresden", odometerKm: null, lat: null, lng: null, accuracyM: null };
   expect(await replayCheckin(queued, { routeKey: "R1:PL_S8_A4", checkins: [saved] }, record)).toEqual({ status: "confirmed" });
   expect(record).not.toHaveBeenCalled();
 });
@@ -26,6 +26,21 @@ it("surfaces validation and route errors without treating them as network retrie
   record.mockClear();
   expect(await replayCheckin(queued, { routeKey: "R3:PL_A2", checkins: [] }, record)).toEqual({ status: "rejected", error: "route_changed" });
   expect(record).not.toHaveBeenCalled();
+});
+
+it("keeps the tap-time route when the active route changed before the replay", async () => {
+  const tapped = { ...queued, input: { ...queued.input, routeId: "R1" } };
+  const record = vi.fn().mockResolvedValue({ success: true, data: { id: 43 } });
+  expect(await replayCheckin(tapped, { routeKey: "R2:PL_S8_A4", checkins: [] }, record)).toEqual({ status: "confirmed" });
+  expect(record).toHaveBeenCalledWith(tapped.input);
+});
+
+it("does not mistake a check-in saved on another route for the queued one", async () => {
+  const tapped = { ...queued, input: { ...queued.input, routeId: "R2" } };
+  const saved = { ...queued.input, id: 42, routeId: "R1", nodeId: "de-dresden", createdBy: "Patryk" as const, odometerKm: null, lat: null, lng: null, accuracyM: null };
+  const record = vi.fn().mockResolvedValue({ success: true, data: { id: 43 } });
+  await replayCheckin(tapped, { routeKey: "R1:PL_S8_A4", checkins: [saved] }, record);
+  expect(record).toHaveBeenCalled();
 });
 
 it("rejects corrupt persisted data so it cannot be silently dropped or replayed", () => {

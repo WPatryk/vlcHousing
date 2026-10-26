@@ -472,8 +472,12 @@ French motorway toll amounts in the Route Catalog are unknown (NaN), never zero.
 _Avoid_: Free, 0 EUR, assumed toll.
 
 **Check-in**:
-A timestamped household position recorded by tap, confirmed GPS snap or odometer. The latest instant determines position; equal instants prefer tap, then odometer, then GPS. An odometer departure reading establishes the 0 km baseline.
+A timestamped household position recorded by tap, confirmed GPS snap or odometer. The latest instant determines position; equal instants prefer tap, then odometer, then GPS. An odometer departure reading establishes the 0 km baseline. A check-in belongs to the route it was tapped on (`route_id`); progress uses only the active route's check-ins, and rows without a route (saved before route stamping) count for the active one.
 _Avoid_: Continuous tracking, inferred live location.
+
+**Route switch**:
+Changing the active route. When the current route has check-ins the household must confirm; nothing is deleted and switching back restores that route's progress. The server enforces this on every trip-settings write: the writer must have seen the stored route (otherwise the write is rejected and the page reloads), so a stale form, re-plan apply or undo cannot silently restore an older route.
+_Avoid_: Reset progress, delete check-ins.
 
 **Off-route**:
 A GPS fix more than 25 km from the selected catalog polyline. It is shown as off-route and cannot be saved through GPS confirmation; the user can choose a checkpoint or odometer instead.

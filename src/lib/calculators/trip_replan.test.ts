@@ -7,7 +7,19 @@ const route = composeRoute("R1", "PL_S8_A4");
 const now = "2026-11-05T20:00:00+01:00";
 const input = { route, settings: DEFAULT_TRIP_SETTINGS, position: { kmFromStart: 1000, at: now }, now, lockedStays: [] };
 
+const TOO_LOW_GARAGE_M = 2.0;
+const VEHICLE_HEIGHT_M = 2.05;
+const lowOrange = { ...route, nodes: route.nodes.map(node => node.id === "fr-orange" ? { ...node, overnight: { notes: "", ...node.overnight, typicalGarageHeightM: TOO_LOW_GARAGE_M } } : node) };
+const stayNodes = (options: ReturnType<typeof suggestReplans>) => options.filter(option => option.kind === "change_unlocked_stay" || option.kind === "extend_today").flatMap(option => option.suggestedStays.map(stay => stay.nodeId));
+
 describe("re-plan suggestions", () => {
+  it("never proposes a garage too low for the vehicle but keeps unknown heights", () => {
+    expect(stayNodes(suggestReplans({ ...input, route: lowOrange }))).toContain("fr-orange");
+    const nodes = stayNodes(suggestReplans({ ...input, route: lowOrange, vehicleHeightM: VEHICLE_HEIGHT_M }));
+    expect(nodes).not.toContain("fr-orange");
+    expect(nodes.length).toBeGreaterThan(0);
+  });
+
   it("offers an explicitly moved arrival when the check-in is late", () => {
     const options = suggestReplans(input);
     expect(options.find(option => option.kind === "shift_arrival")).toMatchObject({ movesPinnedArrival: true });
