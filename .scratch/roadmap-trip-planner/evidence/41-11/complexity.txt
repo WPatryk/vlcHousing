@@ -1,0 +1,10 @@
+ESLint `complexity` rule, threshold 0 (report only), base master 14e196c -> head.
+CommandCenterApp            27 -> 13  (target <= 23)
+HeaderHUD                   26 -> 26  (legacy, not worse; countdown moved to describeCountdown)
+DocumentExpiryTracker        9 -> 10  (<= 10)
+RouteComparisonCards arrow   8 ->  8  (unchanged; component itself < 6)
+TransitPackingCard row arrow 7 ->  8
+stayOptions (trip_replan)    9 ->  9
+RoadTripWorkspace            8 ->  8
+New: useSyncedProfileDates, stampCheckinRoute, checkinsForRoute: each < 6.
+Pre-existing, untouched: CommandCenterApp keyboard-shortcut effect handler 21.

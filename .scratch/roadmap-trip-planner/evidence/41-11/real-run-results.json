@@ -1,0 +1,138 @@
+[
+  {
+    "tag": "1440-en",
+    "step": "packing checkboxes < 44px",
+    "count": 8,
+    "tooSmall": []
+  },
+  {
+    "tag": "1440-en",
+    "step": "confirmation shown",
+    "text": true,
+    "buttonsTooSmall": []
+  },
+  {
+    "tag": "1440-en",
+    "step": "cancel keeps route",
+    "route": "R1 ·",
+    "progress": "225 / 2,767 km"
+  },
+  {
+    "tag": "1440-en",
+    "step": "after switching to R2",
+    "progress": "0 / 2,893 km"
+  },
+  {
+    "tag": "1440-en",
+    "step": "back on R1",
+    "before": "225 / 2,767 km",
+    "progress": "225 / 2,767 km"
+  },
+  {
+    "tag": "1440-en",
+    "step": "console errors",
+    "errors": []
+  },
+  {
+    "tag": "1440-pl",
+    "step": "packing checkboxes < 44px",
+    "count": 8,
+    "tooSmall": []
+  },
+  {
+    "tag": "1440-pl",
+    "step": "confirmation shown",
+    "text": true,
+    "buttonsTooSmall": []
+  },
+  {
+    "tag": "1440-pl",
+    "step": "cancel keeps route",
+    "route": "R1 ·",
+    "progress": "225 / 2,767 km"
+  },
+  {
+    "tag": "1440-pl",
+    "step": "after switching to R2",
+    "progress": "0 / 2,893 km"
+  },
+  {
+    "tag": "1440-pl",
+    "step": "back on R1",
+    "before": "225 / 2,767 km",
+    "progress": "225 / 2,767 km"
+  },
+  {
+    "tag": "1440-pl",
+    "step": "console errors",
+    "errors": []
+  },
+  {
+    "tag": "390-en",
+    "step": "packing checkboxes < 44px",
+    "count": 8,
+    "tooSmall": []
+  },
+  {
+    "tag": "390-en",
+    "step": "confirmation shown",
+    "text": true,
+    "buttonsTooSmall": []
+  },
+  {
+    "tag": "390-en",
+    "step": "cancel keeps route",
+    "route": "R1 ·",
+    "progress": "225 / 2,767 km"
+  },
+  {
+    "tag": "390-en",
+    "step": "after switching to R2",
+    "progress": "0 / 2,893 km"
+  },
+  {
+    "tag": "390-en",
+    "step": "back on R1",
+    "before": "225 / 2,767 km",
+    "progress": "225 / 2,767 km"
+  },
+  {
+    "tag": "390-en",
+    "step": "console errors",
+    "errors": []
+  },
+  {
+    "tag": "390-pl",
+    "step": "packing checkboxes < 44px",
+    "count": 8,
+    "tooSmall": []
+  },
+  {
+    "tag": "390-pl",
+    "step": "confirmation shown",
+    "text": true,
+    "buttonsTooSmall": []
+  },
+  {
+    "tag": "390-pl",
+    "step": "cancel keeps route",
+    "route": "R1 ·",
+    "progress": "225 / 2,767 km"
+  },
+  {
+    "tag": "390-pl",
+    "step": "after switching to R2",
+    "progress": "0 / 2,893 km"
+  },
+  {
+    "tag": "390-pl",
+    "step": "back on R1",
+    "before": "225 / 2,767 km",
+    "progress": "225 / 2,767 km"
+  },
+  {
+    "tag": "390-pl",
+    "step": "console errors",
+    "errors": []
+  }
+]

@@ -27,6 +27,11 @@ interface HeaderHUDProps {
   onOpenSearch?: () => void;
 }
 
+function describeCountdown(common: { daysLeft: string; movingDay: string; postArrival: string }, diffDays: number): string {
+  if (diffDays > 0) return common.daysLeft.replace("{days}", diffDays.toString());
+  return diffDays === 0 ? common.movingDay : common.postArrival;
+}
+
 export function HeaderHUD({
   selectedPartner,
   onSelectPartner,
@@ -54,14 +59,7 @@ export function HeaderHUD({
   const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
   const diffDays = Math.round((targetUtc - todayUtc) / (1000 * 60 * 60 * 24));
 
-  const countdownText =
-    now === undefined
-      ? ""
-      : diffDays > 0
-      ? t.common.daysLeft.replace("{days}", diffDays.toString())
-      : diffDays === 0
-      ? t.common.movingDay
-      : t.common.postArrival;
+  const countdownText = now === undefined ? "" : describeCountdown(t.common, diffDays);
 
   const formattedTargetDate = formatRelocationDate(activeMoveDate, language === "pl" ? "pl" : "en");
 

@@ -28,6 +28,8 @@ interface DocumentExpiryTrackerProps {
   targetMoveDate?: string;
 }
 
+const dayOf = (instant: string) => instant.slice(0, 10);
+
 export function DocumentExpiryTracker({
   empadronamientoDate = "2026-11-20",
   arrivalDate,
@@ -40,7 +42,7 @@ export function DocumentExpiryTracker({
 
   const now = useNow();
   const dossier = calculateDossierDeadlines({
-    currentDate: now?.slice(0, 10) ?? getTripDeparture(anchors).slice(0, 10),
+    currentDate: dayOf(now ?? getTripDeparture(anchors)),
     empadronamientoDate: empDate,
     arrivalDate: arrDate,
     rabiesVaccinationDate: rabiesDate,
