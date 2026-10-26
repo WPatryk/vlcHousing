@@ -1,0 +1,8 @@
+{"name":"realR1","version":"baseline","samplesMs":[22.03679999999997,7.54770000000002,8.211299999999994,6.206999999999994,6.749000000000024],"medianMs":7.54770000000002,"feasible":false,"days":4}
+{"name":"realR1","version":"current","samplesMs":[13.8596,9.444799999999987,8.734000000000037,10.52230000000003,7.5645000000000095],"medianMs":9.444799999999987,"feasible":true,"days":4}
+{"name":"thousandLockedNights","version":"baseline","samplesMs":[139.2582,126.31240000000003,114.0548,120.31769999999995,124.3565000000001],"medianMs":124.3565000000001,"feasible":true,"days":1004}
+{"name":"thousandLockedNights","version":"current","samplesMs":[143.3071,132.4045000000001,130.16240000000016,126.53059999999982,134.914],"medianMs":132.4045000000001,"feasible":true,"days":1004}
+{"name":"impossibleDepartureLongHorizon","version":"baseline","samplesMs":[7.987699999999904,7.5634000000000015,9.351000000000113,7.296100000000024,6.972500000000082],"medianMs":7.5634000000000015,"feasible":false,"days":4}
+{"name":"impossibleDepartureLongHorizon","version":"current","samplesMs":[11.23350000000005,9.5317,9.316600000000108,9.652199999999993,10.435699999999997],"medianMs":9.652199999999993,"feasible":false,"days":4}
+{"name":"nightPositionLocked","version":"baseline","samplesMs":[3.27780000000007,2.2988000000000284,2.1550999999999476,3.5625,2.650100000000066],"medianMs":2.650100000000066,"feasible":false,"days":4}
+{"name":"nightPositionLocked","version":"current","samplesMs":[5.1271999999999025,6.889499999999998,4.508000000000038,3.761399999999867,3.9516000000000986],"medianMs":4.508000000000038,"feasible":true,"days":4}

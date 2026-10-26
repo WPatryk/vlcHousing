@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { TripOvernightStay } from "@/db/schema";
 import { getDaylight } from "./daylight";
 import { buildActivePlan, classifyApplication, findBanner } from "./trip_workspace";
 import { compareRoute } from "./route_comparison";
@@ -15,15 +16,32 @@ describe("daylight plan consumers", () => {
     expect(compared.costs.hotels).toEqual({ nights: 5, totalEur: 500 });
     expect(compared.costs.isComplete).toBe(false);
   });
-  it("does not flag an on-time evening arrival at the planned hotel as a delay", () => {
+  it.each(["2026-11-03T21:00:00+01:00", "2026-11-03T23:59:00+01:00", "2026-11-04T00:01:00+01:00", "2026-11-04T01:00:00+01:00", "2026-11-04T05:30:00+01:00"])("does not flag an on-time hotel arrival as a delay when reopened at %s", now => {
     const saved = computeSavedTrip({ ...DEFAULT_TRIP_SETTINGS, darkness: "forbid" }, []);
     const settings = { ...DEFAULT_TRIP_SETTINGS, darkness: "forbid" as const, departureAt: saved.departureAt };
     const position = { kmFromStart: 647.2, at: "2026-11-03T21:00:00+01:00" };
-    const input = { settings, stays: [], position, now: position.at, daylight: getDaylight };
+    const input = { settings, stays: [], position, now, daylight: getDaylight };
     const active = buildActivePlan(input);
     expect(active.plan.feasible).toBe(true);
     expect(active.plan.warnings.filter(warning => warning.code === "DAY_TOO_LONG")).toEqual([]);
     expect(findBanner({ ...input, active }).options).toEqual([]);
+  });
+  it.each([
+    [647.2, "2026-11-04T01:00:00+01:00"], [1409.1, "2026-11-05T01:00:00+01:00"], [2151, "2026-11-06T01:00:00+01:00"],
+  ] as const)("does not flag an after-midnight check-in at km %s with or without booked nights", (kmFromStart, at) => {
+    const saved = computeSavedTrip({ ...DEFAULT_TRIP_SETTINGS, darkness: "forbid" }, []);
+    const settings = { ...DEFAULT_TRIP_SETTINGS, darkness: "forbid" as const, departureAt: saved.departureAt };
+    const position = { kmFromStart, at };
+    const bookings = ["de-dresden", "fr-mulhouse", "fr-beziers"].map((nodeId, index): TripOvernightStay => ({ nightIndex: index + 1, nodeId, status: "locked",
+      hotelName: null, address: null, phone: null, bookingRef: null, nightRateEur: null, parkingFeeEur: null, garageHeightLimitM: null,
+      parkingSecurityType: null, notes: null, updatedBy: "Patryk", updatedAt: "2026-10-26T12:00:00Z" }));
+    for (const stays of [[], bookings]) {
+      const input = { settings, stays, position, now: at, daylight: getDaylight };
+      const active = buildActivePlan(input);
+      expect(active.plan.feasible).toBe(true);
+      expect(active.plan.warnings.filter(warning => warning.code === "DAY_TOO_LONG")).toEqual([]);
+      expect(findBanner({ ...input, active }).options).toEqual([]);
+    }
   });
   it("keeps progress recorded after the saved departure while the derived daylight departure is still waiting", () => {
     const saved = computeSavedTrip({ ...DEFAULT_TRIP_SETTINGS, darkness: "forbid", earliestStartLocalTime: "06:00" }, []);
@@ -52,7 +70,7 @@ describe("daylight plan consumers", () => {
     expect(Number.isNaN(compared.costs.tolls.byCountry.FR)).toBe(true);
   });
 
-  it("keeps nighttime mid-trip proposals daylight-only and infeasible proposals out of one-tap apply", () => {
+  it("keeps an on-time after-midnight check-in daylight-only without proposing changes", () => {
     const settings = computeSavedTrip({ ...DEFAULT_TRIP_SETTINGS, darkness: "forbid" }, []);
     const position = { kmFromStart: 647.2, at: "2026-11-04T01:00:00+01:00" };
     const active = buildActivePlan({ settings, stays: [], position, now: position.at, daylight: getDaylight });
@@ -60,14 +78,17 @@ describe("daylight plan consumers", () => {
     expect(active.plan.feasible).toBe(true);
     expect(active.plan.days[0].blocks[0].startAt).toBe("2026-11-04T07:02:38.170+01:00");
     const proposals = suggestReplans({ route: active.route, settings: { ...DEFAULT_TRIP_SETTINGS, darkness: "forbid", departureAt: settings.departureAt }, position, now: position.at, lockedStays: [], daylight: getDaylight });
-    expect(proposals.length).toBeGreaterThan(0);
-    for (const proposal of proposals) {
-      if (proposal.plan.feasible) expect(proposal.plan.warnings.filter(warning => warning.code === "AFTER_DARK")).toEqual([]);
-      if (!proposal.plan.feasible) expect(classifyApplication(proposal)).not.toBe("one_tap");
-      if (proposal.requiresUnlock) expect(classifyApplication(proposal)).toBe("needs_unlock");
-      if (proposal.movesPinnedArrival && proposal.plan.feasible && !proposal.requiresUnlock) expect(classifyApplication(proposal)).toBe("needs_confirmation");
-    }
-    const plain = proposals.find(proposal => !proposal.requiresUnlock)!;
-    expect(classifyApplication({ ...plain, plan: { ...plain.plan, feasible: false }, summary: { ...plain.summary, slackMinutes: 0 } })).toBe("not_applicable");
+    expect(active.plan.warnings.filter(warning => warning.code === "DAY_TOO_LONG")).toEqual([]);
+    expect(findBanner({ settings: { ...DEFAULT_TRIP_SETTINGS, darkness: "forbid", departureAt: settings.departureAt }, stays: [], position, now: position.at, daylight: getDaylight, active }).options).toEqual([]);
+    expect(proposals).toEqual([]);
+  });
+
+  it("keeps an infeasible proposal out of apply even without a named hard warning", () => {
+    const settings = { ...DEFAULT_TRIP_SETTINGS, departureAt: "2026-11-03T07:00:00+01:00" };
+    const active = buildActivePlan({ settings, stays: [] });
+    const position = { kmFromStart: 225, at: "2026-11-04T10:00:00+01:00" };
+    const proposals = suggestReplans({ route: active.route, settings, position, now: position.at, lockedStays: [] });
+    const plain = proposals.find(proposal => !proposal.requiresUnlock && proposal.plan.feasible)!;
+    expect(classifyApplication({ ...plain, plan: { ...plain.plan, feasible: false, warnings: [] }, summary: { ...plain.summary, slackMinutes: 0 } })).toBe("not_applicable");
   });
 });

@@ -382,10 +382,6 @@ function scheduledDarknessWarnings(ctx: Context, blocks: Block[]): PlanWarning[]
   });
 }
 
-function actualDayIndex(ctx: Context, planned: { blocks: Block[] }, walk: Walk): number {
-  return planned.blocks.length === 0 ? walk.dayIndex : daysBetween(ctx.firstDate, localDate(planned.blocks[0].startMs, zoneAt(ctx, walk.fromKm)));
-}
-
 function isLockDateMissed(ctx: Context, stop: Stop, endMs: number): boolean {
   return stop.lock !== undefined && endMs > localInstant(shiftDate(ctx.firstDate, stop.lock.dayIndex + 1), ctx.input.limits.earliestStartLocalTime, zoneAt(ctx, stop.km));
 }
@@ -405,9 +401,8 @@ function advance(ctx: Context, mode: Mode, dayCount: number, step: { walk: Walk;
   const planned = scheduleBlocks(ctx, mode, walk.fromKm, stop.km, walk.startMs);
   if (mode.shouldMeetPin && isLockDateMissed(ctx, stop, planned.endMs)) return undefined;
   if (mode.shouldAvoidDark && isForbiddenDark(ctx, planned)) return undefined;
-  const drivenDayIndex = actualDayIndex(ctx, planned, walk);
-  if (stop.km >= ctx.totalKm) return isArrivalRejected(ctx, mode, { dayCount, dayIndex: drivenDayIndex, endMs: planned.endMs }) ? undefined : "arrived";
-  const dayIndex = Math.max(drivenDayIndex + 1, daysBetween(ctx.firstDate, localDate(planned.endMs, zoneAt(ctx, stop.km))));
+  if (stop.km >= ctx.totalKm) return isArrivalRejected(ctx, mode, { dayCount, dayIndex: walk.dayIndex, endMs: planned.endMs }) ? undefined : "arrived";
+  const dayIndex = Math.max(walk.dayIndex + 1, daysBetween(ctx.firstDate, localDate(planned.endMs, zoneAt(ctx, stop.km))));
   if (mode.shouldMeetPin && ctx.locks.some(lock => lock.dayIndex > walk.dayIndex && lock.dayIndex < dayIndex)) return undefined;
   if (dayIndex >= dayCount) return undefined;
   return { dayIndex, fromKm: stop.km, startMs: dayStartMs(ctx, mode, { dayIndex, dayCount, fromKm: stop.km, previousEndMs: planned.endMs }) };
@@ -463,7 +458,8 @@ function buildDay(ctx: Context, mode: Mode, startKm: number, startMs: number, st
   const { limits, route } = ctx.input;
   const planned = scheduleBlocks(ctx, mode, startKm, stop.km, startMs);
   const firstDriveMs = planned.blocks[0]?.startMs ?? startMs;
-  const date = localDate(mode.shouldAvoidDark ? firstDriveMs : startMs, zoneAt(ctx, startKm));
+  const date = localDate(firstDriveMs, zoneAt(ctx, startKm));
+  if (mode.shouldAvoidDark) startMs = Math.min(firstDriveMs, Math.max(startMs, localInstant(date, limits.earliestStartLocalTime, zoneAt(ctx, startKm))));
   const isFinal = stop.km >= ctx.totalKm;
   const load = { startKm, wheelMinutes: planned.wheel, elapsedMinutes: (planned.endMs - startMs) / MS_PER_MINUTE, blocks: planned.blocks,
     lockedNightIndex: stop.lock?.nightIndex, isLockBehind: stop.isBehind === true };

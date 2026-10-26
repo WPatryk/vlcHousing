@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-forbid-daylight
+
+
+ Test Files  5 passed (5)
+      Tests  261 passed (261)
+   Start at  16:18:49
+   Duration  2.38s (transform 1.01s, setup 0ms, import 2.24s, tests 2.48s, environment 1ms)
+

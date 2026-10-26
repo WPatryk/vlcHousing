@@ -25,6 +25,14 @@ const hotelLine: RouteDefinition = { ...line, nodes: [line.nodes[0],
   ] };
 
 describe("daylight-only scheduling", () => {
+  it("still counts daylight waiting after the earliest start toward the elapsed-day warning", () => {
+    const result = planTrip({ route: line, anchors: { departureAt: DEPARTURE, days: 1 },
+      position: { kmFromStart: 0, at: DEPARTURE }, limits: { ...LIMITS, dayElapsedWarnMinutes: 480 }, daylight: sun });
+    expect(result.feasible).toBe(true);
+    expect(result.days[0].startAt).toBe(DEPARTURE);
+    expect(result.days[0].warnings.map(warning => warning.code)).toContain("DAY_TOO_LONG");
+    expect(result.totals.drivingMinutes).toBe(360);
+  });
   it.each([
     { departureAt: DEPARTURE, days: 1 },
     { departureAt: DEPARTURE, arrivalAt: "2026-11-03T17:00:00+01:00" },

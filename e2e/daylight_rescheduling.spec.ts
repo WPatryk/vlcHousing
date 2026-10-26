@@ -96,6 +96,7 @@ test("a nighttime check-in keeps route progress and waits for daylight", async (
   await expect(page.getByTestId("trip-km-progress")).toHaveText("647 / 2,767 km");
   await expect(page.getByTestId("plan-day-2")).toContainText("Wait for daylight until 07:02");
   await expect(page.getByTestId("plan-day-2")).not.toContainText("before sunrise");
+  await expect(page.getByTestId("replan-banner")).toHaveCount(0);
   await page.reload();
   await expect(page.getByTestId("trip-km-progress")).toHaveText("647 / 2,767 km");
   expect(errors).toEqual([]);
