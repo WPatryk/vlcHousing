@@ -17,9 +17,18 @@ async function openRoadTripAt(page: Page, time?: Date) {
 test.describe.configure({ mode: "serial" });
 
 test.describe("Road Trip workspace journey (E2E)", () => {
+  const consoleErrors: string[] = [];
   test.beforeEach(async ({ page }) => {
+    consoleErrors.length = 0;
+    page.on("console", (message) => {
+      if (message.type() === "error") consoleErrors.push(message.text());
+    });
+    page.on("pageerror", (error) => consoleErrors.push(error.message));
     await resetTripState();
     await loginViaKeypad(page, "Patryk");
+  });
+  test.afterEach(() => {
+    expect(consoleErrors).toEqual([]);
   });
   test.afterAll(resetTripState);
 
@@ -85,6 +94,27 @@ test.describe("Road Trip workspace journey (E2E)", () => {
     await expect(page.getByTestId("route-name")).toContainText("R1B");
     await page.getByRole("article", { name: "R1", exact: true }).getByRole("button", { name: "Use this route" }).click();
     await expect(page.getByTestId("route-name")).toContainText("R1 ·");
+  });
+
+  test("progress belongs to the route it was checked in on and returns when switching back", async ({ page }) => {
+    await openRoadTripAt(page);
+    await page.getByRole("button", { name: "We're at Sieradz" }).click();
+    await expect(page.getByTestId("trip-km-progress")).toHaveText(SIERADZ_KM);
+
+    const r2 = page.getByRole("article", { name: "R2", exact: true });
+    await r2.getByRole("button", { name: "Use this route" }).click();
+    await expect(page.getByRole("alertdialog")).toContainText("Progress resets for this route; check-ins stay stored.");
+    await page.getByRole("button", { name: "Keep current route" }).click();
+    await expect(page.getByTestId("route-name")).toContainText("R1 ·");
+
+    await r2.getByRole("button", { name: "Use this route" }).click();
+    await page.getByRole("button", { name: "Switch route" }).click();
+    await expect(page.getByTestId("route-name")).toContainText("R2");
+    await expect(page.getByTestId("trip-km-progress")).toHaveText(/^0 \//);
+
+    await page.getByRole("article", { name: "R1", exact: true }).getByRole("button", { name: "Use this route" }).click();
+    await expect(page.getByTestId("route-name")).toContainText("R1 ·");
+    await expect(page.getByTestId("trip-km-progress")).toHaveText(SIERADZ_KM);
   });
 
   test("the seasonal badge follows the tyre setting", async ({ page }) => {

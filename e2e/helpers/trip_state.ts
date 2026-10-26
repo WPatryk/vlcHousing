@@ -18,6 +18,14 @@ export async function resetTripState(): Promise<void> {
   });
 }
 
+export async function readCheckinRoutes(): Promise<Array<string | null>> {
+  let routes: Array<string | null> = [];
+  await withDatabase(async (database) => {
+    routes = (await database.execute("SELECT route_id FROM trip_checkins ORDER BY id")).rows.map((row) => (row.route_id as string | null));
+  });
+  return routes;
+}
+
 export async function setVehicleHeight(heightM: number): Promise<void> {
   await withDatabase(async (database) => {
     await database.execute({ sql: "UPDATE relocation_profile SET vehicle_height_with_box_m = ?", args: [heightM] });

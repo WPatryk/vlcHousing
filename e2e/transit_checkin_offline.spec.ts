@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { loginViaKeypad } from "./helpers/auth";
-import { resetTripState } from "./helpers/trip_state";
+import { readCheckinRoutes, resetTripState } from "./helpers/trip_state";
 
 test.describe("Offline check-in on mobile", () => {
   test.beforeEach(resetTripState);
@@ -20,5 +20,32 @@ test.describe("Offline check-in on mobile", () => {
     await expect(page.getByText("0 check-ins waiting to sync")).toBeVisible();
     await page.reload();
     await expect(page.getByTestId("trip-km-progress")).toContainText("225 /");
+  });
+
+  test("keeps the tap-time route when another partner switches route before the queue syncs", async ({ page, browser, context }) => {
+    await loginViaKeypad(page, "Patryk");
+    await page.goto("/?tab=road-trip");
+    await expect(page.getByTestId("trip-header")).toBeVisible();
+    await context.setOffline(true);
+    await page.getByRole("button", { name: "We're at Sieradz" }).tap();
+    await expect(page.getByText("1 check-ins waiting to sync")).toBeVisible();
+
+    const partnerContext = await browser.newContext();
+    const partner = await partnerContext.newPage();
+    await loginViaKeypad(partner, "Marlena");
+    await partner.goto("/?tab=road-trip");
+    await partner.getByRole("article", { name: "R2", exact: true }).getByRole("button", { name: "Use this route" }).click();
+    await expect(partner.getByTestId("route-name")).toContainText("R2");
+
+    await context.setOffline(false);
+    await expect(page.getByText("0 check-ins waiting to sync")).toBeVisible();
+    expect(await readCheckinRoutes()).toEqual(["R1"]);
+    await page.reload();
+    await expect(page.getByTestId("trip-km-progress")).toHaveText(/^0 \//);
+
+    await partner.getByRole("article", { name: "R1", exact: true }).getByRole("button", { name: "Use this route" }).click();
+    await partner.getByRole("button", { name: "Switch route" }).click();
+    await expect(partner.getByTestId("route-name")).toContainText("R1 ·");
+    await partnerContext.close();
   });
 });
