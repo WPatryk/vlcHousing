@@ -28,7 +28,7 @@ Read-only scout for the three gates the close-out hands to the user, in D25 orde
 1. Tests first for the pure parts: corridor tile list (buffer, zoom range, byte cap), pocket-card country/vignette/emergency-number selection per route (R3 has CH).
 2. New `RouteMap.tsx` fed by the catalog and the active route, with the other routes as faint dashed lines; then delete `ROUTE_A_WAYPOINTS`.
 3. Re-point `MasterDossierModal` to the active plan checkpoints; delete `getDefaultCheckpoints` and `calculateRouteACosts` together with their tests.
-4. Pocket card and emergency dossier per route; hide pet panel only if #41.9 is not yet decided (see risks).
+4. Pocket card and emergency dossier per route; leave the pet panel untouched until the revised #41.9 gate (see risks).
 5. Offline pre-warm button and service-worker hook; mobile-project offline E2E.
 6. Map controls ≥ 44 px (D27: moved here from 6b).
 
