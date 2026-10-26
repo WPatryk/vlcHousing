@@ -1,0 +1,81 @@
+
+> vlc-housing-command-center@0.1.0 verify C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-41-forbid-daylight
+> pnpm lint && pnpm test && pnpm build
+
+
+> vlc-housing-command-center@0.1.0 lint C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-41-forbid-daylight
+> next lint
+
+`next lint` is deprecated and will be removed in Next.js 16.
+For new projects, use create-next-app to choose your preferred linter.
+For existing projects, migrate to the ESLint CLI:
+npx @next/codemod@canary next-lint-to-eslint-cli .
+
+
+./src/components/housing/PropertyIngestionModal.tsx
+414:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/maps/ValenciaNeighborhoodMap.tsx
+417:6  Warning: React Hook useEffect has missing dependencies: 'getPropertyCount' and 'handleSelect'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+
+> vlc-housing-command-center@0.1.0 test C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-41-forbid-daylight
+> vitest run
+
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-forbid-daylight
+
+
+ Test Files  94 passed (94)
+      Tests  1135 passed (1135)
+   Start at  16:21:35
+   Duration  14.01s (transform 13.99s, setup 0ms, import 68.86s, tests 30.89s, environment 23.14s)
+
+
+> vlc-housing-command-center@0.1.0 build C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-41-forbid-daylight
+> next build
+
+   ▲ Next.js 15.5.28
+   - Environments: .env.local
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 4.4s
+   Linting and checking validity of types ...
+
+./src/components/housing/PropertyIngestionModal.tsx
+414:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/maps/ValenciaNeighborhoodMap.tsx
+417:6  Warning: React Hook useEffect has missing dependencies: 'getPropertyCount' and 'handleSelect'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+   Collecting page data ...
+   Generating static pages (0/9) ...
+   Generating static pages (2/9) 
+   Generating static pages (4/9) 
+   Generating static pages (6/9) 
+ ✓ Generating static pages (9/9)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ƒ /                                     296 kB         435 kB
+├ ○ /_not-found                            993 B         104 kB
+├ ƒ /api/diagnostics/health                135 B         103 kB
+├ ƒ /api/export/backup                     135 B         103 kB
+├ ƒ /api/export/calendar                   135 B         103 kB
+├ ƒ /api/export/todoist                    135 B         103 kB
+├ ƒ /api/ingest/property                   135 B         103 kB
+└ ○ /login                                3.5 kB         106 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/255-b1e2483a7e02feee.js       46.6 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
+  └ other shared chunks (total)          2.04 kB
+
+
+ƒ Middleware                             34.7 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

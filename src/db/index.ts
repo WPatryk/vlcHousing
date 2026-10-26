@@ -5,6 +5,7 @@ import * as schema from "./schema";
 import path from "path";
 import fs from "fs";
 
+const BUSY_TIMEOUT_MS = 5000;
 const e2eDatabasePath = process.env.E2E_DATABASE_PATH;
 const dbPath = path.resolve(process.cwd(), e2eDatabasePath || "data/properties.db");
 const dbDir = path.dirname(dbPath);
@@ -16,6 +17,7 @@ if (!process.env.TURSO_DATABASE_URL && !fs.existsSync(dbDir)) {
 export const client = createClient({
   url: e2eDatabasePath ? `file:${dbPath.replace(/\\/g, "/")}` : process.env.TURSO_DATABASE_URL || `file:${dbPath.replace(/\\/g, "/")}`,
   authToken: e2eDatabasePath ? undefined : process.env.TURSO_AUTH_TOKEN,
+  timeout: BUSY_TIMEOUT_MS,
 });
 
 export const db = drizzle(client, { schema });
@@ -146,8 +148,17 @@ export function shouldRunDestructiveMigrations() {
 /**
  * Applies idempotent, additive schema steps on every environment: CREATE TABLE IF NOT EXISTS,
  * missing columns and the default trip_plan row. Destructive steps run on local SQLite only.
+ * Calls run one at a time so concurrent page loads never open competing write transactions.
  */
-export async function initializeDatabase() {
+let previousSetup: Promise<void> = Promise.resolve();
+
+export function initializeDatabase(): Promise<void> {
+  const setup = previousSetup.then(setUpDatabase);
+  previousSetup = setup.catch(() => undefined);
+  return setup;
+}
+
+async function setUpDatabase() {
   await createAllTables(client);
 
   for (const [table, columns] of localSchemaAdditions) {

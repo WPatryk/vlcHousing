@@ -1,0 +1,1564 @@
+Build, Test & Security Audit	Run E2E tests	﻿2026-10-26T15:45:46.1984663Z ##[group]Run pnpm test:e2e
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:46.1985199Z [36;1mpnpm test:e2e[0m
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:46.2056005Z shell: /usr/bin/bash -e {0}
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:46.2056502Z env:
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:46.2056785Z   PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:46.2057125Z ##[endgroup]
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:46.6653251Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:46.6714337Z > vlc-housing-command-center@0.1.0 test:e2e /home/runner/work/vlcHousing/vlcHousing
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:46.6715606Z > tsx e2e/database_bootstrap.ts && playwright test
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:46.6733334Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:47.6214125Z Ensuring database schema tables exist...
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:47.6729871Z Checking if data already exists...
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:47.6757330Z Seeding canonical relocation profile...
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:47.6786165Z Seeding Warsaw apartment inventory items...
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:47.6861962Z Seeding canonical relocation domain data...
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:47.7161923Z Database seeded successfully with all canonical relocation data!
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:50.6264260Z    ▲ Next.js 15.5.28
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:50.6268348Z    - Local:        http://localhost:3000
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:50.6269439Z    - Network:      http://10.1.1.120:3000
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:50.6270086Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:50.6270834Z  ✓ Starting...
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:51.6844106Z  ✓ Ready in 1537ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:52.2590567Z  ○ Compiling /middleware ...
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:52.5604366Z  ✓ Compiled /middleware in 825ms (116 modules)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:45:53.2968808Z  ○ Compiling /login ...
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:00.1587146Z  ✓ Compiled /login in 7.4s (707 modules)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:01.1044228Z  ✓ Compiled in 927ms (256 modules)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:01.1334057Z  GET /login 200 in 8407ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:01.8653496Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:01.8671689Z Running 66 tests using 1 worker
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:01.8676736Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:03.7091849Z  GET /login 200 in 94ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:04.5995411Z   ✓   1 [chromium] › e2e/auth_session.spec.ts:5:7 › Authentication & Session Lifecycle (E2E) › redirects an unauthenticated visitor from the protected home route (1.1s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:04.6491577Z  GET /login 200 in 127ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:04.8289541Z  GET /login 200 in 89ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:05.7229096Z  GET /login 200 in 107ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:06.5071894Z  ○ Compiling / ...
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:16.7204063Z  ✓ Compiled / in 10.7s (2101 modules)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:19.3834428Z  GET / 200 in 13386ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:19.4253909Z  POST /login 303 in 13525ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:21.7242291Z  GET / 200 in 1116ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:23.6818370Z   ✓   2 [chromium] › e2e/auth_session.spec.ts:12:7 › Authentication & Session Lifecycle (E2E) › allows a valid partner session to open the protected home route (19.0s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:23.9596457Z  GET /login 200 in 151ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:24.9270138Z  GET /login 200 in 103ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:25.2848457Z  GET / 200 in 88ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:25.2849657Z  POST /login 303 in 195ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:26.4388414Z   ✓   3 [chromium] › e2e/auth_session.spec.ts:20:7 › Authentication & Session Lifecycle (E2E) › should authenticate Patryk via keypad PIN 0070 and set session cookie (2.7s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:26.6629891Z  GET /login 200 in 133ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:27.4727198Z  GET /login 200 in 121ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:27.8309572Z  GET / 200 in 85ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:27.8310253Z  POST /login 303 in 140ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:29.1118411Z   ✓   4 [chromium] › e2e/auth_session.spec.ts:34:7 › Authentication & Session Lifecycle (E2E) › should authenticate Marlena via keypad PIN 7496 and set session cookie (2.6s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:29.2936416Z  GET /login 200 in 85ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:30.1423466Z  GET /login 200 in 130ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:30.4278701Z  POST /login 200 in 39ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:30.5906080Z   ✓   5 [chromium] › e2e/auth_session.spec.ts:47:7 › Authentication & Session Lifecycle (E2E) › should display error message on invalid PIN and support keypad clear/delete (1.5s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:30.7754114Z  GET /login 200 in 101ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:31.6096456Z  GET /login 200 in 99ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:31.8326795Z  POST /login 200 in 20ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:32.1927346Z  POST /login 200 in 27ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:32.4950614Z  POST /login 200 in 24ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:32.7502511Z  POST /login 200 in 17ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:33.0714369Z  POST /login 200 in 37ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:33.2331531Z   ✓   6 [chromium] › e2e/auth_session.spec.ts:79:7 › Authentication & Session Lifecycle (E2E) › should trigger temporary rate limit lockout after multiple invalid attempts (2.6s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:33.4014701Z  GET /login 200 in 88ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:34.2561139Z  GET /login 200 in 104ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:34.5323943Z  GET / 200 in 105ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:34.5399261Z  POST /login 303 in 146ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:36.3216549Z   ✓   7 [chromium] › e2e/auth_session.spec.ts:103:7 › Authentication & Session Lifecycle (E2E) › should support partner context filtering in Header HUD after login (3.1s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:36.8844913Z  ○ Compiling /api/export/calendar ...
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:37.5382080Z  ✓ Compiled /api/export/calendar in 1170ms (2123 modules)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:37.7053953Z  GET /api/export/calendar 401 in 1341ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:38.2143616Z  ✓ Compiled /api/export/todoist in 488ms (2126 modules)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:38.2949615Z  GET /api/export/todoist 401 in 571ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:38.7729231Z  ✓ Compiled /api/export/backup in 460ms (2129 modules)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:38.8304072Z  GET /api/export/backup 401 in 521ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:39.2793699Z  ✓ Compiled /api/diagnostics/health in 435ms (2131 modules)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:39.3598098Z  GET /api/diagnostics/health 401 in 518ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:39.3720916Z   ✓   8 [chromium] › e2e/authenticated_contracts.spec.ts:12:7 › Authenticated export and diagnostics contracts › rejects anonymous export and diagnostics requests with JSON errors (3.0s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:39.7207242Z  GET /login 200 in 260ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:40.5906071Z  GET /login 200 in 121ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:41.0651010Z  GET / 200 in 249ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:41.0713654Z  POST /login 303 in 349ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:42.1912132Z  GET /api/export/calendar?partner=Patryk 200 in 52ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:42.2565924Z  GET /api/export/todoist?partner=Patryk 200 in 113ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:42.2800981Z  GET /api/export/backup 200 in 139ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:42.2861229Z  GET /api/diagnostics/health 200 in 145ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:42.4235545Z   ✓   9 [chromium] › e2e/authenticated_contracts.spec.ts:22:7 › Authenticated export and diagnostics contracts › serves seeded exports and diagnostics to a signed partner session (3.0s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:42.6795173Z  GET /login 200 in 151ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:44.2909075Z  GET / 200 in 90ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:44.2942604Z  POST /login 303 in 132ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:44.9487294Z  GET / 200 in 590ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:46.8680444Z   ✓  10 [chromium] › e2e/bureaucracy_gating.spec.ts:11:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should display Padrón prerequisite lockout warning on EX-18 and unlock after completion (4.4s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:47.0583189Z  GET /login 200 in 96ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:47.8936667Z  GET /login 200 in 100ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:48.2156435Z  GET / 200 in 115ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:48.2157506Z  POST /login 303 in 158ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:50.0745071Z   ✓  11 [chromium] › e2e/bureaucracy_gating.spec.ts:25:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should navigate Cita Previa modal tabs: Padrón, EX-18, and Tasa 790 Code 012 (3.2s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:50.2923719Z  GET /login 200 in 121ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:51.1028389Z  GET /login 200 in 97ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:51.3998818Z  GET / 200 in 100ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:51.4108751Z  POST /login 303 in 138ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:53.1950684Z   ✓  12 [chromium] › e2e/bureaucracy_gating.spec.ts:57:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should open SIP Healthcare modal, select neighborhood, and switch entitlement pathways (3.1s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:53.4058010Z  GET /login 200 in 115ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:54.2289098Z  GET /login 200 in 103ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:54.5226702Z  GET / 200 in 91ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:54.5274682Z  POST /login 303 in 137ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:56.2793809Z   ✓  13 [chromium] › e2e/bureaucracy_gating.spec.ts:89:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should validate SEPA IBAN in modal with valid and invalid inputs (3.1s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:56.4749161Z  GET /login 200 in 65ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:57.3397846Z  GET /login 200 in 107ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:57.6243456Z  GET / 200 in 112ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:57.6305894Z  POST /login 303 in 145ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:59.3235775Z   ✓  14 [chromium] › e2e/bureaucracy_gating.spec.ts:121:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should open RIVIA modal with 30-day countdown and verify statutory fee breakdown (3.0s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:46:59.5395415Z  GET /login 200 in 102ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:00.3761779Z  GET /login 200 in 105ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:00.6644254Z  GET / 200 in 113ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:00.6725224Z  POST /login 303 in 150ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:02.6770189Z  POST /?tab=cargo 200 in 348ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:03.0680144Z   ✓  15 [chromium] › e2e/cargo_payload.spec.ts:11:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should create a new cargo box with channel and weight allocation (3.7s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:03.3404425Z  GET /login 200 in 125ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:04.0739798Z  GET /login 200 in 101ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:04.3587355Z  GET / 200 in 103ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:04.3614195Z  POST /login 303 in 139ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:05.9880798Z  POST /?tab=cargo 200 in 215ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:06.1233897Z  POST /?tab=cargo 200 in 110ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:06.1716052Z  GET /?tab=cargo 200 in 15ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:06.1879752Z   ✓  16 [chromium] › e2e/cargo_payload.spec.ts:29:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should toggle box status to packed and support instant Undo via toast (3.1s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:06.4046865Z  GET /login 200 in 95ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:07.2344528Z  GET /login 200 in 108ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:07.5194034Z  GET / 200 in 93ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:07.5222475Z  POST /login 303 in 141ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:08.9995413Z   ✓  17 [chromium] › e2e/cargo_payload.spec.ts:38:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should dynamically display vehicle trunk payload gauge capacity (2.8s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:09.2034811Z  GET /login 200 in 105ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:09.9823922Z  GET /login 200 in 93ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:10.2633895Z  GET / 200 in 97ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:10.2710435Z  POST /login 303 in 130ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:12.1156307Z  POST /?tab=cargo 200 in 193ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:12.5865412Z   ✓  18 [chromium] › e2e/cargo_payload.spec.ts:45:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should display a newly saved DPD courier parcel (3.6s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:12.7871266Z  GET /login 200 in 106ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:13.5790984Z  GET /login 200 in 95ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:13.8591872Z  GET / 200 in 96ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:13.8620042Z  POST /login 303 in 126ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:15.6197741Z  POST /?tab=cargo 200 in 146ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:16.1804046Z  GET /?tab=cargo 200 in 340ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:18.5815419Z   ✓  19 [chromium] › e2e/cargo_payload.spec.ts:61:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should place a box in the roof box, show the capacity bar and warnings, and persist after reload (6.0s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:18.8306477Z  GET /login 200 in 122ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:19.9248707Z  GET /login 200 in 151ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:20.2893794Z  GET / 200 in 147ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:20.2988969Z  POST /login 303 in 198ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:23.1259570Z   ✓  20 [chromium] › e2e/cargo_payload.spec.ts:84:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › uses the trunk capacity rather than the total vehicle payload on first render (4.5s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:23.3929947Z  GET /login 200 in 120ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:24.6106631Z  GET /login 200 in 212ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:24.9102652Z  GET / 200 in 108ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:24.9135837Z  POST /login 303 in 143ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:27.3063913Z  POST /?tab=cargo 200 in 238ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:29.0046751Z  POST /?tab=cargo 200 in 270ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:29.9246552Z  GET /?tab=cargo 200 in 568ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:32.1390100Z  POST /?tab=cargo 200 in 43ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:36.3891095Z  POST /?tab=cargo 200 in 199ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:37.0924576Z  GET /?tab=cargo 200 in 405ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:38.5868433Z   ✓  21 [chromium] › e2e/cargo_payload.spec.ts:88:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › persists the fitted switch, keeps roof cargo counted and rejects new roof placement while unfitted (15.4s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:38.8427733Z  GET /login 200 in 102ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:44.5066103Z  GET /login 200 in 566ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:44.5533328Z  GET / 200 in 144ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:44.5713131Z  POST /login 303 in 2872ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:46.5737525Z  GET /?tab=road-trip 200 in 495ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:49.1274889Z  POST /?tab=road-trip 200 in 38ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:49.3899288Z  POST /?tab=road-trip 200 in 105ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:49.4607045Z  POST /?tab=road-trip 200 in 29ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:49.9295259Z  POST /?tab=road-trip 200 in 226ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:50.0704514Z  POST /?tab=road-trip 200 in 118ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:50.2252492Z  GET /?tab=road-trip 200 in 116ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:51.0191372Z  GET /?tab=road-trip 200 in 300ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:52.6318031Z  POST /?tab=road-trip 200 in 59ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:52.7594079Z  POST /?tab=road-trip 200 in 43ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:52.8545055Z  POST /?tab=road-trip 200 in 41ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:53.6266411Z  POST /?tab=road-trip 200 in 29ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:54.4007673Z  GET /?tab=road-trip 200 in 304ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:56.0784878Z  POST /?tab=road-trip 200 in 24ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:56.2747289Z  POST /?tab=road-trip 200 in 48ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:56.3493907Z  POST /?tab=road-trip 200 in 35ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:56.9823805Z  POST /?tab=road-trip 200 in 66ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:57.8326664Z  GET /?tab=road-trip 200 in 347ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:59.1460692Z  POST /?tab=road-trip 200 in 27ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:59.3054178Z  POST /?tab=road-trip 200 in 41ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:59.4064046Z  POST /?tab=road-trip 200 in 46ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:47:59.9294335Z  POST /?tab=road-trip 200 in 24ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:00.5293801Z  GET /?tab=road-trip 200 in 242ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:01.9787274Z  POST /?tab=road-trip 200 in 32ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:02.1160273Z  POST /?tab=road-trip 200 in 44ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:02.2384161Z  POST /?tab=road-trip 200 in 60ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:02.9200144Z  POST /?tab=road-trip 200 in 44ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:03.6366260Z  GET /?tab=road-trip 200 in 319ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:04.8851177Z  POST /?tab=road-trip 200 in 22ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:05.0104081Z  POST /?tab=road-trip 200 in 34ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:05.1123975Z  POST /?tab=road-trip 200 in 58ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:05.7378464Z  POST /?tab=road-trip 200 in 203ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:05.8454167Z  POST /?tab=road-trip 200 in 81ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:05.9817838Z  GET /?tab=road-trip 200 in 78ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.0424250Z  POST /?tab=road-trip 200 in 178ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.2118099Z  POST /?tab=road-trip 200 in 113ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3672488Z  ⨯ Error: Failed query: select "id", "name", "district", "atmosphere", "safety_rating", "expat_friendly", "avg_price_per_sqm", "avg_rent_per_sqm", "notes" from "neighborhoods" order by "neighborhoods"."name" asc
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3714421Z params: 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3776258Z     at async HomePage (src/app/page.tsx:39:7)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3791544Z   37 |     tripStays,
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3803745Z   38 |     allTripCheckins,
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3843651Z > 39 |   ] = await Promise.all([
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3844247Z  GET /?tab=road-trip 200 in 149ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3864675Z      |       ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3874003Z   40 |     db.select().from(properties).orderBy(desc(properties.createdAt)),
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3875223Z   41 |     db.select().from(cargoBoxes).orderBy(asc(cargoBoxes.id)),
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3876286Z   42 |     db.select().from(milestones).orderBy(asc(milestones.targetDate)), {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3878207Z   query: 'select "id", "name", "district", "atmosphere", "safety_rating", "expat_friendly", "avg_price_per_sqm", "avg_rent_per_sqm", "notes" from "neighborhoods" order by "neighborhoods"."name" asc',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3879734Z   params: [],
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3880282Z   digest: '4260149314',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3881070Z   [cause]: [Error [LibsqlError]: SQLITE_BUSY: database is locked] {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3881876Z     code: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3890611Z     extendedCode: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3891069Z     rawCode: 5,
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3891750Z     [cause]: [SqliteError: database is locked] { code: 'SQLITE_BUSY', rawCode: 5 }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3892702Z   }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.3893315Z }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:07.4905735Z   ✓  22 [chromium] › e2e/daylight_rescheduling.spec.ts:18:5 › daylight-only settings explain waits and impossible pins in both languages and sizes (28.8s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:12.7281234Z   ✘  23 [chromium] › e2e/daylight_rescheduling.spec.ts:81:5 › a nighttime check-in keeps route progress and waits for daylight (5.2s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:19.4486255Z   ✘  24 [chromium] › e2e/daylight_rescheduling.spec.ts:81:5 › a nighttime check-in keeps route progress and waits for daylight (retry #1) (5.8s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:25.5849055Z   ✘  25 [chromium] › e2e/daylight_rescheduling.spec.ts:81:5 › a nighttime check-in keeps route progress and waits for daylight (retry #2) (5.2s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:26.7279127Z  GET /login 200 in 238ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.6854213Z  GET /login 200 in 126ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9579568Z  ⨯ Error [LibsqlError]: SQLITE_BUSY: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9581950Z     at purgeLegacyTransitFixtures (src/db/trip_migration.ts:19:16)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9583051Z     at initializeDatabase (src/db/index.ts:160:35)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9599800Z     at async HomePage (src/app/page.tsx:24:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9601358Z   17 |     ["2026-11-15T13:00:00Z", "2026-11-15T16:45:00Z", "Frankfurt (Oder)", "Schwabach / Nuremberg Hotel", 480, 780, "Marlena", "German Autobahn section, arrived at hotel safely."],
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9603051Z   18 |   ];
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9603701Z > 19 |   await client.batch([
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9604363Z      |                ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9605942Z   20 |     ...receipts.map(args => ({ sql: "DELETE FROM transit_receipts WHERE receipt_ref = ? AND timestamp = ? AND location_or_highway = ? AND amount_eur = ? AND notes = ?", args })),
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9609465Z   21 |     ...stints.map(args => ({ sql: "DELETE FROM transit_logs WHERE departure_time = ? AND arrival_time = ? AND start_location = ? AND end_location = ? AND start_km = ? AND end_km = ? AND driver = ? AND notes = ?", args })),
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9611138Z   22 |   ], "write"); {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9611726Z   code: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9618645Z   extendedCode: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9619301Z   rawCode: 5,
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9619847Z   digest: '1629148046',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9620504Z   [cause]: SqliteError: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9621430Z       at purgeLegacyTransitFixtures (src/db/trip_migration.ts:19:16)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9623338Z       at initializeDatabase (src/db/index.ts:160:35)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9624322Z       at async HomePage (src/app/page.tsx:24:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9627173Z     17 |     ["2026-11-15T13:00:00Z", "2026-11-15T16:45:00Z", "Frankfurt (Oder)", "Schwabach / Nuremberg Hotel", 480, 780, "Marlena", "German Autobahn section, arrived at hotel safely."],
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9662107Z     18 |   ];
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9704190Z   > 19 |   await client.batch([
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9717668Z        |                ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9734640Z     20 |     ...receipts.map(args => ({ sql: "DELETE FROM transit_receipts WHERE receipt_ref = ? AND timestamp = ? AND location_or_highway = ? AND amount_eur = ? AND notes = ?", args })),
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9737542Z     21 |     ...stints.map(args => ({ sql: "DELETE FROM transit_logs WHERE departure_time = ? AND arrival_time = ? AND start_location = ? AND end_location = ? AND start_km = ? AND end_km = ? AND driver = ? AND notes = ?", args })),
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9739272Z     22 |   ], "write"); {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9739866Z     code: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9740442Z     rawCode: 5
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9740960Z   }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9741444Z }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9787580Z  GET / 200 in 86ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:27.9840162Z  POST /login 303 in 135ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:33.2053340Z   ✘  26 [chromium] › e2e/housing_lifecycle.spec.ts:11:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should add property manually via form modal and display in list (6.8s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:34.3513914Z  GET /login 200 in 135ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:35.9667867Z  GET /login 200 in 261ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5164680Z  ⨯ Error [LibsqlError]: SQLITE_BUSY: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5172279Z     at async bootstrapTripPersistence (src/db/trip_persistence.ts:22:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5225583Z     at async initializeDatabase (src/db/index.ts:158:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5233523Z     at async HomePage (src/app/page.tsx:24:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5234431Z   20 | export async function bootstrapTripPersistence({ syncMoveDate = true } = {}) {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5235404Z   21 |   const plan = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5236146Z > 22 |   await db.transaction(async tx => {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5236637Z      |   ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5238054Z   23 |     const inserted = await tx.insert(tripPlan).values({ ...plan, id: 1, pinnedAnchors: plan.pinnedAnchors.join(","), updatedAt: new Date().toISOString() }).onConflictDoNothing().returning();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5240049Z   24 |     if (inserted.length && syncMoveDate) await tx.update(relocationProfile).set({ moveDate: plan.arrivalAt.slice(0, 10) });
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5241036Z   25 |   }); {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5241404Z   code: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5241851Z   extendedCode: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5242282Z   rawCode: 5,
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5242632Z   digest: '209825883',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5243293Z   [cause]: SqliteError: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5244054Z       at async bootstrapTripPersistence (src/db/trip_persistence.ts:22:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5244895Z       at async initializeDatabase (src/db/index.ts:158:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5245548Z       at async HomePage (src/app/page.tsx:24:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5246402Z     20 | export async function bootstrapTripPersistence({ syncMoveDate = true } = {}) {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5247364Z     21 |   const plan = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5248072Z   > 22 |   await db.transaction(async tx => {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5248564Z        |   ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5250051Z     23 |     const inserted = await tx.insert(tripPlan).values({ ...plan, id: 1, pinnedAnchors: plan.pinnedAnchors.join(","), updatedAt: new Date().toISOString() }).onConflictDoNothing().returning();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5317718Z     24 |     if (inserted.length && syncMoveDate) await tx.update(relocationProfile).set({ moveDate: plan.arrivalAt.slice(0, 10) });
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5346524Z     25 |   }); {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5393427Z     code: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5413529Z     rawCode: 5
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5473917Z   }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5506850Z }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5782364Z  GET / 200 in 156ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:36.5901439Z  POST /login 303 in 259ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:42.6472524Z   ✘  27 [chromium] › e2e/housing_lifecycle.spec.ts:11:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should add property manually via form modal and display in list (retry #1) (8.4s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:43.7004090Z  GET /login 200 in 127ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.6562254Z  GET /login 200 in 103ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9416957Z  ⨯ Error [LibsqlError]: SQLITE_BUSY: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9418176Z     at async bootstrapTripPersistence (src/db/trip_persistence.ts:22:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9419494Z     at async initializeDatabase (src/db/index.ts:158:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9421034Z     at async HomePage (src/app/page.tsx:24:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9422092Z   20 | export async function bootstrapTripPersistence({ syncMoveDate = true } = {}) {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9423552Z   21 |   const plan = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9424550Z > 22 |   await db.transaction(async tx => {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9425278Z      |   ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9426938Z   23 |     const inserted = await tx.insert(tripPlan).values({ ...plan, id: 1, pinnedAnchors: plan.pinnedAnchors.join(","), updatedAt: new Date().toISOString() }).onConflictDoNothing().returning();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9429777Z   24 |     if (inserted.length && syncMoveDate) await tx.update(relocationProfile).set({ moveDate: plan.arrivalAt.slice(0, 10) });
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9431089Z   25 |   }); {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9431691Z   code: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9432364Z   extendedCode: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9433382Z   rawCode: 5,
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9433995Z   digest: '209825883',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9434740Z   [cause]: SqliteError: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9435793Z       at async bootstrapTripPersistence (src/db/trip_persistence.ts:22:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9436907Z       at async initializeDatabase (src/db/index.ts:158:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9437831Z       at async HomePage (src/app/page.tsx:24:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9439138Z     20 | export async function bootstrapTripPersistence({ syncMoveDate = true } = {}) {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9440560Z     21 |   const plan = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9442071Z   > 22 |   await db.transaction(async tx => {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9445531Z        |   ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9447479Z     23 |     const inserted = await tx.insert(tripPlan).values({ ...plan, id: 1, pinnedAnchors: plan.pinnedAnchors.join(","), updatedAt: new Date().toISOString() }).onConflictDoNothing().returning();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9449776Z     24 |     if (inserted.length && syncMoveDate) await tx.update(relocationProfile).set({ moveDate: plan.arrivalAt.slice(0, 10) });
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9450914Z     25 |   }); {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9451454Z     code: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9452036Z     rawCode: 5
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9452552Z   }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9453405Z }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9584105Z  GET / 200 in 91ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:44.9587747Z  POST /login 303 in 123ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:50.1740658Z   ✘  28 [chromium] › e2e/housing_lifecycle.spec.ts:11:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should add property manually via form modal and display in list (retry #2) (6.7s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:51.2788881Z  GET /login 200 in 146ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.2045731Z  GET /login 200 in 132ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4675846Z  ⨯ Error [LibsqlError]: SQLITE_BUSY: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4687033Z     at async bootstrapTripPersistence (src/db/trip_persistence.ts:22:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4688253Z     at async initializeDatabase (src/db/index.ts:158:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4689202Z     at async HomePage (src/app/page.tsx:24:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4690332Z   20 | export async function bootstrapTripPersistence({ syncMoveDate = true } = {}) {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4702004Z   21 |   const plan = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4703362Z > 22 |   await db.transaction(async tx => {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4704154Z      |   ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4705774Z   23 |     const inserted = await tx.insert(tripPlan).values({ ...plan, id: 1, pinnedAnchors: plan.pinnedAnchors.join(","), updatedAt: new Date().toISOString() }).onConflictDoNothing().returning();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4708180Z   24 |     if (inserted.length && syncMoveDate) await tx.update(relocationProfile).set({ moveDate: plan.arrivalAt.slice(0, 10) });
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4709941Z   25 |   }); {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4710514Z   code: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4711131Z   extendedCode: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4711732Z   rawCode: 5,
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4712286Z   digest: '209825883',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4713227Z   [cause]: SqliteError: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4714212Z       at async bootstrapTripPersistence (src/db/trip_persistence.ts:22:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4715248Z       at async initializeDatabase (src/db/index.ts:158:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4716079Z       at async HomePage (src/app/page.tsx:24:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4717160Z     20 | export async function bootstrapTripPersistence({ syncMoveDate = true } = {}) {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4718346Z     21 |   const plan = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4719230Z   > 22 |   await db.transaction(async tx => {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4720252Z        |   ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4721894Z     23 |     const inserted = await tx.insert(tripPlan).values({ ...plan, id: 1, pinnedAnchors: plan.pinnedAnchors.join(","), updatedAt: new Date().toISOString() }).onConflictDoNothing().returning();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4724350Z     24 |     if (inserted.length && syncMoveDate) await tx.update(relocationProfile).set({ moveDate: plan.arrivalAt.slice(0, 10) });
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4775506Z     25 |   }); {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4813842Z     code: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4847007Z     rawCode: 5
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4858717Z  GET / 200 in 79ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4863776Z   }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4864310Z }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:52.4879653Z  POST /login 303 in 113ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:57.7075629Z   ✘  29 [chromium] › e2e/housing_lifecycle.spec.ts:28:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should support listing fast-ingest URL input and modal triggers (6.6s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:48:58.9549834Z  GET /login 200 in 254ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.3081784Z  GET /login 200 in 193ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9339288Z  ⨯ Error [LibsqlError]: SQLITE_BUSY: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9380154Z     at async bootstrapTripPersistence (src/db/trip_persistence.ts:22:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9404157Z     at async initializeDatabase (src/db/index.ts:158:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9405236Z     at async HomePage (src/app/page.tsx:24:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9406357Z   20 | export async function bootstrapTripPersistence({ syncMoveDate = true } = {}) {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9407536Z   21 |   const plan = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9408492Z > 22 |   await db.transaction(async tx => {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9409182Z      |   ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9410809Z   23 |     const inserted = await tx.insert(tripPlan).values({ ...plan, id: 1, pinnedAnchors: plan.pinnedAnchors.join(","), updatedAt: new Date().toISOString() }).onConflictDoNothing().returning();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9413255Z   24 |     if (inserted.length && syncMoveDate) await tx.update(relocationProfile).set({ moveDate: plan.arrivalAt.slice(0, 10) });
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9417117Z   25 |   }); {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9417746Z   code: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9418629Z   extendedCode: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9419803Z   rawCode: 5,
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9420409Z   digest: '209825883',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9421108Z   [cause]: SqliteError: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9423296Z       at async bootstrapTripPersistence (src/db/trip_persistence.ts:22:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9425182Z       at async initializeDatabase (src/db/index.ts:158:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9426729Z       at async HomePage (src/app/page.tsx:24:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9428548Z     20 | export async function bootstrapTripPersistence({ syncMoveDate = true } = {}) {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9430247Z     21 |   const plan = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9431193Z   > 22 |   await db.transaction(async tx => {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9431919Z        |   ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9433717Z     23 |     const inserted = await tx.insert(tripPlan).values({ ...plan, id: 1, pinnedAnchors: plan.pinnedAnchors.join(","), updatedAt: new Date().toISOString() }).onConflictDoNothing().returning();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9436426Z     24 |     if (inserted.length && syncMoveDate) await tx.update(relocationProfile).set({ moveDate: plan.arrivalAt.slice(0, 10) });
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9440632Z     25 |   }); {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9441483Z     code: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9442139Z     rawCode: 5
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9442742Z   }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9444773Z }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9533551Z  GET / 200 in 127ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:00.9568641Z  POST /login 303 in 195ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:07.0572098Z   ✘  30 [chromium] › e2e/housing_lifecycle.spec.ts:28:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should support listing fast-ingest URL input and modal triggers (retry #1) (8.3s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:08.1485188Z  GET /login 200 in 122ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.0744645Z  GET /login 200 in 153ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3404524Z  ⨯ Error [LibsqlError]: SQLITE_BUSY: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3406288Z     at async bootstrapTripPersistence (src/db/trip_persistence.ts:22:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3408028Z     at async initializeDatabase (src/db/index.ts:158:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3408918Z     at async HomePage (src/app/page.tsx:24:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3410099Z   20 | export async function bootstrapTripPersistence({ syncMoveDate = true } = {}) {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3411259Z   21 |   const plan = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3412216Z > 22 |   await db.transaction(async tx => {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3413528Z      |   ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3415112Z   23 |     const inserted = await tx.insert(tripPlan).values({ ...plan, id: 1, pinnedAnchors: plan.pinnedAnchors.join(","), updatedAt: new Date().toISOString() }).onConflictDoNothing().returning();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3417358Z   24 |     if (inserted.length && syncMoveDate) await tx.update(relocationProfile).set({ moveDate: plan.arrivalAt.slice(0, 10) });
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3418564Z   25 |   }); {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3419103Z   code: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3419759Z   extendedCode: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3420452Z   rawCode: 5,
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3421011Z   digest: '209825883',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3421672Z   [cause]: SqliteError: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3422668Z       at async bootstrapTripPersistence (src/db/trip_persistence.ts:22:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3424082Z       at async initializeDatabase (src/db/index.ts:158:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3424985Z       at async HomePage (src/app/page.tsx:24:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3426668Z     20 | export async function bootstrapTripPersistence({ syncMoveDate = true } = {}) {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3427841Z     21 |   const plan = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3428708Z   > 22 |   await db.transaction(async tx => {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3429411Z        |   ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3437777Z     23 |     const inserted = await tx.insert(tripPlan).values({ ...plan, id: 1, pinnedAnchors: plan.pinnedAnchors.join(","), updatedAt: new Date().toISOString() }).onConflictDoNothing().returning();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3444257Z     24 |     if (inserted.length && syncMoveDate) await tx.update(relocationProfile).set({ moveDate: plan.arrivalAt.slice(0, 10) });
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3481713Z     25 |   }); {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3499078Z     code: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3509434Z     rawCode: 5
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3510134Z   }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3510662Z }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3541990Z  GET / 200 in 70ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:09.3555044Z  POST /login 303 in 112ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:14.5607840Z   ✘  31 [chromium] › e2e/housing_lifecycle.spec.ts:28:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should support listing fast-ingest URL input and modal triggers (retry #2) (6.6s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:15.6483943Z  GET /login 200 in 158ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.5548062Z  GET /login 200 in 119ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8394519Z  ⨯ Error [LibsqlError]: SQLITE_BUSY: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8395780Z     at async bootstrapTripPersistence (src/db/trip_persistence.ts:22:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8396792Z     at async initializeDatabase (src/db/index.ts:158:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8398650Z     at async HomePage (src/app/page.tsx:24:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8399661Z   20 | export async function bootstrapTripPersistence({ syncMoveDate = true } = {}) {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8400712Z   21 |   const plan = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8401553Z > 22 |   await db.transaction(async tx => {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8402145Z      |   ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8403885Z   23 |     const inserted = await tx.insert(tripPlan).values({ ...plan, id: 1, pinnedAnchors: plan.pinnedAnchors.join(","), updatedAt: new Date().toISOString() }).onConflictDoNothing().returning();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8406181Z   24 |     if (inserted.length && syncMoveDate) await tx.update(relocationProfile).set({ moveDate: plan.arrivalAt.slice(0, 10) });
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8407355Z   25 |   }); {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8408307Z   code: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8408897Z   extendedCode: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8409489Z   rawCode: 5,
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8410028Z   digest: '209825883',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8410671Z   [cause]: SqliteError: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8411575Z       at async bootstrapTripPersistence (src/db/trip_persistence.ts:22:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8412536Z       at async initializeDatabase (src/db/index.ts:158:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8413731Z       at async HomePage (src/app/page.tsx:24:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8414803Z     20 | export async function bootstrapTripPersistence({ syncMoveDate = true } = {}) {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8415928Z     21 |   const plan = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8416795Z   > 22 |   await db.transaction(async tx => {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8417458Z        |   ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8418960Z     23 |     const inserted = await tx.insert(tripPlan).values({ ...plan, id: 1, pinnedAnchors: plan.pinnedAnchors.join(","), updatedAt: new Date().toISOString() }).onConflictDoNothing().returning();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8421533Z     24 |     if (inserted.length && syncMoveDate) await tx.update(relocationProfile).set({ moveDate: plan.arrivalAt.slice(0, 10) });
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8423086Z     25 |   }); {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8430647Z     code: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8461900Z     rawCode: 5
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8509263Z   }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8509967Z }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8558378Z  GET / 200 in 68ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:16.8578426Z  POST /login 303 in 103ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:22.0683480Z   ✘  32 [chromium] › e2e/housing_lifecycle.spec.ts:46:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should switch between Kanban and Table views and update status pipeline (6.7s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:23.1954322Z  GET /login 200 in 133ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:24.6865477Z  GET /login 200 in 232ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3781545Z  ⨯ Error [LibsqlError]: SQLITE_BUSY: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3783879Z     at async bootstrapTripPersistence (src/db/trip_persistence.ts:22:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3850320Z     at async initializeDatabase (src/db/index.ts:158:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3856558Z     at async HomePage (src/app/page.tsx:24:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3858159Z   20 | export async function bootstrapTripPersistence({ syncMoveDate = true } = {}) {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3884232Z   21 |   const plan = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3889467Z > 22 |   await db.transaction(async tx => {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3890234Z      |   ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3891856Z   23 |     const inserted = await tx.insert(tripPlan).values({ ...plan, id: 1, pinnedAnchors: plan.pinnedAnchors.join(","), updatedAt: new Date().toISOString() }).onConflictDoNothing().returning();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3894412Z   24 |     if (inserted.length && syncMoveDate) await tx.update(relocationProfile).set({ moveDate: plan.arrivalAt.slice(0, 10) });
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3895630Z   25 |   }); {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3896202Z   code: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3896853Z   extendedCode: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3897539Z   rawCode: 5,
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3898105Z   digest: '209825883',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3914488Z   [cause]: SqliteError: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3915430Z  GET / 200 in 172ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3920351Z       at async bootstrapTripPersistence (src/db/trip_persistence.ts:22:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3921392Z       at async initializeDatabase (src/db/index.ts:158:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3922235Z       at async HomePage (src/app/page.tsx:24:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3923516Z     20 | export async function bootstrapTripPersistence({ syncMoveDate = true } = {}) {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3924690Z     21 |   const plan = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3930962Z   > 22 |   await db.transaction(async tx => {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3937845Z        |   ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3939567Z     23 |     const inserted = await tx.insert(tripPlan).values({ ...plan, id: 1, pinnedAnchors: plan.pinnedAnchors.join(","), updatedAt: new Date().toISOString() }).onConflictDoNothing().returning();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3942215Z     24 |     if (inserted.length && syncMoveDate) await tx.update(relocationProfile).set({ moveDate: plan.arrivalAt.slice(0, 10) });
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3943857Z     25 |   }); {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3944453Z     code: 'SQLITE_BUSY',
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3945069Z     rawCode: 5
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3945639Z   }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3946154Z }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:25.3962622Z  POST /login 303 in 269ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:31.4902288Z   ✘  33 [chromium] › e2e/housing_lifecycle.spec.ts:46:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should switch between Kanban and Table views and update status pipeline (retry #1) (8.4s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:32.6894412Z  GET /login 200 in 227ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:33.4882476Z  GET /login 200 in 115ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:33.8147697Z  GET / 200 in 93ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:33.8197225Z  POST /login 303 in 133ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:35.9201638Z  POST /?tab=housing 200 in 151ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:36.0978988Z  GET /?tab=housing 200 in 148ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:36.0998668Z   ✓  34 [chromium] › e2e/housing_lifecycle.spec.ts:46:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should switch between Kanban and Table views and update status pipeline (retry #2) (3.8s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:36.3110892Z  GET /login 200 in 89ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:37.1364932Z  GET /login 200 in 101ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:37.4344114Z  GET / 200 in 101ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:37.4385691Z  POST /login 303 in 138ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:39.4233260Z   ✓  35 [chromium] › e2e/housing_lifecycle.spec.ts:61:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should open the Solvency Score dossier (3.3s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:39.6000772Z  GET /login 200 in 79ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:40.4414299Z  GET /login 200 in 114ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:40.7298316Z  GET / 200 in 115ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:40.7299244Z  POST /login 303 in 150ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:42.6067812Z  POST /?tab=housing 200 in 169ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:42.8322257Z  POST /?tab=housing 200 in 149ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:43.1463780Z  GET /?tab=housing 200 in 319ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:45.2355978Z   ✓  36 [chromium] › e2e/housing_lifecycle.spec.ts:69:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should retain rental and household simulator inputs after reload (5.8s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:45.4509051Z  GET /login 200 in 109ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:46.7767323Z  GET /login 200 in 100ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:47.0397288Z  GET / 200 in 82ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:47.0435119Z  POST /login 303 in 125ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:49.3654144Z  POST /?tab=housing 200 in 245ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:49.5424120Z  GET /?tab=housing 200 in 121ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:50.2666696Z  POST /?tab=housing 200 in 160ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:51.1964307Z   ✓  37 [chromium] › e2e/housing_lifecycle.spec.ts:88:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should delete property and reconcile UI (5.9s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:51.3914035Z  GET /login 200 in 82ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:52.2190492Z  GET /login 200 in 84ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:52.5366389Z  GET / 200 in 116ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:52.5504551Z  POST /login 303 in 169ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:54.6345657Z  POST /?tab=housing 200 in 203ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:54.8364737Z  GET /?tab=housing 200 in 180ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:55.1288136Z  GET /?tab=timeline 200 in 177ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:55.4363289Z   ✓  38 [chromium] › e2e/mutation_boundaries.spec.ts:9:7 › Viewing and receipt mutation boundaries › synchronizes a seeded property viewing to the timeline (4.2s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:55.6520797Z  GET /login 200 in 115ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:56.4639136Z  GET /login 200 in 94ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:56.7620194Z  GET / 200 in 84ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:56.7688945Z  POST /login 303 in 137ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:58.2400420Z  POST /?tab=road-trip 200 in 39ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:58.5011211Z  POST /?tab=road-trip 200 in 86ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:58.5895779Z  POST /?tab=road-trip 200 in 37ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:58.8967108Z  POST /?tab=road-trip 200 in 238ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:59.5412620Z  POST /?tab=road-trip 200 in 115ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:59.6456639Z   ✓  39 [chromium] › e2e/mutation_boundaries.spec.ts:26:7 › Viewing and receipt mutation boundaries › reconciles seeded Route A receipts into the runway once (4.2s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:49:59.9139923Z  GET /login 200 in 104ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:00.7616992Z  GET /login 200 in 99ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:01.1024817Z  GET / 200 in 99ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:01.1086509Z  POST /login 303 in 150ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:02.3593398Z  GET /?tab=road-trip 200 in 474ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:04.0987507Z  POST /?tab=road-trip 200 in 33ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:04.3954173Z  POST /?tab=road-trip 200 in 76ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:04.5010944Z  POST /?tab=road-trip 200 in 25ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:05.4283963Z  POST /?tab=road-trip 200 in 205ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:05.6739579Z  POST /?tab=road-trip 200 in 179ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:05.7916894Z  GET /?tab=road-trip 200 in 76ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:05.8372245Z  POST /?tab=road-trip 200 in 27ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:06.5175529Z  GET /?tab=road-trip 200 in 520ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:07.9634091Z  POST /?tab=road-trip 200 in 39ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:08.1283945Z  POST /?tab=road-trip 200 in 61ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:08.2033556Z  POST /?tab=road-trip 200 in 32ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:08.7703695Z  GET /login 200 in 215ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:09.7910046Z  GET /login 200 in 148ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:10.2169888Z  GET / 200 in 102ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:10.2212402Z  POST /login 303 in 173ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:11.7683159Z  GET /?tab=road-trip 200 in 588ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:13.9049197Z  POST /?tab=road-trip 200 in 38ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:14.2263857Z  POST /?tab=road-trip 200 in 43ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:14.3352464Z  POST /?tab=road-trip 200 in 44ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:15.1237992Z  POST /?tab=road-trip 200 in 134ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:15.3110381Z  GET /?tab=road-trip 200 in 108ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:15.3965194Z  POST /?tab=road-trip 200 in 49ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:15.9834039Z  GET /?tab=road-trip 200 in 451ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:16.0318204Z  POST /?tab=road-trip 200 in 67ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:17.4757769Z  POST /?tab=road-trip 200 in 56ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:17.6308817Z  POST /?tab=road-trip 200 in 30ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:17.7164714Z  POST /?tab=road-trip 200 in 56ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:17.9681310Z   ✓  40 [chromium] › e2e/overnight_stays.spec.ts:24:5 › warns about a low garage, persists a locked night for both partners, and cancels it (18.2s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:18.2007356Z  GET /login 200 in 93ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:19.0247937Z  GET /login 200 in 95ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:19.2838988Z  GET / 200 in 95ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:19.2908096Z  POST /login 303 in 130ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:21.4601518Z   ✓  41 [chromium] › e2e/property_ingestion_modes.spec.ts:11:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should parse raw snippet text and populate candidate form fields (3.5s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:22.0313855Z  GET /login 200 in 464ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:23.0572081Z  GET /login 200 in 87ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:23.3337907Z  GET / 200 in 101ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:23.3403976Z  POST /login 303 in 144ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:25.3125727Z   ✓  42 [chromium] › e2e/property_ingestion_modes.spec.ts:37:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should display OCR screenshot ingestion tab in ingestion modal (3.8s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:25.5497608Z  GET /login 200 in 135ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:26.3010844Z  GET /login 200 in 103ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:26.6154092Z  GET / 200 in 111ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:26.6198346Z  POST /login 303 in 142ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:28.5860540Z  POST /?tab=housing 200 in 149ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:28.7044631Z  GET /?tab=housing 200 in 95ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:28.8036908Z   ✓  43 [chromium] › e2e/property_ingestion_modes.spec.ts:55:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should schedule property viewing and verify status update (3.5s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:29.0158410Z  GET /login 200 in 115ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:29.8194729Z  GET /login 200 in 106ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:30.0848173Z  GET / 200 in 98ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:30.0959770Z  POST /login 303 in 134ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:32.0791433Z   ✓  44 [chromium] › e2e/property_ingestion_modes.spec.ts:63:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should open LAU Contract Auditor modal and validate compliance evaluation (3.2s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:32.2915417Z  GET /login 200 in 106ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:33.1333279Z  GET /login 200 in 134ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:33.4124379Z  GET / 200 in 109ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:33.4177070Z  POST /login 303 in 152ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:35.5591334Z  POST /?tab=housing 200 in 188ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:35.7177050Z  GET /?tab=housing 200 in 119ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:36.7223942Z  POST /?tab=housing 200 in 222ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:36.9370166Z  GET /?tab=housing 200 in 176ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:38.1150182Z  POST /?tab=housing 200 in 183ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:38.6099295Z   ✓  45 [chromium] › e2e/property_ingestion_modes.spec.ts:76:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should support table view bulk selection and deletion of multiple properties (6.5s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:38.7927347Z  GET /login 200 in 69ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:39.6126704Z  GET /login 200 in 99ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:39.8889428Z  GET / 200 in 102ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:39.9021851Z  POST /login 303 in 137ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:41.3884143Z  POST /?tab=road-trip 200 in 35ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:41.6504161Z  POST /?tab=road-trip 200 in 73ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:41.7396974Z  POST /?tab=road-trip 200 in 42ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:42.0710832Z  POST /?tab=road-trip 200 in 144ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:42.6153246Z  GET /?tab=road-trip 200 in 417ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:44.4796833Z  POST /?tab=road-trip 200 in 47ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:44.6284147Z  POST /?tab=road-trip 200 in 47ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:44.6947327Z  POST /?tab=road-trip 200 in 45ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:45.0866090Z  POST /?tab=road-trip 200 in 154ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:45.2421781Z   ✓  46 [chromium] › e2e/route_costs.spec.ts:5:5 › a EUR 100 receipt reduces the computed route budget and survives reload (6.6s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:45.4347626Z  GET /login 200 in 85ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:46.2805992Z  GET /login 200 in 123ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:46.5156455Z  GET / 200 in 95ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:46.5225644Z  POST /login 303 in 126ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:48.3067395Z  POST /?tab=runway 200 in 124ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:48.3875489Z   ✓  47 [chromium] › e2e/runway_settlement.spec.ts:11:7 › Relocation Runway & Dual-Currency Split Settlement (E2E) › should add relocation expense across categories with partner assignment (3.1s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:48.5808100Z  GET /login 200 in 80ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:49.4045874Z  GET /login 200 in 97ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:49.6812632Z  GET / 200 in 104ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:49.6960216Z  POST /login 303 in 148ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:51.2501295Z  POST /?tab=runway 200 in 131ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:51.3865777Z  GET /?tab=runway 200 in 111ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:52.0345547Z   ✓  48 [chromium] › e2e/runway_settlement.spec.ts:29:7 › Relocation Runway & Dual-Currency Split Settlement (E2E) › should toggle expense payment status between estimated and paid (3.6s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:52.2086300Z  GET /login 200 in 81ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:53.0179272Z  GET /login 200 in 83ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:53.2983522Z  GET / 200 in 93ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:53.3012730Z  POST /login 303 in 127ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:54.8755306Z   ✓  49 [chromium] › e2e/runway_settlement.spec.ts:36:7 › Relocation Runway & Dual-Currency Split Settlement (E2E) › should toggle dual-currency PLN ⇄ EUR live FX calculations (2.8s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:55.0604820Z  GET /login 200 in 90ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:55.9457217Z  GET /login 200 in 133ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:56.2176985Z  GET / 200 in 74ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:56.2222024Z  POST /login 303 in 108ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:57.7736597Z   ✓  50 [chromium] › e2e/runway_settlement.spec.ts:44:7 › Relocation Runway & Dual-Currency Split Settlement (E2E) › should recalculate partner settlement balance breakdown (2.9s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:57.9861460Z  GET /login 200 in 116ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:58.7949348Z  GET /login 200 in 128ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:59.0835457Z  GET / 200 in 98ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:50:59.0867092Z  POST /login 303 in 129ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:01.1924086Z   ✓  51 [chromium] › e2e/statutory_dossiers.spec.ts:10:7 › Statutory Dossiers Binder and A4 Pre-flight Verification (E2E) › should open Master Dossier binder from Header HUD and display catalog (3.4s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:01.3693911Z  GET /login 200 in 81ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:02.1579097Z  GET /login 200 in 79ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:02.4437434Z  GET / 200 in 109ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:02.4466120Z  POST /login 303 in 145ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:03.8501956Z  POST / 200 in 52ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:04.5080958Z   ✓  52 [chromium] › e2e/statutory_dossiers.spec.ts:26:7 › Statutory Dossiers Binder and A4 Pre-flight Verification (E2E) › should preview Solvency Dossier with zoom controls and preflight checklist (3.3s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:04.7008808Z  GET /login 200 in 93ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:05.4822041Z  GET /login 200 in 85ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:05.7646821Z  GET / 200 in 110ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:05.8185951Z  POST /login 303 in 148ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:07.2068680Z  POST / 200 in 46ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:07.5013997Z  POST / 200 in 33ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:07.6816275Z   ✓  53 [chromium] › e2e/statutory_dossiers.spec.ts:62:7 › Statutory Dossiers Binder and A4 Pre-flight Verification (E2E) › should preview SIP Healthcare and SEPA Direct Debit dossiers with preflight validation (3.2s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:07.8766201Z  GET /login 200 in 100ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:08.6421975Z  GET /login 200 in 85ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:08.9228554Z  GET / 200 in 73ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:08.9276683Z  POST /login 303 in 119ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:10.4064034Z  POST / 200 in 57ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:10.6674080Z  POST / 200 in 44ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:10.9256381Z   ✓  54 [chromium] › e2e/statutory_dossiers.spec.ts:87:7 › Statutory Dossiers Binder and A4 Pre-flight Verification (E2E) › should preview Pet Transit and DGT Modelo 06 matriculation dossiers (3.2s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:11.1256217Z  GET /login 200 in 88ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:11.9442205Z  GET /login 200 in 90ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:12.2181789Z  GET / 200 in 96ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:12.2218000Z  POST /login 303 in 129ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:13.4784080Z  GET /?tab=road-trip 200 in 462ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:15.1890906Z  POST /?tab=road-trip 200 in 32ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:15.4367444Z  POST /?tab=road-trip 200 in 60ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:15.5441058Z  POST /?tab=road-trip 200 in 61ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:15.8037593Z  GET /?tab=road-trip 200 in 225ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:17.1994015Z  POST /?tab=road-trip 200 in 31ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:17.4311398Z  POST /?tab=road-trip 200 in 43ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:17.5134325Z  POST /?tab=road-trip 200 in 40ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:17.8114131Z  POST /?tab=road-trip 200 in 84ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:18.0500990Z  POST /?tab=road-trip 200 in 144ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:18.3669380Z  ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3419021255' }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:18.3938859Z  GET /?tab=road-trip 200 in 348ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:19.8059502Z  POST /?tab=road-trip 200 in 54ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:20.1939788Z  POST /?tab=road-trip 200 in 31ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:20.2604057Z  POST /?tab=road-trip 200 in 38ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:20.3164161Z  POST /?tab=road-trip 200 in 30ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:20.4641737Z  POST /?tab=road-trip 200 in 30ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:21.6016178Z  POST /?tab=road-trip 200 in 58ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:21.8971023Z  POST /?tab=road-trip 200 in 175ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:21.9557193Z  POST /?tab=road-trip 200 in 39ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:22.1983990Z  POST /?tab=road-trip 200 in 211ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:22.2569104Z  POST /?tab=road-trip 200 in 44ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:22.4896540Z  GET /?tab=road-trip 200 in 203ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:22.7051212Z  POST /?tab=road-trip 200 in 35ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:22.9850974Z  POST /?tab=road-trip 200 in 25ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:23.3521671Z  GET /?tab=road-trip 200 in 237ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:24.8510189Z  POST /?tab=road-trip 200 in 68ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:25.2392681Z  POST /?tab=road-trip 200 in 51ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:25.5682314Z  ⨯ [Error: aborted]
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:26.1523999Z  ○ Compiling /_error ...
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:26.6227646Z  GET /?tab=road-trip 200 in 1410ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:32.3554230Z  ✓ Compiled /_error in 6.8s (2459 modules)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:33.8366742Z  POST /?tab=road-trip 200 in 689ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:33.8855111Z  POST /?tab=road-trip 200 in 33ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:33.9284154Z  POST /?tab=road-trip 200 in 26ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:34.5986967Z  POST /?tab=road-trip 200 in 404ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:34.8360140Z  POST /?tab=road-trip 200 in 203ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:34.9324088Z  GET /?tab=road-trip 200 in 72ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:34.9701290Z  POST /?tab=road-trip 200 in 19ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:35.1681439Z  POST /?tab=road-trip 200 in 35ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:35.4689677Z  POST /?tab=road-trip 200 in 44ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:36.8077092Z  GET /?tab=road-trip 200 in 796ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:38.3218132Z  POST /?tab=road-trip 200 in 52ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:38.5943553Z  POST /?tab=road-trip 200 in 36ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:38.6647880Z  POST /?tab=road-trip 200 in 44ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:39.0063895Z  POST /?tab=road-trip 200 in 46ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:39.3996314Z  POST /?tab=road-trip 200 in 172ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:39.4804131Z  POST /?tab=road-trip 200 in 59ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:39.5714028Z  POST /?tab=road-trip 200 in 44ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:39.6209498Z   ✓  55 [chromium] › e2e/transit_execution.spec.ts:37:7 › Road Trip workspace journey (E2E) › plans four days, flags a delay, applies extend-today and vetoes moving a locked hotel (28.6s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:39.8482354Z  GET /login 200 in 112ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:40.7205061Z  GET /login 200 in 126ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:41.0273281Z  GET / 200 in 101ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:41.0320494Z  POST /login 303 in 147ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:42.5387998Z  GET /?tab=road-trip 200 in 388ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:44.1954043Z  POST /?tab=road-trip 200 in 31ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:44.4801249Z  POST /?tab=road-trip 200 in 32ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:44.5681949Z  POST /?tab=road-trip 200 in 56ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:44.8423991Z  POST /?tab=road-trip 200 in 28ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:45.1232401Z  POST /?tab=road-trip 200 in 159ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:45.2434301Z  POST /?tab=road-trip 200 in 63ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:45.3304027Z  POST /?tab=road-trip 200 in 36ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:46.0826901Z   ✓  56 [chromium] › e2e/transit_execution.spec.ts:84:7 › Road Trip workspace journey (E2E) › asks for confirmation before moving the target arrival (6.4s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:46.3414439Z  GET /login 200 in 82ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:47.1463686Z  GET /login 200 in 99ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:47.4338969Z  GET / 200 in 99ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:47.4371509Z  POST /login 303 in 132ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:48.6849790Z  GET /?tab=road-trip 200 in 467ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:50.4324364Z  POST /?tab=road-trip 200 in 32ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:50.7036651Z  POST /?tab=road-trip 200 in 46ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:50.7976508Z  POST /?tab=road-trip 200 in 51ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:50.9919190Z  POST /?tab=road-trip 200 in 127ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:51.1780552Z  GET /?tab=road-trip 200 in 163ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:51.6764015Z  POST /?tab=road-trip 200 in 49ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:51.7659093Z  POST /?tab=road-trip 200 in 28ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:51.9693591Z  POST /?tab=road-trip 200 in 111ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:52.0514090Z  GET /?tab=road-trip 200 in 68ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:52.3485980Z  POST /?tab=road-trip 200 in 34ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:52.4386740Z  POST /?tab=road-trip 200 in 25ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:52.8150282Z   ✓  57 [chromium] › e2e/transit_execution.spec.ts:95:7 › Road Trip workspace journey (E2E) › switching the route updates the header (6.7s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:53.0229237Z  GET /login 200 in 90ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:53.8355607Z  GET /login 200 in 90ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:54.1164099Z  GET / 200 in 98ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:54.1418949Z  POST /login 303 in 149ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:56.2069804Z  GET /?tab=road-trip 200 in 466ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:57.9779505Z  POST /?tab=road-trip 200 in 40ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:58.2045336Z  POST /?tab=road-trip 200 in 40ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:58.2914092Z  POST /?tab=road-trip 200 in 44ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:58.5652038Z  POST /?tab=road-trip 200 in 197ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:58.6787401Z  GET /?tab=road-trip 200 in 84ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:59.1538649Z  POST /?tab=road-trip 200 in 55ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:59.2415224Z  POST /?tab=road-trip 200 in 34ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:59.4440385Z  POST /?tab=road-trip 200 in 40ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:51:59.8565229Z  POST /?tab=road-trip 200 in 168ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:00.0250705Z  GET /?tab=road-trip 200 in 148ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:00.3207165Z  POST /?tab=road-trip 200 in 49ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:00.4655848Z  POST /?tab=road-trip 200 in 20ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:00.7303977Z  POST /?tab=road-trip 200 in 38ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:01.1979111Z  POST /?tab=road-trip 200 in 169ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:01.3060030Z  GET /?tab=road-trip 200 in 90ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:01.5116530Z  POST /?tab=road-trip 200 in 24ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:01.6651751Z  POST /?tab=road-trip 200 in 25ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:02.0761598Z  POST /?tab=road-trip 200 in 39ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:02.5023552Z  POST /?tab=road-trip 200 in 127ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:02.5884486Z  GET /?tab=road-trip 200 in 71ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:02.9100716Z  POST /?tab=road-trip 200 in 41ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:03.0050464Z  POST /?tab=road-trip 200 in 25ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:03.4678698Z  POST /?tab=road-trip 200 in 34ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:04.0701946Z  POST /?tab=road-trip 200 in 143ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:04.2054647Z  POST /?tab=road-trip 200 in 117ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:04.3237045Z  GET /?tab=road-trip 200 in 88ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:04.9657290Z  POST /?tab=road-trip 200 in 54ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:05.4205167Z  POST /?tab=road-trip 200 in 150ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:05.5208624Z  POST /?tab=road-trip 200 in 87ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:05.6404122Z  GET /?tab=road-trip 200 in 83ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:06.2625467Z   ✓  58 [chromium] › e2e/transit_execution.spec.ts:105:7 › Road Trip workspace journey (E2E) › keeps all routes and both entry legs in sync with saved documents (13.4s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:06.4718212Z  GET /login 200 in 93ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:07.3024105Z  GET /login 200 in 106ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:07.5695893Z  GET / 200 in 99ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:07.5781169Z  POST /login 303 in 135ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:08.8504108Z  GET /?tab=road-trip 200 in 475ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:10.5827025Z  POST /?tab=road-trip 200 in 44ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:10.8454362Z  POST /?tab=road-trip 200 in 78ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:10.9213780Z  POST /?tab=road-trip 200 in 40ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:11.3582461Z  POST /?tab=road-trip 200 in 219ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:11.5484364Z  POST /?tab=road-trip 200 in 116ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:11.6694978Z  GET /?tab=road-trip 200 in 98ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:11.7551557Z  POST /?tab=road-trip 200 in 43ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:12.0947747Z  POST /?tab=road-trip 200 in 40ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:12.4216570Z  POST /?tab=road-trip 200 in 54ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:12.6357791Z  POST /?tab=road-trip 200 in 42ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:12.8144089Z  POST /?tab=road-trip 200 in 44ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:13.2792324Z  POST /?tab=road-trip 200 in 36ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:13.9535303Z  POST /?tab=road-trip 200 in 218ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:14.0221422Z  POST /?tab=road-trip 200 in 43ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:14.1844048Z  GET /?tab=road-trip 200 in 121ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:14.2971966Z  POST /?tab=road-trip 200 in 25ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:14.4063880Z   ✓  59 [chromium] › e2e/transit_execution.spec.ts:134:7 › Road Trip workspace journey (E2E) › reopens documents with current bookings and keeps the folding card separate from the detailed itinerary (8.1s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:14.6205939Z  GET /login 200 in 96ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:15.4916109Z  GET /login 200 in 124ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:15.7698407Z  GET / 200 in 79ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:15.7796191Z  POST /login 303 in 138ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:17.1983818Z  GET /?tab=road-trip 200 in 317ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:18.9666000Z  POST /?tab=road-trip 200 in 25ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:19.2019918Z  POST /?tab=road-trip 200 in 72ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:19.2889375Z  POST /?tab=road-trip 200 in 48ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:19.8404443Z  POST /?tab=road-trip 200 in 93ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:20.5720859Z  POST /?tab=road-trip 200 in 32ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:21.4934145Z  GET /?tab=road-trip 200 in 389ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:23.1406717Z  POST /?tab=road-trip 200 in 65ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:23.2926978Z  POST /?tab=road-trip 200 in 49ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:23.3872290Z  POST /?tab=road-trip 200 in 50ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:23.8347669Z  POST /?tab=road-trip 200 in 42ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:24.4507152Z  POST /?tab=road-trip 200 in 53ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:25.3287389Z  GET /?tab=road-trip 200 in 320ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:26.6396765Z  POST /?tab=road-trip 200 in 25ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:26.7798175Z  POST /?tab=road-trip 200 in 64ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:26.8675388Z  POST /?tab=road-trip 200 in 48ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:27.2733872Z  POST /?tab=road-trip 200 in 74ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:27.8560093Z  POST /?tab=road-trip 200 in 61ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:28.5710973Z  GET /?tab=road-trip 200 in 333ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:31.5934112Z  POST /?tab=road-trip 200 in 51ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:31.6520831Z  POST /?tab=road-trip 200 in 33ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:31.7356369Z  POST /?tab=road-trip 200 in 49ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:31.7953414Z  POST /?tab=road-trip 200 in 38ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:36.3183789Z  POST /?tab=road-trip 200 in 581ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:37.4544276Z   ✓  60 [chromium] › e2e/transit_execution.spec.ts:179:7 › Road Trip workspace journey (E2E) › measures mobile map controls and captures bilingual desktop/mobile print evidence (23.0s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:37.7326657Z  GET /login 200 in 124ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:38.6348608Z  GET /login 200 in 98ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:38.9097935Z  GET / 200 in 93ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:38.9143880Z  POST /login 303 in 125ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:40.2016375Z  GET /?tab=road-trip 200 in 480ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:41.9211600Z  POST /?tab=road-trip 200 in 36ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:42.2091758Z  POST /?tab=road-trip 200 in 55ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:42.2615526Z  POST /?tab=road-trip 200 in 38ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:42.4880709Z  POST /?tab=road-trip 200 in 53ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:42.6597001Z  POST /?tab=road-trip 200 in 106ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:42.7627847Z  POST /?tab=road-trip 200 in 41ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:42.9021592Z  POST /?tab=road-trip 200 in 55ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:44.0413377Z  POST /?tab=road-trip 200 in 152ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:44.1965787Z  GET /?tab=road-trip 200 in 127ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:44.4748536Z  POST /?tab=road-trip 200 in 26ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:44.6430301Z  POST /?tab=road-trip 200 in 29ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:44.9684412Z  POST /?tab=road-trip 200 in 134ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:45.0865572Z  GET /?tab=road-trip 200 in 97ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:45.3887094Z  POST /?tab=road-trip 200 in 46ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:45.5919785Z  POST /?tab=road-trip 200 in 28ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:45.8586088Z   ✓  61 [chromium] › e2e/transit_execution.spec.ts:220:7 › Road Trip workspace journey (E2E) › progress belongs to the route it was checked in on and returns when switching back (8.4s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:46.0838527Z  GET /login 200 in 88ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:46.8913750Z  GET /login 200 in 84ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:47.1823955Z  GET / 200 in 101ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:47.1903047Z  POST /login 303 in 150ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:48.3984655Z  GET /?tab=road-trip 200 in 455ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:50.1544799Z  POST /?tab=road-trip 200 in 35ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:50.4312343Z  POST /?tab=road-trip 200 in 40ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:50.5203083Z  POST /?tab=road-trip 200 in 51ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:50.8890506Z  GET /login 200 in 98ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:51.9664989Z  GET /login 200 in 150ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:52.3958238Z  GET / 200 in 117ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:52.4083987Z  POST /login 303 in 163ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:53.9056441Z  GET /?tab=road-trip 200 in 576ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:56.0751321Z  POST /?tab=road-trip 200 in 35ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:56.3431853Z  POST /?tab=road-trip 200 in 63ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:56.4494516Z  POST /?tab=road-trip 200 in 48ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:56.8171919Z  POST /?tab=road-trip 200 in 277ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:56.9388936Z  GET /?tab=road-trip 200 in 103ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:57.4648361Z  POST /?tab=road-trip 200 in 44ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:57.5619598Z  POST /?tab=road-trip 200 in 28ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:57.8330540Z  POST /?tab=road-trip 200 in 61ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:58.1016304Z  GET /?tab=road-trip 200 in 154ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:52:58.4370479Z  GET /?tab=road-trip 200 in 342ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:00.0706942Z  POST /?tab=road-trip 200 in 105ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:00.1516702Z  POST /?tab=road-trip 200 in 28ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:00.2562298Z  POST /?tab=road-trip 200 in 56ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:00.5786401Z  POST /?tab=road-trip 200 in 237ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:00.7007058Z  GET /?tab=road-trip 200 in 92ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:01.1147421Z  POST /?tab=road-trip 200 in 44ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:01.1965339Z  POST /?tab=road-trip 200 in 32ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:01.3359298Z   ✓  62 [chromium] › e2e/transit_execution.spec.ts:244:7 › Road Trip workspace journey (E2E) › a stale open settings form cannot silently restore a route the partner switched (15.4s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:01.5414139Z  GET /login 200 in 93ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:02.4096136Z  GET /login 200 in 129ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:02.6983969Z  GET / 200 in 113ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:02.7094050Z  POST /login 303 in 153ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:03.9303821Z  GET /?tab=road-trip 200 in 425ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:05.7064229Z  POST /?tab=road-trip 200 in 34ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:05.9764051Z  POST /?tab=road-trip 200 in 58ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:06.0714243Z  POST /?tab=road-trip 200 in 61ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:06.4670670Z  POST /?tab=road-trip 200 in 126ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:06.6924213Z  POST /?tab=road-trip 200 in 165ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:06.8477437Z  GET /?tab=road-trip 200 in 119ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:07.4524157Z  POST /?tab=road-trip 200 in 135ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:07.5836849Z  POST /?tab=road-trip 200 in 108ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:07.7405680Z  GET /?tab=road-trip 200 in 125ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:08.2594590Z   ✓  63 [chromium] › e2e/transit_execution.spec.ts:265:7 › Road Trip workspace journey (E2E) › the seasonal badge follows the tyre setting (6.9s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:08.4580199Z  GET /login 200 in 89ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:09.2601628Z  GET /login 200 in 85ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:09.5384992Z  GET / 200 in 92ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:09.5446369Z  POST /login 303 in 142ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:10.8751254Z  GET /?tab=road-trip 200 in 557ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:12.6141305Z  POST /?tab=road-trip 200 in 40ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:12.9394483Z  POST /?tab=road-trip 200 in 32ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:13.0097560Z  POST /?tab=road-trip 200 in 38ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:13.2660312Z  POST /?tab=road-trip 200 in 38ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:13.7859005Z  POST /?tab=road-trip 200 in 436ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:13.8057409Z  ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3419021255' }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:13.8241052Z  GET /?tab=road-trip 200 in 484ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:15.4139605Z  POST /?tab=road-trip 200 in 59ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:15.6984203Z  POST /?tab=road-trip 200 in 59ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:15.8206506Z  POST /?tab=road-trip 200 in 47ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:16.0914139Z  GET /login 200 in 268ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:16.2593859Z  POST /?tab=road-trip 200 in 231ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:16.3463423Z  POST /?tab=road-trip 200 in 52ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:16.4593162Z  POST /?tab=road-trip 200 in 47ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:17.5442148Z  GET /login 200 in 192ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:17.9744064Z  GET / 200 in 111ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:17.9963972Z  POST /login 303 in 175ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:19.4730184Z  GET /?tab=road-trip 200 in 461ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:21.6204042Z  POST /?tab=road-trip 200 in 48ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:22.0744974Z  POST /?tab=road-trip 200 in 27ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:22.1571167Z  POST /?tab=road-trip 200 in 52ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:22.4650192Z   ✓  64 [chromium] › e2e/transit_execution.spec.ts:279:7 › Road Trip workspace journey (E2E) › a tapped check-in survives a reload and is visible to the other partner (14.2s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:22.6411423Z  GET /login 200 in 62ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:23.4814094Z  GET /login 200 in 99ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:23.7594197Z  GET / 200 in 102ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:23.7623621Z  POST /login 303 in 139ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:26.2332288Z  POST /?tab=road-trip 200 in 48ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:26.4824099Z  POST /?tab=road-trip 200 in 45ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:26.5398056Z  POST /?tab=road-trip 200 in 25ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:26.9088009Z  POST /?tab=road-trip 200 in 57ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:27.2756727Z   ✓  65 [chromium] › e2e/transit_execution.spec.ts:296:7 › Road Trip workspace journey (E2E) › keeps the expense log, protocols and pocket card, with suggested nights unbooked (4.8s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:27.4751925Z  GET /login 200 in 108ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:28.3026738Z  GET /login 200 in 105ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:28.5999115Z  GET / 200 in 99ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:28.6030563Z  POST /login 303 in 132ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:30.3154024Z  POST / 200 in 259ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:31.0321947Z  GET / 200 in 371ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:32.4640868Z  GET /login 200 in 181ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:33.6140716Z  GET / 200 in 141ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:33.6193538Z  POST /login 303 in 174ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:34.5348320Z  POST / 200 in 80ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:34.9454209Z  GET / 200 in 268ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:36.6454063Z  POST / 200 in 196ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:37.3225175Z   ✓  66 [chromium] › e2e/trip_persistence.spec.ts:4:5 › shares saved arrival anchors between partner sessions and rejects invalid arrival dates (10.0s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:37.6243426Z  GET /login 200 in 100ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:38.4364436Z  GET /login 200 in 79ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:38.7560448Z  GET / 200 in 109ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:38.7602462Z  POST /login 303 in 145ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:40.4213109Z   ✓  67 [chromium] › e2e/warsaw_handover.spec.ts:11:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should record utility meter readings and compute delta differences (3.1s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:40.6376305Z  GET /login 200 in 115ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:41.4307529Z  GET /login 200 in 107ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:41.7037602Z  GET / 200 in 95ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:41.7098519Z  POST /login 303 in 135ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:43.5625367Z   ✓  68 [chromium] › e2e/warsaw_handover.spec.ts:23:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should increment and decrement key and RFID tag counters (3.1s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:43.7324544Z  GET /login 200 in 74ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:44.5774077Z  GET /login 200 in 85ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:44.8720485Z  GET / 200 in 92ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:44.8767553Z  POST /login 303 in 142ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:46.6941873Z  POST /?tab=warsaw-handover 200 in 121ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:47.0854324Z  POST /?tab=warsaw-handover 200 in 139ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:47.2201273Z  GET /?tab=warsaw-handover 200 in 82ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:47.9458921Z   ✓  69 [chromium] › e2e/warsaw_handover.spec.ts:34:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should add room inventory item and update condition ratings (4.4s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:48.1362066Z  GET /login 200 in 95ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:48.9604173Z  GET /login 200 in 84ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:49.2489801Z  GET / 200 in 89ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:49.2579934Z  POST /login 303 in 144ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:51.0765485Z   ✓  70 [chromium] › e2e/warsaw_handover.spec.ts:56:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should open Warsaw Handover Protocol modal and validate A4 print view (3.1s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:52.1731079Z  GET /login 200 in 128ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:53.1299798Z  GET /login 200 in 118ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:53.4293824Z  GET / 200 in 85ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:53.4328698Z  POST /login 303 in 124ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:55.2544109Z  POST /?tab=road-trip 200 in 66ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:55.5174184Z  POST /?tab=road-trip 200 in 80ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:55.8959944Z  ⨯ [Error: aborted]
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:55.9414175Z  GET /?tab=road-trip 200 in 441ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:58.0327085Z  POST /?tab=road-trip 200 in 59ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:58.1447567Z  POST /?tab=road-trip 200 in 32ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:58.2100728Z  POST /?tab=road-trip 200 in 21ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:58.4279682Z   ✓  71 [mobile-chromium] › e2e/mobile_offline.spec.ts:5:7 › Mobile offline relocation journey › uses the mobile drawer, then serves the registered-worker shell offline (6.5s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:58.7504864Z  GET /login 200 in 125ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:59.5235966Z  GET /login 200 in 116ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:59.8149799Z  GET / 200 in 85ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:53:59.8223876Z  POST /login 303 in 123ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:01.0046983Z  GET /?tab=road-trip 200 in 365ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:02.7534964Z  POST /?tab=road-trip 200 in 26ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:03.0733939Z  POST /?tab=road-trip 200 in 53ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:03.1693785Z  POST /?tab=road-trip 200 in 30ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:04.0915141Z  POST /?tab=road-trip 200 in 268ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:04.3046159Z  POST /?tab=road-trip 200 in 143ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:04.4193933Z  GET /?tab=road-trip 200 in 89ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:04.4721529Z  POST /?tab=road-trip 200 in 36ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:05.0208435Z  GET /?tab=road-trip 200 in 459ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:05.0473722Z  POST /?tab=road-trip 200 in 62ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:06.4237581Z  POST /?tab=road-trip 200 in 33ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:06.6124134Z  POST /?tab=road-trip 200 in 46ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:06.7109065Z  POST /?tab=road-trip 200 in 60ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:07.2026498Z  GET /login 200 in 241ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:08.1307526Z  GET /login 200 in 154ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:08.4839930Z  GET / 200 in 100ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:08.5044063Z  POST /login 303 in 157ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:11.0421443Z  GET /?tab=road-trip 200 in 497ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:12.9439132Z  POST /?tab=road-trip 200 in 49ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:13.2415832Z  POST /?tab=road-trip 200 in 50ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:13.3174666Z  POST /?tab=road-trip 200 in 33ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:14.3437889Z  POST /?tab=road-trip 200 in 172ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:14.5193121Z  GET /?tab=road-trip 200 in 127ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:14.6049267Z  POST /?tab=road-trip 200 in 38ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:15.2216726Z  GET /?tab=road-trip 200 in 531ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:16.4256831Z  POST /?tab=road-trip 200 in 25ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:16.5772008Z  POST /?tab=road-trip 200 in 34ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:16.6904565Z  POST /?tab=road-trip 200 in 53ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:17.0767625Z   ✓  72 [mobile-chromium] › e2e/overnight_stays.spec.ts:24:5 › warns about a low garage, persists a locked night for both partners, and cancels it (18.5s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:17.3225078Z  GET /login 200 in 105ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:18.1109746Z  GET /login 200 in 104ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:18.3955917Z  GET / 200 in 86ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:18.4036411Z  POST /login 303 in 132ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:19.6045666Z  GET /?tab=road-trip 200 in 405ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:21.1502490Z  POST /?tab=road-trip 200 in 26ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:21.9755191Z  POST /?tab=road-trip 200 in 28ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:22.3373953Z  POST /?tab=road-trip 200 in 248ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:22.4607280Z  POST /?tab=road-trip 200 in 52ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:22.5427907Z  POST /?tab=road-trip 200 in 39ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:23.0476926Z  GET /?tab=road-trip 200 in 400ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:24.3184059Z  POST /?tab=road-trip 200 in 26ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:24.6115529Z  POST /?tab=road-trip 200 in 23ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:24.7124978Z  POST /?tab=road-trip 200 in 54ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:25.1213310Z   ✓  73 [mobile-chromium] › e2e/transit_checkin_offline.spec.ts:9:7 › Offline check-in on mobile › queues a tap while offline and syncs it when the connection returns (8.0s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:25.3137428Z  GET /login 200 in 82ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:26.1241350Z  GET /login 200 in 96ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:26.4060477Z  GET / 200 in 95ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:26.4097440Z  POST /login 303 in 132ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:27.5064156Z  GET /?tab=road-trip 200 in 363ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:29.1229820Z  POST /?tab=road-trip 200 in 27ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:30.1140040Z  GET /login 200 in 297ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:31.6081611Z  GET /login 200 in 233ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:32.2708680Z  GET / 200 in 156ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:32.2753264Z  POST /login 303 in 255ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:34.3494388Z  GET /?tab=road-trip 200 in 715ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:36.7152130Z  POST /?tab=road-trip 200 in 56ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:36.9574026Z  POST /?tab=road-trip 200 in 55ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:37.0633723Z  POST /?tab=road-trip 200 in 74ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:37.4367768Z  POST /?tab=road-trip 200 in 232ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:37.6890395Z  GET /?tab=road-trip 200 in 192ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:38.5883574Z  POST /?tab=road-trip 200 in 69ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:38.8904016Z  POST /?tab=road-trip 200 in 142ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:38.9830494Z  POST /?tab=road-trip 200 in 88ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:39.2339711Z  POST /?tab=road-trip 200 in 191ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:39.3754142Z  POST /?tab=road-trip 200 in 67ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:39.4864219Z  POST /?tab=road-trip 200 in 49ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:39.8909301Z  GET /?tab=road-trip 200 in 309ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:41.5503901Z  POST /?tab=road-trip 200 in 73ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:41.6644112Z  POST /?tab=road-trip 200 in 42ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:41.7533459Z  POST /?tab=road-trip 200 in 37ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:42.0124689Z  POST /?tab=road-trip 200 in 191ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:42.1480507Z  GET /?tab=road-trip 200 in 114ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:42.5625816Z  POST /?tab=road-trip 200 in 43ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:42.7404396Z  POST /?tab=road-trip 200 in 36ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.5194674Z   ✓  74 [mobile-chromium] › e2e/transit_checkin_offline.spec.ts:25:7 › Offline check-in on mobile › keeps the tap-time route when another partner switches route before the queue syncs (18.3s)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.5990877Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.5991325Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6044973Z   1) [chromium] › e2e/daylight_rescheduling.spec.ts:81:5 › a nighttime check-in keeps route progress and waits for daylight 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6064013Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6066320Z     LibsqlError: SQLITE_BUSY: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6083245Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6124216Z        at helpers/trip_state.ts:18
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6124842Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6132710Z       16 | export async function resetTripState(): Promise<void> {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6133842Z       17 |   await withDatabase(async (database) => {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6134647Z     > 18 |     await database.execute("DELETE FROM trip_checkins");
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6135345Z          |                    ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6136062Z       19 |     await database.execute("DELETE FROM trip_overnight_stays");
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6137230Z       20 |     await database.execute("UPDATE relocation_profile SET vehicle_height_with_box_m = NULL");
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6138103Z       21 |   });
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6139004Z         at mapSqliteError (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:459:16)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6140449Z         at executeStmt (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:362:15)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6141979Z         at Sqlite3Client.execute (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:105:16)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6143696Z         at work (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/trip_state.ts:18:20)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6144865Z         at withDatabase (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/trip_state.ts:10:11)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6146108Z         at resetTripState (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/trip_state.ts:17:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6147263Z         at /home/runner/work/vlcHousing/vlcHousing/e2e/daylight_rescheduling.spec.ts:85:3
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6148291Z     [cause]: SqliteError: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6149324Z         at convertError (/home/runner/work/vlcHousing/vlcHousing/node_modules/libsql/index.js:59:12)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6150691Z         at Statement.run (/home/runner/work/vlcHousing/vlcHousing/node_modules/libsql/index.js:335:13)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6152158Z         at executeStmt (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:355:34)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6154155Z         at Sqlite3Client.execute (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:105:16)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6155560Z         at work (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/trip_state.ts:18:20)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6156668Z         at withDatabase (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/trip_state.ts:10:11)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6157802Z         at resetTripState (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/trip_state.ts:17:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6158994Z         at /home/runner/work/vlcHousing/vlcHousing/e2e/daylight_rescheduling.spec.ts:85:3
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6159543Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6159794Z     LibsqlError: SQLITE_BUSY: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6160127Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6160699Z        9 |   const database = createClient({ url: `file:${path.join(process.cwd(), ".e2e/properties.db")}` });
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6161889Z       10 |   try {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6164012Z     > 11 |     await database.execute("UPDATE trip_plan SET darkness = 'warn', pinned_anchors = 'arrival,days', departure_at = '2026-11-03T07:00:00+01:00', arrival_at = '2026-11-06T15:00:00+01:00', days = 4, scheduled_arrival_at = '2026-11-06T14:22:00+01:00', slack_minutes = 38");
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6165611Z          |                    ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6166008Z       12 |   } finally {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6166418Z       13 |     database.close();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6166806Z       14 |   }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6167753Z         at mapSqliteError (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:459:16)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6169363Z         at executeStmt (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:362:15)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6171333Z         at Sqlite3Client.execute (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:105:16)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6172715Z         at /home/runner/work/vlcHousing/vlcHousing/e2e/daylight_rescheduling.spec.ts:11:20
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6173948Z     [cause]: SqliteError: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6174949Z         at convertError (/home/runner/work/vlcHousing/vlcHousing/node_modules/libsql/index.js:59:12)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6176297Z         at Statement.run (/home/runner/work/vlcHousing/vlcHousing/node_modules/libsql/index.js:335:13)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6177750Z         at executeStmt (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:355:34)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6179376Z         at Sqlite3Client.execute (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:105:16)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6180837Z         at /home/runner/work/vlcHousing/vlcHousing/e2e/daylight_rescheduling.spec.ts:11:20
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6181503Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6182486Z     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6184190Z     test-results/daylight_rescheduling-a-ni-86d12-ress-and-waits-for-daylight-chromium/test-failed-1.png
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6185677Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6186198Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6187021Z     Error Context: test-results/daylight_rescheduling-a-ni-86d12-ress-and-waits-for-daylight-chromium/error-context.md
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6187808Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6188414Z     Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6188885Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6189128Z     LibsqlError: SQLITE_BUSY: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6189475Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6189693Z        at helpers/trip_state.ts:18
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6190001Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6190394Z       16 | export async function resetTripState(): Promise<void> {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6191121Z       17 |   await withDatabase(async (database) => {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6191874Z     > 18 |     await database.execute("DELETE FROM trip_checkins");
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6192498Z          |                    ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6193348Z       19 |     await database.execute("DELETE FROM trip_overnight_stays");
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6194388Z       20 |     await database.execute("UPDATE relocation_profile SET vehicle_height_with_box_m = NULL");
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6195152Z       21 |   });
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6196112Z         at mapSqliteError (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:459:16)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6197789Z         at executeStmt (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:362:15)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6199424Z         at Sqlite3Client.execute (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:105:16)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6201288Z         at work (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/trip_state.ts:18:20)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6202712Z         at withDatabase (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/trip_state.ts:10:11)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6204210Z         at resetTripState (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/trip_state.ts:17:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6205553Z         at /home/runner/work/vlcHousing/vlcHousing/e2e/daylight_rescheduling.spec.ts:85:3
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6206452Z     [cause]: SqliteError: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6207405Z         at convertError (/home/runner/work/vlcHousing/vlcHousing/node_modules/libsql/index.js:59:12)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6208693Z         at Statement.run (/home/runner/work/vlcHousing/vlcHousing/node_modules/libsql/index.js:335:13)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6210091Z         at executeStmt (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:355:34)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6211768Z         at Sqlite3Client.execute (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:105:16)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6213365Z         at work (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/trip_state.ts:18:20)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6214580Z         at withDatabase (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/trip_state.ts:10:11)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6215845Z         at resetTripState (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/trip_state.ts:17:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6217077Z         at /home/runner/work/vlcHousing/vlcHousing/e2e/daylight_rescheduling.spec.ts:85:3
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6217714Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6218009Z     LibsqlError: SQLITE_BUSY: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6218403Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6219052Z        9 |   const database = createClient({ url: `file:${path.join(process.cwd(), ".e2e/properties.db")}` });
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6219926Z       10 |   try {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6221853Z     > 11 |     await database.execute("UPDATE trip_plan SET darkness = 'warn', pinned_anchors = 'arrival,days', departure_at = '2026-11-03T07:00:00+01:00', arrival_at = '2026-11-06T15:00:00+01:00', days = 4, scheduled_arrival_at = '2026-11-06T14:22:00+01:00', slack_minutes = 38");
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6223950Z          |                    ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6224429Z       12 |   } finally {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6224856Z       13 |     database.close();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6225213Z       14 |   }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6226115Z         at mapSqliteError (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:459:16)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6227666Z         at executeStmt (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:362:15)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6229247Z         at Sqlite3Client.execute (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:105:16)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6230596Z         at /home/runner/work/vlcHousing/vlcHousing/e2e/daylight_rescheduling.spec.ts:11:20
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6231476Z     [cause]: SqliteError: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6232427Z         at convertError (/home/runner/work/vlcHousing/vlcHousing/node_modules/libsql/index.js:59:12)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6234009Z         at Statement.run (/home/runner/work/vlcHousing/vlcHousing/node_modules/libsql/index.js:335:13)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6235415Z         at executeStmt (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:355:34)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6237072Z         at Sqlite3Client.execute (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:105:16)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6238444Z         at /home/runner/work/vlcHousing/vlcHousing/e2e/daylight_rescheduling.spec.ts:11:20
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6239057Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6239873Z     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6241298Z     test-results/daylight_rescheduling-a-ni-86d12-ress-and-waits-for-daylight-chromium-retry1/test-failed-1.png
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6243279Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6244001Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6244708Z     attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6245953Z     test-results/daylight_rescheduling-a-ni-86d12-ress-and-waits-for-daylight-chromium-retry1/video.webm
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6247298Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6247763Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6248614Z     Error Context: test-results/daylight_rescheduling-a-ni-86d12-ress-and-waits-for-daylight-chromium-retry1/error-context.md
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6249525Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6250247Z     attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6251653Z     test-results/daylight_rescheduling-a-ni-86d12-ress-and-waits-for-daylight-chromium-retry1/trace.zip
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6252663Z     Usage:
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6253112Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6254164Z         pnpm exec playwright show-trace test-results/daylight_rescheduling-a-ni-86d12-ress-and-waits-for-daylight-chromium-retry1/trace.zip
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6255216Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6255944Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6256486Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6257175Z     Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6257730Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6258024Z     LibsqlError: SQLITE_BUSY: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6258415Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6258647Z        at helpers/trip_state.ts:18
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6258960Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6259303Z       16 | export async function resetTripState(): Promise<void> {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6260078Z       17 |   await withDatabase(async (database) => {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6260855Z     > 18 |     await database.execute("DELETE FROM trip_checkins");
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6261504Z          |                    ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6262216Z       19 |     await database.execute("DELETE FROM trip_overnight_stays");
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6263561Z       20 |     await database.execute("UPDATE relocation_profile SET vehicle_height_with_box_m = NULL");
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6264420Z       21 |   });
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6265414Z         at mapSqliteError (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:459:16)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6267041Z         at executeStmt (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:362:15)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6268702Z         at Sqlite3Client.execute (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:105:16)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6270091Z         at work (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/trip_state.ts:18:20)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6271560Z         at withDatabase (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/trip_state.ts:10:11)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6273238Z         at resetTripState (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/trip_state.ts:17:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6274451Z         at /home/runner/work/vlcHousing/vlcHousing/e2e/daylight_rescheduling.spec.ts:85:3
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6275317Z     [cause]: SqliteError: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6276273Z         at convertError (/home/runner/work/vlcHousing/vlcHousing/node_modules/libsql/index.js:59:12)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6277552Z         at Statement.run (/home/runner/work/vlcHousing/vlcHousing/node_modules/libsql/index.js:335:13)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6278933Z         at executeStmt (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:355:34)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6280507Z         at Sqlite3Client.execute (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:105:16)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6281875Z         at work (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/trip_state.ts:18:20)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6283204Z         at withDatabase (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/trip_state.ts:10:11)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6284447Z         at resetTripState (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/trip_state.ts:17:3)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6285639Z         at /home/runner/work/vlcHousing/vlcHousing/e2e/daylight_rescheduling.spec.ts:85:3
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6286271Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6286554Z     LibsqlError: SQLITE_BUSY: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6286939Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6287569Z        9 |   const database = createClient({ url: `file:${path.join(process.cwd(), ".e2e/properties.db")}` });
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6288423Z       10 |   try {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6290293Z     > 11 |     await database.execute("UPDATE trip_plan SET darkness = 'warn', pinned_anchors = 'arrival,days', departure_at = '2026-11-03T07:00:00+01:00', arrival_at = '2026-11-06T15:00:00+01:00', days = 4, scheduled_arrival_at = '2026-11-06T14:22:00+01:00', slack_minutes = 38");
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6292034Z          |                    ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6292476Z       12 |   } finally {
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6293084Z       13 |     database.close();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6293520Z       14 |   }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6294493Z         at mapSqliteError (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:459:16)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6296028Z         at executeStmt (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:362:15)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6297669Z         at Sqlite3Client.execute (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:105:16)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6299024Z         at /home/runner/work/vlcHousing/vlcHousing/e2e/daylight_rescheduling.spec.ts:11:20
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6299879Z     [cause]: SqliteError: database is locked
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6300828Z         at convertError (/home/runner/work/vlcHousing/vlcHousing/node_modules/libsql/index.js:59:12)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6302101Z         at Statement.run (/home/runner/work/vlcHousing/vlcHousing/node_modules/libsql/index.js:335:13)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6303717Z         at executeStmt (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:355:34)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6305362Z         at Sqlite3Client.execute (/home/runner/work/vlcHousing/vlcHousing/node_modules/@libsql/client/lib-cjs/sqlite3.js:105:16)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6306759Z         at /home/runner/work/vlcHousing/vlcHousing/e2e/daylight_rescheduling.spec.ts:11:20
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6307386Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6308225Z     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6309677Z     test-results/daylight_rescheduling-a-ni-86d12-ress-and-waits-for-daylight-chromium-retry2/test-failed-1.png
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6311229Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6311921Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6312969Z     Error Context: test-results/daylight_rescheduling-a-ni-86d12-ress-and-waits-for-daylight-chromium-retry2/error-context.md
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6314152Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6315545Z   2) [chromium] › e2e/housing_lifecycle.spec.ts:11:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should add property manually via form modal and display in list 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6316612Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6316894Z     Error: expect(locator).toBeVisible() failed
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6317272Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6318161Z     Locator: locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first()
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6319215Z     Expected: visible
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6319600Z     Timeout: 5000ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6320040Z     Error: element(s) not found
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6320325Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6320478Z     Call log:
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6321831Z       - Expect "toBeVisible" locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first() with timeout 5000ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6324056Z       - waiting for locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first()
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6325005Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6325025Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6325250Z        at helpers/navigation.ts:29
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6325567Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6325853Z       27 |   const pattern = WORKSPACE_PATTERNS[tab];
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6326790Z       28 |   const tabBtn = page.locator("button[role='tab']").filter({ hasText: pattern }).first();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6327672Z     > 29 |   await expect(tabBtn).toBeVisible();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6328240Z          |                        ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6328745Z       30 |   await tabBtn.click();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6329446Z       31 |   await expect(tabBtn).toHaveAttribute("aria-selected", "true");
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6330105Z       32 | }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6330916Z         at switchWorkspace (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/navigation.ts:29:24)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6332089Z         at /home/runner/work/vlcHousing/vlcHousing/e2e/housing_lifecycle.spec.ts:8:26
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6332664Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6333588Z     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6334915Z     test-results/housing_lifecycle-Housing--91a4a-m-modal-and-display-in-list-chromium/test-failed-1.png
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6336351Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6336879Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6337659Z     Error Context: test-results/housing_lifecycle-Housing--91a4a-m-modal-and-display-in-list-chromium/error-context.md
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6338457Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6339041Z     Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6339539Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6339802Z     Error: expect(locator).toBeVisible() failed
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6340408Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6341270Z     Locator: locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first()
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6342383Z     Expected: visible
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6343018Z     Timeout: 5000ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6343568Z     Error: element(s) not found
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6343931Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6344106Z     Call log:
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6345543Z       - Expect "toBeVisible" locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first() with timeout 5000ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6347632Z       - waiting for locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first()
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6348584Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6348863Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6349106Z        at helpers/navigation.ts:29
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6349429Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6349726Z       27 |   const pattern = WORKSPACE_PATTERNS[tab];
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6350691Z       28 |   const tabBtn = page.locator("button[role='tab']").filter({ hasText: pattern }).first();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6351582Z     > 29 |   await expect(tabBtn).toBeVisible();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6352161Z          |                        ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6352618Z       30 |   await tabBtn.click();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6353559Z       31 |   await expect(tabBtn).toHaveAttribute("aria-selected", "true");
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6354201Z       32 | }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6355083Z         at switchWorkspace (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/navigation.ts:29:24)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6356298Z         at /home/runner/work/vlcHousing/vlcHousing/e2e/housing_lifecycle.spec.ts:8:26
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6356890Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6357652Z     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6359102Z     test-results/housing_lifecycle-Housing--91a4a-m-modal-and-display-in-list-chromium-retry1/test-failed-1.png
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6360727Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6361286Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6362042Z     attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6363770Z     test-results/housing_lifecycle-Housing--91a4a-m-modal-and-display-in-list-chromium-retry1/video.webm
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6365285Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6365809Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6366716Z     Error Context: test-results/housing_lifecycle-Housing--91a4a-m-modal-and-display-in-list-chromium-retry1/error-context.md
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6367642Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6368384Z     attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6369749Z     test-results/housing_lifecycle-Housing--91a4a-m-modal-and-display-in-list-chromium-retry1/trace.zip
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6370917Z     Usage:
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6371120Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6372103Z         pnpm exec playwright show-trace test-results/housing_lifecycle-Housing--91a4a-m-modal-and-display-in-list-chromium-retry1/trace.zip
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6373319Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6373964Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6374457Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6375085Z     Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6375589Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6375839Z     Error: expect(locator).toBeVisible() failed
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6376186Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6376999Z     Locator: locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first()
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6378194Z     Expected: visible
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6378588Z     Timeout: 5000ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6379028Z     Error: element(s) not found
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6379318Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6379468Z     Call log:
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6380794Z       - Expect "toBeVisible" locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first() with timeout 5000ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6382651Z       - waiting for locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first()
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6383753Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6383770Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6384036Z        at helpers/navigation.ts:29
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6384371Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6384677Z       27 |   const pattern = WORKSPACE_PATTERNS[tab];
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6385727Z       28 |   const tabBtn = page.locator("button[role='tab']").filter({ hasText: pattern }).first();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6386710Z     > 29 |   await expect(tabBtn).toBeVisible();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6387305Z          |                        ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6387872Z       30 |   await tabBtn.click();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6388609Z       31 |   await expect(tabBtn).toHaveAttribute("aria-selected", "true");
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6389242Z       32 | }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6390035Z         at switchWorkspace (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/navigation.ts:29:24)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6391284Z         at /home/runner/work/vlcHousing/vlcHousing/e2e/housing_lifecycle.spec.ts:8:26
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6391871Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6392694Z     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6394480Z     test-results/housing_lifecycle-Housing--91a4a-m-modal-and-display-in-list-chromium-retry2/test-failed-1.png
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6396165Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6396833Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6397783Z     Error Context: test-results/housing_lifecycle-Housing--91a4a-m-modal-and-display-in-list-chromium-retry2/error-context.md
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6399039Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6400401Z   3) [chromium] › e2e/housing_lifecycle.spec.ts:28:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should support listing fast-ingest URL input and modal triggers 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6401512Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6401831Z     Error: expect(locator).toBeVisible() failed
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6402202Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6403346Z     Locator: locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first()
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6404631Z     Expected: visible
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6405005Z     Timeout: 5000ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6405421Z     Error: element(s) not found
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6405681Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6405818Z     Call log:
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6407017Z       - Expect "toBeVisible" locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first() with timeout 5000ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6409131Z       - waiting for locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first()
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6410051Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6410062Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6410291Z        at helpers/navigation.ts:29
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6410587Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6410868Z       27 |   const pattern = WORKSPACE_PATTERNS[tab];
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6411804Z       28 |   const tabBtn = page.locator("button[role='tab']").filter({ hasText: pattern }).first();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6412683Z     > 29 |   await expect(tabBtn).toBeVisible();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6413438Z          |                        ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6413932Z       30 |   await tabBtn.click();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6414619Z       31 |   await expect(tabBtn).toHaveAttribute("aria-selected", "true");
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6415261Z       32 | }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6416038Z         at switchWorkspace (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/navigation.ts:29:24)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6417172Z         at /home/runner/work/vlcHousing/vlcHousing/e2e/housing_lifecycle.spec.ts:8:26
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6417739Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6418505Z     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6419812Z     test-results/housing_lifecycle-Housing--3757c-RL-input-and-modal-triggers-chromium/test-failed-1.png
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6421225Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6421730Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6422534Z     Error Context: test-results/housing_lifecycle-Housing--3757c-RL-input-and-modal-triggers-chromium/error-context.md
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6423600Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6424368Z     Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6424991Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6425305Z     Error: expect(locator).toBeVisible() failed
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6425754Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6426700Z     Locator: locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first()
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6428095Z     Expected: visible
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6428555Z     Timeout: 5000ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6429025Z     Error: element(s) not found
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6429327Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6429493Z     Call log:
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6430887Z       - Expect "toBeVisible" locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first() with timeout 5000ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6433358Z       - waiting for locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first()
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6434366Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6434415Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6434664Z        at helpers/navigation.ts:29
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6435158Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6435440Z       27 |   const pattern = WORKSPACE_PATTERNS[tab];
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6436594Z       28 |   const tabBtn = page.locator("button[role='tab']").filter({ hasText: pattern }).first();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6437511Z     > 29 |   await expect(tabBtn).toBeVisible();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6438149Z          |                        ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6438900Z       30 |   await tabBtn.click();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6439621Z       31 |   await expect(tabBtn).toHaveAttribute("aria-selected", "true");
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6440288Z       32 | }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6441077Z         at switchWorkspace (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/navigation.ts:29:24)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6442226Z         at /home/runner/work/vlcHousing/vlcHousing/e2e/housing_lifecycle.spec.ts:8:26
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6443030Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6443789Z     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6445360Z     test-results/housing_lifecycle-Housing--3757c-RL-input-and-modal-triggers-chromium-retry1/test-failed-1.png
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6446852Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6447364Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6448022Z     attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6449172Z     test-results/housing_lifecycle-Housing--3757c-RL-input-and-modal-triggers-chromium-retry1/video.webm
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6450547Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6451028Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6451848Z     Error Context: test-results/housing_lifecycle-Housing--3757c-RL-input-and-modal-triggers-chromium-retry1/error-context.md
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6452696Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6453760Z     attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6455377Z     test-results/housing_lifecycle-Housing--3757c-RL-input-and-modal-triggers-chromium-retry1/trace.zip
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6456622Z     Usage:
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6456857Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6457857Z         pnpm exec playwright show-trace test-results/housing_lifecycle-Housing--3757c-RL-input-and-modal-triggers-chromium-retry1/trace.zip
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6458901Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6459644Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6460203Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6460946Z     Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6461539Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6461824Z     Error: expect(locator).toBeVisible() failed
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6462180Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6463364Z     Locator: locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first()
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6464564Z     Expected: visible
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6465027Z     Timeout: 5000ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6465776Z     Error: element(s) not found
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6466053Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6466187Z     Call log:
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6467362Z       - Expect "toBeVisible" locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first() with timeout 5000ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6469307Z       - waiting for locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first()
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6470201Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6470211Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6470435Z        at helpers/navigation.ts:29
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6470744Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6471024Z       27 |   const pattern = WORKSPACE_PATTERNS[tab];
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6471957Z       28 |   const tabBtn = page.locator("button[role='tab']").filter({ hasText: pattern }).first();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6473269Z     > 29 |   await expect(tabBtn).toBeVisible();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6473834Z          |                        ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6474357Z       30 |   await tabBtn.click();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6475059Z       31 |   await expect(tabBtn).toHaveAttribute("aria-selected", "true");
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6475722Z       32 | }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6476529Z         at switchWorkspace (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/navigation.ts:29:24)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6477611Z         at /home/runner/work/vlcHousing/vlcHousing/e2e/housing_lifecycle.spec.ts:8:26
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6478182Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6478938Z     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6480243Z     test-results/housing_lifecycle-Housing--3757c-RL-input-and-modal-triggers-chromium-retry2/test-failed-1.png
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6481665Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6482179Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6483258Z     Error Context: test-results/housing_lifecycle-Housing--3757c-RL-input-and-modal-triggers-chromium-retry2/error-context.md
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6484195Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6485555Z   4) [chromium] › e2e/housing_lifecycle.spec.ts:46:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should switch between Kanban and Table views and update status pipeline 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6486718Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6487001Z     Error: expect(locator).toBeVisible() failed
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6487371Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6488250Z     Locator: locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first()
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6489303Z     Expected: visible
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6489703Z     Timeout: 5000ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6490091Z     Error: element(s) not found
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6490344Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6490476Z     Call log:
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6491637Z       - Expect "toBeVisible" locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first() with timeout 5000ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6493877Z       - waiting for locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first()
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6494882Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6494894Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6495137Z        at helpers/navigation.ts:29
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6495468Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6495771Z       27 |   const pattern = WORKSPACE_PATTERNS[tab];
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6496848Z       28 |   const tabBtn = page.locator("button[role='tab']").filter({ hasText: pattern }).first();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6497814Z     > 29 |   await expect(tabBtn).toBeVisible();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6498342Z          |                        ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6498888Z       30 |   await tabBtn.click();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6499667Z       31 |   await expect(tabBtn).toHaveAttribute("aria-selected", "true");
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6500599Z       32 | }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6501330Z         at switchWorkspace (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/navigation.ts:29:24)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6502666Z         at /home/runner/work/vlcHousing/vlcHousing/e2e/housing_lifecycle.spec.ts:8:26
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6503553Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6504447Z     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6505928Z     test-results/housing_lifecycle-Housing--9fe6f--and-update-status-pipeline-chromium/test-failed-1.png
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6507544Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6508074Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6508890Z     Error Context: test-results/housing_lifecycle-Housing--9fe6f--and-update-status-pipeline-chromium/error-context.md
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6509758Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6510412Z     Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6510953Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6511193Z     Error: expect(locator).toBeVisible() failed
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6511509Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6512264Z     Locator: locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first()
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6513535Z     Expected: visible
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6514009Z     Timeout: 5000ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6514489Z     Error: element(s) not found
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6514840Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6515002Z     Call log:
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6516330Z       - Expect "toBeVisible" locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first() with timeout 5000ms
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6518254Z       - waiting for locator('button[role=\'tab\']').filter({ hasText: /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i }).first()
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6519177Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6519186Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6519429Z        at helpers/navigation.ts:29
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6519742Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6520022Z       27 |   const pattern = WORKSPACE_PATTERNS[tab];
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6520955Z       28 |   const tabBtn = page.locator("button[role='tab']").filter({ hasText: pattern }).first();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6521816Z     > 29 |   await expect(tabBtn).toBeVisible();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6522364Z          |                        ^
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6523000Z       30 |   await tabBtn.click();
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6523688Z       31 |   await expect(tabBtn).toHaveAttribute("aria-selected", "true");
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6524331Z       32 | }
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6525134Z         at switchWorkspace (/home/runner/work/vlcHousing/vlcHousing/e2e/helpers/navigation.ts:29:24)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6526290Z         at /home/runner/work/vlcHousing/vlcHousing/e2e/housing_lifecycle.spec.ts:8:26
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6526867Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6527626Z     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6529024Z     test-results/housing_lifecycle-Housing--9fe6f--and-update-status-pipeline-chromium-retry1/test-failed-1.png
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6530744Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6531257Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6531955Z     attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6533391Z     test-results/housing_lifecycle-Housing--9fe6f--and-update-status-pipeline-chromium-retry1/video.webm
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6534736Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6535171Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6535912Z     Error Context: test-results/housing_lifecycle-Housing--9fe6f--and-update-status-pipeline-chromium-retry1/error-context.md
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6536697Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6537299Z     attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6538606Z     test-results/housing_lifecycle-Housing--9fe6f--and-update-status-pipeline-chromium-retry1/trace.zip
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6539418Z     Usage:
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6539584Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6540396Z         pnpm exec playwright show-trace test-results/housing_lifecycle-Housing--9fe6f--and-update-status-pipeline-chromium-retry1/trace.zip
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6541235Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6541896Z     ────────────────────────────────────────────────────────────────────────────────────────────────
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6542465Z 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6542644Z   3 failed
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6544061Z     [chromium] › e2e/daylight_rescheduling.spec.ts:81:5 › a nighttime check-in keeps route progress and waits for daylight 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6546220Z     [chromium] › e2e/housing_lifecycle.spec.ts:11:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should add property manually via form modal and display in list 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6548687Z     [chromium] › e2e/housing_lifecycle.spec.ts:28:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should support listing fast-ingest URL input and modal triggers 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6549978Z   1 flaky
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6551599Z     [chromium] › e2e/housing_lifecycle.spec.ts:46:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should switch between Kanban and Table views and update status pipeline 
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.6553137Z   62 passed (8.9m)
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.9395922Z [?25h
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.9544743Z  ELIFECYCLE  Command failed with exit code 1.
+Build, Test & Security Audit	Run E2E tests	2026-10-26T15:54:43.9829200Z ##[error]Process completed with exit code 1.

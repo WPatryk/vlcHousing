@@ -1,0 +1,69 @@
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3007
+   - Network:      http://10.53.114.160:3007
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 2.2s
+ ✓ Compiled /middleware in 173ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.4s (663 modules)
+
+Running 1 test using 1 worker
+
+(node:48108) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ Compiled in 1459ms (256 modules)
+ GET /login 200 in 3872ms
+ GET /login 200 in 73ms
+ GET /login 200 in 377ms
+ ○ Compiling / ...
+ ✓ Compiled / in 3.5s (2101 modules)
+ GET / 200 in 5162ms
+ POST /login 303 in 5320ms
+ GET /?tab=road-trip 200 in 532ms
+ POST /?tab=road-trip 200 in 174ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 127ms
+ POST /?tab=road-trip 200 in 106ms
+ GET /?tab=road-trip 200 in 72ms
+ GET /?tab=road-trip 200 in 275ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 161ms
+ POST /?tab=road-trip 200 in 55ms
+ POST /?tab=road-trip 200 in 33ms
+ GET /?tab=road-trip 200 in 290ms
+ POST /?tab=road-trip 200 in 42ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 28ms
+ GET /?tab=road-trip 200 in 226ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 27ms
+ GET /?tab=road-trip 200 in 210ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 40ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 31ms
+ GET /?tab=road-trip 200 in 211ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 92ms
+ POST /?tab=road-trip 200 in 83ms
+ GET /?tab=road-trip 200 in 57ms
+ POST /?tab=road-trip 200 in 90ms
+ POST /?tab=road-trip 200 in 90ms
+ GET /?tab=road-trip 200 in 58ms
+  ok 1 [chromium] › e2e\daylight_rescheduling.spec.ts:6:5 › daylight-only settings explain waits and impossible pins in both languages and sizes (21.3s)
+
+  1 passed (29.6s)

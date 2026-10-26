@@ -1,0 +1,33 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-forbid-daylight
+
+ ❯ src/lib/calculators/daylight_rescheduling.test.ts (16 tests | 1 failed | 15 skipped) 20ms
+     × does not count a block crossing local midnight as daylight just because tomorrow has a later sunset 18ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/daylight_rescheduling.test.ts > daylight-only scheduling > does not count a block crossing local midnight as daylight just because tomorrow has a later sunset
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/lib/calculators/daylight_rescheduling.test.ts:133:29
+    131|       limits: { ...LIMITS, maxBlocksPerDay: 1, preferredBlockMinutes: …
+    132|       daylight: date => ({ sunrise: `${date}T06:00:00+01:00`, sunset: …
+    133|     expect(result.feasible).toBe(false);
+       |                             ^
+    134|   });
+    135| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 skipped (16)
+   Start at  15:42:48
+   Duration  878ms (transform 159ms, setup 0ms, import 339ms, tests 20ms, environment 0ms)
+

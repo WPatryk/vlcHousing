@@ -57,7 +57,7 @@ export function classifySlack(slackMinutes: number): { kind: SlackKind; minutes:
 /** Consumer feasibility gate: an unlock veto is unconditional, and hard limits or a late arrival are advisory only. */
 export function classifyApplication(option: ReplanOption): ApplicationMode {
   if (option.requiresUnlock) return "needs_unlock";
-  if (hasHardLimit(option) || option.summary.slackMinutes < 0) return "not_applicable";
+  if (!option.plan.feasible || hasHardLimit(option) || option.summary.slackMinutes < 0) return "not_applicable";
   return option.movesPinnedArrival ? "needs_confirmation" : "one_tap";
 }
 
@@ -132,8 +132,9 @@ export function effectiveNow(position: TripPosition, now: string): string {
 
 function planFromPosition(input: ActivePlanInput, route: RouteDefinition, base: TripPlan, stays: LockedStay[]): TripPlan | undefined {
   const { position, now, settings } = input;
-  if (!position || !now || Date.parse(now) < Date.parse(base.derived.departureAt)) return undefined;
-  const anchors: TripAnchors = { departureAt: base.derived.departureAt, days: base.derived.days,
+  const departureAt = settings.departureAt ?? base.derived.departureAt;
+  if (!position || !now || Date.parse(now) < Date.parse(departureAt)) return undefined;
+  const anchors: TripAnchors = { departureAt, days: base.derived.days,
     ...(settings.pinnedAnchors.includes("arrival") ? { arrivalAt: settings.arrivalAt } : {}) };
   try { return planSettings(input, route, anchors, stays, { kmFromStart: position.kmFromStart, at: effectiveNow(position, now) }); }
   catch { return undefined; }

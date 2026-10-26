@@ -1,0 +1,30 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-forbid-daylight
+
+ ❯ src/lib/calculators/daylight_rescheduling.test.ts (18 tests | 1 failed | 17 skipped) 18ms
+     × keeps the earliest-start rule when sunrise after an overnight wait is earlier 17ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/daylight_rescheduling.test.ts > daylight-only scheduling > keeps the earliest-start rule when sunrise after an overnight wait is earlier
+AssertionError: expected '2026-11-04T06:00:00+01:00' to be '2026-11-04T07:00:00+01:00' // Object.is equality
+
+Expected: "2026-11-04T07:00:00+01:00"
+Received: "2026-11-04T06:00:00+01:00"
+
+ ❯ src/lib/calculators/daylight_rescheduling.test.ts:127:46
+    125|       daylight: date => ({ sunrise: `${date}T06:00:00+01:00`, sunset: …
+    126|     expect(result.feasible).toBe(true);
+    127|     expect(result.days[0].blocks[0].startAt).toBe("2026-11-04T07:00:00…
+       |                                              ^
+    128|   });
+    129|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 skipped (18)
+   Start at  15:50:53
+   Duration  1.08s (transform 170ms, setup 0ms, import 353ms, tests 18ms, environment 0ms)
+

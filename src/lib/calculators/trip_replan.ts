@@ -1,7 +1,7 @@
 /**
  * Pure re-plan candidates (#41.6a). Nothing is applied here. Arrival changes require confirmation;
  * requiresUnlock candidates must never be applied. Suggested stays are planning constraints, not bookings.
- * Daylight `forbid` rescheduling remains a Tier 2 follow-up (D12).
+ * Daylight `forbid` schedules wait for sunrise without moving pins or bookings (D12).
  */
 import { kmFromStart } from "../routes/route_catalog";
 import type { RouteDefinition } from "../routes/route_types";
@@ -104,7 +104,8 @@ function runPlan(ctx: Context, settings: TripSettings, suggestedStays: LockedSta
       daysBetween(localDate(Date.parse(ctx.departureAt), zoneOf(ctx.input.route.nodes[0].country)), day.date) + 1);
   });
   const today = plan.days[0];
-  if (today && wheelMinutes(ctx.input, today.startKm, today.endKm) + ctx.drivenTodayMinutes > hardCapMinutes(settings)) {
+  const checkinDate = localDate(Date.parse(ctx.position.at), zoneOf(ctx.input.route.nodes[0].country));
+  if (today && today.date === checkinDate && wheelMinutes(ctx.input, today.startKm, today.endKm) + ctx.drivenTodayMinutes > hardCapMinutes(settings)) {
     const warning: PlanWarning = { code: "DAILY_CAP_EXCEEDED", atKm: today.startKm };
     today.warnings.push(warning);
     plan.warnings.push(warning);

@@ -488,7 +488,7 @@ Pending check-ins durably stored on the originating browser before submission. W
 _Avoid_: Shared unsynced position, background GPS tracking.
 
 **Offline Daylight Provider**:
-Pure NOAA/Meeus calculation for a calendar date and decimal latitude/longitude, returning UTC sunrise, sunset and civil dusk. Invalid inputs or absent polar events throw `RangeError`. It is the default `DaylightProvider`: day cards show sunrise and sunset, and after-dark warnings give the minutes before sunrise or after sunset. The saved trip stays daylight-free, so `forbid` mode cannot block saving; in `forbid` mode the planner still returns an infeasible unchanged schedule instead of rescheduling (deferred follow-up, D12). See `docs/research/daylight-model-2026.md`.
+Pure NOAA/Meeus calculation for a calendar date and decimal latitude/longitude, returning UTC sunrise, sunset and civil dusk. Invalid inputs or absent polar events throw `RangeError`. It is the default `DaylightProvider`: day cards show sunrise and sunset, and after-dark warnings give the minutes before sunrise or after sunset. The saved trip stays daylight-free, so `forbid` mode cannot block saving; in `forbid` mode future driving waits for sunrise and uses daylight-safe block endpoints and overnight choices. Pinned departure remains the first drive start; recorded progress is a lower bound and can wait for daylight. Impossible pins yield an infeasible diagnostic plan (D12). See `docs/research/daylight-model-2026.md`.
 _Avoid_: Live weather, sunset guarantee.
 
 **Placement**:

@@ -1,0 +1,38 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-forbid-daylight
+
+ ❯ src/lib/calculators/daylight_consumers.test.ts (2 tests | 1 failed) 54ms
+     × keeps nighttime mid-trip proposals daylight-only and infeasible proposals out of one-tap apply 12ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/daylight_consumers.test.ts > daylight plan consumers > keeps nighttime mid-trip proposals daylight-only and infeasible proposals out of one-tap apply
+ZodError: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "scheduledArrivalAt",
+      "slackMinutes"
+    ],
+    "path": [],
+    "message": "Unrecognized keys: \"scheduledArrivalAt\", \"slackMinutes\""
+  }
+]
+ ❯ contextFor src/lib/calculators/trip_replan.ts:78:39
+     76|
+     77| function contextFor(input: SuggestReplansInput): Context {
+     78|   const settings = tripSettingsSchema.parse(input.settings);
+       |                                       ^
+     79|   const nowMs = parseInstant(input.now, "now");
+     80|   if (nowMs < parseInstant(input.position.at, "position.at")) throw ne…
+ ❯ suggestReplans src/lib/calculators/trip_replan.ts:219:15
+ ❯ src/lib/calculators/daylight_consumers.test.ts:35:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 17 passed (18)
+   Start at  15:43:12
+   Duration  1.09s (transform 329ms, setup 0ms, import 831ms, tests 121ms, environment 0ms)
+

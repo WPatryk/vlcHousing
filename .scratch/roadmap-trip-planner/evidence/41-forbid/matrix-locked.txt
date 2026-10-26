@@ -1,0 +1,33 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-forbid-daylight
+
+ ❯ src/lib/calculators/daylight_rescheduling.test.ts (15 tests | 1 failed) 153ms
+     × does not wait past a booked night to make an unreachable hotel look feasible 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/daylight_rescheduling.test.ts > daylight-only scheduling > does not wait past a booked night to make an unreachable hotel look feasible
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/calculators/daylight_rescheduling.test.ts:107:89
+    105|       lockedStays: [{ nightIndex: 1, nodeId: "hotel" }] });
+    106|     expect(result.feasible).toBe(false);
+    107|     expect(result.warnings.some(warning => warning.code === "LOCKED_ST…
+       |                                                                                         ^
+    108|   });
+    109|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  15:42:15
+   Duration  981ms (transform 157ms, setup 0ms, import 329ms, tests 153ms, environment 0ms)
+

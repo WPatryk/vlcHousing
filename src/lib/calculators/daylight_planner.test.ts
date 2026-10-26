@@ -14,11 +14,18 @@ const anchors = { departureAt: "2026-11-03T07:00:00+01:00", arrivalAt: "2026-11-
 const daylight: DaylightProvider = getDaylight;
 
 describe("real daylight with the merged planner", () => {
+  it("waits until sunrise for an unpinned departure", () => {
+    const result = planTrip({ route, anchors: { arrivalAt: "2026-11-06T15:00:00+01:00", days: 4 },
+      limits: { ...LIMITS, earliestStartLocalTime: "06:00", darkness: "forbid" }, daylight });
+    expect(result.feasible).toBe(true);
+    expect(result.warnings.filter(warning => warning.code === "AFTER_DARK")).toEqual([]);
+    expect(Date.parse(result.days[0].blocks[0].startAt)).toBeGreaterThan(Date.parse("2026-11-03T06:30:00+01:00"));
+  });
   // Literal expectations captured before pinning: evidence/41-7/red-planner-capture.txt.
   // The three warnings are BEFORE sunrise. Existing engine limitations are recorded in research.md.
-  it.each(["warn", "forbid"] as const)("flags the three predawn starts in golden 1 with %s", darkness => {
-    const result = planTrip({ route, anchors, limits: { ...LIMITS, darkness }, daylight });
-    expect(result.feasible).toBe(darkness === "warn");
+  it("preserves the warn golden schedule and its three predawn warnings", () => {
+    const result = planTrip({ route, anchors, limits: LIMITS, daylight });
+    expect(result.feasible).toBe(true);
     expect(result.derived).toEqual({ departureAt: "2026-11-03T07:00:00+01:00", arrivalAt: "2026-11-06T15:00:00+01:00", days: 4 });
     expect(result.days.map(day => day.warnings.filter(warning => warning.code === "AFTER_DARK"))).toEqual([
       [], [{ code: "AFTER_DARK", atKm: 647.2, minutesBeforeSunrise: 3 }], [{ code: "AFTER_DARK", atKm: 1409.1, minutesBeforeSunrise: 21 }], [{ code: "AFTER_DARK", atKm: 2151, minutesBeforeSunrise: 29 }],

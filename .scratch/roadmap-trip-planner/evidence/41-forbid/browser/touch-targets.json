@@ -1,0 +1,506 @@
+[
+  {
+    "width": 1440,
+    "language": "en",
+    "controls": [
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "BUTTON",
+        "width": 128.21875,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "BUTTON",
+        "width": 96.25,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "BUTTON",
+        "width": 88.390625,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "SELECT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "SELECT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "tag": "SELECT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "BUTTON",
+        "width": 141.65625,
+        "height": 44
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "language": "pl",
+    "controls": [
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "BUTTON",
+        "width": 139.359375,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "BUTTON",
+        "width": 149.859375,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "BUTTON",
+        "width": 110.859375,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "SELECT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "SELECT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "tag": "SELECT",
+        "width": 434,
+        "height": 44
+      },
+      {
+        "tag": "BUTTON",
+        "width": 171.640625,
+        "height": 44
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "language": "en",
+    "controls": [
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "BUTTON",
+        "width": 128.21875,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "BUTTON",
+        "width": 96.25,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "BUTTON",
+        "width": 88.390625,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "SELECT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "SELECT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "tag": "SELECT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "BUTTON",
+        "width": 141.65625,
+        "height": 44
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "language": "pl",
+    "controls": [
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "BUTTON",
+        "width": 139.359375,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "BUTTON",
+        "width": 149.859375,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "BUTTON",
+        "width": 110.859375,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "SELECT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "SELECT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "INPUT",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "tag": "SELECT",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "tag": "BUTTON",
+        "width": 171.640625,
+        "height": 44
+      }
+    ]
+  }
+]

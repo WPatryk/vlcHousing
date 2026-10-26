@@ -1,0 +1,31 @@
+import { composeRoute } from "../../../../src/lib/routes/route_catalog";
+import { getDaylight } from "../../../../src/lib/calculators/daylight";
+import { DEFAULT_DRIVING_LIMITS } from "../../../../src/lib/calculators/trip_settings";
+import { planTrip } from "../../../../src/lib/calculators/trip_planner";
+import { planTrip as baseline } from "../../../../src/lib/calculators/baseline_planner.tmp";
+import type { PlanTripInput } from "../../../../src/lib/calculators/trip_planner_types";
+
+const ROUNDS = 5;
+const route = composeRoute("R1", "PL_S8_A4");
+const departureAt = "2026-11-03T07:00:00+01:00";
+const cases: Record<string, PlanTripInput> = {
+  realR1: { route, limits: { ...DEFAULT_DRIVING_LIMITS, darkness: "forbid" }, anchors: { departureAt, arrivalAt: "2026-11-06T15:00:00+01:00" }, daylight: getDaylight },
+  thousandLockedNights: { route, limits: { ...DEFAULT_DRIVING_LIMITS, darkness: "forbid" }, anchors: { departureAt, days: 1004 },
+    lockedStays: Array.from({ length: 1000 }, (_, index) => ({ nightIndex: index + 1, nodeId: "de-dresden" })), daylight: getDaylight },
+  impossibleDepartureLongHorizon: { route, limits: { ...DEFAULT_DRIVING_LIMITS, darkness: "forbid" }, anchors: { departureAt, arrivalAt: "9999-11-03T15:00:00+01:00" },
+    daylight: date => ({ sunrise: `${date}T08:00:00+01:00`, sunset: `${date}T17:00:00+01:00` }) },
+  nightPositionLocked: { route, limits: { ...DEFAULT_DRIVING_LIMITS, darkness: "forbid" }, anchors: { departureAt, days: 4 },
+    position: { kmFromStart: 647.2, at: "2026-11-03T23:00:00+01:00" }, lockedStays: [{ nightIndex: 2, nodeId: "fr-mulhouse" }], daylight: getDaylight },
+};
+for (const [name, input] of Object.entries(cases)) {
+  for (const [version, planner] of Object.entries({ baseline, current: planTrip })) {
+    const samples: number[] = [];
+    let result;
+    for (let round = 0; round < ROUNDS; round++) {
+      const start = performance.now();
+      result = planner(input);
+      samples.push(performance.now() - start);
+    }
+    console.log(JSON.stringify({ name, version, samplesMs: samples, medianMs: [...samples].sort((a, b) => a - b)[2], feasible: result?.feasible, days: result?.days.length }));
+  }
+}
