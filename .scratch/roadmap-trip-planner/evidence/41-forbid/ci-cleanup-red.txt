@@ -1,0 +1,52 @@
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3007
+   - Network:      http://192.168.0.222:3007
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ✓ Compiled /middleware in 156ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.2s (663 modules)
+ ✓ Compiled in 536ms (256 modules)
+ GET /login 200 in 2760ms
+
+Running 1 test using 1 worker
+
+(node:25880) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [chromium] › e2e\daylight_rescheduling.spec.ts:106:5 › restores test settings after an in-flight SQLite write finishes (149ms)
+
+
+  1) [chromium] › e2e\daylight_rescheduling.spec.ts:106:5 › restores test settings after an in-flight SQLite write finishes 
+
+    LibsqlError: SQLITE_BUSY: database is locked
+
+      10 |   const database = createClient({ url: `file:${path.join(process.cwd(), ".e2e/properties.db")}` });
+      11 |   try {
+    > 12 |     await database.execute("UPDATE trip_plan SET darkness = 'warn', pinned_anchors = 'arrival,days', departure_at = '2026-11-03T07:00:00+01:00', arrival_at = '2026-11-06T15:00:00+01:00', days = 4, scheduled_arrival_at = '2026-11-06T14:22:00+01:00', slack_minutes = 38");
+         |                    ^
+      13 |   } finally {
+      14 |     database.close();
+      15 |   }
+        at mapSqliteError (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-41-forbid-daylight\node_modules\@libsql\client\lib-cjs\sqlite3.js:459:16)
+        at executeStmt (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-41-forbid-daylight\node_modules\@libsql\client\lib-cjs\sqlite3.js:362:15)
+        at Sqlite3Client.execute (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-41-forbid-daylight\node_modules\@libsql\client\lib-cjs\sqlite3.js:105:16)
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-41-forbid-daylight\e2e\daylight_rescheduling.spec.ts:12:20
+    [cause]: SqliteError: database is locked
+        at convertError (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-41-forbid-daylight\node_modules\libsql\index.js:59:12)
+        at Statement.run (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-41-forbid-daylight\node_modules\libsql\index.js:335:13)
+        at executeStmt (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-41-forbid-daylight\node_modules\@libsql\client\lib-cjs\sqlite3.js:355:34)
+        at Sqlite3Client.execute (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-41-forbid-daylight\node_modules\@libsql\client\lib-cjs\sqlite3.js:105:16)
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-41-forbid-daylight\e2e\daylight_rescheduling.spec.ts:12:20
+
+    Error Context: test-results\daylight_rescheduling-rest-1d2fd-light-SQLite-write-finishes-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\daylight_rescheduling.spec.ts:106:5 › restores test settings after an in-flight SQLite write finishes 

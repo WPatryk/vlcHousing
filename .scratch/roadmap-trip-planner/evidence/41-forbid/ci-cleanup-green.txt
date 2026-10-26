@@ -1,0 +1,32 @@
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3007
+   - Network:      http://192.168.0.222:3007
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ✓ Compiled /middleware in 149ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 1975ms (663 modules)
+ ✓ Compiled in 479ms (256 modules)
+ GET /login 200 in 2475ms
+
+Running 3 tests using 1 worker
+
+(node:31364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › e2e\daylight_rescheduling.spec.ts:109:5 › restores test settings after an in-flight SQLite write finishes (1.2s)
+(node:40620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 [chromium] › e2e\daylight_rescheduling.spec.ts:109:5 › restores test settings after an in-flight SQLite write finishes (1.2s)
+(node:50932) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 3 [chromium] › e2e\daylight_rescheduling.spec.ts:109:5 › restores test settings after an in-flight SQLite write finishes (1.3s)
+
+  3 passed (11.7s)
