@@ -1,12 +1,39 @@
 import { describe, expect, it } from "vitest";
 import { getDaylight } from "./daylight";
-import { buildActivePlan, classifyApplication } from "./trip_workspace";
+import { buildActivePlan, classifyApplication, findBanner } from "./trip_workspace";
 import { compareRoute } from "./route_comparison";
 import { suggestReplans } from "./trip_replan";
 import { computeSavedTrip, DEFAULT_TRIP_SETTINGS } from "./trip_settings";
 import { buildTripDocuments } from "../export/trip_documents";
 
 describe("daylight plan consumers", () => {
+  it("prices the additional daylight nights instead of the saved minimum-night schedule", () => {
+    const settings = computeSavedTrip({ ...DEFAULT_TRIP_SETTINGS, pinnedAnchors: ["departure", "arrival"],
+      departureAt: "2026-11-03T10:00:00+01:00", arrivalAt: "2026-11-08T18:00:00+01:00", earliestStartLocalTime: "10:00", darkness: "forbid" }, []);
+    const compared = compareRoute(settings, "R1", { consumptionLPer100Km: 8.5 }, [], 4.3);
+    expect(compared.plan.feasible).toBe(true);
+    expect(compared.costs.hotels).toEqual({ nights: 5, totalEur: 500 });
+    expect(compared.costs.isComplete).toBe(false);
+  });
+  it("does not flag an on-time evening arrival at the planned hotel as a delay", () => {
+    const saved = computeSavedTrip({ ...DEFAULT_TRIP_SETTINGS, darkness: "forbid" }, []);
+    const settings = { ...DEFAULT_TRIP_SETTINGS, darkness: "forbid" as const, departureAt: saved.departureAt };
+    const position = { kmFromStart: 647.2, at: "2026-11-03T21:00:00+01:00" };
+    const input = { settings, stays: [], position, now: position.at, daylight: getDaylight };
+    const active = buildActivePlan(input);
+    expect(active.plan.feasible).toBe(true);
+    expect(active.plan.warnings.filter(warning => warning.code === "DAY_TOO_LONG")).toEqual([]);
+    expect(findBanner({ ...input, active }).options).toEqual([]);
+  });
+  it("keeps progress recorded after the saved departure while the derived daylight departure is still waiting", () => {
+    const saved = computeSavedTrip({ ...DEFAULT_TRIP_SETTINGS, darkness: "forbid", earliestStartLocalTime: "06:00" }, []);
+    const position = { kmFromStart: 225, at: "2026-11-03T06:10:00+01:00" };
+    const active = buildActivePlan({ settings: saved, stays: [], position, now: position.at, daylight: getDaylight });
+    expect(active.isFromPosition).toBe(true);
+    expect(active.plan.days[0].startKm).toBe(225);
+    expect(active.plan.derived.departureAt).toBe("2026-11-03T06:00:00+01:00");
+    expect(active.plan.warnings.filter(warning => warning.code === "AFTER_DARK")).toEqual([]);
+  });
   it("shares the corrected itinerary while keeping daylight-free saved arrival and target separate", () => {
     const settings = computeSavedTrip({ ...DEFAULT_TRIP_SETTINGS, darkness: "forbid" }, []);
     const active = buildActivePlan({ settings, stays: [], daylight: getDaylight });

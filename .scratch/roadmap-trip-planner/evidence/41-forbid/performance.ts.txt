@@ -14,6 +14,8 @@ const cases: Record<string, PlanTripInput> = {
     lockedStays: Array.from({ length: 1000 }, (_, index) => ({ nightIndex: index + 1, nodeId: "de-dresden" })), daylight: getDaylight },
   impossibleDepartureLongHorizon: { route, limits: { ...DEFAULT_DRIVING_LIMITS, darkness: "forbid" }, anchors: { departureAt, arrivalAt: "9999-11-03T15:00:00+01:00" },
     daylight: date => ({ sunrise: `${date}T08:00:00+01:00`, sunset: `${date}T17:00:00+01:00` }) },
+  nightPositionLocked: { route, limits: { ...DEFAULT_DRIVING_LIMITS, darkness: "forbid" }, anchors: { departureAt, days: 4 },
+    position: { kmFromStart: 647.2, at: "2026-11-03T23:00:00+01:00" }, lockedStays: [{ nightIndex: 2, nodeId: "fr-mulhouse" }], daylight: getDaylight },
 };
 for (const [name, input] of Object.entries(cases)) {
   for (const [version, planner] of Object.entries({ baseline, current: planTrip })) {

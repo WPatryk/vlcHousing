@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { TripCostContext } from "@/lib/TripCostContext";
 import { buildActivePlan } from "@/lib/calculators/trip_workspace";
+import { getDaylight } from "@/lib/calculators/daylight";
 import { tripSettingsSchema } from "@/lib/calculators/trip_settings";
 import {
   buildHotelVault,
@@ -59,7 +60,7 @@ export function TransitHotelVaultCard({
           pinnedAnchors: saved.pinnedAnchors.split(","),
           speedCapKmh: saved.speedCapKmh ?? undefined,
         });
-        const { route, plan } = buildActivePlan({ settings, stays });
+        const { route, plan } = buildActivePlan({ settings, stays, daylight: getDaylight });
         setHotels(
           buildHotelVault({
             route,

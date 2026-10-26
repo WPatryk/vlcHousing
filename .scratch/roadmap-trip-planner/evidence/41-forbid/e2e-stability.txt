@@ -1,0 +1,382 @@
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3007
+   - Network:      http://10.53.114.160:3007
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 2.4s
+ ✓ Compiled /middleware in 166ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.1s (663 modules)
+ ✓ Compiled in 543ms (256 modules)
+ GET /login 200 in 2695ms
+
+Running 13 tests using 1 worker
+
+(node:52088) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 59ms
+ GET /login 200 in 63ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.5s (2101 modules)
+ GET / 200 in 4559ms
+ POST /login 303 in 4656ms
+ GET /?tab=road-trip 200 in 528ms
+ POST /?tab=road-trip 200 in 181ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 45ms
+ POST /?tab=road-trip 200 in 132ms
+ POST /?tab=road-trip 200 in 92ms
+ GET /?tab=road-trip 200 in 82ms
+ GET /?tab=road-trip 200 in 231ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 32ms
+ GET /?tab=road-trip 200 in 230ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 23ms
+ GET /?tab=road-trip 200 in 223ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 25ms
+ GET /?tab=road-trip 200 in 218ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 28ms
+ GET /?tab=road-trip 200 in 235ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 60ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 106ms
+ POST /?tab=road-trip 200 in 87ms
+ GET /?tab=road-trip 200 in 65ms
+ POST /?tab=road-trip 200 in 80ms
+ POST /?tab=road-trip 200 in 83ms
+ GET /?tab=road-trip 200 in 55ms
+  ok  1 [chromium] › e2e\daylight_rescheduling.spec.ts:18:5 › daylight-only settings explain waits and impossible pins in both languages and sizes (19.2s)
+ GET /login 200 in 86ms
+ GET /login 200 in 67ms
+ GET / 200 in 67ms
+ POST /login 303 in 142ms
+ GET /?tab=road-trip 200 in 306ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 92ms
+ POST /?tab=road-trip 200 in 92ms
+ GET /?tab=road-trip 200 in 56ms
+  x   2 [chromium] › e2e\daylight_rescheduling.spec.ts:81:5 › a nighttime check-in keeps route progress and waits for daylight (30.2s)
+(node:26900) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 74ms
+ GET /login 200 in 64ms
+ GET / 200 in 69ms
+ POST /login 303 in 123ms
+ GET /?tab=road-trip 200 in 179ms
+ POST /?tab=road-trip 200 in 44ms
+ POST /?tab=road-trip 200 in 64ms
+ POST /?tab=road-trip 200 in 100ms
+ GET /?tab=road-trip 200 in 496ms
+ POST /?tab=road-trip 200 in 39ms
+ POST /?tab=road-trip 200 in 59ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 105ms
+ POST /?tab=road-trip 200 in 199ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ GET /?tab=road-trip 200 in 237ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 85ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 91ms
+ POST /?tab=road-trip 200 in 36ms
+ GET /?tab=road-trip 200 in 89ms
+ POST /?tab=road-trip 200 in 41ms
+ POST /?tab=road-trip 200 in 33ms
+ GET /?tab=road-trip 200 in 253ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 242ms
+ GET /?tab=road-trip 200 in 251ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 81ms
+ POST /?tab=road-trip 200 in 85ms
+ GET /?tab=road-trip 200 in 62ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 113ms
+ POST /?tab=road-trip 200 in 20ms
+ GET /?tab=road-trip 200 in 232ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 89ms
+  ok  3 [chromium] › e2e\transit_execution.spec.ts:37:7 › Road Trip workspace journey (E2E) › plans four days, flags a delay, applies extend-today and vetoes moving a locked hotel (14.9s)
+ GET /login 200 in 72ms
+ GET /login 200 in 77ms
+ GET / 200 in 68ms
+ POST /login 303 in 127ms
+ GET /?tab=road-trip 200 in 236ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 39ms
+ POST /?tab=road-trip 200 in 118ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 42ms
+  ok  4 [chromium] › e2e\transit_execution.spec.ts:84:7 › Road Trip workspace journey (E2E) › asks for confirmation before moving the target arrival (4.1s)
+ GET /login 200 in 79ms
+ GET /login 200 in 98ms
+ GET / 200 in 63ms
+ POST /login 303 in 120ms
+ GET /?tab=road-trip 200 in 225ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 113ms
+ GET /?tab=road-trip 200 in 71ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 95ms
+ GET /?tab=road-trip 200 in 58ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 28ms
+  ok  5 [chromium] › e2e\transit_execution.spec.ts:95:7 › Road Trip workspace journey (E2E) › switching the route updates the header (4.3s)
+ GET /login 200 in 59ms
+ GET /login 200 in 65ms
+ GET / 200 in 70ms
+ POST /login 303 in 119ms
+ GET /?tab=road-trip 200 in 215ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 101ms
+ GET /?tab=road-trip 200 in 61ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 79ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 81ms
+ GET /?tab=road-trip 200 in 57ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 115ms
+ GET /?tab=road-trip 200 in 61ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 81ms
+ POST /?tab=road-trip 200 in 82ms
+ GET /?tab=road-trip 200 in 78ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 97ms
+ POST /?tab=road-trip 200 in 105ms
+ GET /?tab=road-trip 200 in 67ms
+  ok  6 [chromium] › e2e\transit_execution.spec.ts:105:7 › Road Trip workspace journey (E2E) › keeps all routes and both entry legs in sync with saved documents (7.9s)
+ GET /login 200 in 98ms
+ GET /login 200 in 75ms
+ GET / 200 in 70ms
+ POST /login 303 in 129ms
+ GET /?tab=road-trip 200 in 247ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 118ms
+ POST /?tab=road-trip 200 in 95ms
+ GET /?tab=road-trip 200 in 62ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 44ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 39ms
+ POST /?tab=road-trip 200 in 100ms
+ POST /?tab=road-trip 200 in 35ms
+ GET /?tab=road-trip 200 in 63ms
+ POST /?tab=road-trip 200 in 28ms
+  ok  7 [chromium] › e2e\transit_execution.spec.ts:134:7 › Road Trip workspace journey (E2E) › reopens documents with current bookings and keeps the folding card separate from the detailed itinerary (5.4s)
+ GET /login 200 in 64ms
+ GET /login 200 in 68ms
+ GET / 200 in 67ms
+ POST /login 303 in 112ms
+ GET /?tab=road-trip 200 in 237ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 33ms
+ GET /?tab=road-trip 200 in 234ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 20ms
+ GET /?tab=road-trip 200 in 227ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 17ms
+ GET /?tab=road-trip 200 in 231ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 35ms
+  ok  8 [chromium] › e2e\transit_execution.spec.ts:179:7 › Road Trip workspace journey (E2E) › measures mobile map controls and captures bilingual desktop/mobile print evidence (11.4s)
+ GET /login 200 in 68ms
+ GET /login 200 in 68ms
+ GET / 200 in 61ms
+ POST /login 303 in 113ms
+ GET /?tab=road-trip 200 in 231ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 93ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 76ms
+ GET /?tab=road-trip 200 in 53ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 85ms
+ GET /?tab=road-trip 200 in 62ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 16ms
+  ok  9 [chromium] › e2e\transit_execution.spec.ts:220:7 › Road Trip workspace journey (E2E) › progress belongs to the route it was checked in on and returns when switching back (4.4s)
+ GET /login 200 in 64ms
+ GET /login 200 in 77ms
+ GET / 200 in 59ms
+ POST /login 303 in 108ms
+ GET /?tab=road-trip 200 in 230ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 33ms
+ GET /login 200 in 67ms
+ GET /login 200 in 67ms
+ GET / 200 in 56ms
+ POST /login 303 in 112ms
+ GET /?tab=road-trip 200 in 239ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 94ms
+ GET /?tab=road-trip 200 in 61ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 33ms
+ GET /?tab=road-trip 200 in 72ms
+ GET /?tab=road-trip 200 in 239ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 41ms
+ POST /?tab=road-trip 200 in 76ms
+ GET /?tab=road-trip 200 in 52ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 19ms
+  ok 10 [chromium] › e2e\transit_execution.spec.ts:244:7 › Road Trip workspace journey (E2E) › a stale open settings form cannot silently restore a route the partner switched (8.3s)
+ GET /login 200 in 66ms
+ GET /login 200 in 80ms
+ GET / 200 in 59ms
+ POST /login 303 in 109ms
+ GET /?tab=road-trip 200 in 257ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 88ms
+ POST /?tab=road-trip 200 in 74ms
+ GET /?tab=road-trip 200 in 65ms
+ POST /?tab=road-trip 200 in 81ms
+ POST /?tab=road-trip 200 in 92ms
+ GET /?tab=road-trip 200 in 55ms
+  ok 11 [chromium] › e2e\transit_execution.spec.ts:265:7 › Road Trip workspace journey (E2E) › the seasonal badge follows the tyre setting (4.5s)
+ GET /login 200 in 64ms
+ GET /login 200 in 71ms
+ GET / 200 in 68ms
+ POST /login 303 in 112ms
+ GET /?tab=road-trip 200 in 232ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 112ms
+ POST /?tab=road-trip 200 in 261ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ GET /?tab=road-trip 200 in 294ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 88ms
+ GET /login 200 in 106ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 20ms
+ GET /login 200 in 74ms
+ GET / 200 in 55ms
+ POST /login 303 in 110ms
+ GET /?tab=road-trip 200 in 252ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 20ms
+  ok 12 [chromium] › e2e\transit_execution.spec.ts:279:7 › Road Trip workspace journey (E2E) › a tapped check-in survives a reload and is visible to the other partner (7.4s)
+ GET /login 200 in 73ms
+ GET /login 200 in 68ms
+ GET / 200 in 63ms
+ POST /login 303 in 102ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 24ms
+  ok 13 [chromium] › e2e\transit_execution.spec.ts:296:7 › Road Trip workspace journey (E2E) › keeps the expense log, protocols and pocket card, with suggested nights unbooked (2.5s)
+
+
+  1) [chromium] › e2e\daylight_rescheduling.spec.ts:81:5 › a nighttime check-in keeps route progress and waits for daylight 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'We\'re at Dresden', exact: true })
+
+
+      92 |   await settings.getByRole("button", { name: "Save settings", exact: true }).click();
+      93 |   await expect(settings.getByRole("status")).toHaveText("Settings saved.");
+    > 94 |   await page.getByRole("button", { name: "We're at Dresden", exact: true }).click();
+         |                                                                             ^
+      95 |   await expect(page.getByTestId("trip-km-progress")).toHaveText("647 / 2,767 km");
+      96 |   await expect(page.getByTestId("plan-day-2")).toContainText("Wait for daylight until 07:02");
+      97 |   await expect(page.getByTestId("plan-day-2")).not.toContainText("before sunrise");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-41-forbid-daylight\e2e\daylight_rescheduling.spec.ts:94:77
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\daylight_rescheduling-a-ni-86d12-ress-and-waits-for-daylight-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\daylight_rescheduling-a-ni-86d12-ress-and-waits-for-daylight-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\daylight_rescheduling.spec.ts:81:5 › a nighttime check-in keeps route progress and waits for daylight 
+  12 passed (2.2m)

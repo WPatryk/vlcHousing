@@ -1,0 +1,33 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-forbid-daylight
+
+ ❯ src/lib/calculators/daylight_consumers.test.ts (3 tests | 1 failed | 2 skipped) 52ms
+     × keeps progress recorded after the saved departure while the derived daylight departure is still waiting 50ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/daylight_consumers.test.ts > daylight plan consumers > keeps progress recorded after the saved departure while the derived daylight departure is still waiting
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/calculators/daylight_consumers.test.ts:14:35
+     12|     const position = { kmFromStart: 225, at: "2026-11-03T06:10:00+01:0…
+     13|     const active = buildActivePlan({ settings: saved, stays: [], posit…
+     14|     expect(active.isFromPosition).toBe(true);
+       |                                   ^
+     15|     expect(active.plan.days[0].startKm).toBe(225);
+     16|     expect(active.plan.derived.departureAt).toBe("2026-11-03T06:00:00+…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  15:52:30
+   Duration  1.62s (transform 273ms, setup 0ms, import 771ms, tests 52ms, environment 0ms)
+

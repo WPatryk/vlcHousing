@@ -1,0 +1,94 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-forbid-daylight
+
+ ❯ src/lib/calculators/daylight_rescheduling.test.ts (23 tests | 4 failed) 102ms
+     × keeps an overnight rest out of the following driving day's elapsed time 4ms
+     × keeps the next booked night when waiting from 2026-11-03T23:00:00+01:00 4ms
+     × may wait for tomorrow when no current daylight drive fits a 15:00 check-in 2ms
+     × may wait for tomorrow when no current daylight drive fits a 16:59 check-in 2ms
+ ❯ src/lib/calculators/daylight_consumers.test.ts (4 tests | 1 failed) 126ms
+     × does not flag an on-time evening arrival at the planned hotel as a delay 35ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/daylight_consumers.test.ts > daylight plan consumers > does not flag an on-time evening arrival at the planned hotel as a delay
+AssertionError: expected [ { code: 'DAY_TOO_LONG', …(1) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "atKm": 647.2,
++     "code": "DAY_TOO_LONG",
++   },
++ ]
+
+ ❯ src/lib/calculators/daylight_consumers.test.ts:17:85
+     15|     const active = buildActivePlan(input);
+     16|     expect(active.plan.feasible).toBe(true);
+     17|     expect(active.plan.warnings.filter(warning => warning.code === "DA…
+       |                                                                                     ^
+     18|     expect(findBanner({ ...input, active }).options).toEqual([]);
+     19|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/lib/calculators/daylight_rescheduling.test.ts > daylight-only scheduling > keeps an overnight rest out of the following driving day's elapsed time
+AssertionError: expected [ 'DAY_TOO_LONG' ] to not include 'DAY_TOO_LONG'
+ ❯ src/lib/calculators/daylight_rescheduling.test.ts:86:70
+     84|     const result = planTrip({ route: line, anchors: { departureAt: DEP…
+     85|       position: { kmFromStart: 100, at: "2026-11-03T23:00:00+01:00" },…
+     86|     expect(result.days[0].warnings.map(warning => warning.code)).not.t…
+       |                                                                      ^
+     87|     expect(result.days[0].startAt).toBe("2026-11-04T07:00:00+01:00");
+     88|     expect(result.totals.drivingMinutes).toBe(300);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/lib/calculators/daylight_rescheduling.test.ts > daylight-only scheduling > keeps the next booked night when waiting from 2026-11-03T23:00:00+01:00
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/calculators/daylight_rescheduling.test.ts:94:29
+     92|     const result = planTrip({ route: hotelLine, anchors: { departureAt…
+     93|       position: { kmFromStart: 100, at }, daylight: sun, lockedStays: …
+     94|     expect(result.feasible).toBe(true);
+       |                             ^
+     95|     expect(result.days.map(day => [day.date, day.endKm, day.lockedStay…
+     96|       ["2026-11-04", 300, true], ["2026-11-05", 600, false],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/lib/calculators/daylight_rescheduling.test.ts > daylight-only scheduling > may wait for tomorrow when no current daylight drive fits a 15:00 check-in
+ FAIL  src/lib/calculators/daylight_rescheduling.test.ts > daylight-only scheduling > may wait for tomorrow when no current daylight drive fits a 16:59 check-in
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/calculators/daylight_rescheduling.test.ts:103:29
+    101|     const result = planTrip({ route: hotelLine, anchors: { departureAt…
+    102|       position: { kmFromStart: 100, at: `2026-11-03T${time}:00+01:00` …
+    103|     expect(result.feasible).toBe(true);
+       |                             ^
+    104|     expect(result.days[0].blocks[0].startAt).toBe("2026-11-04T08:00:00…
+    105|     expect(result.days[0].endKm).toBe(600);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  5 failed | 22 passed (27)
+   Start at  15:57:11
+   Duration  1.15s (transform 336ms, setup 0ms, import 823ms, tests 229ms, environment 0ms)
+

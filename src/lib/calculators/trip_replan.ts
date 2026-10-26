@@ -104,7 +104,8 @@ function runPlan(ctx: Context, settings: TripSettings, suggestedStays: LockedSta
       daysBetween(localDate(Date.parse(ctx.departureAt), zoneOf(ctx.input.route.nodes[0].country)), day.date) + 1);
   });
   const today = plan.days[0];
-  if (today && wheelMinutes(ctx.input, today.startKm, today.endKm) + ctx.drivenTodayMinutes > hardCapMinutes(settings)) {
+  const checkinDate = localDate(Date.parse(ctx.position.at), zoneOf(ctx.input.route.nodes[0].country));
+  if (today && today.date === checkinDate && wheelMinutes(ctx.input, today.startKm, today.endKm) + ctx.drivenTodayMinutes > hardCapMinutes(settings)) {
     const warning: PlanWarning = { code: "DAILY_CAP_EXCEEDED", atKm: today.startKm };
     today.warnings.push(warning);
     plan.warnings.push(warning);

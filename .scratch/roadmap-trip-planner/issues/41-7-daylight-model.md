@@ -30,7 +30,7 @@ Darkness is set to `warn` by default. Published November 3–6, 2026 sunsets run
 - [x] Unit tests within ±3 min of published times for:
   - Warsaw, Nuremberg, Lyon and Valencia on 2026-11-03 → 06;
   - Valencia on 2026-06-21 (summer sanity check).
-- [ ] Golden scenario 1 from #41.2 yields `AFTER_DARK` only where expected. Switching to `forbid` changes days or departure accordingly.
+- [x] Golden scenario 1 from #41.2 yields `AFTER_DARK` only where expected. D12 switches to a daylight-only schedule when pins permit, retaining a pinned departure.
   - Captured then pinned: warn has predawn warnings on days 2–4; ignore skips the provider. Forbid returns the unchanged schedule as infeasible, so the scheduling-change clause remains unmet. See the sourced report; engine unchanged.
   - **Deferred to #41.6 Gate 1 (coordinator ruling, reviewer agreed):** (a) darkness is sampled at the block start, not the block end; (b) the warning has no minutes-after-sunset field; (c) `forbid` marks the plan infeasible instead of rescheduling. None is changed in #41.7.
   - **D12 follow-up, 2026-10-26:** scheduling clause implemented: future blocks wait for sunrise, bounded block partitions and overnight backtracking try daylight-safe schedules; explicit dark departure pins remain infeasible. Default R1 now fits with 9 minutes of slack. Original #41.7 delivery evidence above remains historical; follow-up receipts live in `evidence/41-forbid/`.

@@ -80,11 +80,29 @@ describe("daylight-only scheduling", () => {
     expect(Date.parse(result.days[0].blocks[0].startAt)).toBeGreaterThanOrEqual(Date.parse("2026-11-03T08:00:00.500+01:00"));
   });
 
-  it("counts waiting after a check-in as elapsed time rather than wheel time", () => {
+  it("keeps an overnight rest out of the following driving day's elapsed time", () => {
     const result = planTrip({ route: line, anchors: { departureAt: DEPARTURE, days: 2 }, limits: LIMITS,
       position: { kmFromStart: 100, at: "2026-11-03T23:00:00+01:00" }, daylight: sun });
-    expect(result.days[0].warnings.map(warning => warning.code)).toContain("DAY_TOO_LONG");
+    expect(result.days[0].warnings.map(warning => warning.code)).not.toContain("DAY_TOO_LONG");
+    expect(result.days[0].startAt).toBe("2026-11-04T07:00:00+01:00");
     expect(result.totals.drivingMinutes).toBe(300);
+  });
+
+  it.each(["2026-11-03T23:00:00+01:00", "2026-11-04T01:00:00+01:00"])("keeps the next booked night when waiting from %s", at => {
+    const result = planTrip({ route: hotelLine, anchors: { departureAt: DEPARTURE, days: 3 }, limits: LIMITS,
+      position: { kmFromStart: 100, at }, daylight: sun, lockedStays: [{ nightIndex: 2, nodeId: "hotel" }] });
+    expect(result.feasible).toBe(true);
+    expect(result.days.map(day => [day.date, day.endKm, day.lockedStay])).toEqual([
+      ["2026-11-04", 300, true], ["2026-11-05", 600, false],
+    ]);
+  });
+
+  it.each(["15:00", "16:59", "17:00"])("may wait for tomorrow when no current daylight drive fits a %s check-in", time => {
+    const result = planTrip({ route: hotelLine, anchors: { departureAt: DEPARTURE, days: 2 }, limits: LIMITS,
+      position: { kmFromStart: 100, at: `2026-11-03T${time}:00+01:00` }, daylight: sun });
+    expect(result.feasible).toBe(true);
+    expect(result.days[0].blocks[0].startAt).toBe("2026-11-04T08:00:00+01:00");
+    expect(result.days[0].endKm).toBe(600);
   });
 
   it("keeps repeated booked nights at their whole-trip indices when starting mid-trip", () => {
@@ -116,6 +134,15 @@ describe("daylight-only scheduling", () => {
     expect(result.feasible).toBe(true);
     expect(result.days[0].date).toBe("2026-10-25");
     expect(result.days[0].blocks[0].startAt).toBe("2026-10-25T08:30:00+01:00");
+  });
+
+  it("keeps the earliest-start rule when sunrise after an overnight wait is earlier", () => {
+    const short = { ...line, segments: [{ ...line.segments[0], roadKm: 100 }] };
+    const result = planTrip({ route: short, anchors: { departureAt: DEPARTURE, days: 2 }, limits: LIMITS,
+      position: { kmFromStart: 0, at: "2026-11-03T23:00:00+01:00" },
+      daylight: date => ({ sunrise: `${date}T06:00:00+01:00`, sunset: `${date}T17:00:00+01:00` }) });
+    expect(result.feasible).toBe(true);
+    expect(result.days[0].blocks[0].startAt).toBe("2026-11-04T07:00:00+01:00");
   });
 
   it("propagates provider defects and rejects invalid event instants in forbid mode", () => {

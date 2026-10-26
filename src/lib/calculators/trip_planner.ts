@@ -245,11 +245,7 @@ function waitForSunrise(ctx: Context, planned: ReturnType<typeof planBlocks>, st
   let at = startMs;
   const blocks = planned.blocks.map((block, index) => {
     const point = pointAt(ctx, block.fromKm);
-    let date = localDate(at, zoneAt(ctx, block.fromKm));
-    if (index === 0 && startMs === ctx.startMs && ctx.input.position) {
-      const sunset = parseInstant(ctx.input.daylight!(date, point.lat, point.lng).sunset, "daylight sunset");
-      if (at >= sunset) date = shiftDate(date, 1);
-    }
+    const date = localDate(at, zoneAt(ctx, block.fromKm));
     const sunrise = parseInstant(ctx.input.daylight!(date, point.lat, point.lng).sunrise, "daylight sunrise");
     const isPinnedDeparture = index === 0 && startMs === ctx.startMs && !ctx.input.position && ctx.input.anchors.departureAt !== undefined;
     const start = isPinnedDeparture ? at : Math.max(at, sunrise);
@@ -354,10 +350,6 @@ function stopOptions(ctx: Context, mode: Mode, dayCount: number, walk: Walk): St
   const daysLeft = target.index - walk.dayIndex + 1;
   if (daysLeft === 1) return [endAtTarget(ctx, mode, walk.fromKm, target)].filter(stop => stop !== undefined);
   const nights = rankNights(ctx, mode, { prevKm: walk.fromKm, target, daysLeft }).map((pick): Stop => ({ km: pick.km, nodeId: pick.id }));
-  if (mode.shouldAvoidDark && ctx.input.position && !target.lock) {
-    const final = endAtTarget(ctx, mode, walk.fromKm, target);
-    if (final) nights.push(final);
-  }
   return nights.length > 0 || !mode.canOverflow ? nights : [overflowStop(walk, target)];
 }
 
@@ -571,14 +563,27 @@ function discoverCount(ctx: Context, mode: Mode, range: { first: number; last: n
   return Number.POSITIVE_INFINITY;
 }
 
-function findSchedule(ctx: Context): Schedule {
+/** A position can wait until the next date, but cannot skip a booked night. Historical input stays intact. */
+function searchContexts(ctx: Context, mode: Mode): Context[] {
+  if (!mode.shouldAvoidDark || !ctx.input.position || dayRange(ctx).last <= 1 || ctx.locks.some(lock => lock.dayIndex === 0)) return [ctx];
+  const firstDate = shiftDate(ctx.firstDate, 1);
+  const dayOffset = ctx.dayOffset + 1;
+  const startMs = localInstant(firstDate, ctx.input.limits.earliestStartLocalTime, zoneAt(ctx, ctx.startKm));
+  return [ctx, { ...ctx, startMs, firstDate, dayOffset, locks: indexLocks(ctx.input, ctx.nodeKms, dayOffset) }];
+}
+
+function scheduleInMode(ctx: Context, mode: Mode): Schedule | undefined {
   const { first, last } = dayRange(ctx);
+  const minimum = firstCountFor(ctx, mode, first);
+  if (minimum > last) return undefined;
+  const count = ctx.anchors.days === undefined ? discoverCount(ctx, mode, { first: minimum, last }) : minimum;
+  return count <= last ? solve(ctx, count, mode) : undefined;
+}
+
+function findSchedule(ctx: Context): Schedule {
   for (const mode of modesFor(ctx.input)) {
-    const minimum = firstCountFor(ctx, mode, first);
-    if (minimum > last) continue;
-    const count = ctx.anchors.days === undefined ? discoverCount(ctx, mode, { first: minimum, last }) : minimum;
-    if (count <= last) {
-      const schedule = solve(ctx, count, mode);
+    for (const candidate of searchContexts(ctx, mode)) {
+      const schedule = scheduleInMode(candidate, mode);
       if (schedule) return schedule;
     }
   }

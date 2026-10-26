@@ -1,0 +1,2 @@
+{"hasDaylight":false,"feasible":true,"nights":3,"nodes":["de-dresden","fr-mulhouse","fr-beziers",null]}
+{"hasDaylight":true,"feasible":true,"nights":5,"nodes":["pl-wroclaw","de-hermsdorfer-kreuz","de-karlsruhe","fr-bourg-en-bresse","fr-perpignan",null]}

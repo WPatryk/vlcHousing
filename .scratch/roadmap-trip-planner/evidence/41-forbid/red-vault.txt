@@ -1,0 +1,30 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-forbid-daylight
+
+ ❯ src/components/transit/TransitHotelVaultCard.test.tsx (1 test | 1 failed) 97ms
+   × lists the daylight itinerary's nights while the saved schedule remains daylight-free 95ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/transit/TransitHotelVaultCard.test.tsx > lists the daylight itinerary's nights while the saved schedule remains daylight-free
+AssertionError: expected 'Night 1 · DresdenSuggested · not book…' to contain 'Wrocław'
+
+Expected: "Wrocław"
+Received: "Night 1 · DresdenSuggested · not bookedVehicle height is unknown. Garage clearance has not passed.Hotel nameAddressBooking referenceNight rate (€)Parking fee (€)Garage height limit (m)Lock stay"
+
+ ❯ src/components/transit/TransitHotelVaultCard.test.tsx:20:66
+     18|   render(<TransitHotelVaultCard />);
+     19|   // Real-provider capture in vault-capture.txt: five daylight nights …
+     20|   expect((await screen.findByTestId("overnight-1")).textContent).toCon…
+       |                                                                  ^
+     21|   expect(await screen.findByTestId("overnight-5")).toBeDefined();
+     22|   expect(screen.queryByTestId("overnight-6")).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  15:59:40
+   Duration  4.16s (transform 302ms, setup 0ms, import 2.45s, tests 97ms, environment 1.28s)
+
