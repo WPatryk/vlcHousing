@@ -4,7 +4,7 @@ import path from "node:path";
 const BUSY_TIMEOUT_MS = 5000;
 
 async function withDatabase(work: (database: ReturnType<typeof createClient>) => Promise<void>): Promise<void> {
-  const database = createClient({ url: `file:${path.join(process.cwd(), ".e2e/properties.db")}`, timeout: BUSY_TIMEOUT_MS });
+  const database = createClient({ url: `file:${path.join(process.cwd(), ".e2e/properties.db")}` });
   try {
     await database.execute(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
     await work(database);

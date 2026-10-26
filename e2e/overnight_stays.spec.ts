@@ -3,10 +3,8 @@ import { createClient } from "@libsql/client";
 import path from "node:path";
 import { loginViaKeypad } from "./helpers/auth";
 
-const BUSY_TIMEOUT_MS = 5000;
 const database = createClient({
   url: `file:${path.join(process.cwd(), ".e2e/properties.db")}`,
-  timeout: BUSY_TIMEOUT_MS,
 });
 test.beforeAll(async () => {
   await database.execute(

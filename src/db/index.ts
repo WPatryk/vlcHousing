@@ -150,7 +150,6 @@ export function shouldRunDestructiveMigrations() {
  * missing columns and the default trip_plan row. Destructive steps run on local SQLite only.
  */
 export async function initializeDatabase() {
-  if (!isRemoteDatabase()) await client.execute("PRAGMA journal_mode = WAL");
   await createAllTables(client);
 
   for (const [table, columns] of localSchemaAdditions) {
