@@ -1,13 +1,10 @@
 "use client";
 
-import { DEFAULT_ROUTE_DISTANCE_LABEL } from "@/lib/routes/route_catalog";
+import type { TripDocuments } from "@/lib/export/trip_documents";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 
 import React from "react";
-import {
-  TransitPocketCardData,
-  generateTransitPocketCardData,
-} from "@/lib/export/transit_pocket_card";
 import {
   ShieldAlert,
   PhoneCall,
@@ -21,17 +18,15 @@ import {
   HeartPulse,
 } from "lucide-react";
 
-interface TransitPocketCardPrintViewProps {
-  data?: TransitPocketCardData;
-}
-
-export function TransitPocketCardPrintView({ data }: TransitPocketCardPrintViewProps) {
-  const cardData = data || generateTransitPocketCardData();
+export function TransitPocketCardPrintView({ trip }: { trip: TripDocuments }) {
+  const cardData = trip.pocket;
+  const { t } = useLanguage();
+  const copy = t.tripDocument;
 
   return (
     <div className="bg-white text-stone-900 font-sans p-4 sm:p-6 rounded-2xl shadow-sm border border-stone-300 text-[11px] space-y-4 print:border-none print:shadow-none print:p-0 print:m-0 print:space-y-2 print:text-black">
       {/* Print Instructions Header (hidden in actual print if desired or minimal) */}
-      <div className="border-b border-stone-300 pb-2 flex items-center justify-between print:border-stone-400">
+      <div className="border-b border-stone-300 pb-2 flex flex-col sm:flex-row print:flex-col items-start justify-between gap-2 print:border-stone-400">
         <div className="flex items-center gap-2">
           <ShieldAlert className="w-5 h-5 text-amber-800 print:text-black" />
           <div>
@@ -39,12 +34,12 @@ export function TransitPocketCardPrintView({ data }: TransitPocketCardPrintViewP
               Warsaw ➔ Valencia • Foldable Transit Pocket Card
             </h1>
             <p className="text-[10px] text-stone-600">
-              4-Panel Emergency & Credential Pass for Offline Border Zones (Route A: {DEFAULT_ROUTE_DISTANCE_LABEL})
+              {trip.route.id} · {trip.route.entryLeg} · {Math.round(trip.plan.totals.km)} km · {trip.countries.join(" → ")}
             </p>
           </div>
         </div>
         <div className="text-right text-[10px] font-mono text-stone-500">
-          <div>Ref: <strong className="text-stone-900">{cardData.serialCode}</strong></div>
+          <div>{copy.departure}: {trip.departureAt}</div><div>{copy.targetArrival}: {trip.targetArrivalAt}</div><div>{copy.scheduledArrival}: {trip.scheduledArrivalAt}</div><div>Ref: <strong className="text-stone-900">{cardData.serialCode}</strong></div>
           <div>Travelers: <strong className="text-stone-900">{cardData.travelers}</strong></div>
         </div>
       </div>
@@ -73,7 +68,7 @@ export function TransitPocketCardPrintView({ data }: TransitPocketCardPrintViewP
             </div>
           </div>
           <div className="border-t border-stone-200 pt-1.5 text-[9px] text-stone-600">
-            <strong>Consular Help:</strong> Berlin: +49 30 223130 | Paris: +33 1 43 17 37 00 | Madrid: +34 913 514 184
+            {copy.snapshot}
           </div>
         </div>
 
@@ -84,7 +79,7 @@ export function TransitPocketCardPrintView({ data }: TransitPocketCardPrintViewP
           </span>
           <div>
             <h2 className="font-serif font-bold text-xs text-stone-900 print:text-black flex items-center gap-1.5 border-b border-stone-200 pb-1">
-              <Car className="w-3.5 h-3.5 text-stone-700" /> Vehicle & Toll Badges
+              <Car className="w-3.5 h-3.5 text-stone-700" /> {copy.equipment}
             </h2>
             <div className="space-y-1.5 mt-1.5 text-[10px]">
               <div className="flex justify-between border-b border-stone-200/60 pb-0.5">
@@ -93,7 +88,7 @@ export function TransitPocketCardPrintView({ data }: TransitPocketCardPrintViewP
               </div>
               <div className="flex justify-between border-b border-stone-200/60 pb-0.5">
                 <span className="text-stone-500">Plate & VIN:</span>
-                <strong className="font-mono text-stone-900">{cardData.panel2_vehicle.licensePlate} • {cardData.panel2_vehicle.vin.slice(-8)}</strong>
+                <strong className="font-mono text-stone-900">{cardData.panel2_vehicle.licensePlate} • {cardData.panel2_vehicle.vin.slice(-8) || copy.unknown}</strong>
               </div>
               <div className="flex justify-between border-b border-stone-200/60 pb-0.5">
                 <span className="text-stone-500">Insurance & Policy:</span>
@@ -105,12 +100,12 @@ export function TransitPocketCardPrintView({ data }: TransitPocketCardPrintViewP
               </div>
               <div className="flex justify-between border-b border-stone-200/60 pb-0.5">
                 <span className="text-stone-500">Toll Transponders:</span>
-                <strong className="text-stone-900">{cardData.panel2_vehicle.tollBadges.join(", ")}</strong>
+                <strong className="text-stone-900">{cardData.panel2_vehicle.tollBadges.join(", ") || copy.unknown}</strong>
               </div>
             </div>
           </div>
           <div className="border-t border-stone-200 pt-1.5 text-[9px] text-emerald-800 font-medium">
-            ✅ {cardData.panel2_vehicle.modelo06Status}
+            {trip.notes.map(note => <p key={note}>{note}</p>)}
           </div>
         </div>
 
@@ -155,14 +150,15 @@ export function TransitPocketCardPrintView({ data }: TransitPocketCardPrintViewP
           </span>
           <div>
             <h2 className="font-serif font-bold text-xs text-stone-900 print:text-black flex items-center gap-1.5 border-b border-stone-200 pb-1">
-              <Building className="w-3.5 h-3.5 text-stone-700" /> Overnight Hotel Stops
+              <Building className="w-3.5 h-3.5 text-stone-700" /> {copy.bookings}
             </h2>
             <div className="space-y-1.5 mt-1.5 text-[10px]">
+              {cardData.panel4_hotels.stops.length === 0 && <p>{copy.noBookings}</p>}
               {cardData.panel4_hotels.stops.map((s) => (
                 <div key={s.night} className="border-b border-stone-200/60 pb-1">
                   <div className="flex justify-between">
                     <strong className="text-stone-900">N{s.night}: {s.city}</strong>
-                    <span className="font-mono font-bold text-amber-900">{s.bookingRef}</span>
+                    
                   </div>
                   <div className="flex justify-between text-[9px] text-stone-500">
                     <span>{s.hotelName}</span>

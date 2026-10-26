@@ -1,0 +1,17 @@
+
+> vlc-housing-command-center@0.1.0 dev C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-41-8-map-and-dossiers
+> next dev "-p" "3007"
+
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3007
+   - Network:      http://192.168.0.222:3007
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 2.2s
+ ✓ Compiled /middleware in 491ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 3.9s (707 modules)
+ ✓ Compiled in 503ms (256 modules)
+ GET /login 200 in 4443ms
+[?25h

@@ -6,7 +6,7 @@ import { suggestReplans, type ReplanOption } from "./trip_replan";
 import { DEFAULT_TRIP_SETTINGS } from "./trip_settings";
 import {
   buildActivePlan, classifyApplication, classifySlack, findBanner, findStayLockState, optionTarget, planTransition, planningStays,
-  selectBannerOptions, toEmergencyCheckpoints,
+  selectBannerOptions,
 } from "./trip_workspace";
 
 const route = composeRoute("R1", "PL_S8_A4");
@@ -179,15 +179,6 @@ describe("active trip plan", () => {
   it("tolerates a partner's phone clock running behind the check-in", () => {
     const result = buildActivePlan({ settings, stays: [], position: wroclaw, now: "2026-11-04T09:58:00+01:00" });
     expect(result.isFromPosition).toBe(true);
-  });
-});
-
-describe("road-trip emergency sheet", () => {
-  it("lists only booked hotels, with their saved details", () => {
-    const stays = [stay({ nightIndex: 1, status: "locked", hotelName: "Hotel Elbe", address: "1 Elbe Street", notes: "Barrier garage" }),
-      stay({ nightIndex: 2, nodeId: "fr-mulhouse", status: "suggested", hotelName: "Hotel Draft" })];
-    expect(toEmergencyCheckpoints(route, stays)).toEqual([expect.objectContaining({
-      day: 1, location: "Dresden", country: "DE", hotelName: "Hotel Elbe", hotelAddress: "1 Elbe Street", parkingNotes: "Barrier garage" })]);
   });
 });
 

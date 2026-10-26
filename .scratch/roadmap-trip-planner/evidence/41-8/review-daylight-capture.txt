@@ -1,0 +1,24 @@
+[
+  [],
+  [
+    {
+      "code": "AFTER_DARK",
+      "atKm": 647.2,
+      "minutesBeforeSunrise": 3
+    }
+  ],
+  [
+    {
+      "code": "AFTER_DARK",
+      "atKm": 1409.1,
+      "minutesBeforeSunrise": 21
+    }
+  ],
+  [
+    {
+      "code": "AFTER_DARK",
+      "atKm": 2151,
+      "minutesBeforeSunrise": 29
+    }
+  ]
+]

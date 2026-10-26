@@ -1,0 +1,26 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-8-map-and-dossiers
+
+ ❯ src/components/maps/ActiveRouteMap.test.tsx (1 test | 1 failed) 136ms
+   × preserves the map instance when a clock tick supplies an equivalent route and plan 134ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/maps/ActiveRouteMap.test.tsx > preserves the map instance when a clock tick supplies an equivalent route and plan
+AssertionError: expected "vi.fn()" to be called 1 times, but got 2 times
+ ❯ src/components/maps/ActiveRouteMap.test.tsx:23:23
+     21|   await waitFor(() => expect(leaflet.map).toHaveBeenCalledTimes(1));
+     22|   await act(async () => view.rerender(<ActiveRouteMap route={structure…
+     23|   expect(leaflet.map).toHaveBeenCalledTimes(1);
+       |                       ^
+     24| });
+     25|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  13:19:11
+   Duration  2.72s (transform 252ms, setup 0ms, import 891ms, tests 136ms, environment 1.46s)
+

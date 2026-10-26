@@ -1,0 +1,82 @@
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-41-8-map-and-dossiers
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/transit_execution.spec.ts" "--grep" "captures bilingual|reopens documents"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3007
+   - Network:      http://192.168.0.222:3007
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 2s
+ ✓ Compiled /middleware in 169ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.3s (663 modules)
+ ✓ Compiled in 560ms (256 modules)
+ GET /login 200 in 2918ms
+
+Running 2 tests using 1 worker
+
+(node:48660) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 61ms
+ GET /login 200 in 57ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.8s (2101 modules)
+ GET / 200 in 4974ms
+ POST /login 303 in 5091ms
+ GET /?tab=road-trip 200 in 523ms
+ POST /?tab=road-trip 200 in 159ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 113ms
+ POST /?tab=road-trip 200 in 101ms
+ GET /?tab=road-trip 200 in 57ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 89ms
+ POST /?tab=road-trip 200 in 35ms
+ GET /?tab=road-trip 200 in 59ms
+ POST /?tab=road-trip 200 in 20ms
+  ok 1 [chromium] › e2e\transit_execution.spec.ts:132:7 › Road Trip workspace journey (E2E) › reopens documents with current bookings and keeps the folding card separate from the detailed itinerary (10.7s)
+ GET /login 200 in 91ms
+ GET /login 200 in 68ms
+ GET / 200 in 71ms
+ POST /login 303 in 131ms
+ GET /?tab=road-trip 200 in 214ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 32ms
+ GET /?tab=road-trip 200 in 238ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 27ms
+ GET /?tab=road-trip 200 in 239ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 26ms
+ GET /?tab=road-trip 200 in 228ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 29ms
+  ok 2 [chromium] › e2e\transit_execution.spec.ts:169:7 › Road Trip workspace journey (E2E) › measures mobile map controls and captures bilingual desktop/mobile print evidence (11.8s)
+
+  2 passed (30.1s)

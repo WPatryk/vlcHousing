@@ -1,0 +1,86 @@
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-41-8-map-and-dossiers
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/transit_execution.spec.ts" "--grep" "reopens documents"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3007
+   - Network:      http://192.168.0.222:3007
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 2.2s
+ ✓ Compiled /middleware in 190ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.3s (663 modules)
+ ✓ Compiled in 628ms (256 modules)
+ GET /login 200 in 2951ms
+
+Running 1 test using 1 worker
+
+(node:46584) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 139ms
+ GET /login 200 in 60ms
+ ○ Compiling / ...
+ ✓ Compiled / in 3.8s (2101 modules)
+ GET / 200 in 6434ms
+ POST /login 303 in 6543ms
+ GET /?tab=road-trip 200 in 554ms
+ POST /?tab=road-trip 200 in 148ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 98ms
+ POST /?tab=road-trip 200 in 123ms
+ GET /?tab=road-trip 200 in 69ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 24ms
+  x  1 [chromium] › e2e\transit_execution.spec.ts:134:7 › Road Trip workspace journey (E2E) › reopens documents with current bookings and keeps the folding card separate from the detailed itinerary (16.9s)
+
+
+  1) [chromium] › e2e\transit_execution.spec.ts:134:7 › Road Trip workspace journey (E2E) › reopens documents with current bookings and keeps the folding card separate from the detailed itinerary 
+
+    Error: expect(locator).toHaveCSS(expected) failed
+
+    Locator:  getByTestId('emergency-dossier').locator('..')
+    Expected: "none"
+    Received: "matrix(0.75, 0, 0, 0.75, 0, 0)"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCSS" getByTestId('emergency-dossier').locator('..') with timeout 5000ms
+      - waiting for getByTestId('emergency-dossier').locator('..')
+        14 × locator resolved to <div class="bg-white rounded-xl shadow-2xl border border-stone-300 text-stone-900 origin-top overflow-hidden print:shadow-none print:border-none print:rounded-none print:w-full print:p-0">…</div>
+           - unexpected value "matrix(0.75, 0, 0, 0.75, 0, 0)"
+
+
+      162 |     await page.getByRole("button", { name: "Zoom Out (-)", exact: true }).click();
+      163 |     await page.emulateMedia({ media: "print" });
+    > 164 |     await expect(page.getByTestId("emergency-dossier").locator("..")).toHaveCSS("transform", "none");
+          |                                                                       ^
+      165 |     const masterPdfPath = process.env.W5_CAPTURE_EVIDENCE === "1"
+      166 |       ? ".scratch/roadmap-trip-planner/evidence/41-8/browser/master-dossier.pdf"
+      167 |       : testInfo.outputPath("master-dossier.pdf");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-41-8-map-and-dossiers\e2e\transit_execution.spec.ts:164:71
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\transit_execution-Road-Tri-4fc90-from-the-detailed-itinerary-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\transit_execution-Road-Tri-4fc90-from-the-detailed-itinerary-chromium\error-context.md
+
+    Error Context: test-results\transit_execution-Road-Tri-4fc90-from-the-detailed-itinerary-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\transit_execution.spec.ts:134:7 › Road Trip workspace journey (E2E) › reopens documents with current bookings and keeps the folding card separate from the detailed itinerary 
+ ELIFECYCLE  Command failed with exit code 1.
+Exit code: 1

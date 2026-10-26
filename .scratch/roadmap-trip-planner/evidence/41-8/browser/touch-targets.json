@@ -1,0 +1,246 @@
+[
+  {
+    "width": 1440,
+    "language": "en",
+    "controls": [
+      {
+        "label": "Fit full route",
+        "width": 103.15625,
+        "height": 44
+      },
+      {
+        "label": "Warsaw · Departure",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Zgorzelec / Görlitz · Border",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Neuenburg / Chalampé · Border",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Le Perthus / La Jonquera · Border",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Valencia · Destination",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Dresden · Suggested, not booked",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Mulhouse · Suggested, not booked",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Béziers · Suggested, not booked",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Zoom in",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Zoom out",
+        "width": 44,
+        "height": 44
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "language": "pl",
+    "controls": [
+      {
+        "label": "Pokaż całą trasę",
+        "width": 133.53125,
+        "height": 44
+      },
+      {
+        "label": "Warsaw · Wyjazd",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Zgorzelec / Görlitz · Granica",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Neuenburg / Chalampé · Granica",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Le Perthus / La Jonquera · Granica",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Valencia · Cel",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Dresden · Propozycja, bez rezerwacji",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Mulhouse · Propozycja, bez rezerwacji",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Béziers · Propozycja, bez rezerwacji",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Powiększ",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Pomniejsz",
+        "width": 44,
+        "height": 44
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "language": "en",
+    "controls": [
+      {
+        "label": "Fit full route",
+        "width": 103.15625,
+        "height": 44
+      },
+      {
+        "label": "Warsaw · Departure",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Zgorzelec / Görlitz · Border",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Neuenburg / Chalampé · Border",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Le Perthus / La Jonquera · Border",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Valencia · Destination",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Dresden · Suggested, not booked",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Mulhouse · Suggested, not booked",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Béziers · Suggested, not booked",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Zoom in",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Zoom out",
+        "width": 44,
+        "height": 44
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "language": "pl",
+    "controls": [
+      {
+        "label": "Pokaż całą trasę",
+        "width": 133.53125,
+        "height": 44
+      },
+      {
+        "label": "Warsaw · Wyjazd",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Zgorzelec / Görlitz · Granica",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Neuenburg / Chalampé · Granica",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Le Perthus / La Jonquera · Granica",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Valencia · Cel",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Dresden · Propozycja, bez rezerwacji",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Mulhouse · Propozycja, bez rezerwacji",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Béziers · Propozycja, bez rezerwacji",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Powiększ",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Pomniejsz",
+        "width": 44,
+        "height": 44
+      }
+    ]
+  }
+]
