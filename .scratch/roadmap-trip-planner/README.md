@@ -4,7 +4,7 @@ Replaces the hard-coded 4-day "Route A" road trip (Nuremberg / Valence / Girona,
 
 Decisions agreed on 2026-10-24, updated after user clarifications and W1 research on 2026-10-25. The decision log describes the target; delivery status follows. Target trip: **arrive in Valencia Fri 2026-11-06 around 15:00**, one driver, no animals in the car (household pets remain), Skoda Octavia Combi with roof box.
 
-**Delivery status (2026-10-25, W1–W3 merged):** W1 #41.1 (route catalog); W2 shared types, #41.2 (planner engine) and #41.3 (persisted anchors); W3 #41.4 (route costs and comparison cards), #41.5 (live position and check-ins), #41.7 (daylight provider) and #41.10 (roof box cargo). 2026-10-25, #41.5: position helpers, check-in outbox and card are implemented and verified; the card remains unmounted and the workspace rewrite plus both new browser journeys move to #41.6 (D3). The #41.4 cards and settings panel are likewise unmounted until #41.6. See evidence/41-5/real-run.md. The decision log's target behavior is unchanged.
+**Delivery status (2026-10-26, W1–W4 merged):** W1 #41.1 (route catalog); W2 shared types, #41.2 (planner engine) and #41.3 (persisted anchors); W3 #41.4 (route costs and comparison cards), #41.5 (live position and check-ins), #41.7 (daylight provider) and #41.10 (roof box cargo); W4 #41.6a (re-plan engine), #41.6c (cargo follow-ups, self-hosted fonts), #41.6d (overnight stay vault) and #41.6b (workspace rewire, which mounts the #41.4 cards and settings panel and the #41.5 check-in card; D3 is resolved). Next: pre-trip hardening #41.11, then #41.8, the `forbid` follow-up and #41.9 after the trip (D25). The decision log's target behavior is unchanged.
 
 ---
 

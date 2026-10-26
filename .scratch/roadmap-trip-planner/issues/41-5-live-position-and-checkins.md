@@ -50,7 +50,7 @@ Continuous background tracking (`watchPosition`), sharing location with third pa
 
 ## W3 implementation handoff (2026-10-25)
 
-The card remains unmounted until #41.6. It accepts the active composed `route` and saved `checkins`; #41.6 owns keeping both props current when the route or partner data changes. `kmFromOdometer(start, current, totalKm)` receives an explicit route total. The first odometer input records a 0 km departure reading; later readings use that baseline. GPS snaps always require confirmation, and off-route fixes have no save control.
+The card was unmounted when #41.5 merged; #41.6b mounted it in the Road Trip workspace (2026-10-25) and keeps both props current when the route or partner data changes. It accepts the active composed `route` and saved `checkins`. `kmFromOdometer(start, current, totalKm)` receives an explicit route total. The first odometer input records a 0 km departure reading; later readings use that baseline. GPS snaps always require confirmation, and off-route fixes have no save control.
 
 The queue is persisted before submission. Only acknowledged or reconciled writes leave it. Structured server errors remain visible and are skipped on automatic replay; rejected entries can be discarded. Ambiguous attempted writes must sync before undo, so removing a local item cannot pretend to undo a possibly committed server write. Exact payload reconciliation and Web Locks reduce duplicate submissions without changing the frozen actions/schema; the remaining concurrency limits are documented in [real-run.md](../evidence/41-5/real-run.md).
 
