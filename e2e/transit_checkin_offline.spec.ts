@@ -44,7 +44,6 @@ test.describe("Offline check-in on mobile", () => {
     await expect(page.getByTestId("trip-km-progress")).toHaveText(/^0 \//);
 
     await partner.getByRole("article", { name: "R1", exact: true }).getByRole("button", { name: "Use this route" }).click();
-    await partner.getByRole("button", { name: "Switch route" }).click();
     await expect(partner.getByTestId("route-name")).toContainText("R1 ·");
     await partnerContext.close();
   });
