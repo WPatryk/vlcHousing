@@ -2,10 +2,11 @@
 
 import { z } from "zod";
 import { createSafeAction } from "@/lib/actions/safe_action";
+import { stampCheckinRoute } from "@/lib/actions/checkin_route";
 import { overnightStaySchema, nightSchema, checkinSchema, undoCheckinSchema } from "@/lib/actions/trip_validation";
 import { tripSettingsSchema, computeSavedTrip, getTripArrival } from "@/lib/calculators/trip_settings";
 import { getSavedTrip, readTripSettings } from "@/db/trip_persistence";
-import { composeRoute, kmFromStart } from "@/lib/routes/route_catalog";
+import { composeRoute } from "@/lib/routes/route_catalog";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import {
@@ -1065,11 +1066,8 @@ export async function recordCheckinAction(input: unknown) {
     const [row] = await db.transaction(async tx => {
       const plan = await tx.query.tripPlan.findFirst();
       if (!plan) throw new Error("Household trip is missing");
-      const route = composeRoute(plan.activeRouteId, plan.entryLeg);
-      const totalKm = kmFromStart(route, route.nodes[route.nodes.length - 1].id);
-      if (checkin.kmFromStart > totalKm) throw new Error("Check-in is beyond the active route");
-      if (checkin.nodeId && kmFromStart(route, checkin.nodeId) !== checkin.kmFromStart) throw new Error("Check-in kilometres do not match the route node");
-      return tx.insert(tripCheckins).values({ ...checkin, createdBy: partner }).returning();
+      const routeId = stampCheckinRoute(checkin, plan);
+      return tx.insert(tripCheckins).values({ ...checkin, routeId, createdBy: partner }).returning();
     });
     revalidatePath("/");
     return row;

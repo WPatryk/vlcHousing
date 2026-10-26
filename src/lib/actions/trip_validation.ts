@@ -11,7 +11,7 @@ export const nightSchema = z.object({ nightIndex: z.number().int().positive() })
 export const checkinSchema = z.object({
   nodeId: z.string().min(1).optional(), kmFromStart: z.number().nonnegative(), source: z.enum(["tap", "gps", "odometer"]),
   odometerKm: z.number().nonnegative().optional(), lat: z.number().min(-90).max(90).optional(), lng: z.number().min(-180).max(180).optional(),
-  accuracyM: z.number().nonnegative().optional(), at: z.iso.datetime({ offset: true }),
+  accuracyM: z.number().nonnegative().optional(), routeId: z.string().min(1).optional(), at: z.iso.datetime({ offset: true }),
 }).strict().superRefine((input, ctx) => {
   if (input.source === "tap" && !input.nodeId) ctx.addIssue({ code: "custom", path: ["nodeId"], message: "Tap check-ins require a route node" });
   if (input.source === "odometer" && input.odometerKm === undefined) ctx.addIssue({ code: "custom", path: ["odometerKm"], message: "Odometer reading is required" });

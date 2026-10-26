@@ -62,6 +62,11 @@ export function kmFromOdometer(startOdometerKm: number, currentOdometerKm: numbe
   return Math.max(0, Math.min(totalKm, currentOdometerKm - startOdometerKm));
 }
 
+/** Check-ins saved before route stamping have no route and count for the active one; nothing is deleted or re-projected. */
+export function checkinsForRoute<T extends { routeId?: string | null }>(checkins: readonly T[], routeId: string): T[] {
+  return checkins.filter(item => item.routeId == null || item.routeId === routeId);
+}
+
 /** Timestamps are instants: different UTC offsets can describe the same check-in time. */
 export function currentPosition<T extends PositionCheckin>(checkins: readonly T[]): T | undefined {
   return checkins.reduce<T | undefined>((latest, checkin) => {

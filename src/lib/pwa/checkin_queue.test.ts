@@ -28,6 +28,21 @@ it("surfaces validation and route errors without treating them as network retrie
   expect(record).not.toHaveBeenCalled();
 });
 
+it("keeps the tap-time route when the active route changed before the replay", async () => {
+  const tapped = { ...queued, input: { ...queued.input, routeId: "R1" } };
+  const record = vi.fn().mockResolvedValue({ success: true, data: { id: 43 } });
+  expect(await replayCheckin(tapped, { routeKey: "R2:PL_S8_A4", checkins: [] }, record)).toEqual({ status: "confirmed" });
+  expect(record).toHaveBeenCalledWith(tapped.input);
+});
+
+it("does not mistake a check-in saved on another route for the queued one", async () => {
+  const tapped = { ...queued, input: { ...queued.input, routeId: "R2" } };
+  const saved = { ...queued.input, id: 42, routeId: "R1", createdBy: "Patryk" as const, odometerKm: null, lat: null, lng: null, accuracyM: null };
+  const record = vi.fn().mockResolvedValue({ success: true, data: { id: 43 } });
+  await replayCheckin(tapped, { routeKey: "R1:PL_S8_A4", checkins: [saved] }, record);
+  expect(record).toHaveBeenCalled();
+});
+
 it("rejects corrupt persisted data so it cannot be silently dropped or replayed", () => {
   expect(parseCheckinQueue(null)).toEqual([]);
   expect(() => parseCheckinQueue('{"broken":')).toThrow();

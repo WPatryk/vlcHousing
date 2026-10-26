@@ -359,7 +359,7 @@ export const tripCheckins = sqliteTable("trip_checkins", {
   id: integer("id").primaryKey({ autoIncrement: true }), nodeId: text("node_id"), kmFromStart: real("km_from_start").notNull(),
   source: text("source", { enum: ["tap", "gps", "odometer"] }).notNull(), odometerKm: real("odometer_km"),
   lat: real("lat"), lng: real("lng"), accuracyM: real("accuracy_m"), at: text("at").notNull(),
-  createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(), routeId: text("route_id"),
 });
 export type SavedTripPlan = typeof tripPlan.$inferSelect;
 export type TripOvernightStay = typeof tripOvernightStays.$inferSelect;

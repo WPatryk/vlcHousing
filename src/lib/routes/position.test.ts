@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { composeRoute } from "./route_catalog";
-import { currentPosition, deriveCheckpoints, kmFromOdometer, snapToRoute } from "./position";
+import { checkinsForRoute, currentPosition, deriveCheckpoints, kmFromOdometer, snapToRoute } from "./position";
 
 const route = composeRoute("R1", "PL_S8_A4");
 
@@ -55,5 +55,19 @@ describe("route position", () => {
     expect(checkpoints.find(node => node.id === "de-dresden")?.isPassed).toBe(false);
     expect(checkpoints.some(node => node.kind === "origin")).toBe(false);
     expect(deriveCheckpoints(route, []).some(node => node.isPassed)).toBe(false);
+  });
+});
+
+describe("route-scoped check-ins", () => {
+  const at = "2026-11-03T12:00:00Z";
+  const stored = [
+    { at, source: "tap" as const, kmFromStart: 100, routeId: "R1" },
+    { at, source: "tap" as const, kmFromStart: 200, routeId: "R2" },
+    { at, source: "tap" as const, kmFromStart: 300, routeId: null },
+  ];
+  it("keeps only the active route's check-ins and counts legacy rows without a route for it", () => {
+    expect(checkinsForRoute(stored, "R1").map(item => item.kmFromStart)).toEqual([100, 300]);
+    expect(checkinsForRoute(stored, "R2").map(item => item.kmFromStart)).toEqual([200, 300]);
+    expect(checkinsForRoute(stored, "R3").map(item => item.kmFromStart)).toEqual([300]);
   });
 });

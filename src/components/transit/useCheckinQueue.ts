@@ -88,7 +88,7 @@ export function useCheckinQueue(routeKey: string, initialCheckins: TripCheckin[]
     try {
       await withQueueLock(async () => {
         const items = parseCheckinQueue(localStorage.getItem(CHECKIN_QUEUE_KEY));
-        persist([...items, { id: crypto.randomUUID(), routeKey, input }]);
+        persist([...items, { id: crypto.randomUUID(), routeKey, input: { ...input, routeId: input.routeId ?? routeKey.split(":")[0] } }]);
       });
       await synchronize();
     } catch { setError("storage"); }

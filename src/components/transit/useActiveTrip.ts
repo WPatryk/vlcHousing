@@ -5,7 +5,7 @@ import type { TripCheckin, TripOvernightStay } from "@/db/schema";
 import { getDaylight } from "@/lib/calculators/daylight";
 import type { TripSettings } from "@/lib/calculators/trip_settings";
 import { buildActivePlan, findBanner, planningStays } from "@/lib/calculators/trip_workspace";
-import { currentPosition, type PositionCheckin } from "@/lib/routes/position";
+import { checkinsForRoute, currentPosition, type PositionCheckin } from "@/lib/routes/position";
 import { kmFromStart } from "@/lib/routes/route_catalog";
 import { useNow } from "./useNow";
 
@@ -19,7 +19,7 @@ interface ActiveTripInput {
 /** The plan being followed, the latest position and any re-plan proposals, recomputed as stays, check-ins or the clock change. */
 export function useActiveTrip({ settings, stays, checkins, heightM }: ActiveTripInput) {
   const now = useNow();
-  const [position, setPosition] = useState<PositionCheckin | undefined>(() => currentPosition(checkins));
+  const [position, setPosition] = useState<PositionCheckin | undefined>(() => currentPosition(checkinsForRoute(checkins, settings.activeRouteId)));
   const active = useMemo(
     () => buildActivePlan({ settings, stays, position, now, daylight: getDaylight, vehicleHeightM: heightM ?? undefined }),
     [settings, stays, position, now, heightM],
