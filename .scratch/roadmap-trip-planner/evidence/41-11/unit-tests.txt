@@ -1,8 +1,6 @@
- RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-c3b8b5ff
-
 
  Test Files  86 passed (86)
       Tests  1092 passed (1092)
-   Start at  10:41:44
-   Duration  12.27s (transform 12.80s, setup 0ms, import 55.12s, tests 26.77s, environment 19.95s)
+   Start at  10:48:02
+   Duration  11.60s (transform 13.37s, setup 0ms, import 46.96s, tests 26.58s, environment 15.94s)
 
