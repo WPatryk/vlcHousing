@@ -24,7 +24,7 @@ Decisions agreed on 2026-10-24, updated after user clarifications and W1 researc
 7. When behind or ahead, the planner offers **ranked options**, each with its cost (extra hours, darkness warning, hotel change). It **never** changes a locked hotel or the pinned arrival on its own.
 
 ### Routes
-8. **Four routes**, each stored as researched offline data (no live routing service, so the Pyrenees offline requirement holds):
+8. **Four routes**, each stored as researched offline data (no live routing service; custom offline-map work was withdrawn in the W5 scope below):
    - **R1**: Wrocław / Dresden / Nuremberg / Mulhouse / A36-A39 / Lyon / A7 / A9 / AP-7. Motorway corridor; complete current French tolls remain unverified.
    - **R1b**: …Nuremberg / Saarbrücken / Metz / Nancy / A31 / Dijon / A6 / Lyon… Some lowland sections avoid designated zones; no complete zone-free guarantee.
    - **R2**: …Mulhouse / Beaune / Clermont-Ferrand / A75 / Millau / Béziers… Complete current tolls remain unverified; passes the Massif Central plateau above 1,000 m.
@@ -59,7 +59,7 @@ Decisions agreed on 2026-10-24, updated after user clarifications and W1 researc
 | [#41.5](issues/41-5-live-position-and-checkins.md) | Live position: tap / GPS / odometer check-ins | Tier 1 | #41.1, #41.3 |
 | [#41.6](issues/41-6-replan-options-and-overnight-locking.md) | Re-plan options, overnight locking & workspace rewire | Tier 1 | #41.2 – #41.5 |
 | [#41.7](issues/41-7-daylight-model.md) | Sunrise/sunset model for darkness warnings | Tier 2 | #41.2 |
-| [#41.8](issues/41-8-map-pocket-card-and-dossier-sync.md) | Active route on map, offline tiles, pocket card & dossiers | Tier 2 | #41.6 |
+| [#41.8](issues/41-8-map-pocket-card-and-dossier-sync.md) | Active route map, pocket card & dossier sync (no custom offline work) | Tier 2 | #41.6, #41.11 |
 | [#41.9](issues/41-9-profile-driven-pet-features.md) | Trip-specific pet visibility (revised Gate 1 pending) | Tier 2 | — |
 | [#41.10](issues/41-10-roof-box-cargo-space.md) | Roof box as cargo space with roof-load cap | Tier 2 | #41.3 |
 
@@ -90,3 +90,7 @@ Execution: hybrid orchestration (`ticket-group-executor` rigour with parallel ti
 - Read the tyre sidewalls: is the **3PMSF** symbol (mountain + snowflake) on all four? Note the DOT age code and check tread is ≥ 4 mm.
 - Measure the car height **with the roof box fitted**.
 - If the tyres lack 3PMSF, suitable carried chains/socks can satisfy the French dated-zone alternative, but they do not satisfy Germany's weather-triggered tyre obligation. Avoid German wintry conditions without qualifying tyres; check route conditions and all posted restrictions.
+
+## W5 scope supersession — confirmed 2026-10-26
+
+The user confirmed [GROUP-W5.md](groups/GROUP-W5.md) after grilling. It supersedes earlier #41.8 offline-tile, alternative-route overlay and blanket literal-grep requirements. Google Maps supplies navigation/offline maps. W5 covers the active-route map and current-trip pocket card/dossier, preserves pet panels and historical migration records, and adds no custom offline feature. Existing offline code stays unchanged. The ticket and root ROADMAP reflect this scope; implementation is not started. The earlier two-delivery offline proposal is withdrawn. Later stages remain forbid rescheduling and #41.9 after the trip.
