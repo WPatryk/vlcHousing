@@ -1,0 +1,3 @@
+# 2026-10-26T10:11:30Z HEAD 582901293b90b35ee6e07baa11f7a81e26c3654e node v24.21.0 pnpm 9.15.5
+# cmd: corepack pnpm@9.15.5 exec tsc --noEmit
+exit=0

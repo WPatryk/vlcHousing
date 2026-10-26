@@ -63,7 +63,7 @@ Rewrite `e2e/transit_execution.spec.ts` around the new journey:
 - [x] Rewritten E2E spec green on desktop and the mobile project. (#41.6b: journey and D3 checks on chromium, offline check-in on mobile-chromium; 58 E2E passed.)
 - [ ] PL/EN parity, 0 console errors, ≥ 44 px touch targets verified via Chrome DevTools MCP.
 - [x] `ROADMAP.md`, `CONTEXT.md` and `AGENTS.md` module list updated: remove the "3 stops (Schwabach, Valence, Girona)" and "€662.33" claims. (Docs sync PR `docs/41-w4-sync`, 2026-10-26; the remaining mentions are explicitly labelled as history.)
-- [ ] `pnpm verify` and `pnpm test:e2e` green for the completed parent ticket. Scoped delivery: #41.6a passed 1,025 unit / 75 files and 52 E2E; #41.6c passed 1,010 unit / 74 files and 54 E2E. #41.6d scoped gates are recorded in evidence/41-6d. These branch gates do not complete the remaining sub-tickets.
+- [x] `pnpm verify` and `pnpm test:e2e` green for the completed parent ticket. Final run on master `5829012` (2026-10-26, isolated checkout, local SQLite, Node 24.21.0; CI on Node 20.x): `tsc --noEmit` exit 0, `pnpm verify` exit 0 (1,092 unit tests in 86 files), `pnpm build` exit 0, 61 E2E passed; logs `evidence/W4/final-master-*.txt`. Earlier scoped delivery: #41.6a passed 1,025 unit / 75 files and 52 E2E; #41.6c passed 1,010 unit / 74 files and 54 E2E. #41.6d scoped gates are recorded in evidence/41-6d. These branch gates do not complete the remaining sub-tickets.
 
 ## 🚫 Out of scope
 Sunset computation (#41.7), map changes (#41.8), push notifications.
