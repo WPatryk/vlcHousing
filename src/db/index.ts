@@ -148,8 +148,17 @@ export function shouldRunDestructiveMigrations() {
 /**
  * Applies idempotent, additive schema steps on every environment: CREATE TABLE IF NOT EXISTS,
  * missing columns and the default trip_plan row. Destructive steps run on local SQLite only.
+ * Calls run one at a time so concurrent page loads never open competing write transactions.
  */
-export async function initializeDatabase() {
+let previousSetup: Promise<void> = Promise.resolve();
+
+export function initializeDatabase(): Promise<void> {
+  const setup = previousSetup.then(setUpDatabase);
+  previousSetup = setup.catch(() => undefined);
+  return setup;
+}
+
+async function setUpDatabase() {
   await createAllTables(client);
 
   for (const [table, columns] of localSchemaAdditions) {

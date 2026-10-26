@@ -34,3 +34,7 @@ it("waits for another connection's write lock instead of failing the page load",
   await new Promise(resolve => holder.stdout.once("data", resolve));
   await expect(client.execute("SELECT COUNT(*) AS count FROM properties")).resolves.toBeDefined();
 });
+it("runs database setup for page loads that start together one at a time", async () => {
+  const { initializeDatabase } = await import("./index");
+  await expect(Promise.all([initializeDatabase(), initializeDatabase()])).resolves.toBeDefined();
+});

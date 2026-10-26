@@ -1,0 +1,50 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-forbid-daylight
+
+ ❯ src/db/index.test.ts (3 tests | 1 failed) 7361ms
+   × lets page loads that start together share one database setup 5521ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/index.test.ts > lets page loads that start together share one database setup
+AssertionError: promise rejected "LibsqlError: SQLITE_BUSY: database is loc… { …(3) }" instead of resolving
+ ❯ src/db/index.test.ts:39:73
+     37| it("lets page loads that start together share one database setup", asy…
+     38|   const { initializeDatabase } = await import("./index");
+     39|   await expect(Promise.all([initializeDatabase(), initializeDatabase()…
+       |                                                                         ^
+     40| });
+     41|
+
+Caused by: LibsqlError: SQLITE_BUSY: database is locked
+ ❯ mapSqliteError node_modules/@libsql/client/lib-esm/sqlite3.js:435:16
+ ❯ executeStmt node_modules/@libsql/client/lib-esm/sqlite3.js:338:15
+ ❯ Sqlite3Client.transaction node_modules/@libsql/client/lib-esm/sqlite3.js:157:9
+ ❯ LibSQLSession.transaction node_modules/drizzle-orm/libsql/session.js:61:40
+ ❯ LibSQLDatabase.transaction node_modules/drizzle-orm/sqlite-core/db.js:301:25
+ ❯ bootstrapTripPersistence src/db/trip_persistence.ts:22:12
+ ❯ initializeDatabase src/db/index.ts:160:9
+ ❯ src/db/index.test.ts:39:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'SQLITE_BUSY', extendedCode: 'SQLITE_BUSY', rawCode: 5 }
+Caused by: SqliteError: database is locked
+ ❯ convertError node_modules/libsql/index.js:59:12
+ ❯ Statement.run node_modules/libsql/index.js:335:13
+ ❯ executeStmt node_modules/@libsql/client/lib-esm/sqlite3.js:331:34
+ ❯ Sqlite3Client.transaction node_modules/@libsql/client/lib-esm/sqlite3.js:157:9
+ ❯ LibSQLSession.transaction node_modules/drizzle-orm/libsql/session.js:61:40
+ ❯ LibSQLDatabase.transaction node_modules/drizzle-orm/sqlite-core/db.js:301:25
+ ❯ bootstrapTripPersistence src/db/trip_persistence.ts:22:12
+ ❯ initializeDatabase src/db/index.ts:160:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'SQLITE_BUSY', rawCode: 5 }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  19:10:10
+   Duration  8.44s (transform 227ms, setup 0ms, import 67ms, tests 7.36s, environment 0ms)
+
