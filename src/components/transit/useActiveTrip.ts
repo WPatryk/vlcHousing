@@ -25,8 +25,8 @@ export function useActiveTrip({ settings, stays, checkins, heightM }: ActiveTrip
     [settings, stays, position, now, heightM],
   );
   const banner = useMemo(
-    () => findBanner({ settings, stays, active, position, now, daylight: getDaylight }),
-    [settings, stays, active, position, now],
+    () => findBanner({ settings, stays, active, position, now, daylight: getDaylight, vehicleHeightM: heightM ?? undefined }),
+    [settings, stays, active, position, now, heightM],
   );
   const heldStays = useMemo(() => planningStays(stays).held, [stays]);
   const hasTripStarted = now !== undefined && Date.parse(now) >= Date.parse(active.plan.derived.departureAt);

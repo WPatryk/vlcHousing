@@ -6,7 +6,7 @@
 import { kmFromStart } from "../routes/route_catalog";
 import type { RouteDefinition } from "../routes/route_types";
 import { calculateRouteCosts } from "./route_costs";
-import { planTrip } from "./trip_planner";
+import { isClearanceTooLow, planTrip } from "./trip_planner";
 import { parseInstant, TripPlanError } from "./trip_planner_input";
 import { daysBetween, formatInstant, localDate, localInstant, MS_PER_MINUTE, shiftDate, zoneOf } from "./trip_planner_time";
 import type { DaylightProvider, LockedStay, PlanWarning, TripAnchors, TripPlan, TripPosition } from "./trip_planner_types";
@@ -29,6 +29,8 @@ export interface SuggestReplansInput {
   now: string;
   lockedStays: LockedStay[];
   daylight?: DaylightProvider;
+  /** Vehicle height with the roof box; candidate stays with a known lower garage (plus margin) are skipped. */
+  vehicleHeightM?: number;
 }
 export interface ReplanOption {
   id: string;
@@ -76,7 +78,7 @@ function contextFor(input: SuggestReplansInput): Context {
   const settings = tripSettingsSchema.parse(input.settings);
   const nowMs = parseInstant(input.now, "now");
   if (nowMs < parseInstant(input.position.at, "position.at")) throw new TripPlanError("INVALID_INPUT", "now cannot precede the check-in");
-  const original = planTrip({ route: input.route, anchors: selectedAnchors(settings), limits: settings, lockedStays: input.lockedStays });
+  const original = planTrip({ route: input.route, anchors: selectedAnchors(settings), limits: settings, lockedStays: input.lockedStays, vehicleHeightM: input.vehicleHeightM });
   const zone = zoneOf(input.route.nodes[0].country);
   const firstDate = localDate(nowMs, zone);
   const departureAt = original.derived.departureAt;
@@ -95,7 +97,7 @@ function runPlan(ctx: Context, settings: TripSettings, suggestedStays: LockedSta
   const locks = [...ctx.input.lockedStays, ...suggestedStays];
   const plan = planTrip({ route: ctx.input.route, anchors: { departureAt: ctx.departureAt, days: settings.days,
     ...(hasArrivalPin ? { arrivalAt: settings.arrivalAt } : {}) }, limits: settings,
-    position: ctx.position, lockedStays: locks, daylight: ctx.input.daylight,
+    position: ctx.position, lockedStays: locks, daylight: ctx.input.daylight, vehicleHeightM: ctx.input.vehicleHeightM,
     equipment: { has3pmsf: settings.equipment3pmsf, carriesSocksOrChains: settings.carriesSocksOrChains } });
   plan.days.forEach(day => {
     day.lockedStay = ctx.input.lockedStays.some(stay => stay.nodeId === day.overnightNodeId && stay.nightIndex ===
@@ -144,7 +146,7 @@ function stayOptions(ctx: Context): ReplanOption[] {
   for (const [index, day] of ctx.baseline.days.entries()) {
     if (!day.overnightNodeId || day.lockedStay) continue;
     const nightIndex = daysBetween(localDate(Date.parse(ctx.departureAt), zoneOf(ctx.input.route.nodes[0].country)), day.date) + 1;
-    const candidates = ctx.input.route.nodes.filter(node => node.kind === "overnight_candidate" && node.id !== day.overnightNodeId);
+    const candidates = ctx.input.route.nodes.filter(node => node.kind === "overnight_candidate" && node.id !== day.overnightNodeId && !isClearanceTooLow(node, ctx.input.vehicleHeightM));
     for (const node of candidates) {
       const km = kmFromStart(ctx.input.route, node.id);
       if (km <= day.startKm || km >= ctx.baseline.days[index + 1].endKm) continue;

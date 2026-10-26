@@ -153,7 +153,7 @@ function pointAt(ctx: Context, km: number): { lat: number; lng: number } {
 }
 const zoneAt = (ctx: Context, km: number): string => zoneOf(nodeAt(ctx, km).country);
 
-function isClearanceTooLow(node: RouteNode, vehicleHeightM?: number): boolean {
+export function isClearanceTooLow(node: RouteNode, vehicleHeightM?: number): boolean {
   const garage = node.overnight?.typicalGarageHeightM;
   return vehicleHeightM !== undefined && garage !== undefined && garage < vehicleHeightM + HEIGHT_MARGIN_M;
 }
