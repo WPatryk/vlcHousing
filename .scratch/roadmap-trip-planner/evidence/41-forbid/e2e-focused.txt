@@ -1,0 +1,66 @@
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3007
+   - Network:      http://10.53.114.160:3007
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 5.8s
+ ○ Compiling /middleware ...
+ ✓ Compiled /middleware in 687ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 4.8s (707 modules)
+ ✓ Compiled in 756ms (256 modules)
+ GET /login 200 in 5589ms
+
+Running 1 test using 1 worker
+
+(node:28412) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 58ms
+ GET /login 200 in 55ms
+ ○ Compiling / ...
+ ✓ Compiled / in 6s (2101 modules)
+ GET / 200 in 7294ms
+ POST /login 303 in 7679ms
+ GET /?tab=road-trip 200 in 503ms
+ POST /?tab=road-trip 200 in 168ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 39ms
+ ✓ Compiled in 685ms (2101 modules)
+ GET /login 200 in 250ms
+ GET /login 200 in 59ms
+  x  1 [chromium] › e2e\daylight_rescheduling.spec.ts:6:5 › daylight-only settings explain waits and impossible pins in both languages and sizes (2.0m)
+
+
+  1) [chromium] › e2e\daylight_rescheduling.spec.ts:6:5 › daylight-only settings explain waits and impossible pins in both languages and sizes 
+
+    Test timeout of 120000ms exceeded.
+
+    Error: locator.selectOption: Test timeout of 120000ms exceeded.
+    Call log:
+      - waiting for locator('#trip-settings-panel').getByLabel('Darkness')
+
+
+      16 |   await page.getByRole("button", { name: "Trip settings", exact: true }).click();
+      17 |   const settings = page.locator("#trip-settings-panel");
+    > 18 |   await settings.getByLabel("Driving after dark").selectOption("forbid");
+         |                                         ^
+      19 |   await settings.getByRole("button", { name: "Save settings", exact: true }).click();
+      20 |   await expect(settings.getByRole("status")).toHaveText("Settings saved.");
+      21 |   await expect(page.getByTestId("plan-day-2")).toContainText("Wait for daylight until 07:02");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-41-forbid-daylight\e2e\daylight_rescheduling.spec.ts:18:41
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\daylight_rescheduling-dayl-a1b60-in-both-languages-and-sizes-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\daylight_rescheduling-dayl-a1b60-in-both-languages-and-sizes-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\daylight_rescheduling.spec.ts:6:5 › daylight-only settings explain waits and impossible pins in both languages and sizes 

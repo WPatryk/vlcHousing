@@ -1,0 +1,26 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-forbid-daylight
+
+ ❯ src/lib/calculators/daylight_rescheduling.test.ts (3 tests | 1 failed | 2 skipped) 16ms
+     × never emits a drive start earlier than a fractional-second sunrise 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/daylight_rescheduling.test.ts > daylight-only scheduling > never emits a drive start earlier than a fractional-second sunrise
+AssertionError: expected 1793689200000 to be greater than or equal to 1793689200500
+ ❯ src/lib/calculators/daylight_rescheduling.test.ts:42:58
+     40|       daylight: date => ({ sunrise: `${date}T08:00:00.500+01:00`, suns…
+     41|     expect(result.feasible).toBe(true);
+     42|     expect(Date.parse(result.days[0].blocks[0].startAt)).toBeGreaterTh…
+       |                                                          ^
+     43|   });
+     44| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  15:37:06
+   Duration  801ms (transform 137ms, setup 0ms, import 300ms, tests 16ms, environment 0ms)
+

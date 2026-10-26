@@ -1,7 +1,7 @@
 /**
  * Pure re-plan candidates (#41.6a). Nothing is applied here. Arrival changes require confirmation;
  * requiresUnlock candidates must never be applied. Suggested stays are planning constraints, not bookings.
- * Daylight `forbid` rescheduling remains a Tier 2 follow-up (D12).
+ * Daylight `forbid` schedules wait for sunrise without moving pins or bookings (D12).
  */
 import { kmFromStart } from "../routes/route_catalog";
 import type { RouteDefinition } from "../routes/route_types";

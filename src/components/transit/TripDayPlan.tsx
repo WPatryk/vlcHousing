@@ -7,7 +7,7 @@ import { cancelOvernightStayAction } from "@/app/actions";
 import { getDaylight } from "@/lib/calculators/daylight";
 import { findStayLockState } from "@/lib/calculators/trip_workspace";
 import type { PlanWarning, PlannedBlock, PlannedDay, TripPlan } from "@/lib/calculators/trip_planner_types";
-import { daysBetween, formatInstant, zoneOf } from "@/lib/calculators/trip_planner_time";
+import { daysBetween, formatInstant, MS_PER_MINUTE, zoneOf } from "@/lib/calculators/trip_planner_time";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatClock } from "@/lib/i18n/trip_format";
 import type { RouteDefinition, RouteNode } from "@/lib/routes/route_types";
@@ -48,8 +48,9 @@ function daylightLine(copy: RoadTripCopy, date: string, node: RouteNode): string
   }
 }
 
-function BlockLine({ block, copy }: { block: PlannedBlock; copy: RoadTripCopy }) {
+function BlockLine({ block, copy, waitFromMs }: { block: PlannedBlock; copy: RoadTripCopy; waitFromMs: number }) {
   return <li className="space-y-0.5">
+    {Date.parse(block.startAt) > waitFromMs && <p className="text-xs text-stone-600">{fillTemplate(copy.waitDaylight, { time: formatClock(block.startAt) })}</p>}
     <span className="font-mono">{fillTemplate(copy.driveBlock, { start: formatClock(block.startAt), end: formatClock(block.endAt), from: Math.round(block.fromKm), to: Math.round(block.toKm) })}</span>
     {block.stops.map(stop => <p key={`${stop.kind}-${stop.atKm}`} className="pl-3 text-xs text-stone-600">
       {fillTemplate(stop.kind === "main_break" ? copy.stopMainBreak : copy.stopMidBlock, { minutes: stop.minutes, km: Math.round(stop.atKm) })}
@@ -99,7 +100,11 @@ function DayCard({ day, plan, route, stays }: { day: PlannedDay; plan: TripPlan;
       <h4 className="font-serif text-base font-bold">{fillTemplate(copy.dayHeading, { day: nightIndex, date })}</h4>
       <span className="font-mono text-sm text-stone-600">{formatClock(day.startAt)}–{formatClock(day.endAt)}</span>
     </div>
-    <ul className="space-y-1.5 text-sm">{day.blocks.map(block => <BlockLine key={block.startAt} block={block} copy={copy} />)}</ul>
+    <ul className="space-y-1.5 text-sm">{day.blocks.map((block, index) => {
+      const previous = day.blocks[index - 1];
+      const waitFromMs = previous ? Date.parse(previous.endAt) + previous.stops.filter(stop => stop.kind === "main_break").reduce((sum, stop) => sum + stop.minutes, 0) * MS_PER_MINUTE : Date.parse(day.startAt);
+      return <BlockLine key={block.startAt} block={block} copy={copy} waitFromMs={waitFromMs} />;
+    })}</ul>
     <OvernightLine day={day} nightIndex={nightIndex} node={node} stays={stays} copy={copy} />
     {daylight && <p className="text-xs text-stone-600">{daylight}</p>}
     {day.warnings.length > 0 && <ul className="space-y-1">{day.warnings.map((warning, index) => <li key={`${warning.code}-${index}`} className="rounded-xl bg-amber-50 px-3 py-1.5 text-xs text-amber-900">{describeWarning(copy, warning)}</li>)}</ul>}
@@ -111,6 +116,7 @@ export function TripDayPlan({ plan, route, stays, isFromPosition, isHeldDropped 
   const copy = t.roadTrip;
   return <section aria-label={copy.dayPlanTitle} className="space-y-3">
     <h3 className="font-serif text-xl font-bold">{copy.dayPlanTitle}</h3>
+    {!plan.feasible && <p role="status" className="text-sm text-amber-900">{t.routeCosts.infeasible}</p>}
     {isFromPosition && <p className="text-sm text-stone-600">{copy.planFromPosition}</p>}
     {isHeldDropped && <p role="status" className="text-sm text-amber-900">{copy.heldDropped}</p>}
     <div className="grid gap-4 lg:grid-cols-2">{plan.days.map(day => <DayCard key={day.date} day={day} plan={plan} route={route} stays={stays} />)}</div>

@@ -1,6 +1,6 @@
 # Offline daylight model (#41.7)
 
-Researched and implemented 2026-10-25. Scope: pure calculator and planner integration tests. The provider became the default of the workspace plan and comparison cards in #41.6b (2026-10-25); `forbid` rescheduling is deferred (D12).
+Researched and implemented 2026-10-25. The provider became the default of the workspace plan and comparison cards in #41.6b. D12 daylight rescheduling was implemented on 2026-10-26; delivery receipts are in `evidence/41-forbid/` below.
 
 ## Sources and conventions
 
@@ -47,3 +47,13 @@ Both #41.2 golden schedules are unchanged. With the real provider, golden 1 stil
 Since #41.6b (2026-10-25) `getDaylight` is the default provider of `compareRoute` (header cost context, comparison cards) and the Road Trip workspace plan, and day cards show sunrise and sunset. `computeSavedTrip` stays daylight-free so `darkness: forbid` cannot block saving the trip.
 
 **D12 (2026-10-25):** `forbid` rescheduling is deferred to a Tier 2 follow-up after Tier 1. #41.6a closes end-coordinate sampling and warning-duration gaps only. No daylight UI or default provider is mounted by this sub-ticket. See [6a evidence](../../.scratch/roadmap-trip-planner/evidence/41-6a/real-run.md).
+
+## D12 daylight scheduling (2026-10-26)
+
+With `forbid` and an explicit provider, the existing candidate-night search now schedules each future block no earlier than sunrise at its start coordinate and rejects finishes after sunset at the end coordinate. It tries equal blocks first, then front/back-loaded lengths within the preferred cap, then the existing stretched mode. Each candidate is checked on its actual local dates using the same catalog-polyline sampling. Cross-midnight blocks are rejected in this daylight search. Provider failures and invalid instants propagate. Millisecond event precision survives itinerary serialization.
+
+An explicit departure is still the first drive start: a dark departure is infeasible. An unpinned departure may move later on its original date. A check-in remains unchanged; future driving can wait, including until the following morning. Waiting counts toward elapsed-day warnings, not wheel time. Locks retain their whole-trip night indices, including repeated nights and mid-trip starts. Only an unpinned day count can grow within the existing arrival horizon. D18 still vetoes unlocking and requires confirmation for a moved arrival; infeasible proposals cannot be applied with one tap.
+
+`warn` golden schedules and warnings are unchanged, `ignore` makes no provider calls, and absent providers still skip daylight evaluation. `computeSavedTrip` stays daylight-free. For the default November R1 trip, the captured daylight itinerary arrives at **2026-11-06 14:50:26.296 CET**, with 9 whole minutes of slack; the saved scheduled arrival stays **14:22**, and the target is **15:00**. Comparison, workspace, hotel costs and dossier use the daylight itinerary without rewriting those saved columns. Unknown tolls remain incomplete.
+
+The search is a bounded planning estimate, not a proof that every possible partition has been exhausted: it tries the existing candidate nodes and a small fixed set of block partitions, without arbitrary roadside nights or minute-by-minute optimization. An infeasible diagnostic plan may contain darkness warnings. Endpoints do not certify continuous light, terrain or weather. Civil dusk is not used. See [execution evidence](../../.scratch/roadmap-trip-planner/evidence/41-forbid/LEDGER.md) for tests, timing measurements, independent review and remaining visual gaps.

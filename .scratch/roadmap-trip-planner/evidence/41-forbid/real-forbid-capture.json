@@ -1,0 +1,223 @@
+{
+  "durationMs": 30.213600000000042,
+  "feasible": true,
+  "derived": {
+    "departureAt": "2026-11-03T07:00:00+01:00",
+    "arrivalAt": "2026-11-06T15:00:00+01:00",
+    "days": 4
+  },
+  "slackMinutes": 9,
+  "totals": {
+    "km": 2766.8,
+    "drivingMinutes": 1582,
+    "nights": 3
+  },
+  "days": [
+    {
+      "date": "2026-11-03",
+      "startAt": "2026-11-03T07:00:00+01:00",
+      "endAt": "2026-11-03T14:40:00+01:00",
+      "startKm": 0,
+      "endKm": 647.2,
+      "blocks": [
+        {
+          "startAt": "2026-11-03T07:00:00+01:00",
+          "endAt": "2026-11-03T10:20:00+01:00",
+          "fromKm": 0,
+          "toKm": 323.6,
+          "stops": [
+            {
+              "atKm": 161.9,
+              "minutes": 15,
+              "kind": "mid_block"
+            },
+            {
+              "atKm": 323.6,
+              "minutes": 60,
+              "kind": "main_break"
+            }
+          ]
+        },
+        {
+          "startAt": "2026-11-03T11:20:00+01:00",
+          "endAt": "2026-11-03T14:40:00+01:00",
+          "fromKm": 323.6,
+          "toKm": 647.2,
+          "stops": [
+            {
+              "atKm": 485.5,
+              "minutes": 15,
+              "kind": "mid_block"
+            }
+          ]
+        }
+      ],
+      "overnightNodeId": "de-dresden",
+      "lockedStay": false,
+      "warnings": [
+        {
+          "code": "WEATHER_TRIGGERED_RULE",
+          "ruleId": "de-stvo-2-3a",
+          "atKm": 547.4
+        }
+      ]
+    },
+    {
+      "date": "2026-11-04",
+      "startAt": "2026-11-04T07:00:00+01:00",
+      "endAt": "2026-11-04T15:48:38.170+01:00",
+      "startKm": 647.2,
+      "endKm": 1409.1,
+      "blocks": [
+        {
+          "startAt": "2026-11-04T07:02:38.170+01:00",
+          "endAt": "2026-11-04T10:55:38.170+01:00",
+          "fromKm": 647.2,
+          "toKm": 1028.1,
+          "stops": [
+            {
+              "atKm": 838,
+              "minutes": 15,
+              "kind": "mid_block"
+            },
+            {
+              "atKm": 1028.1,
+              "minutes": 60,
+              "kind": "main_break"
+            }
+          ]
+        },
+        {
+          "startAt": "2026-11-04T11:55:38.170+01:00",
+          "endAt": "2026-11-04T15:48:38.170+01:00",
+          "fromKm": 1028.1,
+          "toKm": 1409.1,
+          "stops": [
+            {
+              "atKm": 1218.9,
+              "minutes": 15,
+              "kind": "mid_block"
+            }
+          ]
+        }
+      ],
+      "overnightNodeId": "fr-mulhouse",
+      "lockedStay": false,
+      "warnings": [
+        {
+          "code": "WEATHER_TRIGGERED_RULE",
+          "ruleId": "de-stvo-2-3a",
+          "atKm": 647.2
+        }
+      ]
+    },
+    {
+      "date": "2026-11-05",
+      "startAt": "2026-11-05T07:00:00+01:00",
+      "endAt": "2026-11-05T15:54:55.860+01:00",
+      "startKm": 1409.1,
+      "endKm": 2151,
+      "blocks": [
+        {
+          "startAt": "2026-11-05T07:20:55.860+01:00",
+          "endAt": "2026-11-05T11:07:55.860+01:00",
+          "fromKm": 1409.1,
+          "toKm": 1780.1,
+          "stops": [
+            {
+              "atKm": 1594.6,
+              "minutes": 15,
+              "kind": "mid_block"
+            },
+            {
+              "atKm": 1780.1,
+              "minutes": 60,
+              "kind": "main_break"
+            }
+          ]
+        },
+        {
+          "startAt": "2026-11-05T12:07:55.860+01:00",
+          "endAt": "2026-11-05T15:54:55.860+01:00",
+          "fromKm": 1780.1,
+          "toKm": 2151,
+          "stops": [
+            {
+              "atKm": 1965.6,
+              "minutes": 15,
+              "kind": "mid_block"
+            }
+          ]
+        }
+      ],
+      "overnightNodeId": "fr-beziers",
+      "lockedStay": false,
+      "warnings": []
+    },
+    {
+      "date": "2026-11-06",
+      "startAt": "2026-11-06T07:00:00+01:00",
+      "endAt": "2026-11-06T14:50:26.296+01:00",
+      "startKm": 2151,
+      "endKm": 2766.8,
+      "blocks": [
+        {
+          "startAt": "2026-11-06T07:28:26.296+01:00",
+          "endAt": "2026-11-06T10:39:26.296+01:00",
+          "fromKm": 2151,
+          "toKm": 2458.9,
+          "stops": [
+            {
+              "atKm": 2305,
+              "minutes": 15,
+              "kind": "mid_block"
+            },
+            {
+              "atKm": 2458.9,
+              "minutes": 60,
+              "kind": "main_break"
+            }
+          ]
+        },
+        {
+          "startAt": "2026-11-06T11:39:26.296+01:00",
+          "endAt": "2026-11-06T14:50:26.296+01:00",
+          "fromKm": 2458.9,
+          "toKm": 2766.8,
+          "stops": [
+            {
+              "atKm": 2612.9,
+              "minutes": 15,
+              "kind": "mid_block"
+            }
+          ]
+        }
+      ],
+      "lockedStay": false,
+      "warnings": [
+        {
+          "code": "SEASONAL_RULE_UNVERIFIED",
+          "ruleId": "fr-a9-border-boundary-unresolved",
+          "atKm": 2237
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "code": "WEATHER_TRIGGERED_RULE",
+      "ruleId": "de-stvo-2-3a",
+      "atKm": 547.4
+    },
+    {
+      "code": "WEATHER_TRIGGERED_RULE",
+      "ruleId": "de-stvo-2-3a",
+      "atKm": 647.2
+    },
+    {
+      "code": "SEASONAL_RULE_UNVERIFIED",
+      "ruleId": "fr-a9-border-boundary-unresolved",
+      "atKm": 2237
+    }
+  ]
+}

@@ -159,6 +159,7 @@ Also add the four checks moved from W3 (D3):
 ## 4. Decisions from the 2026-10-25 grilling (authoritative)
 - **D11 Split:** four PRs. 6a ∥ 6c ∥ 6d now; 6b after 6a and 6d merge. (The user approved 6a ∥ 6c → 6b, then split 6d out of 6b, Q9. 6b also waits for 6d because both edit `RoadTripWorkspace.tsx`.)
 - **D12 `forbid`:** rescheduling is deferred to a Tier 2 follow-up after Tier 1. Daylight gaps (a) end-of-block sampling and (b) `minutesAfterSunset` are in 6a.
+  - Follow-up implemented 2026-10-26: sunrise waits, bounded block partitions and candidate-night backtracking; hard pins, check-ins and bookings retained. Exact-head delivery and validation: `../evidence/41-forbid/LEDGER.md`. The original Tier 1 decision above is historical.
 - **D13 Roof box switch:** a "roof box fitted" switch in Settings → vehicle, in 6c.
 - **D14 Pet scope:** see D17.
 - **D15 Option set:** all five kinds plus the ahead-of-schedule variants, in 6a.

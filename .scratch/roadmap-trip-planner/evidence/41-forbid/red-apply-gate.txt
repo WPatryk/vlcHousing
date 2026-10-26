@@ -1,0 +1,30 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-forbid-daylight
+
+ ❯ src/lib/calculators/daylight_consumers.test.ts (2 tests | 1 failed) 155ms
+     × keeps nighttime mid-trip proposals daylight-only and infeasible proposals out of one-tap apply 78ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/daylight_consumers.test.ts > daylight plan consumers > keeps nighttime mid-trip proposals daylight-only and infeasible proposals out of one-tap apply
+AssertionError: expected 'one_tap' to be 'not_applicable' // Object.is equality
+
+Expected: "not_applicable"
+Received: "one_tap"
+
+ ❯ src/lib/calculators/daylight_consumers.test.ts:44:137
+     42|     }
+     43|     const plain = proposals.find(proposal => !proposal.requiresUnlock)…
+     44|     expect(classifyApplication({ ...plain, plan: { ...plain.plan, feas…
+       |                                                                                                                                         ^
+     45|   });
+     46| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  15:46:07
+   Duration  1.41s (transform 262ms, setup 0ms, import 702ms, tests 155ms, environment 0ms)
+

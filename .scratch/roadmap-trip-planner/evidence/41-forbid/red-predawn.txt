@@ -1,0 +1,33 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-forbid-daylight
+
+ ❯ src/lib/calculators/daylight_planner.test.ts (5 tests | 1 failed | 4 skipped) 30ms
+     × waits until sunrise for an unpinned departure 28ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/daylight_planner.test.ts > real daylight with the merged planner > waits until sunrise for an unpinned departure
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/calculators/daylight_planner.test.ts:20:29
+     18|     const result = planTrip({ route, anchors: { arrivalAt: "2026-11-06…
+     19|       limits: { ...LIMITS, earliestStartLocalTime: "06:00", darkness: …
+     20|     expect(result.feasible).toBe(true);
+       |                             ^
+     21|     expect(result.warnings.filter(warning => warning.code === "AFTER_D…
+     22|     expect(Date.parse(result.days[0].blocks[0].startAt)).toBeGreaterTh…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  15:31:27
+   Duration  8.79s (transform 259ms, setup 0ms, import 472ms, tests 30ms, environment 0ms)
+

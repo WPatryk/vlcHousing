@@ -1,0 +1,26 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-forbid-daylight
+
+ ❯ src/lib/calculators/daylight_rescheduling.test.ts (4 tests | 1 failed | 3 skipped) 21ms
+     × counts waiting after a check-in as elapsed time rather than wheel time 19ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/daylight_rescheduling.test.ts > daylight-only scheduling > counts waiting after a check-in as elapsed time rather than wheel time
+AssertionError: expected [] to include 'DAY_TOO_LONG'
+ ❯ src/lib/calculators/daylight_rescheduling.test.ts:48:66
+     46|     const result = planTrip({ route: line, anchors: { departureAt: DEP…
+     47|       position: { kmFromStart: 100, at: "2026-11-03T23:00:00+01:00" },…
+     48|     expect(result.days[0].warnings.map(warning => warning.code)).toCon…
+       |                                                                  ^
+     49|     expect(result.totals.drivingMinutes).toBe(300);
+     50|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 skipped (4)
+   Start at  15:38:05
+   Duration  1.08s (transform 161ms, setup 0ms, import 333ms, tests 21ms, environment 0ms)
+

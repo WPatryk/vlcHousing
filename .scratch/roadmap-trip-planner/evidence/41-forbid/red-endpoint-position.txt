@@ -1,0 +1,53 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-forbid-daylight
+
+ ❯ src/lib/calculators/daylight_rescheduling.test.ts (2 tests | 2 failed) 28ms
+     × changes the block endpoint when the equal split ends after its local sunset 23ms
+     × waits after a night check-in without moving the historical departure or whole-trip horizon 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/daylight_rescheduling.test.ts > daylight-only scheduling > changes the block endpoint when the equal split ends after its local sunset
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/calculators/daylight_rescheduling.test.ts:24:29
+     22|     const result = planTrip({ route: line, anchors: { departureAt: DEP…
+     23|       daylight: (date, lat) => ({ sunrise: `${date}T06:00:00+01:00`, s…
+     24|     expect(result.feasible).toBe(true);
+       |                             ^
+     25|     expect(result.warnings.filter(warning => warning.code === "AFTER_D…
+     26|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/lib/calculators/daylight_rescheduling.test.ts > daylight-only scheduling > waits after a night check-in without moving the historical departure or whole-trip horizon
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/calculators/daylight_rescheduling.test.ts:31:29
+     29|     const result = planTrip({ route: line, anchors: { departureAt: DEP…
+     30|       position: { kmFromStart: 100, at: "2026-11-03T23:00:00+01:00" },…
+     31|     expect(result.feasible).toBe(true);
+       |                             ^
+     32|     expect(result.derived.departureAt).toBe(DEPARTURE);
+     33|     expect(result.derived.days).toBe(2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:34:09
+   Duration  1.30s (transform 255ms, setup 0ms, import 448ms, tests 28ms, environment 0ms)
+

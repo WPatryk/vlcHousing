@@ -1,0 +1,33 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-forbid-daylight
+
+ ❯ src/lib/calculators/daylight_rescheduling.test.ts (2 tests | 1 failed) 19ms
+     × waits after a night check-in without moving the historical departure or whole-trip horizon 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/daylight_rescheduling.test.ts > daylight-only scheduling > waits after a night check-in without moving the historical departure or whole-trip horizon
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/calculators/daylight_rescheduling.test.ts:31:29
+     29|     const result = planTrip({ route: line, anchors: { departureAt: DEP…
+     30|       position: { kmFromStart: 100, at: "2026-11-03T23:00:00+01:00" },…
+     31|     expect(result.feasible).toBe(true);
+       |                             ^
+     32|     expect(result.derived.departureAt).toBe(DEPARTURE);
+     33|     expect(result.derived.days).toBe(2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 185 passed (186)
+   Start at  15:35:14
+   Duration  2.28s (transform 529ms, setup 0ms, import 1.07s, tests 1.41s, environment 0ms)
+

@@ -104,13 +104,13 @@ export function seasonalWarnings(route: RouteDefinition, nodeKms: number[], rang
 }
 
 /** Provider output is untrusted: an unparseable instant rejects instead of silently reading as daylight. Sunrise is judged where the block starts, sunset where it ends. */
-export function darknessWarnings(blocks: WarningBlock[], date: string, locate: (km: number) => { lat: number; lng: number }, daylight?: DaylightProvider): PlanWarning[] {
+export function darknessWarnings(blocks: WarningBlock[], date: string | { start: string; end: string }, locate: (km: number) => { lat: number; lng: number }, daylight?: DaylightProvider): PlanWarning[] {
   if (!daylight) return [];
   return blocks.flatMap((block): PlanWarning[] => {
     const start = locate(block.fromKm);
     const end = locate(block.toKm);
-    const sunrise = parseInstant(daylight(date, start.lat, start.lng).sunrise, "daylight sunrise");
-    const sunset = parseInstant(daylight(date, end.lat, end.lng).sunset, "daylight sunset");
+    const sunrise = parseInstant(daylight(typeof date === "string" ? date : date.start, start.lat, start.lng).sunrise, "daylight sunrise");
+    const sunset = parseInstant(daylight(typeof date === "string" ? date : date.end, end.lat, end.lng).sunset, "daylight sunset");
     const beforeSunrise = Math.ceil((sunrise - block.startMs) / MS_PER_MINUTE);
     const afterSunset = Math.ceil((block.endMs - sunset) / MS_PER_MINUTE);
     if (beforeSunrise <= 0 && afterSunset <= 0) return [];

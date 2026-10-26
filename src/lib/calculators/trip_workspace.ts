@@ -57,7 +57,7 @@ export function classifySlack(slackMinutes: number): { kind: SlackKind; minutes:
 /** Consumer feasibility gate: an unlock veto is unconditional, and hard limits or a late arrival are advisory only. */
 export function classifyApplication(option: ReplanOption): ApplicationMode {
   if (option.requiresUnlock) return "needs_unlock";
-  if (hasHardLimit(option) || option.summary.slackMinutes < 0) return "not_applicable";
+  if (!option.plan.feasible || hasHardLimit(option) || option.summary.slackMinutes < 0) return "not_applicable";
   return option.movesPinnedArrival ? "needs_confirmation" : "one_tap";
 }
 
