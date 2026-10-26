@@ -1,0 +1,51 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
+
+const session = vi.hoisted(() => ({ value: "" }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: session.value }) }) }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+
+const directory = mkdtempSync(path.join(tmpdir(), "vlc-route-guard-"));
+vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "trip.db"));
+vi.stubEnv("TURSO_DATABASE_URL", "");
+let database: typeof import("./index");
+beforeAll(async () => { database = await import("./index"); await database.initializeDatabase(); });
+afterAll(() => { database.client.close(); vi.unstubAllEnvs(); });
+
+async function activeRoute() {
+  return (await database.client.execute("SELECT active_route_id FROM trip_plan")).rows[0].active_route_id;
+}
+
+it("rejects settings writes made from a stale route and requires confirmation once progress exists", async () => {
+  const actions = await import("@/app/actions");
+  const { signCookie } = await import("@/lib/auth");
+  const { DEFAULT_TRIP_SETTINGS } = await import("@/lib/calculators/trip_settings");
+  const loaded = { ...DEFAULT_TRIP_SETTINGS, activeRouteId: "R1" as const };
+  // Both partners load R1. Marlena switches to R2 (no progress yet, so no confirmation) and checks in.
+  session.value = await signCookie("Marlena");
+  expect(await actions.saveTripSettingsAction({ ...loaded, activeRouteId: "R2", expectedRouteId: "R1" })).toMatchObject({ success: true });
+  expect(await actions.recordCheckinAction({ nodeId: "pl-warszawa", kmFromStart: 0, source: "tap", at: "2026-11-03T07:00:00+01:00" })).toMatchObject({ success: true });
+  // Patryk saves the still-open R1 settings form: rejected, route stays R2.
+  session.value = await signCookie("Patryk");
+  expect(await actions.saveTripSettingsAction({ ...loaded, mainBreakMinutes: 65, expectedRouteId: "R1" })).toMatchObject({ success: false, error: expect.stringContaining("route") });
+  expect(await activeRoute()).toBe("R2");
+  // A stale undo/apply that carries an older route is rejected the same way.
+  expect(await actions.saveTripSettingsAction({ ...loaded, expectedRouteId: "R2" })).toMatchObject({ success: false, error: "ROUTE_CHANGE_CONFIRMATION_REQUIRED" });
+  expect(await activeRoute()).toBe("R2");
+  // Writes that keep the route stay allowed with current knowledge, and a confirmed switch succeeds.
+  expect(await actions.saveTripSettingsAction({ ...loaded, activeRouteId: "R2", mainBreakMinutes: 65, expectedRouteId: "R2" })).toMatchObject({ success: true });
+  expect(await actions.saveTripSettingsAction({ ...loaded, expectedRouteId: "R2", confirmRouteChange: true })).toMatchObject({ success: true });
+  expect(await activeRoute()).toBe("R1");
+});
+
+it("counts legacy check-ins without a route as progress and an expected route is required", async () => {
+  const actions = await import("@/app/actions");
+  const { DEFAULT_TRIP_SETTINGS } = await import("@/lib/calculators/trip_settings");
+  await database.client.execute("DELETE FROM trip_checkins");
+  await database.client.execute("INSERT INTO trip_checkins (node_id, km_from_start, source, at, created_by, route_id) VALUES ('pl-warszawa', 0, 'tap', '2026-11-03T07:00:00+01:00', 'Patryk', NULL)");
+  expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTINGS, activeRouteId: "R3", expectedRouteId: "R1" })).toMatchObject({ success: false, error: "ROUTE_CHANGE_CONFIRMATION_REQUIRED" });
+  expect(await actions.saveTripSettingsAction(DEFAULT_TRIP_SETTINGS)).toMatchObject({ success: false, fieldErrors: { expectedRouteId: expect.any(Array) } });
+  expect(await activeRoute()).toBe("R1");
+});

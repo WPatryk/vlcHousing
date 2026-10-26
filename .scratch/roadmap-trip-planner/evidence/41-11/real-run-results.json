@@ -30,6 +30,12 @@
   },
   {
     "tag": "1440-en",
+    "step": "stale switch rejected",
+    "alert": "Your partner changed the route. The page was reloaded; review the current route ",
+    "storedRoute": "R2"
+  },
+  {
+    "tag": "1440-en",
     "step": "console errors",
     "errors": []
   },
@@ -64,6 +70,12 @@
   },
   {
     "tag": "1440-pl",
+    "step": "stale switch rejected",
+    "alert": "Partner zmienił trasę. Strona została odświeżona; sprawdź aktualną trasę i sprób",
+    "storedRoute": "R2"
+  },
+  {
+    "tag": "1440-pl",
     "step": "console errors",
     "errors": []
   },
@@ -98,6 +110,12 @@
   },
   {
     "tag": "390-en",
+    "step": "stale switch rejected",
+    "alert": "Your partner changed the route. The page was reloaded; review the current route ",
+    "storedRoute": "R2"
+  },
+  {
+    "tag": "390-en",
     "step": "console errors",
     "errors": []
   },
@@ -129,6 +147,12 @@
     "step": "back on R1",
     "before": "225 / 2,767 km",
     "progress": "225 / 2,767 km"
+  },
+  {
+    "tag": "390-pl",
+    "step": "stale switch rejected",
+    "alert": "Partner zmienił trasę. Strona została odświeżona; sprawdź aktualną trasę i sprób",
+    "storedRoute": "R2"
   },
   {
     "tag": "390-pl",

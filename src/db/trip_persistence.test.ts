@@ -35,7 +35,7 @@ it("saves real trip actions across signed partner sessions and rejects tampering
   const actions = await import("@/app/actions");
   const { DEFAULT_TRIP_SETTINGS } = await import("@/lib/calculators/trip_settings");
   session.value = await signCookie("Patryk");
-  expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTINGS, mainBreakMinutes: 65 })).toMatchObject({ success: true });
+  expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTINGS, mainBreakMinutes: 65, expectedRouteId: "R1" })).toMatchObject({ success: true });
   session.value = await signCookie("Marlena");
   expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: { mainBreakMinutes: 65, updatedBy: "Patryk" } } });
   expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTINGS, pinnedAnchors: ["arrival"] })).toMatchObject({ success: false, fieldErrors: { pinnedAnchors: expect.any(Array) } });
@@ -85,7 +85,7 @@ it("keeps both existing profile writers and trip settings in sync without losing
   await actions.saveSetupCoreAction({ moveDate: "2026-11-08", originCity: "Warsaw", destinationCity: "Valencia" });
   expect((await actions.getRelocationProfileAction())).toMatchObject({ moveDate: "2026-11-08", petsCount: 2, petNames: "Mimi & Gucio", patrykMonthlyIncomePln: 26000 });
   const { DEFAULT_TRIP_SETTINGS } = await import("@/lib/calculators/trip_settings");
-  expect(await actions.saveTripSettingsAction(DEFAULT_TRIP_SETTINGS)).toMatchObject({ success: true });
+  expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTINGS, expectedRouteId: "R1" })).toMatchObject({ success: true });
   expect((await actions.getRelocationProfileAction())).toMatchObject({ moveDate: "2026-11-06" });
 });
 
@@ -95,7 +95,7 @@ it("rejects invalid equipment, route, driving limits and check-in sources withou
   const { signCookie } = await import("@/lib/auth");
   session.value = await signCookie("Patryk");
   for (const changes of [{ equipment3pmsf: "probably" }, { activeRouteId: "R9" }, { preferredBlockMinutes: 301, maxBlockMinutes: 300 }, { pinnedAnchors: ["days", "days"] }]) {
-    expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTINGS, ...changes })).toMatchObject({ success: false });
+    expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTINGS, ...changes, expectedRouteId: "R1" })).toMatchObject({ success: false });
   }
   expect(await actions.recordCheckinAction({ kmFromStart: 0, source: "gps", at: "2026-11-03T07:00:00+01:00" })).toMatchObject({ success: false, fieldErrors: { lat: expect.any(Array) } });
   expect(await actions.updateRelocationProfileAction({ moveDate: "0001-01-01" })).toMatchObject({ success: false });
@@ -123,7 +123,7 @@ it("reloads hotel default, equipment and vehicle edits from real SQLite and reje
   const actions = await import("@/app/actions");
   const { DEFAULT_TRIP_SETTINGS } = await import("@/lib/calculators/trip_settings");
   session.value = await signCookie("Patryk");
-  expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTINGS, hotelNightRateEur: 125, equipment3pmsf: "yes", carriesSocksOrChains: true })).toMatchObject({ success: true });
+  expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTINGS, hotelNightRateEur: 125, equipment3pmsf: "yes", carriesSocksOrChains: true, expectedRouteId: "R1" })).toMatchObject({ success: true });
   expect(await actions.updateRelocationProfileAction({ loadedConsumptionLPer100Km: 9, vehicleHeightWithBoxM: 2.1 })).toMatchObject({ success: true });
   await database.initializeDatabase();
   session.value = await signCookie("Marlena");
@@ -134,5 +134,5 @@ it("reloads hotel default, equipment and vehicle edits from real SQLite and reje
   try {
     expect((await reloaded.execute("SELECT hotel_night_rate_eur, equipment_3pmsf, carries_socks_or_chains FROM trip_plan")).rows[0]).toMatchObject({ hotel_night_rate_eur: 125, equipment_3pmsf: "yes", carries_socks_or_chains: 1 });
   } finally { reloaded.close(); }
-  expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTINGS, hotelNightRateEur: -1 })).toMatchObject({ success: false, fieldErrors: { hotelNightRateEur: expect.any(Array) } });
+  expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTINGS, hotelNightRateEur: -1, expectedRouteId: "R1" })).toMatchObject({ success: false, fieldErrors: { hotelNightRateEur: expect.any(Array) } });
 });

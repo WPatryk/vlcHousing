@@ -10,3 +10,6 @@ Matrix: 1440×900 and 390×844 (touch) × EN and PL. Per combination:
 5. Console and page errors: 0 in all four runs (hydration warnings included, which the simulated clock used to trigger).
 
 Not covered by a browser: Chrome DevTools MCP pass (coordinator, D27); map controls (#41.8).
+
+## Review 1 addendum (stale route write)
+Step 6 per combination: partner Marlena (second context) switches R1 → R2 while Patryk's page still shows R1 with a check-in. Patryk then confirms "Switch route" to R1B from the stale page. Result in all four runs: the server rejects the write, the page shows the "partner changed the route" alert (EN/PL) and reloads, the stored route stays R2 (read from `trip_plan`), console errors 0. Screenshots: `screenshots/*-stale.png`.

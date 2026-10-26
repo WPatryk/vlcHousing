@@ -2,6 +2,7 @@
 import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { saveTripSettingsAction } from "@/app/actions";
+import { ROUTE_CHANGED_ERROR, ROUTE_CONFIRMATION_ERROR } from "@/lib/actions/trip_validation";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { compareRoute, type CostedStay } from "@/lib/calculators/route_comparison";
 import type { TripSettings } from "@/lib/calculators/trip_settings";
@@ -30,12 +31,17 @@ export function RouteComparisonCards({ settings, profile, lockedStays, fxPlnEur,
   const feasible = comparisons.flatMap(item => item.result?.plan.feasible ? [item.result] : []);
   const fewestDays = Math.min(...feasible.map(item => item.plan.derived.days));
   const cheapest = Math.min(...feasible.filter(item => item.costs.isComplete).map(item => item.costs.totalEur));
-  function activate(activeRouteId: RouteId) {
+  function activate(activeRouteId: RouteId, confirmRouteChange = false) {
     setPendingRouteId(undefined);
     startTransition(async () => {
       try {
-        const result = await saveTripSettingsAction({ ...settings, activeRouteId });
-        if (!result.success) { setMessage(copy.failed); return; }
+        const result = await saveTripSettingsAction({ ...settings, activeRouteId, expectedRouteId: settings.activeRouteId, confirmRouteChange });
+        if (!result.success) {
+          // A partner's check-in can add progress after this page loaded: ask for confirmation instead of switching silently.
+          if (result.error === ROUTE_CONFIRMATION_ERROR) { setPendingRouteId(activeRouteId); return; }
+          if (result.error === ROUTE_CHANGED_ERROR) { setMessage(copy.routeChanged); router.refresh(); return; }
+          setMessage(copy.failed); return;
+        }
         router.refresh();
       } catch { setMessage(copy.failed); }
     });
@@ -46,7 +52,7 @@ export function RouteComparisonCards({ settings, profile, lockedStays, fxPlnEur,
     {pendingRouteId && <div role="alertdialog" aria-label={copy.switchConfirm} className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-4">
       <p>{copy.switchWarning}</p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={isPending} onClick={() => activate(pendingRouteId)} className="min-h-[44px] min-w-[44px] rounded-xl bg-orange-700 px-4 text-sm text-white disabled:opacity-50">{copy.switchConfirm}</button>
+        <button type="button" disabled={isPending} onClick={() => activate(pendingRouteId, true)} className="min-h-[44px] min-w-[44px] rounded-xl bg-orange-700 px-4 text-sm text-white disabled:opacity-50">{copy.switchConfirm}</button>
         <button type="button" onClick={() => setPendingRouteId(undefined)} className="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 bg-white px-4 text-sm">{copy.switchCancel}</button>
       </div>
     </div>}

@@ -18,3 +18,12 @@ export const checkinSchema = z.object({
   if (input.source === "gps" && (input.lat === undefined || input.lng === undefined || input.accuracyM === undefined)) ctx.addIssue({ code: "custom", path: ["lat"], message: "GPS coordinates and accuracy are required" });
 });
 export const undoCheckinSchema = z.object({ id: z.number().int().positive() }).strict();
+
+export const ROUTE_CHANGED_ERROR = "The route was changed by your partner. Reload to see the current route.";
+export const ROUTE_CONFIRMATION_ERROR = "ROUTE_CHANGE_CONFIRMATION_REQUIRED";
+
+/** Guards a settings write: the writer must have seen the stored route, and moving off a route with progress needs confirmation. */
+export function assertRouteWrite(write: { storedRouteId: string; requestedRouteId: string; expectedRouteId: string; hasProgress: boolean; isConfirmed: boolean }) {
+  if (write.storedRouteId !== write.expectedRouteId) throw new Error(ROUTE_CHANGED_ERROR);
+  if (write.requestedRouteId !== write.storedRouteId && write.hasProgress && !write.isConfirmed) throw new Error(ROUTE_CONFIRMATION_ERROR);
+}

@@ -117,6 +117,27 @@ test.describe("Road Trip workspace journey (E2E)", () => {
     await expect(page.getByTestId("trip-km-progress")).toHaveText(SIERADZ_KM);
   });
 
+  test("a stale open settings form cannot silently restore a route the partner switched", async ({ page, browser }) => {
+    await openRoadTripAt(page);
+    await page.getByRole("button", { name: "Trip settings" }).click();
+    await page.getByLabel("3PMSF tyres").selectOption("yes");
+
+    const partnerContext = await browser.newContext();
+    const partner = await partnerContext.newPage();
+    await loginViaKeypad(partner, "Marlena");
+    await openRoadTripAt(partner);
+    await partner.getByRole("article", { name: "R2", exact: true }).getByRole("button", { name: "Use this route" }).click();
+    await expect(partner.getByTestId("route-name")).toContainText("R2");
+    await partnerContext.close();
+
+    await page.getByRole("button", { name: "Save settings" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "Your partner changed the route" })).toBeVisible();
+    await page.reload();
+    await expect(page.getByTestId("route-name")).toContainText("R2");
+    await page.getByRole("article", { name: "R1", exact: true }).getByRole("button", { name: "Use this route" }).click();
+    await expect(page.getByTestId("route-name")).toContainText("R1 ·");
+  });
+
   test("the seasonal badge follows the tyre setting", async ({ page }) => {
     await openRoadTripAt(page);
     const card = page.getByRole("article", { name: "R2", exact: true });

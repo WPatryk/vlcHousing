@@ -2,6 +2,7 @@
 import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { saveTripSettingsAction, updateRelocationProfileAction } from "@/app/actions";
+import { ROUTE_CHANGED_ERROR } from "@/lib/actions/trip_validation";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { tripSettingsSchema, type TripSettings } from "@/lib/calculators/trip_settings";
 import type { RelocationProfileData } from "@/lib/calculators/relocation_profile";
@@ -35,8 +36,11 @@ export function TripSettingsPanel({ settings, profile }: { settings: TripSetting
     }
     startTransition(async () => {
       try {
-        const tripResult = await saveTripSettingsAction(parsed.data);
-        if (!tripResult.success) { setMessage(copy.failed); return; }
+        const tripResult = await saveTripSettingsAction({ ...parsed.data, expectedRouteId: parsed.data.activeRouteId });
+        if (!tripResult.success) {
+          if (tripResult.error === ROUTE_CHANGED_ERROR) { setMessage(copy.routeChanged); router.refresh(); return; }
+          setMessage(copy.failed); return;
+        }
         const vehicleResult = await updateRelocationProfileAction({ loadedConsumptionLPer100Km: consumption, vehicleHeightWithBoxM: height === "" ? null : Number(height) });
         setMessage(vehicleResult.success ? copy.saved : copy.partial);
         router.refresh();

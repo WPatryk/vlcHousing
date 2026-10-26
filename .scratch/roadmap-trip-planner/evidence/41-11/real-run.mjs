@@ -9,9 +9,11 @@ const OUT = path.join(process.cwd(), ".scratch/roadmap-trip-planner/evidence/41-
 const MIN_TARGET_PX = 44;
 const env = Object.fromEntries(fs.readFileSync(".env.local", "utf8").split(/\r?\n/).filter(Boolean).map((line) => [line.split("=")[0], line.slice(line.indexOf("=") + 1).replace(/^"|"$/g, "")]));
 const cookie = `Patryk.${crypto.createHmac("sha256", env.SESSION_SECRET).update("Patryk").digest("hex")}`;
+const marlena = `Marlena.${crypto.createHmac("sha256", env.SESSION_SECRET).update("Marlena").digest("hex")}`;
+const storedRoute = async () => { const db = createClient({ url: `file:${path.join(process.cwd(), "data/properties.db")}` }); const row = (await db.execute("SELECT active_route_id FROM trip_plan")).rows[0]; db.close(); return row.active_route_id; };
 const copy = {
-  en: { sieradz: "We're at Sieradz", use: "Use this route", keep: "Keep current route", sw: "Switch route", warn: "Progress resets for this route; check-ins stay stored." },
-  pl: { sieradz: "Jesteśmy w: Sieradz", use: "Wybierz trasę", keep: "Zostań na obecnej trasie", sw: "Zmień trasę", warn: "Postęp zostanie wyzerowany dla tej trasy; meldunki pozostają zapisane." },
+  en: { sieradz: "We're at Sieradz", use: "Use this route", keep: "Keep current route", sw: "Switch route", warn: "Progress resets for this route; check-ins stay stored.", changed: "Your partner changed the route" },
+  pl: { sieradz: "Jesteśmy w: Sieradz", use: "Wybierz trasę", keep: "Zostań na obecnej trasie", sw: "Zmień trasę", warn: "Postęp zostanie wyzerowany dla tej trasy; meldunki pozostają zapisane.", changed: "Partner zmienił trasę" },
 };
 const results = [];
 const log = (entry) => { results.push(entry); console.log(JSON.stringify(entry)); };
@@ -20,6 +22,7 @@ async function resetCheckins() {
   const db = createClient({ url: `file:${path.join(process.cwd(), "data/properties.db")}` });
   await db.execute("DELETE FROM trip_checkins");
   await db.execute("DELETE FROM trip_overnight_stays");
+  await db.execute("UPDATE trip_plan SET active_route_id = 'R1'");
   db.close();
 }
 const small = async (locator) => locator.evaluateAll((nodes, min) => nodes.map((node) => { const r = node.getBoundingClientRect(); return { text: (node.getAttribute("aria-label") ?? node.textContent ?? "").trim().slice(0, 40), w: Math.round(r.width), h: Math.round(r.height) }; }).filter((box) => box.w > 0 && (box.h < min || box.w < min)), MIN_TARGET_PX);
@@ -69,6 +72,25 @@ for (const [name, viewport] of [["1440", { width: 1440, height: 900 }], ["390", 
     await page.waitForFunction(() => document.querySelector('[data-testid="route-name"]')?.textContent?.includes("R1 ·"));
     log({ tag, step: "back on R1", before, progress: await progress(page) });
     await page.screenshot({ path: path.join(OUT, `${tag}-r1.png`), fullPage: true });
+    // Review 1 (stale route): partner B switches to R2 while A's page still shows R1 with progress.
+    const partnerContext = await browser.newContext({ viewport, hasTouch: name === "390" });
+    await partnerContext.addCookies([{ name: "vlc_partner_session", value: marlena, url: BASE }, { name: "vlc_lang", value: lang, url: BASE }]);
+    await partnerContext.addInitScript((l) => localStorage.setItem("vlc_lang_pref", l), lang);
+    const partner = await partnerContext.newPage();
+    await partner.clock.setFixedTime(new Date("2026-11-03T09:00:00+01:00"));
+    await partner.goto(`${BASE}/?tab=road-trip`);
+    await partner.getByTestId("trip-header").waitFor();
+    await partner.locator('button[aria-expanded="false"]').filter({ hasText: /compar|porówn/i }).first().click();
+    await partner.getByRole("article", { name: "R2", exact: true }).getByRole("button", { name: c.use }).click();
+    await partner.getByRole("alertdialog").getByRole("button", { name: c.sw }).click();
+    await partner.waitForFunction(() => document.querySelector('[data-testid="route-name"]')?.textContent?.includes("R2"));
+    await partnerContext.close();
+    await page.getByRole("article", { name: "R1B", exact: true }).getByRole("button", { name: c.use }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: c.sw }).click();
+    const alert = page.getByRole("alert").filter({ hasText: c.changed });
+    await alert.waitFor();
+    log({ tag, step: "stale switch rejected", alert: (await alert.textContent())?.slice(0, 80), storedRoute: await storedRoute() });
+    await page.screenshot({ path: path.join(OUT, `${tag}-stale.png`) });
     log({ tag, step: "console errors", errors });
     await context.close();
   }
