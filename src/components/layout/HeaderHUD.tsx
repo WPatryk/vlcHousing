@@ -2,6 +2,7 @@
 
 import { useTripCosts } from "@/lib/TripCostContext";
 import { formatNumber } from "@/lib/calculators/currency_converter";
+import { useNow } from "../transit/useNow";
 import { useTripAnchors } from "@/lib/TripAnchorContext";
 import { getNextTripAnchor } from "@/lib/calculators/trip_settings";
 import React, { useState } from "react";
@@ -45,15 +46,18 @@ export function HeaderHUD({
 
   const anchors = useTripAnchors();
   const { plan } = useTripCosts();
-  const activeMoveDate = getNextTripAnchor(anchors, new Date());
+  const now = useNow();
+  const today = new Date(now ?? 0);
+  const activeMoveDate = getNextTripAnchor(anchors, today);
   const targetDate = new Date(activeMoveDate);
-  const today = new Date();
   const targetUtc = Date.UTC(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
   const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
   const diffDays = Math.round((targetUtc - todayUtc) / (1000 * 60 * 60 * 24));
 
   const countdownText =
-    diffDays > 0
+    now === undefined
+      ? ""
+      : diffDays > 0
       ? t.common.daysLeft.replace("{days}", diffDays.toString())
       : diffDays === 0
       ? t.common.movingDay

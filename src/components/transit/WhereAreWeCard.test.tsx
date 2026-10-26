@@ -163,7 +163,7 @@ it("undoes a saved tap through the action and restores the next checkpoint", asy
 
 it("keeps a lost response queued and avoids inserting it twice on the next sync", async () => {
   vi.mocked(recordCheckinAction).mockImplementationOnce(async input => {
-    backend.checkins.push({ nodeId: null, odometerKm: null, lat: null, lng: null, accuracyM: null, ...checkinSchema.parse(input), id: 42, createdBy: "Patryk" });
+    backend.checkins.push({ nodeId: null, odometerKm: null, lat: null, lng: null, accuracyM: null, routeId: null, ...checkinSchema.parse(input), id: 42, createdBy: "Patryk" });
     throw new TypeError("Failed to fetch");
   });
   render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), checkins: [] }));
