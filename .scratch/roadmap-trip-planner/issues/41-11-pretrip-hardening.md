@@ -1,6 +1,6 @@
 # #41.11 Pre-trip hardening
 
-Branch `feat/41-11-pretrip-hardening`. Decisions D22, D24, D25, D27 (`groups/GROUP-W4.md` §4, coordinator checkout).
+Branch `feat/41-11-pretrip-hardening`, merged in PR #56 (`5829012`, 2026-10-26). Decisions D22, D24, D25, D27 (`groups/GROUP-W4.md` §4, coordinator checkout).
 
 ## Acceptance criteria
 - [x] Route-scoped check-ins: additive nullable `trip_checkins.route_id` (base DDL + `ADD COLUMN`, no data rewrite); new check-ins carry the tap-time `routeId`; the server validates it against the Route Catalog and stamps pre-deploy payloads with the active route; position, checkpoints and km done use only the active route's check-ins (NULL rows count for the active route).

@@ -1,0 +1,16 @@
+# 2026-10-26T10:11:58Z HEAD 582901293b90b35ee6e07baa11f7a81e26c3654e node v24.21.0 pnpm 9.15.5
+# cmd: pnpm test
+
+> vlc-housing-command-center@0.1.0 test C:\Users\wiecz\.t3\worktrees\vlcHousing\t3-12e9bdee
+> vitest run
+
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/t3-12e9bdee
+
+
+ Test Files  86 passed (86)
+      Tests  1092 passed (1092)
+   Start at  11:12:01
+   Duration  29.14s (transform 47.98s, setup 0ms, import 137.96s, tests 53.61s, environment 25.10s)
+
+exit=0

@@ -112,4 +112,4 @@ pnpm build
   `http://localhost:3000/api/export/todoist?partner=Marlena`
 
 
-W4 validation snapshot (2026-10-26): 1072 unit tests in 80 files on committed master `14e196c`; 58 desktop/mobile E2E tests in the last merged W4 PR (#54) evidence (not re-run for this documentation sync). Earlier snapshots: W3 1006 unit tests in 74 files / 52 E2E; W2 903 unit tests / 50 E2E; W1 696 unit tests / 49 E2E. Counts describe this delivery, not a permanent release threshold.
+W4 close-out validation (2026-10-26): committed master `5829012` (#41.11 merged): `tsc --noEmit` exit 0, 1092 unit tests in 86 files, `pnpm build`/`pnpm verify` exit 0, 61 desktop/mobile E2E tests passing on local Node 24.21.0 (CI runs Node 20.x and passed 3 of 3 checks on the PR #56 head); the Chrome DevTools pass is still open. Earlier W4 snapshot: 1072 unit tests in 80 files on `14e196c`, 58 E2E in the #41.6b PR. Earlier snapshots: W3 1006 unit tests in 74 files / 52 E2E; W2 903 unit tests / 50 E2E; W1 696 unit tests / 49 E2E. Counts describe this delivery, not a permanent release threshold.

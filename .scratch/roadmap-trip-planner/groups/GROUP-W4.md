@@ -188,6 +188,6 @@ Also add the four checks moved from W3 (D3):
 - [x] Tier 1 complete: user decided D21–D27 (2026-10-26) and logged in to production. Close-out runs from `IMPLEMENTATION_PROMPT_W4-CLOSEOUT.md` in a new thread.
 - [x] Closeout Step 0 (2026-10-26): master equals origin/master at 14e196c, no open PRs or active prior workers; old disabled watchdog deleted and replacement bound to current thread (45 min); keepalive running; Track A reminders delivered (answers pending).
 - [x] Closeout Tracks B and C dispatched in parallel to isolated Claude personal Sonnet 5.5 medium workers; full task IDs in LEDGER.md.
-- [ ] #41.11 hardening reviewed, exact-head CI green, merged and pulled.
+- [x] #41.11 hardening reviewed (Codex review3 CLEAR), exact-head CI 3/3 green, merged and pulled: PR56 / 5829012.
 - [ ] W4 docs sync + summary reviewed, CI, merged.
 - [ ] Updated-master tests/build/E2E; wave report; W5 (#41.8), the revised #41.9 Gate 1 and the `forbid` follow-up presented.

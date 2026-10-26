@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W4: Road Trip planner switched on and hardened - ELI5 Summary Report</title>
+<script>
+(function(){
+  try {
+    var saved = localStorage.getItem('theme-preference');
+    var isDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (isDark) document.documentElement.classList.add('dark');
+  } catch(e) {}
+})();
+function toggleTheme() {
+  var isDark = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('theme-preference', isDark ? 'dark' : 'light'); } catch(e) {}
+}
+</script>
+<style>
+:root {
+  --bg: var(--background, #F8FAFC);
+  --surface: var(--card, #FFFFFF);
+  --surface-subtle: var(--muted, #F1F5F9);
+  --line: var(--border, #E2E8F0);
+  --text: var(--foreground, #0F172A);
+  --text-muted: var(--muted-foreground, #64748B);
+  --accent: #0284C7;
+  --accent-soft: var(--accent-surface, #E0F2FE);
+  --accent-text: var(--accent-foreground, #0369A1);
+  --ok: var(--success, #16A34A);
+  --ok-bg: var(--success-surface, #DCFCE7);
+  --ok-text: var(--success-foreground, #15803D);
+  --warn: var(--warning, #D97706);
+  --warn-bg: var(--warning-surface, #FEF3C7);
+  --warn-text: var(--warning-foreground, #B45309);
+  --bad: var(--destructive, #DC2626);
+  --bad-bg: var(--destructive-surface, #FEE2E2);
+  --bad-text: var(--destructive-foreground, #B91C1C);
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+html.dark {
+  --bg: var(--background, #0B0F17);
+  --surface: var(--card, #131B26);
+  --surface-subtle: var(--muted, #1C2636);
+  --line: var(--border, #26354A);
+  --text: var(--foreground, #F1F5F9);
+  --text-muted: var(--muted-foreground, #94A3B8);
+  --accent: #38BDF8;
+  --accent-soft: var(--accent-surface, #0C4A6E);
+  --accent-text: var(--accent-foreground, #BAE6FD);
+  --ok: var(--success, #4ADE80);
+  --ok-bg: var(--success-surface, #14532D);
+  --ok-text: var(--success-foreground, #BBF7D0);
+  --warn: var(--warning, #FBBF24);
+  --warn-bg: var(--warning-surface, #78350F);
+  --warn-text: var(--warning-foreground, #FDE68A);
+  --bad: var(--destructive, #F87171);
+  --bad-bg: var(--destructive-surface, #7F1D1D);
+  --bad-text: var(--destructive-foreground, #FECACA);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  padding: 32px 20px 80px;
+}
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+}
+header {
+  margin-bottom: 28px;
+  position: relative;
+}
+.theme-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 5px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.theme-btn:hover { background: var(--surface-subtle); }
+
+.tag-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+.badge-info { background: var(--accent-soft); color: var(--accent-text); }
+.badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+
+h1 {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.25;
+  margin-bottom: 8px;
+  letter-spacing: -0.02em;
+}
+.subtitle {
+  font-size: 16px;
+  color: var(--text-muted);
+  max-width: 720px;
+}
+
+/* Stat Tiles */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+.tile {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.tile-val {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text);
+}
+.tile-label {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Section styling */
+section {
+  margin-top: 32px;
+}
+h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+h2 .num {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+/* Story Card */
+.story-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+}
+.story-role {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.story-text {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text);
+}
+.story-benefit {
+  font-size: 14.5px;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+
+/* Before & After Grid */
+.comparison-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 18px 0;
+}
+@media (max-width: 650px) {
+  .comparison-grid { grid-template-columns: 1fr; }
+}
+.comp-card {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+}
+.comp-card.before {
+  border-top: 4px solid var(--bad);
+}
+.comp-card.after {
+  border-top: 4px solid var(--ok);
+}
+.comp-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.before .comp-badge { background: var(--bad-bg); color: var(--bad-text); }
+.after .comp-badge { background: var(--ok-bg); color: var(--ok-text); }
+.comp-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.comp-list {
+  font-size: 14px;
+  color: var(--text-muted);
+  padding-left: 18px;
+}
+.comp-list li { margin-bottom: 6px; }
+
+/* Visual Flow / Pipeline Strip */
+.flow-strip {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.flow-step {
+  flex: 1;
+  min-width: 160px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+}
+.flow-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.flow-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  margin: 4px 0 6px;
+}
+.flow-desc {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* Callout Box */
+.callout {
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 16px 0;
+  font-size: 14.5px;
+}
+.callout strong { color: var(--text); }
+
+/* Technical Appendix */
+details.technical-details {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-top: 24px;
+  overflow: hidden;
+}
+details.technical-details summary {
+  padding: 14px 18px;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--surface-subtle);
+  user-select: none;
+  font-size: 14px;
+}
+.tech-body {
+  padding: 16px 18px;
+  font-size: 13.5px;
+}
+.tech-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tech-table th, .tech-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.tech-table th {
+  color: var(--text-muted);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--surface-subtle);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+footer {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+html,body { background:transparent; }
+body { padding:0; }
+.container { max-width:none; margin:0; }
+header { background:transparent; }
+a { color:var(--accent-text); overflow-wrap:anywhere; }
+code { overflow-wrap:anywhere; white-space:normal; }
+.tech-body { overflow-x:auto; }
+.theme-btn { min-height:44px; }
+.badge-info, .num { color:var(--text); background:var(--surface-subtle); }
+p, .subtitle, .comp-list, .flow-desc, footer { color:var(--text); }
+:focus-visible { outline:3px solid var(--accent-text); outline-offset:3px; }
+@media(max-width:450px) { .tiles { grid-template-columns:repeat(2,minmax(0,1fr)); } .flow-strip { display:grid; grid-template-columns:1fr; } h1 { font-size:26px; padding-right:0; } .theme-btn { position:static; margin-bottom:12px; } }
+@media print { .theme-btn { display:none; } details .tech-body { display:block; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme">◐ Toggle Theme</button>
+    <div class="tag-row">
+      <span class="badge badge-info">W4 / #41.6a&ndash;d + #41.11</span>
+      <span class="badge badge-ok">MERGED &amp; RE-TESTED ON MASTER</span>
+      <span class="badge badge-warn">BROWSER-TOOL CHECK STILL OPEN</span>
+      <span class="badge badge-info">26 October 2026</span>
+    </div>
+    <h1>The Road Trip screen now plans from where you are, and remembers it</h1>
+    <p class="subtitle">The trip planner is switched on in the app: it shows the day-by-day plan, offers fixes when you run late, lets you lock a hotel, and keeps check-ins separate for each route. Master (<code>5829012</code>) passed every required check again after the last merge. Three small things are waiting on you, and one browser check is still open.</p>
+  </header>
+
+  <div class="tiles">
+    <div class="tile"><div class="tile-val">7</div><div class="tile-label">PRs Merged (#50&ndash;#56)</div></div>
+    <div class="tile"><div class="tile-val" style="color:var(--ok);">1092</div><div class="tile-label">Unit Tests Passing (86 files, master)</div></div>
+    <div class="tile"><div class="tile-val" style="color:var(--ok);">61</div><div class="tile-label">Browser (E2E) Tests Passing (master)</div></div>
+    <div class="tile"><div class="tile-val">3 / 3</div><div class="tile-label">CI Checks Green on the Last PR (Node 20)</div></div>
+    <div class="tile"><div class="tile-val" style="color:var(--warn);">1</div><div class="tile-label">Acceptance Item Still Open (DevTools pass)</div></div>
+    <div class="tile"><div class="tile-val">0</div><div class="tile-label">Production Statements Run</div></div>
+  </div>
+
+  <section>
+    <h2><span class="num">01</span> The Human Story</h2>
+    <div class="story-card">
+      <div class="story-role">User Story</div>
+      <div class="story-text">"As the driver on the way to Valencia, I want the app to show a plan built from where we really are, warn me when we fall behind and suggest fixes, and keep my check-ins tied to the route I was on, so that I can decide quickly on the road and never lose my progress by switching routes."</div>
+      <div class="story-benefit"><strong>ELI5:</strong> Before, the planner pieces existed but nothing showed them on screen, and a check-in could be counted against the wrong route. Now the Road Trip screen puts them together. If you are late, it offers up to three ranked fixes. Anything that moves your arrival date asks first, and a locked hotel is never changed behind your back.</div>
+    </div>
+
+    <div class="comparison-grid">
+      <div class="comp-card before">
+        <span class="comp-badge">The Problem Before</span>
+        <div class="comp-title">Built, but not on the screen</div>
+        <ul class="comp-list">
+          <li>Route cards, settings and the &ldquo;Where are we?&rdquo; card were finished but not mounted.</li>
+          <li>The hotel list held exactly three fixed nights and carried dog fields although no animal rides in the car.</li>
+          <li>Check-ins were not tied to a route, so switching routes mixed up progress.</li>
+          <li>Fonts came from Google at build time, which made builds fail now and then.</li>
+        </ul>
+      </div>
+      <div class="comp-card after">
+        <span class="comp-badge">How It Works Now</span>
+        <div class="comp-title">One screen, plan from your position</div>
+        <ul class="comp-list">
+          <li>Header with route, leave and arrive times, a behind/ahead badge and kilometres done; a day-by-day plan with sunrise and sunset.</li>
+          <li>Ranked fixes when you run late (five kinds); one tap plus undo, a confirmation when the arrival date moves, and never for a locked hotel.</li>
+          <li>Hotel vault supports 0&ndash;6 nights with a low-garage warning; pet fields removed from the road-trip vault only (pet data stays).</li>
+          <li>Check-ins remember their route; switching away from a route with progress asks first and deletes nothing. Fonts are stored in the project.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span> What You Can Try Today (3 Steps)</h2>
+    <div class="flow-strip">
+      <div class="flow-step">
+        <div class="flow-num">Step 1: Open</div>
+        <div class="flow-title">Road Trip workspace</div>
+        <div class="flow-desc">See the plan for the Friday 6 November 15:00 arrival and the leave time the app works out (Tuesday 3 November, 07:00).</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">Step 2: Check in</div>
+        <div class="flow-title">Tap &ldquo;Where are we?&rdquo;</div>
+        <div class="flow-desc">A late check-in shows the fix banner. Applying &ldquo;extend today&rdquo; updates the plan and offers undo.</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">Step 3: Lock</div>
+        <div class="flow-title">Lock a hotel</div>
+        <div class="flow-desc">Enter name, address, booking and garage height. A garage lower than the car plus 5 cm shows a warning. Later fixes that would move it say &ldquo;unlock first&rdquo;.</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Waiting on you (Track A, answers PENDING):</strong> (1) Save trip settings or the profile once in the production app so the stored move date re-syncs; no database commands are needed. (2) Measure the car with the roof box and enter the height in Settings &rarr; vehicle; until then every garage height shows &ldquo;unknown&rdquo;. (3) Set the real tyres, socks and chains in trip settings so the winter badge is right. No agent touched the production database.
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span> How We Proved It Works</h2>
+    <div class="comp-card" style="margin-bottom:12px;">
+      <ul class="comp-list" style="color:var(--text);">
+        <li><strong>Re-checked on the final master (<code>5829012</code>), in a clean copy using only a local test database:</strong> type check passes; 1092 unit tests in 86 files pass; the production build passes; the combined check (<code>pnpm verify</code>: lint, tests, build) passes; 61 browser tests pass (about 4.7 minutes).</li>
+        <li>CI on the last PR (#56) ran on Node 20 and was green 3 of 3 on the exact reviewed code. The re-check above ran locally on Node 24.21.0, so each Node version was tested, but not on the same machine.</li>
+        <li>Reviews: 6c one round; 6a two rounds (the second after merging); 6d three rounds; 6b one round. Docs PR #55 took 2 rounds (two small wording problems fixed). Hardening PR #56 took 3 rounds (a stale-form route problem, then a runbook sentence). All ended CLEAR.</li>
+        <li>Who did what: Claude Sonnet wrote 6b, #41.11, the docs and this close-out; OpenAI wrote the second versions of 6a, 6c and 6d after Claude hit a rate limit, and Claude Sonnet did their merge-with-master updates; reviews were by Google Gemini (6a&ndash;6d, plan PR) and OpenAI Codex (#55, #56).</li>
+        <li>Nothing was run against the cloud (Turso) database. The production check on 26 October used a backup export you supplied: tables and columns present, no fake data, nothing to clean up.</li>
+      </ul>
+    </div>
+    <div class="callout">
+      <strong>Not proven / still open:</strong> the Chrome DevTools pass (zero console errors, 44 px touch targets, PL/EN parity at 1440 and 390 px) has no proof yet, because this session had no DevTools tools; its acceptance item stays unticked. The new <code>trip_checkins.route_id</code> column is merged but its arrival on production is not independently verified. Two old lint warnings in the build output are not from this work.
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span> Coming Next (in order)</h2>
+    <div class="comp-card" style="margin-bottom:12px;">
+      <ul class="comp-list" style="color:var(--text);">
+        <li><strong>#41.8:</strong> map for the active route, offline map tiles, pocket card and dossier sync, removing the old Route A leftovers, and map controls of at least 44 px.</li>
+        <li><strong>Dark-driving rule (<code>forbid</code>):</strong> move the plan to avoid night driving instead of only marking it impossible. Safe to run alongside #41.8.</li>
+        <li><strong>#41.9 after the trip:</strong> hide only the in-car pet screens; no pet data is changed. Starts after #41.8 because both touch the same dossier files.</li>
+      </ul>
+      <p style="margin-top:8px;">Details and conflicts: <code>evidence/W4/next-gates.md</code>.</p>
+    </div>
+  </section>
+
+  <section>
+    <details class="technical-details">
+      <summary>Technical Details &amp; Engineering Artifacts (Expand for Audit)</summary>
+      <div class="tech-body">
+        <table class="tech-table">
+          <tr><th>Item</th><th>Reference / Detail</th></tr>
+          <tr><td><strong>#41.6c Cargo follow-ups &amp; self-hosted fonts</strong></td><td><a href="https://github.com/WPatryk/vlcHousing/pull/51" target="_blank">PR #51</a> &middot; merge <code>98a79e04d3bd71633392ac8614c4e185fec853ab</code></td></tr>
+          <tr><td><strong>#41.6a Re-plan engine</strong></td><td><a href="https://github.com/WPatryk/vlcHousing/pull/52" target="_blank">PR #52</a> &middot; merge <code>977245b5e50b71dc09f65086183cf241634af148</code></td></tr>
+          <tr><td><strong>#41.6d Overnight stay vault &amp; lock flow</strong></td><td><a href="https://github.com/WPatryk/vlcHousing/pull/53" target="_blank">PR #53</a> &middot; merge <code>6c11aca4c893cfbcb085d901365a59b74cfff162</code></td></tr>
+          <tr><td><strong>#41.6b Workspace rewire</strong></td><td><a href="https://github.com/WPatryk/vlcHousing/pull/54" target="_blank">PR #54</a> &middot; merge <code>14e196c797e1c1ff1acfab1bb46e183f02417227</code></td></tr>
+          <tr><td><strong>W4 docs sync</strong></td><td><a href="https://github.com/WPatryk/vlcHousing/pull/55" target="_blank">PR #55</a> &middot; merge <code>c2991669b2a8e6cdfb13fd091f38b891188182ff</code></td></tr>
+          <tr><td><strong>#41.11 Pre-trip hardening</strong></td><td><a href="https://github.com/WPatryk/vlcHousing/pull/56" target="_blank">PR #56</a> &middot; merge <code>582901293b90b35ee6e07baa11f7a81e26c3654e</code></td></tr>
+          <tr><td><strong>W4 plan (coordinator docs)</strong></td><td><a href="https://github.com/WPatryk/vlcHousing/pull/50" target="_blank">PR #50</a> &middot; merge <code>b2a6f3e28772cd8a492a3c6ff89dd56ece9af476</code></td></tr>
+          <tr><td><strong>Master results (<code>5829012</code>)</strong></td><td><code>evidence/W4/final-master-tsc.txt</code> (exit 0), <code>final-master-test.txt</code> (1092 / 86 files), <code>final-master-build.txt</code> (exit 0), <code>final-master-verify.txt</code> (exit 0), <code>final-master-e2e.txt</code> (61 passed), <code>final-master-install.txt</code></td></tr>
+          <tr><td><strong>Review families</strong></td><td>Google Gemini: 6a, 6b, 6c, 6d, plan PR #50. OpenAI Codex: #55, #56. An Anthropic Opus review hit a rate limit on PR #50 and was replaced.</td></tr>
+          <tr><td><strong>Earlier master snapshot</strong></td><td><code>14e196c</code>: 1072 unit tests in 80 files; 58 E2E in the 6b PR (historical).</td></tr>
+        </table>
+      </div>
+    </details>
+
+    <details class="technical-details">
+      <summary>Unknowns, Deviations &amp; Limits</summary>
+      <div class="tech-body">
+        <table class="tech-table">
+          <tr><th>Topic</th><th>Detail</th></tr>
+          <tr><td><strong>Chrome DevTools exposure</strong></td><td>No Chrome DevTools tools were available in the sessions, so the DevTools acceptance item (parity, console, 44 px) is unticked. Playwright runs covered these checks at 1440 and 390 px during the PRs; they are not a substitute for the planned pass.</td></tr>
+          <tr><td><strong>Node versions</strong></td><td>Local master run on Node 24.21.0; CI runs Node 20.x. The native module <code>better-sqlite3</code> could not compile locally (no C++ build tools); nothing in <code>src</code> imports it and install still exited 0.</td></tr>
+          <tr><td><strong>Watch host failures</strong></td><td>The PR watcher stopped after repeated host errors on #55 and #56 (8 each). Merge conditions were checked directly with <code>gh</code> as <code>WPatryk</code> instead: reviewed code = PR head, 3 of 3 checks green, mergeable, no human comments.</td></tr>
+          <tr><td><strong>Production</strong></td><td>No production statement was run and no credentials were read. #41.11 merged and auto-deploys; its column is described as pending production verification in the runbook, separate from the 26 October snapshot.</td></tr>
+          <tr><td><strong>Redaction</strong></td><td>The E2E log printed two test names containing the keypad codes; they were replaced with <code>&lt;redacted&gt;</code> before saving.</td></tr>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <footer>
+    <div>Warsaw → Valencia &bull; Wave 4 close-out report</div>
+    <div>26 October 2026</div>
+  </footer>
+
+</div>
+</body>
+</html>
