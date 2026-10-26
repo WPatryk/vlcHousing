@@ -31,7 +31,7 @@ export function buildTripDocuments({ plan: saved, stays }: { plan: SavedTripPlan
     panel1_emergency: { title: "Emergency / Alarm", contacts, consularHotlines: [] },
     panel4_hotels: { title: "Booked hotels / Rezerwacje", stops: bookings.map(stay => ({ night: stay.nightIndex,
       city: route.nodes.find(node => node.id === stay.nodeId)!.name, country: route.nodes.find(node => node.id === stay.nodeId)!.country,
-      hotelName: stay.hotelName ?? "Unknown / Brak danych", phone: stay.phone ?? "Unknown / Brak danych", bookingRef: "" })) },
+      hotelName: stay.hotelName?.trim() || "Unknown / Brak danych", phone: stay.phone?.trim() || "Unknown / Brak danych", bookingRef: "" })) },
   });
   // Credentials have no saved source; do not turn legacy demo values into travel documents.
   Object.assign(pocket.panel2_vehicle, { model: "Unknown / Brak danych", licensePlate: "Unknown / Brak danych", vin: "",

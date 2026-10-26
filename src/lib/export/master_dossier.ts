@@ -1,4 +1,3 @@
-import { DEFAULT_ROUTE_DISTANCE_LABEL } from "@/lib/routes/route_catalog";
 
 /**
  * Relocation Master Document Binder & 1-Click Dossier Exporter
@@ -71,10 +70,10 @@ export function getMasterDossierCatalog(): MasterDossierItem[] {
     {
       id: "road_emergency_dossier",
       category: "transit",
-      titleEn: `Route A ${DEFAULT_ROUTE_DISTANCE_LABEL} Road Trip & Emergency Dossier`,
-      titlePl: `Trasa A ${DEFAULT_ROUTE_DISTANCE_LABEL}: Karta Drogowa & Procedury Awaryjne`,
-      subtitleEn: "4-day checkpoint itinerary, 24h assistance hotlines in PL/DE/FR/ES, and toll badges",
-      subtitlePl: "Plan 4 dni podróży, infolinie assistance PL/DE/FR/ES i transpondery",
+      titleEn: "Active Route Road Trip & Emergency Dossier",
+      titlePl: "Aktywna trasa: dossier podróży i procedury awaryjne",
+      subtitleEn: "Saved day plan, overnight status, emergency numbers, equipment and toll notes",
+      subtitlePl: "Zapisany plan dni, status noclegów, numery alarmowe, wyposażenie i opłaty",
       jurisdiction: "EU Transit Corridor",
       pagesEstimate: 1,
       isReady: true,
@@ -107,10 +106,10 @@ export function getMasterDossierCatalog(): MasterDossierItem[] {
     {
       id: "transit_pocket_card",
       category: "transit",
-      titleEn: "Mobile Offline Transit Pocket Card & Road Dossier",
-      titlePl: "Kieszonkowa Karta Tranzytowa Offline & Dossier Drogowe",
-      subtitleEn: "Foldable 4-panel A4 emergency hotlines, vehicle credentials, microchip IDs, and hotel vouchers",
-      subtitlePl: "Składana 4-panelowa karta A4: telefony alarmowe, polisa OC/AC, mikroczip psa i rezerwacje hoteli",
+      titleEn: "Foldable Transit Pocket Card",
+      titlePl: "Składana kieszonkowa karta podróży",
+      subtitleEn: "Four folding panels: active-route emergencies, equipment, pet panel and booked hotel contacts",
+      subtitlePl: "Cztery składane panele: alarmy na aktywnej trasie, wyposażenie, zwierzęta i kontakty rezerwacji",
       jurisdiction: "EU Transit Corridor",
       pagesEstimate: 1,
       isReady: true,

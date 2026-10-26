@@ -57,13 +57,13 @@ Household pets remain in the profile and pet services; no animals ride in the ca
    - LOT Polish Airlines in-cabin PETC ($\le 8\text{ kg}$ per carrier) + Renfe AVE *Pet Friendly* train routing (WAW ➔ MAD ➔ VLC).
    - Valencia companion animal registration in RIVIA database under Valencian *Ley 2/2023*.
 
-7. **🚗 Route A Road Trip Itinerary & Field Execution Hub**
-   - Catalog-derived distance (default 2,767 km) and an expense budget computed from the saved active route, loaded consumption and planned hotel nights (the fixed €662.33 baseline is gone; French tolls are unverified, so the budget uses a labelled €92 estimate). Comparison cards, the settings panel, the check-in card and the re-plan banner are mounted in the workspace (#41.6); the map and legacy waypoint telemetry are rewired in #41.8 (sample receipts, stints and hotel bookings were removed in #41.3).
+7. **🚗 Active Route Road Trip & Field Execution Hub**
+   - Catalog-derived distance (default 2,767 km) and an expense budget computed from the saved active route, loaded consumption and planned hotel nights (the fixed €662.33 baseline is gone; French tolls are unverified, so the budget uses a labelled €92 estimate). Comparison cards, the settings panel, the check-in card and the re-plan banner are mounted in the workspace (#41.6); the map draws only the composed active catalog route with borders, recorded position and locked/held/suggested nights (#41.8) (sample receipts, stints and hotel bookings were removed in #41.3).
    - **Overnight Stay Vault**: 0–6 suggested or locked nights from the saved trip, shared persistent bookings, measured garage-height warnings, booked-address navigation links (Google/Apple/Waze) and pet-free QR check-in passes.
    - **Re-plan options**: when behind or ahead of schedule the workspace ranks options (extend today, start earlier, add a night, shift arrival, change a suggested stop); moving the target arrival needs confirmation, options that would move a locked stay say "unlock first", and every applied option can be undone.
    - Settings → vehicle can turn the roof box on or off while keeping existing cargo; the app bundles its three fonts, so builds work without Google Fonts access.
    - **European Corridor Breakdown Protocol Engine**: Multilingual breakdown rules (PL, DE, FR, ES), French Orange Call Box procedures, 1-click WhatsApp GPS emergency location beacons, and 24h corridor veterinary clinic locator.
-   - **Mobile Offline Transit Pocket Card**: Foldable 4-panel A4 emergency pass with Green Card insurance, microchip IDs, and hotel vouchers with local offline PWA caching.
+   - **Transit Pocket Card**: Existing four-panel folding A4 format with active-route emergency numbers, equipment/toll notes, unchanged pet panel and booked hotel contacts. The existing emergency dossier holds the detailed day plan, addresses and booking references. Both read current saved state when opened; regenerate PDFs after changes. Missing credentials and unverified tolls stay labelled. R3 includes Swiss emergency and vignette notes; other routes omit them. Google Maps handles navigation/offline maps; no custom offline work is included.
    - **DGT Vehicle Matriculation Hub**: 100% exemption from the *Impuesto de Matriculación* (IEDMT - Ley 38/1992 Art. 66.1.d / Modelo 06) if applied within 60 days of *Empadronamiento*, plus Valencia ITV station directory.
 
 8. **👥 Dual-Partner Collaboration & Session Security**
@@ -121,7 +121,7 @@ Household pets remain in the profile and pet services; no animals ride in the ca
   - `calculators/trip_planner.ts` (+ `trip_planner_input.ts`, `trip_planner_warnings.ts`, `trip_planner_time.ts`, `trip_planner_types.ts`): pure day/block scheduler; pin any two of departure, arrival and days, the third is derived (no clock or I/O).
   - `calculators/trip_settings.ts`: Zod trip settings, `computeSavedTrip` and the `getTripDeparture` / `getTripArrival` / `getNextTripAnchor` helpers; `actions/trip_validation.ts`; `TripAnchorContext.tsx`.
   - `calculators/road_emergency_protocols.ts`: European corridor breakdown protocols (PL, DE, FR, ES), French Orange Call Box rules, 1-click WhatsApp GPS emergency beacons, and 24h vet clinic locator.
-  - `export/transit_pocket_card.ts`: 4-panel foldable pocket-size A4 emergency pass with green card insurance, microchip IDs, toll badges, and offline PWA cache.
+  - `export/trip_documents.ts`: Current-saved route/plan projection for the folding pocket card and existing emergency dossier; only locked stays are bookings. `transit_pocket_card.ts` retains the unchanged pet panel template.
   - `calculators/solvency_dossier.ts`: Spanish Seguro de Impago solvency underwriting engine, DTI ratio (<35%), liquid reserves coverage, and A4 dossier package builder.
   - `calculators/lau_contract_compliance.ts`: Spanish rental contract clause compliance auditor under LAU & Ley 12/2023 (0€ tenant fee, deposit caps, statutory duration, IRAV rent indexation, Spanish counter-texts).
   - `calculators/spanish_tax_simulator.ts`: Spanish tax residency & income simulator (Autónomo Tarifa Plana €80 vs Valencian IRPF brackets vs Polish B2B Ryczałt vs Beckham Law 24% flat + 183-day DTT rules).
@@ -132,7 +132,7 @@ Household pets remain in the profile and pet services; no animals ride in the ca
   - `calculators/warsaw_rental_yield.ts`: Polish Ryczałt tax (8.5%/12.5%), net rental yield in EUR, and Effective Spanish Rent offset.
   - `calculators/valencia_rental_costs.ts`: LAU Art. 36 1m fianza + max 2m garantía adicional cap, Ley 12/2023 0€ tenant fees, 35% DTI formula, move-in runway.
   - `calculators/valencia_purchase_costs.ts`: Purchase taxes (10% ITP, IVA+AJD), notary, registry, gestoría, and mortgage amortization formulas.
-  - `calculators/driving_transit_costs.ts`: Catalog-derived distance for legacy fuel calculations, existing toll/hotel estimates and DGT exemption checks; the `calculateRouteACosts` shim is deprecated, no longer read by the workspace and deleted by #41.8 (active-route costs live in `route_costs.ts`).
+  - `calculators/driving_transit_costs.ts`: DGT exemption checks and the labelled French expense-budget estimate. Obsolete Route A cost and waypoint helpers were removed in #41.8; active-route costs live in `route_costs.ts`.
   - `diagnostics/health.ts`: Storage engine detection, roundtrip query latency calculation, partner session TTL status, and 1-click JSON backup snapshot builder.
   - `export/master_dossier.ts`: Central relocation document binder coordinator across all statutory A4 printable dossiers.
   - `export/calendar_feed.ts` & `export/qr.ts`: RFC 5545 feed URL generation (`webcal://`), token verifier, and zero-dependency ISO/IEC 18004 QR code matrix/SVG generator.
@@ -198,13 +198,13 @@ vlcHousing/
 │   │   ├── timeline/               # Phased Stepper & Priority T-30 Tasks Table
 │   │   ├── housing/                # Solvency Dossier Modal, Print View, Inquiry & Viewing Modals
 │   │   ├── handover/               # Official Polish Handover Protocol A4 Print View
-│   │   ├── maps/                   # Leaflet OSM Route A Road Trip & Valencia Neighborhood Maps
+│   │   ├── maps/                   # Leaflet active-route & Valencia neighbourhood maps
 │   │   └── workspaces/             # Modular workspaces (Housing, WarsawHandover, Cargo, Pet, RoadTrip, Runway)
 │   ├── db/                         # Drizzle ORM schema, LibSQL client & seed script
 │   └── lib/
 │       ├── calculators/            # Pure TDD domain calculation engines
 │       ├── i18n/                   # Universal Polish ⇄ English localization dictionary
-│       ├── maps/                   # Geocoded route waypoints & district polygon coordinates
+│       ├── maps/                   # Active-route map projection & preserved district polygons
 │       └── export/                 # RFC 5545 .ics & Todoist generators
 ├── data/
 │   └── properties.db               # SQLite database file

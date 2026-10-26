@@ -1,0 +1,25 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-8-map-and-dossiers
+
+ ❯ src/lib/maps/active_route_map.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/maps/active_route_map.test.ts [ src/lib/maps/active_route_map.test.ts ]
+Error: Cannot find module './active_route_map' imported from C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-8-map-and-dossiers/src/lib/maps/active_route_map.test.ts
+ ❯ src/lib/maps/active_route_map.test.ts:5:1
+      3| import { buildActivePlan } from "../calculators/trip_workspace";
+      4| import { DEFAULT_TRIP_SETTINGS } from "../calculators/trip_settings";
+      5| import { buildRouteMap } from "./active_route_map";
+       | ^
+      6|
+      7| describe("active route map", () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  12:43:02
+   Duration  3.01s (transform 302ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+

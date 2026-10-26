@@ -1,4 +1,5 @@
 import type { TripOvernightStay } from "@/db/schema";
+import { daysBetween } from "../calculators/trip_planner_time";
 import type { TripPlan, TripPosition } from "../calculators/trip_planner_types";
 import { findStayLockState } from "../calculators/trip_workspace";
 import type { RouteNode, RouteDefinition } from "../routes/route_types";
@@ -34,9 +35,10 @@ export function buildRouteMap({ route, plan, stays, position }: {
 }) {
   const markers: MapMarker[] = route.nodes.filter(node => ["origin", "destination", "border"].includes(node.kind))
     .map(node => ({ ...node, state: node.kind as "origin" | "destination" | "border" }));
-  plan.days.forEach((day, index) => {
+  plan.days.forEach(day => {
+    const nightIndex = daysBetween(plan.derived.departureAt.slice(0, 10), day.date) + 1;
     const node = route.nodes.find(candidate => candidate.id === day.overnightNodeId);
-    if (node) markers.push({ ...node, state: findStayLockState(stays, index + 1, node.id), night: index + 1 });
+    if (node) markers.push({ ...node, state: findStayLockState(stays, nightIndex, node.id), night: nightIndex });
   });
   return { coordinates: route.segments.flatMap(segment => segment.polyline), markers,
     position: position && positionCoordinate(route, position.kmFromStart) };

@@ -8,7 +8,7 @@ import { useSavedTripDocuments } from "./useSavedTripDocuments";
 import { TransitPocketCardPrintView } from "./TransitPocketCardPrintView";
 
 export function TransitPocketCardModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const { data, error } = useSavedTripDocuments(isOpen);
+  const { data, error } = useSavedTripDocuments({ isOpen });
   const { t } = useLanguage();
   const copy = t.tripDocument;
   useEffect(() => {

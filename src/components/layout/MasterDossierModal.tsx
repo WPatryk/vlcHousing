@@ -79,7 +79,7 @@ export function MasterDossierModal({
   const { t, language } = useLanguage();
   const [dossiers] = useState<MasterDossierItem[]>(getMasterDossierCatalog());
   const [previewDossierId, setPreviewDossierId] = useState<string | null>(null);
-  const { data: tripDocuments, error: tripError } = useSavedTripDocuments(isOpen && previewDossierId !== null);
+  const { data: tripDocuments, error: tripError } = useSavedTripDocuments({ isOpen: isOpen && previewDossierId !== null });
 
   React.useEffect(() => {
     if (!isOpen) return;

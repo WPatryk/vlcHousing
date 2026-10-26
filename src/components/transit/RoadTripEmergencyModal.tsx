@@ -2,7 +2,7 @@
 
 import { createPortal } from "react-dom";
 
-import React, { useState } from "react";
+import React from "react";
 import { useSavedTripDocuments } from "./useSavedTripDocuments";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { RoadTripEmergencyPrintView } from "./RoadTripEmergencyPrintView";
@@ -17,7 +17,7 @@ export function RoadTripEmergencyModal({
   isOpen,
   onClose,
 }: RoadTripEmergencyModalProps) {
-  const { data, error } = useSavedTripDocuments(isOpen);
+  const { data, error } = useSavedTripDocuments({ isOpen });
   const { t } = useLanguage();
   const copy = t.tripDocument;
   React.useEffect(() => {
@@ -44,7 +44,7 @@ export function RoadTripEmergencyModal({
       className="trip-document-dialog fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto print:p-0 print:bg-white print:static animate-in fade-in duration-150"
     >
       <div className="bg-white border border-stone-200 rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto print:max-h-none print:overflow-visible p-4 sm:p-6 shadow-2xl space-y-4 my-auto print:border-none print:shadow-none print:p-0 print:m-0 print:max-w-none">
-        <div className="flex justify-between items-center border-b border-stone-200 pb-3 print:hidden">
+        <div className="flex flex-wrap gap-2 justify-between items-center border-b border-stone-200 pb-3 print:hidden">
           <div>
             <h3 className="text-sm font-serif font-bold text-stone-900">
               {copy.title}

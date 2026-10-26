@@ -1,0 +1,38 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-8-map-and-dossiers
+
+ ❯ src/lib/maps/active_route_map.test.ts (6 tests | 1 failed) 44ms
+     × keeps whole-trip night numbers when the remaining plan starts after day one 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/maps/active_route_map.test.ts > active route map > keeps whole-trip night numbers when the remaining plan starts after day one
+AssertionError: expected { id: 'fr-beziers', …(8) } to match object { night: 3, state: 'locked' }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "night": 3,
+-   "state": "locked",
++   "night": 2,
++   "state": "suggested",
+  }
+
+ ❯ src/lib/maps/active_route_map.test.ts:33:68
+     31|       nightRateEur: null, parkingFeeEur: null, garageHeightLimitM: nul…
+     32|     }] });
+     33|     expect(map.markers.find(marker => marker.id === "fr-beziers")).toM…
+       |                                                                    ^
+     34|   });
+     35| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  13:04:07
+   Duration  1.03s (transform 187ms, setup 0ms, import 495ms, tests 44ms, environment 0ms)
+

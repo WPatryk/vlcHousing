@@ -140,6 +140,7 @@ body {
 .active-route-map .leaflet-control-attribution a { color: #1d4ed8; }
 
 @media print {
+  body:has(> .trip-document-dialog) { min-height: 0 !important; }
   body:has(> .trip-document-dialog) > :not(.trip-document-dialog) { display: none !important; }
   .trip-document-dialog { position: static !important; display: block !important; overflow: visible !important; max-height: none !important; }
 }

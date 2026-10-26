@@ -23,4 +23,13 @@ describe("active route map", () => {
     expect(map.position).toEqual(route.segments[0].polyline[0]);
     expect(map.markers.some(marker => marker.id === "de-ch-basel-weil")).toBe(true);
   });
+
+  it("keeps whole-trip night numbers when the remaining plan starts after day one", () => {
+    const { route, plan } = buildActivePlan({ settings: DEFAULT_TRIP_SETTINGS, stays: [] });
+    const map = buildRouteMap({ route, plan: { ...plan, days: plan.days.slice(1) }, stays: [{
+      nightIndex: 3, nodeId: "fr-beziers", status: "locked", hotelName: null, address: null, phone: null, bookingRef: null,
+      nightRateEur: null, parkingFeeEur: null, garageHeightLimitM: null, parkingSecurityType: null, notes: null, updatedBy: "Patryk", updatedAt: "2026-10-26T10:00:00Z",
+    }] });
+    expect(map.markers.find(marker => marker.id === "fr-beziers")).toMatchObject({ night: 3, state: "locked" });
+  });
 });

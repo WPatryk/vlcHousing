@@ -26,7 +26,7 @@ export function TransitPocketCardPrintView({ trip }: { trip: TripDocuments }) {
   return (
     <div className="bg-white text-stone-900 font-sans p-4 sm:p-6 rounded-2xl shadow-sm border border-stone-300 text-[11px] space-y-4 print:border-none print:shadow-none print:p-0 print:m-0 print:space-y-2 print:text-black">
       {/* Print Instructions Header (hidden in actual print if desired or minimal) */}
-      <div className="border-b border-stone-300 pb-2 flex items-center justify-between print:border-stone-400">
+      <div className="border-b border-stone-300 pb-2 flex flex-col sm:flex-row print:flex-col items-start justify-between gap-2 print:border-stone-400">
         <div className="flex items-center gap-2">
           <ShieldAlert className="w-5 h-5 text-amber-800 print:text-black" />
           <div>
@@ -88,7 +88,7 @@ export function TransitPocketCardPrintView({ trip }: { trip: TripDocuments }) {
               </div>
               <div className="flex justify-between border-b border-stone-200/60 pb-0.5">
                 <span className="text-stone-500">Plate & VIN:</span>
-                <strong className="font-mono text-stone-900">{cardData.panel2_vehicle.licensePlate} • {cardData.panel2_vehicle.vin.slice(-8)}</strong>
+                <strong className="font-mono text-stone-900">{cardData.panel2_vehicle.licensePlate} • {cardData.panel2_vehicle.vin.slice(-8) || copy.unknown}</strong>
               </div>
               <div className="flex justify-between border-b border-stone-200/60 pb-0.5">
                 <span className="text-stone-500">Insurance & Policy:</span>
@@ -100,7 +100,7 @@ export function TransitPocketCardPrintView({ trip }: { trip: TripDocuments }) {
               </div>
               <div className="flex justify-between border-b border-stone-200/60 pb-0.5">
                 <span className="text-stone-500">Toll Transponders:</span>
-                <strong className="text-stone-900">{cardData.panel2_vehicle.tollBadges.join(", ")}</strong>
+                <strong className="text-stone-900">{cardData.panel2_vehicle.tollBadges.join(", ") || copy.unknown}</strong>
               </div>
             </div>
           </div>

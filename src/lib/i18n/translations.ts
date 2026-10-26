@@ -823,7 +823,7 @@ export const translations = {
     "tripDocument": { "title": "Road Trip Emergency & Assistance Dossier", "departure": "Departure", "targetArrival": "Target arrival", "scheduledArrival": "Scheduled arrival", "snapshot": "Saved trip snapshot. Regenerate PDFs after changes. Missing details remain unverified.", "close": "Close", "loading": "Loading current saved trip…", "print": "Print dossier (PDF)", "emergency": "Emergency numbers", "equipment": "Equipment, tolls and vignettes", "bookings": "Booked hotel contacts", "noBookings": "No booked hotels", "itinerary": "Day plan and overnight status", "unknown": "Unknown / unverified", "hotel": "Hotel", "address": "Address", "phone": "Phone", "reference": "Booking reference", "parking": "Parking details (user supplied, unverified)" },
     "activeRouteMap": { "title": "Active route map", "fit": "Fit full route", "position": "Last recorded position", "noPosition": "No recorded position", "legend": "Map stops", "zoomIn": "Zoom in", "zoomOut": "Zoom out", "origin": "Departure", "destination": "Destination", "border": "Border", "locked": "Booked", "held": "Held, not booked", "suggested": "Suggested, not booked" },
     "transitPocketCard": {
-      "cardTitle": "Offline Transit Pocket Card",
+      "cardTitle": "Transit Pocket Card",
       "cardSubtitle": "Foldable 4-panel pocket emergency card for border zones without mobile network.",
       "printPocketCard": "Print Foldable Card (A4)",
       "panel1Title": "Panel 1: Emergency Hotlines",
@@ -1872,7 +1872,7 @@ export const translations = {
     "tripDocument": { "title": "Dossier awaryjne podróży", "departure": "Wyjazd", "targetArrival": "Docelowy przyjazd", "scheduledArrival": "Planowany przyjazd", "snapshot": "Zapisany stan podróży. Po zmianach wygeneruj PDF ponownie. Brakujące dane pozostają niezweryfikowane.", "close": "Zamknij", "loading": "Wczytywanie zapisanej podróży…", "print": "Drukuj dossier (PDF)", "emergency": "Numery alarmowe", "equipment": "Wyposażenie, opłaty i winiety", "bookings": "Kontakty zarezerwowanych hoteli", "noBookings": "Brak zarezerwowanych hoteli", "itinerary": "Plan dni i status noclegów", "unknown": "Brak danych / niezweryfikowane", "hotel": "Hotel", "address": "Adres", "phone": "Telefon", "reference": "Numer rezerwacji", "parking": "Parking (dane użytkownika, niezweryfikowane)" },
     "activeRouteMap": { "title": "Mapa aktywnej trasy", "fit": "Pokaż całą trasę", "position": "Ostatnia zapisana pozycja", "noPosition": "Brak zapisanej pozycji", "legend": "Przystanki na mapie", "zoomIn": "Powiększ", "zoomOut": "Pomniejsz", "origin": "Wyjazd", "destination": "Cel", "border": "Granica", "locked": "Rezerwacja", "held": "Zachowany, bez rezerwacji", "suggested": "Propozycja, bez rezerwacji" },
     "transitPocketCard": {
-      "cardTitle": "Kieszonkowa Karta Awaryjna Offline",
+      "cardTitle": "Kieszonkowa karta podróży",
       "cardSubtitle": "Składana karta A4 (4 panele) z kluczowymi numerami i danymi na wypadek braku zasięgu w górach.",
       "printPocketCard": "Drukuj Składaną Kartę (A4)",
       "panel1Title": "Panel 1: Telefony Alarmowe",

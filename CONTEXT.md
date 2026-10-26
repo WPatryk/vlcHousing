@@ -239,8 +239,8 @@ _Avoid_: Pet-friendly hotel vault, hotel list, booking tracker
 The multilingual roadside emergency dispatch system specifying statutory highway safety protocols across Poland (A2 helpline), Germany (ADAC 22 22 22 / Notrufsäule), France (Orange Call Boxes / exclusive motorway towing), and Spain (DGT 061), featuring a 1-click WhatsApp GPS emergency location beacon.
 _Avoid_: Tow truck guide, emergency text
 
-**Mobile Offline Transit Pocket Card**:
-The foldable 4-panel A4 pocket emergency card compiling emergency hotlines, PZU Green Card insurance policy numbers, 15-digit ISO pet microchip IDs, and hotel vouchers with local offline PWA caching for zero-network border crossings.
+**Transit Pocket Card**:
+The existing foldable four-panel A4 card uses the current saved trip for route emergencies, equipment/toll notes and booked hotel contacts. The pet panel stays unchanged; missing vehicle credentials are labelled. See **Saved Trip Document Snapshot** for loading and PDF behavior.
 _Avoid_: Pocket paper, printed sheet
 
 ### Document Export, Preview & Print Pre-flight Engine
@@ -512,3 +512,11 @@ _Avoid_: Blocked, conflict.
 **Suggested Stop** and **Held Stop**:
 A suggested stop is a planner-chosen overnight town for a night with no booking. Applying a re-plan option holds its suggested stops: the plan keeps using them as planning constraints, but they remain unbooked and can be released ("Release stop"). A held stop that no longer fits is dropped from the plan with a notice. Neither is a **Locked Stay**: only a booked night entered by the household is locked.
 _Avoid_: Reserved night, booked stop, pinned stop.
+
+### Active Route Reference (W5 #41.8)
+
+**Active Route Map**:
+The selected composed catalog polyline, including the saved Polish entry leg, with borders, the last recorded active-route position and locked/held/suggested overnight states. Route switching stays in the existing cards with confirmation and stale-write protection. No check-in means no position marker. This is a trip reference; Google Maps handles navigation/offline maps. Neighbourhood and housing geography stays unchanged.
+
+**Saved Trip Document Snapshot**:
+The existing folding pocket card and emergency dossier read current saved route, equipment and stays when opened, including master-dossier previews. The card keeps four compact panels, route emergencies/toll notes, booked hotel contacts and its unchanged pet panel. The emergency dossier holds the detailed day plan, addresses and booking references. Only locked stays are bookings. Departure, target arrival and saved scheduled arrival remain distinct; missing credentials and incomplete tolls remain labelled. R3 includes sourced Swiss numbers and vignette notes. Regenerate exported PDFs after saved changes; no custom offline snapshot/download feature is added.

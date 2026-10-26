@@ -5,7 +5,7 @@ import { getTripStateAction } from "@/app/actions";
 import { buildTripDocuments, type TripDocuments } from "@/lib/export/trip_documents";
 
 /** Each opening reads saved state, independently of stale workspace props or queued check-ins. */
-export function useSavedTripDocuments(isOpen: boolean) {
+export function useSavedTripDocuments({ isOpen }: { isOpen: boolean }) {
   const [data, setData] = useState<TripDocuments>();
   const [error, setError] = useState("");
   useEffect(() => {

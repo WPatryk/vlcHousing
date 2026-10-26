@@ -2,7 +2,8 @@
 
 import React from "react";
 
-import type { TripDocuments } from "@/lib/export/trip_documents";
+import { describeWarning } from "./TripDayPlan";
+import { SWISS_EMERGENCY_SOURCE, type TripDocuments } from "@/lib/export/trip_documents";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export function RoadTripEmergencyPrintView({ trip }: { trip: TripDocuments }) {
@@ -19,7 +20,7 @@ export function RoadTripEmergencyPrintView({ trip }: { trip: TripDocuments }) {
     </div>
     <section className="space-y-2"><h2 className="font-bold">{copy.emergency}</h2>
       {trip.contacts.map(contact => <p key={contact.country}><strong>{contact.country}: {contact.phone}</strong> · {contact.notes}</p>)}
-      {trip.countries.includes("CH") && <p className="break-all">CH: https://www.bakom.admin.ch/en/other-numbers-free-of-charge-or-not</p>}
+      {trip.countries.includes("CH") && <p className="break-all">CH: {SWISS_EMERGENCY_SOURCE}</p>}
     </section>
     <section className="space-y-2"><h2 className="font-bold">{copy.equipment}</h2>{trip.notes.map(note => <p key={note}>{note}</p>)}
       {trip.route.vignettes.map(vignette => <p className="break-all" key={vignette.country}>{vignette.sourceUrl}</p>)}
@@ -33,7 +34,7 @@ export function RoadTripEmergencyPrintView({ trip }: { trip: TripDocuments }) {
           [copy.hotel, day.stay.hotelName], [copy.address, day.stay.address], [copy.phone, day.stay.phone],
           [copy.reference, day.stay.bookingRef], [copy.parking, day.stay.notes],
         ].map(([label, value]) => <p key={label}>{label}: {value || copy.unknown}</p>)}</div>}
-        {day.warnings.map((warning, index) => <p key={index}>{warning.code}</p>)}
+        {day.warnings.map((warning, index) => <p key={index}>{describeWarning(t.roadTrip, warning)}</p>)}
       </div>)}
     </section>
   </article>;

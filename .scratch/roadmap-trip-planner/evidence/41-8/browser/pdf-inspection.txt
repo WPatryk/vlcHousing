@@ -1,0 +1,8 @@
+dossier-1440-en.pdf: 1 page(s), 2066 text characters, Valencia present=True
+dossier-1440-pl.pdf: 1 page(s), 2081 text characters, Valencia present=True
+dossier-390-en.pdf: 1 page(s), 2066 text characters, Valencia present=True
+dossier-390-pl.pdf: 1 page(s), 2081 text characters, Valencia present=True
+pocket-1440-en.pdf: 1 page(s), 1764 text characters, Valencia present=False
+pocket-1440-pl.pdf: 1 page(s), 1833 text characters, Valencia present=False
+pocket-390-en.pdf: 1 page(s), 1764 text characters, Valencia present=False
+pocket-390-pl.pdf: 1 page(s), 1833 text characters, Valencia present=False

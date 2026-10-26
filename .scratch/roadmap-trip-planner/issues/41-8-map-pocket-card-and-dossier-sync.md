@@ -1,6 +1,6 @@
 # Ticket #41.8: Active Route Map, Pocket Card & Dossier Sync
 
-**Status:** Scope confirmed on 2026-10-26; implementation not started.
+**Status:** Implemented and locally verified on 2026-10-26; independent review and PR exact-head gate tracked under `evidence/41-8/`.
 **Branch:** `feat/41-8-map-and-dossiers`
 **Priority:** Tier 2
 **Depends on:** #41.6 and #41.11 (merged)
@@ -43,14 +43,16 @@ This replaces the original offline-tile and alternative-route-map proposal. Goog
 
 ## Acceptance criteria
 
-- [ ] Each catalog route and both entry legs render selected geometry; route-card switching updates the map without reload and preserves confirmation/progress behavior.
-- [ ] Last recorded active-route position, borders and overnight states are correct; no check-in means no invented position.
-- [ ] Touched controls measure at least 44 x 44 px at 390 px; PL/EN labels and attribution are readable at 1440 and 390 px.
-- [ ] Pocket card stays readable in its existing folding format; detailed itinerary stays in the existing dossier.
-- [ ] R3 documents contain applicable Swiss vignette/CH emergency content; non-Swiss routes do not show Swiss-only requirements.
-- [ ] Only locked stays appear as bookings; unknowns are labelled and pet panels remain unchanged.
-- [ ] Reopening after saved route/equipment/booking changes reflects current state; target and scheduled arrival remain distinct.
-- [ ] Obsolete runtime readers/helpers are removed without changing historical migration signatures or neighbourhood behavior.
-- [ ] Typecheck, `pnpm verify` and `pnpm test:e2e` pass with committed evidence; real local browser checks cover EN/PL, 1440/390 px, success and rejection paths and print readability.
-- [ ] Browser tools/evidence limits are accurately recorded; W4's outstanding Chrome DevTools-specific item is not silently closed.
-- [ ] Root docs and affected module documentation describe the reduced scope and delivered behavior.
+- [x] Each catalog route and both entry legs render selected geometry; route-card switching updates the map without reload and preserves confirmation/progress behavior.
+- [x] Last recorded active-route position, borders and overnight states are correct; no check-in means no invented position.
+- [x] Touched controls measure at least 44 x 44 px at 390 px; PL/EN labels and attribution are readable at 1440 and 390 px.
+- [x] Pocket card stays readable in its existing folding format; detailed itinerary stays in the existing dossier.
+- [x] R3 documents contain applicable Swiss vignette/CH emergency content; non-Swiss routes do not show Swiss-only requirements.
+- [x] Only locked stays appear as bookings; unknowns are labelled and pet panels remain unchanged.
+- [x] Reopening after saved route/equipment/booking changes reflects current state; target and scheduled arrival remain distinct.
+- [x] Obsolete runtime readers/helpers are removed without changing historical migration signatures or neighbourhood behavior.
+- [x] Typecheck, `pnpm verify` and `pnpm test:e2e` pass with committed evidence; real local browser checks cover EN/PL, 1440/390 px, success and rejection paths and print readability.
+- [x] Browser tools/evidence limits are accurately recorded; W4's outstanding Chrome DevTools-specific item is not silently closed.
+- [x] Root docs and affected module documentation describe the reduced scope and delivered behavior.
+
+Evidence: [W5 ledger](../evidence/41-8/ledger.md), including browser fallback and the still-open W4 Chrome DevTools-specific item. This acceptance records the documented fallback, not a claim that Chrome DevTools ran.
