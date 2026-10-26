@@ -4,12 +4,12 @@ import { resetTripState } from "./helpers/trip_state";
 import { mkdir, writeFile } from "node:fs/promises";
 import { createClient } from "@libsql/client";
 import path from "node:path";
-import { spawn } from "node:child_process";
 
 const BUSY_TIMEOUT_MS = 5000;
 
 test.afterEach(async ({ page }) => {
   await page.close();
+  await resetTripState();
   const database = createClient({ url: `file:${path.join(process.cwd(), ".e2e/properties.db")}` });
   try {
     await database.execute(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
@@ -78,7 +78,6 @@ test("daylight-only settings explain waits and impossible pins in both languages
   await settings.getByLabel("Driving after dark").selectOption("warn");
   await settings.getByRole("button", { name: "Save settings", exact: true }).click();
   await expect(settings.getByRole("status")).toHaveText("Settings saved.");
-  await resetTripState();
   await writeFile(`${evidence}/touch-targets.json`, JSON.stringify(measurements, null, 2));
   expect(errors).toEqual([]);
 });
@@ -105,26 +104,4 @@ test("a nighttime check-in keeps route progress and waits for daylight", async (
   await page.reload();
   await expect(page.getByTestId("trip-km-progress")).toHaveText("647 / 2,767 km");
   expect(errors).toEqual([]);
-});
-
-test("restores test settings after an in-flight SQLite write finishes", async () => {
-  const WRITE_HOLD_MS = 1000;
-  // A separate process can release the write while SQLite's native busy wait blocks this process.
-  const writer = spawn(process.execPath, ["-e", `
-    const { createClient } = require('@libsql/client');
-    const path = require('node:path');
-    (async () => {
-      const database = createClient({ url: 'file:' + path.join(process.cwd(), '.e2e/properties.db') });
-      const transaction = await database.transaction('write');
-      process.stdout.write('locked');
-      await new Promise(resolve => setTimeout(resolve, ${WRITE_HOLD_MS}));
-      await transaction.commit();
-      database.close();
-    })().catch(error => { console.error(error); process.exitCode = 1; });
-  `], { stdio: ["ignore", "pipe", "inherit"] });
-  await new Promise<void>((resolve, reject) => {
-    writer.stdout.once("data", () => resolve());
-    writer.once("error", reject);
-    writer.once("exit", code => { if (code !== 0) reject(new Error(`SQLite writer exited with ${code}`)); });
-  });
 });

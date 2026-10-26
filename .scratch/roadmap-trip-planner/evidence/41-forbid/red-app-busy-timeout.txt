@@ -1,0 +1,44 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-forbid-daylight
+
+ ❯ src/db/index.test.ts (2 tests | 1 failed) 1208ms
+   × waits for another connection's write lock instead of failing the page load 172ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/index.test.ts > waits for another connection's write lock instead of failing the page load
+AssertionError: promise rejected "LibsqlError: SQLITE_BUSY: database is loc… { …(3) }" instead of resolving
+ ❯ src/db/index.test.ts:35:74
+     33|   `], { stdio: ["ignore", "pipe", "inherit"] });
+     34|   await new Promise(resolve => holder.stdout.once("data", resolve));
+     35|   await expect(client.execute("SELECT COUNT(*) AS count FROM propertie…
+       |                                                                          ^
+     36| });
+     37|
+
+Caused by: LibsqlError: SQLITE_BUSY: database is locked
+ ❯ mapSqliteError node_modules/@libsql/client/lib-esm/sqlite3.js:435:16
+ ❯ executeStmt node_modules/@libsql/client/lib-esm/sqlite3.js:338:15
+ ❯ Sqlite3Client.execute node_modules/@libsql/client/lib-esm/sqlite3.js:83:16
+ ❯ src/db/index.test.ts:35:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'SQLITE_BUSY', extendedCode: 'SQLITE_BUSY', rawCode: 5 }
+Caused by: SqliteError: database is locked
+ ❯ convertError node_modules/libsql/index.js:59:12
+ ❯ Object.next node_modules/libsql/index.js:385:17
+ ❯ Statement.all node_modules/libsql/index.js:403:18
+ ❯ executeStmt node_modules/@libsql/client/lib-esm/sqlite3.js:322:34
+ ❯ Sqlite3Client.execute node_modules/@libsql/client/lib-esm/sqlite3.js:83:16
+ ❯ src/db/index.test.ts:35:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'SQLITE_BUSY', rawCode: 5 }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  17:29:07
+   Duration  1.92s (transform 187ms, setup 0ms, import 58ms, tests 1.21s, environment 0ms)
+

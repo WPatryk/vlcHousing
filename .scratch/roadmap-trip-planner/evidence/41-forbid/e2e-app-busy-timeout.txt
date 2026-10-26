@@ -1,0 +1,808 @@
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.overrides". See https://pnpm.io/settings for the new home of each setting.
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-41-forbid-daylight
+> tsx e2e/database_bootstrap.ts && playwright test
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3007
+   - Network:      http://192.168.0.222:3007
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 2s
+ ✓ Compiled /middleware in 151ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.1s (663 modules)
+ ✓ Compiled in 530ms (256 modules)
+ GET /login 200 in 2661ms
+
+Running 66 tests using 1 worker
+
+ GET /login 200 in 54ms
+  ok  1 [chromium] › e2e\auth_session.spec.ts:5:7 › Authentication & Session Lifecycle (E2E) › redirects an unauthenticated visitor from the protected home route (704ms)
+ GET /login 200 in 60ms
+ GET /login 200 in 64ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.3s (2101 modules)
+ GET / 200 in 4499ms
+ POST /login 303 in 4590ms
+ GET / 200 in 512ms
+  ok  2 [chromium] › e2e\auth_session.spec.ts:12:7 › Authentication & Session Lifecycle (E2E) › allows a valid partner session to open the protected home route (7.1s)
+ GET /login 200 in 89ms
+ GET /login 200 in 67ms
+ GET / 200 in 62ms
+ POST /login 303 in 136ms
+  ok  3 [chromium] › e2e\auth_session.spec.ts:20:7 › Authentication & Session Lifecycle (E2E) › should authenticate Patryk via keypad PIN 0070 and set session cookie (1.9s)
+ GET /login 200 in 78ms
+ GET /login 200 in 66ms
+ GET / 200 in 56ms
+ POST /login 303 in 111ms
+  ok  4 [chromium] › e2e\auth_session.spec.ts:34:7 › Authentication & Session Lifecycle (E2E) › should authenticate Marlena via keypad PIN 7496 and set session cookie (1.7s)
+ GET /login 200 in 60ms
+ GET /login 200 in 80ms
+ POST /login 200 in 24ms
+  ok  5 [chromium] › e2e\auth_session.spec.ts:47:7 › Authentication & Session Lifecycle (E2E) › should display error message on invalid PIN and support keypad clear/delete (977ms)
+ GET /login 200 in 58ms
+ GET /login 200 in 67ms
+ POST /login 200 in 21ms
+ POST /login 200 in 20ms
+ POST /login 200 in 24ms
+ POST /login 200 in 24ms
+ POST /login 200 in 27ms
+  ok  6 [chromium] › e2e\auth_session.spec.ts:79:7 › Authentication & Session Lifecycle (E2E) › should trigger temporary rate limit lockout after multiple invalid attempts (1.8s)
+ GET /login 200 in 58ms
+ GET /login 200 in 72ms
+ GET / 200 in 57ms
+ POST /login 303 in 111ms
+  ok  7 [chromium] › e2e\auth_session.spec.ts:103:7 › Authentication & Session Lifecycle (E2E) › should support partner context filtering in Header HUD after login (2.5s)
+ ○ Compiling /api/export/calendar ...
+ ✓ Compiled /api/export/calendar in 525ms (2123 modules)
+ GET /api/export/calendar 401 in 670ms
+ ✓ Compiled /api/export/todoist in 309ms (2126 modules)
+ GET /api/export/todoist 401 in 385ms
+ ✓ Compiled /api/export/backup in 304ms (2129 modules)
+ GET /api/export/backup 401 in 377ms
+ ✓ Compiled /api/diagnostics/health in 331ms (2131 modules)
+ GET /api/diagnostics/health 401 in 2584ms
+  ok  8 [chromium] › e2e\authenticated_contracts.spec.ts:12:7 › Authenticated export and diagnostics contracts › rejects anonymous export and diagnostics requests with JSON errors (4.1s)
+ GET /login 200 in 233ms
+ GET /login 200 in 59ms
+ GET / 200 in 204ms
+ POST /login 303 in 293ms
+ GET /api/export/calendar?partner=Patryk 200 in 25ms
+ GET /api/export/todoist?partner=Patryk 200 in 52ms
+ GET /api/export/backup 200 in 64ms
+ GET /api/diagnostics/health 200 in 65ms
+  ok  9 [chromium] › e2e\authenticated_contracts.spec.ts:22:7 › Authenticated export and diagnostics contracts › serves seeded exports and diagnostics to a signed partner session (2.0s)
+ GET /login 200 in 53ms
+ GET /login 200 in 63ms
+ GET / 200 in 55ms
+ POST /login 303 in 110ms
+  ok 10 [chromium] › e2e\bureaucracy_gating.spec.ts:11:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should display Padrón prerequisite lockout warning on EX-18 and unlock after completion (1.8s)
+ GET /login 200 in 70ms
+ GET /login 200 in 68ms
+ GET / 200 in 55ms
+ POST /login 303 in 98ms
+  ok 11 [chromium] › e2e\bureaucracy_gating.spec.ts:25:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should navigate Cita Previa modal tabs: Padrón, EX-18, and Tasa 790 Code 012 (1.9s)
+ GET /login 200 in 61ms
+ GET /login 200 in 75ms
+ GET / 200 in 60ms
+ POST /login 303 in 116ms
+  ok 12 [chromium] › e2e\bureaucracy_gating.spec.ts:57:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should open SIP Healthcare modal, select neighborhood, and switch entitlement pathways (1.9s)
+ GET /login 200 in 57ms
+ GET /login 200 in 62ms
+ GET / 200 in 55ms
+ POST /login 303 in 92ms
+  ok 13 [chromium] › e2e\bureaucracy_gating.spec.ts:89:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should validate SEPA IBAN in modal with valid and invalid inputs (1.8s)
+ GET /login 200 in 69ms
+ GET /login 200 in 61ms
+ GET / 200 in 57ms
+ POST /login 303 in 107ms
+  ok 14 [chromium] › e2e\bureaucracy_gating.spec.ts:121:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should open RIVIA modal with 30-day countdown and verify statutory fee breakdown (1.8s)
+ GET /login 200 in 61ms
+ GET /login 200 in 76ms
+ GET / 200 in 57ms
+ POST /login 303 in 108ms
+ POST /?tab=cargo 200 in 208ms
+  ok 15 [chromium] › e2e\cargo_payload.spec.ts:11:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should create a new cargo box with channel and weight allocation (2.3s)
+ GET /login 200 in 61ms
+ GET /login 200 in 75ms
+ GET / 200 in 62ms
+ POST /login 303 in 106ms
+ POST /?tab=cargo 200 in 68ms
+ POST /?tab=cargo 200 in 66ms
+  ok 16 [chromium] › e2e\cargo_payload.spec.ts:29:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should toggle box status to packed and support instant Undo via toast (1.8s)
+ GET /login 200 in 68ms
+ GET /login 200 in 60ms
+ GET / 200 in 54ms
+ POST /login 303 in 103ms
+  ok 17 [chromium] › e2e\cargo_payload.spec.ts:38:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should dynamically display vehicle trunk payload gauge capacity (1.7s)
+ GET /login 200 in 60ms
+ GET /login 200 in 77ms
+ GET / 200 in 55ms
+ POST /login 303 in 106ms
+ POST /?tab=cargo 200 in 70ms
+  ok 18 [chromium] › e2e\cargo_payload.spec.ts:45:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should display a newly saved DPD courier parcel (2.1s)
+ GET /login 200 in 57ms
+ GET /login 200 in 76ms
+ GET / 200 in 53ms
+ POST /login 303 in 105ms
+ POST /?tab=cargo 200 in 68ms
+ GET /?tab=cargo 200 in 553ms
+  ok 19 [chromium] › e2e\cargo_payload.spec.ts:61:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should place a box in the roof box, show the capacity bar and warnings, and persist after reload (3.5s)
+ GET /login 200 in 62ms
+ GET /login 200 in 61ms
+ GET / 200 in 54ms
+ POST /login 303 in 100ms
+  ok 20 [chromium] › e2e\cargo_payload.spec.ts:84:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › uses the trunk capacity rather than the total vehicle payload on first render (1.7s)
+ GET /login 200 in 61ms
+ GET /login 200 in 65ms
+ GET / 200 in 56ms
+ POST /login 303 in 105ms
+ POST /?tab=cargo 200 in 71ms
+ POST /?tab=cargo 200 in 76ms
+ GET /?tab=cargo 200 in 218ms
+ POST /?tab=cargo 200 in 17ms
+ POST /?tab=cargo 200 in 85ms
+ GET /?tab=cargo 200 in 239ms
+  ok 21 [chromium] › e2e\cargo_payload.spec.ts:88:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › persists the fitted switch, keeps roof cargo counted and rejects new roof placement while unfitted (9.6s)
+ GET /login 200 in 60ms
+ GET /login 200 in 65ms
+ GET / 200 in 55ms
+ POST /login 303 in 100ms
+ GET /?tab=road-trip 200 in 421ms
+ POST /?tab=road-trip 200 in 50ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 100ms
+ POST /?tab=road-trip 200 in 72ms
+ GET /?tab=road-trip 200 in 52ms
+ GET /?tab=road-trip 200 in 216ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 24ms
+ GET /?tab=road-trip 200 in 219ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 29ms
+ GET /?tab=road-trip 200 in 232ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 37ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 41ms
+ GET /?tab=road-trip 200 in 216ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 23ms
+ GET /?tab=road-trip 200 in 230ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 89ms
+ POST /?tab=road-trip 200 in 79ms
+ GET /?tab=road-trip 200 in 56ms
+ POST /?tab=road-trip 200 in 86ms
+ POST /?tab=road-trip 200 in 90ms
+ GET /?tab=road-trip 200 in 52ms
+  ok 22 [chromium] › e2e\daylight_rescheduling.spec.ts:23:5 › daylight-only settings explain waits and impossible pins in both languages and sizes (15.9s)
+ GET /login 200 in 66ms
+ GET /login 200 in 66ms
+ GET / 200 in 65ms
+ POST /login 303 in 115ms
+ GET /?tab=road-trip 200 in 259ms
+ POST /?tab=road-trip 200 in 39ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 92ms
+ POST /?tab=road-trip 200 in 84ms
+ GET /?tab=road-trip 200 in 67ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 87ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 301ms
+ GET /?tab=road-trip 200 in 336ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 27ms
+  ok 23 [chromium] › e2e\daylight_rescheduling.spec.ts:85:5 › a nighttime check-in keeps route progress and waits for daylight (5.5s)
+ GET /login 200 in 66ms
+ GET /login 200 in 64ms
+ GET / 200 in 57ms
+ POST /login 303 in 105ms
+  ok 24 [chromium] › e2e\housing_lifecycle.spec.ts:11:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should add property manually via form modal and display in list (2.2s)
+ GET /login 200 in 94ms
+ GET /login 200 in 67ms
+ GET / 200 in 55ms
+ POST /login 303 in 81ms
+  ok 25 [chromium] › e2e\housing_lifecycle.spec.ts:28:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should support listing fast-ingest URL input and modal triggers (2.4s)
+ GET /login 200 in 62ms
+ GET /login 200 in 66ms
+ GET / 200 in 54ms
+ POST /login 303 in 106ms
+ POST /?tab=housing 200 in 65ms
+  ok 26 [chromium] › e2e\housing_lifecycle.spec.ts:46:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should switch between Kanban and Table views and update status pipeline (2.0s)
+ GET /?tab=housing 200 in 61ms
+ GET /login 200 in 63ms
+ GET /login 200 in 66ms
+ GET / 200 in 55ms
+ POST /login 303 in 107ms
+  ok 27 [chromium] › e2e\housing_lifecycle.spec.ts:61:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should open the Solvency Score dossier (2.0s)
+ GET /login 200 in 62ms
+ GET /login 200 in 63ms
+ GET / 200 in 65ms
+ POST /login 303 in 108ms
+ POST /?tab=housing 200 in 82ms
+ POST /?tab=housing 200 in 83ms
+ GET /?tab=housing 200 in 241ms
+  ok 28 [chromium] › e2e\housing_lifecycle.spec.ts:69:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should retain rental and household simulator inputs after reload (3.2s)
+ GET /login 200 in 65ms
+ GET /login 200 in 73ms
+ GET / 200 in 58ms
+ POST /login 303 in 102ms
+ POST /?tab=housing 200 in 89ms
+ GET /?tab=housing 200 in 58ms
+ POST /?tab=housing 200 in 64ms
+  ok 29 [chromium] › e2e\housing_lifecycle.spec.ts:88:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should delete property and reconcile UI (2.7s)
+ GET /login 200 in 66ms
+ GET /login 200 in 64ms
+ GET / 200 in 65ms
+ POST /login 303 in 112ms
+ POST /?tab=housing 200 in 87ms
+ GET /?tab=timeline 200 in 56ms
+ GET /?tab=timeline 200 in 55ms
+  ok 30 [chromium] › e2e\mutation_boundaries.spec.ts:9:7 › Viewing and receipt mutation boundaries › synchronizes a seeded property viewing to the timeline (2.5s)
+ GET /login 200 in 60ms
+ GET /login 200 in 66ms
+ GET / 200 in 53ms
+ POST /login 303 in 94ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 86ms
+ POST /?tab=road-trip 200 in 71ms
+  ok 31 [chromium] › e2e\mutation_boundaries.spec.ts:26:7 › Viewing and receipt mutation boundaries › reconciles seeded Route A receipts into the runway once (2.3s)
+ GET /login 200 in 60ms
+ GET /login 200 in 66ms
+ GET / 200 in 56ms
+ POST /login 303 in 101ms
+ GET /?tab=road-trip 200 in 237ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 80ms
+ POST /?tab=road-trip 200 in 103ms
+ GET /?tab=road-trip 200 in 55ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 29ms
+ GET /?tab=road-trip 200 in 232ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 31ms
+ GET /login 200 in 84ms
+ GET /login 200 in 69ms
+ GET / 200 in 55ms
+ POST /login 303 in 110ms
+ GET /?tab=road-trip 200 in 284ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 84ms
+ GET /?tab=road-trip 200 in 50ms
+ POST /?tab=road-trip 200 in 20ms
+ ⨯ [Error: aborted]
+ GET /?tab=road-trip 200 in 268ms
+ ○ Compiling /_error ...
+ ✓ Compiled /_error in 886ms (2459 modules)
+ POST /?tab=road-trip 200 in 2070ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 18ms
+  ok 32 [chromium] › e2e\overnight_stays.spec.ts:24:5 › warns about a low garage, persists a locked night for both partners, and cancels it (12.9s)
+ GET /login 200 in 176ms
+ GET /login 200 in 59ms
+ GET / 200 in 165ms
+ POST /login 303 in 228ms
+  ok 33 [chromium] › e2e\property_ingestion_modes.spec.ts:11:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should parse raw snippet text and populate candidate form fields (2.4s)
+ GET /login 200 in 62ms
+ GET /login 200 in 69ms
+ GET / 200 in 59ms
+ POST /login 303 in 115ms
+  ok 34 [chromium] › e2e\property_ingestion_modes.spec.ts:37:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should display OCR screenshot ingestion tab in ingestion modal (2.2s)
+ GET /login 200 in 53ms
+ GET /login 200 in 61ms
+ GET / 200 in 56ms
+ POST /login 303 in 95ms
+ POST /?tab=housing 200 in 96ms
+  ok 35 [chromium] › e2e\property_ingestion_modes.spec.ts:55:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should schedule property viewing and verify status update (2.1s)
+ GET /?tab=housing 200 in 69ms
+ GET /login 200 in 64ms
+ GET /login 200 in 66ms
+ GET / 200 in 66ms
+ POST /login 303 in 106ms
+  ok 36 [chromium] › e2e\property_ingestion_modes.spec.ts:63:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should open LAU Contract Auditor modal and validate compliance evaluation (2.0s)
+ GET /login 200 in 62ms
+ GET /login 200 in 63ms
+ GET / 200 in 61ms
+ POST /login 303 in 109ms
+ POST /?tab=housing 200 in 87ms
+ GET /?tab=housing 200 in 67ms
+ POST /?tab=housing 200 in 71ms
+ GET /?tab=housing 200 in 56ms
+ POST /?tab=housing 200 in 64ms
+  ok 37 [chromium] › e2e\property_ingestion_modes.spec.ts:76:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should support table view bulk selection and deletion of multiple properties (3.6s)
+ GET /login 200 in 60ms
+ GET /login 200 in 61ms
+ GET / 200 in 56ms
+ POST /login 303 in 111ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 80ms
+ GET /?tab=road-trip 200 in 573ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 82ms
+  ok 38 [chromium] › e2e\route_costs.spec.ts:5:5 › a EUR 100 receipt reduces the computed route budget and survives reload (4.0s)
+ GET /login 200 in 61ms
+ GET /login 200 in 70ms
+ GET / 200 in 58ms
+ POST /login 303 in 104ms
+ POST /?tab=runway 200 in 82ms
+  ok 39 [chromium] › e2e\runway_settlement.spec.ts:11:7 › Relocation Runway & Dual-Currency Split Settlement (E2E) › should add relocation expense across categories with partner assignment (2.1s)
+ GET /login 200 in 109ms
+ GET /login 200 in 62ms
+ GET / 200 in 59ms
+ POST /login 303 in 106ms
+ POST /?tab=runway 200 in 71ms
+ GET /?tab=runway 200 in 53ms
+  ok 40 [chromium] › e2e\runway_settlement.spec.ts:29:7 › Relocation Runway & Dual-Currency Split Settlement (E2E) › should toggle expense payment status between estimated and paid (2.2s)
+ GET /login 200 in 65ms
+ GET /login 200 in 63ms
+ GET / 200 in 53ms
+ POST /login 303 in 108ms
+  ok 41 [chromium] › e2e\runway_settlement.spec.ts:36:7 › Relocation Runway & Dual-Currency Split Settlement (E2E) › should toggle dual-currency PLN ⇄ EUR live FX calculations (1.9s)
+ GET /login 200 in 60ms
+ GET /login 200 in 73ms
+ GET / 200 in 52ms
+ POST /login 303 in 83ms
+  ok 42 [chromium] › e2e\runway_settlement.spec.ts:44:7 › Relocation Runway & Dual-Currency Split Settlement (E2E) › should recalculate partner settlement balance breakdown (1.7s)
+ GET /login 200 in 59ms
+ GET /login 200 in 60ms
+ GET / 200 in 66ms
+ POST /login 303 in 105ms
+  ok 43 [chromium] › e2e\statutory_dossiers.spec.ts:10:7 › Statutory Dossiers Binder and A4 Pre-flight Verification (E2E) › should open Master Dossier binder from Header HUD and display catalog (1.7s)
+ GET /login 200 in 58ms
+ GET /login 200 in 66ms
+ GET / 200 in 56ms
+ POST /login 303 in 103ms
+ POST / 200 in 28ms
+  ok 44 [chromium] › e2e\statutory_dossiers.spec.ts:26:7 › Statutory Dossiers Binder and A4 Pre-flight Verification (E2E) › should preview Solvency Dossier with zoom controls and preflight checklist (2.1s)
+ GET /login 200 in 68ms
+ GET /login 200 in 62ms
+ GET / 200 in 55ms
+ POST /login 303 in 106ms
+ POST / 200 in 18ms
+ POST / 200 in 25ms
+  ok 45 [chromium] › e2e\statutory_dossiers.spec.ts:62:7 › Statutory Dossiers Binder and A4 Pre-flight Verification (E2E) › should preview SIP Healthcare and SEPA Direct Debit dossiers with preflight validation (2.0s)
+ GET /login 200 in 58ms
+ GET /login 200 in 63ms
+ GET / 200 in 54ms
+ POST /login 303 in 96ms
+ POST / 200 in 25ms
+ POST / 200 in 27ms
+  ok 46 [chromium] › e2e\statutory_dossiers.spec.ts:87:7 › Statutory Dossiers Binder and A4 Pre-flight Verification (E2E) › should preview Pet Transit and DGT Modelo 06 matriculation dossiers (2.0s)
+ GET /login 200 in 57ms
+ GET /login 200 in 66ms
+ GET / 200 in 70ms
+ POST /login 303 in 123ms
+ GET /?tab=road-trip 200 in 231ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 21ms
+ GET /?tab=road-trip 200 in 240ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 103ms
+ POST /?tab=road-trip 200 in 227ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ GET /?tab=road-trip 200 in 252ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 64ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 72ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /?tab=road-trip 200 in 58ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 32ms
+ GET /?tab=road-trip 200 in 220ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 22ms
+[Error: aborted] { code: 'ECONNRESET' }
+ ⨯ uncaughtException: [Error: aborted] { code: 'ECONNRESET' }
+ ⨯ uncaughtException:  [Error: aborted] { code: 'ECONNRESET' }
+ GET /?tab=road-trip 200 in 241ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 156ms
+ POST /?tab=road-trip 200 in 171ms
+ GET /?tab=road-trip 200 in 63ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 244ms
+ GET /?tab=road-trip 200 in 247ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 24ms
+  ok 47 [chromium] › e2e\transit_execution.spec.ts:37:7 › Road Trip workspace journey (E2E) › plans four days, flags a delay, applies extend-today and vetoes moving a locked hotel (11.8s)
+ POST /?tab=road-trip 200 in 68ms
+ GET /login 200 in 62ms
+ GET /login 200 in 64ms
+ GET / 200 in 66ms
+ POST /login 303 in 123ms
+ GET /?tab=road-trip 200 in 229ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 78ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 31ms
+  ok 48 [chromium] › e2e\transit_execution.spec.ts:84:7 › Road Trip workspace journey (E2E) › asks for confirmation before moving the target arrival (3.8s)
+ GET /login 200 in 64ms
+ GET /login 200 in 63ms
+ GET / 200 in 65ms
+ POST /login 303 in 116ms
+ GET /?tab=road-trip 200 in 232ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 112ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 70ms
+ GET /?tab=road-trip 200 in 52ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 19ms
+  ok 49 [chromium] › e2e\transit_execution.spec.ts:95:7 › Road Trip workspace journey (E2E) › switching the route updates the header (3.9s)
+ GET /login 200 in 71ms
+ GET /login 200 in 66ms
+ GET / 200 in 57ms
+ POST /login 303 in 85ms
+ GET /?tab=road-trip 200 in 245ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 93ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 79ms
+ GET /?tab=road-trip 200 in 53ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 76ms
+ GET /?tab=road-trip 200 in 62ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 84ms
+ GET /?tab=road-trip 200 in 51ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 148ms
+ POST /?tab=road-trip 200 in 72ms
+ GET /?tab=road-trip 200 in 59ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 78ms
+ POST /?tab=road-trip 200 in 84ms
+ GET /?tab=road-trip 200 in 67ms
+  ok 50 [chromium] › e2e\transit_execution.spec.ts:105:7 › Road Trip workspace journey (E2E) › keeps all routes and both entry legs in sync with saved documents (7.4s)
+ GET /login 200 in 65ms
+ GET /login 200 in 68ms
+ GET / 200 in 60ms
+ POST /login 303 in 111ms
+ GET /?tab=road-trip 200 in 251ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 79ms
+ POST /?tab=road-trip 200 in 91ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 41ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 71ms
+ POST /?tab=road-trip 200 in 29ms
+ GET /?tab=road-trip 200 in 62ms
+ POST /?tab=road-trip 200 in 26ms
+  ok 51 [chromium] › e2e\transit_execution.spec.ts:134:7 › Road Trip workspace journey (E2E) › reopens documents with current bookings and keeps the folding card separate from the detailed itinerary (5.3s)
+ GET /login 200 in 61ms
+ GET /login 200 in 64ms
+ GET / 200 in 54ms
+ POST /login 303 in 102ms
+ GET /?tab=road-trip 200 in 244ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 35ms
+ GET /?tab=road-trip 200 in 246ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 27ms
+ GET /?tab=road-trip 200 in 234ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 24ms
+ GET /?tab=road-trip 200 in 249ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 19ms
+  ok 52 [chromium] › e2e\transit_execution.spec.ts:179:7 › Road Trip workspace journey (E2E) › measures mobile map controls and captures bilingual desktop/mobile print evidence (11.1s)
+ GET /login 200 in 63ms
+ GET /login 200 in 65ms
+ GET / 200 in 58ms
+ POST /login 303 in 103ms
+ GET /?tab=road-trip 200 in 234ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 71ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 66ms
+ GET /?tab=road-trip 200 in 50ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 73ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 16ms
+  ok 53 [chromium] › e2e\transit_execution.spec.ts:220:7 › Road Trip workspace journey (E2E) › progress belongs to the route it was checked in on and returns when switching back (4.4s)
+ GET /login 200 in 61ms
+ GET /login 200 in 74ms
+ GET / 200 in 55ms
+ POST /login 303 in 83ms
+ GET /?tab=road-trip 200 in 245ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 29ms
+ GET /login 200 in 63ms
+ GET /login 200 in 68ms
+ GET / 200 in 56ms
+ POST /login 303 in 100ms
+ GET /?tab=road-trip 200 in 237ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 86ms
+ GET /?tab=road-trip 200 in 60ms
+ POST /?tab=road-trip 200 in 45ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 26ms
+ GET /?tab=road-trip 200 in 65ms
+ GET /?tab=road-trip 200 in 281ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 83ms
+ GET /?tab=road-trip 200 in 51ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 25ms
+  ok 54 [chromium] › e2e\transit_execution.spec.ts:244:7 › Road Trip workspace journey (E2E) › a stale open settings form cannot silently restore a route the partner switched (8.3s)
+ GET /login 200 in 61ms
+ GET /login 200 in 68ms
+ GET / 200 in 55ms
+ POST /login 303 in 104ms
+ GET /?tab=road-trip 200 in 243ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 79ms
+ POST /?tab=road-trip 200 in 80ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 80ms
+ POST /?tab=road-trip 200 in 82ms
+ GET /?tab=road-trip 200 in 52ms
+  ok 55 [chromium] › e2e\transit_execution.spec.ts:265:7 › Road Trip workspace journey (E2E) › the seasonal badge follows the tyre setting (4.2s)
+ GET /login 200 in 60ms
+ GET /login 200 in 77ms
+ GET / 200 in 54ms
+ POST /login 303 in 96ms
+ GET /?tab=road-trip 200 in 249ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 237ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ GET /?tab=road-trip 200 in 256ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 128ms
+ GET /login 200 in 125ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 21ms
+ GET /login 200 in 75ms
+ GET / 200 in 60ms
+ POST /login 303 in 104ms
+ GET /?tab=road-trip 200 in 262ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 37ms
+ POST /?tab=road-trip 200 in 31ms
+  ok 56 [chromium] › e2e\transit_execution.spec.ts:279:7 › Road Trip workspace journey (E2E) › a tapped check-in survives a reload and is visible to the other partner (7.0s)
+ GET /login 200 in 67ms
+ GET /login 200 in 78ms
+ GET / 200 in 70ms
+ POST /login 303 in 126ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 33ms
+  ok 57 [chromium] › e2e\transit_execution.spec.ts:296:7 › Road Trip workspace journey (E2E) › keeps the expense log, protocols and pocket card, with suggested nights unbooked (2.4s)
+ GET /login 200 in 65ms
+ GET /login 200 in 70ms
+ GET / 200 in 65ms
+ POST /login 303 in 116ms
+ POST / 200 in 78ms
+ GET / 200 in 227ms
+ GET /login 200 in 79ms
+ GET / 200 in 52ms
+ POST /login 303 in 106ms
+ POST / 200 in 23ms
+ GET / 200 in 232ms
+ POST / 200 in 104ms
+  ok 58 [chromium] › e2e\trip_persistence.spec.ts:4:5 › shares saved arrival anchors between partner sessions and rejects invalid arrival dates (5.7s)
+ GET /login 200 in 85ms
+ GET /login 200 in 73ms
+ GET / 200 in 75ms
+ POST /login 303 in 122ms
+  ok 59 [chromium] › e2e\warsaw_handover.spec.ts:11:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should record utility meter readings and compute delta differences (2.1s)
+ GET /login 200 in 62ms
+ GET /login 200 in 68ms
+ GET / 200 in 59ms
+ POST /login 303 in 97ms
+  ok 60 [chromium] › e2e\warsaw_handover.spec.ts:23:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should increment and decrement key and RFID tag counters (1.9s)
+ GET /login 200 in 61ms
+ GET /login 200 in 68ms
+ GET / 200 in 63ms
+ POST /login 303 in 110ms
+ POST /?tab=warsaw-handover 200 in 66ms
+ POST /?tab=warsaw-handover 200 in 62ms
+ GET /?tab=warsaw-handover 200 in 54ms
+  ok 61 [chromium] › e2e\warsaw_handover.spec.ts:34:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should add room inventory item and update condition ratings (2.4s)
+ GET /login 200 in 61ms
+ GET /login 200 in 63ms
+ GET / 200 in 57ms
+ POST /login 303 in 102ms
+  ok 62 [chromium] › e2e\warsaw_handover.spec.ts:56:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should open Warsaw Handover Protocol modal and validate A4 print view (1.9s)
+ GET /login 200 in 63ms
+ GET /login 200 in 64ms
+ GET / 200 in 62ms
+ POST /login 303 in 116ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 238ms
+ GET /?tab=road-trip 200 in 239ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 19ms
+  ok 63 [mobile-chromium] › e2e\mobile_offline.spec.ts:5:7 › Mobile offline relocation journey › uses the mobile drawer, then serves the registered-worker shell offline (3.6s)
+ GET /login 200 in 62ms
+ GET /login 200 in 64ms
+ GET / 200 in 58ms
+ POST /login 303 in 110ms
+ GET /?tab=road-trip 200 in 244ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 81ms
+ POST /?tab=road-trip 200 in 75ms
+ GET /?tab=road-trip 200 in 65ms
+ POST /?tab=road-trip 200 in 21ms
+ ⨯ [Error: aborted]
+ GET /?tab=road-trip 200 in 253ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 28ms
+ GET /login 200 in 62ms
+ GET /login 200 in 65ms
+ GET / 200 in 56ms
+ POST /login 303 in 88ms
+ GET /?tab=road-trip 200 in 289ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 88ms
+ GET /?tab=road-trip 200 in 60ms
+ POST /?tab=road-trip 200 in 30ms
+ ⨯ [Error: aborted]
+ GET /?tab=road-trip 200 in 279ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 19ms
+  ok 64 [mobile-chromium] › e2e\overnight_stays.spec.ts:24:5 › warns about a low garage, persists a locked night for both partners, and cancels it (9.1s)
+ GET /login 200 in 61ms
+ GET /login 200 in 68ms
+ GET / 200 in 68ms
+ POST /login 303 in 96ms
+ GET /?tab=road-trip 200 in 239ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 79ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /?tab=road-trip 200 in 236ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 28ms
+  ok 65 [mobile-chromium] › e2e\transit_checkin_offline.spec.ts:9:7 › Offline check-in on mobile › queues a tap while offline and syncs it when the connection returns (4.5s)
+ GET /login 200 in 62ms
+ GET /login 200 in 64ms
+ GET / 200 in 56ms
+ POST /login 303 in 99ms
+ GET /?tab=road-trip 200 in 235ms
+ POST /?tab=road-trip 200 in 26ms
+ GET /login 200 in 71ms
+ GET /login 200 in 67ms
+ GET / 200 in 54ms
+ POST /login 303 in 97ms
+ GET /?tab=road-trip 200 in 266ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 92ms
+ GET /?tab=road-trip 200 in 56ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 85ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 32ms
+ GET /?tab=road-trip 200 in 275ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 78ms
+ GET /?tab=road-trip 200 in 63ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 32ms
+  ok 66 [mobile-chromium] › e2e\transit_checkin_offline.spec.ts:25:7 › Offline check-in on mobile › keeps the tap-time route when another partner switches route before the queue syncs (8.2s)
+
+  66 passed (4.3m)
