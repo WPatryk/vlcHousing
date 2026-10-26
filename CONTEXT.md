@@ -458,7 +458,7 @@ Planning only the kilometres beyond a given position, starting at the position's
 _Avoid_: Move date, single trip date, provisional departure.
 
 **Additive vs Destructive Migration**:
-Startup applies only additive, idempotent schema steps (create missing tables and columns, default `trip_plan` row) on every environment including Turso. Fixture purge, sample-milestone replacement and `move_date` mirror re-sync are destructive: they run on local SQLite only and in production only as an approved step of `docs/deployment-runbook.md`.
+Startup applies only additive, idempotent schema steps (create missing tables and columns, default `trip_plan` row) on every environment including Turso. Startup runs one call at a time per server process. Fixture purge, sample-milestone replacement and `move_date` mirror re-sync are destructive: they run on local SQLite only and in production only as an approved step of `docs/deployment-runbook.md`.
 _Avoid_: Auto-migrate production data.
 
 ### Route Costs, Check-ins & Daylight (W3)
