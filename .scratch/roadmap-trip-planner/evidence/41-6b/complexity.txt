@@ -1,4 +1,127 @@
+# Regenerated 2026-10-26 on committed master 14e196c (the earlier file measured a pre-merge branch: RoadTripWorkspace 12; master: 8).
+# Files: non-test, non-translation src files changed by PR #54 (git diff --name-only 14e196c^1 14e196c).
+# Command: ESLINT_USE_FLAT_CONFIG=false corepack pnpm@9.15.5 exec eslint --rule '{"complexity":["warn",10]}' <files>
 
-  76:8  warning  Function 'RoadTripWorkspace' has a complexity of 12. Maximum allowed is 10  complexity
-✖ 1 problem (0 errors, 1 warning)
+src/components/CommandCenterApp.tsx
+   68:8   warning  Function 'CommandCenterApp' has a complexity of 27. Maximum allowed is 10  complexity
+  157:46  warning  Arrow function has a complexity of 21. Maximum allowed is 10               complexity
 
+✖ 2 problems (0 errors, 2 warnings)
+
+
+# Values (threshold 0), named functions only:
+src/app/page.tsx
+  23:16  warning  Async function 'HomePage' has a complexity of 1.  complexity
+src/components/CommandCenterApp.tsx
+   68:8   warning  Function 'CommandCenterApp' has a complexity of 27.  complexity
+src/components/layout/MobileNav.tsx
+   50:8   warning  Function 'MobileNav' has a complexity of 7.  complexity
+src/components/transit/ReplanBanner.tsx
+   25:1    warning  Function 'useOptionTitle' has a complexity of 1.        complexity
+   38:1    warning  Function 'ConfirmArrivalDialog' has a complexity of 3.  complexity
+   59:1    warning  Function 'OptionAction' has a complexity of 3.          complexity
+   69:8    warning  Function 'ReplanBanner' has a complexity of 6.          complexity
+   79:3    warning  Async function 'apply' has a complexity of 3.           complexity
+   99:3    warning  Function 'request' has a complexity of 2.               complexity
+src/components/transit/RouteComparisonCards.tsx
+  13:1    warning  Function 'seasonalStatus' has a complexity of 5.        complexity
+  19:8    warning  Function 'RouteComparisonCards' has a complexity of 2.  complexity
+  32:3    warning  Function 'activate' has a complexity of 1.              complexity
+  60:1    warning  Function 'RouteCostBreakdown' has a complexity of 5.    complexity
+src/components/transit/TransitHotelVaultCard.tsx
+   27:8   warning  Function 'TransitHotelVaultCard' has a complexity of 5.  complexity
+   45:5   warning  Async function 'load' has a complexity of 7.             complexity
+   89:3   warning  Function 'reload' has a complexity of 1.                 complexity
+  130:1   warning  Function 'OvernightStayCard' has a complexity of 8.      complexity
+  154:3   warning  Async function 'save' has a complexity of 5.             complexity
+  183:3   warning  Async function 'cancel' has a complexity of 3.           complexity
+src/components/transit/TripDayPlan.tsx
+   31:8   warning  Function 'describeWarning' has a complexity of 4.  complexity
+   38:1   warning  Function 'daylightLine' has a complexity of 2.     complexity
+   51:1   warning  Function 'BlockLine' has a complexity of 1.        complexity
+   60:1   warning  Function 'OvernightLine' has a complexity of 8.    complexity
+   68:3   warning  Async function 'release' has a complexity of 3.    complexity
+   90:1   warning  Function 'DayCard' has a complexity of 4.          complexity
+  109:8   warning  Function 'TripDayPlan' has a complexity of 3.      complexity
+src/components/transit/TripHeader.tsx
+  30:8  warning  Function 'TripHeader' has a complexity of 5.  complexity
+src/components/transit/TripSettingsPanel.tsx
+  14:8    warning  Function 'TripSettingsPanel' has a complexity of 5.  complexity
+  24:3    warning  Function 'update' has a complexity of 1.             complexity
+  25:3    warning  Function 'togglePin' has a complexity of 2.          complexity
+  28:3    warning  Function 'submit' has a complexity of 8.             complexity
+src/components/transit/WhereAreWeCard.tsx
+   18:1    warning  Function 'LocationCheckin' has a complexity of 6.  complexity
+   57:1    warning  Function 'OdometerCheckin' has a complexity of 4.  complexity
+   83:8    warning  Function 'WhereAreWeCard' has a complexity of 8.   complexity
+  113:1    warning  Function 'PositionReadout' has a complexity of 7.  complexity
+  127:1    warning  Function 'QueueFeedback' has a complexity of 4.    complexity
+src/components/transit/replan_persistence.ts
+  13:8  warning  Async function 'persistTransition' has a complexity of 7.  complexity
+src/components/transit/useActiveTrip.ts
+  20:8   warning  Function 'useActiveTrip' has a complexity of 2.  complexity
+src/components/transit/useCheckinQueue.ts
+    8:1   warning  Async function 'withQueueLock' has a complexity of 2.  complexity
+   14:8   warning  Function 'useCheckinQueue' has a complexity of 1.      complexity
+src/components/transit/useNow.ts
+   8:8   warning  Function 'useNow' has a complexity of 1.  complexity
+src/components/workspaces/RoadTripWorkspace.tsx
+   36:1   warning  Function 'DgtExemptionCard' has a complexity of 1.   complexity
+   76:8   warning  Function 'RoadTripWorkspace' has a complexity of 8.  complexity
+src/lib/calculators/driving_transit_costs.ts
+   63:8  warning  Function 'calculateRouteACosts' has a complexity of 7.               complexity
+  141:8  warning  Function 'checkModelo06ExemptionEligibility' has a complexity of 5.  complexity
+src/lib/calculators/route_comparison.ts
+  11:8   warning  Function 'compareRoute' has a complexity of 1.  complexity
+src/lib/calculators/transit_execution.ts
+   73:8   warning  Function 'getDefaultCheckpoints' has a complexity of 1.       complexity
+  161:8   warning  Function 'getRouteAEmergencyContacts' has a complexity of 1.  complexity
+  213:8   warning  Function 'calculateFuelVariance' has a complexity of 2.       complexity
+  241:8   warning  Function 'updateCheckpointStatus' has a complexity of 1.      complexity
+  260:8   warning  Function 'calculateTripProgress' has a complexity of 8.       complexity
+  292:8   warning  Function 'getTollTransponderGuide' has a complexity of 1.     complexity
+src/lib/calculators/trip_replan.ts
+   56:1    warning  Function 'selectedAnchors' has a complexity of 4.      complexity
+   65:1    warning  Function 'wheelMinutes' has a complexity of 1.         complexity
+   75:1    warning  Function 'contextFor' has a complexity of 5.           complexity
+   94:1    warning  Function 'runPlan' has a complexity of 6.              complexity
+  116:1    warning  Function 'hotelCost' has a complexity of 1.            complexity
+  121:1    warning  Function 'requiresUnlock' has a complexity of 2.       complexity
+  130:1    warning  Function 'optionFor' has a complexity of 3.            complexity
+  142:1    warning  Function 'stayOptions' has a complexity of 9.          complexity
+  163:1    warning  Function 'canExtendToday' has a complexity of 3.       complexity
+  168:1    warning  Function 'laterArrivalOptions' has a complexity of 3.  complexity
+  184:1    warning  Function 'earlierStartOption' has a complexity of 3.   complexity
+  195:1    warning  Function 'aheadOptions' has a complexity of 1.         complexity
+  209:1    warning  Function 'rank' has a complexity of 5.                 complexity
+  216:8    warning  Function 'suggestReplans' has a complexity of 6.       complexity
+src/lib/calculators/trip_workspace.ts
+   53:8    warning  Function 'classifySlack' has a complexity of 3.           complexity
+   59:8    warning  Function 'classifyApplication' has a complexity of 5.     complexity
+   65:8    warning  Function 'optionTarget' has a complexity of 1.            complexity
+   69:1    warning  Function 'sameValue' has a complexity of 2.               complexity
+   74:1    warning  Function 'isSettingsChange' has a complexity of 1.        complexity
+   81:8    warning  Function 'planTransition' has a complexity of 3.          complexity
+   88:8    warning  Function 'selectBannerOptions' has a complexity of 1.     complexity
+   94:8    warning  Function 'planningStays' has a complexity of 1.           complexity
+  101:8    warning  Function 'findStayLockState' has a complexity of 5.       complexity
+  107:1    warning  Function 'pinnedAnchors' has a complexity of 1.           complexity
+  111:1    warning  Function 'planSettings' has a complexity of 1.            complexity
+  117:1    warning  Function 'planWithHeld' has a complexity of 5.            complexity
+  130:8    warning  Function 'effectiveNow' has a complexity of 2.            complexity
+  134:1    warning  Function 'planFromPosition' has a complexity of 6.        complexity
+  144:8    warning  Function 'buildActivePlan' has a complexity of 3.         complexity
+  154:8    warning  Function 'toEmergencyCheckpoints' has a complexity of 1.  complexity
+  173:8    warning  Function 'findBanner' has a complexity of 8.              complexity
+src/lib/i18n/trip_format.ts
+   9:8   warning  Function 'fillTemplate' has a complexity of 1.     complexity
+  13:8   warning  Function 'formatDuration' has a complexity of 2.   complexity
+  20:8   warning  Function 'formatClock' has a complexity of 1.      complexity
+  24:8   warning  Function 'formatWallClock' has a complexity of 1.  complexity
+src/lib/routes/position.ts
+  16:1    warning  Function 'projectEdge' has a complexity of 2.        complexity
+  28:1    warning  Function 'snapToSegment' has a complexity of 5.      complexity
+  45:8    warning  Function 'snapToRoute' has a complexity of 9.        complexity
+  60:8    warning  Function 'kmFromOdometer' has a complexity of 2.     complexity
+  66:8    warning  Function 'currentPosition' has a complexity of 1.    complexity
+  77:8    warning  Function 'deriveCheckpoints' has a complexity of 1.  complexity

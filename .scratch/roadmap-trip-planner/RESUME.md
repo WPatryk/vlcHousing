@@ -1,6 +1,6 @@
 # RESUME — taking over the Wave 8 coordinator (any model)
 
-Use this file when you wake up as the coordinator: after a scheduled watchdog tick, a context compaction, or a provider switch (Claude → Codex → Gemini). The full instructions are in the active wave prompt (`IMPLEMENTATION_PROMPT_W4.md` for W4; W3's prompt still defines the operating model); this is the short checklist.
+Use this file when you wake up as the coordinator: after a scheduled watchdog tick, a context compaction, or a provider switch (Claude → Codex → Gemini). The full instructions are in the active wave prompt (`IMPLEMENTATION_PROMPT_W4-CLOSEOUT.md` from 2026-10-26; `IMPLEMENTATION_PROMPT_W4.md` §3–§4 still define the operating model and worker amendments); this is the short checklist.
 
 ## 1. Orient (read-only, ~2 minutes)
 1. Read `LEDGER.md` (the ticket table and the last ~20 transition-log lines) and the active `groups/GROUP-W<n>.md` (the first unchecked item is your next step).
@@ -28,7 +28,7 @@ Use this file when you wake up as the coordinator: after a scheduled watchdog ti
 ## 4. Known pitfalls
 - The T3 project root was fixed on 2026-10-25: it now points at the repo `D:\workspace\vlcHousing\vlcHousing`, so `delegate_task isolation:"worktree"` should work. If it still fails, create `git worktree add D:/workspace/vlcHousing/worktrees/<name> -b <branch> master` yourself, dispatch with `isolation:"shared"`, and pin the worker to that path. Worktrees from W1/W2 live under `D:/workspace/vlcHousing/worktrees/`.
 - `gh pr merge --delete-branch` fails to delete the local branch while a worktree uses it. Delete the remote branch with `git push origin --delete <branch>`.
-- Pulling `master` with modified coordinator files: copy them aside, `git checkout --` them, `git pull --ff-only`, then copy them back. The local copies are newer than the committed ones.
+- Pulling `master` with modified coordinator files: copy ONLY the modified coordinator files (`git status --short`; LEDGER, RESUME, groups/*, IMPLEMENTATION_PROMPT_W4.md) aside, `git checkout --` them, `git pull --ff-only`, then copy them back. Never copy back all of `.scratch/roadmap-trip-planner/`: that reverts tracked `issues/` and `evidence/` files merged by PRs.
 - `pnpm build` can fail on a stale `.next` folder (`next/font` TypeError). Delete `.next` and retry.
 - Global pnpm 11 shadows the repo's pnpm 9.15.5 for nested calls. Use corepack or a PATH shim (see `evidence/W2-types`, `evidence/41-2`). pnpm 11 ignores `pnpm.overrides`.
 - `pnpm dev -- -p 300X` fails; use `pnpm dev -p 300X`.
