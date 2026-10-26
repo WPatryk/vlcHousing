@@ -168,14 +168,26 @@ Also add the four checks moved from W3 (D3):
 - **D19 Watchdog:** paused while waiting for user decisions; re-enabled (or recreated in the new thread) at dispatch.
 - **D20 No freeze:** the user plans to finish W4 on 2026-10-25/26, so there is no deploy freeze and no cut order.
 
+- **D21 Production destructive migration (2026-10-26):** approved, then found unnecessary: the 2026-10-26 production snapshot shows zero fake receipts or stints and no sample milestones. No remote SQL. Agents never access Turso.
+- **D22 Route-scoped check-ins:** additive `trip_checkins.route_id`; new check-ins stamped; position uses only active-route check-ins; switching route after the first check-in shows a "progress resets for this route" confirmation. No clearing, no re-projection.
+- **D23 Held stops:** no automatic expiry; keep manual "Release stop" and the existing auto-drop when unreachable.
+- **D24 Vehicle height in re-plan:** pass `vehicleHeightM` into `suggestReplans` before departure.
+- **D25 Next-stage order:** W4 docs sync → pre-trip hardening ticket (D22, D24, CommandCenterApp complexity back down from 27, HeaderHUD hydration, packing-card <44 px) → #41.8 → `forbid` follow-up (D12) → #41.9 after the trip.
+- **D26 Freeze:** no feature freeze at all (user overrode the Sat 31 Oct recommendation; D20 stands).
+- **D27 6b browser AC:** accept Playwright evidence plus one coordinator Chrome DevTools MCP pass (1440/390, EN/PL) during the updated-master verification; map <44 px controls move to #41.8.
+
 ## 5. Checklist
 - [x] Gate 1 approved (D11–D20) — 2026-10-25.
-- [ ] Step 0: coordinator state committed via a docs PR, merged and pulled; watchdog active for the executing thread.
+- [x] Step 0: coordinator state committed via docs PR #50, merged at b2a6f3e and pulled; watchdog active for this thread.
 - [x] 6a, 6c, 6d dispatched (`w8-41.6a-impl-1`, `w8-41.6c-impl-1`, `w8-41.6d-impl-1`) — 2026-10-25, before coordinator docs merge as permitted.
-- [ ] 6a reviewed CLEAR, CI, merged, pulled.
-- [ ] 6c reviewed CLEAR, CI, merged, pulled.
-- [ ] 6d reviewed CLEAR, CI, merged, pulled.
-- [ ] 6b dispatched (`w8-41.6b-impl-1`) after 6a + 6d merged; reviewed CLEAR, CI, merged, pulled.
-- [ ] Tier 1 complete: ask the user about the destructive production runbook step, and remind them to log in to production once.
+- [x] 6a reviewed CLEAR, CI, merged, pulled — PR52 / 977245b.
+- [x] 6c reviewed CLEAR, CI, merged, pulled — PR51 / 98a79e0.
+- [x] 6d reviewed CLEAR, CI, merged, pulled — PR53 / 6c11aca.
+- [x] 6b dispatched (`w8-41.6b-impl-1`) after 6a + 6d merged; reviewed CLEAR, CI, merged, pulled — PR54 / 14e196c.
+- [x] USER REQUEST (2026-10-25): once 6b is merged and pulled, PUT THE PC TO SLEEP: log it in the ledger, disable the watchdog (update_scheduled_task enabled=false), stop the keepalive.ps1 process, unwatch all PRs, then sleep (S3; hibernate is enabled so do NOT use rundll32) via PowerShell: `Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Application]::SetSuspendState([System.Windows.Forms.PowerState]::Suspend, $false, $false)`. Do not start later W4 items (docs sync etc.) first.
+- [x] Tier 1 complete: user decided D21–D27 (2026-10-26) and logged in to production. Close-out runs from `IMPLEMENTATION_PROMPT_W4-CLOSEOUT.md` in a new thread.
+- [x] Closeout Step 0 (2026-10-26): master equals origin/master at 14e196c, no open PRs or active prior workers; old disabled watchdog deleted and replacement bound to current thread (45 min); keepalive running; Track A reminders delivered (answers pending).
+- [x] Closeout Tracks B and C dispatched in parallel to isolated Claude personal Sonnet 5.5 medium workers; full task IDs in LEDGER.md.
+- [ ] #41.11 hardening reviewed, exact-head CI green, merged and pulled.
 - [ ] W4 docs sync + summary reviewed, CI, merged.
 - [ ] Updated-master tests/build/E2E; wave report; W5 (#41.8), the revised #41.9 Gate 1 and the `forbid` follow-up presented.
