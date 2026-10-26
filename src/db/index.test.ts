@@ -19,12 +19,12 @@ it("upgrades an older local table without losing real household rows", async () 
 });
 it("waits for another connection's write lock instead of failing the page load", async () => {
   const LOCK_HOLD_MS = 300;
-  const { client } = await import("./index");
+  const { client, initializeDatabase } = await import("./index");
   const holder = spawn(process.execPath, ["-e", `
     const { createClient } = require("@libsql/client");
     (async () => {
       const database = createClient({ url: "file:" + process.env.E2E_DATABASE_PATH });
-      await database.execute("BEGIN EXCLUSIVE");
+      await database.execute("BEGIN IMMEDIATE");
       process.stdout.write("locked");
       await new Promise(resolve => setTimeout(resolve, ${LOCK_HOLD_MS}));
       await database.execute("COMMIT");
@@ -33,4 +33,5 @@ it("waits for another connection's write lock instead of failing the page load",
   `], { stdio: ["ignore", "pipe", "inherit"] });
   await new Promise(resolve => holder.stdout.once("data", resolve));
   await expect(client.execute("SELECT COUNT(*) AS count FROM properties")).resolves.toBeDefined();
+  await expect(initializeDatabase()).resolves.toBeUndefined();
 });

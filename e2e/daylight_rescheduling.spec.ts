@@ -10,7 +10,7 @@ const BUSY_TIMEOUT_MS = 5000;
 test.afterEach(async ({ page }) => {
   await page.close();
   await resetTripState();
-  const database = createClient({ url: `file:${path.join(process.cwd(), ".e2e/properties.db")}` });
+  const database = createClient({ url: `file:${path.join(process.cwd(), ".e2e/properties.db")}`, timeout: BUSY_TIMEOUT_MS });
   try {
     await database.execute(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
     await database.execute("UPDATE trip_plan SET darkness = 'warn', pinned_anchors = 'arrival,days', departure_at = '2026-11-03T07:00:00+01:00', arrival_at = '2026-11-06T15:00:00+01:00', days = 4, scheduled_arrival_at = '2026-11-06T14:22:00+01:00', slack_minutes = 38");
