@@ -134,3 +134,12 @@ body {
 
 
 
+
+.active-route-map .leaflet-control-zoom a { width: 44px; height: 44px; line-height: 44px; }
+.active-route-map .leaflet-control-attribution { font-size: 12px; color: #292524; background: white; }
+.active-route-map .leaflet-control-attribution a { color: #1d4ed8; }
+
+@media print {
+  body:has(> .trip-document-dialog) > :not(.trip-document-dialog) { display: none !important; }
+  .trip-document-dialog { position: static !important; display: block !important; overflow: visible !important; max-height: none !important; }
+}

@@ -1,25 +1,25 @@
 "use client";
 
+import { createPortal } from "react-dom";
+
 import React, { useState } from "react";
-import {
-  TransitCheckpoint,
-  getRouteAEmergencyContacts,
-  getTollTransponderGuide,
-} from "@/lib/calculators/transit_execution";
+import { useSavedTripDocuments } from "./useSavedTripDocuments";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { RoadTripEmergencyPrintView } from "./RoadTripEmergencyPrintView";
 import { Printer, X } from "lucide-react";
 
 interface RoadTripEmergencyModalProps {
-  checkpoints: TransitCheckpoint[];
   isOpen: boolean;
   onClose: () => void;
 }
 
 export function RoadTripEmergencyModal({
-  checkpoints,
   isOpen,
   onClose,
 }: RoadTripEmergencyModalProps) {
+  const { data, error } = useSavedTripDocuments(isOpen);
+  const { t } = useLanguage();
+  const copy = t.tripDocument;
   React.useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -31,36 +31,34 @@ export function RoadTripEmergencyModal({
 
   if (!isOpen) return null;
 
-  const emergencyContacts = getRouteAEmergencyContacts();
-  const transponderGuide = getTollTransponderGuide();
-
   const handlePrint = () => {
     window.print();
   };
 
-  return (
+  return createPortal(
     <div
+      role="dialog" aria-modal="true" aria-label={copy.title}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto print:p-0 print:bg-white print:static animate-in fade-in duration-150"
+      className="trip-document-dialog fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-y-auto print:p-0 print:bg-white print:static animate-in fade-in duration-150"
     >
-      <div className="bg-white border border-stone-200 rounded-3xl max-w-4xl w-full p-4 sm:p-6 shadow-2xl space-y-4 my-auto print:border-none print:shadow-none print:p-0 print:m-0 print:max-w-none">
+      <div className="bg-white border border-stone-200 rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto print:max-h-none print:overflow-visible p-4 sm:p-6 shadow-2xl space-y-4 my-auto print:border-none print:shadow-none print:p-0 print:m-0 print:max-w-none">
         <div className="flex justify-between items-center border-b border-stone-200 pb-3 print:hidden">
           <div>
             <h3 className="text-sm font-serif font-bold text-stone-900">
-              Road Trip Emergency & Assistance Dossier
+              {copy.title}
             </h3>
             <p className="text-xs text-stone-500">
-              High-fidelity single-page printable emergency card for vehicle glovebox.
+              {copy.snapshot}
             </p>
           </div>
           <div className="flex items-center gap-2">
             <button
-              onClick={handlePrint}
+              disabled={!data} onClick={handlePrint}
               className="bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2 min-h-[44px] rounded-full flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5" /> Print Dossier (PDF)
+              <Printer className="w-3.5 h-3.5" /> {copy.print}
             </button>
             <button
               onClick={onClose}
@@ -73,12 +71,10 @@ export function RoadTripEmergencyModal({
         </div>
 
         {/* Printable View */}
-        <RoadTripEmergencyPrintView
-          checkpoints={checkpoints}
-          emergencyContacts={emergencyContacts}
-          transponderGuide={transponderGuide}
-        />
+        {error && <p role="alert">{error}</p>}
+        {!data && !error && <p role="status">{copy.loading}</p>}
+        {data && <RoadTripEmergencyPrintView trip={data} />}
       </div>
-    </div>
+    </div>, document.body
   );
 }

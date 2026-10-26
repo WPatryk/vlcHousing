@@ -305,7 +305,7 @@ export function A4DocumentPreviewModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[70] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-stone-950/70 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-150 print:p-0 print:bg-white print:static"
+      className="trip-document-dialog fixed inset-0 z-[70] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-stone-950/70 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-150 print:p-0 print:bg-white print:static"
     >
       <div className="bg-[#FAF8F5] border border-stone-300 rounded-3xl w-full max-w-6xl shadow-2xl overflow-hidden flex flex-col h-[94vh] max-h-[96vh] text-stone-900 print:border-none print:shadow-none print:p-0 print:m-0 print:h-auto print:max-h-none print:w-full">
         {/* Header Toolbar */}

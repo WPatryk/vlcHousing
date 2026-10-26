@@ -1,10 +1,9 @@
 "use client";
 
 import React, { useContext, useState } from "react";
-import { toEmergencyCheckpoints } from "@/lib/calculators/trip_workspace";
 import type { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import { TripCostContext } from "@/lib/TripCostContext";
-import { RouteAMap } from "@/components/maps/RouteAMap";
+import { ActiveRouteMap } from "@/components/maps/ActiveRouteMap";
 import { EmergencyQuickDial } from "@/components/transit/EmergencyQuickDial";
 import { ReplanBanner } from "@/components/transit/ReplanBanner";
 import { RouteComparisonCards } from "@/components/transit/RouteComparisonCards";
@@ -120,7 +119,7 @@ export function RoadTripWorkspace({
 
       <TripDayPlan plan={active.plan} route={route} stays={tripStays} isFromPosition={active.isFromPosition} isHeldDropped={active.isHeldDropped} />
 
-      <RouteAMap />
+      <ActiveRouteMap route={route} plan={active.plan} stays={tripStays} position={position} />
 
       <section className="space-y-3">
         <button
@@ -153,7 +152,6 @@ export function RoadTripWorkspace({
       <DgtExemptionCard onExport={() => setIsDgtModalOpen(true)} />
 
       <RoadTripEmergencyModal
-        checkpoints={toEmergencyCheckpoints(route, tripStays)}
         isOpen={isEmergencyModalOpen}
         onClose={() => setIsEmergencyModalOpen(false)}
       />

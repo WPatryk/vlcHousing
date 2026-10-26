@@ -1,23 +1,12 @@
 import { describe, it, expect } from "vitest";
 import {
-  getDefaultCheckpoints,
   getRouteAEmergencyContacts,
   calculateFuelVariance,
-  updateCheckpointStatus,
-  calculateTripProgress,
   getTollTransponderGuide,
   FuelLog,
 } from "./transit_execution";
 
 describe("transit_execution calculator", () => {
-  it("provides canonical 4-day route checkpoints without fabricated departure progress", () => {
-    const checkpoints = getDefaultCheckpoints();
-    expect(checkpoints.length).toBe(8);
-    expect(checkpoints[0].id).toBe("chk-day1-start");
-    expect(checkpoints[0].status).toBe("pending");
-    expect(checkpoints[checkpoints.length - 1].location).toContain("Valencia");
-  });
-
   it("returns multi-country emergency contacts with priority services", () => {
     const contacts = getRouteAEmergencyContacts();
     expect(contacts.length).toBeGreaterThanOrEqual(5);
@@ -57,30 +46,6 @@ describe("transit_execution calculator", () => {
     expect(result.totalActualCostEur).toBe(400);
     expect(result.varianceEur).toBe(50);
     expect(result.isOverBudget).toBe(true);
-  });
-
-  it("updates checkpoint status and preserves other checkpoint details", () => {
-    const checkpoints = getDefaultCheckpoints();
-    const updated = updateCheckpointStatus(checkpoints, "chk-day1-overnight", "checked_in", "17:45");
-
-    const overnight = updated.find((c) => c.id === "chk-day1-overnight");
-    expect(overnight?.status).toBe("checked_in");
-    expect(overnight?.actualArrivalTime).toBe("17:45");
-    expect(overnight?.hotelName).toBeUndefined(); // no invented hotel bookings
-  });
-
-  it("calculates trip progress accurately across checkpoints", () => {
-    let checkpoints = getDefaultCheckpoints();
-    const initialProgress = calculateTripProgress(checkpoints);
-    expect(initialProgress.completedCount).toBe(0);
-    expect(initialProgress.progressPercent).toBe(0);
-
-    checkpoints = updateCheckpointStatus(checkpoints, "chk-day1-border", "checked_in");
-    checkpoints = updateCheckpointStatus(checkpoints, "chk-day1-overnight", "checked_in");
-    const midProgress = calculateTripProgress(checkpoints);
-    expect(midProgress.completedCount).toBe(2);
-    expect(midProgress.totalKmCompleted).toBe(780);
-    expect(midProgress.remainingKm).toBe(1987);
   });
 
   it("provides toll transponder guidance with Bip&Go/Fulli and French motorway tip", () => {

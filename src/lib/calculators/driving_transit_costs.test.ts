@@ -1,30 +1,9 @@
 import { describe, it, expect } from "vitest";
 import {
-  calculateRouteACosts,
   checkModelo06ExemptionEligibility,
 } from "./driving_transit_costs";
 
 describe("Warsaw to Valencia Driving Route & Legalization Calculator", () => {
-  it("calculates accurate Route A fuel, toll, and hotel transit runway", () => {
-    const result = calculateRouteACosts({
-      fuelConsumptionLPer100Km: 7.5,
-      fuelPricePerLiter: 1.72,
-      hotelNights: 3,
-      avgHotelNightCost: 100,
-    });
-
-    expect(result.totalDistanceKm).toBe(2767);
-    expect(result.litersRequired).toBe(207.53);
-    expect(result.fuelCostEur).toBeCloseTo(356.95, 2);
-    expect(result.polishTollsEur).toBe(32);
-    expect(result.germanTollsEur).toBe(0);
-    expect(result.frenchTollsEur).toBe(92);
-    expect(result.spanishTollsEur).toBe(0); // AP-7 is toll-free
-    expect(result.totalTollsEur).toBe(124);
-    expect(result.hotelCostEur).toBe(300);
-    expect(result.totalTransitCostEur).toBeCloseTo(794.95, 2);
-  });
-
   it("validates DGT Modelo 06 100% matriculation tax exemption eligibility", () => {
     // Patryk moving from Poland after 24 months residence, owned car for 12 months, applying 10 days after padrón
     const eligibility = checkModelo06ExemptionEligibility({

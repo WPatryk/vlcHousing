@@ -46,11 +46,7 @@ import {
   validatePetTransitCompliance,
   getValenciaEmergencyVetClinics,
 } from "@/lib/calculators/pet_transit_compliance";
-import {
-  getDefaultCheckpoints,
-  getRouteAEmergencyContacts,
-  getTollTransponderGuide,
-} from "@/lib/calculators/transit_execution";
+import { useSavedTripDocuments } from "@/components/transit/useSavedTripDocuments";
 import { buildMatriculationPackage } from "@/lib/calculators/dgt_matriculation";
 import { getDefaultRiviaDossier } from "@/lib/calculators/rivia_registry";
 
@@ -83,6 +79,7 @@ export function MasterDossierModal({
   const { t, language } = useLanguage();
   const [dossiers] = useState<MasterDossierItem[]>(getMasterDossierCatalog());
   const [previewDossierId, setPreviewDossierId] = useState<string | null>(null);
+  const { data: tripDocuments, error: tripError } = useSavedTripDocuments(isOpen && previewDossierId !== null);
 
   React.useEffect(() => {
     if (!isOpen) return;
@@ -178,6 +175,10 @@ export function MasterDossierModal({
   const defaultDgtPkg = buildMatriculationPackage();
   const defaultRiviaData = getDefaultRiviaDossier("Marlena");
 
+  const tripLoading = <p role="status">{tripError || t.tripDocument.loading}</p>;
+  const emergencyDocument = tripDocuments ? <RoadTripEmergencyPrintView trip={tripDocuments} /> : tripLoading;
+  const pocketDocument = tripDocuments ? <TransitPocketCardPrintView trip={tripDocuments} /> : tripLoading;
+
   const renderDossierContent = (id: string | null) => {
     switch (id) {
       case "solvency_dossier":
@@ -194,11 +195,7 @@ export function MasterDossierModal({
         );
       case "road_emergency_dossier":
         return (
-          <RoadTripEmergencyPrintView
-            checkpoints={getDefaultCheckpoints()}
-            emergencyContacts={getRouteAEmergencyContacts()}
-            transponderGuide={getTollTransponderGuide()}
-          />
+          emergencyDocument
         );
       case "dgt_matriculation":
         return <DgtMatriculationDossierPrintView pkg={defaultDgtPkg} />;
@@ -211,7 +208,7 @@ export function MasterDossierModal({
       case "rivia_pet_registry":
         return <RiviaTransferRequestPrintView data={defaultRiviaData} />;
       case "transit_pocket_card":
-        return <TransitPocketCardPrintView />;
+        return pocketDocument;
       default:
         return <SeguroDeImpagoDossierPrintView pkg={defaultSolvencyPkg} />;
     }
@@ -358,7 +355,7 @@ export function MasterDossierModal({
                   <button
                     type="button"
                     onClick={() => setPreviewDossierId(item.id)}
-                    className="bg-white hover:bg-stone-100 text-stone-800 border border-stone-200 px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
+                    className="bg-white hover:bg-stone-100 text-stone-800 border border-stone-200 px-3 py-1.5 min-h-[44px] min-w-[44px] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
                   >
                     <Eye className="w-3.5 h-3.5 text-amber-700" />
                     <span>{t.masterDossier.previewAction || "Podgląd A4"}</span>
@@ -367,7 +364,7 @@ export function MasterDossierModal({
                     <button
                       type="button"
                       onClick={() => onOpenDossier(item.id)}
-                      className="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
+                      className="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 min-h-[44px] min-w-[44px] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
                     >
                       <Printer className="w-3.5 h-3.5" />
                       <span>{t.masterDossier.openAction || "Open"}</span>
