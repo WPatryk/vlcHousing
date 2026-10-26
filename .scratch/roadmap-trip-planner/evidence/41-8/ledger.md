@@ -36,3 +36,15 @@
 - No DevTools/Chrome tools are exposed in the current catalog. T3 snapshot failures and Playwright fallback recorded in docs-impact.md. W4 Chrome DevTools-specific acceptance stays open.
 - Remaining external facts: complete French toll quotes/zone boundaries and hotel/garage details remain unverified; no production deployment/DB verification performed. Local Node24 versus CI20 difference remains pending CI.
 - Independent review and PR receipts are tracked in review-state.local.json after this commit is frozen; this local orchestration ledger is ignored so recording a review task receipt cannot change the exact reviewed head. The committed implementation/evidence is the review subject.
+
+## Independent review round 1 and correction
+
+- Claude personal Opus 5.5 medium returned CHANGES REQUESTED on a9571c3 (see review-round1.md for task ID, every finding, response and evidence limitation).
+- GPT implemented both blockers with red/green regressions. Optional cleanup/output-location/arrival-label/localization points also addressed; server-only row-conversion duplication remains a deliberate small client-side conversion.
+- Round 2 verification and fresh independent exact-head review are required before any PR. No PR has been opened.
+
+## Round 2 correction and provider fallback
+
+- GPT (codex / gpt-6.1-sol) hit a real usage-limit failure mid-round 2. WIP preserved; continued in the same worktree on claudeAgent_claude_personal / claude-opus-5-5 (the session the fallback landed on). Contributing families: OpenAI + Anthropic, so the next independent review uses Google.
+- GPT's unfinished master-dossier print regression first failed on a wrong locator ("Zoom Out" vs the dictionary's "Zoom Out (-)"). Corrected the locator; the real red (master-print-red.txt) showed a zoomed-out preview printing at matrix(0.75…). Fixed by a print-only `transform: none` on the A4 sheet inside `.trip-document-dialog`; focused rerun green (master-print-green.txt) with W5_CAPTURE_EVIDENCE=1 producing browser/master-dossier.pdf. The PDF was not rasterised (no poppler locally); the CSS assertion is the regression.
+- Round 2 validation: typecheck exit 0 (typecheck-r2.txt); pnpm verify exit 0, 1094 tests / 90 files (verify-r2.txt); full E2E 64 passed (e2e-r2.txt).

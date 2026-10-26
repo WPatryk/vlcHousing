@@ -1,0 +1,58 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-41-8-map-and-dossiers
+
+ ❯ src/lib/export/trip_documents.test.ts (3 tests | 1 failed) 72ms
+     × keeps the default trip's predawn warnings in the printed itinerary 32ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/export/trip_documents.test.ts > saved trip documents > keeps the default trip's predawn warnings in the printed itinerary
+AssertionError: expected [ [], [], [], [] ] to deeply equal [ [], …(3) ]
+
+- Expected
++ Received
+
+  [
+    [],
+-   [
+-     {
+-       "atKm": 647.2,
+-       "code": "AFTER_DARK",
+-       "minutesBeforeSunrise": 3,
+-     },
+-   ],
+-   [
+-     {
+-       "atKm": 1409.1,
+-       "code": "AFTER_DARK",
+-       "minutesBeforeSunrise": 21,
+-     },
+-   ],
+-   [
+-     {
+-       "atKm": 2151,
+-       "code": "AFTER_DARK",
+-       "minutesBeforeSunrise": 29,
+-     },
+-   ],
++   [],
++   [],
++   [],
+  ]
+
+ ❯ src/lib/export/trip_documents.test.ts:14:102
+     12|   it("keeps the default trip's predawn warnings in the printed itinera…
+     13|     const trip = buildTripDocuments({ plan: savedTrip("R1"), stays: []…
+     14|     expect(trip.itinerary.map(day => day.warnings.filter(warning => wa…
+       |                                                                                                      ^
+     15|       [], [{ code: "AFTER_DARK", atKm: 647.2, minutesBeforeSunrise: 3 …
+     16|       [{ code: "AFTER_DARK", atKm: 1409.1, minutesBeforeSunrise: 21 }],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  13:19:38
+   Duration  1.08s (transform 193ms, setup 0ms, import 513ms, tests 72ms, environment 0ms)
+

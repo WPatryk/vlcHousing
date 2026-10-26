@@ -12,3 +12,5 @@
 Browser: T3 preview_status unavailable initially; preview_open and navigation succeeded. Two preview_snapshot attempts returned exactly `Preview snapshot failed: Preview automation snapshot timed out after 15000ms.` Switched to repository Playwright workflow under the documented fallback. W4 Chrome DevTools-specific acceptance item stays open.
 
 Environment: Node v24.21.0 locally versus CI Node 20; pnpm shim resolves 9.15.5. Frozen installation succeeded, with an optional better-sqlite3 native build warning (no Node24 prebuild / no Visual Studio). Local LibSQL seed, unit tests and production build succeed.
+
+Review correction: document day plans now use the workspace's pure daylight provider, preserving predawn/after-dark warnings and existing forbid behavior. The existing dossier explicitly distinguishes saved scheduled arrival from the held-stop itinerary arrival. No rescheduling follow-up was implemented. Normal E2E artifacts go to test-results; W5_CAPTURE_EVIDENCE=1 explicitly refreshes evidence. Removed the now-unused toEmergencyCheckpoints adapter/test; database code remains unchanged.

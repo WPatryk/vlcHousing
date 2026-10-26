@@ -9,6 +9,14 @@ function savedTrip(routeId: "R1" | "R3") {
 }
 
 describe("saved trip documents", () => {
+  it("keeps the default trip's predawn warnings in the printed itinerary", () => {
+    const trip = buildTripDocuments({ plan: savedTrip("R1"), stays: [] });
+    expect(trip.itinerary.map(day => day.warnings.filter(warning => warning.code === "AFTER_DARK"))).toEqual([
+      [], [{ code: "AFTER_DARK", atKm: 647.2, minutesBeforeSunrise: 3 }],
+      [{ code: "AFTER_DARK", atKm: 1409.1, minutesBeforeSunrise: 21 }],
+      [{ code: "AFTER_DARK", atKm: 2151, minutesBeforeSunrise: 29 }],
+    ]);
+  });
   it("keeps held and cancelled hotel details out of booked contacts", () => {
     const stay: TripOvernightStay = { nightIndex: 1, nodeId: "de-dresden", status: "suggested", hotelName: "Held hotel", address: "Held address", phone: "123", bookingRef: "HELD-REF",
       nightRateEur: null, parkingFeeEur: null, garageHeightLimitM: null, parkingSecurityType: null, notes: null, updatedBy: "Patryk", updatedAt: "2026-10-26T10:00:00Z" };

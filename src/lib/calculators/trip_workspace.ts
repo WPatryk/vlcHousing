@@ -3,10 +3,9 @@
  * Held stops are suggested overnight rows kept as planning constraints; they are never bookings and never locked.
  */
 import type { TripOvernightStay } from "@/db/schema";
-import { composeRoute, kmFromStart } from "../routes/route_catalog";
+import { composeRoute } from "../routes/route_catalog";
 import type { RouteDefinition } from "../routes/route_types";
 import { AHEAD_THRESHOLD_MINUTES, hasBrokenLimit, hasHardLimit, suggestReplans, type ReplanOption } from "./trip_replan";
-import type { TransitCheckpoint } from "./transit_execution";
 import { planTrip } from "./trip_planner";
 import type { DaylightProvider, LockedStay, TripAnchors, TripPlan, TripPosition } from "./trip_planner_types";
 import { tripSettingsSchema, type TripSettings } from "./trip_settings";
@@ -148,16 +147,6 @@ export function buildActivePlan(input: ActivePlanInput): ActivePlan {
   const stays = base.isHeldDropped ? locked : [...locked, ...held];
   const replanned = planFromPosition(input, route, base.plan, stays);
   return { plan: replanned ?? base.plan, route, isFromPosition: replanned !== undefined, isHeldDropped: base.isHeldDropped };
-}
-
-/** The emergency sheet prints booked hotels only; suggested or held nights have no hotel to list. */
-export function toEmergencyCheckpoints(route: RouteDefinition, stays: TripOvernightStay[]): TransitCheckpoint[] {
-  return stays.filter(stay => stay.status === "locked").flatMap(stay => {
-    const node = route.nodes.find(candidate => candidate.id === stay.nodeId);
-    if (!node) return [];
-    return [{ id: `night-${stay.nightIndex}`, day: stay.nightIndex, location: node.name, country: node.country, distanceKm: Math.round(kmFromStart(route, node.id)),
-      plannedDriveTime: "", status: "pending" as const, hotelName: stay.hotelName ?? undefined, hotelAddress: stay.address ?? undefined, parkingNotes: stay.notes ?? undefined }];
-  });
 }
 
 export interface BannerInput {

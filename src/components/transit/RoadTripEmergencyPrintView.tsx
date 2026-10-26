@@ -15,7 +15,8 @@ export function RoadTripEmergencyPrintView({ trip }: { trip: TripDocuments }) {
       <p>{trip.route.id} · {trip.route.entryLeg} · {Math.round(trip.plan.totals.km)} km · {trip.countries.join(" → ")}</p>
       <p>{copy.departure}: {trip.departureAt}</p>
       <p>{copy.targetArrival}: {trip.targetArrivalAt}</p>
-      <p>{copy.scheduledArrival}: {trip.scheduledArrivalAt}</p>
+      <p>{copy.savedScheduledArrival}: {trip.scheduledArrivalAt}</p>
+      <p>{copy.itineraryArrival}: {trip.plan.days.at(-1)!.endAt}</p>
       <p>{copy.snapshot}</p>
     </div>
     <section className="space-y-2"><h2 className="font-bold">{copy.emergency}</h2>
@@ -27,7 +28,7 @@ export function RoadTripEmergencyPrintView({ trip }: { trip: TripDocuments }) {
     </section>
     <section className="space-y-3"><h2 className="font-bold">{copy.itinerary}</h2>
       {trip.itinerary.map(day => <div key={day.date} className="border rounded-lg p-3 space-y-1 print-avoid-break">
-        <h3 className="font-bold">{day.night} · {day.date} · {day.node?.name ?? "Valencia"} · {t.activeRouteMap[day.state]}</h3>
+        <h3 className="font-bold">{day.night} · {day.date} · {day.node?.name ?? trip.route.nodes.at(-1)!.name} · {t.activeRouteMap[day.state]}</h3>
         <p>{day.startAt} → {day.endAt} · {Math.round(day.startKm)}–{Math.round(day.endKm)} km</p>
         {day.blocks.map(block => <p key={block.startAt}>{block.startAt} → {block.endAt} · {Math.round(block.fromKm)}–{Math.round(block.toKm)} km</p>)}
         {day.state === "locked" && day.stay && <div>{[

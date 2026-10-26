@@ -1,4 +1,5 @@
 import type { SavedTripPlan, TripOvernightStay } from "@/db/schema";
+import { getDaylight } from "../calculators/daylight";
 import { tripSettingsSchema } from "../calculators/trip_settings";
 import { buildActivePlan, findStayLockState } from "../calculators/trip_workspace";
 import { generateTransitPocketCardData } from "./transit_pocket_card";
@@ -8,7 +9,7 @@ export const SWISS_EMERGENCY_SOURCE = "https://www.bakom.admin.ch/en/other-numbe
 export function buildTripDocuments({ plan: saved, stays }: { plan: SavedTripPlan; stays: TripOvernightStay[] }) {
   const fields = Object.fromEntries(Object.keys(tripSettingsSchema.shape).map(key => [key, saved[key as keyof SavedTripPlan]]));
   const settings = tripSettingsSchema.parse({ ...fields, pinnedAnchors: saved.pinnedAnchors.split(","), speedCapKmh: saved.speedCapKmh ?? undefined });
-  const { route, plan } = buildActivePlan({ settings, stays });
+  const { route, plan } = buildActivePlan({ settings, stays, daylight: getDaylight });
   const countries = [...new Set(route.nodes.map(node => node.country))];
   const contacts = countries.map(country => ({ country, label: "Emergency / Alarm", phone: "112", notes: "Police / Fire / Ambulance · Policja / Straż / Pogotowie" }));
   const swiss = contacts.find(contact => contact.country === "CH");

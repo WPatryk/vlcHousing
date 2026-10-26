@@ -397,7 +397,7 @@ export function A4DocumentPreviewModal({
           >
             {/* The A4 Sheet Simulator with 794px width */}
             <div
-              className="bg-white rounded-xl shadow-2xl border border-stone-300 text-stone-900 origin-top overflow-hidden print:shadow-none print:border-none print:rounded-none print:w-full print:p-0"
+              className="a4-sheet bg-white rounded-xl shadow-2xl border border-stone-300 text-stone-900 origin-top overflow-hidden print:shadow-none print:border-none print:rounded-none print:w-full print:p-0"
               style={{
                 width: `${A4_PAGE_WIDTH_PX}px`,
                 minHeight: `${A4_PAGE_HEIGHT_PX}px`,

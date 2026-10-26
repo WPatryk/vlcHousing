@@ -131,7 +131,7 @@ test.describe("Road Trip workspace journey (E2E)", () => {
     await expect(map).toHaveAttribute("data-entry", "PL_S8_A4");
   });
 
-  test("reopens documents with current bookings and keeps the folding card separate from the detailed itinerary", async ({ page }) => {
+  test("reopens documents with current bookings and keeps the folding card separate from the detailed itinerary", async ({ page }, testInfo) => {
     await setVehicleHeight(2);
     await openRoadTripAt(page);
     const night = page.getByTestId("overnight-1");
@@ -152,13 +152,21 @@ test.describe("Road Trip workspace journey (E2E)", () => {
     await expect(dossier).toContainText("W5-BOOKED");
     await expect(dossier).toContainText("1 W5 Street");
     await expect(dossier).toContainText("Target arrival:");
-    await expect(dossier).toContainText("Scheduled arrival:");
+    await expect(dossier).toContainText("Saved scheduled arrival:");
     await page.keyboard.press("Escape");
     await page.locator("header button:has(svg.lucide-layers)").first().click();
     const master = page.getByRole("dialog").first();
     const row = master.locator("div.rounded-2xl").filter({ has: page.locator("h4").filter({ hasText: /Active Route Road Trip/ }) });
     await row.locator("button:has(svg.lucide-eye)").click();
     await expect(page.getByTestId("emergency-dossier")).toContainText("W5-BOOKED");
+    await page.getByRole("button", { name: "Zoom Out (-)", exact: true }).click();
+    await page.emulateMedia({ media: "print" });
+    await expect(page.getByTestId("emergency-dossier").locator("..")).toHaveCSS("transform", "none");
+    const masterPdfPath = process.env.W5_CAPTURE_EVIDENCE === "1"
+      ? ".scratch/roadmap-trip-planner/evidence/41-8/browser/master-dossier.pdf"
+      : testInfo.outputPath("master-dossier.pdf");
+    await page.pdf({ path: masterPdfPath, format: "A4", printBackground: true });
+    await page.emulateMedia({ media: "screen" });
     await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
     await night.getByRole("button", { name: "Cancel stay", exact: true }).click();
@@ -168,9 +176,11 @@ test.describe("Road Trip workspace journey (E2E)", () => {
     await page.keyboard.press("Escape");
   });
 
-  test("measures mobile map controls and captures bilingual desktop/mobile print evidence", async ({ page }) => {
+  test("measures mobile map controls and captures bilingual desktop/mobile print evidence", async ({ page }, testInfo) => {
     test.setTimeout(BROWSER_EVIDENCE_TIMEOUT_MS);
-    const evidence = ".scratch/roadmap-trip-planner/evidence/41-8/browser";
+    const evidence = process.env.W5_CAPTURE_EVIDENCE === "1"
+      ? ".scratch/roadmap-trip-planner/evidence/41-8/browser"
+      : testInfo.outputPath("w5-reference");
     await mkdir(evidence, { recursive: true });
     const measurements = [];
     for (const width of [1440, 390]) {

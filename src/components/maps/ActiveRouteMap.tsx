@@ -20,8 +20,10 @@ export function ActiveRouteMap({ route, plan, stays, position }: {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const model = useMemo(() => buildRouteMap({ route, plan, stays, position }), [route, plan, stays, position]);
+  const modelKey = JSON.stringify(model);
 
   useEffect(() => {
+    const drawnModel: ReturnType<typeof buildRouteMap> = JSON.parse(modelKey);
     let isActive = true;
     async function draw() {
       const L = (await import("leaflet")).default;
@@ -31,16 +33,16 @@ export function ActiveRouteMap({ route, plan, stays, position }: {
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 18,
       }).addTo(map);
-      L.polyline(model.coordinates, { color: "#c2410c", weight: 4 }).addTo(map);
-      model.markers.forEach(marker => {
+      L.polyline(drawnModel.coordinates, { color: "#c2410c", weight: 4 }).addTo(map);
+      drawnModel.markers.forEach(marker => {
         const text = document.createElement("span");
         text.textContent = `${marker.name} · ${copy[marker.state]}`;
         const icon = L.divIcon({ className: "active-route-marker", iconSize: [MARKER_SIZE_PX, MARKER_SIZE_PX],
           html: `<span style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:2px solid white;background:${stateColor[marker.state]};color:white;font-weight:bold">${marker.night ?? "•"}</span>` });
         L.marker([marker.lat, marker.lng], { icon, title: text.textContent }).bindPopup(text, { closeButton: false }).addTo(map);
       });
-      if (model.position) L.circleMarker(model.position, { radius: 9, color: "#7c3aed", fillOpacity: 1 }).bindTooltip(copy.position).addTo(map);
-      map.fitBounds(model.coordinates, { padding: [MAP_PADDING_PX, MAP_PADDING_PX] });
+      if (drawnModel.position) L.circleMarker(drawnModel.position, { radius: 9, color: "#7c3aed", fillOpacity: 1 }).bindTooltip(copy.position).addTo(map);
+      map.fitBounds(drawnModel.coordinates, { padding: [MAP_PADDING_PX, MAP_PADDING_PX] });
       map.zoomControl.setPosition("topleft");
       const zoomIn = container.current.querySelector(".leaflet-control-zoom-in");
       const zoomOut = container.current.querySelector(".leaflet-control-zoom-out");
@@ -49,7 +51,7 @@ export function ActiveRouteMap({ route, plan, stays, position }: {
     }
     void draw();
     return () => { isActive = false; mapRef.current?.remove(); mapRef.current = null; };
-  }, [model, copy, language]);
+  }, [modelKey, copy, language]);
 
   return <section aria-label={copy.title} data-testid="active-route-map" data-route={route.id} data-entry={route.entryLeg} className="active-route-map bg-white border border-stone-200 rounded-3xl p-5 space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
