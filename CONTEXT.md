@@ -126,7 +126,7 @@ The assigned routing destination for a household item during relocation: `Car Tr
 _Avoid_: Shipping method, box type
 
 **Trunk Payload Budget**:
-The live car cargo calculation (default trunk 180 kg, vehicle max 450 kg) with Green (<75%), Amber (75–100%) and Red (>100%) alerts. Car-borne boxes have a placement: trunk, cabin or roof box. The **Roof Box Budget** is roof load limit (75 kg, including bars and the box) − roof bars (5 kg) − empty roof box (15 kg) = 55 kg for contents; it warns when over capacity and for any single roof item over 10 kg ("keep heavy items low"). Overall vehicle payload = passengers + trunk + cabin + roof contents. Roof items are never deleted when the roof box is un-fitted: they stay counted and a warning shows. Roof-box placement is rejected server-side when no roof box is fitted. Open for #41.6: no `roofBoxFitted` toggle in the UI, the roof gauge shows 0% at zero capacity, and the trunk gauge is initialised from `vehicleMaxPayloadKg`.
+The live car cargo calculation (default trunk 180 kg, vehicle max 450 kg) with Green (<75%), Amber (75–100%) and Red (>100%) alerts. Car-borne boxes have a placement: trunk, cabin or roof box. The **Roof Box Budget** is roof load limit (75 kg, including bars and the box) − roof bars (5 kg) − empty roof box (15 kg) = 55 kg for contents; it warns when over capacity and for any single roof item over 10 kg ("keep heavy items low"). Overall vehicle payload = passengers + trunk + cabin + roof contents. Roof items are never deleted when the roof box is un-fitted: they stay counted and a warning shows. Roof-box placement is rejected server-side when no roof box is fitted. A "roof box fitted" switch in Settings → vehicle turns the roof box on or off; the trunk budget starts from the saved trunk capacity, and the roof gauge is full red when capacity is zero and the roof holds items.
 _Avoid_: Car limit, trunk size
 
 **Multi-Carrier Courier Dispatch Hub (`CourierDispatchSection.tsx`, `cargo_budget.ts`)**:
@@ -231,9 +231,9 @@ _Avoid_: Car checklist, road items
 The expense and pace telemetry engine compares receipts with a computed budget for the active route (see **Route Cost Estimate**) and uses the active-route or default Route Catalog distance for remaining distance and ETA. The old fixed €662.33 runway is gone from the calculation; it is not a verified route quote.
 _Avoid_: Fuel list, gas calculator
 
-**Overnight Pet-Friendly Transit Hotel Vault**:
-Legacy hotel fixtures and booking references were removed in #41.3. Overnight stays are persisted in `trip_overnight_stays`; the configurable hotel workspace remains planned for #41.6, and the default night rate (€100) is saved in `trip_plan`. Stays are not mandatory bookings or verified garage-clearance promises. Household pet services remain; no animals ride in the car.
-_Avoid_: Hotel list, booking tracker
+**Overnight Stay Vault**:
+Suggested nights come from the saved plan; hotel details and lock/cancel state are shared between both partners through `trip_overnight_stays`. Supports 0–6 nights and a saved default night rate (€100). A garage passes only when its height is at least the measured vehicle height plus 0.05 m; an unknown vehicle or garage height never passes. Locked stays keep booked-address navigation and QR check-in passes. The vault and pass carry no pet fields; household pet services and the pocket-card pet panel remain, and no animals ride in the car. Legacy hotel fixtures and booking references were removed in #41.3.
+_Avoid_: Pet-friendly hotel vault, hotel list, booking tracker
 
 **European Corridor Breakdown Protocol Engine**:
 The multilingual roadside emergency dispatch system specifying statutory highway safety protocols across Poland (A2 helpline), Germany (ADAC 22 22 22 / Notrufsäule), France (Orange Call Boxes / exclusive motorway towing), and Spain (DGT 061), featuring a 1-click WhatsApp GPS emergency location beacon.
@@ -448,7 +448,7 @@ Minutes to spare between the planned arrival and the pinned arrival; negative me
 
 **Locked Stay**:
 A booked overnight at a named node and night number; a fixed waypoint the planner solves around and never moves. Consecutive nights at one node are allowed and cost no driving.
-_Avoid_: Suggested stay, overnight candidate.
+_Avoid_: Suggested stop, held stop, overnight candidate.
 
 **Re-plan**:
 Planning only the kilometres beyond a given position, starting at the position's time, keeping locked stays and pins.
@@ -464,7 +464,7 @@ _Avoid_: Auto-migrate production data.
 ### Route Costs, Check-ins & Daylight (W3)
 
 **Route Cost Estimate**:
-Per-segment fuel, country tolls, vignettes and planned hotel nights for the selected route and pinned plan. Unverified tolls prevent a full quote: known costs stay a separate subtotal and cheapest markers need complete quotes. The expense budget uses a labelled legacy €92 French toll estimate in place of the whole French subtotal. The trip plan saves the default hotel night rate (€100); locked stays override it. Route comparison cards and the trip settings panel are implemented but not mounted until #41.6.
+Per-segment fuel, country tolls, vignettes and planned hotel nights for the selected route and pinned plan. Unverified tolls prevent a full quote: known costs stay a separate subtotal and cheapest markers need complete quotes. The expense budget uses a labelled legacy €92 French toll estimate in place of the whole French subtotal. The trip plan saves the default hotel night rate (€100); locked stays override it. Route comparison cards (collapsed once the trip has started) and the trip settings panel are part of the Road Trip workspace.
 _Avoid_: Verified quote, total toll price, cheapest route.
 
 **French tolls unverified**:
@@ -480,13 +480,31 @@ A GPS fix more than 25 km from the selected catalog polyline. It is shown as off
 _Avoid_: Automatically rerouted, verified road location.
 
 **Check-in Outbox**:
-Pending check-ins durably stored on the originating browser before submission. Writes leave only after server acknowledgment or reconciliation with an identical saved payload. Server rejections remain visible for discard; transport failures stay queued. Replay happens while the card is mounted, on reconnect, remount or manual sync. This is not database-enforced exactly-once delivery, and `WhereAreWeCard` is unmounted until #41.6.
+Pending check-ins durably stored on the originating browser before submission. Writes leave only after server acknowledgment or reconciliation with an identical saved payload. Server rejections remain visible for discard; transport failures stay queued. Replay happens while the card is mounted, on reconnect, remount or manual sync. This is not database-enforced exactly-once delivery. The card that shows and feeds the outbox sits in the Road Trip workspace, and the queue refreshes server check-ins before dropping an acknowledged entry.
 _Avoid_: Shared unsynced position, background GPS tracking.
 
 **Offline Daylight Provider**:
-Pure NOAA/Meeus calculation for a calendar date and decimal latitude/longitude, returning UTC sunrise, sunset and civil dusk. Invalid inputs or absent polar events throw `RangeError`. Directly compatible with `DaylightProvider`; no default UI wiring yet. The current planner samples block-start coordinates, has no minutes-after-sunset field and may return an infeasible unchanged schedule in `forbid` mode; these gaps go to #41.6 Gate 1. See `docs/research/daylight-model-2026.md`.
+Pure NOAA/Meeus calculation for a calendar date and decimal latitude/longitude, returning UTC sunrise, sunset and civil dusk. Invalid inputs or absent polar events throw `RangeError`. It is the default `DaylightProvider`: day cards show sunrise and sunset, and after-dark warnings give the minutes before sunrise or after sunset. The saved trip stays daylight-free, so `forbid` mode cannot block saving; in `forbid` mode the planner still returns an infeasible unchanged schedule instead of rescheduling (deferred follow-up, D12). See `docs/research/daylight-model-2026.md`.
 _Avoid_: Live weather, sunset guarantee.
 
 **Placement**:
 Where a car-borne cargo box rides: trunk (default), cabin or roof box. Only roof-box placement draws on the **Roof Box Budget** (see **Trunk Payload Budget**).
 _Avoid_: Channel, destination.
+
+### Re-plan Options & Overnight Stays (W4)
+
+**Target Arrival** vs **Scheduled Arrival**:
+The target arrival is the pinned instant the household must meet (`trip_plan.arrival_at`). The scheduled arrival is when the plan actually reaches Valencia; **Slack** is the gap between them. Neither silently replaces the other: a re-plan option shows both, and moving the target needs confirmation.
+_Avoid_: ETA (for either), deadline.
+
+**Re-plan Option**:
+A ranked proposal from the current position at an explicit time: extend today, start earlier tomorrow, add a night, shift the arrival or change a suggested stop when behind schedule; finish earlier or take a longer break when ahead. It carries a candidate plan, the proposed settings and suggested stops, the hotel-only cost change, and whether it moves the target arrival. Nothing is saved until the household applies it, and an applied option can be undone.
+_Avoid_: Reroute, alternative plan, fix.
+
+**Requires Unlock**:
+A re-plan option that would move a **Locked Stay**. It is never applied and the workspace shows "unlock first"; the household must unlock the stay themselves.
+_Avoid_: Blocked, conflict.
+
+**Suggested Stop** and **Held Stop**:
+A suggested stop is a planner-chosen overnight town for a night with no booking. Applying a re-plan option holds its suggested stops: the plan keeps using them as planning constraints, but they remain unbooked and can be released ("Release stop"). A held stop that no longer fits is dropped from the plan with a notice. Neither is a **Locked Stay**: only a booked night entered by the household is locked.
+_Avoid_: Reserved night, booked stop, pinned stop.

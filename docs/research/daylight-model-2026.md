@@ -1,6 +1,6 @@
 # Offline daylight model (#41.7)
 
-Researched and implemented 2026-10-25. Scope: pure calculator and planner integration tests. UI/default-provider wiring belongs to #41.6.
+Researched and implemented 2026-10-25. Scope: pure calculator and planner integration tests. The provider became the default of the workspace plan and comparison cards in #41.6b (2026-10-25); `forbid` rescheduling is deferred (D12).
 
 ## Sources and conventions
 
@@ -43,5 +43,7 @@ The planner evaluates sunrise at each block's start and sunset at its end. Inter
 `AFTER_DARK` now optionally carries `minutesAfterSunset` and `minutesBeforeSunrise`: positive whole minutes rounded up against the applicable event. `atKm` keeps the existing block-start anchor. Invalid event instants still reject rather than silently classifying darkness as daylight.
 
 Both #41.2 golden schedules are unchanged. With the real provider, golden 1 still warns only for the three predawn starts at km 647.2, 1409.1 and 2151, now with 3, 21 and 29 minutes before sunrise. `ignore` skips the provider. The real-provider `forbid` fallback remains infeasible without shifting an explicit departure or waiting until sunrise.
+
+Since #41.6b (2026-10-25) `getDaylight` is the default provider of `compareRoute` (header cost context, comparison cards) and the Road Trip workspace plan, and day cards show sunrise and sunset. `computeSavedTrip` stays daylight-free so `darkness: forbid` cannot block saving the trip.
 
 **D12 (2026-10-25):** `forbid` rescheduling is deferred to a Tier 2 follow-up after Tier 1. #41.6a closes end-coordinate sampling and warning-duration gaps only. No daylight UI or default provider is mounted by this sub-ticket. See [6a evidence](../../.scratch/roadmap-trip-planner/evidence/41-6a/real-run.md).

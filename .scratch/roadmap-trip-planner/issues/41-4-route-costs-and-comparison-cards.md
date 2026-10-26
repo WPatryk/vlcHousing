@@ -65,9 +65,9 @@ Check-ins (#41.5), re-plan options and hotel locking UI (#41.6), map rendering o
 
 ## Approved implementation amendments (2026-10-25)
 
-- D3: `RouteComparisonCards` and `TripSettingsPanel` stay unmounted until #41.6. `RoadTripWorkspace.tsx` is unchanged. Component tests cover interactions and infeasibility; real-run checks cover mounted expense/nav/header surfaces.
+- D3 (resolved by #41.6b, 2026-10-25: both are now mounted): `RouteComparisonCards` and `TripSettingsPanel` stayed unmounted until #41.6. `RoadTripWorkspace.tsx` is unchanged. Component tests cover interactions and infeasibility; real-run checks cover mounted expense/nav/header surfaces.
 - Latest user approval supersedes the original persistence restrictions and D6: add only `trip_plan.hotel_night_rate_eur REAL NOT NULL DEFAULT 100`, both base DDL and missing-column migration. Existing trip settings action persists hotel rate and existing 3PMSF/socks fields. The existing profile action persists consumption and measured roof-box height. No equipment duplication, cargo changes, data rewriting, temporary storage or remote database access.
 - No action implementation change was needed: `saveTripSettingsAction` already writes every parsed setting; the extended Zod/default/schema contract supplies the hotel field.
 - D4: unknown or unverified tolls keep full totals incomplete. Cards display known subtotals and a French-toll warning; no cheapest marker for incomplete quotes. Expense tracking alone replaces the whole French toll subtotal with the labelled legacy €92 estimate.
-- `calculateRouteACosts` is retained as a deprecated legacy workspace shim until #41.6; DGT calculations are unchanged.
+- `calculateRouteACosts` is retained as a deprecated shim, no longer read by the workspace; #41.8 deletes it; DGT calculations are unchanged.
 - Verification evidence: `../evidence/41-4/`. Root-document replacements are requested in `docs-impact.md` and remain coordinator-owned.
