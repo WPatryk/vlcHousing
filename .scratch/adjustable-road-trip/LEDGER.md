@@ -38,3 +38,11 @@ Only issues #61, #62 and #63, sequentially. [Kickoff](../../plans/KICKOFF-FIRST-
 - Claude personal Opus 5.5, medium, fastMode false: **NOT CLEAR**. Reviewer read-only behavior verified: unchanged HEAD, clean status, all main/backup hashes match.
 - Finding: current ROADMAP intro still listed map and daylight work as next. Accepted; corrected only that sentence on the newer remote version. Historical ledger and imported trailing whitespace accepted by reviewer; retained.
 - No application tests needed for this documentation-only repair. Diff inspected; no source/data/settings changes. Round 2 must review the full scope and this response on the new pushed head.
+
+## Independent review round 2
+
+- Candidate: `f1ac19314f7b6753b7bfee93175a42e092408c80`, local/remote identical; clean status after review.
+- Task: `node:delegated-task:command%3Amcp%3A40cc79cf-8dd1-44d7-9487-2e91fc5732e6%3Adelegate-task%3Afirst-tickets-61-review-2-f1ac193`.
+- Same independent Claude selection: **NOT CLEAR**. Intro repaired, but ROADMAP #41.7 status/description still said D12 remained deferred. Accepted and corrected that row, retaining original PR #47 merge link and validation receipt.
+- Also clarified the adjacent #41.6 historical deferral as since delivered in PR #59. Searched current AGENTS, ROADMAP, old README/RESUME and daylight ticket for remaining conflicting status claims; current notes now agree. Old ledgers and dated evidence remain untouched.
+- Documentation-only delta checked with git diff --check; no runtime changes or application test run.
