@@ -9,3 +9,5 @@
 5. Retried `preview_snapshot({})` on the same page: identical `Preview snapshot failed: Preview automation snapshot timed out after 15000ms.`
 
 Two current failures on the same step satisfy the documented fallback condition. Reported the raw error in commentary and switched to standalone Playwright Chromium for page evidence. This is not Chrome DevTools, Safari, Firefox or physical-phone acceptance. No human-owned tab was used. No app data was changed by the T3 attempts.
+
+R2 repair, 2026-10-30 ~18:06 Europe/Warsaw: rechecked preview_status (same agent-owned tab), navigated the current focused-E2E server /login successfully, then retried preview_snapshot twice. Both returned the identical current error `Preview snapshot failed: Preview automation snapshot timed out after 15000ms.` Reported the raw error again and continued current proof through standalone Playwright Chromium. These were fresh repair-round attempts, not assumptions from the earlier candidate.

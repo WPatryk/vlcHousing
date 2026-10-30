@@ -1,0 +1,37 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-64-shorter-german-route
+
+ ❯ src/lib/TripCostContext.test.tsx (2 tests | 2 failed) 20ms
+   × reads the saved hermsdorf path for shared distance labels 15ms
+   × reads the saved a72 path for shared distance labels 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/TripCostContext.test.tsx > reads the saved hermsdorf path for shared distance labels
+ FAIL  src/lib/TripCostContext.test.tsx > reads the saved a72 path for shared distance labels
+TypeError: useTripDistanceLabel is not a function
+ ❯ Distance src/lib/TripCostContext.test.tsx:9:34
+      7|
+      8| afterEach(cleanup);
+      9| function Distance() { return <p>{useTripDistanceLabel()}</p>; }
+       |                                  ^
+     10| it.each([
+     11|   ["hermsdorf", "2,767 km"], ["a72", "2,726 km"],
+ ❯ Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:25904:20
+ ❯ renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:7662:22
+ ❯ updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.development.js:10166:19
+ ❯ beginWork node_modules/react-dom/cjs/react-dom-client.development.js:11778:18
+ ❯ runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:874:13
+ ❯ performUnitOfWork node_modules/react-dom/cjs/react-dom-client.development.js:17641:22
+ ❯ workLoopSync node_modules/react-dom/cjs/react-dom-client.development.js:17469:41
+ ❯ renderRootSync node_modules/react-dom/cjs/react-dom-client.development.js:17450:11
+ ❯ performWorkOnRoot node_modules/react-dom/cjs/react-dom-client.development.js:16583:35
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  18:00:01
+   Duration  2.08s (transform 183ms, setup 0ms, import 664ms, tests 20ms, environment 1.11s)
+

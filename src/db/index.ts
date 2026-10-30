@@ -24,7 +24,7 @@ export const db = drizzle(client, { schema });
 
 const localSchemaAdditions = [
   ["trip_plan", [{ name: "hotel_night_rate_eur", definition: "hotel_night_rate_eur REAL NOT NULL DEFAULT 100" },
-    { name: "german_connection", definition: "german_connection TEXT NOT NULL DEFAULT 'hermsdorf'" }]],
+    { name: "german_connection", definition: "german_connection TEXT" }]],
   ["trip_checkins", [{ name: "route_id", definition: "route_id TEXT" },
     { name: "german_connection", definition: "german_connection TEXT NOT NULL DEFAULT 'hermsdorf'" }]],
   ["milestones", [{ name: "phase", definition: "phase TEXT NOT NULL DEFAULT 'Phase 1: Warsaw Exit'" }]],
@@ -184,7 +184,7 @@ export async function createAllTables(c = client) {
     id INTEGER PRIMARY KEY CHECK (id = 1),
     active_route_id TEXT NOT NULL,
     entry_leg TEXT NOT NULL,
-    german_connection TEXT NOT NULL DEFAULT 'hermsdorf',
+    german_connection TEXT,
     departure_at TEXT NOT NULL,
     arrival_at TEXT NOT NULL,
     days INTEGER NOT NULL,

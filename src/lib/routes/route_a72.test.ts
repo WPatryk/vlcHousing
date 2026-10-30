@@ -25,4 +25,10 @@ describe("shorter German motorway connection", () => {
     expect(kmFromStart(route, "de-nuernberg")).toBe(991.2);
     expect(kmFromStart(route, "es-valencia")).toBe(2766.8);
   });
+
+  it("reads an unreviewed old connection as the original path without losing its upgrade marker", () => {
+    const route = composeRoute("R1", "PL_S8_A4", null);
+    expect(route.germanConnection).toBe("hermsdorf");
+    expect(kmFromStart(route, "es-valencia")).toBe(2766.8);
+  });
 });

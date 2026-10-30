@@ -84,7 +84,10 @@ it("adds a legacy default to old SQLite tables without rewriting booking details
   await database.client.execute("ALTER TABLE trip_plan DROP COLUMN german_connection");
   await database.client.execute("ALTER TABLE trip_checkins DROP COLUMN german_connection");
   await database.initializeDatabase();
-  expect(await actions.getTripStateAction()).toEqual(before);
+  const after = await actions.getTripStateAction();
+  if (!before.success || !after.success) throw new Error("Expected saved trip");
+  expect(after.data).toEqual({ ...before.data, plan: { ...before.data.plan, germanConnection: null } });
+  expect(kmFromStart(buildTripDocuments(after.data).route, "es-valencia")).toBe(2766.8);
 });
 
 it("rejects unversioned old queued kilometres on A72 and requires the connection precondition on settings writes", async () => {
@@ -93,4 +96,45 @@ it("rejects unversioned old queued kilometres on A72 and requires the connection
   expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTINGS, expectedRouteId: "R1", expectedEntryLeg: "PL_S8_A4" }))
     .toMatchObject({ success: false, fieldErrors: { expectedConnection: expect.any(Array) } });
   expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: { germanConnection: "a72" }, checkins: [] } });
+});
+
+it("automatically upgrades an empty old trip and recalculates its selected anchors", async () => {
+  await database.client.execute("ALTER TABLE trip_plan DROP COLUMN german_connection");
+  await database.client.execute("ALTER TABLE trip_plan ADD COLUMN german_connection TEXT");
+  expect(await actions.upgradeTripConnectionAction({ expectedRouteId: "R1", expectedEntryLeg: "PL_S8_A4", expectedConnection: "hermsdorf" }))
+    .toMatchObject({ success: true, data: { hasChanged: true } });
+  const saved = await actions.getTripStateAction();
+  expect(saved).toMatchObject({ success: true, data: { plan: { germanConnection: "a72", arrivalAt: "2026-11-06T15:00:00+01:00", pinnedAnchors: "arrival,days" } } });
+  if (!saved.success) throw new Error("Expected saved trip");
+  expect(kmFromStart(buildTripDocuments(saved.data).route, "es-valencia")).toBe(2726);
+});
+
+it.each(["checkin", "held", "booked"])("keeps an unreviewed old trip on Hermsdorf when it has a %s", async record => {
+  expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTINGS, germanConnection: "hermsdorf",
+    expectedRouteId: "R1", expectedEntryLeg: "PL_S8_A4", expectedConnection: "a72" })).toMatchObject({ success: true });
+  if (record === "checkin") {
+    expect(await actions.recordCheckinAction({ source: "tap", nodeId: "de-hermsdorfer-kreuz", kmFromStart: 791.6, at: "2026-11-03T16:00:00Z" })).toMatchObject({ success: true });
+  } else {
+    expect(await actions.upsertOvernightStayAction({ nightIndex: 1, nodeId: "de-hermsdorfer-kreuz", hotelName: "Keep this stop" })).toMatchObject({ success: true });
+    if (record === "booked") expect(await actions.lockOvernightStayAction({ nightIndex: 1 })).toMatchObject({ success: true });
+  }
+  await database.client.execute("ALTER TABLE trip_plan DROP COLUMN german_connection");
+  await database.client.execute("ALTER TABLE trip_plan ADD COLUMN german_connection TEXT");
+  const before = await actions.getTripStateAction();
+  expect(await actions.upgradeTripConnectionAction({ expectedRouteId: "R1", expectedEntryLeg: "PL_S8_A4", expectedConnection: "hermsdorf" }))
+    .toMatchObject({ success: true, data: { hasChanged: false } });
+  expect(await actions.getTripStateAction()).toEqual(before);
+});
+
+it("does not replace an explicit original-path choice and does not overwrite a partner's newer route", async () => {
+  expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTINGS, germanConnection: "hermsdorf",
+    expectedRouteId: "R1", expectedEntryLeg: "PL_S8_A4", expectedConnection: "a72" })).toMatchObject({ success: true });
+  expect(await actions.upgradeTripConnectionAction({ expectedRouteId: "R1", expectedEntryLeg: "PL_S8_A4", expectedConnection: "hermsdorf" }))
+    .toMatchObject({ success: true, data: { hasChanged: false } });
+  await database.client.execute("ALTER TABLE trip_plan DROP COLUMN german_connection");
+  await database.client.execute("ALTER TABLE trip_plan ADD COLUMN german_connection TEXT");
+  await database.client.execute("UPDATE trip_plan SET active_route_id = 'R2'");
+  expect(await actions.upgradeTripConnectionAction({ expectedRouteId: "R1", expectedEntryLeg: "PL_S8_A4", expectedConnection: "hermsdorf" }))
+    .toMatchObject({ success: false, error: expect.stringContaining("Reload") });
+  expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: { activeRouteId: "R2", germanConnection: null } } });
 });

@@ -114,3 +114,8 @@ it("keeps an old offline queue on its original connection before saving a shorte
   await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Keep the original German connection"));
   expect(actions.saveTripSettingsAction).not.toHaveBeenCalled();
 });
+
+it("hides the S8-only German connection control when the A2 entry is selected", () => {
+  render(React.createElement(LanguageProvider, null, React.createElement(TripSettingsPanel, { settings: { ...DEFAULT_TRIP_SETTINGS, entryLeg: "PL_A2" }, profile: DEFAULT_RELOCATION_PROFILE })));
+  expect(screen.queryByRole("combobox", { name: "German connection" })).toBeNull();
+});

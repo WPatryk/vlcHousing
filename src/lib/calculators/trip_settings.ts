@@ -13,7 +13,7 @@ export const tripSettingsSchema = z.object({
   hotelNightRateEur: z.number().nonnegative().default(100),
   activeRouteId: z.enum(["R1", "R1B", "R2", "R3"]),
   entryLeg: z.enum(["PL_S8_A4", "PL_A2"]),
-  germanConnection: z.enum(["a72", "hermsdorf"]).default("hermsdorf"),
+  germanConnection: z.enum(["a72", "hermsdorf"]).nullable().default(null),
   departureAt: instant.optional(), arrivalAt: instant.optional(), days: z.number().int().positive().optional(),
   pinnedAnchors: z.array(z.enum(["departure", "arrival", "days"])).length(2).refine(pins => new Set(pins).size === 2, "Select exactly two different anchors"),
   preferredBlockMinutes: z.number().positive(), maxBlockMinutes: z.number().positive(),

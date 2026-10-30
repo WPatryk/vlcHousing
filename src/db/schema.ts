@@ -335,7 +335,7 @@ export const tripPlan = sqliteTable("trip_plan", {
   hotelNightRateEur: real("hotel_night_rate_eur").notNull().default(100),
   id: integer("id").primaryKey().$type<1>(),
   activeRouteId: text("active_route_id").notNull(), entryLeg: text("entry_leg").notNull(),
-  germanConnection: text("german_connection", { enum: ["a72", "hermsdorf"] }).notNull().default("hermsdorf"),
+  germanConnection: text("german_connection", { enum: ["a72", "hermsdorf"] }),
   departureAt: text("departure_at").notNull(), arrivalAt: text("arrival_at").notNull(), days: integer("days").notNull(),
   pinnedAnchors: text("pinned_anchors").notNull(),
   scheduledArrivalAt: text("scheduled_arrival_at").notNull(), slackMinutes: integer("slack_minutes").notNull(),

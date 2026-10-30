@@ -1,0 +1,56 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-64-shorter-german-route
+
+ ❯ src/db/route_connection.test.ts (13 tests | 5 failed) 1056ms
+   × automatically upgrades an empty old trip and recalculates its selected anchors 20ms
+   × keeps an unreviewed old trip on Hermsdorf when it has a checkin 37ms
+   × keeps an unreviewed old trip on Hermsdorf when it has a held 38ms
+   × keeps an unreviewed old trip on Hermsdorf when it has a booked 45ms
+   × does not replace an explicit original-path choice and does not overwrite a partner's newer route 20ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/route_connection.test.ts > automatically upgrades an empty old trip and recalculates its selected anchors
+TypeError: actions.upgradeTripConnectionAction is not a function
+ ❯ src/db/route_connection.test.ts:101:24
+     99|   await database.client.execute("ALTER TABLE trip_plan DROP COLUMN ger…
+    100|   await database.client.execute("ALTER TABLE trip_plan ADD COLUMN germ…
+    101|   expect(await actions.upgradeTripConnectionAction({ expectedRouteId: …
+       |                        ^
+    102|     .toMatchObject({ success: true, data: { hasChanged: true } });
+    103|   const saved = await actions.getTripStateAction();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/db/route_connection.test.ts > keeps an unreviewed old trip on Hermsdorf when it has a checkin
+ FAIL  src/db/route_connection.test.ts > keeps an unreviewed old trip on Hermsdorf when it has a held
+ FAIL  src/db/route_connection.test.ts > keeps an unreviewed old trip on Hermsdorf when it has a booked
+TypeError: actions.upgradeTripConnectionAction is not a function
+ ❯ src/db/route_connection.test.ts:121:24
+    119|   await database.client.execute("ALTER TABLE trip_plan ADD COLUMN germ…
+    120|   const before = await actions.getTripStateAction();
+    121|   expect(await actions.upgradeTripConnectionAction({ expectedRouteId: …
+       |                        ^
+    122|     .toMatchObject({ success: true, data: { hasChanged: false } });
+    123|   expect(await actions.getTripStateAction()).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/db/route_connection.test.ts > does not replace an explicit original-path choice and does not overwrite a partner's newer route
+TypeError: actions.upgradeTripConnectionAction is not a function
+ ❯ src/db/route_connection.test.ts:129:24
+    127|   expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTIN…
+    128|     expectedRouteId: "R1", expectedEntryLeg: "PL_S8_A4", expectedConne…
+    129|   expect(await actions.upgradeTripConnectionAction({ expectedRouteId: …
+       |                        ^
+    130|     .toMatchObject({ success: true, data: { hasChanged: false } });
+    131|   await database.client.execute("ALTER TABLE trip_plan DROP COLUMN ger…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 8 passed (13)
+   Start at  17:58:47
+   Duration  2.35s (transform 336ms, setup 0ms, import 801ms, tests 1.06s, environment 0ms)
+

@@ -1,6 +1,6 @@
 "use client";
 
-import { DEFAULT_ROUTE_DISTANCE_LABEL } from "@/lib/routes/route_catalog";
+import { useTripDistanceLabel } from "@/lib/TripCostContext";
 
 
 import React, { useState, useEffect } from "react";
@@ -44,6 +44,7 @@ export function SetupWizardModal({
   onProfileSaved,
 }: SetupWizardModalProps) {
   const { t } = useLanguage();
+  const routeDistanceLabel = useTripDistanceLabel();
   const [step, setStep] = useState<number>(1);
   const [formData, setFormData] = useState<RelocationProfileData>(initialProfile);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -224,7 +225,7 @@ export function SetupWizardModal({
                     {formData.originCity || "Warsaw"} ➔ {formData.destinationCity || "Valencia"}
                   </span>
                   <span className="font-mono font-bold text-amber-800 bg-amber-100 px-2 py-1 rounded-md">
-                    {DEFAULT_ROUTE_DISTANCE_LABEL} • Route A
+                    {routeDistanceLabel} • Route A
                   </span>
                 </div>
               </div>

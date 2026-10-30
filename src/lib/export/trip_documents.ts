@@ -19,7 +19,7 @@ export function buildTripDocuments({ plan: saved, stays }: { plan: SavedTripPlan
   const swiss = contacts.find(contact => contact.country === "CH");
   if (swiss) Object.assign(swiss, { phone: "112 / 117 / 118 / 144", notes: "General / Police / Fire / Ambulance · Ogólny / Policja / Straż / Pogotowie" });
   const notes = [
-    CONNECTION_NOTES[settings.germanConnection],
+    CONNECTION_NOTES[settings.germanConnection ?? "hermsdorf"],
     "FR: tolls incomplete / unverified · opłaty niepełne / niezweryfikowane",
     ...route.vignettes.map(vignette => `${vignette.country}: ${vignette.label} · ${vignette.currencyOriginal} ${vignette.priceOriginal} · ${vignette.validity}`),
     ...route.segments.flatMap(segment => segment.tolls).filter(toll => toll.currencyOriginal === "PLN").map(toll => `PL: ${toll.label} · PLN ${toll.amountOriginal}`),

@@ -7,6 +7,7 @@ import { RouteCatalogError, type EntryLegId, type GermanConnection, type RouteDe
 
 export const DEFAULT_ROUTE_SELECTION = { routeId: "R1", entryLeg: "PL_S8_A4" } as const;
 const DISTANCE_DECIMAL_FACTOR = 10;
+const GERMAN_CONNECTIONS = new Map<GermanConnection | null, GermanConnection>([["a72", "a72"], ["hermsdorf", "hermsdorf"], [null, "hermsdorf"]]);
 // Nominal motorway defaults, not surveyed point limits; Germany's 130 is advisory.
 const MOTORWAY_SPEED_KMH = { PL: 140, DE: 130, CH: 120, FR: 130, ES: 120 } as const;
 const POLISH_EXPRESSWAY_SPEED_KMH = 120;
@@ -75,16 +76,17 @@ function segment(fromNodeId: string, toNodeId: string, routeId: RouteId): RouteS
 }
 
 /** S8 uses A72; the original Hermsdorf connection remains available for saved history and bookings. A2 is unchanged. */
-export function composeRoute(routeId: string, entryLeg: string, germanConnection: GermanConnection = "a72"): RouteDefinition {
+export function composeRoute(routeId: string, entryLeg: string, germanConnection: GermanConnection | null = "a72"): RouteDefinition {
+  const connection = GERMAN_CONNECTIONS.get(germanConnection);
   if (!Object.hasOwn(bodyNodes, routeId)) throw new RouteCatalogError("UNKNOWN_ROUTE", `Unknown route: ${routeId}`);
   if (!Object.hasOwn(entryNodes, entryLeg)) throw new RouteCatalogError("UNKNOWN_ENTRY_LEG", `Unknown entry leg: ${entryLeg}`);
-  if (!["a72", "hermsdorf"].includes(germanConnection)) throw new RouteCatalogError("UNKNOWN_CONNECTION", `Unknown German connection: ${germanConnection}`);
+  if (!connection) throw new RouteCatalogError("UNKNOWN_CONNECTION", `Unknown German connection: ${germanConnection}`);
   const id = routeId as RouteId;
   const leg = entryLeg as EntryLegId;
-  const ids = leg === "PL_S8_A4" && germanConnection === "a72"
+  const ids = leg === "PL_S8_A4" && connection === "a72"
     ? [...entryNodes[leg].slice(0, -1), "de-chemnitz", "de-hof", ...bodyNodes[id].slice(1)]
     : [...entryNodes[leg], ...bodyNodes[id].slice(1)];
-  return { id, entryLeg: leg, germanConnection, name: routeNames[id][0], tagline: routeNames[id][1], nodes: ids.map(node),
+  return { id, entryLeg: leg, germanConnection: connection, name: routeNames[id][0], tagline: routeNames[id][1], nodes: ids.map(node),
     segments: ids.slice(1).map((to, index) => segment(ids[index], to, id)),
     vignettes: id === "R3" ? [SWISS_VIGNETTE] : [],
     risks: ["French toll quotes have unresolved gate matches and current tariffs; NaN amounts are unknown, never zero. See the research report.",

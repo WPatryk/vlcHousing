@@ -28,7 +28,7 @@ export function useCheckinQueue(routeKey: string, initialCheckins: TripCheckin[]
     const result = await getTripStateAction();
     if (!result.success) throw new Error(result.error);
     setCheckins(result.data.checkins);
-    return { routeKey: `${result.data.plan.activeRouteId}:${result.data.plan.entryLeg}:${result.data.plan.germanConnection}`, checkins: result.data.checkins };
+    return { routeKey: `${result.data.plan.activeRouteId}:${result.data.plan.entryLeg}:${result.data.plan.germanConnection ?? "hermsdorf"}`, checkins: result.data.checkins };
   }, []);
 
   const replay = useCallback(async () => {

@@ -421,7 +421,7 @@ The Polish approach: S8/A4 through Wrocław, Görlitz and Dresden, or A2 through
 _Avoid_: Interchangeable city endpoints, a separate complete route.
 
 **German Connection**:
-The German road layout used by the shared trip: A72 through Chemnitz and Hof for new S8 trips, or the original road through Hermsdorfer Kreuz; A2 keeps its existing road. Trips with progress or saved stays retain their original connection so those records keep their meaning.
+The German road layout used by the shared trip: A72 through Chemnitz and Hof for new S8 trips, or the original road through Hermsdorfer Kreuz; A2 keeps its existing road. Empty old S8 trips adopt A72 when opened, while progress, saved stays and explicit original-path choices retain their connection so those records keep their meaning.
 _Avoid_: Corridor switch, progress conversion, automatic booking release.
 
 **Route Segment**:

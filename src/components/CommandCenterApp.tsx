@@ -2,6 +2,10 @@
 
 import { composeRoute, kmFromStart } from "@/lib/routes/route_catalog";
 import { TripCostContext, type TripCostSettings } from "@/lib/TripCostContext";
+import { upgradeTripConnectionAction } from "@/app/actions";
+import { CHECKIN_QUEUE_KEY, parseCheckinQueue } from "@/lib/pwa/checkin_queue";
+import { showToast } from "@/lib/ui/toast_store";
+import { useRouter } from "next/navigation";
 
 import { TripAnchorContext } from "@/lib/TripAnchorContext";
 import { OfflineStatusBar } from "./pwa/OfflineStatusBar";
@@ -87,6 +91,20 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
   const { t } = useLanguage();
+  const router = useRouter();
+  useEffect(() => {
+    const settings = tripCostSettings.settings;
+    if (settings.germanConnection !== null || settings.entryLeg !== "PL_S8_A4" || tripCheckins.length > 0 || tripStays.some(stay => stay.status !== "cancelled")) return;
+    try {
+      if (parseCheckinQueue(localStorage.getItem(CHECKIN_QUEUE_KEY)).length > 0) return;
+      void upgradeTripConnectionAction({ expectedRouteId: settings.activeRouteId, expectedEntryLeg: settings.entryLeg, expectedConnection: "hermsdorf" })
+        .then(result => {
+          if (!result.success || !result.data.hasChanged) return;
+          showToast({ type: "success", message: t.routeCosts.connectionUpdated });
+          router.refresh();
+        }).catch(() => { /* A later online visit can retry; no offline edit is queued. */ });
+    } catch { /* Keep the original path when the local queue cannot be read. */ }
+  }, [tripCostSettings.settings, tripCheckins, tripStays, router, t.routeCosts.connectionUpdated]);
   const [activeTab, setActiveTab] = useState<string>("mission-control");
   const [selectedPartner, setSelectedPartner] = useState<string>("all");
   const [currency, setCurrency] = useState<"EUR" | "PLN">("EUR");

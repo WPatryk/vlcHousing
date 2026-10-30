@@ -1,0 +1,251 @@
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-64-shorter-german-route
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/transit_execution.spec.ts" "--project=chromium" "--grep" "a tapped check-in|keeps the expense log" "--repeat-each=3"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3164
+   - Network:      http://192.168.0.222:3164
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ✓ Compiled /middleware in 150ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.1s (663 modules)
+
+Running 6 tests using 1 worker
+
+ ✓ Compiled in 558ms (256 modules)
+ GET /login 200 in 2724ms
+(node:20144) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 60ms
+ GET /login 200 in 56ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.2s (2105 modules)
+ GET / 200 in 4202ms
+ POST /login 303 in 4309ms
+ ⨯ [Error: aborted]
+ GET /?tab=road-trip 200 in 528ms
+ ○ Compiling /_error ...
+ ✓ Compiled /_error in 671ms (2462 modules)
+ POST /?tab=road-trip 200 in 276ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 810ms
+ GET /?tab=road-trip 200 in 822ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 21ms
+ GET /login 200 in 107ms
+ POST /?tab=road-trip 200 in 99ms
+ POST /?tab=road-trip 200 in 20ms
+ GET /login 200 in 82ms
+ GET / 200 in 57ms
+ POST /login 303 in 127ms
+ GET /?tab=road-trip 200 in 241ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 20ms
+  ok 1 [chromium] › e2e\transit_execution.spec.ts:279:7 › Road Trip workspace journey (E2E) › a tapped check-in survives a reload and is visible to the other partner (13.1s)
+ GET /login 200 in 61ms
+ GET /login 200 in 62ms
+ GET / 200 in 54ms
+ POST /login 303 in 105ms
+ POST / 200 in 24ms
+ POST / 200 in 17ms
+ GET /?tab=road-trip 200 in 53ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 24ms
+  x  2 [chromium] › e2e\transit_execution.spec.ts:296:7 › Road Trip workspace journey (E2E) › keeps the expense log, protocols and pocket card, with suggested nights unbooked (6.9s)
+(node:9872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 54ms
+ GET /login 200 in 69ms
+ GET / 200 in 67ms
+ POST /login 303 in 124ms
+ GET /?tab=road-trip 200 in 160ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 233ms
+ GET /?tab=road-trip 200 in 297ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 25ms
+ GET /login 200 in 93ms
+ POST /?tab=road-trip 200 in 29ms
+ GET /login 200 in 55ms
+ GET / 200 in 62ms
+ POST /login 303 in 114ms
+ GET /?tab=road-trip 200 in 168ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 32ms
+  ok 3 [chromium] › e2e\transit_execution.spec.ts:279:7 › Road Trip workspace journey (E2E) › a tapped check-in survives a reload and is visible to the other partner (7.9s)
+ GET /login 200 in 47ms
+ GET /login 200 in 57ms
+ GET / 200 in 57ms
+ POST /login 303 in 112ms
+ POST / 200 in 30ms
+ POST / 200 in 18ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 19ms
+  x  4 [chromium] › e2e\transit_execution.spec.ts:296:7 › Road Trip workspace journey (E2E) › keeps the expense log, protocols and pocket card, with suggested nights unbooked (7.0s)
+(node:52676) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 53ms
+ GET /login 200 in 52ms
+ GET / 200 in 60ms
+ POST /login 303 in 94ms
+ GET /?tab=road-trip 200 in 173ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 31ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ GET /?tab=road-trip 200 in 191ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 18ms
+ GET /login 200 in 124ms
+ POST /?tab=road-trip 200 in 126ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 22ms
+ GET /login 200 in 67ms
+ GET / 200 in 64ms
+ POST /login 303 in 118ms
+ GET /?tab=road-trip 200 in 204ms
+ POST / 200 in 16ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 33ms
+  ok 5 [chromium] › e2e\transit_execution.spec.ts:279:7 › Road Trip workspace journey (E2E) › a tapped check-in survives a reload and is visible to the other partner (7.8s)
+ GET /login 200 in 54ms
+ GET /login 200 in 58ms
+ GET / 200 in 54ms
+ POST /login 303 in 94ms
+ POST / 200 in 30ms
+ POST / 200 in 21ms
+ GET /?tab=road-trip 200 in 53ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 32ms
+  x  6 [chromium] › e2e\transit_execution.spec.ts:296:7 › Road Trip workspace journey (E2E) › keeps the expense log, protocols and pocket card, with suggested nights unbooked (6.9s)
+
+
+  1) [chromium] › e2e\transit_execution.spec.ts:296:7 › Road Trip workspace journey (E2E) › keeps the expense log, protocols and pocket card, with suggested nights unbooked 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('overnight-1').getByText(/Suggested · not booked|Propozycja · bez rezerwacji/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('overnight-1').getByText(/Suggested · not booked|Propozycja · bez rezerwacji/) with timeout 5000ms
+      - waiting for getByTestId('overnight-1').getByText(/Suggested · not booked|Propozycja · bez rezerwacji/)
+
+
+      297 |     await switchWorkspace(page, "road-trip");
+      298 |     await expect(page.getByText(/Fuel|Paliwo|⛽/i).first()).toBeVisible();
+    > 299 |     await expect(page.getByTestId("overnight-1").getByText(/Suggested · not booked|Propozycja · bez rezerwacji/)).toBeVisible();
+          |                                                                                                                   ^
+      300 |     await expect(page.getByRole("button", { name: "Check-in QR Pass" })).toHaveCount(0);
+      301 |     await expect(page.getByText(/IHG-99281-WAW|ACCOR-VAL-8831|HCG-GIR-4419/)).toHaveCount(0);
+      302 |
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-64-shorter-german-route\e2e\transit_execution.spec.ts:299:115
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\transit_execution-Road-Tri-cea4d-h-suggested-nights-unbooked-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\transit_execution-Road-Tri-cea4d-h-suggested-nights-unbooked-chromium\error-context.md
+
+    Error Context: test-results\transit_execution-Road-Tri-cea4d-h-suggested-nights-unbooked-chromium\error-context.md
+
+  2) [chromium] › e2e\transit_execution.spec.ts:296:7 › Road Trip workspace journey (E2E) › keeps the expense log, protocols and pocket card, with suggested nights unbooked 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('overnight-1').getByText(/Suggested · not booked|Propozycja · bez rezerwacji/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('overnight-1').getByText(/Suggested · not booked|Propozycja · bez rezerwacji/) with timeout 5000ms
+      - waiting for getByTestId('overnight-1').getByText(/Suggested · not booked|Propozycja · bez rezerwacji/)
+
+
+      297 |     await switchWorkspace(page, "road-trip");
+      298 |     await expect(page.getByText(/Fuel|Paliwo|⛽/i).first()).toBeVisible();
+    > 299 |     await expect(page.getByTestId("overnight-1").getByText(/Suggested · not booked|Propozycja · bez rezerwacji/)).toBeVisible();
+          |                                                                                                                   ^
+      300 |     await expect(page.getByRole("button", { name: "Check-in QR Pass" })).toHaveCount(0);
+      301 |     await expect(page.getByText(/IHG-99281-WAW|ACCOR-VAL-8831|HCG-GIR-4419/)).toHaveCount(0);
+      302 |
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-64-shorter-german-route\e2e\transit_execution.spec.ts:299:115
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\transit_execution-Road-Tri-cea4d-h-suggested-nights-unbooked-chromium-repeat1\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\transit_execution-Road-Tri-cea4d-h-suggested-nights-unbooked-chromium-repeat1\error-context.md
+
+    Error Context: test-results\transit_execution-Road-Tri-cea4d-h-suggested-nights-unbooked-chromium-repeat1\error-context.md
+
+  3) [chromium] › e2e\transit_execution.spec.ts:296:7 › Road Trip workspace journey (E2E) › keeps the expense log, protocols and pocket card, with suggested nights unbooked 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('overnight-1').getByText(/Suggested · not booked|Propozycja · bez rezerwacji/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('overnight-1').getByText(/Suggested · not booked|Propozycja · bez rezerwacji/) with timeout 5000ms
+      - waiting for getByTestId('overnight-1').getByText(/Suggested · not booked|Propozycja · bez rezerwacji/)
+
+
+      297 |     await switchWorkspace(page, "road-trip");
+      298 |     await expect(page.getByText(/Fuel|Paliwo|⛽/i).first()).toBeVisible();
+    > 299 |     await expect(page.getByTestId("overnight-1").getByText(/Suggested · not booked|Propozycja · bez rezerwacji/)).toBeVisible();
+          |                                                                                                                   ^
+      300 |     await expect(page.getByRole("button", { name: "Check-in QR Pass" })).toHaveCount(0);
+      301 |     await expect(page.getByText(/IHG-99281-WAW|ACCOR-VAL-8831|HCG-GIR-4419/)).toHaveCount(0);
+      302 |
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-64-shorter-german-route\e2e\transit_execution.spec.ts:299:115
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\transit_execution-Road-Tri-cea4d-h-suggested-nights-unbooked-chromium-repeat2\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\transit_execution-Road-Tri-cea4d-h-suggested-nights-unbooked-chromium-repeat2\error-context.md
+
+    Error Context: test-results\transit_execution-Road-Tri-cea4d-h-suggested-nights-unbooked-chromium-repeat2\error-context.md
+
+  3 failed
+    [chromium] › e2e\transit_execution.spec.ts:296:7 › Road Trip workspace journey (E2E) › keeps the expense log, protocols and pocket card, with suggested nights unbooked 
+    [chromium] › e2e\transit_execution.spec.ts:296:7 › Road Trip workspace journey (E2E) › keeps the expense log, protocols and pocket card, with suggested nights unbooked 
+    [chromium] › e2e\transit_execution.spec.ts:296:7 › Road Trip workspace journey (E2E) › keeps the expense log, protocols and pocket card, with suggested nights unbooked 
+  3 passed (58.2s)
+ ELIFECYCLE  Command failed with exit code 1.

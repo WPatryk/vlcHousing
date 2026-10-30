@@ -17,6 +17,7 @@ export function TripSettingsPanel({ settings, profile }: { settings: TripSetting
   const { t } = useLanguage();
   const copy = t.routeCosts;
   const router = useRouter();
+  const currentConnection = settings.germanConnection ?? "hermsdorf";
   const [draft, setDraft] = useState(settings);
   const [consumption, setConsumption] = useState(profile.loadedConsumptionLPer100Km);
   const [height, setHeight] = useState(profile.vehicleHeightWithBoxM ?? "");
@@ -36,13 +37,14 @@ export function TripSettingsPanel({ settings, profile }: { settings: TripSetting
     if (!parsed.success) {
       setInvalidFields(parsed.error.issues.map(issue => String(issue.path[0]))); setMessage(copy.invalid); return;
     }
+    const requestedConnection = parsed.data.germanConnection ?? "hermsdorf";
     startTransition(async () => {
       try {
         assertRouteWrite({ storedRouteId: settings.activeRouteId, requestedRouteId: parsed.data.activeRouteId, expectedRouteId: settings.activeRouteId,
-          storedConnection: settings.germanConnection, requestedConnection: parsed.data.germanConnection, expectedConnection: settings.germanConnection, hasSavedStays: false,
+          storedConnection: currentConnection, requestedConnection, expectedConnection: currentConnection, hasSavedStays: false,
           storedEntryLeg: settings.entryLeg, requestedEntryLeg: parsed.data.entryLeg, expectedEntryLeg: settings.entryLeg,
           hasProgress: false, hasAnyProgress: parseCheckinQueue(localStorage.getItem(CHECKIN_QUEUE_KEY)).length > 0, isConfirmed: false });
-        const tripResult = await saveTripSettingsAction({ ...parsed.data, expectedRouteId: settings.activeRouteId, expectedEntryLeg: settings.entryLeg, expectedConnection: settings.germanConnection });
+        const tripResult = await saveTripSettingsAction({ ...parsed.data, expectedRouteId: settings.activeRouteId, expectedEntryLeg: settings.entryLeg, expectedConnection: currentConnection });
         if (!tripResult.success) {
           setMessage(errorMessages[tripResult.error] ?? copy.failed);
           if (tripResult.error === ROUTE_CHANGED_ERROR) router.refresh();
@@ -70,7 +72,7 @@ export function TripSettingsPanel({ settings, profile }: { settings: TripSetting
       <label className="text-sm">{copy.tyres}<select className={inputClass} aria-describedby="trip-tyre-help" value={draft.equipment3pmsf} onChange={event => update("equipment3pmsf", event.target.value as TripSettings["equipment3pmsf"])}>{(["yes", "no", "unknown"] as const).map(value => <option key={value} value={value}>{copy[value]}</option>)}</select></label>
       <label className="flex min-h-[44px] items-center gap-3 text-sm"><input type="checkbox" className="h-11 w-11 shrink-0" checked={draft.carriesSocksOrChains} onChange={event => update("carriesSocksOrChains", event.target.checked)} />{copy.socks}</label>
       <label className="text-sm">{copy.entryLeg}<select className={inputClass} value={draft.entryLeg} onChange={event => update("entryLeg", event.target.value as TripSettings["entryLeg"])}><option value="PL_S8_A4">{copy.s8}</option><option value="PL_A2">{copy.a2}</option></select></label>
-      <label className="text-sm">{copy.germanConnection}<select className={inputClass} value={draft.germanConnection} onChange={event => update("germanConnection", event.target.value as TripSettings["germanConnection"])}><option value="a72">{copy.a72}</option><option value="hermsdorf">{copy.hermsdorf}</option></select></label>
+      {draft.entryLeg === "PL_S8_A4" && <label className="text-sm">{copy.germanConnection}<select className={inputClass} value={draft.germanConnection ?? "hermsdorf"} onChange={event => update("germanConnection", event.target.value as TripSettings["germanConnection"])}><option value="a72">{copy.a72}</option><option value="hermsdorf">{copy.hermsdorf}</option></select></label>}
     </div>
     <p className="text-sm text-stone-600">{copy.connectionHelp}</p>
     <p id="trip-tyre-help" className="text-sm text-stone-600">{copy.tyreHelp}</p>
