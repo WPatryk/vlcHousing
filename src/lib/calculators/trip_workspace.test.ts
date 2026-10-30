@@ -220,8 +220,10 @@ describe("re-plan banner gating", () => {
     return findBanner({ settings, stays, active, position, now: position?.at, daylight: getDaylight });
   };
 
-  it("proposes adjustments when remaining driving stretches a block", () => {
+  it("offers stretched-block adjustments even when an early final start meets the target", () => {
     const active = buildActivePlan({ settings, stays: [], position: wroclaw, now: delayedAt, daylight: getDaylight });
+    expect(classifySlack(active.plan.slackMinutes)).toEqual({ kind: "on_track", minutes: 0 });
+    expect(active.plan.days.at(-1)?.startAt).toBe("2026-11-06T06:04:00+01:00");
     expect(active.plan.warnings.map(warning => warning.code)).toContain("BLOCK_STRETCHED");
     const banner = bannerFor(wroclaw);
     expect(banner.options).toHaveLength(3);

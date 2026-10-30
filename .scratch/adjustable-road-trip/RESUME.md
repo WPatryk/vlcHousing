@@ -2,6 +2,6 @@
 
 Read [CHECKLIST.md](CHECKLIST.md), [LEDGER.md](LEDGER.md), the actual diff and [the kickoff](../../plans/KICKOFF-FIRST-TICKETS.md). Inspect active delegated tasks and PRs before starting more work.
 
-Current step: #61 is merged/closed. #62 round1 review NOT CLEAR on 09e5cc9; test-only held-stop assertion repair passes36tests/lint/typecheck, and early-start effects are documented. User choice pending: allow early final-day starts/on-track versus usual start/behind. Do not assume consent or open PR. After the answer, resolve the chosen behavior, rerun affected gates, push and request fresh independent review with full round1 findings/response and exact new head. #63 remains unstarted until #62 merges.
+Current step: #61 merged/closed. #62 round1 findings repaired; user explicitly accepts early final-day starts with on-track status. Complete affected tests/lint/typecheck, push final candidate and request round2 independent review with full prior findings/user choice. Production source unchanged from09e5cc9; prior full verify1148/E2E67/browser4views evidence remains applicable. #63 unstarted until #62 merges.
 
 Work only in the bound isolated working copy. Preserve the dirty main checkout and private backup. Do not repeat delivered map/document sync or daylight rescheduling. No timers, production database access or later-ticket implementation.
