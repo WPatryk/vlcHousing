@@ -94,3 +94,7 @@ The coordinator owns independent review and delivery. No #67 work, commits, push
 First full E2E attempt is retained in r2-e2e-attempt1.txt: 74 passed, 5 failed, 3 did not run. The transit-execution stale-route journey still expected the generic version message and therefore stopped before restoring R1. Subsequent distance/offline journeys saw the leftover R2 corridor (2,893 km rather than 2,767 km); the final mobile route-switch journey also timed out in that state. The original specific-route assertion from master was restored in transit_execution.spec.ts. No distance constant or product behavior was changed. All three required gates were restarted after that one-line test correction; final results go in the required r2-* logs above.
 
 R2 completion: typecheck exit 0; verify exit 0; all 82 E2E tests pass in 6.7m without retries. All nine application/test hashes remain unchanged against R2-SOURCE-MANIFEST.json. The owned Playwright server has stopped (no listener on 3166). Final git diff --check passes. HEAD remains dbb50ae; R2 is uncommitted and ready for coordinator review. No local acceptance item remains unmet.
+
+## Coordinator note (after merge)
+
+"R2 is uncommitted / HEAD remains dbb50ae" above is the builder's pre-commit state. R2 was committed as f74ffa6, reviewed CLEAR, merged via PR #77 (3430f8fc20601ec269a422849b9868e26c1d69d2). Coordinator gates on f74ffa6's tree: coord-r2-typecheck/verify/e2e (tsc 0, verify 0 with 1222 tests, E2E 82/82).

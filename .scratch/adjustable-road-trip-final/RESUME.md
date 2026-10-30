@@ -11,3 +11,4 @@ Historical R1 completion: changes were uncommitted at HEAD 8e43331 before the co
 
 #66 builder R2 FINISHED: repairs are uncommitted on unchanged HEAD dbb50ae; R1 stays committed in 7205b23. All four findings fixed. Final typecheck/verify PASS (1222 unit tests/102 files + lint/build), full E2E 82/82 in 6.7m without retries. Red/green evidence, decisions and exact changed files are in evidence/66/HANDOFF.md and VERIFICATION.md. No listener remains on 3166; nine source/test hashes are unchanged. Coordinator owns the next independent review and delivery. No #67 work or builder git/PR/issue mutation. Keep-awake lifecycle remains with the coordinator.
 2026-10-30: #66 R2 repair committed; next fresh review R2 on the pushed head.
+2026-10-30 23:55: #66 merged (PR #77, 3430f8f), closed. Active: #67 on feat/67-day-driving-allowance from 3430f8f.
