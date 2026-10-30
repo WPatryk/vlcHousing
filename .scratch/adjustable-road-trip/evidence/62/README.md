@@ -6,6 +6,8 @@ The remaining plan and suggestions now use the selected pair, just like saving t
 
 When arrival and days are selected, the existing permission to start the final day early is retained. This can change which suggestions rank first. The captured default delay case offers the Mulhouse held-stop choice under the ordinary stop-change title; the browser test follows that visible choice instead of assuming the extend-today kind is first.
 
+The default delayed Wrocław check-in (4 November, 10:00, 373.7 km) can now meet the 6 November 15:00 arrival by starting its final day at 06:04, instead of the usual 07:00. Its slack is zero, so the header says "on track". The adjustment banner remains because driving blocks are stretched. The top Nürnberg suggestion starts its final day at 04:10. These starts follow the existing arrival-plus-days rule; driving-before-sunrise warnings still appear in warn mode, and forbid mode keeps its daylight constraints. This is a visible difference from the old "behind" header, not merely a changed suggestion order. User preference on accepting this behavior is pending; no PR is opened while that decision is pending.
+
 ## Technical references
 
 - Base: `7be7f759190fc28d449294f0551d4702502c9dc2`; branch `fix/62-progress-pinned-anchors`.

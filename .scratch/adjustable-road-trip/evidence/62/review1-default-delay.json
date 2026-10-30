@@ -1,0 +1,161 @@
+{
+  "slack": {
+    "kind": "on_track",
+    "minutes": 0
+  },
+  "finalDay": {
+    "date": "2026-11-06",
+    "startAt": "2026-11-06T06:04:00+01:00",
+    "endAt": "2026-11-06T15:00:00+01:00",
+    "startKm": 1985.2,
+    "endKm": 2766.8,
+    "blocks": [
+      {
+        "startAt": "2026-11-06T06:04:00+01:00",
+        "endAt": "2026-11-06T10:02:00+01:00",
+        "fromKm": 1985.2,
+        "toKm": 2376,
+        "stops": [
+          {
+            "atKm": 2180.3,
+            "minutes": 15,
+            "kind": "mid_block"
+          },
+          {
+            "atKm": 2376,
+            "minutes": 60,
+            "kind": "main_break"
+          }
+        ]
+      },
+      {
+        "startAt": "2026-11-06T11:02:00+01:00",
+        "endAt": "2026-11-06T15:00:00+01:00",
+        "fromKm": 2376,
+        "toKm": 2766.8,
+        "stops": [
+          {
+            "atKm": 2571.1,
+            "minutes": 15,
+            "kind": "mid_block"
+          }
+        ]
+      }
+    ],
+    "lockedStay": false,
+    "warnings": [
+      {
+        "code": "AFTER_DARK",
+        "atKm": 1985.2,
+        "minutesBeforeSunrise": 80
+      },
+      {
+        "code": "SEASONAL_RULE_UNVERIFIED",
+        "ruleId": "fr-a9-border-boundary-unresolved",
+        "atKm": 2237
+      }
+    ]
+  },
+  "warnings": [
+    {
+      "code": "BLOCK_STRETCHED",
+      "atKm": 373.7
+    },
+    {
+      "code": "AFTER_DARK",
+      "atKm": 801.1,
+      "minutesAfterSunset": 158
+    },
+    {
+      "code": "WEATHER_TRIGGERED_RULE",
+      "ruleId": "de-stvo-2-3a",
+      "atKm": 547.4
+    },
+    {
+      "code": "AFTER_DARK",
+      "atKm": 1228.6,
+      "minutesBeforeSunrise": 20
+    },
+    {
+      "code": "WEATHER_TRIGGERED_RULE",
+      "ruleId": "de-stvo-2-3a",
+      "atKm": 1228.6
+    },
+    {
+      "code": "AFTER_DARK",
+      "atKm": 1985.2,
+      "minutesBeforeSunrise": 80
+    },
+    {
+      "code": "SEASONAL_RULE_UNVERIFIED",
+      "ruleId": "fr-a9-border-boundary-unresolved",
+      "atKm": 2237
+    }
+  ],
+  "topSuggestion": {
+    "kind": "change_unlocked_stay",
+    "stays": [
+      {
+        "nightIndex": 2,
+        "nodeId": "de-nuernberg"
+      }
+    ],
+    "finalDay": {
+      "date": "2026-11-06",
+      "startAt": "2026-11-06T04:10:00+01:00",
+      "endAt": "2026-11-06T15:00:00+01:00",
+      "startKm": 1785.8,
+      "endKm": 2766.8,
+      "blocks": [
+        {
+          "startAt": "2026-11-06T04:10:00+01:00",
+          "endAt": "2026-11-06T09:05:00+01:00",
+          "fromKm": 1785.8,
+          "toKm": 2276.3,
+          "stops": [
+            {
+              "atKm": 2030.8,
+              "minutes": 15,
+              "kind": "mid_block"
+            },
+            {
+              "atKm": 2276.3,
+              "minutes": 60,
+              "kind": "main_break"
+            }
+          ]
+        },
+        {
+          "startAt": "2026-11-06T10:05:00+01:00",
+          "endAt": "2026-11-06T15:00:00+01:00",
+          "fromKm": 2276.3,
+          "toKm": 2766.8,
+          "stops": [
+            {
+              "atKm": 2521.3,
+              "minutes": 15,
+              "kind": "mid_block"
+            }
+          ]
+        }
+      ],
+      "lockedStay": false,
+      "warnings": [
+        {
+          "code": "BLOCK_STRETCHED",
+          "atKm": 1785.8
+        },
+        {
+          "code": "AFTER_DARK",
+          "atKm": 1785.8,
+          "minutesBeforeSunrise": 198
+        },
+        {
+          "code": "SEASONAL_RULE_UNVERIFIED",
+          "ruleId": "fr-a9-border-boundary-unresolved",
+          "atKm": 2237
+        }
+      ]
+    }
+  }
+}

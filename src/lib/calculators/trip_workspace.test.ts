@@ -220,7 +220,9 @@ describe("re-plan banner gating", () => {
     return findBanner({ settings, stays, active, position, now: position?.at, daylight: getDaylight });
   };
 
-  it("proposes the top options once the trip is behind its plan", () => {
+  it("proposes adjustments when remaining driving stretches a block", () => {
+    const active = buildActivePlan({ settings, stays: [], position: wroclaw, now: delayedAt, daylight: getDaylight });
+    expect(active.plan.warnings.map(warning => warning.code)).toContain("BLOCK_STRETCHED");
     const banner = bannerFor(wroclaw);
     expect(banner.options).toHaveLength(3);
     expect(banner.options.map(option => option.kind)).toContain("change_unlocked_stay");
@@ -233,8 +235,10 @@ describe("re-plan banner gating", () => {
   });
 
   it("stops proposing a stop that is already held", () => {
-    const extend = optionOfKind(replans(), "extend_today");
-    const held = extend.suggestedStays.map(item => stay({ nightIndex: item.nightIndex, nodeId: item.nodeId }));
-    expect(bannerFor(wroclaw, held).options.some(option => option.kind === "extend_today")).toBe(false);
+    expect(bannerFor(wroclaw).options.flatMap(option => option.suggestedStays))
+      .toContainEqual({ nightIndex: 2, nodeId: "fr-mulhouse" });
+    const held = [stay({ nightIndex: 2, nodeId: "fr-mulhouse" })];
+    expect(bannerFor(wroclaw, held).options.flatMap(option => option.suggestedStays))
+      .not.toContainEqual({ nightIndex: 2, nodeId: "fr-mulhouse" });
   });
 });
