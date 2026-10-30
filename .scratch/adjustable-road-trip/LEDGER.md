@@ -20,8 +20,8 @@ Only issues #61, #62 and #63, sequentially. [Kickoff](../../plans/KICKOFF-FIRST-
 | Ticket | State | Review task / reviewed head | PR / CI / merge |
 | --- | --- | --- | --- |
 | #61 | Delivered and closed | Round 3 CLEAR, `2cb0139` | [PR #72](https://github.com/WPatryk/vlcHousing/pull/72), 3/3 checks, merge `7be7f75` |
-| #62 | Tests and local verification | Pending final review | Not opened |
-| #63 | Waiting for #61, then #62 integration | Not started | Not started |
+| #62 | Delivered and closed | Round2 CLEAR `a26a494` | [PR #73](https://github.com/WPatryk/vlcHousing/pull/73),3/3checks,merge`8454aff` |
+| #63 | Local tests and verification | Review pending | Not opened |
 
 ## Evidence and transitions
 
@@ -85,3 +85,21 @@ Only issues #61, #62 and #63, sequentially. [Kickoff](../../plans/KICKOFF-FIRST-
 - Minor finding3: midnight matrices protect position/time but need not fail on original extra-anchor bug; separate Nov8 regressions already do, and reviewer judged coverage acceptable. No duplicate tests added.
 - Application source is unchanged since reviewed candidate; only tests/docs/evidence repaired. Prior full gates remain source evidence; focused repaired test passes. Run affected lint/type checks and commit checkpoint, then wait for choice before dependent source changes/fresh review.
 - User decision received 2026-10-30: "Allow early starts and show on track." Preserve arrival+days early-final-start behavior, zero-slack/on-track status and existing daylight warnings/forbid constraints. No source delta needed. Added captured06:04/slack0 assertions to the renamed stretched-block banner test; this also protects the approved visible behavior. Round1 findings1/2 now addressed; minor3 needs no redundant test.
+
+## #62 delivered; #63 in progress
+
+- #62 round2 task `node:delegated-task:command%3Amcp%3Af3a6d3ef-d618-429e-9566-0dd12cffd09c%3Adelegate-task%3Afirst-tickets-62-review-2-a26a494`: **CLEAR** exacthead `a26a4940baadb2457a00b7671bd9ab7371f1b1b0`, read-only/65tests rerun. User's early-start/on-track decision recorded.
+- PR [#73](https://github.com/WPatryk/vlcHousing/pull/73) linked/watched. All3checks passed on exact reviewed head (CI run41041500105), CLEAN/MERGEABLE, botcommentonly/no human or inline reviews. Guarded merge `8454affe343b026c906b5b150ea8c2f5c386714e`, fetched/verified reviewedancestor, unwatched and closed62 with evidence links.
+- #63 fullbody/comments read, nativeblockers0. Branch `fix/63-protect-entry-leg` from fresh origin/master8454aff in boundworktree; no extra implementationworker. All contributions OpenAI only.
+- #63 regression boundaries: real saveTripSettingsAction with isolated localSQLite, settings/corridor/replan UI writers and actualbrowserjourneys. Red first: an origincheck-in (0km is recordedprogress) followed by entryswitch with confirmation was accepted; red-entry-write.txt proves success:true vs expectedfalse. Initial setup was corrected to sign its own partner session and use the sourced0km origin instead of a rounded town distance; no guessed expected value retained.
+- Small correction: guard compares both stored corridor+entry to writer's expected selection, blocks entrychange if any stored check-in exists (including legacy or othercorridor), retains current-route/legacy progress confirmation for corridorchanges. Existing transaction used; no schema/datarewrite. All3writers carry expectedEntryLeg.
+- Client reads durable outbox at submit and applies same guard before networkwrite; queued-entry regression failed first (actioncalled) in red-queued-entry.txt, passesafter. Server rechecks storedprogress independently. Specific EN/PL formcopy forblockedentry; stale selection explanation coversentry too. No disabled-control-only fix.
+- Focused28tests across4files passed; coverage includes directwrites, staleentryformsbeforeprogress, both preprogress entrydirections, legacy/othercorridorprogress, confirmedcorridorrestoration, queuedlocalclient and bilingualservererrors. Existingrouteswitch/replan tests retained and adapted requiredcontract metadata.
+- Complexitybefore/after captured: assertRouteWrite5→8; settingssubmit8→8; other touchedcallbacks remainwithin10. No current stricter ESLintrule. Next: realbrowserregressions/finalgates/review.
+- #63 final source gates: pnpm9.15.5 verify exit0, 1,154 unit tests/94files/build; tsc-final.txt exit0 afterbuild, changed-filelintpassed. Existing Nextlint/image/hookwarnings only.
+- Focusedbrowserrun session6172 completed14passed/0failed1.7min, all3newentrycasesplus11existingroadtripjourneys. Fullsuite session27441 nowrunning againstfreshisolated.e2e DB on reserved3026. Do notstart manualserver/build until itstops.
+- Updated current AGENTS guardmetadata/progressrules and two existing glossarydefinitions through domain-modeling; no newterms/ADR/schema introduced, historicalreceipts unchanged. Source changes are within preapproved63scope; no newproductdecision needed.
+- #63 full isolated E2E gate passed70tests/0failed/0skipped4.6min; loge2e-full.txt. Source unchanged since verify1154/build/tsc.
+- FreshT3browserattempt: prioragent-ownedtableftuntouched; openedown tab2, inspection twicefailedsame raw"Preview automation snapshot timed out after15000ms". QuotederrorandusedpermittedPlaywrightfallback; evidencecaptured.
+- Actualbrowser4views EN/PL1440x900/390x844 repeated preprogressentrychanges, stalepartnerformrejection, queued+storedcheckinblock, sync, confirmedcorridorswitch/back/restored225km. Alltouchedmeasuredcontrols≥44px andzeroconsole/pageerrors acrossbothpartners. Four clearblockedform screenshotsinspected; longphoneformcaptureframing correctedwithcapture-blocked.mts. NoDevTools-specific/physicalphoneacceptanceclaim.
+- Manualserverstoppedafterverifiedownership; explicitsequentialtsc-final.txt exit0. Finalsourcecandidatepreparingcommit/push then independentreadonlyreview.

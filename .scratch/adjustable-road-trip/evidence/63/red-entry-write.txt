@@ -1,0 +1,36 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/docs-61-preserve-trip-planning
+
+ ❯ src/db/route_write_guard.test.ts (3 tests | 1 failed | 2 skipped) 1180ms
+   × rejects changing the Polish entry leg after progress even with route-change confirmation 164ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/route_write_guard.test.ts > rejects changing the Polish entry leg after progress even with route-change confirmation
+AssertionError: expected { success: true, data: { …(25) } } to match object { success: false }
+(26 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "success": false,
++   "success": true,
+  }
+
+ ❯ src/db/route_write_guard.test.ts:62:6
+     60|   expect(await actions.recordCheckinAction({ nodeId: "pl-warszawa", km…
+     61|   expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTIN…
+     62|     .toMatchObject({ success: false });
+       |      ^
+     63|   expect(await actions.getTripStateAction()).toMatchObject({ success: …
+     64|     plan: { entryLeg: "PL_S8_A4" }, checkins: [expect.objectContaining…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  11:49:21
+   Duration  1.74s (transform 265ms, setup 0ms, import 76ms, tests 1.18s, environment 0ms)
+

@@ -417,7 +417,7 @@ The sourced offline dataset for four Warsaw–Valencia corridors and two Polish 
 _Avoid_: Fixed Route A distance, live routing API, guaranteed toll quote.
 
 **Entry Leg**:
-The switchable Polish approach: S8/A4 through Wrocław, Görlitz and Dresden, or A2 through Poznań, Świecko and Leipzig. Both connect to the same Hermsdorfer Kreuz join node before the route body.
+The Polish approach: S8/A4 through Wrocław, Görlitz and Dresden, or A2 through Poznań, Świecko and Leipzig. Both connect to Hermsdorfer Kreuz before the route body; the choice is editable before progress and stays fixed once a check-in is recorded or waiting to sync.
 _Avoid_: Interchangeable city endpoints, a separate complete route.
 
 **Route Segment**:
@@ -476,7 +476,7 @@ A timestamped household position recorded by tap, confirmed GPS snap or odometer
 _Avoid_: Continuous tracking, inferred live location.
 
 **Route switch**:
-Changing the active route. When the current route has check-ins the household must confirm; nothing is deleted and switching back restores that route's progress. The server enforces this on every trip-settings write: the writer must have seen the stored route (otherwise the write is rejected and the page reloads), so a stale form, re-plan apply or undo cannot silently restore an older route.
+A change of the active corridor that needs confirmation when that corridor has check-ins; switching back restores its progress without deleting history. An older form, re-plan apply or undo cannot restore a corridor or entry leg that has since changed.
 _Avoid_: Reset progress, delete check-ins.
 
 **Off-route**:

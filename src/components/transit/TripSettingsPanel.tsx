@@ -2,7 +2,8 @@
 import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { saveTripSettingsAction, updateRelocationProfileAction } from "@/app/actions";
-import { ROUTE_CHANGED_ERROR } from "@/lib/actions/trip_validation";
+import { assertRouteWrite, ENTRY_LEG_PROGRESS_ERROR, ROUTE_CHANGED_ERROR } from "@/lib/actions/trip_validation";
+import { CHECKIN_QUEUE_KEY, parseCheckinQueue } from "@/lib/pwa/checkin_queue";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { tripSettingsSchema, type TripSettings } from "@/lib/calculators/trip_settings";
 import type { RelocationProfileData } from "@/lib/calculators/relocation_profile";
@@ -36,15 +37,18 @@ export function TripSettingsPanel({ settings, profile }: { settings: TripSetting
     }
     startTransition(async () => {
       try {
-        const tripResult = await saveTripSettingsAction({ ...parsed.data, expectedRouteId: parsed.data.activeRouteId });
+        assertRouteWrite({ storedRouteId: settings.activeRouteId, requestedRouteId: parsed.data.activeRouteId, expectedRouteId: settings.activeRouteId,
+          storedEntryLeg: settings.entryLeg, requestedEntryLeg: parsed.data.entryLeg, expectedEntryLeg: settings.entryLeg,
+          hasProgress: false, hasAnyProgress: parsed.data.entryLeg !== settings.entryLeg && parseCheckinQueue(localStorage.getItem(CHECKIN_QUEUE_KEY)).length > 0, isConfirmed: false });
+        const tripResult = await saveTripSettingsAction({ ...parsed.data, expectedRouteId: settings.activeRouteId, expectedEntryLeg: settings.entryLeg });
         if (!tripResult.success) {
           if (tripResult.error === ROUTE_CHANGED_ERROR) { setMessage(copy.routeChanged); router.refresh(); return; }
-          setMessage(copy.failed); return;
+          throw new Error(tripResult.error);
         }
         const vehicleResult = await updateRelocationProfileAction({ loadedConsumptionLPer100Km: consumption, vehicleHeightWithBoxM: height === "" ? null : Number(height) });
         setMessage(vehicleResult.success ? copy.saved : copy.partial);
         router.refresh();
-      } catch { setMessage(copy.failed); }
+      } catch (error) { setMessage(error instanceof Error && error.message === ENTRY_LEG_PROGRESS_ERROR ? copy.entryLegLocked : copy.failed); }
     });
   }
   return <form noValidate onSubmit={submit} className="space-y-5 rounded-3xl border border-stone-200 bg-stone-50 p-5">
