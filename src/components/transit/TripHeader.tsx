@@ -43,6 +43,7 @@ export function TripHeader({ route, plan, kmDone, kmTotal, isSettingsOpen, onTog
       </div>
       <p className="text-xs text-stone-600">{copy.workspaceSubtitle}</p>
       <p className="text-sm"><span className="text-stone-600">{copy.activeRoute}: </span><strong data-testid="route-name">{routeLabel}</strong></p>
+      <p data-testid="trip-connection" className="text-sm text-stone-600">{route.entryLeg === "PL_A2" ? t.routeCosts.a2 : t.routeCosts[route.germanConnection]}</p>
       <p data-testid="trip-dates" className="text-sm"><span className="text-stone-600">{copy.departure}: </span><strong>{formatWallClock(plan.derived.departureAt, language)}</strong> → <span className="text-stone-600">{copy.targetArrival}: </span><strong>{formatWallClock(plan.derived.arrivalAt, language)}</strong></p>
       <p className="text-xs text-stone-600">{fillTemplate(copy.scheduledArrival, { time: formatWallClock(scheduledArrival, language) })}</p>
     </div>

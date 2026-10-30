@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-64-shorter-german-route
+
+
+ Test Files  3 passed (3)
+      Tests  28 passed (28)
+   Start at  18:00:35
+   Duration  2.87s (transform 721ms, setup 0ms, import 2.32s, tests 1.97s, environment 2.30s)
+

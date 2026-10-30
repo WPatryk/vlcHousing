@@ -1,0 +1,451 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-64-shorter-german-route
+
+ ❯ src/lib/pwa/checkin_queue.test.ts (7 tests | 1 failed) 25ms
+   × keeps a lost response queued and reconciles a committed write before retrying 10ms
+ ❯ src/lib/routes/route_catalog.test.ts (30 tests | 4 failed) 106ms
+     × composes R1 with PL_S8_A4 into a continuous corridor near 2740.8 km 9ms
+     × composes R1B with PL_S8_A4 into a continuous corridor near 2821.9 km 1ms
+     × composes R2 with PL_S8_A4 into a continuous corridor near 2842.8 km 1ms
+     × composes R3 with PL_S8_A4 into a continuous corridor near 2834.5 km 1ms
+ ❯ src/lib/calculators/trip_workspace.test.ts (36 tests | 11 failed) 167ms
+     × applies a plain driving change with one tap 33ms
+     × asks before moving the pinned arrival 4ms
+     × does not offer a one-tap apply for an option over a hard limit or arriving late 3ms
+     × replays a suggested overnight as a held stop without touching the settings 3ms
+     × saves the new arrival pin and releases held stops that the option does not keep 4ms
+     × undoes an applied option by returning to the previous settings and held stops 3ms
+     × recognises an option that is already in effect 3ms
+     × shows at most the top three ranked options 3ms
+     × hides an option that has already been applied 3ms
+     × offers stretched-block adjustments even when an early final start meets the target 4ms
+     × stops proposing a stop that is already held 5ms
+ ❯ src/lib/calculators/trip_replan.test.ts (23 tests | 5 failed) 359ms
+     × never proposes a garage too low for the vehicle but keeps unknown heights 18ms
+     × offers all five behind-schedule choices with deterministic ranking 20ms
+     × extends today's suggested stop within the remaining hard cap 15ms
+     × starts tomorrow at 05:30 and never changes the current check-in 13ms
+     × never offers today's extension past the daily or block cap 12ms
+ ❯ src/db/trip_persistence.test.ts (8 tests | 5 failed) 1332ms
+   × saves real trip actions across signed partner sessions and rejects tampering 125ms
+   × persists stays, locks and check-ins for the other partner and supports cancel and undo 27ms
+   × keeps both existing profile writers and trip settings in sync without losing household data 34ms
+   × rejects invalid equipment, route, driving limits and check-in sources without changing saved settings 10ms
+   × reloads hotel default, equipment and vehicle edits from real SQLite and rejects invalid hotel prices 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 26 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/trip_persistence.test.ts > saves real trip actions across signed partner sessions and rejects tampering
+AssertionError: expected { success: false, …(2) } to match object { success: true }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "success": true,
++   "success": false,
+  }
+
+ ❯ src/db/trip_persistence.test.ts:38:153
+     36|   const { DEFAULT_TRIP_SETTINGS } = await import("@/lib/calculators/tr…
+     37|   session.value = await signCookie("Patryk");
+     38|   expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTIN…
+       |                                                                                                                                                         ^
+     39|   session.value = await signCookie("Marlena");
+     40|   expect(await actions.getTripStateAction()).toMatchObject({ success: …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/26]⎯
+
+ FAIL  src/db/trip_persistence.test.ts > persists stays, locks and check-ins for the other partner and supports cancel and undo
+AssertionError: expected { success: false, …(1) } to match object { success: true, …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "data": {
+-     "createdBy": "Patryk",
+-   },
+-   "success": true,
++   "success": false,
+  }
+
+ ❯ src/db/trip_persistence.test.ts:66:19
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/26]⎯
+
+ FAIL  src/db/trip_persistence.test.ts > keeps both existing profile writers and trip settings in sync without losing household data
+AssertionError: expected { success: false, …(2) } to match object { success: true }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "success": true,
++   "success": false,
+  }
+
+ ❯ src/db/trip_persistence.test.ts:88:131
+     86|   expect((await actions.getRelocationProfileAction())).toMatchObject({…
+     87|   const { DEFAULT_TRIP_SETTINGS } = await import("@/lib/calculators/tr…
+     88|   expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTIN…
+       |                                                                                                                                   ^
+     89|   expect((await actions.getRelocationProfileAction())).toMatchObject({…
+     90| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/26]⎯
+
+ FAIL  src/db/trip_persistence.test.ts > rejects invalid equipment, route, driving limits and check-in sources without changing saved settings
+AssertionError: expected { success: true, data: { …(3) } } to match object { success: true, …(1) }
+(26 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "data": {
+      "plan": {
+-       "arrivalAt": "2026-11-06T15:00:00+01:00",
++       "arrivalAt": "2026-11-08T15:00:00+01:00",
+        "mainBreakMinutes": 60,
+      },
+    },
+    "success": true,
+  }
+
+ ❯ src/db/trip_persistence.test.ts:102:46
+    100|   expect(await actions.recordCheckinAction({ kmFromStart: 0, source: "…
+    101|   expect(await actions.updateRelocationProfileAction({ moveDate: "0001…
+    102|   expect(await actions.getTripStateAction()).toMatchObject({ success: …
+       |                                              ^
+    103| });
+    104|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/26]⎯
+
+ FAIL  src/db/trip_persistence.test.ts > reloads hotel default, equipment and vehicle edits from real SQLite and rejects invalid hotel prices
+AssertionError: expected { success: false, …(2) } to match object { success: true }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "success": true,
++   "success": false,
+  }
+
+ ❯ src/db/trip_persistence.test.ts:126:206
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/26]⎯
+
+ FAIL  src/lib/calculators/trip_replan.test.ts > re-plan suggestions > never proposes a garage too low for the vehicle but keeps unknown heights
+AssertionError: expected [ 'fr-lyon', 'fr-besancon', …(3) ] to include 'fr-orange'
+ ❯ src/lib/calculators/trip_replan.test.ts:41:71
+     39|
+     40|   it("never proposes a garage too low for the vehicle but keeps unknow…
+     41|     expect(stayNodes(suggestReplans({ ...input, route: lowOrange }))).…
+       |                                                                       ^
+     42|     const nodes = stayNodes(suggestReplans({ ...input, route: lowOrang…
+     43|     expect(nodes).not.toContain("fr-orange");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/26]⎯
+
+ FAIL  src/lib/calculators/trip_replan.test.ts > re-plan suggestions > offers all five behind-schedule choices with deterministic ranking
+AssertionError: expected [ 'add_night', 'shift_arrival', …(3) ] to deeply equal [ 'add_night', 'shift_arrival', …(3) ]
+
+- Expected
++ Received
+
+  [
+    "add_night",
+    "shift_arrival",
+    "change_unlocked_stay",
+-   "extend_today",
+    "start_earlier_tomorrow",
++   "change_unlocked_stay",
+  ]
+
+ ❯ src/lib/calculators/trip_replan.test.ts:54:60
+     52|   it("offers all five behind-schedule choices with deterministic ranki…
+     53|     const options = suggestReplans(input);
+     54|     expect(options.slice(0, 5).map(option => option.kind)).toEqual([
+       |                                                            ^
+     55|       "add_night", "shift_arrival", "change_unlocked_stay", "extend_to…
+     56|     ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/26]⎯
+
+ FAIL  src/lib/calculators/trip_replan.test.ts > re-plan suggestions > extends today's suggested stop within the remaining hard cap
+AssertionError: expected undefined to match object { requiresUnlock: false, …(2) }
+
+- Expected:
+{
+  "plan": {
+    "days": [
+      ObjectContaining {
+        "lockedStay": false,
+        "overnightNodeId": "fr-orange",
+      },
+      Anything,
+    ],
+  },
+  "requiresUnlock": false,
+  "suggestedStays": [
+    {
+      "nightIndex": 3,
+      "nodeId": "fr-orange",
+    },
+  ],
+}
+
++ Received:
+undefined
+
+ ❯ src/lib/calculators/trip_replan.test.ts:75:82
+     73|
+     74|   it("extends today's suggested stop within the remaining hard cap", (…
+     75|     expect(suggestReplans(input).find(option => option.kind === "exten…
+       |                                                                                  ^
+     76|       requiresUnlock: false, suggestedStays: [{ nightIndex: 3, nodeId:…
+     77|       plan: { days: [expect.objectContaining({ overnightNodeId: "fr-or…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/26]⎯
+
+ FAIL  src/lib/calculators/trip_replan.test.ts > re-plan suggestions > starts tomorrow at 05:30 and never changes the current check-in
+AssertionError: expected [ '2026-11-05T20:00:00+01:00', …(1) ] to deeply equal [ '2026-11-05T20:00:00+01:00', …(1) ]
+
+- Expected
++ Received
+
+  [
+    "2026-11-05T20:00:00+01:00",
+-   "2026-11-06T05:30:00+01:00",
++   "2026-11-06T06:30:00+01:00",
+  ]
+
+ ❯ src/lib/calculators/trip_replan.test.ts:83:54
+     81|   it("starts tomorrow at 05:30 and never changes the current check-in"…
+     82|     const option = suggestReplans(input).find(option => option.kind ==…
+     83|     expect(option.plan.days.map(day => day.startAt)).toEqual(["2026-11…
+       |                                                      ^
+     84|   });
+     85|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/26]⎯
+
+ FAIL  src/lib/calculators/trip_replan.test.ts > re-plan suggestions > never offers today's extension past the daily or block cap
+AssertionError: expected 0 to be greater than 0
+ ❯ src/lib/calculators/trip_replan.test.ts:140:28
+    138|   it("never offers today's extension past the daily or block cap", () …
+    139|     const options = suggestReplans(input).filter(option => option.kind…
+    140|     expect(options.length).toBeGreaterThan(0);
+       |                            ^
+    141|     expect(options.every(option => !option.plan.days[0].warnings.some(…
+    142|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/26]⎯
+
+ FAIL  src/lib/calculators/trip_workspace.test.ts > applying a re-plan option > applies a plain driving change with one tap
+TypeError: Cannot read properties of undefined (reading 'requiresUnlock')
+ ❯ classifyApplication src/lib/calculators/trip_workspace.ts:59:14
+     57| /** Consumer feasibility gate: an unlock veto is unconditional, and ha…
+     58| export function classifyApplication(option: ReplanOption): Application…
+     59|   if (option.requiresUnlock) return "needs_unlock";
+       |              ^
+     60|   if (!option.plan.feasible || hasHardLimit(option) || option.summary.…
+     61|   return option.movesPinnedArrival ? "needs_confirmation" : "one_tap";
+ ❯ src/lib/calculators/trip_workspace.test.ts:39:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/26]⎯
+
+ FAIL  src/lib/calculators/trip_workspace.test.ts > applying a re-plan option > asks before moving the pinned arrival
+TypeError: Cannot read properties of undefined (reading 'requiresUnlock')
+ ❯ classifyApplication src/lib/calculators/trip_workspace.ts:59:14
+     57| /** Consumer feasibility gate: an unlock veto is unconditional, and ha…
+     58| export function classifyApplication(option: ReplanOption): Application…
+     59|   if (option.requiresUnlock) return "needs_unlock";
+       |              ^
+     60|   if (!option.plan.feasible || hasHardLimit(option) || option.summary.…
+     61|   return option.movesPinnedArrival ? "needs_confirmation" : "one_tap";
+ ❯ src/lib/calculators/trip_workspace.test.ts:43:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/26]⎯
+
+ FAIL  src/lib/calculators/trip_workspace.test.ts > applying a re-plan option > does not offer a one-tap apply for an option over a hard limit or arriving late
+TypeError: Cannot read properties of undefined (reading 'plan')
+ ❯ src/lib/calculators/trip_workspace.test.ts:62:51
+     60|   it("does not offer a one-tap apply for an option over a hard limit o…
+     61|     const option = optionOfKind(replans(), "extend_today");
+     62|     const capped = { ...option, plan: { ...option.plan, warnings: [{ c…
+       |                                                   ^
+     63|     const late = { ...option, summary: { ...option.summary, slackMinut…
+     64|     expect(classifyApplication(capped)).toBe("not_applicable");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/26]⎯
+
+ FAIL  src/lib/calculators/trip_workspace.test.ts > persisted re-plan state transitions > replays a suggested overnight as a held stop without touching the settings
+TypeError: Cannot read properties of undefined (reading 'settings')
+ ❯ optionTarget src/lib/calculators/trip_workspace.ts:65:29
+     63|
+     64| export function optionTarget(option: ReplanOption): TripSetup {
+     65|   return { settings: option.settings, heldStays: option.suggestedStays…
+       |                             ^
+     66| }
+     67|
+ ❯ src/lib/calculators/trip_workspace.test.ts:74:45
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/26]⎯
+
+ FAIL  src/lib/calculators/trip_workspace.test.ts > persisted re-plan state transitions > saves the new arrival pin and releases held stops that the option does not keep
+TypeError: Cannot read properties of undefined (reading 'settings')
+ ❯ optionTarget src/lib/calculators/trip_workspace.ts:65:29
+     63|
+     64| export function optionTarget(option: ReplanOption): TripSetup {
+     65|   return { settings: option.settings, heldStays: option.suggestedStays…
+       |                             ^
+     66| }
+     67|
+ ❯ src/lib/calculators/trip_workspace.test.ts:83:106
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/26]⎯
+
+ FAIL  src/lib/calculators/trip_workspace.test.ts > persisted re-plan state transitions > undoes an applied option by returning to the previous settings and held stops
+TypeError: Cannot read properties of undefined (reading 'settings')
+ ❯ optionTarget src/lib/calculators/trip_workspace.ts:65:29
+     63|
+     64| export function optionTarget(option: ReplanOption): TripSetup {
+     65|   return { settings: option.settings, heldStays: option.suggestedStays…
+       |                             ^
+     66| }
+     67|
+ ❯ src/lib/calculators/trip_workspace.test.ts:97:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/26]⎯
+
+ FAIL  src/lib/calculators/trip_workspace.test.ts > persisted re-plan state transitions > recognises an option that is already in effect
+TypeError: Cannot read properties of undefined (reading 'settings')
+ ❯ optionTarget src/lib/calculators/trip_workspace.ts:65:29
+     63|
+     64| export function optionTarget(option: ReplanOption): TripSetup {
+     65|   return { settings: option.settings, heldStays: option.suggestedStays…
+       |                             ^
+     66| }
+     67|
+ ❯ src/lib/calculators/trip_workspace.test.ts:104:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/26]⎯
+
+ FAIL  src/lib/calculators/trip_workspace.test.ts > re-plan banner options > shows at most the top three ranked options
+AssertionError: expected 0 to be greater than 3
+ ❯ src/lib/calculators/trip_workspace.test.ts:111:28
+    109|   it("shows at most the top three ranked options", () => {
+    110|     const options = replans();
+    111|     expect(options.length).toBeGreaterThan(3);
+       |                            ^
+    112|     expect(selectBannerOptions(options, { settings, heldStays: [] }).m…
+    113|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/26]⎯
+
+ FAIL  src/lib/calculators/trip_workspace.test.ts > re-plan banner options > hides an option that has already been applied
+TypeError: Cannot read properties of undefined (reading 'settings')
+ ❯ optionTarget src/lib/calculators/trip_workspace.ts:65:29
+     63|
+     64| export function optionTarget(option: ReplanOption): TripSetup {
+     65|   return { settings: option.settings, heldStays: option.suggestedStays…
+       |                             ^
+     66| }
+     67|
+ ❯ src/lib/calculators/trip_workspace.test.ts:117:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/26]⎯
+
+ FAIL  src/lib/calculators/trip_workspace.test.ts > re-plan banner gating > offers stretched-block adjustments even when an early final start meets the target
+AssertionError: expected [ 'AFTER_DARK', …(5) ] to include 'BLOCK_STRETCHED'
+ ❯ src/lib/calculators/trip_workspace.test.ts:227:63
+    225|     expect(classifySlack(active.plan.slackMinutes)).toEqual({ kind: "o…
+    226|     expect(active.plan.days.at(-1)?.startAt).toBe("2026-11-06T06:04:00…
+    227|     expect(active.plan.warnings.map(warning => warning.code)).toContai…
+       |                                                               ^
+    228|     const banner = bannerFor(wroclaw);
+    229|     expect(banner.options).toHaveLength(3);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/26]⎯
+
+ FAIL  src/lib/calculators/trip_workspace.test.ts > re-plan banner gating > stops proposing a stop that is already held
+AssertionError: expected [] to deep equally contain { Object (nightIndex, nodeId) }
+
+- Expected:
+{
+  "nightIndex": 2,
+  "nodeId": "fr-mulhouse",
+}
+
++ Received:
+[]
+
+ ❯ src/lib/calculators/trip_workspace.test.ts:241:8
+    239|   it("stops proposing a stop that is already held", () => {
+    240|     expect(bannerFor(wroclaw).options.flatMap(option => option.suggest…
+    241|       .toContainEqual({ nightIndex: 2, nodeId: "fr-mulhouse" });
+       |        ^
+    242|     const held = [stay({ nightIndex: 2, nodeId: "fr-mulhouse" })];
+    243|     expect(bannerFor(wroclaw, held).options.flatMap(option => option.s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/26]⎯
+
+ FAIL  src/lib/pwa/checkin_queue.test.ts > keeps a lost response queued and reconciles a committed write before retrying
+AssertionError: expected { status: 'retry' } to deeply equal { status: 'confirmed' }
+
+- Expected
++ Received
+
+  {
+-   "status": "confirmed",
++   "status": "retry",
+  }
+
+ ❯ src/lib/pwa/checkin_queue.test.ts:19:95
+     17|   record.mockClear();
+     18|   const saved = { ...queued.input, id: 42, routeId: null, createdBy: "…
+     19|   expect(await replayCheckin(queued, { routeKey: "R1:PL_S8_A4", checki…
+       |                                                                                               ^
+     20|   expect(record).not.toHaveBeenCalled();
+     21| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/26]⎯
+
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > composes R1 with PL_S8_A4 into a continuous corridor near 2740.8 km
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > composes R1B with PL_S8_A4 into a continuous corridor near 2821.9 km
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > composes R2 with PL_S8_A4 into a continuous corridor near 2842.8 km
+ FAIL  src/lib/routes/route_catalog.test.ts > offline route catalog > composes R3 with PL_S8_A4 into a continuous corridor near 2834.5 km
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ src/lib/routes/route_catalog.test.ts:24:70
+     22|     expect(route.nodes[0].id).toBe("pl-warszawa");
+     23|     expect(route.nodes.at(-1)?.id).toBe("es-valencia");
+     24|     expect(route.nodes.filter(n => n.id === "de-hermsdorfer-kreuz")).t…
+       |                                                                      ^
+     25|     expect(route.nodes.some(n => n.id === "de-nuernberg")).toBe(true);
+     26|     expect(route.segments).toHaveLength(route.nodes.length - 1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/26]⎯
+
+
+ Test Files  5 failed | 2 passed (7)
+      Tests  26 failed | 90 passed (116)
+   Start at  17:19:59
+   Duration  2.08s (transform 1.15s, setup 0ms, import 2.41s, tests 2.00s, environment 1ms)
+

@@ -1,0 +1,56 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-64-shorter-german-route
+
+ ❯ src/lib/routes/route_a72.test.ts (5 tests | 5 failed) 12ms
+     × accepts a confirmed GPS position on A72 for R1 with the S8 entry 7ms
+     × accepts a confirmed GPS position on A72 for R1B with the S8 entry 1ms
+     × accepts a confirmed GPS position on A72 for R2 with the S8 entry 1ms
+     × accepts a confirmed GPS position on A72 for R3 with the S8 entry 1ms
+     × keeps the original road and distance available for existing bookings and progress 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/routes/route_a72.test.ts > shorter German motorway connection > accepts a confirmed GPS position on A72 for R1 with the S8 entry
+ FAIL  src/lib/routes/route_a72.test.ts > shorter German motorway connection > accepts a confirmed GPS position on A72 for R1B with the S8 entry
+ FAIL  src/lib/routes/route_a72.test.ts > shorter German motorway connection > accepts a confirmed GPS position on A72 for R2 with the S8 entry
+ FAIL  src/lib/routes/route_a72.test.ts > shorter German motorway connection > accepts a confirmed GPS position on A72 for R3 with the S8 entry
+AssertionError: expected 'off_route' to be 'on_route' // Object.is equality
+
+Expected: "on_route"
+Received: "off_route"
+
+ ❯ src/lib/routes/route_a72.test.ts:12:71
+     10|   it.each(["R1", "R1B", "R2", "R3"])("accepts a confirmed GPS position…
+     11|     const route = composeRoute(routeId, "PL_S8_A4");
+     12|     expect(snapToRoute(route, A72_PLAUEN.lat, A72_PLAUEN.lng).status).…
+       |                                                                       ^
+     13|   });
+     14|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/lib/routes/route_a72.test.ts > shorter German motorway connection > keeps the original road and distance available for existing bookings and progress
+AssertionError: expected undefined to be 'hermsdorf' // Object.is equality
+
+- Expected:
+"hermsdorf"
+
++ Received:
+undefined
+
+ ❯ src/lib/routes/route_a72.test.ts:17:36
+     15|   it("keeps the original road and distance available for existing book…
+     16|     const route = composeRoute("R1", "PL_S8_A4", "hermsdorf");
+     17|     expect(route.germanConnection).toBe("hermsdorf");
+       |                                    ^
+     18|     expect(kmFromStart(route, "de-hermsdorfer-kreuz")).toBe(791.6);
+     19|     expect(kmFromStart(route, "de-nuernberg")).toBe(991.2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  17:17:22
+   Duration  709ms (transform 100ms, setup 0ms, import 202ms, tests 12ms, environment 0ms)
+

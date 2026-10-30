@@ -1,6 +1,9 @@
 import { test, expect } from "@playwright/test";
 import { loginViaKeypad } from "./helpers/auth";
 import { switchWorkspace } from "./helpers/navigation";
+import { resetTripState } from "./helpers/trip_state";
+
+test.beforeEach(resetTripState);
 
 test("a EUR 100 receipt reduces the computed route budget and survives reload", async ({ page }) => {
   await loginViaKeypad(page, "Patryk");

@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { composeRoute } from "../routes/route_catalog";
-import { DEFAULT_TRIP_SETTINGS, type TripSettings } from "./trip_settings";
+import { LEGACY_TRIP_SETTINGS as DEFAULT_TRIP_SETTINGS } from "@/tests/fixtures/trip";
+import { type TripSettings } from "./trip_settings";
 import { suggestReplans } from "./trip_replan";
 
-const route = composeRoute("R1", "PL_S8_A4");
+const route = composeRoute("R1", "PL_S8_A4", "hermsdorf");
 const now = "2026-11-05T20:00:00+01:00";
 const input = { route, settings: DEFAULT_TRIP_SETTINGS, position: { kmFromStart: 1000, at: now }, now, lockedStays: [] };
 

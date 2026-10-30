@@ -13,7 +13,7 @@ import { checkinSchema } from "@/lib/actions/trip_validation";
 const backend = vi.hoisted(() => { const checkins: TripCheckin[] = []; return { checkins }; });
 
 vi.mock("@/app/actions", () => ({
-  getTripStateAction: vi.fn(async () => ({ success: true, data: { plan: { activeRouteId: "R1", entryLeg: "PL_S8_A4" }, checkins: [...backend.checkins] } })),
+  getTripStateAction: vi.fn(async () => ({ success: true, data: { plan: { activeRouteId: "R1", entryLeg: "PL_S8_A4", germanConnection: "hermsdorf" }, checkins: [...backend.checkins] } })),
   recordCheckinAction: vi.fn(async input => {
     const row = { nodeId: null, odometerKm: null, lat: null, lng: null, accuracyM: null, ...input, id: backend.checkins.length + 1, createdBy: "Patryk" };
     backend.checkins.push(row);
@@ -34,8 +34,10 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 it("offers the odometer when geolocation is unavailable without console errors", async () => {
   Object.defineProperty(navigator, "geolocation", { configurable: true, value: undefined });
   const errors = vi.spyOn(console, "error");
-  render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), checkins: [] }));
-  fireEvent.click(await screen.findByRole("button", { name: "Use my location" }));
+  render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4", "hermsdorf"), checkins: [] }));
+  const locationButton = await screen.findByRole("button", { name: "Use my location" });
+  await waitFor(() => expect(locationButton.hasAttribute("disabled")).toBe(false));
+  fireEvent.click(locationButton);
   expect(screen.getByRole("alert").textContent).toContain("Location unavailable");
   expect(screen.getByLabelText("Odometer (km)")).toBeTruthy();
   await waitFor(() => expect(errors).not.toHaveBeenCalled());
@@ -44,7 +46,7 @@ it("offers the odometer when geolocation is unavailable without console errors",
 it("handles a denied location request with no console errors and keeps checkpoint buttons usable", async () => {
   Object.defineProperty(navigator, "geolocation", { configurable: true, value: { getCurrentPosition: (_success: PositionCallback, fail: PositionErrorCallback) => fail({ code: 1, message: "Denied", PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 }) } });
   const errors = vi.spyOn(console, "error");
-  render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), checkins: [] }));
+  render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4", "hermsdorf"), checkins: [] }));
   await waitFor(() => expect(screen.getByRole("button", { name: "Use my location" }).hasAttribute("disabled")).toBe(false));
   fireEvent.click(screen.getByRole("button", { name: "Use my location" }));
   expect(screen.getByRole("alert").textContent).toContain("Location unavailable");
@@ -56,7 +58,7 @@ it("requires confirmation for an on-route GPS fix and never saves an off-route f
   let latitude = 51.0772;
   let longitude = 13.6836;
   Object.defineProperty(navigator, "geolocation", { configurable: true, value: { getCurrentPosition: (success: PositionCallback) => success({ coords: { latitude, longitude, accuracy: 20, altitude: null, altitudeAccuracy: null, heading: null, speed: null, toJSON: () => ({}) }, timestamp: 1, toJSON: () => ({}) }) } });
-  render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), checkins: [] }));
+  render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4", "hermsdorf"), checkins: [] }));
   await waitFor(() => expect(screen.getByRole("button", { name: "Use my location" }).hasAttribute("disabled")).toBe(false));
   fireEvent.click(screen.getByRole("button", { name: "Use my location" }));
   expect(screen.getByText("~0 km before Dresden")).toBeTruthy();
@@ -73,7 +75,7 @@ it("requires confirmation for an on-route GPS fix and never saves an off-route f
 
 it("keeps an offline tap through remount and replays it when connectivity returns", async () => {
   Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
-  const props = { route: composeRoute("R1", "PL_S8_A4"), checkins: [] };
+  const props = { route: composeRoute("R1", "PL_S8_A4", "hermsdorf"), checkins: [] };
   const first = render(React.createElement(WhereAreWeCard, props));
   await waitFor(() => expect(screen.getByRole("button", { name: "We're at Sieradz" }).hasAttribute("disabled")).toBe(false));
   const primary = screen.getAllByRole("button", { name: /We're at/ });
@@ -92,25 +94,25 @@ it("keeps an offline tap through remount and replays it when connectivity return
   expect(JSON.parse(localStorage.getItem(CHECKIN_QUEUE_KEY) ?? "null")).toEqual([]);
 });
 
-const savedTap = (id: number, routeId: string | null, kmFromStart: number): TripCheckin => ({ id, routeId, nodeId: "pl-sieradz", kmFromStart, source: "tap", odometerKm: null, lat: null, lng: null, accuracyM: null, at: "2026-11-03T12:00:00Z", createdBy: "Patryk" });
+const savedTap = (id: number, routeId: string | null, kmFromStart: number): TripCheckin => ({ id, routeId, germanConnection: "hermsdorf", nodeId: "pl-sieradz", kmFromStart, source: "tap", odometerKm: null, lat: null, lng: null, accuracyM: null, at: "2026-11-03T12:00:00Z", createdBy: "Patryk" });
 
 it("shows progress only from check-ins stored for the active route", async () => {
   backend.checkins.push(savedTap(1, "R1", 225.1));
   const props = { checkins: [...backend.checkins] };
-  const first = render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), ...props }));
+  const first = render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4", "hermsdorf"), ...props }));
   await screen.findByText("225 km done · 2542 km remaining");
   first.unmount();
-  render(React.createElement(WhereAreWeCard, { route: composeRoute("R2", "PL_S8_A4"), ...props }));
+  render(React.createElement(WhereAreWeCard, { route: composeRoute("R2", "PL_S8_A4", "hermsdorf"), ...props }));
   await screen.findByText(/^0 km done/);
 });
 
 it("replays an offline tap on the route it was tapped on after the active route changed", async () => {
   Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
-  const first = render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), checkins: [] }));
+  const first = render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4", "hermsdorf"), checkins: [] }));
   fireEvent.click(await screen.findByRole("button", { name: "We're at Sieradz" }));
   await screen.findByText("1 check-ins waiting to sync");
   first.unmount();
-  render(React.createElement(WhereAreWeCard, { route: composeRoute("R2", "PL_S8_A4"), checkins: [] }));
+  render(React.createElement(WhereAreWeCard, { route: composeRoute("R2", "PL_S8_A4", "hermsdorf"), checkins: [] }));
   await screen.findByText(/^0 km done/);
   Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
   fireEvent(window, new Event("online"));
@@ -119,7 +121,7 @@ it("replays an offline tap on the route it was tapped on after the active route 
 
 it("records the departure odometer and uses it for a later reading while offline", async () => {
   Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
-  render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), checkins: [] }));
+  render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4", "hermsdorf"), checkins: [] }));
   fireEvent.change(screen.getByLabelText("Odometer (km)"), { target: { value: "10000" } });
   fireEvent.click(await screen.findByRole("button", { name: "Save departure reading" }));
   await screen.findByText("1 check-ins waiting to sync");
@@ -131,7 +133,7 @@ it("records the departure odometer and uses it for a later reading while offline
 
 it("can undo a pending tap without contacting the server", async () => {
   Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
-  render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), checkins: [] }));
+  render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4", "hermsdorf"), checkins: [] }));
   fireEvent.click(await screen.findByRole("button", { name: "We're at Sieradz" }));
   fireEvent.click(await screen.findByRole("button", { name: "Undo check-in at Sieradz" }));
   await screen.findByText("0 check-ins waiting to sync");
@@ -140,7 +142,7 @@ it("can undo a pending tap without contacting the server", async () => {
 
 it("shows Polish controls and does not silently drop a rejected item", async () => {
   vi.mocked(recordCheckinAction).mockResolvedValueOnce({ success: false, error: "Validation failed", fieldErrors: {} });
-  render(<LanguageProvider initialLanguage="pl"><WhereAreWeCard route={composeRoute("R1", "PL_S8_A4")} checkins={[]} /></LanguageProvider>);
+  render(<LanguageProvider initialLanguage="pl"><WhereAreWeCard route={composeRoute("R1", "PL_S8_A4", "hermsdorf")} checkins={[]} /></LanguageProvider>);
   fireEvent.click(await screen.findByRole("button", { name: "Jesteśmy w: Sieradz" }));
   await screen.findByText("Meldunek wymaga uwagi: Validation failed");
   expect(screen.getByText("Meldunki oczekujące na synchronizację: 1")).toBeTruthy();
@@ -150,7 +152,7 @@ it("shows Polish controls and does not silently drop a rejected item", async () 
 });
 
 it("undoes a saved tap through the action and restores the next checkpoint", async () => {
-  render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), checkins: [] }));
+  render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4", "hermsdorf"), checkins: [] }));
   await waitFor(() => expect(screen.getByRole("button", { name: "We're at Sieradz" }).hasAttribute("disabled")).toBe(false));
   fireEvent.click(screen.getByRole("button", { name: "We're at Sieradz" }));
   await waitFor(() => expect(recordCheckinAction).toHaveBeenCalledWith(expect.objectContaining({ source: "tap", nodeId: "pl-sieradz" })));
@@ -163,10 +165,10 @@ it("undoes a saved tap through the action and restores the next checkpoint", asy
 
 it("keeps a lost response queued and avoids inserting it twice on the next sync", async () => {
   vi.mocked(recordCheckinAction).mockImplementationOnce(async input => {
-    backend.checkins.push({ nodeId: null, odometerKm: null, lat: null, lng: null, accuracyM: null, routeId: null, ...checkinSchema.parse(input), id: 42, createdBy: "Patryk" });
+    backend.checkins.push({ nodeId: null, odometerKm: null, lat: null, lng: null, accuracyM: null, routeId: null, ...checkinSchema.parse(input), germanConnection: checkinSchema.parse(input).germanConnection ?? "hermsdorf", id: 42, createdBy: "Patryk" });
     throw new TypeError("Failed to fetch");
   });
-  render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), checkins: [] }));
+  render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4", "hermsdorf"), checkins: [] }));
   await waitFor(() => expect(screen.getByRole("button", { name: "We're at Sieradz" }).hasAttribute("disabled")).toBe(false));
   fireEvent.click(screen.getByRole("button", { name: "We're at Sieradz" }));
   await screen.findByText("Unable to sync. Pending check-ins are kept on this device. Try again when connected.");
@@ -180,7 +182,7 @@ it("keeps a lost response queued and avoids inserting it twice on the next sync"
 it("shows storage failure instead of claiming an offline check-in was queued", async () => {
   Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("Quota exceeded", "QuotaExceededError"); });
-  render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4"), checkins: [] }));
+  render(React.createElement(WhereAreWeCard, { route: composeRoute("R1", "PL_S8_A4", "hermsdorf"), checkins: [] }));
   fireEvent.click(await screen.findByRole("button", { name: "We're at Sieradz" }));
   await screen.findByText("Local storage is unavailable or damaged. Check-in was not queued. Restore storage before continuing.");
   expect(screen.getByText("0 check-ins waiting to sync")).toBeTruthy();

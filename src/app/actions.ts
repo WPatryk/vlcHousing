@@ -983,22 +983,52 @@ export async function getTripStateAction() {
   })({});
 }
 
+/** An authenticated visit can adopt the new catalog for an untouched trip; startup stays additive. */
+export async function upgradeTripConnectionAction(input: unknown) {
+  const schema = z.object({ expectedRouteId: tripSettingsSchema.shape.activeRouteId, expectedEntryLeg: tripSettingsSchema.shape.entryLeg,
+    expectedConnection: z.enum(["a72", "hermsdorf"]) }).strict();
+  return createSafeAction(schema, async expected => {
+    const partner = await requireTripPartner();
+    const result = await db.transaction(async tx => {
+      const current = await tx.query.tripPlan.findFirst();
+      if (!current) throw new Error("Household trip is missing");
+      if (current.germanConnection !== null || current.entryLeg !== "PL_S8_A4") return { hasChanged: false };
+      const progress = await tx.select({ id: tripCheckins.id }).from(tripCheckins);
+      const stays = await tx.select({ status: tripOvernightStays.status }).from(tripOvernightStays);
+      if (progress.length > 0 || stays.some(stay => stay.status !== "cancelled")) return { hasChanged: false };
+      assertRouteWrite({ storedRouteId: current.activeRouteId, requestedRouteId: current.activeRouteId, expectedRouteId: expected.expectedRouteId,
+        storedEntryLeg: current.entryLeg, requestedEntryLeg: current.entryLeg, expectedEntryLeg: expected.expectedEntryLeg,
+        storedConnection: "hermsdorf", requestedConnection: "a72", expectedConnection: expected.expectedConnection,
+        hasProgress: false, hasAnyProgress: false, hasSavedStays: false, isConfirmed: false });
+      const plan = computeSavedTrip({ ...readTripSettings(current), germanConnection: "a72" }, []);
+      await tx.update(tripPlan).set({ ...plan, pinnedAnchors: plan.pinnedAnchors.join(","), updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripPlan.id, 1));
+      await tx.update(relocationProfile).set({ moveDate: getTripArrival(plan).slice(0, 10) });
+      return { hasChanged: true };
+    });
+    if (result.hasChanged) revalidatePath("/");
+    return result;
+  })(input);
+}
+
 export async function saveTripSettingsAction(input: unknown) {
-  const writeSchema = tripSettingsSchema.extend({ expectedRouteId: tripSettingsSchema.shape.activeRouteId, expectedEntryLeg: tripSettingsSchema.shape.entryLeg, confirmRouteChange: z.boolean().optional() });
-  const schema = writeSchema.superRefine(({ expectedRouteId: _expected, expectedEntryLeg: _expectedEntry, confirmRouteChange: _confirmed, ...settings }, ctx) => {
+  const writeSchema = tripSettingsSchema.extend({ expectedRouteId: tripSettingsSchema.shape.activeRouteId, expectedEntryLeg: tripSettingsSchema.shape.entryLeg, expectedConnection: z.enum(["a72", "hermsdorf"]), confirmRouteChange: z.boolean().optional() });
+  const schema = writeSchema.superRefine(({ expectedRouteId: _expected, expectedEntryLeg: _expectedEntry, expectedConnection: _expectedConnection, confirmRouteChange: _confirmed, ...settings }, ctx) => {
     try { computeSavedTrip(settings, []); }
     catch (error) { ctx.addIssue({ code: "custom", path: ["pinnedAnchors"], message: error instanceof Error ? error.message : "Invalid trip settings" }); }
   });
-  return createSafeAction(schema, async ({ expectedRouteId, expectedEntryLeg, confirmRouteChange, ...settings }) => {
+  return createSafeAction(schema, async ({ expectedRouteId, expectedEntryLeg, expectedConnection, confirmRouteChange, ...settings }) => {
     const partner = await requireTripPartner();
     const saved = await db.transaction(async tx => {
       const current = await tx.query.tripPlan.findFirst();
       if (!current) throw new Error("Household trip is missing");
       const progress = await tx.select({ routeId: tripCheckins.routeId }).from(tripCheckins);
+      const allStays = await tx.select().from(tripOvernightStays);
       assertRouteWrite({ storedRouteId: current.activeRouteId, requestedRouteId: settings.activeRouteId, expectedRouteId,
+        storedConnection: current.germanConnection ?? "hermsdorf", requestedConnection: settings.germanConnection ?? "hermsdorf", expectedConnection,
+        hasSavedStays: allStays.some(stay => stay.status !== "cancelled"),
         storedEntryLeg: current.entryLeg, requestedEntryLeg: settings.entryLeg, expectedEntryLeg, hasAnyProgress: progress.length > 0,
         hasProgress: progress.some(row => row.routeId == null || row.routeId === current.activeRouteId), isConfirmed: confirmRouteChange === true });
-      const stays = await tx.select().from(tripOvernightStays).where(eq(tripOvernightStays.status, "locked"));
+      const stays = allStays.filter(stay => stay.status === "locked");
       const plan = computeSavedTrip(settings, stays);
       const [row] = await tx.update(tripPlan).set({ ...plan, pinnedAnchors: plan.pinnedAnchors.join(","), updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripPlan.id, 1)).returning();
       if (!row) throw new Error("Household trip is missing");
@@ -1016,7 +1046,7 @@ export async function upsertOvernightStayAction(input: unknown) {
     const row = await db.transaction(async tx => {
       const plan = await tx.query.tripPlan.findFirst();
       if (!plan) throw new Error("Household trip is missing");
-      const route = composeRoute(plan.activeRouteId, plan.entryLeg);
+      const route = composeRoute(plan.activeRouteId, plan.entryLeg, plan.germanConnection ?? "hermsdorf");
       if (stay.nightIndex >= plan.days || !route.nodes.some(node => node.id === stay.nodeId && node.kind !== "origin" && node.kind !== "destination")) throw new Error("Stay must be a route overnight node within the trip nights");
       const existing = await tx.query.tripOvernightStays.findFirst({ where: eq(tripOvernightStays.nightIndex, stay.nightIndex) });
       if (existing?.status === "locked") throw new Error("Cancel a locked stay before changing it");
@@ -1074,7 +1104,7 @@ export async function recordCheckinAction(input: unknown) {
       const plan = await tx.query.tripPlan.findFirst();
       if (!plan) throw new Error("Household trip is missing");
       const routeId = stampCheckinRoute(checkin, plan);
-      return tx.insert(tripCheckins).values({ ...checkin, routeId, createdBy: partner }).returning();
+      return tx.insert(tripCheckins).values({ ...checkin, germanConnection: checkin.germanConnection ?? "hermsdorf", routeId, createdBy: partner }).returning();
     });
     revalidatePath("/");
     return row;

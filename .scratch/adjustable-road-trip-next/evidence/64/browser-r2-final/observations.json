@@ -1,0 +1,62 @@
+{
+  "browser": "standalone Playwright Chromium",
+  "observations": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "language": "en",
+      "connectionControl": {
+        "x": 953,
+        "y": 1228,
+        "width": 434,
+        "height": 44
+      },
+      "progress": "225 / 2,726 km"
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "language": "pl",
+      "connectionControl": {
+        "x": 953,
+        "y": 1212,
+        "width": 434,
+        "height": 44
+      },
+      "progress": "225 / 2,726 km"
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "language": "en",
+      "connectionControl": {
+        "x": 33,
+        "y": 2696.5,
+        "width": 324,
+        "height": 44
+      },
+      "progress": "225 / 2,726 km"
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "language": "pl",
+      "connectionControl": {
+        "x": 33,
+        "y": 2467.5,
+        "width": 324,
+        "height": 44
+      },
+      "progress": "225 / 2,726 km"
+    }
+  ],
+  "errors": []
+}

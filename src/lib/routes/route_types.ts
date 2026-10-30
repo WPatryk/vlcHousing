@@ -8,6 +8,7 @@ export type CountryCode = "PL" | "DE" | "CH" | "FR" | "ES";
 export type RouteId = "R1" | "R1B" | "R2" | "R3";
 
 export type EntryLegId = "PL_S8_A4" | "PL_A2";
+export type GermanConnection = "a72" | "hermsdorf";
 
 /** How much a researched fact can be trusted. `unverified` facts carry the best-known value plus its secondary source. */
 export type Confidence = "verified" | "likely" | "unverified";
@@ -81,13 +82,14 @@ export interface RouteDefinition {
   name: string;
   tagline: string; // "Easiest motorway route"
   entryLeg: EntryLegId;
+  germanConnection: GermanConnection;
   nodes: RouteNode[];
   segments: RouteSegment[];
   vignettes: VignetteItem[];
   risks: string[];
 }
 
-export type RouteCatalogErrorCode = "UNKNOWN_ROUTE" | "UNKNOWN_ENTRY_LEG" | "UNKNOWN_NODE";
+export type RouteCatalogErrorCode = "UNKNOWN_ROUTE" | "UNKNOWN_ENTRY_LEG" | "UNKNOWN_NODE" | "UNKNOWN_CONNECTION";
 
 export class RouteCatalogError extends Error {
   readonly code: RouteCatalogErrorCode;

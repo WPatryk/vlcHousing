@@ -1,0 +1,2639 @@
+warning: in the working copy of 'src/lib/calculators/daylight_consumers.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/lib/calculators/trip_replan.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/lib/calculators/trip_settings.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/lib/calculators/trip_workspace.test.ts', LF will be replaced by CRLF the next time Git touches it
+[
+  {
+    "filePath": "src/app/actions.ts",
+    "before": [
+      {
+        "line": 36,
+        "message": "Function 'pruneUndefined' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 38,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 42,
+        "message": "Async function 'toggleMilestoneStatusAction' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 58,
+        "message": "Async function 'addMilestoneAction' has a complexity of 6. Maximum allowed is 0."
+      },
+      {
+        "line": 87,
+        "message": "Async function 'updateMilestoneAction' has a complexity of 12. Maximum allowed is 0."
+      },
+      {
+        "line": 141,
+        "message": "Async function 'deleteMilestoneAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 150,
+        "message": "Async function 'updateCargoStatusAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 160,
+        "message": "Async function 'checkCargoPlacement' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 165,
+        "message": "Async function 'updateCargoBoxAction' has a complexity of 7. Maximum allowed is 0."
+      },
+      {
+        "line": 205,
+        "message": "Async function 'deleteCargoBoxAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 231,
+        "message": "Async function 'addCargoBoxAction' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 238,
+        "message": "Async function 'insertCargoBox' has a complexity of 13. Maximum allowed is 0."
+      },
+      {
+        "line": 265,
+        "message": "Async function 'addPropertyAction' has a complexity of 32. Maximum allowed is 0."
+      },
+      {
+        "line": 345,
+        "message": "Async function 'updatePropertyStatusAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 355,
+        "message": "Async function 'updatePropertyAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 385,
+        "message": "Async function 'deletePropertyAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 394,
+        "message": "Async function 'deletePropertiesBulkAction' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 405,
+        "message": "Async function 'schedulePropertyViewingAction' has a complexity of 20. Maximum allowed is 0."
+      },
+      {
+        "line": 472,
+        "message": "Async function 'togglePetStepStatusAction' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 488,
+        "message": "Async function 'updatePetTransitStepAction' has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 517,
+        "message": "Async function 'addPetTransitStepAction' has a complexity of 8. Maximum allowed is 0."
+      },
+      {
+        "line": 543,
+        "message": "Async function 'deletePetTransitStepAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 552,
+        "message": "Async function 'addRelocationExpenseAction' has a complexity of 7. Maximum allowed is 0."
+      },
+      {
+        "line": 579,
+        "message": "Async function 'updateRelocationExpenseAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 604,
+        "message": "Async function 'deleteRelocationExpenseAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 613,
+        "message": "Async function 'addWarsawInventoryItemAction' has a complexity of 7. Maximum allowed is 0."
+      },
+      {
+        "line": 638,
+        "message": "Async function 'updateWarsawInventoryItemAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 660,
+        "message": "Async function 'updateWarsawItemConditionAction' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 679,
+        "message": "Async function 'deleteWarsawInventoryItemAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 688,
+        "message": "Async function 'deleteWarsawInventoryItemsBulkAction' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 699,
+        "message": "Async function 'addTransitLogAction' has a complexity of 10. Maximum allowed is 0."
+      },
+      {
+        "line": 732,
+        "message": "Async function 'updateTransitLogAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 758,
+        "message": "Async function 'deleteTransitLogAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 767,
+        "message": "Async function 'addTransitReceiptAction' has a complexity of 13. Maximum allowed is 0."
+      },
+      {
+        "line": 809,
+        "message": "Async function 'updateTransitReceiptAction' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 845,
+        "message": "Async function 'deleteTransitReceiptAction' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 858,
+        "message": "Async function 'syncTransitReceiptsToExpensesInternal' has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 860,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 879,
+        "message": "Async function 'syncTransitReceiptsToExpensesAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 885,
+        "message": "Async function 'getRelocationProfileAction' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 918,
+        "message": "Async function 'updateRelocationProfileAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 923,
+        "message": "Async arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 927,
+        "message": "Async arrow function has a complexity of 6. Maximum allowed is 0."
+      },
+      {
+        "line": 953,
+        "message": "Async function 'saveRelocationProfileAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 957,
+        "message": "Async function 'completeOnboardingAction' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 965,
+        "message": "Async function 'saveSetupCoreAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 973,
+        "message": "Async function 'requireTripPartner' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 979,
+        "message": "Async function 'getTripStateAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 980,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 986,
+        "message": "Async function 'saveTripSettingsAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 988,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 992,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 994,
+        "message": "Async arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 1000,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 1013,
+        "message": "Async function 'upsertOvernightStayAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1014,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1016,
+        "message": "Async arrow function has a complexity of 6. Maximum allowed is 0."
+      },
+      {
+        "line": 1020,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 1032,
+        "message": "Async function 'lockOvernightStayAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1033,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1035,
+        "message": "Async arrow function has a complexity of 9. Maximum allowed is 0."
+      },
+      {
+        "line": 1038,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1042,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 1052,
+        "message": "Async function 'cancelOvernightStayAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1053,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1055,
+        "message": "Async arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 1070,
+        "message": "Async function 'recordCheckinAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1071,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1073,
+        "message": "Async arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 1084,
+        "message": "Async function 'undoCheckinAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1085,
+        "message": "Async arrow function has a complexity of 2. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 36,
+        "message": "Function 'pruneUndefined' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 38,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 42,
+        "message": "Async function 'toggleMilestoneStatusAction' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 58,
+        "message": "Async function 'addMilestoneAction' has a complexity of 6. Maximum allowed is 0."
+      },
+      {
+        "line": 87,
+        "message": "Async function 'updateMilestoneAction' has a complexity of 12. Maximum allowed is 0."
+      },
+      {
+        "line": 141,
+        "message": "Async function 'deleteMilestoneAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 150,
+        "message": "Async function 'updateCargoStatusAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 160,
+        "message": "Async function 'checkCargoPlacement' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 165,
+        "message": "Async function 'updateCargoBoxAction' has a complexity of 7. Maximum allowed is 0."
+      },
+      {
+        "line": 205,
+        "message": "Async function 'deleteCargoBoxAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 231,
+        "message": "Async function 'addCargoBoxAction' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 238,
+        "message": "Async function 'insertCargoBox' has a complexity of 13. Maximum allowed is 0."
+      },
+      {
+        "line": 265,
+        "message": "Async function 'addPropertyAction' has a complexity of 32. Maximum allowed is 0."
+      },
+      {
+        "line": 345,
+        "message": "Async function 'updatePropertyStatusAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 355,
+        "message": "Async function 'updatePropertyAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 385,
+        "message": "Async function 'deletePropertyAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 394,
+        "message": "Async function 'deletePropertiesBulkAction' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 405,
+        "message": "Async function 'schedulePropertyViewingAction' has a complexity of 20. Maximum allowed is 0."
+      },
+      {
+        "line": 472,
+        "message": "Async function 'togglePetStepStatusAction' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 488,
+        "message": "Async function 'updatePetTransitStepAction' has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 517,
+        "message": "Async function 'addPetTransitStepAction' has a complexity of 8. Maximum allowed is 0."
+      },
+      {
+        "line": 543,
+        "message": "Async function 'deletePetTransitStepAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 552,
+        "message": "Async function 'addRelocationExpenseAction' has a complexity of 7. Maximum allowed is 0."
+      },
+      {
+        "line": 579,
+        "message": "Async function 'updateRelocationExpenseAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 604,
+        "message": "Async function 'deleteRelocationExpenseAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 613,
+        "message": "Async function 'addWarsawInventoryItemAction' has a complexity of 7. Maximum allowed is 0."
+      },
+      {
+        "line": 638,
+        "message": "Async function 'updateWarsawInventoryItemAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 660,
+        "message": "Async function 'updateWarsawItemConditionAction' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 679,
+        "message": "Async function 'deleteWarsawInventoryItemAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 688,
+        "message": "Async function 'deleteWarsawInventoryItemsBulkAction' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 699,
+        "message": "Async function 'addTransitLogAction' has a complexity of 10. Maximum allowed is 0."
+      },
+      {
+        "line": 732,
+        "message": "Async function 'updateTransitLogAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 758,
+        "message": "Async function 'deleteTransitLogAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 767,
+        "message": "Async function 'addTransitReceiptAction' has a complexity of 13. Maximum allowed is 0."
+      },
+      {
+        "line": 809,
+        "message": "Async function 'updateTransitReceiptAction' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 845,
+        "message": "Async function 'deleteTransitReceiptAction' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 858,
+        "message": "Async function 'syncTransitReceiptsToExpensesInternal' has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 860,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 879,
+        "message": "Async function 'syncTransitReceiptsToExpensesAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 885,
+        "message": "Async function 'getRelocationProfileAction' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 918,
+        "message": "Async function 'updateRelocationProfileAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 923,
+        "message": "Async arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 927,
+        "message": "Async arrow function has a complexity of 6. Maximum allowed is 0."
+      },
+      {
+        "line": 953,
+        "message": "Async function 'saveRelocationProfileAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 957,
+        "message": "Async function 'completeOnboardingAction' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 965,
+        "message": "Async function 'saveSetupCoreAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 973,
+        "message": "Async function 'requireTripPartner' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 979,
+        "message": "Async function 'getTripStateAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 980,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 986,
+        "message": "Async function 'saveTripSettingsAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 988,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 992,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 994,
+        "message": "Async arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 1001,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1003,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 1004,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1016,
+        "message": "Async function 'upsertOvernightStayAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1017,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1019,
+        "message": "Async arrow function has a complexity of 6. Maximum allowed is 0."
+      },
+      {
+        "line": 1023,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 1035,
+        "message": "Async function 'lockOvernightStayAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1036,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1038,
+        "message": "Async arrow function has a complexity of 9. Maximum allowed is 0."
+      },
+      {
+        "line": 1041,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1045,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 1055,
+        "message": "Async function 'cancelOvernightStayAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1056,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1058,
+        "message": "Async arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 1073,
+        "message": "Async function 'recordCheckinAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1074,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1076,
+        "message": "Async arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 1087,
+        "message": "Async function 'undoCheckinAction' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 1088,
+        "message": "Async arrow function has a complexity of 2. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/components/CommandCenterApp.tsx",
+    "before": [
+      {
+        "line": 75,
+        "message": "Function 'withEmptyLists' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 76,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 80,
+        "message": "Function 'CommandCenterApp' has a complexity of 13. Maximum allowed is 0."
+      },
+      {
+        "line": 99,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 100,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 102,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 104,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 107,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 122,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 132,
+        "message": "Arrow function has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 136,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 142,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 152,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 153,
+        "message": "Arrow function has a complexity of 21. Maximum allowed is 0."
+      },
+      {
+        "line": 157,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 190,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 202,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 217,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 218,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 219,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 230,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 246,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 246,
+        "message": "Arrow function has a complexity of 7. Maximum allowed is 0."
+      },
+      {
+        "line": 255,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 296,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 296,
+        "message": "Arrow function has a complexity of 7. Maximum allowed is 0."
+      },
+      {
+        "line": 305,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 425,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 430,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 437,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 438,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 445,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 449,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 75,
+        "message": "Function 'withEmptyLists' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 76,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 80,
+        "message": "Function 'CommandCenterApp' has a complexity of 13. Maximum allowed is 0."
+      },
+      {
+        "line": 99,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 100,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 102,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 104,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 107,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 122,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 132,
+        "message": "Arrow function has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 136,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 142,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 152,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 153,
+        "message": "Arrow function has a complexity of 21. Maximum allowed is 0."
+      },
+      {
+        "line": 157,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 190,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 202,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 217,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 218,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 219,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 230,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 246,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 246,
+        "message": "Arrow function has a complexity of 7. Maximum allowed is 0."
+      },
+      {
+        "line": 255,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 296,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 296,
+        "message": "Arrow function has a complexity of 7. Maximum allowed is 0."
+      },
+      {
+        "line": 305,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 425,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 430,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 437,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 438,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 445,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 449,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/components/transit/RoadsideBreakdownProtocolsCard.tsx",
+    "before": [
+      {
+        "line": 38,
+        "message": "Function 'RoadsideBreakdownProtocolsCard' has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 60,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 63,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 67,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 74,
+        "message": "Async arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 78,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 104,
+        "message": "Arrow function has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 107,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 138,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 191,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 201,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 211,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 254,
+        "message": "Arrow function has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 262,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 284,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 323,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 40,
+        "message": "Function 'RoadsideBreakdownProtocolsCard' has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 64,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 67,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 71,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 78,
+        "message": "Async arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 82,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 108,
+        "message": "Arrow function has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 111,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 142,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 195,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 205,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 215,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 258,
+        "message": "Arrow function has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 266,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 288,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 327,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/components/transit/RouteComparisonCards.tsx",
+    "before": [
+      {
+        "line": 14,
+        "message": "Function 'seasonalStatus' has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 15,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 16,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 20,
+        "message": "Function 'RouteComparisonCards' has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 27,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 31,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 32,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 33,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 33,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 34,
+        "message": "Function 'activate' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 36,
+        "message": "Async arrow function has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 55,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 56,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 59,
+        "message": "Arrow function has a complexity of 8. Maximum allowed is 0."
+      },
+      {
+        "line": 68,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 69,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 75,
+        "message": "Function 'RouteCostBreakdown' has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 78,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 80,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 14,
+        "message": "Function 'seasonalStatus' has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 15,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 16,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 20,
+        "message": "Function 'RouteComparisonCards' has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 27,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 31,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 32,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 33,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 33,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 34,
+        "message": "Function 'activate' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 36,
+        "message": "Async arrow function has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 55,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 56,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 59,
+        "message": "Arrow function has a complexity of 8. Maximum allowed is 0."
+      },
+      {
+        "line": 68,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 69,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 75,
+        "message": "Function 'RouteCostBreakdown' has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 78,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 80,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/components/transit/TripHeader.tsx",
+    "before": [
+      {
+        "line": 30,
+        "message": "Function 'TripHeader' has a complexity of 5. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 30,
+        "message": "Function 'TripHeader' has a complexity of 6. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/components/transit/TripSettingsPanel.tsx",
+    "before": [
+      {
+        "line": 16,
+        "message": "Function 'TripSettingsPanel' has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 26,
+        "message": "Function 'update' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 26,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 27,
+        "message": "Function 'togglePin' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 28,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 30,
+        "message": "Function 'submit' has a complexity of 8. Maximum allowed is 0."
+      },
+      {
+        "line": 36,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 38,
+        "message": "Async arrow function has a complexity of 9. Maximum allowed is 0."
+      },
+      {
+        "line": 56,
+        "message": "Arrow function has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 58,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 59,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 61,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 61,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 62,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 63,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 63,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 64,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 65,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 66,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 67,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 67,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 68,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 69,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 16,
+        "message": "Function 'TripSettingsPanel' has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 27,
+        "message": "Function 'update' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 27,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 28,
+        "message": "Function 'togglePin' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 29,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 31,
+        "message": "Function 'submit' has a complexity of 8. Maximum allowed is 0."
+      },
+      {
+        "line": 37,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 39,
+        "message": "Async arrow function has a complexity of 11. Maximum allowed is 0."
+      },
+      {
+        "line": 59,
+        "message": "Arrow function has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 61,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 62,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 64,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 64,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 65,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 66,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 66,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 67,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 68,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 69,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 70,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 70,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 71,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 72,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 73,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/components/transit/WhereAreWeCard.tsx",
+    "before": [
+      {
+        "line": 18,
+        "message": "Function 'LocationCheckin' has a complexity of 6. Maximum allowed is 0."
+      },
+      {
+        "line": 25,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 31,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 39,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 43,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 50,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 51,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 57,
+        "message": "Function 'OdometerCheckin' has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 63,
+        "message": "Async arrow function has a complexity of 6. Maximum allowed is 0."
+      },
+      {
+        "line": 75,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 83,
+        "message": "Function 'WhereAreWeCard' has a complexity of 8. Maximum allowed is 0."
+      },
+      {
+        "line": 88,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 89,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 90,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 90,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 93,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 94,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 96,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 97,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 97,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 103,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 103,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 105,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 105,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 113,
+        "message": "Function 'PositionReadout' has a complexity of 7. Maximum allowed is 0."
+      },
+      {
+        "line": 118,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 127,
+        "message": "Function 'QueueFeedback' has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 132,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 132,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 134,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 136,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 18,
+        "message": "Function 'LocationCheckin' has a complexity of 6. Maximum allowed is 0."
+      },
+      {
+        "line": 25,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 31,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 39,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 43,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 50,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 51,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 57,
+        "message": "Function 'OdometerCheckin' has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 63,
+        "message": "Async arrow function has a complexity of 6. Maximum allowed is 0."
+      },
+      {
+        "line": 75,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 83,
+        "message": "Function 'WhereAreWeCard' has a complexity of 8. Maximum allowed is 0."
+      },
+      {
+        "line": 88,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 89,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 91,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 91,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 94,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 95,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 97,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 98,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 98,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 104,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 104,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 106,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 106,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 114,
+        "message": "Function 'PositionReadout' has a complexity of 7. Maximum allowed is 0."
+      },
+      {
+        "line": 119,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 128,
+        "message": "Function 'QueueFeedback' has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 133,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 133,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 135,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 137,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/components/transit/replan_persistence.ts",
+    "before": [
+      {
+        "line": 13,
+        "message": "Async function 'persistTransition' has a complexity of 7. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 13,
+        "message": "Async function 'persistTransition' has a complexity of 7. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/components/transit/useCheckinQueue.ts",
+    "before": [
+      {
+        "line": 8,
+        "message": "Async function 'withQueueLock' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 14,
+        "message": "Function 'useCheckinQueue' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 22,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 27,
+        "message": "Async arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 34,
+        "message": "Async arrow function has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 40,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 42,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 49,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 51,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 57,
+        "message": "Async arrow function has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 68,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 72,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 75,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 76,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 84,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 87,
+        "message": "Async arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 89,
+        "message": "Async arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 97,
+        "message": "Async arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 98,
+        "message": "Async arrow function has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 100,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 102,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 107,
+        "message": "Async arrow function has a complexity of 3. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 8,
+        "message": "Async function 'withQueueLock' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 14,
+        "message": "Function 'useCheckinQueue' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 22,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 27,
+        "message": "Async arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 34,
+        "message": "Async arrow function has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 40,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 42,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 49,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 51,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 57,
+        "message": "Async arrow function has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 68,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 72,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 75,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 76,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 84,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 87,
+        "message": "Async arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 89,
+        "message": "Async arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 97,
+        "message": "Async arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 98,
+        "message": "Async arrow function has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 100,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 102,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 107,
+        "message": "Async arrow function has a complexity of 3. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/db/index.ts",
+    "before": [
+      {
+        "line": 120,
+        "message": "Async function 'addMissingLocalColumns' has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 123,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 139,
+        "message": "Function 'isRemoteDatabase' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 144,
+        "message": "Function 'shouldRunDestructiveMigrations' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 155,
+        "message": "Function 'initializeDatabase' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 157,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 161,
+        "message": "Async function 'setUpDatabase' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 179,
+        "message": "Async function 'createAllTables' has a complexity of 2. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 122,
+        "message": "Async function 'addMissingLocalColumns' has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 125,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 141,
+        "message": "Function 'isRemoteDatabase' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 146,
+        "message": "Function 'shouldRunDestructiveMigrations' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 157,
+        "message": "Function 'initializeDatabase' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 159,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 163,
+        "message": "Async function 'setUpDatabase' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 181,
+        "message": "Async function 'createAllTables' has a complexity of 2. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/db/schema.ts",
+    "before": [
+      {
+        "line": 81,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 114,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 81,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 114,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/db/trip_persistence.ts",
+    "before": [
+      {
+        "line": 8,
+        "message": "Function 'readTripSettings' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 9,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 13,
+        "message": "Async function 'getSavedTrip' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 20,
+        "message": "Async function 'bootstrapTripPersistence' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 22,
+        "message": "Async arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 28,
+        "message": "Async function 'generateTripMilestones' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 32,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 35,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 36,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 44,
+        "message": "Async function 'migrateTripMilestonesIfNeeded' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 50,
+        "message": "Async arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 51,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 8,
+        "message": "Function 'readTripSettings' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 9,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 13,
+        "message": "Async function 'getSavedTrip' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 20,
+        "message": "Async function 'bootstrapTripPersistence' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 22,
+        "message": "Async arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 28,
+        "message": "Async function 'generateTripMilestones' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 32,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 35,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 36,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 44,
+        "message": "Async function 'migrateTripMilestonesIfNeeded' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 50,
+        "message": "Async arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 51,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/lib/actions/checkin_route.ts",
+    "before": [
+      {
+        "line": 5,
+        "message": "Function 'stampCheckinRoute' has a complexity of 5. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 7,
+        "message": "Function 'stampCheckinRoute' has a complexity of 7. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/lib/actions/trip_validation.ts",
+    "before": [
+      {
+        "line": 15,
+        "message": "Arrow function has a complexity of 9. Maximum allowed is 0."
+      },
+      {
+        "line": 27,
+        "message": "Function 'assertRouteWrite' has a complexity of 8. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 16,
+        "message": "Arrow function has a complexity of 9. Maximum allowed is 0."
+      },
+      {
+        "line": 29,
+        "message": "Function 'assertRouteWrite' has a complexity of 9. Maximum allowed is 0."
+      },
+      {
+        "line": 34,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/lib/calculators/route_comparison.ts",
+    "before": [
+      {
+        "line": 11,
+        "message": "Function 'compareRoute' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 13,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 11,
+        "message": "Function 'compareRoute' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 13,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/lib/calculators/trip_settings.ts",
+    "before": [
+      {
+        "line": 17,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 32,
+        "message": "Function 'selectedTripAnchors' has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 41,
+        "message": "Function 'computeSavedTrip' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 46,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 52,
+        "message": "Function 'getTripDeparture' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 56,
+        "message": "Function 'getTripArrival' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 60,
+        "message": "Function 'getNextTripAnchor' has a complexity of 2. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 18,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 33,
+        "message": "Function 'selectedTripAnchors' has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 42,
+        "message": "Function 'computeSavedTrip' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 47,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 53,
+        "message": "Function 'getTripDeparture' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 57,
+        "message": "Function 'getTripArrival' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 61,
+        "message": "Function 'getNextTripAnchor' has a complexity of 2. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/lib/calculators/trip_workspace.ts",
+    "before": [
+      {
+        "line": 52,
+        "message": "Function 'classifySlack' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 58,
+        "message": "Function 'classifyApplication' has a complexity of 6. Maximum allowed is 0."
+      },
+      {
+        "line": 64,
+        "message": "Function 'optionTarget' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 68,
+        "message": "Function 'sameValue' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 73,
+        "message": "Function 'isSettingsChange' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 74,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 75,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 80,
+        "message": "Function 'planTransition' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 81,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 81,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 82,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 82,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 82,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 87,
+        "message": "Function 'selectBannerOptions' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 88,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 91,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 93,
+        "message": "Function 'planningStays' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 95,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 96,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 100,
+        "message": "Function 'findStayLockState' has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 101,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 106,
+        "message": "Function 'planSettings' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 112,
+        "message": "Function 'planWithHeld' has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 117,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 125,
+        "message": "Function 'effectiveNow' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 129,
+        "message": "Function 'planFromPosition' has a complexity of 6. Maximum allowed is 0."
+      },
+      {
+        "line": 139,
+        "message": "Function 'buildActivePlan' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 159,
+        "message": "Function 'findBanner' has a complexity of 8. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 52,
+        "message": "Function 'classifySlack' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 58,
+        "message": "Function 'classifyApplication' has a complexity of 6. Maximum allowed is 0."
+      },
+      {
+        "line": 64,
+        "message": "Function 'optionTarget' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 68,
+        "message": "Function 'sameValue' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 73,
+        "message": "Function 'isSettingsChange' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 74,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 75,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 80,
+        "message": "Function 'planTransition' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 81,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 81,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 82,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 82,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 82,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 87,
+        "message": "Function 'selectBannerOptions' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 88,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 91,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 93,
+        "message": "Function 'planningStays' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 95,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 96,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 100,
+        "message": "Function 'findStayLockState' has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 101,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 106,
+        "message": "Function 'planSettings' has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 112,
+        "message": "Function 'planWithHeld' has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 117,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 125,
+        "message": "Function 'effectiveNow' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 129,
+        "message": "Function 'planFromPosition' has a complexity of 6. Maximum allowed is 0."
+      },
+      {
+        "line": 139,
+        "message": "Function 'buildActivePlan' has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 159,
+        "message": "Function 'findBanner' has a complexity of 8. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/lib/export/trip_documents.ts",
+    "before": [
+      {
+        "line": 9,
+        "message": "Function 'buildTripDocuments' has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 10,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 13,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 14,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 15,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 19,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 20,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 20,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 20,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 24,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 25,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 26,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 30,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 30,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 33,
+        "message": "Arrow function has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 34,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 34,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 13,
+        "message": "Function 'buildTripDocuments' has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 14,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 17,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 18,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 19,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 24,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 25,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 25,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 25,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 29,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 30,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 31,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 35,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 35,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 38,
+        "message": "Arrow function has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 39,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 39,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/lib/i18n/translations.ts",
+    "before": [],
+    "after": []
+  },
+  {
+    "filePath": "src/lib/pwa/checkin_queue.ts",
+    "before": [
+      {
+        "line": 14,
+        "message": "Function 'parseCheckinQueue' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 18,
+        "message": "Function 'matchesSavedCheckin' has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 21,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 25,
+        "message": "Async function 'replayCheckin' has a complexity of 5. Maximum allowed is 0."
+      },
+      {
+        "line": 31,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 16,
+        "message": "Function 'connectionFromRouteKey' has a complexity of 4. Maximum allowed is 0."
+      },
+      {
+        "line": 22,
+        "message": "Function 'parseCheckinQueue' has a complexity of 2. Maximum allowed is 0."
+      },
+      {
+        "line": 26,
+        "message": "Function 'matchesSavedCheckin' has a complexity of 6. Maximum allowed is 0."
+      },
+      {
+        "line": 30,
+        "message": "Arrow function has a complexity of 3. Maximum allowed is 0."
+      },
+      {
+        "line": 34,
+        "message": "Async function 'replayCheckin' has a complexity of 6. Maximum allowed is 0."
+      },
+      {
+        "line": 39,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/lib/routes/route_catalog.ts",
+    "before": [
+      {
+        "line": 49,
+        "message": "Function 'node' has a complexity of 8. Maximum allowed is 0."
+      },
+      {
+        "line": 60,
+        "message": "Function 'segment' has a complexity of 8. Maximum allowed is 0."
+      },
+      {
+        "line": 76,
+        "message": "Function 'composeRoute' has a complexity of 6. Maximum allowed is 0."
+      },
+      {
+        "line": 83,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 93,
+        "message": "Function 'kmFromStart' has a complexity of 5. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 51,
+        "message": "Function 'node' has a complexity of 9. Maximum allowed is 0."
+      },
+      {
+        "line": 62,
+        "message": "Function 'segment' has a complexity of 9. Maximum allowed is 0."
+      },
+      {
+        "line": 78,
+        "message": "Function 'composeRoute' has a complexity of 11. Maximum allowed is 0."
+      },
+      {
+        "line": 88,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0."
+      },
+      {
+        "line": 98,
+        "message": "Function 'kmFromStart' has a complexity of 5. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/lib/routes/route_types.ts",
+    "before": [
+      {
+        "line": 95,
+        "message": "Constructor has a complexity of 1. Maximum allowed is 0."
+      }
+    ],
+    "after": [
+      {
+        "line": 97,
+        "message": "Constructor has a complexity of 1. Maximum allowed is 0."
+      }
+    ]
+  },
+  {
+    "filePath": "src/lib/routes/route_a72_geometry.ts",
+    "before": [],
+    "after": []
+  }
+]

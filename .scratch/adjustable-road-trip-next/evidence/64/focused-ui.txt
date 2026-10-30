@@ -1,0 +1,475 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-64-shorter-german-route
+
+ ❯ src/db/route_write_guard.test.ts (5 tests | 1 failed) 1394ms
+   × rejects an outdated entry-leg form before any progress is recorded 40ms
+ ❯ src/components/transit/route_settings.test.ts (11 tests | 2 failed) 2690ms
+   × renders four route comparisons and persists the selected route with existing settings 1064ms
+   × asks before switching away from a route that has check-ins and saves nothing until confirmed 1104ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/route_write_guard.test.ts > rejects an outdated entry-leg form before any progress is recorded
+AssertionError: expected { success: false, …(2) } to match object { success: false, …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,8 +1,10 @@
+  {
+    "fieldErrors": {
+-     "expectedConnection": "a72",
++     "expectedConnection": [
++       "Invalid option: expected one of \"a72\"|\"hermsdorf\"",
++     ],
+      "expectedEntryLeg": [
+        "Invalid option: expected one of \"PL_S8_A4\"|\"PL_A2\"",
+      ],
+    },
+    "success": false,
+
+ ❯ src/db/route_write_guard.test.ts:84:6
+     82|     .toMatchObject({ success: true });
+     83|   expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTIN…
+     84|     .toMatchObject({ success: false, fieldErrors: { expectedConnection…
+       |      ^
+     85| });
+     86|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/components/transit/route_settings.test.ts > renders four route comparisons and persists the selected route with existing settings
+AssertionError: expected "vi.fn()" to be called with arguments: [ { …(23) } ]
+
+Received:
+
+  1st vi.fn() call:
+
+@@ -8,10 +8,11 @@
+      "dayElapsedWarnMinutes": 660,
+      "days": 4,
+      "earliestStartLocalTime": "07:00",
+      "entryLeg": "PL_S8_A4",
+      "equipment3pmsf": "unknown",
++     "expectedConnection": "a72",
+      "expectedEntryLeg": "PL_S8_A4",
+      "expectedRouteId": "R1",
+      "germanConnection": "a72",
+      "hotelNightRateEur": 100,
+      "mainBreakMinutes": 60,
+
+
+Number of calls: 1
+
+
+Ignored nodes: comments, script, style
+<html>
+  <head />
+  <body>
+    <div>
+      <section
+        aria-label="Compare routes"
+        class="space-y-3"
+      >
+        <h2
+          class="font-serif text-xl font-bold"
+        >
+          Compare routes
+        </h2>
+        <div
+          class="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 lg:grid lg:grid-cols-4 lg:overflow-visible"
+        >
+          <article
+            aria-label="R1"
+            class="w-[85vw] max-w-sm shrink-0 snap-start rounded-3xl border border-stone-200 bg-white p-5 lg:w-auto lg:min-w-0"
+          >
+            <div
+              class="flex flex-wrap gap-2"
+            >
+              <h3
+                class="font-serif text-lg font-bold"
+              >
+                R1
+                 · 
+                Rhône motorway corridor
+              </h3>
+              <span
+                class="rounded-full bg-orange-100 px-2 py-1 text-xs"
+              >
+                Active
+              </span>
+            </div>
+            <p
+              class="mt-4 font-mono text-sm"
+            >
+              2726.0
+               km · 
+              26.0
+               
+              driving hours
+            </p>
+            <p
+              class="text-sm"
+            >
+              4
+               
+              days
+               · 
+              Departure
+              : 
+              11/3/26, 7:00 AM
+            </p>
+            <div
+              class="my-3 flex flex-wrap gap-2 text-xs"
+            >
+              <span
+                class="rounded-full bg-stone-100 px-2 py-1"
+              >
+                Fewest days
+              </span>
+            </div>
+            <dl
+              class="my-4 space-y-2 text-sm"
+            >
+              <div
+                class="flex justify-between gap-2"
+              >
+                <dt>
+                  Fuel
+                </dt>
+                <dd>
+                  €462.90
+                </dd>
+              </div>
+              <div
+                class="flex justify-between gap-2"
+              >
+                <dt>
+                  Tolls
+                </dt>
+                <dd>
+                  Unverified
+                </dd>
+              </div>
+              <div
+                class="flex justify-between gap-2"
+              >
+                <dt>
+                  Vignettes
+                </dt>
+                <dd>
+                  €0.00
+                </dd>
+              </div>
+              <div
+                class="flex justify-between gap-2"
+              >
+                <dt>
+                  Hotels
+                </dt>
+                <dd>
+                  €300.00
+                </dd>
+              </div>
+            </dl>
+            <p
+              class="text-sm font-semibold"
+            >
+              Known costs only
+              : 
+              €855.50
+            </p>
+            <p
+              class="text-xs text-stone-600"
+            >
+              PLN 3,678.66
+            </p>
+            <p
+              class="mt-2 text-sm text-amber-900"
+            >
+              French tolls unverified; full total unavailable.
+            </p>
+            <p
+              class="my-3 rounded-xl bg-stone-100 p-2 text-sm"
+            >
+              Compliance unverified
+            </p>
+            <p
+              class="text-xs text-stone-600"
+            >
+              German winter tyre rules depend on actual road conditions; check weather and signs.
+            </p>
+            <ul
+              class="my-3 flex flex-wrap gap-2"
+            >
+              <li
+                class="rounded-xl border border-stone-200 px-2 py-1 text-xs text-stone-700"
+              >
+                French toll gates and current tariffs need checking.
+              </li>
+              <li
+                class="rounded-xl border border-stone-200 px-2 py-1 text-xs text-stone-700"
+              >
+                Seasonal boundaries and temporary orders need checking, including the A9 border.
+              </li>
+              <li
+                class="rounded-xl border border-stone-200 px-2 py-1 text-xs text-stone-700"
+              >
+                National petrol 95 averages; confirm fuel type and loaded vehicle clearance.
+              </li>
+            </ul>
+          </article>
+          <article
+            aria-label="R1B"
+            class="w-[85vw] max-w-sm shrink-0 snap-start rounded-3xl border border-stone-200 bg-white p-5 lg:w-auto lg:min-w-0"
+          >
+            <div
+              class="flex flex-wrap gap-2"
+            >
+              <h3
+                class="font-serif text-lg font-bold"
+              >
+                R1B
+                 · 
+                Lorraine corridor
+              </h3>
+            </div>
+            <p
+              class="mt-4 font-mono text-sm"
+            >
+              2808.8
+               km · 
+              26.8
+               
+              driving hours
+            </p>
+      ...
+ ❯ src/components/transit/route_settings.test.ts:64:62
+
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/components/transit/route_settings.test.ts > asks before switching away from a route that has check-ins and saves nothing until confirmed
+AssertionError: expected "vi.fn()" to be called with arguments: [ { …(23) } ]
+
+Received:
+
+  1st vi.fn() call:
+
+@@ -8,10 +8,11 @@
+      "dayElapsedWarnMinutes": 660,
+      "days": 4,
+      "earliestStartLocalTime": "07:00",
+      "entryLeg": "PL_S8_A4",
+      "equipment3pmsf": "unknown",
++     "expectedConnection": "a72",
+      "expectedEntryLeg": "PL_S8_A4",
+      "expectedRouteId": "R1",
+      "germanConnection": "a72",
+      "hotelNightRateEur": 100,
+      "mainBreakMinutes": 60,
+
+
+Number of calls: 1
+
+
+Ignored nodes: comments, script, style
+<html>
+  <head />
+  <body>
+    <div>
+      <section
+        aria-label="Compare routes"
+        class="space-y-3"
+      >
+        <h2
+          class="font-serif text-xl font-bold"
+        >
+          Compare routes
+        </h2>
+        <div
+          class="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 lg:grid lg:grid-cols-4 lg:overflow-visible"
+        >
+          <article
+            aria-label="R1"
+            class="w-[85vw] max-w-sm shrink-0 snap-start rounded-3xl border border-stone-200 bg-white p-5 lg:w-auto lg:min-w-0"
+          >
+            <div
+              class="flex flex-wrap gap-2"
+            >
+              <h3
+                class="font-serif text-lg font-bold"
+              >
+                R1
+                 · 
+                Rhône motorway corridor
+              </h3>
+              <span
+                class="rounded-full bg-orange-100 px-2 py-1 text-xs"
+              >
+                Active
+              </span>
+            </div>
+            <p
+              class="mt-4 font-mono text-sm"
+            >
+              2726.0
+               km · 
+              26.0
+               
+              driving hours
+            </p>
+            <p
+              class="text-sm"
+            >
+              4
+               
+              days
+               · 
+              Departure
+              : 
+              11/3/26, 7:00 AM
+            </p>
+            <div
+              class="my-3 flex flex-wrap gap-2 text-xs"
+            >
+              <span
+                class="rounded-full bg-stone-100 px-2 py-1"
+              >
+                Fewest days
+              </span>
+            </div>
+            <dl
+              class="my-4 space-y-2 text-sm"
+            >
+              <div
+                class="flex justify-between gap-2"
+              >
+                <dt>
+                  Fuel
+                </dt>
+                <dd>
+                  €462.90
+                </dd>
+              </div>
+              <div
+                class="flex justify-between gap-2"
+              >
+                <dt>
+                  Tolls
+                </dt>
+                <dd>
+                  Unverified
+                </dd>
+              </div>
+              <div
+                class="flex justify-between gap-2"
+              >
+                <dt>
+                  Vignettes
+                </dt>
+                <dd>
+                  €0.00
+                </dd>
+              </div>
+              <div
+                class="flex justify-between gap-2"
+              >
+                <dt>
+                  Hotels
+                </dt>
+                <dd>
+                  €300.00
+                </dd>
+              </div>
+            </dl>
+            <p
+              class="text-sm font-semibold"
+            >
+              Known costs only
+              : 
+              €855.50
+            </p>
+            <p
+              class="text-xs text-stone-600"
+            >
+              PLN 3,678.66
+            </p>
+            <p
+              class="mt-2 text-sm text-amber-900"
+            >
+              French tolls unverified; full total unavailable.
+            </p>
+            <p
+              class="my-3 rounded-xl bg-stone-100 p-2 text-sm"
+            >
+              Compliance unverified
+            </p>
+            <p
+              class="text-xs text-stone-600"
+            >
+              German winter tyre rules depend on actual road conditions; check weather and signs.
+            </p>
+            <ul
+              class="my-3 flex flex-wrap gap-2"
+            >
+              <li
+                class="rounded-xl border border-stone-200 px-2 py-1 text-xs text-stone-700"
+              >
+                French toll gates and current tariffs need checking.
+              </li>
+              <li
+                class="rounded-xl border border-stone-200 px-2 py-1 text-xs text-stone-700"
+              >
+                Seasonal boundaries and temporary orders need checking, including the A9 border.
+              </li>
+              <li
+                class="rounded-xl border border-stone-200 px-2 py-1 text-xs text-stone-700"
+              >
+                National petrol 95 averages; confirm fuel type and loaded vehicle clearance.
+              </li>
+            </ul>
+          </article>
+          <article
+            aria-label="R1B"
+            class="w-[85vw] max-w-sm shrink-0 snap-start rounded-3xl border border-stone-200 bg-white p-5 lg:w-auto lg:min-w-0"
+          >
+            <div
+              class="flex flex-wrap gap-2"
+            >
+              <h3
+                class="font-serif text-lg font-bold"
+              >
+                R1B
+                 · 
+                Lorraine corridor
+              </h3>
+            </div>
+            <p
+              class="mt-4 font-mono text-sm"
+            >
+              2808.8
+               km · 
+              26.8
+               
+              driving hours
+            </p>
+      ...
+ ❯ src/components/transit/route_settings.test.ts:78:62
+
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 8 passed (10)
+      Tests  3 failed | 241 passed (244)
+   Start at  17:21:51
+   Duration  5.21s (transform 2.31s, setup 0ms, import 6.04s, tests 7.25s, environment 4.49s)
+

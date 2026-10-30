@@ -17,8 +17,8 @@ const MAX_POLYLINE_GAP_KM = 50;
 const KM_PER_DEGREE = 111.32;
 
 describe("offline route catalog", () => {
-  it.each(totals)("composes %s with %s into a continuous corridor near %s km", (id, leg, expectedKm) => {
-    const route = composeRoute(id, leg);
+  it.each(totals)("keeps original %s with %s as a continuous recovery corridor near %s km", (id, leg, expectedKm) => {
+    const route = composeRoute(id, leg, "hermsdorf");
     expect(route.nodes[0].id).toBe("pl-warszawa");
     expect(route.nodes.at(-1)?.id).toBe("es-valencia");
     expect(route.nodes.filter(n => n.id === "de-hermsdorfer-kreuz")).toHaveLength(1);

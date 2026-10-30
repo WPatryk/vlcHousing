@@ -14,7 +14,7 @@ describe("daylight itinerary explanation", () => {
   it.each([
     ["en", "Wait for daylight until 08:00"], ["pl", "Poczekaj na światło dzienne do 08:00"],
   ] as const)("explains the wait in %s", (language, expected) => {
-    const route = composeRoute("R1", "PL_S8_A4");
+    const route = composeRoute("R1", "PL_S8_A4", "hermsdorf");
     const plan = planTrip({ route, anchors: { arrivalAt: "2026-11-06T18:00:00+01:00", days: 4 },
       limits: { ...DEFAULT_DRIVING_LIMITS, darkness: "forbid" },
       daylight: date => ({ sunrise: `${date}T08:00:00+01:00`, sunset: `${date}T18:00:00+01:00` }) });
@@ -23,7 +23,7 @@ describe("daylight itinerary explanation", () => {
   });
 
   it("labels an impossible pinned daylight plan", () => {
-    const route = composeRoute("R1", "PL_S8_A4");
+    const route = composeRoute("R1", "PL_S8_A4", "hermsdorf");
     const plan = planTrip({ route, anchors: { departureAt: "2026-11-03T07:00:00+01:00", days: 4 },
       limits: { ...DEFAULT_DRIVING_LIMITS, darkness: "forbid" },
       daylight: date => ({ sunrise: `${date}T08:00:00+01:00`, sunset: `${date}T18:00:00+01:00` }) });

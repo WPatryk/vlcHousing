@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { composeRoute } from "./route_catalog";
 import { checkinsForRoute, currentPosition, deriveCheckpoints, kmFromOdometer, snapToRoute } from "./position";
 
-const route = composeRoute("R1", "PL_S8_A4");
+const route = composeRoute("R1", "PL_S8_A4", "hermsdorf");
 
 describe("route position", () => {
   it("places the A4 border at the researched 547.4 km from Warsaw", () => {

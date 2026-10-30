@@ -3,13 +3,14 @@ import type { TripOvernightStay } from "@/db/schema";
 import { composeRoute, kmFromStart } from "../routes/route_catalog";
 import { getDaylight } from "./daylight";
 import { suggestReplans, type ReplanOption } from "./trip_replan";
-import { DEFAULT_TRIP_SETTINGS, type TripSettings } from "./trip_settings";
+import { LEGACY_TRIP_SETTINGS as DEFAULT_TRIP_SETTINGS } from "@/tests/fixtures/trip";
+import { type TripSettings } from "./trip_settings";
 import {
   buildActivePlan, classifyApplication, classifySlack, findBanner, findStayLockState, optionTarget, planTransition, planningStays,
   selectBannerOptions,
 } from "./trip_workspace";
 
-const route = composeRoute("R1", "PL_S8_A4");
+const route = composeRoute("R1", "PL_S8_A4", "hermsdorf");
 const settings = { ...DEFAULT_TRIP_SETTINGS, departureAt: "2026-11-03T07:00:00+01:00" };
 const delayedAt = "2026-11-04T10:00:00+01:00";
 const wroclaw = { kmFromStart: kmFromStart(route, "pl-wroclaw"), at: delayedAt };

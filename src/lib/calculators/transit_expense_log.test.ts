@@ -184,7 +184,7 @@ describe("Ticket #27.2: Live Check-in Telemetry & Receipt Capture Engine", () =>
       expect(telemetry.totalDrivingMinutes).toBe(450); // 7.5h
       expect(telemetry.totalRestMinutes).toBe(50);
       expect(telemetry.totalDistanceCoveredKm).toBe(780);
-      expect(telemetry.remainingDistanceKm).toBe(1987);
+      expect(telemetry.remainingDistanceKm).toBe(1946);
       expect(telemetry.avgSpeedKmh).toBeCloseTo(104, 0); // 780 km / 7.5h = 104 km/h
       expect(telemetry.estimatedRemainingDrivingMinutes).toBeGreaterThan(1000);
       expect(telemetry.estimatedArrivalEtaIso).toBeDefined();
@@ -223,7 +223,7 @@ describe("Ticket #27.2: Live Check-in Telemetry & Receipt Capture Engine", () =>
       expect(telemetry.totalStints).toBe(2);
       expect(telemetry.completedStints).toBe(1);
       expect(telemetry.totalDistanceCoveredKm).toBe(600);
-      expect(telemetry.remainingDistanceKm).toBe(2167);
+      expect(telemetry.remainingDistanceKm).toBe(2126);
     });
 
     it("computes individual stint pace accurately", () => {

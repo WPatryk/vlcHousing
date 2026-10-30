@@ -1,6 +1,6 @@
 "use client";
 
-import { DEFAULT_ROUTE_DISTANCE_LABEL } from "@/lib/routes/route_catalog";
+import { useTripDistanceLabel } from "@/lib/TripCostContext";
 
 
 import React, { useState, useEffect } from "react";
@@ -56,6 +56,7 @@ export function SettingsModal({
   onProfileSaved,
 }: SettingsModalProps) {
   const { t, language } = useLanguage();
+  const routeDistanceLabel = useTripDistanceLabel();
   const [activeTab, setActiveTab] = useState<"general" | "pets" | "vehicle" | "financial">("general");
   const [formData, setFormData] = useState<RelocationProfileData>(profile);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -280,7 +281,7 @@ export function SettingsModal({
                   <MapPin className="w-4 h-4 text-terracotta-600" />
                   <span>Route A Itinerary: {formData.originCity} ➔ Nuremberg ➔ Valence ➔ Girona ➔ {formData.destinationCity}</span>
                 </div>
-                <span className="font-mono font-bold text-amber-800">{DEFAULT_ROUTE_DISTANCE_LABEL}</span>
+                <span className="font-mono font-bold text-amber-800">{routeDistanceLabel}</span>
               </div>
             </div>
           )}

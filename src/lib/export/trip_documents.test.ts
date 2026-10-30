@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildTripDocuments } from "./trip_documents";
-import { DEFAULT_TRIP_SETTINGS, computeSavedTrip } from "../calculators/trip_settings";
+import { computeSavedTrip } from "../calculators/trip_settings";
+import { LEGACY_TRIP_SETTINGS as DEFAULT_TRIP_SETTINGS } from "@/tests/fixtures/trip";
 import type { TripOvernightStay } from "@/db/schema";
 
 function savedTrip(routeId: "R1" | "R3") {

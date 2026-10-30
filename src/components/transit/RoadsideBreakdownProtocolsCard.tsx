@@ -1,6 +1,8 @@
 "use client";
 
-import { DEFAULT_ROUTE_DISTANCE_LABEL, DEFAULT_ROUTE_TOTAL_KM } from "@/lib/routes/route_catalog";
+import { kmFromStart } from "@/lib/routes/route_catalog";
+import { useTripCosts } from "@/lib/TripCostContext";
+import { formatNumber } from "@/lib/calculators/currency_converter";
 
 
 import React, { useState } from "react";
@@ -36,6 +38,8 @@ interface RoadsideBreakdownProtocolsCardProps {
 }
 
 export function RoadsideBreakdownProtocolsCard({ selectedPartner }: RoadsideBreakdownProtocolsCardProps) {
+  const { route } = useTripCosts();
+  const totalKm = Math.round(kmFromStart(route, "es-valencia"));
   const [selectedCountry, setSelectedCountry] = useState<"PL" | "DE" | "FR" | "ES">("FR");
   const [lat, setLat] = useState<number>(44.9125);
   const [lng, setLng] = useState<number>(4.8856);
@@ -312,12 +316,12 @@ export function RoadsideBreakdownProtocolsCard({ selectedPartner }: RoadsideBrea
             <div>
               <div className="flex justify-between text-[11px] text-stone-500 mb-1">
                 <span>Current Route Progress:</span>
-                <strong className="text-stone-800 font-mono">{currentKmMark} km / {DEFAULT_ROUTE_DISTANCE_LABEL}</strong>
+                <strong className="text-stone-800 font-mono">{currentKmMark} km / {formatNumber(totalKm)} km</strong>
               </div>
               <input
                 type="range"
                 min="0"
-                max={DEFAULT_ROUTE_TOTAL_KM}
+                max={totalKm}
                 step="50"
                 value={currentKmMark}
                 onChange={(e) => setCurrentKmMark(Number(e.target.value))}

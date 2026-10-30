@@ -1,0 +1,26 @@
+[
+  {
+    "source": "D:/workspace/vlcHousing/worktrees/route-catalog-reeval/.scratch/roadmap-trip-planner/evidence/route-reeval/raw/osrm_whole_JCT_dresden-nuernberg-free.json",
+    "copy": "research/raw/osrm_whole_JCT_dresden-nuernberg-free.json",
+    "sha256": "D78D38F86C578714C858A6A35A0103C1A5EC46D38CB2749EBF07C6C062BC082B",
+    "isVerified": true
+  },
+  {
+    "source": "D:/workspace/vlcHousing/worktrees/route-catalog-reeval/.scratch/roadmap-trip-planner/evidence/route-reeval/raw/osrm_whole_JCT_dresden-hermsdorf-nuernberg.json",
+    "copy": "research/raw/osrm_whole_JCT_dresden-hermsdorf-nuernberg.json",
+    "sha256": "D4B26C40A1A2A90F98C7658B9C70459F1150DE1CE384B27FF489DDABC73A6797",
+    "isVerified": true
+  },
+  {
+    "source": "D:/workspace/vlcHousing/worktrees/route-catalog-reeval/.scratch/roadmap-trip-planner/evidence/route-reeval/raw/valhalla_whole_JCT_dresden-nuernberg-free.json",
+    "copy": "research/raw/valhalla_whole_JCT_dresden-nuernberg-free.json",
+    "sha256": "80F7050EAC54FC9677E213AB42E2FEF8F5B7641E387092E069560808E02972EE",
+    "isVerified": true
+  },
+  {
+    "source": "D:/workspace/vlcHousing/worktrees/route-catalog-reeval/.scratch/roadmap-trip-planner/evidence/route-reeval/raw/valhalla_whole_JCT_dresden-hermsdorf-nuernberg.json",
+    "copy": "research/raw/valhalla_whole_JCT_dresden-hermsdorf-nuernberg.json",
+    "sha256": "55E16F00CE146462EC5220E2FB3F903C3BFA151E4ECE9C0AE109E181EF74771B",
+    "isVerified": true
+  }
+]

@@ -1,0 +1,139 @@
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-64-shorter-german-route
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/transit_execution.spec.ts" "--project=chromium" "--grep" "a tapped check-in|keeps the expense log" "--repeat-each=3"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3164
+   - Network:      http://192.168.0.222:3164
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ✓ Compiled /middleware in 264ms
+ ✓ Compiled (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 1910ms (663 modules)
+
+Running 6 tests using 1 worker
+
+ ✓ Compiled in 478ms (256 modules)
+ GET /login 200 in 2411ms
+(node:34176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 56ms
+ GET /login 200 in 59ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.5s (2105 modules)
+ GET / 200 in 4775ms
+ POST /login 303 in 4885ms
+ GET /?tab=road-trip 200 in 486ms
+ POST /?tab=road-trip 200 in 138ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 288ms
+ GET /?tab=road-trip 200 in 300ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 29ms
+ GET /login 200 in 110ms
+ POST /?tab=road-trip 200 in 103ms
+ POST /?tab=road-trip 200 in 20ms
+ GET /login 200 in 92ms
+ GET / 200 in 61ms
+ POST /login 303 in 112ms
+ GET /?tab=road-trip 200 in 248ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 17ms
+  ok 1 [chromium] › e2e\transit_execution.spec.ts:279:7 › Road Trip workspace journey (E2E) › a tapped check-in survives a reload and is visible to the other partner (12.2s)
+ GET /login 200 in 75ms
+ GET /login 200 in 60ms
+ GET / 200 in 56ms
+ POST /login 303 in 98ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 20ms
+  ok 2 [chromium] › e2e\transit_execution.spec.ts:296:7 › Road Trip workspace journey (E2E) › keeps the expense log, protocols and pocket card, with suggested nights unbooked (2.4s)
+(node:44384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 60ms
+ GET /login 200 in 161ms
+ GET / 200 in 79ms
+ POST /login 303 in 134ms
+ GET /?tab=road-trip 200 in 245ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 279ms
+ GET /?tab=road-trip 200 in 298ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 94ms
+ GET /login 200 in 102ms
+ POST /?tab=road-trip 200 in 23ms
+ GET /login 200 in 72ms
+ GET / 200 in 84ms
+ POST /login 303 in 128ms
+ GET /?tab=road-trip 200 in 262ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 32ms
+  ok 3 [chromium] › e2e\transit_execution.spec.ts:279:7 › Road Trip workspace journey (E2E) › a tapped check-in survives a reload and is visible to the other partner (8.3s)
+ GET /login 200 in 65ms
+ GET /login 200 in 64ms
+ GET / 200 in 55ms
+ POST /login 303 in 96ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 16ms
+  ok 4 [chromium] › e2e\transit_execution.spec.ts:296:7 › Road Trip workspace journey (E2E) › keeps the expense log, protocols and pocket card, with suggested nights unbooked (2.3s)
+(node:47376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 59ms
+ GET /login 200 in 61ms
+ GET / 200 in 55ms
+ POST /login 303 in 103ms
+ GET /?tab=road-trip 200 in 225ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 215ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ GET /?tab=road-trip 200 in 239ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 22ms
+ GET /login 200 in 132ms
+ POST /?tab=road-trip 200 in 133ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 24ms
+ GET /login 200 in 71ms
+ GET / 200 in 60ms
+ POST /login 303 in 109ms
+ GET /?tab=road-trip 200 in 228ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 19ms
+  ok 5 [chromium] › e2e\transit_execution.spec.ts:279:7 › Road Trip workspace journey (E2E) › a tapped check-in survives a reload and is visible to the other partner (6.9s)
+ GET /login 200 in 64ms
+ GET /login 200 in 70ms
+ GET / 200 in 55ms
+ POST /login 303 in 105ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 44ms
+  ok 6 [chromium] › e2e\transit_execution.spec.ts:296:7 › Road Trip workspace journey (E2E) › keeps the expense log, protocols and pocket card, with suggested nights unbooked (2.3s)
+
+  6 passed (42.6s)

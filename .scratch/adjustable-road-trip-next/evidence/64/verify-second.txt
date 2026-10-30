@@ -1,0 +1,488 @@
+
+> vlc-housing-command-center@0.1.0 verify C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-64-shorter-german-route
+> pnpm lint && pnpm test && pnpm build
+
+
+> vlc-housing-command-center@0.1.0 lint C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-64-shorter-german-route
+> next lint
+
+`next lint` is deprecated and will be removed in Next.js 16.
+For new projects, use create-next-app to choose your preferred linter.
+For existing projects, migrate to the ESLint CLI:
+npx @next/codemod@canary next-lint-to-eslint-cli .
+
+
+./src/components/housing/PropertyIngestionModal.tsx
+414:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/maps/ValenciaNeighborhoodMap.tsx
+417:6  Warning: React Hook useEffect has missing dependencies: 'getPropertyCount' and 'handleSelect'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+
+./src/components/transit/WhereAreWeCard.tsx
+92:6  Warning: React Hook useMemo has missing dependencies: 'route.entryLeg' and 'route.germanConnection'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+
+> vlc-housing-command-center@0.1.0 test C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-64-shorter-german-route
+> vitest run
+
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-64-shorter-german-route
+
+ ❯ src/lib/calculators/transit_expense_log.test.ts (9 tests | 2 failed) 23ms
+       × computes stint driving time, rest time, individual pace, and projected ETA 11ms
+       × handles in-progress stint without arrivalTime gracefully 1ms
+ ❯ src/lib/calculators/transit_checklist.test.ts (6 tests | 1 failed) 14ms
+       × computes comfort stops accurately for default catalog route 8ms
+ ❯ src/lib/calculators/daylight_planner.test.ts (4 tests | 1 failed) 73ms
+     × preserves the warn golden schedule and its three predawn warnings 24ms
+ ❯ src/components/transit/TransitHotelVaultCard.test.tsx (1 test | 1 failed) 1170ms
+   × lists the daylight itinerary's nights while the saved schedule remains daylight-free 1167ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/transit/TransitHotelVaultCard.test.tsx > lists the daylight itinerary's nights while the saved schedule remains daylight-free
+TestingLibraryElementError: Unable to find an element by: [data-testid="overnight-5"]
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <section
+      aria-label="Overnight stays & check-in passes"
+      class="bg-white border border-stone-200 rounded-3xl p-5 sm:p-6 space-y-5"
+    >
+      <h3
+        class="text-base font-serif font-bold"
+      >
+        Overnight stays & check-in passes
+      </h3>
+      <p
+        class="text-sm text-stone-600"
+      >
+        Suggested towns from the saved trip plan. Confirm hotel details and measured garage clearance before booking.
+      </p>
+      <p>
+        Locked stays total
+        : €
+        0.00
+      </p>
+      <div
+        class="grid grid-cols-1 lg:grid-cols-3 gap-4"
+      >
+        <article
+          class="border border-stone-200 bg-stone-50 rounded-2xl p-4 space-y-3"
+          data-testid="overnight-1"
+        >
+          <h4
+            class="font-bold"
+          >
+            Night 1
+             ·
+             
+            Wrocław
+          </h4>
+          <p
+            role="status"
+          >
+            Suggested · not booked
+          </p>
+          <p
+            class="text-amber-900"
+          >
+            Vehicle height is unknown. Garage clearance has not passed.
+          </p>
+          <form
+            class="space-y-3"
+          >
+            <fieldset
+              class="space-y-3"
+            >
+              <label
+                class="block"
+              >
+                Hotel name
+                <input
+                  class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 py-2 w-full"
+                  maxlength="300"
+                  name="hotelName"
+                  required=""
+                  value=""
+                />
+              </label>
+              <label
+                class="block"
+              >
+                Address
+                <input
+                  class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 py-2 w-full"
+                  maxlength="1000"
+                  name="address"
+                  required=""
+                  value=""
+                />
+              </label>
+              <label
+                class="block"
+              >
+                Booking reference
+                <input
+                  class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 py-2 w-full"
+                  maxlength="300"
+                  name="bookingRef"
+                  value=""
+                />
+              </label>
+              <label
+                class="block"
+              >
+                Night rate (€)
+                <input
+                  class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 py-2 w-full"
+                  min="0"
+                  name="nightRateEur"
+                  required=""
+                  step="0.01"
+                  type="number"
+                  value="100"
+                />
+              </label>
+              <label
+                class="block"
+              >
+                Parking fee (€)
+                <input
+                  class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 py-2 w-full"
+                  min="0"
+                  name="parkingFeeEur"
+                  required=""
+                  step="0.01"
+                  type="number"
+                  value="0"
+                />
+              </label>
+              <label
+                class="block"
+              >
+                Garage height limit (m)
+                <input
+                  class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 py-2 w-full"
+                  min="0.01"
+                  name="garageHeightLimitM"
+                  step="0.01"
+                  type="number"
+                  value=""
+                />
+              </label>
+              <button
+                class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 py-2 bg-amber-800 text-white w-full"
+              >
+                Lock stay
+              </button>
+            </fieldset>
+          </form>
+        </article>
+        <article
+          class="border border-stone-200 bg-stone-50 rounded-2xl p-4 space-y-3"
+          data-testid="overnight-2"
+        >
+          <h4
+            class="font-bold"
+          >
+            Night 2
+             ·
+             
+            Nuremberg
+          </h4>
+          <p
+            role="status"
+          >
+            Suggested · not booked
+          </p>
+          <p
+            class="text-amber-900"
+          >
+            Vehicle height is unknown. Garage clearance has not passed.
+          </p>
+          <form
+            class="space-y-3"
+          >
+            <fieldset
+              class="space-y-3"
+            >
+              <label
+                class="block"
+              >
+      ...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <section
+      aria-label="Overnight stays & check-in passes"
+      class="bg-white border border-stone-200 rounded-3xl p-5 sm:p-6 space-y-5"
+    >
+      <h3
+        class="text-base font-serif font-bold"
+      >
+        Overnight stays & check-in passes
+      </h3>
+      <p
+        class="text-sm text-stone-600"
+      >
+        Suggested towns from the saved trip plan. Confirm hotel details and measured garage clearance before booking.
+      </p>
+      <p>
+        Locked stays total
+        : €
+        0.00
+      </p>
+      <div
+        class="grid grid-cols-1 lg:grid-cols-3 gap-4"
+      >
+        <article
+          class="border border-stone-200 bg-stone-50 rounded-2xl p-4 space-y-3"
+          data-testid="overnight-1"
+        >
+          <h4
+            class="font-bold"
+          >
+            Night 1
+             ·
+             
+            Wrocław
+          </h4>
+          <p
+            role="status"
+          >
+            Suggested · not booked
+          </p>
+          <p
+            class="text-amber-900"
+          >
+            Vehicle height is unknown. Garage clearance has not passed.
+          </p>
+          <form
+            class="space-y-3"
+          >
+            <fieldset
+              class="space-y-3"
+            >
+              <label
+                class="block"
+              >
+                Hotel name
+                <input
+                  class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 py-2 w-full"
+                  maxlength="300"
+                  name="hotelName"
+                  required=""
+                  value=""
+                />
+              </label>
+              <label
+                class="block"
+              >
+                Address
+                <input
+                  class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 py-2 w-full"
+                  maxlength="1000"
+                  name="address"
+                  required=""
+                  value=""
+                />
+              </label>
+              <label
+                class="block"
+              >
+                Booking reference
+                <input
+                  class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 py-2 w-full"
+                  maxlength="300"
+                  name="bookingRef"
+                  value=""
+                />
+              </label>
+              <label
+                class="block"
+              >
+                Night rate (€)
+                <input
+                  class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 py-2 w-full"
+                  min="0"
+                  name="nightRateEur"
+                  required=""
+                  step="0.01"
+                  type="number"
+                  value="100"
+                />
+              </label>
+              <label
+                class="block"
+              >
+                Parking fee (€)
+                <input
+                  class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 py-2 w-full"
+                  min="0"
+                  name="parkingFeeEur"
+                  required=""
+                  step="0.01"
+                  type="number"
+                  value="0"
+                />
+              </label>
+              <label
+                class="block"
+              >
+                Garage height limit (m)
+                <input
+                  class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 py-2 w-full"
+                  min="0.01"
+                  name="garageHeightLimitM"
+                  step="0.01"
+                  type="number"
+                  value=""
+                />
+              </label>
+              <button
+                class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 py-2 bg-amber-800 text-white w-full"
+              >
+                Lock stay
+              </button>
+            </fieldset>
+          </form>
+        </article>
+        <article
+          class="border border-stone-200 bg-stone-50 rounded-2xl p-4 space-y-3"
+          data-testid="overnight-2"
+        >
+          <h4
+            class="font-bold"
+          >
+            Night 2
+             ·
+             
+            Nuremberg
+          </h4>
+          <p
+            role="status"
+          >
+            Suggested · not booked
+          </p>
+          <p
+            class="text-amber-900"
+          >
+            Vehicle height is unknown. Garage clearance has not passed.
+          </p>
+          <form
+            class="space-y-3"
+          >
+            <fieldset
+              class="space-y-3"
+            >
+              <label
+                class="block"
+              >
+      ...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/transit/TransitHotelVaultCard.test.tsx:21:23
+     19|   // Real-provider capture in vault-capture.txt: five daylight nights …
+     20|   expect((await screen.findByTestId("overnight-1")).textContent).toCon…
+     21|   expect(await screen.findByTestId("overnight-5")).toBeDefined();
+       |                       ^
+     22|   expect(screen.queryByTestId("overnight-6")).toBeNull();
+     23| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/lib/calculators/daylight_planner.test.ts > real daylight with the merged planner > preserves the warn golden schedule and its three predawn warnings
+AssertionError: expected [ [], …(3) ] to deeply equal [ [], …(3) ]
+
+- Expected
++ Received
+
+@@ -7,18 +7,18 @@
+        "minutesBeforeSunrise": 3,
+      },
+    ],
+    [
+      {
+-       "atKm": 1409.1,
++       "atKm": 1368.3,
+        "code": "AFTER_DARK",
+        "minutesBeforeSunrise": 21,
+      },
+    ],
+    [
+      {
+-       "atKm": 2151,
++       "atKm": 2110.2,
+        "code": "AFTER_DARK",
+        "minutesBeforeSunrise": 29,
+      },
+    ],
+  ]
+
+ ❯ src/lib/calculators/daylight_planner.test.ts:30:99
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/lib/calculators/transit_checklist.test.ts > transit_checklist calculator > calculatePetComfortIntervals > computes comfort stops accurately for default catalog route
+AssertionError: expected 28.69 to be close to 29.13, received difference is 0.4399999999999977, but expected 0.05
+ ❯ src/lib/calculators/transit_checklist.test.ts:21:41
+     19|       });
+     20|
+     21|       expect(intervals.totalDriveHours).toBeCloseTo(29.13, 1);
+       |                                         ^
+     22|       expect(intervals.recommendedStops).toBe(9);
+     23|       expect(intervals.stopDurationMinutes).toBe(25);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/lib/calculators/transit_expense_log.test.ts > Ticket #27.2: Live Check-in Telemetry & Receipt Capture Engine > calculateStintTelemetry & Pace Calculation > computes stint driving time, rest time, individual pace, and projected ETA
+AssertionError: expected 1946 to be 1987 // Object.is equality
+
+- Expected
++ Received
+
+- 1987
++ 1946
+
+ ❯ src/lib/calculators/transit_expense_log.test.ts:187:45
+    185|       expect(telemetry.totalRestMinutes).toBe(50);
+    186|       expect(telemetry.totalDistanceCoveredKm).toBe(780);
+    187|       expect(telemetry.remainingDistanceKm).toBe(1987);
+       |                                             ^
+    188|       expect(telemetry.avgSpeedKmh).toBeCloseTo(104, 0); // 780 km / 7…
+    189|       expect(telemetry.estimatedRemainingDrivingMinutes).toBeGreaterTh…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/lib/calculators/transit_expense_log.test.ts > Ticket #27.2: Live Check-in Telemetry & Receipt Capture Engine > calculateStintTelemetry & Pace Calculation > handles in-progress stint without arrivalTime gracefully
+AssertionError: expected 2126 to be 2167 // Object.is equality
+
+- Expected
++ Received
+
+- 2167
++ 2126
+
+ ❯ src/lib/calculators/transit_expense_log.test.ts:226:45
+    224|       expect(telemetry.completedStints).toBe(1);
+    225|       expect(telemetry.totalDistanceCoveredKm).toBe(600);
+    226|       expect(telemetry.remainingDistanceKm).toBe(2167);
+       |                                             ^
+    227|     });
+    228|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  4 failed | 94 passed (98)
+      Tests  5 failed | 1185 passed (1190)
+   Start at  17:26:12
+   Duration  14.58s (transform 16.24s, setup 0ms, import 65.33s, tests 29.68s, environment 20.27s)
+
+ ELIFECYCLE  Test failed. See above for more details.
+ ELIFECYCLE  Command failed with exit code 1.

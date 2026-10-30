@@ -18,7 +18,7 @@ describe("transit_checklist calculator", () => {
         dogWeightKg: 20,
       });
 
-      expect(intervals.totalDriveHours).toBeCloseTo(29.13, 1);
+      expect(intervals.totalDriveHours).toBeCloseTo(28.69, 1);
       expect(intervals.recommendedStops).toBe(9);
       expect(intervals.stopDurationMinutes).toBe(25);
       expect(intervals.totalRestHours).toBeCloseTo(3.75, 1);

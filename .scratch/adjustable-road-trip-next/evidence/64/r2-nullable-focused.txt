@@ -1,0 +1,73 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-64-shorter-german-route
+
+ ❯ src/db/route_connection.test.ts (13 tests | 2 failed) 1171ms
+   × adds a legacy default to old SQLite tables without rewriting booking details or recorded kilometres 86ms
+   × does not replace an explicit original-path choice and does not overwrite a partner's newer route 42ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/route_connection.test.ts > adds a legacy default to old SQLite tables without rewriting booking details or recorded kilometres
+AssertionError: expected { success: true, data: { …(3) } } to deeply equal { success: true, data: { …(3) } }
+
+- Expected
++ Received
+
+@@ -25,11 +25,11 @@
+        "days": 4,
+        "departureAt": "2026-11-03T07:00:00+01:00",
+        "earliestStartLocalTime": "07:00",
+        "entryLeg": "PL_S8_A4",
+        "equipment3pmsf": "unknown",
+-       "germanConnection": "hermsdorf",
++       "germanConnection": null,
+        "hotelNightRateEur": 100,
+        "id": 1,
+        "mainBreakMinutes": 60,
+        "maxBlockMinutes": 300,
+        "maxBlocksPerDay": 2,
+
+ ❯ src/db/route_connection.test.ts:87:46
+     85|   await database.client.execute("ALTER TABLE trip_checkins DROP COLUMN…
+     86|   await database.initializeDatabase();
+     87|   expect(await actions.getTripStateAction()).toEqual(before);
+       |                                              ^
+     88| });
+     89|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/db/route_connection.test.ts > does not replace an explicit original-path choice and does not overwrite a partner's newer route
+AssertionError: expected { success: true, data: { …(3) } } to match object { success: true, …(1) }
+(26 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "data": {
+      "plan": {
+        "activeRouteId": "R2",
+-       "germanConnection": "hermsdorf",
++       "germanConnection": null,
+      },
+    },
+    "success": true,
+  }
+
+ ❯ src/db/route_connection.test.ts:136:46
+    134|   expect(await actions.upgradeTripConnectionAction({ expectedRouteId: …
+    135|     .toMatchObject({ success: false, error: expect.stringContaining("R…
+    136|   expect(await actions.getTripStateAction()).toMatchObject({ success: …
+       |                                              ^
+    137| });
+    138|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  2 failed | 30 passed (32)
+   Start at  18:17:37
+   Duration  2.95s (transform 642ms, setup 0ms, import 1.81s, tests 1.88s, environment 1.17s)
+

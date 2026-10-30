@@ -1,0 +1,36 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-64-shorter-german-route
+
+ ❯ src/lib/pwa/checkin_queue.test.ts (7 tests | 1 failed) 16ms
+   × retains a legacy offline check-in instead of replaying its kilometres onto A72 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/pwa/checkin_queue.test.ts > retains a legacy offline check-in instead of replaying its kilometres onto A72
+AssertionError: expected { status: 'confirmed' } to deeply equal { status: 'rejected', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "error": "route_changed",
+-   "status": "rejected",
++   "status": "confirmed",
+  }
+
+ ❯ src/lib/pwa/checkin_queue.test.ts:55:6
+     53|   const record = vi.fn().mockResolvedValue({ success: true, data: {} }…
+     54|   expect(await replayCheckin(queued, { routeKey: "R1:PL_S8_A4:a72", ch…
+     55|     .toEqual({ status: "rejected", error: "route_changed" });
+       |      ^
+     56|   expect(record).not.toHaveBeenCalled();
+     57| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  17:19:39
+   Duration  698ms (transform 50ms, setup 0ms, import 195ms, tests 16ms, environment 0ms)
+

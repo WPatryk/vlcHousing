@@ -17,6 +17,8 @@ export async function resetTripState(): Promise<void> {
   await withDatabase(async (database) => {
     await database.execute("DELETE FROM trip_checkins");
     await database.execute("DELETE FROM trip_overnight_stays");
+    // Preserve the original planner receipts in existing journeys; A72 journeys explicitly choose their new connection.
+    await database.execute("UPDATE trip_plan SET german_connection = 'hermsdorf'");
     await database.execute("UPDATE relocation_profile SET vehicle_height_with_box_m = NULL");
   });
 }

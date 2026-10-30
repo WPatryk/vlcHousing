@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getTripStateAction, recordCheckinAction, undoCheckinAction } from "@/app/actions";
 import type { TripCheckin } from "@/db/schema";
-import { CHECKIN_QUEUE_KEY, parseCheckinQueue, replayCheckin, type CheckinInput, type QueuedCheckin } from "@/lib/pwa/checkin_queue";
+import { CHECKIN_QUEUE_KEY, connectionFromRouteKey, parseCheckinQueue, replayCheckin, type CheckinInput, type QueuedCheckin } from "@/lib/pwa/checkin_queue";
 
 async function withQueueLock(work: () => Promise<void>) {
   if (navigator.locks) await navigator.locks.request(CHECKIN_QUEUE_KEY, work);
@@ -28,7 +28,7 @@ export function useCheckinQueue(routeKey: string, initialCheckins: TripCheckin[]
     const result = await getTripStateAction();
     if (!result.success) throw new Error(result.error);
     setCheckins(result.data.checkins);
-    return { routeKey: `${result.data.plan.activeRouteId}:${result.data.plan.entryLeg}`, checkins: result.data.checkins };
+    return { routeKey: `${result.data.plan.activeRouteId}:${result.data.plan.entryLeg}:${result.data.plan.germanConnection ?? "hermsdorf"}`, checkins: result.data.checkins };
   }, []);
 
   const replay = useCallback(async () => {
@@ -88,7 +88,7 @@ export function useCheckinQueue(routeKey: string, initialCheckins: TripCheckin[]
     try {
       await withQueueLock(async () => {
         const items = parseCheckinQueue(localStorage.getItem(CHECKIN_QUEUE_KEY));
-        persist([...items, { id: crypto.randomUUID(), routeKey, input: { ...input, routeId: input.routeId ?? routeKey.split(":")[0] } }]);
+        persist([...items, { id: crypto.randomUUID(), routeKey, input: { ...input, germanConnection: connectionFromRouteKey(routeKey), routeId: input.routeId ?? routeKey.split(":")[0] } }]);
       });
       await synchronize();
     } catch { setError("storage"); }

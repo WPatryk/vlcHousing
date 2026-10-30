@@ -3,7 +3,8 @@ import React from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { getTripStateAction } from "@/app/actions";
-import { computeSavedTrip, DEFAULT_TRIP_SETTINGS } from "@/lib/calculators/trip_settings";
+import { computeSavedTrip } from "@/lib/calculators/trip_settings";
+import { LEGACY_TRIP_SETTINGS as DEFAULT_TRIP_SETTINGS } from "@/tests/fixtures/trip";
 import { TransitHotelVaultCard } from "./TransitHotelVaultCard";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
