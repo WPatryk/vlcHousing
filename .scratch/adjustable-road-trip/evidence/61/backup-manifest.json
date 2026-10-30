@@ -1,0 +1,152 @@
+[
+  {
+    "path": ".scratch/roadmap-trip-planner/IMPLEMENTATION_PROMPT_W4.md",
+    "sha256": "1F8D3D1334679E95278405BD9B079361AD85405C2DA5F318B4D60572E5F07031",
+    "bytes": 12399
+  },
+  {
+    "path": ".scratch/roadmap-trip-planner/LEDGER.md",
+    "sha256": "5CF1C702C66689E9A488E1C2F47567CC01E51E3295161CFE73B9520A142F49B7",
+    "bytes": 108376
+  },
+  {
+    "path": ".scratch/roadmap-trip-planner/README.md",
+    "sha256": "3074F87066658A01EDCE096FC8D9E1C6CBEB2FA3D2904D29213445C30DB86E37",
+    "bytes": 9813
+  },
+  {
+    "path": ".scratch/roadmap-trip-planner/RESUME.md",
+    "sha256": "432A28C1D07046A8A9793AF4BFB1553ACCDE07A54C06954F4CE88F03380D742D",
+    "bytes": 5711
+  },
+  {
+    "path": ".scratch/roadmap-trip-planner/groups/GROUP-W4.md",
+    "sha256": "5CB4A0D3CBB21ACFE946361FC7335B661C858FDFC580C107CBF362BD70594F0E",
+    "bytes": 17424
+  },
+  {
+    "path": ".scratch/roadmap-trip-planner/groups/W3-worker-contract.md",
+    "sha256": "E8CF887946AAB3CFB7172D0A92DB505F0979D833E5D8630E2A51B6195F8752E6",
+    "bytes": 6128
+  },
+  {
+    "path": ".scratch/roadmap-trip-planner/issues/41-8-map-pocket-card-and-dossier-sync.md",
+    "sha256": "18480DB9EFCCDA2C92A290E2E161E7E46702C259BCB429DC5A20FFC2C0C242F5",
+    "bytes": 4722
+  },
+  {
+    "path": "AGENTS.md",
+    "sha256": "C02B98CBBB951AAA9DD96FEBB19C71A1A2D6FB5839189B2DF34773CE78253658",
+    "bytes": 25888
+  },
+  {
+    "path": "ROADMAP.md",
+    "sha256": "9C185F38F9CA149BF7CBB18ED17993788D6FD131AB40D421832496BE6B05DF0F",
+    "bytes": 61489
+  },
+  {
+    "path": ".scratch/roadmap-trip-planner/IMPLEMENTATION_PROMPT_ROUTE_REEVAL.md",
+    "sha256": "8DB877658A8A4D10F4E94D0F7FB7AA88695A3C3E92EBE973006A1C1AE1672608",
+    "bytes": 11153
+  },
+  {
+    "path": ".scratch/roadmap-trip-planner/IMPLEMENTATION_PROMPT_W5.md",
+    "sha256": "200DA2642931761178E88FE02079623FE82753DF85EA60F022A5088FFFA0D280",
+    "bytes": 10454
+  },
+  {
+    "path": ".scratch/roadmap-trip-planner/groups/GROUP-W5.md",
+    "sha256": "E7A9C654E3B9D56813989B00EAFB87307BB397812A3998756557681542B40C4C",
+    "bytes": 5594
+  },
+  {
+    "path": "plans/001-adjustable-road-trip.md",
+    "sha256": "24F640FD4B318EFD039BE80610B73849B6A6A8E7B5DAC094E7FC19291EFDCE2E",
+    "bytes": 20520
+  },
+  {
+    "path": "plans/002-road-trip-ticket-breakdown.md",
+    "sha256": "C47DC11555BF2BAC2735A89C2BC20EA0E5CF85A7AB21DAE8A13CBD8F7901B417",
+    "bytes": 14945
+  },
+  {
+    "path": "plans/KICKOFF-FIRST-TICKETS.md",
+    "sha256": "4368C71B8F5410CB21F3E0F3DC6880C6DC044B95835A45CE790B017B5F4A38F1",
+    "bytes": 18549
+  },
+  {
+    "path": "plans/README.md",
+    "sha256": "E1FB41CDFC5566FB05FF60471D28B434B4D3183FFA6783113646DF2F500A5307",
+    "bytes": 9686
+  },
+  {
+    "path": "plans/ROAD-TRIP-TICKETS.md",
+    "sha256": "A4BFE7BC90C1750AE7907D21F15AA6DCFF51CA1BDD1208BE372972D585241410",
+    "bytes": 4571
+  },
+  {
+    "path": "plans/project-overview-2026-10-29.html",
+    "sha256": "A91746799E02B271F8A58392C44445FEA6F266163D3053475396224808AABBF0",
+    "bytes": 25590
+  },
+  {
+    "path": "plans/road-trip-ticket-bodies/01.md",
+    "sha256": "48BF6FCB1AB8A18C5067DDD0B0581153FF369632A44DAD330019CE3EE8B1E8B1",
+    "bytes": 1621
+  },
+  {
+    "path": "plans/road-trip-ticket-bodies/02.md",
+    "sha256": "FD1A5B272AE6F28D3EB1244D157ED64589CD3F5616AAD706095F7059D075FC10",
+    "bytes": 1744
+  },
+  {
+    "path": "plans/road-trip-ticket-bodies/03.md",
+    "sha256": "BBB300C59CA81E05782AECA0BA1600C6E6732653D21A420F60C7B9A91E12A978",
+    "bytes": 1697
+  },
+  {
+    "path": "plans/road-trip-ticket-bodies/04.md",
+    "sha256": "76AC4FCECFC1457A890710C13967E1271CB1690EBF92769034164786A15B47FC",
+    "bytes": 1894
+  },
+  {
+    "path": "plans/road-trip-ticket-bodies/05.md",
+    "sha256": "39F3A2DC7AC930BBD1FCAC9075AC51A9BDF10925C13B9B22722BF954D1549DB8",
+    "bytes": 1721
+  },
+  {
+    "path": "plans/road-trip-ticket-bodies/06.md",
+    "sha256": "29D7D5D9D04BD3DA945A87BA098D08E371DABB9412647993B4BD74B60AFF6067",
+    "bytes": 1896
+  },
+  {
+    "path": "plans/road-trip-ticket-bodies/07.md",
+    "sha256": "8BDBEAE0B431BF86BB8C7B3960EDAC91D87751F6C7291ADE6816E93C25442C19",
+    "bytes": 2334
+  },
+  {
+    "path": "plans/road-trip-ticket-bodies/08.md",
+    "sha256": "0AB01AF50329D5E2240D70B7823BA78256683ED6B6DB365BFDAE50BC8F120A40",
+    "bytes": 1722
+  },
+  {
+    "path": "plans/road-trip-ticket-bodies/09.md",
+    "sha256": "C36192D91A2258DE869A8029ADC3D2A5534609F6503585772B383F9DF6C57B20",
+    "bytes": 2211
+  },
+  {
+    "path": "plans/road-trip-ticket-bodies/10.md",
+    "sha256": "8656EC0FD7354B0C3C678BDCF34DC47620398E3F0B4E048DF711440AE8E841E1",
+    "bytes": 1974
+  },
+  {
+    "path": "plans/road-trip-ticket-bodies/11.md",
+    "sha256": "317C51AAAD23ACEC0F86B554AF18D50A2CFBA7A7900499957507B2CAF8AAD600",
+    "bytes": 2223
+  },
+  {
+    "path": "plans/road-trip-ticket-register.json",
+    "sha256": "50C0338BD6999C9A1909BC8B952FEB4D825FF2E0173C42D2BAA9D74CE5B999A6",
+    "bytes": 2433
+  }
+]

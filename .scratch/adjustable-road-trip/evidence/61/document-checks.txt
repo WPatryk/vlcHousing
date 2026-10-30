@@ -1,0 +1,14 @@
+All 30 main files and backup hashes still match.
+001-adjustable-road-trip.md: exact approved copy
+002-road-trip-ticket-breakdown.md: exact approved copy
+KICKOFF-FIRST-TICKETS.md: exact approved copy
+road-trip-ticket-register.json: exact approved copy
+ROAD-TRIP-TICKETS.md: exact approved copy
+001-adjustable-road-trip.md: local markdown links resolve
+002-road-trip-ticket-breakdown.md: local markdown links resolve
+KICKOFF-FIRST-TICKETS.md: local markdown links resolve
+ROAD-TRIP-TICKETS.md: local markdown links resolve
+CHECKLIST.md: local markdown links resolve
+LEDGER.md: local markdown links resolve
+RESUME.md: local markdown links resolve
+Staged diff inspection: only documentation/planning/evidence files; four imported Markdown files retain approved trailing blank lines (git diff --check reports these only). Git normalizes line endings when committing; original byte copies remain in private backup.

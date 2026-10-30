@@ -1,5 +1,7 @@
 # RESUME — taking over the Wave 8 coordinator (any model)
 
+**Current handoff (2026-10-30):** Map/document sync is delivered in [PR #58](https://github.com/WPatryk/vlcHousing/pull/58); daylight rescheduling is delivered in [PR #59](https://github.com/WPatryk/vlcHousing/pull/59). For the authorized #61–#63 batch, use [the current resume note](../adjustable-road-trip/RESUME.md) and [kickoff](../../plans/KICKOFF-FIRST-TICKETS.md). The instructions below are historical Wave 8 guidance; the current batch uses its isolated working copy and starts no timers or keep-awake process.
+
 Use this file when you wake up as the coordinator: after a scheduled watchdog tick, a context compaction, or a provider switch (Claude → Codex → Gemini). The full instructions are in the active wave prompt (`IMPLEMENTATION_PROMPT_W4-CLOSEOUT.md` from 2026-10-26; `IMPLEMENTATION_PROMPT_W4.md` §3–§4 still define the operating model and worker amendments); this is the short checklist.
 
 ## 1. Orient (read-only, ~2 minutes)
