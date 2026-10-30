@@ -22,6 +22,24 @@ test.describe("Offline check-in on mobile", () => {
     await expect(page.getByTestId("trip-km-progress")).toContainText("225 /");
   });
 
+  test("keeps a confirmed town through an offline reload and then syncs it", async ({ page, context }) => {
+    await loginViaKeypad(page, "Marlena");
+    await page.goto("/?tab=road-trip");
+    await expect(page.getByRole("button", { name: "We're at Sieradz" })).toBeEnabled();
+    await context.setOffline(true);
+    await page.getByRole("searchbox").fill("Dres");
+    await page.getByRole("combobox", { name: "Select the town we're in" }).selectOption("de-dresden");
+    await expect(page.getByTestId("trip-km-progress")).toHaveText(/^0 \//);
+    await page.getByRole("button", { name: "We're here", exact: true }).tap();
+    await expect(page.getByText("1 check-ins waiting to sync")).toBeVisible();
+    await page.reload();
+    await expect(page.getByTestId("trip-km-progress")).toHaveText("647 / 2,767 km");
+    await context.setOffline(false);
+    await expect(page.getByText("0 check-ins waiting to sync")).toBeVisible();
+    await page.reload();
+    await expect(page.getByTestId("trip-km-progress")).toHaveText("647 / 2,767 km");
+  });
+
   test("keeps the tap-time route when another partner switches route before the queue syncs", async ({ page, browser, context }) => {
     await loginViaKeypad(page, "Patryk");
     await page.goto("/?tab=road-trip");
