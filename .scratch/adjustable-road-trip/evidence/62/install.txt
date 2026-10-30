@@ -1,0 +1,81 @@
+(node:53292) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Lockfile is up to date, resolution step is skipped
+Packages: +515
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 0, reused 1, downloaded 0, added 0
+Progress: resolved 0, reused 99, downloaded 0, added 0
+Progress: resolved 0, reused 293, downloaded 0, added 0
+Progress: resolved 0, reused 502, downloaded 0, added 22
+
+   ╭───────────────────────────────────────────────────────────────────╮
+   │                                                                   │
+   │                Update available! 9.15.5 → 12.16.1.                │
+   │   Changelog: https://github.com/pnpm/pnpm/releases/tag/v12.16.1   │
+   │         Run "corepack install -g pnpm@12.16.1" to update.         │
+   │                                                                   │
+   ╰───────────────────────────────────────────────────────────────────╯
+
+Progress: resolved 0, reused 502, downloaded 0, added 74
+Progress: resolved 0, reused 504, downloaded 0, added 98
+Progress: resolved 0, reused 504, downloaded 0, added 132
+Progress: resolved 0, reused 504, downloaded 0, added 194
+Progress: resolved 0, reused 505, downloaded 0, added 220
+Progress: resolved 0, reused 505, downloaded 0, added 280
+Progress: resolved 0, reused 505, downloaded 0, added 339
+Progress: resolved 0, reused 505, downloaded 0, added 408
+Progress: resolved 0, reused 505, downloaded 0, added 506
+Progress: resolved 0, reused 505, downloaded 0, added 511
+Progress: resolved 0, reused 506, downloaded 0, added 511
+Progress: resolved 0, reused 506, downloaded 0, added 512
+Progress: resolved 0, reused 506, downloaded 0, added 513
+Progress: resolved 0, reused 506, downloaded 0, added 514
+Progress: resolved 0, reused 506, downloaded 0, added 515
+Progress: resolved 0, reused 506, downloaded 0, added 515, done
+node_modules/better-sqlite3 install$ prebuild-install || node-gyp rebuild --release
+node_modules/better-sqlite3 install: (node:25428) [DEP0176] DeprecationWarning: fs.R_OK is deprecated, use fs.constants.R_OK instead
+node_modules/better-sqlite3 install: (Use `node --trace-deprecation ...` to show where the warning was created)
+node_modules/better-sqlite3 install: prebuild-install warn install No prebuilt binaries found (target=24.21.0 runtime=node arch=x64 libc= platform=win32)
+node_modules/better-sqlite3 install: C:\Users\wiecz\.t3\worktrees\vlcHousing\docs-61-preserve-trip-planning\node_modules\better-sqlite3>if not defined npm_config_node_gyp (node "C:\Users\wiecz\AppData\Local\node\corepack\v1\pnpm\9.15.5\dist\node-gyp-bin\\..\node_modules\node-gyp\bin\node-gyp.js" rebuild --release )  else (node "C:\Users\wiecz\AppData\Local\node\corepack\v1\pnpm\9.15.5\dist\node_modules\node-gyp\bin\node-gyp.js" rebuild --release ) 
+node_modules/better-sqlite3 install: gyp info it worked if it ends with ok
+node_modules/better-sqlite3 install: gyp info using node-gyp@10.2.0
+node_modules/better-sqlite3 install: gyp info using node@24.21.0 | win32 | x64
+node_modules/better-sqlite3 install: gyp info find Python using Python version 3.10.11 found at "C:\Python310\python.exe"
+node_modules/better-sqlite3 install: gyp ERR! find VS 
+node_modules/better-sqlite3 install: gyp ERR! find VS msvs_version not set from command line or npm config
+node_modules/better-sqlite3 install: gyp ERR! find VS VCINSTALLDIR not set, not running in VS Command Prompt
+node_modules/better-sqlite3 install: gyp ERR! find VS could not use PowerShell to find Visual Studio 2017 or newer, try re-running with '--loglevel silly' for more details.
+node_modules/better-sqlite3 install: gyp ERR! find VS 
+node_modules/better-sqlite3 install: gyp ERR! find VS Failure details: undefined
+node_modules/better-sqlite3 install: gyp ERR! find VS could not use PowerShell to find Visual Studio 2017 or newer, try re-running with '--loglevel silly' for more details.
+node_modules/better-sqlite3 install: gyp ERR! find VS 
+node_modules/better-sqlite3 install: gyp ERR! find VS Failure details: undefined
+node_modules/better-sqlite3 install: gyp ERR! find VS not looking for VS2017 as it is only supported up to Node.js 21
+node_modules/better-sqlite3 install: gyp ERR! find VS not looking for VS2017 as it is only supported up to Node.js 21
+node_modules/better-sqlite3 install: gyp ERR! find VS not looking for VS2017 as it is only supported up to Node.js 21
+node_modules/better-sqlite3 install: gyp ERR! find VS not looking for VS2015 as it is only supported up to Node.js 18
+node_modules/better-sqlite3 install: gyp ERR! find VS not looking for VS2013 as it is only supported up to Node.js 8
+node_modules/better-sqlite3 install: gyp ERR! find VS 
+node_modules/better-sqlite3 install: gyp ERR! find VS **************************************************************
+node_modules/better-sqlite3 install: gyp ERR! find VS You need to install the latest version of Visual Studio
+node_modules/better-sqlite3 install: gyp ERR! find VS including the "Desktop development with C++" workload.
+node_modules/better-sqlite3 install: gyp ERR! find VS For more information consult the documentation at:
+node_modules/better-sqlite3 install: gyp ERR! find VS https://github.com/nodejs/node-gyp#on-windows
+node_modules/better-sqlite3 install: gyp ERR! find VS **************************************************************
+node_modules/better-sqlite3 install: gyp ERR! find VS 
+node_modules/better-sqlite3 install: gyp ERR! configure error 
+node_modules/better-sqlite3 install: gyp ERR! stack Error: Could not find any Visual Studio installation to use
+node_modules/better-sqlite3 install: gyp ERR! stack at VisualStudioFinder.fail (C:\Users\wiecz\AppData\Local\node\corepack\v1\pnpm\9.15.5\dist\node_modules\node-gyp\lib\find-visualstudio.js:118:11)
+node_modules/better-sqlite3 install: gyp ERR! stack at VisualStudioFinder.findVisualStudio (C:\Users\wiecz\AppData\Local\node\corepack\v1\pnpm\9.15.5\dist\node_modules\node-gyp\lib\find-visualstudio.js:74:17)
+node_modules/better-sqlite3 install: gyp ERR! stack at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+node_modules/better-sqlite3 install: gyp ERR! stack at async createBuildDir (C:\Users\wiecz\AppData\Local\node\corepack\v1\pnpm\9.15.5\dist\node_modules\node-gyp\lib\configure.js:112:18)
+node_modules/better-sqlite3 install: gyp ERR! stack at async run (C:\Users\wiecz\AppData\Local\node\corepack\v1\pnpm\9.15.5\dist\node_modules\node-gyp\bin\node-gyp.js:81:18)
+node_modules/better-sqlite3 install: gyp ERR! System Windows_NT 10.0.26300
+node_modules/better-sqlite3 install: gyp ERR! command "C:\\nvm4w\\nodejs\\node.exe" "C:\\Users\\wiecz\\AppData\\Local\\node\\corepack\\v1\\pnpm\\9.15.5\\dist\\node_modules\\node-gyp\\bin\\node-gyp.js" "rebuild" "--release"
+node_modules/better-sqlite3 install: gyp ERR! cwd C:\Users\wiecz\.t3\worktrees\vlcHousing\docs-61-preserve-trip-planning\node_modules\better-sqlite3
+node_modules/better-sqlite3 install: gyp ERR! node -v v24.21.0
+node_modules/better-sqlite3 install: gyp ERR! node-gyp -v v10.2.0
+node_modules/better-sqlite3 install: gyp ERR! not ok 
+node_modules/better-sqlite3 install: Failed
+
+Done in 36.4s

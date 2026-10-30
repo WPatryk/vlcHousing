@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/docs-61-preserve-trip-planning
+
+
+ Test Files  3 passed (3)
+      Tests  62 passed (62)
+   Start at  09:20:21
+   Duration  1.43s (transform 381ms, setup 0ms, import 1.17s, tests 786ms, environment 0ms)
+

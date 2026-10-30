@@ -8,7 +8,7 @@ import type { RouteDefinition } from "../routes/route_types";
 import { AHEAD_THRESHOLD_MINUTES, hasBrokenLimit, hasHardLimit, suggestReplans, type ReplanOption } from "./trip_replan";
 import { planTrip } from "./trip_planner";
 import type { DaylightProvider, LockedStay, TripAnchors, TripPlan, TripPosition } from "./trip_planner_types";
-import { tripSettingsSchema, type TripSettings } from "./trip_settings";
+import { selectedTripAnchors, tripSettingsSchema, type TripSettings } from "./trip_settings";
 
 const BANNER_OPTION_LIMIT = 3;
 const INSTANT_KEYS = new Set(["departureAt", "arrivalAt"]);
@@ -103,10 +103,6 @@ export function findStayLockState(stays: StayRow[], nightIndex: number, nodeId: 
   return stay?.status === "suggested" ? "held" : "suggested";
 }
 
-function pinnedAnchors(settings: TripSettings): TripAnchors {
-  return Object.fromEntries(settings.pinnedAnchors.map(pin => [pin === "days" ? pin : `${pin}At`, pin === "days" ? settings.days : settings[`${pin}At`]]));
-}
-
 function planSettings(input: ActivePlanInput, route: RouteDefinition, anchors: TripAnchors, lockedStays: LockedStay[], position?: TripPosition): TripPlan {
   const { settings } = input;
   return planTrip({ route, anchors, limits: settings, lockedStays, position, daylight: input.daylight, vehicleHeightM: input.vehicleHeightM,
@@ -114,7 +110,7 @@ function planSettings(input: ActivePlanInput, route: RouteDefinition, anchors: T
 }
 
 function planWithHeld(input: ActivePlanInput, route: RouteDefinition, locked: LockedStay[], held: LockedStay[]) {
-  const anchors = pinnedAnchors(input.settings);
+  const anchors = selectedTripAnchors(input.settings);
   if (held.length === 0) return { plan: planSettings(input, route, anchors, locked), isHeldDropped: false };
   try {
     const plan = planSettings(input, route, anchors, [...locked, ...held]);
@@ -134,8 +130,7 @@ function planFromPosition(input: ActivePlanInput, route: RouteDefinition, base: 
   const { position, now, settings } = input;
   const departureAt = settings.departureAt ?? base.derived.departureAt;
   if (!position || !now || Date.parse(now) < Date.parse(departureAt)) return undefined;
-  const anchors: TripAnchors = { departureAt, days: base.derived.days,
-    ...(settings.pinnedAnchors.includes("arrival") ? { arrivalAt: settings.arrivalAt } : {}) };
+  const anchors = selectedTripAnchors(settings);
   try { return planSettings(input, route, anchors, stays, { kmFromStart: position.kmFromStart, at: effectiveNow(position, now) }); }
   catch { return undefined; }
 }

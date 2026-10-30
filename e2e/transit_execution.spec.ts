@@ -34,7 +34,7 @@ test.describe("Road Trip workspace journey (E2E)", () => {
   });
   test.afterAll(resetTripState);
 
-  test("plans four days, flags a delay, applies extend-today and vetoes moving a locked hotel", async ({ page }) => {
+  test("plans four days, flags a delay, holds a suggested stop and vetoes moving a locked hotel", async ({ page }) => {
     await openRoadTripAt(page);
     await expect(page.getByTestId("trip-dates")).toContainText("Tue 3 Nov, 07:00");
     await expect(page.getByTestId("trip-dates")).toContainText("Fri 6 Nov, 15:00");
@@ -55,7 +55,7 @@ test.describe("Road Trip workspace journey (E2E)", () => {
     await expect(page.getByTestId("replan-banner")).toBeVisible();
     await expect(page.getByTestId("plan-day-2")).toContainText("Karlsruhe");
 
-    await page.getByTestId("replan-option-extend_today").getByRole("button", { name: "Apply" }).click();
+    await page.getByTestId("replan-option-change_unlocked_stay").filter({ hasText: "Mulhouse" }).getByRole("button", { name: "Apply" }).click();
     await expect(page.getByTestId("plan-day-2")).toContainText("Mulhouse");
     await expect(page.getByTestId("plan-day-2-lock")).toHaveText("Held, not booked");
     await expect(page.getByTestId("active-route-map")).toContainText("Mulhouse · Held, not booked");

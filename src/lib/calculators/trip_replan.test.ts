@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { composeRoute } from "../routes/route_catalog";
-import { DEFAULT_TRIP_SETTINGS } from "./trip_settings";
+import { DEFAULT_TRIP_SETTINGS, type TripSettings } from "./trip_settings";
 import { suggestReplans } from "./trip_replan";
 
 const route = composeRoute("R1", "PL_S8_A4");
@@ -13,6 +13,30 @@ const lowOrange = { ...route, nodes: route.nodes.map(node => node.id === "fr-ora
 const stayNodes = (options: ReturnType<typeof suggestReplans>) => options.filter(option => option.kind === "change_unlocked_stay" || option.kind === "extend_today").flatMap(option => option.suggestedStays.map(stay => stay.nodeId));
 
 describe("re-plan suggestions", () => {
+  it("offers adjustments from recorded progress when the desired arrival is on a later date", () => {
+    const options = suggestReplans({
+      ...input, settings: { ...DEFAULT_TRIP_SETTINGS, pinnedAnchors: ["departure", "arrival"],
+        departureAt: "2026-11-03T07:00:00+01:00", arrivalAt: "2026-11-08T15:00:00+01:00" },
+      position: { kmFromStart: 1000, at: "2026-11-04T09:00:00+01:00" }, now: "2026-11-04T10:00:00+01:00",
+    });
+    expect(options.map(option => option.kind)).toContain("longer_break");
+    expect(options.find(option => option.kind === "longer_break")?.plan.days[0])
+      .toMatchObject({ startKm: 1000, startAt: "2026-11-04T10:00:00+01:00" });
+  });
+
+  it.each<TripSettings["pinnedAnchors"]>([["departure", "arrival"], ["departure", "days"], ["arrival", "days"]])(
+    "starts suggested plans after midnight from actual progress with %s and %s selected", (...pinnedAnchors) => {
+      const options = suggestReplans({
+        ...input, settings: { ...DEFAULT_TRIP_SETTINGS, pinnedAnchors, departureAt: "2026-11-03T07:00:00+01:00" },
+        position: { kmFromStart: 1000, at: "2026-11-04T23:55:00+01:00" }, now: "2026-11-05T00:05:00+01:00",
+      });
+      expect(options.length).toBeGreaterThan(0);
+      for (const option of options) {
+        expect(option.plan.days[0]).toMatchObject({ startKm: 1000, startAt: "2026-11-05T00:05:00+01:00" });
+      }
+    },
+  );
+
   it("never proposes a garage too low for the vehicle but keeps unknown heights", () => {
     expect(stayNodes(suggestReplans({ ...input, route: lowOrange }))).toContain("fr-orange");
     const nodes = stayNodes(suggestReplans({ ...input, route: lowOrange, vehicleHeightM: VEHICLE_HEIGHT_M }));

@@ -19,8 +19,8 @@ Only issues #61, #62 and #63, sequentially. [Kickoff](../../plans/KICKOFF-FIRST-
 
 | Ticket | State | Review task / reviewed head | PR / CI / merge |
 | --- | --- | --- | --- |
-| #61 | Documentation checks | Pending | Pending |
-| #62 | Waiting for #61 | Not started | Not started |
+| #61 | Delivered and closed | Round 3 CLEAR, `2cb0139` | [PR #72](https://github.com/WPatryk/vlcHousing/pull/72), 3/3 checks, merge `7be7f75` |
+| #62 | Tests and local verification | Pending final review | Not opened |
 | #63 | Waiting for #61, then #62 integration | Not started | Not started |
 
 ## Evidence and transitions
@@ -46,3 +46,30 @@ Only issues #61, #62 and #63, sequentially. [Kickoff](../../plans/KICKOFF-FIRST-
 - Same independent Claude selection: **NOT CLEAR**. Intro repaired, but ROADMAP #41.7 status/description still said D12 remained deferred. Accepted and corrected that row, retaining original PR #47 merge link and validation receipt.
 - Also clarified the adjacent #41.6 historical deferral as since delivered in PR #59. Searched current AGENTS, ROADMAP, old README/RESUME and daylight ticket for remaining conflicting status claims; current notes now agree. Old ledgers and dated evidence remain untouched.
 - Documentation-only delta checked with git diff --check; no runtime changes or application test run.
+
+## #61 delivered; #62 started
+
+- Round 3 task `node:delegated-task:command%3Amcp%3A40cc79cf-8dd1-44d7-9487-2e91fc5732e6%3Adelegate-task%3Afirst-tickets-61-review-3-2cb0139`: **CLEAR**, read-only, exact reviewed local/remote/PR head `2cb01398e828a3edafcac87b41b8985d924b9b81`.
+- PR [#72](https://github.com/WPatryk/vlcHousing/pull/72), linked and watched by parent. All 3 checks passed; CI run `41023746215`. Mergeable/CLEAN, no human review or inline comments. Guarded merge completed as `7be7f759190fc28d449294f0551d4702502c9dc2` on 2026-10-30; fetched and verified candidate ancestor of origin/master. Unwatched; #61 closed with evidence links.
+- #62/#63 native open blocker counts confirmed zero. #62 branch `fix/62-progress-pinned-anchors` from current remote master `7be7f759190fc28d449294f0551d4702502c9dc2`, same bound isolated worktree. Root remains untouched.
+- #62 test boundaries: public buildActivePlan, suggestReplans/findBanner and actual check-in/workspace browser flow, as approved in kickoff. Focused regression first, then all pin pairs/date boundaries/stays/daylight. No routine approval pause.
+- No worktree environment configs apart from .env.local.example; process TURSO_* absent. Frozen install started with Corepack pnpm 9.15.5; local nested-command shim also prints 9.15.5.
+- #62 red: workspace returned isFromPosition=false despite valid 1,000 km progress; suggestions threw INVALID_ANCHORS (derived 4 days versus 6 calendar days). Logs red-workspace.txt/red-replan.txt.
+- Minimal correction: share selectedTripAnchors across saved-trip calculation, workspace and suggestions (three existing callers); progress plans use selected pins, with no new catch or relaxed engine validation. Free-arrival diagnostic still uses departure + days explicitly.
+- Arrival + days now preserves its existing early-final-start permission instead of imposing a derived departure as a third pin. This legitimately reorders the default delay proposals; captured actual output in capture-default.txt, and the existing E2E selects the reachable Mulhouse stay by its text rather than assuming the extend_today kind ranks first.
+- Focused public-interface tests: progress after midnight for all 3 pairs, later-date target, all daylight modes with booked/held nights, and latest-time suggestion matrix pass. Unit verify 1,145/94 passed before final three suggestion cases were added; build passed. Initial explicit tsc passed; later concurrent tsc/dev startup hit missing regenerated .next types (TS6053), so rerun sequentially after dev server stops.
+- Frozen install exit0: optional transitive better-sqlite3 prebuild unavailable on Node24/Windows and missing Visual Studio; LibSQL app/test dependency works, actual tests and build pass. Existing Next lint deprecation and unrelated image/hook warnings retained in full logs.
+- Focused E2E session24642 on reserved port3026, private seeded .e2e DB; no other running app on3000–3050 at reservation. Inspect completion before starting another server. T3 preview status/open successful (blank URL call required omitting URL; about:blank was rejected as an invalid URL), tab tab_1_cef03187-2776-44ef-84d4-b7510d523a54 ready for later manual proof.
+
+## #62 verification notes
+
+- Both real baseline failures are saved before fixes. Shared anchor selection has three concrete callers; no schema, route, data or validation change.
+- Additional suggestion matrix covers all pin pairs after midnight; 23 suggestion tests pass. Latest sequential typecheck passed (tsc-final.txt).
+- First focused browser run: 11 existing journeys passed, new case timed out because Dresden is outside the initial next-three checkpoints. Fixed test flow to tap Wrocław before Dresden, matching existing journeys; no product workaround or timeout change.
+- Full isolated E2E started in session75272 on freshly reserved port3026 (no other app collision). E2E uses its own fresh seeded .e2e database. Wait for this run before any manual server or build in the same working copy.
+- Complexity tool results: planFromPosition 7 → 6; contextFor 5 → 5; runPlan 7 → 7; computeSavedTrip 6 → 3; shared selectedTripAnchors 4 (replaces replan selector 4 and workspace selector). All changed functions ≤10; no repository ESLint complexity threshold is configured. Detailed JSON saved, including ESLint legacy-config warnings.
+- Full isolated browser gate: **67 passed**, no failed/skipped, 4.8 minutes (e2e-full.txt), including the corrected new progress regression and mobile/offline journeys.
+- T3 preview navigation opened the local app, but inspection failed twice on the same step: "Preview automation snapshot timed out after 15000ms." Applied documented fallback, quoted raw error to user, used installed Playwright Chromium against the same isolated local server (no second concurrent server).
+- Actual browser proof: recorded Wrocław then Dresden with departure+arrival selected and a later arrival date; latest km647 and remaining plan/suggestions survived reload. English/Polish at1440x900 and390x844; every measured touched control ≥44px; zero console/page errors. Reproducible browser-proof.mts, output,4screenshots and measurements saved. No DevTools-specific or physical-phone acceptance claimed.
+- Manual server stopped only after checking the listener's process parent belongs to this worktree. Final pnpm verify now runs sequentially after the server stops; explicit typecheck follows build to avoid generated-type races.
+- Final #62 gates passed on the candidate tree: verify-final.txt exit0, 1,148 unit tests/94files/build; sequential tsc-final.txt exit0; full E2E67passed; real browser4views and ≥44px controls/zero console errors. Preparing final commit and independent review.

@@ -1,0 +1,2 @@
+[ 'finish_earlier', 'longer_break' ]
+suggest: 39.916ms

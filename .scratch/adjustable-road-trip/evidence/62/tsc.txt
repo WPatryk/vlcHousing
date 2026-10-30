@@ -1,0 +1,24 @@
+error TS6053: File 'C:/Users/wiecz/.t3/worktrees/vlcHousing/docs-61-preserve-trip-planning/.next/types/app/api/diagnostics/health/route.ts' not found.
+  The file is in the program because:
+    Matched by include pattern '.next/types/**/*.ts' in 'C:/Users/wiecz/.t3/worktrees/vlcHousing/docs-61-preserve-trip-planning/tsconfig.json'
+error TS6053: File 'C:/Users/wiecz/.t3/worktrees/vlcHousing/docs-61-preserve-trip-planning/.next/types/app/api/export/backup/route.ts' not found.
+  The file is in the program because:
+    Matched by include pattern '.next/types/**/*.ts' in 'C:/Users/wiecz/.t3/worktrees/vlcHousing/docs-61-preserve-trip-planning/tsconfig.json'
+error TS6053: File 'C:/Users/wiecz/.t3/worktrees/vlcHousing/docs-61-preserve-trip-planning/.next/types/app/api/export/calendar/route.ts' not found.
+  The file is in the program because:
+    Matched by include pattern '.next/types/**/*.ts' in 'C:/Users/wiecz/.t3/worktrees/vlcHousing/docs-61-preserve-trip-planning/tsconfig.json'
+error TS6053: File 'C:/Users/wiecz/.t3/worktrees/vlcHousing/docs-61-preserve-trip-planning/.next/types/app/api/export/todoist/route.ts' not found.
+  The file is in the program because:
+    Matched by include pattern '.next/types/**/*.ts' in 'C:/Users/wiecz/.t3/worktrees/vlcHousing/docs-61-preserve-trip-planning/tsconfig.json'
+error TS6053: File 'C:/Users/wiecz/.t3/worktrees/vlcHousing/docs-61-preserve-trip-planning/.next/types/app/api/ingest/property/route.ts' not found.
+  The file is in the program because:
+    Matched by include pattern '.next/types/**/*.ts' in 'C:/Users/wiecz/.t3/worktrees/vlcHousing/docs-61-preserve-trip-planning/tsconfig.json'
+error TS6053: File 'C:/Users/wiecz/.t3/worktrees/vlcHousing/docs-61-preserve-trip-planning/.next/types/app/login/page.ts' not found.
+  The file is in the program because:
+    Matched by include pattern '.next/types/**/*.ts' in 'C:/Users/wiecz/.t3/worktrees/vlcHousing/docs-61-preserve-trip-planning/tsconfig.json'
+error TS6053: File 'C:/Users/wiecz/.t3/worktrees/vlcHousing/docs-61-preserve-trip-planning/.next/types/app/page.ts' not found.
+  The file is in the program because:
+    Matched by include pattern '.next/types/**/*.ts' in 'C:/Users/wiecz/.t3/worktrees/vlcHousing/docs-61-preserve-trip-planning/tsconfig.json'
+error TS6053: File 'C:/Users/wiecz/.t3/worktrees/vlcHousing/docs-61-preserve-trip-planning/.next/types/validator.ts' not found.
+  The file is in the program because:
+    Matched by include pattern '.next/types/**/*.ts' in 'C:/Users/wiecz/.t3/worktrees/vlcHousing/docs-61-preserve-trip-planning/tsconfig.json'

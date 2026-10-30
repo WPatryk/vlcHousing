@@ -1,0 +1,8 @@
+T3 browser attempt for #62, 2026-10-30:
+preview_status: initially unavailable/no tab.
+preview_open({url:'about:blank'}): rejected Invalid preview URL (parse: https:; input length 11).
+Corrected preview_open({}): available=true, automation-capable own tab tab_1_cef03187-2776-44ef-84d4-b7510d523a54.
+preview_navigate environment-port3026/login: available=true, local app title loaded.
+First preview_snapshot: Preview automation snapshot timed out after 15000ms.
+Second preview_snapshot on explicit same tab: Preview automation snapshot timed out after 15000ms.
+Both failures occurred on the same inspection step. T3 fallback rule allows another browser after two failures; parent quoted raw error to user before using installed Playwright Chromium. No Chrome DevTools-specific check is claimed. No physical Safari/Firefox acceptance is claimed.
