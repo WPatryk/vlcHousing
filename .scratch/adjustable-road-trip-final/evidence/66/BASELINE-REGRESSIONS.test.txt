@@ -1,0 +1,35 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { DEFAULT_TRIP_SETTINGS } from "@/lib/calculators/trip_settings";
+const session = vi.hoisted(() => ({ value: "" }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: session.value }) }) }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.stubEnv("E2E_DATABASE_PATH", path.join(mkdtempSync(path.join(tmpdir(), "vlc-66-baseline-")), "trip.db"));
+vi.stubEnv("TURSO_DATABASE_URL", "");
+let database: typeof import("./index");
+let actions: typeof import("@/app/actions");
+const request = { ...DEFAULT_TRIP_SETTINGS, expectedRouteId: "R1", expectedEntryLeg: "PL_S8_A4", expectedConnection: "a72" };
+beforeAll(async () => {
+ database = await import("./index"); await database.initializeDatabase(); actions = await import("@/app/actions");
+ session.value = await (await import("@/lib/auth")).signCookie("Patryk");
+});
+afterAll(() => { database.client.close(); vi.unstubAllEnvs(); });
+it("does not leave settings and the first hotel saved when the second hotel write fails", async () => {
+ const { persistTransition } = await import("@/components/transit/replan_persistence");
+ await database.client.execute("CREATE TRIGGER fail_second BEFORE INSERT ON trip_overnight_stays WHEN NEW.night_index = 2 BEGIN SELECT RAISE(ABORT, 'Synthetic interrupted save'); END");
+ const before = await actions.getTripStateAction();
+ try {
+   await persistTransition({ settings: DEFAULT_TRIP_SETTINGS, heldStays: [] }, { settings: { ...DEFAULT_TRIP_SETTINGS, mainBreakMinutes: 65 }, heldStays: [{ nightIndex: 1, nodeId: "de-dresden" }, { nightIndex: 2, nodeId: "fr-mulhouse" }] });
+   expect(await actions.getTripStateAction()).toEqual(before);
+ } finally { await database.client.execute("DROP TRIGGER fail_second"); }
+});
+it("rejects a same-route save from the second partner's outdated screen", async () => {
+ expect(await actions.saveTripSettingsAction({ ...request, mainBreakMinutes: 65 })).toMatchObject({ success: true });
+ session.value = await (await import("@/lib/auth")).signCookie("Marlena");
+ expect(await actions.saveTripSettingsAction({ ...request, mainBreakMinutes: 70 })).toMatchObject({ success: false });
+});
+it("rejects a direct unversioned hotel write from an outdated screen", async () => {
+ expect(await actions.upsertOvernightStayAction({ nightIndex: 1, nodeId: "de-dresden", hotelName: "Outdated hotel" })).toMatchObject({ success: false });
+});

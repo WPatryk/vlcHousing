@@ -1,5 +1,6 @@
 "use client";
-import React, { useState, useTransition } from "react";
+import { TripVersionContext, TripWriteFeedback, tripWriteError, assertTripOnline } from "./TripWriteFeedback";
+import React, { useContext, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { saveTripSettingsAction, updateRelocationProfileAction } from "@/app/actions";
 import { assertRouteWrite, CONNECTION_RECORDS_ERROR, ENTRY_LEG_PROGRESS_ERROR, ROUTE_CHANGED_ERROR } from "@/lib/actions/trip_validation";
@@ -17,6 +18,8 @@ export function TripSettingsPanel({ settings, profile }: { settings: TripSetting
   const { t } = useLanguage();
   const copy = t.routeCosts;
   const router = useRouter();
+  const version = useContext(TripVersionContext);
+  const [expectedPlanVersion, setExpectedPlanVersion] = useState(version);
   const currentConnection = settings.germanConnection ?? "hermsdorf";
   const [draft, setDraft] = useState(settings);
   const [consumption, setConsumption] = useState(profile.loadedConsumptionLPer100Km);
@@ -44,16 +47,18 @@ export function TripSettingsPanel({ settings, profile }: { settings: TripSetting
           storedConnection: currentConnection, requestedConnection, expectedConnection: currentConnection, hasSavedStays: false,
           storedEntryLeg: settings.entryLeg, requestedEntryLeg: parsed.data.entryLeg, expectedEntryLeg: settings.entryLeg,
           hasProgress: false, hasAnyProgress: parseCheckinQueue(localStorage.getItem(CHECKIN_QUEUE_KEY)).length > 0, isConfirmed: false });
-        const tripResult = await saveTripSettingsAction({ ...parsed.data, expectedRouteId: settings.activeRouteId, expectedEntryLeg: settings.entryLeg, expectedConnection: currentConnection });
+        assertTripOnline();
+        const tripResult = await saveTripSettingsAction({ ...parsed.data, expectedRouteId: settings.activeRouteId, expectedEntryLeg: settings.entryLeg, expectedConnection: currentConnection, expectedPlanVersion });
         if (!tripResult.success) {
-          setMessage(errorMessages[tripResult.error] ?? copy.failed);
+          setMessage(errorMessages[tripResult.error] ?? tripWriteError(tripResult.error, copy.failed));
           if (tripResult.error === ROUTE_CHANGED_ERROR) router.refresh();
           return;
         }
+        setExpectedPlanVersion(tripResult.data.planVersion);
         const vehicleResult = await updateRelocationProfileAction({ loadedConsumptionLPer100Km: consumption, vehicleHeightWithBoxM: height === "" ? null : Number(height) });
         setMessage(vehicleResult.success ? copy.saved : copy.partial);
         router.refresh();
-      } catch (error) { setMessage(errorMessages[String(error instanceof Error ? error.message : error)] ?? copy.failed); }
+      } catch (error) { setMessage(errorMessages[String(error instanceof Error ? error.message : error)] ?? tripWriteError(error, copy.failed)); }
     });
   }
   return <form noValidate onSubmit={submit} className="space-y-5 rounded-3xl border border-stone-200 bg-stone-50 p-5">
@@ -76,7 +81,7 @@ export function TripSettingsPanel({ settings, profile }: { settings: TripSetting
     </div>
     <p className="text-sm text-stone-600">{copy.connectionHelp}</p>
     <p id="trip-tyre-help" className="text-sm text-stone-600">{copy.tyreHelp}</p>
-    {message && <p role={message === copy.saved ? "status" : "alert"} className="text-sm">{message}</p>}
+    {message === copy.saved ? <p role="status">{message}</p> : <TripWriteFeedback message={message} />}
     <button type="submit" disabled={isPending} className="min-h-[44px] min-w-[44px] rounded-xl bg-orange-700 px-5 text-white disabled:opacity-50">{isPending ? copy.saving : copy.save}</button>
   </form>;
 }

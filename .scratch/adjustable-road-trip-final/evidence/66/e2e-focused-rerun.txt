@@ -1,0 +1,253 @@
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3166
+   - Network:      http://192.168.0.222:3166
+
+ ✓ Starting...
+ ✓ Ready in 2s
+ ✓ Compiled /middleware in 152ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.1s (663 modules)
+
+Running 4 tests using 1 worker
+
+ ✓ Compiled in 486ms (256 modules)
+ GET /login 200 in 2636ms
+(node:30916) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 54ms
+ GET /login 200 in 58ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.5s (2110 modules)
+ GET / 200 in 4270ms
+ POST /login 303 in 4366ms
+ GET /?tab=road-trip 200 in 480ms
+ POST /?tab=road-trip 200 in 137ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 29ms
+ GET /login 200 in 93ms
+ GET /login 200 in 75ms
+ GET / 200 in 69ms
+ POST /login 303 in 127ms
+ GET /?tab=road-trip 200 in 220ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 99ms
+ POST /?tab=road-trip 200 in 94ms
+ GET /?tab=road-trip 200 in 58ms
+ POST /?tab=road-trip 200 in 33ms
+ GET /?tab=road-trip 200 in 214ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 227ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ GET /?tab=road-trip 200 in 261ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 33ms
+ GET /?tab=road-trip 200 in 222ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 86ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 88ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 104ms
+ GET /?tab=road-trip 200 in 53ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 84ms
+ GET /?tab=road-trip 200 in 55ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 18ms
+ GET /?tab=road-trip 200 in 211ms
+ POST /?tab=road-trip 200 in 28ms
+ GET /?tab=road-trip 200 in 241ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 20ms
+  ok 1 [chromium] › e2e\complete_trip_save.spec.ts:23:9 › keeps complete saves, undo and outdated screens safe at 1440 in en (18.4s)
+ GET /login 200 in 59ms
+ GET /login 200 in 66ms
+ GET / 200 in 87ms
+ POST /login 303 in 157ms
+ GET /?tab=road-trip 200 in 243ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 32ms
+ GET /login 200 in 67ms
+ GET /login 200 in 72ms
+ GET / 200 in 60ms
+ POST /login 303 in 111ms
+ GET /?tab=road-trip 200 in 261ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 87ms
+ POST /?tab=road-trip 200 in 87ms
+ GET /?tab=road-trip 200 in 55ms
+ POST /?tab=road-trip 200 in 31ms
+ GET /?tab=road-trip 200 in 218ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 33ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ GET /?tab=road-trip 200 in 265ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 32ms
+ GET /?tab=road-trip 200 in 232ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 69ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 77ms
+ GET /?tab=road-trip 200 in 57ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 81ms
+ GET /?tab=road-trip 200 in 59ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 79ms
+ GET /?tab=road-trip 200 in 70ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 29ms
+ GET /?tab=road-trip 200 in 264ms
+ POST /?tab=road-trip 200 in 23ms
+ GET /?tab=road-trip 200 in 295ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 20ms
+  ok 2 [chromium] › e2e\complete_trip_save.spec.ts:23:9 › keeps complete saves, undo and outdated screens safe at 1440 in pl (15.2s)
+ GET /login 200 in 68ms
+ GET /login 200 in 73ms
+ GET / 200 in 66ms
+ POST /login 303 in 94ms
+ GET /?tab=road-trip 200 in 233ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 18ms
+ GET /login 200 in 66ms
+ GET /login 200 in 68ms
+ GET / 200 in 59ms
+ POST /login 303 in 113ms
+ GET /?tab=road-trip 200 in 230ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 84ms
+ POST /?tab=road-trip 200 in 80ms
+ GET /?tab=road-trip 200 in 58ms
+ POST /?tab=road-trip 200 in 34ms
+ GET /?tab=road-trip 200 in 240ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 65ms
+ POST /?tab=road-trip 200 in 32ms
+ GET /?tab=road-trip 200 in 239ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 32ms
+ GET /?tab=road-trip 200 in 254ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 86ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 82ms
+ GET /?tab=road-trip 200 in 53ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 91ms
+ GET /?tab=road-trip 200 in 51ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 83ms
+ GET /?tab=road-trip 200 in 55ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 24ms
+ GET /?tab=road-trip 200 in 230ms
+ POST /?tab=road-trip 200 in 20ms
+ GET /?tab=road-trip 200 in 243ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 21ms
+  ok 3 [chromium] › e2e\complete_trip_save.spec.ts:23:9 › keeps complete saves, undo and outdated screens safe at 390 in en (13.9s)
+ GET /login 200 in 62ms
+ GET /login 200 in 65ms
+ GET / 200 in 57ms
+ POST /login 303 in 114ms
+ GET /?tab=road-trip 200 in 246ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 18ms
+ GET /login 200 in 66ms
+ GET /login 200 in 66ms
+ GET / 200 in 67ms
+ POST /login 303 in 116ms
+ GET /?tab=road-trip 200 in 252ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 95ms
+ POST /?tab=road-trip 200 in 73ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 28ms
+ GET /?tab=road-trip 200 in 226ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 18ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ GET /?tab=road-trip 200 in 246ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 18ms
+ GET /?tab=road-trip 200 in 239ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 63ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 83ms
+ GET /?tab=road-trip 200 in 52ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 73ms
+ GET /?tab=road-trip 200 in 52ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 80ms
+ GET /?tab=road-trip 200 in 55ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 34ms
+ GET /?tab=road-trip 200 in 236ms
+ POST /?tab=road-trip 200 in 21ms
+ GET /?tab=road-trip 200 in 243ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 23ms
+  ok 4 [chromium] › e2e\complete_trip_save.spec.ts:23:9 › keeps complete saves, undo and outdated screens safe at 390 in pl (14.0s)
+
+  4 passed (1.1m)

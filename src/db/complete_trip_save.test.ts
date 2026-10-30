@@ -1,0 +1,106 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
+import { DEFAULT_RELOCATION_PROFILE } from "@/lib/calculators/relocation_profile";
+import { DEFAULT_TRIP_SETTINGS, computeSavedTrip } from "@/lib/calculators/trip_settings";
+
+const session = vi.hoisted(() => ({ value: "" }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: session.value }) }) }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+const directory = mkdtempSync(path.join(tmpdir(), "vlc-complete-save-"));
+vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "trip.db"));
+vi.stubEnv("TURSO_DATABASE_URL", "");
+let database: typeof import("./index");
+let actions: typeof import("@/app/actions");
+const request = { ...DEFAULT_TRIP_SETTINGS, expectedRouteId: "R1", expectedEntryLeg: "PL_S8_A4", expectedConnection: "a72", expectedPlanVersion: 0 };
+beforeAll(async () => {
+  database = await import("./index");
+  await database.initializeDatabase();
+  actions = await import("@/app/actions");
+  session.value = await (await import("@/lib/auth")).signCookie("Patryk");
+});
+afterAll(() => { database.client.close(); vi.unstubAllEnvs(); });
+beforeEach(async () => {
+  const { tripPlan } = await import("./schema");
+  const plan = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
+  await database.db.update(tripPlan).set({ ...plan, planVersion: 0, pinnedAnchors: plan.pinnedAnchors.join(",") });
+  await database.client.execute("DELETE FROM trip_overnight_stays");
+  session.value = await (await import("@/lib/auth")).signCookie("Patryk");
+});
+
+it("rolls back settings and earlier hotel writes when a later stay write fails", async () => {
+  expect(await actions.upsertOvernightStayAction({ expectedPlanVersion: 0, nightIndex: 1, nodeId: "de-dresden", hotelName: "Original hotel", bookingRef: "KEEP-66", nightRateEur: 135 })).toMatchObject({ success: true });
+  await database.client.execute(`CREATE TRIGGER fail_second_stay BEFORE INSERT ON trip_overnight_stays WHEN NEW.night_index = 2 BEGIN SELECT RAISE(ABORT, 'Synthetic disk write failure'); END`);
+  const before = await actions.getTripStateAction();
+  try {
+    expect(await actions.saveCompleteTripAction({ ...request, expectedPlanVersion: 1, mainBreakMinutes: 65, cancelNights: [], upserts: [
+      { nightIndex: 1, nodeId: "de-nuernberg", hotelName: null, bookingRef: null, nightRateEur: null }, { nightIndex: 2, nodeId: "fr-mulhouse" },
+    ] })).toMatchObject({ success: false });
+    expect(await actions.getTripStateAction()).toEqual(before);
+  } finally { await database.client.execute("DROP TRIGGER fail_second_stay"); }
+});
+
+it("allows only one of two concurrent saves based on the same plan", async () => {
+  const results = await Promise.all([
+    actions.saveCompleteTripAction({ ...request, mainBreakMinutes: 65 }),
+    actions.saveCompleteTripAction({ ...request, mainBreakMinutes: 70 }),
+  ]);
+  expect(results.filter(result => result.success)).toHaveLength(1);
+  expect(results.filter(result => !result.success)).toEqual([{ success: false, error: "The trip was changed on another screen. Reload to see the latest plan before saving." }]);
+});
+
+it("keeps the route explanation when both the route and plan version are outdated", async () => {
+  expect(await actions.saveTripSettingsAction({ ...request, entryLeg: "PL_A2" })).toMatchObject({ success: true });
+  const before = await actions.getTripStateAction();
+  expect(await actions.saveTripSettingsAction(request)).toEqual({ success: false, error: "The route was changed by your partner. Reload to see the current route." });
+  expect(await actions.getTripStateAction()).toEqual(before);
+});
+
+it("can read a consistent shared plan while another transaction holds the write reservation", async () => {
+  const writer = await database.client.transaction("write");
+  try {
+    expect(await actions.getTripStateAction()).toMatchObject({ success: true });
+  } finally { await writer.rollback(); }
+});
+
+it("requires a current version on every direct plan or stay writer", async () => {
+  await actions.saveTripSettingsAction({ ...request, mainBreakMinutes: 65 });
+  const writers = [
+    () => actions.saveCompleteTripAction(request),
+    () => actions.upsertOvernightStayAction({ expectedPlanVersion: 0, nightIndex: 1, nodeId: "de-dresden" }),
+    () => actions.saveOvernightBookingAction({ expectedPlanVersion: 0, nightIndex: 1, nodeId: "de-dresden" }),
+    () => actions.lockOvernightStayAction({ expectedPlanVersion: 0, nightIndex: 1 }),
+    () => actions.cancelOvernightStayAction({ expectedPlanVersion: 0, nightIndex: 1 }),
+    () => actions.upgradeTripConnectionAction({ expectedPlanVersion: 0, expectedRouteId: "R1", expectedEntryLeg: "PL_S8_A4", expectedConnection: "a72" }),
+    () => actions.updateRelocationProfileAction({ expectedPlanVersion: 0, moveDate: "2026-11-07" }),
+    () => actions.saveSetupCoreAction({ expectedPlanVersion: 0, moveDate: "2026-11-07", originCity: "Warsaw", destinationCity: "Valencia" }),
+    () => actions.saveRelocationProfileAction({ ...DEFAULT_RELOCATION_PROFILE, expectedPlanVersion: 0, moveDate: "2026-11-07" }),
+    () => actions.completeOnboardingAction({ expectedPlanVersion: 0, moveDate: "2026-11-07" }),
+  ];
+  const before = await actions.getTripStateAction();
+  for (const write of writers) expect(await write()).toMatchObject({ success: false, error: expect.stringContaining("Reload") });
+  expect(await actions.getTripStateAction()).toEqual(before);
+  expect(await actions.saveTripSettingsAction({ ...DEFAULT_TRIP_SETTINGS, expectedRouteId: "R1", expectedEntryLeg: "PL_S8_A4", expectedConnection: "a72" })).toMatchObject({ success: false, fieldErrors: { expectedPlanVersion: expect.any(Array) } });
+  expect(await actions.upsertOvernightStayAction({ nightIndex: 1, nodeId: "de-dresden" })).toMatchObject({ success: false, fieldErrors: { expectedPlanVersion: expect.any(Array) } });
+  expect(await actions.updateRelocationProfileAction({ moveDate: "2026-11-07" })).toMatchObject({ success: false, fieldErrors: { expectedPlanVersion: expect.any(Array) } });
+});
+
+it("adds version zero to an existing file without rewriting stays and preserves later versions on startup", async () => {
+  expect(await actions.upsertOvernightStayAction({ expectedPlanVersion: 0, nightIndex: 1, nodeId: "de-dresden", hotelName: "Migration hotel", bookingRef: "KEEP-MIGRATION" })).toMatchObject({ success: true });
+  const before = await actions.getTripStateAction();
+  await database.client.execute("ALTER TABLE trip_plan DROP COLUMN plan_version");
+  await database.initializeDatabase();
+  expect(await actions.getTripStateAction()).toEqual(before.success ? { ...before, data: { ...before.data, plan: { ...before.data.plan, planVersion: 0 } } } : before);
+  expect(await actions.saveTripSettingsAction(request)).toMatchObject({ success: true, data: { planVersion: 1 } });
+  await database.initializeDatabase();
+  expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: { planVersion: 1 } } });
+});
+
+it("rejects the other partner's same-route stale settings and direct stay writes", async () => {
+  expect(await actions.saveTripSettingsAction({ ...request, mainBreakMinutes: 65 })).toMatchObject({ success: true });
+  session.value = await (await import("@/lib/auth")).signCookie("Marlena");
+  expect(await actions.saveTripSettingsAction(request)).toMatchObject({ success: false, error: expect.stringContaining("Reload") });
+  expect(await actions.upsertOvernightStayAction({ nightIndex: 1, nodeId: "de-dresden", expectedPlanVersion: 0 })).toMatchObject({ success: false, error: expect.stringContaining("Reload") });
+  expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: { mainBreakMinutes: 65, planVersion: 1, updatedBy: "Patryk" }, stays: [] } });
+});

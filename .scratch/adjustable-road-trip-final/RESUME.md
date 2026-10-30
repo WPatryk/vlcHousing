@@ -1,0 +1,13 @@
+# Resume
+
+keep-awake PID 31276 started 2026-10-30T21:55:36+01:00 (label vlc-66-70, 2880 min). Check `Get-Process -Id 31276` on every resume; relaunch per ACTIVE-GROUP-PROMPT.md section 3 if gone.
+Worktree C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves. Active: #66 on feat/66-atomic-trip-saves from 85797f7.
+#66 builder R1 running: task vlc-final-66-build-r1 (codex/gpt-6.1-sol). On wake: task_status, inspect diff, run gates.
+
+Historical R1 progress: implementation, inventory, glossary and handoff were uncommitted at that point. verify.txt passed 1216 tests/100 files + lint/build; typecheck.txt passed. The builder owned the isolated final E2E run at that point.
+
+Historical R1 completion: changes were uncommitted at HEAD 8e43331 before the coordinator committed them. Local gates passed (1219 unit tests/101 files, lint/build/typecheck, 81 E2E in 6.5m, no retries). Keep-awake lifecycle remains with the coordinator.
+2026-10-30: #66 candidate 7205b23 committed+pushed; review R1 NOT CLEAR (evidence/66/review-round-1.md). Next: builder repair R2 (task vlc-final-66-build-r2), coordinator gates, fresh review R2. No PR yet.
+
+#66 builder R2 FINISHED: repairs are uncommitted on unchanged HEAD dbb50ae; R1 stays committed in 7205b23. All four findings fixed. Final typecheck/verify PASS (1222 unit tests/102 files + lint/build), full E2E 82/82 in 6.7m without retries. Red/green evidence, decisions and exact changed files are in evidence/66/HANDOFF.md and VERIFICATION.md. No listener remains on 3166; nine source/test hashes are unchanged. Coordinator owns the next independent review and delivery. No #67 work or builder git/PR/issue mutation. Keep-awake lifecycle remains with the coordinator.
+2026-10-30: #66 R2 repair committed; next fresh review R2 on the pushed head.

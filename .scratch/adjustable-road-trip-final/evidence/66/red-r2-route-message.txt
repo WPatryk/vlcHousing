@@ -1,0 +1,36 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/db/complete_trip_save.test.ts (7 tests | 1 failed | 6 skipped) 1010ms
+   × keeps the route explanation when both the route and plan version are outdated 57ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/complete_trip_save.test.ts > keeps the route explanation when both the route and plan version are outdated
+AssertionError: expected { success: false, …(1) } to deeply equal { success: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "error": "The route was changed by your partner. Reload to see the current route.",
++   "error": "The trip was changed on another screen. Reload to see the latest plan before saving.",
+    "success": false,
+  }
+
+ ❯ src/db/complete_trip_save.test.ts:56:57
+     54|   expect(await actions.saveTripSettingsAction({ ...request, entryLeg: …
+     55|   const before = await actions.getTripStateAction();
+     56|   expect(await actions.saveTripSettingsAction(request)).toEqual({ succ…
+       |                                                         ^
+     57|   expect(await actions.getTripStateAction()).toEqual(before);
+     58| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  23:02:36
+   Duration  2.11s (transform 341ms, setup 0ms, import 556ms, tests 1.01s, environment 0ms)
+

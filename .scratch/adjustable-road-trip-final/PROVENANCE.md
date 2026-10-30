@@ -1,0 +1,1 @@
+Provenance: plans-source/*.md copied read-only from D:/workspace/vlcHousing/vlcHousing/plans on 2026-10-30. assert-local.ps1 and bin/pnpm.cmd copied from .scratch/adjustable-road-trip-next (paths updated).

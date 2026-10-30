@@ -1,0 +1,49 @@
+fatal: path 'src/db/trip_version.ts' exists on disk, but not in 'HEAD'
+fatal: path 'src/components/transit/TripWriteFeedback.tsx' exists on disk, but not in 'HEAD'
+[
+  {
+    "file": "src/app/actions.ts",
+    "line": 88,
+    "message": "Async function 'updateMilestoneAction' has a complexity of 12. Maximum allowed is 0."
+  },
+  {
+    "file": "src/app/actions.ts",
+    "line": 239,
+    "message": "Async function 'insertCargoBox' has a complexity of 13. Maximum allowed is 0."
+  },
+  {
+    "file": "src/app/actions.ts",
+    "line": 266,
+    "message": "Async function 'addPropertyAction' has a complexity of 32. Maximum allowed is 0."
+  },
+  {
+    "file": "src/app/actions.ts",
+    "line": 406,
+    "message": "Async function 'schedulePropertyViewingAction' has a complexity of 20. Maximum allowed is 0."
+  },
+  {
+    "file": "src/app/actions.ts",
+    "line": 768,
+    "message": "Async function 'addTransitReceiptAction' has a complexity of 13. Maximum allowed is 0."
+  },
+  {
+    "file": "src/components/CommandCenterApp.tsx",
+    "line": 87,
+    "message": "Function 'CommandCenterApp' has a complexity of 13. Maximum allowed is 0."
+  },
+  {
+    "file": "src/components/CommandCenterApp.tsx",
+    "line": 179,
+    "message": "Arrow function has a complexity of 21. Maximum allowed is 0."
+  },
+  {
+    "file": "src/components/wizard/SettingsModal.tsx",
+    "line": 55,
+    "message": "Function 'SettingsModal' has a complexity of 85. Maximum allowed is 0."
+  },
+  {
+    "file": "src/components/wizard/SetupWizardModal.tsx",
+    "line": 43,
+    "message": "Function 'SetupWizardModal' has a complexity of 63. Maximum allowed is 0."
+  }
+]

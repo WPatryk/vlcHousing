@@ -524,3 +524,17 @@ The selected composed catalog polyline, including the saved Polish entry leg, wi
 
 **Saved Trip Document Snapshot**:
 The existing folding pocket card and emergency dossier read current saved route, equipment and stays when opened, including master-dossier previews. The card keeps four compact panels, route emergencies/toll notes, booked hotel contacts and its unchanged pet panel. The emergency dossier holds the detailed day plan, addresses and booking references. Only locked stays are bookings. Departure, target arrival and saved scheduled arrival remain distinct; missing credentials and incomplete tolls remain labelled. R3 includes sourced Swiss numbers and vignette notes. Regenerate exported PDFs after saved changes; no custom offline snapshot/download feature is added.
+
+### Complete Trip Saves (#66)
+
+**Complete Trip Save**:
+A shared trip adjustment whose settings and related held stops become the saved plan together, or all remain as they were if saving fails.
+_Avoid_: Best-effort reversal, partly saved adjustment.
+
+**Plan Version**:
+The revision of the household's saved trip settings and stays. Each successful plan or stay edit advances it; recording progress does not.
+_Avoid_: Check-in revision, partner-specific plan.
+
+**Outdated Screen**:
+A screen showing a plan version older than the household's latest saved edit. It must reload the shared plan before it can save changes.
+_Avoid_: Lost edit, silent overwrite.

@@ -10,7 +10,7 @@ export function useSyncedProfileDates(initialProfile: RelocationProfileData | un
   const savedArrivalAt = initialProfile?.arrivalAt;
   useEffect(() => {
     if (savedDepartureAt === undefined || savedArrivalAt === undefined) return;
-    setProfile((current) => ({ ...current, departureAt: savedDepartureAt, arrivalAt: savedArrivalAt }));
+    setProfile((current) => ({ ...current, departureAt: savedDepartureAt, arrivalAt: savedArrivalAt, moveDate: savedArrivalAt.slice(0, 10) }));
   }, [savedDepartureAt, savedArrivalAt]);
   return [profile, setProfile] as const;
 }

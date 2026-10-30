@@ -1,5 +1,7 @@
 "use client";
 
+import { TripVersionContext } from "./transit/TripWriteFeedback";
+import { PLAN_CHANGED_ERROR } from "@/lib/actions/trip_validation";
 import { composeRoute, kmFromStart } from "@/lib/routes/route_catalog";
 import { TripCostContext, type TripCostSettings } from "@/lib/TripCostContext";
 import { upgradeTripConnectionAction } from "@/app/actions";
@@ -66,6 +68,7 @@ interface CommandCenterAppProps {
   transitReceipts?: TransitReceipt[];
   initialProfile?: RelocationProfileData;
   tripCostSettings: TripCostSettings;
+  planVersion: number;
   tripStays?: TripOvernightStay[];
   tripCheckins?: TripCheckin[];
 }
@@ -97,14 +100,19 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     if (settings.germanConnection !== null || settings.entryLeg !== "PL_S8_A4" || tripCheckins.length > 0 || tripStays.some(stay => stay.status !== "cancelled")) return;
     try {
       if (parseCheckinQueue(localStorage.getItem(CHECKIN_QUEUE_KEY)).length > 0) return;
-      void upgradeTripConnectionAction({ expectedRouteId: settings.activeRouteId, expectedEntryLeg: settings.entryLeg, expectedConnection: "hermsdorf" })
+      void upgradeTripConnectionAction({ expectedRouteId: settings.activeRouteId, expectedEntryLeg: settings.entryLeg, expectedConnection: "hermsdorf", expectedPlanVersion: props.planVersion })
         .then(result => {
-          if (!result.success || !result.data.hasChanged) return;
+          if (!result.success) {
+            if (result.error === PLAN_CHANGED_ERROR) showToast({ type: "error", message: t.tripSave.outdated,
+              action: { label: t.tripSave.reload, onClick: () => window.location.reload() } });
+            return;
+          }
+          if (!result.data.hasChanged) return;
           showToast({ type: "success", message: t.routeCosts.connectionUpdated });
           router.refresh();
         }).catch(() => { /* A later online visit can retry; no offline edit is queued. */ });
     } catch { /* Keep the original path when the local queue cannot be read. */ }
-  }, [tripCostSettings.settings, tripCheckins, tripStays, router, t.routeCosts.connectionUpdated]);
+  }, [props.planVersion, tripCostSettings.settings, tripCheckins, tripStays, router, t.routeCosts.connectionUpdated, t.tripSave.outdated, t.tripSave.reload]);
   const [activeTab, setActiveTab] = useState<string>("mission-control");
   const [selectedPartner, setSelectedPartner] = useState<string>("all");
   const [currency, setCurrency] = useState<"EUR" | "PLN">("EUR");
@@ -221,6 +229,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
   }, [activeTab, navTabs]);
 
   return (
+    <TripVersionContext.Provider value={props.planVersion}>
     <TripCostContext.Provider value={{ ...tripCostSettings, consumptionLPer100Km: profile.loadedConsumptionLPer100Km, heightM: profile.vehicleHeightWithBoxM, fxPlnEur: profile.housingExchangeRate }}>
     <TripAnchorContext.Provider value={{ departureAt: profile.departureAt, arrivalAt: profile.arrivalAt }}>
     <OfflineStatusBar />
@@ -486,5 +495,6 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     </div>
     </TripAnchorContext.Provider>
     </TripCostContext.Provider>
+    </TripVersionContext.Provider>
   );
 }

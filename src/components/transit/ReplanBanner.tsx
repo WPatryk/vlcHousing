@@ -1,6 +1,7 @@
 "use client";
+import { TripVersionContext, TripWriteFeedback, tripWriteError } from "./TripWriteFeedback";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ReplanKind, ReplanOption } from "@/lib/calculators/trip_replan";
 import { classifyApplication, classifySlack, optionTarget, type TripSetup } from "@/lib/calculators/trip_workspace";
@@ -8,6 +9,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatDuration, formatWallClock } from "@/lib/i18n/trip_format";
 import type { RouteDefinition } from "@/lib/routes/route_types";
 import { showToast } from "@/lib/ui/toast_store";
+import { PLAN_CHANGED_ERROR } from "@/lib/actions/trip_validation";
 import { persistTransition } from "./replan_persistence";
 
 const UNDO_TOAST_MS = 12000;
@@ -70,6 +72,7 @@ export function ReplanBanner({ options, current, route, isAhead }: { options: Re
   const { t, language } = useLanguage();
   const copy = t.roadTrip;
   const router = useRouter();
+  const expectedPlanVersion = useContext(TripVersionContext);
   const describe = useOptionTitle(route);
   const [pending, setPending] = useState<ReplanOption | null>(null);
   const [isBusy, setIsBusy] = useState(false);
@@ -81,17 +84,19 @@ export function ReplanBanner({ options, current, route, isAhead }: { options: Re
     setIsBusy(true);
     setMessage("");
     const applied = optionTarget(option);
-    const isApplied = await persistTransition(current, applied);
-    if (!isApplied) await persistTransition(applied, current).catch(() => false);
-    router.refresh();
+    const result = await persistTransition(current, applied, expectedPlanVersion);
     setIsBusy(false);
-    if (!isApplied) { setMessage(copy.replanFailed); return; }
+    if (!result.success) { setMessage(tripWriteError(result.error, copy.replanFailed)); return; }
+    router.refresh();
     showToast({
       message: fillTemplate(copy.replanApplied, { option: describe(option) }), type: "success", duration: UNDO_TOAST_MS,
       action: { label: copy.replanUndo, onClick: async () => {
-        const isUndone = await persistTransition(applied, current);
-        router.refresh();
-        showToast({ message: isUndone ? copy.replanUndone : copy.replanUndoFailed, type: isUndone ? "info" : "error" });
+        const undone = await persistTransition(applied, current, result.data.planVersion);
+        if (undone.success) router.refresh();
+        else setMessage(tripWriteError(undone.error, copy.replanUndoFailed));
+        const isOutdated = !undone.success && undone.error === PLAN_CHANGED_ERROR;
+        showToast({ message: undone.success ? copy.replanUndone : isOutdated ? t.tripSave.outdated : copy.replanUndoFailed, type: undone.success ? "info" : "error",
+          action: isOutdated ? { label: t.tripSave.reload, onClick: () => window.location.reload() } : undefined });
       } },
     });
   }
@@ -106,7 +111,7 @@ export function ReplanBanner({ options, current, route, isAhead }: { options: Re
       <h3 className="font-serif text-xl font-bold text-amber-950">{isAhead ? copy.replanTitleAhead : copy.replanTitleBehind}</h3>
       <p className="text-sm text-amber-900">{isAhead ? copy.replanSubtitleAhead : copy.replanSubtitleBehind}</p>
     </div>
-    {message && <p role="alert" className="text-sm text-amber-950">{message}</p>}
+    <TripWriteFeedback message={message} />
     <ul className="grid gap-3 lg:grid-cols-3">{options.map(option => {
       const slack = classifySlack(option.summary.slackMinutes);
       const slackText = slack.kind === "on_track" ? copy.slackOnTrack : fillTemplate(slack.kind === "behind" ? copy.slackBehind : copy.slackAhead, { time: formatDuration(slack.minutes, copy) });

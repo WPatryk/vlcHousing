@@ -1,4 +1,7 @@
 "use client";
+import { useContext } from "react";
+import { useRouter } from "next/navigation";
+import { TripVersionContext, TripWriteFeedback, assertTripOnline } from "../transit/TripWriteFeedback";
 
 import { useTripDistanceLabel } from "@/lib/TripCostContext";
 
@@ -57,6 +60,9 @@ export function SettingsModal({
 }: SettingsModalProps) {
   const { t, language } = useLanguage();
   const routeDistanceLabel = useTripDistanceLabel();
+  const version = useContext(TripVersionContext);
+  const [expectedPlanVersion, setExpectedPlanVersion] = useState(version);
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<"general" | "pets" | "vehicle" | "financial">("general");
   const [formData, setFormData] = useState<RelocationProfileData>(profile);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -66,8 +72,9 @@ export function SettingsModal({
   useEffect(() => {
     if (profile) {
       setFormData(profile);
+      setExpectedPlanVersion(version);
     }
-  }, [profile, isOpen]);
+  }, [profile, isOpen, version]);
 
   // Keyboard Escape dismissal
   useEffect(() => {
@@ -96,11 +103,14 @@ export function SettingsModal({
     setErrors({});
     setIsSaving(true);
     try {
-      const result = await updateRelocationProfileAction(formData);
+      assertTripOnline();
+      const result = await updateRelocationProfileAction({ ...formData, expectedPlanVersion });
       if (!result.success) {
         setErrors({ moveDate: moveDateFailure(result) });
         return;
       }
+      setExpectedPlanVersion(result.data.planVersion);
+      router.refresh();
       if (onProfileSaved) {
         onProfileSaved(normalizeRelocationProfile(result.data));
       }
@@ -235,7 +245,7 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, moveDate: e.target.value })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.moveDate && <p className="text-xs text-rose-600 font-medium mt-1">{errors.moveDate}</p>}
+                  {errors.moveDate && <TripWriteFeedback message={errors.moveDate} />}
                 </div>
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">

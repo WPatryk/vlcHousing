@@ -15,5 +15,5 @@ it("takes the saved trip dates when the server profile changes without discardin
   const { result, rerender } = renderHook(({ initial }) => useSyncedProfileDates(initial), { initialProps: { initial: saved } });
   act(() => result.current[1](current => ({ ...current, loadedConsumptionLPer100Km: 9.5 })));
   rerender({ initial: { ...saved, departureAt: "2026-11-04T07:00:00+01:00", arrivalAt: "2026-11-07T15:00:00+01:00" } });
-  expect(result.current[0]).toMatchObject({ departureAt: "2026-11-04T07:00:00+01:00", arrivalAt: "2026-11-07T15:00:00+01:00", loadedConsumptionLPer100Km: 9.5 });
+  expect(result.current[0]).toMatchObject({ departureAt: "2026-11-04T07:00:00+01:00", arrivalAt: "2026-11-07T15:00:00+01:00", moveDate: "2026-11-07", loadedConsumptionLPer100Km: 9.5 });
 });

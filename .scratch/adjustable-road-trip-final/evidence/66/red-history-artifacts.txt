@@ -1,0 +1,3 @@
+ M .scratch/adjustable-road-trip-next/evidence/65/browser/observations.json
+ M .scratch/adjustable-road-trip-next/evidence/65/browser/town-1440-en.png
+ M .scratch/adjustable-road-trip-next/evidence/65/browser/town-390-pl.png
