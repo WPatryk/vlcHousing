@@ -21,9 +21,12 @@ export const undoCheckinSchema = z.object({ id: z.number().int().positive() }).s
 
 export const ROUTE_CHANGED_ERROR = "The route was changed by your partner. Reload to see the current route.";
 export const ROUTE_CONFIRMATION_ERROR = "ROUTE_CHANGE_CONFIRMATION_REQUIRED";
+export const ENTRY_LEG_PROGRESS_ERROR = "The Polish entry leg cannot change after a check-in. Recorded distances must keep their original entry leg.";
 
-/** Guards a settings write: the writer must have seen the stored route, and moving off a route with progress needs confirmation. */
-export function assertRouteWrite(write: { storedRouteId: string; requestedRouteId: string; expectedRouteId: string; hasProgress: boolean; isConfirmed: boolean }) {
-  if (write.storedRouteId !== write.expectedRouteId) throw new Error(ROUTE_CHANGED_ERROR);
+/** Stored progress fixes the shared entry leg; corridor changes keep their route-scoped confirmation rule. */
+export function assertRouteWrite(write: { storedRouteId: string; requestedRouteId: string; expectedRouteId: string;
+  storedEntryLeg: string; requestedEntryLeg: string; expectedEntryLeg: string; hasProgress: boolean; hasAnyProgress: boolean; isConfirmed: boolean }) {
+  if (write.storedRouteId !== write.expectedRouteId || write.storedEntryLeg !== write.expectedEntryLeg) throw new Error(ROUTE_CHANGED_ERROR);
+  if (write.requestedEntryLeg !== write.storedEntryLeg && write.hasAnyProgress) throw new Error(ENTRY_LEG_PROGRESS_ERROR);
   if (write.requestedRouteId !== write.storedRouteId && write.hasProgress && !write.isConfirmed) throw new Error(ROUTE_CONFIRMATION_ERROR);
 }

@@ -1,0 +1,1 @@
+PASS: all entry-leg/stale-form/queued-check-in/corridor-restoration journeys at both sizes in EN/PL; controls >=44px; zero console/page errors.

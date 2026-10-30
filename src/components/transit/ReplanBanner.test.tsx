@@ -50,7 +50,7 @@ it("saves a moved arrival only after the confirmation shows the old and new arri
   expect(within(dialog).getByTestId("replan-confirm-arrival").textContent).toContain("Fri 6 Nov, 15:00 → Sat 7 Nov, 15:00");
   expect(saveTripSettingsAction).not.toHaveBeenCalled();
   fireEvent.click(within(dialog).getByRole("button", { name: "Move arrival" }));
-  await waitFor(() => expect(saveTripSettingsAction).toHaveBeenCalledWith(expect.objectContaining({ days: 5, arrivalAt: "2026-11-07T15:00:00+01:00", expectedRouteId: expect.any(String) })));
+  await waitFor(() => expect(saveTripSettingsAction).toHaveBeenCalledWith(expect.objectContaining({ days: 5, arrivalAt: "2026-11-07T15:00:00+01:00", expectedRouteId: expect.any(String), expectedEntryLeg: "PL_S8_A4" })));
 });
 
 it("leaves everything unchanged when the confirmation is cancelled", () => {

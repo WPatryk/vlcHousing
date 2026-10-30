@@ -1,0 +1,6 @@
+2026-10-30 #63 T3 browser attempt:
+preview_status: previous tab belonged to an earlier agent session (ownedByCaller=false), left untouched.
+preview_open reuseExistingTab=false local3026/login: opened own tab tab_2_cef03187-2776-44ef-84d4-b7510d523a54, available/ownedByCaller=true.
+First preview_snapshot on own tab: Preview automation snapshot timed out after 15000ms.
+Second preview_snapshot on same tab/step: Preview automation snapshot timed out after 15000ms.
+Quoted raw error to user; current T3 rule permits fallback after two failures. Use installed Playwright Chromium against this same isolated local app. No Chrome DevTools-specific or physical Safari/Firefox acceptance is claimed.

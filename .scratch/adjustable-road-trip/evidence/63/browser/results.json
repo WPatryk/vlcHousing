@@ -1,0 +1,630 @@
+{
+  "browser": "Chromium via Playwright fallback",
+  "journeys": [
+    {
+      "width": 1440,
+      "height": 900,
+      "language": "en",
+      "preProgressBothEntries": true,
+      "staleFormRejected": true,
+      "queuedChangeBlocked": true,
+      "storedChangeBlocked": true,
+      "corridorProgressRestored": true,
+      "controls": [
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "Pin departure",
+          "tag": "BUTTON",
+          "width": 128.21875,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "Pin arrival",
+          "tag": "BUTTON",
+          "width": 96.25,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "Pin days",
+          "tag": "BUTTON",
+          "width": 88.390625,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "WarnForbidIgnore",
+          "tag": "SELECT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "YesNoUnknown",
+          "tag": "SELECT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "S8 + A4A2 via Poznań / Berlin",
+          "tag": "SELECT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "Save settings",
+          "tag": "BUTTON",
+          "width": 141.65625,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "language": "pl",
+      "preProgressBothEntries": true,
+      "staleFormRejected": true,
+      "queuedChangeBlocked": true,
+      "storedChangeBlocked": true,
+      "corridorProgressRestored": true,
+      "controls": [
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "Przypnij wyjazd",
+          "tag": "BUTTON",
+          "width": 139.359375,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "Przypnij przyjazd",
+          "tag": "BUTTON",
+          "width": 149.859375,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "Przypnij dni",
+          "tag": "BUTTON",
+          "width": 110.859375,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "OstrzegajZabrońIgnoruj",
+          "tag": "SELECT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "TakNieNie wiem",
+          "tag": "SELECT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "S8 + A4A2 przez Poznań / Berlin",
+          "tag": "SELECT",
+          "width": 434,
+          "height": 44
+        },
+        {
+          "label": "Zapisz ustawienia",
+          "tag": "BUTTON",
+          "width": 171.640625,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "language": "en",
+      "preProgressBothEntries": true,
+      "staleFormRejected": true,
+      "queuedChangeBlocked": true,
+      "storedChangeBlocked": true,
+      "corridorProgressRestored": true,
+      "controls": [
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "Pin departure",
+          "tag": "BUTTON",
+          "width": 128.21875,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "Pin arrival",
+          "tag": "BUTTON",
+          "width": 96.25,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "Pin days",
+          "tag": "BUTTON",
+          "width": 88.390625,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "WarnForbidIgnore",
+          "tag": "SELECT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "YesNoUnknown",
+          "tag": "SELECT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "S8 + A4A2 via Poznań / Berlin",
+          "tag": "SELECT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "Save settings",
+          "tag": "BUTTON",
+          "width": 141.65625,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "language": "pl",
+      "preProgressBothEntries": true,
+      "staleFormRejected": true,
+      "queuedChangeBlocked": true,
+      "storedChangeBlocked": true,
+      "corridorProgressRestored": true,
+      "controls": [
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "Przypnij wyjazd",
+          "tag": "BUTTON",
+          "width": 139.359375,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "Przypnij przyjazd",
+          "tag": "BUTTON",
+          "width": 149.859375,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "Przypnij dni",
+          "tag": "BUTTON",
+          "width": 110.859375,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "OstrzegajZabrońIgnoruj",
+          "tag": "SELECT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "TakNieNie wiem",
+          "tag": "SELECT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "tag": "INPUT",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "label": "S8 + A4A2 przez Poznań / Berlin",
+          "tag": "SELECT",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "Zapisz ustawienia",
+          "tag": "BUTTON",
+          "width": 171.640625,
+          "height": 44
+        }
+      ]
+    }
+  ],
+  "consoleErrors": []
+}

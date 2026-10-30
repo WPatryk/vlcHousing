@@ -24,7 +24,7 @@ import {
   relocationProfile,
   NewRelocationProfile,
 } from "@/db/schema";
-import { eq, inArray, isNull, or } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { PHASE_NAMES } from "@/lib/milestones/milestone_filters";
 import { generateDpdTrackingUrl, validateCargoPlacement } from "@/lib/calculators/cargo_budget";
 import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
@@ -984,18 +984,20 @@ export async function getTripStateAction() {
 }
 
 export async function saveTripSettingsAction(input: unknown) {
-  const writeSchema = tripSettingsSchema.extend({ expectedRouteId: tripSettingsSchema.shape.activeRouteId, confirmRouteChange: z.boolean().optional() });
-  const schema = writeSchema.superRefine(({ expectedRouteId: _expected, confirmRouteChange: _confirmed, ...settings }, ctx) => {
+  const writeSchema = tripSettingsSchema.extend({ expectedRouteId: tripSettingsSchema.shape.activeRouteId, expectedEntryLeg: tripSettingsSchema.shape.entryLeg, confirmRouteChange: z.boolean().optional() });
+  const schema = writeSchema.superRefine(({ expectedRouteId: _expected, expectedEntryLeg: _expectedEntry, confirmRouteChange: _confirmed, ...settings }, ctx) => {
     try { computeSavedTrip(settings, []); }
     catch (error) { ctx.addIssue({ code: "custom", path: ["pinnedAnchors"], message: error instanceof Error ? error.message : "Invalid trip settings" }); }
   });
-  return createSafeAction(schema, async ({ expectedRouteId, confirmRouteChange, ...settings }) => {
+  return createSafeAction(schema, async ({ expectedRouteId, expectedEntryLeg, confirmRouteChange, ...settings }) => {
     const partner = await requireTripPartner();
     const saved = await db.transaction(async tx => {
       const current = await tx.query.tripPlan.findFirst();
       if (!current) throw new Error("Household trip is missing");
-      const progress = await tx.select({ id: tripCheckins.id }).from(tripCheckins).where(or(eq(tripCheckins.routeId, current.activeRouteId), isNull(tripCheckins.routeId))).limit(1);
-      assertRouteWrite({ storedRouteId: current.activeRouteId, requestedRouteId: settings.activeRouteId, expectedRouteId, hasProgress: progress.length > 0, isConfirmed: confirmRouteChange === true });
+      const progress = await tx.select({ routeId: tripCheckins.routeId }).from(tripCheckins);
+      assertRouteWrite({ storedRouteId: current.activeRouteId, requestedRouteId: settings.activeRouteId, expectedRouteId,
+        storedEntryLeg: current.entryLeg, requestedEntryLeg: settings.entryLeg, expectedEntryLeg, hasAnyProgress: progress.length > 0,
+        hasProgress: progress.some(row => row.routeId == null || row.routeId === current.activeRouteId), isConfirmed: confirmRouteChange === true });
       const stays = await tx.select().from(tripOvernightStays).where(eq(tripOvernightStays.status, "locked"));
       const plan = computeSavedTrip(settings, stays);
       const [row] = await tx.update(tripPlan).set({ ...plan, pinnedAnchors: plan.pinnedAnchors.join(","), updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripPlan.id, 1)).returning();
