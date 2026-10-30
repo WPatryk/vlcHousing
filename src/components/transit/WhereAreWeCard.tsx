@@ -8,6 +8,7 @@ import { kmFromStart } from "@/lib/routes/route_catalog";
 import { checkinsForRoute, currentPosition, deriveCheckpoints, kmFromOdometer, snapToRoute, type PositionCheckin } from "@/lib/routes/position";
 import { connectionFromRouteKey, type CheckinInput } from "@/lib/pwa/checkin_queue";
 import { useCheckinQueue } from "./useCheckinQueue";
+import { TownCheckin } from "./TownCheckin";
 
 const NEXT_CHECKPOINT_COUNT = 3;
 const GEOLOCATION_TIMEOUT_MS = 10000;
@@ -106,6 +107,7 @@ export function WhereAreWeCard({ route, checkins, onPositionChange }: { route: R
     {lastTap && <button type="button" className={buttonClass} disabled={isDisabled || !lastTap.canUndo} onClick={() => typeof lastTap.id === "string" ? outbox.discard(lastTap.id) : outbox.undo(lastTap.id)}>{text.undo.replace("{place}", route.nodes.find(node => node.id === lastTap.nodeId)?.name ?? "")}</button>}
     <div role="status" aria-live="polite">{text.pending.replace("{count}", String(outbox.queue.length))}</div>
     <QueueFeedback outbox={outbox} />
+    <TownCheckin key={`town-${routeKey}`} route={route} isDisabled={isDisabled} save={outbox.enqueue} />
     <LocationCheckin key={routeKey} route={route} isDisabled={isDisabled} save={outbox.enqueue} />
     <OdometerCheckin key={`odometer-${routeKey}`} route={route} startOdometerKm={start?.odometerKm ?? undefined} isDisabled={isDisabled} save={outbox.enqueue} />
   </section>;

@@ -31,6 +31,79 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
+it("searches listed route towns without moving progress until explicitly confirmed", async () => {
+  render(<WhereAreWeCard route={composeRoute("R1", "PL_S8_A4", "hermsdorf")} checkins={[]} />);
+  const search = screen.getByRole("searchbox", { name: "Find a town on this route" });
+  await waitFor(() => expect(screen.getByRole("button", { name: "We're here" }).hasAttribute("disabled")).toBe(true));
+  fireEvent.change(search, { target: { value: "Dres" } });
+  fireEvent.change(screen.getByRole("combobox", { name: "Select the town we're in" }), { target: { value: "de-dresden" } });
+  expect(screen.getByText("No check-ins yet.")).toBeTruthy();
+  expect(recordCheckinAction).not.toHaveBeenCalled();
+  expect(screen.getByText(/647 km from departure/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "We're here" }));
+  await waitFor(() => expect(recordCheckinAction).toHaveBeenCalledWith(expect.objectContaining({ source: "tap", nodeId: "de-dresden", kmFromStart: 647.2, routeId: "R1", germanConnection: "hermsdorf" })));
+});
+
+it("finds accented towns from an unaccented name", async () => {
+  render(<WhereAreWeCard route={composeRoute("R1", "PL_S8_A4", "hermsdorf")} checkins={[]} />);
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "beziers" } });
+  expect(screen.getByRole("option", { name: /^Béziers/ })).toBeTruthy();
+});
+
+it("rejects unmatched text and clears a selection when the search or composed route changes", async () => {
+  const view = render(<WhereAreWeCard route={composeRoute("R1", "PL_S8_A4", "hermsdorf")} checkins={[]} />);
+  const select = screen.getByRole("combobox", { name: "Select the town we're in" });
+  fireEvent.change(select, { target: { value: "de-hermsdorfer-kreuz" } });
+  await waitFor(() => expect(screen.getByRole("button", { name: "We're here" }).hasAttribute("disabled")).toBe(false));
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Atlantis" } });
+  expect(screen.getByText(/No listed town matches/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "We're here" }));
+  expect(recordCheckinAction).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
+  fireEvent.change(select, { target: { value: "de-hermsdorfer-kreuz" } });
+  view.rerender(<WhereAreWeCard route={composeRoute("R1", "PL_S8_A4", "a72")} checkins={[]} />);
+  expect(screen.queryByRole("option", { name: /^Hermsdorfer Kreuz/ })).toBeNull();
+  expect(screen.getByRole("button", { name: "We're here" }).hasAttribute("disabled")).toBe(true);
+  expect(recordCheckinAction).not.toHaveBeenCalled();
+});
+
+it("keeps a confirmed Polish town check-in offline through reload and sync", async () => {
+  Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
+  const content = <LanguageProvider initialLanguage="pl"><WhereAreWeCard route={composeRoute("R1", "PL_S8_A4", "hermsdorf")} checkins={[]} /></LanguageProvider>;
+  const first = render(content);
+  await waitFor(() => expect(screen.getByRole("button", { name: "Jesteśmy w: Sieradz" }).hasAttribute("disabled")).toBe(false));
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "de-dresden" } });
+  fireEvent.click(screen.getByRole("button", { name: "Jesteśmy tutaj" }));
+  await screen.findByText("Meldunki oczekujące na synchronizację: 1");
+  first.unmount();
+  render(content);
+  await screen.findByText("Przejechano 647 km · pozostało 2120 km");
+  Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
+  fireEvent(window, new Event("online"));
+  await screen.findByText("Meldunki oczekujące na synchronizację: 0");
+  expect(recordCheckinAction).toHaveBeenCalledWith(expect.objectContaining({ nodeId: "de-dresden", routeId: "R1", germanConnection: "hermsdorf" }));
+});
+
+it.each([
+  ["R1", "Lyon", "Bern"],
+  ["R1B", "Metz", "Millau"],
+  ["R2", "Millau", "Lyon"],
+  ["R3", "Bern", "Metz"],
+])("limits the town list to %s with either entry and connection", (routeId, included, excluded) => {
+  for (const entry of ["PL_S8_A4", "PL_A2"]) {
+    for (const connection of ["hermsdorf", "a72"] as const) {
+      const view = render(<WhereAreWeCard route={composeRoute(routeId, entry, connection)} checkins={[]} />);
+      const names = screen.getAllByRole("option").map(option => option.textContent).join("\n");
+      expect(names).toContain(included);
+      expect(names).not.toContain(excluded);
+      expect(names.includes("Dresden")).toBe(entry === "PL_S8_A4");
+      expect(names.includes("Poznań")).toBe(entry === "PL_A2");
+      expect(names.includes("Hof (A72 / A9)")).toBe(entry === "PL_S8_A4" && connection === "a72");
+      view.unmount();
+    }
+  }
+});
+
 it("offers the odometer when geolocation is unavailable without console errors", async () => {
   Object.defineProperty(navigator, "geolocation", { configurable: true, value: undefined });
   const errors = vi.spyOn(console, "error");

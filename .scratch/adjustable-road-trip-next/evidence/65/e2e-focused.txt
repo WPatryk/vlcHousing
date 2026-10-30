@@ -1,0 +1,169 @@
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-64-shorter-german-route
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/town_checkin.spec.ts" "e2e/transit_checkin_offline.spec.ts" "--reporter=line"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.0.222:3000
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ✓ Compiled /middleware in 172ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.2s (663 modules)
+
+Running 6 tests using 1 worker
+
+ ✓ Compiled in 503ms (256 modules)
+ GET /login 200 in 2726ms
+
+
+(node:26656) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[1/6] [chromium] › e2e\town_checkin.spec.ts:10:7 › Known-town check-ins › confirms a keyboard-selected town, replans from it and shares it with both partners
+ GET /login 200 in 60ms
+ GET /login 200 in 63ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.2s (2107 modules)
+ GET / 200 in 4282ms
+ POST /login 303 in 4377ms
+ GET /?tab=road-trip 200 in 496ms
+ POST /?tab=road-trip 200 in 142ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 79ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 31ms
+ GET /?tab=road-trip 200 in 225ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /login 200 in 103ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 33ms
+ GET /login 200 in 100ms
+ GET / 200 in 65ms
+ POST /login 303 in 140ms
+ GET /?tab=road-trip 200 in 270ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 47ms
+ POST /?tab=road-trip 200 in 49ms
+ POST /?tab=road-trip 200 in 50ms
+ GET /?tab=road-trip 200 in 496ms
+ POST /?tab=road-trip 200 in 221ms
+ POST /?tab=road-trip 200 in 46ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 37ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 35ms
+[2/6] [chromium] › e2e\town_checkin.spec.ts:54:7 › Known-town check-ins › clears a draft location on route change and never records unmatched text
+ GET /login 200 in 70ms
+ GET /login 200 in 115ms
+ GET / 200 in 110ms
+ POST /login 303 in 199ms
+ GET /?tab=road-trip 200 in 239ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 116ms
+ GET /?tab=road-trip 200 in 74ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 100ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 30ms
+[3/6] [chromium] › e2e\town_checkin.spec.ts:74:7 › Known-town check-ins › shows distance context and usable town controls in both languages and screen sizes
+ GET /login 200 in 61ms
+ GET /login 200 in 64ms
+ GET / 200 in 59ms
+ POST /login 303 in 117ms
+ GET /?tab=road-trip 200 in 248ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 34ms
+ GET /?tab=road-trip 200 in 211ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /?tab=road-trip 200 in 237ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /?tab=road-trip 200 in 218ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 36ms
+
+(node:54376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[4/6] [mobile-chromium] › e2e\transit_checkin_offline.spec.ts:9:7 › Offline check-in on mobile › queues a tap while offline and syncs it when the connection returns
+ GET /login 200 in 79ms
+ GET /login 200 in 75ms
+ GET / 200 in 57ms
+ POST /login 303 in 101ms
+ GET /?tab=road-trip 200 in 239ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 77ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 16ms
+ GET /?tab=road-trip 200 in 254ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 33ms
+[5/6] [mobile-chromium] › e2e\transit_checkin_offline.spec.ts:25:7 › Offline check-in on mobile › keeps a confirmed town through an offline reload and then syncs it
+ GET /login 200 in 66ms
+ GET /login 200 in 70ms
+ GET / 200 in 58ms
+ POST /login 303 in 105ms
+ GET /?tab=road-trip 200 in 236ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 86ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 17ms
+ GET /?tab=road-trip 200 in 236ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 30ms
+[6/6] [mobile-chromium] › e2e\transit_checkin_offline.spec.ts:43:7 › Offline check-in on mobile › keeps the tap-time route when another partner switches route before the queue syncs
+ GET /login 200 in 68ms
+ GET /login 200 in 67ms
+ GET / 200 in 66ms
+ POST /login 303 in 111ms
+ GET /?tab=road-trip 200 in 230ms
+ POST /?tab=road-trip 200 in 27ms
+ GET /login 200 in 77ms
+ GET /login 200 in 81ms
+ GET / 200 in 61ms
+ POST /login 303 in 113ms
+ GET /?tab=road-trip 200 in 260ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 126ms
+ GET /?tab=road-trip 200 in 64ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 76ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 42ms
+ GET /?tab=road-trip 200 in 246ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 80ms
+ GET /?tab=road-trip 200 in 55ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 33ms
+  6 passed (54.5s)

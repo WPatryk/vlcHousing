@@ -1,0 +1,282 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-64-shorter-german-route
+
+stderr | src/components/transit/WhereAreWeCard.test.tsx > searches listed route towns without moving progress until explicitly confirmed
+An update to WhereAreWeCard inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/components/transit/WhereAreWeCard.test.tsx > searches listed route towns without moving progress until explicitly confirmed
+An update to WhereAreWeCard inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ❯ src/components/transit/WhereAreWeCard.test.tsx (13 tests | 1 failed) 786ms
+   × searches listed route towns without moving progress until explicitly confirmed 153ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/transit/WhereAreWeCard.test.tsx > searches listed route towns without moving progress until explicitly confirmed
+TestingLibraryElementError: Unable to find an accessible element with the role "searchbox" and name "Find a town on this route"
+
+Here are the accessible roles:
+
+  region:
+
+  Name "Where are we?":
+  <section
+    aria-busy="true"
+    aria-label="Where are we?"
+    class="space-y-4 rounded-3xl border border-stone-200 bg-white p-5 text-stone-900 shadow-sm sm:p-6"
+  />
+
+  --------------------------------------------------
+  heading:
+
+  Name "Where are we?":
+  <h3
+    class="font-serif text-xl font-bold"
+  />
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  <p />
+
+  Name "":
+  <p
+    class="text-lg font-semibold"
+  />
+
+  Name "":
+  <p />
+
+  Name "":
+  <p
+    class="text-sm text-stone-600"
+    id="trip-odometer-hint"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "We're at Sieradz":
+  <button
+    class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"
+    disabled=""
+    type="button"
+  />
+
+  Name "We're at Wrocław":
+  <button
+    class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"
+    disabled=""
+    type="button"
+  />
+
+  Name "We're at Zgorzelec / Görlitz":
+  <button
+    class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"
+    disabled=""
+    type="button"
+  />
+
+  Name "Sync pending check-ins":
+  <button
+    class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
+    disabled=""
+    type="button"
+  />
+
+  Name "Use my location":
+  <button
+    class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
+    disabled=""
+    type="button"
+  />
+
+  Name "Save departure reading":
+  <button
+    class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
+    disabled=""
+    type="submit"
+  />
+
+  --------------------------------------------------
+  status:
+
+  Name "":
+  <div
+    aria-live="polite"
+    role="status"
+  />
+
+  --------------------------------------------------
+  spinbutton:
+
+  Name "Odometer (km)":
+  <input
+    aria-describedby="trip-odometer-hint"
+    class="min-h-[44px] w-40 rounded-xl border border-stone-300 px-3"
+    id="trip-odometer"
+    inputmode="decimal"
+    min="0"
+    step="any"
+    type="number"
+    value=""
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <section
+      aria-busy="true"
+      aria-label="Where are we?"
+      class="space-y-4 rounded-3xl border border-stone-200 bg-white p-5 text-stone-900 shadow-sm sm:p-6"
+    >
+      <h3
+        class="font-serif text-xl font-bold"
+      >
+        Where are we?
+      </h3>
+      <p>
+        Position along the active route
+      </p>
+      <p
+        class="text-lg font-semibold"
+      >
+        0 km done · 2767 km remaining
+      </p>
+      <p>
+        No check-ins yet.
+      </p>
+      <div
+        class="grid gap-2 sm:grid-cols-3"
+      >
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"
+          disabled=""
+          type="button"
+        >
+          We're at Sieradz
+        </button>
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"
+          disabled=""
+          type="button"
+        >
+          We're at Wrocław
+        </button>
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"
+          disabled=""
+          type="button"
+        >
+          We're at Zgorzelec / Görlitz
+        </button>
+      </div>
+      <div
+        aria-live="polite"
+        role="status"
+      >
+        0 check-ins waiting to sync
+      </div>
+      <div
+        class="space-y-2"
+      >
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
+          disabled=""
+          type="button"
+        >
+          Sync pending check-ins
+        </button>
+      </div>
+      <div
+        class="space-y-3"
+      >
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
+          disabled=""
+          type="button"
+        >
+          Use my location
+        </button>
+      </div>
+      <form
+        class="space-y-2 border-t border-stone-200 pt-4"
+      >
+        <label
+          class="block font-medium"
+          for="trip-odometer"
+        >
+          Odometer (km)
+        </label>
+        <p
+          class="text-sm text-stone-600"
+          id="trip-odometer-hint"
+        >
+          At departure, record the starting odometer before driving. This sets position to 0 km.
+        </p>
+        <div
+          class="flex flex-wrap gap-2"
+        >
+          <input
+            aria-describedby="trip-odometer-hint"
+            class="min-h-[44px] w-40 rounded-xl border border-stone-300 px-3"
+            id="trip-odometer"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            type="number"
+            value=""
+          />
+          <button
+            class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
+            disabled=""
+            type="submit"
+          >
+            Save departure reading
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</body>
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/transit/WhereAreWeCard.test.tsx:36:25
+     34| it("searches listed route towns without moving progress until explicit…
+     35|   render(<WhereAreWeCard route={composeRoute("R1", "PL_S8_A4", "hermsd…
+     36|   const search = screen.getByRole("searchbox", { name: "Find a town on…
+       |                         ^
+     37|   await waitFor(() => expect(screen.getByRole("button", { name: "We're…
+     38|   fireEvent.change(search, { target: { value: "Dres" } });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  18:59:21
+   Duration  2.83s (transform 203ms, setup 0ms, import 676ms, tests 786ms, environment 1.14s)
+
