@@ -9,9 +9,9 @@ import { calculateRouteCosts } from "./route_costs";
 import { isClearanceTooLow, planTrip } from "./trip_planner";
 import { parseInstant, TripPlanError } from "./trip_planner_input";
 import { daysBetween, formatInstant, localDate, localInstant, MS_PER_MINUTE, shiftDate, zoneOf } from "./trip_planner_time";
-import type { DaylightProvider, LockedStay, PlanWarning, TripAnchors, TripPlan, TripPosition } from "./trip_planner_types";
+import type { DaylightProvider, LockedStay, PlanWarning, TripPlan, TripPosition } from "./trip_planner_types";
 import { hardCapMinutes } from "./trip_planner_warnings";
-import { tripSettingsSchema, type TripSettings } from "./trip_settings";
+import { selectedTripAnchors, tripSettingsSchema, type TripSettings } from "./trip_settings";
 
 const MINUTES_PER_HOUR = 60;
 const EARLIEST_START = "05:30";
@@ -55,14 +55,6 @@ interface Context {
   baseline: TripPlan;
 }
 
-function selectedAnchors(settings: TripSettings): TripAnchors {
-  return {
-    ...(settings.pinnedAnchors.includes("departure") ? { departureAt: settings.departureAt } : {}),
-    ...(settings.pinnedAnchors.includes("arrival") ? { arrivalAt: settings.arrivalAt } : {}),
-    ...(settings.pinnedAnchors.includes("days") ? { days: settings.days } : {}),
-  };
-}
-
 /** Wheel time inferred from catalog distance and configured pace; no receipt or clock is read. */
 function wheelMinutes(input: SuggestReplansInput, fromKm: number, toKm: number): number {
   let km = 0;
@@ -78,7 +70,7 @@ function contextFor(input: SuggestReplansInput): Context {
   const settings = tripSettingsSchema.parse(input.settings);
   const nowMs = parseInstant(input.now, "now");
   if (nowMs < parseInstant(input.position.at, "position.at")) throw new TripPlanError("INVALID_INPUT", "now cannot precede the check-in");
-  const original = planTrip({ route: input.route, anchors: selectedAnchors(settings), limits: settings, lockedStays: input.lockedStays, vehicleHeightM: input.vehicleHeightM });
+  const original = planTrip({ route: input.route, anchors: selectedTripAnchors(settings), limits: settings, lockedStays: input.lockedStays, vehicleHeightM: input.vehicleHeightM });
   const zone = zoneOf(input.route.nodes[0].country);
   const firstDate = localDate(nowMs, zone);
   const departureAt = original.derived.departureAt;
@@ -95,8 +87,8 @@ function contextFor(input: SuggestReplansInput): Context {
 
 function runPlan(ctx: Context, settings: TripSettings, suggestedStays: LockedStay[], { hasArrivalPin = true } = {}): TripPlan {
   const locks = [...ctx.input.lockedStays, ...suggestedStays];
-  const plan = planTrip({ route: ctx.input.route, anchors: { departureAt: ctx.departureAt, days: settings.days,
-    ...(hasArrivalPin ? { arrivalAt: settings.arrivalAt } : {}) }, limits: settings,
+  const anchors = hasArrivalPin ? selectedTripAnchors(settings) : { departureAt: ctx.departureAt, days: settings.days };
+  const plan = planTrip({ route: ctx.input.route, anchors, limits: settings,
     position: ctx.position, lockedStays: locks, daylight: ctx.input.daylight, vehicleHeightM: ctx.input.vehicleHeightM,
     equipment: { has3pmsf: settings.equipment3pmsf, carriesSocksOrChains: settings.carriesSocksOrChains } });
   plan.days.forEach(day => {

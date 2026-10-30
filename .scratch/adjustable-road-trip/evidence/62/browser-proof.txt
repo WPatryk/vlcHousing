@@ -1,0 +1,1 @@
+PASS: recorded progress, remaining plan, suggestions and reload in EN/PL at 1440x900 and390x844; all touched controls >=44px; zero console errors.

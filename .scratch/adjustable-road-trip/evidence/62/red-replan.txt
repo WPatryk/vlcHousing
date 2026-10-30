@@ -1,0 +1,33 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/docs-61-preserve-trip-planning
+
+ ❯ src/lib/calculators/trip_replan.test.ts (20 tests | 1 failed | 19 skipped) 31ms
+     × offers adjustments from recorded progress when the desired arrival is on a later date 30ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/trip_replan.test.ts > re-plan suggestions > offers adjustments from recorded progress when the desired arrival is on a later date
+TripPlanError: days (4) contradicts departureAt and arrivalAt (6 calendar days)
+ ❯ reject src/lib/calculators/trip_planner_input.ts:45:24
+     43|
+     44| function reject(isInvalid: boolean, code: TripPlanErrorCode, message: …
+     45|   if (isInvalid) throw new TripPlanError(code, message);
+       |                        ^
+     46| }
+     47|
+ ❯ resolveAnchors src/lib/calculators/trip_planner_input.ts:124:5
+ ❯ createContext src/lib/calculators/trip_planner.ts:194:19
+ ❯ planTrip src/lib/calculators/trip_planner.ts:642:15
+ ❯ runPlan src/lib/calculators/trip_replan.ts:98:16
+ ❯ contextFor src/lib/calculators/trip_replan.ts:92:18
+ ❯ suggestReplans src/lib/calculators/trip_replan.ts:220:15
+ ❯ src/lib/calculators/trip_replan.test.ts:17:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 skipped (20)
+   Start at  09:18:11
+   Duration  970ms (transform 173ms, setup 0ms, import 450ms, tests 31ms, environment 0ms)
+

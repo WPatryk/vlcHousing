@@ -1,0 +1,52 @@
+
+> vlc-housing-command-center@0.1.0 dev C:\Users\wiecz\.t3\worktrees\vlcHousing\docs-61-preserve-trip-planning
+> next dev "-p" "3026"
+
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3026
+   - Network:      http://192.168.0.222:3026
+
+ ✓ Starting...
+ ✓ Ready in 2.5s
+ ✓ Compiled /middleware in 156ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.1s (663 modules)
+ ✓ Compiled in 494ms (256 modules)
+ GET /login 200 in 2576ms
+ GET /login 200 in 70ms
+ GET /login 200 in 62ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.3s (2101 modules)
+ GET / 200 in 4300ms
+ POST /login 303 in 4409ms
+ GET /?tab=road-trip 200 in 488ms
+ POST /?tab=road-trip 200 in 133ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 146ms
+ POST /?tab=road-trip 200 in 88ms
+ GET /?tab=road-trip 200 in 62ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 95ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 23ms
+ GET /?tab=road-trip 200 in 275ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 88ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 35ms
+ GET /?tab=road-trip 200 in 319ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 28ms
+ GET /?tab=road-trip 200 in 252ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 27ms
+ GET /?tab=road-trip 200 in 258ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 20ms
+ ELIFECYCLE  Command failed with exit code 1.

@@ -29,13 +29,18 @@ export const DEFAULT_TRIP_SETTINGS: TripSettings = {
   equipment3pmsf: "unknown", carriesSocksOrChains: false,
 };
 
-/** Persist the selected pins and the target separately from the scheduler's actual endpoint. */
-export function computeSavedTrip(input: unknown, lockedStays: LockedStay[]) {
-  const settings = tripSettingsSchema.parse(input);
+export function selectedTripAnchors(settings: TripSettings): TripAnchors {
   const anchors: TripAnchors = {};
   if (settings.pinnedAnchors.includes("departure")) anchors.departureAt = settings.departureAt;
   if (settings.pinnedAnchors.includes("arrival")) anchors.arrivalAt = settings.arrivalAt;
   if (settings.pinnedAnchors.includes("days")) anchors.days = settings.days;
+  return anchors;
+}
+
+/** Persist the selected pins and the target separately from the scheduler's actual endpoint. */
+export function computeSavedTrip(input: unknown, lockedStays: LockedStay[]) {
+  const settings = tripSettingsSchema.parse(input);
+  const anchors = selectedTripAnchors(settings);
   const result = planTrip({ route: composeRoute(settings.activeRouteId, settings.entryLeg), anchors, limits: settings, lockedStays,
     equipment: { has3pmsf: settings.equipment3pmsf, carriesSocksOrChains: settings.carriesSocksOrChains } });
   if (!result.feasible) throw new Error(`Trip is not feasible: ${result.warnings.map(warning => warning.code).join(", ")}`);

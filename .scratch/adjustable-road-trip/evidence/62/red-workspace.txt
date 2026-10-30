@@ -1,0 +1,33 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/docs-61-preserve-trip-planning
+
+ ❯ src/lib/calculators/trip_workspace.test.ts (30 tests | 1 failed | 29 skipped) 29ms
+     × keeps recorded progress when the scheduled finish is earlier than the desired arrival date 28ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/trip_workspace.test.ts > active trip plan > keeps recorded progress when the scheduled finish is earlier than the desired arrival date
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/calculators/trip_workspace.test.ts:177:35
+    175|       stays: [], position: { kmFromStart: 1000, at: "2026-11-04T09:00:…
+    176|     });
+    177|     expect(result.isFromPosition).toBe(true);
+       |                                   ^
+    178|     expect(result.plan.days[0]).toMatchObject({ startKm: 1000, startAt…
+    179|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 skipped (30)
+   Start at  09:17:13
+   Duration  9.63s (transform 190ms, setup 0ms, import 1.88s, tests 29ms, environment 0ms)
+

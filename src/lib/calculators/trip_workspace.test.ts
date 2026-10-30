@@ -3,7 +3,7 @@ import type { TripOvernightStay } from "@/db/schema";
 import { composeRoute, kmFromStart } from "../routes/route_catalog";
 import { getDaylight } from "./daylight";
 import { suggestReplans, type ReplanOption } from "./trip_replan";
-import { DEFAULT_TRIP_SETTINGS } from "./trip_settings";
+import { DEFAULT_TRIP_SETTINGS, type TripSettings } from "./trip_settings";
 import {
   buildActivePlan, classifyApplication, classifySlack, findBanner, findStayLockState, optionTarget, planTransition, planningStays,
   selectBannerOptions,
@@ -169,6 +169,37 @@ describe("active trip plan", () => {
     expect(result.plan.days[0].startKm).toBe(wroclaw.kmFromStart);
   });
 
+  it("keeps recorded progress when the scheduled finish is earlier than the desired arrival date", () => {
+    const result = buildActivePlan({
+      settings: { ...settings, pinnedAnchors: ["departure", "arrival"], arrivalAt: "2026-11-08T15:00:00+01:00" },
+      stays: [], position: { kmFromStart: 1000, at: "2026-11-04T09:00:00+01:00" }, now: "2026-11-04T10:00:00+01:00",
+    });
+    expect(result.isFromPosition).toBe(true);
+    expect(result.plan.days[0]).toMatchObject({ startKm: 1000, startAt: "2026-11-04T10:00:00+01:00" });
+  });
+
+  it.each<TripSettings["pinnedAnchors"]>([["departure", "arrival"], ["departure", "days"], ["arrival", "days"]])(
+    "uses the recorded position after midnight with %s and %s selected", (...pinnedAnchors) => {
+      const tripSettings: TripSettings = { ...settings, pinnedAnchors, days: 4 };
+      const position = { kmFromStart: 1000, at: "2026-11-04T23:55:00+01:00" };
+      const result = buildActivePlan({ settings: tripSettings, stays: [], position, now: "2026-11-05T00:05:00+01:00" });
+      expect(result.isFromPosition).toBe(true);
+      expect(result.plan.days[0]).toMatchObject({ startKm: 1000, startAt: "2026-11-05T00:05:00+01:00" });
+    },
+  );
+
+  it.each(["warn", "forbid", "ignore"] as const)("keeps future held and booked nights with departure and arrival selected in %s mode", darkness => {
+    const result = buildActivePlan({
+      settings: { ...settings, pinnedAnchors: ["departure", "arrival"], arrivalAt: "2026-11-08T15:00:00+01:00", darkness },
+      stays: [stay({ nightIndex: 2, nodeId: "fr-mulhouse", status: "locked" }), stay({ nightIndex: 3, nodeId: "fr-beziers" })],
+      position: { kmFromStart: 1000, at: "2026-11-04T10:00:00+01:00" }, now: "2026-11-04T10:00:00+01:00", daylight: getDaylight,
+    });
+    expect(result.isFromPosition).toBe(true);
+    expect(result.plan.days[0]).toMatchObject({ startKm: 1000, overnightNodeId: "fr-mulhouse", lockedStay: true });
+    expect(result.plan.days[1].overnightNodeId).toBe("fr-beziers");
+    expect(result.isHeldDropped).toBe(false);
+  });
+
   it("ignores check-ins made before the departure", () => {
     const early = { kmFromStart: wroclaw.kmFromStart, at: "2026-10-25T09:00:00+01:00" };
     const result = buildActivePlan({ settings, stays: [], position: early, now: "2026-10-25T10:00:00+01:00" });
@@ -189,10 +220,14 @@ describe("re-plan banner gating", () => {
     return findBanner({ settings, stays, active, position, now: position?.at, daylight: getDaylight });
   };
 
-  it("proposes the top options once the trip is behind its plan", () => {
+  it("offers stretched-block adjustments even when an early final start meets the target", () => {
+    const active = buildActivePlan({ settings, stays: [], position: wroclaw, now: delayedAt, daylight: getDaylight });
+    expect(classifySlack(active.plan.slackMinutes)).toEqual({ kind: "on_track", minutes: 0 });
+    expect(active.plan.days.at(-1)?.startAt).toBe("2026-11-06T06:04:00+01:00");
+    expect(active.plan.warnings.map(warning => warning.code)).toContain("BLOCK_STRETCHED");
     const banner = bannerFor(wroclaw);
     expect(banner.options).toHaveLength(3);
-    expect(banner.options.map(option => option.kind)).toContain("extend_today");
+    expect(banner.options.map(option => option.kind)).toContain("change_unlocked_stay");
     expect(banner.isAhead).toBe(false);
   });
 
@@ -202,8 +237,10 @@ describe("re-plan banner gating", () => {
   });
 
   it("stops proposing a stop that is already held", () => {
-    const extend = optionOfKind(replans(), "extend_today");
-    const held = extend.suggestedStays.map(item => stay({ nightIndex: item.nightIndex, nodeId: item.nodeId }));
-    expect(bannerFor(wroclaw, held).options.some(option => option.kind === "extend_today")).toBe(false);
+    expect(bannerFor(wroclaw).options.flatMap(option => option.suggestedStays))
+      .toContainEqual({ nightIndex: 2, nodeId: "fr-mulhouse" });
+    const held = [stay({ nightIndex: 2, nodeId: "fr-mulhouse" })];
+    expect(bannerFor(wroclaw, held).options.flatMap(option => option.suggestedStays))
+      .not.toContainEqual({ nightIndex: 2, nodeId: "fr-mulhouse" });
   });
 });

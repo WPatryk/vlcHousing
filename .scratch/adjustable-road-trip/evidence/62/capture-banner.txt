@@ -1,0 +1,174 @@
+[
+  {
+    "kind": "change_unlocked_stay",
+    "stays": [
+      {
+        "nightIndex": 2,
+        "nodeId": "de-nuernberg"
+      }
+    ],
+    "days": [
+      {
+        "start": "2026-11-04T10:00:00+01:00",
+        "end": "2026-11-04T17:36:00+01:00"
+      },
+      {
+        "start": "2026-11-05T07:00:00+01:00",
+        "end": "2026-11-05T16:04:00+01:00"
+      },
+      {
+        "start": "2026-11-06T04:10:00+01:00",
+        "end": "2026-11-06T15:00:00+01:00"
+      }
+    ],
+    "warnings": [
+      {
+        "code": "AFTER_DARK",
+        "atKm": 670.6,
+        "minutesAfterSunset": 48
+      },
+      {
+        "code": "WEATHER_TRIGGERED_RULE",
+        "ruleId": "de-stvo-2-3a",
+        "atKm": 547.4
+      },
+      {
+        "code": "AFTER_DARK",
+        "atKm": 991.2,
+        "minutesBeforeSunrise": 10
+      },
+      {
+        "code": "WEATHER_TRIGGERED_RULE",
+        "ruleId": "de-stvo-2-3a",
+        "atKm": 991.2
+      },
+      {
+        "code": "BLOCK_STRETCHED",
+        "atKm": 1785.8
+      },
+      {
+        "code": "AFTER_DARK",
+        "atKm": 1785.8,
+        "minutesBeforeSunrise": 198
+      },
+      {
+        "code": "SEASONAL_RULE_UNVERIFIED",
+        "ruleId": "fr-a9-border-boundary-unresolved",
+        "atKm": 2237
+      }
+    ]
+  },
+  {
+    "kind": "change_unlocked_stay",
+    "stays": [
+      {
+        "nightIndex": 3,
+        "nodeId": "fr-lyon"
+      }
+    ],
+    "days": [
+      {
+        "start": "2026-11-04T10:00:00+01:00",
+        "end": "2026-11-04T17:36:00+01:00"
+      },
+      {
+        "start": "2026-11-05T07:00:00+01:00",
+        "end": "2026-11-05T16:04:00+01:00"
+      },
+      {
+        "start": "2026-11-06T04:10:00+01:00",
+        "end": "2026-11-06T15:00:00+01:00"
+      }
+    ],
+    "warnings": [
+      {
+        "code": "AFTER_DARK",
+        "atKm": 670.6,
+        "minutesAfterSunset": 48
+      },
+      {
+        "code": "WEATHER_TRIGGERED_RULE",
+        "ruleId": "de-stvo-2-3a",
+        "atKm": 547.4
+      },
+      {
+        "code": "AFTER_DARK",
+        "atKm": 991.2,
+        "minutesBeforeSunrise": 10
+      },
+      {
+        "code": "WEATHER_TRIGGERED_RULE",
+        "ruleId": "de-stvo-2-3a",
+        "atKm": 991.2
+      },
+      {
+        "code": "BLOCK_STRETCHED",
+        "atKm": 1785.8
+      },
+      {
+        "code": "AFTER_DARK",
+        "atKm": 1785.8,
+        "minutesBeforeSunrise": 198
+      },
+      {
+        "code": "SEASONAL_RULE_UNVERIFIED",
+        "ruleId": "fr-a9-border-boundary-unresolved",
+        "atKm": 2237
+      }
+    ]
+  },
+  {
+    "kind": "start_earlier_tomorrow",
+    "stays": [],
+    "days": [
+      {
+        "start": "2026-11-04T10:00:00+01:00",
+        "end": "2026-11-04T19:52:00+01:00"
+      },
+      {
+        "start": "2026-11-05T05:30:00+01:00",
+        "end": "2026-11-05T14:12:00+01:00"
+      },
+      {
+        "start": "2026-11-06T05:30:00+01:00",
+        "end": "2026-11-06T14:26:00+01:00"
+      }
+    ],
+    "warnings": [
+      {
+        "code": "BLOCK_STRETCHED",
+        "atKm": 350
+      },
+      {
+        "code": "AFTER_DARK",
+        "atKm": 789.3,
+        "minutesAfterSunset": 172
+      },
+      {
+        "code": "WEATHER_TRIGGERED_RULE",
+        "ruleId": "de-stvo-2-3a",
+        "atKm": 547.4
+      },
+      {
+        "code": "AFTER_DARK",
+        "atKm": 1228.6,
+        "minutesBeforeSunrise": 110
+      },
+      {
+        "code": "WEATHER_TRIGGERED_RULE",
+        "ruleId": "de-stvo-2-3a",
+        "atKm": 1228.6
+      },
+      {
+        "code": "AFTER_DARK",
+        "atKm": 1985.2,
+        "minutesBeforeSunrise": 114
+      },
+      {
+        "code": "SEASONAL_RULE_UNVERIFIED",
+        "ruleId": "fr-a9-border-boundary-unresolved",
+        "atKm": 2237
+      }
+    ]
+  }
+]
