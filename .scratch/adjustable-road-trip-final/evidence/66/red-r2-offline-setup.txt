@@ -1,0 +1,1197 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+stderr | src/components/wizard/SetupWizardModal.test.tsx > explains offline setup without sending a save in en
+Failed to save setup: Error: TRIP_REQUIRES_CONNECTION
+    at assertTripOnline (C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves/src/components/transit/TripWriteFeedback.tsx:10:32)
+    at handleNext (C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves/src/components/wizard/SetupWizardModal.tsx:95:7)
+    at executeDispatch (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\react-dom\cjs\react-dom-client.development.js:19116:9)
+    at runWithFiberInDEV (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\react-dom\cjs\react-dom-client.development.js:874:13)
+    at processDispatchQueue (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\react-dom\cjs\react-dom-client.development.js:19166:19)
+    at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\react-dom\cjs\react-dom-client.development.js:19767:9
+    at batchedUpdates$1 (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\react-dom\cjs\react-dom-client.development.js:3255:40)
+    at dispatchEventForPluginEventSystem (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\react-dom\cjs\react-dom-client.development.js:19320:7)
+    at dispatchEvent (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\react-dom\cjs\react-dom-client.development.js:23585:11)
+    at dispatchDiscreteEvent (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\react-dom\cjs\react-dom-client.development.js:23553:11)
+
+stderr | src/components/wizard/SetupWizardModal.test.tsx > explains offline setup without sending a save in pl
+Failed to save setup: Error: TRIP_REQUIRES_CONNECTION
+    at assertTripOnline (C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves/src/components/transit/TripWriteFeedback.tsx:10:32)
+    at handleNext (C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves/src/components/wizard/SetupWizardModal.tsx:95:7)
+    at executeDispatch (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\react-dom\cjs\react-dom-client.development.js:19116:9)
+    at runWithFiberInDEV (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\react-dom\cjs\react-dom-client.development.js:874:13)
+    at processDispatchQueue (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\react-dom\cjs\react-dom-client.development.js:19166:19)
+    at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\react-dom\cjs\react-dom-client.development.js:19767:9
+    at batchedUpdates$1 (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\react-dom\cjs\react-dom-client.development.js:3255:40)
+    at dispatchEventForPluginEventSystem (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\react-dom\cjs\react-dom-client.development.js:19320:7)
+    at dispatchEvent (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\react-dom\cjs\react-dom-client.development.js:23585:11)
+    at dispatchDiscreteEvent (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\react-dom\cjs\react-dom-client.development.js:23553:11)
+
+ ❯ src/components/wizard/SetupWizardModal.test.tsx (2 tests | 2 failed) 2179ms
+   × explains offline setup without sending a save in en 1148ms
+   × explains offline setup without sending a save in pl 1029ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/wizard/SetupWizardModal.test.tsx > explains offline setup without sending a save in en
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto"
+    >
+      <div
+        aria-labelledby="wizard-title"
+        aria-modal="true"
+        class="bg-[#FAF8F5] border border-stone-300 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]"
+        role="dialog"
+      >
+        <div
+          class="bg-white border-b border-stone-200 px-6 py-4 flex items-center justify-between shrink-0"
+        >
+          <div
+            class="flex items-center gap-3"
+          >
+            <div
+              class="w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-800 border border-amber-200 shadow-sm"
+            >
+              <svg
+                class="lucide lucide-sparkles w-5 h-5 text-terracotta-600"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"
+                />
+                <path
+                  d="M20 3v4"
+                />
+                <path
+                  d="M22 5h-4"
+                />
+                <path
+                  d="M4 17v2"
+                />
+                <path
+                  d="M5 18H3"
+                />
+              </svg>
+            </div>
+            <div>
+              <h2
+                class="text-lg font-serif font-bold text-stone-900"
+                id="wizard-title"
+              >
+                Relocation Profile Onboarding
+              </h2>
+              <p
+                class="text-xs text-stone-500"
+              >
+                Customize dates, pet requirements, vehicle cargo payload, and financial runway.
+              </p>
+            </div>
+          </div>
+          <button
+            aria-label="Close wizard"
+            class="w-10 h-10 min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
+          >
+            <svg
+              class="lucide lucide-x w-5 h-5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M18 6 6 18"
+              />
+              <path
+                d="m6 6 12 12"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="px-6 pt-4 pb-2 bg-stone-100/70 border-b border-stone-200/80 shrink-0"
+        >
+          <div
+            class="flex items-center justify-between text-xs font-mono font-medium text-stone-600 mb-2"
+          >
+            <span>
+              Initialize project
+            </span>
+            <span
+              class="font-bold text-terracotta-700"
+            >
+              Route and move date required
+            </span>
+          </div>
+          <div
+            class="w-full h-2 bg-stone-200 rounded-full overflow-hidden"
+          >
+            <div
+              class="h-full bg-gradient-to-r from-amber-500 to-terracotta-600 transition-all duration-300 rounded-full"
+              style="width: 100%;"
+            />
+          </div>
+        </div>
+        <div
+          class="p-6 overflow-y-auto space-y-5 flex-1"
+        >
+          <div
+            class="space-y-4 animate-in fade-in duration-200"
+          >
+            <div
+              class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3"
+            >
+              <svg
+                class="lucide lucide-calendar w-5 h-5 text-amber-700 shrink-0 mt-0.5"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M8 2v4"
+                />
+                <path
+                  d="M16 2v4"
+                />
+                <rect
+                  height="18"
+                  rx="2"
+                  width="18"
+                  x="3"
+                  y="4"
+                />
+                <path
+                  d="M3 10h18"
+                />
+              </svg>
+              <div
+                class="text-xs text-amber-900 leading-relaxed"
+              >
+                <strong
+                  class="font-semibold block mb-0.5"
+                >
+                  Configure your departure timeline and moving cities
+                </strong>
+                Timeline countdowns, vehicle booking intervals, and document validity rules will sync to this date.
+              </div>
+            </div>
+            <div
+              class="space-y-3"
+            >
+              <div>
+                <label
+                  class="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1"
+                >
+                  Target arrival date
+                   *
+                </label>
+                <input
+                  class="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                  type="date"
+                  value="2026-11-06"
+                />
+              </div>
+              <div
+                class="grid grid-cols-1 sm:grid-cols-2 gap-3"
+              >
+                <div>
+                  <label
+                    class="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1"
+                  >
+                    Origin City & Country
+                  </label>
+                  <input
+                    class="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                    placeholder="Warsaw"
+                    type="text"
+                    value="Warsaw"
+                  />
+                </div>
+                <div>
+                  <label
+                    class="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1"
+                  >
+                    Destination City & Country
+                  </label>
+                  <input
+                    class="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                    placeholder="Valencia"
+                    type="text"
+                    value="Valencia"
+                  />
+                </div>
+              </div>
+              <div
+                class="bg-stone-100 rounded-2xl p-3.5 border border-stone-200 flex items-center justify-between text-xs"
+              >
+                <span
+                  class="text-stone-600 font-medium flex items-center gap-1.5"
+                >
+                  <svg
+                    class="lucide lucide-map-pin w-4 h-4 text-terracotta-600"
+                    fill="none"
+                    height="24"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    width="24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"
+                    />
+                    <circle
+                      cx="12"
+                      cy="10"
+                      r="3"
+                    />
+                  </svg>
+                  Warsaw
+                   ➔ 
+                  Valencia
+                </span>
+                <span
+                  class="font-mono font-bold text-amber-800 bg-amber-100 px-2 py-1 rounded-md"
+                >
+                  2,726 km
+                   • Route A
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          class="bg-white border-t border-stone-200 px-6 py-4 flex items-center justify-between shrink-0 gap-3"
+        >
+          <div />
+          <button
+            class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold text-white bg-terracotta-600 hover:bg-terracotta-700 shadow-md transition-all cursor-pointer disabled:opacity-50"
+          >
+            <svg
+              class="lucide lucide-check w-4 h-4"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 6 9 17l-5-5"
+              />
+            </svg>
+            <span>
+              Initialize project
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto"
+    >
+      <div
+        aria-labelledby="wizard-title"
+        aria-modal="true"
+        class="bg-[#FAF8F5] border border-stone-300 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]"
+        role="dialog"
+      >
+        <div
+          class="bg-white border-b border-stone-200 px-6 py-4 flex items-center justify-between shrink-0"
+        >
+          <div
+            class="flex items-center gap-3"
+          >
+            <div
+              class="w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-800 border border-amber-200 shadow-sm"
+            >
+              <svg
+                class="lucide lucide-sparkles w-5 h-5 text-terracotta-600"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"
+                />
+                <path
+                  d="M20 3v4"
+                />
+                <path
+                  d="M22 5h-4"
+                />
+                <path
+                  d="M4 17v2"
+                />
+                <path
+                  d="M5 18H3"
+                />
+              </svg>
+            </div>
+            <div>
+              <h2
+                class="text-lg font-serif font-bold text-stone-900"
+                id="wizard-title"
+              >
+                Relocation Profile Onboarding
+              </h2>
+              <p
+                class="text-xs text-stone-500"
+              >
+                Customize dates, pet requirements, vehicle cargo payload, and financial runway.
+              </p>
+            </div>
+          </div>
+          <button
+            aria-label="Close wizard"
+            class="w-10 h-10 min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
+          >
+            <svg
+              class="lucide lucide-x w-5 h-5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M18 6 6 18"
+              />
+              <path
+                d="m6 6 12 12"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="px-6 pt-4 pb-2 bg-stone-100/70 border-b border-stone-200/80 shrink-0"
+        >
+          <div
+            class="flex items-center justify-between text-xs font-mono font-medium text-stone-600 mb-2"
+          >
+            <span>
+              Initialize project
+            </span>
+            <span
+              class="font-bold text-terracotta-700"
+            >
+              Route and move date required
+            </span>
+          </div>
+          <div
+            class="w-full h-2 bg-stone-200 rounded-full overflow-hidden"
+          >
+            <div
+              class="h-full bg-gradient-to-r from-amber-500 to-terracotta-600 transition-all duration-300 rounded-full"
+              style="width: 100%;"
+            />
+          </div>
+        </div>
+        <div
+          class="p-6 overflow-y-auto space-y-5 flex-1"
+        >
+          <div
+            class="space-y-4 animate-in fade-in duration-200"
+          >
+            <div
+              class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3"
+            >
+              <svg
+                class="lucide lucide-calendar w-5 h-5 text-amber-700 shrink-0 mt-0.5"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M8 2v4"
+                />
+                <path
+                  d="M16 2v4"
+                />
+                <rect
+                  height="18"
+                  rx="2"
+                  width="18"
+                  x="3"
+                  y="4"
+                />
+                <path
+                  d="M3 10h18"
+                />
+              </svg>
+              <div
+                class="text-xs text-amber-900 leading-relaxed"
+              >
+                <strong
+                  class="font-semibold block mb-0.5"
+                >
+                  Configure your departure timeline and moving cities
+                </strong>
+                Timeline countdowns, vehicle booking intervals, and document validity rules will sync to this date.
+              </div>
+            </div>
+            <div
+              class="space-y-3"
+            >
+              <div>
+                <label
+                  class="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1"
+                >
+                  Target arrival date
+                   *
+                </label>
+                <input
+                  class="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                  type="date"
+                  value="2026-11-06"
+                />
+              </div>
+              <div
+                class="grid grid-cols-1 sm:grid-cols-2 gap-3"
+              >
+                <div>
+                  <label
+                    class="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1"
+                  >
+                    Origin City & Country
+                  </label>
+                  <input
+                    class="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                    placeholder="Warsaw"
+                    type="text"
+                    value="Warsaw"
+                  />
+                </div>
+                <div>
+                  <label
+                    class="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1"
+                  >
+                    Destination City & Country
+                  </label>
+                  <input
+                    class="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                    placeholder="Valencia"
+                    type="text"
+                    value="Valencia"
+                  />
+                </div>
+              </div>
+              <div
+                class="bg-stone-100 rounded-2xl p-3.5 border border-stone-200 flex items-center justify-between text-xs"
+              >
+                <span
+                  class="text-stone-600 font-medium flex items-center gap-1.5"
+                >
+                  <svg
+                    class="lucide lucide-map-pin w-4 h-4 text-terracotta-600"
+                    fill="none"
+                    height="24"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    width="24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"
+                    />
+                    <circle
+                      cx="12"
+                      cy="10"
+                      r="3"
+                    />
+                  </svg>
+                  Warsaw
+                   ➔ 
+                  Valencia
+                </span>
+                <span
+                  class="font-mono font-bold text-amber-800 bg-amber-100 px-2 py-1 rounded-md"
+                >
+                  2,726 km
+                   • Route A
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          class="bg-white border-t border-stone-200 px-6 py-4 flex items-center justify-between shrink-0 gap-3"
+        >
+          <div />
+          <button
+            class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold text-white bg-terracotta-600 hover:bg-terracotta-700 shadow-md transition-all cursor-pointer disabled:opacity-50"
+          >
+            <svg
+              class="lucide lucide-check w-4 h-4"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 6 9 17l-5-5"
+              />
+            </svg>
+            <span>
+              Initialize project
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/wizard/SetupWizardModal.test.tsx:20:24
+     18|   render(<LanguageProvider initialLanguage={language}><SetupWizardModa…
+     19|   fireEvent.click(screen.getByRole("button", { name: "Initialize proje…
+     20|   expect((await screen.findByRole("alert")).textContent).toBe(translat…
+       |                        ^
+     21|   expect(saveSetupCoreAction).not.toHaveBeenCalled();
+     22|   expect(onClose).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/components/wizard/SetupWizardModal.test.tsx > explains offline setup without sending a save in pl
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto"
+    >
+      <div
+        aria-labelledby="wizard-title"
+        aria-modal="true"
+        class="bg-[#FAF8F5] border border-stone-300 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]"
+        role="dialog"
+      >
+        <div
+          class="bg-white border-b border-stone-200 px-6 py-4 flex items-center justify-between shrink-0"
+        >
+          <div
+            class="flex items-center gap-3"
+          >
+            <div
+              class="w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-800 border border-amber-200 shadow-sm"
+            >
+              <svg
+                class="lucide lucide-sparkles w-5 h-5 text-terracotta-600"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"
+                />
+                <path
+                  d="M20 3v4"
+                />
+                <path
+                  d="M22 5h-4"
+                />
+                <path
+                  d="M4 17v2"
+                />
+                <path
+                  d="M5 18H3"
+                />
+              </svg>
+            </div>
+            <div>
+              <h2
+                class="text-lg font-serif font-bold text-stone-900"
+                id="wizard-title"
+              >
+                Konfigurator Profilu Przeprowadzki
+              </h2>
+              <p
+                class="text-xs text-stone-500"
+              >
+                Dostosuj daty, zwierzaki, ładowność bagażnika i bufor finansowy.
+              </p>
+            </div>
+          </div>
+          <button
+            aria-label="Close wizard"
+            class="w-10 h-10 min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
+          >
+            <svg
+              class="lucide lucide-x w-5 h-5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M18 6 6 18"
+              />
+              <path
+                d="m6 6 12 12"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="px-6 pt-4 pb-2 bg-stone-100/70 border-b border-stone-200/80 shrink-0"
+        >
+          <div
+            class="flex items-center justify-between text-xs font-mono font-medium text-stone-600 mb-2"
+          >
+            <span>
+              Initialize project
+            </span>
+            <span
+              class="font-bold text-terracotta-700"
+            >
+              Route and move date required
+            </span>
+          </div>
+          <div
+            class="w-full h-2 bg-stone-200 rounded-full overflow-hidden"
+          >
+            <div
+              class="h-full bg-gradient-to-r from-amber-500 to-terracotta-600 transition-all duration-300 rounded-full"
+              style="width: 100%;"
+            />
+          </div>
+        </div>
+        <div
+          class="p-6 overflow-y-auto space-y-5 flex-1"
+        >
+          <div
+            class="space-y-4 animate-in fade-in duration-200"
+          >
+            <div
+              class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3"
+            >
+              <svg
+                class="lucide lucide-calendar w-5 h-5 text-amber-700 shrink-0 mt-0.5"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M8 2v4"
+                />
+                <path
+                  d="M16 2v4"
+                />
+                <rect
+                  height="18"
+                  rx="2"
+                  width="18"
+                  x="3"
+                  y="4"
+                />
+                <path
+                  d="M3 10h18"
+                />
+              </svg>
+              <div
+                class="text-xs text-amber-900 leading-relaxed"
+              >
+                <strong
+                  class="font-semibold block mb-0.5"
+                >
+                  Skonfiguruj harmonogram wyjazdu i miasta na trasie
+                </strong>
+                Timeline countdowns, vehicle booking intervals, and document validity rules will sync to this date.
+              </div>
+            </div>
+            <div
+              class="space-y-3"
+            >
+              <div>
+                <label
+                  class="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1"
+                >
+                  Docelowa data przyjazdu
+                   *
+                </label>
+                <input
+                  class="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                  type="date"
+                  value="2026-11-06"
+                />
+              </div>
+              <div
+                class="grid grid-cols-1 sm:grid-cols-2 gap-3"
+              >
+                <div>
+                  <label
+                    class="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1"
+                  >
+                    Miasto Początkowe i Kraj
+                  </label>
+                  <input
+                    class="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                    placeholder="Warsaw"
+                    type="text"
+                    value="Warsaw"
+                  />
+                </div>
+                <div>
+                  <label
+                    class="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1"
+                  >
+                    Miasto Docelowe i Kraj
+                  </label>
+                  <input
+                    class="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                    placeholder="Valencia"
+                    type="text"
+                    value="Valencia"
+                  />
+                </div>
+              </div>
+              <div
+                class="bg-stone-100 rounded-2xl p-3.5 border border-stone-200 flex items-center justify-between text-xs"
+              >
+                <span
+                  class="text-stone-600 font-medium flex items-center gap-1.5"
+                >
+                  <svg
+                    class="lucide lucide-map-pin w-4 h-4 text-terracotta-600"
+                    fill="none"
+                    height="24"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    width="24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"
+                    />
+                    <circle
+                      cx="12"
+                      cy="10"
+                      r="3"
+                    />
+                  </svg>
+                  Warsaw
+                   ➔ 
+                  Valencia
+                </span>
+                <span
+                  class="font-mono font-bold text-amber-800 bg-amber-100 px-2 py-1 rounded-md"
+                >
+                  2,726 km
+                   • Route A
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          class="bg-white border-t border-stone-200 px-6 py-4 flex items-center justify-between shrink-0 gap-3"
+        >
+          <div />
+          <button
+            class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold text-white bg-terracotta-600 hover:bg-terracotta-700 shadow-md transition-all cursor-pointer disabled:opacity-50"
+          >
+            <svg
+              class="lucide lucide-check w-4 h-4"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 6 9 17l-5-5"
+              />
+            </svg>
+            <span>
+              Initialize project
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto"
+    >
+      <div
+        aria-labelledby="wizard-title"
+        aria-modal="true"
+        class="bg-[#FAF8F5] border border-stone-300 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]"
+        role="dialog"
+      >
+        <div
+          class="bg-white border-b border-stone-200 px-6 py-4 flex items-center justify-between shrink-0"
+        >
+          <div
+            class="flex items-center gap-3"
+          >
+            <div
+              class="w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-800 border border-amber-200 shadow-sm"
+            >
+              <svg
+                class="lucide lucide-sparkles w-5 h-5 text-terracotta-600"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"
+                />
+                <path
+                  d="M20 3v4"
+                />
+                <path
+                  d="M22 5h-4"
+                />
+                <path
+                  d="M4 17v2"
+                />
+                <path
+                  d="M5 18H3"
+                />
+              </svg>
+            </div>
+            <div>
+              <h2
+                class="text-lg font-serif font-bold text-stone-900"
+                id="wizard-title"
+              >
+                Konfigurator Profilu Przeprowadzki
+              </h2>
+              <p
+                class="text-xs text-stone-500"
+              >
+                Dostosuj daty, zwierzaki, ładowność bagażnika i bufor finansowy.
+              </p>
+            </div>
+          </div>
+          <button
+            aria-label="Close wizard"
+            class="w-10 h-10 min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
+          >
+            <svg
+              class="lucide lucide-x w-5 h-5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M18 6 6 18"
+              />
+              <path
+                d="m6 6 12 12"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="px-6 pt-4 pb-2 bg-stone-100/70 border-b border-stone-200/80 shrink-0"
+        >
+          <div
+            class="flex items-center justify-between text-xs font-mono font-medium text-stone-600 mb-2"
+          >
+            <span>
+              Initialize project
+            </span>
+            <span
+              class="font-bold text-terracotta-700"
+            >
+              Route and move date required
+            </span>
+          </div>
+          <div
+            class="w-full h-2 bg-stone-200 rounded-full overflow-hidden"
+          >
+            <div
+              class="h-full bg-gradient-to-r from-amber-500 to-terracotta-600 transition-all duration-300 rounded-full"
+              style="width: 100%;"
+            />
+          </div>
+        </div>
+        <div
+          class="p-6 overflow-y-auto space-y-5 flex-1"
+        >
+          <div
+            class="space-y-4 animate-in fade-in duration-200"
+          >
+            <div
+              class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3"
+            >
+              <svg
+                class="lucide lucide-calendar w-5 h-5 text-amber-700 shrink-0 mt-0.5"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M8 2v4"
+                />
+                <path
+                  d="M16 2v4"
+                />
+                <rect
+                  height="18"
+                  rx="2"
+                  width="18"
+                  x="3"
+                  y="4"
+                />
+                <path
+                  d="M3 10h18"
+                />
+              </svg>
+              <div
+                class="text-xs text-amber-900 leading-relaxed"
+              >
+                <strong
+                  class="font-semibold block mb-0.5"
+                >
+                  Skonfiguruj harmonogram wyjazdu i miasta na trasie
+                </strong>
+                Timeline countdowns, vehicle booking intervals, and document validity rules will sync to this date.
+              </div>
+            </div>
+            <div
+              class="space-y-3"
+            >
+              <div>
+                <label
+                  class="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1"
+                >
+                  Docelowa data przyjazdu
+                   *
+                </label>
+                <input
+                  class="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                  type="date"
+                  value="2026-11-06"
+                />
+              </div>
+              <div
+                class="grid grid-cols-1 sm:grid-cols-2 gap-3"
+              >
+                <div>
+                  <label
+                    class="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1"
+                  >
+                    Miasto Początkowe i Kraj
+                  </label>
+                  <input
+                    class="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                    placeholder="Warsaw"
+                    type="text"
+                    value="Warsaw"
+                  />
+                </div>
+                <div>
+                  <label
+                    class="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1"
+                  >
+                    Miasto Docelowe i Kraj
+                  </label>
+                  <input
+                    class="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                    placeholder="Valencia"
+                    type="text"
+                    value="Valencia"
+                  />
+                </div>
+              </div>
+              <div
+                class="bg-stone-100 rounded-2xl p-3.5 border border-stone-200 flex items-center justify-between text-xs"
+              >
+                <span
+                  class="text-stone-600 font-medium flex items-center gap-1.5"
+                >
+                  <svg
+                    class="lucide lucide-map-pin w-4 h-4 text-terracotta-600"
+                    fill="none"
+                    height="24"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    width="24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"
+                    />
+                    <circle
+                      cx="12"
+                      cy="10"
+                      r="3"
+                    />
+                  </svg>
+                  Warsaw
+                   ➔ 
+                  Valencia
+                </span>
+                <span
+                  class="font-mono font-bold text-amber-800 bg-amber-100 px-2 py-1 rounded-md"
+                >
+                  2,726 km
+                   • Route A
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          class="bg-white border-t border-stone-200 px-6 py-4 flex items-center justify-between shrink-0 gap-3"
+        >
+          <div />
+          <button
+            class="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold text-white bg-terracotta-600 hover:bg-terracotta-700 shadow-md transition-all cursor-pointer disabled:opacity-50"
+          >
+            <svg
+              class="lucide lucide-check w-4 h-4"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 6 9 17l-5-5"
+              />
+            </svg>
+            <span>
+              Initialize project
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/wizard/SetupWizardModal.test.tsx:20:24
+     18|   render(<LanguageProvider initialLanguage={language}><SetupWizardModa…
+     19|   fireEvent.click(screen.getByRole("button", { name: "Initialize proje…
+     20|   expect((await screen.findByRole("alert")).textContent).toBe(translat…
+       |                        ^
+     21|   expect(saveSetupCoreAction).not.toHaveBeenCalled();
+     22|   expect(onClose).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  23:02:03
+   Duration  6.19s (transform 345ms, setup 0ms, import 2.60s, tests 2.18s, environment 1.15s)
+

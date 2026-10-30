@@ -1035,7 +1035,8 @@ export async function saveCompleteTripAction(input: unknown) {
   return createSafeAction(schema, async ({ expectedRouteId, expectedEntryLeg, expectedConnection, confirmRouteChange, expectedPlanVersion, cancelNights, upserts, ...settings }) => {
     const partner = await requireTripPartner();
     const saved = await db.transaction(async tx => {
-      const current = await claimPlanVersion(tx, expectedPlanVersion);
+      const current = await tx.query.tripPlan.findFirst();
+      if (!current) throw new Error("Household trip is missing");
       const progress = await tx.select({ routeId: tripCheckins.routeId }).from(tripCheckins);
       const allStays = await tx.select().from(tripOvernightStays);
       assertRouteWrite({ storedRouteId: current.activeRouteId, requestedRouteId: settings.activeRouteId, expectedRouteId,
@@ -1043,6 +1044,7 @@ export async function saveCompleteTripAction(input: unknown) {
         hasSavedStays: allStays.some(stay => stay.status !== "cancelled"),
         storedEntryLeg: current.entryLeg, requestedEntryLeg: settings.entryLeg, expectedEntryLeg, hasAnyProgress: progress.length > 0,
         hasProgress: progress.some(row => row.routeId == null || row.routeId === current.activeRouteId), isConfirmed: confirmRouteChange === true });
+      await claimPlanVersion(tx, expectedPlanVersion);
       for (const nightIndex of cancelNights) {
         const stay = allStays.find(row => row.nightIndex === nightIndex);
         if (stay?.status !== "suggested") throw new Error("Only held stops can be released by a trip adjustment");

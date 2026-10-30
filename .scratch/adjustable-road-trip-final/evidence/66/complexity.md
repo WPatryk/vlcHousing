@@ -45,3 +45,21 @@ Every new or changed function/callback is at most 10 except the existing large v
 No unrelated refactoring, new dependency, interface hierarchy or generic transaction framework. Existing lock checks were kept visible in each action; the shared stay writer has three real callers (complete save, standalone suggestion, booking save). Tests cover the public actions and rendered journeys.
 
 Touched and new test/E2E functions were also measured in complexity-tests.json; their highest complexity is 10 (none above 10).
+
+## Repair round 2
+
+Measured against committed R2 starting HEAD dbb50ae. Exact ESLint locations/counts are in r2-complexity-before.json and r2-complexity.json (installed rule, threshold zero). Earlier numbers above are historical R1 measurements.
+
+| Touched function | Before R2 | After R2 |
+| --- | ---: | ---: |
+| RoadTripWorkspace | 8 | 8 |
+| Complete-save transaction callback | 8 | 9 |
+| Setup wizard handleNext | 8 | 8 |
+| claimPlanVersion (comment correction only) | 2 | 2 |
+| New setup test callbacks | — | 1 |
+| New stale-route action test | — | 1 |
+| Complete-save E2E callbacks (highest) | 2 | 3 |
+| Entry-leg E2E callbacks | 1 | 1 |
+| Transit-execution E2E callbacks (highest) | 8 | 8 |
+
+All new/touched logic remains <=10. The existing setup view stays at 63; its unchanged JSX is outside the repaired callback. Existing unrelated actions reach 32 and are untouched. No new abstraction or dependency.

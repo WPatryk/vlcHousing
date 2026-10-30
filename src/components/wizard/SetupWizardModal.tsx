@@ -1,7 +1,7 @@
 "use client";
 import { useContext } from "react";
 import { useRouter } from "next/navigation";
-import { TripVersionContext, TripWriteFeedback, assertTripOnline } from "../transit/TripWriteFeedback";
+import { TripVersionContext, TripWriteFeedback, assertTripOnline, tripWriteError } from "../transit/TripWriteFeedback";
 
 import { useTripDistanceLabel } from "@/lib/TripCostContext";
 
@@ -104,8 +104,7 @@ export function SetupWizardModal({
       showToast({ type: "success", message: "Route and move date saved. You can finish the optional sections later." });
       onClose();
     } catch (err) {
-      console.error("Failed to save setup:", err);
-      showToast({ type: "error", message: "Failed to save setup." });
+      setErrors({ moveDate: tripWriteError(err, "Failed to save setup.") });
     } finally {
       setIsSaving(false);
     }

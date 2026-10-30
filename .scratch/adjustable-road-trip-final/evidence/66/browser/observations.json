@@ -57,7 +57,7 @@
       },
       "applyBox": {
         "x": 520,
-        "y": 1733,
+        "y": 1362,
         "width": 400,
         "height": 44
       },
@@ -171,10 +171,14 @@
     }
   ],
   "minimumControlWidthPx": 57.453125,
-  "minimumControlHeightPx": 44,
+  "minimumControlHeightPx": 44.0,
   "consoleAndPageErrors": [],
   "hasApplyUndoReloadAndPartnerVisibility": true,
   "hasStaleAndOfflineAndForcedSaveFailureFeedback": true,
-  "visualInspection": "Representative desktop/mobile EN/PL captures inspected with view_image; mobile error centered below the sticky header.",
-  "limits": "No Chrome DevTools, Safari, Firefox or physical-phone acceptance."
+  "visualInspection": "R2 case measurements refreshed by the full suite; mobile Polish offline setup screenshot inspected with view_image, explanation readable inside the dialog.",
+  "limits": "No Chrome DevTools, Safari, Firefox or physical-phone acceptance.",
+  "repairRound": 2,
+  "hasHeldReleaseThenSettingsAndSettingsThenBooking": true,
+  "hasDraftResetOnRefreshedVersion": true,
+  "hasOfflineSetupEnPlDesktopMobile": true
 }

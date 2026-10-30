@@ -1,0 +1,496 @@
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3166
+   - Network:      http://192.168.0.222:3166
+
+ ✓ Starting...
+ ✓ Ready in 2s
+ ✓ Compiled /middleware in 152ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2s (663 modules)
+ ✓ Compiled in 527ms (256 modules)
+ GET /login 200 in 2565ms
+
+Running 7 tests using 1 worker
+
+(node:7988) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 53ms
+ GET /login 200 in 57ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.5s (2110 modules)
+ GET / 200 in 4450ms
+ POST /login 303 in 4545ms
+ GET /?tab=road-trip 200 in 496ms
+ POST /?tab=road-trip 200 in 130ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 39ms
+ GET /login 200 in 77ms
+ GET /login 200 in 80ms
+ GET / 200 in 56ms
+ POST /login 303 in 116ms
+ GET /?tab=road-trip 200 in 262ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 105ms
+ POST /?tab=road-trip 200 in 69ms
+ GET /?tab=road-trip 200 in 69ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /?tab=road-trip 200 in 229ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 230ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ GET /?tab=road-trip 200 in 261ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 17ms
+ GET /?tab=road-trip 200 in 237ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 63ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 82ms
+ GET /?tab=road-trip 200 in 51ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 82ms
+ GET /?tab=road-trip 200 in 50ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 76ms
+ GET /?tab=road-trip 200 in 50ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /?tab=road-trip 200 in 229ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /?tab=road-trip 200 in 239ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 165ms
+ GET /?tab=road-trip 200 in 55ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 74ms
+ POST /?tab=road-trip 200 in 66ms
+ GET /?tab=road-trip 200 in 58ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 77ms
+ GET /?tab=road-trip 200 in 51ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 15ms
+  ok 1 [chromium] › e2e\complete_trip_save.spec.ts:31:9 › keeps complete saves, undo and outdated screens safe at 1440 in en (22.3s)
+ GET /login 200 in 75ms
+ GET /login 200 in 65ms
+ GET / 200 in 53ms
+ POST /login 303 in 106ms
+ GET /?tab=road-trip 200 in 249ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 28ms
+ GET /login 200 in 62ms
+ GET /login 200 in 65ms
+ GET / 200 in 52ms
+ POST /login 303 in 109ms
+ GET /?tab=road-trip 200 in 236ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 91ms
+ POST /?tab=road-trip 200 in 85ms
+ GET /?tab=road-trip 200 in 59ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 31ms
+ GET /?tab=road-trip 200 in 245ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 235ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ GET /?tab=road-trip 200 in 261ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 21ms
+ GET /?tab=road-trip 200 in 277ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 74ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 84ms
+ GET /?tab=road-trip 200 in 50ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 79ms
+ GET /?tab=road-trip 200 in 53ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 86ms
+ GET /?tab=road-trip 200 in 64ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 24ms
+ GET /?tab=road-trip 200 in 409ms
+ POST /?tab=road-trip 200 in 28ms
+ GET /?tab=road-trip 200 in 282ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 77ms
+ GET /?tab=road-trip 200 in 55ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 84ms
+ POST /?tab=road-trip 200 in 64ms
+ GET /?tab=road-trip 200 in 49ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 79ms
+ GET /?tab=road-trip 200 in 50ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 21ms
+  x  2 [chromium] › e2e\complete_trip_save.spec.ts:31:9 › keeps complete saves, undo and outdated screens safe at 1440 in pl (17.3s)
+(node:53972) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 62ms
+ GET /login 200 in 72ms
+ GET / 200 in 54ms
+ POST /login 303 in 105ms
+ GET /?tab=road-trip 200 in 240ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 24ms
+ GET /login 200 in 78ms
+ GET /login 200 in 68ms
+ GET / 200 in 53ms
+ POST /login 303 in 104ms
+ GET /?tab=road-trip 200 in 265ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 80ms
+ POST /?tab=road-trip 200 in 83ms
+ GET /?tab=road-trip 200 in 50ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 24ms
+ GET /?tab=road-trip 200 in 229ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 249ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ GET /?tab=road-trip 200 in 276ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 28ms
+ GET /?tab=road-trip 200 in 248ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 76ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 39ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 136ms
+ GET /?tab=road-trip 200 in 58ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 74ms
+ GET /?tab=road-trip 200 in 58ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 76ms
+ GET /?tab=road-trip 200 in 53ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 15ms
+ GET /?tab=road-trip 200 in 238ms
+ POST /?tab=road-trip 200 in 31ms
+ GET /?tab=road-trip 200 in 368ms
+ POST /?tab=road-trip 200 in 42ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 160ms
+ GET /?tab=road-trip 200 in 99ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 113ms
+ POST /?tab=road-trip 200 in 100ms
+ GET /?tab=road-trip 200 in 88ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 78ms
+ GET /?tab=road-trip 200 in 51ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 25ms
+  x  3 [chromium] › e2e\complete_trip_save.spec.ts:31:9 › keeps complete saves, undo and outdated screens safe at 390 in en (17.8s)
+(node:13784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 75ms
+ GET /login 200 in 64ms
+ GET / 200 in 53ms
+ POST /login 303 in 101ms
+ GET /?tab=road-trip 200 in 247ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 32ms
+ GET /login 200 in 64ms
+ GET /login 200 in 67ms
+ GET / 200 in 53ms
+ POST /login 303 in 102ms
+ GET /?tab=road-trip 200 in 246ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 74ms
+ POST /?tab=road-trip 200 in 87ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 26ms
+ GET /?tab=road-trip 200 in 236ms
+ POST /?tab=road-trip 200 in 40ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 18ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ GET /?tab=road-trip 200 in 258ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 24ms
+ GET /?tab=road-trip 200 in 263ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 74ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 79ms
+ GET /?tab=road-trip 200 in 49ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 68ms
+ GET /?tab=road-trip 200 in 61ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 70ms
+ GET /?tab=road-trip 200 in 50ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 29ms
+ GET /?tab=road-trip 200 in 244ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /?tab=road-trip 200 in 281ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 81ms
+ GET /?tab=road-trip 200 in 52ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 88ms
+ POST /?tab=road-trip 200 in 75ms
+ GET /?tab=road-trip 200 in 50ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 71ms
+ GET /?tab=road-trip 200 in 50ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 25ms
+  x  4 [chromium] › e2e\complete_trip_save.spec.ts:31:9 › keeps complete saves, undo and outdated screens safe at 390 in pl (17.0s)
+(node:50624) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 66ms
+ GET /login 200 in 65ms
+ GET / 200 in 59ms
+ POST /login 303 in 114ms
+ GET /?tab=road-trip 200 in 248ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 80ms
+ POST /?tab=road-trip 200 in 77ms
+ GET /?tab=road-trip 200 in 59ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 79ms
+ POST /?tab=road-trip 200 in 66ms
+ GET /?tab=road-trip 200 in 58ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 64ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 20ms
+ GET /?tab=road-trip 200 in 238ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 75ms
+ GET /?tab=road-trip 200 in 52ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 82ms
+ GET /?tab=road-trip 200 in 52ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 6ms
+  ok 5 [chromium] › e2e\entry_leg_guard.spec.ts:24:5 › allows both entry legs before progress and protects stored progress across corridor switches (7.4s)
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ GET /login 200 in 65ms
+ GET /login 200 in 62ms
+ GET / 200 in 65ms
+ POST /login 303 in 109ms
+ GET /?tab=road-trip 200 in 236ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 28ms
+ GET /login 200 in 70ms
+ GET /login 200 in 69ms
+ GET / 200 in 53ms
+ POST /login 303 in 105ms
+ GET /?tab=road-trip 200 in 287ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 81ms
+ POST /?tab=road-trip 200 in 83ms
+ GET /?tab=road-trip 200 in 59ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 25ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 19ms
+  ok 6 [chromium] › e2e\entry_leg_guard.spec.ts:52:5 › rejects a partner form based on an older entry leg before progress exists (7.0s)
+ GET /login 200 in 62ms
+ GET /login 200 in 72ms
+ GET / 200 in 54ms
+ POST /login 303 in 109ms
+ GET /?tab=road-trip 200 in 236ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 76ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 19ms
+ GET /?tab=road-trip 200 in 243ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 17ms
+  ok 7 [chromium] › e2e\entry_leg_guard.spec.ts:77:5 › blocks entry changes while a local check-in waits offline and keeps it after sync (4.4s)
+
+
+  1) [chromium] › e2e\complete_trip_save.spec.ts:31:9 › keeps complete saves, undo and outdated screens safe at 1440 in pl 
+
+    Error: locator.scrollIntoViewIfNeeded: Element is not attached to the DOM
+    Call log:
+      - attempting scroll into view action
+        - waiting for element to be stable
+        - element is not stable
+      - retrying scroll into view action
+        - waiting for element to be stable
+
+
+      127 |         await night.getByRole("button", { name: copy.transitHotels.lock, exact: true }).click();
+      128 |         await expect(night.getByRole("status")).toHaveText(copy.transitHotels.locked);
+    > 129 |         await night.scrollIntoViewIfNeeded();
+          |                     ^
+      130 |         await page.screenshot({ path: `${evidence}/r2-booked-${viewport.width}-${language}.png` });
+      131 |         expect(errors).toEqual([]);
+      132 |         await writeFile(`${evidence}/observations-${viewport.width}-${language}.json`, JSON.stringify({ viewport, language, reloadBox, applyBox, saveBox, hotelRateBox, undoBox, errors, hasReloadAndPartnerVisibility: true, hasUndo: true, hasOfflineRejection: true, hasFailedSaveRejection: true }, null, 2));
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\e2e\complete_trip_save.spec.ts:129:21
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\complete_trip_save-keeps-c-d9a79--screens-safe-at-1440-in-pl-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\complete_trip_save-keeps-c-d9a79--screens-safe-at-1440-in-pl-chromium\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\complete_trip_save-keeps-c-d9a79--screens-safe-at-1440-in-pl-chromium\error-context.md
+
+  2) [chromium] › e2e\complete_trip_save.spec.ts:31:9 › keeps complete saves, undo and outdated screens safe at 390 in en 
+
+    Error: locator.scrollIntoViewIfNeeded: Element is not attached to the DOM
+    Call log:
+      - attempting scroll into view action
+        - waiting for element to be stable
+
+
+      127 |         await night.getByRole("button", { name: copy.transitHotels.lock, exact: true }).click();
+      128 |         await expect(night.getByRole("status")).toHaveText(copy.transitHotels.locked);
+    > 129 |         await night.scrollIntoViewIfNeeded();
+          |                     ^
+      130 |         await page.screenshot({ path: `${evidence}/r2-booked-${viewport.width}-${language}.png` });
+      131 |         expect(errors).toEqual([]);
+      132 |         await writeFile(`${evidence}/observations-${viewport.width}-${language}.json`, JSON.stringify({ viewport, language, reloadBox, applyBox, saveBox, hotelRateBox, undoBox, errors, hasReloadAndPartnerVisibility: true, hasUndo: true, hasOfflineRejection: true, hasFailedSaveRejection: true }, null, 2));
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\e2e\complete_trip_save.spec.ts:129:21
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\complete_trip_save-keeps-c-3e532-d-screens-safe-at-390-in-en-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\complete_trip_save-keeps-c-3e532-d-screens-safe-at-390-in-en-chromium\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\complete_trip_save-keeps-c-3e532-d-screens-safe-at-390-in-en-chromium\error-context.md
+
+  3) [chromium] › e2e\complete_trip_save.spec.ts:31:9 › keeps complete saves, undo and outdated screens safe at 390 in pl 
+
+    Error: locator.scrollIntoViewIfNeeded: Element is not attached to the DOM
+    Call log:
+      - attempting scroll into view action
+        - waiting for element to be stable
+
+
+      127 |         await night.getByRole("button", { name: copy.transitHotels.lock, exact: true }).click();
+      128 |         await expect(night.getByRole("status")).toHaveText(copy.transitHotels.locked);
+    > 129 |         await night.scrollIntoViewIfNeeded();
+          |                     ^
+      130 |         await page.screenshot({ path: `${evidence}/r2-booked-${viewport.width}-${language}.png` });
+      131 |         expect(errors).toEqual([]);
+      132 |         await writeFile(`${evidence}/observations-${viewport.width}-${language}.json`, JSON.stringify({ viewport, language, reloadBox, applyBox, saveBox, hotelRateBox, undoBox, errors, hasReloadAndPartnerVisibility: true, hasUndo: true, hasOfflineRejection: true, hasFailedSaveRejection: true }, null, 2));
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\e2e\complete_trip_save.spec.ts:129:21
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\complete_trip_save-keeps-c-908c8-d-screens-safe-at-390-in-pl-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\complete_trip_save-keeps-c-908c8-d-screens-safe-at-390-in-pl-chromium\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\complete_trip_save-keeps-c-908c8-d-screens-safe-at-390-in-pl-chromium\error-context.md
+
+  3 failed
+    [chromium] › e2e\complete_trip_save.spec.ts:31:9 › keeps complete saves, undo and outdated screens safe at 1440 in pl 
+    [chromium] › e2e\complete_trip_save.spec.ts:31:9 › keeps complete saves, undo and outdated screens safe at 390 in en 
+    [chromium] › e2e\complete_trip_save.spec.ts:31:9 › keeps complete saves, undo and outdated screens safe at 390 in pl 
+  4 passed (1.7m)

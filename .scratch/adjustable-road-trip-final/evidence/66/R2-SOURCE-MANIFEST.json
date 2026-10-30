@@ -1,0 +1,38 @@
+[
+  {
+    "path": "src/app/actions.ts",
+    "sha256": "F7270AC578DDE884EFBF4FAD5402F7F48CADEE8C71733752ADEA84FFD09BF12F"
+  },
+  {
+    "path": "src/db/trip_version.ts",
+    "sha256": "EC3235691DCADBAF5D1C5B4DD90BD5C8E96A82EDA5FA0836272FC7BB90DB4836"
+  },
+  {
+    "path": "src/components/workspaces/RoadTripWorkspace.tsx",
+    "sha256": "9A9BF9B8FA739967628319F437C210CC6EBED7852A1EBE16EBAF70F7091848DC"
+  },
+  {
+    "path": "src/components/wizard/SetupWizardModal.tsx",
+    "sha256": "2DE0076AE3801501FA79F166168BF0566E0D7ABFCAA65715F7DCC3BA74452A0B"
+  },
+  {
+    "path": "src/components/wizard/SetupWizardModal.test.tsx",
+    "sha256": "FCAFB05D43DC0402799BF253DEE135FB376F656639184D98F38C0F5D2472675A"
+  },
+  {
+    "path": "src/db/complete_trip_save.test.ts",
+    "sha256": "4619BA8BB7E9632C2202CA6BB6CF8DB73D16A3848CBF13D7F7B77ECA0399B402"
+  },
+  {
+    "path": "e2e/complete_trip_save.spec.ts",
+    "sha256": "FC05D3F96595CBB937C9C3BB4724E87419E47EA3B63D1766A171C5FC4AD0179C"
+  },
+  {
+    "path": "e2e/entry_leg_guard.spec.ts",
+    "sha256": "730EF96467A6E8E182CE166E44FECC4C2645226A7B39A79BD29D1B72EDFE6C2E"
+  },
+  {
+    "path": "e2e/transit_execution.spec.ts",
+    "sha256": "7DA05AE5CBE0922D8B1CA5DE68FD871E759AE2287C4E31F14936DB578158C5DB"
+  }
+]

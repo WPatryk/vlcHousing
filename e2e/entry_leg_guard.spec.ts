@@ -66,9 +66,7 @@ test("rejects a partner form based on an older entry leg before progress exists"
     await partner.getByRole("button", { name: "Save settings", exact: true }).click();
     await expect(partner.getByTestId("active-route-map")).toHaveAttribute("data-entry", "PL_A2");
     await settings.getByRole("button", { name: "Save settings", exact: true }).click();
-    await expect(settings.getByRole("alert")).toHaveText("The trip was changed on another screen. Reload to see the latest plan before saving.");
-    await settings.getByRole("button", { name: "Reload latest plan", exact: true }).click();
-    await page.getByRole("button", { name: "Trip settings", exact: true }).click();
+    await expect(settings.getByRole("alert")).toContainText("Your partner changed the route or Polish entry leg.");
     await expect(page.getByTestId("active-route-map")).toHaveAttribute("data-entry", "PL_A2");
     await expect(settings.getByLabel("Hotel default (EUR/night)")).toHaveValue("100");
   } finally {

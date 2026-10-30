@@ -1,6 +1,6 @@
 # #66 local verification
 
-Complete trip saves and outdated-screen protection are implemented in the uncommitted working tree. No commit, push, merge, PR/issue operation, other-worktree operation, real-household edit, .env.prod read or remote-database access was performed by this builder.
+R1 implementation is committed in 7205b23; the coordinator added review records through dbb50ae472501303fa8305123addb81154661362. Only the R2 repair described below is uncommitted. No commit, push, merge, PR/issue operation, other-worktree operation, real-household edit, .env.prod read or remote-database access was performed by this builder. The earlier sections below retain historical R1 receipts; their old HEAD and manifest are not the current R2 state.
 
 ## Environment and isolation
 
@@ -56,3 +56,41 @@ Final writer-feedback audit: red-automatic-adoption.txt observes the existing si
 SOURCE-MANIFEST.json records the hashes of every changed application/test file during the final run; the completion receipt checks that they remained unchanged. Documentation/evidence edits do not alter that source manifest.
 
 Completion: final gates passed on the uncommitted tree; all 36 changed application/test hashes remained unchanged. The E2E setup stopped its server, and port 3166 has no listener. Earlier-batch records have no diff. No implementation acceptance item remains unmet locally. Independent review/commit/PR/CI/merge remain with the coordinator; no production or phone acceptance is claimed.
+
+## Repair round 2 (current)
+
+Starting checkout/branch match the brief. HEAD remains dbb50ae472501303fa8305123addb81154661362. R1 application changes are committed in 7205b23; R2 changes are deliberately uncommitted. Node v24.21.0, pinned pnpm 9.15.5. The same local guard was sourced in each PowerShell invocation; builds use E2E_DATABASE_PATH=.e2e/properties.db and browser runs use port 3166. No real-household/remote DB or prohibited checkout/stash operation.
+
+### Observed red before repair
+
+- red-r2-held-release.txt: the actual existing complete-save browser journey releases a held stop, then attempts a settings save on the same screen. The save has no successful status (the stale captured version rejects it). The regression is through the real UI/server/local SQLite, not a mock. Command: corepack pnpm@9.15.5 exec playwright test e2e/complete_trip_save.spec.ts --grep '1440 in en'.
+- red-r2-route-message.txt: a real SQLite action test first saves a new entry leg, then resubmits the old version/entry leg. Observed generic outdated-plan error instead of the pinned ROUTE_CHANGED_ERROR text. Command: corepack pnpm@9.15.5 exec vitest run src/db/complete_trip_save.test.ts -t 'route explanation'.
+- red-r2-offline-setup.txt: rendered setup in EN/PL cannot find the offline explanation; the existing catch only emits a generic toast. Command: corepack pnpm@9.15.5 exec vitest run src/components/wizard/SetupWizardModal.test.tsx.
+
+### Repairs and green evidence
+
+1. RoadTripWorkspace includes planVersion in both the settings panel and hotel-vault keys. A refreshed version resets the entire draft and token together, including a draft with edits in progress. It never attaches a newer token to old unsaved fields. General settings/onboarding already reset their drafts alongside version changes. Existing two-partner checks still prove rejection without refresh.
+2. The complete-save action reads and checks the stored route/entry/connection in its existing write transaction before claiming the version; the conditional version increment still occurs before every mutation. The specific route explanation is restored in the entry-leg and transit-execution E2Es. The town-check-in E2E had no rewritten stale-route assertion and is unchanged. Same-route stale and concurrent saves still reject, and the action test compares the complete saved snapshot before/after a stale route rejection.
+3. HANDOFF.md and this record distinguish historical committed R1 work from uncommitted R2 work. RESUME.md labels its old uncommitted notes as historical. No domain/schema/writer API changed, so AGENTS.md and CONTEXT.md do not need changes.
+4. Setup catches use tripWriteError and inline TripWriteFeedback. EN/PL component checks verify the offline explanation, no request and no successful close. The browser journey captures the visible explanation in both languages and viewports.
+
+- green-r2-focused.txt: 9 tests pass across the real SQLite complete-save suite and the new setup component suite.
+- green-r2-journey.txt: 4 pass / 3 fail in the first focused run. All three failures were the newly added booking screenshot scroll seeing a detached card during the expected remount. The capture now scrolls the locator's current element with evaluate. No production behavior was changed for that test failure.
+- green-r2-journey-rerun.txt: repaired mobile Polish journey plus the EN/PL desktop/mobile offline-setup capture pass (2 tests). The final full suite below covers the whole matrix again.
+- The extended complete-save journey checks release held stop -> reset edited draft -> save settings -> book hotel, alongside all existing apply/undo/failure/stale-partner checks.
+- Browser proof is Playwright Chromium as required by the brief. Existing complete-save screenshots/observations are refreshed, with additional r2-booked-* and r2-setup-offline-* screenshots. The Polish mobile setup screenshot was visually inspected: the offline explanation is readable inside the dialog. No DevTools, Safari/Firefox or physical-phone acceptance is claimed.
+
+### Required full gates
+
+All commands ran in sequence in one PowerShell invocation after sourcing assert-local.ps1. Application/test source stayed unchanged for these gates; R2-SOURCE-MANIFEST.json records the nine source/test files (R1 SOURCE-MANIFEST.json remains historical).
+
+- r2-typecheck.txt: corepack pnpm@9.15.5 exec tsc --noEmit, exit 0 (successful compiler emits no output).
+- r2-verify.txt: corepack pnpm@9.15.5 verify, exit 0; lint, 1222 tests in 102 files, production build. Existing unrelated image/hook warnings remain unchanged.
+- r2-e2e.txt: corepack pnpm@9.15.5 test:e2e, E2E_PORT=3166, exit 0: all 82 tests passed in 6.7 minutes, no retries. This includes the repaired route assertion and every downstream/mobile test that failed in attempt 1.
+- complexity.md, r2-complexity-before.json and r2-complexity.json: complete-save transaction 8 -> 9, workspace 8 -> 8, setup save handler 8 -> 8, all new test logic <=3. Existing setup JSX view stays 63; no increase. No dependency or unrelated refactor.
+
+The coordinator owns independent review and delivery. No #67 work, commits, pushes, merges or PR/issue operations are part of this repair.
+
+First full E2E attempt is retained in r2-e2e-attempt1.txt: 74 passed, 5 failed, 3 did not run. The transit-execution stale-route journey still expected the generic version message and therefore stopped before restoring R1. Subsequent distance/offline journeys saw the leftover R2 corridor (2,893 km rather than 2,767 km); the final mobile route-switch journey also timed out in that state. The original specific-route assertion from master was restored in transit_execution.spec.ts. No distance constant or product behavior was changed. All three required gates were restarted after that one-line test correction; final results go in the required r2-* logs above.
+
+R2 completion: typecheck exit 0; verify exit 0; all 82 E2E tests pass in 6.7m without retries. All nine application/test hashes remain unchanged against R2-SOURCE-MANIFEST.json. The owned Playwright server has stopped (no listener on 3166). Final git diff --check passes. HEAD remains dbb50ae; R2 is uncommitted and ready for coordinator review. No local acceptance item remains unmet.

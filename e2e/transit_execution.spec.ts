@@ -255,7 +255,7 @@ test.describe("Road Trip workspace journey (E2E)", () => {
     await partnerContext.close();
 
     await page.getByRole("button", { name: "Save settings" }).click();
-    await expect(page.getByRole("alert").filter({ hasText: "The trip was changed on another screen." })).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: "Your partner changed the route" })).toBeVisible();
     await page.reload();
     await expect(page.getByTestId("route-name")).toContainText("R2");
     await page.getByRole("article", { name: "R1", exact: true }).getByRole("button", { name: "Use this route" }).click();

@@ -50,6 +50,13 @@ it("allows only one of two concurrent saves based on the same plan", async () =>
   expect(results.filter(result => !result.success)).toEqual([{ success: false, error: "The trip was changed on another screen. Reload to see the latest plan before saving." }]);
 });
 
+it("keeps the route explanation when both the route and plan version are outdated", async () => {
+  expect(await actions.saveTripSettingsAction({ ...request, entryLeg: "PL_A2" })).toMatchObject({ success: true });
+  const before = await actions.getTripStateAction();
+  expect(await actions.saveTripSettingsAction(request)).toEqual({ success: false, error: "The route was changed by your partner. Reload to see the current route." });
+  expect(await actions.getTripStateAction()).toEqual(before);
+});
+
 it("can read a consistent shared plan while another transaction holds the write reservation", async () => {
   const writer = await database.client.transaction("write");
   try {

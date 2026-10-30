@@ -112,9 +112,56 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
         await partner.reload();
         await expect(partner.getByTestId("plan-day-2-lock")).toHaveText(copy.roadTrip.stayHeld);
         await expect(partner.getByTestId("plan-day-2")).toContainText("Mulhouse");
+        await page.getByRole("button", { name: copy.roadTrip.tripSettingsBtn, exact: true }).click();
+        await settings.getByLabel(copy.routeCosts.hotelRate).fill("155");
+        await page.getByTestId("plan-day-2").getByRole("button", { name: copy.roadTrip.releaseStop, exact: true }).click();
+        await expect(page.getByTestId("plan-day-2").getByRole("button", { name: copy.roadTrip.releaseStop, exact: true })).toHaveCount(0);
+        await expect(settings.getByLabel(copy.routeCosts.hotelRate)).toHaveValue("125");
+        await settings.getByLabel(copy.routeCosts.hotelRate).fill("130");
+        await settings.getByRole("button", { name: copy.routeCosts.save, exact: true }).click();
+        await expect(settings.getByRole("status")).toHaveText(copy.routeCosts.saved);
+        const night = page.getByTestId("overnight-1");
+        await expect(night.getByLabel(copy.transitHotels.nightRate)).toHaveValue("130");
+        await night.getByLabel(copy.transitHotels.hotelName).fill("R2 journey hotel");
+        await night.getByLabel(copy.transitHotels.address, { exact: true }).fill("1 Journey Street");
+        await night.getByRole("button", { name: copy.transitHotels.lock, exact: true }).click();
+        await expect(night.getByRole("status")).toHaveText(copy.transitHotels.locked);
+        await night.evaluate(element => element.scrollIntoView({ block: "center" }));
+        await page.screenshot({ path: `${evidence}/r2-booked-${viewport.width}-${language}.png` });
         expect(errors).toEqual([]);
         await writeFile(`${evidence}/observations-${viewport.width}-${language}.json`, JSON.stringify({ viewport, language, reloadBox, applyBox, saveBox, hotelRateBox, undoBox, errors, hasReloadAndPartnerVisibility: true, hasUndo: true, hasOfflineRejection: true, hasFailedSaveRejection: true }, null, 2));
       } finally { await partnerContext.close(); }
     });
   }
 }
+
+test("explains offline setup in both languages and screen sizes", async ({ page, context }) => {
+  test.setTimeout(JOURNEY_TIMEOUT_MS);
+  const database = createClient({ url: `file:${path.join(process.cwd(), ".e2e/properties.db")}` });
+  const before = await database.execute("SELECT setup_core_completed FROM relocation_profile");
+  try {
+    await database.execute("UPDATE relocation_profile SET setup_core_completed = 0");
+    await loginViaKeypad(page, "Patryk");
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+      await page.setViewportSize(viewport);
+      for (const language of ["en", "pl"] as const) {
+        await page.evaluate(value => localStorage.setItem("vlc_lang_pref", value), language);
+        await page.reload();
+        await page.getByRole("button", { name: "Initialize project", exact: true }).click();
+        const dialog = page.getByRole("dialog");
+        const save = dialog.getByRole("button", { name: "Initialize project", exact: true });
+        await expect(save).toBeVisible();
+        await context.setOffline(true);
+        await save.click();
+        await expect(dialog.getByRole("alert")).toHaveText(translations[language].tripSave.offline);
+        await mkdir(evidence, { recursive: true });
+        await page.screenshot({ path: `${evidence}/r2-setup-offline-${viewport.width}-${language}.png` });
+        await context.setOffline(false);
+      }
+    }
+  } finally {
+    await context.setOffline(false);
+    await database.execute({ sql: "UPDATE relocation_profile SET setup_core_completed = ?", args: [before.rows[0].setup_core_completed] });
+    database.close();
+  }
+});

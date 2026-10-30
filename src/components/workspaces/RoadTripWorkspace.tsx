@@ -17,6 +17,7 @@ import { DgtMatriculationModal } from "@/components/transit/DgtMatriculationModa
 import { TripDayPlan } from "@/components/transit/TripDayPlan";
 import { TripHeader } from "@/components/transit/TripHeader";
 import { TripSettingsPanel } from "@/components/transit/TripSettingsPanel";
+import { TripVersionContext } from "@/components/transit/TripWriteFeedback";
 import { WhereAreWeCard } from "@/components/transit/WhereAreWeCard";
 import { useActiveTrip } from "@/components/transit/useActiveTrip";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -82,6 +83,7 @@ export function RoadTripWorkspace({
 }: RoadTripWorkspaceProps) {
   const { t } = useLanguage();
   const { settings, lockedStays, fxPlnEur, heightM } = useContext(TripCostContext);
+  const planVersion = useContext(TripVersionContext);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isComparisonOpen, setIsComparisonOpen] = useState<boolean | undefined>(undefined);
   const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
@@ -90,7 +92,7 @@ export function RoadTripWorkspace({
   const { active, banner, heldStays, position, setPosition, hasTripStarted, kmTotal } = useActiveTrip({ settings, stays: tripStays, checkins: tripCheckins, heightM });
   const { route } = active;
   const isComparisonShown = isComparisonOpen ?? !hasTripStarted;
-  const vaultKey = `${settings.activeRouteId}:${tripStays.map((stay) => `${stay.nightIndex}${stay.nodeId}${stay.status}`).join(",")}`;
+  const vaultKey = `${planVersion}:${settings.activeRouteId}:${tripStays.map((stay) => `${stay.nightIndex}${stay.nodeId}${stay.status}`).join(",")}`;
 
   return (
     <div className="space-y-6">
@@ -107,7 +109,7 @@ export function RoadTripWorkspace({
 
       {isSettingsOpen && (
         <div id="trip-settings-panel">
-          <TripSettingsPanel key={JSON.stringify(settings)} settings={settings} profile={profile} />
+          <TripSettingsPanel key={`${planVersion}:${JSON.stringify(settings)}`} settings={settings} profile={profile} />
         </div>
       )}
 
