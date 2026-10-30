@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { loginViaKeypad } from "./helpers/auth";
+import { resetTripState } from "./helpers/trip_state";
+
+test.beforeEach(resetTripState);
 
 test.describe("Mobile offline relocation journey", () => {
   test("uses the mobile drawer, then serves the registered-worker shell offline", async ({ page, context }) => {

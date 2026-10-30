@@ -5,6 +5,10 @@ import { buildActivePlan, findStayLockState } from "../calculators/trip_workspac
 import { generateTransitPocketCardData } from "./transit_pocket_card";
 
 export const SWISS_EMERGENCY_SOURCE = "https://www.bakom.admin.ch/en/other-numbers-free-of-charge-or-not";
+const CONNECTION_NOTES = {
+  a72: "S8: A72 via Chemnitz / Hof · A2: unchanged / bez zmian",
+  hermsdorf: "Original German connection / Dotychczasowa droga: Hermsdorfer Kreuz",
+};
 
 export function buildTripDocuments({ plan: saved, stays }: { plan: SavedTripPlan; stays: TripOvernightStay[] }) {
   const fields = Object.fromEntries(Object.keys(tripSettingsSchema.shape).map(key => [key, saved[key as keyof SavedTripPlan]]));
@@ -15,6 +19,7 @@ export function buildTripDocuments({ plan: saved, stays }: { plan: SavedTripPlan
   const swiss = contacts.find(contact => contact.country === "CH");
   if (swiss) Object.assign(swiss, { phone: "112 / 117 / 118 / 144", notes: "General / Police / Fire / Ambulance · Ogólny / Policja / Straż / Pogotowie" });
   const notes = [
+    CONNECTION_NOTES[settings.germanConnection],
     "FR: tolls incomplete / unverified · opłaty niepełne / niezweryfikowane",
     ...route.vignettes.map(vignette => `${vignette.country}: ${vignette.label} · ${vignette.currencyOriginal} ${vignette.priceOriginal} · ${vignette.validity}`),
     ...route.segments.flatMap(segment => segment.tolls).filter(toll => toll.currencyOriginal === "PLN").map(toll => `PL: ${toll.label} · PLN ${toll.amountOriginal}`),

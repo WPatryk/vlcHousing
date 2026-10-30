@@ -137,7 +137,7 @@ function planFromPosition(input: ActivePlanInput, route: RouteDefinition, base: 
 
 /** The plan the household follows: saved pins and stays, re-planned from the latest check-in once the trip has started. */
 export function buildActivePlan(input: ActivePlanInput): ActivePlan {
-  const route = composeRoute(input.settings.activeRouteId, input.settings.entryLeg);
+  const route = composeRoute(input.settings.activeRouteId, input.settings.entryLeg, input.settings.germanConnection);
   const { locked, held } = planningStays(input.stays);
   const base = planWithHeld(input, route, locked, held);
   const stays = base.isHeldDropped ? locked : [...locked, ...held];

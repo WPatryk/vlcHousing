@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { stampCheckinRoute } from "./checkin_route";
 
-const plan = { activeRouteId: "R1", entryLeg: "PL_S8_A4" };
+const plan = { activeRouteId: "R1", entryLeg: "PL_S8_A4", germanConnection: "hermsdorf" as const };
 const tap = { source: "tap" as const, nodeId: "de-dresden", kmFromStart: 647.2, at: "2026-11-03T15:00:00Z" };
 
 describe("stampCheckinRoute", () => {

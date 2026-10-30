@@ -6,7 +6,7 @@ import { calculateRouteCosts, estimateRouteBudget } from "./route_costs";
 import type { RouteId } from "../routes/route_types";
 
 function costs(id: RouteId, consumptionLPer100Km = 8.5) {
-  const route = composeRoute(id, "PL_S8_A4");
+  const route = composeRoute(id, "PL_S8_A4", "hermsdorf");
   const plan = planTrip({ route, anchors: { arrivalAt: "2026-11-06T15:00:00+01:00", days: 4 }, limits: DEFAULT_TRIP_SETTINGS });
   return calculateRouteCosts({ route, plan, vehicle: { consumptionLPer100Km }, hotelNightRateEur: 100, fxPlnEur: 4.3945 });
 }
@@ -30,7 +30,7 @@ describe("route costs", () => {
     expect(costs("R3").vignettes.totalEur).toBeCloseTo(40 / 0.9227, 2);
   });
   it("uses a locked night rate instead of the default, including zero", () => {
-    const route = composeRoute("R1", "PL_S8_A4");
+    const route = composeRoute("R1", "PL_S8_A4", "hermsdorf");
     const plan = planTrip({ route, anchors: { arrivalAt: "2026-11-06T15:00:00+01:00", days: 4 }, limits: DEFAULT_TRIP_SETTINGS });
     const result = calculateRouteCosts({ route, plan, vehicle: { consumptionLPer100Km: 8.5 }, hotelNightRateEur: 100, fxPlnEur: 4.3,
       lockedStays: [{ nightIndex: 1, nightRateEur: 70 }, { nightIndex: 2, nightRateEur: 0 }] });

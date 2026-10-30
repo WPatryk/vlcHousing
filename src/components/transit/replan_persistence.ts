@@ -12,7 +12,7 @@ const CLEARED_STAY_DETAILS = {
  */
 export async function persistTransition(current: TripSetup, target: TripSetup): Promise<boolean> {
   const transition = planTransition(current, target);
-  if (transition.isSettingsChanged && !(await saveTripSettingsAction({ ...target.settings, expectedRouteId: current.settings.activeRouteId, expectedEntryLeg: current.settings.entryLeg })).success) return false;
+  if (transition.isSettingsChanged && !(await saveTripSettingsAction({ ...target.settings, expectedRouteId: current.settings.activeRouteId, expectedEntryLeg: current.settings.entryLeg, expectedConnection: current.settings.germanConnection })).success) return false;
   for (const nightIndex of transition.cancelNights) {
     if (!(await cancelOvernightStayAction({ nightIndex })).success) return false;
   }

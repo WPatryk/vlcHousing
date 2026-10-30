@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_TRIP_SETTINGS, computeSavedTrip, getTripDeparture, getTripArrival, getNextTripAnchor } from "./trip_settings";
+import { LEGACY_TRIP_SETTINGS as DEFAULT_TRIP_SETTINGS } from "@/tests/fixtures/trip";
+import { computeSavedTrip, getTripDeparture, getTripArrival, getNextTripAnchor } from "./trip_settings";
 
 describe("saved trip anchors", () => {
   it("keeps the target arrival separate from the scheduled endpoint", () => {

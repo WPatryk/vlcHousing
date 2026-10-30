@@ -1,0 +1,910 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: route_a72.spec.ts >> shares the shorter path after save and reload, and keeps recorded progress on it
+- Location: e2e\route_a72.spec.ts:9:5
+
+# Error details
+
+```
+Test timeout of 120000ms exceeded.
+```
+
+```
+Error: locator.selectOption: Test timeout of 120000ms exceeded.
+Call log:
+  - waiting for locator('#trip-settings-panel').getByLabel('German connection', { exact: true })
+
+```
+
+# Page snapshot
+
+```yaml
+- generic [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - banner [ref=f1e3]:
+      - generic [ref=f1e4]:
+        - generic [ref=f1e5]:
+          - generic [ref=f1e12]:
+            - generic [ref=f1e13]:
+              - generic [ref=f1e14]: VALENCIA ATELIER
+              - generic [ref=f1e15]: Vol. 02
+            - generic [ref=f1e16]: Warsaw ➔ Valencia Relocation & Living
+          - paragraph [ref=f1e17]: "Active route: 2,767 km"
+        - generic [ref=f1e18]:
+          - button "Global search across properties, cargo, tasks & dossiers (Cmd+K / Ctrl+K / /)" [ref=f1e19] [cursor=pointer]:
+            - generic [ref=f1e23]: Search...
+            - generic [ref=f1e24]: ⌘K
+          - group "Filter by partner" [ref=f1e25]:
+            - generic [ref=f1e26]: "VIEW:"
+            - button "Whole Family" [pressed] [ref=f1e27] [cursor=pointer]
+            - button "Patryk" [ref=f1e28] [cursor=pointer]
+            - button "Marlena" [ref=f1e32] [cursor=pointer]
+            - button "Both" [ref=f1e36] [cursor=pointer]
+          - group "Language selection" [ref=f1e42]:
+            - button "🇵🇱 PL" [ref=f1e43] [cursor=pointer]
+            - button "🇬🇧 EN" [pressed] [ref=f1e44] [cursor=pointer]
+          - group "Currency selection" [ref=f1e45]:
+            - button "€ EUR" [pressed] [ref=f1e46] [cursor=pointer]
+            - button "zł PLN" [ref=f1e47] [cursor=pointer]
+          - generic [ref=f1e48]:
+            - button "Settings" [ref=f1e49] [cursor=pointer]
+            - button "Dossiers" [ref=f1e54] [cursor=pointer]
+            - button "Sync HUD" [ref=f1e60] [cursor=pointer]
+            - button ".ICS" [ref=f1e69] [cursor=pointer]
+            - link "Todoist" [ref=f1e73] [cursor=pointer]:
+              - /url: /api/export/todoist?partner=all
+          - generic [ref=f1e78]:
+            - generic [ref=f1e79]:
+              - generic [ref=f1e80]: Departure
+              - generic [ref=f1e81]: Nov 3, 2026
+            - generic [ref=f1e82]: T-4 Days
+    - main [ref=f1e87]:
+      - generic [ref=f1e88]:
+        - generic [ref=f1e89]:
+          - heading "Initialize project" [level=1] [ref=f1e90]
+          - paragraph [ref=f1e91]: Add the route and move date to start. Household, housing, logistics, and companion animals remain optional.
+        - button "Initialize project" [ref=f1e92] [cursor=pointer]
+      - tablist "Workspaces" [ref=f1e93]:
+        - generic [ref=f1e94]:
+          - generic [ref=f1e95]: Global Command & Operations
+          - tab "Mission Control [1]" [ref=f1e98] [cursor=pointer]:
+            - generic [ref=f1e102]: Mission Control
+            - generic [ref=f1e103]: "[1]"
+          - tab "Timeline & Tasks 13 [2]" [ref=f1e104] [cursor=pointer]:
+            - generic [ref=f1e107]: Timeline & Tasks
+            - generic [ref=f1e108]: "13"
+            - generic [ref=f1e109]: "[2]"
+          - tab "Finances & Budget €7,338 [3]" [ref=f1e110] [cursor=pointer]:
+            - generic [ref=f1e113]: Finances & Budget
+            - generic [ref=f1e114]: €7,338
+            - generic [ref=f1e115]: "[3]"
+        - generic [ref=f1e117]:
+          - generic [ref=f1e118]: Relocation Execution Corridors
+          - tab "Housing Hunt 4 [4]" [ref=f1e121] [cursor=pointer]:
+            - generic [ref=f1e125]: Housing Hunt
+            - generic [ref=f1e126]: "4"
+            - generic [ref=f1e127]: "[4]"
+          - tab "Warsaw Handover 18 [5]" [ref=f1e128] [cursor=pointer]:
+            - generic [ref=f1e133]: Warsaw Handover
+            - generic [ref=f1e134]: "18"
+            - generic [ref=f1e135]: "[5]"
+          - tab "Cargo Logistics 8/11 [6]" [ref=f1e136] [cursor=pointer]:
+            - generic [ref=f1e141]: Cargo Logistics
+            - generic [ref=f1e142]: 8/11
+            - generic [ref=f1e143]: "[6]"
+          - tab "Pet Transit LOT [7]" [ref=f1e144] [cursor=pointer]:
+            - generic [ref=f1e150]: Pet Transit
+            - generic [ref=f1e151]: LOT
+            - generic [ref=f1e152]: "[7]"
+          - tab "Road Trip 2,767 km [8]" [selected] [ref=f1e153] [cursor=pointer]:
+            - generic [ref=f1e158]: Road Trip
+            - generic [ref=f1e159]: 2,767 km
+            - generic [ref=f1e160]: "[8]"
+          - tab "Valencia Landing Phase 4 [9]" [ref=f1e161] [cursor=pointer]:
+            - generic [ref=f1e164]: Valencia Landing
+            - generic [ref=f1e165]: Phase 4
+            - generic [ref=f1e166]: "[9]"
+      - region "Active Workspace" [ref=f1e167]:
+        - generic [ref=f1e168]:
+          - region "Warsaw ➔ Valencia Road Trip & Live Transit Hub" [ref=f1e169]:
+            - generic [ref=f1e170]:
+              - heading "Warsaw ➔ Valencia Road Trip & Live Transit Hub" [level=2] [ref=f1e177]
+              - paragraph [ref=f1e178]: Day-by-day plan, live position and re-plan options for the active route.
+              - paragraph [ref=f1e179]:
+                - generic [ref=f1e180]: "Active route:"
+                - strong [ref=f1e181]: R1 · Rhône motorway corridor
+              - paragraph [ref=f1e182]: Original path via Hermsdorfer Kreuz
+              - paragraph [ref=f1e183]:
+                - generic [ref=f1e184]: "Departure:"
+                - strong [ref=f1e185]: Tue 3 Nov, 07:00
+                - text: →
+                - generic [ref=f1e186]: "Target arrival:"
+                - strong [ref=f1e187]: Fri 6 Nov, 15:00
+              - paragraph [ref=f1e188]: Scheduled arrival Fri 6 Nov, 14:22
+            - generic [ref=f1e189]:
+              - generic [ref=f1e190]:
+                - generic [ref=f1e191]: On track
+                - generic [ref=f1e192]: 0 / 2,767 km
+              - generic [ref=f1e193]:
+                - button "Trip settings" [expanded] [active] [ref=f1e194] [cursor=pointer]
+                - button "Pocket Card (A4)" [ref=f1e198] [cursor=pointer]
+                - button "Emergency Dossier (A4)" [ref=f1e201] [cursor=pointer]
+          - generic [ref=f1e207]:
+            - heading "Trip settings" [level=2] [ref=f1e208]
+            - generic [ref=f1e209]:
+              - generic [ref=f1e210]:
+                - generic [ref=f1e211]:
+                  - text: Departure (ISO timestamp with offset)
+                  - textbox "Departure (ISO timestamp with offset)" [ref=f1e212]: 2026-11-03T07:00:00+01:00
+                - button "Pin departure" [ref=f1e213] [cursor=pointer]
+              - generic [ref=f1e214]:
+                - generic [ref=f1e215]:
+                  - text: Arrival (ISO timestamp with offset)
+                  - textbox "Arrival (ISO timestamp with offset)" [ref=f1e216]: 2026-11-06T15:00:00+01:00
+                - button "Pin arrival" [pressed] [ref=f1e217] [cursor=pointer]
+              - generic [ref=f1e218]:
+                - generic [ref=f1e219]:
+                  - text: Days
+                  - spinbutton "Days" [ref=f1e220]: "4"
+                - button "Pin days" [pressed] [ref=f1e221] [cursor=pointer]
+            - generic [ref=f1e222]:
+              - generic [ref=f1e223]:
+                - text: Preferred block (minutes)
+                - spinbutton "Preferred block (minutes)" [ref=f1e224]: "240"
+              - generic [ref=f1e225]:
+                - text: Maximum block (minutes)
+                - spinbutton "Maximum block (minutes)" [ref=f1e226]: "300"
+              - generic [ref=f1e227]:
+                - text: Blocks per day
+                - spinbutton "Blocks per day" [ref=f1e228]: "2"
+              - generic [ref=f1e229]:
+                - text: Daily driving cap (minutes)
+                - spinbutton "Daily driving cap (minutes)" [ref=f1e230]: "600"
+              - generic [ref=f1e231]:
+                - text: Long day warning (minutes)
+                - spinbutton "Long day warning (minutes)" [ref=f1e232]: "660"
+              - generic [ref=f1e233]:
+                - text: Mid-block stop (minutes)
+                - spinbutton "Mid-block stop (minutes)" [ref=f1e234]: "15"
+              - generic [ref=f1e235]:
+                - text: Main break (minutes)
+                - spinbutton "Main break (minutes)" [ref=f1e236]: "60"
+              - generic [ref=f1e237]:
+                - text: Average moving speed (km/h)
+                - spinbutton "Average moving speed (km/h)" [ref=f1e238]: "105"
+              - generic [ref=f1e239]:
+                - text: Speed cap (km/h)
+                - spinbutton "Speed cap (km/h)" [ref=f1e240]: "130"
+              - generic [ref=f1e241]:
+                - text: Earliest start (local time)
+                - textbox "Earliest start (local time)" [ref=f1e242]: 07:00
+              - generic [ref=f1e243]:
+                - text: Driving after dark
+                - combobox "Driving after dark" [ref=f1e244]:
+                  - option "Warn" [selected]
+                  - option "Forbid"
+                  - option "Ignore"
+              - generic [ref=f1e245]:
+                - text: Hotel default (EUR/night)
+                - spinbutton "Hotel default (EUR/night)" [ref=f1e246]: "100"
+              - generic [ref=f1e247]:
+                - text: Consumption (L/100 km)
+                - spinbutton "Consumption (L/100 km)" [ref=f1e248]: "8.5"
+              - generic [ref=f1e249]:
+                - text: Height with roof box (m)
+                - spinbutton "Height with roof box (m)" [ref=f1e250]
+              - generic [ref=f1e251]:
+                - text: 3PMSF tyres
+                - combobox "3PMSF tyres" [ref=f1e252]:
+                  - option "Yes"
+                  - option "No"
+                  - option "Unknown" [selected]
+              - generic [ref=f1e253]:
+                - checkbox "Carry snow socks or chains" [ref=f1e254]
+                - text: Carry snow socks or chains
+              - generic [ref=f1e255]:
+                - text: Polish entry leg
+                - combobox "Polish entry leg" [ref=f1e256]:
+                  - option "S8 + A4" [selected]
+                  - option "A2 via Poznań / Berlin"
+              - generic [ref=f1e257]:
+                - text: German connection
+                - combobox "German connection" [ref=f1e258]:
+                  - option "A72 via Chemnitz / Hof"
+                  - option "Original path via Hermsdorfer Kreuz" [selected]
+            - paragraph [ref=f1e259]: A72 shortens the S8 route. A2 keeps its existing path. Trips with check-ins or saved stops keep their original connection.
+            - paragraph [ref=f1e260]: Look for the three-peak mountain + snowflake on the tyre sidewall; M+S alone is not enough.
+            - button "Save settings" [ref=f1e261] [cursor=pointer]
+          - region "Where are we?" [ref=f1e262]:
+            - heading "Where are we?" [level=3] [ref=f1e263]
+            - paragraph [ref=f1e264]: Position along the active route
+            - paragraph [ref=f1e265]: 0 km done · 2767 km remaining
+            - paragraph [ref=f1e266]: No check-ins yet.
+            - generic [ref=f1e267]:
+              - button "We're at Sieradz" [ref=f1e268] [cursor=pointer]
+              - button "We're at Wrocław" [ref=f1e269] [cursor=pointer]
+              - button "We're at Zgorzelec / Görlitz" [ref=f1e270] [cursor=pointer]
+            - status [ref=f1e271]: 0 check-ins waiting to sync
+            - button "Sync pending check-ins" [ref=f1e273] [cursor=pointer]
+            - button "Use my location" [ref=f1e275] [cursor=pointer]
+            - generic [ref=f1e276]:
+              - generic [ref=f1e277]: Odometer (km)
+              - paragraph [ref=f1e278]: At departure, record the starting odometer before driving. This sets position to 0 km.
+              - generic [ref=f1e279]:
+                - spinbutton "Odometer (km)" [ref=f1e280]
+                - button "Save departure reading" [ref=f1e281] [cursor=pointer]
+          - region "Day-by-day plan" [ref=f1e282]:
+            - heading "Day-by-day plan" [level=3] [ref=f1e283]
+            - generic [ref=f1e284]:
+              - article "Day 1 · Tue 3 Nov" [ref=f1e285]:
+                - generic [ref=f1e286]:
+                  - heading "Day 1 · Tue 3 Nov" [level=4] [ref=f1e287]
+                  - generic [ref=f1e288]: 07:00–14:40
+                - list [ref=f1e289]:
+                  - listitem [ref=f1e290]:
+                    - text: Drive 07:00–10:20, km 0–324
+                    - paragraph [ref=f1e291]: 15 min stop at km 162
+                    - paragraph [ref=f1e292]: 60 min break at km 324
+                  - listitem [ref=f1e293]:
+                    - text: Drive 11:20–14:40, km 324–647
+                    - paragraph [ref=f1e294]: 15 min stop at km 486
+                - generic [ref=f1e295]:
+                  - paragraph [ref=f1e296]: "Overnight: Dresden"
+                  - generic [ref=f1e297]: Suggested
+                - paragraph [ref=f1e298]: Sunrise 07:00 · Sunset 16:35
+                - list [ref=f1e299]:
+                  - listitem [ref=f1e300]: Weather-dependent equipment rule on this stretch
+              - article "Day 2 · Wed 4 Nov" [ref=f1e301]:
+                - generic [ref=f1e302]:
+                  - heading "Day 2 · Wed 4 Nov" [level=4] [ref=f1e303]
+                  - generic [ref=f1e304]: 07:00–15:46
+                - list [ref=f1e305]:
+                  - listitem [ref=f1e306]:
+                    - text: Drive 07:00–10:53, km 647–1028
+                    - paragraph [ref=f1e307]: 15 min stop at km 838
+                    - paragraph [ref=f1e308]: 60 min break at km 1028
+                  - listitem [ref=f1e309]:
+                    - text: Drive 11:53–15:46, km 1028–1409
+                    - paragraph [ref=f1e310]: 15 min stop at km 1219
+                - generic [ref=f1e311]:
+                  - paragraph [ref=f1e312]: "Overnight: Mulhouse"
+                  - generic [ref=f1e313]: Suggested
+                - paragraph [ref=f1e314]: Sunrise 07:19 · Sunset 17:08
+                - list [ref=f1e315]:
+                  - listitem [ref=f1e316]: Driving starts 3 min before sunrise
+                  - listitem [ref=f1e317]: Weather-dependent equipment rule on this stretch
+              - article "Day 3 · Thu 5 Nov" [ref=f1e318]:
+                - generic [ref=f1e319]:
+                  - heading "Day 3 · Thu 5 Nov" [level=4] [ref=f1e320]
+                  - generic [ref=f1e321]: 07:00–15:34
+                - list [ref=f1e322]:
+                  - listitem [ref=f1e323]:
+                    - text: Drive 07:00–10:47, km 1409–1780
+                    - paragraph [ref=f1e324]: 15 min stop at km 1595
+                    - paragraph [ref=f1e325]: 60 min break at km 1780
+                  - listitem [ref=f1e326]:
+                    - text: Drive 11:47–15:34, km 1780–2151
+                    - paragraph [ref=f1e327]: 15 min stop at km 1966
+                - generic [ref=f1e328]:
+                  - paragraph [ref=f1e329]: "Overnight: Béziers"
+                  - generic [ref=f1e330]: Suggested
+                - paragraph [ref=f1e331]: Sunrise 07:27 · Sunset 17:33
+                - list [ref=f1e332]:
+                  - listitem [ref=f1e333]: Driving starts 21 min before sunrise
+              - article "Day 4 · Fri 6 Nov" [ref=f1e334]:
+                - generic [ref=f1e335]:
+                  - heading "Day 4 · Fri 6 Nov" [level=4] [ref=f1e336]
+                  - generic [ref=f1e337]: 07:00–14:22
+                - list [ref=f1e338]:
+                  - listitem [ref=f1e339]:
+                    - text: Drive 07:00–10:11, km 2151–2459
+                    - paragraph [ref=f1e340]: 15 min stop at km 2305
+                    - paragraph [ref=f1e341]: 60 min break at km 2459
+                  - listitem [ref=f1e342]:
+                    - text: Drive 11:11–14:22, km 2459–2767
+                    - paragraph [ref=f1e343]: 15 min stop at km 2613
+                - paragraph [ref=f1e345]: "Arrival: Valencia"
+                - paragraph [ref=f1e346]: Sunrise 07:35 · Sunset 17:54
+                - list [ref=f1e347]:
+                  - listitem [ref=f1e348]: Driving starts 29 min before sunrise
+                  - listitem [ref=f1e349]: Seasonal equipment rule unverified
+          - region "Active route map" [ref=f1e350]:
+            - generic [ref=f1e351]:
+              - heading "Active route map · R1 · 2767 km" [level=3] [ref=f1e352]
+              - button "Fit full route" [ref=f1e353] [cursor=pointer]
+            - generic [ref=f1e354]:
+              - generic:
+                - generic:
+                  - img:
+                    - generic [ref=f1e355] [cursor=pointer]
+                - generic:
+                  - button "•" [ref=f1e356] [cursor=pointer]
+                  - button "•" [ref=f1e358] [cursor=pointer]
+                  - button "•" [ref=f1e360] [cursor=pointer]
+                  - button "•" [ref=f1e362] [cursor=pointer]
+                  - button "•" [ref=f1e364] [cursor=pointer]
+                  - button "1" [ref=f1e366] [cursor=pointer]
+                  - button "2" [ref=f1e368] [cursor=pointer]
+                  - button "3" [ref=f1e370] [cursor=pointer]
+              - generic:
+                - generic [ref=f1e372]:
+                  - button "Zoom in" [ref=f1e373] [cursor=pointer]: +
+                  - button "Zoom out" [ref=f1e374] [cursor=pointer]: −
+                - generic [ref=f1e375]:
+                  - link "Leaflet" [ref=f1e376] [cursor=pointer]:
+                    - /url: https://leafletjs.com
+                  - text: "| ©"
+                  - link "OpenStreetMap" [ref=f1e381] [cursor=pointer]:
+                    - /url: https://www.openstreetmap.org/copyright
+                  - text: contributors
+            - paragraph [ref=f1e382]: No recorded position
+            - list "Map stops" [ref=f1e383]:
+              - listitem [ref=f1e384]: ● Warsaw · Departure
+              - listitem [ref=f1e385]: ● Zgorzelec / Görlitz · Border
+              - listitem [ref=f1e386]: ● Neuenburg / Chalampé · Border
+              - listitem [ref=f1e387]: ● Le Perthus / La Jonquera · Border
+              - listitem [ref=f1e388]: ● Valencia · Destination
+              - listitem [ref=f1e389]: ● Dresden · Suggested, not booked
+              - listitem [ref=f1e390]: ● Mulhouse · Suggested, not booked
+              - listitem [ref=f1e391]: ● Béziers · Suggested, not booked
+          - generic [ref=f1e392]:
+            - button "Hide route comparison" [expanded] [ref=f1e393] [cursor=pointer]
+            - region "Compare routes" [ref=f1e394]:
+              - heading "Compare routes" [level=2] [ref=f1e395]
+              - generic [ref=f1e396]:
+                - article "R1" [ref=f1e397]:
+                  - generic [ref=f1e398]:
+                    - heading "R1 · Rhône motorway corridor" [level=3] [ref=f1e399]
+                    - generic [ref=f1e400]: Active
+                  - paragraph [ref=f1e401]: 2766.8 km · 26.4 driving hours
+                  - paragraph [ref=f1e402]: "4 days · Departure: 11/3/26, 7:00 AM"
+                  - generic [ref=f1e403]: Fewest days
+                  - generic [ref=f1e405]:
+                    - generic [ref=f1e406]:
+                      - term [ref=f1e407]: Fuel
+                      - definition [ref=f1e408]: €470.46
+                    - generic [ref=f1e409]:
+                      - term [ref=f1e410]: Tolls
+                      - definition [ref=f1e411]: Unverified
+                    - generic [ref=f1e412]:
+                      - term [ref=f1e413]: Vignettes
+                      - definition [ref=f1e414]: €0.00
+                    - generic [ref=f1e415]:
+                      - term [ref=f1e416]: Hotels
+                      - definition [ref=f1e417]: €300.00
+                  - paragraph [ref=f1e418]: "Known costs only: €863.06"
+                  - paragraph [ref=f1e419]: PLN 3,711.15
+                  - paragraph [ref=f1e420]: French tolls unverified; full total unavailable.
+                  - paragraph [ref=f1e421]: Compliance unverified
+                  - paragraph [ref=f1e422]: German winter tyre rules depend on actual road conditions; check weather and signs.
+                  - list [ref=f1e423]:
+                    - listitem [ref=f1e424]: French toll gates and current tariffs need checking.
+                    - listitem [ref=f1e425]: Seasonal boundaries and temporary orders need checking, including the A9 border.
+                    - listitem [ref=f1e426]: National petrol 95 averages; confirm fuel type and loaded vehicle clearance.
+                - article "R1B" [ref=f1e427]:
+                  - heading "R1B · Lorraine corridor" [level=3] [ref=f1e429]
+                  - paragraph [ref=f1e430]: 2849.6 km · 27.1 driving hours
+                  - paragraph [ref=f1e431]: "4 days · Departure: 11/3/26, 7:00 AM"
+                  - generic [ref=f1e432]: Fewest days
+                  - generic [ref=f1e434]:
+                    - generic [ref=f1e435]:
+                      - term [ref=f1e436]: Fuel
+                      - definition [ref=f1e437]: €486.29
+                    - generic [ref=f1e438]:
+                      - term [ref=f1e439]: Tolls
+                      - definition [ref=f1e440]: Unverified
+                    - generic [ref=f1e441]:
+                      - term [ref=f1e442]: Vignettes
+                      - definition [ref=f1e443]: €0.00
+                    - generic [ref=f1e444]:
+                      - term [ref=f1e445]: Hotels
+                      - definition [ref=f1e446]: €300.00
+                  - paragraph [ref=f1e447]: "Known costs only: €876.19"
+                  - paragraph [ref=f1e448]: PLN 3,767.60
+                  - paragraph [ref=f1e449]: French tolls unverified; full total unavailable.
+                  - paragraph [ref=f1e450]: Compliance unverified
+                  - paragraph [ref=f1e451]: German winter tyre rules depend on actual road conditions; check weather and signs.
+                  - list [ref=f1e452]:
+                    - listitem [ref=f1e453]: French toll gates and current tariffs need checking.
+                    - listitem [ref=f1e454]: Seasonal boundaries and temporary orders need checking, including the A9 border.
+                    - listitem [ref=f1e455]: National petrol 95 averages; confirm fuel type and loaded vehicle clearance.
+                  - button "Use this route" [ref=f1e456] [cursor=pointer]
+                - article "R2" [ref=f1e457]:
+                  - heading "R2 · Massif Central corridor" [level=3] [ref=f1e459]
+                  - paragraph [ref=f1e460]: 2892.5 km · 27.5 driving hours
+                  - paragraph [ref=f1e461]: "4 days · Departure: 11/3/26, 7:00 AM"
+                  - generic [ref=f1e462]: Fewest days
+                  - generic [ref=f1e464]:
+                    - generic [ref=f1e465]:
+                      - term [ref=f1e466]: Fuel
+                      - definition [ref=f1e467]: €494.27
+                    - generic [ref=f1e468]:
+                      - term [ref=f1e469]: Tolls
+                      - definition [ref=f1e470]: Unverified
+                    - generic [ref=f1e471]:
+                      - term [ref=f1e472]: Vignettes
+                      - definition [ref=f1e473]: €0.00
+                    - generic [ref=f1e474]:
+                      - term [ref=f1e475]: Hotels
+                      - definition [ref=f1e476]: €300.00
+                  - paragraph [ref=f1e477]: "Known costs only: €820.67"
+                  - paragraph [ref=f1e478]: PLN 3,528.89
+                  - paragraph [ref=f1e479]: French tolls unverified; full total unavailable.
+                  - paragraph [ref=f1e480]: Compliance unverified
+                  - paragraph [ref=f1e481]: German winter tyre rules depend on actual road conditions; check weather and signs.
+                  - list [ref=f1e482]:
+                    - listitem [ref=f1e483]: French toll gates and current tariffs need checking.
+                    - listitem [ref=f1e484]: Seasonal boundaries and temporary orders need checking, including the A9 border.
+                    - listitem [ref=f1e485]: National petrol 95 averages; confirm fuel type and loaded vehicle clearance.
+                    - listitem [ref=f1e486]: "A75 plateau: winter weather and dated equipment zones."
+                  - button "Use this route" [ref=f1e487] [cursor=pointer]
+                - article "R3" [ref=f1e488]:
+                  - heading "R3 · Swiss corridor" [level=3] [ref=f1e490]
+                  - paragraph [ref=f1e491]: 2862.2 km · 27.3 driving hours
+                  - paragraph [ref=f1e492]: "4 days · Departure: 11/3/26, 7:00 AM"
+                  - generic [ref=f1e493]: Fewest days
+                  - generic [ref=f1e495]:
+                    - generic [ref=f1e496]:
+                      - term [ref=f1e497]: Fuel
+                      - definition [ref=f1e498]: €490.90
+                    - generic [ref=f1e499]:
+                      - term [ref=f1e500]: Tolls
+                      - definition [ref=f1e501]: Unverified
+                    - generic [ref=f1e502]:
+                      - term [ref=f1e503]: Vignettes
+                      - definition [ref=f1e504]: €43.35
+                    - generic [ref=f1e505]:
+                      - term [ref=f1e506]: Hotels
+                      - definition [ref=f1e507]: €300.00
+                  - paragraph [ref=f1e508]: "Known costs only: €889.75"
+                  - paragraph [ref=f1e509]: PLN 3,825.93
+                  - paragraph [ref=f1e510]: French tolls unverified; full total unavailable.
+                  - paragraph [ref=f1e511]: Compliance unverified
+                  - paragraph [ref=f1e512]: German winter tyre rules depend on actual road conditions; check weather and signs.
+                  - list [ref=f1e513]:
+                    - listitem [ref=f1e514]: French toll gates and current tariffs need checking.
+                    - listitem [ref=f1e515]: Seasonal boundaries and temporary orders need checking, including the A9 border.
+                    - listitem [ref=f1e516]: National petrol 95 averages; confirm fuel type and loaded vehicle clearance.
+                    - listitem [ref=f1e517]: Swiss vignette and non-EU customs preparation required.
+                  - button "Use this route" [ref=f1e518] [cursor=pointer]
+          - generic [ref=f1e519]:
+            - generic [ref=f1e520]:
+              - heading "Emergency & Breakdown Quick-Dial (Poland ➔ Spain)" [level=3] [ref=f1e524]
+              - generic [ref=f1e525]: 24/7 Hotlines
+            - generic [ref=f1e526]:
+              - link "EU Single European Emergency Number Poland, Germany, France, Spain 112" [ref=f1e527] [cursor=pointer]:
+                - /url: tel:112
+                - generic [ref=f1e528]:
+                  - generic [ref=f1e529]:
+                    - generic [ref=f1e530]: EU
+                    - generic [ref=f1e531]: Single European Emergency Number
+                  - paragraph [ref=f1e532]: Poland, Germany, France, Spain
+                - generic [ref=f1e533]: "112"
+              - link "DE ADAC Roadside Breakdown Assistance All German Autobahns & Federal Roads +49 89 22 22 22" [ref=f1e539] [cursor=pointer]:
+                - /url: tel:+4989222222
+                - generic [ref=f1e540]:
+                  - generic [ref=f1e541]:
+                    - generic [ref=f1e542]: DE
+                    - generic [ref=f1e543]: ADAC Roadside Breakdown Assistance
+                  - paragraph [ref=f1e544]: All German Autobahns & Federal Roads
+                - generic [ref=f1e545]: +49 89 22 22 22
+              - link "FR APRR / VINCI Emergency Call Post French Autoroutes (A36, A39, A7, A9) 0806 004 004" [ref=f1e551] [cursor=pointer]:
+                - /url: tel:0806004004
+                - generic [ref=f1e552]:
+                  - generic [ref=f1e553]:
+                    - generic [ref=f1e554]: FR
+                    - generic [ref=f1e555]: APRR / VINCI Emergency Call Post
+                  - paragraph [ref=f1e556]: French Autoroutes (A36, A39, A7, A9)
+                - generic [ref=f1e557]: 0806 004 004
+              - link "ES DGT Traffic & Road Emergency Assistance Spanish AP-7 Motorway & National Roads 061" [ref=f1e563] [cursor=pointer]:
+                - /url: tel:061
+                - generic [ref=f1e564]:
+                  - generic [ref=f1e565]:
+                    - generic [ref=f1e566]: ES
+                    - generic [ref=f1e567]: DGT Traffic & Road Emergency Assistance
+                  - paragraph [ref=f1e568]: Spanish AP-7 Motorway & National Roads
+                - generic [ref=f1e569]: "061"
+              - link "PL Autostrada A2 Emergency Helpline A2 Motorway (Warsaw ➔ Świecko) +48 61 83 83 112" [ref=f1e575] [cursor=pointer]:
+                - /url: tel:+48618383112
+                - generic [ref=f1e576]:
+                  - generic [ref=f1e577]:
+                    - generic [ref=f1e578]: PL
+                    - generic [ref=f1e579]: Autostrada A2 Emergency Helpline
+                  - paragraph [ref=f1e580]: A2 Motorway (Warsaw ➔ Świecko)
+                - generic [ref=f1e581]: +48 61 83 83 112
+          - generic [ref=f1e587]:
+            - generic [ref=f1e588]:
+              - generic [ref=f1e589]:
+                - generic [ref=f1e596]:
+                  - heading "Cat Travel Care & Rest Stops" [level=3] [ref=f1e597]
+                  - paragraph [ref=f1e598]: Driving intervals, carrier ventilation, water access, and calm comfort stops.
+                - generic [ref=f1e599]: 9 Rest Stops (≤350 km)
+              - generic [ref=f1e600]:
+                - generic [ref=f1e601]:
+                  - generic [ref=f1e602]: Recommended Stops
+                  - generic [ref=f1e606]: "9"
+                - generic [ref=f1e607]:
+                  - generic [ref=f1e608]: Driving Leg Distance
+                  - generic [ref=f1e612]: ~277 km
+                - generic [ref=f1e613]:
+                  - generic [ref=f1e614]: Stop Duration
+                  - generic [ref=f1e618]: 25 mins
+                - generic [ref=f1e619]:
+                  - generic [ref=f1e620]: Water Reserve
+                  - generic [ref=f1e624]: 7.2 L
+            - generic [ref=f1e625]:
+              - generic [ref=f1e626]:
+                - generic [ref=f1e627]:
+                  - heading "Route A Vehicle Equipment & Travel Checklist" [level=4] [ref=f1e633]
+                  - paragraph [ref=f1e634]: Essential safety gear and 2-cat travel care across PL ➔ DE ➔ FR ➔ ES.
+                - generic [ref=f1e635]:
+                  - generic [ref=f1e636]: 1 mandatory items missing ⚠️
+                  - generic [ref=f1e639]: 7/8 (88%)
+              - generic [ref=f1e640]:
+                - generic [ref=f1e641] [cursor=pointer]:
+                  - checkbox "2x Warning Triangles (Mandatory in Spain & Europe) ES / FR / DE Mandatory" [checked] [ref=f1e642]
+                  - generic [aria-hidden] [ref=f1e643]: ✓
+                  - generic [ref=f1e644]:
+                    - text: 2x Warning Triangles (Mandatory in Spain & Europe)
+                    - generic [ref=f1e645]: ES / FR / DE
+                  - generic [ref=f1e646]: Mandatory
+                - generic [ref=f1e647] [cursor=pointer]:
+                  - checkbox "High-Visibility Reflective Vests (1 per passenger in cabin) ES / FR / DE Mandatory" [checked] [ref=f1e648]
+                  - generic [aria-hidden] [ref=f1e649]: ✓
+                  - generic [ref=f1e650]:
+                    - text: High-Visibility Reflective Vests (1 per passenger in cabin)
+                    - generic [ref=f1e651]: ES / FR / DE
+                  - generic [ref=f1e652]: Mandatory
+                - generic [ref=f1e653] [cursor=pointer]:
+                  - checkbox "DIN 13164 First-Aid Kit + Tick Remover & Pet Antiseptic EU Standard Mandatory" [checked] [ref=f1e654]
+                  - generic [aria-hidden] [ref=f1e655]: ✓
+                  - generic [ref=f1e656]:
+                    - text: DIN 13164 First-Aid Kit + Tick Remover & Pet Antiseptic
+                    - generic [ref=f1e657]: EU Standard
+                  - generic [ref=f1e658]: Mandatory
+                - generic [ref=f1e659] [cursor=pointer]:
+                  - checkbox "French Crit'Air Ecological Vignette (Lyon/Rhône) FR Mandatory" [ref=f1e660]
+                  - generic [ref=f1e662]:
+                    - text: French Crit'Air Ecological Vignette (Lyon/Rhône)
+                    - generic [ref=f1e663]: FR
+                  - generic [ref=f1e664]: Mandatory
+                - generic [ref=f1e665] [cursor=pointer]:
+                  - checkbox "DGT Art. 18.1 Dog Seatbelt Restraint / Crash Crate DGT España Mandatory" [checked] [ref=f1e666]
+                  - generic [aria-hidden] [ref=f1e667]: ✓
+                  - generic [ref=f1e668]:
+                    - text: DGT Art. 18.1 Dog Seatbelt Restraint / Crash Crate
+                    - generic [ref=f1e669]: DGT España
+                  - generic [ref=f1e670]: Mandatory
+                - generic [ref=f1e671] [cursor=pointer]:
+                  - checkbox "Original EU Pet Passport + Microchip Certificate Binder EU 576/2013 Mandatory" [checked] [ref=f1e672]
+                  - generic [aria-hidden] [ref=f1e673]: ✓
+                  - generic [ref=f1e674]:
+                    - text: Original EU Pet Passport + Microchip Certificate Binder
+                    - generic [ref=f1e675]: EU 576/2013
+                  - generic [ref=f1e676]: Mandatory
+                - generic [ref=f1e677] [cursor=pointer]:
+                  - checkbox "Bip&Go / Fulli Electronic Toll Tag + Spare Vehicle Key FR / ES Motorways" [checked] [ref=f1e678]
+                  - generic [aria-hidden] [ref=f1e679]: ✓
+                  - generic [ref=f1e680]:
+                    - text: Bip&Go / Fulli Electronic Toll Tag + Spare Vehicle Key
+                    - generic [ref=f1e681]: FR / ES Motorways
+                - generic [ref=f1e682] [cursor=pointer]:
+                  - checkbox "Non-Spill Dog Travel Bowl, 5L Water Reserve & Cooling Mat Pet Welfare Mandatory" [checked] [ref=f1e683]
+                  - generic [aria-hidden] [ref=f1e684]: ✓
+                  - generic [ref=f1e685]:
+                    - text: Non-Spill Dog Travel Bowl, 5L Water Reserve & Cooling Mat
+                    - generic [ref=f1e686]: Pet Welfare
+                  - generic [ref=f1e687]: Mandatory
+          - generic [ref=f1e688]:
+            - generic [ref=f1e689]:
+              - generic [ref=f1e690]:
+                - heading "Route A Waypoint Telemetry & Expense Variance" [level=3] [ref=f1e696]
+                - paragraph [ref=f1e697]: "Computed route budget €862.46. Estimate: includes €92 for unverified French tolls."
+              - generic [ref=f1e698]:
+                - button "Overview" [ref=f1e699] [cursor=pointer]
+                - button "Fuel Logs (0)" [ref=f1e700] [cursor=pointer]
+                - button "Tolls (0)" [ref=f1e701] [cursor=pointer]
+                - button "Stints (0)" [ref=f1e702] [cursor=pointer]
+            - generic [ref=f1e703]:
+              - generic [ref=f1e704]:
+                - generic [ref=f1e705]:
+                  - text: Runway Target
+                  - generic [ref=f1e706]: €862.46
+                  - paragraph [ref=f1e708]: ~3709 PLN
+                - generic [ref=f1e709]:
+                  - text: Actual Spent So Far
+                  - generic [ref=f1e710]: €0.00
+                  - paragraph [ref=f1e711]: ~0 PLN (Receipts only)
+                - generic [ref=f1e712]:
+                  - generic [ref=f1e713]: Variance
+                  - generic [ref=f1e718]: €-862.46
+                  - paragraph [ref=f1e719]: €862.46 (3709 PLN buffer)
+                - generic [ref=f1e720]:
+                  - text: Average Fuel Price
+                  - generic [ref=f1e721]: €0.00/L
+                  - paragraph [ref=f1e722]: Across 0 Litres
+              - generic [ref=f1e723]:
+                - generic [ref=f1e724]:
+                  - heading "Corridor Toll Breakdown by Country" [level=4] [ref=f1e725]
+                  - button "Sync to Runway Expenses" [ref=f1e726] [cursor=pointer]
+                - generic [ref=f1e732]:
+                  - generic [ref=f1e733]:
+                    - text: 🇵🇱 POLAND (A2)
+                    - generic [ref=f1e734]: €0.00
+                  - generic [ref=f1e735]:
+                    - text: 🇩🇪 GERMANY (Autobahn)
+                    - generic [ref=f1e736]: €0.00 (Free)
+                  - generic [ref=f1e737]:
+                    - text: 🇫🇷 FRANCE (A36/A9)
+                    - generic [ref=f1e738]: €0.00
+                  - generic [ref=f1e739]:
+                    - text: 🇪🇸 SPAIN (AP-7)
+                    - generic [ref=f1e740]: €0.00 (Toll-Free)
+          - region "Overnight stays & check-in passes" [ref=f1e741]:
+            - heading "Overnight stays & check-in passes" [level=3] [ref=f1e742]
+            - paragraph [ref=f1e743]: Suggested towns from the saved trip plan. Confirm hotel details and measured garage clearance before booking.
+            - paragraph [ref=f1e744]: "Locked stays total: €0.00"
+            - generic [ref=f1e745]:
+              - article [ref=f1e746]:
+                - heading "Night 1 · Dresden" [level=4] [ref=f1e747]
+                - status [ref=f1e748]: Suggested · not booked
+                - paragraph [ref=f1e749]: Vehicle height is unknown. Garage clearance has not passed.
+                - group [ref=f1e751]:
+                  - generic [ref=f1e752]:
+                    - text: Hotel name
+                    - textbox "Hotel name" [ref=f1e753]
+                  - generic [ref=f1e754]:
+                    - text: Address
+                    - textbox "Address" [ref=f1e755]
+                  - generic [ref=f1e756]:
+                    - text: Booking reference
+                    - textbox "Booking reference" [ref=f1e757]
+                  - generic [ref=f1e758]:
+                    - text: Night rate (€)
+                    - spinbutton "Night rate (€)" [ref=f1e759]: "100"
+                  - generic [ref=f1e760]:
+                    - text: Parking fee (€)
+                    - spinbutton "Parking fee (€)" [ref=f1e761]: "0"
+                  - generic [ref=f1e762]:
+                    - text: Garage height limit (m)
+                    - spinbutton "Garage height limit (m)" [ref=f1e763]
+                  - button "Lock stay" [ref=f1e764] [cursor=pointer]
+              - article [ref=f1e765]:
+                - heading "Night 2 · Mulhouse" [level=4] [ref=f1e766]
+                - status [ref=f1e767]: Suggested · not booked
+                - paragraph [ref=f1e768]: Vehicle height is unknown. Garage clearance has not passed.
+                - group [ref=f1e770]:
+                  - generic [ref=f1e771]:
+                    - text: Hotel name
+                    - textbox "Hotel name" [ref=f1e772]
+                  - generic [ref=f1e773]:
+                    - text: Address
+                    - textbox "Address" [ref=f1e774]
+                  - generic [ref=f1e775]:
+                    - text: Booking reference
+                    - textbox "Booking reference" [ref=f1e776]
+                  - generic [ref=f1e777]:
+                    - text: Night rate (€)
+                    - spinbutton "Night rate (€)" [ref=f1e778]: "100"
+                  - generic [ref=f1e779]:
+                    - text: Parking fee (€)
+                    - spinbutton "Parking fee (€)" [ref=f1e780]: "0"
+                  - generic [ref=f1e781]:
+                    - text: Garage height limit (m)
+                    - spinbutton "Garage height limit (m)" [ref=f1e782]
+                  - button "Lock stay" [ref=f1e783] [cursor=pointer]
+              - article [ref=f1e784]:
+                - heading "Night 3 · Béziers" [level=4] [ref=f1e785]
+                - status [ref=f1e786]: Suggested · not booked
+                - paragraph [ref=f1e787]: Vehicle height is unknown. Garage clearance has not passed.
+                - group [ref=f1e789]:
+                  - generic [ref=f1e790]:
+                    - text: Hotel name
+                    - textbox "Hotel name" [ref=f1e791]
+                  - generic [ref=f1e792]:
+                    - text: Address
+                    - textbox "Address" [ref=f1e793]
+                  - generic [ref=f1e794]:
+                    - text: Booking reference
+                    - textbox "Booking reference" [ref=f1e795]
+                  - generic [ref=f1e796]:
+                    - text: Night rate (€)
+                    - spinbutton "Night rate (€)" [ref=f1e797]: "100"
+                  - generic [ref=f1e798]:
+                    - text: Parking fee (€)
+                    - spinbutton "Parking fee (€)" [ref=f1e799]: "0"
+                  - generic [ref=f1e800]:
+                    - text: Garage height limit (m)
+                    - spinbutton "Garage height limit (m)" [ref=f1e801]
+                  - button "Lock stay" [ref=f1e802] [cursor=pointer]
+          - generic [ref=f1e803]:
+            - generic [ref=f1e804]:
+              - generic [ref=f1e805]:
+                - heading "Corridor Emergency & Breakdown Protocols (PL • DE • FR • ES)" [level=3] [ref=f1e810]
+                - paragraph [ref=f1e811]: Official motorway emergency safety mandates, Orange Call Box procedures, and 1-click WhatsApp GPS beacon.
+              - generic [ref=f1e812]:
+                - button "🇵🇱 Poland" [ref=f1e813] [cursor=pointer]
+                - button "🇩🇪 Germany" [ref=f1e814] [cursor=pointer]
+                - button "🇫🇷 France" [ref=f1e815] [cursor=pointer]
+                - button "🇪🇸 Spain" [ref=f1e816] [cursor=pointer]
+            - generic [ref=f1e817]:
+              - generic [ref=f1e818]:
+                - generic [ref=f1e819]:
+                  - 'heading "Roadside Safety Mandate: France (Autoroutes APRR / VINCI A36 / A7 / A9)" [level=4] [ref=f1e820]'
+                  - link "0806 004 004" [ref=f1e823] [cursor=pointer]:
+                    - /url: tel:0806004004
+                - list [ref=f1e828]:
+                  - listitem [ref=f1e829]: Pull over onto the hard shoulder (Bande d'Arrêt d'Urgence - BAU).
+                  - listitem [ref=f1e830]: Put on reflective vests before exiting on the RIGHT passenger side.
+                  - listitem [ref=f1e831]: Move all occupants and dog behind the safety rail immediately (DO NOT stay in vehicle).
+                  - listitem [ref=f1e832]: Walk behind guardrail to the nearest Orange Emergency Call Box (Borne d'appel d'urgence) every 2 km.
+                  - listitem [ref=f1e833]: DO NOT call private breakdown services directly; French autoroutes require official certified public tow concessionaires dispatched via the orange call box or APRR SOS app.
+                - generic [ref=f1e834]:
+                  - strong [ref=f1e835]: "⚠️ French Motorway Law (Concessionnaire Exclusif):"
+                  - paragraph [ref=f1e836]: Private breakdown assistance cannot enter French autoroutes. You MUST use the Orange Emergency Call Box (Borne d'Appel) or the official APRR / VINCI SOS app to dispatch certified recovery.
+                - generic [ref=f1e837]:
+                  - generic [ref=f1e838]:
+                    - generic [ref=f1e839]: "Warning Triangle:"
+                    - text: 100m behind vehicle
+                  - generic [ref=f1e840]:
+                    - generic [ref=f1e841]: "Safety Barrier:"
+                    - text: Stand behind guardrail at all times
+              - generic [ref=f1e842]:
+                - generic [ref=f1e843]:
+                  - generic [ref=f1e844]:
+                    - heading "1-Click WhatsApp GPS Beacon" [level=4] [ref=f1e845]
+                    - button "Get Device GPS Location" [ref=f1e852] [cursor=pointer]
+                  - paragraph [ref=f1e856]: Broadcasts exact coordinates and safety status to WhatsApp in 1-click.
+                  - generic [ref=f1e857]:
+                    - generic [ref=f1e858]:
+                      - generic [ref=f1e859]: Latitude
+                      - spinbutton [ref=f1e860]: "44.9125"
+                    - generic [ref=f1e861]:
+                      - generic [ref=f1e862]: Longitude
+                      - spinbutton [ref=f1e863]: "4.8856"
+                  - generic [ref=f1e864]:
+                    - generic [ref=f1e865]: Language
+                    - combobox [ref=f1e866]:
+                      - option "🇵🇱 Polski (Polish)" [selected]
+                      - option "🇬🇧 English"
+                      - option "🇫🇷 Français (French)"
+                      - option "🇪🇸 Español (Spanish)"
+                      - option "🇩🇪 Deutsch (German)"
+                - generic [ref=f1e867]:
+                  - link "Send WhatsApp GPS Beacon" [ref=f1e868] [cursor=pointer]:
+                    - /url: https://api.whatsapp.com/send?text=%F0%9F%9A%A8%20AWARIA%20W%20TRASIE%20(Route%20A%20Relocation)%0APojazd%3A%20WI%209928X%20(Volvo%20V60)%0AStatus%3A%20Vehicle%20breakdown%20on%20hard%20shoulder%0ALokalizacja%20GPS%3A%20https%3A%2F%2Fmaps.google.com%2F%3Fq%3D44.9125%2C4.8856%0AWsp%C3%B3%C5%82rz%C4%99dne%3A%2044.91250%2C%204.88560%0AWszyscy%20pasa%C5%BCerowie%20i%20pies%20bezpieczni%20za%20barierk%C4%85.
+                  - button "Copy Coordinates & Text" [ref=f1e875] [cursor=pointer]
+            - generic [ref=f1e879]:
+              - generic [ref=f1e880]:
+                - heading "Critical Vehicle & Pet Symptom Triage" [level=4] [ref=f1e881]
+                - generic [ref=f1e884]:
+                  - button "critical Engine Overheating / Coolant Warning" [ref=f1e886] [cursor=pointer]:
+                    - generic [ref=f1e887]:
+                      - generic [ref=f1e888]: critical
+                      - strong [ref=f1e889]: Engine Overheating / Coolant Warning
+                  - button "urgent Tire Puncture / TPMS Pressure Drop" [ref=f1e893] [cursor=pointer]:
+                    - generic [ref=f1e894]:
+                      - generic [ref=f1e895]: urgent
+                      - strong [ref=f1e896]: Tire Puncture / TPMS Pressure Drop
+                  - generic [ref=f1e899]:
+                    - button "critical Dog Heat Distress & Heatstroke Prevention" [ref=f1e900] [cursor=pointer]:
+                      - generic [ref=f1e901]:
+                        - generic [ref=f1e902]: critical
+                        - strong [ref=f1e903]: Dog Heat Distress & Heatstroke Prevention
+                    - generic [ref=f1e906]:
+                      - generic [ref=f1e907]:
+                        - strong [ref=f1e908]: "Immediate Action:"
+                        - text: Immediately stop in shade, offer cool (not icy) water, apply wet towels to paws, groin, and neck.
+                      - list [ref=f1e909]:
+                        - listitem [ref=f1e910]: Turn car AC onto MAX pointed toward pet crate.
+                        - listitem [ref=f1e911]: "Symptoms: excessive heavy panting, dark red gums, lethargy, glassy eyes, vomiting."
+                        - listitem [ref=f1e912]: DO NOT submerge dog in ice water (can cause fatal circulatory shock).
+                        - listitem [ref=f1e913]: Locate nearest 24h emergency vet clinic along the route immediately.
+                      - paragraph [ref=f1e914]: ⚠️ Canine heatstroke is a life-threatening veterinary emergency within 20 minutes.
+              - generic [ref=f1e915]:
+                - generic [ref=f1e916]:
+                  - generic [ref=f1e917]:
+                    - heading "Nearest 24h Emergency Vet Clinic along Route A" [level=4] [ref=f1e918]
+                    - generic [ref=f1e922]: 24/7 Notdienst
+                  - generic [ref=f1e923]:
+                    - generic [ref=f1e924]:
+                      - generic [ref=f1e925]: "Current Route Progress:"
+                      - strong [ref=f1e926]: 1400 km / 2,767 km
+                    - slider [ref=f1e927] [cursor=pointer]: "1400"
+                  - generic [ref=f1e928]:
+                    - generic [ref=f1e929]:
+                      - generic [ref=f1e930]: FR • Valence / Lyon
+                      - generic [ref=f1e931]: English Spoken
+                    - strong [ref=f1e932]: Centre Hospitalier Vétérinaire 24h Fregis Rhône / Lyon Sud
+                    - paragraph [ref=f1e933]: Avenue de Marseille 114, 26000 Valence, France
+                - 'link "Call 24h Vet: +33 4 75 43 00 22" [ref=f1e937] [cursor=pointer]':
+                  - /url: tel:+33475430022
+          - generic [ref=f1e942]:
+            - generic [ref=f1e943]:
+              - 'heading "DGT Modelo 06: 100% Matriculation Tax Exemption" [level=3] [ref=f1e948]'
+              - button "Export DGT Dossier" [ref=f1e949] [cursor=pointer]
+            - paragraph [ref=f1e953]: By declaring a change of residence (traslado de residencia habitual), you are 100% exempt from paying the Spanish registration tax (IEDMT), saving between €500 and €2,500+.
+            - generic [ref=f1e954]:
+              - generic [ref=f1e955]: "8-Step Matriculation Workflow:"
+              - list [ref=f1e956]:
+                - listitem [ref=f1e957]: Obtain European Certificate of Conformity (COC) or Ficha Reducida
+                - listitem [ref=f1e958]: Pass Import ITV Inspection at a Valencia ITV station (~€120)
+                - listitem [ref=f1e959]: Pay Municipal Road Tax (IVTM Modelo A601) at Ajuntament de València
+                - listitem [ref=f1e960]: File Modelo 06 Tax Exemption at Agencia Tributaria (within 60 days)
+                - listitem [ref=f1e961]: Submit DGT Application at Jefatura Provincial de Tráfico Valencia (€99.77 Tasa 1.1)
+                - listitem [ref=f1e962]: Manufacture and affix physical acrylic plates (~€30)
+                - listitem [ref=f1e963]: Contract Spanish Auto Insurance & buy Correos DGT Eco-Sticker (€5)
+                - listitem [ref=f1e964]: Deregister vehicle in Poland (Wydział Komunikacji) & claim OC refund
+  - button "Open Next.js Dev Tools" [ref=f1e970] [cursor=pointer]
+  - alert [ref=f1e974]
+```
+
+# Test source
+
+```ts
+  1  | import { expect, test } from "@playwright/test";
+  2  | import { loginViaKeypad } from "./helpers/auth";
+  3  | import { resetTripState } from "./helpers/trip_state";
+  4  | 
+  5  | const JOURNEY_TIMEOUT_MS = 120_000;
+  6  | test.beforeEach(resetTripState);
+  7  | test.afterEach(resetTripState);
+  8  | 
+  9  | test("shares the shorter path after save and reload, and keeps recorded progress on it", async ({ page, browser }) => {
+  10 |   test.setTimeout(JOURNEY_TIMEOUT_MS);
+  11 |   const errors: string[] = [];
+  12 |   page.on("pageerror", error => errors.push(error.message));
+  13 |   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+  14 |   await loginViaKeypad(page, "Patryk");
+  15 |   await page.goto("/?tab=road-trip");
+  16 |   await expect(page.getByTestId("trip-connection")).toHaveText("Original path via Hermsdorfer Kreuz");
+  17 |   await page.getByRole("button", { name: "Trip settings", exact: true }).click();
+  18 |   const settings = page.locator("#trip-settings-panel");
+> 19 |   await settings.getByLabel("German connection", { exact: true }).selectOption("a72");
+     |                                                                   ^ Error: locator.selectOption: Test timeout of 120000ms exceeded.
+  20 |   await settings.getByRole("button", { name: "Save settings", exact: true }).click();
+  21 |   await expect(settings.getByRole("status")).toHaveText("Settings saved.");
+  22 |   await page.reload();
+  23 |   await expect(page.getByTestId("trip-connection")).toHaveText("A72 via Chemnitz / Hof");
+  24 |   await expect(page.getByTestId("trip-km-progress")).toHaveText("0 / 2,726 km");
+  25 |   await page.getByRole("button", { name: "We're at Sieradz", exact: true }).click();
+  26 |   await expect(page.getByText("0 check-ins waiting to sync", { exact: true })).toBeVisible();
+  27 |   await expect(page.getByTestId("trip-km-progress")).toHaveText("225 / 2,726 km");
+  28 |   const partnerContext = await browser.newContext();
+  29 |   try {
+  30 |     const partner = await partnerContext.newPage();
+  31 |     await loginViaKeypad(partner, "Marlena");
+  32 |     await partner.goto("/?tab=road-trip");
+  33 |     await expect(partner.getByTestId("trip-connection")).toHaveText("A72 via Chemnitz / Hof");
+  34 |     await expect(partner.getByTestId("trip-km-progress")).toHaveText("225 / 2,726 km");
+  35 |     await partner.getByRole("button", { name: "Trip settings", exact: true }).click();
+  36 |     const partnerSettings = partner.locator("#trip-settings-panel");
+  37 |     await partnerSettings.getByLabel("German connection", { exact: true }).selectOption("hermsdorf");
+  38 |     await partnerSettings.getByRole("button", { name: "Save settings", exact: true }).click();
+  39 |     await expect(partnerSettings.getByRole("alert")).toContainText("Keep the original German connection");
+  40 |     await partner.reload();
+  41 |     await expect(partner.getByTestId("trip-km-progress")).toHaveText("225 / 2,726 km");
+  42 |   } finally { await partnerContext.close(); }
+  43 |   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  44 |     await page.setViewportSize(viewport);
+  45 |     for (const language of ["en", "pl"]) {
+  46 |       await page.evaluate(value => localStorage.setItem("vlc_lang_pref", value), language);
+  47 |       await page.reload();
+  48 |       await expect(page.getByTestId("trip-connection")).toContainText("A72");
+  49 |       await page.getByRole("button", { name: language === "en" ? "Trip settings" : "Ustawienia podróży", exact: true }).click();
+  50 |       const select = settings.getByLabel(language === "en" ? "German connection" : "Połączenie w Niemczech", { exact: true });
+  51 |       const box = await select.boundingBox();
+  52 |       expect(box?.height).toBeGreaterThanOrEqual(44);
+  53 |       expect(box?.width).toBeGreaterThanOrEqual(44);
+  54 |     }
+  55 |   }
+  56 |   expect(errors).toEqual([]);
+  57 | });
+  58 | 
+```

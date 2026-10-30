@@ -1,8 +1,9 @@
 /** Offline corridors and composition. Research and limitations: docs/research/route-alternatives-2026.md. */
 import { NODE_COORDS, SEGMENT_GEOMETRY } from "./route_geometry";
+import { A72_NODE_COORDS, A72_GEOMETRY } from "./route_a72_geometry";
 import { formatNumber } from "../calculators/currency_converter";
 import { FRENCH_ZONE_RULES, FUEL_PRICE_DEFAULTS, GERMAN_WINTER_RULE, SEGMENT_TOLLS, SWISS_VIGNETTE } from "./route_facts";
-import { RouteCatalogError, type EntryLegId, type RouteDefinition, type RouteId, type RouteNode, type RouteSegment } from "./route_types";
+import { RouteCatalogError, type EntryLegId, type GermanConnection, type RouteDefinition, type RouteId, type RouteNode, type RouteSegment } from "./route_types";
 
 export const DEFAULT_ROUTE_SELECTION = { routeId: "R1", entryLeg: "PL_S8_A4" } as const;
 const DISTANCE_DECIMAL_FACTOR = 10;
@@ -31,6 +32,7 @@ const routeNames: Record<RouteId, [string, string]> = {
   R3: ["R3 · Swiss corridor", "Via Basel, Bern and Geneva"],
 };
 const names: Record<string, string> = {
+  "de-chemnitz": "Chemnitz (A4 / A72)", "de-hof": "Hof (A72 / A9)",
   "pl-sieradz": "Sieradz", "pl-konin": "Konin", "fr-paray-le-monial": "Paray-le-Monial",
   "pl-warszawa": "Warsaw", "pl-wroclaw": "Wrocław", "pl-poznan": "Poznań",
   "pl-de-zgorzelec-gorlitz": "Zgorzelec / Görlitz", "pl-de-swiecko-frankfurt-oder": "Świecko / Frankfurt (Oder)",
@@ -47,7 +49,7 @@ const names: Record<string, string> = {
 };
 
 function node(id: string): RouteNode {
-  const [lat, lng] = NODE_COORDS[id];
+  const [lat, lng] = A72_NODE_COORDS[id] ?? NODE_COORDS[id];
   const country = id.split("-").length > 2 && /^(pl-de|de-fr|de-ch|ch-fr|fr-es)-/.test(id)
     ? id.split("-")[1].toUpperCase() : id.split("-")[0].toUpperCase();
   const kind = id === "pl-warszawa" ? "origin" : id === "es-valencia" ? "destination"
@@ -59,7 +61,7 @@ function node(id: string): RouteNode {
 /** Border nodes name the country entered; allocate a crossing segment's fuel to its origin country. */
 function segment(fromNodeId: string, toNodeId: string, routeId: RouteId): RouteSegment {
   const key = `${fromNodeId}>${toNodeId}`;
-  const geometry = SEGMENT_GEOMETRY[key];
+  const geometry = A72_GEOMETRY[key] ?? SEGMENT_GEOMETRY[key];
   const country = node(fromNodeId).country;
   const seasonalRules = country === "DE" ? [GERMAN_WINTER_RULE] : [];
   const frenchRule = FRENCH_ZONE_RULES[key];
@@ -72,14 +74,17 @@ function segment(fromNodeId: string, toNodeId: string, routeId: RouteId): RouteS
     tolls: isCoveredByThroughToll ? [] : SEGMENT_TOLLS[key] ?? [], seasonalRules, polyline: geometry.polyline };
 }
 
-/** Compose a Polish entry leg with a body at Hermsdorfer Kreuz. Reject unknown ids at the public boundary. */
-export function composeRoute(routeId: string, entryLeg: string): RouteDefinition {
+/** S8 uses A72; the original Hermsdorf connection remains available for saved history and bookings. A2 is unchanged. */
+export function composeRoute(routeId: string, entryLeg: string, germanConnection: GermanConnection = "a72"): RouteDefinition {
   if (!Object.hasOwn(bodyNodes, routeId)) throw new RouteCatalogError("UNKNOWN_ROUTE", `Unknown route: ${routeId}`);
   if (!Object.hasOwn(entryNodes, entryLeg)) throw new RouteCatalogError("UNKNOWN_ENTRY_LEG", `Unknown entry leg: ${entryLeg}`);
+  if (!["a72", "hermsdorf"].includes(germanConnection)) throw new RouteCatalogError("UNKNOWN_CONNECTION", `Unknown German connection: ${germanConnection}`);
   const id = routeId as RouteId;
   const leg = entryLeg as EntryLegId;
-  const ids = [...entryNodes[leg], ...bodyNodes[id].slice(1)];
-  return { id, entryLeg: leg, name: routeNames[id][0], tagline: routeNames[id][1], nodes: ids.map(node),
+  const ids = leg === "PL_S8_A4" && germanConnection === "a72"
+    ? [...entryNodes[leg].slice(0, -1), "de-chemnitz", "de-hof", ...bodyNodes[id].slice(1)]
+    : [...entryNodes[leg], ...bodyNodes[id].slice(1)];
+  return { id, entryLeg: leg, germanConnection, name: routeNames[id][0], tagline: routeNames[id][1], nodes: ids.map(node),
     segments: ids.slice(1).map((to, index) => segment(ids[index], to, id)),
     vignettes: id === "R3" ? [SWISS_VIGNETTE] : [],
     risks: ["French toll quotes have unresolved gate matches and current tariffs; NaN amounts are unknown, never zero. See the research report.",

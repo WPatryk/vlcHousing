@@ -4,7 +4,8 @@ import { getDaylight } from "./daylight";
 import { buildActivePlan, classifyApplication, findBanner } from "./trip_workspace";
 import { compareRoute } from "./route_comparison";
 import { suggestReplans } from "./trip_replan";
-import { computeSavedTrip, DEFAULT_TRIP_SETTINGS } from "./trip_settings";
+import { LEGACY_TRIP_SETTINGS as DEFAULT_TRIP_SETTINGS } from "@/tests/fixtures/trip";
+import { computeSavedTrip } from "./trip_settings";
 import { buildTripDocuments } from "../export/trip_documents";
 
 describe("daylight plan consumers", () => {

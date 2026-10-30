@@ -1,0 +1,141 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-64-shorter-german-route
+
+ ❯ src/lib/routes/route_a72_consumers.test.ts (14 tests | 9 failed) 121ms
+     × keeps R1 / PL_S8_A4 aligned at 2726 km 34ms
+     × keeps R1B / PL_S8_A4 aligned at 2808.8 km 13ms
+     × keeps R2 / PL_S8_A4 aligned at 2851.7 km 10ms
+     × keeps R3 / PL_S8_A4 aligned at 2821.4 km 11ms
+     × keeps R1 / PL_A2 aligned at 2750.4 km 10ms
+     × keeps R1B / PL_A2 aligned at 2833.2 km 9ms
+     × keeps R2 / PL_A2 aligned at 2876.1 km 9ms
+     × keeps R3 / PL_A2 aligned at 2845.8 km 10ms
+     × uses unchanged recorded kilometres on their saved a72 path 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/routes/route_a72_consumers.test.ts > one saved connection across the trip > keeps R1 / PL_S8_A4 aligned at 2726 km
+AssertionError: expected undefined to be close to 218.08, received difference is NaN, but expected 0.005
+ ❯ src/lib/routes/route_a72_consumers.test.ts:32:42
+     30|     expect(active.plan.days.at(-1)?.blocks.at(-1)?.toKm).toBeCloseTo(e…
+     31|     expect(document.plan.days.at(-1)?.blocks.at(-1)?.toKm).toBeCloseTo…
+     32|     expect(comparison.costs.fuel.litres).toBeCloseTo(expectedKm * 8 / …
+       |                                          ^
+     33|     expect(comparison.costs.isComplete).toBe(false);
+     34|     expect(comparison.costs.tolls.byCountry.FR).toBeNaN();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  src/lib/routes/route_a72_consumers.test.ts > one saved connection across the trip > keeps R1B / PL_S8_A4 aligned at 2808.8 km
+AssertionError: expected undefined to be close to 224.704, received difference is NaN, but expected 0.005
+ ❯ src/lib/routes/route_a72_consumers.test.ts:32:42
+     30|     expect(active.plan.days.at(-1)?.blocks.at(-1)?.toKm).toBeCloseTo(e…
+     31|     expect(document.plan.days.at(-1)?.blocks.at(-1)?.toKm).toBeCloseTo…
+     32|     expect(comparison.costs.fuel.litres).toBeCloseTo(expectedKm * 8 / …
+       |                                          ^
+     33|     expect(comparison.costs.isComplete).toBe(false);
+     34|     expect(comparison.costs.tolls.byCountry.FR).toBeNaN();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  src/lib/routes/route_a72_consumers.test.ts > one saved connection across the trip > keeps R2 / PL_S8_A4 aligned at 2851.7 km
+AssertionError: expected undefined to be close to 228.136, received difference is NaN, but expected 0.005
+ ❯ src/lib/routes/route_a72_consumers.test.ts:32:42
+     30|     expect(active.plan.days.at(-1)?.blocks.at(-1)?.toKm).toBeCloseTo(e…
+     31|     expect(document.plan.days.at(-1)?.blocks.at(-1)?.toKm).toBeCloseTo…
+     32|     expect(comparison.costs.fuel.litres).toBeCloseTo(expectedKm * 8 / …
+       |                                          ^
+     33|     expect(comparison.costs.isComplete).toBe(false);
+     34|     expect(comparison.costs.tolls.byCountry.FR).toBeNaN();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  src/lib/routes/route_a72_consumers.test.ts > one saved connection across the trip > keeps R3 / PL_S8_A4 aligned at 2821.4 km
+AssertionError: expected undefined to be close to 225.71200000000002, received difference is NaN, but expected 0.005
+ ❯ src/lib/routes/route_a72_consumers.test.ts:32:42
+     30|     expect(active.plan.days.at(-1)?.blocks.at(-1)?.toKm).toBeCloseTo(e…
+     31|     expect(document.plan.days.at(-1)?.blocks.at(-1)?.toKm).toBeCloseTo…
+     32|     expect(comparison.costs.fuel.litres).toBeCloseTo(expectedKm * 8 / …
+       |                                          ^
+     33|     expect(comparison.costs.isComplete).toBe(false);
+     34|     expect(comparison.costs.tolls.byCountry.FR).toBeNaN();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  src/lib/routes/route_a72_consumers.test.ts > one saved connection across the trip > keeps R1 / PL_A2 aligned at 2750.4 km
+AssertionError: expected undefined to be close to 220.032, received difference is NaN, but expected 0.005
+ ❯ src/lib/routes/route_a72_consumers.test.ts:32:42
+     30|     expect(active.plan.days.at(-1)?.blocks.at(-1)?.toKm).toBeCloseTo(e…
+     31|     expect(document.plan.days.at(-1)?.blocks.at(-1)?.toKm).toBeCloseTo…
+     32|     expect(comparison.costs.fuel.litres).toBeCloseTo(expectedKm * 8 / …
+       |                                          ^
+     33|     expect(comparison.costs.isComplete).toBe(false);
+     34|     expect(comparison.costs.tolls.byCountry.FR).toBeNaN();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  src/lib/routes/route_a72_consumers.test.ts > one saved connection across the trip > keeps R1B / PL_A2 aligned at 2833.2 km
+AssertionError: expected undefined to be close to 226.65599999999998, received difference is NaN, but expected 0.005
+ ❯ src/lib/routes/route_a72_consumers.test.ts:32:42
+     30|     expect(active.plan.days.at(-1)?.blocks.at(-1)?.toKm).toBeCloseTo(e…
+     31|     expect(document.plan.days.at(-1)?.blocks.at(-1)?.toKm).toBeCloseTo…
+     32|     expect(comparison.costs.fuel.litres).toBeCloseTo(expectedKm * 8 / …
+       |                                          ^
+     33|     expect(comparison.costs.isComplete).toBe(false);
+     34|     expect(comparison.costs.tolls.byCountry.FR).toBeNaN();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  src/lib/routes/route_a72_consumers.test.ts > one saved connection across the trip > keeps R2 / PL_A2 aligned at 2876.1 km
+AssertionError: expected undefined to be close to 230.088, received difference is NaN, but expected 0.005
+ ❯ src/lib/routes/route_a72_consumers.test.ts:32:42
+     30|     expect(active.plan.days.at(-1)?.blocks.at(-1)?.toKm).toBeCloseTo(e…
+     31|     expect(document.plan.days.at(-1)?.blocks.at(-1)?.toKm).toBeCloseTo…
+     32|     expect(comparison.costs.fuel.litres).toBeCloseTo(expectedKm * 8 / …
+       |                                          ^
+     33|     expect(comparison.costs.isComplete).toBe(false);
+     34|     expect(comparison.costs.tolls.byCountry.FR).toBeNaN();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  src/lib/routes/route_a72_consumers.test.ts > one saved connection across the trip > keeps R3 / PL_A2 aligned at 2845.8 km
+AssertionError: expected undefined to be close to 227.66400000000002, received difference is NaN, but expected 0.005
+ ❯ src/lib/routes/route_a72_consumers.test.ts:32:42
+     30|     expect(active.plan.days.at(-1)?.blocks.at(-1)?.toKm).toBeCloseTo(e…
+     31|     expect(document.plan.days.at(-1)?.blocks.at(-1)?.toKm).toBeCloseTo…
+     32|     expect(comparison.costs.fuel.litres).toBeCloseTo(expectedKm * 8 / …
+       |                                          ^
+     33|     expect(comparison.costs.isComplete).toBe(false);
+     34|     expect(comparison.costs.tolls.byCountry.FR).toBeNaN();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  src/lib/routes/route_a72_consumers.test.ts > one saved connection across the trip > uses unchanged recorded kilometres on their saved a72 path
+AssertionError: expected [ 49.387057, 11.151493000000002 ] to deeply equal [ 49.3871, 11.1515 ]
+
+- Expected
++ Received
+
+  [
+-   49.3871,
+-   11.1515,
++   49.387057,
++   11.151493000000002,
+  ]
+
+ ❯ src/lib/routes/route_a72_consumers.test.ts:45:72
+     43|     expect(active.isFromPosition).toBe(true);
+     44|     expect(active.plan.days[0].startKm).toBe(germanConnection === "her…
+     45|     expect(buildRouteMap({ ...active, stays: [], position }).position)…
+       |                                                                        ^
+     46|   });
+     47|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 5 passed (14)
+   Start at  17:22:37
+   Duration  1.18s (transform 213ms, setup 0ms, import 555ms, tests 121ms, environment 0ms)
+

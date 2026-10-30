@@ -6,7 +6,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import type { RouteDefinition } from "@/lib/routes/route_types";
 import { kmFromStart } from "@/lib/routes/route_catalog";
 import { checkinsForRoute, currentPosition, deriveCheckpoints, kmFromOdometer, snapToRoute, type PositionCheckin } from "@/lib/routes/position";
-import type { CheckinInput } from "@/lib/pwa/checkin_queue";
+import { connectionFromRouteKey, type CheckinInput } from "@/lib/pwa/checkin_queue";
 import { useCheckinQueue } from "./useCheckinQueue";
 
 const NEXT_CHECKPOINT_COUNT = 3;
@@ -83,12 +83,13 @@ function OdometerCheckin({ route, startOdometerKm, isDisabled, save }: { route: 
 export function WhereAreWeCard({ route, checkins, onPositionChange }: { route: RouteDefinition; checkins: TripCheckin[]; onPositionChange?: (position: PositionCheckin | undefined) => void }) {
   const { t } = useLanguage();
   const text = t.whereAreWe;
-  const routeKey = `${route.id}:${route.entryLeg}`;
+  const routeKey = `${route.id}:${route.entryLeg}:${route.germanConnection}`;
   const outbox = useCheckinQueue(routeKey, checkins);
   const positions = useMemo(() => {
-    const pending = outbox.queue.filter(item => item.routeKey === routeKey && !item.error);
+    const pending = outbox.queue.filter(item => item.routeKey.split(":").slice(0, 2).join(":") === `${route.id}:${route.entryLeg}`
+      && connectionFromRouteKey(item.routeKey) === route.germanConnection && !item.error);
     return [...checkinsForRoute(outbox.checkins, route.id).map(item => ({ ...item, canUndo: true })), ...pending.map(item => ({ ...item.input, id: item.id, canUndo: !item.hasAttempted }))];
-  }, [outbox.checkins, outbox.queue, routeKey, route.id]);
+  }, [outbox.checkins, outbox.queue, route.id, route.entryLeg, route.germanConnection]);
   const position = currentPosition(positions);
   useEffect(() => { onPositionChange?.(position); }, [position, onPositionChange]);
   const lastTap = currentPosition(positions.filter(item => item.source === "tap"));

@@ -8,8 +8,8 @@ import type { DaylightProvider, DrivingLimits, PlanTripInput, PlannedDay, TripPl
 // 60 min break, 07:00 starts) and from the catalog kilometres, never from running planTrip and copying its output.
 const LIMITS: DrivingLimits = { preferredBlockMinutes: 240, maxBlockMinutes: 300, maxBlocksPerDay: 2, maxDailyDrivingMinutes: 600,
   dayElapsedWarnMinutes: 660, midBlockStopMinutes: 15, mainBreakMinutes: 60, earliestStartLocalTime: "07:00", darkness: "warn", paceKmh: 105 };
-const R1 = composeRoute("R1", "PL_S8_A4");
-const R2 = composeRoute("R2", "PL_S8_A4");
+const R1 = composeRoute("R1", "PL_S8_A4", "hermsdorf");
+const R2 = composeRoute("R2", "PL_S8_A4", "hermsdorf");
 const ARRIVAL = "2026-11-06T15:00:00+01:00";
 const DEPARTURE = "2026-11-03T07:00:00+01:00";
 const NOON_ARRIVAL = "2026-11-06T12:00:00+01:00";
@@ -34,7 +34,7 @@ function lineRoute(stops: Array<[string, RouteNode["kind"], number]>, speedLimit
   const nodes: RouteNode[] = stops.map(([id, kind], index) => ({ id, name: id, country: countries[Math.min(index, countries.length - 1)], lat: 50, lng: 10 + index, kind }));
   const segments = stops.slice(1).map(([id, , roadKm], index) => ({ fromNodeId: stops[index][0], toNodeId: id, roadKm, typicalMinutes: 0, roads: [], speedLimitKmh,
     fuelPriceEurPerL: 1.5, tolls: [], seasonalRules: [], polyline: [] as [number, number][] }));
-  return { id: "R1", name: "line", tagline: "", entryLeg: "PL_S8_A4", nodes, segments, vignettes: [], risks: [] };
+  return { id: "R1", name: "line", tagline: "", entryLeg: "PL_S8_A4", germanConnection: "hermsdorf", nodes, segments, vignettes: [], risks: [] };
 }
 
 describe("anchors", () => {

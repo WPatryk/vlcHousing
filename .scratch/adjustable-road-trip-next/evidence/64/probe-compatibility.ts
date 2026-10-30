@@ -22,7 +22,7 @@ const limits: DrivingLimits = { preferredBlockMinutes: 240, maxBlockMinutes: 300
 const lockedStays = [{ nightIndex: 1, nodeId: "de-hermsdorfer-kreuz" }];
 const anchors = { departureAt: "2026-11-03T07:00:00+01:00", days: 4 };
 const results = ["R1", "R1B", "R2", "R3"].map(routeId => {
-  const before = composeRoute(routeId, "PL_S8_A4");
+  const before = composeRoute(routeId, "PL_S8_A4", "hermsdorf");
   const dresdenSegment = before.segments.find(segment => segment.fromNodeId === "de-dresden")!;
   // In-memory connection probe only: replace the two bypassed segments using the saved engine geometry.
   const after = { ...before, nodes: before.nodes.filter(node => node.id !== "de-hermsdorfer-kreuz"),

@@ -417,8 +417,12 @@ The sourced offline dataset for four Warsaw–Valencia corridors and two Polish 
 _Avoid_: Fixed Route A distance, live routing API, guaranteed toll quote.
 
 **Entry Leg**:
-The Polish approach: S8/A4 through Wrocław, Görlitz and Dresden, or A2 through Poznań, Świecko and Leipzig. Both connect to Hermsdorfer Kreuz before the route body; the choice is editable before progress and stays fixed once a check-in is recorded or waiting to sync.
+The Polish approach: S8/A4 through Wrocław, Görlitz and Dresden, or A2 through Poznań, Świecko and Leipzig. New S8 trips continue via Chemnitz and Hof on A72; A2 joins at Hermsdorfer Kreuz as before. The choice is editable before progress and stays fixed once a check-in is recorded or waiting to sync.
 _Avoid_: Interchangeable city endpoints, a separate complete route.
+
+**German Connection**:
+The German road layout used by the shared trip: A72 through Chemnitz and Hof for new S8 trips, or the original road through Hermsdorfer Kreuz; A2 keeps its existing road. Trips with progress or saved stays retain their original connection so those records keep their meaning.
+_Avoid_: Corridor switch, progress conversion, automatic booking release.
 
 **Route Segment**:
 A directed road section between two consecutive route nodes, with road kilometres, typical driving minutes, offline geometry, road identifiers, fuel default, toll records and seasonal rules. Cumulative kilometres are derived by kmFromStart, never stored a second time.

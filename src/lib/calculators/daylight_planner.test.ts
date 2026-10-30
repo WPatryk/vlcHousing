@@ -9,7 +9,7 @@ const LIMITS: DrivingLimits = {
   dayElapsedWarnMinutes: 660, midBlockStopMinutes: 15, mainBreakMinutes: 60,
   earliestStartLocalTime: "07:00", darkness: "warn", paceKmh: 105,
 };
-const route = composeRoute("R1", "PL_S8_A4");
+const route = composeRoute("R1", "PL_S8_A4", "hermsdorf");
 const anchors = { departureAt: "2026-11-03T07:00:00+01:00", arrivalAt: "2026-11-06T15:00:00+01:00" };
 const daylight: DaylightProvider = getDaylight;
 

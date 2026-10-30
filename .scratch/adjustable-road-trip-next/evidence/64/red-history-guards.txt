@@ -1,0 +1,91 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-64-shorter-german-route
+
+ ❯ src/lib/actions/route_connection.test.ts (7 tests | 6 failed) 10ms
+     × keeps the original path when trip records depend on it: {"hasAnyProgress":true} 4ms
+     × keeps the original path when trip records depend on it: {"hasSavedStays":true} 1ms
+     × rejects an outdated connection even when route and entry still match 1ms
+     × retains an older { source: 'tap', nodeId: 'de-nuernberg', kmFromStart: 991.2 } payload's meaning instead of stamping it as A72 1ms
+     × retains an older { source: 'gps', lat: 49.3871, lng: 11.1515, accuracyM: 20, kmFromStart: 991.2 } payload's meaning instead of stamping it as A72 1ms
+     × retains an older { source: 'odometer', odometerKm: 10000, kmFromStart: 991.2 } payload's meaning instead of stamping it as A72 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/actions/route_connection.test.ts > saved German connection > keeps the original path when trip records depend on it: {"hasAnyProgress":true}
+ FAIL  src/lib/actions/route_connection.test.ts > saved German connection > keeps the original path when trip records depend on it: {"hasSavedStays":true}
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/lib/actions/route_connection.test.ts:15:62
+     13|   });
+     14|   it.each([{ hasAnyProgress: true }, { hasSavedStays: true }])("keeps …
+     15|     expect(() => assertRouteWrite({ ...write, ...records })).toThrow("…
+       |                                                              ^
+     16|   });
+     17|   it("rejects an outdated connection even when route and entry still m…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/lib/actions/route_connection.test.ts > saved German connection > rejects an outdated connection even when route and entry still match
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/lib/actions/route_connection.test.ts:18:75
+     16|   });
+     17|   it("rejects an outdated connection even when route and entry still m…
+     18|     expect(() => assertRouteWrite({ ...write, storedConnection: "a72" …
+       |                                                                           ^
+     19|   });
+     20|   it.each([
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/lib/actions/route_connection.test.ts > saved German connection > retains an older { source: 'tap', nodeId: 'de-nuernberg', kmFromStart: 991.2 } payload's meaning instead of stamping it as A72
+Error: Check-in kilometres do not match the route node
+ ❯ stampCheckinRoute src/lib/actions/checkin_route.ts:9:91
+      7|   const totalKm = kmFromStart(route, route.nodes[route.nodes.length - …
+      8|   if (checkin.kmFromStart > totalKm) throw new Error("Check-in is beyo…
+      9|   if (checkin.nodeId && kmFromStart(route, checkin.nodeId) !== checkin…
+       |                                                                                           ^
+     10|   return route.id;
+     11| }
+ ❯ src/lib/actions/route_connection.test.ts:26:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/lib/actions/route_connection.test.ts > saved German connection > retains an older { source: 'gps', lat: 49.3871, lng: 11.1515, accuracyM: 20, kmFromStart: 991.2 } payload's meaning instead of stamping it as A72
+ FAIL  src/lib/actions/route_connection.test.ts > saved German connection > retains an older { source: 'odometer', odometerKm: 10000, kmFromStart: 991.2 } payload's meaning instead of stamping it as A72
+AssertionError: expected [Function] to throw an error
+
+- Expected:
+null
+
++ Received:
+undefined
+
+ ❯ src/lib/actions/route_connection.test.ts:27:118
+     25|     const checkin = { ...payload, at: "2026-11-03T16:00:00Z" };
+     26|     expect(stampCheckinRoute(checkin, { activeRouteId: "R1", entryLeg:…
+     27|     expect(() => stampCheckinRoute(checkin, { activeRouteId: "R1", ent…
+       |                                                                                                                      ^
+     28|   });
+     29| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 1 passed (7)
+   Start at  17:18:30
+   Duration  852ms (transform 110ms, setup 0ms, import 343ms, tests 10ms, environment 0ms)
+

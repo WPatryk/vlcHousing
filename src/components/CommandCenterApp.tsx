@@ -92,7 +92,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
   const [currency, setCurrency] = useState<"EUR" | "PLN">("EUR");
   const [activePhaseId] = useState<number>(2);
 
-  const activeRoute = composeRoute(tripCostSettings.settings.activeRouteId, tripCostSettings.settings.entryLeg);
+  const activeRoute = composeRoute(tripCostSettings.settings.activeRouteId, tripCostSettings.settings.entryLeg, tripCostSettings.settings.germanConnection);
   const routeDistanceLabel = `${formatNumber(Math.round(kmFromStart(activeRoute, "es-valencia")))} km`;
 
   // Core Relocation Statistics

@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { composeRoute, kmFromStart } from "@/lib/routes/route_catalog";
 import { getDaylight } from "@/lib/calculators/daylight";
 import { suggestReplans } from "@/lib/calculators/trip_replan";
-import { DEFAULT_TRIP_SETTINGS } from "@/lib/calculators/trip_settings";
+import { LEGACY_TRIP_SETTINGS as DEFAULT_TRIP_SETTINGS } from "@/tests/fixtures/trip";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import { getToasts, resetToastStore } from "@/lib/ui/toast_store";
 import { cancelOvernightStayAction, saveTripSettingsAction, upsertOvernightStayAction } from "@/app/actions";
@@ -18,7 +18,7 @@ vi.mock("@/app/actions", () => ({
   cancelOvernightStayAction: vi.fn(async () => ({ success: true, data: {} })),
 }));
 
-const route = composeRoute("R1", "PL_S8_A4");
+const route = composeRoute("R1", "PL_S8_A4", "hermsdorf");
 const settings = { ...DEFAULT_TRIP_SETTINGS, departureAt: "2026-11-03T07:00:00+01:00" };
 const at = "2026-11-04T10:00:00+01:00";
 const replans = (node: string, lockedStays: { nightIndex: number; nodeId: string }[] = []) =>

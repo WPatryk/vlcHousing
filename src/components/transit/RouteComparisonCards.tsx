@@ -35,7 +35,7 @@ export function RouteComparisonCards({ settings, profile, lockedStays, fxPlnEur,
     setPendingRouteId(undefined);
     startTransition(async () => {
       try {
-        const result = await saveTripSettingsAction({ ...settings, activeRouteId, expectedRouteId: settings.activeRouteId, expectedEntryLeg: settings.entryLeg, confirmRouteChange });
+        const result = await saveTripSettingsAction({ ...settings, activeRouteId, expectedRouteId: settings.activeRouteId, expectedEntryLeg: settings.entryLeg, expectedConnection: settings.germanConnection, confirmRouteChange });
         if (!result.success) {
           // A partner's check-in can add progress after this page loaded: ask for confirmation instead of switching silently.
           if (result.error === ROUTE_CONFIRMATION_ERROR) { setPendingRouteId(activeRouteId); return; }

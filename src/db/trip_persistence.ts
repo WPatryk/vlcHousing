@@ -28,7 +28,7 @@ export async function bootstrapTripPersistence({ syncMoveDate = true } = {}) {
 export async function generateTripMilestones() {
   const saved = await getSavedTrip();
   const settings = readTripSettings(saved);
-  const route = composeRoute(settings.activeRouteId, settings.entryLeg);
+  const route = composeRoute(settings.activeRouteId, settings.entryLeg, settings.germanConnection);
   const anchors = Object.fromEntries(settings.pinnedAnchors.map(pin => [pin === "days" ? pin : `${pin}At`, pin === "days" ? settings.days : settings[`${pin}At`]]));
   const stays = await db.select().from(tripOvernightStays).where(eq(tripOvernightStays.status, "locked"));
   const plan = planTrip({ route, anchors, limits: settings, lockedStays: stays });
