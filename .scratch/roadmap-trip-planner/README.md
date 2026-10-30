@@ -1,5 +1,7 @@
 # Wave 8: Adaptive Trip Planner & Route Alternatives (Tickets #41.1 — #41.10)
 
+**Current handoff (2026-10-30):** Active-route map/document sync ([PR #58](https://github.com/WPatryk/vlcHousing/pull/58)) and daylight rescheduling ([PR #59](https://github.com/WPatryk/vlcHousing/pull/59)) are delivered. The separate adjustable-trip batch covers only #61–#63; continue through [its resume note](../adjustable-road-trip/RESUME.md). The dated receipts below remain historical evidence.
+
 Replaces the hard-coded 4-day "Route A" road trip (Nuremberg / Valence / Girona, 2,650 km, Nov 15–18) with an adjustable planner. It answers three questions at any moment: **where are we**, **when do we leave**, **when must we arrive**. It also compares several routes so the household can choose.
 
 Decisions agreed on 2026-10-24, updated after user clarifications and W1 research on 2026-10-25. The decision log describes the target; delivery status follows. Target trip: **arrive in Valencia Fri 2026-11-06 around 15:00**, one driver, no animals in the car (household pets remain), Skoda Octavia Combi with roof box.
