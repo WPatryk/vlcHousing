@@ -3,6 +3,9 @@
 - [x] Keep-awake started; PID recorded (31276, 2026-10-30T21:55:36+01:00).
 - [x] Orientation: isolated worktree bound, models live, no duplicate work, #65 review status recorded.
 - [ ] #66 writer inventory, red baseline, implementation, gates, browser proof, review CLEAR, PR, merge, issue closed.
+  - [x] Builder: inventory, observed red, implementation, AGENTS/CONTEXT/handoff.
+  - [x] Local final gates: typecheck; verify 1219 tests/101 files + lint/build; 81/81 E2E; EN/PL desktop/mobile Chromium evidence.
+  - [ ] Coordinator: independent review, candidate commit, PR/CI, delivery.
 - [ ] #67 same lifecycle.
 - [ ] #68 same lifecycle.
 - [ ] #69 same lifecycle.

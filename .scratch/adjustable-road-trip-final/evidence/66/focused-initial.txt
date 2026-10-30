@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+
+ Test Files  8 passed (8)
+      Tests  49 passed (49)
+   Start at  22:05:30
+   Duration  44.18s (transform 1.82s, setup 0ms, import 39.03s, tests 11.43s, environment 54.08s)
+

@@ -1,4 +1,6 @@
 import { z } from "zod";
+export const PLAN_CHANGED_ERROR = "The trip was changed on another screen. Reload to see the latest plan before saving.";
+export const planVersionSchema = z.number({ error: "Reload the latest plan before saving." }).int().nonnegative();
 export const overnightStaySchema = z.object({
   nightIndex: z.number().int().positive(), nodeId: z.string().min(1),
   hotelName: z.string().max(300).nullable().optional(), address: z.string().max(1000).nullable().optional(), phone: z.string().max(100).nullable().optional(),

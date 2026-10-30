@@ -1,6 +1,7 @@
 "use client";
+import { TripVersionContext, TripWriteFeedback, tripWriteError, assertTripOnline } from "./TripWriteFeedback";
 
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { TripOvernightStay } from "@/db/schema";
 import { cancelOvernightStayAction } from "@/app/actions";
@@ -60,6 +61,7 @@ function BlockLine({ block, copy, waitFromMs }: { block: PlannedBlock; copy: Roa
 
 function OvernightLine({ day, nightIndex, node, stays, copy }: { day: PlannedDay; nightIndex: number; node: RouteNode; stays: TripOvernightStay[]; copy: RoadTripCopy }) {
   const router = useRouter();
+  const expectedPlanVersion = useContext(TripVersionContext);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState("");
   const isArrival = day.overnightNodeId === undefined;
@@ -70,11 +72,12 @@ function OvernightLine({ day, nightIndex, node, stays, copy }: { day: PlannedDay
     setIsBusy(true);
     setError("");
     try {
-      const result = await cancelOvernightStayAction({ nightIndex });
+      assertTripOnline();
+      const result = await cancelOvernightStayAction({ nightIndex, expectedPlanVersion });
       if (!result.success) throw new Error(result.error);
       router.refresh();
-    } catch {
-      setError(copy.releaseFailed);
+    } catch (error) {
+      setError(tripWriteError(error, copy.releaseFailed));
     } finally {
       setIsBusy(false);
     }
@@ -84,7 +87,7 @@ function OvernightLine({ day, nightIndex, node, stays, copy }: { day: PlannedDay
     <p className="font-semibold">{fillTemplate(isArrival ? copy.arrivalAt : copy.overnightAt, { place: node.name })}</p>
     {lockState && <span data-testid={`plan-day-${nightIndex}-lock`} className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${lockState === "locked" ? "bg-emerald-100 text-emerald-900" : "bg-stone-100 text-stone-700"}`}>{lockLabel}</span>}
     {lockState === "held" && <button type="button" disabled={isBusy} onClick={release} className="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 text-xs font-medium disabled:opacity-50">{copy.releaseStop}</button>}
-    {error && <p role="alert" className="w-full text-xs text-amber-900">{error}</p>}
+    <TripWriteFeedback message={error} />
   </div>;
 }
 

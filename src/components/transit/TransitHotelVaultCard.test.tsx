@@ -8,14 +8,14 @@ import { LEGACY_TRIP_SETTINGS as DEFAULT_TRIP_SETTINGS } from "@/tests/fixtures/
 import { TransitHotelVaultCard } from "./TransitHotelVaultCard";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
-vi.mock("@/app/actions", () => ({ getTripStateAction: vi.fn(), upsertOvernightStayAction: vi.fn(), lockOvernightStayAction: vi.fn(), cancelOvernightStayAction: vi.fn() }));
+vi.mock("@/app/actions", () => ({ getTripStateAction: vi.fn(), saveOvernightBookingAction: vi.fn(), lockOvernightStayAction: vi.fn(), cancelOvernightStayAction: vi.fn() }));
 afterEach(cleanup);
 
 it("lists the daylight itinerary's nights while the saved schedule remains daylight-free", async () => {
   const saved = computeSavedTrip({ ...DEFAULT_TRIP_SETTINGS, pinnedAnchors: ["departure", "arrival"],
     departureAt: "2026-11-03T10:00:00+01:00", arrivalAt: "2026-11-08T18:00:00+01:00", earliestStartLocalTime: "10:00", darkness: "forbid" }, []);
   vi.mocked(getTripStateAction).mockResolvedValue({ success: true, data: { plan: { ...saved, speedCapKmh: saved.speedCapKmh ?? null,
-    id: 1, pinnedAnchors: saved.pinnedAnchors.join(","), updatedAt: "2026-10-26T12:00:00Z", updatedBy: null }, stays: [], checkins: [] } });
+    id: 1, planVersion: 0, pinnedAnchors: saved.pinnedAnchors.join(","), updatedAt: "2026-10-26T12:00:00Z", updatedBy: null }, stays: [], checkins: [] } });
   render(<TransitHotelVaultCard />);
   // Real-provider capture in vault-capture.txt: five daylight nights versus three saved-plan nights.
   expect((await screen.findByTestId("overnight-1")).textContent).toContain("Wrocław");

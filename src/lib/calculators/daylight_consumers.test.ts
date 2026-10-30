@@ -57,7 +57,7 @@ describe("daylight plan consumers", () => {
     const settings = computeSavedTrip({ ...DEFAULT_TRIP_SETTINGS, darkness: "forbid" }, []);
     const active = buildActivePlan({ settings, stays: [], daylight: getDaylight });
     const compared = compareRoute(settings, "R1", { consumptionLPer100Km: 8.5 }, [], 4.3);
-    const documents = buildTripDocuments({ plan: { ...settings, id: 1, pinnedAnchors: settings.pinnedAnchors.join(","), speedCapKmh: settings.speedCapKmh ?? null,
+    const documents = buildTripDocuments({ plan: { ...settings, id: 1, planVersion: 0, pinnedAnchors: settings.pinnedAnchors.join(","), speedCapKmh: settings.speedCapKmh ?? null,
       updatedBy: null, updatedAt: "2026-10-26T12:00:00Z" }, stays: [] });
     // Captured with the real provider in real-forbid-capture.json after the red/green slices.
     expect(active.plan.days.at(-1)?.endAt).toBe("2026-11-06T14:50:26.296+01:00");

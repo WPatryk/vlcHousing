@@ -1,4 +1,5 @@
 "use client";
+import { TripWriteFeedback, tripWriteError, assertTripOnline } from "./TripWriteFeedback";
 
 import React, { useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -16,8 +17,7 @@ import {
 } from "@/lib/calculators/transit_hotels";
 import {
   getTripStateAction,
-  upsertOvernightStayAction,
-  lockOvernightStayAction,
+  saveOvernightBookingAction,
   cancelOvernightStayAction,
 } from "@/app/actions";
 import { TransitHotelPassModal } from "./TransitHotelPassModal";
@@ -39,6 +39,7 @@ export function TransitHotelVaultCard({
     useState<TransitHotel | null>(null);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [planVersion, setPlanVersion] = useState(0);
   const [revision, setRevision] = useState(0);
 
   useEffect(() => {
@@ -49,6 +50,7 @@ export function TransitHotelVaultCard({
         if (!isActive) return;
         if (!result.success) throw new Error(result.error);
         const { plan: saved, stays } = result.data;
+        setPlanVersion(saved.planVersion);
         const fields = Object.fromEntries(
           Object.keys(tripSettingsSchema.shape).map((key) => [
             key,
@@ -106,13 +108,14 @@ export function TransitHotelVaultCard({
         {labels.hotelBudget}: €{summary.grandTotalHotelCostEur.toFixed(2)}
       </p>
       {isLoading && <p role="status">{labels.loading}</p>}
-      {error && <p role="alert">{error}</p>}
+      <TripWriteFeedback message={error} />
       {!isLoading && hotels.length === 0 && <p>{labels.noNights}</p>}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {hotels.map((hotel) => (
           <OvernightStayCard
-            key={JSON.stringify(hotel)}
+            key={`${planVersion}:${JSON.stringify(hotel)}`}
             hotel={hotel}
+            expectedPlanVersion={planVersion}
             vehicleHeightWithBoxM={heightM}
             onSaved={reload}
             onPass={() => setSelectedPassHotel(hotel)}
@@ -130,11 +133,13 @@ export function TransitHotelVaultCard({
 
 function OvernightStayCard({
   hotel,
+  expectedPlanVersion,
   vehicleHeightWithBoxM,
   onSaved,
   onPass,
 }: {
   hotel: TransitHotel;
+  expectedPlanVersion: number;
   vehicleHeightWithBoxM: number | null;
   onSaved: () => void;
   onPass: () => void;
@@ -158,7 +163,9 @@ function OvernightStayCard({
     setError("");
     const data = new FormData(event.currentTarget);
     try {
-      const saved = await upsertOvernightStayAction({
+      assertTripOnline();
+      const saved = await saveOvernightBookingAction({
+        expectedPlanVersion,
         nightIndex: hotel.nightIndex,
         nodeId: hotel.nodeId,
         hotelName: String(data.get("hotelName")).trim(),
@@ -169,13 +176,9 @@ function OvernightStayCard({
         garageHeightLimitM: garageHeight === "" ? null : Number(garageHeight),
       });
       if (!saved.success) throw new Error(saved.error);
-      const locked = await lockOvernightStayAction({
-        nightIndex: hotel.nightIndex,
-      });
-      if (!locked.success) throw new Error(locked.error);
       onSaved();
-    } catch {
-      setError(labels.saveError);
+    } catch (error) {
+      setError(tripWriteError(error, labels.saveError));
     } finally {
       setIsBusy(false);
     }
@@ -185,13 +188,15 @@ function OvernightStayCard({
     setIsBusy(true);
     setError("");
     try {
+      assertTripOnline();
       const result = await cancelOvernightStayAction({
+        expectedPlanVersion,
         nightIndex: hotel.nightIndex,
       });
       if (!result.success) throw new Error(result.error);
       onSaved();
-    } catch {
-      setError(labels.saveError);
+    } catch (error) {
+      setError(tripWriteError(error, labels.saveError));
     } finally {
       setIsBusy(false);
     }
@@ -212,7 +217,7 @@ function OvernightStayCard({
       >
         {labels[clearance]}
       </p>
-      {error && <p role="alert">{error}</p>}
+      <TripWriteFeedback message={error} />
       {isLocked ? (
         <>
           <p className="font-semibold">{hotel.name}</p>

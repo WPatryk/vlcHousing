@@ -1,6 +1,5 @@
 import { readTripSettings } from "@/db/trip_persistence";
-import { tripCheckins, tripOvernightStays } from "@/db/schema";
-import { getSavedTrip } from "@/db/trip_persistence";
+import { tripPlan, tripCheckins, tripOvernightStays } from "@/db/schema";
 import { db, initializeDatabase } from "@/db";
 import {
   properties,
@@ -34,8 +33,6 @@ export default async function HomePage() {
     allTransitLogs,
     allTransitReceipts,
     dbProfile,
-    tripStays,
-    allTripCheckins,
   ] = await Promise.all([
     db.select().from(properties).orderBy(desc(properties.createdAt)),
     db.select().from(cargoBoxes).orderBy(asc(cargoBoxes.id)),
@@ -47,11 +44,13 @@ export default async function HomePage() {
     db.select().from(transitLogs).orderBy(asc(transitLogs.legNumber), asc(transitLogs.id)),
     db.select().from(transitReceipts).orderBy(desc(transitReceipts.timestamp)),
     db.query.relocationProfile.findFirst(),
-    db.select().from(tripOvernightStays).orderBy(asc(tripOvernightStays.nightIndex)),
-    db.select().from(tripCheckins).orderBy(asc(tripCheckins.id)),
   ]);
 
-  const trip = await getSavedTrip();
+  const [[trip], tripStays, allTripCheckins] = await db.batch([
+    db.select().from(tripPlan), db.select().from(tripOvernightStays).orderBy(asc(tripOvernightStays.nightIndex)),
+    db.select().from(tripCheckins).orderBy(asc(tripCheckins.id)),
+  ]);
+  if (!trip) throw new Error("Household trip is missing");
   const profile = normalizeRelocationProfile({ ...dbProfile, departureAt: trip.departureAt, arrivalAt: trip.arrivalAt });
 
   return (
@@ -66,6 +65,7 @@ export default async function HomePage() {
       transitLogs={allTransitLogs}
       transitReceipts={allTransitReceipts}
       initialProfile={profile}
+      planVersion={trip.planVersion}
       tripCostSettings={{ settings: readTripSettings(trip), lockedStays: tripStays.filter((stay) => stay.status === "locked") }}
       tripStays={tripStays}
       tripCheckins={allTripCheckins}

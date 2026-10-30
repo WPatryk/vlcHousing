@@ -3,6 +3,7 @@ export type Language = "en" | "pl";
 
 export const translations = {
   "en": {
+    tripSave: { outdated: "The trip was changed on another screen. Reload to see the latest plan before saving.", reload: "Reload latest plan", offline: "Trip changes need an internet connection. Nothing was saved or queued." },
     tripAnchors: { departure: "Departure", arrival: "Target arrival", noBookedStays: "No overnight stays booked. Confirm hotel details and measured vehicle clearance before booking.", savedStayBudget: "Saved stays total" },
     readinessIndex: {
       title: "Relocation Readiness Index",
@@ -1068,6 +1069,7 @@ export const translations = {
     },
   },
   "pl": {
+    tripSave: { outdated: "Plan podróży zmieniono na innym ekranie. Wczytaj aktualny plan przed zapisaniem zmian.", reload: "Wczytaj aktualny plan", offline: "Zmiany podróży wymagają internetu. Niczego nie zapisano ani nie dodano do kolejki." },
     tripAnchors: { departure: "Wyjazd", arrival: "Docelowy przyjazd", noBookedStays: "Brak rezerwacji noclegów. Przed rezerwacją potwierdź dane hotelu i zmierz wysokość samochodu.", savedStayBudget: "Suma zapisanych noclegów" },
     readinessIndex: {
       title: "Wskaźnik Gotowości Relokacji",

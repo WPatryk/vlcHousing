@@ -5,6 +5,8 @@ import { afterEach, expect, it, vi } from "vitest";
 import { HeaderHUD } from "./HeaderHUD";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+
 afterEach(() => vi.useRealTimers());
 
 const serverHtml = () => renderToString(<LanguageProvider initialLanguage="en"><HeaderHUD selectedPartner="all" onSelectPartner={() => undefined} /></LanguageProvider>);

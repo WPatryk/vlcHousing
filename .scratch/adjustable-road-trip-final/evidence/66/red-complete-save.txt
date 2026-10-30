@@ -1,0 +1,49 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/db/complete_trip_save.test.ts (2 tests | 2 failed) 2455ms
+   × rolls back settings and earlier hotel writes when a later stay write fails 13ms
+   × rejects the other partner's same-route stale settings and direct stay writes 10ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/complete_trip_save.test.ts > rolls back settings and earlier hotel writes when a later stay write fails
+TypeError: actions.saveCompleteTripAction is not a function
+ ❯ src/db/complete_trip_save.test.ts:28:26
+     26|   const before = await actions.getTripStateAction();
+     27|   try {
+     28|     expect(await actions.saveCompleteTripAction({ ...request, mainBrea…
+       |                          ^
+     29|       { nightIndex: 1, nodeId: "de-dresden" }, { nightIndex: 2, nodeId…
+     30|     ] })).toMatchObject({ success: false });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/db/complete_trip_save.test.ts > rejects the other partner's same-route stale settings and direct stay writes
+AssertionError: expected { success: false, …(2) } to match object { success: true }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "success": true,
++   "success": false,
+  }
+
+ ❯ src/db/complete_trip_save.test.ts:36:86
+     34|
+     35| it("rejects the other partner's same-route stale settings and direct s…
+     36|   expect(await actions.saveTripSettingsAction({ ...request, mainBreakM…
+       |                                                                                      ^
+     37|   session.value = await (await import("@/lib/auth")).signCookie("Marle…
+     38|   expect(await actions.saveTripSettingsAction(request)).toMatchObject(…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  22:01:49
+   Duration  5.22s (transform 456ms, setup 0ms, import 2.01s, tests 2.46s, environment 0ms)
+

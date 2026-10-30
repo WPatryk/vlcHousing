@@ -1,4 +1,7 @@
 "use client";
+import { useContext } from "react";
+import { useRouter } from "next/navigation";
+import { TripVersionContext, TripWriteFeedback, assertTripOnline } from "../transit/TripWriteFeedback";
 
 import { useTripDistanceLabel } from "@/lib/TripCostContext";
 
@@ -45,6 +48,9 @@ export function SetupWizardModal({
 }: SetupWizardModalProps) {
   const { t } = useLanguage();
   const routeDistanceLabel = useTripDistanceLabel();
+  const version = useContext(TripVersionContext);
+  const [expectedPlanVersion, setExpectedPlanVersion] = useState(version);
+  const router = useRouter();
   const [step, setStep] = useState<number>(1);
   const [formData, setFormData] = useState<RelocationProfileData>(initialProfile);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -53,8 +59,9 @@ export function SetupWizardModal({
   useEffect(() => {
     if (initialProfile) {
       setFormData(initialProfile);
+      setExpectedPlanVersion(version);
     }
-  }, [initialProfile]);
+  }, [initialProfile, version]);
 
   // Keyboard Escape dismissal
   useEffect(() => {
@@ -85,11 +92,13 @@ export function SetupWizardModal({
     setErrors({});
     setIsSaving(true);
     try {
-      const result = await saveSetupCoreAction({ moveDate: formData.moveDate, originCity: formData.originCity, destinationCity: formData.destinationCity });
+      assertTripOnline();
+      const result = await saveSetupCoreAction({ expectedPlanVersion, moveDate: formData.moveDate, originCity: formData.originCity, destinationCity: formData.destinationCity });
       if (!result.success) {
         setErrors({ moveDate: result.fieldErrors?.moveDate?.[0] ?? result.error });
         return;
       }
+      router.refresh();
       const saved = normalizeRelocationProfile(result.data);
       onProfileSaved?.(saved);
       showToast({ type: "success", message: "Route and move date saved. You can finish the optional sections later." });
@@ -189,7 +198,7 @@ export function SetupWizardModal({
                     onChange={(e) => setFormData({ ...formData, moveDate: e.target.value })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.moveDate && <p className="text-xs text-rose-600 font-medium mt-1">{errors.moveDate}</p>}
+                  {errors.moveDate && <TripWriteFeedback message={errors.moveDate} />}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

@@ -71,10 +71,10 @@ test.describe("Known-town check-ins", () => {
     await expect(page.getByTestId("route-name")).toContainText("R1 ·");
   });
 
-  test("shows distance context and usable town controls in both languages and screen sizes", async ({ page }) => {
+  test("shows distance context and usable town controls in both languages and screen sizes", async ({ page }, testInfo) => {
     const errors: string[] = [];
     const measurements: unknown[] = [];
-    const evidence = ".scratch/adjustable-road-trip-next/evidence/65/browser";
+    const evidence = testInfo.outputPath("browser");
     await mkdir(evidence, { recursive: true });
     page.on("pageerror", error => errors.push(error.message));
     page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });

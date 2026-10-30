@@ -1,0 +1,297 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+stdout | src/components/CommandCenterApp.test.tsx > offers a reload when a partner changes the plan during automatic connection adoption
+[OfflineStatusBar] Mounted, navigator.onLine: true
+
+ ❯ src/components/CommandCenterApp.test.tsx (1 test | 1 failed) 1185ms
+   × offers a reload when a partner changes the plan during automatic connection adoption 1183ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/CommandCenterApp.test.tsx > offers a reload when a partner changes the plan during automatic connection adoption
+TestingLibraryElementError: Unable to find role="button" and name "Reload latest plan"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="min-h-screen bg-[#FAF8F5] text-stone-900 font-sans selection:bg-amber-200 selection:text-stone-900"
+    >
+      <header
+        class="sticky top-0 z-40 bg-[#FAF8F5]/90 border-b border-stone-200/80 backdrop-blur-md px-3 sm:px-8 py-3.5 shadow-xs"
+      >
+        <div
+          class="max-w-[1680px] mx-auto flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4"
+        >
+          <div>
+            <div
+              class="flex items-center gap-3.5 "
+            >
+              <div
+                class="relative w-10 h-10 shrink-0 rounded-2xl bg-stone-900 text-amber-50 flex items-center justify-center shadow-md shadow-stone-900/10 group"
+              >
+                <svg
+                  class="w-5 h-5 text-amber-400 group-hover:rotate-45 transition-transform duration-500"
+                  fill="none"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  width="20"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    class="fill-amber-400"
+                    cx="12"
+                    cy="12"
+                    r="3.5"
+                  />
+                  <path
+                    d="M12 2V4.5M12 19.5V22M2 12H4.5M19.5 12H22M4.93 4.93L6.7 6.7M17.3 17.3L19.07 19.07M4.93 19.07L6.7 17.3M17.3 6.7L19.07 4.93"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-width="1.75"
+                  />
+                  <path
+                    class="fill-terracotta-500"
+                    d="M12 6L14 11L12 10L10 11L12 6Z"
+                  />
+                </svg>
+              </div>
+              <div
+                class="flex flex-col"
+              >
+                <div
+                  class="flex items-center gap-2"
+                >
+                  <span
+                    class="text-base font-serif font-bold tracking-tight text-stone-900"
+                  >
+                    VALENCIA ATELIER
+                  </span>
+                  <span
+                    class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100/80 text-amber-900 border border-amber-300/60 uppercase tracking-widest font-mono"
+                  >
+                    Vol. 02
+                  </span>
+                </div>
+                <span
+                  class="text-[11px] text-stone-500 font-serif italic tracking-wide"
+                >
+                  Warsaw ➔ Valencia Relocation & Living
+                </span>
+              </div>
+            </div>
+            <p
+              class="text-xs text-stone-600"
+              data-testid="active-route-km"
+            >
+              Active route
+              : 
+              2,767
+               km
+            </p>
+          </div>
+          <div
+            class="flex flex-wrap items-center justify-between w-full md:w-auto gap-2 sm:gap-3.5"
+          >
+            <button
+              aria-label="Global search across properties, cargo, tasks & dossiers (Cmd+K / Ctrl+K / /)"
+              class="inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white/95 border border-stone-300/80 text-stone-700 hover:text-stone-900 hover:border-amber-400 shadow-xs hover:shadow-sm transition-all cursor-pointer group"
+              title="Global search across properties, cargo, tasks & dossiers (Cmd+K / Ctrl+K / /)"
+            >
+              <svg
+                class="lucide lucide-search w-3.5 h-3.5 text-amber-600 group-hover:text-amber-700 transition-colors"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="11"
+                  cy="11"
+                  r="8"
+                />
+                <path
+                  d="m21 21-4.3-4.3"
+                />
+              </svg>
+              <span
+                class="text-stone-600 font-medium hidden sm:inline-block"
+              >
+                Search...
+              </span>
+              <kbd
+                class="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-bold bg-stone-100 text-stone-500 rounded border border-stone-200 group-hover:bg-amber-100/80 group-hover:text-amber-900 transition-colors"
+              >
+                ⌘K
+              </kbd>
+            </button>
+            <div
+              aria-label="Filter by partner"
+              class="flex items-center min-h-[42px] bg-stone-200/70 border border-stone-300/60 rounded-full p-1 shadow-inner"
+              role="group"
+            >
+              <span
+                class="text-[10px] font-bold text-stone-500 uppercase px-2 font-mono hidden sm:inline-block"
+              >
+                VIEW:
+              </span>
+              <button
+                aria-pressed="true"
+                class="inlin...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="min-h-screen bg-[#FAF8F5] text-stone-900 font-sans selection:bg-amber-200 selection:text-stone-900"
+    >
+      <header
+        class="sticky top-0 z-40 bg-[#FAF8F5]/90 border-b border-stone-200/80 backdrop-blur-md px-3 sm:px-8 py-3.5 shadow-xs"
+      >
+        <div
+          class="max-w-[1680px] mx-auto flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4"
+        >
+          <div>
+            <div
+              class="flex items-center gap-3.5 "
+            >
+              <div
+                class="relative w-10 h-10 shrink-0 rounded-2xl bg-stone-900 text-amber-50 flex items-center justify-center shadow-md shadow-stone-900/10 group"
+              >
+                <svg
+                  class="w-5 h-5 text-amber-400 group-hover:rotate-45 transition-transform duration-500"
+                  fill="none"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  width="20"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <circle
+                    class="fill-amber-400"
+                    cx="12"
+                    cy="12"
+                    r="3.5"
+                  />
+                  <path
+                    d="M12 2V4.5M12 19.5V22M2 12H4.5M19.5 12H22M4.93 4.93L6.7 6.7M17.3 17.3L19.07 19.07M4.93 19.07L6.7 17.3M17.3 6.7L19.07 4.93"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-width="1.75"
+                  />
+                  <path
+                    class="fill-terracotta-500"
+                    d="M12 6L14 11L12 10L10 11L12 6Z"
+                  />
+                </svg>
+              </div>
+              <div
+                class="flex flex-col"
+              >
+                <div
+                  class="flex items-center gap-2"
+                >
+                  <span
+                    class="text-base font-serif font-bold tracking-tight text-stone-900"
+                  >
+                    VALENCIA ATELIER
+                  </span>
+                  <span
+                    class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100/80 text-amber-900 border border-amber-300/60 uppercase tracking-widest font-mono"
+                  >
+                    Vol. 02
+                  </span>
+                </div>
+                <span
+                  class="text-[11px] text-stone-500 font-serif italic tracking-wide"
+                >
+                  Warsaw ➔ Valencia Relocation & Living
+                </span>
+              </div>
+            </div>
+            <p
+              class="text-xs text-stone-600"
+              data-testid="active-route-km"
+            >
+              Active route
+              : 
+              2,767
+               km
+            </p>
+          </div>
+          <div
+            class="flex flex-wrap items-center justify-between w-full md:w-auto gap-2 sm:gap-3.5"
+          >
+            <button
+              aria-label="Global search across properties, cargo, tasks & dossiers (Cmd+K / Ctrl+K / /)"
+              class="inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white/95 border border-stone-300/80 text-stone-700 hover:text-stone-900 hover:border-amber-400 shadow-xs hover:shadow-sm transition-all cursor-pointer group"
+              title="Global search across properties, cargo, tasks & dossiers (Cmd+K / Ctrl+K / /)"
+            >
+              <svg
+                class="lucide lucide-search w-3.5 h-3.5 text-amber-600 group-hover:text-amber-700 transition-colors"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="11"
+                  cy="11"
+                  r="8"
+                />
+                <path
+                  d="m21 21-4.3-4.3"
+                />
+              </svg>
+              <span
+                class="text-stone-600 font-medium hidden sm:inline-block"
+              >
+                Search...
+              </span>
+              <kbd
+                class="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-bold bg-stone-100 text-stone-500 rounded border border-stone-200 group-hover:bg-amber-100/80 group-hover:text-amber-900 transition-colors"
+              >
+                ⌘K
+              </kbd>
+            </button>
+            <div
+              aria-label="Filter by partner"
+              class="flex items-center min-h-[42px] bg-stone-200/70 border border-stone-300/60 rounded-full p-1 shadow-inner"
+              role="group"
+            >
+              <span
+                class="text-[10px] font-bold text-stone-500 uppercase px-2 font-mono hidden sm:inline-block"
+              >
+                VIEW:
+              </span>
+              <button
+                aria-pressed="true"
+                class="inlin...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/CommandCenterApp.test.tsx:25:24
+     23|     tripCostSettings={{ settings: { ...DEFAULT_TRIP_SETTINGS, germanCo…
+     24|   /></LanguageProvider>);
+     25|   expect((await screen.findByRole("button", { name: "Reload latest pla…
+       |                        ^
+     26|   expect(screen.getByText("The trip was changed on another screen. Rel…
+     27| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  22:35:34
+   Duration  8.79s (transform 1.85s, setup 0ms, import 5.97s, tests 1.19s, environment 1.38s)
+

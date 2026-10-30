@@ -1,5 +1,6 @@
 "use client";
-import React, { useState, useTransition } from "react";
+import { TripVersionContext, TripWriteFeedback, tripWriteError, assertTripOnline } from "./TripWriteFeedback";
+import React, { useContext, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { saveTripSettingsAction } from "@/app/actions";
 import { ROUTE_CHANGED_ERROR, ROUTE_CONFIRMATION_ERROR } from "@/lib/actions/trip_validation";
@@ -21,6 +22,7 @@ export function RouteComparisonCards({ settings, profile, lockedStays, fxPlnEur,
   const { t, language } = useLanguage();
   const copy = t.routeCosts;
   const router = useRouter();
+  const expectedPlanVersion = useContext(TripVersionContext);
   const [message, setMessage] = useState("");
   const [pendingRouteId, setPendingRouteId] = useState<RouteId | undefined>();
   const [isPending, startTransition] = useTransition();
@@ -35,20 +37,21 @@ export function RouteComparisonCards({ settings, profile, lockedStays, fxPlnEur,
     setPendingRouteId(undefined);
     startTransition(async () => {
       try {
-        const result = await saveTripSettingsAction({ ...settings, activeRouteId, expectedRouteId: settings.activeRouteId, expectedEntryLeg: settings.entryLeg, expectedConnection: settings.germanConnection ?? "hermsdorf", confirmRouteChange });
+        assertTripOnline();
+        const result = await saveTripSettingsAction({ ...settings, activeRouteId, expectedRouteId: settings.activeRouteId, expectedEntryLeg: settings.entryLeg, expectedConnection: settings.germanConnection ?? "hermsdorf", confirmRouteChange, expectedPlanVersion });
         if (!result.success) {
           // A partner's check-in can add progress after this page loaded: ask for confirmation instead of switching silently.
           if (result.error === ROUTE_CONFIRMATION_ERROR) { setPendingRouteId(activeRouteId); return; }
           if (result.error === ROUTE_CHANGED_ERROR) { setMessage(copy.routeChanged); router.refresh(); return; }
-          setMessage(copy.failed); return;
+          setMessage(tripWriteError(result.error, copy.failed)); return;
         }
         router.refresh();
-      } catch { setMessage(copy.failed); }
+      } catch (error) { setMessage(tripWriteError(error, copy.failed)); }
     });
   }
   return <section aria-label={copy.title} className="space-y-3">
     <h2 className="font-serif text-xl font-bold">{copy.title}</h2>
-    {message && <p role="alert">{message}</p>}
+    <TripWriteFeedback message={message} />
     {pendingRouteId && <div role="alertdialog" aria-label={copy.switchConfirm} className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-4">
       <p>{copy.switchWarning}</p>
       <div className="flex flex-wrap gap-2">

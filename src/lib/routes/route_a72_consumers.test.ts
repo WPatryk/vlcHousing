@@ -21,7 +21,7 @@ describe("one saved connection across the trip", () => {
     const saved = computeSavedTrip(settings, []);
     const active = buildActivePlan({ settings, stays: [] });
     const comparison = compareRoute(settings, activeRouteId, { consumptionLPer100Km: 8 }, [], 4.3);
-    const document = buildTripDocuments({ plan: { ...saved, id: 1, pinnedAnchors: saved.pinnedAnchors.join(","),
+    const document = buildTripDocuments({ plan: { ...saved, id: 1, planVersion: 0, pinnedAnchors: saved.pinnedAnchors.join(","),
       speedCapKmh: saved.speedCapKmh ?? null, updatedAt: "2026-10-30T12:00:00Z", updatedBy: null }, stays: [] });
     for (const route of [active.route, comparison.route, document.route]) {
       expect(kmFromStart(route, "es-valencia")).toBe(expectedKm);

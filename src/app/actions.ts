@@ -3,8 +3,9 @@
 import { z } from "zod";
 import { createSafeAction } from "@/lib/actions/safe_action";
 import { stampCheckinRoute } from "@/lib/actions/checkin_route";
-import { overnightStaySchema, nightSchema, checkinSchema, undoCheckinSchema, assertRouteWrite } from "@/lib/actions/trip_validation";
+import { overnightStaySchema, nightSchema, checkinSchema, undoCheckinSchema, assertRouteWrite, planVersionSchema, PLAN_CHANGED_ERROR } from "@/lib/actions/trip_validation";
 import { tripSettingsSchema, computeSavedTrip, getTripArrival } from "@/lib/calculators/trip_settings";
+import { claimPlanVersion } from "@/db/trip_version";
 import { getSavedTrip, readTripSettings } from "@/db/trip_persistence";
 import { composeRoute } from "@/lib/routes/route_catalog";
 import { revalidatePath } from "next/cache";
@@ -915,18 +916,22 @@ export async function getRelocationProfileAction() {
   return created;
 }
 
-export async function updateRelocationProfileAction(formData: Partial<RelocationProfileData> | Partial<NewRelocationProfile>) {
-  return createSafeAction(z.looseObject({ moveDate: z.iso.date().optional(), roofBoxFitted: z.boolean().optional(),
+export async function updateRelocationProfileAction(formData: (Partial<RelocationProfileData> | Partial<NewRelocationProfile>) & { expectedPlanVersion?: number }) {
+  return createSafeAction(z.looseObject({ moveDate: z.iso.date().optional(), expectedPlanVersion: planVersionSchema.optional(), roofBoxFitted: z.boolean().optional(),
     vehicleHeightWithBoxM: z.number().positive().nullable().optional(), roofLoadLimitKg: z.number().positive().optional(),
     roofBarsKg: z.number().nonnegative().optional(), roofBoxEmptyKg: z.number().nonnegative().optional(),
     roofBoxSpeedCapKmh: z.number().positive().optional(), loadedConsumptionLPer100Km: z.number().positive().optional(),
+  }).superRefine((data, ctx) => {
+    if (data.moveDate !== undefined && data.expectedPlanVersion === undefined) ctx.addIssue({ code: "custom", path: ["expectedPlanVersion"], message: "Reload the latest plan before saving the arrival date." });
   }), async () => {
   const partner = await verifyCookie((await cookies()).get(AUTH_COOKIE_NAME)?.value);
   if (!partner) throw new Error("Authentication required to update shared setup.");
-  const { departureAt: _departure, arrivalAt: _arrival, ...profileInput } = formData as Partial<RelocationProfileData>;
+  const { departureAt: _departure, arrivalAt: _arrival, expectedPlanVersion, ...profileInput } = formData as Partial<RelocationProfileData> & { expectedPlanVersion?: number };
   const result = await db.transaction(async tx => {
     const existing = await tx.query.relocationProfile.findFirst();
-    const currentTrip = await tx.query.tripPlan.findFirst();
+    const currentTrip = profileInput.moveDate === undefined
+      ? await tx.query.tripPlan.findFirst()
+      : await claimPlanVersion(tx, planVersionSchema.parse(expectedPlanVersion));
     if (!currentTrip) throw new Error("Household trip is missing");
     const now = new Date().toISOString();
     let trip = currentTrip;
@@ -942,7 +947,7 @@ export async function updateRelocationProfileAction(formData: Partial<Relocation
     const [profile] = existing
       ? await tx.update(relocationProfile).set(updateData).where(eq(relocationProfile.id, existing.id)).returning()
       : await tx.insert(relocationProfile).values(updateData).returning();
-    return { ...profile, departureAt: trip.departureAt, arrivalAt: trip.arrivalAt };
+    return { ...profile, departureAt: trip.departureAt, arrivalAt: trip.arrivalAt, planVersion: trip.planVersion };
   });
 
   revalidatePath("/");
@@ -950,11 +955,11 @@ export async function updateRelocationProfileAction(formData: Partial<Relocation
   })(formData);
 }
 
-export async function saveRelocationProfileAction(formData: RelocationProfileData | NewRelocationProfile) {
+export async function saveRelocationProfileAction(formData: (RelocationProfileData | NewRelocationProfile) & { expectedPlanVersion?: number }) {
   return updateRelocationProfileAction(formData);
 }
 
-export async function completeOnboardingAction(formData?: Partial<RelocationProfileData> | Partial<NewRelocationProfile>) {
+export async function completeOnboardingAction(formData?: (Partial<RelocationProfileData> | Partial<NewRelocationProfile>) & { expectedPlanVersion?: number }) {
   const payload = {
     ...(formData || {}),
     hasCompletedOnboarding: true,
@@ -962,7 +967,7 @@ export async function completeOnboardingAction(formData?: Partial<RelocationProf
   return updateRelocationProfileAction(payload);
 }
 
-export async function saveSetupCoreAction(formData: Pick<RelocationProfileData, "moveDate" | "originCity" | "destinationCity">) {
+export async function saveSetupCoreAction(formData: Pick<RelocationProfileData, "moveDate" | "originCity" | "destinationCity"> & { expectedPlanVersion: number }) {
   return updateRelocationProfileAction({
     ...formData,
     setupCoreCompleted: true,
@@ -979,19 +984,24 @@ async function requireTripPartner() {
 export async function getTripStateAction() {
   return createSafeAction(z.object({}).strict(), async () => {
     await requireTripPartner();
-    return { plan: await getSavedTrip(), stays: await db.select().from(tripOvernightStays), checkins: await db.select().from(tripCheckins).orderBy(tripCheckins.id) };
+    const [[plan], stays, checkins] = await db.batch([
+      db.select().from(tripPlan), db.select().from(tripOvernightStays), db.select().from(tripCheckins).orderBy(tripCheckins.id),
+    ]);
+    if (!plan) throw new Error("Household trip is missing");
+    return { plan, stays, checkins };
   })({});
 }
 
 /** An authenticated visit can adopt the new catalog for an untouched trip; startup stays additive. */
 export async function upgradeTripConnectionAction(input: unknown) {
   const schema = z.object({ expectedRouteId: tripSettingsSchema.shape.activeRouteId, expectedEntryLeg: tripSettingsSchema.shape.entryLeg,
-    expectedConnection: z.enum(["a72", "hermsdorf"]) }).strict();
+    expectedConnection: z.enum(["a72", "hermsdorf"]), expectedPlanVersion: planVersionSchema }).strict();
   return createSafeAction(schema, async expected => {
     const partner = await requireTripPartner();
     const result = await db.transaction(async tx => {
       const current = await tx.query.tripPlan.findFirst();
       if (!current) throw new Error("Household trip is missing");
+      if (current.planVersion !== expected.expectedPlanVersion) throw new Error(PLAN_CHANGED_ERROR);
       if (current.germanConnection !== null || current.entryLeg !== "PL_S8_A4") return { hasChanged: false };
       const progress = await tx.select({ id: tripCheckins.id }).from(tripCheckins);
       const stays = await tx.select({ status: tripOvernightStays.status }).from(tripOvernightStays);
@@ -1000,6 +1010,7 @@ export async function upgradeTripConnectionAction(input: unknown) {
         storedEntryLeg: current.entryLeg, requestedEntryLeg: current.entryLeg, expectedEntryLeg: expected.expectedEntryLeg,
         storedConnection: "hermsdorf", requestedConnection: "a72", expectedConnection: expected.expectedConnection,
         hasProgress: false, hasAnyProgress: false, hasSavedStays: false, isConfirmed: false });
+      await claimPlanVersion(tx, expected.expectedPlanVersion);
       const plan = computeSavedTrip({ ...readTripSettings(current), germanConnection: "a72" }, []);
       await tx.update(tripPlan).set({ ...plan, pinnedAnchors: plan.pinnedAnchors.join(","), updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripPlan.id, 1));
       await tx.update(relocationProfile).set({ moveDate: getTripArrival(plan).slice(0, 10) });
@@ -1011,16 +1022,20 @@ export async function upgradeTripConnectionAction(input: unknown) {
 }
 
 export async function saveTripSettingsAction(input: unknown) {
-  const writeSchema = tripSettingsSchema.extend({ expectedRouteId: tripSettingsSchema.shape.activeRouteId, expectedEntryLeg: tripSettingsSchema.shape.entryLeg, expectedConnection: z.enum(["a72", "hermsdorf"]), confirmRouteChange: z.boolean().optional() });
-  const schema = writeSchema.superRefine(({ expectedRouteId: _expected, expectedEntryLeg: _expectedEntry, expectedConnection: _expectedConnection, confirmRouteChange: _confirmed, ...settings }, ctx) => {
+  return saveCompleteTripAction(input);
+}
+
+export async function saveCompleteTripAction(input: unknown) {
+  const writeSchema = tripSettingsSchema.extend({ expectedRouteId: tripSettingsSchema.shape.activeRouteId, expectedEntryLeg: tripSettingsSchema.shape.entryLeg, expectedConnection: z.enum(["a72", "hermsdorf"]), confirmRouteChange: z.boolean().optional(), expectedPlanVersion: planVersionSchema,
+    cancelNights: z.array(z.number().int().positive()).default([]), upserts: z.array(overnightStaySchema).default([]) });
+  const schema = writeSchema.superRefine(({ expectedRouteId: _expected, expectedEntryLeg: _expectedEntry, expectedConnection: _expectedConnection, confirmRouteChange: _confirmed, expectedPlanVersion: _version, cancelNights: _cancel, upserts: _upserts, ...settings }, ctx) => {
     try { computeSavedTrip(settings, []); }
     catch (error) { ctx.addIssue({ code: "custom", path: ["pinnedAnchors"], message: error instanceof Error ? error.message : "Invalid trip settings" }); }
   });
-  return createSafeAction(schema, async ({ expectedRouteId, expectedEntryLeg, expectedConnection, confirmRouteChange, ...settings }) => {
+  return createSafeAction(schema, async ({ expectedRouteId, expectedEntryLeg, expectedConnection, confirmRouteChange, expectedPlanVersion, cancelNights, upserts, ...settings }) => {
     const partner = await requireTripPartner();
     const saved = await db.transaction(async tx => {
-      const current = await tx.query.tripPlan.findFirst();
-      if (!current) throw new Error("Household trip is missing");
+      const current = await claimPlanVersion(tx, expectedPlanVersion);
       const progress = await tx.select({ routeId: tripCheckins.routeId }).from(tripCheckins);
       const allStays = await tx.select().from(tripOvernightStays);
       assertRouteWrite({ storedRouteId: current.activeRouteId, requestedRouteId: settings.activeRouteId, expectedRouteId,
@@ -1028,10 +1043,16 @@ export async function saveTripSettingsAction(input: unknown) {
         hasSavedStays: allStays.some(stay => stay.status !== "cancelled"),
         storedEntryLeg: current.entryLeg, requestedEntryLeg: settings.entryLeg, expectedEntryLeg, hasAnyProgress: progress.length > 0,
         hasProgress: progress.some(row => row.routeId == null || row.routeId === current.activeRouteId), isConfirmed: confirmRouteChange === true });
+      for (const nightIndex of cancelNights) {
+        const stay = allStays.find(row => row.nightIndex === nightIndex);
+        if (stay?.status !== "suggested") throw new Error("Only held stops can be released by a trip adjustment");
+        await tx.update(tripOvernightStays).set({ status: "cancelled", updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripOvernightStays.nightIndex, nightIndex));
+      }
       const stays = allStays.filter(stay => stay.status === "locked");
       const plan = computeSavedTrip(settings, stays);
       const [row] = await tx.update(tripPlan).set({ ...plan, pinnedAnchors: plan.pinnedAnchors.join(","), updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripPlan.id, 1)).returning();
       if (!row) throw new Error("Household trip is missing");
+      for (const stay of upserts) await writeSuggestedStay(tx, row, stay, partner);
       await tx.update(relocationProfile).set({ moveDate: getTripArrival(row).slice(0, 10) });
       return row;
     });
@@ -1040,19 +1061,43 @@ export async function saveTripSettingsAction(input: unknown) {
   })(input);
 }
 
+type TripTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+async function writeSuggestedStay(tx: TripTransaction, plan: typeof tripPlan.$inferSelect, stay: z.infer<typeof overnightStaySchema>, partner: "Patryk" | "Marlena") {
+  const route = composeRoute(plan.activeRouteId, plan.entryLeg, plan.germanConnection ?? "hermsdorf");
+  if (stay.nightIndex >= plan.days || !route.nodes.some(node => node.id === stay.nodeId && node.kind !== "origin" && node.kind !== "destination")) throw new Error("Stay must be a route overnight node within the trip nights");
+  const existing = await tx.query.tripOvernightStays.findFirst({ where: eq(tripOvernightStays.nightIndex, stay.nightIndex) });
+  if (existing?.status === "locked") throw new Error("Cancel a locked stay before changing it");
+  const values = { ...stay, status: "suggested" as const, updatedBy: partner, updatedAt: new Date().toISOString() };
+  const [result] = await tx.insert(tripOvernightStays).values(values).onConflictDoUpdate({ target: tripOvernightStays.nightIndex, set: values }).returning();
+  return result;
+}
+
 export async function upsertOvernightStayAction(input: unknown) {
-  return createSafeAction(overnightStaySchema, async stay => {
+  return createSafeAction(overnightStaySchema.extend({ expectedPlanVersion: planVersionSchema }), async ({ expectedPlanVersion, ...stay }) => {
     const partner = await requireTripPartner();
     const row = await db.transaction(async tx => {
-      const plan = await tx.query.tripPlan.findFirst();
-      if (!plan) throw new Error("Household trip is missing");
-      const route = composeRoute(plan.activeRouteId, plan.entryLeg, plan.germanConnection ?? "hermsdorf");
-      if (stay.nightIndex >= plan.days || !route.nodes.some(node => node.id === stay.nodeId && node.kind !== "origin" && node.kind !== "destination")) throw new Error("Stay must be a route overnight node within the trip nights");
-      const existing = await tx.query.tripOvernightStays.findFirst({ where: eq(tripOvernightStays.nightIndex, stay.nightIndex) });
-      if (existing?.status === "locked") throw new Error("Cancel a locked stay before changing it");
-      const values = { ...stay, status: "suggested" as const, updatedBy: partner, updatedAt: new Date().toISOString() };
-      const [result] = await tx.insert(tripOvernightStays).values(values).onConflictDoUpdate({ target: tripOvernightStays.nightIndex, set: values }).returning();
-      return result;
+      const plan = await claimPlanVersion(tx, expectedPlanVersion);
+      return writeSuggestedStay(tx, plan, stay, partner);
+    });
+    revalidatePath("/");
+    return { ...row, planVersion: expectedPlanVersion + 1 };
+  })(input);
+}
+
+export async function saveOvernightBookingAction(input: unknown) {
+  return createSafeAction(overnightStaySchema.extend({ expectedPlanVersion: planVersionSchema }), async ({ expectedPlanVersion, ...stay }) => {
+    const partner = await requireTripPartner();
+    const row = await db.transaction(async tx => {
+      const plan = await claimPlanVersion(tx, expectedPlanVersion);
+      const saved = await writeSuggestedStay(tx, plan, stay, partner);
+      const profile = await tx.query.relocationProfile.findFirst();
+      if (profile?.roofBoxFitted && profile.vehicleHeightWithBoxM && saved.garageHeightLimitM && saved.garageHeightLimitM < profile.vehicleHeightWithBoxM + VEHICLE_HEIGHT_MARGIN_M) throw new Error("Garage clearance is too low for the measured vehicle");
+      const stays = await tx.select().from(tripOvernightStays);
+      const computed = computeSavedTrip(readTripSettings(plan), stays.filter(row => row.status === "locked" || row.nightIndex === stay.nightIndex));
+      await tx.update(tripPlan).set({ ...computed, pinnedAnchors: computed.pinnedAnchors.join(","), updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripPlan.id, 1));
+      const [booked] = await tx.update(tripOvernightStays).set({ status: "locked" }).where(eq(tripOvernightStays.nightIndex, stay.nightIndex)).returning();
+      return booked;
     });
     revalidatePath("/");
     return row;
@@ -1060,10 +1105,10 @@ export async function upsertOvernightStayAction(input: unknown) {
 }
 
 export async function lockOvernightStayAction(input: unknown) {
-  return createSafeAction(nightSchema, async ({ nightIndex }) => {
+  return createSafeAction(nightSchema.extend({ expectedPlanVersion: planVersionSchema }), async ({ nightIndex, expectedPlanVersion }) => {
     const partner = await requireTripPartner();
     const result = await db.transaction(async tx => {
-      const plan = await tx.query.tripPlan.findFirst();
+      const plan = await claimPlanVersion(tx, expectedPlanVersion);
       const stays = await tx.select().from(tripOvernightStays);
       const stay = stays.find(row => row.nightIndex === nightIndex);
       if (!plan || !stay || stay.status === "cancelled") throw new Error("Suggested stay is missing");
@@ -1080,13 +1125,12 @@ export async function lockOvernightStayAction(input: unknown) {
 }
 
 export async function cancelOvernightStayAction(input: unknown) {
-  return createSafeAction(nightSchema, async ({ nightIndex }) => {
+  return createSafeAction(nightSchema.extend({ expectedPlanVersion: planVersionSchema }), async ({ nightIndex, expectedPlanVersion }) => {
     const partner = await requireTripPartner();
     const row = await db.transaction(async tx => {
+      const plan = await claimPlanVersion(tx, expectedPlanVersion);
       const [stay] = await tx.update(tripOvernightStays).set({ status: "cancelled", updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripOvernightStays.nightIndex, nightIndex)).returning();
       if (!stay) throw new Error("Stay is missing");
-      const plan = await tx.query.tripPlan.findFirst();
-      if (!plan) throw new Error("Household trip is missing");
       const stays = await tx.select().from(tripOvernightStays).where(eq(tripOvernightStays.status, "locked"));
       const computed = computeSavedTrip(readTripSettings(plan), stays);
       await tx.update(tripPlan).set({ ...computed, pinnedAnchors: computed.pinnedAnchors.join(","), updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripPlan.id, 1));

@@ -22,8 +22,8 @@ it("rejects a one-pin form before sending any write", async () => {
   expect(actions.saveTripSettingsAction).not.toHaveBeenCalled();
 });
 it("persists equipment and hotel rate with trip settings and vehicle inputs with the profile", async () => {
-  actions.saveTripSettingsAction.mockResolvedValue({ success: true });
-  actions.updateRelocationProfileAction.mockResolvedValue({ success: true });
+  actions.saveTripSettingsAction.mockResolvedValue({ success: true, data: { planVersion: 1 } });
+  actions.updateRelocationProfileAction.mockResolvedValue({ success: true, data: { planVersion: 1 } });
   render(React.createElement(LanguageProvider, null, React.createElement(TripSettingsPanel, { settings: DEFAULT_TRIP_SETTINGS, profile: DEFAULT_RELOCATION_PROFILE })));
   fireEvent.change(screen.getByLabelText("Hotel default (EUR/night)"), { target: { value: "125" } });
   fireEvent.change(screen.getByLabelText("3PMSF tyres"), { target: { value: "yes" } });
@@ -34,8 +34,8 @@ it("persists equipment and hotel rate with trip settings and vehicle inputs with
   expect(actions.updateRelocationProfileAction).toHaveBeenCalledWith({ loadedConsumptionLPer100Km: 9, vehicleHeightWithBoxM: null });
 });
 it("blocks an entry-leg change when a local check-in is still queued", async () => {
-  actions.saveTripSettingsAction.mockResolvedValue({ success: true });
-  actions.updateRelocationProfileAction.mockResolvedValue({ success: true });
+  actions.saveTripSettingsAction.mockResolvedValue({ success: true, data: { planVersion: 1 } });
+  actions.updateRelocationProfileAction.mockResolvedValue({ success: true, data: { planVersion: 1 } });
   localStorage.setItem("vlc-checkins-v1", JSON.stringify([{ id: "queued-check-in", routeKey: "R1:PL_S8_A4",
     input: { source: "tap", nodeId: "pl-warszawa", kmFromStart: 0, routeId: "R1", at: "2026-11-03T07:00:00+01:00" } }]));
   render(React.createElement(LanguageProvider, null, React.createElement(TripSettingsPanel, { settings: DEFAULT_TRIP_SETTINGS, profile: DEFAULT_RELOCATION_PROFILE })));
@@ -56,17 +56,17 @@ it.each(["en", "pl"] as const)("explains a server-blocked entry-leg change in %s
   expect(actions.updateRelocationProfileAction).not.toHaveBeenCalled();
 });
 it("renders four route comparisons and persists the selected route with existing settings", async () => {
-  actions.saveTripSettingsAction.mockResolvedValue({ success: true });
+  actions.saveTripSettingsAction.mockResolvedValue({ success: true, data: { planVersion: 1 } });
   render(React.createElement(LanguageProvider, null, React.createElement(RouteComparisonCards, { settings: DEFAULT_TRIP_SETTINGS, profile: DEFAULT_RELOCATION_PROFILE, lockedStays: [], fxPlnEur: 4.3 })));
   expect(screen.getAllByRole("article")).toHaveLength(4);
   const r2 = screen.getByRole("article", { name: /R2/ });
   expect(within(r2).getByText("French tolls unverified; full total unavailable.")).toBeTruthy();
   fireEvent.click(within(r2).getByRole("button", { name: "Use this route" }));
-  await waitFor(() => expect(actions.saveTripSettingsAction).toHaveBeenCalledWith({ ...DEFAULT_TRIP_SETTINGS, activeRouteId: "R2", expectedRouteId: "R1", expectedEntryLeg: "PL_S8_A4", expectedConnection: "a72", confirmRouteChange: false }));
+  await waitFor(() => expect(actions.saveTripSettingsAction).toHaveBeenCalledWith({ ...DEFAULT_TRIP_SETTINGS, activeRouteId: "R2", expectedRouteId: "R1", expectedEntryLeg: "PL_S8_A4", expectedConnection: "a72", confirmRouteChange: false, expectedPlanVersion: 0 }));
   expect(screen.queryByText("Cheapest")).toBeNull();
 });
 it("asks before switching away from a route that has check-ins and saves nothing until confirmed", async () => {
-  actions.saveTripSettingsAction.mockResolvedValue({ success: true });
+  actions.saveTripSettingsAction.mockResolvedValue({ success: true, data: { planVersion: 1 } });
   render(React.createElement(LanguageProvider, null, React.createElement(RouteComparisonCards, { settings: DEFAULT_TRIP_SETTINGS, profile: DEFAULT_RELOCATION_PROFILE, lockedStays: [], fxPlnEur: 4.3, hasCheckins: true })));
   fireEvent.click(within(screen.getByRole("article", { name: /R2/ })).getByRole("button", { name: "Use this route" }));
   expect(screen.getByRole("alertdialog").textContent).toContain("Progress resets for this route; check-ins stay stored.");
@@ -76,7 +76,7 @@ it("asks before switching away from a route that has check-ins and saves nothing
   expect(actions.saveTripSettingsAction).not.toHaveBeenCalled();
   fireEvent.click(within(screen.getByRole("article", { name: /R2/ })).getByRole("button", { name: "Use this route" }));
   fireEvent.click(screen.getByRole("button", { name: "Switch route" }));
-  await waitFor(() => expect(actions.saveTripSettingsAction).toHaveBeenCalledWith({ ...DEFAULT_TRIP_SETTINGS, activeRouteId: "R2", expectedRouteId: "R1", expectedEntryLeg: "PL_S8_A4", expectedConnection: "a72", confirmRouteChange: true }));
+  await waitFor(() => expect(actions.saveTripSettingsAction).toHaveBeenCalledWith({ ...DEFAULT_TRIP_SETTINGS, activeRouteId: "R2", expectedRouteId: "R1", expectedEntryLeg: "PL_S8_A4", expectedConnection: "a72", confirmRouteChange: true, expectedPlanVersion: 0 }));
 });
 it("asks for confirmation when the server finds progress added by the partner and reports a changed route", async () => {
   actions.saveTripSettingsAction.mockResolvedValueOnce({ success: false, error: "ROUTE_CHANGE_CONFIRMATION_REQUIRED" });
