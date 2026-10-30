@@ -1,0 +1,246 @@
+{
+  "isSynthetic": true,
+  "isApplicationChanged": false,
+  "isHouseholdDataRead": false,
+  "sharedDataBasis": "OSRM and Valhalla both use OpenStreetMap; agreement is not an independent road survey.",
+  "meanNewKm": 303.20635000000004,
+  "meanOldKm": 345.28835000000004,
+  "savingKm": 42.081999999999994,
+  "meanNewMinutes": 170.29210833333335,
+  "meanOldMinutes": 201.56587499999998,
+  "savingMinutes": 31.27376666666663,
+  "results": [
+    {
+      "routeId": "R1",
+      "oldBookingPlanFeasible": true,
+      "oldBookingDay": {
+        "date": "2026-11-03",
+        "startAt": "2026-11-03T07:00:00+01:00",
+        "endAt": "2026-11-03T16:02:00+01:00",
+        "startKm": 0,
+        "endKm": 791.6,
+        "blocks": [
+          {
+            "startAt": "2026-11-03T07:00:00+01:00",
+            "endAt": "2026-11-03T11:01:00+01:00",
+            "fromKm": 0,
+            "toKm": 395.8,
+            "stops": [
+              {
+                "atKm": 197.8,
+                "minutes": 15,
+                "kind": "mid_block"
+              },
+              {
+                "atKm": 395.8,
+                "minutes": 60,
+                "kind": "main_break"
+              }
+            ]
+          },
+          {
+            "startAt": "2026-11-03T12:01:00+01:00",
+            "endAt": "2026-11-03T16:02:00+01:00",
+            "fromKm": 395.8,
+            "toKm": 791.6,
+            "stops": [
+              {
+                "atKm": 593.6,
+                "minutes": 15,
+                "kind": "mid_block"
+              }
+            ]
+          }
+        ],
+        "overnightNodeId": "de-hermsdorfer-kreuz",
+        "lockedStay": true,
+        "warnings": [
+          {
+            "code": "WEATHER_TRIGGERED_RULE",
+            "ruleId": "de-stvo-2-3a",
+            "atKm": 547.4
+          }
+        ]
+      },
+      "candidateError": "TripPlanError: lockedStays nodeId must be an intermediate node of the route",
+      "oldNurembergKm": 991.2,
+      "candidateNurembergKm": 950.4,
+      "oldTotalKm": 2766.8,
+      "candidateTotalKm": 2726
+    },
+    {
+      "routeId": "R1B",
+      "oldBookingPlanFeasible": true,
+      "oldBookingDay": {
+        "date": "2026-11-03",
+        "startAt": "2026-11-03T07:00:00+01:00",
+        "endAt": "2026-11-03T16:02:00+01:00",
+        "startKm": 0,
+        "endKm": 791.6,
+        "blocks": [
+          {
+            "startAt": "2026-11-03T07:00:00+01:00",
+            "endAt": "2026-11-03T11:01:00+01:00",
+            "fromKm": 0,
+            "toKm": 395.8,
+            "stops": [
+              {
+                "atKm": 197.8,
+                "minutes": 15,
+                "kind": "mid_block"
+              },
+              {
+                "atKm": 395.8,
+                "minutes": 60,
+                "kind": "main_break"
+              }
+            ]
+          },
+          {
+            "startAt": "2026-11-03T12:01:00+01:00",
+            "endAt": "2026-11-03T16:02:00+01:00",
+            "fromKm": 395.8,
+            "toKm": 791.6,
+            "stops": [
+              {
+                "atKm": 593.6,
+                "minutes": 15,
+                "kind": "mid_block"
+              }
+            ]
+          }
+        ],
+        "overnightNodeId": "de-hermsdorfer-kreuz",
+        "lockedStay": true,
+        "warnings": [
+          {
+            "code": "WEATHER_TRIGGERED_RULE",
+            "ruleId": "de-stvo-2-3a",
+            "atKm": 547.4
+          }
+        ]
+      },
+      "candidateError": "TripPlanError: lockedStays nodeId must be an intermediate node of the route",
+      "oldNurembergKm": 991.2,
+      "candidateNurembergKm": 950.4,
+      "oldTotalKm": 2849.6,
+      "candidateTotalKm": 2808.8
+    },
+    {
+      "routeId": "R2",
+      "oldBookingPlanFeasible": true,
+      "oldBookingDay": {
+        "date": "2026-11-03",
+        "startAt": "2026-11-03T07:00:00+01:00",
+        "endAt": "2026-11-03T16:02:00+01:00",
+        "startKm": 0,
+        "endKm": 791.6,
+        "blocks": [
+          {
+            "startAt": "2026-11-03T07:00:00+01:00",
+            "endAt": "2026-11-03T11:01:00+01:00",
+            "fromKm": 0,
+            "toKm": 395.8,
+            "stops": [
+              {
+                "atKm": 197.8,
+                "minutes": 15,
+                "kind": "mid_block"
+              },
+              {
+                "atKm": 395.8,
+                "minutes": 60,
+                "kind": "main_break"
+              }
+            ]
+          },
+          {
+            "startAt": "2026-11-03T12:01:00+01:00",
+            "endAt": "2026-11-03T16:02:00+01:00",
+            "fromKm": 395.8,
+            "toKm": 791.6,
+            "stops": [
+              {
+                "atKm": 593.6,
+                "minutes": 15,
+                "kind": "mid_block"
+              }
+            ]
+          }
+        ],
+        "overnightNodeId": "de-hermsdorfer-kreuz",
+        "lockedStay": true,
+        "warnings": [
+          {
+            "code": "WEATHER_TRIGGERED_RULE",
+            "ruleId": "de-stvo-2-3a",
+            "atKm": 547.4
+          }
+        ]
+      },
+      "candidateError": "TripPlanError: lockedStays nodeId must be an intermediate node of the route",
+      "oldNurembergKm": 991.2,
+      "candidateNurembergKm": 950.4,
+      "oldTotalKm": 2892.5,
+      "candidateTotalKm": 2851.7
+    },
+    {
+      "routeId": "R3",
+      "oldBookingPlanFeasible": true,
+      "oldBookingDay": {
+        "date": "2026-11-03",
+        "startAt": "2026-11-03T07:00:00+01:00",
+        "endAt": "2026-11-03T16:02:00+01:00",
+        "startKm": 0,
+        "endKm": 791.6,
+        "blocks": [
+          {
+            "startAt": "2026-11-03T07:00:00+01:00",
+            "endAt": "2026-11-03T11:01:00+01:00",
+            "fromKm": 0,
+            "toKm": 395.8,
+            "stops": [
+              {
+                "atKm": 197.8,
+                "minutes": 15,
+                "kind": "mid_block"
+              },
+              {
+                "atKm": 395.8,
+                "minutes": 60,
+                "kind": "main_break"
+              }
+            ]
+          },
+          {
+            "startAt": "2026-11-03T12:01:00+01:00",
+            "endAt": "2026-11-03T16:02:00+01:00",
+            "fromKm": 395.8,
+            "toKm": 791.6,
+            "stops": [
+              {
+                "atKm": 593.6,
+                "minutes": 15,
+                "kind": "mid_block"
+              }
+            ]
+          }
+        ],
+        "overnightNodeId": "de-hermsdorfer-kreuz",
+        "lockedStay": true,
+        "warnings": [
+          {
+            "code": "WEATHER_TRIGGERED_RULE",
+            "ruleId": "de-stvo-2-3a",
+            "atKm": 547.4
+          }
+        ]
+      },
+      "candidateError": "TripPlanError: lockedStays nodeId must be an intermediate node of the route",
+      "oldNurembergKm": 991.2,
+      "candidateNurembergKm": 950.4,
+      "oldTotalKm": 2862.2,
+      "candidateTotalKm": 2821.4
+    }
+  ]
+}
