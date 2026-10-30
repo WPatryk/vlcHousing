@@ -443,6 +443,10 @@ _Avoid_: Booked hotel, verified garage height, mandatory stop.
 An uninterrupted stretch of driving within one day, preferred 4h and at most 5h, with a 15-minute stop mid-block; at most two per day, separated by a 60-minute main break.
 _Avoid_: Leg, stint.
 
+**Day-specific Driving Allowance**:
+The maximum driving time chosen for a local trip date, with breaks counted separately. **Today only** applies to that exact date and expires by date, even after reopening. **Every remaining day** applies from that date onward; earlier dates keep their rules. An exact-date exception takes priority over a remaining-days default. Block lengths, block count, daylight rules and bookings still constrain what can be driven.
+_Avoid_: Extra recorded progress, permission to skip breaks, booking change.
+
 **Pinned Anchor**:
 One of departure time, arrival time or number of days fixed by the household; exactly two are pinned and the planner derives the third. With departure + arrival pinned, arrival is a target/deadline and the plan uses the minimum number of days.
 _Avoid_: Deadline (as a synonym for all anchors), target date.

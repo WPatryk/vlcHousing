@@ -9,8 +9,10 @@ import { AHEAD_THRESHOLD_MINUTES, hasBrokenLimit, hasHardLimit, suggestReplans, 
 import { planTrip } from "./trip_planner";
 import type { DaylightProvider, LockedStay, TripAnchors, TripPlan, TripPosition } from "./trip_planner_types";
 import { selectedTripAnchors, tripSettingsSchema, type TripSettings } from "./trip_settings";
+import { localDate } from "./trip_planner_time";
 
 const BANNER_OPTION_LIMIT = 3;
+const MINUTES_PER_HOUR = 60;
 const INSTANT_KEYS = new Set(["departureAt", "arrivalAt"]);
 const ANCHOR_KEYS = ["departureAt", "arrivalAt", "days"] as const;
 const PINNED_ANCHOR_FOR_KEY = { departureAt: "departure", arrivalAt: "arrival", days: "days" } as const;
@@ -131,8 +133,25 @@ function planFromPosition(input: ActivePlanInput, route: RouteDefinition, base: 
   const departureAt = settings.departureAt ?? base.derived.departureAt;
   if (!position || !now || Date.parse(now) < Date.parse(departureAt)) return undefined;
   const anchors = selectedTripAnchors(settings);
-  try { return planSettings(input, route, anchors, stays, { kmFromStart: position.kmFromStart, at: effectiveNow(position, now) }); }
+  try { return planSettings(input, route, anchors, stays, remainingPosition(input, route, base)); }
   catch { return undefined; }
+}
+
+/** Same distance/pace estimate used by re-plan suggestions; it never invents new recorded km. */
+function remainingPosition(input: ActivePlanInput, route: RouteDefinition, base: TripPlan): TripPosition {
+  const position = input.position!;
+  const at = effectiveNow(position, input.now!);
+  if (!input.settings.dayDrivingAllowances?.length) return { ...position, at };
+  const day = base.days.find(day => day.date === localDate(Date.parse(at), "Europe/Warsaw"));
+  const fromKm = day?.startKm ?? position.kmFromStart;
+  let km = 0;
+  const drivingMinutesToday = route.segments.reduce((sum, segment) => {
+    const start = km;
+    km += segment.roadKm;
+    const distance = Math.max(0, Math.min(position.kmFromStart, km) - Math.max(start, fromKm));
+    return sum + distance / Math.min(input.settings.paceKmh, segment.speedLimitKmh, input.settings.speedCapKmh ?? Infinity) * MINUTES_PER_HOUR;
+  }, 0);
+  return { ...position, at, drivingMinutesToday };
 }
 
 /** The plan the household follows: saved pins and stays, re-planned from the latest check-in once the trip has started. */

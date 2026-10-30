@@ -24,9 +24,41 @@ afterAll(() => { database.client.close(); vi.unstubAllEnvs(); });
 beforeEach(async () => {
   const { tripPlan } = await import("./schema");
   const plan = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
-  await database.db.update(tripPlan).set({ ...plan, planVersion: 0, pinnedAnchors: plan.pinnedAnchors.join(",") });
+  await database.db.update(tripPlan).set({ ...plan, dayDrivingAllowances: null, planVersion: 0, pinnedAnchors: plan.pinnedAnchors.join(",") });
   await database.client.execute("DELETE FROM trip_overnight_stays");
   session.value = await (await import("@/lib/auth")).signCookie("Patryk");
+});
+
+it("shares saved dated allowances with the other partner and rejects stale replacements", async () => {
+  expect(await actions.saveCompleteTripAction({ ...request, dayDrivingAllowances: [{ date: "2026-11-03", scope: "today", minutes: 720 }] })).toMatchObject({ success: true });
+  session.value = await (await import("@/lib/auth")).signCookie("Marlena");
+  expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: {
+    dayDrivingAllowances: [{ date: "2026-11-03", scope: "today", minutes: 720 }], planVersion: 1,
+  } } });
+  expect(await actions.saveCompleteTripAction({ ...request, dayDrivingAllowances: [] })).toMatchObject({ success: false, error: expect.stringContaining("Reload") });
+});
+
+it("rejects an allowance whose remaining route cannot meet the arrival, leaving rules and progress intact", async () => {
+  const { tripCheckins } = await import("./schema");
+  await database.db.insert(tripCheckins).values({ kmFromStart: 300, source: "tap", at: "2026-11-06T14:50:00+01:00", createdBy: "Patryk", routeId: "R1", germanConnection: "a72" });
+  const before = await actions.getTripStateAction();
+  try {
+    expect(await actions.saveCompleteTripAction({ ...request, dayDrivingAllowances: [{ date: "2026-11-06", scope: "today", minutes: 720 }] })).toMatchObject({ success: false });
+    expect(await actions.getTripStateAction()).toEqual(before);
+  } finally { await database.client.execute("DELETE FROM trip_checkins"); }
+});
+
+it("adds the allowance column to an existing local file without changing its plan or held stop", async () => {
+  expect(await actions.upsertOvernightStayAction({ expectedPlanVersion: 0, nightIndex: 1, nodeId: "de-dresden", hotelName: "Keep this hotel" })).toMatchObject({ success: true });
+  const before = await actions.getTripStateAction();
+  await database.client.execute("ALTER TABLE trip_plan DROP COLUMN day_driving_allowances");
+  await database.initializeDatabase();
+  expect(await actions.getTripStateAction()).toEqual(before);
+  expect(await actions.saveCompleteTripAction({ ...request, expectedPlanVersion: 1, dayDrivingAllowances: [{ date: "2026-11-04", scope: "remaining", minutes: 720 }] })).toMatchObject({ success: true });
+  await database.initializeDatabase();
+  expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: {
+    dayDrivingAllowances: [{ date: "2026-11-04", scope: "remaining", minutes: 720 }], planVersion: 2,
+  } } });
 });
 
 it("rolls back settings and earlier hotel writes when a later stay write fails", async () => {
@@ -34,7 +66,8 @@ it("rolls back settings and earlier hotel writes when a later stay write fails",
   await database.client.execute(`CREATE TRIGGER fail_second_stay BEFORE INSERT ON trip_overnight_stays WHEN NEW.night_index = 2 BEGIN SELECT RAISE(ABORT, 'Synthetic disk write failure'); END`);
   const before = await actions.getTripStateAction();
   try {
-    expect(await actions.saveCompleteTripAction({ ...request, expectedPlanVersion: 1, mainBreakMinutes: 65, cancelNights: [], upserts: [
+    expect(await actions.saveCompleteTripAction({ ...request, expectedPlanVersion: 1, mainBreakMinutes: 65,
+      dayDrivingAllowances: [{ date: "2026-11-03", scope: "today", minutes: 720 }], cancelNights: [], upserts: [
       { nightIndex: 1, nodeId: "de-nuernberg", hotelName: null, bookingRef: null, nightRateEur: null }, { nightIndex: 2, nodeId: "fr-mulhouse" },
     ] })).toMatchObject({ success: false });
     expect(await actions.getTripStateAction()).toEqual(before);

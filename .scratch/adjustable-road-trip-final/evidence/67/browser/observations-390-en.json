@@ -1,0 +1,53 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "language": "en",
+  "errors": [],
+  "controls": {
+    "open": {
+      "x": 33,
+      "y": 2284.5,
+      "width": 220.921875,
+      "height": 44
+    },
+    "hours": {
+      "x": 33,
+      "y": 675.5,
+      "width": 324,
+      "height": 44
+    },
+    "scope": {
+      "x": 33,
+      "y": 759.5,
+      "width": 324,
+      "height": 44
+    },
+    "save": {
+      "x": 33,
+      "y": 1843.5,
+      "width": 207.203125,
+      "height": 44
+    },
+    "confirm": {
+      "x": 33,
+      "y": 1349.5,
+      "width": 44,
+      "height": 44
+    }
+  },
+  "journeys": [
+    "preview",
+    "infeasible",
+    "arrival confirmation",
+    "offline refusal",
+    "save",
+    "reload",
+    "partner",
+    "midnight expiry",
+    "remaining days",
+    "progress unchanged",
+    "outdated screen"
+  ]
+}

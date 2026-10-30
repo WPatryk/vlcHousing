@@ -11,6 +11,7 @@ import { parseInstant, TripPlanError } from "./trip_planner_input";
 import { daysBetween, formatInstant, localDate, localInstant, MS_PER_MINUTE, shiftDate, zoneOf } from "./trip_planner_time";
 import type { DaylightProvider, LockedStay, PlanWarning, TripPlan, TripPosition } from "./trip_planner_types";
 import { hardCapMinutes } from "./trip_planner_warnings";
+import { drivingAllowanceForDate } from "./day_driving_allowance";
 import { selectedTripAnchors, tripSettingsSchema, type TripSettings } from "./trip_settings";
 
 const MINUTES_PER_HOUR = 60;
@@ -97,7 +98,7 @@ function runPlan(ctx: Context, settings: TripSettings, suggestedStays: LockedSta
   });
   const today = plan.days[0];
   const checkinDate = localDate(Date.parse(ctx.position.at), zoneOf(ctx.input.route.nodes[0].country));
-  if (today && today.date === checkinDate && wheelMinutes(ctx.input, today.startKm, today.endKm) + ctx.drivenTodayMinutes > hardCapMinutes(settings)) {
+  if (today && today.date === checkinDate && wheelMinutes(ctx.input, today.startKm, today.endKm) + ctx.drivenTodayMinutes > hardCapMinutes({ ...settings, maxDailyDrivingMinutes: drivingAllowanceForDate(settings, checkinDate) })) {
     const warning: PlanWarning = { code: "DAILY_CAP_EXCEEDED", atKm: today.startKm };
     today.warnings.push(warning);
     plan.warnings.push(warning);
@@ -157,7 +158,8 @@ function stayOptions(ctx: Context): ReplanOption[] {
 
 function canExtendToday(ctx: Context, stop: { index: number; km: number; startKm: number; endKm: number }): boolean {
   return stop.index === 0 && stop.km > stop.endKm &&
-    wheelMinutes(ctx.input, stop.startKm, stop.km) + ctx.drivenTodayMinutes <= hardCapMinutes(ctx.settings);
+    wheelMinutes(ctx.input, stop.startKm, stop.km) + ctx.drivenTodayMinutes <= hardCapMinutes({ ...ctx.settings,
+      maxDailyDrivingMinutes: drivingAllowanceForDate(ctx.settings, localDate(Date.parse(ctx.position.at), zoneOf(ctx.input.route.nodes[0].country))) });
 }
 
 function laterArrivalOptions(ctx: Context): ReplanOption[] {

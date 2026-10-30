@@ -8,6 +8,9 @@ import { tripSettingsSchema, computeSavedTrip, getTripArrival } from "@/lib/calc
 import { claimPlanVersion } from "@/db/trip_version";
 import { getSavedTrip, readTripSettings } from "@/db/trip_persistence";
 import { composeRoute } from "@/lib/routes/route_catalog";
+import { previewDrivingAllowance } from "@/lib/calculators/trip_allowance";
+import { getDaylight } from "@/lib/calculators/daylight";
+import { currentPosition, checkinsForRoute } from "@/lib/routes/position";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import {
@@ -1052,6 +1055,7 @@ export async function saveCompleteTripAction(input: unknown) {
       }
       const stays = allStays.filter(stay => stay.status === "locked");
       const plan = computeSavedTrip(settings, stays);
+      await assertDrivingAllowanceWrite(tx, current, settings, allStays);
       const [row] = await tx.update(tripPlan).set({ ...plan, pinnedAnchors: plan.pinnedAnchors.join(","), updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripPlan.id, 1)).returning();
       if (!row) throw new Error("Household trip is missing");
       for (const stay of upserts) await writeSuggestedStay(tx, row, stay, partner);
@@ -1064,6 +1068,16 @@ export async function saveCompleteTripAction(input: unknown) {
 }
 
 type TripTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+async function assertDrivingAllowanceWrite(tx: TripTransaction, current: typeof tripPlan.$inferSelect, settings: z.infer<typeof tripSettingsSchema>, stays: typeof tripOvernightStays.$inferSelect[]) {
+  if (JSON.stringify(current.dayDrivingAllowances ?? []) === JSON.stringify(settings.dayDrivingAllowances ?? [])) return;
+  const checkins = await tx.select().from(tripCheckins);
+  const profile = await tx.query.relocationProfile.findFirst();
+  const position = currentPosition(checkinsForRoute(checkins, settings.activeRouteId));
+  const preview = previewDrivingAllowance({ settings, stays, position, previousDepartureAt: current.departureAt, now: new Date().toISOString(), daylight: getDaylight,
+    vehicleHeightM: profile?.vehicleHeightWithBoxM ?? undefined });
+  if (!preview.canSave) throw new Error("This driving allowance is not feasible. Reload and review the trip limits before saving.");
+}
 
 async function writeSuggestedStay(tx: TripTransaction, plan: typeof tripPlan.$inferSelect, stay: z.infer<typeof overnightStaySchema>, partner: "Patryk" | "Marlena") {
   const route = composeRoute(plan.activeRouteId, plan.entryLeg, plan.germanConnection ?? "hermsdorf");

@@ -23,6 +23,59 @@ const nights = (result: TripPlan): Array<string | undefined> => result.days.map(
 const wheelMinutes = (day: PlannedDay): number => day.blocks.reduce((sum, block) => sum + minutesBetween(block.startAt, block.endAt)
   - block.stops.filter(stop => stop.kind === "mid_block").reduce((total, stop) => total + stop.minutes, 0), 0);
 
+it("refuses a day that exceeds its dated driving allowance", () => {
+  const result = planTrip({ route: lineRoute([["start", "city", 0], ["finish", "city", 120]], 60),
+    anchors: { departureAt: DEPARTURE, days: 1 },
+    limits: { ...LIMITS, dayDrivingAllowances: [{ date: "2026-11-03", scope: "today", minutes: 60 }] } });
+  expect(result.feasible).toBe(false);
+  expect(allCodes(result)).toContain("DAILY_CAP_EXCEEDED");
+});
+
+it("expires a today-only allowance at local midnight without changing recorded progress", () => {
+  const result = planTrip({ route: lineRoute([["start", "city", 0], ["finish", "city", 220]], 60),
+    anchors: { departureAt: DEPARTURE, arrivalAt: ARRIVAL }, position: { kmFromStart: 100, at: "2026-11-04T00:15:00+01:00" },
+    limits: { ...LIMITS, dayDrivingAllowances: [{ date: "2026-11-03", scope: "today", minutes: 60 }] } });
+  expect(result.feasible).toBe(true);
+  expect(result.days[0]).toMatchObject({ date: "2026-11-04", startKm: 100, endKm: 220 });
+});
+
+it("keeps a remaining-days allowance after midnight", () => {
+  const result = planTrip({ route: lineRoute([["start", "city", 0], ["finish", "city", 220]], 60),
+    anchors: { departureAt: DEPARTURE, days: 2 }, position: { kmFromStart: 100, at: "2026-11-04T00:15:00+01:00" },
+    limits: { ...LIMITS, dayDrivingAllowances: [{ date: "2026-11-03", scope: "remaining", minutes: 60 }] } });
+  expect(result.feasible).toBe(false);
+  expect(result.days[0].startKm).toBe(100);
+  expect(allCodes(result)).toContain("DAILY_CAP_EXCEEDED");
+});
+
+it("allows twelve driving hours only when the existing block rules permit them, keeping breaks separate", () => {
+  const input = { route: lineRoute([["start", "city", 0], ["finish", "city", 720]], 60),
+    anchors: { departureAt: DEPARTURE, days: 1 },
+    limits: { ...LIMITS, maxBlocksPerDay: 3, dayDrivingAllowances: [{ date: "2026-11-03", scope: "today" as const, minutes: 720 }] } };
+  const result = planTrip(input);
+  expect(result.feasible).toBe(true);
+  expect(result.totals.drivingMinutes).toBe(720);
+  expect(result.days[0].blocks.flatMap(block => block.stops).reduce((sum, stop) => sum + stop.minutes, 0)).toBe(165);
+  expect(planTrip({ ...input, limits: { ...input.limits, maxBlocksPerDay: 2 } }).feasible).toBe(false);
+});
+
+it("can use a short first day followed by the normal allowance", () => {
+  const result = planTrip({ route: lineRoute([["start", "city", 0], ["hotel", "overnight_candidate", 60], ["finish", "city", 300]], 60),
+    anchors: { departureAt: DEPARTURE, days: 2 },
+    limits: { ...LIMITS, dayDrivingAllowances: [{ date: "2026-11-03", scope: "today", minutes: 60 }] } });
+  expect(result.feasible).toBe(true);
+  expect(result.days[0].overnightNodeId).toBe("hotel");
+});
+
+it("does not replenish the dated allowance when recalculating from a midday position", () => {
+  const result = planTrip({ route: lineRoute([["start", "city", 0], ["finish", "city", 120]], 60),
+    anchors: { departureAt: DEPARTURE, days: 1 },
+    position: { kmFromStart: 60, at: "2026-11-03T12:00:00+01:00", drivingMinutesToday: 60 },
+    limits: { ...LIMITS, dayDrivingAllowances: [{ date: "2026-11-03", scope: "today", minutes: 90 }] } });
+  expect(result.feasible).toBe(false);
+  expect(allCodes(result)).toContain("DAILY_CAP_EXCEEDED");
+});
+
 function withGarageHeights(route: RouteDefinition, heights: Record<string, number>): RouteDefinition {
   const apply = (node: RouteNode): RouteNode => (node.id in heights ? { ...node, overnight: { notes: "", ...node.overnight, typicalGarageHeightM: heights[node.id] } } : node);
   return { ...route, nodes: route.nodes.map(apply) };

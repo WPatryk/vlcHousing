@@ -1,0 +1,21 @@
+{
+  "e2e/driving_allowance.spec.ts": "5d45a87a70d6a74c2eaeecf99fac77a0f518f67cf907b358b0a2eac97e416251",
+  "src/app/actions.ts": "d0f913152d16367837acb9e10f161f54b7ec52534f46d322a5c2871eefb58535",
+  "src/components/transit/DrivingAllowancePanel.tsx": "f30b9756e913e2090476811ffd42a5f9aa49f472b2aa2cd788d09c5ec475c2ed",
+  "src/components/workspaces/RoadTripWorkspace.tsx": "af5269a71fb686a1a132952660ab88ab4a9b371350033a9a7c166a4b5db410db",
+  "src/db/complete_trip_save.test.ts": "270a2fe29d30b4602557935a1ec98e9b92c2bfa58b7c45fa987184a0c274ac02",
+  "src/db/index.ts": "e89acd81bfd86eb450e3ef90828888ba77cc71e128388ca58fed68bd1d24f4a0",
+  "src/db/schema.ts": "a81c5091b9cf0155198609654d00f2e4d37c70e40416dddf1922806c4a5f0e2f",
+  "src/lib/calculators/day_driving_allowance.test.ts": "0f70d9ae0733aebe80e0f0326f6be0b4084982438bd7eba3f5629075dbb20bb7",
+  "src/lib/calculators/day_driving_allowance.ts": "c8c10fb7c8bc5f08dd7015ae4b00660d9bb43d82ce6a60e806f89edd52d8bea8",
+  "src/lib/calculators/trip_allowance.test.ts": "1149e987f11aefebcba01582a35a85027a5eaef84f655d9e7a166f3189166d3b",
+  "src/lib/calculators/trip_allowance.ts": "644269883469a73a5fb60c9b80f246c12db11ab90896931ef32c48b14dbe5046",
+  "src/lib/calculators/trip_planner.test.ts": "758161aad15a50d6a786ccbe25e03778b3aebb272febcff4d324412381e50012",
+  "src/lib/calculators/trip_planner.ts": "92a9d41701ab03147070cd33005c104421028e33bd1883c6647b6a32aa5c4def",
+  "src/lib/calculators/trip_planner_input.ts": "74112acd4f549ebf61b38f6b0be51c428b33dfcc3144a55e77551071f6974452",
+  "src/lib/calculators/trip_planner_types.ts": "aadcc7dd1b46f3ff7a5a2c8c3244009ec587b22a1e0ba7164ac9ba5cfa7b2a16",
+  "src/lib/calculators/trip_replan.ts": "70c2a54d8adec4bcd0d94c52285140136c10259395c3ef4ccb81650309fb26ce",
+  "src/lib/calculators/trip_settings.ts": "08215241daf3c65ef7ca124a8981d3b883e8def1d6ac570b0b965626cecc33a8",
+  "src/lib/calculators/trip_workspace.ts": "7973f40b285e5575bebe6cb13b1efe1a16fb6a4864092d07de4c0a533c30d51f",
+  "src/lib/i18n/translations.ts": "2e8ac999d5cd2ce6ed770a83de3c2eb6af1e700530dc32e68df6a0829bba6dfe"
+}

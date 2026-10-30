@@ -1,0 +1,196 @@
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/driving_allowance.spec.ts"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3166
+   - Network:      http://192.168.0.222:3166
+
+ ✓ Starting...
+ ✓ Ready in 7.9s
+ ✓ Compiled /middleware in 217ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.9s (663 modules)
+ ✓ Compiled in 807ms (256 modules)
+ GET /login 200 in 3810ms
+ GET /login 200 in 871ms
+ GET /login 200 in 55ms
+
+Running 4 tests using 1 worker
+
+(node:55292) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 58ms
+ GET /login 200 in 55ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.7s (2125 modules)
+ GET / 200 in 4497ms
+ POST /login 303 in 4582ms
+ GET /?tab=road-trip 200 in 526ms
+ POST /?tab=road-trip 200 in 135ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 29ms
+  x  1 [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 1440 in en (12.6s)
+(node:36072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 72ms
+ GET /login 200 in 54ms
+ GET / 200 in 71ms
+ POST /login 303 in 124ms
+ GET /?tab=road-trip 200 in 179ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 27ms
+  x  2 [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 1440 in pl (7.9s)
+(node:47880) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 50ms
+ GET /login 200 in 50ms
+ GET / 200 in 69ms
+ POST /login 303 in 123ms
+ GET /?tab=road-trip 200 in 171ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 22ms
+  x  3 [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 390 in en (7.8s)
+(node:29748) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 47ms
+ GET /login 200 in 54ms
+ GET / 200 in 60ms
+ POST /login 303 in 114ms
+ GET /?tab=road-trip 200 in 201ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 28ms
+  x  4 [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 390 in pl (7.9s)
+
+
+  1) [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 1440 in en 
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator: getByTestId('allowance-form').getByLabel('Apply to', { exact: true })
+    Expected: "today"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveValue" getByTestId('allowance-form').getByLabel('Apply to', { exact: true }) with timeout 5000ms
+      - waiting for getByTestId('allowance-form').getByLabel('Apply to', { exact: true })
+
+
+      63 |       const scope = form.getByLabel(allowance.scope, { exact: true });
+      64 |       const save = form.getByRole("button", { name: allowance.save, exact: true });
+    > 65 |       await expect(scope).toHaveValue("today");
+         |                           ^
+      66 |       await expect(form.getByLabel(copy.routeCosts.departure, { exact: true })).toHaveValue("2026-11-03T12:00:00+01:00");
+      67 |       const sizes = { open: openBox, hours: await getControlSize(hours), scope: await getControlSize(scope), save: await getControlSize(save) };
+      68 |       await hours.fill("12");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\e2e\driving_allowance.spec.ts:65:27
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\driving_allowance-previews-963cd-ing-allowance-at-1440-in-en-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\driving_allowance-previews-963cd-ing-allowance-at-1440-in-en-chromium\error-context.md
+
+  2) [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 1440 in pl 
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator: getByTestId('allowance-form').getByLabel('Zastosuj do', { exact: true })
+    Expected: "today"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveValue" getByTestId('allowance-form').getByLabel('Zastosuj do', { exact: true }) with timeout 5000ms
+      - waiting for getByTestId('allowance-form').getByLabel('Zastosuj do', { exact: true })
+
+
+      63 |       const scope = form.getByLabel(allowance.scope, { exact: true });
+      64 |       const save = form.getByRole("button", { name: allowance.save, exact: true });
+    > 65 |       await expect(scope).toHaveValue("today");
+         |                           ^
+      66 |       await expect(form.getByLabel(copy.routeCosts.departure, { exact: true })).toHaveValue("2026-11-03T12:00:00+01:00");
+      67 |       const sizes = { open: openBox, hours: await getControlSize(hours), scope: await getControlSize(scope), save: await getControlSize(save) };
+      68 |       await hours.fill("12");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\e2e\driving_allowance.spec.ts:65:27
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\driving_allowance-previews-da7d2-ing-allowance-at-1440-in-pl-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\driving_allowance-previews-da7d2-ing-allowance-at-1440-in-pl-chromium\error-context.md
+
+  3) [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 390 in en 
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator: getByTestId('allowance-form').getByLabel('Apply to', { exact: true })
+    Expected: "today"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveValue" getByTestId('allowance-form').getByLabel('Apply to', { exact: true }) with timeout 5000ms
+      - waiting for getByTestId('allowance-form').getByLabel('Apply to', { exact: true })
+
+
+      63 |       const scope = form.getByLabel(allowance.scope, { exact: true });
+      64 |       const save = form.getByRole("button", { name: allowance.save, exact: true });
+    > 65 |       await expect(scope).toHaveValue("today");
+         |                           ^
+      66 |       await expect(form.getByLabel(copy.routeCosts.departure, { exact: true })).toHaveValue("2026-11-03T12:00:00+01:00");
+      67 |       const sizes = { open: openBox, hours: await getControlSize(hours), scope: await getControlSize(scope), save: await getControlSize(save) };
+      68 |       await hours.fill("12");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\e2e\driving_allowance.spec.ts:65:27
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\driving_allowance-previews-f28de-ving-allowance-at-390-in-en-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\driving_allowance-previews-f28de-ving-allowance-at-390-in-en-chromium\error-context.md
+
+  4) [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 390 in pl 
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator: getByTestId('allowance-form').getByLabel('Zastosuj do', { exact: true })
+    Expected: "today"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveValue" getByTestId('allowance-form').getByLabel('Zastosuj do', { exact: true }) with timeout 5000ms
+      - waiting for getByTestId('allowance-form').getByLabel('Zastosuj do', { exact: true })
+
+
+      63 |       const scope = form.getByLabel(allowance.scope, { exact: true });
+      64 |       const save = form.getByRole("button", { name: allowance.save, exact: true });
+    > 65 |       await expect(scope).toHaveValue("today");
+         |                           ^
+      66 |       await expect(form.getByLabel(copy.routeCosts.departure, { exact: true })).toHaveValue("2026-11-03T12:00:00+01:00");
+      67 |       const sizes = { open: openBox, hours: await getControlSize(hours), scope: await getControlSize(scope), save: await getControlSize(save) };
+      68 |       await hours.fill("12");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\e2e\driving_allowance.spec.ts:65:27
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\driving_allowance-previews-33349-ving-allowance-at-390-in-pl-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\driving_allowance-previews-33349-ving-allowance-at-390-in-pl-chromium\error-context.md
+
+  4 failed
+    [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 1440 in en 
+    [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 1440 in pl 
+    [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 390 in en 
+    [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 390 in pl 
+ ELIFECYCLE  Command failed with exit code 1.

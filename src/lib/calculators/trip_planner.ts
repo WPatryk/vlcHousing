@@ -32,6 +32,7 @@
  * candidate fails its branch; if no representable schedule remains the result is `INVALID_INPUT`.
  */
 import { kmFromStart } from "../routes/route_catalog";
+import { drivingAllowanceForDate } from "./day_driving_allowance";
 import type { RouteDefinition, RouteNode } from "../routes/route_types";
 import {
   assertValidExtras, assertValidLimits, assertValidPosition, assertValidRoute, assertValidStays, assertValidTravel, parseInstant, resolveAnchors,
@@ -280,7 +281,9 @@ function scheduleBlocks(ctx: Context, mode: Mode, startKm: number, endKm: number
   const first = waitForSunrise(ctx, regular, startMs);
   if (!isForbiddenDark(ctx, first)) return first;
   const { limits } = ctx.input;
-  const preferredCap = Math.min(limits.maxBlocksPerDay * limits.preferredBlockMinutes, limits.maxDailyDrivingMinutes);
+  const date = localDate(startMs, zoneAt(ctx, startKm));
+  const preferredCap = Math.max(0, Math.min(limits.maxBlocksPerDay * limits.preferredBlockMinutes,
+    drivingAllowanceForDate(limits, date)) - drivenBeforePosition(ctx, date));
   const cap = mode.cap <= preferredCap ? limits.preferredBlockMinutes : limits.maxBlockMinutes;
   const lengths = Array.from({ length: regular.blocks.length }, (_, index) => Math.min(cap, regular.wheel - index * cap)).filter(value => value > 0);
   for (const minutes of [lengths, [...lengths].reverse()]) {
@@ -321,6 +324,7 @@ function isNightReachable(ctx: Context, mode: Mode, step: { prevKm: number; targ
   const { prevKm, target, daysLeft } = step;
   if (hotel.km < prevKm - MINUTE_TOLERANCE || hotel.km > target.km + MINUTE_TOLERANCE) return false;
   if (exceeds(drivingMinutes(ctx.legs, prevKm, hotel.km), mode.cap)) return false;
+  if (ctx.input.limits.dayDrivingAllowances?.length) return true;
   return !exceeds(drivingMinutes(ctx.legs, hotel.km, target.km), (daysLeft - 1) * mode.cap);
 }
 
@@ -346,11 +350,24 @@ function overflowStop(walk: Walk, target: Target): Stop {
 
 /** Every way to end the day that starts at `walk`, best first. */
 function stopOptions(ctx: Context, mode: Mode, dayCount: number, walk: Walk): Stop[] {
+  const dayMode = modeForDay(ctx, mode, walk);
   const target = nextTarget(ctx, walk.dayIndex, dayCount);
   const daysLeft = target.index - walk.dayIndex + 1;
-  if (daysLeft === 1) return [endAtTarget(ctx, mode, walk.fromKm, target)].filter(stop => stop !== undefined);
-  const nights = rankNights(ctx, mode, { prevKm: walk.fromKm, target, daysLeft }).map((pick): Stop => ({ km: pick.km, nodeId: pick.id }));
+  if (daysLeft === 1) return [endAtTarget(ctx, dayMode, walk.fromKm, target)].filter(stop => stop !== undefined);
+  const nights = rankNights(ctx, dayMode, { prevKm: walk.fromKm, target, daysLeft }).map((pick): Stop => ({ km: pick.km, nodeId: pick.id }));
   return nights.length > 0 || !mode.canOverflow ? nights : [overflowStop(walk, target)];
+}
+
+function modeForDay(ctx: Context, mode: Mode, walk: Walk): Mode {
+  if (mode.canOverflow) return mode;
+  const date = localDate(walk.startMs, zoneAt(ctx, walk.fromKm));
+  return { ...mode, cap: Math.max(0, Math.min(mode.cap, drivingAllowanceForDate(ctx.input.limits, date)) - drivenBeforePosition(ctx, date)) };
+}
+
+function drivenBeforePosition(ctx: Context, date: string): number {
+  const position = ctx.input.position;
+  if (!position || localDate(Date.parse(position.at), zoneAt(ctx, position.kmFromStart)) !== date) return 0;
+  return position.drivingMinutesToday ?? 0;
 }
 
 const isAfterPin = (ctx: Context, arrivalMs: number): boolean => ctx.anchors.pinMs !== undefined && arrivalMs > ctx.anchors.pinMs;
@@ -464,7 +481,8 @@ function buildDay(ctx: Context, mode: Mode, startKm: number, startMs: number, st
   const load = { startKm, wheelMinutes: planned.wheel, elapsedMinutes: (planned.endMs - startMs) / MS_PER_MINUTE, blocks: planned.blocks,
     lockedNightIndex: stop.lock?.nightIndex, isLockBehind: stop.isBehind === true };
   const sunlit = limits.darkness === "ignore" ? undefined : ctx.input.daylight;
-  const warnings = [...loadWarnings(load, limits),
+  const warnings = [...loadWarnings(load, { ...limits, maxDailyDrivingMinutes: Math.max(0,
+    Math.min(limits.maxBlocksPerDay * limits.maxBlockMinutes, drivingAllowanceForDate(limits, date)) - drivenBeforePosition(ctx, date)) }),
     ...(isLockDateMissed(ctx, stop, planned.endMs) ? [{ code: "LOCKED_STAY_UNREACHABLE" as const, nightIndex: stop.lock?.nightIndex, atKm: stop.km }] : []),
     ...(mode.shouldAvoidDark ? scheduledDarknessWarnings(ctx, planned.blocks) : darknessWarnings(planned.blocks, date, km => pointAt(ctx, km), sunlit)),
     ...seasonalWarnings(route, ctx.nodeKms, { fromKm: startKm, toKm: stop.km }, drivenWindow(ctx, planned.blocks), ctx.input.equipment)];
@@ -484,7 +502,8 @@ function solve(ctx: Context, dayCount: number, mode: Mode): Schedule | undefined
 
 /** Most preferred first. With forbidden darkness and a provider, dark-free plans are tried before any that has to break the rule. */
 function modesFor(input: PlanTripInput): Mode[] {
-  const { limits } = input;
+  const limits = { ...input.limits, maxDailyDrivingMinutes: Math.max(input.limits.maxDailyDrivingMinutes,
+    ...(input.limits.dayDrivingAllowances ?? []).map(rule => rule.minutes)) };
   const preferredCap = Math.min(limits.maxBlocksPerDay * limits.preferredBlockMinutes, limits.maxDailyDrivingMinutes);
   const meetPin = [
     { cap: preferredCap, shouldMeetPin: true, canOverflow: false, shouldAvoidDark: false },
@@ -545,7 +564,7 @@ function discoverCount(ctx: Context, mode: Mode, range: { first: number; last: n
       const target = nextTarget(ctx, walk.dayIndex, range.last);
       const options = stopOptions(ctx, mode, range.last, walk);
       if (!target.lock) {
-        const final = endAtTarget(ctx, mode, walk.fromKm, target);
+        const final = endAtTarget(ctx, modeForDay(ctx, mode, walk), walk.fromKm, target);
         if (final && !options.some(stop => stop.km === final.km)) options.push(final);
       }
       for (const stop of options) {
