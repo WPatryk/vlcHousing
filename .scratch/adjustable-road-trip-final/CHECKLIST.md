@@ -1,0 +1,14 @@
+# Checklist — batch #66–#70
+
+- [x] Keep-awake started; PID recorded (31276, 2026-10-30T21:55:36+01:00).
+- [x] Orientation: isolated worktree bound, models live, no duplicate work, #65 review status recorded.
+- [ ] #66 writer inventory, red baseline, implementation, gates, browser proof, review CLEAR, PR, merge, issue closed.
+- [ ] #67 same lifecycle.
+- [ ] #68 same lifecycle.
+- [ ] #69 same lifecycle.
+- [ ] #70 same lifecycle.
+- [ ] Final combined typecheck/verify/E2E on integrated master.
+- [ ] Each ticket PR carried AGENTS.md, CONTEXT.md, HANDOFF.md and batch records.
+- [ ] Final docs PR (independent review).
+- [ ] summary.html + SUMMARY.md in evidence/FINAL, html_preview + html_render.
+- [ ] Finish sequence (unwatch, stop servers, stop keep-awake, sleep helper, last RESUME line).
