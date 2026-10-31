@@ -19,7 +19,7 @@ describe("saved trip documents", () => {
     ]);
   });
   it("keeps held and cancelled hotel details out of booked contacts", () => {
-    const stay: TripOvernightStay = { nightIndex: 1, nodeId: "de-dresden", status: "suggested", hotelName: "Held hotel", address: "Held address", phone: "123", bookingRef: "HELD-REF",
+    const stay: TripOvernightStay = { nightIndex: 1, nodeId: "de-dresden", status: "suggested", hotelName: "Held hotel", address: "Held address", phone: "123", bookingUrl: null, bookingRef: "HELD-REF",
       nightRateEur: null, parkingFeeEur: null, garageHeightLimitM: null, parkingSecurityType: null, notes: null, updatedBy: "Patryk", updatedAt: "2026-10-26T10:00:00Z" };
     const held = buildTripDocuments({ plan: savedTrip("R1"), stays: [stay] });
     expect(held.pocket.panel4_hotels.stops).toHaveLength(0);

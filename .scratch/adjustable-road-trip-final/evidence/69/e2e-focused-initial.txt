@@ -1,0 +1,78 @@
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3166
+   - Network:      http://192.168.0.222:3166
+
+ ✓ Starting...
+ ✓ Ready in 2s
+ ✓ Compiled /middleware in 262ms
+ ✓ Compiled (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.1s (663 modules)
+ ✓ Compiled in 516ms (256 modules)
+ GET /login 200 in 2661ms
+
+Running 1 test using 1 worker
+
+(node:14736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 54ms
+ GET /login 200 in 52ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.8s (2132 modules)
+ GET / 200 in 5239ms
+ POST /login 303 in 5338ms
+ GET /?tab=road-trip 200 in 510ms
+ POST /?tab=road-trip 200 in 129ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 186ms
+  x  1 [chromium] › e2e\tonight_stop.spec.ts:48:9 › chooses a town and shares tentative and booked hotel details at 1440 in en (9.9s)
+
+
+  1) [chromium] › e2e\tonight_stop.spec.ts:48:9 › chooses a town and shares tentative and booked hotel details at 1440 in en 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByTestId('plan-day-1-lock')
+    Error: expected value must be a string or regular expression
+    Expected has value: undefined
+
+
+      91 |       await context.setOffline(false);
+      92 |       await panel.getByRole("button", { name: labels.save, exact: true }).click();
+    > 93 |       await expect(page.getByTestId("plan-day-1-lock")).toHaveText(copy.roadTrip.stayHeld);
+         |                                                         ^
+      94 |       const night = page.getByTestId("overnight-1");
+      95 |       await night.getByLabel(labels.state).selectOption("tentative");
+      96 |       await night.getByLabel(copy.transitHotels.hotelName).fill("Hotel Łódź / Peñíscola");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\e2e\tonight_stop.spec.ts:93:57
+
+    LibsqlError: SQLITE_BUSY: database is locked
+
+      31 |   await page.close();
+      32 |   const client = database();
+    > 33 |   try { await client.execute({ sql: `UPDATE trip_plan SET ${columns.map(column => `${column} = ?`).join(", ")}`, args: columns.map(column => original[column]) }); }
+         |                      ^
+      34 |   finally { client.close(); }
+      35 |   await resetTripState();
+      36 | });
+        at mapSqliteError (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\@libsql\client\lib-cjs\sqlite3.js:459:16)
+        at executeStmt (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\@libsql\client\lib-cjs\sqlite3.js:362:15)
+        at Sqlite3Client.execute (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\@libsql\client\lib-cjs\sqlite3.js:105:16)
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\e2e\tonight_stop.spec.ts:33:22
+    [cause]: SqliteError: database is locked
+        at convertError (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\libsql\index.js:59:12)
+        at Statement.run (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\libsql\index.js:335:13)
+        at executeStmt (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\@libsql\client\lib-cjs\sqlite3.js:355:34)
+        at Sqlite3Client.execute (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\node_modules\@libsql\client\lib-cjs\sqlite3.js:105:16)
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves\e2e\tonight_stop.spec.ts:33:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\tonight_stop-chooses-a-tow-91fa6-hotel-details-at-1440-in-en-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\tonight_stop-chooses-a-tow-91fa6-hotel-details-at-1440-in-en-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\tonight_stop.spec.ts:48:9 › chooses a town and shares tentative and booked hotel details at 1440 in en 

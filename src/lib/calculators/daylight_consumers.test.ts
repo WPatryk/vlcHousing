@@ -34,7 +34,7 @@ describe("daylight plan consumers", () => {
     const settings = { ...DEFAULT_TRIP_SETTINGS, darkness: "forbid" as const, departureAt: saved.departureAt };
     const position = { kmFromStart, at };
     const bookings = ["de-dresden", "fr-mulhouse", "fr-beziers"].map((nodeId, index): TripOvernightStay => ({ nightIndex: index + 1, nodeId, status: "locked",
-      hotelName: null, address: null, phone: null, bookingRef: null, nightRateEur: null, parkingFeeEur: null, garageHeightLimitM: null,
+      hotelName: null, address: null, phone: null, bookingUrl: null, bookingRef: null, nightRateEur: null, parkingFeeEur: null, garageHeightLimitM: null,
       parkingSecurityType: null, notes: null, updatedBy: "Patryk", updatedAt: "2026-10-26T12:00:00Z" }));
     for (const stays of [[], bookings]) {
       const input = { settings, stays, position, now: at, daylight: getDaylight };

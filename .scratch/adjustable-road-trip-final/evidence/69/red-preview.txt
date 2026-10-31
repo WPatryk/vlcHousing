@@ -1,0 +1,49 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/lib/calculators/tonight_stop.test.ts (4 tests | 1 failed) 142ms
+   × offers the planned stop with a complete remaining-trip preview 86ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/tonight_stop.test.ts > offers the planned stop with a complete remaining-trip preview
+AssertionError: expected [ { node: 'de-dresden', …(2) }, …(2) ] to deeply equal 'OBSERVE'
+
+- Expected:
+"OBSERVE"
+
++ Received:
+[
+  {
+    "arrival": "2026-11-06T14:22:00+01:00",
+    "driving": 370,
+    "node": "de-dresden",
+  },
+  {
+    "arrival": "2026-11-05T17:50:00+01:00",
+    "driving": 544,
+    "node": "de-nuernberg",
+  },
+  {
+    "arrival": "2026-11-06T14:22:00+01:00",
+    "driving": 470,
+    "node": "de-hof",
+  },
+]
+
+ ❯ src/lib/calculators/tonight_stop.test.ts:12:148
+     10| it("offers the planned stop with a complete remaining-trip preview", (…
+     11|   const result = findTonightStops(input);
+     12|   expect(result.choices.map(choice => ({ node: choice.node.id, driving…
+       |                                                                                                                                                    ^
+     13| });
+     14|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  06:43:25
+   Duration  1.18s (transform 215ms, setup 0ms, import 562ms, tests 142ms, environment 0ms)
+

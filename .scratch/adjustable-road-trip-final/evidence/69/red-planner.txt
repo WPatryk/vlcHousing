@@ -1,0 +1,24 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/lib/calculators/tonight_stop.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/tonight_stop.test.ts [ src/lib/calculators/tonight_stop.test.ts ]
+Error: Cannot find module './tonight_stop' imported from C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves/src/lib/calculators/tonight_stop.test.ts
+ ❯ src/lib/calculators/tonight_stop.test.ts:2:1
+      1| import { expect, it } from "vitest";
+      2| import { findTonightStops } from "./tonight_stop";
+       | ^
+      3| import { DEFAULT_TRIP_SETTINGS, type TripSettings } from "./trip_setti…
+      4| import { getDaylight } from "./daylight";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  06:42:58
+   Duration  544ms (transform 28ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+

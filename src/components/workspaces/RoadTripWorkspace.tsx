@@ -17,6 +17,7 @@ import { DgtMatriculationModal } from "@/components/transit/DgtMatriculationModa
 import { TripDayPlan } from "@/components/transit/TripDayPlan";
 import { TripHeader } from "@/components/transit/TripHeader";
 import { DrivingAllowancePanel } from "@/components/transit/DrivingAllowancePanel";
+import { TonightStopPanel } from "@/components/transit/TonightStopPanel";
 import { TripSettingsPanel } from "@/components/transit/TripSettingsPanel";
 import { TripVersionContext } from "@/components/transit/TripWriteFeedback";
 import { WhereAreWeCard } from "@/components/transit/WhereAreWeCard";
@@ -117,6 +118,7 @@ export function RoadTripWorkspace({
       <WhereAreWeCard route={route} checkins={tripCheckins} onPositionChange={setPosition} />
 
       <DrivingAllowancePanel settings={settings} stays={tripStays} position={position} checkins={routeCheckins} heightM={heightM} />
+      <TonightStopPanel settings={settings} stays={tripStays} position={position} checkins={routeCheckins} vehicleHeightM={heightM ?? undefined} />
 
       {banner.options.length > 0 && (
         <ReplanBanner options={banner.options} current={{ settings, heldStays }} route={route} isAhead={banner.isAhead} />

@@ -521,6 +521,18 @@ _Avoid_: Reroute, alternative plan, fix.
 A re-plan option that would move a **Locked Stay**. It is never applied and the workspace shows "unlock first"; the household must unlock the stay themselves.
 _Avoid_: Blocked, conflict.
 
+**Tonight’s Stop**:
+The listed route town planned for the next overnight on today’s trip date, or the first trip night before departure. A choice is a plan change from recorded progress, never a check-in; a remaining driving-time request excludes breaks but still respects day rules, daylight and fixed bookings.
+_Avoid_: Arbitrary-town routing, recorded arrival, hotel reservation.
+
+**Tentative Hotel**:
+A named hotel kept with a held overnight stop, including its address and optional booking link, without claiming a reservation exists. It can be changed or released while it remains unbooked.
+_Avoid_: Booked hotel, confirmed availability.
+
+**Booked Hotel**:
+A hotel the household explicitly marks as reserved, with a fixed overnight town and night until it is explicitly released. Releasing it in the app does not cancel the reservation with the hotel.
+_Avoid_: Automatic reservation, cancellation with the hotel, tentative hotel.
+
 **Suggested Stop** and **Held Stop**:
 A suggested stop is a planner-chosen overnight town for a night with no booking. Applying a re-plan option holds its suggested stops: the plan keeps using them as planning constraints, but they remain unbooked and can be released ("Release stop"). A held stop that no longer fits is dropped from the plan with a notice. Neither is a **Locked Stay**: only a booked night entered by the household is locked.
 _Avoid_: Reserved night, booked stop, pinned stop.

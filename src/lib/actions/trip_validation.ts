@@ -5,6 +5,7 @@ export const overnightStaySchema = z.object({
   nightIndex: z.number().int().positive(), nodeId: z.string().min(1),
   hotelName: z.string().max(300).nullable().optional(), address: z.string().max(1000).nullable().optional(), phone: z.string().max(100).nullable().optional(),
   bookingRef: z.string().max(300).nullable().optional(), nightRateEur: z.number().nonnegative().nullable().optional(), parkingFeeEur: z.number().nonnegative().nullable().optional(),
+  bookingUrl: z.url({ protocol: /^https?$/ }).max(2000).nullable().optional(),
   garageHeightLimitM: z.number().positive().nullable().optional(),
   parkingSecurityType: z.enum(["enclosed_barrier", "monitored_underground", "closed_perimeter_gate", "locked_night_access", "street_unsecured"]).nullable().optional(),
   notes: z.string().max(5000).nullable().optional(),

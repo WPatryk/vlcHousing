@@ -1,0 +1,39 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/db/complete_trip_save.test.ts (22 tests | 1 failed | 21 skipped) 1232ms
+   × does not carry the previous town's hotel link into a replacement held stop 51ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/complete_trip_save.test.ts > does not carry the previous town's hotel link into a replacement held stop
+AssertionError: expected { success: true, data: { …(3) } } to match object { success: true, …(1) }
+(44 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,10 +1,10 @@
+  {
+    "data": {
+      "stays": [
+        {
+-         "bookingUrl": null,
++         "bookingUrl": "https://example.com/dresden",
+          "nodeId": "de-nuernberg",
+        },
+      ],
+    },
+    "success": true,
+
+ ❯ src/db/complete_trip_save.test.ts:82:46
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 skipped (22)
+   Start at  07:06:22
+   Duration  2.60s (transform 484ms, setup 0ms, import 639ms, tests 1.23s, environment 0ms)
+

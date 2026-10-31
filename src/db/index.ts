@@ -23,6 +23,7 @@ export const client = createClient({
 export const db = drizzle(client, { schema });
 
 const localSchemaAdditions = [
+  ["trip_overnight_stays", [{ name: "booking_url", definition: "booking_url TEXT" }]],
   ["trip_plan", [{ name: "hotel_night_rate_eur", definition: "hotel_night_rate_eur REAL NOT NULL DEFAULT 100" },
     { name: "german_connection", definition: "german_connection TEXT" },
     { name: "day_driving_allowances", definition: "day_driving_allowances TEXT" },

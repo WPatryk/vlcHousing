@@ -24,3 +24,5 @@ Historical R1 completion: changes were uncommitted at HEAD 8e43331 before the co
 2026-10-31: #68 R1 NOT CLEAR; Claude repair R2 then Gemini R2.
 2026-10-31 06:3x: #68 R2 committed+pushed; Gemini review R2 next.
 2026-10-31 06:4x Warsaw: #68 merged (PR #79, 0fea49b), closed. Active: #69 on feat/69-tonight-stop-hotel-search from 0fea49b; GPT builder next.
+2026-10-31 ~06:50 Warsaw: USER INSTRUCTION — do not put the PC to sleep. Finish sequence changed: skip the detached sleep helper; still stop keep-awake PID 31276 at the end (returns the PC to its normal power settings). Last RESUME line becomes "finished; keep-awake stopped; no sleep helper (user instruction)".
+2026-10-31: #69 candidate committed+pushed; Claude review R1 next.

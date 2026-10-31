@@ -1,0 +1,26 @@
+[
+  {
+    "ProcessId": 51012,
+    "ParentProcessId": 39084,
+    "Name": "node.exe",
+    "CommandLine": "C:\\nvm4w\\nodejs\\node.exe C:\\Users\\wiecz\\.t3\\worktrees\\vlcHousing\\feat-66-atomic-trip-saves\\node_modules\\next\\dist\\server\\lib\\start-server.js"
+  },
+  {
+    "ProcessId": 39084,
+    "ParentProcessId": 54888,
+    "Name": "node.exe",
+    "CommandLine": "C:\\nvm4w\\nodejs\\node.exe C:\\Users\\wiecz\\.t3\\worktrees\\vlcHousing\\feat-66-atomic-trip-saves\\node_modules\\next\\dist\\bin\\next dev -p 3166"
+  },
+  {
+    "ProcessId": 54888,
+    "ParentProcessId": 52732,
+    "Name": "node.exe",
+    "CommandLine": "node   \"C:\\Users\\wiecz\\.t3\\worktrees\\vlcHousing\\feat-66-atomic-trip-saves\\node_modules\\.bin\\\\..\\@playwright\\test\\cli.js\" test"
+  },
+  {
+    "ProcessId": 52732,
+    "ParentProcessId": 27844,
+    "Name": "cmd.exe",
+    "CommandLine": "C:\\WINDOWS\\system32\\cmd.exe /d /s /c tsx e2e/database_bootstrap.ts && playwright test"
+  }
+]
