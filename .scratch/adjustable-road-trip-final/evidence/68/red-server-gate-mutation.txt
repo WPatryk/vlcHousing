@@ -1,0 +1,56 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/db/complete_trip_save.test.ts (15 tests | 2 failed) 1633ms
+     × rejects a departure time for a date that has already begun, leaving the plan unchanged 33ms
+     × rejects a departure time that would drop a held stop, leaving the stop and plan unchanged 106ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/complete_trip_save.test.ts > departure exceptions > rejects a departure time for a date that has already begun, leaving the plan unchanged
+AssertionError: expected { success: true, data: { …(29) } } to match object { success: false, …(1) }
+(30 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "error": StringContaining "departure time",
+-   "success": false,
++   "success": true,
+  }
+
+ ❯ src/db/complete_trip_save.test.ts:87:95
+     85|     vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-04T08:…
+     86|     const before = await actions.getTripStateAction();
+     87|     expect(await actions.saveCompleteTripAction({ ...request, dayDepar…
+       |                                                                                               ^
+     88|     expect(await actions.getTripStateAction()).toEqual(before);
+     89|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/db/complete_trip_save.test.ts > departure exceptions > rejects a departure time that would drop a held stop, leaving the stop and plan unchanged
+AssertionError: expected { success: true, data: { …(29) } } to match object { success: false, …(1) }
+(30 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "error": StringContaining "departure time",
+-   "success": false,
++   "success": true,
+  }
+
+ ❯ src/db/complete_trip_save.test.ts:97:147
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 13 passed (15)
+   Start at  01:35:19
+   Duration  2.60s (transform 356ms, setup 0ms, import 484ms, tests 1.63s, environment 0ms)
+

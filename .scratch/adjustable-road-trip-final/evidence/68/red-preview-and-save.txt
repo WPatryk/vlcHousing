@@ -1,0 +1,236 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/lib/calculators/trip_allowance.test.ts (15 tests | 10 failed) 128ms
+     × previews a later start for a future date and keeps the arrival when it still fits 3ms
+     × refuses an earlier trip date once the trip is under way 1ms
+     × refuses today once the trip is under way 0ms
+     × allows tomorrow once the trip is under way 0ms
+     × refuses the first trip date while the departure itself is pinned, but moves a derived departure 0ms
+     × refuses clearing a past date's departure time 0ms
+     × lists a locked stay the change would break and refuses saving 0ms
+     × lists a suggested stay the change would break and refuses saving 0ms
+     × shows a late Valencia arrival as unsaveable until the target arrival moves 0ms
+     × uses the saved departure time in reopened documents and the shared budget projection 1ms
+ ❯ src/lib/calculators/trip_workspace.test.ts (40 tests | 1 failed) 530ms
+       × waits for today's chosen departure when no check-in was made today 11ms
+ ❯ src/db/complete_trip_save.test.ts (15 tests | 3 failed) 1389ms
+     × shares a saved departure time with the other partner and keeps it when a direct save leaves it out 19ms
+     × rejects a departure time for a date that has already begun, leaving the plan unchanged 12ms
+     × adds the departure-time column to an existing local file without changing its plan 28ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/complete_trip_save.test.ts > departure exceptions > shares a saved departure time with the other partner and keeps it when a direct save leaves it out
+AssertionError: expected { success: false, …(2) } to match object { success: true }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "success": true,
++   "success": false,
+  }
+
+ ❯ src/db/complete_trip_save.test.ts:77:95
+     75|   it("shares a saved departure time with the other partner and keeps i…
+     76|     vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-01T10:…
+     77|     expect(await actions.saveCompleteTripAction({ ...request, dayDepar…
+       |                                                                                               ^
+     78|     session.value = await (await import("@/lib/auth")).signCookie("Mar…
+     79|     expect(await actions.getTripStateAction()).toMatchObject({ success…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  src/db/complete_trip_save.test.ts > departure exceptions > rejects a departure time for a date that has already begun, leaving the plan unchanged
+AssertionError: expected { success: false, …(2) } to match object { success: false, …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "error": StringContaining "departure time",
++   "error": "Validation failed",
+    "success": false,
+  }
+
+ ❯ src/db/complete_trip_save.test.ts:87:95
+     85|     vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-04T08:…
+     86|     const before = await actions.getTripStateAction();
+     87|     expect(await actions.saveCompleteTripAction({ ...request, dayDepar…
+       |                                                                                               ^
+     88|     expect(await actions.getTripStateAction()).toEqual(before);
+     89|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  src/db/complete_trip_save.test.ts > departure exceptions > adds the departure-time column to an existing local file without changing its plan
+LibsqlError: SQLITE_ERROR: no such column: "day_departure_times"
+ ❯ mapSqliteError node_modules/@libsql/client/lib-esm/sqlite3.js:435:16
+ ❯ executeStmt node_modules/@libsql/client/lib-esm/sqlite3.js:338:15
+ ❯ Sqlite3Client.execute node_modules/@libsql/client/lib-esm/sqlite3.js:83:16
+ ❯ src/db/complete_trip_save.test.ts:103:27
+    101|     expect(await actions.saveCompleteTripAction({ ...request, dayDrivi…
+    102|     const before = await actions.getTripStateAction();
+    103|     await database.client.execute("ALTER TABLE trip_plan DROP COLUMN d…
+       |                           ^
+    104|     await database.initializeDatabase();
+    105|     expect(await actions.getTripStateAction()).toEqual(before);
+
+Caused by: SqliteError: no such column: "day_departure_times"
+ ❯ convertError node_modules/libsql/index.js:59:12
+ ❯ Database.prepare node_modules/libsql/index.js:131:13
+ ❯ executeStmt node_modules/@libsql/client/lib-esm/sqlite3.js:309:28
+ ❯ Sqlite3Client.execute node_modules/@libsql/client/lib-esm/sqlite3.js:83:16
+ ❯ src/db/complete_trip_save.test.ts:103:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'SQLITE_ERROR', rawCode: 1 }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  src/lib/calculators/trip_allowance.test.ts > departure exception preview > previews a later start for a future date and keeps the arrival when it still fits
+TypeError: previewDepartureException is not a function
+ ❯ preview src/lib/calculators/trip_allowance.test.ts:64:117
+     62|     address: null, phone: null, bookingRef: null, nightRateEur: null, …
+     63|     updatedBy: "Patryk", updatedAt: "2026-10-31T00:00:00Z", ...overrid…
+     64|   const preview = (settings: TripSettings, extra: Partial<Parameters<t…
+       |                                                                                                                     ^
+     65|     previousDepartureAt: saved.departureAt!, stays: [], now: "2026-11-…
+     66|
+ ❯ src/lib/calculators/trip_allowance.test.ts:68:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  src/lib/calculators/trip_allowance.test.ts > departure exception preview > refuses an earlier trip date once the trip is under way
+ FAIL  src/lib/calculators/trip_allowance.test.ts > departure exception preview > refuses today once the trip is under way
+TypeError: previewDepartureException is not a function
+ ❯ preview src/lib/calculators/trip_allowance.test.ts:64:117
+     62|     address: null, phone: null, bookingRef: null, nightRateEur: null, …
+     63|     updatedBy: "Patryk", updatedAt: "2026-10-31T00:00:00Z", ...overrid…
+     64|   const preview = (settings: TripSettings, extra: Partial<Parameters<t…
+       |                                                                                                                     ^
+     65|     previousDepartureAt: saved.departureAt!, stays: [], now: "2026-11-…
+     66|
+ ❯ src/lib/calculators/trip_allowance.test.ts:78:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  src/lib/calculators/trip_allowance.test.ts > departure exception preview > allows tomorrow once the trip is under way
+TypeError: previewDepartureException is not a function
+ ❯ preview src/lib/calculators/trip_allowance.test.ts:64:117
+     62|     address: null, phone: null, bookingRef: null, nightRateEur: null, …
+     63|     updatedBy: "Patryk", updatedAt: "2026-10-31T00:00:00Z", ...overrid…
+     64|   const preview = (settings: TripSettings, extra: Partial<Parameters<t…
+       |                                                                                                                     ^
+     65|     previousDepartureAt: saved.departureAt!, stays: [], now: "2026-11-…
+     66|
+ ❯ src/lib/calculators/trip_allowance.test.ts:84:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  src/lib/calculators/trip_allowance.test.ts > departure exception preview > refuses the first trip date while the departure itself is pinned, but moves a derived departure
+TypeError: previewDepartureException is not a function
+ ❯ preview src/lib/calculators/trip_allowance.test.ts:64:117
+     62|     address: null, phone: null, bookingRef: null, nightRateEur: null, …
+     63|     updatedBy: "Patryk", updatedAt: "2026-10-31T00:00:00Z", ...overrid…
+     64|   const preview = (settings: TripSettings, extra: Partial<Parameters<t…
+       |                                                                                                                     ^
+     65|     previousDepartureAt: saved.departureAt!, stays: [], now: "2026-11-…
+     66|
+ ❯ src/lib/calculators/trip_allowance.test.ts:88:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  src/lib/calculators/trip_allowance.test.ts > departure exception preview > refuses clearing a past date's departure time
+TypeError: previewDepartureException is not a function
+ ❯ src/lib/calculators/trip_allowance.test.ts:97:20
+     95|
+     96|   it("refuses clearing a past date's departure time", () => {
+     97|     const result = previewDepartureException({ settings: saved, saved:…
+       |                    ^
+     98|       stays: [], position: overnight, checkins: [overnight], now: "202…
+     99|     expect(result.isDateRefused).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  src/lib/calculators/trip_allowance.test.ts > departure exception preview > lists a locked stay the change would break and refuses saving
+ FAIL  src/lib/calculators/trip_allowance.test.ts > departure exception preview > lists a suggested stay the change would break and refuses saving
+TypeError: previewDepartureException is not a function
+ ❯ preview src/lib/calculators/trip_allowance.test.ts:64:117
+     62|     address: null, phone: null, bookingRef: null, nightRateEur: null, …
+     63|     updatedBy: "Patryk", updatedAt: "2026-10-31T00:00:00Z", ...overrid…
+     64|   const preview = (settings: TripSettings, extra: Partial<Parameters<t…
+       |                                                                                                                     ^
+     65|     previousDepartureAt: saved.departureAt!, stays: [], now: "2026-11-…
+     66|
+ ❯ src/lib/calculators/trip_allowance.test.ts:104:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  src/lib/calculators/trip_allowance.test.ts > departure exception preview > shows a late Valencia arrival as unsaveable until the target arrival moves
+TypeError: previewDepartureException is not a function
+ ❯ preview src/lib/calculators/trip_allowance.test.ts:64:117
+     62|     address: null, phone: null, bookingRef: null, nightRateEur: null, …
+     63|     updatedBy: "Patryk", updatedAt: "2026-10-31T00:00:00Z", ...overrid…
+     64|   const preview = (settings: TripSettings, extra: Partial<Parameters<t…
+       |                                                                                                                     ^
+     65|     previousDepartureAt: saved.departureAt!, stays: [], now: "2026-11-…
+     66|
+ ❯ src/lib/calculators/trip_allowance.test.ts:111:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  src/lib/calculators/trip_allowance.test.ts > departure exception preview > uses the saved departure time in reopened documents and the shared budget projection
+ZodError: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "dayDepartureTimes"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"dayDepartureTimes\""
+  }
+]
+ ❯ computeSavedTrip src/lib/calculators/trip_settings.ts:45:39
+     43| /** Persist the selected pins and the target separately from the sched…
+     44| export function computeSavedTrip(input: unknown, lockedStays: LockedSt…
+     45|   const settings = tripSettingsSchema.parse(input);
+       |                                       ^
+     46|   const anchors = selectedTripAnchors(settings);
+     47|   const result = planTrip({ route: composeRoute(settings.activeRouteId…
+ ❯ src/lib/calculators/trip_allowance.test.ts:118:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  src/lib/calculators/trip_workspace.test.ts > active trip plan > today's departure time > waits for today's chosen departure when no check-in was made today
+AssertionError: expected { date: '2026-11-04', …(8) } to match object { date: '2026-11-04', …(2) }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "date": "2026-11-04",
+-   "startAt": "2026-11-04T09:30:00+01:00",
++   "startAt": "2026-11-04T07:30:00+01:00",
+    "startKm": 647.2,
+  }
+
+ ❯ src/lib/calculators/trip_workspace.test.ts:236:35
+    234|     it("waits for today's chosen departure when no check-in was made t…
+    235|       const result = buildActivePlan({ settings: noonSettings, stays: …
+    236|       expect(result.plan.days[0]).toMatchObject({ date: "2026-11-04", …
+       |                                   ^
+    237|     });
+    238|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  14 failed | 56 passed (70)
+   Start at  01:32:24
+   Duration  2.31s (transform 656ms, setup 0ms, import 1.44s, tests 2.05s, environment 0ms)
+

@@ -4,11 +4,11 @@ import { z } from "zod";
 import { createSafeAction } from "@/lib/actions/safe_action";
 import { stampCheckinRoute } from "@/lib/actions/checkin_route";
 import { overnightStaySchema, nightSchema, checkinSchema, undoCheckinSchema, assertRouteWrite, planVersionSchema, PLAN_CHANGED_ERROR } from "@/lib/actions/trip_validation";
-import { tripSettingsSchema, computeSavedTrip, getTripArrival } from "@/lib/calculators/trip_settings";
+import { tripSettingsSchema, computeSavedTrip, getTripArrival, type TripSettings } from "@/lib/calculators/trip_settings";
 import { claimPlanVersion } from "@/db/trip_version";
 import { getSavedTrip, readTripSettings } from "@/db/trip_persistence";
 import { composeRoute } from "@/lib/routes/route_catalog";
-import { previewDrivingAllowance } from "@/lib/calculators/trip_allowance";
+import { previewDepartureException } from "@/lib/calculators/trip_allowance";
 import { getDaylight } from "@/lib/calculators/daylight";
 import { currentPosition, checkinsForRoute } from "@/lib/routes/position";
 import { revalidatePath } from "next/cache";
@@ -34,6 +34,7 @@ import { generateDpdTrackingUrl, validateCargoPlacement } from "@/lib/calculator
 import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import { cookies } from "next/headers";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
+import { serverNow } from "@/lib/server_clock";
 
 const VEHICLE_HEIGHT_MARGIN_M = 0.05;
 
@@ -1040,7 +1041,7 @@ export async function saveCompleteTripAction(input: unknown) {
     const saved = await db.transaction(async tx => {
       const current = await tx.query.tripPlan.findFirst();
       if (!current) throw new Error("Household trip is missing");
-      const settings = { ...requested, dayDrivingAllowances: requested.dayDrivingAllowances === undefined ? current.dayDrivingAllowances : requested.dayDrivingAllowances };
+      const settings = withStoredDayRules(requested, current);
       const progress = await tx.select({ routeId: tripCheckins.routeId }).from(tripCheckins);
       const allStays = await tx.select().from(tripOvernightStays);
       assertRouteWrite({ storedRouteId: current.activeRouteId, requestedRouteId: settings.activeRouteId, expectedRouteId,
@@ -1056,7 +1057,7 @@ export async function saveCompleteTripAction(input: unknown) {
       }
       const stays = allStays.filter(stay => stay.status === "locked");
       const plan = computeSavedTrip(settings, stays);
-      await assertDrivingAllowanceWrite(tx, current, settings, allStays);
+      await assertDayRulesWrite(tx, current, settings, allStays);
       const [row] = await tx.update(tripPlan).set({ ...plan, pinnedAnchors: plan.pinnedAnchors.join(","), updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripPlan.id, 1)).returning();
       if (!row) throw new Error("Household trip is missing");
       for (const stay of upserts) await writeSuggestedStay(tx, row, stay, partner);
@@ -1070,14 +1071,25 @@ export async function saveCompleteTripAction(input: unknown) {
 
 type TripTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-async function assertDrivingAllowanceWrite(tx: TripTransaction, current: typeof tripPlan.$inferSelect, settings: z.infer<typeof tripSettingsSchema>, stays: typeof tripOvernightStays.$inferSelect[]) {
-  if (JSON.stringify(current.dayDrivingAllowances ?? []) === JSON.stringify(settings.dayDrivingAllowances ?? [])) return;
+/** A direct save that leaves out the dated day rules keeps the stored ones; `null` or `[]` clears them. */
+function withStoredDayRules<T extends Pick<TripSettings, "dayDrivingAllowances" | "dayDepartureTimes">>(requested: T, current: typeof tripPlan.$inferSelect): T {
+  return { ...requested, dayDrivingAllowances: requested.dayDrivingAllowances === undefined ? current.dayDrivingAllowances : requested.dayDrivingAllowances,
+    dayDepartureTimes: requested.dayDepartureTimes === undefined ? current.dayDepartureTimes : requested.dayDepartureTimes };
+}
+
+const isSameRules = (stored: unknown, requested: unknown): boolean => JSON.stringify(stored ?? []) === JSON.stringify(requested ?? []);
+
+async function assertDayRulesWrite(tx: TripTransaction, current: typeof tripPlan.$inferSelect, settings: z.infer<typeof tripSettingsSchema>, stays: typeof tripOvernightStays.$inferSelect[]) {
+  const isDepartureChanged = !isSameRules(current.dayDepartureTimes, settings.dayDepartureTimes);
+  if (isSameRules(current.dayDrivingAllowances, settings.dayDrivingAllowances) && !isDepartureChanged) return;
   const checkins = await tx.select().from(tripCheckins);
   const profile = await tx.query.relocationProfile.findFirst();
   const routeCheckins = checkinsForRoute(checkins, settings.activeRouteId);
-  const preview = previewDrivingAllowance({ settings, stays, position: currentPosition(routeCheckins), checkins: routeCheckins, previousDepartureAt: current.departureAt, now: new Date().toISOString(), daylight: getDaylight,
-    vehicleHeightM: profile?.vehicleHeightWithBoxM ?? undefined });
-  if (!preview.canSave) throw new Error("This driving allowance is not feasible. Reload and review the trip limits before saving.");
+  const preview = previewDepartureException({ settings, saved: readTripSettings(current), stays, position: currentPosition(routeCheckins), checkins: routeCheckins,
+    previousDepartureAt: current.departureAt, now: serverNow(), daylight: getDaylight, vehicleHeightM: profile?.vehicleHeightWithBoxM ?? undefined });
+  if (preview.canSave) return;
+  throw new Error(isDepartureChanged ? "This departure time cannot be saved. Reload and review the trip date, bookings and arrival before saving."
+    : "This driving allowance is not feasible. Reload and review the trip limits before saving.");
 }
 
 async function writeSuggestedStay(tx: TripTransaction, plan: typeof tripPlan.$inferSelect, stay: z.infer<typeof overnightStaySchema>, partner: "Patryk" | "Marlena") {

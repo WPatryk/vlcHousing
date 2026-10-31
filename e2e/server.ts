@@ -5,6 +5,7 @@ const SERVER_PORT = Number(process.env.E2E_PORT ?? 3000);
 const SERVER_URL = `http://localhost:${SERVER_PORT}`;
 const STARTUP_TIMEOUT_MS = 120_000;
 const POLL_INTERVAL_MS = 250;
+const SERVER_NOW = "2026-11-01T10:00:00+01:00";
 
 async function waitForServer() {
   const deadline = Date.now() + STARTUP_TIMEOUT_MS;
@@ -25,6 +26,7 @@ export default async function startE2eServer() {
     env: {
       ...process.env,
       E2E_DATABASE_PATH: path.join(process.cwd(), ".e2e/properties.db"),
+      E2E_NOW: SERVER_NOW,
       APP_PIN_MARLENA: "7496",
       APP_PIN_PATRYK: "0070",
       SESSION_SECRET: "vlc_housing_default_session_secret_2026",

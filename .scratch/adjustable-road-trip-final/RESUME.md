@@ -18,3 +18,8 @@ Historical R1 completion: changes were uncommitted at HEAD 8e43331 before the co
 2026-10-31: #67 candidate committed+pushed; next independent review R1 (Claude, read-only).
 2026-10-31: #67 R1 NOT CLEAR; Claude repair R2 (vlc-final-67-build-r2-claude) then Gemini review.
 2026-10-31: #67 R2 committed+pushed; Gemini review R2 next.
+2026-10-31 01:25: #67 merged (PR #78, b084da3), closed. Active: #68 on feat/68-day-departure-exception from b084da3.
+#68 builder R1 (Claude) running: vlc-final-68-build-r1-claude.
+2026-10-31: #68 candidate committed+pushed; Gemini review R1 next.
+2026-10-31: #68 R1 NOT CLEAR; Claude repair R2 then Gemini R2.
+2026-10-31 06:3x: #68 R2 committed+pushed; Gemini review R2 next.

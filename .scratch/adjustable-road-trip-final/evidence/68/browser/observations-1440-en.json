@@ -1,0 +1,60 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "language": "en",
+  "errors": [],
+  "controls": {
+    "open": {
+      "x": 53,
+      "y": 428,
+      "width": 358.375,
+      "height": 44
+    },
+    "date": {
+      "x": 53,
+      "y": 1421,
+      "width": 659,
+      "height": 44
+    },
+    "time": {
+      "x": 728,
+      "y": 1421,
+      "width": 659,
+      "height": 44
+    },
+    "normal": {
+      "x": 53,
+      "y": 1565,
+      "width": 187.21875,
+      "height": 44
+    },
+    "save": {
+      "x": 53,
+      "y": 2061,
+      "width": 188.15625,
+      "height": 44
+    },
+    "confirm": {
+      "x": 53,
+      "y": 1068,
+      "width": 44,
+      "height": 44
+    }
+  },
+  "journeys": [
+    "set",
+    "preview",
+    "offline refusal",
+    "save",
+    "day card",
+    "reload",
+    "booking conflict",
+    "arrival confirmation",
+    "partner view",
+    "clear",
+    "outdated screen",
+    "held stop unchanged"
+  ]
+}

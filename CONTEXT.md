@@ -447,6 +447,10 @@ _Avoid_: Leg, stint.
 The maximum driving time chosen for a local trip date, with breaks counted separately. **Today only** applies to that exact date and expires by date, even after reopening. **Every remaining day** applies from that date onward; earlier dates keep their rules. An exact-date exception takes priority over a remaining-days default. Block lengths, block count, daylight rules and bookings still constrain what can be driven. Time already driven today is estimated only from today's check-in, counted from the last check-in before today (else the saved day start); an earlier-date check-in counts as no driving today.
 _Avoid_: Extra recorded progress, permission to skip breaks, booking change.
 
+**Departure Exception**:
+A chosen local start time for one later trip date, for example 09:30 on 4 November. That date starts at that time on the clock of the place the day starts; every other date keeps the normal earliest start. It does not move a pinned trip departure or a day already under way (a check-in today), and today and earlier dates cannot be changed. Clearing it restores the normal start. A change that would drop a held stop or make a booked night unreachable cannot be saved.
+_Avoid_: Departure anchor, new normal start, booking change.
+
 **Pinned Anchor**:
 One of departure time, arrival time or number of days fixed by the household; exactly two are pinned and the planner derives the third. With departure + arrival pinned, arrival is a target/deadline and the plan uses the minimum number of days.
 _Avoid_: Deadline (as a synonym for all anchors), target date.

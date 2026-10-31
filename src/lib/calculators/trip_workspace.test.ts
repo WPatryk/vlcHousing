@@ -226,6 +226,23 @@ describe("active trip plan", () => {
     });
   });
 
+  describe("today's departure time", () => {
+    const noonSettings: TripSettings = { ...settings, departureAt: "2026-11-03T12:00:00+01:00", pinnedAnchors: ["departure", "arrival"],
+      dayDepartureTimes: [{ date: "2026-11-04", time: "09:30" }] };
+    const overnight = { kmFromStart: kmFromStart(route, "de-dresden"), at: "2026-11-03T19:45:00+01:00", source: "tap" as const };
+
+    it("waits for today's chosen departure when no check-in was made today", () => {
+      const result = buildActivePlan({ settings: noonSettings, stays: [], position: overnight, checkins: [overnight], now: "2026-11-04T07:30:00+01:00", daylight: getDaylight });
+      expect(result.plan.days[0]).toMatchObject({ date: "2026-11-04", startKm: overnight.kmFromStart, startAt: "2026-11-04T09:30:00+01:00" });
+    });
+
+    it("does not hold back a day that has already started with a check-in", () => {
+      const morning = { kmFromStart: overnight.kmFromStart + 20, at: "2026-11-04T08:00:00+01:00", source: "tap" as const };
+      const result = buildActivePlan({ settings: noonSettings, stays: [], position: morning, checkins: [overnight, morning], now: "2026-11-04T08:10:00+01:00", daylight: getDaylight });
+      expect(result.plan.days[0].startAt).toBe("2026-11-04T08:10:00+01:00");
+    });
+  });
+
   it("tolerates a partner's phone clock running behind the check-in", () => {
     const result = buildActivePlan({ settings, stays: [], position: wroclaw, now: "2026-11-04T09:58:00+01:00" });
     expect(result.isFromPosition).toBe(true);

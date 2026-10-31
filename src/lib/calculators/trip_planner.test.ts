@@ -76,6 +76,64 @@ it("does not replenish the dated allowance when recalculating from a midday posi
   expect(allCodes(result)).toContain("DAILY_CAP_EXCEEDED");
 });
 
+describe("departure exception", () => {
+  const twoDays = lineRoute([["start", "city", 0], ["hotel", "overnight_candidate", 300], ["finish", "city", 300]], 60);
+
+  it("starts only the chosen date at its departure time and keeps the normal start on other dates", () => {
+    const result = planTrip({ route: twoDays, anchors: { departureAt: DEPARTURE, days: 2 },
+      limits: { ...LIMITS, dayDepartureTimes: [{ date: "2026-11-04", time: "09:30" }] } });
+    expect(result.feasible).toBe(true);
+    expect(result.days.map(day => day.startAt)).toEqual(["2026-11-03T07:00:00+01:00", "2026-11-04T09:30:00+01:00"]);
+    expect(result.days[1].endAt).toBe("2026-11-04T16:00:00+01:00");
+  });
+
+  it("moves a derived first-day departure when arrival and days are pinned", () => {
+    const result = planTrip({ route: twoDays, anchors: { arrivalAt: "2026-11-04T18:00:00+01:00", days: 2 },
+      limits: { ...LIMITS, dayDepartureTimes: [{ date: "2026-11-03", time: "12:00" }] } });
+    expect(result.derived.departureAt).toBe("2026-11-03T12:00:00+01:00");
+    expect(result.days.map(day => day.startAt)).toEqual(["2026-11-03T12:00:00+01:00", "2026-11-04T07:00:00+01:00"]);
+  });
+
+  it("applies a last-day departure in Spain on the Madrid clock", () => {
+    const route = lineRoute([["start", "city", 0], ["de", "overnight_candidate", 300], ["fr", "overnight_candidate", 300],
+      ["es", "overnight_candidate", 300], ["finish", "city", 300]], 60);
+    const result = planTrip({ route, anchors: { departureAt: DEPARTURE, days: 4 },
+      limits: { ...LIMITS, dayDepartureTimes: [{ date: "2026-11-06", time: "09:30" }] } });
+    expect(route.nodes.find(node => node.id === "es")?.country).toBe("ES");
+    expect(result.days[3]).toMatchObject({ date: "2026-11-06", startKm: 900, startAt: "2026-11-06T09:30:00+01:00" });
+  });
+
+  it("keeps the chosen time on the final day instead of starting early to make the pinned arrival", () => {
+    const anchors = { arrivalAt: "2026-11-04T10:00:00+01:00", days: 2 };
+    expect(planTrip({ route: twoDays, anchors, limits: LIMITS }).days[1].startAt).toBe("2026-11-04T03:30:00+01:00");
+    const result = planTrip({ route: twoDays, anchors, limits: { ...LIMITS, dayDepartureTimes: [{ date: "2026-11-04", time: "09:30" }] } });
+    expect(result.days[1].startAt).toBe("2026-11-04T09:30:00+01:00");
+    expect(result.feasible).toBe(false);
+    expect(allCodes(result)).toContain("ARRIVAL_LATE");
+  });
+
+  it("still waits for sunrise after an early departure when darkness is forbidden", () => {
+    const sun: DaylightProvider = date => ({ sunrise: `${date}T06:00:00+01:00`, sunset: `${date}T17:00:00+01:00` });
+    const result = planTrip({ route: twoDays, anchors: { departureAt: DEPARTURE, days: 2 }, daylight: sun,
+      limits: { ...LIMITS, darkness: "forbid", dayDepartureTimes: [{ date: "2026-11-04", time: "05:00" }] } });
+    expect(result.feasible).toBe(true);
+    expect(result.days[1].blocks[0].startAt).toBe("2026-11-04T06:00:00+01:00");
+  });
+
+  it("combines a departure time with that date's driving allowance", () => {
+    const result = planTrip({ route: lineRoute([["start", "city", 0], ["hotel", "overnight_candidate", 300], ["finish", "city", 120]], 60),
+      anchors: { departureAt: DEPARTURE, days: 2 },
+      limits: { ...LIMITS, dayDepartureTimes: [{ date: "2026-11-04", time: "12:00" }], dayDrivingAllowances: [{ date: "2026-11-04", scope: "today", minutes: 120 }] } });
+    expect(result.feasible).toBe(true);
+    expect(result.days[1]).toMatchObject({ startAt: "2026-11-04T12:00:00+01:00", endAt: "2026-11-04T14:15:00+01:00" });
+  });
+
+  it("rejects a departure time that is not a real local time", () => {
+    expect(() => planTrip({ route: twoDays, anchors: { departureAt: DEPARTURE, days: 2 },
+      limits: { ...LIMITS, dayDepartureTimes: [{ date: "2026-11-04", time: "25:00" }] } })).toThrow(TripPlanError);
+  });
+});
+
 function withGarageHeights(route: RouteDefinition, heights: Record<string, number>): RouteDefinition {
   const apply = (node: RouteNode): RouteNode => (node.id in heights ? { ...node, overnight: { notes: "", ...node.overnight, typicalGarageHeightM: heights[node.id] } } : node);
   return { ...route, nodes: route.nodes.map(apply) };

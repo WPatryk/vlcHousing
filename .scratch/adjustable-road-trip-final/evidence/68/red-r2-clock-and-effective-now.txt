@@ -1,0 +1,48 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/lib/server_clock.test.ts (0 test)
+ ❯ src/lib/calculators/trip_allowance.test.ts (16 tests | 1 failed) 287ms
+     × refuses a date that a check-in has already reached even when this phone's clock is earlier 18ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/server_clock.test.ts [ src/lib/server_clock.test.ts ]
+Error: Cannot find module './server_clock' imported from C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves/src/lib/server_clock.test.ts
+ ❯ src/lib/server_clock.test.ts:2:1
+      1| import { afterEach, describe, expect, it, vi } from "vitest";
+      2| import { serverNow } from "./server_clock";
+       | ^
+      3|
+      4| const REAL_NOW = "2026-11-20T09:00:00.000Z";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/trip_allowance.test.ts > departure exception preview > refuses a date that a check-in has already reached even when this phone's clock is earlier
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/calculators/trip_allowance.test.ts:86:34
+     84|     const reached = { ...overnight, at: "2026-11-04T08:00:00+01:00" };
+     85|     const result = preview(withTime("2026-11-04", "09:30"), { position…
+     86|     expect(result.isDateRefused).toBe(true);
+       |                                  ^
+     87|     expect(result.canSave).toBe(false);
+     88|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  1 failed | 15 passed (16)
+   Start at  02:11:31
+   Duration  1.43s (transform 296ms, setup 0ms, import 653ms, tests 287ms, environment 0ms)
+

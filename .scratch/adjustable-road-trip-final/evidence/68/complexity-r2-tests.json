@@ -1,0 +1,582 @@
+[
+  {
+    "file": "e2e/server.ts",
+    "before": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async function 'waitForServer' has a complexity of 4. Maximum allowed is 0.",
+        "line": 9,
+        "column": 1,
+        "nodeType": "FunctionDeclaration",
+        "messageId": "complex",
+        "endLine": 9,
+        "endColumn": 29
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 16,
+        "column": 33,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 16,
+        "endColumn": 35
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async function 'startE2eServer' has a complexity of 2. Maximum allowed is 0.",
+        "line": 22,
+        "column": 16,
+        "nodeType": "FunctionDeclaration",
+        "messageId": "complex",
+        "endLine": 22,
+        "endColumn": 45
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 3. Maximum allowed is 0.",
+        "line": 37,
+        "column": 31,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 37,
+        "endColumn": 33
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 40,
+        "column": 41,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 40,
+        "endColumn": 43
+      }
+    ],
+    "after": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async function 'waitForServer' has a complexity of 4. Maximum allowed is 0.",
+        "line": 10,
+        "column": 1,
+        "nodeType": "FunctionDeclaration",
+        "messageId": "complex",
+        "endLine": 10,
+        "endColumn": 29
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 17,
+        "column": 33,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 17,
+        "endColumn": 35
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async function 'startE2eServer' has a complexity of 2. Maximum allowed is 0.",
+        "line": 23,
+        "column": 16,
+        "nodeType": "FunctionDeclaration",
+        "messageId": "complex",
+        "endLine": 23,
+        "endColumn": 45
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 3. Maximum allowed is 0.",
+        "line": 39,
+        "column": 31,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 39,
+        "endColumn": 33
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 42,
+        "column": 41,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 42,
+        "endColumn": 43
+      }
+    ]
+  },
+  {
+    "file": "src/lib/calculators/trip_allowance.test.ts",
+    "before": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 11,
+        "column": 87,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 11,
+        "endColumn": 89
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 20,
+        "column": 90,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 20,
+        "endColumn": 92
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 31,
+        "column": 34,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 31,
+        "endColumn": 36
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 35,
+        "column": 96,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 35,
+        "endColumn": 98
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 49,
+        "column": 109,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 49,
+        "endColumn": 111
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 57,
+        "column": 44,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 57,
+        "endColumn": 46
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 59,
+        "column": 63,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 59,
+        "endColumn": 65
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 61,
+        "column": 75,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 61,
+        "endColumn": 77
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 64,
+        "column": 114,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 64,
+        "endColumn": 116
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 67,
+        "column": 94,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 67,
+        "endColumn": 96
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 77,
+        "column": 61,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 77,
+        "endColumn": 63
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 83,
+        "column": 55,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 83,
+        "endColumn": 57
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 87,
+        "column": 108,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 87,
+        "endColumn": 110
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 96,
+        "column": 58,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 96,
+        "endColumn": 60
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 102,
+        "column": 86,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 102,
+        "endColumn": 88
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 110,
+        "column": 71,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 110,
+        "endColumn": 73
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 118,
+        "column": 112,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 118,
+        "endColumn": 114
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 126,
+        "column": 97,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 126,
+        "endColumn": 99
+      }
+    ],
+    "after": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 11,
+        "column": 87,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 11,
+        "endColumn": 89
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 20,
+        "column": 90,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 20,
+        "endColumn": 92
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 31,
+        "column": 34,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 31,
+        "endColumn": 36
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 35,
+        "column": 96,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 35,
+        "endColumn": 98
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 49,
+        "column": 109,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 49,
+        "endColumn": 111
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 57,
+        "column": 44,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 57,
+        "endColumn": 46
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 59,
+        "column": 63,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 59,
+        "endColumn": 65
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 61,
+        "column": 75,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 61,
+        "endColumn": 77
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 64,
+        "column": 114,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 64,
+        "endColumn": 116
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 67,
+        "column": 94,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 67,
+        "endColumn": 96
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 77,
+        "column": 61,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 77,
+        "endColumn": 63
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 83,
+        "column": 103,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 83,
+        "endColumn": 105
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 90,
+        "column": 55,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 90,
+        "endColumn": 57
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 94,
+        "column": 108,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 94,
+        "endColumn": 110
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 103,
+        "column": 58,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 103,
+        "endColumn": 60
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 109,
+        "column": 86,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 109,
+        "endColumn": 88
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 117,
+        "column": 71,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 117,
+        "endColumn": 73
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 125,
+        "column": 112,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 125,
+        "endColumn": 114
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 133,
+        "column": 97,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 133,
+        "endColumn": 99
+      }
+    ]
+  },
+  {
+    "file": "src/lib/server_clock.test.ts",
+    "after": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 7,
+        "column": 45,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 7,
+        "endColumn": 47
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 8,
+        "column": 16,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 8,
+        "endColumn": 18
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 13,
+        "column": 67,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 13,
+        "endColumn": 69
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 24,
+        "column": 45,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 24,
+        "endColumn": 47
+      }
+    ]
+  }
+]

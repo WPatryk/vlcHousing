@@ -3,13 +3,13 @@
  * Held stops are suggested overnight rows kept as planning constraints; they are never bookings and never locked.
  */
 import type { TripOvernightStay } from "@/db/schema";
-import { composeRoute } from "../routes/route_catalog";
+import { composeRoute, kmFromStart } from "../routes/route_catalog";
 import type { RouteDefinition } from "../routes/route_types";
 import { AHEAD_THRESHOLD_MINUTES, hasBrokenLimit, hasHardLimit, suggestReplans, type ReplanOption } from "./trip_replan";
 import { planTrip } from "./trip_planner";
 import type { DaylightProvider, LockedStay, TripAnchors, TripPlan, TripPosition } from "./trip_planner_types";
 import { selectedTripAnchors, tripSettingsSchema, type TripSettings } from "./trip_settings";
-import { localDate } from "./trip_planner_time";
+import { formatInstant, localDate, localInstant, zoneOf } from "./trip_planner_time";
 import { currentPosition, type PositionCheckin } from "../routes/position";
 
 const BANNER_OPTION_LIMIT = 3;
@@ -147,12 +147,23 @@ function todayStartKm(input: ActivePlanInput, base: TripPlan, today: string): nu
   return earlier?.kmFromStart ?? base.days.find(day => day.date === today)?.startKm ?? input.position!.kmFromStart;
 }
 
+/** Without a check-in today the car is still parked, so it leaves no earlier than today's chosen departure time. */
+function departureToday(input: ActivePlanInput, route: RouteDefinition, at: string, today: string): string {
+  const time = input.settings.dayDepartureTimes?.find(rule => rule.date === today)?.time;
+  if (!time) return at;
+  const position = input.position!;
+  const zone = zoneOf(route.nodes.filter(node => kmFromStart(route, node.id) <= position.kmFromStart).at(-1)!.country);
+  const departure = localInstant(today, time, zone);
+  return departure > Date.parse(at) ? formatInstant(departure, zone) : at;
+}
+
 /** Same distance/pace estimate used by re-plan suggestions; it never invents new recorded km. */
 function remainingPosition(input: ActivePlanInput, route: RouteDefinition, base: TripPlan): TripPosition {
   const position = input.position!;
   const at = effectiveNow(position, input.now!);
   const today = localDate(Date.parse(at), TRIP_TIME_ZONE);
-  if (!input.settings.dayDrivingAllowances?.length || localDate(Date.parse(position.at), TRIP_TIME_ZONE) !== today) return { ...position, at };
+  if (localDate(Date.parse(position.at), TRIP_TIME_ZONE) !== today) return { ...position, at: departureToday(input, route, at, today) };
+  if (!input.settings.dayDrivingAllowances?.length) return { ...position, at };
   const fromKm = todayStartKm(input, base, today);
   let km = 0;
   const drivingMinutesToday = route.segments.reduce((sum, segment) => {
