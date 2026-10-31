@@ -1,0 +1,249 @@
+{
+  "browser": "Playwright Chromium (isolated .e2e SQLite, E2E_PORT=3166)",
+  "source": "e2e/departure_exception.spec.ts, full run e2e.txt",
+  "cases": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "language": "en",
+      "errors": [],
+      "controls": {
+        "open": {
+          "x": 53,
+          "y": 428,
+          "width": 358.375,
+          "height": 44
+        },
+        "date": {
+          "x": 53,
+          "y": 1421,
+          "width": 659,
+          "height": 44
+        },
+        "time": {
+          "x": 728,
+          "y": 1421,
+          "width": 659,
+          "height": 44
+        },
+        "normal": {
+          "x": 53,
+          "y": 1565,
+          "width": 187.21875,
+          "height": 44
+        },
+        "save": {
+          "x": 53,
+          "y": 2061,
+          "width": 188.15625,
+          "height": 44
+        },
+        "confirm": {
+          "x": 53,
+          "y": 1068,
+          "width": 44,
+          "height": 44
+        }
+      },
+      "journeys": [
+        "set",
+        "preview",
+        "offline refusal",
+        "save",
+        "day card",
+        "reload",
+        "booking conflict",
+        "arrival confirmation",
+        "partner view",
+        "clear",
+        "outdated screen",
+        "held stop unchanged"
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "language": "pl",
+      "errors": [],
+      "controls": {
+        "open": {
+          "x": 53,
+          "y": 428,
+          "width": 318.390625,
+          "height": 44
+        },
+        "date": {
+          "x": 53,
+          "y": 1465,
+          "width": 659,
+          "height": 44
+        },
+        "time": {
+          "x": 728,
+          "y": 1465,
+          "width": 659,
+          "height": 44
+        },
+        "normal": {
+          "x": 53,
+          "y": 1609,
+          "width": 191.71875,
+          "height": 44
+        },
+        "save": {
+          "x": 53,
+          "y": 2129,
+          "width": 212.3125,
+          "height": 44
+        },
+        "confirm": {
+          "x": 53,
+          "y": 1092,
+          "width": 44,
+          "height": 44
+        }
+      },
+      "journeys": [
+        "set",
+        "preview",
+        "offline refusal",
+        "save",
+        "day card",
+        "reload",
+        "booking conflict",
+        "arrival confirmation",
+        "partner view",
+        "clear",
+        "outdated screen",
+        "held stop unchanged"
+      ]
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "language": "en",
+      "errors": [],
+      "controls": {
+        "open": {
+          "x": 33,
+          "y": 388.5,
+          "width": 324,
+          "height": 66
+        },
+        "date": {
+          "x": 33,
+          "y": 2175.5,
+          "width": 324,
+          "height": 44
+        },
+        "time": {
+          "x": 33,
+          "y": 2259.5,
+          "width": 324,
+          "height": 44
+        },
+        "normal": {
+          "x": 33,
+          "y": 2403.5,
+          "width": 187.21875,
+          "height": 44
+        },
+        "save": {
+          "x": 33,
+          "y": 3263.5,
+          "width": 188.15625,
+          "height": 44
+        },
+        "confirm": {
+          "x": 33,
+          "y": 1405.5,
+          "width": 44,
+          "height": 44
+        }
+      },
+      "journeys": [
+        "set",
+        "preview",
+        "offline refusal",
+        "save",
+        "day card",
+        "reload",
+        "booking conflict",
+        "arrival confirmation",
+        "partner view",
+        "clear",
+        "outdated screen",
+        "held stop unchanged"
+      ]
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "language": "pl",
+      "errors": [],
+      "controls": {
+        "open": {
+          "x": 33,
+          "y": 399.5,
+          "width": 318.390625,
+          "height": 44
+        },
+        "date": {
+          "x": 33,
+          "y": 2272.5,
+          "width": 324,
+          "height": 44
+        },
+        "time": {
+          "x": 33,
+          "y": 2356.5,
+          "width": 324,
+          "height": 44
+        },
+        "normal": {
+          "x": 33,
+          "y": 2500.5,
+          "width": 191.71875,
+          "height": 44
+        },
+        "save": {
+          "x": 33,
+          "y": 3428.5,
+          "width": 212.3125,
+          "height": 44
+        },
+        "confirm": {
+          "x": 33,
+          "y": 1473.5,
+          "width": 44,
+          "height": 44
+        }
+      },
+      "journeys": [
+        "set",
+        "preview",
+        "offline refusal",
+        "save",
+        "day card",
+        "reload",
+        "booking conflict",
+        "arrival confirmation",
+        "partner view",
+        "clear",
+        "outdated screen",
+        "held stop unchanged"
+      ]
+    }
+  ],
+  "controlCount": 24,
+  "minControlPx": 44,
+  "consoleAndPageErrors": 0
+}

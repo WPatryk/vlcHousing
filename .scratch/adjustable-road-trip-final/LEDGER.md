@@ -25,6 +25,12 @@
 - #67: If a change would move the departure to another date while a held or booked stay exists, it can be previewed but not saved, so stays keep their dates.
 - #67: Departure and arrival are still typed as full date-time text (for example 2026-11-03T12:00:00+01:00), like the existing trip settings. Proper date/time pickers are a follow-up, not built in this batch.
 - #67: Before departure, a check-in does not move the plan's start; the plan still starts at the planned departure.
+- #68: Departure-time exceptions are stored in their own small list next to the #67 driving rules.
+- #68: Only dates after today can be given a different departure time; today is left alone because driving may already have happened.
+- #68: When the trip departure is fixed, the first day's time comes from that departure and cannot also have an exception.
+- #68: A chosen time on the last day switches off the early last-day start for that day only; a late arrival is then shown as not saveable.
+- #68: If the change would drop a held stop or make a booked night unreachable, it is listed and cannot be saved.
+- #68: A time equal to the normal start is treated as "no exception".
 
 ## Log
 
@@ -57,3 +63,5 @@ Skills: ticket-group-executor not installed on this PC (searched ~/.claude, ~/.c
 #67 repair R2 by Claude (task node:delegated-task:command%3Amcp%3A95298397-2a5d-4dda-88dc-031d5200feba%3Adelegate-task%3Avlc-final-67-build-r2-claude, claudeAgent_claude_personal/claude-opus-5-5 medium fastMode false): driven-today credit only from today's check-ins, pre-departure check-ins no longer block saving, rules kept when absent, plain copy + pins note; decisions 8–10 in HANDOFF. Contributing families #67: OpenAI + Anthropic → reviewer antigravity/gemini-4-argon-high. Coordinator R2 gates: evidence/67/coord-r2-*.txt.
 #67 review R2 CLEAR 97ddac410a3cb4f687cd54b6d285cc6d5f20d9c3 (antigravity/gemini-4-argon-high, task ...vlc-final-67-review-r2-gemini-97ddac41), evidence/67/review-round-2.md. PR #78 linked/watched; 3 checks SUCCESS on 97ddac4 (CI 41148483108); only vercel comment; MERGEABLE/CLEAN. Merged --match-head-commit at 2026-10-31T00:24:19Z, merge b084da3fc5243a7b67768be8013b72ba4fcf8cb0; unwatched; #67 CLOSED with completion comment. Keep-awake 31276 alive. Families #67: OpenAI (build), Anthropic (repair, R1 review, coordinator), Google (R2 review).
 #68 start: branch feat/68-day-departure-exception from origin/master b084da3.
+#68 builder R1 = Claude (GPT usage limit until ~03:00; no waiting per section 6): task node:delegated-task:command%3Amcp%3A95298397-2a5d-4dda-88dc-031d5200feba%3Adelegate-task%3Avlc-final-68-build-r1-claude, claudeAgent_claude_personal/claude-opus-5-5 medium fastMode false, from fde6488. Reviewer must be antigravity/gemini-4-argon-high.
+#68 builder R1 (Claude only) completed. Coordinator gates: evidence/68/coord-*.txt. Concern for review: E2E depends on the real server date being before 2026-11-04 (server "today" from new Date()).

@@ -18,9 +18,9 @@
  * feasibility pass visits each reachable (day, km, start time) once per mode to find the minimum count, then the ranked search
  * chooses its nights. This shares mandatory prefixes without treating a date-dependent daylight failure as permanent.
  *
- * Interpretations: days never start before `earliestStartLocalTime`, except the final day of an arrival-plus-days plan (also when
+ * Interpretations: days never start before `earliestStartLocalTime` (or that date's `dayDepartureTimes` entry), except the final day of an arrival-plus-days plan (also when
  * it is the only day), which may start earlier, never before local midnight or the end of the previous day, when that is the only
- * way to make the pinned arrival; an explicit departure and a supplied position time are never moved. `lockedStays[].nightIndex`
+ * way to make the pinned arrival and that date has no chosen departure time; an explicit departure and a supplied position time are never moved. `lockedStays[].nightIndex`
  * counts nights of the whole trip (night 1 follows the departure date), also when `position` is given; a candidate with an
  * unknown garage height is kept, only a known-too-low one is skipped; consecutive nights at one hotel are zero-driving days.
  * A pinned day count is a fixed calendar horizon: the plan is feasible only when it spans exactly that many local calendar dates
@@ -32,7 +32,7 @@
  * candidate fails its branch; if no representable schedule remains the result is `INVALID_INPUT`.
  */
 import { kmFromStart } from "../routes/route_catalog";
-import { drivingAllowanceForDate } from "./day_driving_allowance";
+import { departureTimeForDate, drivingAllowanceForDate } from "./day_driving_allowance";
 import type { RouteDefinition, RouteNode } from "../routes/route_types";
 import {
   assertValidExtras, assertValidLimits, assertValidPosition, assertValidRoute, assertValidStays, assertValidTravel, parseInstant, resolveAnchors,
@@ -295,7 +295,7 @@ function scheduleBlocks(ctx: Context, mode: Mode, startKm: number, endKm: number
 
 function nextDayStart(ctx: Context, step: DayStep): number {
   const date = shiftDate(ctx.firstDate, step.dayIndex);
-  return Math.max(step.previousEndMs, localInstant(date, ctx.input.limits.earliestStartLocalTime, zoneAt(ctx, step.fromKm)));
+  return Math.max(step.previousEndMs, localInstant(date, departureTimeForDate(ctx.input.limits, date), zoneAt(ctx, step.fromKm)));
 }
 
 function nextTarget(ctx: Context, dayIndex: number, dayCount: number): Target {
@@ -303,10 +303,11 @@ function nextTarget(ctx: Context, dayIndex: number, dayCount: number): Target {
   return lock && lock.dayIndex < dayCount - 1 ? { index: lock.dayIndex, km: lock.km, lock } : { index: dayCount - 1, km: ctx.totalKm };
 }
 
-/** Only an arrival-plus-days plan that meets the pin may start its final day early, and never a day whose start is a supplied position time. */
+/** Only an arrival-plus-days plan that meets the pin may start its final day early, never a day whose start is a supplied position time or a chosen departure time. */
 function canStartEarly(ctx: Context, mode: Mode, step: DayStep): boolean {
   const isPositionDay = step.dayIndex === 0 && ctx.input.position !== undefined;
-  return mode.shouldMeetPin && ctx.anchors.canStartFinalDayEarly && ctx.anchors.pinMs !== undefined && step.dayIndex === step.dayCount - 1 && !isPositionDay;
+  const isChosenTime = ctx.input.limits.dayDepartureTimes?.some(rule => rule.date === shiftDate(ctx.firstDate, step.dayIndex)) === true;
+  return mode.shouldMeetPin && ctx.anchors.canStartFinalDayEarly && ctx.anchors.pinMs !== undefined && step.dayIndex === step.dayCount - 1 && !isPositionDay && !isChosenTime;
 }
 
 /** Where a day starts: the earliest start (day 1: the departure), or earlier on the final day of an arrival-plus-days plan that needs it to make the pin (only in plans that meet the pin within the caps). */
@@ -400,7 +401,9 @@ function scheduledDarknessWarnings(ctx: Context, blocks: Block[]): PlanWarning[]
 }
 
 function isLockDateMissed(ctx: Context, stop: Stop, endMs: number): boolean {
-  return stop.lock !== undefined && endMs > localInstant(shiftDate(ctx.firstDate, stop.lock.dayIndex + 1), ctx.input.limits.earliestStartLocalTime, zoneAt(ctx, stop.km));
+  if (stop.lock === undefined) return false;
+  const nextDate = shiftDate(ctx.firstDate, stop.lock.dayIndex + 1);
+  return endMs > localInstant(nextDate, departureTimeForDate(ctx.input.limits, nextDate), zoneAt(ctx, stop.km));
 }
 
 /** Only calendar failures belong to a candidate; invalid provider answers and programming errors still escape. */
@@ -476,7 +479,7 @@ function buildDay(ctx: Context, mode: Mode, startKm: number, startMs: number, st
   const planned = scheduleBlocks(ctx, mode, startKm, stop.km, startMs);
   const firstDriveMs = planned.blocks[0]?.startMs ?? startMs;
   const date = localDate(firstDriveMs, zoneAt(ctx, startKm));
-  if (mode.shouldAvoidDark) startMs = Math.min(firstDriveMs, Math.max(startMs, localInstant(date, limits.earliestStartLocalTime, zoneAt(ctx, startKm))));
+  if (mode.shouldAvoidDark) startMs = Math.min(firstDriveMs, Math.max(startMs, localInstant(date, departureTimeForDate(limits, date), zoneAt(ctx, startKm))));
   const isFinal = stop.km >= ctx.totalKm;
   const load = { startKm, wheelMinutes: planned.wheel, elapsedMinutes: (planned.endMs - startMs) / MS_PER_MINUTE, blocks: planned.blocks,
     lockedNightIndex: stop.lock?.nightIndex, isLockBehind: stop.isBehind === true };
@@ -583,7 +586,7 @@ function searchContexts(ctx: Context, mode: Mode): Context[] {
   if (!mode.shouldAvoidDark || !ctx.input.position || dayRange(ctx).last <= 1 || ctx.locks.some(lock => lock.dayIndex === 0)) return [ctx];
   const firstDate = shiftDate(ctx.firstDate, 1);
   const dayOffset = ctx.dayOffset + 1;
-  const startMs = localInstant(firstDate, ctx.input.limits.earliestStartLocalTime, zoneAt(ctx, ctx.startKm));
+  const startMs = localInstant(firstDate, departureTimeForDate(ctx.input.limits, firstDate), zoneAt(ctx, ctx.startKm));
   return [ctx, { ...ctx, startMs, firstDate, dayOffset, locks: indexLocks(ctx.input, ctx.nodeKms, dayOffset) }];
 }
 

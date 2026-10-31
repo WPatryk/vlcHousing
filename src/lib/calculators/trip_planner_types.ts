@@ -4,10 +4,12 @@
  * Distances are road kilometres from the route origin; durations are whole minutes.
  */
 import type { RouteDefinition } from "../routes/route_types";
-import type { DayDrivingAllowance } from "./day_driving_allowance";
+import type { DayDepartureTime, DayDrivingAllowance } from "./day_driving_allowance";
 
 export interface DrivingLimits {
   dayDrivingAllowances?: DayDrivingAllowance[] | null;
+  /** Dated exceptions to `earliestStartLocalTime`; a pinned departure or supplied position time still wins. */
+  dayDepartureTimes?: DayDepartureTime[] | null;
   preferredBlockMinutes: number; // 240
   maxBlockMinutes: number; // 300
   maxBlocksPerDay: number; // 2

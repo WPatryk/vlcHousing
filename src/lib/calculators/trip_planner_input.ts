@@ -4,7 +4,7 @@
  * the other two (days equals the local calendar days from departure date to arrival date, inclusive); otherwise it rejects.
  */
 import type { RouteDefinition } from "../routes/route_types";
-import { dayDrivingAllowanceSchema } from "./day_driving_allowance";
+import { dayDepartureTimeSchema, dayDrivingAllowanceSchema, departureTimeForDate } from "./day_driving_allowance";
 import { CALENDAR_SPAN_MS, daysBetween, isRepresentable, localDate, localInstant, MS_PER_DAY, MS_PER_MINUTE, shiftDate, zoneOf } from "./trip_planner_time";
 import type { DrivingLimits, LockedStay, PlanTripInput, TripAnchors, TripPosition } from "./trip_planner_types";
 
@@ -115,9 +115,9 @@ export function resolveAnchors(anchors: TripAnchors, limits: DrivingLimits, rout
   const pinMs = parseAnchorInstant(anchors.arrivalAt, "arrivalAt", destinationZone);
   assertHorizonInCalendar({ departureMs: departure, pinMs }, { origin: originZone, destination: destinationZone }, days);
   if (departure === undefined) {
-    // arrival + days: day 1 starts at the earliest start on arrival date - (days - 1).
+    // arrival + days: day 1 starts at that date's departure time on arrival date - (days - 1).
     const firstDate = shiftDate(localDate(pinMs as number, destinationZone), 1 - (days as number));
-    return { departureMs: localInstant(firstDate, limits.earliestStartLocalTime, originZone), pinMs, days, canStartFinalDayEarly: true };
+    return { departureMs: localInstant(firstDate, departureTimeForDate(limits, firstDate), originZone), pinMs, days, canStartFinalDayEarly: true };
   }
   if (pinMs !== undefined) {
     reject(pinMs <= departure, "INVALID_ANCHORS", "arrivalAt must be after departureAt");
@@ -146,6 +146,7 @@ export function assertValidTravel(nodeKms: number[], legMinutes: number[]): void
 
 export function assertValidLimits(limits: DrivingLimits): void {
   reject(!dayDrivingAllowanceSchema.array().safeParse(limits.dayDrivingAllowances ?? []).success, "INVALID_INPUT", "Driving allowances need a real date and 1–1440 whole driving minutes");
+  reject(!dayDepartureTimeSchema.array().safeParse(limits.dayDepartureTimes ?? []).success, "INVALID_INPUT", "Departure times need a real date and an HH:mm local time");
   reject(!POSITIVE_LIMITS.every(key => isPositive(limits[key])), "INVALID_INPUT", "Block, daily, warning and pace limits must be positive numbers");
   reject(!NON_NEGATIVE_LIMITS.every(key => Number.isFinite(limits[key]) && limits[key] >= 0), "INVALID_INPUT", "Stop minutes must be zero or more");
   reject(NON_NEGATIVE_LIMITS.some(key => limits[key] * MS_PER_MINUTE > CALENDAR_SPAN_MS), "INVALID_INPUT", "A stop cannot last longer than the whole calendar the planner can represent");

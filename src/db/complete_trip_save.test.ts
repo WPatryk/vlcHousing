@@ -1,7 +1,7 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_RELOCATION_PROFILE } from "@/lib/calculators/relocation_profile";
 import { DEFAULT_TRIP_SETTINGS, computeSavedTrip } from "@/lib/calculators/trip_settings";
 
@@ -66,6 +66,51 @@ it("adds the allowance column to an existing local file without changing its pla
   expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: {
     dayDrivingAllowances: [{ date: "2026-11-04", scope: "remaining", minutes: 720 }], planVersion: 2,
   } } });
+});
+
+describe("departure exceptions", () => {
+  const tomorrow = [{ date: "2026-11-04", time: "09:30" }];
+  afterEach(() => { vi.useRealTimers(); });
+
+  it("shares a saved departure time with the other partner and keeps it when a direct save leaves it out", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-01T10:00:00+01:00") });
+    expect(await actions.saveCompleteTripAction({ ...request, dayDepartureTimes: tomorrow })).toMatchObject({ success: true });
+    session.value = await (await import("@/lib/auth")).signCookie("Marlena");
+    expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: { dayDepartureTimes: tomorrow, planVersion: 1 } } });
+    expect(await actions.saveTripSettingsAction({ ...request, expectedPlanVersion: 1, mainBreakMinutes: 65 })).toMatchObject({ success: true });
+    expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: { dayDepartureTimes: tomorrow, planVersion: 2 } } });
+  });
+
+  it("rejects a departure time for a date that has already begun, leaving the plan unchanged", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-04T08:00:00+01:00") });
+    const before = await actions.getTripStateAction();
+    expect(await actions.saveCompleteTripAction({ ...request, dayDepartureTimes: tomorrow })).toMatchObject({ success: false, error: expect.stringContaining("departure time") });
+    expect(await actions.getTripStateAction()).toEqual(before);
+  });
+
+  it("rejects a departure time that would drop a held stop, leaving the stop and plan unchanged", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-01T10:00:00+01:00") });
+    const noon = { ...request, departureAt: "2026-11-03T12:00:00+01:00", pinnedAnchors: ["departure", "arrival"] };
+    expect(await actions.saveCompleteTripAction(noon)).toMatchObject({ success: true });
+    expect(await actions.upsertOvernightStayAction({ expectedPlanVersion: 1, nightIndex: 3, nodeId: "fr-beziers", hotelName: "Held hotel" })).toMatchObject({ success: true });
+    const before = await actions.getTripStateAction();
+    expect(await actions.saveCompleteTripAction({ ...noon, expectedPlanVersion: 2, dayDepartureTimes: [{ date: "2026-11-06", time: "13:00" }] })).toMatchObject({ success: false, error: expect.stringContaining("departure time") });
+    expect(await actions.getTripStateAction()).toEqual(before);
+  });
+
+  it("adds the departure-time column to an existing local file without changing its plan", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-01T10:00:00+01:00") });
+    expect(await actions.saveCompleteTripAction({ ...request, dayDrivingAllowances: [{ date: "2026-11-03", scope: "today", minutes: 360 }] })).toMatchObject({ success: true });
+    const before = await actions.getTripStateAction();
+    await database.client.execute("ALTER TABLE trip_plan DROP COLUMN day_departure_times");
+    await database.initializeDatabase();
+    expect(await actions.getTripStateAction()).toEqual(before);
+    expect(await actions.saveCompleteTripAction({ ...request, expectedPlanVersion: 1, dayDepartureTimes: tomorrow })).toMatchObject({ success: true });
+    await database.initializeDatabase();
+    expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: {
+      dayDepartureTimes: tomorrow, dayDrivingAllowances: [{ date: "2026-11-03", scope: "today", minutes: 360 }], planVersion: 2,
+    } } });
+  });
 });
 
 it("rolls back settings and earlier hotel writes when a later stay write fails", async () => {

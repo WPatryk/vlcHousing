@@ -8,6 +8,9 @@ export const dayDrivingAllowanceSchema = z.object({
 }).strict();
 export type DayDrivingAllowance = z.infer<typeof dayDrivingAllowanceSchema>;
 
+export const dayDepartureTimeSchema = z.object({ date: z.iso.date(), time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/) }).strict();
+export type DayDepartureTime = z.infer<typeof dayDepartureTimeSchema>;
+
 /** A dated exception wins over the latest future default; earlier dates keep their own rules. */
 export function drivingAllowanceForDate(limits: DrivingLimits, date: string): number {
   const rules = limits.dayDrivingAllowances ?? [];
@@ -19,4 +22,15 @@ export function drivingAllowanceForDate(limits: DrivingLimits, date: string): nu
 
 export function setDrivingAllowance(rules: DayDrivingAllowance[] | null | undefined, rule: DayDrivingAllowance): DayDrivingAllowance[] {
   return [...(rules ?? []).filter(saved => !(saved.date === rule.date && (saved.scope === rule.scope || rule.scope === "remaining"))), rule];
+}
+
+/** The local start time for a trip date: its departure exception, else the normal earliest start. */
+export function departureTimeForDate(limits: DrivingLimits, date: string): string {
+  return limits.dayDepartureTimes?.find(rule => rule.date === date)?.time ?? limits.earliestStartLocalTime;
+}
+
+/** An empty time clears the date's exception; other dates are kept. */
+export function setDepartureTime(rules: DayDepartureTime[] | null | undefined, date: string, time: string): DayDepartureTime[] {
+  const kept = (rules ?? []).filter(rule => rule.date !== date);
+  return time ? [...kept, { date, time }] : kept;
 }
