@@ -82,6 +82,30 @@ it("does not carry the previous town's hotel link into a replacement held stop",
   expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { stays: [{ nodeId: "de-nuernberg", bookingUrl: null }] } });
 });
 
+it.each(["Vault release", "re-plan release"])("does not revive released hotel details when holding the same town after %s", async release => {
+  const { persistTransition } = await import("@/components/transit/replan_persistence");
+  const empty = { settings: DEFAULT_TRIP_SETTINGS, heldStays: [] };
+  const held = { ...empty, heldStays: [{ nightIndex: 1, nodeId: "de-dresden" }] };
+  vi.stubGlobal("navigator", { onLine: true });
+  try {
+    expect(await actions.upsertOvernightStayAction({ expectedPlanVersion: 0, nightIndex: 1, nodeId: "de-dresden",
+      hotelName: "Released hotel", address: "Old address", phone: "+49351123456", bookingRef: "OLD-69",
+      bookingUrl: "https://example.com/released-reservation", nightRateEur: 120, parkingFeeEur: 15,
+      garageHeightLimitM: 2.5, parkingSecurityType: "enclosed_barrier", notes: "Old hotel notes",
+    })).toMatchObject({ success: true });
+    const released = release === "Vault release"
+      ? await actions.cancelOvernightStayAction({ expectedPlanVersion: 1, nightIndex: 1 })
+      : await persistTransition(held, empty, 1);
+    expect(released).toMatchObject({ success: true });
+    expect(await persistTransition(empty, held, 2)).toMatchObject({ success: true });
+    expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { stays: [{
+      nightIndex: 1, nodeId: "de-dresden", status: "suggested", hotelName: null, address: null, phone: null,
+      bookingRef: null, bookingUrl: null, nightRateEur: null, parkingFeeEur: null, garageHeightLimitM: null,
+      parkingSecurityType: null, notes: null,
+    }] } });
+  } finally { vi.unstubAllGlobals(); }
+});
+
 it("keeps both dated rules and hotel details when a tentative hotel becomes booked", async () => {
   const { tripPlan } = await import("./schema");
   await database.db.update(tripPlan).set({ dayDrivingAllowances: [{ date: "2026-11-03", scope: "today", minutes: 600 }], dayDepartureTimes: [{ date: "2026-11-04", time: "09:30" }] });

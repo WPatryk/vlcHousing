@@ -15,6 +15,17 @@ database writes outside a throwaway temp dir. You may read files, run read-only 
 PowerShell, if they leave tracked files untouched. Record `git rev-parse HEAD` and `git status --short` at start and
 end. Never ask questions.
 
+## Prior rounds
+
+Round 1 (Claude) — NOT CLEAR on fbfcfe2: `.scratch/adjustable-road-trip-final/evidence/69/review-round-1.md`.
+(1) BLOCKING — a released stay's old booking link came back when a re-plan held the same town again
+(`CLEARED_STAY_DETAILS` lacked `bookingUrl`; `writeSuggestedStay` keeps an omitted URL when the town matches).
+Builder response (GPT): `bookingUrl: null` added to `CLEARED_STAY_DETAILS`; red-first DB test for both release paths
+(`cancelOvernightStayAction` and `cancelNights`) in `src/db/complete_trip_save.test.ts`; evidence
+`evidence/69/red-r2-released-hotel.txt`, `green-r2-focused.txt`; HANDOFF decision 7 updated. Server partial-update
+behaviour of `writeSuggestedStay` is unchanged — judge whether any other caller can still leak a released URL. No other
+unresolved objections.
+
 ## Check
 
 1. Ticket: `.scratch/adjustable-road-trip-final/ACTIVE-GROUP-PROMPT.md` section 7 → #69, plus sections 2, 5, 8 and 8a;
@@ -41,8 +52,8 @@ end. Never ask questions.
    change is an extension, not a weakened expectation); complexity ≤ 10 (`evidence/69/complexity.md`).
 10. Documentation (8a): `AGENTS.md`, `CONTEXT.md`, `evidence/69/HANDOFF.md`, batch records accurate against the diff.
 
-Receipts: builder `evidence/69/VERIFICATION.md`; coordinator `evidence/69/coord-gates.txt`, `coord-typecheck.txt`,
-`coord-verify.txt`, `coord-e2e.txt`; browser `evidence/69/browser/` (Playwright Chromium).
+Receipts: builder `evidence/69/VERIFICATION.md`; coordinator `evidence/69/coord-r2-gates.txt`, `coord-r2-typecheck.txt`,
+`coord-r2-verify.txt`, `coord-r2-e2e.txt`; browser `evidence/69/browser/` (Playwright Chromium).
 
 ## Verdict
 

@@ -58,3 +58,22 @@ The feature and decisions are recorded in `HANDOFF.md`, including the complete #
 Final full browser gate passed after the last source change. `SOURCE-MANIFEST.json` covers 23 application/test/current-doc files; all hashes still match (`final-safety-check.json`). HEAD and branch are unchanged. The final `git diff --check` passed. Earlier #66/#67/#68 screenshots and observations were restored with the exact authorized checkout paths; their git status is clean. Port 3166 has no listener after the test server's own teardown. No coordinator record was edited by the builder. The temporary blank T3 preview tab used for capability checking was closed. Browser acceptance itself follows the explicitly requested Playwright Chromium workflow.
 
 Ready for the coordinator's independent review. No commit, push, merge, PR or issue change was made.
+
+## R2 — released hotel link repair
+
+Starting branch: `feat/69-tonight-stop-hotel-search`; starting HEAD: `fbfcfe29386447ad60f1b1a873fe789bb2f17bb8`. The review's blocking finding was reproduced before changing production code. `red-r2-released-hotel.txt` records two failed cases: save a hotel with all details, release through the Vault action or re-plan `cancelNights`, then re-hold the same night/town through the real `persistTransition`. Both readbacks contained the released reservation URL where null was required; the other hotel fields were already null.
+
+The smallest repair adds `bookingUrl: null` to `CLEARED_STAY_DETAILS`. No server function or partial-update behaviour changed. The regression uses real temporary SQLite, signed partner actions and public `getTripStateAction` readback; only Next's cookie/cache boundaries and browser online status use the existing test seams. Every saved hotel detail must be cleared when the released town is held again. `green-r2-focused.txt`: all 31 tests passed across complete-save and re-plan-banner coverage.
+
+Required commands run the local-only guard first in the same PowerShell invocation. Typecheck and verify set `E2E_DATABASE_PATH` to `.e2e/verify-69-r2.db`; E2E uses the repository's recreated `.e2e/properties.db` and `E2E_PORT=3166`. No package, production/remote database, household data, shared stash, other checkout, commit, push, merge or PR/issue operation was used. Coordinator LEDGER.md/RESUME.md changes and the review record were left alone.
+
+| Gate | R2 result | Log |
+| --- | --- | --- |
+| `corepack pnpm@9.15.5 exec tsc --noEmit` | PASS, exit 0 | `r2-typecheck.txt` |
+| `corepack pnpm@9.15.5 verify` | PASS, exit 0; 1,287 tests in 106 files, lint and production build | `r2-verify.txt` |
+| `corepack pnpm@9.15.5 test:e2e` | PASS, exit 0; 94/94 in 10.7 minutes, no retries | `r2-e2e.txt` |
+| Complexity | Production function unchanged at 4; new test callback 2; no function above 10 in changed files | `r2-complexity-results.json`, `r2-complexity.txt` |
+
+The two existing lint/build warnings remain (housing image element and neighbourhood-map hook dependencies). Handoff decision 7 and protecting tests now describe both release paths. AGENTS.md and CONTEXT.md statements remain accurate, so neither needs an R2 edit. No new domain term or writer contract was introduced.
+
+All four #69 browser journeys passed again and refreshed this ticket's browser receipts. After the full run, earlier #66/#67/#68 browser evidence was restored with exactly the brief's authorized checkout paths. `R2-SOURCE-MANIFEST.json` freezes the two changed source/test files before E2E; final safety checks are in `r2-final-safety.json`. The original round-1 manifest and complexity report remain historical receipts. The builder leaves R2 uncommitted for the coordinator's independent review.

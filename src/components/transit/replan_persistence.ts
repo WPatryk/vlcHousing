@@ -3,7 +3,7 @@ import { saveCompleteTripAction } from "@/app/actions";
 import { planTransition, type TripSetup } from "@/lib/calculators/trip_workspace";
 
 const CLEARED_STAY_DETAILS = {
-  hotelName: null, address: null, phone: null, bookingRef: null, nightRateEur: null,
+  hotelName: null, address: null, phone: null, bookingRef: null, bookingUrl: null, nightRateEur: null,
   parkingFeeEur: null, garageHeightLimitM: null, parkingSecurityType: null, notes: null,
 } as const;
 

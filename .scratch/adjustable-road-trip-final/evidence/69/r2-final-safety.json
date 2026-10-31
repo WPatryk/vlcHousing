@@ -1,0 +1,17 @@
+{
+  "isEarlierBrowserEvidenceClean": true,
+  "listenerCount": 0,
+  "branch": "feat/69-tonight-stop-hotel-search",
+  "diffCheckExit": 0,
+  "head": "fbfcfe29386447ad60f1b1a873fe789bb2f17bb8",
+  "sourceHashes": [
+    {
+      "isMatching": true,
+      "path": "src/components/transit/replan_persistence.ts"
+    },
+    {
+      "isMatching": true,
+      "path": "src/db/complete_trip_save.test.ts"
+    }
+  ]
+}
