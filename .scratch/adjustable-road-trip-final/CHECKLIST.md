@@ -12,9 +12,9 @@
   - [ ] Coordinator: independent review, candidate commit, PR/CI and delivery.
 - [x] #68 same lifecycle.
 - [x] #69 same lifecycle.
-- [ ] #70 same lifecycle.
-- [ ] Final combined typecheck/verify/E2E on integrated master.
-- [ ] Each ticket PR carried AGENTS.md, CONTEXT.md, HANDOFF.md and batch records.
+- [x] #70 same lifecycle.
+- [x] Final combined typecheck/verify/E2E on integrated master.
+- [x] Each ticket PR carried AGENTS.md, CONTEXT.md, HANDOFF.md and batch records.
 - [ ] Final docs PR (independent review).
 - [ ] summary.html + SUMMARY.md in evidence/FINAL, html_preview + html_render.
 - [ ] Finish sequence (unwatch, stop servers, stop keep-awake, sleep helper, last RESUME line).

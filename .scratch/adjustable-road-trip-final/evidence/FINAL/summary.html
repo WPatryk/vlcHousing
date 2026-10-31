@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adjustable road trip — #66 to #70</title>
+<style>
+  :root { --ok-fg: var(--success, #15803d); --warn-fg: var(--warning, #b45309); }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.55 var(--font-sans, system-ui, sans-serif); color:var(--foreground, #1c1917); }
+  main { max-width:880px; margin:0 auto; padding:4px 0 24px; }
+  h1 { font-size:1.4rem; margin:0 0 4px; }
+  .lede { color:var(--muted-foreground, #57534e); margin:0 0 20px; }
+  h2 { font-size:1.08rem; margin:26px 0 10px; }
+  section.card, .ticket { background:var(--card, #fff); color:var(--card-foreground, inherit); border:1px solid var(--border, #e7e5e4); border-radius:var(--radius, 12px); padding:16px; }
+  section.card { margin-bottom:12px; }
+  .tickets { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+  .ticket b { display:block; margin-bottom:4px; }
+  .tag { display:inline-block; font-size:.78rem; padding:2px 8px; border-radius:999px; border:1px solid var(--ok-fg); color:var(--ok-fg); margin-bottom:6px; }
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:.92rem; }
+  th, td { text-align:left; padding:7px 6px; border-bottom:1px solid var(--border, #e7e5e4); vertical-align:top; }
+  th { color:var(--muted-foreground, #57534e); font-weight:600; }
+  code { font:.86em var(--font-mono, ui-monospace, monospace); background:var(--code-background, #f5f5f4); color:var(--code-foreground, inherit); padding:1px 4px; border-radius:4px; }
+  ul, ol { margin:6px 0; padding-left:22px; }
+  li { margin:4px 0; }
+  .note { border-left:4px solid var(--warn-fg); }
+  details { margin-top:8px; }
+  summary { cursor:pointer; color:var(--muted-foreground, #57534e); padding:6px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Adjustable road trip: #66 to #70 are live</h1>
+  <p class="lede">All five tickets are merged into master and closed, and each merge deployed automatically. Nobody has checked the live site or the phones yet; that is #71.</p>
+
+  <h2>What changed for the traveller</h2>
+  <div class="tickets">
+    <div class="ticket"><span class="tag">#66 · live</span><b>Safe saves for both partners</b>A change saves completely or not at all. If the other partner changed the plan first, you are asked to reload instead of overwriting it.</div>
+    <div class="ticket"><span class="tag">#67 · live</span><b>Today's driving allowance</b>Set how long to drive today or every remaining day, and see tonight's stop, nights, arrival and hotel cost before saving.</div>
+    <div class="ticket"><span class="tag">#68 · live</span><b>Another start time for one day</b>Any later day can start at its own time, for example 09:30. Today and earlier days stay as they are.</div>
+    <div class="ticket"><span class="tag">#69 · live</span><b>Tonight's stop and hotel search</b>Up to three reachable listed towns, each with a Google Maps hotel search. Save the hotel as tentative or booked in the Vault.</div>
+    <div class="ticket"><span class="tag">#70 · live</span><b>Restore the previous plan</b>One previous plan, with day rules and hotels, for both partners. Preview restoring it from where the car is now; Undo opens the same preview.</div>
+  </div>
+
+  <h2>What is live</h2>
+  <section class="card">
+    <div class="table-wrap"><table>
+      <tr><th>Ticket</th><th>PR</th><th>Merged as</th><th>New column added to the live database</th></tr>
+      <tr><td>#66</td><td>#77</td><td><code>3430f8f</code></td><td><code>trip_plan.plan_version</code></td></tr>
+      <tr><td>#67</td><td>#78</td><td><code>b084da3</code></td><td><code>trip_plan.day_driving_allowances</code></td></tr>
+      <tr><td>#68</td><td>#79</td><td><code>0fea49b</code></td><td><code>trip_plan.day_departure_times</code></td></tr>
+      <tr><td>#69</td><td>#87</td><td><code>c9dc81a</code></td><td><code>trip_overnight_stays.booking_url</code></td></tr>
+      <tr><td>#70</td><td>#88</td><td><code>a1cb435</code></td><td><code>trip_plan.previous_plan</code></td></tr>
+    </table></div>
+    <p>Final master <code>a1cb435</code> passed typecheck, 1302 unit tests with lint and build, and 98 browser tests on a local test database.</p>
+  </section>
+
+  <h2>What stopped, and why</h2>
+  <section class="card note">
+    <ul>
+      <li><b>About 3.5 hours stalled overnight.</b> A finished builder report did not wake the coordinator. Work resumed at 06:13, when you asked. Nothing was lost.</li>
+      <li><b>GPT hit its usage limit twice</b> (#67, #70). Claude made the review fixes, so Gemini did the second review.</li>
+      <li><b>One browser-test crash on #70</b>, before any test ran. The one allowed rerun passed 98/98.</li>
+      <li><b>The T3 preview browser timed out.</b> Browser proof used Playwright Chromium. There was no Chrome DevTools, real phone or Safari check.</li>
+      <li><b>No sleep step, at your request.</b> Keep-awake is stopped, and nothing puts the PC to sleep.</li>
+      <li><b>#65 has no independent review on record</b> (PR #76, merged before this batch). This is recorded, not redone.</li>
+    </ul>
+  </section>
+
+  <h2>Decisions for Patryk to review</h2>
+  <section class="card">
+    <ol>
+      <li>A 12-hour allowance still caps driving at 10 hours while the trip uses two 5-hour blocks. The screen says so (#67).</li>
+      <li>Departure and arrival are still typed as full date-time text in the allowance panel, not picked from a calendar (#67).</li>
+      <li>On the test server only, "today" is fixed at 1 Nov 2026 10:00 so the tests keep passing. The live app uses the real clock (#68).</li>
+      <li>Hotel details are entered in the Vault after choosing the town. The folded pocket card still shows only booked hotels' name and phone (#69).</li>
+      <li>Every trip edit replaces the previous plan. Settings saves replace it only when they change the arrival date. A plan on another route cannot be restored (#70).</li>
+      <li>Undo after a re-plan option now opens the restore preview instead of undoing instantly (#70).</li>
+    </ol>
+    <p>The full list is in <code>.scratch/adjustable-road-trip-final/LEDGER.md</code>, under "Decisions for Patryk to review".</p>
+  </section>
+
+  <h2>What to try on the phones (#71)</h2>
+  <section class="card">
+    <ol>
+      <li>Change today's driving allowance on one phone, save, then reload the other. Both should show the same plan.</li>
+      <li>Edit on phone A, then save an older screen on phone B. Phone B should ask you to reload.</li>
+      <li>Set a 09:30 start for 5 November and check the day card and documents.</li>
+      <li>Open tonight's stop, tap a hotel search, and save a hotel as tentative, then as booked.</li>
+      <li>Make a change, then preview and restore the previous plan. Check the hotel details come back.</li>
+      <li>In airplane mode, plan edits should be refused, and check-ins should still queue.</li>
+    </ol>
+  </section>
+
+  <details>
+    <summary>Technical reference</summary>
+    <section class="card">
+      <ul>
+        <li><b>Records:</b> <code>.scratch/adjustable-road-trip-final/LEDGER.md</code>, <code>RESUME.md</code>, <code>CHECKLIST.md</code>, and per ticket <code>evidence/&lt;n&gt;/HANDOFF.md</code>, <code>VERIFICATION.md</code>, <code>review-round-*.md</code>.</li>
+        <li><b>Final gates:</b> <code>evidence/FINAL/final-*.txt</code>. Node v24.21.0, pnpm 9.15.5 (corepack), isolated <code>.e2e/properties.db</code>, E2E_PORT 3166.</li>
+        <li><b>Models:</b> coordinator claude-opus-5-5. Builders codex/gpt-6.1-sol (medium), with claude-opus-5-5 (medium) as fallback. Reviewers came from a family that wrote no code for that ticket: claude-opus-5-5 or antigravity/gemini-4-argon-high.</li>
+        <li><b>Merges:</b> <code>gh pr merge &lt;n&gt; --merge --match-head-commit &lt;cleared SHA&gt;</code>, all checks passing, before the 3 Nov 06:00 cut-off.</li>
+        <li><b>Keep-awake:</b> PID 31276, stopped at the end. The sleep helper was not launched.</li>
+      </ul>
+    </section>
+  </details>
+</main>
+</body>
+</html>

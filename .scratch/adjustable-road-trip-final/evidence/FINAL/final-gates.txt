@@ -1,0 +1,4 @@
+master a1cb4356e3ad6f7e0223e06199e5e0cf96534789; HEAD a1cb4356e3ad6f7e0223e06199e5e0cf96534789; node v24.21.0; pnpm 9.15.5 via corepack; 2026-10-31T10:23:35.9259154+01:00
+tsc exit 0
+verify exit 0
+e2e exit 0
