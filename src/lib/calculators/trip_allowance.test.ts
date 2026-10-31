@@ -80,6 +80,13 @@ describe("departure exception preview", () => {
     expect(result.canSave).toBe(false);
   });
 
+  it("refuses a date that a check-in has already reached even when this phone's clock is earlier", () => {
+    const reached = { ...overnight, at: "2026-11-04T08:00:00+01:00" };
+    const result = preview(withTime("2026-11-04", "09:30"), { position: reached, checkins: [reached], now: "2026-11-03T22:00:00+01:00" });
+    expect(result.isDateRefused).toBe(true);
+    expect(result.canSave).toBe(false);
+  });
+
   it("allows tomorrow once the trip is under way", () => {
     expect(preview(withTime("2026-11-05", "11:00"), { position: overnight, checkins: [overnight], now: "2026-11-04T07:30:00+01:00" }).canSave).toBe(true);
   });

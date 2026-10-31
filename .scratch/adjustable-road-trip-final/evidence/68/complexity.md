@@ -31,3 +31,14 @@ Measured with `evidence/68/measure-complexity.mjs` (the batch script with #68 ou
 | `DrivingAllowancePanel.tsx#departureDates` / `DepartureReview` / `DepartureDraft` / `DepartureSection` | new | 5 / 7 / 10 / 5 |
 
 `DepartureDraft` first measured 11; clearing the time input now resets to the normal start inside the input handler, which brought it to 10. `withStoredDayRules` moves the absent-keeps-stored rule out of the transaction callback so adding the second rule list did not push it over 10. No existing function got worse beyond the table; existing higher counts in `actions.ts` are untouched.
+
+## R2 (measured against HEAD `d5435cf` with `measure-complexity-r2.mjs`; full lists in `complexity-r2.json`)
+
+| Touched/new function | Before | After |
+| --- | ---: | ---: |
+| `server_clock.ts#serverNow` | new | 4 |
+| `trip_allowance.ts#previewDepartureException` | 4 | 5 |
+| `DrivingAllowancePanel.tsx#DepartureSection` | 5 | 6 |
+| `actions.ts#assertDayRulesWrite` | 7 | 7 |
+
+`e2e/server.ts`: function complexity unchanged. No other function changed.

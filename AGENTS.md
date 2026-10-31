@@ -12,7 +12,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
   - **Dev Server**: `pnpm dev` (serves on `http://localhost:3000`)
   - **Build App**: `pnpm build`
   - **Run Tests (`vitest`)**: `pnpm test`
-  - **Run E2E Tests (`playwright`)**: `pnpm test:e2e` (desktop Chromium plus one iPhone-class mobile/offline journey; each run recreates and seeds `.e2e/properties.db`). It never uses `data/properties.db` or Turso and is required on pull requests.
+  - **Run E2E Tests (`playwright`)**: `pnpm test:e2e` (desktop Chromium plus one iPhone-class mobile/offline journey; each run recreates and seeds `.e2e/properties.db`). It never uses `data/properties.db` or Turso and is required on pull requests. The E2E server fixes the server clock for trip-plan checks at `SERVER_NOW` in `e2e/server.ts` (2026-11-01 10:00 Warsaw, read through `src/lib/server_clock.ts#serverNow`, honoured only with `E2E_DATABASE_PATH` set outside production builds); journeys set the browser clock with `page.clock` and must not rely on the real date. Server code that judges "today" for a trip plan reads `serverNow()`, never `new Date()`.
   - **Fast Validation**: `pnpm verify` (lint + test + build; does not include Playwright yet)
   - **Seed SQLite DB**: `pnpm db:seed`
 - **Legacy Python Services (Optional)**:

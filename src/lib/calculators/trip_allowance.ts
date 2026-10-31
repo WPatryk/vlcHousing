@@ -52,6 +52,7 @@ function stayConflicts(stays: TripOvernightStay[], proposal: ActivePlan, saved: 
 
 /** A departure-time change is also a driving-allowance preview; it may not touch today, earlier dates or a held/booked night. */
 export function previewDepartureException(input: ActivePlanInput & { previousDepartureAt: string; saved: TripSettings; now: string }) {
+  if (input.position) input = { ...input, now: effectiveNow(input.position, input.now) };
   const preview = previewDrivingAllowance(input);
   const dates = changedDepartureDates(input.saved, input.settings);
   if (dates.length === 0) return { ...preview, conflicts: [], isDateRefused: false };

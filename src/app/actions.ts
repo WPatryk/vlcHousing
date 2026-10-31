@@ -34,6 +34,7 @@ import { generateDpdTrackingUrl, validateCargoPlacement } from "@/lib/calculator
 import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import { cookies } from "next/headers";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
+import { serverNow } from "@/lib/server_clock";
 
 const VEHICLE_HEIGHT_MARGIN_M = 0.05;
 
@@ -1085,7 +1086,7 @@ async function assertDayRulesWrite(tx: TripTransaction, current: typeof tripPlan
   const profile = await tx.query.relocationProfile.findFirst();
   const routeCheckins = checkinsForRoute(checkins, settings.activeRouteId);
   const preview = previewDepartureException({ settings, saved: readTripSettings(current), stays, position: currentPosition(routeCheckins), checkins: routeCheckins,
-    previousDepartureAt: current.departureAt, now: new Date().toISOString(), daylight: getDaylight, vehicleHeightM: profile?.vehicleHeightWithBoxM ?? undefined });
+    previousDepartureAt: current.departureAt, now: serverNow(), daylight: getDaylight, vehicleHeightM: profile?.vehicleHeightWithBoxM ?? undefined });
   if (preview.canSave) return;
   throw new Error(isDepartureChanged ? "This departure time cannot be saved. Reload and review the trip date, bookings and arrival before saving."
     : "This driving allowance is not feasible. Reload and review the trip limits before saving.");

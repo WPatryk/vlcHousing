@@ -13,6 +13,7 @@ import { fillTemplate, formatWallClock } from "@/lib/i18n/trip_format";
 import { departureTimeForDate, drivingAllowanceForDate, setDepartureTime, setDrivingAllowance, type DayDrivingAllowance } from "@/lib/calculators/day_driving_allowance";
 import { previewDepartureException, previewDrivingAllowance } from "@/lib/calculators/trip_allowance";
 import { getDaylight } from "@/lib/calculators/daylight";
+import { effectiveNow } from "@/lib/calculators/trip_workspace";
 import { localDate, MS_PER_MINUTE } from "@/lib/calculators/trip_planner_time";
 import type { TripPosition } from "@/lib/calculators/trip_planner_types";
 import type { PositionCheckin } from "@/lib/routes/position";
@@ -212,7 +213,7 @@ function DepartureSection(props: AllowanceProps & { now: string }) {
   const copy = t.departureException;
   const version = useContext(TripVersionContext);
   const baseline = inspectDeparture({ ...props, saved: props.settings, previousDepartureAt: props.settings.departureAt!, daylight: getDaylight, vehicleHeightM: props.heightM ?? undefined });
-  const dates = departureDates(baseline, props.settings, props.now);
+  const dates = departureDates(baseline, props.settings, props.position ? effectiveNow(props.position, props.now) : props.now);
   return <section className="space-y-3 border-t border-stone-200 pt-4" aria-label={copy.title}>
     <h3 className="font-semibold">{copy.title}</h3>
     <p className="text-sm">{fillTemplate(copy.help, { time: props.settings.earliestStartLocalTime })}</p>
