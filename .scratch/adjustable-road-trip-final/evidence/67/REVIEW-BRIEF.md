@@ -1,9 +1,8 @@
 # Independent review brief — #67 (read-only)
 
 You are an INDEPENDENT, STRICTLY READ-ONLY reviewer for GitHub issue WPatryk/vlcHousing#67 "Change today's driving
-allowance and recalculate the remaining trip". Implementation family: OpenAI codex/gpt-6.1-sol only (its task ended
-with a usage-limit error after finishing; the coordinator, Claude, wrote no code). You are from a family that
-contributed no code.
+allowance and recalculate the remaining trip". Implementation families: OpenAI codex/gpt-6.1-sol (initial build) and Anthropic Claude Opus 5.5 (repair round 2,
+after GPT hit its usage limit). You (Google Gemini) are from a family that contributed no code.
 
 Checkout: `C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves` (folder name historical), branch
 `feat/67-day-driving-allowance`. Base: origin/master `3430f8fc20601ec269a422849b9868e26c1d69d2` (#66 merged).
@@ -15,6 +14,15 @@ database writes outside a throwaway temp dir. You may read files, run read-only 
 (`corepack pnpm@9.15.5 exec vitest run <file>`) after `. ./.scratch/adjustable-road-trip-final/assert-local.ps1` in
 PowerShell, if they leave tracked files untouched. Record `git rev-parse HEAD` and `git status --short` at start and
 end. Never ask questions.
+
+## Prior rounds
+
+Round 1 (Claude reviewer, before Claude contributed code) — NOT CLEAR on 19d0f26: findings in
+`.scratch/adjustable-road-trip-final/evidence/67/review-round-1.md`. Builder responses (repair commit, Claude):
+see `evidence/67/HANDOFF.md` decisions 8–10 and `VERIFICATION.md` R2 section. Verify that blocking findings 1 and 2 are
+resolved (re-run the reviewer's probes mentally or via the tests in `trip_workspace.test.ts` / `trip_allowance.test.ts`),
+that finding 4 (rules kept when absent) is fixed, and that findings 3, 5, 6 are either fixed or honestly recorded as
+decisions/limits. No other unresolved objections.
 
 ## Check
 

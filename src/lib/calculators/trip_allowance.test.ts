@@ -40,3 +40,14 @@ it("does not reinterpret a held stop as a different calendar night when departur
     now: "2026-11-03T11:00:00+01:00", daylight: getDaylight });
   expect(preview.canSave).toBe(false);
 });
+
+it.each([
+  { kmFromStart: 0, at: "2026-11-01T09:00:00+01:00" },
+  { kmFromStart: 5, at: "2026-11-03T11:00:00+01:00" },
+])("can save a feasible allowance when the latest check-in is before departure (km $kmFromStart)", position => {
+  const preview = previewDrivingAllowance({ settings: { ...DEFAULT_TRIP_SETTINGS, departureAt: "2026-11-03T12:00:00+01:00", pinnedAnchors: ["departure", "arrival"],
+    dayDrivingAllowances: [{ date: "2026-11-03", scope: "today", minutes: 360 }] }, previousDepartureAt: "2026-11-03T12:00:00+01:00", stays: [],
+    position, now: position.at, daylight: getDaylight });
+  expect(preview.active.plan.feasible).toBe(true);
+  expect(preview.canSave).toBe(true);
+});

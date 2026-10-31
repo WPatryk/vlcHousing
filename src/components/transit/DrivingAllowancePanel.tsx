@@ -14,12 +14,13 @@ import { previewDrivingAllowance } from "@/lib/calculators/trip_allowance";
 import { getDaylight } from "@/lib/calculators/daylight";
 import { localDate, MS_PER_MINUTE } from "@/lib/calculators/trip_planner_time";
 import type { TripPosition } from "@/lib/calculators/trip_planner_types";
+import type { PositionCheckin } from "@/lib/routes/position";
 import { tripSettingsSchema, type TripSettings } from "@/lib/calculators/trip_settings";
 
 const MINUTES_PER_HOUR = 60;
 const controlClass = "min-h-[44px] min-w-[44px] w-full rounded-xl border border-stone-300 bg-white px-3";
 const buttonClass = "min-h-[44px] min-w-[44px] rounded-xl px-4 py-2 font-semibold disabled:opacity-50";
-interface AllowanceProps { settings: TripSettings; stays: TripOvernightStay[]; position?: TripPosition; heightM: number | null }
+interface AllowanceProps { settings: TripSettings; stays: TripOvernightStay[]; position?: TripPosition; checkins: readonly PositionCheckin[]; heightM: number | null }
 
 function inspect(input: Parameters<typeof previewDrivingAllowance>[0]) {
   try { return previewDrivingAllowance({ ...input, settings: tripSettingsSchema.parse(input.settings) }); }
@@ -56,18 +57,20 @@ function AllowancePreview({ preview, baseline, date, rate }: {
   </div>;
 }
 
-function AllowanceReview({ preview, baseline, date, rate, hasArrivalChange, isArrivalAccepted, onAccept }: {
+function AllowanceReview({ preview, baseline, date, rate, hasAnchorChange, hasArrivalChange, isArrivalAccepted, onAccept }: {
   preview: ReturnType<typeof inspect>; baseline: ReturnType<typeof inspect>; date: string; rate: number;
-  hasArrivalChange: boolean; isArrivalAccepted: boolean; onAccept: (input: { isAccepted: boolean }) => void;
+  hasAnchorChange: boolean; hasArrivalChange: boolean; isArrivalAccepted: boolean; onAccept: (input: { isAccepted: boolean }) => void;
 }) {
   const { t } = useLanguage();
   return <>
+    {hasAnchorChange && <p className="text-sm" data-testid="allowance-pins-note">{t.drivingAllowance.pinsNote}</p>}
+    <p className="text-sm">{t.drivingAllowance.rules}</p>
     {preview && baseline ? <AllowancePreview preview={preview} baseline={baseline} date={date} rate={rate} /> : <p role="alert">{t.drivingAllowance.invalid}</p>}
     {hasArrivalChange && <label className="flex min-h-[44px] items-center gap-3"><input type="checkbox" className="h-11 w-11 shrink-0" checked={isArrivalAccepted} onChange={event => onAccept({ isAccepted: event.target.checked })} />{t.drivingAllowance.confirm}</label>}
   </>;
 }
 
-function AllowanceDraft({ settings, stays, position, heightM, date, now }: AllowanceProps & { date: string; now: string }) {
+function AllowanceDraft({ settings, stays, position, checkins, heightM, date, now }: AllowanceProps & { date: string; now: string }) {
   const { t } = useLanguage();
   const copy = t.drivingAllowance;
   const expectedPlanVersion = useContext(TripVersionContext);
@@ -86,7 +89,7 @@ function AllowanceDraft({ settings, stays, position, heightM, date, now }: Allow
   const draft: TripSettings = { ...settings, departureAt, arrivalAt,
     pinnedAnchors: hasAnchorChange ? ["departure", "arrival"] : settings.pinnedAnchors,
     dayDrivingAllowances: setDrivingAllowance(settings.dayDrivingAllowances, { date: ruleDate, scope, minutes: hours * MINUTES_PER_HOUR }) };
-  const input = { stays, position, now, previousDepartureAt: settings.departureAt!, daylight: getDaylight, vehicleHeightM: heightM ?? undefined };
+  const input = { stays, position, checkins, now, previousDepartureAt: settings.departureAt!, daylight: getDaylight, vehicleHeightM: heightM ?? undefined };
   const preview = inspect({ ...input, settings: draft });
   const baseline = inspect({ ...input, settings });
   const canSave = preview?.canSave === true && (!hasArrivalChange || isArrivalAccepted) && !isPending;
@@ -114,8 +117,7 @@ function AllowanceDraft({ settings, stays, position, heightM, date, now }: Allow
       <label>{t.routeCosts.departure}<input type="text" className={controlClass} value={departureAt} onChange={event => { setDepartureAt(event.target.value); setIsArrivalAccepted(false); }} /></label>
       <label>{t.routeCosts.arrival}<input type="text" className={controlClass} value={arrivalAt} onChange={event => { setArrivalAt(event.target.value); setIsArrivalAccepted(false); }} /></label>
     </div>
-    <p className="text-sm">{copy.rules}</p>
-    <AllowanceReview preview={preview} baseline={baseline} date={ruleDate} rate={settings.hotelNightRateEur} hasArrivalChange={hasArrivalChange} isArrivalAccepted={isArrivalAccepted} onAccept={({ isAccepted }) => setIsArrivalAccepted(isAccepted)} />
+    <AllowanceReview preview={preview} baseline={baseline} date={ruleDate} rate={settings.hotelNightRateEur} hasAnchorChange={hasAnchorChange} hasArrivalChange={hasArrivalChange} isArrivalAccepted={isArrivalAccepted} onAccept={({ isAccepted }) => setIsArrivalAccepted(isAccepted)} />
     <TripWriteFeedback message={message} />
     <button type="submit" disabled={!canSave} aria-busy={isPending} className={`${buttonClass} bg-orange-700 text-white`}>{copy.save}</button>
   </form>;

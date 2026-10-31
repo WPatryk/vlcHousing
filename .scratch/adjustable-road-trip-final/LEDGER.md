@@ -23,6 +23,8 @@
 - #67: Old "today only" rules are kept (they simply stop applying after their date) instead of being deleted.
 - #67: Time already driven today is estimated from the day's start, recorded kilometres and pace, because check-ins are positions, not a driving log. The screen says it is an estimate.
 - #67: If a change would move the departure to another date while a held or booked stay exists, it can be previewed but not saved, so stays keep their dates.
+- #67: Departure and arrival are still typed as full date-time text (for example 2026-11-03T12:00:00+01:00), like the existing trip settings. Proper date/time pickers are a follow-up, not built in this batch.
+- #67: Before departure, a check-in does not move the plan's start; the plan still starts at the planned departure.
 
 ## Log
 
@@ -52,3 +54,4 @@ Skills: ticket-group-executor not installed on this PC (searched ~/.claude, ~/.c
 #67 builder R1 (GPT) FAILED at its final report with a usage limit ("You've hit your usage limit ... try again at 3:00 AM"), but its VERIFICATION.md/HANDOFF.md show the implementation, docs and gates complete (tsc 0, verify 1236/104, E2E 86/86). No remaining work, so no Claude builder was needed; contributing family #67 = OpenAI only, therefore Claude remains eligible as independent reviewer.
 #67 coordinator gates on the uncommitted candidate: tsc 0; verify 0 (1236 tests); E2E 0 (86 passed, 7.6m), evidence/67/coord-*.txt. Full E2E rewrites #66's evidence screenshots (e2e/complete_trip_save.spec.ts writes into evidence/66); restored from HEAD before commit. Known limit, not a product defect.
 #67 candidate 19d0f26 pushed (remote = local). Review R1 NOT CLEAR (2 blocking, 5 non-blocking), evidence/67/review-round-1.md. GPT unavailable (usage limit until ~03:00), so per section 6 the repair goes to claudeAgent_claude_personal/claude-opus-5-5 {effort medium, fastMode false}; from now on #67 has a Claude contributor and the reviewer must be antigravity/gemini-4-argon-high.
+#67 repair R2 by Claude (task node:delegated-task:command%3Amcp%3A95298397-2a5d-4dda-88dc-031d5200feba%3Adelegate-task%3Avlc-final-67-build-r2-claude, claudeAgent_claude_personal/claude-opus-5-5 medium fastMode false): driven-today credit only from today's check-ins, pre-departure check-ins no longer block saving, rules kept when absent, plain copy + pins note; decisions 8–10 in HANDOFF. Contributing families #67: OpenAI + Anthropic → reviewer antigravity/gemini-4-argon-high. Coordinator R2 gates: evidence/67/coord-r2-*.txt.

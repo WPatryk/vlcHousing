@@ -79,6 +79,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await scope.selectOption("today");
       await hours.fill("12");
       await form.getByLabel(copy.routeCosts.arrival, { exact: true }).fill("2026-11-07T15:00:00+01:00");
+      await expect(form.getByTestId("allowance-pins-note")).toHaveText(allowance.pinsNote);
       await expect(save).toBeDisabled();
       const confirm = form.getByLabel(allowance.confirm, { exact: true });
       const confirmBox = await getControlSize(confirm);

@@ -1035,11 +1035,12 @@ export async function saveCompleteTripAction(input: unknown) {
     try { computeSavedTrip(settings, []); }
     catch (error) { ctx.addIssue({ code: "custom", path: ["pinnedAnchors"], message: error instanceof Error ? error.message : "Invalid trip settings" }); }
   });
-  return createSafeAction(schema, async ({ expectedRouteId, expectedEntryLeg, expectedConnection, confirmRouteChange, expectedPlanVersion, cancelNights, upserts, ...settings }) => {
+  return createSafeAction(schema, async ({ expectedRouteId, expectedEntryLeg, expectedConnection, confirmRouteChange, expectedPlanVersion, cancelNights, upserts, ...requested }) => {
     const partner = await requireTripPartner();
     const saved = await db.transaction(async tx => {
       const current = await tx.query.tripPlan.findFirst();
       if (!current) throw new Error("Household trip is missing");
+      const settings = { ...requested, dayDrivingAllowances: requested.dayDrivingAllowances === undefined ? current.dayDrivingAllowances : requested.dayDrivingAllowances };
       const progress = await tx.select({ routeId: tripCheckins.routeId }).from(tripCheckins);
       const allStays = await tx.select().from(tripOvernightStays);
       assertRouteWrite({ storedRouteId: current.activeRouteId, requestedRouteId: settings.activeRouteId, expectedRouteId,
@@ -1073,8 +1074,8 @@ async function assertDrivingAllowanceWrite(tx: TripTransaction, current: typeof 
   if (JSON.stringify(current.dayDrivingAllowances ?? []) === JSON.stringify(settings.dayDrivingAllowances ?? [])) return;
   const checkins = await tx.select().from(tripCheckins);
   const profile = await tx.query.relocationProfile.findFirst();
-  const position = currentPosition(checkinsForRoute(checkins, settings.activeRouteId));
-  const preview = previewDrivingAllowance({ settings, stays, position, previousDepartureAt: current.departureAt, now: new Date().toISOString(), daylight: getDaylight,
+  const routeCheckins = checkinsForRoute(checkins, settings.activeRouteId);
+  const preview = previewDrivingAllowance({ settings, stays, position: currentPosition(routeCheckins), checkins: routeCheckins, previousDepartureAt: current.departureAt, now: new Date().toISOString(), daylight: getDaylight,
     vehicleHeightM: profile?.vehicleHeightWithBoxM ?? undefined });
   if (!preview.canSave) throw new Error("This driving allowance is not feasible. Reload and review the trip limits before saving.");
 }

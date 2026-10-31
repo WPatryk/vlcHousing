@@ -19,10 +19,11 @@ interface ActiveTripInput {
 /** The plan being followed, the latest position and any re-plan proposals, recomputed as stays, check-ins or the clock change. */
 export function useActiveTrip({ settings, stays, checkins, heightM }: ActiveTripInput) {
   const now = useNow();
+  const routeCheckins = useMemo(() => checkinsForRoute(checkins, settings.activeRouteId), [checkins, settings.activeRouteId]);
   const [position, setPosition] = useState<PositionCheckin | undefined>(() => currentPosition(checkinsForRoute(checkins, settings.activeRouteId)));
   const active = useMemo(
-    () => buildActivePlan({ settings, stays, position, now, daylight: getDaylight, vehicleHeightM: heightM ?? undefined }),
-    [settings, stays, position, now, heightM],
+    () => buildActivePlan({ settings, stays, position, checkins: routeCheckins, now, daylight: getDaylight, vehicleHeightM: heightM ?? undefined }),
+    [settings, stays, position, routeCheckins, now, heightM],
   );
   const banner = useMemo(
     () => findBanner({ settings, stays, active, position, now, daylight: getDaylight, vehicleHeightM: heightM ?? undefined }),
@@ -31,5 +32,5 @@ export function useActiveTrip({ settings, stays, checkins, heightM }: ActiveTrip
   const heldStays = useMemo(() => planningStays(stays).held, [stays]);
   const hasTripStarted = now !== undefined && Date.parse(now) >= Date.parse(active.plan.derived.departureAt);
   const kmTotal = kmFromStart(active.route, active.route.nodes[active.route.nodes.length - 1].id);
-  return { active, banner, heldStays, position, setPosition, hasTripStarted, kmTotal };
+  return { active, banner, heldStays, position, routeCheckins, setPosition, hasTripStarted, kmTotal };
 }

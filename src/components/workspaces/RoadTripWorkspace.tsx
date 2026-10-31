@@ -90,7 +90,7 @@ export function RoadTripWorkspace({
   const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
   const [isPocketCardModalOpen, setIsPocketCardModalOpen] = useState(false);
   const [isDgtModalOpen, setIsDgtModalOpen] = useState(false);
-  const { active, banner, heldStays, position, setPosition, hasTripStarted, kmTotal } = useActiveTrip({ settings, stays: tripStays, checkins: tripCheckins, heightM });
+  const { active, banner, heldStays, position, routeCheckins, setPosition, hasTripStarted, kmTotal } = useActiveTrip({ settings, stays: tripStays, checkins: tripCheckins, heightM });
   const { route } = active;
   const isComparisonShown = isComparisonOpen ?? !hasTripStarted;
   const vaultKey = `${planVersion}:${settings.activeRouteId}:${tripStays.map((stay) => `${stay.nightIndex}${stay.nodeId}${stay.status}`).join(",")}`;
@@ -116,7 +116,7 @@ export function RoadTripWorkspace({
 
       <WhereAreWeCard route={route} checkins={tripCheckins} onPositionChange={setPosition} />
 
-      <DrivingAllowancePanel settings={settings} stays={tripStays} position={position} heightM={heightM} />
+      <DrivingAllowancePanel settings={settings} stays={tripStays} position={position} checkins={routeCheckins} heightM={heightM} />
 
       {banner.options.length > 0 && (
         <ReplanBanner options={banner.options} current={{ settings, heldStays }} route={route} isAhead={banner.isAhead} />

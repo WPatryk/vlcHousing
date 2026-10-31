@@ -38,6 +38,13 @@ it("shares saved dated allowances with the other partner and rejects stale repla
   expect(await actions.saveCompleteTripAction({ ...request, dayDrivingAllowances: [] })).toMatchObject({ success: false, error: expect.stringContaining("Reload") });
 });
 
+it("keeps the stored allowances when a direct save leaves them out", async () => {
+  const rules = [{ date: "2026-11-03", scope: "today", minutes: 360 }];
+  expect(await actions.saveCompleteTripAction({ ...request, dayDrivingAllowances: rules })).toMatchObject({ success: true });
+  expect(await actions.saveTripSettingsAction({ ...request, expectedPlanVersion: 1 })).toMatchObject({ success: true });
+  expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: { dayDrivingAllowances: rules, planVersion: 2 } } });
+});
+
 it("rejects an allowance whose remaining route cannot meet the arrival, leaving rules and progress intact", async () => {
   const { tripCheckins } = await import("./schema");
   await database.db.insert(tripCheckins).values({ kmFromStart: 300, source: "tap", at: "2026-11-06T14:50:00+01:00", createdBy: "Patryk", routeId: "R1", germanConnection: "a72" });

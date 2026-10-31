@@ -444,7 +444,7 @@ An uninterrupted stretch of driving within one day, preferred 4h and at most 5h,
 _Avoid_: Leg, stint.
 
 **Day-specific Driving Allowance**:
-The maximum driving time chosen for a local trip date, with breaks counted separately. **Today only** applies to that exact date and expires by date, even after reopening. **Every remaining day** applies from that date onward; earlier dates keep their rules. An exact-date exception takes priority over a remaining-days default. Block lengths, block count, daylight rules and bookings still constrain what can be driven.
+The maximum driving time chosen for a local trip date, with breaks counted separately. **Today only** applies to that exact date and expires by date, even after reopening. **Every remaining day** applies from that date onward; earlier dates keep their rules. An exact-date exception takes priority over a remaining-days default. Block lengths, block count, daylight rules and bookings still constrain what can be driven. Time already driven today is estimated only from today's check-in, counted from the last check-in before today (else the saved day start); an earlier-date check-in counts as no driving today.
 _Avoid_: Extra recorded progress, permission to skip breaks, booking change.
 
 **Pinned Anchor**:

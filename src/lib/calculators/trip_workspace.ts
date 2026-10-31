@@ -10,9 +10,11 @@ import { planTrip } from "./trip_planner";
 import type { DaylightProvider, LockedStay, TripAnchors, TripPlan, TripPosition } from "./trip_planner_types";
 import { selectedTripAnchors, tripSettingsSchema, type TripSettings } from "./trip_settings";
 import { localDate } from "./trip_planner_time";
+import { currentPosition, type PositionCheckin } from "../routes/position";
 
 const BANNER_OPTION_LIMIT = 3;
 const MINUTES_PER_HOUR = 60;
+const TRIP_TIME_ZONE = "Europe/Warsaw";
 const INSTANT_KEYS = new Set(["departureAt", "arrivalAt"]);
 const ANCHOR_KEYS = ["departureAt", "arrivalAt", "days"] as const;
 const PINNED_ANCHOR_FOR_KEY = { departureAt: "departure", arrivalAt: "arrival", days: "days" } as const;
@@ -38,6 +40,8 @@ export interface ActivePlanInput {
   settings: TripSettings;
   stays: TripOvernightStay[];
   position?: TripPosition;
+  /** Recorded check-ins on the active route; the last one before today's date marks where today's driving began. */
+  checkins?: readonly PositionCheckin[];
   /** ISO instant with an offset; the position is only used once the trip has started. */
   now?: string;
   daylight?: DaylightProvider;
@@ -137,13 +141,19 @@ function planFromPosition(input: ActivePlanInput, route: RouteDefinition, base: 
   catch { return undefined; }
 }
 
+/** Where today's driving began: the last check-in before today's local date, else the saved day's start. */
+function todayStartKm(input: ActivePlanInput, base: TripPlan, today: string): number {
+  const earlier = currentPosition((input.checkins ?? []).filter(checkin => localDate(Date.parse(checkin.at), TRIP_TIME_ZONE) < today));
+  return earlier?.kmFromStart ?? base.days.find(day => day.date === today)?.startKm ?? input.position!.kmFromStart;
+}
+
 /** Same distance/pace estimate used by re-plan suggestions; it never invents new recorded km. */
 function remainingPosition(input: ActivePlanInput, route: RouteDefinition, base: TripPlan): TripPosition {
   const position = input.position!;
   const at = effectiveNow(position, input.now!);
-  if (!input.settings.dayDrivingAllowances?.length) return { ...position, at };
-  const day = base.days.find(day => day.date === localDate(Date.parse(at), "Europe/Warsaw"));
-  const fromKm = day?.startKm ?? position.kmFromStart;
+  const today = localDate(Date.parse(at), TRIP_TIME_ZONE);
+  if (!input.settings.dayDrivingAllowances?.length || localDate(Date.parse(position.at), TRIP_TIME_ZONE) !== today) return { ...position, at };
+  const fromKm = todayStartKm(input, base, today);
   let km = 0;
   const drivingMinutesToday = route.segments.reduce((sum, segment) => {
     const start = km;

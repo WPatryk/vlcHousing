@@ -1,0 +1,264 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/lib/calculators/trip_workspace.test.ts (38 tests | 2 failed | 36 skipped) 61ms
+       × gives no driving credit for a check-in recorded on an earlier date 44ms
+       × measures today's driving from the last check-in before today 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/trip_workspace.test.ts > active trip plan > already driven today > gives no driving credit for a check-in recorded on an earlier date
+AssertionError: expected { feasible: true, …(5) } to deeply equal { feasible: true, …(5) }
+
+- Expected
++ Received
+
+@@ -1,46 +1,28 @@
+  {
+    "days": [
+      {
+        "blocks": [
+          {
+-           "endAt": "2026-11-04T11:08:00+01:00",
++           "endAt": "2026-11-04T11:12:00+01:00",
+            "fromKm": 1100,
+            "startAt": "2026-11-04T08:00:00+01:00",
+            "stops": [
+              {
+-               "atKm": 1251.4,
++               "atKm": 1254.9,
+                "kind": "mid_block",
+                "minutes": 15,
+-             },
+-             {
+-               "atKm": 1402,
+-               "kind": "main_break",
+-               "minutes": 60,
+              },
+            ],
+-           "toKm": 1402,
+-         },
+-         {
+-           "endAt": "2026-11-04T15:16:00+01:00",
+-           "fromKm": 1402,
+-           "startAt": "2026-11-04T12:08:00+01:00",
+-           "stops": [
+-             {
+-               "atKm": 1553.4,
+-               "kind": "mid_block",
+-               "minutes": 15,
+-             },
+-           ],
+-           "toKm": 1704,
++           "toKm": 1409.1,
+          },
+        ],
+        "date": "2026-11-04",
+-       "endAt": "2026-11-04T15:16:00+01:00",
+-       "endKm": 1704,
++       "endAt": "2026-11-04T11:12:00+01:00",
++       "endKm": 1409.1,
+        "lockedStay": false,
+-       "overnightNodeId": "fr-bourg-en-bresse",
++       "overnightNodeId": "fr-mulhouse",
+        "startAt": "2026-11-04T08:00:00+01:00",
+        "startKm": 1100,
+        "warnings": [
+          {
+            "atKm": 1100,
+@@ -50,99 +32,99 @@
+        ],
+      },
+      {
+        "blocks": [
+          {
+-           "endAt": "2026-11-05T09:47:00+01:00",
+-           "fromKm": 1704,
++           "endAt": "2026-11-05T10:47:00+01:00",
++           "fromKm": 1409.1,
+            "startAt": "2026-11-05T07:00:00+01:00",
+            "stops": [
+              {
+-               "atKm": 1837,
++               "atKm": 1594.6,
+                "kind": "mid_block",
+                "minutes": 15,
+              },
+              {
+-               "atKm": 1970.5,
++               "atKm": 1780.1,
+                "kind": "main_break",
+                "minutes": 60,
+              },
+            ],
+-           "toKm": 1970.5,
++           "toKm": 1780.1,
+          },
+          {
+-           "endAt": "2026-11-05T13:34:00+01:00",
+-           "fromKm": 1970.5,
+-           "startAt": "2026-11-05T10:47:00+01:00",
++           "endAt": "2026-11-05T15:34:00+01:00",
++           "fromKm": 1780.1,
++           "startAt": "2026-11-05T11:47:00+01:00",
+            "stops": [
+              {
+-               "atKm": 2103.5,
++               "atKm": 1965.6,
+                "kind": "mid_block",
+                "minutes": 15,
+              },
+            ],
+-           "toKm": 2237,
++           "toKm": 2151,
+          },
+        ],
+        "date": "2026-11-05",
+-       "endAt": "2026-11-05T13:34:00+01:00",
+-       "endKm": 2237,
++       "endAt": "2026-11-05T15:34:00+01:00",
++       "endKm": 2151,
+        "lockedStay": false,
+-       "overnightNodeId": "fr-perpignan",
++       "overnightNodeId": "fr-beziers",
+        "startAt": "2026-11-05T07:00:00+01:00",
+-       "startKm": 1704,
++       "startKm": 1409.1,
+        "warnings": [
+          {
+-           "atKm": 1704,
++           "atKm": 1409.1,
+            "code": "AFTER_DARK",
+-           "minutesBeforeSunrise": 26,
++           "minutesBeforeSunrise": 21,
+          },
+        ],
+      },
+      {
+        "blocks": [
+          {
+-           "endAt": "2026-11-06T09:46:00+01:00",
+-           "fromKm": 2237,
++           "endAt": "2026-11-06T10:11:00+01:00",
++           "fromKm": 2151,
+            "startAt": "2026-11-06T07:00:00+01:00",
+            "stops": [
+              {
+-               "atKm": 2369.1,
++               "atKm": 2305,
+                "kind": "mid_block",
+                "minutes": 15,
+              },
+              {
+-               "atKm": 2501.9,
++               "atKm": 2458.9,
+                "kind": "main_break",
+                "minutes": 60,
+              },
+            ],
+-           "toKm": 2501.9,
++           "toKm": 2458.9,
+          },
+          {
+-           "endAt": "2026-11-06T13:32:00+01:00",
+-           "fromKm": 2501.9,
+-           "startAt": "2026-11-06T10:46:00+01:00",
++           "endAt": "2026-11-06T14:22:00+01:00",
++           "fromKm": 2458.9,
++           "startAt": "2026-11-06T11:11:00+01:00",
+            "stops": [
+              {
+-               "atKm": 2634,
++               "atKm": 2612.9,
+                "kind": "mid_block",
+                "minutes": 15,
+              },
+            ],
+            "toKm": 2766.8,
+          },
+        ],
+        "date": "2026-11-06",
+-       "endAt": "2026-11-06T13:32:00+01:00",
++       "endAt": "2026-11-06T14:22:00+01:00",
+        "endKm": 2766.8,
+        "lockedStay": false,
+        "startAt": "2026-11-06T07:00:00+01:00",
+-       "startKm": 2237,
++       "startKm": 2151,
+        "warnings": [
+          {
+-           "atKm": 2237,
++           "atKm": 2151,
+            "code": "AFTER_DARK",
+            "minutesBeforeSunrise": 29,
+          },
+          {
+            "atKm": 2237,
+@@ -156,29 +138,29 @@
+      "arrivalAt": "2026-11-06T15:00:00+01:00",
+      "days": 4,
+      "departureAt": "2026-11-03T12:00:00+01:00",
+    },
+    "feasible": true,
+-   "slackMinutes": 88,
++   "slackMinutes": 38,
+    "totals": {
+-     "drivingMinutes": 952,
++     "drivingMinutes": 953,
+      "km": 1666.8,
+      "nights": 2,
+    },
+    "warnings": [
+      {
+        "atKm": 1100,
+        "code": "WEATHER_TRIGGERED_RULE",
+        "ruleId": "de-stvo-2-3a",
+      },
+      {
+-       "atKm": 1704,
++       "atKm": 1409.1,
+        "code": "AFTER_DARK",
+-       "minutesBeforeSunrise": 26,
++       "minutesBeforeSunrise": 21,
+      },
+      {
+-       "atKm": 2237,
++       "atKm": 2151,
+        "code": "AFTER_DARK",
+        "minutesBeforeSunrise": 29,
+      },
+      {
+        "atKm": 2237,
+
+ ❯ src/lib/calculators/trip_workspace.test.ts:220:58
+    218|     it("gives no driving credit for a check-in recorded on an earlier …
+    219|       const now = "2026-11-04T08:00:00+01:00";
+    220|       expect(plan(defaultRule, evening, [evening], now)).toEqual(plan(…
+       |                                                          ^
+    221|     });
+    222|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/lib/calculators/trip_workspace.test.ts > active trip plan > already driven today > measures today's driving from the last check-in before today
+AssertionError: expected 'fr-mulhouse' to be 'fr-orange' // Object.is equality
+
+Expected: "fr-orange"
+Received: "fr-mulhouse"
+
+ ❯ src/lib/calculators/trip_workspace.test.ts:226:48
+    224|       const morning = { kmFromStart: 1150, at: "2026-11-04T08:45:00+01…
+    225|       const withRule = plan(defaultRule, morning, [evening, morning], …
+    226|       expect(withRule.days[0].overnightNodeId).toBe(plan(undefined, mo…
+       |                                                ^
+    227|     });
+    228|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 36 skipped (38)
+   Start at  00:40:15
+   Duration  1.10s (transform 206ms, setup 0ms, import 527ms, tests 61ms, environment 0ms)
+

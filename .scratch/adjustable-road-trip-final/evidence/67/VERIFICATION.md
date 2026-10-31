@@ -40,3 +40,23 @@ Technical reference:
 - `pnpm verify` with `E2E_DATABASE_PATH=.e2e/properties.db` for the final build.
 - `pnpm test:e2e` with `E2E_PORT=3166`.
 - Read-only checks: `git diff --check`, source hashes, port ownership, unchanged HEAD.
+
+## R2 (repair round after review-round-1.md)
+
+Observed reds against the R1 candidate, then green:
+
+- `red-r2-already-driven.txt` (2 failed): with the reviewer's probe (dep 3 Nov 12:00, departure+arrival pinned, check-in km 1100 at 3 Nov 23:30, now 4 Nov 08:00) a remaining-days rule of 600 min gave a different plan from no rule; and a 4 Nov 08:45 check-in at km 1150 measured today's driving from the saved day start (received `fr-mulhouse`). The second assertion was then pinned to the captured correct endpoint `fr-bourg-en-bresse` (about 30 min credited for 50 km since the evening check-in; no credit would give `fr-orange`). The R1 value `fr-mulhouse` fails it too.
+- `red-r2-pre-departure.txt` (2 failed): a feasible allowance with the latest check-in at km 0 on 1 Nov, or km 5 at 3 Nov 11:00 for a 12:00 departure, had `canSave` false.
+- `red-r2-rules-absent.txt` (1 failed): a direct `saveTripSettingsAction` without `dayDrivingAllowances` stored `null` over saved rules.
+- `green-r2.txt`: those three files pass (54 tests).
+
+Fixes: `trip_workspace.ts#remainingPosition` gives driven-today credit only for a latest check-in from today, measured from the last route check-in before today (`ActivePlanInput.checkins`) else the saved day start; `trip_allowance.ts#isPositionIgnored` only refuses once the trip has started (server recheck uses the same function and now passes stored route check-ins); `saveCompleteTripAction` keeps stored rules when the field is absent; EN/PL copy drops "UTC offset" and shows `pinsNote` when an anchor edit switches pins (asserted in `e2e/driving_allowance.spec.ts`).
+
+| Gate | Result | Receipt |
+| --- | --- | --- |
+| Typecheck | PASS, exit 0 | `r2-typecheck.txt` |
+| `pnpm verify` (with `E2E_DATABASE_PATH=.e2e/properties.db`) | PASS, exit 0; 1241 tests / 104 files | `r2-verify.txt` |
+| Full isolated Playwright suite, `E2E_PORT=3166` | PASS, exit 0; 86/86 in 7.6 minutes | `r2-e2e.txt` |
+| Complexity | Touched functions ≤10 | `complexity.md` (R2), `complexity.json` |
+
+All commands sourced `assert-local.ps1` in the same PowerShell invocation. One earlier E2E start was stopped by me before completion to fix a complexity overrun; it left no listener on 3166. The E2E run regenerated `evidence/67/browser/` (four per-case observation files record zero console/page errors) and overwrote the #66 captures, which were restored with `git checkout -- .scratch/adjustable-road-trip-final/evidence/66/browser`. An earlier verify run without `E2E_DATABASE_PATH` left the worktree's 0-byte `data/properties.db` untouched; the receipt above is the rerun with the documented variable. No commits, pushes, PR/issue edits, stash use, remote DB access or household data changes.
