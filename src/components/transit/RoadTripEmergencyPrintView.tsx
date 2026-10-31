@@ -31,10 +31,10 @@ export function RoadTripEmergencyPrintView({ trip }: { trip: TripDocuments }) {
         <h3 className="font-bold">{day.night} · {day.date} · {day.node?.name ?? trip.route.nodes.at(-1)!.name} · {t.activeRouteMap[day.state]}</h3>
         <p>{day.startAt} → {day.endAt} · {Math.round(day.startKm)}–{Math.round(day.endKm)} km</p>
         {day.blocks.map(block => <p key={block.startAt}>{block.startAt} → {block.endAt} · {Math.round(block.fromKm)}–{Math.round(block.toKm)} km</p>)}
-        {day.state === "locked" && day.stay && <div>{[
+        {day.stay && <div><p>{day.stay.status === "locked" ? t.tonightStop.booked : t.tonightStop.tentative}</p>{[
           [copy.hotel, day.stay.hotelName], [copy.address, day.stay.address], [copy.phone, day.stay.phone],
-          [copy.reference, day.stay.bookingRef], [copy.parking, day.stay.notes],
-        ].map(([label, value]) => <p key={label}>{label}: {value || copy.unknown}</p>)}</div>}
+          [copy.reference, day.stay.bookingRef], [t.tonightStop.bookingUrl, day.stay.bookingUrl], [copy.parking, day.stay.notes],
+        ].map(([label, value]) => <p key={label} className="break-all">{label}: {value || copy.unknown}</p>)}</div>}
         {day.warnings.map((warning, index) => <p key={index}>{describeWarning(t.roadTrip, warning)}</p>)}
       </div>)}
     </section>

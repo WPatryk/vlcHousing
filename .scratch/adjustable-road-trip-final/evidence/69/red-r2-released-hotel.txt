@@ -1,0 +1,47 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/db/complete_trip_save.test.ts (24 tests | 2 failed | 22 skipped) 1183ms
+   × does not revive released hotel details when holding the same town after Vault release 143ms
+   × does not revive released hotel details when holding the same town after re-plan release 47ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/complete_trip_save.test.ts > does not revive released hotel details when holding the same town after Vault release
+ FAIL  src/db/complete_trip_save.test.ts > does not revive released hotel details when holding the same town after re-plan release
+AssertionError: expected { success: true, data: { …(3) } } to match object { success: true, …(1) }
+(33 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -2,11 +2,11 @@
+    "data": {
+      "stays": [
+        {
+          "address": null,
+          "bookingRef": null,
+-         "bookingUrl": null,
++         "bookingUrl": "https://example.com/released-reservation",
+          "garageHeightLimitM": null,
+          "hotelName": null,
+          "nightIndex": 1,
+          "nightRateEur": null,
+          "nodeId": "de-dresden",
+
+ ❯ src/db/complete_trip_save.test.ts:101:48
+     99|     expect(released).toMatchObject({ success: true });
+    100|     expect(await persistTransition(empty, held, 2)).toMatchObject({ su…
+    101|     expect(await actions.getTripStateAction()).toMatchObject({ success…
+       |                                                ^
+    102|       nightIndex: 1, nodeId: "de-dresden", status: "suggested", hotelN…
+    103|       bookingRef: null, bookingUrl: null, nightRateEur: null, parkingF…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 22 skipped (24)
+   Start at  07:44:33
+   Duration  2.19s (transform 442ms, setup 0ms, import 508ms, tests 1.18s, environment 0ms)
+

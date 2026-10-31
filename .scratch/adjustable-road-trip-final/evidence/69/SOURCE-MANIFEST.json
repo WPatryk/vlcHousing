@@ -1,0 +1,98 @@
+{
+  "head": "68bd2461934d209f1f462d2760f4cce80648ac4e",
+  "branch": "feat/69-tonight-stop-hotel-search",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "3a53f2d611bc4db3d2f7900d89bc9ef19d653941063bc5b81d30dc55671ce601"
+    },
+    {
+      "path": "CONTEXT.md",
+      "sha256": "2695ec80008a8c1e538e62388a10f68763e7867e1eca225a94688892e625ac92"
+    },
+    {
+      "path": "e2e/tonight_stop.spec.ts",
+      "sha256": "54d3f641526a26ff7ac9ee285d9799c0dd7d457633fb531e75d8a87977f7cde1"
+    },
+    {
+      "path": "src/app/actions.ts",
+      "sha256": "e20b14d9a458ba39c457666a64d469b28fa637ae0984485b399d64675f49ca4a"
+    },
+    {
+      "path": "src/components/transit/RoadTripEmergencyPrintView.tsx",
+      "sha256": "2260f1eb5aa695263a959d21bfaaafbe0230b0a4d68b673b4f88c9d622040e86"
+    },
+    {
+      "path": "src/components/transit/TonightStopPanel.tsx",
+      "sha256": "a190f47d8a4140bef1b1559e9187e2ee5f1e065affde4773a0c37b2c70601f00"
+    },
+    {
+      "path": "src/components/transit/TransitHotelVaultCard.tsx",
+      "sha256": "d74d90204788d2e0b32d74a4bda15667406af3237d5ea1a270a2a0f52ea561f8"
+    },
+    {
+      "path": "src/components/transit/TripDayPlan.tsx",
+      "sha256": "79ef6c180d0aa186c2a96249baac52eb4eeb7ef3dcbf4e1d6f8ece31bf44cd94"
+    },
+    {
+      "path": "src/components/workspaces/RoadTripWorkspace.tsx",
+      "sha256": "322b7c5567b9710d2c38f989fc85bd0b65cc764a36946c33930c345d5488bb47"
+    },
+    {
+      "path": "src/db/complete_trip_save.test.ts",
+      "sha256": "ba0772c0f8dbca1f568c26edb6e32e2ce8feff5497be3804ee6870af744a739e"
+    },
+    {
+      "path": "src/db/index.ts",
+      "sha256": "d06052ed970d2ef5b0e90d3fe503b3aec7a50ae55e076e1ad10a3c518da9504a"
+    },
+    {
+      "path": "src/db/schema.ts",
+      "sha256": "b24b156b28cf10675baeea11e6df6eac982c3ceca2a1d8375448f0f96c974ffb"
+    },
+    {
+      "path": "src/lib/actions/trip_validation.ts",
+      "sha256": "f2e61c78b7dac0cf2994c6c183e5d3e2a6891bc91ab9c0143859f29c38186974"
+    },
+    {
+      "path": "src/lib/calculators/daylight_consumers.test.ts",
+      "sha256": "049b45f0796c9ff70a889df2d34b32007917668b168078435ed151d5d9a4f074"
+    },
+    {
+      "path": "src/lib/calculators/tonight_stop.test.ts",
+      "sha256": "8d5c11e168b2d614d4c5fea139c24fc3ea4e163d9969ad7b34ea7ce76b81479c"
+    },
+    {
+      "path": "src/lib/calculators/tonight_stop.ts",
+      "sha256": "cf4e30e9d7f1c63539f93080982569386c2b264431b3a551ac34bd771f237f3e"
+    },
+    {
+      "path": "src/lib/calculators/transit_hotels_vault.test.ts",
+      "sha256": "f413905f57575afef89f50a6ffe859496021d3bc588bd0a2944893fded930471"
+    },
+    {
+      "path": "src/lib/calculators/transit_hotels.ts",
+      "sha256": "6236e9e2aade58c70d99c9199dcb77220540ee48cfda13ca8482891ab8feccc2"
+    },
+    {
+      "path": "src/lib/calculators/trip_allowance.test.ts",
+      "sha256": "ba02c4e12191f508c8c17c0561c4671f777525c4fc7c63f551a85058e5b10dc1"
+    },
+    {
+      "path": "src/lib/calculators/trip_workspace.test.ts",
+      "sha256": "5bd46647f130bacdb4d8752cf55514cebe87a3e977ee4277b638a82fa8c763bf"
+    },
+    {
+      "path": "src/lib/export/trip_documents.test.ts",
+      "sha256": "1f022dddd8721f08fa2cf2af61ed3adec5e7f29479d3757d795b93807bf8bd14"
+    },
+    {
+      "path": "src/lib/i18n/translations.ts",
+      "sha256": "4e2c8a350408da54d778bab43a443d61c85ea9c56ba3f364bdd402ef6870af8b"
+    },
+    {
+      "path": "src/lib/maps/active_route_map.test.ts",
+      "sha256": "35d1769320bef6b1639044378190b2d5a392c8e9a20a798c9a6921aae7b4d9f4"
+    }
+  ]
+}

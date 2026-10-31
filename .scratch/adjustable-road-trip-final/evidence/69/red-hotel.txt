@@ -1,0 +1,31 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/db/complete_trip_save.test.ts (16 tests | 1 failed | 15 skipped) 1012ms
+   × shares a tentative hotel's link without losing day rules 20ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/complete_trip_save.test.ts > shares a tentative hotel's link without losing day rules
+AssertionError: expected { success: false, …(2) } to match object { success: true }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "success": true,
++   "success": false,
+  }
+
+ ❯ src/db/complete_trip_save.test.ts:42:221
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 skipped (16)
+   Start at  06:43:41
+   Duration  1.97s (transform 359ms, setup 0ms, import 480ms, tests 1.01s, environment 0ms)
+

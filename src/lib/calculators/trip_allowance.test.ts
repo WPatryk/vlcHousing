@@ -37,7 +37,7 @@ it("does not reinterpret a held stop as a different calendar night when departur
     arrivalAt: "2026-11-07T15:00:00+01:00", pinnedAnchors: ["departure", "arrival"],
     dayDrivingAllowances: [{ date: "2026-11-04", scope: "today", minutes: 720 }] },
     previousDepartureAt: "2026-11-03T12:00:00+01:00",
-    stays: [{ nightIndex: 1, nodeId: "de-dresden", status: "suggested", hotelName: "Keep this stop", address: null, phone: null, bookingRef: null, nightRateEur: null,
+    stays: [{ nightIndex: 1, nodeId: "de-dresden", status: "suggested", hotelName: "Keep this stop", address: null, phone: null, bookingUrl: null, bookingRef: null, nightRateEur: null,
       parkingFeeEur: null, garageHeightLimitM: null, parkingSecurityType: null, notes: null, updatedBy: "Patryk", updatedAt: "2026-10-31T00:00:00Z" }],
     now: "2026-11-03T11:00:00+01:00", daylight: getDaylight });
   expect(preview.canSave).toBe(false);
@@ -59,7 +59,7 @@ describe("departure exception preview", () => {
   const withTime = (date: string, time: string): TripSettings => ({ ...saved, dayDepartureTimes: [{ date, time }] });
   const overnight = { kmFromStart: kmFromStart(composeRoute("R1", "PL_S8_A4", "a72"), "de-dresden"), at: "2026-11-03T19:45:00+01:00", source: "tap" as const };
   const stay = (overrides: Partial<TripOvernightStay>): TripOvernightStay => ({ nightIndex: 2, nodeId: "fr-mulhouse", status: "locked", hotelName: "Keep this hotel",
-    address: null, phone: null, bookingRef: null, nightRateEur: null, parkingFeeEur: null, garageHeightLimitM: null, parkingSecurityType: null, notes: null,
+    address: null, phone: null, bookingUrl: null, bookingRef: null, nightRateEur: null, parkingFeeEur: null, garageHeightLimitM: null, parkingSecurityType: null, notes: null,
     updatedBy: "Patryk", updatedAt: "2026-10-31T00:00:00Z", ...overrides });
   const preview = (settings: TripSettings, extra: Partial<Parameters<typeof previewDepartureException>[0]> = {}) => previewDepartureException({ settings, saved,
     previousDepartureAt: saved.departureAt!, stays: [], now: "2026-11-01T10:00:00+01:00", daylight: getDaylight, ...extra });

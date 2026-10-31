@@ -18,6 +18,7 @@ import {
 import {
   getTripStateAction,
   saveOvernightBookingAction,
+  upsertOvernightStayAction,
   cancelOvernightStayAction,
 } from "@/app/actions";
 import { TransitHotelPassModal } from "./TransitHotelPassModal";
@@ -152,6 +153,7 @@ function OvernightStayCard({
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState("");
   const isLocked = hotel.status === "locked";
+  const [hotelState, setHotelState] = useState(() => hotel.name ? "tentative" : "booked");
   const clearance = checkGarageClearance({
     garageHeightLimitM: garageHeight === "" ? null : Number(garageHeight),
     vehicleHeightWithBoxM,
@@ -164,13 +166,15 @@ function OvernightStayCard({
     const data = new FormData(event.currentTarget);
     try {
       assertTripOnline();
-      const saved = await saveOvernightBookingAction({
+      const saveAction = data.get("hotelState") === "tentative" ? upsertOvernightStayAction : saveOvernightBookingAction;
+      const saved = await saveAction({
         expectedPlanVersion,
         nightIndex: hotel.nightIndex,
         nodeId: hotel.nodeId,
         hotelName: String(data.get("hotelName")).trim(),
         address: String(data.get("address")).trim(),
         bookingRef: String(data.get("bookingRef")).trim(),
+        bookingUrl: String(data.get("bookingUrl")).trim() || null,
         nightRateEur: Number(data.get("nightRateEur")),
         parkingFeeEur: Number(data.get("parkingFeeEur")),
         garageHeightLimitM: garageHeight === "" ? null : Number(garageHeight),
@@ -218,6 +222,8 @@ function OvernightStayCard({
         {labels[clearance]}
       </p>
       <TripWriteFeedback message={error} />
+      {hotel.bookingUrl && <a className={`${controlClass} inline-block break-all`} href={hotel.bookingUrl} target="_blank" rel="noopener noreferrer">{t.tonightStop.bookingUrl}</a>}
+      <p className="text-sm">{t.tonightStop.release}</p>
       {isLocked ? (
         <>
           <p className="font-semibold">{hotel.name}</p>
@@ -258,6 +264,8 @@ function OvernightStayCard({
       ) : (
         <form onSubmit={save} className="space-y-3">
           <fieldset disabled={isBusy} className="space-y-3">
+            <label className="block">{t.tonightStop.state}<select name="hotelState" className={`${controlClass} w-full`} value={hotelState} onChange={event => setHotelState(event.target.value)}><option value="tentative">{t.tonightStop.tentative}</option><option value="booked">{t.tonightStop.booked}</option></select></label>
+            <label className="block">{t.tonightStop.bookingUrl}<input className={`${controlClass} w-full`} name="bookingUrl" type="url" maxLength={2000} defaultValue={hotel.bookingUrl} /></label>
             <label className="block">
               {labels.hotelName}
               <input
@@ -327,7 +335,7 @@ function OvernightStayCard({
               className={`${controlClass} bg-amber-800 text-white w-full`}
               disabled={clearance === "too_low"}
             >
-              {labels.lock}
+              {hotelState === "booked" ? labels.lock : t.tonightStop.saveHotel}
             </button>
           </fieldset>
         </form>

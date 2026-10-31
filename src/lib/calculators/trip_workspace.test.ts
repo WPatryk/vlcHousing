@@ -16,7 +16,7 @@ const delayedAt = "2026-11-04T10:00:00+01:00";
 const wroclaw = { kmFromStart: kmFromStart(route, "pl-wroclaw"), at: delayedAt };
 
 function stay(overrides: Partial<TripOvernightStay>): TripOvernightStay {
-  return { nightIndex: 1, nodeId: "de-dresden", status: "suggested", hotelName: null, address: null, phone: null, bookingRef: null, nightRateEur: null,
+  return { nightIndex: 1, nodeId: "de-dresden", status: "suggested", hotelName: null, address: null, phone: null, bookingUrl: null, bookingRef: null, nightRateEur: null,
     parkingFeeEur: null, garageHeightLimitM: null, parkingSecurityType: null, notes: null, updatedBy: "Patryk", updatedAt: "2026-11-01T10:00:00Z", ...overrides };
 }
 const replans = (position = wroclaw, lockedStays: { nightIndex: number; nodeId: string }[] = []) =>

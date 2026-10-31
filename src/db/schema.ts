@@ -354,7 +354,7 @@ export const tripPlan = sqliteTable("trip_plan", {
 export const tripOvernightStays = sqliteTable("trip_overnight_stays", {
   nightIndex: integer("night_index").primaryKey(), nodeId: text("node_id").notNull(),
   status: text("status", { enum: ["suggested", "locked", "cancelled"] }).notNull(),
-  hotelName: text("hotel_name"), address: text("address"), phone: text("phone"), bookingRef: text("booking_ref"),
+  hotelName: text("hotel_name"), address: text("address"), phone: text("phone"), bookingRef: text("booking_ref"), bookingUrl: text("booking_url"),
   nightRateEur: real("night_rate_eur"), parkingFeeEur: real("parking_fee_eur"), garageHeightLimitM: real("garage_height_limit_m"),
   parkingSecurityType: text("parking_security_type"), notes: text("notes"),
   updatedBy: text("updated_by", { enum: ["Patryk", "Marlena"] }).notNull(), updatedAt: text("updated_at").notNull(),

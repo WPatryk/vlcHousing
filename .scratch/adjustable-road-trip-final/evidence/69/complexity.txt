@@ -1,0 +1,10 @@
+warning: in the working copy of '.scratch/adjustable-road-trip-final/LEDGER.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/RESUME.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/66/browser/observations-1440-en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/66/browser/observations-1440-pl.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/66/browser/observations-390-en.json', LF will be replaced by CRLF the next time Git touches it
+src/app/actions.ts:93 Async function 'updateMilestoneAction' has a complexity of 12. Maximum allowed is 0.
+src/app/actions.ts:244 Async function 'insertCargoBox' has a complexity of 13. Maximum allowed is 0.
+src/app/actions.ts:271 Async function 'addPropertyAction' has a complexity of 32. Maximum allowed is 0.
+src/app/actions.ts:411 Async function 'schedulePropertyViewingAction' has a complexity of 20. Maximum allowed is 0.
+src/app/actions.ts:773 Async function 'addTransitReceiptAction' has a complexity of 13. Maximum allowed is 0.

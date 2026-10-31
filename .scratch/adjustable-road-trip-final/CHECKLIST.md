@@ -10,7 +10,7 @@
   - [x] Builder: observed red baselines, implementation, docs/handoff and decisions.
   - [x] Local gates: typecheck, verify 1236 tests/104 files + lint/build, full E2E 86/86 without retries, EN/PL desktop/mobile Chromium.
   - [ ] Coordinator: independent review, candidate commit, PR/CI and delivery.
-- [ ] #68 same lifecycle.
+- [x] #68 same lifecycle.
 - [ ] #69 same lifecycle.
 - [ ] #70 same lifecycle.
 - [ ] Final combined typecheck/verify/E2E on integrated master.

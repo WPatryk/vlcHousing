@@ -108,6 +108,10 @@ function DayCard({ day, plan, route, stays }: { day: PlannedDay; plan: TripPlan;
       const waitFromMs = previous ? Date.parse(previous.endAt) + previous.stops.filter(stop => stop.kind === "main_break").reduce((sum, stop) => sum + stop.minutes, 0) * MS_PER_MINUTE : Date.parse(day.startAt);
       return <BlockLine key={block.startAt} block={block} copy={copy} waitFromMs={waitFromMs} />;
     })}</ul>
+    {stays.filter(stay => stay.nightIndex === nightIndex && stay.nodeId === day.overnightNodeId && stay.status !== "cancelled" && stay.hotelName).map(stay => <div key={stay.nightIndex} className="space-y-1 text-sm">
+      <p>{stay.status === "locked" ? t.tonightStop.booked : t.tonightStop.tentative}: {stay.hotelName}</p><p>{stay.address}</p>
+      {stay.bookingUrl && <a className="inline-block min-h-[44px] min-w-[44px] break-all py-3 underline" href={stay.bookingUrl} target="_blank" rel="noopener noreferrer">{t.tonightStop.bookingUrl}</a>}
+    </div>)}
     <OvernightLine day={day} nightIndex={nightIndex} node={node} stays={stays} copy={copy} />
     {daylight && <p className="text-xs text-stone-600">{daylight}</p>}
     {day.warnings.length > 0 && <ul className="space-y-1">{day.warnings.map((warning, index) => <li key={`${warning.code}-${index}`} className="rounded-xl bg-amber-50 px-3 py-1.5 text-xs text-amber-900">{describeWarning(copy, warning)}</li>)}</ul>}

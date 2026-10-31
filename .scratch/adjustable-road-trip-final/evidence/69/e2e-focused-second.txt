@@ -1,0 +1,73 @@
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3166
+   - Network:      http://192.168.0.222:3166
+
+ ✓ Starting...
+ ✓ Ready in 1985ms
+ ✓ Compiled /middleware in 162ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.1s (663 modules)
+ ✓ Compiled in 599ms (256 modules)
+ GET /login 200 in 2676ms
+
+Running 1 test using 1 worker
+
+(node:14452) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 107ms
+ GET /login 200 in 57ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.6s (2132 modules)
+ GET / 200 in 4377ms
+ POST /login 303 in 4483ms
+ GET /?tab=road-trip 200 in 492ms
+ POST /?tab=road-trip 200 in 147ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 175ms
+ GET /?tab=road-trip 200 in 55ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 97ms
+ GET /?tab=road-trip 200 in 65ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 16ms
+ GET /?tab=road-trip 200 in 204ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /login 200 in 78ms
+ GET /login 200 in 63ms
+ GET / 200 in 56ms
+ POST /login 303 in 111ms
+ GET /?tab=road-trip 200 in 243ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 76ms
+ GET /?tab=road-trip 200 in 52ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 21ms
+ GET /?tab=road-trip 200 in 213ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 25ms
+ GET /?tab=road-trip 200 in 211ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 83ms
+ GET /?tab=road-trip 200 in 50ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 16ms
+  ok 1 [chromium] › e2e\tonight_stop.spec.ts:49:9 › chooses a town and shares tentative and booked hotel details at 1440 in en (20.3s)
+
+  1 passed (27.5s)

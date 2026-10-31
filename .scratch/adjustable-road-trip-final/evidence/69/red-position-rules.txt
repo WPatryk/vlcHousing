@@ -1,0 +1,58 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/lib/calculators/tonight_stop.test.ts (7 tests | 2 failed) 263ms
+   × uses the current recorded position and counts only the driving still ahead 53ms
+   × honours today's driving rule and tomorrow's departure exception 62ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/tonight_stop.test.ts > uses the current recorded position and counts only the driving still ahead
+AssertionError: expected [ { id: 'de-dresden', …(2) } ] to deeply equal 'OBSERVE'
+
+- Expected:
+"OBSERVE"
+
++ Received:
+[
+  {
+    "driving": 27,
+    "id": "de-dresden",
+    "start": 600,
+  },
+]
+
+ ❯ src/lib/calculators/tonight_stop.test.ts:25:125
+     23| it("uses the current recorded position and counts only the driving sti…
+     24|   const result = findTonightStops({ ...input, position: { kmFromStart:…
+     25|   expect(result.choices.map(choice => ({ id: choice.node.id, start: ch…
+       |                                                                                                                             ^
+     26| });
+     27|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/lib/calculators/tonight_stop.test.ts > honours today's driving rule and tomorrow's departure exception
+AssertionError: expected [ 'pl-wroclaw', …(2) ] to deeply equal 'OBSERVE'
+
+- Expected:
+"OBSERVE"
+
++ Received:
+[
+  "pl-wroclaw",
+  "pl-de-zgorzelec-gorlitz",
+  "pl-sieradz",
+]
+
+ ❯ src/lib/calculators/tonight_stop.test.ts:37:56
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  06:47:43
+   Duration  1.32s (transform 215ms, setup 0ms, import 568ms, tests 263ms, environment 0ms)
+

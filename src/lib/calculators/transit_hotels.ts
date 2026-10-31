@@ -3,6 +3,10 @@ import type { CountryCode, RouteDefinition } from "../routes/route_types";
 import type { TripPlan } from "./trip_planner_types";
 const VEHICLE_HEIGHT_MARGIN_M = 0.05;
 
+export function generateHotelSearchLink({ town, country }: { town: string; country: string }): string {
+  return generateNavigationDeepLink({ address: `hotels ${town} ${country}`, provider: "google" });
+}
+
 /**
  * Saved trip overnight stays, garage clearance, parking costs and check-in passes.
  */
@@ -35,6 +39,7 @@ export interface TransitHotel {
     parkingFeeEur: number;
     description: string;
   };
+  bookingUrl?: string;
   bookingConfirmationRef: string;
   status: "locked" | "suggested" | "cancelled";
   coordinates: { lat: number; lng: number };
@@ -251,6 +256,7 @@ export function buildHotelVault(input: {
       phone: null,
       nightRateEur: null,
       bookingRef: null,
+      bookingUrl: null,
       status: "suggested" as const,
     };
     return [
@@ -267,6 +273,7 @@ export function buildHotelVault(input: {
         checkOutWindow: "",
         baseNightRateEur: stay.nightRateEur ?? input.hotelNightRateEur,
         parkingSecurity: stayParking(stay),
+        bookingUrl: stay.bookingUrl ?? undefined,
         bookingConfirmationRef: stay.bookingRef ?? "",
         status: stay.status ?? "suggested",
         coordinates: { lat: node.lat, lng: node.lng },

@@ -1,0 +1,91 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "language": "en",
+  "errors": [],
+  "controls": {
+    "mode": {
+      "x": 33,
+      "y": 537.5,
+      "width": 324,
+      "height": 44
+    },
+    "hours": {
+      "x": 33,
+      "y": 621.5,
+      "width": 324,
+      "height": 44
+    },
+    "town": {
+      "x": 46,
+      "y": 694.5,
+      "width": 90.953125,
+      "height": 44
+    },
+    "search": {
+      "x": 46,
+      "y": 746.5,
+      "width": 201.34375,
+      "height": 44
+    },
+    "save": {
+      "x": 49,
+      "y": 1855.5,
+      "width": 175.8125,
+      "height": 44
+    }
+  },
+  "hotelControls": {
+    "state": {
+      "x": 50,
+      "y": 572,
+      "width": 290,
+      "height": 44
+    },
+    "link": {
+      "x": 50,
+      "y": 652,
+      "width": 290,
+      "height": 44
+    },
+    "name": {
+      "x": 50,
+      "y": 732,
+      "width": 290,
+      "height": 44
+    },
+    "address": {
+      "x": 50,
+      "y": 812,
+      "width": 290,
+      "height": 44
+    },
+    "save": {
+      "x": 50,
+      "y": 1188,
+      "width": 290,
+      "height": 44
+    }
+  },
+  "journeys": [
+    "candidates",
+    "within seven hours",
+    "nothing fits",
+    "preview",
+    "search popup (intercepted)",
+    "offline refusal",
+    "tentative",
+    "reload",
+    "day card",
+    "Vault",
+    "documents",
+    "booked",
+    "fixed booking",
+    "partner stale screen",
+    "partner reload",
+    "release explanation",
+    "no check-in"
+  ]
+}

@@ -56,7 +56,7 @@ describe("saved overnight vault", () => {
       hotelName: "Household hotel",
       address: "Booked address",
       phone: null,
-      bookingRef: "VLC-612",
+      bookingUrl: null, bookingRef: "VLC-612",
       nightRateEur: 0,
       parkingFeeEur: 12,
       garageHeightLimitM: 2.2,

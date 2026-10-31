@@ -3,6 +3,11 @@ export type Language = "en" | "pl";
 
 export const translations = {
   "en": {
+    tonightStop: {
+      title: "Tonight's stop", planned: "Planned stopping area", noNight: "No overnight stop remains", mode: "Stopping plan", normal: "Normal planned stop", within: "Stop within another N driving hours", hours: "Remaining driving hours", none: "No listed town fits. Review the driving time, daylight, arrival and bookings.",
+      help: "Only listed towns on this route are offered. Before departure, this is the first trip night. Driving hours exclude breaks; daylight waits, day rules and fixed bookings still apply. Searches do not verify prices, rooms, secure parking or height clearance.", search: "Search hotels", preview: "Preview only — choosing a town does not record progress or change a booking.", days: "Remaining days", details: "Save this stop, then enter your hotel's details in the Overnight Stay Vault below.", fixed: "This night is booked and stays fixed. Release it explicitly in the Overnight Stay Vault before changing towns.", save: "Save stopping town", failed: "This town cannot be saved. Reload and review the trip.",
+      tentative: "Tentative — not booked", booked: "Booked", state: "Hotel state", bookingUrl: "Booking link", saveHotel: "Save hotel details", release: "Releasing a stop in the app does not cancel your real reservation. Contact the hotel separately.",
+    },
     drivingAllowance: {
       title: "Adjust driving allowance or departure time", hours: "Driving hours (breaks are separate)", scope: "Apply to", today: "Today only", remaining: "Every remaining day",
       date: "Trip date", help: "Before departure this applies to the first trip date. Today only expires after that local date. Completed dates keep their rules. Time already driven today is estimated from kilometres and pace since the last check-in before today, or since the saved day start. A check-in from an earlier date counts as no driving today.",
@@ -1086,6 +1091,11 @@ export const translations = {
     },
   },
   "pl": {
+    tonightStop: {
+      title: "Dzisiejszy nocleg", planned: "Planowana okolica noclegu", noNight: "Nie ma już noclegów na trasie", mode: "Plan postoju", normal: "Zwykły planowany postój", within: "Postój w ciągu kolejnych N godzin jazdy", hours: "Pozostałe godziny jazdy", none: "Żadna miejscowość z listy nie pasuje. Sprawdź czas jazdy, światło dzienne, przyjazd i rezerwacje.",
+      help: "Pokazujemy tylko miejscowości na wybranej trasie. Przed wyjazdem chodzi o pierwszy nocleg podróży. Godziny jazdy nie obejmują przerw; nadal obowiązują światło dzienne, zasady dnia i rezerwacje. Wyszukiwanie nie potwierdza cen, wolnych pokoi, bezpieczeństwa parkingu ani prześwitu.", search: "Szukaj hoteli", preview: "Tylko podgląd — wybór miejscowości nie zapisuje postępu ani nie zmienia rezerwacji.", days: "Pozostałe dni", details: "Zapisz postój, a potem wpisz dane hotelu w Sekcji noclegów poniżej.", fixed: "Ten nocleg jest zarezerwowany i pozostaje stały. Zwolnij go w Sekcji noclegów przed zmianą miejscowości.", save: "Zapisz miejscowość postoju", failed: "Nie można zapisać tej miejscowości. Odśwież i sprawdź plan.",
+      tentative: "Wstępny — bez rezerwacji", booked: "Zarezerwowany", state: "Stan noclegu", bookingUrl: "Link do rezerwacji", saveHotel: "Zapisz dane hotelu", release: "Zwolnienie postoju w aplikacji nie anuluje prawdziwej rezerwacji. Skontaktuj się osobno z hotelem.",
+    },
     drivingAllowance: {
       title: "Zmień limit jazdy lub godzinę wyjazdu", hours: "Godziny jazdy (przerwy osobno)", scope: "Zastosuj do", today: "Tylko dzisiaj", remaining: "Każdego pozostałego dnia",
       date: "Data podróży", help: "Przed wyjazdem zmiana dotyczy pierwszego dnia podróży. Tylko dzisiaj wygasa po tej lokalnej dacie. Zasady minionych dni pozostają bez zmian. Dzisiejszy czas jazdy szacujemy z kilometrów i tempa od ostatniego meldunku sprzed dzisiaj albo od zapisanego początku dnia. Meldunek z wcześniejszej daty nie liczy się jako dzisiejsza jazda.",

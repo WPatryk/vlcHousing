@@ -4,6 +4,7 @@ import { z } from "zod";
 import { createSafeAction } from "@/lib/actions/safe_action";
 import { stampCheckinRoute } from "@/lib/actions/checkin_route";
 import { overnightStaySchema, nightSchema, checkinSchema, undoCheckinSchema, assertRouteWrite, planVersionSchema, PLAN_CHANGED_ERROR } from "@/lib/actions/trip_validation";
+import { findTonightStops } from "@/lib/calculators/tonight_stop";
 import { tripSettingsSchema, computeSavedTrip, getTripArrival, type TripSettings } from "@/lib/calculators/trip_settings";
 import { claimPlanVersion } from "@/db/trip_version";
 import { getSavedTrip, readTripSettings } from "@/db/trip_persistence";
@@ -1031,12 +1032,15 @@ export async function saveTripSettingsAction(input: unknown) {
 
 export async function saveCompleteTripAction(input: unknown) {
   const writeSchema = tripSettingsSchema.extend({ expectedRouteId: tripSettingsSchema.shape.activeRouteId, expectedEntryLeg: tripSettingsSchema.shape.entryLeg, expectedConnection: z.enum(["a72", "hermsdorf"]), confirmRouteChange: z.boolean().optional(), expectedPlanVersion: planVersionSchema,
+    tonightStop: z.object({ nightIndex: z.number().int().positive(), nodeId: z.string(), remainingDrivingMinutes: z.number().positive().max(1440).optional() }).optional(),
     cancelNights: z.array(z.number().int().positive()).default([]), upserts: z.array(overnightStaySchema).default([]) });
-  const schema = writeSchema.superRefine(({ expectedRouteId: _expected, expectedEntryLeg: _expectedEntry, expectedConnection: _expectedConnection, confirmRouteChange: _confirmed, expectedPlanVersion: _version, cancelNights: _cancel, upserts: _upserts, ...settings }, ctx) => {
+  const schema = writeSchema.superRefine(({ expectedRouteId: _expected, expectedEntryLeg: _expectedEntry, expectedConnection: _expectedConnection, confirmRouteChange: _confirmed, expectedPlanVersion: _version, cancelNights, upserts, tonightStop, ...settings }, ctx) => {
+    const isMatchingStop = upserts.length === 1 && upserts[0].nightIndex === tonightStop?.nightIndex && upserts[0].nodeId === tonightStop?.nodeId && cancelNights.length === 0;
+    if (tonightStop && !isMatchingStop) ctx.addIssue({ code: "custom", path: ["tonightStop"], message: "Save only the stopping town whose preview was checked." });
     try { computeSavedTrip(settings, []); }
     catch (error) { ctx.addIssue({ code: "custom", path: ["pinnedAnchors"], message: error instanceof Error ? error.message : "Invalid trip settings" }); }
   });
-  return createSafeAction(schema, async ({ expectedRouteId, expectedEntryLeg, expectedConnection, confirmRouteChange, expectedPlanVersion, cancelNights, upserts, ...requested }) => {
+  return createSafeAction(schema, async ({ expectedRouteId, expectedEntryLeg, expectedConnection, confirmRouteChange, expectedPlanVersion, cancelNights, upserts, tonightStop, ...requested }) => {
     const partner = await requireTripPartner();
     const saved = await db.transaction(async tx => {
       const current = await tx.query.tripPlan.findFirst();
@@ -1050,6 +1054,7 @@ export async function saveCompleteTripAction(input: unknown) {
         storedEntryLeg: current.entryLeg, requestedEntryLeg: settings.entryLeg, expectedEntryLeg, hasAnyProgress: progress.length > 0,
         hasProgress: progress.some(row => row.routeId == null || row.routeId === current.activeRouteId), isConfirmed: confirmRouteChange === true });
       await claimPlanVersion(tx, expectedPlanVersion);
+      if (tonightStop) await assertTonightStopWrite(tx, settings, allStays, tonightStop);
       for (const nightIndex of cancelNights) {
         const stay = allStays.find(row => row.nightIndex === nightIndex);
         if (stay?.status !== "suggested") throw new Error("Only held stops can be released by a trip adjustment");
@@ -1070,6 +1075,14 @@ export async function saveCompleteTripAction(input: unknown) {
 }
 
 type TripTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+async function assertTonightStopWrite(tx: TripTransaction, settings: TripSettings, stays: typeof tripOvernightStays.$inferSelect[], stop: { nightIndex: number; nodeId: string; remainingDrivingMinutes?: number }) {
+  const checkins = checkinsForRoute(await tx.select().from(tripCheckins), settings.activeRouteId);
+  const profile = await tx.query.relocationProfile.findFirst();
+  const preview = findTonightStops({ settings, stays, checkins, position: currentPosition(checkins), now: serverNow(), daylight: getDaylight,
+    vehicleHeightM: profile?.vehicleHeightWithBoxM ?? undefined, remainingDrivingMinutes: stop.remainingDrivingMinutes });
+  if (!preview.choices.some(choice => choice.nightIndex === stop.nightIndex && choice.node.id === stop.nodeId)) throw new Error("This stopping town no longer fits. Reload and review the trip before saving.");
+}
 
 /** A direct save that leaves out the dated day rules keeps the stored ones; `null` or `[]` clears them. */
 function withStoredDayRules<T extends Pick<TripSettings, "dayDrivingAllowances" | "dayDepartureTimes">>(requested: T, current: typeof tripPlan.$inferSelect): T {
@@ -1097,7 +1110,8 @@ async function writeSuggestedStay(tx: TripTransaction, plan: typeof tripPlan.$in
   if (stay.nightIndex >= plan.days || !route.nodes.some(node => node.id === stay.nodeId && node.kind !== "origin" && node.kind !== "destination")) throw new Error("Stay must be a route overnight node within the trip nights");
   const existing = await tx.query.tripOvernightStays.findFirst({ where: eq(tripOvernightStays.nightIndex, stay.nightIndex) });
   if (existing?.status === "locked") throw new Error("Cancel a locked stay before changing it");
-  const values = { ...stay, status: "suggested" as const, updatedBy: partner, updatedAt: new Date().toISOString() };
+  const bookingUrl = stay.bookingUrl === undefined && existing?.nodeId !== stay.nodeId ? null : stay.bookingUrl;
+  const values = { ...stay, bookingUrl, status: "suggested" as const, updatedBy: partner, updatedAt: new Date().toISOString() };
   const [result] = await tx.insert(tripOvernightStays).values(values).onConflictDoUpdate({ target: tripOvernightStays.nightIndex, set: values }).returning();
   return result;
 }

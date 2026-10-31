@@ -1,0 +1,31 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/db/complete_trip_save.test.ts (21 tests | 1 failed | 20 skipped) 1205ms
+   × refuses a different held-town write from the town whose preview was checked 84ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/complete_trip_save.test.ts > refuses a different held-town write from the town whose preview was checked
+AssertionError: expected { success: true, data: { …(29) } } to match object { success: false }
+(30 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "success": false,
++   "success": true,
+  }
+
+ ❯ src/db/complete_trip_save.test.ts:75:172
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 skipped (21)
+   Start at  06:58:55
+   Duration  2.26s (transform 401ms, setup 0ms, import 518ms, tests 1.21s, environment 0ms)
+

@@ -1,0 +1,556 @@
+{
+  "browser": "Playwright Chromium; isolated .e2e SQLite; E2E_PORT=3166",
+  "source": "e2e/tonight_stop.spec.ts; final full e2e.txt",
+  "minimumMeasuredControlSizePx": 44,
+  "consoleAndPageErrors": [],
+  "search": "Exact Google Maps destination verified in intercepted popup; no live hotel results claimed.",
+  "screenshotFraming": "Viewport captures scroll naturally beneath the sticky header; detailed dossier captures show the document element.",
+  "cases": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "language": "en",
+      "errors": [],
+      "controls": {
+        "mode": {
+          "x": 53,
+          "y": 277,
+          "width": 1334,
+          "height": 44
+        },
+        "hours": {
+          "x": 53,
+          "y": 361,
+          "width": 1334,
+          "height": 44
+        },
+        "town": {
+          "x": 66,
+          "y": 434,
+          "width": 90.953125,
+          "height": 44
+        },
+        "search": {
+          "x": 66,
+          "y": 486,
+          "width": 201.34375,
+          "height": 44
+        },
+        "save": {
+          "x": 69,
+          "y": 1087,
+          "width": 175.8125,
+          "height": 44
+        }
+      },
+      "hotelControls": {
+        "state": {
+          "x": 74,
+          "y": 627.5,
+          "width": 397.328125,
+          "height": 44
+        },
+        "link": {
+          "x": 74,
+          "y": 707.5,
+          "width": 397.328125,
+          "height": 44
+        },
+        "name": {
+          "x": 74,
+          "y": 787.5,
+          "width": 397.328125,
+          "height": 44
+        },
+        "address": {
+          "x": 74,
+          "y": 867.5,
+          "width": 397.328125,
+          "height": 44
+        },
+        "save": {
+          "x": 74,
+          "y": 1243.5,
+          "width": 397.328125,
+          "height": 44
+        }
+      },
+      "journeys": [
+        "candidates",
+        "within seven hours",
+        "nothing fits",
+        "preview",
+        "search popup (intercepted)",
+        "offline refusal",
+        "tentative",
+        "reload",
+        "day card",
+        "Vault",
+        "documents",
+        "booked",
+        "fixed booking",
+        "partner stale screen",
+        "partner reload",
+        "release explanation",
+        "no check-in"
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "language": "pl",
+      "errors": [],
+      "controls": {
+        "mode": {
+          "x": 53,
+          "y": 277,
+          "width": 1334,
+          "height": 44
+        },
+        "hours": {
+          "x": 53,
+          "y": 361,
+          "width": 1334,
+          "height": 44
+        },
+        "town": {
+          "x": 66,
+          "y": 434,
+          "width": 90.953125,
+          "height": 44
+        },
+        "search": {
+          "x": 66,
+          "y": 486,
+          "width": 191.796875,
+          "height": 44
+        },
+        "save": {
+          "x": 69,
+          "y": 1087,
+          "width": 238.671875,
+          "height": 44
+        }
+      },
+      "hotelControls": {
+        "state": {
+          "x": 74,
+          "y": 627.5,
+          "width": 397.328125,
+          "height": 44
+        },
+        "link": {
+          "x": 74,
+          "y": 707.5,
+          "width": 397.328125,
+          "height": 44
+        },
+        "name": {
+          "x": 74,
+          "y": 787.5,
+          "width": 397.328125,
+          "height": 44
+        },
+        "address": {
+          "x": 74,
+          "y": 867.5,
+          "width": 397.328125,
+          "height": 44
+        },
+        "save": {
+          "x": 74,
+          "y": 1243.5,
+          "width": 397.328125,
+          "height": 44
+        }
+      },
+      "journeys": [
+        "candidates",
+        "within seven hours",
+        "nothing fits",
+        "preview",
+        "search popup (intercepted)",
+        "offline refusal",
+        "tentative",
+        "reload",
+        "day card",
+        "Vault",
+        "documents",
+        "booked",
+        "fixed booking",
+        "partner stale screen",
+        "partner reload",
+        "release explanation",
+        "no check-in"
+      ]
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "language": "en",
+      "errors": [],
+      "controls": {
+        "mode": {
+          "x": 33,
+          "y": 537.5,
+          "width": 324,
+          "height": 44
+        },
+        "hours": {
+          "x": 33,
+          "y": 621.5,
+          "width": 324,
+          "height": 44
+        },
+        "town": {
+          "x": 46,
+          "y": 694.5,
+          "width": 90.953125,
+          "height": 44
+        },
+        "search": {
+          "x": 46,
+          "y": 746.5,
+          "width": 201.34375,
+          "height": 44
+        },
+        "save": {
+          "x": 49,
+          "y": 1855.5,
+          "width": 175.8125,
+          "height": 44
+        }
+      },
+      "hotelControls": {
+        "state": {
+          "x": 50,
+          "y": 572,
+          "width": 290,
+          "height": 44
+        },
+        "link": {
+          "x": 50,
+          "y": 652,
+          "width": 290,
+          "height": 44
+        },
+        "name": {
+          "x": 50,
+          "y": 732,
+          "width": 290,
+          "height": 44
+        },
+        "address": {
+          "x": 50,
+          "y": 812,
+          "width": 290,
+          "height": 44
+        },
+        "save": {
+          "x": 50,
+          "y": 1188,
+          "width": 290,
+          "height": 44
+        }
+      },
+      "journeys": [
+        "candidates",
+        "within seven hours",
+        "nothing fits",
+        "preview",
+        "search popup (intercepted)",
+        "offline refusal",
+        "tentative",
+        "reload",
+        "day card",
+        "Vault",
+        "documents",
+        "booked",
+        "fixed booking",
+        "partner stale screen",
+        "partner reload",
+        "release explanation",
+        "no check-in"
+      ]
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "language": "pl",
+      "errors": [],
+      "controls": {
+        "mode": {
+          "x": 33,
+          "y": 190.5,
+          "width": 324,
+          "height": 44
+        },
+        "hours": {
+          "x": 33,
+          "y": 274.5,
+          "width": 324,
+          "height": 44
+        },
+        "town": {
+          "x": 46,
+          "y": 347.5,
+          "width": 90.953125,
+          "height": 44
+        },
+        "search": {
+          "x": 46,
+          "y": 399.5,
+          "width": 191.796875,
+          "height": 44
+        },
+        "save": {
+          "x": 49,
+          "y": 1628.5,
+          "width": 238.671875,
+          "height": 44
+        }
+      },
+      "hotelControls": {
+        "state": {
+          "x": 50,
+          "y": 572,
+          "width": 290,
+          "height": 44
+        },
+        "link": {
+          "x": 50,
+          "y": 652,
+          "width": 290,
+          "height": 44
+        },
+        "name": {
+          "x": 50,
+          "y": 732,
+          "width": 290,
+          "height": 44
+        },
+        "address": {
+          "x": 50,
+          "y": 812,
+          "width": 290,
+          "height": 44
+        },
+        "save": {
+          "x": 50,
+          "y": 1188,
+          "width": 290,
+          "height": 44
+        }
+      },
+      "journeys": [
+        "candidates",
+        "within seven hours",
+        "nothing fits",
+        "preview",
+        "search popup (intercepted)",
+        "offline refusal",
+        "tentative",
+        "reload",
+        "day card",
+        "Vault",
+        "documents",
+        "booked",
+        "fixed booking",
+        "partner stale screen",
+        "partner reload",
+        "release explanation",
+        "no check-in"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "1440-en-booked-document.png",
+      "width": 846,
+      "height": 1234
+    },
+    {
+      "file": "1440-en-booked-vault.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "1440-en-candidates.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "1440-en-nothing-fits.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "1440-en-partner.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "1440-en-preview.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "1440-en-tentative-day.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "1440-en-tentative-document.png",
+      "width": 846,
+      "height": 1234
+    },
+    {
+      "file": "1440-en-tentative-vault.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "1440-pl-booked-document.png",
+      "width": 846,
+      "height": 1234
+    },
+    {
+      "file": "1440-pl-booked-vault.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "1440-pl-candidates.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "1440-pl-nothing-fits.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "1440-pl-partner.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "1440-pl-preview.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "1440-pl-tentative-day.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "1440-pl-tentative-document.png",
+      "width": 846,
+      "height": 1234
+    },
+    {
+      "file": "1440-pl-tentative-vault.png",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "390-en-booked-document.png",
+      "width": 332,
+      "height": 1719
+    },
+    {
+      "file": "390-en-booked-vault.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "390-en-candidates.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "390-en-nothing-fits.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "390-en-partner.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "390-en-preview.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "390-en-tentative-day.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "390-en-tentative-document.png",
+      "width": 332,
+      "height": 1719
+    },
+    {
+      "file": "390-en-tentative-vault.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "390-pl-booked-document.png",
+      "width": 332,
+      "height": 1755
+    },
+    {
+      "file": "390-pl-booked-vault.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "390-pl-candidates.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "390-pl-nothing-fits.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "390-pl-partner.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "390-pl-preview.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "390-pl-tentative-day.png",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "file": "390-pl-tentative-document.png",
+      "width": 332,
+      "height": 1771
+    },
+    {
+      "file": "390-pl-tentative-vault.png",
+      "width": 390,
+      "height": 844
+    }
+  ]
+}
