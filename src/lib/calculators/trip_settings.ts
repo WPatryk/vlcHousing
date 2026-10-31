@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { dayDrivingAllowanceSchema } from "./day_driving_allowance";
 import { composeRoute } from "../routes/route_catalog";
 import { planTrip } from "./trip_planner";
 import type { DrivingLimits, LockedStay, TripAnchors } from "./trip_planner_types";
@@ -10,6 +11,7 @@ export const DEFAULT_DRIVING_LIMITS: DrivingLimits = {
 };
 const instant = z.iso.datetime({ offset: true });
 export const tripSettingsSchema = z.object({
+  dayDrivingAllowances: z.array(dayDrivingAllowanceSchema).nullable().optional(),
   hotelNightRateEur: z.number().nonnegative().default(100),
   activeRouteId: z.enum(["R1", "R1B", "R2", "R3"]),
   entryLeg: z.enum(["PL_S8_A4", "PL_A2"]),
@@ -45,7 +47,7 @@ export function computeSavedTrip(input: unknown, lockedStays: LockedStay[]) {
   const result = planTrip({ route: composeRoute(settings.activeRouteId, settings.entryLeg, settings.germanConnection), anchors, limits: settings, lockedStays,
     equipment: { has3pmsf: settings.equipment3pmsf, carriesSocksOrChains: settings.carriesSocksOrChains } });
   if (!result.feasible) throw new Error(`Trip is not feasible: ${result.warnings.map(warning => warning.code).join(", ")}`);
-  return { ...settings, departureAt: result.derived.departureAt,
+  return { ...settings, dayDrivingAllowances: settings.dayDrivingAllowances ?? null, departureAt: result.derived.departureAt,
     arrivalAt: anchors.arrivalAt ?? result.derived.arrivalAt, days: result.derived.days,
     scheduledArrivalAt: result.days[result.days.length - 1].endAt, slackMinutes: result.slackMinutes };
 }

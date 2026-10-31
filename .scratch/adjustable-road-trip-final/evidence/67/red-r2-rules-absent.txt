@@ -1,0 +1,48 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/db/complete_trip_save.test.ts (11 tests | 1 failed | 10 skipped) 996ms
+   × keeps the stored allowances when a direct save leaves them out 63ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/complete_trip_save.test.ts > keeps the stored allowances when a direct save leaves them out
+AssertionError: expected { success: true, data: { …(3) } } to match object { success: true, …(1) }
+(28 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "data": {
+      "plan": {
+-       "dayDrivingAllowances": [
+-         {
+-           "date": "2026-11-03",
+-           "minutes": 360,
+-           "scope": "today",
+-         },
+-       ],
++       "dayDrivingAllowances": null,
+        "planVersion": 2,
+      },
+    },
+    "success": true,
+  }
+
+ ❯ src/db/complete_trip_save.test.ts:45:46
+     43|   expect(await actions.saveCompleteTripAction({ ...request, dayDriving…
+     44|   expect(await actions.saveTripSettingsAction({ ...request, expectedPl…
+     45|   expect(await actions.getTripStateAction()).toMatchObject({ success: …
+       |                                              ^
+     46| });
+     47|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 skipped (11)
+   Start at  00:40:19
+   Duration  1.96s (transform 354ms, setup 0ms, import 487ms, tests 996ms, environment 0ms)
+

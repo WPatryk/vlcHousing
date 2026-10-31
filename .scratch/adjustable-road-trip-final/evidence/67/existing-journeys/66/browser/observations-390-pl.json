@@ -1,0 +1,42 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "language": "pl",
+  "reloadBox": {
+    "x": 33,
+    "y": 479.5,
+    "width": 195.125,
+    "height": 44
+  },
+  "applyBox": {
+    "x": 50,
+    "y": 1843.5,
+    "width": 290,
+    "height": 44
+  },
+  "saveBox": {
+    "x": 33,
+    "y": 1476.5,
+    "width": 171.640625,
+    "height": 44
+  },
+  "hotelRateBox": {
+    "x": 33,
+    "y": 812.5,
+    "width": 324,
+    "height": 44
+  },
+  "undoBox": {
+    "x": 248.453125,
+    "y": 705,
+    "width": 60.546875,
+    "height": 44
+  },
+  "errors": [],
+  "hasReloadAndPartnerVisibility": true,
+  "hasUndo": true,
+  "hasOfflineRejection": true,
+  "hasFailedSaveRejection": true
+}

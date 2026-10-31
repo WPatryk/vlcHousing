@@ -11,3 +11,10 @@ Historical R1 completion: changes were uncommitted at HEAD 8e43331 before the co
 
 #66 builder R2 FINISHED: repairs are uncommitted on unchanged HEAD dbb50ae; R1 stays committed in 7205b23. All four findings fixed. Final typecheck/verify PASS (1222 unit tests/102 files + lint/build), full E2E 82/82 in 6.7m without retries. Red/green evidence, decisions and exact changed files are in evidence/66/HANDOFF.md and VERIFICATION.md. No listener remains on 3166; nine source/test hashes are unchanged. Coordinator owns the next independent review and delivery. No #67 work or builder git/PR/issue mutation. Keep-awake lifecycle remains with the coordinator.
 2026-10-30: #66 R2 repair committed; next fresh review R2 on the pushed head.
+2026-10-30 23:55: #66 merged (PR #77, 3430f8f), closed. Active: #67 on feat/67-day-driving-allowance from 3430f8f.
+#67 builder R1 running (vlc-final-67-build-r1). On wake: inspect diff, coordinator gates, review.
+
+#67 builder R1 FINISHED (OpenAI only, uncommitted): observed red baselines and final typecheck/verify PASS (1236 unit tests/104 files, lint/build), full E2E 86/86 in 7.6m without retries. Four EN/PL desktop/mobile allowance journeys cover preview, infeasible inspection, arrival acceptance, offline refusal, save/reload/partner visibility, midnight expiry, remaining-day scope, unchanged check-in and stale screen. All 20 measured controls >=44px; zero console/page errors. Source hashes match; port3166 has no listener; HEAD remains 2cea082. Original #66 receipts restored, current-run copies retained under evidence/67/existing-journeys. See evidence/67/HANDOFF.md, VERIFICATION.md and CHANGED-FILES.md. No local acceptance item omitted. Coordinator owns review/delivery; keep-awake lifecycle untouched.
+2026-10-31: #67 candidate committed+pushed; next independent review R1 (Claude, read-only).
+2026-10-31: #67 R1 NOT CLEAR; Claude repair R2 (vlc-final-67-build-r2-claude) then Gemini review.
+2026-10-31: #67 R2 committed+pushed; Gemini review R2 next.

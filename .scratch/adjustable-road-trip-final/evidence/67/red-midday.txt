@@ -1,0 +1,33 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/lib/calculators/trip_planner.test.ts (186 tests | 1 failed) 1424ms
+   × does not replenish the dated allowance when recalculating from a midday position 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > does not replenish the dated allowance when recalculating from a midday position
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/lib/calculators/trip_planner.test.ts:75:27
+     73|     position: { kmFromStart: 60, at: "2026-11-03T12:00:00+01:00", driv…
+     74|     limits: { ...LIMITS, dayDrivingAllowances: [{ date: "2026-11-03", …
+     75|   expect(result.feasible).toBe(false);
+       |                           ^
+     76|   expect(allCodes(result)).toContain("DAILY_CAP_EXCEEDED");
+     77| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 185 passed (186)
+   Start at  00:02:52
+   Duration  2.42s (transform 208ms, setup 0ms, import 512ms, tests 1.42s, environment 0ms)
+

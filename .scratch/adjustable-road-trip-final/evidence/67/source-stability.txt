@@ -1,0 +1,1 @@
+All 19 application/test files still match SOURCE-MANIFEST.json after final typecheck, verify and full E2E. HEAD unchanged: 2cea0820f64496d41a4faa6e6fe8b98d3ef1694f.

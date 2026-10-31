@@ -208,6 +208,24 @@ describe("active trip plan", () => {
     expect(result.plan.days).toHaveLength(4);
   });
 
+  describe("already driven today", () => {
+    const noonSettings: TripSettings = { ...settings, departureAt: "2026-11-03T12:00:00+01:00", pinnedAnchors: ["departure", "arrival"] };
+    const evening = { kmFromStart: 1100, at: "2026-11-03T23:30:00+01:00", source: "tap" as const };
+    const defaultRule: TripSettings["dayDrivingAllowances"] = [{ date: "2026-11-04", scope: "remaining", minutes: 600 }];
+    const plan = (dayDrivingAllowances: TripSettings["dayDrivingAllowances"], position: typeof evening, checkins: typeof evening[], now: string) =>
+      buildActivePlan({ settings: { ...noonSettings, dayDrivingAllowances }, stays: [], position, checkins, now, daylight: getDaylight }).plan;
+
+    it("gives no driving credit for a check-in recorded on an earlier date", () => {
+      const now = "2026-11-04T08:00:00+01:00";
+      expect(plan(defaultRule, evening, [evening], now)).toEqual(plan(undefined, evening, [evening], now));
+    });
+
+    it("measures today's driving from the last check-in before today", () => {
+      const morning = { kmFromStart: 1150, at: "2026-11-04T08:45:00+01:00", source: "tap" as const };
+      expect(plan(defaultRule, morning, [evening, morning], morning.at).days[0]).toMatchObject({ startKm: 1150, overnightNodeId: "fr-bourg-en-bresse" });
+    });
+  });
+
   it("tolerates a partner's phone clock running behind the check-in", () => {
     const result = buildActivePlan({ settings, stays: [], position: wroclaw, now: "2026-11-04T09:58:00+01:00" });
     expect(result.isFromPosition).toBe(true);

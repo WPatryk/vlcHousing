@@ -1,0 +1,53 @@
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-66-atomic-trip-saves
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/driving_allowance.spec.ts" "--grep" "1440 in en"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3166
+   - Network:      http://192.168.0.222:3166
+
+ ✓ Starting...
+ ✓ Ready in 2s
+ ✓ Compiled /middleware in 148ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 1925ms (663 modules)
+ ✓ Compiled in 481ms (256 modules)
+ GET /login 200 in 2425ms
+
+Running 1 test using 1 worker
+
+(node:14224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 131ms
+ GET /login 200 in 55ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.7s (2125 modules)
+ GET / 200 in 4996ms
+ POST /login 303 in 5093ms
+ GET /?tab=road-trip 200 in 501ms
+ POST /?tab=road-trip 200 in 142ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 131ms
+ GET /?tab=road-trip 200 in 58ms
+ GET /?tab=road-trip 200 in 244ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 22ms
+ GET /login 200 in 88ms
+ GET /login 200 in 68ms
+ GET / 200 in 59ms
+ POST /login 303 in 129ms
+ GET /?tab=road-trip 200 in 247ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 33ms
+  ok 1 [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 1440 in en (16.4s)
+
+  1 passed (23.3s)

@@ -4,6 +4,7 @@
  * the other two (days equals the local calendar days from departure date to arrival date, inclusive); otherwise it rejects.
  */
 import type { RouteDefinition } from "../routes/route_types";
+import { dayDrivingAllowanceSchema } from "./day_driving_allowance";
 import { CALENDAR_SPAN_MS, daysBetween, isRepresentable, localDate, localInstant, MS_PER_DAY, MS_PER_MINUTE, shiftDate, zoneOf } from "./trip_planner_time";
 import type { DrivingLimits, LockedStay, PlanTripInput, TripAnchors, TripPosition } from "./trip_planner_types";
 
@@ -144,6 +145,7 @@ export function assertValidTravel(nodeKms: number[], legMinutes: number[]): void
 }
 
 export function assertValidLimits(limits: DrivingLimits): void {
+  reject(!dayDrivingAllowanceSchema.array().safeParse(limits.dayDrivingAllowances ?? []).success, "INVALID_INPUT", "Driving allowances need a real date and 1–1440 whole driving minutes");
   reject(!POSITIVE_LIMITS.every(key => isPositive(limits[key])), "INVALID_INPUT", "Block, daily, warning and pace limits must be positive numbers");
   reject(!NON_NEGATIVE_LIMITS.every(key => Number.isFinite(limits[key]) && limits[key] >= 0), "INVALID_INPUT", "Stop minutes must be zero or more");
   reject(NON_NEGATIVE_LIMITS.some(key => limits[key] * MS_PER_MINUTE > CALENDAR_SPAN_MS), "INVALID_INPUT", "A stop cannot last longer than the whole calendar the planner can represent");
@@ -155,6 +157,7 @@ export function assertValidLimits(limits: DrivingLimits): void {
 }
 
 export function assertValidPosition(position: TripPosition, totalKm: number): void {
+  reject(position.drivingMinutesToday !== undefined && !(Number.isFinite(position.drivingMinutesToday) && position.drivingMinutesToday >= 0), "INVALID_INPUT", "Already driven minutes must be finite and nonnegative");
   const { kmFromStart } = position;
   reject(!Number.isFinite(kmFromStart) || kmFromStart < 0 || kmFromStart > totalKm, "INVALID_INPUT", `position.kmFromStart must be between 0 and ${totalKm}`);
   parseInstant(position.at, "position.at");

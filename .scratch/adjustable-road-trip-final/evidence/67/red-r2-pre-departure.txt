@@ -1,0 +1,35 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/lib/calculators/trip_allowance.test.ts (5 tests | 2 failed | 3 skipped) 64ms
+   × can save a feasible allowance when the latest check-in is before departure (km +0) 43ms
+   × can save a feasible allowance when the latest check-in is before departure (km 5) 19ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/trip_allowance.test.ts > can save a feasible allowance when the latest check-in is before departure (km +0)
+ FAIL  src/lib/calculators/trip_allowance.test.ts > can save a feasible allowance when the latest check-in is before departure (km 5)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/calculators/trip_allowance.test.ts:52:27
+     50|     position, now: position.at, daylight: getDaylight });
+     51|   expect(preview.active.plan.feasible).toBe(true);
+     52|   expect(preview.canSave).toBe(true);
+       |                           ^
+     53| });
+     54|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 skipped (5)
+   Start at  00:40:17
+   Duration  1.13s (transform 230ms, setup 0ms, import 576ms, tests 64ms, environment 0ms)
+

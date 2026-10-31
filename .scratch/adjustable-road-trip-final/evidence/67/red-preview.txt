@@ -1,0 +1,24 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/lib/calculators/trip_allowance.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/trip_allowance.test.ts [ src/lib/calculators/trip_allowance.test.ts ]
+Error: Cannot find module './trip_allowance' imported from C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves/src/lib/calculators/trip_allowance.test.ts
+ ❯ src/lib/calculators/trip_allowance.test.ts:2:1
+      1| import { expect, it } from "vitest";
+      2| import { previewDrivingAllowance } from "./trip_allowance";
+       | ^
+      3| import { DEFAULT_TRIP_SETTINGS } from "./trip_settings";
+      4| import { getDaylight } from "./daylight";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  23:56:38
+   Duration  530ms (transform 27ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+

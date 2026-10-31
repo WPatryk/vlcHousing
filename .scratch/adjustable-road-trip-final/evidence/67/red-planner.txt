@@ -1,0 +1,33 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/lib/calculators/trip_planner.test.ts (181 tests | 1 failed) 1361ms
+   × refuses a day that exceeds its dated driving allowance 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/calculators/trip_planner.test.ts > refuses a day that exceeds its dated driving allowance
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/lib/calculators/trip_planner.test.ts:30:27
+     28|     anchors: { departureAt: DEPARTURE, days: 1 },
+     29|     limits: { ...LIMITS, dayDrivingAllowances: [{ date: "2026-11-03", …
+     30|   expect(result.feasible).toBe(false);
+       |                           ^
+     31|   expect(allCodes(result)).toContain("DAILY_CAP_EXCEEDED");
+     32| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 180 passed (181)
+   Start at  23:54:32
+   Duration  2.56s (transform 252ms, setup 0ms, import 462ms, tests 1.36s, environment 0ms)
+

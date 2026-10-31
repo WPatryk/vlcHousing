@@ -4,8 +4,10 @@
  * Distances are road kilometres from the route origin; durations are whole minutes.
  */
 import type { RouteDefinition } from "../routes/route_types";
+import type { DayDrivingAllowance } from "./day_driving_allowance";
 
 export interface DrivingLimits {
+  dayDrivingAllowances?: DayDrivingAllowance[] | null;
   preferredBlockMinutes: number; // 240
   maxBlockMinutes: number; // 300
   maxBlocksPerDay: number; // 2
@@ -31,6 +33,8 @@ export interface TripAnchors {
 export interface TripPosition {
   kmFromStart: number;
   at: string;
+  /** Already driven on this local date, supplied by the caller rather than a clock. */
+  drivingMinutesToday?: number;
 }
 
 /** Night 1 is the first night after day 1; `nodeId` is a `RouteNode.id` of the route. */

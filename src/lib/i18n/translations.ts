@@ -3,6 +3,14 @@ export type Language = "en" | "pl";
 
 export const translations = {
   "en": {
+    drivingAllowance: {
+      title: "Adjust driving allowance", hours: "Driving hours (breaks are separate)", scope: "Apply to", today: "Today only", remaining: "Every remaining day",
+      date: "Trip date", help: "Before departure this applies to the first trip date. Today only expires after that local date. Completed dates keep their rules. Time already driven today is estimated from kilometres and pace since the last check-in before today, or since the saved day start. A check-in from an earlier date counts as no driving today.",
+      rules: "The allowance does not override block or daylight rules. With two blocks of at most 5 hours, 12 hours still permits only 10 hours of driving. Change block settings separately if needed.",
+      preview: "Preview only — recorded progress and bookings do not change.", endpoint: "Today's planned endpoint", driving: "Remaining driving today", breaks: "Breaks today", nights: "Remaining nights", arrival: "Valencia arrival", cost: "Hotel cost change", unknown: "Route fuel and tolls unchanged; unverified tolls remain unknown.",
+      daylight: "Daylight effects", noDark: "No daylight conflict reported. Preview times include waiting for sunrise when darkness is forbidden.", infeasible: "This proposal cannot be saved. Check the driving, block, daylight and arrival limits below; bookings stay fixed.", invalid: "Enter valid hours, and dates and times written like 2026-11-03T12:00:00+01:00.", pinsNote: "After a date change, the recalculated plan keeps both the departure and the target arrival fixed.",
+      confirm: "I accept this change to the desired arrival", saved: "Driving allowance saved.", save: "Save driving allowance", savedRules: "Saved allowances", none: "Default driving allowance", minutes: "min", noToday: "No driving planned on this date.",
+    },
     tripSave: { outdated: "The trip was changed on another screen. Reload to see the latest plan before saving.", reload: "Reload latest plan", offline: "Trip changes need an internet connection. Nothing was saved or queued." },
     tripAnchors: { departure: "Departure", arrival: "Target arrival", noBookedStays: "No overnight stays booked. Confirm hotel details and measured vehicle clearance before booking.", savedStayBudget: "Saved stays total" },
     readinessIndex: {
@@ -1069,6 +1077,14 @@ export const translations = {
     },
   },
   "pl": {
+    drivingAllowance: {
+      title: "Zmień limit jazdy", hours: "Godziny jazdy (przerwy osobno)", scope: "Zastosuj do", today: "Tylko dzisiaj", remaining: "Każdego pozostałego dnia",
+      date: "Data podróży", help: "Przed wyjazdem zmiana dotyczy pierwszego dnia podróży. Tylko dzisiaj wygasa po tej lokalnej dacie. Zasady minionych dni pozostają bez zmian. Dzisiejszy czas jazdy szacujemy z kilometrów i tempa od ostatniego meldunku sprzed dzisiaj albo od zapisanego początku dnia. Meldunek z wcześniejszej daty nie liczy się jako dzisiejsza jazda.",
+      rules: "Limit nie zmienia zasad bloków jazdy ani światła dziennego. Dwa bloki po maksymalnie 5 godzin nadal pozwalają na 10 godzin jazdy, nawet przy limicie 12 godzin. W razie potrzeby zmień bloki osobno w ustawieniach.",
+      preview: "Tylko podgląd — zapisany postęp i rezerwacje się nie zmienią.", endpoint: "Planowany dzisiejszy koniec jazdy", driving: "Pozostała dzisiejsza jazda", breaks: "Dzisiejsze przerwy", nights: "Pozostałe noclegi", arrival: "Przyjazd do Walencji", cost: "Zmiana kosztu noclegów", unknown: "Paliwo i opłaty na trasie bez zmian; niezweryfikowane opłaty nadal są nieznane.",
+      daylight: "Światło dzienne", noDark: "Nie zgłoszono konfliktu ze światłem dziennym. Przy zakazie jazdy po ciemku podgląd uwzględnia czekanie na wschód słońca.", infeasible: "Nie można zapisać tej propozycji. Sprawdź poniżej limity jazdy, bloków, światła dziennego i przyjazdu. Rezerwacje pozostają bez zmian.", invalid: "Podaj poprawne godziny oraz daty i godziny zapisane tak: 2026-11-03T12:00:00+01:00.", pinsNote: "Po zmianie daty przeliczony plan zachowuje stały wyjazd i stały docelowy przyjazd.",
+      confirm: "Akceptuję tę zmianę docelowego przyjazdu", saved: "Limit jazdy zapisany.", save: "Zapisz limit jazdy", savedRules: "Zapisane limity", none: "Domyślny limit jazdy", minutes: "min", noToday: "Na tę datę nie zaplanowano jazdy.",
+    },
     tripSave: { outdated: "Plan podróży zmieniono na innym ekranie. Wczytaj aktualny plan przed zapisaniem zmian.", reload: "Wczytaj aktualny plan", offline: "Zmiany podróży wymagają internetu. Niczego nie zapisano ani nie dodano do kolejki." },
     tripAnchors: { departure: "Wyjazd", arrival: "Docelowy przyjazd", noBookedStays: "Brak rezerwacji noclegów. Przed rezerwacją potwierdź dane hotelu i zmierz wysokość samochodu.", savedStayBudget: "Suma zapisanych noclegów" },
     readinessIndex: {
