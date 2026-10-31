@@ -25,7 +25,7 @@ test("automatically adopts A72 for an empty existing trip and announces recalcul
   try { await database.execute("UPDATE trip_plan SET german_connection = NULL"); }
   finally { database.close(); }
   await loginViaKeypad(page, "Patryk");
-  await expect(page.getByRole("region", { name: "Notifications" })).toContainText("A72 applied. Check the trip times.");
+  await expect(page.getByRole("region", { name: "Notifications" })).toContainText("The A72 is now used. Check the trip times.");
   await expect(page.getByTestId("active-route-km")).toContainText("2,726 km");
   const evidence = process.env.A72_BROWSER_EVIDENCE === "1" ? BATCH_BROWSER_EVIDENCE_DIR : testInfo.outputPath("browser");
   await mkdir(evidence, { recursive: true });
@@ -57,8 +57,8 @@ test("keeps the original path while an older local check-in waits to sync", asyn
   await expect(page.getByRole("dialog")).toContainText("2,767 km");
   await page.keyboard.press("Escape");
   await page.goto("/?tab=road-trip");
-  await expect(page.getByTestId("trip-connection")).toHaveText("Original path via Hermsdorfer Kreuz");
-  await expect(page.getByText("0 check-ins waiting to sync", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("trip-connection")).toHaveText("Original road via Hermsdorfer Kreuz");
+  await expect(page.getByText("Position updates waiting to send: 0", { exact: true })).toBeVisible();
   await expect(page.getByTestId("trip-km-progress")).toHaveText("792 / 2,767 km");
   const evidence = process.env.A72_BROWSER_EVIDENCE === "1" ? BATCH_BROWSER_EVIDENCE_DIR : testInfo.outputPath("browser");
   await mkdir(evidence, { recursive: true });
@@ -70,17 +70,17 @@ test("shares the shorter path after save and reload, and keeps recorded progress
   test.setTimeout(JOURNEY_TIMEOUT_MS);
   await loginViaKeypad(page, "Patryk");
   await page.goto("/?tab=road-trip");
-  await expect(page.getByTestId("trip-connection")).toHaveText("Original path via Hermsdorfer Kreuz");
+  await expect(page.getByTestId("trip-connection")).toHaveText("Original road via Hermsdorfer Kreuz");
   await page.getByRole("button", { name: "Trip settings", exact: true }).click();
   const settings = page.locator("#trip-settings-panel");
-  await settings.getByRole("combobox", { name: "German connection", exact: true }).selectOption("a72");
+  await settings.getByRole("combobox", { name: "Road through Germany", exact: true }).selectOption("a72");
   await settings.getByRole("button", { name: "Save settings", exact: true }).click();
   await expect(settings.getByRole("status")).toHaveText("Settings saved.");
   await page.reload();
   await expect(page.getByTestId("trip-connection")).toHaveText("A72 via Chemnitz / Hof");
   await expect(page.getByTestId("trip-km-progress")).toHaveText("0 / 2,726 km");
   await page.getByRole("button", { name: "We're at Sieradz", exact: true }).click();
-  await expect(page.getByText("0 check-ins waiting to sync", { exact: true })).toBeVisible();
+  await expect(page.getByText("Position updates waiting to send: 0", { exact: true })).toBeVisible();
   await expect(page.getByTestId("trip-km-progress")).toHaveText("225 / 2,726 km");
   const partnerContext = await browser.newContext();
   try {
@@ -91,9 +91,9 @@ test("shares the shorter path after save and reload, and keeps recorded progress
     await expect(partner.getByTestId("trip-km-progress")).toHaveText("225 / 2,726 km");
     await partner.getByRole("button", { name: "Trip settings", exact: true }).click();
     const partnerSettings = partner.locator("#trip-settings-panel");
-    await partnerSettings.getByRole("combobox", { name: "German connection", exact: true }).selectOption("hermsdorf");
+    await partnerSettings.getByRole("combobox", { name: "Road through Germany", exact: true }).selectOption("hermsdorf");
     await partnerSettings.getByRole("button", { name: "Save settings", exact: true }).click();
-    await expect(partnerSettings.getByRole("alert")).toContainText("Keep the original German connection");
+    await expect(partnerSettings.getByRole("alert")).toContainText("Keep the original road through Germany");
     await partner.reload();
     await expect(partner.getByTestId("trip-km-progress")).toHaveText("225 / 2,726 km");
   } finally { await partnerContext.close(); }
@@ -109,18 +109,18 @@ test("shares the shorter path after save and reload, and keeps recorded progress
       await page.getByTestId("trip-header").scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${evidence}/route-${viewport.width}-${language}.png` });
       await page.getByRole("button", { name: language === "en" ? "Trip settings" : "Ustawienia podróży", exact: true }).click();
-      const select = settings.getByRole("combobox", { name: language === "en" ? "German connection" : "Połączenie w Niemczech", exact: true });
+      const select = settings.getByRole("combobox", { name: language === "en" ? "Road through Germany" : "Droga przez Niemcy", exact: true });
       const box = await select.boundingBox();
       expect(box?.height).toBeGreaterThanOrEqual(44);
       expect(box?.width).toBeGreaterThanOrEqual(44);
       await select.scrollIntoViewIfNeeded();
       await page.screenshot({ path: `${evidence}/settings-${viewport.width}-${language}.png` });
       observations.push({ viewport, language, connectionControl: box, progress: await page.getByTestId("trip-km-progress").innerText() });
-      await page.getByRole("button", { name: language === "en" ? "Pocket Card (A4)" : "Karta Kieszonkowa (A4)", exact: true }).click();
+      await page.getByRole("button", { name: language === "en" ? "Pocket card (A4)" : "Karta podręczna (A4)", exact: true }).click();
       await expect(page.getByRole("dialog")).toContainText("S8: A72 via Chemnitz / Hof");
       await page.screenshot({ path: `${evidence}/pocket-${viewport.width}-${language}.png` });
       await page.keyboard.press("Escape");
-      await page.getByRole("button", { name: language === "en" ? "Emergency Dossier (A4)" : "Raport Awaryjny (A4)", exact: true }).click();
+      await page.getByRole("button", { name: language === "en" ? "Emergency information (A4)" : "Informacje awaryjne (A4)", exact: true }).click();
       await expect(page.getByTestId("emergency-dossier")).toContainText("S8: A72 via Chemnitz / Hof");
       await page.screenshot({ path: `${evidence}/dossier-${viewport.width}-${language}.png` });
       await page.keyboard.press("Escape");

@@ -9,7 +9,7 @@ import { useNow } from "./useNow";
 import { describeWarning } from "./TripDayPlan";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import type { Translations } from "@/lib/i18n/translations";
-import { fillTemplate, formatWallClock } from "@/lib/i18n/trip_format";
+import { fillTemplate, formatDuration, formatMoney, formatTripDate, formatWallClock } from "@/lib/i18n/trip_format";
 import { departureTimeForDate, drivingAllowanceForDate, setDepartureTime, setDrivingAllowance, type DayDrivingAllowance } from "@/lib/calculators/day_driving_allowance";
 import { previewDepartureException, previewDrivingAllowance } from "@/lib/calculators/trip_allowance";
 import { getDaylight } from "@/lib/calculators/daylight";
@@ -30,7 +30,7 @@ function inspect(input: Parameters<typeof previewDrivingAllowance>[0]) {
   catch { return undefined; }
 }
 
-type PreviewCopy = Pick<Translations["drivingAllowance"], "preview" | "endpoint" | "noToday" | "driving" | "minutes" | "breaks" | "nights" | "arrival" | "cost" | "unknown" | "daylight" | "noDark" | "infeasible">;
+type PreviewCopy = Pick<Translations["drivingAllowance"], "preview" | "endpoint" | "noToday" | "driving" | "breaks" | "nights" | "arrival" | "cost" | "unknown" | "daylight" | "noDark" | "infeasible">;
 
 function inspectDeparture(input: Parameters<typeof previewDepartureException>[0]) {
   try { return previewDepartureException({ ...input, settings: tripSettingsSchema.parse(input.settings) }); }
@@ -53,11 +53,11 @@ function AllowancePreview({ preview, baseline, date, rate, copy }: {
     <p>{copy.preview}</p>
     <dl className="grid gap-3 sm:grid-cols-2">
       <div><dt>{copy.endpoint}</dt><dd className="font-semibold">{day ? endpoint : copy.noToday}</dd></div>
-      <div><dt>{copy.driving}</dt><dd>{Math.round(driving)} {copy.minutes}</dd></div>
-      <div><dt>{copy.breaks}</dt><dd>{breaks} {copy.minutes}</dd></div>
+      <div><dt>{copy.driving}</dt><dd>{formatDuration(driving, t.roadTrip)}</dd></div>
+      <div><dt>{copy.breaks}</dt><dd>{formatDuration(breaks, t.roadTrip)}</dd></div>
       <div><dt>{copy.nights}</dt><dd>{plan.totals.nights}</dd></div>
       <div><dt>{copy.arrival}</dt><dd>{formatWallClock(plan.days.at(-1)?.endAt ?? plan.derived.arrivalAt, language)}</dd></div>
-      <div><dt>{copy.cost}</dt><dd>{new Intl.NumberFormat(language, { style: "currency", currency: "EUR", signDisplay: "exceptZero" }).format((plan.totals.nights - baseline.active.plan.totals.nights) * rate)}</dd></div>
+      <div><dt>{copy.cost}</dt><dd>{formatMoney((plan.totals.nights - baseline.active.plan.totals.nights) * rate, language, { isSigned: true })}</dd></div>
     </dl>
     <p>{copy.unknown}</p>
     <p>{copy.daylight}: {dark.length === 0 ? copy.noDark : dark.map(warning => describeWarning(t.roadTrip, warning)).join(" ")}</p>
@@ -80,7 +80,7 @@ function AllowanceReview({ preview, baseline, date, rate, hasAnchorChange, hasAr
 }
 
 function AllowanceDraft({ settings, stays, position, checkins, heightM, date, now }: AllowanceProps & { date: string; now: string }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const copy = t.drivingAllowance;
   const expectedPlanVersion = useContext(TripVersionContext);
   const router = useRouter();
@@ -119,12 +119,13 @@ function AllowanceDraft({ settings, stays, position, checkins, heightM, date, no
   }
 
   return <form onSubmit={submit} className="space-y-4" data-testid="allowance-form">
-    <p>{copy.date}: <strong>{ruleDate}</strong></p><p className="text-sm">{copy.help}</p>
+    <p>{copy.date}: <strong>{formatTripDate(ruleDate, language)}</strong></p><p className="text-sm">{copy.help}</p>
     <div className="grid gap-4 sm:grid-cols-2">
       <label>{copy.hours}<input type="number" min="1" max="24" step="0.5" className={controlClass} value={hours} onChange={event => setHours(Number(event.target.value))} /></label>
       <label>{copy.scope}<select aria-label={copy.scope} className={controlClass} value={scope} onChange={event => setScope(event.target.value as DayDrivingAllowance["scope"])}><option value="today">{copy.today}</option><option value="remaining">{copy.remaining}</option></select></label>
-      <label>{t.routeCosts.departure}<input type="text" className={controlClass} value={departureAt} onChange={event => { setDepartureAt(event.target.value); setIsArrivalAccepted(false); }} /></label>
-      <label>{t.routeCosts.arrival}<input type="text" className={controlClass} value={arrivalAt} onChange={event => { setArrivalAt(event.target.value); setIsArrivalAccepted(false); }} /></label>
+      <p id="allowance-time-hint" className="text-sm text-stone-600 sm:col-span-2">{t.routeCosts.timeFormatHint}</p>
+      <label>{t.routeCosts.departure}<input type="text" aria-describedby="allowance-time-hint" className={controlClass} value={departureAt} onChange={event => { setDepartureAt(event.target.value); setIsArrivalAccepted(false); }} /></label>
+      <label>{t.routeCosts.arrival}<input type="text" aria-describedby="allowance-time-hint" className={controlClass} value={arrivalAt} onChange={event => { setArrivalAt(event.target.value); setIsArrivalAccepted(false); }} /></label>
     </div>
     <AllowanceReview preview={preview} baseline={baseline} date={ruleDate} rate={settings.hotelNightRateEur} hasAnchorChange={hasAnchorChange} hasArrivalChange={hasArrivalChange} isArrivalAccepted={isArrivalAccepted} onAccept={({ isAccepted }) => setIsArrivalAccepted(isAccepted)} />
     <TripWriteFeedback message={message} />
@@ -161,7 +162,7 @@ function DepartureReview({ preview, baseline, date, rate, hasArrivalChange, isAr
 }
 
 function DepartureDraft({ settings, stays, position, checkins, heightM, now, dates }: AllowanceProps & { now: string; dates: string[] }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const copy = t.departureException;
   const expectedPlanVersion = useContext(TripVersionContext);
   const router = useRouter();
@@ -196,9 +197,10 @@ function DepartureDraft({ settings, stays, position, checkins, heightM, now, dat
 
   return <form onSubmit={submit} className="space-y-4" data-testid="departure-form">
     <div className="grid gap-4 sm:grid-cols-2">
-      <label>{copy.date}<select aria-label={copy.date} className={controlClass} value={date} onChange={event => { setDate(event.target.value); setTime(departureTimeForDate(settings, event.target.value)); }}>{dates.map(item => <option key={item} value={item}>{item}</option>)}</select></label>
+      <label>{copy.date}<select aria-label={copy.date} className={controlClass} value={date} onChange={event => { setDate(event.target.value); setTime(departureTimeForDate(settings, event.target.value)); }}>{dates.map(item => <option key={item} value={item}>{formatTripDate(item, language)}</option>)}</select></label>
       <label>{copy.time}<input type="time" className={controlClass} value={time} onChange={event => setTime(event.target.value || settings.earliestStartLocalTime)} /></label>
-      {settings.pinnedAnchors.includes("arrival") && <label>{t.routeCosts.arrival}<input type="text" className={controlClass} value={arrivalAt} onChange={event => { setArrivalAt(event.target.value); setIsArrivalAccepted(false); }} /></label>}
+      {settings.pinnedAnchors.includes("arrival") && <><p id="departure-time-hint" className="text-sm text-stone-600 sm:col-span-2">{t.routeCosts.timeFormatHint}</p>
+        <label>{t.routeCosts.arrival}<input type="text" aria-describedby="departure-time-hint" className={controlClass} value={arrivalAt} onChange={event => { setArrivalAt(event.target.value); setIsArrivalAccepted(false); }} /></label></>}
     </div>
     <button type="button" onClick={() => setTime(settings.earliestStartLocalTime)} className={`${buttonClass} border border-stone-300 bg-white`}>{copy.normal}</button>
     <DepartureReview preview={preview} baseline={inspectDeparture({ ...input, settings })} date={date} rate={settings.hotelNightRateEur} hasArrivalChange={hasArrivalChange} isArrivalAccepted={isArrivalAccepted} onAccept={({ isAccepted }) => setIsArrivalAccepted(isAccepted)} />
@@ -209,7 +211,7 @@ function DepartureDraft({ settings, stays, position, checkins, heightM, now, dat
 
 /** Same adjustment surface as the allowance; it offers only the dates it may change. */
 function DepartureSection(props: AllowanceProps & { now: string }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const copy = t.departureException;
   const version = useContext(TripVersionContext);
   const baseline = inspectDeparture({ ...props, saved: props.settings, previousDepartureAt: props.settings.departureAt!, daylight: getDaylight, vehicleHeightM: props.heightM ?? undefined });
@@ -217,14 +219,14 @@ function DepartureSection(props: AllowanceProps & { now: string }) {
   return <section className="space-y-3 border-t border-stone-200 pt-4" aria-label={copy.title}>
     <h3 className="font-semibold">{copy.title}</h3>
     <p className="text-sm">{fillTemplate(copy.help, { time: props.settings.earliestStartLocalTime })}</p>
-    <p className="text-sm">{copy.saved}: {(props.settings.dayDepartureTimes ?? []).map(rule => `${rule.date} ${rule.time}`).join("; ") || copy.none}</p>
+    <p className="text-sm">{copy.saved}: {(props.settings.dayDepartureTimes ?? []).map(rule => `${formatTripDate(rule.date, language)} ${rule.time}`).join("; ") || copy.none}</p>
     {dates.length === 0 ? <p>{copy.noDates}</p> : <DepartureDraft key={`${version}:${dates.join(",")}:${JSON.stringify(props.settings)}`} {...props} dates={dates} />}
   </section>;
 }
 
 /** Available even when the trip is on track. Drafts retain the version and trip date they were opened with. */
 export function DrivingAllowancePanel(props: AllowanceProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const now = useNow();
   const version = useContext(TripVersionContext);
   const [isOpen, setIsOpen] = useState(false);
@@ -233,7 +235,7 @@ export function DrivingAllowancePanel(props: AllowanceProps) {
   return <section className="space-y-4 rounded-3xl border border-stone-200 bg-stone-50 p-5">
     <button type="button" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)} className={`${buttonClass} border border-stone-300 bg-white`}>{t.drivingAllowance.title}</button>
     {isOpen && <>
-      <p className="text-sm">{t.drivingAllowance.savedRules}: {(props.settings.dayDrivingAllowances ?? []).map(rule => `${rule.date}: ${rule.minutes} ${t.drivingAllowance.minutes} (${rule.scope === "today" ? t.drivingAllowance.today : t.drivingAllowance.remaining})`).join("; ") || t.drivingAllowance.none}</p>
+      <p className="text-sm">{t.drivingAllowance.savedRules}: {(props.settings.dayDrivingAllowances ?? []).map(rule => `${formatTripDate(rule.date, language)}: ${formatDuration(rule.minutes, t.roadTrip)} (${rule.scope === "today" ? t.drivingAllowance.today : t.drivingAllowance.remaining})`).join("; ") || t.drivingAllowance.none}</p>
       <AllowanceDraft key={`${version}:${date}:${JSON.stringify(props.settings)}`} {...props} date={date} now={now ?? departure} />
       <DepartureSection {...props} now={now ?? departure} />
     </>}

@@ -20,10 +20,35 @@ Use short, direct sentences and sentence case for labels and headings in both la
 | Confirmed hotel reservation | Booked stay | Zarezerwowany nocleg |
 | Hotel list | Overnight stays | Noclegi |
 | Current saved position | Recorded position | Zapisana pozycja |
+| A saved check-in (tap, GPS or odometer) | Position update | Aktualizacja pozycji |
+| Check-ins still in the outbox | Position updates waiting to send | Aktualizacje pozycji czekające na wysłanie |
+| Pinned anchor | Keep … fixed (departure, arrival, days) | Stały wyjazd / przyjazd / stała liczba dni |
+| Value the planner computes | Calculated … | Obliczony … |
+| Held stop | Tentative, not booked | Wstępny, bez rezerwacji |
+| Locked stay | Booked stay | Zarezerwowany nocleg |
+| Cancel a locked stay in the app | Remove booking from the app | Usuń rezerwację z aplikacji |
+| Release a held stop | Remove tentative stop | Usuń wstępny postój |
+| Driving allowance | Driving hours | Godziny jazdy |
+| Driving block | Driving stretch | Odcinek jazdy |
+| Daily cap | Daily driving limit | Dzienny limit jazdy |
+| Corridor R1/R1B/R2/R3 | Rhône valley / Lorraine / Massif Central / Switzerland route | Trasa przez dolinę Rodanu / Lotaryngię / Masyw Centralny / Szwajcarię |
+| Polish entry leg / German connection | Road through Poland / Road through Germany | Droga przez Polskę / Droga przez Niemcy |
+| Stints and telemetry | Driving stretches, driving log | Odcinki jazdy, dziennik jazdy |
+| Hotel QR pass | Hotel check-in card | Karta zameldowania w hotelu |
+| Car trunk channel | In the car | W aucie |
+| Courier freight channel | By courier | Kurierem |
+| Car boot | Boot | Bagażnik |
+| Payload | Car load | Ładunek auta |
 | Estimated cost | Estimate | Szacunek |
 | Confirmed amount | Verified amount | Zweryfikowana kwota |
 
-The last seven terms guide later area tickets; #80 does not claim those areas are already reviewed. A target is not a computed result, a tentative stop is not a reservation, and removing a hotel record in the app never cancels an outside booking.
+A target is not a computed result, a tentative stop is not a reservation, and removing a hotel record in the app never cancels an outside booking. Road-trip screens say this next to every remove action. "Hotel check-in" keeps its normal hotel meaning; the app's own saved positions are "position updates", so the two are never confused. A setting the planner keeps fixed says "Keep … fixed"; a value it works out says "Calculated …".
+
+Show trip dates and times with `formatTripDate`/`formatWallClock`, durations with `formatDuration`, money with `formatMoney` and weights with `formatKg` (all in `trip_format.ts`); show distances with `formatNumber` and the selected language. Do not use `toFixed` or raw ISO text on screen. Trip settings and driving-hour forms still take typed date-and-time text, so they show the expected format next to the field.
+
+Trip refusals are translated in `TripWriteFeedback`: callers store the code returned by `tripWriteError(error)` and pass their own unknown-error text as `fallback`. Add a new trip refusal by exporting its constant from the code that throws it and adding one entry there. Packing refusals use the same rule in `CargoWorkspace`. Show a success message only after the server confirms the save.
+
+The breakdown help keeps official names, numbers and local terms (BAU, Notrufsäule, borne d'appel, Guardia Civil de Tráfico). The WhatsApp location message is written in the language the user picks for the person who receives it (Polish, English, French, Spanish or German), not the screen language.
 
 Keep user-authored names, addresses, notes, booking references, imported listings and saved document text as entered. Do not infer the original language or rewrite saved records. Preserve official names (NIE, EX-18, RIVIA, SIP, SEPA, ZUS, Ryczałt) and required recipient-language declarations. Explain an unfamiliar name in the interface language. The document ticket owns clear intended-language labels.
 
@@ -36,7 +61,7 @@ Expected action failures are translated at their display boundary. Keep the erro
 | Ticket | Surfaces and all their normal, empty, loading, invalid, saving, success, rejected and offline states |
 | --- | --- |
 | #80 | Login and PIN feedback; language preference/page metadata; brand subtitle; desktop/mobile menu and header; search chrome, built-in navigation/actions and item summaries; required setup; all four settings tabs; diagnostics and backup control; shared notification controls, currency input and offline banner/fallback. |
-| #81 | Road Trip and packing interiors, routes/maps, position, check-in queues and rejected replay, driving adjustments, stops, hotels, previous-plan preview/restore, car/courier messages and notification producers. Reuse #66–#70 protections. |
+| #81 | Road Trip and packing interiors, routes/maps, position, check-in queues and rejected replay, driving adjustments, stops, hotels, previous-plan preview/restore, car/courier messages and notification producers. Reuse #66–#70 protections. Done in #81 except the DGT card (#84) and the pocket card and emergency information views (#85); #81 renamed only their opening buttons. |
 | #82 | Overview/readiness, task/timeline interiors, Warsaw handover editor, task notifications and generated task explanations. |
 | #83 | Housing search/import/viewing interiors and household finance tools, calculations, validation and notifications. |
 | #84 | Pet travel and Valencia registration/healthcare/banking interiors and generated instructions. |
@@ -45,4 +70,4 @@ Expected action failures are translated at their display boundary. Keep the erro
 
 Each owner covers text supplied by its actions/calculations as well as component literals and dictionary entries. Shared search preserves saved text whose origin cannot be safely distinguished; the area owners must review app-generated saved defaults without rewriting household data. Machine-required ICS/CSV/JSON tokens and units are intentional exceptions. The service worker's plain-text fallback is explicitly bilingual because the app may not have loaded a language preference.
 
-Detailed #80 state inventory, evidence and known gaps: `.scratch/plain-language-en-pl/evidence/80/HANDOFF.md`.
+Detailed state inventories, evidence and known gaps: `.scratch/plain-language-en-pl/evidence/80/HANDOFF.md` and `.scratch/plain-language-en-pl/evidence/81/HANDOFF.md`.

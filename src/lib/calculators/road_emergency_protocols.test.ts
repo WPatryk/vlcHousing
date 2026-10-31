@@ -63,7 +63,7 @@ describe("Ticket #26.1: European Corridor Emergency & Breakdown Protocol Engine"
       });
 
       expect(beacon.mapsUrl).toBe("https://maps.google.com/?q=41.9831,2.8249");
-      expect(beacon.shareText).toContain("EMERGENCY ROADSIDE BEACON");
+      expect(beacon.shareText).toContain("ROADSIDE EMERGENCY");
     });
   });
 

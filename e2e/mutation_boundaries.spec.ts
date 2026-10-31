@@ -27,10 +27,10 @@ test.describe("Viewing and receipt mutation boundaries", () => {
     await loginViaKeypad(page, "Patryk");
     await switchWorkspace(page, "road-trip");
 
-    const syncButton = page.getByRole("button", { name: "Sync to Runway Expenses" });
+    const syncButton = page.getByRole("button", { name: "Copy to moving expenses" });
     await syncButton.click();
-    await expect(page.getByText("Synchronized with Relocation Expenses under Fuel & Tolls!")).toBeVisible();
+    await expect(page.getByText("Copied to moving expenses under Fuel and tolls.")).toBeVisible();
     await syncButton.click();
-    await expect(page.getByText("Synchronized with Relocation Expenses under Fuel & Tolls!")).toBeVisible();
+    await expect(page.getByText("Copied to moving expenses under Fuel and tolls.")).toBeVisible();
   });
 });

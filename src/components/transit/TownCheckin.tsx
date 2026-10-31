@@ -5,9 +5,10 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { kmFromStart } from "@/lib/routes/route_catalog";
 import type { RouteDefinition } from "@/lib/routes/route_types";
 import type { CheckinInput } from "@/lib/pwa/checkin_queue";
+import { formatNumber } from "@/lib/calculators/currency_converter";
 
 export function TownCheckin({ route, isDisabled, save }: { route: RouteDefinition; isDisabled: boolean; save: (input: CheckinInput) => Promise<void> }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const text = t.whereAreWe;
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState("");
@@ -30,12 +31,12 @@ export function TownCheckin({ route, isDisabled, save }: { route: RouteDefinitio
     <label htmlFor="town-checkin-select" className="block font-medium">{text.townSelect}</label>
     <select id="town-checkin-select" value={selected?.id ?? ""} onChange={event => setSelectedId(event.target.value)} className="min-h-[44px] w-full min-w-0 rounded-xl border border-stone-300 px-3">
       <option value="">{text.townPlaceholder}</option>
-      {matches.map(node => <option key={node.id} value={node.id}>{node.name} · {Math.round(kmFromStart(route, node.id))} km</option>)}
+      {matches.map(node => <option key={node.id} value={node.id}>{node.name} · {formatNumber(kmFromStart(route, node.id), 0, language)} km</option>)}
     </select>
     {matches.length === 0 && <p role="status">{text.townNoMatch}</p>}
     {selected && <div aria-live="polite" className="space-y-1 rounded-xl bg-orange-50 p-3 text-sm">
-      <p>{text.townDistance.replace("{km}", String(Math.round(kmFromStart(route, selected.id))))}</p>
-      {neighbours.map(node => <p key={node.id}>{text.townSpacing.replace("{place}", node.name).replace("{km}", String(Math.round(Math.abs(kmFromStart(route, node.id) - kmFromStart(route, selected.id)))))}</p>)}
+      <p>{text.townDistance.replace("{km}", formatNumber(kmFromStart(route, selected.id), 0, language))}</p>
+      {neighbours.map(node => <p key={node.id}>{text.townSpacing.replace("{place}", node.name).replace("{km}", formatNumber(Math.abs(kmFromStart(route, node.id) - kmFromStart(route, selected.id)), 0, language))}</p>)}
     </div>}
     <button type="button" disabled={isDisabled || !selected} onClick={confirm} className="min-h-[44px] min-w-[44px] rounded-xl border border-orange-700 bg-orange-700 px-4 py-3 font-medium text-white disabled:opacity-50">{text.townConfirm}</button>
   </div>;

@@ -1,0 +1,543 @@
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3181
+   - Network:      http://192.168.0.222:3181
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ✓ Compiled /middleware in 152ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.1s (671 modules)
+ ✓ Compiled in 554ms (257 modules)
+ GET /login 200 in 2637ms
+
+Running 10 tests using 1 worker
+
+ GET /login 200 in 56ms
+ GET /login 200 in 56ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.3s (2147 modules)
+ GET / 200 in 4286ms
+ POST /login 303 in 4384ms
+ GET /?tab=road-trip 200 in 509ms
+ GET /login 200 in 92ms
+ POST /?tab=road-trip 200 in 141ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 49ms
+ GET /login 200 in 106ms
+ POST /?tab=road-trip 200 in 40ms
+ POST /?tab=road-trip 200 in 28ms
+ GET / 200 in 60ms
+ POST /login 303 in 119ms
+ GET /?tab=road-trip 200 in 261ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 133ms
+ GET /?tab=road-trip 200 in 57ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 23ms
+ ⨯ [Error: aborted]
+ GET /?tab=road-trip 200 in 284ms
+ ○ Compiling /_error ...
+ ✓ Compiled /_error in 742ms (2504 modules)
+ GET /?tab=road-trip 200 in 1048ms
+ GET /?tab=road-trip 200 in 251ms
+ POST /?tab=road-trip 200 in 191ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 122ms
+ GET /?tab=road-trip 200 in 53ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 687ms
+ GET /?tab=road-trip 200 in 692ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 112ms
+ GET /?tab=road-trip 200 in 55ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 38ms
+  ok  1 [chromium] › e2e\departure_exception.spec.ts:50:9 › sets, shares and clears a departure time for one day at 1440 in en (21.3s)
+ GET /login 200 in 86ms
+ GET /login 200 in 67ms
+ GET / 200 in 56ms
+ POST /login 303 in 105ms
+ GET /?tab=road-trip 200 in 220ms
+ GET /login 200 in 81ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 95ms
+ GET /login 200 in 100ms
+ POST /?tab=road-trip 200 in 29ms
+ GET / 200 in 68ms
+ POST /login 303 in 125ms
+ GET /?tab=road-trip 200 in 243ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 39ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 103ms
+ GET /?tab=road-trip 200 in 55ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 260ms
+ GET /?tab=road-trip 200 in 275ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 117ms
+ GET /?tab=road-trip 200 in 56ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 250ms
+ GET /?tab=road-trip 200 in 276ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 103ms
+ GET /?tab=road-trip 200 in 73ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 37ms
+  ok  2 [chromium] › e2e\departure_exception.spec.ts:50:9 › sets, shares and clears a departure time for one day at 1440 in pl (15.6s)
+ GET /login 200 in 68ms
+ GET /login 200 in 67ms
+ GET / 200 in 63ms
+ POST /login 303 in 117ms
+ GET /?tab=road-trip 200 in 246ms
+ GET /login 200 in 70ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 94ms
+ GET /login 200 in 104ms
+ POST /?tab=road-trip 200 in 37ms
+ POST /?tab=road-trip 200 in 32ms
+ GET / 200 in 55ms
+ POST /login 303 in 107ms
+ GET /?tab=road-trip 200 in 257ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 82ms
+ GET /?tab=road-trip 200 in 62ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 21ms
+ ⨯ [Error: aborted]
+ GET /?tab=road-trip 200 in 260ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 97ms
+ GET /?tab=road-trip 200 in 56ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 255ms
+ GET /?tab=road-trip 200 in 272ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 101ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 37ms
+  ok  3 [chromium] › e2e\departure_exception.spec.ts:50:9 › sets, shares and clears a departure time for one day at 390 in en (12.9s)
+ GET /login 200 in 66ms
+ GET /login 200 in 68ms
+ GET / 200 in 54ms
+ POST /login 303 in 108ms
+ GET /?tab=road-trip 200 in 241ms
+ GET /login 200 in 73ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 89ms
+ GET /login 200 in 95ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 33ms
+ GET / 200 in 67ms
+ POST /login 303 in 113ms
+ GET /?tab=road-trip 200 in 321ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 44ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 90ms
+ GET /?tab=road-trip 200 in 74ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 23ms
+ ⨯ [Error: aborted]
+ GET /?tab=road-trip 200 in 285ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 126ms
+ GET /?tab=road-trip 200 in 64ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 194ms
+ GET /?tab=road-trip 200 in 218ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 104ms
+ GET /?tab=road-trip 200 in 63ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 26ms
+  ok  4 [chromium] › e2e\departure_exception.spec.ts:50:9 › sets, shares and clears a departure time for one day at 390 in pl (13.5s)
+ GET /login 200 in 60ms
+ GET /login 200 in 63ms
+ GET / 200 in 59ms
+ POST /login 303 in 117ms
+ GET /?tab=road-trip 200 in 209ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 102ms
+ GET /?tab=road-trip 200 in 53ms
+ POST /?tab=road-trip 200 in 23ms
+ ⨯ [Error: aborted]
+ GET /?tab=road-trip 200 in 255ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 29ms
+ GET /login 200 in 55ms
+ GET /login 200 in 54ms
+ GET / 200 in 149ms
+ POST /login 303 in 190ms
+ GET /?tab=road-trip 200 in 185ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 31ms
+ GET /?tab=road-trip 200 in 178ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 78ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 106ms
+ POST /?tab=road-trip 200 in 29ms
+ GET /?tab=road-trip 200 in 56ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 34ms
+  ok  5 [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 1440 in en (19.0s)
+ GET /login 200 in 51ms
+ GET /login 200 in 54ms
+ GET / 200 in 59ms
+ POST /login 303 in 116ms
+ GET /?tab=road-trip 200 in 182ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 112ms
+ GET /?tab=road-trip 200 in 51ms
+ POST /?tab=road-trip 200 in 22ms
+ ⨯ [Error: aborted]
+ GET /?tab=road-trip 200 in 186ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /login 200 in 52ms
+ GET /login 200 in 61ms
+ GET / 200 in 71ms
+ POST /login 303 in 120ms
+ GET /?tab=road-trip 200 in 199ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 33ms
+ GET /?tab=road-trip 200 in 195ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 74ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 116ms
+ POST /?tab=road-trip 200 in 25ms
+ GET /?tab=road-trip 200 in 55ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 37ms
+  ok  6 [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 1440 in pl (19.3s)
+ GET /login 200 in 57ms
+ GET /login 200 in 67ms
+ GET / 200 in 54ms
+ POST /login 303 in 108ms
+ GET /?tab=road-trip 200 in 202ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 111ms
+ GET /?tab=road-trip 200 in 52ms
+ POST /?tab=road-trip 200 in 31ms
+ ⨯ [Error: aborted]
+ GET /?tab=road-trip 200 in 234ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 25ms
+ GET /login 200 in 59ms
+ GET /login 200 in 61ms
+ GET / 200 in 67ms
+ POST /login 303 in 109ms
+ GET /?tab=road-trip 200 in 236ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 43ms
+ POST /?tab=road-trip 200 in 27ms
+ GET /?tab=road-trip 200 in 229ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 70ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 110ms
+ POST /?tab=road-trip 200 in 24ms
+ GET /?tab=road-trip 200 in 56ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 39ms
+  ok  7 [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 390 in en (16.8s)
+ GET /login 200 in 60ms
+ GET /login 200 in 72ms
+ GET / 200 in 57ms
+ POST /login 303 in 99ms
+ GET /?tab=road-trip 200 in 235ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 99ms
+ GET /?tab=road-trip 200 in 63ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 237ms
+ GET /?tab=road-trip 200 in 252ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 23ms
+ GET /login 200 in 63ms
+ GET /login 200 in 64ms
+ GET / 200 in 59ms
+ POST /login 303 in 106ms
+ GET /?tab=road-trip 200 in 249ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 26ms
+ GET /?tab=road-trip 200 in 243ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 14ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 80ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 97ms
+ GET /?tab=road-trip 200 in 50ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 24ms
+  ok  8 [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 390 in pl (17.1s)
+ GET /login 200 in 64ms
+ GET /login 200 in 63ms
+ GET / 200 in 65ms
+ POST /login 303 in 113ms
+ GET /?tab=road-trip 200 in 236ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 97ms
+ GET /?tab=road-trip 200 in 56ms
+ POST /?tab=road-trip 200 in 27ms
+ ⨯ [Error: aborted]
+ GET /?tab=road-trip 200 in 251ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 21ms
+  x   9 [chromium] › e2e\overnight_stays.spec.ts:24:5 › warns about a low garage, persists a locked night for both partners, and cancels it (9.7s)
+ GET /login 200 in 59ms
+ GET /login 200 in 54ms
+ GET / 200 in 63ms
+ POST /login 303 in 109ms
+ GET /?tab=road-trip 200 in 190ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 77ms
+ GET /?tab=road-trip 200 in 59ms
+ POST /?tab=road-trip 200 in 33ms
+ ⨯ [Error: aborted]
+ GET /?tab=road-trip 200 in 232ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 28ms
+  x  10 [mobile-chromium] › e2e\overnight_stays.spec.ts:24:5 › warns about a low garage, persists a locked night for both partners, and cancels it (9.9s)
+
+
+  1) [chromium] › e2e\overnight_stays.spec.ts:24:5 › warns about a low garage, persists a locked night for both partners, and cancels it 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByTestId('overnight-1').getByRole('link', { name: 'google', exact: true })
+    Expected: "https://www.google.com/maps/search/?api=1&query=1%20Journey%20Street"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" getByTestId('overnight-1').getByRole('link', { name: 'google', exact: true }) with timeout 5000ms
+      - waiting for getByTestId('overnight-1').getByRole('link', { name: 'google', exact: true })
+
+
+      64 |   await expect(
+      65 |     night.getByRole("link", { name: "google", exact: true }),
+    > 66 |   ).toHaveAttribute(
+         |     ^
+      67 |     "href",
+      68 |     "https://www.google.com/maps/search/?api=1&query=1%20Journey%20Street",
+      69 |   );
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\overnight_stays.spec.ts:66:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\overnight_stays-warns-abou-34a50-oth-partners-and-cancels-it-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\overnight_stays-warns-abou-34a50-oth-partners-and-cancels-it-chromium\error-context.md
+
+    Error Context: test-results\overnight_stays-warns-abou-34a50-oth-partners-and-cancels-it-chromium\error-context.md
+
+  2) [mobile-chromium] › e2e\overnight_stays.spec.ts:24:5 › warns about a low garage, persists a locked night for both partners, and cancels it 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator: getByTestId('overnight-1').getByRole('link', { name: 'google', exact: true })
+    Expected: "https://www.google.com/maps/search/?api=1&query=1%20Journey%20Street"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveAttribute" getByTestId('overnight-1').getByRole('link', { name: 'google', exact: true }) with timeout 5000ms
+      - waiting for getByTestId('overnight-1').getByRole('link', { name: 'google', exact: true })
+
+
+      64 |   await expect(
+      65 |     night.getByRole("link", { name: "google", exact: true }),
+    > 66 |   ).toHaveAttribute(
+         |     ^
+      67 |     "href",
+      68 |     "https://www.google.com/maps/search/?api=1&query=1%20Journey%20Street",
+      69 |   );
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\overnight_stays.spec.ts:66:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\overnight_stays-warns-abou-34a50-oth-partners-and-cancels-it-mobile-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\overnight_stays-warns-abou-34a50-oth-partners-and-cancels-it-mobile-chromium\error-context.md
+
+    Error Context: test-results\overnight_stays-warns-abou-34a50-oth-partners-and-cancels-it-mobile-chromium\error-context.md
+
+  2 failed
+    [chromium] › e2e\overnight_stays.spec.ts:24:5 › warns about a low garage, persists a locked night for both partners, and cancels it 
+    [mobile-chromium] › e2e\overnight_stays.spec.ts:24:5 › warns about a low garage, persists a locked night for both partners, and cancels it 
+  8 passed (2.7m)

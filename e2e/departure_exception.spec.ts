@@ -77,7 +77,8 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
         const time = form.getByLabel(departure.time, { exact: true });
         const normal = form.getByRole("button", { name: departure.normal, exact: true });
         const save = form.getByRole("button", { name: departure.save, exact: true });
-        await expect(date.locator("option")).toHaveText(["2026-11-04", "2026-11-05", "2026-11-06"]);
+        const [day4, day6] = language === "pl" ? ["śr., 4 lis", "pt., 6 lis"] : ["Wed 4 Nov", "Fri 6 Nov"];
+        await expect(date.locator("option")).toHaveText(language === "pl" ? ["śr., 4 lis", "czw., 5 lis", "pt., 6 lis"] : ["Wed 4 Nov", "Thu 5 Nov", "Fri 6 Nov"]);
         await expect(time).toHaveAttribute("type", "time");
         await expect(time).toHaveValue("07:00");
         await expect(save).toBeDisabled();
@@ -94,13 +95,13 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
         await expect(form.getByRole("alert")).toHaveText(copy.tripSave.offline);
         await context.setOffline(false);
         await save.click();
-        await expect(page.getByText(`${departure.saved}: 2026-11-04 09:30`, { exact: true })).toBeVisible();
+        await expect(page.getByText(`${departure.saved}: ${day4} 09:30`, { exact: true })).toBeVisible();
         await expect(page.getByTestId("plan-day-2")).toContainText("09:30–");
         await expect(page.getByTestId("plan-day-3")).toContainText("07:00–");
 
         await page.reload();
         await open.click();
-        await expect(page.getByText(`${departure.saved}: 2026-11-04 09:30`, { exact: true })).toBeVisible();
+        await expect(page.getByText(`${departure.saved}: ${day4} 09:30`, { exact: true })).toBeVisible();
         await expect(time).toHaveValue("09:30");
         await page.screenshot({ path: `${evidence}/reloaded-${viewport.width}-${language}.png`, fullPage: true });
 
@@ -118,12 +119,12 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
         await confirm.check();
         await expect(save).toBeEnabled();
         await save.click();
-        await expect(page.getByText(`${departure.saved}: 2026-11-04 09:30; 2026-11-06 13:00`, { exact: true })).toBeVisible();
+        await expect(page.getByText(`${departure.saved}: ${day4} 09:30; ${day6} 13:00`, { exact: true })).toBeVisible();
         await expect(page.getByTestId("plan-day-3-lock")).toHaveText(copy.roadTrip.stayHeld);
 
         await partner.reload();
         await partner.getByRole("button", { name: copy.drivingAllowance.title, exact: true }).click();
-        await expect(partner.getByText(`${departure.saved}: 2026-11-04 09:30; 2026-11-06 13:00`, { exact: true })).toBeVisible();
+        await expect(partner.getByText(`${departure.saved}: ${day4} 09:30; ${day6} 13:00`, { exact: true })).toBeVisible();
         await expect(partner.getByTestId("plan-day-2")).toContainText("09:30–");
         await partner.screenshot({ path: `${evidence}/partner-${viewport.width}-${language}.png`, fullPage: true });
 
@@ -131,7 +132,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
         await normal.click();
         await expect(time).toHaveValue("07:00");
         await save.click();
-        await expect(page.getByText(`${departure.saved}: 2026-11-06 13:00`, { exact: true })).toBeVisible();
+        await expect(page.getByText(`${departure.saved}: ${day6} 13:00`, { exact: true })).toBeVisible();
         await expect(page.getByTestId("plan-day-2")).toContainText("07:00–");
         await page.screenshot({ path: `${evidence}/cleared-${viewport.width}-${language}.png`, fullPage: true });
 

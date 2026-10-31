@@ -6,7 +6,7 @@ import { resetTripState } from "./helpers/trip_state";
 
 const BUSY_TIMEOUT_MS = 5000;
 const JOURNEY_TIMEOUT_MS = 120_000;
-const ENTRY_LEG_LOCKED = "The Polish entry leg cannot change after a check-in. Sync queued check-ins and keep the original entry leg.";
+const ENTRY_LEG_LOCKED = "The road through Poland cannot change after a position is saved. Send any waiting position updates and keep the original road. Nothing was saved.";
 
 test.beforeEach(resetTripState);
 test.afterEach(async ({ page }) => {
@@ -27,15 +27,15 @@ test("allows both entry legs before progress and protects stored progress across
   await page.goto("/?tab=road-trip");
   await page.getByRole("button", { name: "Trip settings", exact: true }).click();
   const settings = page.locator("#trip-settings-panel");
-  await settings.getByLabel("Polish entry leg").selectOption("PL_A2");
+  await settings.getByLabel("Road through Poland").selectOption("PL_A2");
   await settings.getByRole("button", { name: "Save settings", exact: true }).click();
   await expect(page.getByTestId("active-route-map")).toHaveAttribute("data-entry", "PL_A2");
-  await settings.getByLabel("Polish entry leg").selectOption("PL_S8_A4");
+  await settings.getByLabel("Road through Poland").selectOption("PL_S8_A4");
   await settings.getByRole("button", { name: "Save settings", exact: true }).click();
   await expect(page.getByTestId("active-route-map")).toHaveAttribute("data-entry", "PL_S8_A4");
   await page.getByRole("button", { name: "We're at Sieradz", exact: true }).click();
   await expect(page.getByTestId("trip-km-progress")).toHaveText("225 / 2,767 km");
-  await settings.getByLabel("Polish entry leg").selectOption("PL_A2");
+  await settings.getByLabel("Road through Poland").selectOption("PL_A2");
   await settings.getByRole("button", { name: "Save settings", exact: true }).click();
   await expect(settings.getByRole("alert")).toHaveText(ENTRY_LEG_LOCKED);
   await page.reload();
@@ -55,20 +55,20 @@ test("rejects a partner form based on an older entry leg before progress exists"
   await page.goto("/?tab=road-trip");
   await page.getByRole("button", { name: "Trip settings", exact: true }).click();
   const settings = page.locator("#trip-settings-panel");
-  await settings.getByLabel("Hotel default (EUR/night)").fill("125");
+  await settings.getByLabel("Usual hotel price (€ per night)").fill("125");
   const partnerContext = await browser.newContext();
   try {
     const partner = await partnerContext.newPage();
     await loginViaKeypad(partner, "Marlena");
     await partner.goto("/?tab=road-trip");
     await partner.getByRole("button", { name: "Trip settings", exact: true }).click();
-    await partner.getByLabel("Polish entry leg").selectOption("PL_A2");
+    await partner.getByLabel("Road through Poland").selectOption("PL_A2");
     await partner.getByRole("button", { name: "Save settings", exact: true }).click();
     await expect(partner.getByTestId("active-route-map")).toHaveAttribute("data-entry", "PL_A2");
     await settings.getByRole("button", { name: "Save settings", exact: true }).click();
-    await expect(settings.getByRole("alert")).toContainText("Your partner changed the route or Polish entry leg.");
+    await expect(settings.getByRole("alert")).toContainText("Your partner changed the route or the road through Poland or Germany.");
     await expect(page.getByTestId("active-route-map")).toHaveAttribute("data-entry", "PL_A2");
-    await expect(settings.getByLabel("Hotel default (EUR/night)")).toHaveValue("100");
+    await expect(settings.getByLabel("Usual hotel price (€ per night)")).toHaveValue("100");
   } finally {
     await partnerContext.close();
   }
@@ -82,13 +82,13 @@ test("blocks entry changes while a local check-in waits offline and keeps it aft
   const settings = page.locator("#trip-settings-panel");
   await context.setOffline(true);
   await page.getByRole("button", { name: "We're at Sieradz", exact: true }).click();
-  await expect(page.getByText("1 check-ins waiting to sync")).toBeVisible();
-  await settings.getByLabel("Polish entry leg").selectOption("PL_A2");
+  await expect(page.getByText("Position updates waiting to send: 1")).toBeVisible();
+  await settings.getByLabel("Road through Poland").selectOption("PL_A2");
   await settings.getByRole("button", { name: "Save settings", exact: true }).click();
   await expect(settings.getByRole("alert")).toHaveText(ENTRY_LEG_LOCKED);
-  await expect(page.getByText("1 check-ins waiting to sync")).toBeVisible();
+  await expect(page.getByText("Position updates waiting to send: 1")).toBeVisible();
   await context.setOffline(false);
-  await expect(page.getByText("0 check-ins waiting to sync")).toBeVisible();
+  await expect(page.getByText("Position updates waiting to send: 0")).toBeVisible();
   await page.reload();
   await expect(page.getByTestId("active-route-map")).toHaveAttribute("data-entry", "PL_S8_A4");
   await expect(page.getByTestId("trip-km-progress")).toHaveText("225 / 2,767 km");

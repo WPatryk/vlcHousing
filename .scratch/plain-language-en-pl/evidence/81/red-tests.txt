@@ -1,0 +1,1183 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+stderr | src/components/workspaces/cargo/cargo_language.test.tsx > announces a box status change and its undo in Polish
+A suspended resource finished loading inside a test, but the event was not wrapped in act(...).
+
+When testing, code that resolves suspended data should be wrapped into act(...):
+
+act(() => {
+  /* finish loading suspended data */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ❯ src/components/workspaces/cargo/cargo_language.test.tsx (2 tests | 2 failed) 1245ms
+   × announces a box status change and its undo in Polish 170ms
+   × explains a refused roof-box placement in Polish and does not claim the box was added 1073ms
+ ❯ src/components/transit/trip_language.test.tsx (5 tests | 4 failed) 1433ms
+   × explains a check-in the server rejected in the selected language and follows a language switch 1083ms
+   × explains a refused hotel booking in the selected language and keeps it current after a language switch 121ms
+   × shows breakdown rules and problem guides in Polish 29ms
+   × shows tonight's stop preview times on the trip clock instead of raw timestamps 166ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/transit/trip_language.test.tsx > explains a check-in the server rejected in the selected language and follows a language switch
+TestingLibraryElementError: Unable to find an element with the text: Tej aktualizacji pozycji nie zapisano. Wypada za końcem obecnej trasy. Odrzuć ją i zapisz pozycję ponownie.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<button>[39m
+      [0mPolski[0m
+    [36m</button>[39m
+    [36m<button>[39m
+      [0mEnglish[0m
+    [36m</button>[39m
+    [36m<section[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33maria-label[39m=[32m"Gdzie jesteśmy?"[39m
+      [33mclass[39m=[32m"space-y-4 rounded-3xl border border-stone-200 bg-white p-5 text-stone-900 shadow-sm sm:p-6"[39m
+    [36m>[39m
+      [36m<h3[39m
+        [33mclass[39m=[32m"font-serif text-xl font-bold"[39m
+      [36m>[39m
+        [0mGdzie jesteśmy?[0m
+      [36m</h3>[39m
+      [36m<p>[39m
+        [0mPozycja na aktywnej trasie[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-lg font-semibold"[39m
+      [36m>[39m
+        [0mPrzejechano 0 km · pozostało 2767 km[0m
+      [36m</p>[39m
+      [36m<p>[39m
+        [0mBrak meldunków.[0m
+      [36m</p>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"grid gap-2 sm:grid-cols-3"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mJesteśmy w: Sieradz[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mJesteśmy w: Wrocław[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mJesteśmy w: Zgorzelec / Görlitz[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [0mMeldunki oczekujące na synchronizację: 1[0m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-2"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"rounded-xl bg-amber-50 p-3"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mrole[39m=[32m"alert"[39m
+          [36m>[39m
+            [0mMeldunek wymaga uwagi:[0m
+            [0m [0m
+            [0mCheck-in is beyond the active route[0m
+          [36m</p>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mOdrzuć błędny meldunek[0m
+          [36m</button>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mSynchronizuj oczekujące meldunki[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-3 border-t border-stone-200 pt-4"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm text-stone-600"[39m
+          [33mid[39m=[32m"town-checkin-hint"[39m
+        [36m>[39m
+          [0mZapisz, gdzie jesteście teraz, a nie przyszły postój. Miejscowości oznaczają przybliżone punkty przy drodze, nie centra miast. Wyszukanie lub wybór niczego nie zapisuje bez potwierdzenia.[0m
+        [36m</p>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-medium"[39m
+          [33mfor[39m=[32m"town-checkin-search"[39m
+        [36m>[39m
+          [0mZnajdź miejscowość na tej trasie[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"town-checkin-hint"[39m
+          [33mclass[39m=[32m"min-h-[44px] w-full rounded-xl border border-stone-300 px-3"[39m
+          [33mid[39m=[32m"town-checkin-search"[39m
+          [33mtype[39m=[32m"search"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-medium"[39m
+          [33mfor[39m=[32m"town-checkin-select"[39m
+        [36m>[39m
+          [0mWybierz miejscowość, w której jesteśmy[0m
+        [36m</label>[39m
+        [36m<select[39m
+          [33mclass[39m=[32m"min-h-[44px] w-full min-w-0 rounded-xl border border-stone-300 px-3"[39m
+          [33mid[39m=[32m"town-checkin-select"[39m
+        [36m>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m""[39m
+          [36m>[39m
+            [0mWybierz miejscowość z listy[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"pl-warszawa"[39m
+          [36m>[39m
+            [0mWarsaw[0m
+            [0m · [0m
+            [0m0[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"pl-sieradz"[39m
+          [36m>[39m
+            [0mSieradz[0m
+            [0m · [0m
+            [0m225[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"pl-wroclaw"[39m
+          [36m>[39m
+            [0mWrocław[0m
+            [0m · [0m
+            [0m374[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"pl-de-zgorzelec-gorlitz"[39m
+          [36m>[39m
+            [0mZgorzelec / Görlitz[0m
+            [0m · [0m
+            [0m547[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"de-dresden"[39m
+          [36m>[39m
+            [0mDresden[0m
+            [0m · [0m
+            [0m647[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"de-hermsdorfer-kreuz"[39m
+          [36m>[39m
+            [0mHermsdorfer Kreuz[0m
+            [0m · [0m
+            [0m792[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"de-nuernberg"[39m
+          [36m>[39m
+            [0mNuremberg[0m
+            [0m · [0m
+            [0m991[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"de-karlsruhe"[39m
+          [36m>[39m
+            [0mKarlsruhe[0m
+            [0m · [0m
+            [0m1229[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"de-fr-neuenburg-chalampe"[39m
+          [36m>[39m
+            [0mNeuenburg / Chalampé[0m
+            [0m · [0m
+            [0m1389[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"fr-mulhouse"[39m
+          [36m>[39m
+            [0mMulhouse[0m
+            [0m · [0m
+            [0m1409[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"fr-besancon"[39m
+          [36m>[39m
+            [0mBesançon[0m
+            [0m · [0m
+            [0m1537[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"fr-bourg-en-bresse"[39m
+          [36m>[39m
+            [0mBourg-en-Bresse[0m
+            [0m · [0m
+            [0m1704[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"fr-lyon"[39m
+          [36m>[39m
+            [0mLyon[0m
+            [0m · [0m
+            [0m1786[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"fr-orange"[39m
+          [36m>[39m
+            [0mOrange[0m
+            [0m · [0m
+            [0m1985[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"fr-beziers"[39m
+          [36m>[39m
+            [0mBéziers[0m
+            [0m · [0m
+            [0m2151[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"fr-perpignan"[39m
+          [36m>[39m
+            [0mPerpignan[0m
+            [0m · [0m
+            [0m2237[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"fr-es-le-perthus"[39m
+          [36m>[39m
+            [0mLe Perthus / La Jonquera[0m
+            [0m · [0m
+            [0m2267[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"es-girona"[39m
+          [36m>[39m
+            [0mGirona[0m
+            [0m · [0m
+            [0m2325[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"es-barcelona"[39m
+          [36m>[39m
+            [0mBarcelona motorway ring[0m
+            [0m · [0m
+            [0m2416[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"es-tarragona"[39m
+          [36m>[39m
+            [0mTarragona[0m
+            [0m · [0m
+            [0m2510[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"es-castello"[39m
+          [36m>[39m
+            [0mCastelló de la Plana[0m
+            [0m · [0m
+            [0m2695[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"es-valencia"[39m
+          [36m>[39m
+            [0mValencia[0m
+            [0m · [0m
+            [0m2767[0m
+            [0m km[0m
+          [36m</option>[39m
+        [36m</select>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"min-h-[44px] min-w-[44px] rounded-xl border border-orange-700 bg-orange-700 px-4 py-3 font-medium text-white disabled:opacity-50"[39m
+          [33mdisabled[39m=[32m""[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mJesteśmy tutaj[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-3"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mUżyj mojej lokalizacji[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<form[39m
+        [33mclass[39m=[32m"space-y-2 border-t border-stone-200 pt-4"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-medium"[39m
+          [33mfor[39m=[32m"trip-odometer"[39m
+        [36m>[39m
+          [0mLicznik przebiegu (km)[0m
+        [36m</label>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm text-stone-600"[39m
+          [33mid[39m=[32m"trip-odometer-hint"[39m
+        [36m>[39m
+          [0mPrzed wyjazdem zapisz początkowy stan licznika. Ustawi to pozycję na 0 km.[0m
+        [36m</p>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap gap-2"[39m
+        [36m>[39m
+          [36m<input[39m
+            [33maria-describedby[39m=[32m"trip-odometer-hint"[39m
+            [33mclass[39m=[32m"min-h-[44px] w-40 rounded-xl border border-stone-300 px-3"[39m
+            [33mid[39m=[32m"trip-odometer"[39m
+            [33minputmode[39m=[32m"decimal"[39m
+            [33mmin[39m=[32m"0"[39m
+            [33mstep[39m=[32m"any"[39m
+            [33mtype[39m=[32m"number"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"[39m
+            [33mtype[39m=[32m"submit"[39m
+          [36m>[39m
+            [0mZapisz stan przy wyjeździe[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</form>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<button>[39m
+      [0mPolski[0m
+    [36m</button>[39m
+    [36m<button>[39m
+      [0mEnglish[0m
+    [36m</button>[39m
+    [36m<section[39m
+      [33maria-busy[39m=[32m"false"[39m
+      [33maria-label[39m=[32m"Gdzie jesteśmy?"[39m
+      [33mclass[39m=[32m"space-y-4 rounded-3xl border border-stone-200 bg-white p-5 text-stone-900 shadow-sm sm:p-6"[39m
+    [36m>[39m
+      [36m<h3[39m
+        [33mclass[39m=[32m"font-serif text-xl font-bold"[39m
+      [36m>[39m
+        [0mGdzie jesteśmy?[0m
+      [36m</h3>[39m
+      [36m<p>[39m
+        [0mPozycja na aktywnej trasie[0m
+      [36m</p>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"text-lg font-semibold"[39m
+      [36m>[39m
+        [0mPrzejechano 0 km · pozostało 2767 km[0m
+      [36m</p>[39m
+      [36m<p>[39m
+        [0mBrak meldunków.[0m
+      [36m</p>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"grid gap-2 sm:grid-cols-3"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mJesteśmy w: Sieradz[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mJesteśmy w: Wrocław[0m
+        [36m</button>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mJesteśmy w: Zgorzelec / Görlitz[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33maria-live[39m=[32m"polite"[39m
+        [33mrole[39m=[32m"status"[39m
+      [36m>[39m
+        [0mMeldunki oczekujące na synchronizację: 1[0m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-2"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"rounded-xl bg-amber-50 p-3"[39m
+        [36m>[39m
+          [36m<p[39m
+            [33mrole[39m=[32m"alert"[39m
+          [36m>[39m
+            [0mMeldunek wymaga uwagi:[0m
+            [0m [0m
+            [0mCheck-in is beyond the active route[0m
+          [36m</p>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0mOdrzuć błędny meldunek[0m
+          [36m</button>[39m
+        [36m</div>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mSynchronizuj oczekujące meldunki[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-3 border-t border-stone-200 pt-4"[39m
+      [36m>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm text-stone-600"[39m
+          [33mid[39m=[32m"town-checkin-hint"[39m
+        [36m>[39m
+          [0mZapisz, gdzie jesteście teraz, a nie przyszły postój. Miejscowości oznaczają przybliżone punkty przy drodze, nie centra miast. Wyszukanie lub wybór niczego nie zapisuje bez potwierdzenia.[0m
+        [36m</p>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-medium"[39m
+          [33mfor[39m=[32m"town-checkin-search"[39m
+        [36m>[39m
+          [0mZnajdź miejscowość na tej trasie[0m
+        [36m</label>[39m
+        [36m<input[39m
+          [33maria-describedby[39m=[32m"town-checkin-hint"[39m
+          [33mclass[39m=[32m"min-h-[44px] w-full rounded-xl border border-stone-300 px-3"[39m
+          [33mid[39m=[32m"town-checkin-search"[39m
+          [33mtype[39m=[32m"search"[39m
+          [33mvalue[39m=[32m""[39m
+        [36m/>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-medium"[39m
+          [33mfor[39m=[32m"town-checkin-select"[39m
+        [36m>[39m
+          [0mWybierz miejscowość, w której jesteśmy[0m
+        [36m</label>[39m
+        [36m<select[39m
+          [33mclass[39m=[32m"min-h-[44px] w-full min-w-0 rounded-xl border border-stone-300 px-3"[39m
+          [33mid[39m=[32m"town-checkin-select"[39m
+        [36m>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m""[39m
+          [36m>[39m
+            [0mWybierz miejscowość z listy[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"pl-warszawa"[39m
+          [36m>[39m
+            [0mWarsaw[0m
+            [0m · [0m
+            [0m0[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"pl-sieradz"[39m
+          [36m>[39m
+            [0mSieradz[0m
+            [0m · [0m
+            [0m225[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"pl-wroclaw"[39m
+          [36m>[39m
+            [0mWrocław[0m
+            [0m · [0m
+            [0m374[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"pl-de-zgorzelec-gorlitz"[39m
+          [36m>[39m
+            [0mZgorzelec / Görlitz[0m
+            [0m · [0m
+            [0m547[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"de-dresden"[39m
+          [36m>[39m
+            [0mDresden[0m
+            [0m · [0m
+            [0m647[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"de-hermsdorfer-kreuz"[39m
+          [36m>[39m
+            [0mHermsdorfer Kreuz[0m
+            [0m · [0m
+            [0m792[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"de-nuernberg"[39m
+          [36m>[39m
+            [0mNuremberg[0m
+            [0m · [0m
+            [0m991[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"de-karlsruhe"[39m
+          [36m>[39m
+            [0mKarlsruhe[0m
+            [0m · [0m
+            [0m1229[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"de-fr-neuenburg-chalampe"[39m
+          [36m>[39m
+            [0mNeuenburg / Chalampé[0m
+            [0m · [0m
+            [0m1389[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"fr-mulhouse"[39m
+          [36m>[39m
+            [0mMulhouse[0m
+            [0m · [0m
+            [0m1409[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"fr-besancon"[39m
+          [36m>[39m
+            [0mBesançon[0m
+            [0m · [0m
+            [0m1537[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"fr-bourg-en-bresse"[39m
+          [36m>[39m
+            [0mBourg-en-Bresse[0m
+            [0m · [0m
+            [0m1704[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"fr-lyon"[39m
+          [36m>[39m
+            [0mLyon[0m
+            [0m · [0m
+            [0m1786[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"fr-orange"[39m
+          [36m>[39m
+            [0mOrange[0m
+            [0m · [0m
+            [0m1985[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"fr-beziers"[39m
+          [36m>[39m
+            [0mBéziers[0m
+            [0m · [0m
+            [0m2151[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"fr-perpignan"[39m
+          [36m>[39m
+            [0mPerpignan[0m
+            [0m · [0m
+            [0m2237[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"fr-es-le-perthus"[39m
+          [36m>[39m
+            [0mLe Perthus / La Jonquera[0m
+            [0m · [0m
+            [0m2267[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"es-girona"[39m
+          [36m>[39m
+            [0mGirona[0m
+            [0m · [0m
+            [0m2325[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"es-barcelona"[39m
+          [36m>[39m
+            [0mBarcelona motorway ring[0m
+            [0m · [0m
+            [0m2416[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"es-tarragona"[39m
+          [36m>[39m
+            [0mTarragona[0m
+            [0m · [0m
+            [0m2510[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"es-castello"[39m
+          [36m>[39m
+            [0mCastelló de la Plana[0m
+            [0m · [0m
+            [0m2695[0m
+            [0m km[0m
+          [36m</option>[39m
+          [36m<option[39m
+            [33mvalue[39m=[32m"es-valencia"[39m
+          [36m>[39m
+            [0mValencia[0m
+            [0m · [0m
+            [0m2767[0m
+            [0m km[0m
+          [36m</option>[39m
+        [36m</select>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"min-h-[44px] min-w-[44px] rounded-xl border border-orange-700 bg-orange-700 px-4 py-3 font-medium text-white disabled:opacity-50"[39m
+          [33mdisabled[39m=[32m""[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mJesteśmy tutaj[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-3"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m>[39m
+          [0mUżyj mojej lokalizacji[0m
+        [36m</button>[39m
+      [36m</div>[39m
+      [36m<form[39m
+        [33mclass[39m=[32m"space-y-2 border-t border-stone-200 pt-4"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"block font-medium"[39m
+          [33mfor[39m=[32m"trip-odometer"[39m
+        [36m>[39m
+          [0mLicznik przebiegu (km)[0m
+        [36m</label>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"text-sm text-stone-600"[39m
+          [33mid[39m=[32m"trip-odometer-hint"[39m
+        [36m>[39m
+          [0mPrzed wyjazdem zapisz początkowy stan licznika. Ustawi to pozycję na 0 km.[0m
+        [36m</p>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-wrap gap-2"[39m
+        [36m>[39m
+          [36m<input[39m
+            [33maria-describedby[39m=[32m"trip-odometer-hint"[39m
+            [33mclass[39m=[32m"min-h-[44px] w-40 rounded-xl border border-stone-300 px-3"[39m
+            [33mid[39m=[32m"trip-odometer"[39m
+            [33minputmode[39m=[32m"decimal"[39m
+            [33mmin[39m=[32m"0"[39m
+            [33mstep[39m=[32m"any"[39m
+            [33mtype[39m=[32m"number"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"[39m
+            [33mtype[39m=[32m"submit"[39m
+          [36m>[39m
+            [0mZapisz stan przy wyjeździe[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</form>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/transit/trip_language.test.tsx:49:24
+     47|   render(<LanguageProvider initialLanguage="pl"><SwitchLanguage /><Whe…
+     48|   const polish = "Tej aktualizacji pozycji nie zapisano. Wypada za koń…
+     49|   expect((await screen.findByText(polish)).getAttribute("role")).toBe(…
+       |                        ^
+     50|   expect(screen.queryByText(new RegExp(CHECKIN_BEYOND_ROUTE_ERROR))).t…
+     51|   fireEvent.click(screen.getByRole("button", { name: "English" }));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/components/transit/trip_language.test.tsx > explains a refused hotel booking in the selected language and keeps it current after a language switch
+AssertionError: expected 'Nie udało się zapisać noclegu. Wczyta…' to be 'Garaż jest za niski dla zmierzonej wy…' // Object.is equality
+
+Expected: "Garaż jest za niski dla zmierzonej wysokości auta z zapasem 5 cm. Niczego nie zapisano."
+Received: "Nie udało się zapisać noclegu. Wczytaj aktualny plan i spróbuj ponownie."
+
+ ❯ src/components/transit/trip_language.test.tsx:70:65
+     68|   render(<LanguageProvider initialLanguage="pl"><SwitchLanguage /><Tra…
+     69|   const night = await submitBookedStay(GARAGE_TOO_LOW_ERROR);
+     70|   expect((await within(night).findByRole("alert")).textContent).toBe("…
+       |                                                                 ^
+     71|   fireEvent.click(screen.getByRole("button", { name: "English" }));
+     72|   expect(within(night).getByRole("alert").textContent).toBe("The garag…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/components/transit/trip_language.test.tsx > shows breakdown rules and problem guides in Polish
+TestingLibraryElementError: Unable to find an element with the text: Zjedź na pas awaryjny (BAU, bande d'arrêt d'urgence).. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-6"[39m
+    [36m>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200/80 pb-4"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex items-center gap-2"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-red-800"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-shield-alert w-4 h-4"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M12 8v4"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M12 16h.01"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</div>[39m
+            [36m<h3[39m
+              [33mclass[39m=[32m"text-base font-serif font-bold text-stone-900"[39m
+            [36m>[39m
+              [0mCorridor Emergency & Breakdown Protocols (PL • DE • FR • ES)[0m
+            [36m</h3>[39m
+          [36m</div>[39m
+          [36m<p[39m
+            [33mclass[39m=[32m"text-xs text-stone-600 mt-1"[39m
+          [36m>[39m
+            [0mOfficial motorway emergency safety mandates, Orange Call Box procedures, and 1-click WhatsApp GPS beacon.[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex bg-stone-100 p-1 rounded-2xl gap-1 self-start sm:self-auto"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer text-stone-600 hover:text-stone-900"[39m
+          [36m>[39m
+            [0m🇵🇱 Poland[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer text-stone-600 hover:text-stone-900"[39m
+          [36m>[39m
+            [0m🇩🇪 Germany[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer bg-white text-stone-900 shadow-xs"[39m
+          [36m>[39m
+            [0m🇫🇷 France[0m
+          [36m</button>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer text-stone-600 hover:text-stone-900"[39m
+          [36m>[39m
+            [0m🇪🇸 Spain[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"grid grid-cols-1 lg:grid-cols-3 gap-4"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"lg:col-span-2 bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-3"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex items-center justify-between border-b border-stone-200/80 pb-2"[39m
+          [36m>[39m
+            [36m<h4[39m
+              [33mclass[39m=[32m"text-xs font-serif font-bold text-stone-900 flex items-center gap-1.5"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-triangle-alert w-4 h-4 text-amber-600"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M12 9v4"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M12 17h.01"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [0mRoadside Safety Mandate: [0m
+              [0mFrance (Autoroutes APRR / VINCI A36 / A7 / A9)[0m
+            [36m</h4>[39m
+            [36m<a[39m
+              [33mclass[39m=[32m"min-h-[44px] px-3 py-1.5 bg-red-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 hover:bg-red-900 transition-colors shadow-2xs"[39m
+              [33mhref[39m=[32m"tel:0806004004"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33mclass[39m=[32m"lucide lucide-phone-call w-3.5 h-3.5"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"24"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"24"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M14.05 2a9 9 0 0 1 8 7.94"[39m
+                [36m/>[39m
+                [36m<path[3...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/transit/trip_language.test.tsx:83:17
+     81| it("shows breakdown rules and problem guides in Polish", () => {
+     82|   render(<LanguageProvider initialLanguage="pl"><RoadsideBreakdownProt…
+     83|   expect(screen.getByText("Zjedź na pas awaryjny (BAU, bande d'arrêt d…
+       |                 ^
+     84|   expect(screen.getByRole("button", { name: /Przegrzanie silnika lub o…
+     85|   expect(screen.queryByText(/Engine Overheating/i)).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/components/transit/trip_language.test.tsx > shows tonight's stop preview times on the trip clock instead of raw timestamps
+AssertionError: expected 'Tylko podgląd — wybór miejscowości ni…' not to match /\d{4}-\d\d-\d\dT\d\d:\d\d/
+
+- Expected:
+/\d{4}-\d\d-\d\dT\d\d:\d\d/
+
++ Received:
+"Tylko podgląd — wybór miejscowości nie zapisuje postępu ani nie zmienia rezerwacji.Planowany dzisiejszy koniec jazdy: Dresden · 2026-11-03T14:40:00+01:00Pozostała dzisiejsza jazda: 370 minDzisiejsze przerwy: 90 minPozostałe dni: 4 · Pozostałe noclegi: 3Przyjazd do Walencji: 2026-11-06T14:22:00+01:00Zmiana kosztu noclegów: €0Paliwo i opłaty na trasie bez zmian; niezweryfikowane opłaty nadal są nieznane.Na tym odcinku wymóg wyposażenia zależy od pogodyJazda zaczyna się 3 min przed wschodem słońcaNa tym odcinku wymóg wyposażenia zależy od pogodyJazda zaczyna się 21 min przed wschodem słońcaJazda zaczyna się 29 min przed wschodem słońcaSezonowy wymóg wyposażenia niezweryfikowanyZapisz postój, a potem wpisz dane hotelu w Sekcji noclegów poniżej.Zapisz miejscowość postoju"
+
+ ❯ src/components/transit/trip_language.test.tsx:94:35
+     92|   fireEvent.click(within(panel).getAllByRole("button", { pressed: fals…
+     93|   const preview = await screen.findByTestId("tonight-preview");
+     94|   expect(preview.textContent).not.toMatch(ISO_INSTANT);
+       |                                   ^
+     95|   expect(preview.textContent).not.toMatch(/€\s?-?\d/);
+     96| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/components/workspaces/cargo/cargo_language.test.tsx > announces a box status change and its undo in Polish
+AssertionError: expected "vi.fn()" to be called with arguments: [ ObjectContaining{…} ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+-   ObjectContaining {
+-     "action": ObjectContaining {
+-       "label": "Cofnij",
++   {
++     "action": {
++       "label": "Undo",
++       "onClick": [Function onClick],
+      },
+-     "message": "Box #07: zmieniono status na „Spakowany”.",
++     "duration": 6000,
++     "message": "Box #Box #07 marked as packed",
++     "type": "success",
+    },
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/components/workspaces/cargo/cargo_language.test.tsx:25:21
+     23|   const status = screen.getAllByRole("combobox").find(select => (selec…
+     24|   fireEvent.change(status, { target: { value: "packed" } });
+     25|   expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ mes…
+       |                     ^
+     26| });
+     27|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/components/workspaces/cargo/cargo_language.test.tsx > explains a refused roof-box placement in Polish and does not claim the box was added
+AssertionError: expected "vi.fn()" to be called with arguments: [ ObjectContaining{…} ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+-   ObjectContaining {
+-     "message": "Box dachowy nie jest zamontowany, więc karton nie może trafić na dach. Wybierz bagażnik lub kabinę. Niczego nie zapisano.",
+-     "type": "error",
++   {
++     "message": "Dodano Box #08 do ładunku",
++     "type": "success",
+    },
+  ]
+
+  2nd vi.fn() call:
+
+  [
+-   ObjectContaining {
+-     "message": "Box dachowy nie jest zamontowany, więc karton nie może trafić na dach. Wybierz bagażnik lub kabinę. Niczego nie zapisano.",
++   {
++     "message": "No roof box is fitted: roof box placement is unavailable",
+      "type": "error",
+    },
+  ]
+
+
+Number of calls: 2
+
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mlang[39m=[32m"pl"[39m
+[36m>[39m
+  [36m<head>[39m
+    [36m<title>[39m
+      [0mValencia Atelier · Nasza przeprowadzka[0m
+    [36m</title>[39m
+  [36m</head>[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"space-y-6"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm"[39m
+        [36m>[39m
+          [36m<div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex items-center gap-2"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-800"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33mclass[39m=[32m"lucide lucide-package w-4 h-4"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M12 22V12"[39m
+                  [36m/>[39m
+                  [36m<polyline[39m
+                    [33mpoints[39m=[32m"3.29 7 12 12 20.71 7"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"m7.5 4.27 9 5.15"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+              [36m</div>[39m
+              [36m<h2[39m
+                [33mclass[39m=[32m"text-lg font-serif font-bold text-stone-900"[39m
+              [36m>[39m
+                [0mLogistyka Bagażu, Ładowność Auta i Wysyłka Kurierska[0m
+              [36m</h2>[39m
+            [36m</div>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"text-xs text-stone-600 mt-1 font-mono"[39m
+            [36m>[39m
+              [0mCałość ładunku:[0m
+              [0m [0m
+              [0m0.0[0m
+              [0m m³ •[0m
+              [0m [0m
+              [0m0[0m
+              [0m kg • [0m
+              [0m0[0m
+              [0m [0m
+              [0mkartonów / pozycji[0m
+            [36m</p>[39m
+          [36m</div>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all self-start sm:self-auto cursor-pointer min-h-[44px]"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33mclass[39m=[32m"lucide lucide-plus w-4 h-4"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"24"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"24"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M5 12h14"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 5v14"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m [0m
+            [0mDodaj Karton[0m
+          [36m</button>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"bg-white border border-stone-200/90 rounded-3xl p-5 space-y-4 shadow-sm"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-stone-100 pb-3"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"flex items-center gap-2.5"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"p-2 rounded-2xl bg-sage-100 text-sage-800"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33mclass[39m=[32m"lucide lucide-car w-5 h-5"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"24"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"24"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"[39m
+                  [36m/>[39m
+                  [36m<circle[39m
+                    [33mcx[39m=[32m"7"[39m
+                    [33mcy[39m=[32m"17"[39m
+                    [33mr[39m=[32m"2"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M9 17h6"[39m
+                  [36m/>[39m
+                  [36m<circle[39m
+                    [33mcx[39m=[32m"17"[39m
+                    [33mcy[39m=[32m"17"[39m
+                    [33mr[39m=[32m"2"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+              [36m</div>[39m
+              [36m<div>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"flex items-center gap-2"[39m
+                [36m>[39m
+                  [36m<h3[39m
+                    [33mclass[39m=[32m"text-sm font-serif font-bold text-stone-900"[39m
+                  [36m>[39m
+                    [0mLimit Ładowności Bagażnika Samochodu[0m
+                  [36m</h3>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"text-[10px] font-bold px-2 py-0.5 rounded-full font-mono uppercase bg-sage-600 text-white"[39m
+                  [36m>[39m
+                    [0mOptymalnie[0m
+                  [36m</span>[39m
+          ...
+ ❯ src/components/workspaces/cargo/cargo_language.test.tsx:37:41
+     35|   fireEvent.change(form.querySelector("select[name=placement]")!, { ta…
+     36|   fireEvent.submit(form);
+     37|   await waitFor(() => expect(showToast).toHaveBeenCalledWith(expect.ob…
+       |                                         ^
+     38|     message: "Box dachowy nie jest zamontowany, więc karton nie może t…
+     39|   expect(showToast).not.toHaveBeenCalledWith(expect.objectContaining({…
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  6 failed | 1 passed (7)
+   Start at  19:44:58
+   Duration  5.95s (transform 766ms, setup 0ms, import 5.19s, tests 2.68s, environment 2.32s)
+

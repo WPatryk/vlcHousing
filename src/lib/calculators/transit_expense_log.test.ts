@@ -236,15 +236,15 @@ describe("Ticket #27.2: Live Check-in Telemetry & Receipt Capture Engine", () =>
     it("checks rest compliance alerting when continuous driving exceeds 3.5h or 350km", () => {
       const compliantCheck = checkRestCompliance(180, 250); // 3h, 250km
       expect(compliantCheck.isCompliant).toBe(true);
-      expect(compliantCheck.warning).toBeUndefined();
+      expect(compliantCheck.reason).toBeUndefined();
 
       const timeOverCheck = checkRestCompliance(240, 300); // 4h > 3.5h
       expect(timeOverCheck.isCompliant).toBe(false);
-      expect(timeOverCheck.warning).toContain("Exceeds 3.5h recommended interval");
+      expect(timeOverCheck.reason).toBe("duration");
 
       const distOverCheck = checkRestCompliance(180, 380); // 380km > 350km
       expect(distOverCheck.isCompliant).toBe(false);
-      expect(distOverCheck.warning).toContain("Exceeds 350km recommended distance");
+      expect(distOverCheck.reason).toBe("distance");
     });
   });
 

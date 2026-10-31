@@ -1,0 +1,73 @@
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3181
+   - Network:      http://192.168.0.222:3181
+
+ ✓ Starting...
+ ✓ Ready in 2s
+ ✓ Compiled /middleware in 261ms
+ ✓ Compiled (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 1987ms (671 modules)
+ ✓ Compiled in 479ms (257 modules)
+ GET /login 200 in 2486ms
+
+Running 4 tests using 1 worker
+
+ GET /login 200 in 52ms
+ GET /login 200 in 56ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.7s (2147 modules)
+ GET / 200 in 5251ms
+ POST /login 303 in 5335ms
+ GET /?tab=road-trip 200 in 519ms
+ POST /?tab=road-trip 200 in 144ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 25ms
+  ok 1 [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in en at 1440px (11.2s)
+ GET /login 200 in 126ms
+ GET /login 200 in 59ms
+ GET / 200 in 57ms
+ POST /login 303 in 117ms
+ GET /?tab=road-trip 200 in 237ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 26ms
+  ok 2 [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in en at 390px (5.2s)
+ GET /login 200 in 61ms
+ GET /login 200 in 61ms
+ GET / 200 in 67ms
+ POST /login 303 in 121ms
+ GET /?tab=road-trip 200 in 211ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 27ms
+  ok 3 [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in pl at 1440px (5.5s)
+ GET /login 200 in 63ms
+ GET /login 200 in 60ms
+ GET / 200 in 63ms
+ POST /login 303 in 111ms
+ GET /?tab=road-trip 200 in 229ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 14ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 27ms
+  ok 4 [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in pl at 390px (5.2s)
+
+  4 passed (34.0s)

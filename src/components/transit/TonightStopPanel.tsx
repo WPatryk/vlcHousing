@@ -8,6 +8,7 @@ import { getDaylight } from "@/lib/calculators/daylight";
 import type { ActivePlanInput } from "@/lib/calculators/trip_workspace";
 import { generateHotelSearchLink } from "@/lib/calculators/transit_hotels";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { formatDuration, formatMoney, formatWallClock } from "@/lib/i18n/trip_format";
 import { TripVersionContext, TripWriteFeedback, assertTripOnline, tripWriteError } from "./TripWriteFeedback";
 import { useNow } from "./useNow";
 import { describeWarning } from "./TripDayPlan";
@@ -16,7 +17,7 @@ const controlClass = "min-h-[44px] min-w-[44px] rounded-xl border border-stone-3
 const MINUTES_PER_HOUR = 60;
 
 function TonightDraft(input: ActivePlanInput & { now: string }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const copy = t.tonightStop;
   const router = useRouter();
   const expectedPlanVersion = useContext(TripVersionContext);
@@ -45,7 +46,7 @@ function TonightDraft(input: ActivePlanInput & { now: string }) {
           tonightStop: { nightIndex: choice.nightIndex, nodeId: choice.node.id, remainingDrivingMinutes }, upserts: [upsert] });
         if (!saved.success) throw new Error(saved.error);
         router.refresh();
-      } catch (error) { setMessage(tripWriteError(error, copy.failed)); }
+      } catch (error) { setMessage(tripWriteError(error)); }
     });
   }
 
@@ -61,18 +62,18 @@ function TonightDraft(input: ActivePlanInput & { now: string }) {
     </div>)}</div>
     {choice && <div className="space-y-2 rounded-xl bg-white p-4" data-testid="tonight-preview">
       <p>{copy.preview}</p>
-      <p>{t.drivingAllowance.endpoint}: {choice.node.name} · {choice.day.endAt}</p>
-      <p>{t.drivingAllowance.driving}: {Math.round(choice.drivingMinutes)} min</p>
-      <p>{t.drivingAllowance.breaks}: {choice.day.blocks.flatMap(block => block.stops).reduce((sum, stop) => sum + stop.minutes, 0)} min</p>
+      <p>{t.drivingAllowance.endpoint}: {choice.node.name} · {formatWallClock(choice.day.endAt, language)}</p>
+      <p>{t.drivingAllowance.driving}: {formatDuration(choice.drivingMinutes, t.roadTrip)}</p>
+      <p>{t.drivingAllowance.breaks}: {formatDuration(choice.day.blocks.flatMap(block => block.stops).reduce((sum, stop) => sum + stop.minutes, 0), t.roadTrip)}</p>
       <p>{copy.days}: {choice.active.plan.days.length} · {t.drivingAllowance.nights}: {choice.active.plan.totals.nights}</p>
-      <p>{t.drivingAllowance.arrival}: {choice.active.plan.days.at(-1)!.endAt}</p>
-      <p>{t.drivingAllowance.cost}: €{(choice.active.plan.totals.nights - result.baseline.plan.totals.nights) * input.settings.hotelNightRateEur}</p>
+      <p>{t.drivingAllowance.arrival}: {formatWallClock(choice.active.plan.days.at(-1)!.endAt, language)}</p>
+      <p>{t.drivingAllowance.cost}: {formatMoney((choice.active.plan.totals.nights - result.baseline.plan.totals.nights) * input.settings.hotelNightRateEur, language, { isSigned: true })}</p>
       <p>{t.drivingAllowance.unknown}</p>
       {choice.active.plan.warnings.map((warning, index) => <p key={index}>{describeWarning(t.roadTrip, warning)}</p>)}
       <p>{copy.details}</p>
       {isBooked ? <p>{copy.fixed}</p> : <button type="button" className={controlClass} disabled={isPending} onClick={save}>{copy.save}</button>}
     </div>}
-    <TripWriteFeedback message={message} />
+    <TripWriteFeedback message={message} fallback={copy.failed} />
   </div>;
 }
 

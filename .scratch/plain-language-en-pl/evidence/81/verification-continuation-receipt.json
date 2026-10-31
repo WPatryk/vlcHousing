@@ -1,0 +1,26 @@
+{
+  "base": "ac341dc5a2f0129b2a3d92e213537e59fdbc5921",
+  "branch": "feat/81-plain-language-road-trip",
+  "sourceManifestFiles": 61,
+  "sourceManifestMatches": true,
+  "manifestTiming": "Retrospective; no pre-run source hashes available.",
+  "preservedTxtLogCount": 22,
+  "preservedTxtLogsMatch": true,
+  "historicalRestoredCount": 178,
+  "historicalRawHashesMatch": true,
+  "historicalDiffEmpty": true,
+  "indexUnchanged": true,
+  "contributingFamilies": [
+    "Anthropic",
+    "OpenAI"
+  ],
+  "requiredNextReviewFamily": "Google Gemini",
+  "testsRerunByThisContinuation": false,
+  "sourceTestsEditedByThisContinuation": false,
+  "limitations": [
+    "Physical iPhone/Safari and Android/Firefox not tested; #71 remains open.",
+    "Other Carrier fixed fallback remains English in Polish.",
+    "Packing control sizes measured on desktop; phone screenshot checks do not record packing dimensions.",
+    "Source manifest created after verification, not before."
+  ]
+}

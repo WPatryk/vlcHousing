@@ -1,0 +1,110 @@
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3181
+   - Network:      http://192.168.0.222:3181
+
+ ✓ Starting...
+ ✓ Ready in 1999ms
+ ✓ Compiled /middleware in 149ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.1s (671 modules)
+ ✓ Compiled in 551ms (257 modules)
+ GET /login 200 in 2634ms
+
+Running 2 tests using 1 worker
+
+ GET /login 200 in 55ms
+ GET /login 200 in 60ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.3s (2147 modules)
+ GET / 200 in 4313ms
+ POST /login 303 in 4400ms
+ GET /?tab=road-trip 200 in 520ms
+ POST /?tab=road-trip 200 in 145ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 105ms
+ GET /?tab=road-trip 200 in 56ms
+ POST /?tab=road-trip 200 in 17ms
+ ⨯ [Error: aborted]
+ GET /?tab=road-trip 200 in 271ms
+ ○ Compiling /_error ...
+ ✓ Compiled /_error in 698ms (2504 modules)
+ POST /?tab=road-trip 200 in 337ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 19ms
+ GET /login 200 in 199ms
+ GET /login 200 in 67ms
+ GET / 200 in 166ms
+ POST /login 303 in 227ms
+ GET /?tab=road-trip 200 in 571ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 93ms
+ GET /?tab=road-trip 200 in 57ms
+ POST /?tab=road-trip 200 in 36ms
+ GET /?tab=road-trip 200 in 237ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 27ms
+  ok 1 [chromium] › e2e\overnight_stays.spec.ts:24:5 › warns about a low garage, persists a locked night for both partners, and cancels it (16.2s)
+ GET /login 200 in 72ms
+ GET /login 200 in 65ms
+ GET / 200 in 59ms
+ POST /login 303 in 115ms
+ GET /?tab=road-trip 200 in 249ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 88ms
+ GET /?tab=road-trip 200 in 65ms
+ POST /?tab=road-trip 200 in 28ms
+[Error: aborted] { code: 'ECONNRESET' }
+ ⨯ uncaughtException: [Error: aborted] { code: 'ECONNRESET' }
+ ⨯ uncaughtException:  [Error: aborted] { code: 'ECONNRESET' }
+ GET /?tab=road-trip 200 in 240ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 21ms
+ GET /login 200 in 76ms
+ GET /login 200 in 67ms
+ GET / 200 in 53ms
+ POST /login 303 in 108ms
+ GET /?tab=road-trip 200 in 233ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 81ms
+ GET /?tab=road-trip 200 in 60ms
+ POST /?tab=road-trip 200 in 32ms
+ GET /?tab=road-trip 200 in 236ms
+ POST /?tab=road-trip 200 in 14ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 18ms
+  ok 2 [mobile-chromium] › e2e\overnight_stays.spec.ts:24:5 › warns about a low garage, persists a locked night for both partners, and cancels it (10.0s)
+
+  2 passed (34.0s)

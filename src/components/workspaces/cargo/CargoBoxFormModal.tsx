@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { CargoBox } from "@/db/schema";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { formatKg } from "@/lib/i18n/trip_format";
 import { Box, Pencil, X, Loader2, Info } from "lucide-react";
 import { validateCargoBoxForm } from "@/lib/validation/form_validators";
 import { showToast } from "@/lib/ui/toast_store";
@@ -106,18 +107,12 @@ export function CargoBoxFormModal({
       setErrors(validation.errors);
       showToast({
         type: "error",
-        message: language === "pl" ? "Uzupełnij wymagane pola kartonu." : "Please correct box form errors.",
+        message: language === "pl" ? "Uzupełnij wymagane pola kartonu." : "Fill in the required box fields.",
       });
       return;
     }
     setErrors({});
     onSubmit(boxInput, isEdit, editingBox?.id);
-    showToast({
-      type: "success",
-      message: isEdit
-        ? (language === "pl" ? `Zaktualizowano ${boxInput.title}` : `Updated ${boxInput.title}`)
-        : (language === "pl" ? `Dodano ${boxInput.boxNumber} do ładunku` : `Added ${boxInput.boxNumber} to cargo`),
-    });
     onClose();
   };
 
@@ -154,13 +149,13 @@ export function CargoBoxFormModal({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-stone-700 font-semibold mb-1">
-                {language === "pl" ? "Numer Kartonu / ID *" : "Box / Item ID *"}
+                {language === "pl" ? "Numer kartonu lub rzeczy *" : "Box or item number *"}
               </label>
               <input
                 name="boxNumber"
                 required
                 defaultValue={editingBox?.boxNumber || ""}
-                placeholder="e.g. Box #10"
+                placeholder={t.cargo.boxNumberExample}
                 className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[44px]"
               />
               {errors.boxNumber && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.boxNumber}</p>}
@@ -191,13 +186,13 @@ export function CargoBoxFormModal({
 
           <div>
             <label className="block text-stone-700 font-semibold mb-1">
-              {language === "pl" ? "Opis / Zawartość Kartonu *" : "Item Title / Description *"}
+              {language === "pl" ? "Opis lub zawartość kartonu *" : "Name or contents *"}
             </label>
             <input
               name="title"
               required
               defaultValue={editingBox?.title || ""}
-              placeholder={language === "pl" ? "np. Zimowe kurtki i buty trekkingowe" : "e.g. Winter Coats & Snow Boots"}
+              placeholder={language === "pl" ? "np. zimowe kurtki i buty trekkingowe" : "e.g. winter coats and snow boots"}
               className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[44px]"
             />
             {errors.title && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.title}</p>}
@@ -206,7 +201,7 @@ export function CargoBoxFormModal({
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-stone-700 font-semibold mb-1">
-                {language === "pl" ? "Przewoźnik" : "Courier Carrier"}
+                {language === "pl" ? "Przewoźnik" : "Courier"}
               </label>
               <select
                 name="carrierName"
@@ -214,17 +209,17 @@ export function CargoBoxFormModal({
                 onChange={(e) => setCarrierInput(e.target.value)}
                 className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[44px] cursor-pointer"
               >
-                <option value="InPost (Kurier)">InPost (Kurier) — max 30.0 kg</option>
-                <option value="InPost (Paczkomat)">InPost (Paczkomat) — max 25.0 kg</option>
+                <option value="InPost (Kurier)">InPost (Kurier) — max {formatKg(30, language)}</option>
+                <option value="InPost (Paczkomat)">InPost (Paczkomat) — max {formatKg(25, language)}</option>
                 <option value="DPD">DPD — max 31.5 kg</option>
                 <option value="DHL">DHL — max 31.5 kg</option>
                 <option value="GLS">GLS — max 31.5 kg</option>
-                <option value="Other">Inny przewoźnik / Other — max 31.5 kg</option>
+                <option value="Other">{t.cargo.otherCourier} — max {formatKg(31.5, language)}</option>
               </select>
             </div>
             <div>
               <label className="block text-stone-700 font-semibold mb-1">
-                {language === "pl" ? "Numer Przesyłki" : "Tracking Code"}
+                {language === "pl" ? "Numer przesyłki" : "Tracking number"}
               </label>
               <input
                 name="trackingCode"
@@ -276,7 +271,7 @@ export function CargoBoxFormModal({
                 defaultValue={editingBox?.priority || "medium"}
                 className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[44px] cursor-pointer"
               >
-                <option value="high">{language === "pl" ? "Pilne (Pierwsza Noc)" : "High (First Night)"}</option>
+                <option value="high">{language === "pl" ? "Pilne (pierwsza noc)" : "High (first night)"}</option>
                 <option value="medium">{t.common.medium}</option>
                 <option value="low">{t.common.low}</option>
               </select>
@@ -285,7 +280,7 @@ export function CargoBoxFormModal({
 
           <div>
             <label className="block text-stone-700 font-semibold mb-1">
-              {language === "pl" ? "Docelowy Pokój w Walencji" : "Target Room in Valencia"}
+              {language === "pl" ? "Pokój w Walencji" : "Room in Valencia"}
             </label>
             <input
               name="destinationRoom"
@@ -301,7 +296,7 @@ export function CargoBoxFormModal({
               name="notes"
               rows={2}
               defaultValue={editingBox?.notes || ""}
-              placeholder={language === "pl" ? "Dokładny spis rzeczy w kartonie, uwagi..." : "Specific items inside box, fragile notes..."}
+              placeholder={language === "pl" ? "Spis rzeczy w kartonie, uwagi o kruchych rzeczach…" : "Items in the box, notes about fragile things…"}
               className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs"
             />
           </div>
@@ -320,7 +315,7 @@ export function CargoBoxFormModal({
               className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 disabled:opacity-50 text-white font-semibold text-xs cursor-pointer shadow-sm min-h-[44px] flex items-center gap-1.5"
             >
               {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              {isPending ? (language === "pl" ? "Zapisywanie..." : "Saving...") : t.common.save}
+              {isPending ? (language === "pl" ? "Zapisywanie…" : "Saving…") : t.common.save}
             </button>
           </div>
         </form>

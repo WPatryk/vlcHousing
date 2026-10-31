@@ -10,8 +10,11 @@ import type { TripSettings } from "@/lib/calculators/trip_settings";
 import type { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import type { RouteId } from "@/lib/routes/route_types";
 import type { TripPlan } from "@/lib/calculators/trip_planner_types";
+import { formatNumber } from "@/lib/calculators/currency_converter";
+import { formatMoney, formatWallClock } from "@/lib/i18n/trip_format";
 
 const routeIds: RouteId[] = ["R1", "R1B", "R2", "R3"];
+const MINUTES_PER_HOUR = 60;
 function seasonalStatus(plan: TripPlan, settings: TripSettings) {
   if (plan.warnings.some(warning => warning.code === "SEASONAL_RULE_UNMET")) return "notCompliant";
   if (plan.warnings.some(warning => warning.code === "SEASONAL_RULE_UNVERIFIED")) return "unverified";
@@ -42,16 +45,16 @@ export function RouteComparisonCards({ settings, profile, lockedStays, fxPlnEur,
         if (!result.success) {
           // A partner's check-in can add progress after this page loaded: ask for confirmation instead of switching silently.
           if (result.error === ROUTE_CONFIRMATION_ERROR) { setPendingRouteId(activeRouteId); return; }
-          if (result.error === ROUTE_CHANGED_ERROR) { setMessage(copy.routeChanged); router.refresh(); return; }
-          setMessage(tripWriteError(result.error, copy.failed)); return;
+          if (result.error === ROUTE_CHANGED_ERROR) router.refresh();
+          setMessage(tripWriteError(result.error)); return;
         }
         router.refresh();
-      } catch (error) { setMessage(tripWriteError(error, copy.failed)); }
+      } catch (error) { setMessage(tripWriteError(error)); }
     });
   }
   return <section aria-label={copy.title} className="space-y-3">
     <h2 className="font-serif text-xl font-bold">{copy.title}</h2>
-    <TripWriteFeedback message={message} />
+    <TripWriteFeedback message={message} fallback={copy.failed} />
     {pendingRouteId && <div role="alertdialog" aria-label={copy.switchConfirm} className="space-y-3 rounded-2xl border border-amber-300 bg-amber-50 p-4">
       <p>{copy.switchWarning}</p>
       <div className="flex flex-wrap gap-2">
@@ -62,8 +65,8 @@ export function RouteComparisonCards({ settings, profile, lockedStays, fxPlnEur,
     <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 lg:grid lg:grid-cols-4 lg:overflow-visible">{comparisons.map(({ id, result }) => <article key={id} aria-label={id} className="w-[85vw] max-w-sm shrink-0 snap-start rounded-3xl border border-stone-200 bg-white p-5 lg:w-auto lg:min-w-0">
       <div className="flex flex-wrap gap-2"><h3 className="font-serif text-lg font-bold">{id} · {copy[id.toLowerCase() as "r1" | "r1b" | "r2" | "r3"]}</h3>{id === settings.activeRouteId && <span className="rounded-full bg-orange-100 px-2 py-1 text-xs">{copy.active}</span>}</div>
       {!result?.plan.feasible ? <p className="mt-4 text-sm">{copy.infeasible}</p> : <>
-        <p className="mt-4 font-mono text-sm">{result.plan.totals.km.toFixed(1)} km · {(result.plan.totals.drivingMinutes / 60).toFixed(1)} {copy.drivingHours}</p>
-        <p className="text-sm">{result.plan.derived.days} {copy.daysNeeded} · {copy.derivedDeparture}: {new Date(result.plan.derived.departureAt).toLocaleString(language, { timeZone: "Europe/Warsaw", dateStyle: "short", timeStyle: "short" })}</p>
+        <p className="mt-4 font-mono text-sm">{formatNumber(result.plan.totals.km, 1, language)} km · {formatNumber(result.plan.totals.drivingMinutes / MINUTES_PER_HOUR, 1, language)} {copy.drivingHours}</p>
+        <p className="text-sm">{result.plan.derived.days} {copy.daysNeeded} · {copy.derivedDeparture}: {formatWallClock(result.plan.derived.departureAt, language)}</p>
         <div className="my-3 flex flex-wrap gap-2 text-xs">{result.plan.derived.days === fewestDays && <span className="rounded-full bg-stone-100 px-2 py-1">{copy.fewestDays}</span>}{result.costs.isComplete && result.costs.totalEur === cheapest && <span className="rounded-full bg-stone-100 px-2 py-1">{copy.cheapest}</span>}</div>
         <RouteCostBreakdown costs={result.costs} fxPlnEur={fxPlnEur} />
         <p className="my-3 rounded-xl bg-stone-100 p-2 text-sm">{copy[seasonalStatus(result.plan, settings)]}</p>
@@ -78,7 +81,7 @@ export function RouteComparisonCards({ settings, profile, lockedStays, fxPlnEur,
 function RouteCostBreakdown({ costs, fxPlnEur }: { costs: ReturnType<typeof compareRoute>["costs"]; fxPlnEur: number }) {
   const { t, language } = useLanguage();
   const copy = t.routeCosts;
-  const money = (value: number, currency = "EUR") => new Intl.NumberFormat(language, { style: "currency", currency }).format(value);
+  const money = (value: number, currency: "EUR" | "PLN" = "EUR") => formatMoney(value, language, { currency });
   return <>
         <dl className="my-4 space-y-2 text-sm">{(["fuel", "tolls", "vignettes", "hotels"] as const).map(key => <div key={key} className="flex justify-between gap-2"><dt>{copy[key]}</dt><dd>{Number.isFinite(costs[key].totalEur) ? money(costs[key].totalEur) : copy.unverifiedAmount}</dd></div>)}</dl>
         <p className="text-sm font-semibold">{costs.isComplete ? copy.total : copy.knownTotal}: {money(costs.isComplete ? costs.totalEur : costs.knownTotalEur)}</p>

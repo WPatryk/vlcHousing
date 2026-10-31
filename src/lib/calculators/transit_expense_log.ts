@@ -85,7 +85,7 @@ export interface StintPaceResult {
 
 export interface RestComplianceResult {
   isCompliant: boolean;
-  warning?: string;
+  reason?: "duration" | "distance";
 }
 
 export interface ExpenseSyncSummary {
@@ -202,16 +202,10 @@ export function calculateStintPace(departureTime: string, arrivalTime: string, d
  */
 export function checkRestCompliance(durationMinutes: number, distanceKm: number): RestComplianceResult {
   if (durationMinutes > MAX_SAFE_STINT_MINUTES) {
-    return {
-      isCompliant: false,
-      warning: `Exceeds 3.5h recommended interval (${Math.floor(durationMinutes / 60)}h ${durationMinutes % 60}m). Plan pet rest stop immediately.`,
-    };
+    return { isCompliant: false, reason: "duration" };
   }
   if (distanceKm > MAX_SAFE_STINT_KM) {
-    return {
-      isCompliant: false,
-      warning: `Exceeds 350km recommended distance (${distanceKm} km). Plan pet rest stop immediately.`,
-    };
+    return { isCompliant: false, reason: "distance" };
   }
   return { isCompliant: true };
 }

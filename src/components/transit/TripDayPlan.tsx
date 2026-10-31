@@ -11,6 +11,7 @@ import type { PlanWarning, PlannedBlock, PlannedDay, TripPlan } from "@/lib/calc
 import { daysBetween, formatInstant, MS_PER_MINUTE, zoneOf } from "@/lib/calculators/trip_planner_time";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatClock } from "@/lib/i18n/trip_format";
+import { formatNumber } from "@/lib/calculators/currency_converter";
 import type { RouteDefinition, RouteNode } from "@/lib/routes/route_types";
 import type { Language } from "@/lib/i18n/translations";
 
@@ -50,11 +51,13 @@ function daylightLine(copy: RoadTripCopy, date: string, node: RouteNode): string
 }
 
 function BlockLine({ block, copy, waitFromMs }: { block: PlannedBlock; copy: RoadTripCopy; waitFromMs: number }) {
+  const { language } = useLanguage();
+  const km = (value: number) => formatNumber(value, 0, language);
   return <li className="space-y-0.5">
     {Date.parse(block.startAt) > waitFromMs && <p className="text-xs text-stone-600">{fillTemplate(copy.waitDaylight, { time: formatClock(block.startAt) })}</p>}
-    <span className="font-mono">{fillTemplate(copy.driveBlock, { start: formatClock(block.startAt), end: formatClock(block.endAt), from: Math.round(block.fromKm), to: Math.round(block.toKm) })}</span>
+    <span className="font-mono">{fillTemplate(copy.driveBlock, { start: formatClock(block.startAt), end: formatClock(block.endAt), from: km(block.fromKm), to: km(block.toKm) })}</span>
     {block.stops.map(stop => <p key={`${stop.kind}-${stop.atKm}`} className="pl-3 text-xs text-stone-600">
-      {fillTemplate(stop.kind === "main_break" ? copy.stopMainBreak : copy.stopMidBlock, { minutes: stop.minutes, km: Math.round(stop.atKm) })}
+      {fillTemplate(stop.kind === "main_break" ? copy.stopMainBreak : copy.stopMidBlock, { minutes: stop.minutes, km: km(stop.atKm) })}
     </p>)}
   </li>;
 }
@@ -77,7 +80,7 @@ function OvernightLine({ day, nightIndex, node, stays, copy }: { day: PlannedDay
       if (!result.success) throw new Error(result.error);
       router.refresh();
     } catch (error) {
-      setError(tripWriteError(error, copy.releaseFailed));
+      setError(tripWriteError(error));
     } finally {
       setIsBusy(false);
     }
@@ -87,7 +90,7 @@ function OvernightLine({ day, nightIndex, node, stays, copy }: { day: PlannedDay
     <p className="font-semibold">{fillTemplate(isArrival ? copy.arrivalAt : copy.overnightAt, { place: node.name })}</p>
     {lockState && <span data-testid={`plan-day-${nightIndex}-lock`} className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${lockState === "locked" ? "bg-emerald-100 text-emerald-900" : "bg-stone-100 text-stone-700"}`}>{lockLabel}</span>}
     {lockState === "held" && <button type="button" disabled={isBusy} onClick={release} className="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 text-xs font-medium disabled:opacity-50">{copy.releaseStop}</button>}
-    <TripWriteFeedback message={error} />
+    <TripWriteFeedback message={error} fallback={copy.releaseFailed} />
   </div>;
 }
 

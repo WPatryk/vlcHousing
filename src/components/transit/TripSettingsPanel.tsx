@@ -3,7 +3,7 @@ import { TripVersionContext, TripWriteFeedback, tripWriteError, assertTripOnline
 import React, { useContext, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { saveTripSettingsAction, updateRelocationProfileAction } from "@/app/actions";
-import { assertRouteWrite, CONNECTION_RECORDS_ERROR, ENTRY_LEG_PROGRESS_ERROR, ROUTE_CHANGED_ERROR } from "@/lib/actions/trip_validation";
+import { assertRouteWrite, ROUTE_CHANGED_ERROR } from "@/lib/actions/trip_validation";
 import { CHECKIN_QUEUE_KEY, parseCheckinQueue } from "@/lib/pwa/checkin_queue";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { tripSettingsSchema, type TripSettings } from "@/lib/calculators/trip_settings";
@@ -13,6 +13,7 @@ const inputClass = "min-h-[44px] min-w-[44px] w-full rounded-xl border border-st
 const limitFields = ["preferredBlockMinutes", "maxBlockMinutes", "maxBlocksPerDay", "maxDailyDrivingMinutes", "dayElapsedWarnMinutes", "midBlockStopMinutes", "mainBreakMinutes", "paceKmh", "speedCapKmh"] as const;
 const pins = ["departure", "arrival", "days"] as const;
 const pinLabels = { departure: "pinDeparture", arrival: "pinArrival", days: "pinDays" } as const;
+type Notice = "" | "saved" | "partial" | "pinsError" | "invalid";
 /** Mounted from the Road Trip header. Trip/equipment and vehicle writes use their existing separate contracts. */
 export function TripSettingsPanel({ settings, profile }: { settings: TripSettings; profile: RelocationProfileData }) {
   const { t } = useLanguage();
@@ -25,21 +26,23 @@ export function TripSettingsPanel({ settings, profile }: { settings: TripSetting
   const [consumption, setConsumption] = useState(profile.loadedConsumptionLPer100Km);
   const [height, setHeight] = useState(profile.vehicleHeightWithBoxM ?? "");
   const [message, setMessage] = useState("");
+  const [notice, setNotice] = useState<Notice>("");
   const [invalidFields, setInvalidFields] = useState<string[]>([]);
   const [isPending, startTransition] = useTransition();
-  const errorMessages: Record<string, string> = { [CONNECTION_RECORDS_ERROR]: copy.connectionLocked, [ENTRY_LEG_PROGRESS_ERROR]: copy.entryLegLocked, [ROUTE_CHANGED_ERROR]: copy.routeChanged };
   function update<K extends keyof TripSettings>(key: K, value: TripSettings[K]) { setDraft(current => ({ ...current, [key]: value })); }
   function togglePin(pin: TripSettings["pinnedAnchors"][number]) {
     update("pinnedAnchors", draft.pinnedAnchors.includes(pin) ? draft.pinnedAnchors.filter(value => value !== pin) : [...draft.pinnedAnchors, pin]);
   }
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (draft.pinnedAnchors.length !== 2) { setMessage(copy.pinsError); return; }
-    if (!Number.isFinite(consumption) || consumption <= 0 || (height !== "" && (!Number.isFinite(Number(height)) || Number(height) <= 0))) { setMessage(copy.invalid); return; }
+    setMessage("");
+    if (draft.pinnedAnchors.length !== 2) { setNotice("pinsError"); return; }
+    if (!Number.isFinite(consumption) || consumption <= 0 || (height !== "" && (!Number.isFinite(Number(height)) || Number(height) <= 0))) { setNotice("invalid"); return; }
     const parsed = tripSettingsSchema.safeParse(draft);
     if (!parsed.success) {
-      setInvalidFields(parsed.error.issues.map(issue => String(issue.path[0]))); setMessage(copy.invalid); return;
+      setInvalidFields(parsed.error.issues.map(issue => String(issue.path[0]))); setNotice("invalid"); return;
     }
+    setNotice("");
     const requestedConnection = parsed.data.germanConnection ?? "hermsdorf";
     startTransition(async () => {
       try {
@@ -50,24 +53,25 @@ export function TripSettingsPanel({ settings, profile }: { settings: TripSetting
         assertTripOnline();
         const tripResult = await saveTripSettingsAction({ ...parsed.data, expectedRouteId: settings.activeRouteId, expectedEntryLeg: settings.entryLeg, expectedConnection: currentConnection, expectedPlanVersion });
         if (!tripResult.success) {
-          setMessage(errorMessages[tripResult.error] ?? tripWriteError(tripResult.error, copy.failed));
+          setMessage(tripWriteError(tripResult.error));
           if (tripResult.error === ROUTE_CHANGED_ERROR) router.refresh();
           return;
         }
         setExpectedPlanVersion(tripResult.data.planVersion);
         const vehicleResult = await updateRelocationProfileAction({ loadedConsumptionLPer100Km: consumption, vehicleHeightWithBoxM: height === "" ? null : Number(height) });
-        setMessage(vehicleResult.success ? copy.saved : copy.partial);
+        setNotice(vehicleResult.success ? "saved" : "partial");
         router.refresh();
-      } catch (error) { setMessage(errorMessages[String(error instanceof Error ? error.message : error)] ?? tripWriteError(error, copy.failed)); }
+      } catch (error) { setMessage(tripWriteError(error)); }
     });
   }
   return <form noValidate onSubmit={submit} className="space-y-5 rounded-3xl border border-stone-200 bg-stone-50 p-5">
     <h2 className="font-serif text-xl font-bold">{copy.settings}</h2>
     <div className="grid gap-4 sm:grid-cols-3">{pins.map(pin => {
       const field = pin === "days" ? "days" : `${pin}At` as const;
-      return <div key={pin} className="space-y-2"><label className="block text-sm">{copy[pin]}<input className={inputClass} type={pin === "days" ? "number" : "text"} value={draft[field] ?? ""} aria-invalid={invalidFields.includes(field)} onChange={event => update(field, pin === "days" ? Number(event.target.value) : event.target.value)} /></label>
+      return <div key={pin} className="space-y-2"><label className="block text-sm">{copy[pin]}<input className={inputClass} type={pin === "days" ? "number" : "text"} aria-describedby={pin === "days" ? undefined : "trip-time-hint"} value={draft[field] ?? ""} aria-invalid={invalidFields.includes(field)} onChange={event => update(field, pin === "days" ? Number(event.target.value) : event.target.value)} /></label>
         <button type="button" aria-pressed={draft.pinnedAnchors.includes(pin)} onClick={() => togglePin(pin)} className="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 aria-pressed:bg-orange-100">{copy[pinLabels[pin]]}</button></div>;
     })}</div>
+    <p id="trip-time-hint" className="text-sm text-stone-600">{copy.timeFormatHint} {copy.pinHelp}</p>
     <div className="grid gap-4 sm:grid-cols-3">{limitFields.map(field => <label key={field} className="text-sm">{copy[field]}<input type="number" className={inputClass} value={draft[field] ?? ""} aria-invalid={invalidFields.includes(field)} onChange={event => update(field, Number(event.target.value))} /></label>)}
       <label className="text-sm">{copy.earliestStartLocalTime}<input type="time" className={inputClass} value={draft.earliestStartLocalTime} onChange={event => update("earliestStartLocalTime", event.target.value)} /></label>
       <label className="text-sm">{copy.darkness}<select className={inputClass} value={draft.darkness} onChange={event => update("darkness", event.target.value as TripSettings["darkness"])}>{(["warn", "forbid", "ignore"] as const).map(value => <option key={value} value={value}>{copy[value]}</option>)}</select></label>
@@ -81,7 +85,8 @@ export function TripSettingsPanel({ settings, profile }: { settings: TripSetting
     </div>
     <p className="text-sm text-stone-600">{copy.connectionHelp}</p>
     <p id="trip-tyre-help" className="text-sm text-stone-600">{copy.tyreHelp}</p>
-    {message === copy.saved ? <p role="status">{message}</p> : <TripWriteFeedback message={message} />}
+    {notice === "saved" ? <p role="status">{copy.saved}</p> : notice && <p role="alert">{copy[notice]}</p>}
+    <TripWriteFeedback message={message} fallback={copy.failed} />
     <button type="submit" disabled={isPending} className="min-h-[44px] min-w-[44px] rounded-xl bg-orange-700 px-5 text-white disabled:opacity-50">{isPending ? copy.saving : copy.save}</button>
   </form>;
 }

@@ -2,6 +2,8 @@
 
 import { useTripCosts } from "@/lib/TripCostContext";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { fillTemplate, formatDuration, formatMoney } from "@/lib/i18n/trip_format";
+import { formatNumber } from "@/lib/calculators/currency_converter";
 
 
 import React, { useState, useTransition } from "react";
@@ -13,6 +15,8 @@ import {
   calculateStintTelemetry,
   calculateStintPace,
   checkRestCompliance,
+  MAX_SAFE_STINT_KM,
+  MAX_SAFE_STINT_MINUTES,
 } from "@/lib/calculators/transit_expense_log";
 import {
   addTransitLogAction,
@@ -41,6 +45,9 @@ import {
   Zap,
 } from "lucide-react";
 
+const SYNC_NOTICE_MS = 4000;
+const MINUTES_PER_HOUR = 60;
+
 interface TransitExpenseLogCardProps {
   selectedPartner?: string;
   transitLogs?: TransitLog[];
@@ -53,10 +60,15 @@ export function TransitExpenseLogCard({
   transitReceipts = [],
 }: TransitExpenseLogCardProps) {
   const { budget, plan, fxPlnEur } = useTripCosts();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const copy = t.transitExpense;
+  const money = (amount: number) => formatMoney(amount, language);
+  const pln = (amount: number) => formatMoney(amount, language, { currency: "PLN" });
+  const duration = (minutes: number) => formatDuration(minutes, t.roadTrip);
+  const payerName = (payer: string) => payer === "Both" ? copy.payerBoth : payer;
   const [isPending, startTransition] = useTransition();
   const [activeTab, setActiveTab] = useState<"variance" | "fuel" | "tolls" | "stints">("variance");
-  const [syncStatus, setSyncStatus] = useState<string | null>(null);
+  const [isSynced, setIsSynced] = useState(false);
 
   const initialFuelLogs: FuelExpenseEntry[] =
     transitReceipts
@@ -299,8 +311,8 @@ export function TransitExpenseLogCard({
   const handleSyncExpenses = () => {
     startTransition(async () => {
       await syncTransitReceiptsToExpensesAction();
-      setSyncStatus("Synchronized with Relocation Expenses under Fuel & Tolls!");
-      setTimeout(() => setSyncStatus(null), 4000);
+      setIsSynced(true);
+      setTimeout(() => setIsSynced(false), SYNC_NOTICE_MS);
     });
   };
 
@@ -314,11 +326,11 @@ export function TransitExpenseLogCard({
               <Gauge className="w-4 h-4" />
             </div>
             <h3 className="text-base font-serif font-bold text-stone-900">
-              Route A Waypoint Telemetry & Expense Variance
+              {copy.title}
             </h3>
           </div>
           <p className="text-xs text-stone-600 mt-1">
-            {t.routeCosts.expenseBaseline} €{budget.totalEur.toFixed(2)}. {budget.isEstimate && t.routeCosts.estimateNote}
+            {t.routeCosts.expenseBaseline}: {money(budget.totalEur)}. {budget.isEstimate && t.routeCosts.estimateNote}
           </p>
         </div>
 
@@ -332,7 +344,7 @@ export function TransitExpenseLogCard({
                 : "text-stone-600 hover:text-stone-900"
             }`}
           >
-            Overview
+            {copy.tabOverview}
           </button>
           <button
             onClick={() => setActiveTab("fuel")}
@@ -342,7 +354,7 @@ export function TransitExpenseLogCard({
                 : "text-stone-600 hover:text-stone-900"
             }`}
           >
-            Fuel Logs ({fuelLogs.length})
+            {fillTemplate(copy.tabFuel, { count: fuelLogs.length })}
           </button>
           <button
             onClick={() => setActiveTab("tolls")}
@@ -352,7 +364,7 @@ export function TransitExpenseLogCard({
                 : "text-stone-600 hover:text-stone-900"
             }`}
           >
-            Tolls ({tollLogs.length})
+            {fillTemplate(copy.tabTolls, { count: tollLogs.length })}
           </button>
           <button
             onClick={() => setActiveTab("stints")}
@@ -362,16 +374,16 @@ export function TransitExpenseLogCard({
                 : "text-stone-600 hover:text-stone-900"
             }`}
           >
-            Stints ({stints.length})
+            {fillTemplate(copy.tabDriving, { count: stints.length })}
           </button>
         </div>
       </div>
 
       {/* Sync Banner Status */}
-      {syncStatus && (
+      {isSynced && (
         <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs px-4 py-2.5 rounded-2xl flex items-center gap-2 font-medium">
           <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-          <span>{syncStatus}</span>
+          <span role="status">{copy.synced}</span>
         </div>
       )}
 
@@ -381,23 +393,23 @@ export function TransitExpenseLogCard({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             <div className="bg-stone-50 border border-stone-200/80 rounded-2xl p-4 space-y-1">
               <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 font-mono">
-                Runway Target
+                {copy.plannedBudget}
               </span>
               <div className="text-xl font-serif font-bold text-stone-900 font-mono">
-                <span data-testid="route-budget">€{varianceReport.budgetBaselineEur.toFixed(2)}</span>
+                <span data-testid="route-budget">{money(varianceReport.budgetBaselineEur)}</span>
               </div>
-              <p className="text-[11px] text-stone-500 font-mono">~{varianceReport.budgetBaselinePln.toFixed(0)} PLN</p>
+              <p className="text-[11px] text-stone-500 font-mono">~{pln(Math.round(varianceReport.budgetBaselinePln))}</p>
             </div>
 
             <div className="bg-stone-50 border border-stone-200/80 rounded-2xl p-4 space-y-1">
               <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 font-mono">
-                Actual Spent So Far
+                {copy.spent}
               </span>
               <div className="text-xl font-serif font-bold text-amber-900 font-mono">
-                €{varianceReport.totalActualSpentEur.toFixed(2)}
+                {money(varianceReport.totalActualSpentEur)}
               </div>
               <p className="text-[11px] text-stone-500 font-mono">
-                ~{varianceReport.totalActualSpentPln.toFixed(0)} PLN ({t.routeCosts.receiptSpending})
+                ~{pln(Math.round(varianceReport.totalActualSpentPln))} ({t.routeCosts.receiptSpending})
               </p>
             </div>
 
@@ -410,7 +422,7 @@ export function TransitExpenseLogCard({
             >
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-bold uppercase tracking-wider font-mono">
-                  Variance
+                  {copy.difference}
                 </span>
                 {varianceReport.isOverBudget ? (
                   <TrendingUp className="w-4 h-4 text-red-600" />
@@ -419,23 +431,23 @@ export function TransitExpenseLogCard({
                 )}
               </div>
               <div className="text-xl font-serif font-bold font-mono">
-                {varianceReport.varianceEur >= 0 ? "+" : ""}€{varianceReport.varianceEur.toFixed(2)}
+                {formatMoney(varianceReport.varianceEur, language, { isSigned: true })}
               </div>
               <p data-testid="remaining-budget" className="text-[11px] font-medium font-mono">
                 {varianceReport.isOverBudget
-                  ? `+${varianceReport.variancePln.toFixed(0)} PLN (${varianceReport.variancePercentage}% Over)`
-                  : `€${varianceReport.remainingBudgetEur.toFixed(2)} (${varianceReport.remainingBudgetPln.toFixed(0)} PLN buffer)`}
+                  ? fillTemplate(copy.overBy, { amount: formatMoney(Math.round(varianceReport.variancePln), language, { currency: "PLN", isSigned: true }), percent: formatNumber(varianceReport.variancePercentage, 0, language) })
+                  : fillTemplate(copy.leftOver, { amount: money(varianceReport.remainingBudgetEur), pln: pln(Math.round(varianceReport.remainingBudgetPln)) })}
               </p>
             </div>
 
             <div className="bg-stone-50 border border-stone-200/80 rounded-2xl p-4 space-y-1">
               <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 font-mono">
-                Average Fuel Price
+                {copy.avgFuel}
               </span>
               <div className="text-xl font-serif font-bold text-stone-900 font-mono">
-                €{varianceReport.avgFuelPriceEur.toFixed(2)}/L
+                {fillTemplate(copy.perLitre, { amount: money(varianceReport.avgFuelPriceEur) })}
               </div>
-              <p className="text-[11px] text-stone-500">Across {varianceReport.totalFuelLiters} Litres</p>
+              <p className="text-[11px] text-stone-500">{fillTemplate(copy.fromLitres, { litres: formatNumber(varianceReport.totalFuelLiters, 1, language) })}</p>
             </div>
           </div>
 
@@ -443,32 +455,32 @@ export function TransitExpenseLogCard({
           <div className="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-2">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-serif font-bold text-stone-800">
-                Corridor Toll Breakdown by Country
+                {copy.tollsByCountry}
               </h4>
               <button
                 onClick={handleSyncExpenses}
                 disabled={isPending}
                 className="min-h-[44px] text-xs text-amber-800 hover:text-amber-900 font-semibold flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-200 bg-white hover:bg-amber-50 cursor-pointer transition-colors"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${isPending ? "animate-spin" : ""}`} /> Sync to Runway Expenses
+                <RefreshCw className={`w-3.5 h-3.5 ${isPending ? "animate-spin" : ""}`} /> {copy.copyToExpenses}
               </button>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
               <div className="p-2 bg-white rounded-xl border border-stone-200">
-                <span className="text-stone-500 font-mono text-[10px]">🇵🇱 POLAND (A2)</span>
-                <div className="font-bold text-stone-900 font-mono">€{varianceReport.tollBreakdownByCountry.PL.toFixed(2)}</div>
+                <span className="text-stone-500 font-mono text-[10px]">🇵🇱 {copy.roadPL}</span>
+                <div className="font-bold text-stone-900 font-mono">{money(varianceReport.tollBreakdownByCountry.PL)}</div>
               </div>
               <div className="p-2 bg-white rounded-xl border border-stone-200">
-                <span className="text-stone-500 font-mono text-[10px]">🇩🇪 GERMANY (Autobahn)</span>
-                <div className="font-bold text-emerald-700 font-mono">€0.00 (Free)</div>
+                <span className="text-stone-500 font-mono text-[10px]">🇩🇪 {copy.roadDE}</span>
+                <div className="font-bold text-emerald-700 font-mono">{money(0)} ({copy.free})</div>
               </div>
               <div className="p-2 bg-white rounded-xl border border-stone-200">
-                <span className="text-stone-500 font-mono text-[10px]">🇫🇷 FRANCE (A36/A9)</span>
-                <div className="font-bold text-stone-900 font-mono">€{varianceReport.tollBreakdownByCountry.FR.toFixed(2)}</div>
+                <span className="text-stone-500 font-mono text-[10px]">🇫🇷 {copy.roadFR}</span>
+                <div className="font-bold text-stone-900 font-mono">{money(varianceReport.tollBreakdownByCountry.FR)}</div>
               </div>
               <div className="p-2 bg-white rounded-xl border border-stone-200">
-                <span className="text-stone-500 font-mono text-[10px]">🇪🇸 SPAIN (AP-7)</span>
-                <div className="font-bold text-emerald-700 font-mono">€0.00 (Toll-Free)</div>
+                <span className="text-stone-500 font-mono text-[10px]">🇪🇸 {copy.roadES}</span>
+                <div className="font-bold text-emerald-700 font-mono">{money(0)} ({copy.free})</div>
               </div>
             </div>
           </div>
@@ -481,7 +493,8 @@ export function TransitExpenseLogCard({
           <form onSubmit={handleAddFuel} className="grid grid-cols-1 sm:grid-cols-6 gap-2 bg-stone-50 p-3.5 rounded-2xl border border-stone-200">
             <input
               type="text"
-              placeholder="Station (e.g. Orlen Konin)"
+              placeholder={copy.station}
+              aria-label={copy.station}
               value={newFuelLoc}
               onChange={(e) => setNewFuelLoc(e.target.value)}
               className="sm:col-span-2 min-h-[44px] bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-900"
@@ -492,15 +505,13 @@ export function TransitExpenseLogCard({
               onChange={(e) => setNewFuelCountry(e.target.value as any)}
               className="min-h-[44px] bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-900"
             >
-              <option value="PL">🇵🇱 Poland</option>
-              <option value="DE">🇩🇪 Germany</option>
-              <option value="FR">🇫🇷 France</option>
-              <option value="ES">🇪🇸 Spain</option>
+              {(["PL", "DE", "FR", "ES"] as const).map(code => <option key={code} value={code}>{copy[`country${code}`]}</option>)}
             </select>
             <input
               type="number"
               step="0.1"
-              placeholder="Liters"
+              placeholder={copy.litres}
+              aria-label={copy.litres}
               value={newFuelLiters}
               onChange={(e) => setNewFuelLiters(e.target.value)}
               className="min-h-[44px] bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-900 font-mono"
@@ -508,7 +519,8 @@ export function TransitExpenseLogCard({
             <input
               type="number"
               step="0.01"
-              placeholder="€ / Liter"
+              placeholder={copy.pricePerLitre}
+              aria-label={copy.pricePerLitre}
               value={newFuelPrice}
               onChange={(e) => setNewFuelPrice(e.target.value)}
               className="min-h-[44px] bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-900 font-mono"
@@ -518,7 +530,7 @@ export function TransitExpenseLogCard({
               disabled={isPending}
               className="min-h-[44px] bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" /> Log Fuel
+              <Plus className="w-3.5 h-3.5" /> {copy.addFuel}
             </button>
           </form>
 
@@ -532,18 +544,19 @@ export function TransitExpenseLogCard({
                   <div>
                     <strong className="text-stone-900 block">{log.location}</strong>
                     <span className="text-stone-500 font-mono text-[11px]">
-                      {log.liters} L @ €{log.pricePerLiterEur.toFixed(2)}/L
-                      {log.odometerKm ? ` • ${log.odometerKm} km` : ""}
-                      {log.payer ? ` • 👤 ${log.payer}` : ""}
+                      {fillTemplate(copy.fuelLine, { litres: formatNumber(log.liters, 1, language), price: money(log.pricePerLiterEur) })}
+                      {log.odometerKm ? ` • ${formatNumber(log.odometerKm, 0, language)} km` : ""}
+                      {log.payer ? ` • 👤 ${payerName(log.payer)}` : ""}
                     </span>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <strong className="font-mono text-stone-900 text-sm">€{log.totalCostEur.toFixed(2)}</strong>
+                  <strong className="font-mono text-stone-900 text-sm">{money(log.totalCostEur)}</strong>
                   <button
                     onClick={() => handleRemoveFuel(log.id)}
                     className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-red-600 rounded-lg transition-colors cursor-pointer"
-                    title="Remove fuel log"
+                    title={copy.removeFuel}
+                    aria-label={copy.removeFuel}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -560,7 +573,8 @@ export function TransitExpenseLogCard({
           <form onSubmit={handleAddToll} className="grid grid-cols-1 sm:grid-cols-5 gap-2 bg-stone-50 p-3.5 rounded-2xl border border-stone-200">
             <input
               type="text"
-              placeholder="Highway section (e.g. A36 Mulhouse)"
+              placeholder={copy.tollSection}
+              aria-label={copy.tollSection}
               value={newTollName}
               onChange={(e) => setNewTollName(e.target.value)}
               className="sm:col-span-2 min-h-[44px] bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-900"
@@ -571,15 +585,16 @@ export function TransitExpenseLogCard({
               onChange={(e) => setNewTollCountry(e.target.value as any)}
               className="min-h-[44px] bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-900"
             >
-              <option value="PL">🇵🇱 Poland (A2)</option>
-              <option value="DE">🇩🇪 Germany (0€)</option>
-              <option value="FR">🇫🇷 France (A36/A9)</option>
-              <option value="ES">🇪🇸 Spain (AP-7 Free)</option>
+              <option value="PL">{copy.roadPL}</option>
+              <option value="DE">{copy.roadDE} · {copy.free}</option>
+              <option value="FR">{copy.roadFR}</option>
+              <option value="ES">{copy.roadES} · {copy.free}</option>
             </select>
             <input
               type="number"
               step="0.01"
-              placeholder="Amount €"
+              placeholder={copy.amount}
+              aria-label={copy.amount}
               value={newTollEur}
               onChange={(e) => setNewTollEur(e.target.value)}
               className="min-h-[44px] bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-900 font-mono"
@@ -589,7 +604,7 @@ export function TransitExpenseLogCard({
               disabled={isPending}
               className="min-h-[44px] bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" /> Log Toll
+              <Plus className="w-3.5 h-3.5" /> {copy.addToll}
             </button>
           </form>
 
@@ -604,19 +619,20 @@ export function TransitExpenseLogCard({
                     <strong className="text-stone-900 block">{toll.highwayName}</strong>
                     {toll.isElectronicBadge && (
                       <span className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-md">
-                        Télépéage / Fulli Badge
+                        {copy.tollTag}
                       </span>
                     )}
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
                   <strong className={`font-mono text-sm ${toll.amountEur === 0 ? "text-emerald-700" : "text-stone-900"}`}>
-                    {toll.amountEur === 0 ? "€0.00 (Free)" : `€${toll.amountEur.toFixed(2)}`}
+                    {toll.amountEur === 0 ? `${money(0)} (${copy.free})` : money(toll.amountEur)}
                   </strong>
                   <button
                     onClick={() => handleRemoveToll(toll.id)}
                     className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-red-600 rounded-lg transition-colors cursor-pointer"
-                    title="Remove toll"
+                    title={copy.removeToll}
+                    aria-label={copy.removeToll}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -632,25 +648,25 @@ export function TransitExpenseLogCard({
         <div className="space-y-5 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="bg-stone-50 border border-stone-200 p-3.5 rounded-2xl">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 font-mono">Driving Time</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 font-mono">{copy.drivingTime}</span>
               <div className="text-lg font-serif font-bold text-stone-900 font-mono">
-                {Math.floor(stintTelemetry.totalDrivingMinutes / 60)}h {stintTelemetry.totalDrivingMinutes % 60}m
+                {duration(stintTelemetry.totalDrivingMinutes)}
               </div>
-              <p className="text-[11px] text-stone-500">{stintTelemetry.totalRestMinutes} min rest logged</p>
+              <p className="text-[11px] text-stone-500">{fillTemplate(copy.breaksLogged, { duration: duration(stintTelemetry.totalRestMinutes) })}</p>
             </div>
             <div className="bg-stone-50 border border-stone-200 p-3.5 rounded-2xl">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 font-mono">Average Pace</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 font-mono">{copy.avgSpeed}</span>
               <div className="text-lg font-serif font-bold text-amber-800 font-mono">
-                {stintTelemetry.avgSpeedKmh} km/h
+                {formatNumber(stintTelemetry.avgSpeedKmh, 0, language)} km/h
               </div>
-              <p className="text-[11px] text-stone-500">Distance covered: {stintTelemetry.totalDistanceCoveredKm} km</p>
+              <p className="text-[11px] text-stone-500">{fillTemplate(copy.distanceDriven, { km: formatNumber(stintTelemetry.totalDistanceCoveredKm, 0, language) })}</p>
             </div>
             <div className="bg-stone-50 border border-stone-200 p-3.5 rounded-2xl">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 font-mono">Est. Remaining Driving</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 font-mono">{copy.remainingDriving}</span>
               <div className="text-lg font-serif font-bold text-stone-900 font-mono">
-                ~{Math.floor(stintTelemetry.estimatedRemainingDrivingMinutes / 60)}h {stintTelemetry.estimatedRemainingDrivingMinutes % 60}m
+                ~{duration(stintTelemetry.estimatedRemainingDrivingMinutes)}
               </div>
-              <p className="text-[11px] text-stone-500">Remaining: {stintTelemetry.remainingDistanceKm} km</p>
+              <p className="text-[11px] text-stone-500">{fillTemplate(copy.remainingKm, { km: formatNumber(stintTelemetry.remainingDistanceKm, 0, language) })}</p>
             </div>
           </div>
 
@@ -658,21 +674,21 @@ export function TransitExpenseLogCard({
           <form onSubmit={handleAddStint} className="space-y-3 bg-stone-50 p-4 rounded-2xl border border-stone-200">
             <div className="flex items-center justify-between border-b border-stone-200/80 pb-2">
               <h4 className="text-xs font-serif font-bold text-stone-900 flex items-center gap-1.5">
-                <Navigation className="w-3.5 h-3.5 text-amber-800" /> Log Driver Stint
+                <Navigation className="w-3.5 h-3.5 text-amber-800" /> {copy.recordStretch}
               </h4>
               <button
                 type="button"
                 onClick={() => setNewStintArrTime(new Date().toISOString())}
                 className="min-h-[44px] text-[11px] bg-white hover:bg-stone-100 border border-stone-200 text-stone-700 font-semibold px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer transition-colors"
               >
-                <Zap className="w-3.5 h-3.5 text-amber-600" /> 1-Click Arrival Timestamp
+                <Zap className="w-3.5 h-3.5 text-amber-600" /> {newStintArrTime ? copy.arrivalSet : copy.arrivalNow}
               </button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
               <div>
                 <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-600 font-mono mb-1">
-                  Leg & Driver
+                  {copy.stretchDriver}
                 </label>
                 <div className="grid grid-cols-2 gap-1.5">
                   <select
@@ -680,10 +696,7 @@ export function TransitExpenseLogCard({
                     onChange={(e) => setNewStintLeg(Number(e.target.value))}
                     className="min-h-[44px] bg-white border border-stone-200 rounded-xl px-2 py-1 text-xs text-stone-900"
                   >
-                    <option value={1}>Leg 1</option>
-                    <option value={2}>Leg 2</option>
-                    <option value={3}>Leg 3</option>
-                    <option value={4}>Leg 4</option>
+                    {[1, 2, 3, 4].map(number => <option key={number} value={number}>{fillTemplate(copy.stretchNumber, { number })}</option>)}
                   </select>
                   <select
                     value={newStintDriver}
@@ -698,12 +711,13 @@ export function TransitExpenseLogCard({
 
               <div>
                 <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-600 font-mono mb-1">
-                  Start / End Locations
+                  {copy.fromTo}
                 </label>
                 <div className="grid grid-cols-2 gap-1.5">
                   <input
                     type="text"
-                    placeholder="Start"
+                    placeholder={copy.from}
+                    aria-label={copy.from}
                     value={newStintStartLoc}
                     onChange={(e) => setNewStintStartLoc(e.target.value)}
                     className="min-h-[44px] bg-white border border-stone-200 rounded-xl px-2.5 py-1 text-xs text-stone-900"
@@ -711,7 +725,8 @@ export function TransitExpenseLogCard({
                   />
                   <input
                     type="text"
-                    placeholder="End"
+                    placeholder={copy.to}
+                    aria-label={copy.to}
                     value={newStintEndLoc}
                     onChange={(e) => setNewStintEndLoc(e.target.value)}
                     className="min-h-[44px] bg-white border border-stone-200 rounded-xl px-2.5 py-1 text-xs text-stone-900"
@@ -722,19 +737,21 @@ export function TransitExpenseLogCard({
 
               <div>
                 <label className="block text-[10px] font-bold uppercase tracking-wider text-stone-600 font-mono mb-1">
-                  Odometer Start / End Km
+                  {copy.odometerRange}
                 </label>
                 <div className="grid grid-cols-2 gap-1.5">
                   <input
                     type="number"
-                    placeholder="Start Km"
+                    placeholder={copy.startKm}
+                    aria-label={copy.startKm}
                     value={newStintStartKm}
                     onChange={(e) => setNewStintStartKm(e.target.value)}
                     className="min-h-[44px] bg-white border border-stone-200 rounded-xl px-2.5 py-1 text-xs text-stone-900 font-mono"
                   />
                   <input
                     type="number"
-                    placeholder="End Km"
+                    placeholder={copy.endKm}
+                    aria-label={copy.endKm}
                     value={newStintEndKm}
                     onChange={(e) => setNewStintEndKm(e.target.value)}
                     className="min-h-[44px] bg-white border border-stone-200 rounded-xl px-2.5 py-1 text-xs text-stone-900 font-mono"
@@ -748,7 +765,7 @@ export function TransitExpenseLogCard({
                   disabled={isPending}
                   className="w-full min-h-[44px] bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5" /> Save Stint
+                  <Plus className="w-3.5 h-3.5" /> {copy.saveStretch}
                 </button>
               </div>
             </div>
@@ -756,7 +773,7 @@ export function TransitExpenseLogCard({
 
           {/* Recorded Stints List */}
           <div className="space-y-2">
-            <h4 className="text-xs font-serif font-bold text-stone-900">Recorded Stints</h4>
+            <h4 className="text-xs font-serif font-bold text-stone-900">{copy.recorded}</h4>
             <div className="divide-y divide-stone-100 border border-stone-200 rounded-2xl overflow-hidden">
               {stints.map((stint) => {
                 const distance = Math.max(0, stint.endKm - stint.startKm);
@@ -775,18 +792,19 @@ export function TransitExpenseLogCard({
                         </strong>
                         {pace && (
                           <span className="text-[10px] font-mono bg-stone-100 border border-stone-200 text-stone-700 px-2 py-0.5 rounded-md">
-                            ⚡ {pace.speedKmh} km/h ({Math.floor(pace.durationMinutes / 60)}h {pace.durationMinutes % 60}m)
+                            ⚡ {formatNumber(pace.speedKmh, 0, language)} km/h ({duration(pace.durationMinutes)})
                           </span>
                         )}
                       </div>
                       <div className="flex items-center gap-3">
                         <span className="font-mono text-stone-500 text-[11px]">
-                          {stint.startKm} - {stint.endKm} km ({distance} km)
+                          {formatNumber(stint.startKm, 0, language)}–{formatNumber(stint.endKm, 0, language)} km ({formatNumber(distance, 0, language)} km)
                         </span>
                         <button
                           onClick={() => handleRemoveStint(stint.id)}
                           className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-red-600 rounded-lg transition-colors cursor-pointer"
-                          title="Remove stint"
+                          title={copy.removeStretch}
+                          aria-label={copy.removeStretch}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -795,7 +813,9 @@ export function TransitExpenseLogCard({
                     {restCompliance && !restCompliance.isCompliant && (
                       <div className="flex items-center gap-1 text-[11px] text-amber-700 font-medium mt-1">
                         <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-                        <span>{restCompliance.warning}</span>
+                        <span>{restCompliance.reason === "duration"
+                          ? fillTemplate(copy.restDuration, { hours: formatNumber(MAX_SAFE_STINT_MINUTES / MINUTES_PER_HOUR, 1, language), duration: duration(pace!.durationMinutes) })
+                          : fillTemplate(copy.restDistance, { km: MAX_SAFE_STINT_KM, distance: formatNumber(distance, 0, language) })}</span>
                       </div>
                     )}
                     {stint.notes && <p className="text-[11px] text-stone-600 mt-1 italic">{stint.notes}</p>}

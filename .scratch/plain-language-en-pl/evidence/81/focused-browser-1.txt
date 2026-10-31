@@ -1,0 +1,72 @@
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3181
+   - Network:      http://192.168.0.222:3181
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ✓ Compiled /middleware in 267ms
+ ✓ Compiled (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.3s (671 modules)
+ ✓ Compiled in 565ms (257 modules)
+ GET /login 200 in 2887ms
+
+Running 4 tests using 1 worker
+
+ GET /login 200 in 53ms
+ GET /login 200 in 56ms
+ ○ Compiling / ...
+ ✓ Compiled / in 3s (2147 modules)
+ GET / 200 in 4896ms
+ POST /login 303 in 4995ms
+ GET /?tab=road-trip 200 in 525ms
+ POST /?tab=road-trip 200 in 134ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 28ms
+  x  1 [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in en at 1440px (9.0s)
+  -  2 [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in en at 390px
+  -  3 [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in pl at 1440px
+  -  4 [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in pl at 390px
+
+
+  1) [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in en at 1440px ──────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('allowance-preview')
+    Expected: visible
+    Error: strict mode violation: getByTestId('allowance-preview') resolved to 2 elements:
+        1) <div data-testid="allowance-preview" class="space-y-3 rounded-2xl bg-white p-4">…</div> aka getByTestId('allowance-form').getByTestId('allowance-preview')
+        2) <div data-testid="allowance-preview" class="space-y-3 rounded-2xl bg-white p-4">…</div> aka getByTestId('departure-form').getByTestId('allowance-preview')
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('allowance-preview') with timeout 5000ms
+      - waiting for getByTestId('allowance-preview')
+
+
+      58 |
+      59 |       await page.getByRole("button", { name: copy.drivingAllowance.title }).click();
+    > 60 |       await expect(page.getByTestId("allowance-preview")).toBeVisible();
+         |                                                           ^
+      61 |       await page.getByTestId("allowance-form").screenshot({ path: path.join(EVIDENCE, `${prefix}-driving-hours.png`), animations: "disabled" });
+      62 |
+      63 |       const position = page.getByRole("region", { name: copy.whereAreWe.title });
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\trip_language.spec.ts:60:59
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\trip_language-road-trip-and-packing-read-in-en-at-1440px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\trip_language-road-trip-and-packing-read-in-en-at-1440px-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in en at 1440px ───────
+  3 did not run

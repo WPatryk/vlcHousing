@@ -4,6 +4,7 @@ import React from "react";
 import { CargoBox } from "@/db/schema";
 import { DPD_MAX_PARCEL_WEIGHT_KG } from "@/lib/calculators/cargo_budget";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { formatKg } from "@/lib/i18n/trip_format";
 import { Truck, AlertTriangle } from "lucide-react";
 import { CargoBoxCard } from "./CargoBoxCard";
 import { CargoCardActionHandlers } from "./types";
@@ -45,7 +46,7 @@ export function CourierDispatchSection({
               {t.cargo.courierSummaryTitle}
             </h3>
             <p className="text-xs text-stone-500 font-mono">
-              {courierSummary.totalCourierParcels} {language === "pl" ? "paczek" : "Parcels"} • {courierSummary.totalCourierWeightKg} kg • {courierSummary.activeShipmentsCount} {language === "pl" ? "w drodze" : "In Transit"}
+              {language === "pl" ? "Paczki" : "Parcels"}: {courierSummary.totalCourierParcels} • {formatKg(courierSummary.totalCourierWeightKg, language)} • {language === "pl" ? "W drodze" : "On the way"}: {courierSummary.activeShipmentsCount}
             </p>
           </div>
         </div>
@@ -53,7 +54,7 @@ export function CourierDispatchSection({
         {courierSummary.heavyParcelsCount > 0 && (
           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200 font-mono">
             <AlertTriangle className="w-3.5 h-3.5" />
-            {courierSummary.heavyParcelsCount} {language === "pl" ? "przeciążonych paczek" : "overweight parcel(s)"}
+            {language === "pl" ? "Za ciężkie paczki" : "Parcels over the weight limit"}: {courierSummary.heavyParcelsCount}
           </span>
         )}
       </div>

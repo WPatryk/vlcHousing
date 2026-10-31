@@ -85,7 +85,7 @@ export function ReplanBanner({ options, current, route, isAhead, onUndoPreview }
     const applied = optionTarget(option);
     const result = await persistTransition(current, applied, expectedPlanVersion);
     setIsBusy(false);
-    if (!result.success) { setMessage(tripWriteError(result.error, copy.replanFailed)); return; }
+    if (!result.success) { setMessage(tripWriteError(result.error)); return; }
     router.refresh();
     showToast({
       message: fillTemplate(copy.replanApplied, { option: describe(option) }), type: "success", duration: UNDO_TOAST_MS,
@@ -103,7 +103,7 @@ export function ReplanBanner({ options, current, route, isAhead, onUndoPreview }
       <h3 className="font-serif text-xl font-bold text-amber-950">{isAhead ? copy.replanTitleAhead : copy.replanTitleBehind}</h3>
       <p className="text-sm text-amber-900">{isAhead ? copy.replanSubtitleAhead : copy.replanSubtitleBehind}</p>
     </div>
-    <TripWriteFeedback message={message} />
+    <TripWriteFeedback message={message} fallback={copy.replanFailed} />
     <ul className="grid gap-3 lg:grid-cols-3">{options.map(option => {
       const slack = classifySlack(option.summary.slackMinutes);
       const slackText = slack.kind === "on_track" ? copy.slackOnTrack : fillTemplate(slack.kind === "behind" ? copy.slackBehind : copy.slackAhead, { time: formatDuration(slack.minutes, copy) });

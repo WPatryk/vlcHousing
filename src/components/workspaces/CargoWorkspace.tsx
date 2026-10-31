@@ -15,6 +15,8 @@ import {
   calculateCargoBudget,
   DEFAULT_TRUNK_CAPACITY_KG,
   resolveRoofBoxOptions,
+  INVALID_PLACEMENT_ERROR,
+  ROOF_BOX_NOT_FITTED_ERROR,
 } from "@/lib/calculators/cargo_budget";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { Package, Plus } from "lucide-react";
@@ -24,6 +26,12 @@ import { CourierDispatchSection } from "./cargo/CourierDispatchSection";
 import { CargoChannelTabs } from "./cargo/CargoChannelTabs";
 import { InspectBoxModal } from "./cargo/InspectBoxModal";
 import { CargoBoxFormModal, CargoFormData } from "./cargo/CargoBoxFormModal";
+import { CARGO_STATUS_COPY } from "./cargo/CargoBoxCard";
+import { formatNumber } from "@/lib/calculators/currency_converter";
+import { fillTemplate } from "@/lib/i18n/trip_format";
+
+const UNDO_TOAST_MS = 6000;
+const CARGO_REFUSAL_COPY: Record<string, "roofBoxRefused" | "placementRefused"> = { [ROOF_BOX_NOT_FITTED_ERROR]: "roofBoxRefused", [INVALID_PLACEMENT_ERROR]: "placementRefused" };
 
 export interface CargoWorkspaceProps {
   cargoBoxes: CargoBox[];
@@ -69,8 +77,8 @@ export function CargoWorkspace({
   const handleStatusChange = (id: number, newStatus: string) => {
     const targetBox = cargoBoxes.find((b) => b.id === id);
     const oldStatus = targetBox?.status || "planning";
-    const boxLabel = targetBox?.boxNumber ? `Box #${targetBox.boxNumber}` : `Box #${id}`;
-    const statusFormatted = newStatus.replace("_", " ");
+    const boxLabel = targetBox?.boxNumber || t.cargo.boxNumber.replace("{number}", String(id));
+    const statusKey = CARGO_STATUS_COPY[newStatus as keyof typeof CARGO_STATUS_COPY];
 
     startTransition(async () => {
       await updateCargoStatusAction(id, newStatus);
@@ -78,11 +86,11 @@ export function CargoWorkspace({
     });
 
     showToast({
-      message: `${boxLabel} marked as ${statusFormatted}`,
+      message: fillTemplate(t.cargo.statusChanged, { box: boxLabel, status: statusKey ? t.cargo[statusKey] : newStatus }),
       type: "success",
-      duration: 6000,
+      duration: UNDO_TOAST_MS,
       action: {
-        label: "Undo",
+        label: t.cargo.undo,
         onClick: async () => {
           startTransition(async () => {
             await updateCargoStatusAction(id, oldStatus);
@@ -103,11 +111,11 @@ export function CargoWorkspace({
     });
 
     showToast({
-      message: language === "pl" ? `Usunięto "${title}"` : `Deleted "${title}"`,
+      message: fillTemplate(t.cargo.boxDeleted, { title }),
       type: "info",
-      duration: 6000,
+      duration: UNDO_TOAST_MS,
       action: {
-        label: "Undo",
+        label: t.cargo.undo,
         onClick: async () => {
           startTransition(async () => {
             await addCargoBoxAction({
@@ -140,7 +148,9 @@ export function CargoWorkspace({
           ? await updateCargoBoxAction(boxId, data)
           : await addCargoBoxAction(data);
       if (!result.success) {
-        showToast({ type: "error", message: result.error });
+        showToast({ type: "error", message: t.cargo[CARGO_REFUSAL_COPY[result.error] ?? "saveFailed"] });
+      } else {
+        showToast({ type: "success", message: isEdit ? fillTemplate(t.cargo.boxUpdated, { title: data.title }) : fillTemplate(t.cargo.boxAdded, { box: data.boxNumber }) });
       }
       setEditingBox(null);
       setIsAddModalOpen(false);
@@ -173,10 +183,7 @@ export function CargoWorkspace({
             </h2>
           </div>
           <p className="text-xs text-stone-600 mt-1 font-mono">
-            {language === "pl" ? "Całość ładunku:" : "Total Inventory:"}{" "}
-            {budgetSummary.totalVolumeM3.toFixed(1)} m³ •{" "}
-            {budgetSummary.totalWeightKg.toFixed(0)} kg • {filteredBoxes.length}{" "}
-            {language === "pl" ? "kartonów / pozycji" : "Items/Boxes"}
+            {fillTemplate(t.cargo.totalInventory, { volume: formatNumber(budgetSummary.totalVolumeM3, 1, language), weight: formatNumber(budgetSummary.totalWeightKg, 0, language), count: filteredBoxes.length })}
           </p>
         </div>
 

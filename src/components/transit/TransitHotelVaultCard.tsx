@@ -22,7 +22,9 @@ import {
   cancelOvernightStayAction,
 } from "@/app/actions";
 import { TransitHotelPassModal } from "./TransitHotelPassModal";
+import { formatMoney } from "@/lib/i18n/trip_format";
 
+const NAVIGATION_APPS = { google: "Google Maps", apple: "Apple Maps", waze: "Waze" } as const;
 const controlClass =
   "min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-3 py-2";
 
@@ -31,14 +33,14 @@ export function TransitHotelVaultCard({
 }: {
   selectedPartner?: string;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const labels = t.transitHotels;
   const { heightM } = useContext(TripCostContext);
   const router = useRouter();
   const [hotels, setHotels] = useState<TransitHotel[]>([]);
   const [selectedPassHotel, setSelectedPassHotel] =
     useState<TransitHotel | null>(null);
-  const [error, setError] = useState("");
+  const [isLoadFailed, setIsLoadFailed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [planVersion, setPlanVersion] = useState(0);
   const [revision, setRevision] = useState(0);
@@ -72,9 +74,9 @@ export function TransitHotelVaultCard({
             hotelNightRateEur: settings.hotelNightRateEur,
           }),
         );
-        setError("");
+        setIsLoadFailed(false);
       } catch {
-        if (isActive) setError(labels.loadError);
+        if (isActive) setIsLoadFailed(true);
       } finally {
         if (isActive) setIsLoading(false);
       }
@@ -88,7 +90,7 @@ export function TransitHotelVaultCard({
       isActive = false;
       window.removeEventListener("focus", reload);
     };
-  }, [revision, selectedPartner, labels.loadError]);
+  }, [revision, selectedPartner]);
 
   function reload() {
     setRevision((value) => value + 1);
@@ -106,10 +108,10 @@ export function TransitHotelVaultCard({
       <h3 className="text-base font-serif font-bold">{labels.vaultTitle}</h3>
       <p className="text-sm text-stone-600">{labels.vaultSubtitle}</p>
       <p>
-        {labels.hotelBudget}: €{summary.grandTotalHotelCostEur.toFixed(2)}
+        {labels.hotelBudget}: {formatMoney(summary.grandTotalHotelCostEur, language)}
       </p>
       {isLoading && <p role="status">{labels.loading}</p>}
-      <TripWriteFeedback message={error} />
+      {isLoadFailed && <p role="alert">{labels.loadError}</p>}
       {!isLoading && hotels.length === 0 && <p>{labels.noNights}</p>}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {hotels.map((hotel) => (
@@ -145,7 +147,7 @@ function OvernightStayCard({
   onSaved: () => void;
   onPass: () => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const labels = t.transitHotels;
   const [garageHeight, setGarageHeight] = useState(
     hotel.parkingSecurity.heightLimitMeters?.toString() ?? "",
@@ -182,7 +184,7 @@ function OvernightStayCard({
       if (!saved.success) throw new Error(saved.error);
       onSaved();
     } catch (error) {
-      setError(tripWriteError(error, labels.saveError));
+      setError(tripWriteError(error));
     } finally {
       setIsBusy(false);
     }
@@ -200,7 +202,7 @@ function OvernightStayCard({
       if (!result.success) throw new Error(result.error);
       onSaved();
     } catch (error) {
-      setError(tripWriteError(error, labels.saveError));
+      setError(tripWriteError(error));
     } finally {
       setIsBusy(false);
     }
@@ -221,9 +223,9 @@ function OvernightStayCard({
       >
         {labels[clearance]}
       </p>
-      <TripWriteFeedback message={error} />
+      <TripWriteFeedback message={error} fallback={labels.saveError} />
       {hotel.bookingUrl && <a className={`${controlClass} inline-block break-all`} href={hotel.bookingUrl} target="_blank" rel="noopener noreferrer">{t.tonightStop.bookingUrl}</a>}
-      <p className="text-sm">{t.tonightStop.release}</p>
+      <p className="text-sm">{isLocked ? labels.cancelHelp : t.tonightStop.release}</p>
       {isLocked ? (
         <>
           <p className="font-semibold">{hotel.name}</p>
@@ -232,8 +234,7 @@ function OvernightStayCard({
             {labels.bookingRef}: {hotel.bookingConfirmationRef}
           </p>
           <p>
-            €{hotel.baseNightRateEur.toFixed(2)} + {labels.parkingFee}: €
-            {hotel.parkingSecurity.parkingFeeEur.toFixed(2)}
+            {labels.nightRate}: {formatMoney(hotel.baseNightRateEur, language)} · {labels.parkingFee}: {formatMoney(hotel.parkingSecurity.parkingFeeEur, language)}
           </p>
           <button
             className={`${controlClass} bg-amber-800 text-white w-full`}
@@ -242,7 +243,7 @@ function OvernightStayCard({
             {labels.checkInPass}
           </button>
           <div className="flex flex-wrap gap-2">
-            {(["google", "apple", "waze"] as const).map((provider) => (
+            {(Object.keys(NAVIGATION_APPS) as (keyof typeof NAVIGATION_APPS)[]).map((provider) => (
               <a
                 key={provider}
                 className={controlClass}
@@ -253,7 +254,7 @@ function OvernightStayCard({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {provider}
+                {labels.navigateWith.replace("{app}", NAVIGATION_APPS[provider])}
               </a>
             ))}
           </div>
