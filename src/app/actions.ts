@@ -3,7 +3,9 @@
 import { z } from "zod";
 import { createSafeAction } from "@/lib/actions/safe_action";
 import { stampCheckinRoute } from "@/lib/actions/checkin_route";
-import { overnightStaySchema, nightSchema, checkinSchema, undoCheckinSchema, assertRouteWrite, planVersionSchema, PLAN_CHANGED_ERROR } from "@/lib/actions/trip_validation";
+import { overnightStaySchema, nightSchema, checkinSchema, undoCheckinSchema, assertRouteWrite, planVersionSchema, PLAN_CHANGED_ERROR,
+  TRIP_AUTH_ERROR, TONIGHT_STOP_REFUSED_ERROR, DEPARTURE_TIME_REFUSED_ERROR, DRIVING_HOURS_REFUSED_ERROR, NO_PREVIOUS_PLAN_ERROR,
+  PREVIOUS_PLAN_REFUSED_ERROR, PREVIOUS_ARRIVAL_UNCONFIRMED_ERROR, BOOKED_STAY_CHANGE_ERROR, STAY_OFF_ROUTE_ERROR, GARAGE_TOO_LOW_ERROR } from "@/lib/actions/trip_validation";
 import { findTonightStops } from "@/lib/calculators/tonight_stop";
 import { tripSettingsSchema, computeSavedTrip, getTripArrival, type TripSettings } from "@/lib/calculators/trip_settings";
 import { claimPlanVersion } from "@/db/trip_version";
@@ -985,7 +987,7 @@ export async function saveSetupCoreAction(formData: Pick<RelocationProfileData, 
 
 async function requireTripPartner() {
   const partner = await verifyCookie((await cookies()).get(AUTH_COOKIE_NAME)?.value);
-  if (!partner) throw new Error("Authentication required to update the household trip.");
+  if (!partner) throw new Error(TRIP_AUTH_ERROR);
   return partner;
 }
 
@@ -1079,7 +1081,7 @@ type TripTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 function settingsForCompleteSave(requested: TripSettings, current: typeof tripPlan.$inferSelect, { shouldRestore }: { shouldRestore: boolean }) {
   if (shouldRestore) {
-    if (!current.previousPlan) throw new Error("There is no previous plan to restore.");
+    if (!current.previousPlan) throw new Error(NO_PREVIOUS_PLAN_ERROR);
     return current.previousPlan.settings;
   }
   return withStoredDayRules(requested, current);
@@ -1095,13 +1097,13 @@ async function cancelHeldNights(tx: TripTransaction, stays: typeof tripOvernight
 
 async function restorePreviousTrip(tx: TripTransaction, current: typeof tripPlan.$inferSelect, stays: typeof tripOvernightStays.$inferSelect[], partner: "Patryk" | "Marlena", confirmation: { isArrivalConfirmed: boolean }) {
   const previous = current.previousPlan;
-  if (!previous) throw new Error("There is no previous plan to restore.");
+  if (!previous) throw new Error(NO_PREVIOUS_PLAN_ERROR);
   const checkins = checkinsForRoute(await tx.select().from(tripCheckins), current.activeRouteId);
   const profile = await tx.query.relocationProfile.findFirst();
   const preview = previewPreviousPlan({ settings: readTripSettings(current), stays, previous, checkins, position: currentPosition(checkins), now: serverNow(), daylight: getDaylight,
     vehicleHeightM: profile?.vehicleHeightWithBoxM ?? undefined });
-  if (!preview.canSave) throw new Error("This previous plan no longer fits the current progress, day rules or bookings. Reload and review the trip.");
-  if (preview.hasArrivalChange && !confirmation.isArrivalConfirmed) throw new Error("Confirm the change to the target arrival before restoring.");
+  if (!preview.canSave) throw new Error(PREVIOUS_PLAN_REFUSED_ERROR);
+  if (preview.hasArrivalChange && !confirmation.isArrivalConfirmed) throw new Error(PREVIOUS_ARRIVAL_UNCONFIRMED_ERROR);
   const computed = computeSavedTrip(previous.settings, previous.stays.filter(stay => stay.status === "locked"));
   await tx.delete(tripOvernightStays);
   for (const stay of previous.stays) await tx.insert(tripOvernightStays).values({ ...stay, updatedBy: partner, updatedAt: new Date().toISOString() });
@@ -1115,7 +1117,7 @@ async function assertTonightStopWrite(tx: TripTransaction, settings: TripSetting
   const profile = await tx.query.relocationProfile.findFirst();
   const preview = findTonightStops({ settings, stays, checkins, position: currentPosition(checkins), now: serverNow(), daylight: getDaylight,
     vehicleHeightM: profile?.vehicleHeightWithBoxM ?? undefined, remainingDrivingMinutes: stop.remainingDrivingMinutes });
-  if (!preview.choices.some(choice => choice.nightIndex === stop.nightIndex && choice.node.id === stop.nodeId)) throw new Error("This stopping town no longer fits. Reload and review the trip before saving.");
+  if (!preview.choices.some(choice => choice.nightIndex === stop.nightIndex && choice.node.id === stop.nodeId)) throw new Error(TONIGHT_STOP_REFUSED_ERROR);
 }
 
 /** A direct save that leaves out the dated day rules keeps the stored ones; `null` or `[]` clears them. */
@@ -1135,15 +1137,14 @@ async function assertDayRulesWrite(tx: TripTransaction, current: typeof tripPlan
   const preview = previewDepartureException({ settings, saved: readTripSettings(current), stays, position: currentPosition(routeCheckins), checkins: routeCheckins,
     previousDepartureAt: current.departureAt, now: serverNow(), daylight: getDaylight, vehicleHeightM: profile?.vehicleHeightWithBoxM ?? undefined });
   if (preview.canSave) return;
-  throw new Error(isDepartureChanged ? "This departure time cannot be saved. Reload and review the trip date, bookings and arrival before saving."
-    : "This driving allowance is not feasible. Reload and review the trip limits before saving.");
+  throw new Error(isDepartureChanged ? DEPARTURE_TIME_REFUSED_ERROR : DRIVING_HOURS_REFUSED_ERROR);
 }
 
 async function writeSuggestedStay(tx: TripTransaction, plan: typeof tripPlan.$inferSelect, stay: z.infer<typeof overnightStaySchema>, partner: "Patryk" | "Marlena") {
   const route = composeRoute(plan.activeRouteId, plan.entryLeg, plan.germanConnection ?? "hermsdorf");
-  if (stay.nightIndex >= plan.days || !route.nodes.some(node => node.id === stay.nodeId && node.kind !== "origin" && node.kind !== "destination")) throw new Error("Stay must be a route overnight node within the trip nights");
+  if (stay.nightIndex >= plan.days || !route.nodes.some(node => node.id === stay.nodeId && node.kind !== "origin" && node.kind !== "destination")) throw new Error(STAY_OFF_ROUTE_ERROR);
   const existing = await tx.query.tripOvernightStays.findFirst({ where: eq(tripOvernightStays.nightIndex, stay.nightIndex) });
-  if (existing?.status === "locked") throw new Error("Cancel a locked stay before changing it");
+  if (existing?.status === "locked") throw new Error(BOOKED_STAY_CHANGE_ERROR);
   const bookingUrl = stay.bookingUrl === undefined && existing?.nodeId !== stay.nodeId ? null : stay.bookingUrl;
   const values = { ...stay, bookingUrl, status: "suggested" as const, updatedBy: partner, updatedAt: new Date().toISOString() };
   const [result] = await tx.insert(tripOvernightStays).values(values).onConflictDoUpdate({ target: tripOvernightStays.nightIndex, set: values }).returning();
@@ -1169,7 +1170,7 @@ export async function saveOvernightBookingAction(input: unknown) {
       const plan = await claimPlanVersion(tx, expectedPlanVersion);
       const saved = await writeSuggestedStay(tx, plan, stay, partner);
       const profile = await tx.query.relocationProfile.findFirst();
-      if (profile?.roofBoxFitted && profile.vehicleHeightWithBoxM && saved.garageHeightLimitM && saved.garageHeightLimitM < profile.vehicleHeightWithBoxM + VEHICLE_HEIGHT_MARGIN_M) throw new Error("Garage clearance is too low for the measured vehicle");
+      if (profile?.roofBoxFitted && profile.vehicleHeightWithBoxM && saved.garageHeightLimitM && saved.garageHeightLimitM < profile.vehicleHeightWithBoxM + VEHICLE_HEIGHT_MARGIN_M) throw new Error(GARAGE_TOO_LOW_ERROR);
       const stays = await tx.select().from(tripOvernightStays);
       const computed = computeSavedTrip(readTripSettings(plan), stays.filter(row => row.status === "locked" || row.nightIndex === stay.nightIndex));
       await tx.update(tripPlan).set({ ...computed, pinnedAnchors: computed.pinnedAnchors.join(","), updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripPlan.id, 1));
@@ -1190,7 +1191,7 @@ export async function lockOvernightStayAction(input: unknown) {
       const stay = stays.find(row => row.nightIndex === nightIndex);
       if (!plan || !stay || stay.status === "cancelled") throw new Error("Suggested stay is missing");
       const profile = await tx.query.relocationProfile.findFirst();
-      if (profile?.roofBoxFitted && profile.vehicleHeightWithBoxM && stay.garageHeightLimitM && stay.garageHeightLimitM < profile.vehicleHeightWithBoxM + VEHICLE_HEIGHT_MARGIN_M) throw new Error("Garage clearance is too low for the measured vehicle");
+      if (profile?.roofBoxFitted && profile.vehicleHeightWithBoxM && stay.garageHeightLimitM && stay.garageHeightLimitM < profile.vehicleHeightWithBoxM + VEHICLE_HEIGHT_MARGIN_M) throw new Error(GARAGE_TOO_LOW_ERROR);
       const computed = computeSavedTrip(readTripSettings(plan), stays.filter(row => row.status === "locked" || row.nightIndex === nightIndex));
       await tx.update(tripPlan).set({ ...computed, pinnedAnchors: computed.pinnedAnchors.join(","), updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripPlan.id, 1));
       const [row] = await tx.update(tripOvernightStays).set({ status: "locked", updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripOvernightStays.nightIndex, nightIndex)).returning();

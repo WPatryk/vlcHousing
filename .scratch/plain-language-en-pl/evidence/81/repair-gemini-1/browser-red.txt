@@ -1,0 +1,77 @@
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/trip_language.spec.ts" "--grep" "en at 1440px"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3181
+   - Network:      http://192.168.0.222:3181
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ✓ Compiled /middleware in 154ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.2s (671 modules)
+ ✓ Compiled in 563ms (257 modules)
+ GET /login 200 in 2812ms
+
+Running 1 test using 1 worker
+
+(node:16000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 75ms
+ GET /login 200 in 57ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.5s (2147 modules)
+ GET / 200 in 4425ms
+ POST /login 303 in 4517ms
+ GET /?tab=road-trip 200 in 520ms
+ POST /?tab=road-trip 200 in 136ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=cargo 200 in 119ms
+  x  1 [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in en at 1440px (16.3s)
+
+
+  1) [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in en at 1440px ──────
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('heading', { name: 'Packing, car load and parcels' }).locator('xpath=ancestor::div[contains(@class,\'space-y-6\')][1]').locator('form').locator('..')
+    Expected substring: "Max weight limit for selected carrier: 31.5 kg (Other courier)"
+    Received string:    " Edit (Carrier language en-1440)Box or item number *Filter by how it travels *🚗 In the car🚚 By courier🏷️ Sell in Warsaw🛒 Buy in Valencia (IKEA)Name or contents *CourierInPost (Kurier) — max 30 kgInPost (Paczkomat) — max 25 kgDPD — max 31.5 kgDHL — max 31.5 kgGLS — max 31.5 kgOther courier — max 31.5 kgTracking numberMax weight limit for selected carrier: 31.5 kg (Other Carrier)Weight (kg)Assigned👥 Joint (Both)👤 Patryk👩 MarlenaPriorityHigh (first night)MediumLowRoom in ValenciaNotesCancelSave changes"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('heading', { name: 'Packing, car load and parcels' }).locator('xpath=ancestor::div[contains(@class,\'space-y-6\')][1]').locator('form').locator('..') with timeout 5000ms
+      - waiting for getByRole('heading', { name: 'Packing, car load and parcels' }).locator('xpath=ancestor::div[contains(@class,\'space-y-6\')][1]').locator('form').locator('..')
+        14 × locator resolved to <div class="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">…</div>
+           - unexpected value " Edit (Carrier language en-1440)Box or item number *Filter by how it travels *🚗 In the car🚚 By courier🏷️ Sell in Warsaw🛒 Buy in Valencia (IKEA)Name or contents *CourierInPost (Kurier) — max 30 kgInPost (Paczkomat) — max 25 kgDPD — max 31.5 kgDHL — max 31.5 kgGLS — max 31.5 kgOther courier — max 31.5 kgTracking numberMax weight limit for selected carrier: 31.5 kg (Other Carrier)Weight (kg)Assigned👥 Joint (Both)👤 Patryk👩 MarlenaPriorityHigh (first night)MediumLowRoom in ValenciaNotesCancelSave changes"
+
+
+      119 |         ? "Limit wagi dla wybranego przewoźnika: 31.5 kg (Inny przewoźnik)"
+      120 |         : "Max weight limit for selected carrier: 31.5 kg (Other courier)";
+    > 121 |       await expect(form.locator("..")).toContainText(expectedHint);
+          |                                        ^
+      122 |       await form.getByRole("button", { name: copy.common.cancel, exact: true }).click();
+      123 |       await expect(parcel.getByRole("link", { name: expectedCarrier })).toHaveAttribute("href", "https://example.com/parcel/language");
+      124 |       await expect(parcel).toContainText(`>31.5kg (${expectedCarrier})`);
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\trip_language.spec.ts:121:40
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\trip_language-road-trip-and-packing-read-in-en-at-1440px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\trip_language-road-trip-and-packing-read-in-en-at-1440px-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in en at 1440px ───────
+ ELIFECYCLE  Command failed with exit code 1.

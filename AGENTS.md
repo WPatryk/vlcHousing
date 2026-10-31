@@ -9,6 +9,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 ## Interface language
 
 - For visible copy, errors, accessible labels and locale formatting, read `docs/language-guide.md` and its ticket ownership table. Write English and natural Polish together using the existing dictionary.
+- Translate expected refusals at the screen, from the constant the server code exports: trip writes through `TripWriteFeedback`, packing in `CargoWorkspace`. Keep the code in state, never the translated sentence.
 - Preserve user text, official document names, amounts and business rules. Translate expected errors where they are displayed; keep stale-plan/offline error contracts and reload controls.
 - Language selection is available at login. Keep the saved preference, server-rendered page language and client `html.lang` aligned. Trip times use the saved place's clock through `trip_format.ts`.
 

@@ -27,6 +27,6 @@ describe("daylight itinerary explanation", () => {
     const plan = planTrip({ route, anchors: { departureAt: "2026-11-03T07:00:00+01:00", days: 4 },
       limits: { ...DEFAULT_DRIVING_LIMITS, darkness: "forbid" },
       daylight: date => ({ sunrise: `${date}T08:00:00+01:00`, sunset: `${date}T18:00:00+01:00` }) });
-    expect(renderToStaticMarkup(<TripDayPlan plan={plan} route={route} stays={[]} isFromPosition={false} isHeldDropped={false} />)).toContain("Not feasible with these limits");
+    expect(renderToStaticMarkup(<TripDayPlan plan={plan} route={route} stays={[]} isFromPosition={false} isHeldDropped={false} />)).toContain("Does not fit these driving limits");
   });
 });

@@ -13,11 +13,11 @@ test.describe("Offline check-in on mobile", () => {
 
     await context.setOffline(true);
     await page.getByRole("button", { name: "We're at Sieradz" }).tap();
-    await expect(page.getByText("1 check-ins waiting to sync")).toBeVisible();
+    await expect(page.getByText("Position updates waiting to send: 1")).toBeVisible();
     await expect(page.getByTestId("trip-km-progress")).toContainText("225 /");
 
     await context.setOffline(false);
-    await expect(page.getByText("0 check-ins waiting to sync")).toBeVisible();
+    await expect(page.getByText("Position updates waiting to send: 0")).toBeVisible();
     await page.reload();
     await expect(page.getByTestId("trip-km-progress")).toContainText("225 /");
   });
@@ -31,11 +31,11 @@ test.describe("Offline check-in on mobile", () => {
     await page.getByRole("combobox", { name: "Select the town we're in" }).selectOption("de-dresden");
     await expect(page.getByTestId("trip-km-progress")).toHaveText(/^0 \//);
     await page.getByRole("button", { name: "We're here", exact: true }).tap();
-    await expect(page.getByText("1 check-ins waiting to sync")).toBeVisible();
+    await expect(page.getByText("Position updates waiting to send: 1")).toBeVisible();
     await page.reload();
     await expect(page.getByTestId("trip-km-progress")).toHaveText("647 / 2,767 km");
     await context.setOffline(false);
-    await expect(page.getByText("0 check-ins waiting to sync")).toBeVisible();
+    await expect(page.getByText("Position updates waiting to send: 0")).toBeVisible();
     await page.reload();
     await expect(page.getByTestId("trip-km-progress")).toHaveText("647 / 2,767 km");
   });
@@ -46,7 +46,7 @@ test.describe("Offline check-in on mobile", () => {
     await expect(page.getByTestId("trip-header")).toBeVisible();
     await context.setOffline(true);
     await page.getByRole("button", { name: "We're at Sieradz" }).tap();
-    await expect(page.getByText("1 check-ins waiting to sync")).toBeVisible();
+    await expect(page.getByText("Position updates waiting to send: 1")).toBeVisible();
 
     const partnerContext = await browser.newContext();
     const partner = await partnerContext.newPage();
@@ -56,7 +56,7 @@ test.describe("Offline check-in on mobile", () => {
     await expect(partner.getByTestId("route-name")).toContainText("R2");
 
     await context.setOffline(false);
-    await expect(page.getByText("0 check-ins waiting to sync")).toBeVisible();
+    await expect(page.getByText("Position updates waiting to send: 0")).toBeVisible();
     expect(await readCheckinRoutes()).toEqual(["R1"]);
     await page.reload();
     await expect(page.getByTestId("trip-km-progress")).toHaveText(/^0 \//);

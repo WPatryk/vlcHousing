@@ -1,0 +1,19 @@
+{
+  "smallControls": {
+    "settings": [],
+    "position": [],
+    "hotels": [],
+    "breakdown": [
+      {
+        "label": "How far along the route you are",
+        "width": 617,
+        "height": 16
+      }
+    ],
+    "expenses": [],
+    "cargo": [],
+    "cargoForm": []
+  },
+  "cargoControlCount": 62,
+  "errors": []
+}

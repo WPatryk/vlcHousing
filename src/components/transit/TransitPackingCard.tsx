@@ -10,6 +10,7 @@ import {
   calculateTransitGearReadiness,
   TransitGearItem,
 } from "@/lib/calculators/transit_checklist";
+import { formatNumber } from "@/lib/calculators/currency_converter";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
   ShieldAlert,
@@ -63,7 +64,7 @@ export function TransitPackingCard({ totalKm = DEFAULT_ROUTE_TOTAL_KM }: Transit
             </div>
           </div>
           <span className="bg-stone-100 text-stone-700 text-xs font-mono font-semibold px-3 py-1 rounded-full border border-stone-200 self-start sm:self-auto">
-            {petIntervals.recommendedStops} {t.roadTransit.comfortIntervals} (≤350 {t.roadTransit.km})
+            {t.roadTransit.comfortIntervals.replace("{count}", String(petIntervals.recommendedStops))}
           </span>
         </div>
 
@@ -82,7 +83,7 @@ export function TransitPackingCard({ totalKm = DEFAULT_ROUTE_TOTAL_KM }: Transit
               <Compass className="w-3 h-3 text-amber-700" /> {t.roadTransit.stintDistance}
             </div>
             <div className="text-lg font-serif font-bold text-stone-900 mt-1">
-              ~{petIntervals.intervalDistanceKm} {t.roadTransit.km}
+              ~{formatNumber(petIntervals.intervalDistanceKm, 0, language)} {t.roadTransit.km}
             </div>
           </div>
 
@@ -100,7 +101,7 @@ export function TransitPackingCard({ totalKm = DEFAULT_ROUTE_TOTAL_KM }: Transit
               <Droplets className="w-3 h-3 text-sky-600" /> {t.roadTransit.waterReserve}
             </div>
             <div className="text-lg font-serif font-bold text-sky-900 mt-1">
-              {petIntervals.recommendedWaterLiters} {t.roadTransit.liters}
+              {formatNumber(petIntervals.recommendedWaterLiters, Number.isInteger(petIntervals.recommendedWaterLiters) ? 0 : 1, language)} {t.roadTransit.liters}
             </div>
           </div>
         </div>
@@ -176,7 +177,7 @@ export function TransitPackingCard({ totalKm = DEFAULT_ROUTE_TOTAL_KM }: Transit
 
                 {item.isMandatory && (
                   <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 font-mono shrink-0">
-                    Mandatory
+                    {t.roadTransit.required}
                   </span>
                 )}
               </label>

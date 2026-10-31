@@ -1,0 +1,42 @@
+[
+  {
+    "file": "e2e/trip_language.spec.ts",
+    "stage": "before",
+    "maximum": 4.0
+  },
+  {
+    "file": "e2e/trip_language.spec.ts",
+    "stage": "after",
+    "maximum": 4.0
+  },
+  {
+    "file": "src/components/workspaces/cargo/CargoBoxCard.tsx",
+    "stage": "before",
+    "maximum": 21.0
+  },
+  {
+    "file": "src/components/workspaces/cargo/CargoBoxCard.tsx",
+    "stage": "after",
+    "maximum": 21.0
+  },
+  {
+    "file": "src/components/workspaces/cargo/CargoBoxFormModal.tsx",
+    "stage": "before",
+    "maximum": 42.0
+  },
+  {
+    "file": "src/components/workspaces/cargo/CargoBoxFormModal.tsx",
+    "stage": "after",
+    "maximum": 42.0
+  },
+  {
+    "file": "src/components/workspaces/cargo/cargo_language.test.tsx",
+    "stage": "before",
+    "maximum": 1.0
+  },
+  {
+    "file": "src/components/workspaces/cargo/cargo_language.test.tsx",
+    "stage": "after",
+    "maximum": 2.0
+  }
+]

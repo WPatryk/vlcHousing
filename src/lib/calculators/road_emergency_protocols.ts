@@ -8,10 +8,12 @@ import { DEFAULT_ROUTE_TOTAL_KM } from "@/lib/routes/route_catalog";
 export interface CountryBreakdownProtocol {
   countryCode: "PL" | "DE" | "FR" | "ES";
   countryName: string;
+  countryNamePl: string;
   emergencyNumber: string;
   roadsideAssistanceService: string;
   roadsideAssistancePhone: string;
   stepByStepRules: string[];
+  stepByStepRulesPl: string[];
   safetyMandate: {
     vestRequiredBeforeExit: boolean;
     warningTriangleDistanceMeters: number;
@@ -30,6 +32,8 @@ export interface GpsBeaconPayload {
   shareText: string;
   whatsappUrl: string;
 }
+
+export type BeaconLanguage = "pl" | "en" | "fr" | "es" | "de";
 
 export type EmergencySymptom = "engine_overheating" | "tire_puncture" | "pet_heat_distress" | "electrical_failure";
 
@@ -64,15 +68,23 @@ const PROTOCOLS_RECORD: Record<"PL" | "DE" | "FR" | "ES", CountryBreakdownProtoc
   PL: {
     countryCode: "PL",
     countryName: "Poland (Autostrada A2)",
+    countryNamePl: "Polska (autostrada A2)",
     emergencyNumber: "112",
     roadsideAssistanceService: "Autostrada A2 Highway Dispatch Center",
     roadsideAssistancePhone: "+48 61 83 83 112",
     stepByStepRules: [
-      "Turn on hazard lights immediately.",
-      "Put on reflective safety vests BEFORE stepping out of the vehicle.",
-      "Place warning triangle 100 meters behind the car on motorway shoulder.",
-      "All passengers and pet must move behind the metal crash barrier immediately.",
-      "Call A2 Highway Helpline (+48 61 83 83 112) or 112 with exact kilometer post number.",
+      "Turn on the hazard lights straight away.",
+      "Put on reflective vests BEFORE you get out of the car.",
+      "Place the warning triangle 100 metres behind the car on the hard shoulder.",
+      "Everyone, including the pets, moves behind the metal crash barrier straight away.",
+      "Call the A2 motorway helpline (+48 61 83 83 112) or 112 and give the number on the nearest kilometre post.",
+    ],
+    stepByStepRulesPl: [
+      "Od razu włącz światła awaryjne.",
+      "Załóż kamizelki odblaskowe, ZANIM wysiądziesz z auta.",
+      "Ustaw trójkąt ostrzegawczy 100 metrów za autem na pasie awaryjnym.",
+      "Wszyscy, razem ze zwierzętami, od razu przechodzą za metalową barierę.",
+      "Zadzwoń na infolinię autostrady A2 (+48 61 83 83 112) lub pod 112 i podaj numer najbliższego słupka kilometrowego.",
     ],
     safetyMandate: {
       vestRequiredBeforeExit: true,
@@ -86,15 +98,23 @@ const PROTOCOLS_RECORD: Record<"PL" | "DE" | "FR" | "ES", CountryBreakdownProtoc
   DE: {
     countryCode: "DE",
     countryName: "Germany (Autobahn Network A12 / A9 / A6)",
+    countryNamePl: "Niemcy (autostrady A12 / A9 / A6)",
     emergencyNumber: "112",
     roadsideAssistanceService: "ADAC Strassenwacht Assistance",
     roadsideAssistancePhone: "+49 89 22 22 22",
     stepByStepRules: [
-      "Steer into the breakdown lane (Standstreifen) or emergency lay-by (Notbucht).",
-      "Put on high-vis vests inside car before opening doors.",
-      "Exit vehicle from passenger side (right doors) away from traffic flow.",
-      "Place warning triangle 150 meters behind the vehicle on Autobahn.",
-      "Walk behind the crash barrier to the nearest orange emergency call pillar (Notrufsäule).",
+      "Drive onto the hard shoulder (Standstreifen) or an emergency lay-by (Notbucht).",
+      "Put on reflective vests inside the car before opening the doors.",
+      "Get out on the passenger side (right doors), away from the traffic.",
+      "Place the warning triangle 150 metres behind the car on the motorway.",
+      "Walk behind the crash barrier to the nearest orange emergency phone (Notrufsäule).",
+    ],
+    stepByStepRulesPl: [
+      "Zjedź na pas awaryjny (Standstreifen) lub do zatoki awaryjnej (Notbucht).",
+      "Załóż kamizelki odblaskowe w aucie, zanim otworzysz drzwi.",
+      "Wysiadaj od strony pasażera (prawe drzwi), z dala od ruchu.",
+      "Ustaw trójkąt ostrzegawczy 150 metrów za autem na autostradzie.",
+      "Przejdź za barierą do najbliższego pomarańczowego telefonu alarmowego (Notrufsäule).",
     ],
     safetyMandate: {
       vestRequiredBeforeExit: true,
@@ -109,15 +129,23 @@ const PROTOCOLS_RECORD: Record<"PL" | "DE" | "FR" | "ES", CountryBreakdownProtoc
   FR: {
     countryCode: "FR",
     countryName: "France (Autoroutes APRR / VINCI A36 / A7 / A9)",
+    countryNamePl: "Francja (autostrady APRR / VINCI A36 / A7 / A9)",
     emergencyNumber: "112",
     roadsideAssistanceService: "APRR / VINCI Autoroutes Dedicated Towing Dispatch",
     roadsideAssistancePhone: "0806 004 004",
     stepByStepRules: [
-      "Pull over onto the hard shoulder (Bande d'Arrêt d'Urgence - BAU).",
-      "Put on reflective vests before exiting on the RIGHT passenger side.",
-      "Move all occupants and dog behind the safety rail immediately (DO NOT stay in vehicle).",
-      "Walk behind guardrail to the nearest Orange Emergency Call Box (Borne d'appel d'urgence) every 2 km.",
-      "DO NOT call private breakdown services directly; French autoroutes require official certified public tow concessionaires dispatched via the orange call box or APRR SOS app.",
+      "Pull over onto the hard shoulder (BAU, bande d'arrêt d'urgence).",
+      "Put on reflective vests, then get out on the RIGHT passenger side.",
+      "Move everyone, including the pets, behind the safety barrier straight away. DO NOT stay in the car.",
+      "Walk behind the barrier to the nearest orange emergency phone (borne d'appel d'urgence). There is one every 2 km.",
+      "DO NOT call a private breakdown service. On French motorways only the official approved tow service may help; call it from the orange phone or the APRR SOS app.",
+    ],
+    stepByStepRulesPl: [
+      "Zjedź na pas awaryjny (BAU, bande d'arrêt d'urgence).",
+      "Załóż kamizelki odblaskowe i wysiadaj PRAWYMI drzwiami, od strony pasażera.",
+      "Od razu przeprowadź wszystkich, razem ze zwierzętami, za barierę. NIE zostawajcie w aucie.",
+      "Przejdź za barierą do najbliższego pomarańczowego telefonu alarmowego (borne d'appel d'urgence). Stoją co 2 km.",
+      "NIE dzwoń do prywatnej pomocy drogowej. Na francuskich autostradach może pomóc tylko oficjalna, zatwierdzona laweta; wezwij ją z pomarańczowego telefonu lub aplikacji APRR SOS.",
     ],
     safetyMandate: {
       vestRequiredBeforeExit: true,
@@ -132,15 +160,23 @@ const PROTOCOLS_RECORD: Record<"PL" | "DE" | "FR" | "ES", CountryBreakdownProtoc
   ES: {
     countryCode: "ES",
     countryName: "Spain (Autopista AP-7 & Autovías A-7 / V-31)",
+    countryNamePl: "Hiszpania (autopista AP-7 i autovías A-7 / V-31)",
     emergencyNumber: "112",
     roadsideAssistanceService: "DGT Tráfico & Guardia Civil Roadside Assistance",
     roadsideAssistancePhone: "061",
     stepByStepRules: [
-      "Pull off to the right shoulder and activate hazard lights.",
-      "Put on reflective vests before stepping out.",
-      "If carrying a DGT-approved V-16 luminous beacon light, place it on car roof without leaving vehicle; otherwise place two warning triangles 50m front and back.",
-      "Step behind the safety barrier and keep dog on short secure leash.",
-      "Dial 112 or Guardia Civil de Tráfico (061) to request assistance.",
+      "Pull onto the right-hand shoulder and turn on the hazard lights.",
+      "Put on reflective vests before you get out.",
+      "If you carry a DGT-approved V-16 warning light, put it on the car roof without getting out. Otherwise place two warning triangles 50 m in front of and behind the car.",
+      "Step behind the safety barrier and keep the pets secured in their carriers or on a short lead.",
+      "Call 112 or the Guardia Civil de Tráfico (061) for help.",
+    ],
+    stepByStepRulesPl: [
+      "Zjedź na prawe pobocze i włącz światła awaryjne.",
+      "Załóż kamizelki odblaskowe, zanim wysiądziesz.",
+      "Jeśli masz lampę ostrzegawczą V-16 zatwierdzoną przez DGT, połóż ją na dachu bez wysiadania. W przeciwnym razie ustaw dwa trójkąty 50 m przed autem i za nim.",
+      "Przejdź za barierę i trzymaj zwierzęta w transporterach lub na krótkiej smyczy.",
+      "Zadzwoń pod 112 lub do Guardia Civil de Tráfico (061) po pomoc.",
     ],
     safetyMandate: {
       vestRequiredBeforeExit: true,
@@ -172,13 +208,18 @@ export function getAllCountryBreakdownProtocols(): CountryBreakdownProtocol[] {
   ];
 }
 
+const DEFAULT_EMERGENCY: Record<BeaconLanguage, string> = {
+  pl: "Awaria auta na pasie awaryjnym", en: "Car breakdown on the hard shoulder", fr: "Panne de voiture sur la bande d'arrêt d'urgence",
+  es: "Avería del coche en el arcén", de: "Fahrzeugpanne auf dem Standstreifen",
+};
+
 /**
- * Builds a 1-click WhatsApp emergency GPS beacon payload.
+ * Builds a WhatsApp emergency location message in the recipient's language.
  */
 export function generateEmergencyGpsBeacon(params: {
   lat: number;
   lng: number;
-  messageLang: "pl" | "en" | "es" | "de";
+  messageLang: BeaconLanguage;
   carPlate?: string;
   emergencyType?: string;
 }): GpsBeaconPayload {
@@ -187,40 +228,47 @@ export function generateEmergencyGpsBeacon(params: {
     lng,
     messageLang,
     carPlate = "WI 9928X (Volvo V60)",
-    emergencyType = "Roadside Assistance Needed",
+    emergencyType = DEFAULT_EMERGENCY[messageLang],
   } = params;
 
   const mapsUrl = `https://maps.google.com/?q=${lat},${lng}`;
 
   let shareText = "";
   if (messageLang === "pl") {
-    shareText = `🚨 AWARIA W TRASIE (Route A Relocation)\n` +
+    shareText = `🚨 AWARIA W TRASIE\n` +
       `Pojazd: ${carPlate}\n` +
       `Status: ${emergencyType}\n` +
       `Lokalizacja GPS: ${mapsUrl}\n` +
       `Współrzędne: ${lat.toFixed(5)}, ${lng.toFixed(5)}\n` +
-      `Wszyscy pasażerowie i pies bezpieczni za barierką.`;
+      `Wszyscy pasażerowie i zwierzęta są bezpieczni za barierą.`;
   } else if (messageLang === "es") {
-    shareText = `🚨 EMERGENCIA EN RUTA (Route A Relocación)\n` +
+    shareText = `🚨 EMERGENCIA EN RUTA\n` +
       `Vehículo: ${carPlate}\n` +
       `Problema: ${emergencyType}\n` +
       `Ubicación GPS: ${mapsUrl}\n` +
       `Coordenadas: ${lat.toFixed(5)}, ${lng.toFixed(5)}\n` +
-      `Todos los pasajeros y perro seguros detrás del quitamiedos.`;
+      `Todos los pasajeros y animales están seguros detrás del quitamiedos.`;
+  } else if (messageLang === "fr") {
+    shareText = `🚨 PANNE SUR LA ROUTE\n` +
+      `Véhicule : ${carPlate}\n` +
+      `Problème : ${emergencyType}\n` +
+      `Position GPS : ${mapsUrl}\n` +
+      `Coordonnées : ${lat.toFixed(5)}, ${lng.toFixed(5)}\n` +
+      `Tous les passagers et les animaux sont en sécurité derrière la glissière.`;
   } else if (messageLang === "de") {
-    shareText = `🚨 AUTOBAHN PANNENMELDUNG (Route A)\n` +
+    shareText = `🚨 AUTOBAHN PANNENMELDUNG\n` +
       `Fahrzeug: ${carPlate}\n` +
       `Status: ${emergencyType}\n` +
       `GPS-Standort: ${mapsUrl}\n` +
       `Koordinaten: ${lat.toFixed(5)}, ${lng.toFixed(5)}\n` +
-      `Personen und Hund hinter der Schutzplanke in Sicherheit.`;
+      `Personen und Tiere hinter der Schutzplanke in Sicherheit.`;
   } else {
-    shareText = `🚨 EMERGENCY ROADSIDE BEACON (Route A Transit)\n` +
+    shareText = `🚨 ROADSIDE EMERGENCY\n` +
       `Vehicle: ${carPlate}\n` +
       `Status: ${emergencyType}\n` +
       `GPS Location: ${mapsUrl}\n` +
       `Coordinates: ${lat.toFixed(5)}, ${lng.toFixed(5)}\n` +
-      `All passengers and dog safe behind guardrail.`;
+      `All passengers and pets are safe behind the crash barrier.`;
   }
 
   const encodedText = encodeURIComponent(shareText);
@@ -242,8 +290,8 @@ export function getSymptomTriageGuides(): EmergencyTriageGuide[] {
   return [
     {
       symptom: "engine_overheating",
-      titleEn: "Engine Overheating / Coolant Warning",
-      titlePl: "Przegrzanie Silnika / Komunikat Płynu Chłodzącego",
+      titleEn: "Engine overheating or coolant warning",
+      titlePl: "Przegrzanie silnika lub ostrzeżenie o płynie chłodzącym",
       severity: "critical",
       immediateActionEn: "Turn off AC, turn cabin heating to MAX full blast to vent heat, pull over to nearest rest area.",
       immediateActionPl: "Wyłącz klimatyzację, włącz ogrzewanie kabiny na MAKSIMUM (odbiera ciepło z silnika), zjedź na najbliższy MOP/parking.",
@@ -264,8 +312,8 @@ export function getSymptomTriageGuides(): EmergencyTriageGuide[] {
     },
     {
       symptom: "tire_puncture",
-      titleEn: "Tire Puncture / TPMS Pressure Drop",
-      titlePl: "Przebicie Opony / Spadek Ciśnienia TPMS",
+      titleEn: "Flat tyre or tyre pressure warning",
+      titlePl: "Przebita opona lub ostrzeżenie o ciśnieniu",
       severity: "urgent",
       immediateActionEn: "Avoid sudden braking, gently ease off accelerator, steer safely onto hard shoulder or next exit.",
       immediateActionPl: "Nie hamuj gwałtownie, zdejmij nogę z gazu, zjedź spokojnie na pas awaryjny lub zjazd.",
@@ -286,25 +334,25 @@ export function getSymptomTriageGuides(): EmergencyTriageGuide[] {
     },
     {
       symptom: "pet_heat_distress",
-      titleEn: "Dog Heat Distress & Heatstroke Prevention",
-      titlePl: "Udar Cieplny i Stres Termiczny u Psa",
+      titleEn: "Pet overheating or heatstroke",
+      titlePl: "Przegrzanie lub udar cieplny zwierzęcia",
       severity: "critical",
       immediateActionEn: "Immediately stop in shade, offer cool (not icy) water, apply wet towels to paws, groin, and neck.",
       immediateActionPl: "Zatrzymaj pojazd w cieniu, podaj chłodną (nie lodowatą!) wodę, zmocz łapy, pachwiny i kark wilgotnym ręcznikiem.",
       detailedStepsEn: [
-        "Turn car AC onto MAX pointed toward pet crate.",
+        "Turn the car air conditioning to maximum and point it at the pet carrier.",
         "Symptoms: excessive heavy panting, dark red gums, lethargy, glassy eyes, vomiting.",
-        "DO NOT submerge dog in ice water (can cause fatal circulatory shock).",
+        "DO NOT put the pet in ice water (it can cause fatal shock).",
         "Locate nearest 24h emergency vet clinic along the route immediately.",
       ],
       detailedStepsPl: [
-        "Ustaw klimatyzację w aucie na MAKS nawiewu w kierunku klatki psa.",
+        "Ustaw klimatyzację w aucie na maksimum i skieruj nawiew na transporter.",
         "Objawy udaru: gwałtowne dyszenie, ciemnoczerwone dziąsła, apatia, szkliste oczy, wymioty.",
-        "NIE polewaj psa lodowatą wodą (grozi to wstrząsem termicznym i zatrzymaniem krążenia).",
+        "NIE polewaj zwierzęcia lodowatą wodą (grozi to wstrząsem i zatrzymaniem krążenia).",
         "Natychmiast skieruj się do najbliższej całodobowej kliniki weterynaryjnej na trasie.",
       ],
-      warningEn: "Canine heatstroke is a life-threatening veterinary emergency within 20 minutes.",
-      warningPl: "Udar cieplny u psa jest stanem bezpośredniego zagrożenia życia w ciągu kilkunastu minut.",
+      warningEn: "Heatstroke can threaten a pet's life within 20 minutes.",
+      warningPl: "Udar cieplny może zagrozić życiu zwierzęcia w ciągu 20 minut.",
     },
   ];
 }

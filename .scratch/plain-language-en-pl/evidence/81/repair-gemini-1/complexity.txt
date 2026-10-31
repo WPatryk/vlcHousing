@@ -1,0 +1,63 @@
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/66/browser/observations-1440-en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/66/browser/observations-1440-pl.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/66/browser/observations-390-en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/66/browser/observations-390-pl.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/67/browser/observations-1440-en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/67/browser/observations-1440-pl.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/67/browser/observations-390-en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/67/browser/observations-390-pl.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/68/browser/observations-1440-en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/68/browser/observations-1440-pl.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/68/browser/observations-390-en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/68/browser/observations-390-pl.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/69/browser/1440-en-observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/69/browser/1440-pl-observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/69/browser/390-en-observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/69/browser/390-pl-observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/70/browser/observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/plain-language-en-pl/LEDGER.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/plain-language-en-pl/RESUME.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/plain-language-en-pl/evidence/80/repair-claude-1/browser/en-1440-observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/plain-language-en-pl/evidence/80/repair-claude-1/browser/en-390-observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/plain-language-en-pl/evidence/80/repair-claude-1/browser/pl-1440-observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/plain-language-en-pl/evidence/80/repair-claude-1/browser/pl-390-observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'e2e/trip_language.spec.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/workspaces/cargo/CargoBoxCard.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/workspaces/cargo/CargoBoxFormModal.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/workspaces/cargo/cargo_language.test.tsx', LF will be replaced by CRLF the next time Git touches it
+e2e/trip_language.spec.ts before []
+e2e/trip_language.spec.ts after []
+src/components/workspaces/cargo/CargoBoxCard.tsx before [
+  {
+    line: 30,
+    message: "Function 'CargoBoxCard' has a complexity of 21. Maximum allowed is 0."
+  }
+]
+src/components/workspaces/cargo/CargoBoxCard.tsx after [
+  {
+    line: 30,
+    message: "Function 'CargoBoxCard' has a complexity of 21. Maximum allowed is 0."
+  }
+]
+src/components/workspaces/cargo/CargoBoxFormModal.tsx before [
+  {
+    line: 45,
+    message: "Function 'CargoBoxFormModal' has a complexity of 42. Maximum allowed is 0."
+  },
+  {
+    line: 88,
+    message: 'Arrow function has a complexity of 19. Maximum allowed is 0.'
+  }
+]
+src/components/workspaces/cargo/CargoBoxFormModal.tsx after [
+  {
+    line: 45,
+    message: "Function 'CargoBoxFormModal' has a complexity of 42. Maximum allowed is 0."
+  },
+  {
+    line: 89,
+    message: 'Arrow function has a complexity of 19. Maximum allowed is 0.'
+  }
+]
+src/components/workspaces/cargo/cargo_language.test.tsx before []
+src/components/workspaces/cargo/cargo_language.test.tsx after []

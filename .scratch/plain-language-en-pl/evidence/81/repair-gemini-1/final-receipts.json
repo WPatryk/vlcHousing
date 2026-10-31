@@ -1,0 +1,45 @@
+[
+  {
+    "startedAt": "2026-10-31T22:44:04.0123676+01:00",
+    "tursoVariableNames": [],
+    "check": "unit-final",
+    "endedAt": "2026-10-31T22:44:09.2385536+01:00",
+    "args": [
+      "test",
+      "src/components/workspaces/cargo/cargo_language.test.tsx"
+    ],
+    "exitCode": 0
+  },
+  {
+    "startedAt": "2026-10-31T22:44:09.2524929+01:00",
+    "tursoVariableNames": [],
+    "check": "typecheck-final",
+    "endedAt": "2026-10-31T22:44:13.5074699+01:00",
+    "args": [
+      "exec",
+      "tsc",
+      "--noEmit"
+    ],
+    "exitCode": 0
+  },
+  {
+    "startedAt": "2026-10-31T22:44:13.5110478+01:00",
+    "tursoVariableNames": [],
+    "check": "verify-final",
+    "endedAt": "2026-10-31T22:45:09.6851912+01:00",
+    "args": [
+      "verify"
+    ],
+    "exitCode": 0
+  },
+  {
+    "startedAt": "2026-10-31T22:45:10.3393448+01:00",
+    "tursoVariableNames": [],
+    "check": "e2e-final",
+    "endedAt": "2026-10-31T22:58:15.0624676+01:00",
+    "args": [
+      "test:e2e"
+    ],
+    "exitCode": 0
+  }
+]

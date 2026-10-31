@@ -242,6 +242,9 @@ export function resolveCargoPlacement(value?: string | null): CargoPlacement {
   return (CARGO_PLACEMENTS as readonly string[]).includes(value ?? "") ? (value as CargoPlacement) : "trunk";
 }
 
+export const INVALID_PLACEMENT_ERROR = "Invalid cargo placement";
+export const ROOF_BOX_NOT_FITTED_ERROR = "No roof box is fitted: roof box placement is unavailable";
+
 /**
  * Returns an error message when the placement is invalid or needs a roof box that is not fitted,
  * otherwise null. A box already on the roof may keep that placement after the box is un-fitted,
@@ -253,11 +256,11 @@ export function validateCargoPlacement(input: {
   currentPlacement?: string | null;
 }): string | null {
   if (!(CARGO_PLACEMENTS as readonly string[]).includes(input.placement)) {
-    return "Invalid cargo placement";
+    return INVALID_PLACEMENT_ERROR;
   }
   const isNewRoofPlacement = input.placement === "roof_box" && input.currentPlacement !== "roof_box";
   if (isNewRoofPlacement && !input.isRoofBoxFitted) {
-    return "No roof box is fitted: roof box placement is unavailable";
+    return ROOF_BOX_NOT_FITTED_ERROR;
   }
   return null;
 }

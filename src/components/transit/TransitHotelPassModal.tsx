@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { formatWallClock } from "@/lib/i18n/trip_format";
 import {
   TransitHotel,
   generateHotelCheckinPass,
@@ -32,7 +33,7 @@ export function TransitHotelPassModal({
   guestNames = "Patryk & Marlena",
   vehiclePlate = "WI 9928X",
 }: TransitHotelPassModalProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const labels = t.transitHotels;
   const pass = useMemo(() => {
     if (!hotel) return null;
@@ -165,7 +166,7 @@ export function TransitHotelPassModal({
               <div className="flex justify-between border-b border-stone-200/80 pb-1.5">
                 <span className="text-stone-500">{labels.checkIn}:</span>
                 <strong className="text-stone-900 font-mono">
-                  {pass.checkInWindow}
+                  {Number.isFinite(Date.parse(pass.checkInWindow)) ? formatWallClock(pass.checkInWindow, language) : pass.checkInWindow}
                 </strong>
               </div>
             </div>

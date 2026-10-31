@@ -1,0 +1,2537 @@
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> tsx e2e/database_bootstrap.ts && playwright test
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3181
+   - Network:      http://192.168.0.222:3181
+
+ ✓ Starting...
+ ✓ Ready in 2s
+ ✓ Compiled /middleware in 267ms
+ ✓ Compiled (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.2s (671 modules)
+ ✓ Compiled in 513ms (257 modules)
+ GET /login 200 in 2736ms
+
+Running 107 tests using 1 worker
+
+ GET /login 200 in 65ms
+  ok   1 [chromium] › e2e\auth_session.spec.ts:5:7 › Authentication & Session Lifecycle (E2E) › redirects an unauthenticated visitor from the protected home route (672ms)
+ GET /login 200 in 39ms
+ GET /login 200 in 53ms
+ GET /login 200 in 64ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.8s (2147 modules)
+ GET / 200 in 4667ms
+ POST /login 303 in 4764ms
+ GET / 200 in 531ms
+  ok   2 [chromium] › e2e\auth_session.spec.ts:12:7 › Authentication & Session Lifecycle (E2E) › allows a valid partner session to open the protected home route (7.3s)
+ GET /login 200 in 78ms
+ GET /login 200 in 58ms
+ GET / 200 in 67ms
+ POST /login 303 in 144ms
+  ok   3 [chromium] › e2e\auth_session.spec.ts:20:7 › Authentication & Session Lifecycle (E2E) › should authenticate Patryk via keypad PIN 0070 and set session cookie (1.6s)
+ GET /login 200 in 60ms
+ GET /login 200 in 66ms
+ GET / 200 in 59ms
+ POST /login 303 in 102ms
+  ok   4 [chromium] › e2e\auth_session.spec.ts:34:7 › Authentication & Session Lifecycle (E2E) › should authenticate Marlena via keypad PIN 7496 and set session cookie (1.7s)
+ GET /login 200 in 66ms
+ GET /login 200 in 69ms
+ POST /login 200 in 30ms
+  ok   5 [chromium] › e2e\auth_session.spec.ts:47:7 › Authentication & Session Lifecycle (E2E) › should display error message on invalid PIN and support keypad clear/delete (1.0s)
+ GET /login 200 in 60ms
+ GET /login 200 in 65ms
+ POST /login 200 in 22ms
+ POST /login 200 in 28ms
+ POST /login 200 in 15ms
+ POST /login 200 in 16ms
+ POST /login 200 in 29ms
+  ok   6 [chromium] › e2e\auth_session.spec.ts:79:7 › Authentication & Session Lifecycle (E2E) › should trigger temporary rate limit lockout after multiple invalid attempts (1.8s)
+ GET /login 200 in 60ms
+ GET /login 200 in 64ms
+ GET / 200 in 57ms
+ POST /login 303 in 103ms
+  ok   7 [chromium] › e2e\auth_session.spec.ts:103:7 › Authentication & Session Lifecycle (E2E) › should support partner context filtering in Header HUD after login (2.0s)
+ ○ Compiling /api/export/calendar ...
+ ✓ Compiled /api/export/calendar in 511ms (2169 modules)
+ GET /api/export/calendar 401 in 655ms
+ ✓ Compiled /api/export/todoist in 314ms (2172 modules)
+ GET /api/export/todoist 401 in 392ms
+ ✓ Compiled /api/export/backup in 290ms (2175 modules)
+ GET /api/export/backup 401 in 362ms
+ ✓ Compiled /api/diagnostics/health in 324ms (2177 modules)
+ GET /api/diagnostics/health 401 in 2366ms
+  ok   8 [chromium] › e2e\authenticated_contracts.spec.ts:12:7 › Authenticated export and diagnostics contracts › rejects anonymous export and diagnostics requests with JSON errors (3.8s)
+ GET /login 200 in 224ms
+ GET /login 200 in 58ms
+ GET / 200 in 216ms
+ POST /login 303 in 288ms
+ GET /api/export/calendar?partner=Patryk 200 in 24ms
+ GET /api/export/todoist?partner=Patryk 200 in 51ms
+ GET /api/export/backup 200 in 62ms
+ GET /api/diagnostics/health 200 in 65ms
+  ok   9 [chromium] › e2e\authenticated_contracts.spec.ts:22:7 › Authenticated export and diagnostics contracts › serves seeded exports and diagnostics to a signed partner session (2.0s)
+ GET /login 200 in 58ms
+ GET /login 200 in 58ms
+ GET / 200 in 65ms
+ POST /login 303 in 119ms
+  ok  10 [chromium] › e2e\bureaucracy_gating.spec.ts:11:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should display Padrón prerequisite lockout warning on EX-18 and unlock after completion (1.8s)
+ GET /login 200 in 53ms
+ GET /login 200 in 58ms
+ GET / 200 in 57ms
+ POST /login 303 in 98ms
+  ok  11 [chromium] › e2e\bureaucracy_gating.spec.ts:25:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should navigate Cita Previa modal tabs: Padrón, EX-18, and Tasa 790 Code 012 (2.0s)
+ GET /login 200 in 54ms
+ GET /login 200 in 59ms
+ GET / 200 in 64ms
+ POST /login 303 in 118ms
+  ok  12 [chromium] › e2e\bureaucracy_gating.spec.ts:57:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should open SIP Healthcare modal, select neighborhood, and switch entitlement pathways (2.0s)
+ GET /login 200 in 62ms
+ GET /login 200 in 65ms
+ GET / 200 in 54ms
+ POST /login 303 in 107ms
+  ok  13 [chromium] › e2e\bureaucracy_gating.spec.ts:89:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should validate SEPA IBAN in modal with valid and invalid inputs (1.9s)
+ GET /login 200 in 72ms
+ GET /login 200 in 62ms
+ GET / 200 in 55ms
+ POST /login 303 in 98ms
+  ok  14 [chromium] › e2e\bureaucracy_gating.spec.ts:121:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should open RIVIA modal with 30-day countdown and verify statutory fee breakdown (1.9s)
+ GET /login 200 in 62ms
+ GET /login 200 in 66ms
+ GET / 200 in 59ms
+ POST /login 303 in 101ms
+ POST /?tab=cargo 200 in 219ms
+  ok  15 [chromium] › e2e\cargo_payload.spec.ts:11:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should create a new cargo box with channel and weight allocation (2.3s)
+ GET /login 200 in 61ms
+ GET /login 200 in 64ms
+ GET / 200 in 54ms
+ POST /login 303 in 110ms
+ POST /?tab=cargo 200 in 78ms
+ POST /?tab=cargo 200 in 65ms
+  ok  16 [chromium] › e2e\cargo_payload.spec.ts:29:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should toggle box status to packed and support instant Undo via toast (1.8s)
+ GET /login 200 in 62ms
+ GET /login 200 in 66ms
+ GET / 200 in 55ms
+ POST /login 303 in 99ms
+  ok  17 [chromium] › e2e\cargo_payload.spec.ts:38:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should dynamically display vehicle trunk payload gauge capacity (1.7s)
+ GET /login 200 in 62ms
+ GET /login 200 in 67ms
+ GET / 200 in 58ms
+ POST /login 303 in 98ms
+ POST /?tab=cargo 200 in 81ms
+  ok  18 [chromium] › e2e\cargo_payload.spec.ts:45:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should display a newly saved DPD courier parcel (2.1s)
+ GET /login 200 in 63ms
+ GET /login 200 in 66ms
+ GET / 200 in 55ms
+ POST /login 303 in 95ms
+ POST /?tab=cargo 200 in 67ms
+  x   19 [chromium] › e2e\cargo_payload.spec.ts:61:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should place a box in the roof box, show the capacity bar and warnings, and persist after reload (7.2s)
+ GET /login 200 in 60ms
+ GET /login 200 in 62ms
+ GET / 200 in 56ms
+ POST /login 303 in 101ms
+  ok  20 [chromium] › e2e\cargo_payload.spec.ts:84:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › uses the trunk capacity rather than the total vehicle payload on first render (2.1s)
+ GET /login 200 in 64ms
+ GET /login 200 in 53ms
+ GET / 200 in 60ms
+ POST /login 303 in 100ms
+ POST /?tab=cargo 200 in 68ms
+ POST /?tab=cargo 200 in 87ms
+ GET /?tab=cargo 200 in 64ms
+ GET /?tab=cargo 200 in 564ms
+ POST /?tab=cargo 200 in 21ms
+ POST /?tab=cargo 200 in 91ms
+ GET /?tab=cargo 200 in 69ms
+ GET /?tab=cargo 200 in 214ms
+  ok  21 [chromium] › e2e\cargo_payload.spec.ts:88:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › persists the fitted switch, keeps roof cargo counted and rejects new roof placement while unfitted (5.9s)
+ GET /login 200 in 56ms
+ GET /login 200 in 58ms
+ GET / 200 in 67ms
+ POST /login 303 in 111ms
+ GET /?tab=road-trip 200 in 205ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 38ms
+ GET /login 200 in 61ms
+ GET /login 200 in 59ms
+ GET / 200 in 61ms
+ POST /login 303 in 107ms
+ GET /?tab=road-trip 200 in 233ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 101ms
+ POST /?tab=road-trip 200 in 83ms
+ GET /?tab=road-trip 200 in 57ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 22ms
+ GET /?tab=road-trip 200 in 236ms
+ POST /?tab=road-trip 200 in 220ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 215ms
+ GET /?tab=road-trip 200 in 236ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /?tab=road-trip 200 in 243ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 74ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 40ms
+ POST /?tab=road-trip 200 in 93ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 89ms
+ GET /?tab=road-trip 200 in 61ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 77ms
+ GET /?tab=road-trip 200 in 56ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 17ms
+ GET /?tab=road-trip 200 in 295ms
+ POST /?tab=road-trip 200 in 18ms
+ GET /?tab=road-trip 200 in 232ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 89ms
+ POST /?tab=road-trip 200 in 94ms
+ GET /?tab=road-trip 200 in 71ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 76ms
+ POST /?tab=road-trip 200 in 77ms
+ GET /?tab=road-trip 200 in 64ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 84ms
+ GET /?tab=road-trip 200 in 56ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 39ms
+  ok  22 [chromium] › e2e\complete_trip_save.spec.ts:31:9 › keeps complete saves, undo and outdated screens safe at 1440 in en (21.2s)
+ GET /login 200 in 66ms
+ GET /login 200 in 65ms
+ GET / 200 in 56ms
+ POST /login 303 in 105ms
+ GET /?tab=road-trip 200 in 230ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 36ms
+ GET /login 200 in 67ms
+ GET /login 200 in 65ms
+ GET / 200 in 56ms
+ POST /login 303 in 104ms
+ GET /?tab=road-trip 200 in 276ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 82ms
+ POST /?tab=road-trip 200 in 76ms
+ GET /?tab=road-trip 200 in 81ms
+ POST /?tab=road-trip 200 in 38ms
+ GET /?tab=road-trip 200 in 250ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 31ms
+[Error: aborted] { code: 'ECONNRESET' }
+ ⨯ uncaughtException: [Error: aborted] { code: 'ECONNRESET' }
+ ⨯ uncaughtException:  [Error: aborted] { code: 'ECONNRESET' }
+ GET /?tab=road-trip 200 in 252ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 33ms
+ GET /?tab=road-trip 200 in 259ms
+ POST /?tab=road-trip 200 in 248ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 73ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 95ms
+ GET /?tab=road-trip 200 in 70ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 91ms
+ GET /?tab=road-trip 200 in 56ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 42ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 77ms
+ GET /?tab=road-trip 200 in 56ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 18ms
+ GET /?tab=road-trip 200 in 242ms
+ POST /?tab=road-trip 200 in 23ms
+ GET /?tab=road-trip 200 in 246ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 91ms
+ POST /?tab=road-trip 200 in 100ms
+ GET /?tab=road-trip 200 in 62ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 73ms
+ POST /?tab=road-trip 200 in 79ms
+ GET /?tab=road-trip 200 in 55ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 97ms
+ GET /?tab=road-trip 200 in 69ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 22ms
+  ok  23 [chromium] › e2e\complete_trip_save.spec.ts:31:9 › keeps complete saves, undo and outdated screens safe at 1440 in pl (22.1s)
+ GET /login 200 in 72ms
+ GET /login 200 in 70ms
+ GET / 200 in 61ms
+ POST /login 303 in 109ms
+ GET /?tab=road-trip 200 in 235ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 20ms
+ GET /login 200 in 65ms
+ GET /login 200 in 75ms
+ GET / 200 in 52ms
+ POST /login 303 in 95ms
+ GET /?tab=road-trip 200 in 256ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 85ms
+ POST /?tab=road-trip 200 in 85ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 22ms
+ GET /?tab=road-trip 200 in 230ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 20ms
+[Error: aborted] { code: 'ECONNRESET' }
+ ⨯ uncaughtException: [Error: aborted] { code: 'ECONNRESET' }
+ ⨯ uncaughtException:  [Error: aborted] { code: 'ECONNRESET' }
+ GET /?tab=road-trip 200 in 248ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 31ms
+ GET /?tab=road-trip 200 in 275ms
+ POST /?tab=road-trip 200 in 199ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 71ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 86ms
+ GET /?tab=road-trip 200 in 61ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 89ms
+ GET /?tab=road-trip 200 in 55ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 71ms
+ GET /?tab=road-trip 200 in 53ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 15ms
+ GET /?tab=road-trip 200 in 244ms
+ POST /?tab=road-trip 200 in 16ms
+ GET /?tab=road-trip 200 in 238ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 93ms
+ POST /?tab=road-trip 200 in 101ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 71ms
+ POST /?tab=road-trip 200 in 80ms
+ GET /?tab=road-trip 200 in 53ms
+ POST /?tab=road-trip 200 in 43ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 81ms
+ GET /?tab=road-trip 200 in 53ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 20ms
+  ok  24 [chromium] › e2e\complete_trip_save.spec.ts:31:9 › keeps complete saves, undo and outdated screens safe at 390 in en (21.2s)
+ GET /login 200 in 86ms
+ GET /login 200 in 71ms
+ GET / 200 in 60ms
+ POST /login 303 in 108ms
+ GET /?tab=road-trip 200 in 245ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 35ms
+ GET /login 200 in 65ms
+ GET /login 200 in 71ms
+ GET / 200 in 56ms
+ POST /login 303 in 109ms
+ GET /?tab=road-trip 200 in 277ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 95ms
+ POST /?tab=road-trip 200 in 69ms
+ GET /?tab=road-trip 200 in 73ms
+ POST /?tab=road-trip 200 in 40ms
+ GET /?tab=road-trip 200 in 263ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 18ms
+[Error: aborted] { code: 'ECONNRESET' }
+ ⨯ uncaughtException: [Error: aborted] { code: 'ECONNRESET' }
+ ⨯ uncaughtException:  [Error: aborted] { code: 'ECONNRESET' }
+ GET /?tab=road-trip 200 in 261ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 35ms
+ GET /?tab=road-trip 200 in 277ms
+ POST /?tab=road-trip 200 in 211ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 66ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 89ms
+ GET /?tab=road-trip 200 in 52ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 84ms
+ GET /?tab=road-trip 200 in 61ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 83ms
+ GET /?tab=road-trip 200 in 55ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 20ms
+ GET /?tab=road-trip 200 in 235ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /?tab=road-trip 200 in 247ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 103ms
+ GET /?tab=road-trip 200 in 138ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 87ms
+ POST /?tab=road-trip 200 in 76ms
+ GET /?tab=road-trip 200 in 53ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 80ms
+ GET /?tab=road-trip 200 in 52ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 23ms
+  ok  25 [chromium] › e2e\complete_trip_save.spec.ts:31:9 › keeps complete saves, undo and outdated screens safe at 390 in pl (22.1s)
+ GET /login 200 in 65ms
+ GET /login 200 in 64ms
+ GET / 200 in 54ms
+ POST /login 303 in 107ms
+ GET / 200 in 253ms
+ GET / 200 in 244ms
+ GET / 200 in 250ms
+ GET / 200 in 256ms
+  ok  26 [chromium] › e2e\complete_trip_save.spec.ts:140:5 › explains offline setup in both languages and screen sizes (6.3s)
+ GET /login 200 in 63ms
+ GET /login 200 in 77ms
+ GET / 200 in 57ms
+ POST /login 303 in 113ms
+ GET /?tab=road-trip 200 in 260ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 76ms
+ POST /?tab=road-trip 200 in 86ms
+ GET /?tab=road-trip 200 in 53ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 21ms
+ ⨯ [Error: aborted]
+ GET /?tab=road-trip 200 in 284ms
+ ○ Compiling /_error ...
+ ✓ Compiled /_error in 821ms (2505 modules)
+ POST /?tab=road-trip 200 in 1617ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 37ms
+ GET /?tab=road-trip 200 in 822ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /?tab=road-trip 200 in 228ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 17ms
+ GET /?tab=road-trip 200 in 233ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /?tab=road-trip 200 in 186ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 108ms
+ POST /?tab=road-trip 200 in 84ms
+ GET /?tab=road-trip 200 in 53ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 82ms
+ POST /?tab=road-trip 200 in 92ms
+ GET /?tab=road-trip 200 in 53ms
+  ok  27 [chromium] › e2e\daylight_rescheduling.spec.ts:23:5 › daylight-only settings explain waits and impossible pins in both languages and sizes (18.7s)
+ GET /login 200 in 81ms
+ GET /login 200 in 59ms
+ GET / 200 in 57ms
+ POST /login 303 in 108ms
+ GET /?tab=road-trip 200 in 206ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 85ms
+ POST /?tab=road-trip 200 in 77ms
+ GET /?tab=road-trip 200 in 56ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 73ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 55ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 88ms
+ POST /?tab=road-trip 200 in 224ms
+ GET /?tab=road-trip 200 in 239ms
+ POST /?tab=road-trip 200 in 21ms
+  ok  28 [chromium] › e2e\daylight_rescheduling.spec.ts:85:5 › a nighttime check-in keeps route progress and waits for daylight (8.4s)
+ GET /login 200 in 58ms
+ GET /login 200 in 57ms
+ GET / 200 in 59ms
+ POST /login 303 in 113ms
+ GET /?tab=road-trip 200 in 208ms
+ GET /login 200 in 73ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /login 200 in 96ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 31ms
+ GET / 200 in 67ms
+ POST /login 303 in 118ms
+ GET /?tab=road-trip 200 in 214ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 27ms
+  x   29 [chromium] › e2e\departure_exception.spec.ts:50:9 › sets, shares and clears a departure time for one day at 1440 in en (10.4s)
+ GET /login 200 in 58ms
+ GET /login 200 in 57ms
+ GET / 200 in 58ms
+ POST /login 303 in 112ms
+ GET /?tab=road-trip 200 in 220ms
+ GET /login 200 in 62ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 93ms
+ GET /login 200 in 103ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 17ms
+ GET / 200 in 56ms
+ POST /login 303 in 108ms
+ GET /?tab=road-trip 200 in 223ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 24ms
+  x   30 [chromium] › e2e\departure_exception.spec.ts:50:9 › sets, shares and clears a departure time for one day at 1440 in pl (10.4s)
+ GET /login 200 in 62ms
+ GET /login 200 in 63ms
+ GET / 200 in 67ms
+ POST /login 303 in 117ms
+ GET /?tab=road-trip 200 in 236ms
+ GET /login 200 in 68ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 91ms
+ GET /login 200 in 99ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 37ms
+ GET / 200 in 58ms
+ POST /login 303 in 115ms
+ GET /?tab=road-trip 200 in 258ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 23ms
+  x   31 [chromium] › e2e\departure_exception.spec.ts:50:9 › sets, shares and clears a departure time for one day at 390 in en (10.3s)
+ GET /login 200 in 60ms
+ GET /login 200 in 73ms
+ GET / 200 in 54ms
+ POST /login 303 in 100ms
+ GET /?tab=road-trip 200 in 234ms
+ GET /login 200 in 79ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 31ms
+ GET /login 200 in 94ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 33ms
+ GET / 200 in 55ms
+ POST /login 303 in 88ms
+ GET /?tab=road-trip 200 in 402ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 23ms
+  x   32 [chromium] › e2e\departure_exception.spec.ts:50:9 › sets, shares and clears a departure time for one day at 390 in pl (10.6s)
+ GET /login 200 in 65ms
+ GET /login 200 in 67ms
+ GET / 200 in 71ms
+ POST /login 303 in 114ms
+ GET /?tab=road-trip 200 in 260ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 107ms
+ GET /?tab=road-trip 200 in 57ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 26ms
+  x   33 [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 1440 in en (10.5s)
+ GET /login 200 in 60ms
+ GET /login 200 in 65ms
+ GET / 200 in 57ms
+ POST /login 303 in 112ms
+ GET /?tab=road-trip 200 in 249ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 115ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 21ms
+  x   34 [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 1440 in pl (10.8s)
+ GET /login 200 in 63ms
+ GET /login 200 in 63ms
+ GET / 200 in 58ms
+ POST /login 303 in 104ms
+ GET /?tab=road-trip 200 in 256ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 95ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 39ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 21ms
+  x   35 [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 390 in en (9.7s)
+ GET /login 200 in 60ms
+ GET /login 200 in 55ms
+ GET / 200 in 66ms
+ POST /login 303 in 101ms
+ GET /?tab=road-trip 200 in 187ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 103ms
+ GET /?tab=road-trip 200 in 60ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 21ms
+  x   36 [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 390 in pl (9.7s)
+ GET /login 200 in 62ms
+ GET /login 200 in 58ms
+ GET / 200 in 67ms
+ POST /login 303 in 124ms
+ GET /?tab=road-trip 200 in 167ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 90ms
+ POST /?tab=road-trip 200 in 87ms
+ GET /?tab=road-trip 200 in 58ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 87ms
+ POST /?tab=road-trip 200 in 69ms
+ GET /?tab=road-trip 200 in 56ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 91ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 28ms
+  x   37 [chromium] › e2e\entry_leg_guard.spec.ts:24:5 › allows both entry legs before progress and protects stored progress across corridor switches (10.6s)
+ GET /login 200 in 54ms
+ GET /login 200 in 52ms
+ GET / 200 in 59ms
+ POST /login 303 in 114ms
+ GET /?tab=road-trip 200 in 190ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /login 200 in 51ms
+ GET /login 200 in 56ms
+ GET / 200 in 68ms
+ POST /login 303 in 104ms
+ GET /?tab=road-trip 200 in 173ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 89ms
+ POST /?tab=road-trip 200 in 79ms
+ GET /?tab=road-trip 200 in 56ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 38ms
+ GET /?tab=road-trip 200 in 63ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 34ms
+  ok  38 [chromium] › e2e\entry_leg_guard.spec.ts:52:5 › rejects a partner form based on an older entry leg before progress exists (7.4s)
+ GET /login 200 in 53ms
+ GET /login 200 in 66ms
+ GET / 200 in 56ms
+ POST /login 303 in 107ms
+ GET /?tab=road-trip 200 in 179ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 21ms
+  x   39 [chromium] › e2e\entry_leg_guard.spec.ts:77:5 › blocks entry changes while a local check-in waits offline and keeps it after sync (8.3s)
+ GET /login 200 in 57ms
+ GET /login 200 in 55ms
+ GET / 200 in 56ms
+ POST /login 303 in 97ms
+ POST /?tab=housing 200 in 121ms
+  ok  40 [chromium] › e2e\housing_lifecycle.spec.ts:11:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should add property manually via form modal and display in list (2.3s)
+ GET /?tab=housing 200 in 91ms
+ GET /login 200 in 66ms
+ GET /login 200 in 55ms
+ GET / 200 in 65ms
+ POST /login 303 in 119ms
+  ok  41 [chromium] › e2e\housing_lifecycle.spec.ts:28:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should support listing fast-ingest URL input and modal triggers (2.3s)
+ GET /login 200 in 54ms
+ GET /login 200 in 54ms
+ GET / 200 in 56ms
+ POST /login 303 in 85ms
+ POST /?tab=housing 200 in 76ms
+  ok  42 [chromium] › e2e\housing_lifecycle.spec.ts:46:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should switch between Kanban and Table views and update status pipeline (2.1s)
+ GET /?tab=housing 200 in 59ms
+ GET /login 200 in 53ms
+ GET /login 200 in 55ms
+ GET / 200 in 57ms
+ POST /login 303 in 106ms
+  ok  43 [chromium] › e2e\housing_lifecycle.spec.ts:61:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should open the Solvency Score dossier (2.0s)
+ GET /login 200 in 62ms
+ GET /login 200 in 56ms
+ GET / 200 in 57ms
+ POST /login 303 in 107ms
+ POST /?tab=housing 200 in 82ms
+ POST /?tab=housing 200 in 110ms
+ GET /?tab=housing 200 in 301ms
+  ok  44 [chromium] › e2e\housing_lifecycle.spec.ts:69:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should retain rental and household simulator inputs after reload (3.3s)
+ GET /login 200 in 61ms
+ GET /login 200 in 58ms
+ GET / 200 in 55ms
+ POST /login 303 in 107ms
+ POST /?tab=housing 200 in 68ms
+ GET /?tab=housing 200 in 64ms
+ POST /?tab=housing 200 in 65ms
+  ok  45 [chromium] › e2e\housing_lifecycle.spec.ts:88:7 › Housing Lifecycle and Solvency Pipeline (E2E) › should delete property and reconcile UI (2.8s)
+ GET /login 200 in 54ms
+ GET /login 200 in 57ms
+ GET / 200 in 69ms
+ POST /login 303 in 115ms
+ POST /?tab=housing 200 in 87ms
+ GET /?tab=timeline 200 in 60ms
+ GET /?tab=timeline 200 in 53ms
+  ok  46 [chromium] › e2e\mutation_boundaries.spec.ts:9:7 › Viewing and receipt mutation boundaries › synchronizes a seeded property viewing to the timeline (2.4s)
+ GET /login 200 in 61ms
+ GET /login 200 in 73ms
+ GET / 200 in 54ms
+ POST /login 303 in 105ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 31ms
+  x   47 [chromium] › e2e\mutation_boundaries.spec.ts:26:7 › Viewing and receipt mutation boundaries › reconciles seeded Route A receipts into the runway once (30.1s)
+ GET /login 200 in 60ms
+ GET /login 200 in 66ms
+ GET / 200 in 57ms
+ POST /login 303 in 100ms
+ GET /?tab=road-trip 200 in 247ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 21ms
+  x   48 [chromium] › e2e\overnight_stays.spec.ts:24:5 › warns about a low garage, persists a locked night for both partners, and cancels it (8.0s)
+ GET /login 200 in 64ms
+ GET /login 200 in 66ms
+ GET / 200 in 68ms
+ POST /login 303 in 97ms
+ GET /?tab=road-trip 200 in 260ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 108ms
+ POST /?tab=road-trip 200 in 83ms
+ GET /?tab=road-trip 200 in 56ms
+ GET /?tab=road-trip 200 in 257ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 32ms
+ GET /login 200 in 62ms
+ GET /login 200 in 69ms
+ GET / 200 in 67ms
+ POST /login 303 in 120ms
+ GET /?tab=road-trip 200 in 258ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 75ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 125ms
+ GET /?tab=road-trip 200 in 67ms
+ GET /?tab=road-trip 200 in 254ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 33ms
+ GET /?tab=road-trip 200 in 245ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 18ms
+  ok  49 [chromium] › e2e\previous_plan.spec.ts:58:9 › restores the shared previous plan safely at 1440 in en (17.7s)
+ GET /login 200 in 64ms
+ GET /login 200 in 65ms
+ GET / 200 in 56ms
+ POST /login 303 in 112ms
+ GET /?tab=road-trip 200 in 260ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 96ms
+ POST /?tab=road-trip 200 in 81ms
+ GET /?tab=road-trip 200 in 54ms
+ GET /?tab=road-trip 200 in 266ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 31ms
+ GET /login 200 in 66ms
+ GET /login 200 in 68ms
+ GET / 200 in 64ms
+ POST /login 303 in 116ms
+ GET /?tab=road-trip 200 in 266ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 65ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 125ms
+ GET /?tab=road-trip 200 in 65ms
+ GET /?tab=road-trip 200 in 272ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 29ms
+ GET /?tab=road-trip 200 in 273ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 32ms
+  ok  50 [chromium] › e2e\previous_plan.spec.ts:58:9 › restores the shared previous plan safely at 1440 in pl (17.5s)
+ GET /login 200 in 64ms
+ GET /login 200 in 69ms
+ GET / 200 in 55ms
+ POST /login 303 in 110ms
+ GET /?tab=road-trip 200 in 274ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 95ms
+ POST /?tab=road-trip 200 in 76ms
+ GET /?tab=road-trip 200 in 315ms
+ GET /?tab=road-trip 200 in 317ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /login 200 in 64ms
+ GET /login 200 in 69ms
+ GET / 200 in 65ms
+ POST /login 303 in 117ms
+ GET /?tab=road-trip 200 in 267ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 37ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 69ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 113ms
+ GET /?tab=road-trip 200 in 62ms
+ GET /?tab=road-trip 200 in 258ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 41ms
+ GET /?tab=road-trip 200 in 276ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 21ms
+  ok  51 [chromium] › e2e\previous_plan.spec.ts:58:9 › restores the shared previous plan safely at 390 in en (16.7s)
+ GET /login 200 in 70ms
+ GET /login 200 in 67ms
+ GET / 200 in 57ms
+ POST /login 303 in 108ms
+ GET /?tab=road-trip 200 in 271ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 104ms
+ POST /?tab=road-trip 200 in 77ms
+ GET /?tab=road-trip 200 in 53ms
+ GET /?tab=road-trip 200 in 264ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 29ms
+ GET /login 200 in 69ms
+ GET /login 200 in 70ms
+ GET / 200 in 58ms
+ POST /login 303 in 112ms
+ GET /?tab=road-trip 200 in 264ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 74ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 102ms
+ GET /?tab=road-trip 200 in 466ms
+ GET /?tab=road-trip 200 in 463ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 40ms
+ GET /?tab=road-trip 200 in 256ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 18ms
+  ok  52 [chromium] › e2e\previous_plan.spec.ts:58:9 › restores the shared previous plan safely at 390 in pl (16.6s)
+ GET /login 200 in 72ms
+ GET /login 200 in 69ms
+ GET / 200 in 154ms
+ POST /login 303 in 227ms
+  ok  53 [chromium] › e2e\property_ingestion_modes.spec.ts:11:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should parse raw snippet text and populate candidate form fields (2.6s)
+ GET /login 200 in 66ms
+ GET /login 200 in 70ms
+ GET / 200 in 54ms
+ POST /login 303 in 101ms
+  ok  54 [chromium] › e2e\property_ingestion_modes.spec.ts:37:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should display OCR screenshot ingestion tab in ingestion modal (2.1s)
+ GET /login 200 in 77ms
+ GET /login 200 in 71ms
+ GET / 200 in 54ms
+ POST /login 303 in 96ms
+ POST /?tab=housing 200 in 72ms
+  ok  55 [chromium] › e2e\property_ingestion_modes.spec.ts:55:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should schedule property viewing and verify status update (2.1s)
+ GET /?tab=housing 200 in 70ms
+ GET /login 200 in 66ms
+ GET /login 200 in 68ms
+ GET / 200 in 56ms
+ POST /login 303 in 103ms
+  ok  56 [chromium] › e2e\property_ingestion_modes.spec.ts:63:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should open LAU Contract Auditor modal and validate compliance evaluation (2.0s)
+ GET /login 200 in 66ms
+ GET /login 200 in 77ms
+ GET / 200 in 57ms
+ POST /login 303 in 83ms
+ POST /?tab=housing 200 in 72ms
+ GET /?tab=housing 200 in 60ms
+ POST /?tab=housing 200 in 68ms
+ GET /?tab=housing 200 in 56ms
+ POST /?tab=housing 200 in 63ms
+  ok  57 [chromium] › e2e\property_ingestion_modes.spec.ts:76:7 › Multi-Channel Property Ingestion & Viewing Sync (E2E) › should support table view bulk selection and deletion of multiple properties (3.5s)
+ GET /login 200 in 65ms
+ GET /login 200 in 66ms
+ GET / 200 in 70ms
+ POST /login 303 in 118ms
+ POST / 200 in 72ms
+ POST / 200 in 27ms
+ GET / 200 in 54ms
+ GET /?tab=road-trip 200 in 277ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 20ms
+ GET /login 200 in 105ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 18ms
+ GET /login 200 in 69ms
+ GET / 200 in 66ms
+ POST /login 303 in 111ms
+ GET /?tab=road-trip 200 in 260ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 33ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+  ok  58 [chromium] › e2e\route_a72.spec.ts:22:5 › automatically adopts A72 for an empty existing trip and announces recalculated times (6.4s)
+ GET /login 200 in 69ms
+ GET /login 200 in 69ms
+ GET / 200 in 57ms
+ POST /login 303 in 98ms
+ GET /?tab=road-trip 200 in 267ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 208ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 24ms
+  ok  59 [chromium] › e2e\route_a72.spec.ts:46:5 › keeps the original path while an older local check-in waits to sync (4.1s)
+ GET /login 200 in 74ms
+ GET /login 200 in 58ms
+ GET / 200 in 67ms
+ POST /login 303 in 126ms
+ GET /?tab=road-trip 200 in 206ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 90ms
+ POST /?tab=road-trip 200 in 74ms
+ GET /?tab=road-trip 200 in 60ms
+ GET /?tab=road-trip 200 in 247ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 22ms
+ GET /login 200 in 89ms
+ POST /?tab=road-trip 200 in 88ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 19ms
+ GET /login 200 in 70ms
+ GET / 200 in 67ms
+ POST /login 303 in 124ms
+ GET /?tab=road-trip 200 in 327ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /?tab=road-trip 200 in 250ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 20ms
+ GET /?tab=road-trip 200 in 245ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 17ms
+ GET /?tab=road-trip 200 in 237ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 31ms
+ GET /?tab=road-trip 200 in 235ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 19ms
+ GET /?tab=road-trip 200 in 239ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 29ms
+  ok  60 [chromium] › e2e\route_a72.spec.ts:69:5 › shares the shorter path after save and reload, and keeps recorded progress on it (21.2s)
+ GET /login 200 in 63ms
+ GET /login 200 in 67ms
+ GET / 200 in 67ms
+ POST /login 303 in 119ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 31ms
+  x   61 [chromium] › e2e\route_costs.spec.ts:8:5 › a EUR 100 receipt reduces the computed route budget and survives reload (30.1s)
+ GET /login 200 in 62ms
+ GET /login 200 in 65ms
+ GET / 200 in 65ms
+ POST /login 303 in 129ms
+ POST /?tab=runway 200 in 80ms
+  ok  62 [chromium] › e2e\runway_settlement.spec.ts:11:7 › Relocation Runway & Dual-Currency Split Settlement (E2E) › should add relocation expense across categories with partner assignment (2.3s)
+ GET /login 200 in 69ms
+ GET /login 200 in 64ms
+ GET / 200 in 55ms
+ POST /login 303 in 97ms
+ POST /?tab=runway 200 in 64ms
+ GET /?tab=runway 200 in 65ms
+  ok  63 [chromium] › e2e\runway_settlement.spec.ts:29:7 › Relocation Runway & Dual-Currency Split Settlement (E2E) › should toggle expense payment status between estimated and paid (2.1s)
+ GET /login 200 in 61ms
+ GET /login 200 in 67ms
+ GET / 200 in 54ms
+ POST /login 303 in 97ms
+  ok  64 [chromium] › e2e\runway_settlement.spec.ts:36:7 › Relocation Runway & Dual-Currency Split Settlement (E2E) › should toggle dual-currency PLN ⇄ EUR live FX calculations (1.9s)
+ GET /login 200 in 62ms
+ GET /login 200 in 68ms
+ GET / 200 in 55ms
+ POST /login 303 in 109ms
+  ok  65 [chromium] › e2e\runway_settlement.spec.ts:44:7 › Relocation Runway & Dual-Currency Split Settlement (E2E) › should recalculate partner settlement balance breakdown (1.8s)
+ GET /login 200 in 65ms
+ POST /login 200 in 29ms
+ GET /login 200 in 76ms
+  ok  66 [chromium] › e2e\shared_language.spec.ts:30:5 › login errors follow a language switch and remain clear after reload (1.5s)
+ GET /login 200 in 67ms
+ GET /login 200 in 62ms
+ GET /login 200 in 68ms
+ GET / 200 in 63ms
+ POST /login 303 in 117ms
+ ✓ Compiled /api/diagnostics/health in 374ms (1542 modules)
+ GET /api/diagnostics/health 200 in 2749ms
+ GET / 200 in 289ms
+ ✓ Compiled /api/export/backup in 269ms (1544 modules)
+ GET /api/export/backup 200 in 412ms
+  ok  67 [chromium] › e2e\shared_language.spec.ts:49:9 › shared screens retain en at 1440px (8.5s)
+ GET /login 200 in 238ms
+ GET /login 200 in 58ms
+ GET /login 200 in 59ms
+ GET / 200 in 203ms
+ POST /login 303 in 293ms
+ GET /api/diagnostics/health 200 in 17ms
+ GET /api/export/backup 200 in 20ms
+  ok  68 [chromium] › e2e\shared_language.spec.ts:49:9 › shared screens retain en at 390px (4.5s)
+ GET /login 200 in 55ms
+ GET /login 200 in 67ms
+ GET /login 200 in 56ms
+ GET / 200 in 58ms
+ POST /login 303 in 108ms
+ GET /api/diagnostics/health 200 in 17ms
+ GET /api/export/backup 200 in 20ms
+  ok  69 [chromium] › e2e\shared_language.spec.ts:49:9 › shared screens retain pl at 1440px (5.0s)
+ GET /login 200 in 65ms
+ GET /login 200 in 63ms
+ GET /login 200 in 65ms
+ GET / 200 in 61ms
+ POST /login 303 in 108ms
+ GET /api/diagnostics/health 200 in 13ms
+ GET /api/export/backup 200 in 20ms
+  ok  70 [chromium] › e2e\shared_language.spec.ts:49:9 › shared screens retain pl at 390px (4.1s)
+ GET /login 200 in 65ms
+ GET /login 200 in 66ms
+ GET / 200 in 56ms
+ POST /login 303 in 107ms
+  ok  71 [chromium] › e2e\statutory_dossiers.spec.ts:10:7 › Statutory Dossiers Binder and A4 Pre-flight Verification (E2E) › should open Master Dossier binder from Header HUD and display catalog (1.7s)
+ GET /login 200 in 71ms
+ GET /login 200 in 64ms
+ GET / 200 in 58ms
+ POST /login 303 in 101ms
+ POST / 200 in 164ms
+  ok  72 [chromium] › e2e\statutory_dossiers.spec.ts:26:7 › Statutory Dossiers Binder and A4 Pre-flight Verification (E2E) › should preview Solvency Dossier with zoom controls and preflight checklist (2.1s)
+ GET /login 200 in 64ms
+ GET /login 200 in 70ms
+ GET / 200 in 58ms
+ POST /login 303 in 85ms
+ POST / 200 in 22ms
+ POST / 200 in 40ms
+  ok  73 [chromium] › e2e\statutory_dossiers.spec.ts:62:7 › Statutory Dossiers Binder and A4 Pre-flight Verification (E2E) › should preview SIP Healthcare and SEPA Direct Debit dossiers with preflight validation (2.0s)
+ GET /login 200 in 61ms
+ GET /login 200 in 66ms
+ GET / 200 in 58ms
+ POST /login 303 in 104ms
+ POST / 200 in 32ms
+ POST / 200 in 19ms
+  ok  74 [chromium] › e2e\statutory_dossiers.spec.ts:87:7 › Statutory Dossiers Binder and A4 Pre-flight Verification (E2E) › should preview Pet Transit and DGT Modelo 06 matriculation dossiers (2.0s)
+ GET /login 200 in 75ms
+ GET /login 200 in 68ms
+ GET / 200 in 58ms
+ POST /login 303 in 113ms
+ GET /?tab=road-trip 200 in 769ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 18ms
+  x   75 [chromium] › e2e\tonight_stop.spec.ts:57:9 › chooses a town and shares tentative and booked hotel details at 1440 in en (9.1s)
+ GET /login 200 in 144ms
+ GET /login 200 in 69ms
+ GET / 200 in 67ms
+ POST /login 303 in 117ms
+ GET /?tab=road-trip 200 in 242ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 20ms
+  x   76 [chromium] › e2e\tonight_stop.spec.ts:57:9 › chooses a town and shares tentative and booked hotel details at 1440 in pl (8.9s)
+ GET /login 200 in 63ms
+ GET /login 200 in 58ms
+ GET / 200 in 64ms
+ POST /login 303 in 98ms
+ GET /?tab=road-trip 200 in 204ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 19ms
+  x   77 [chromium] › e2e\tonight_stop.spec.ts:57:9 › chooses a town and shares tentative and booked hotel details at 390 in en (8.5s)
+ GET /login 200 in 59ms
+ GET /login 200 in 67ms
+ GET / 200 in 61ms
+ POST /login 303 in 102ms
+ GET /?tab=road-trip 200 in 244ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 32ms
+  x   78 [chromium] › e2e\tonight_stop.spec.ts:57:9 › chooses a town and shares tentative and booked hotel details at 390 in pl (8.5s)
+ GET /login 200 in 61ms
+ GET /login 200 in 57ms
+ GET / 200 in 61ms
+ POST /login 303 in 118ms
+ GET /?tab=road-trip 200 in 230ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 269ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ GET /?tab=road-trip 200 in 297ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 24ms
+ GET /login 200 in 104ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 87ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /login 200 in 74ms
+ GET / 200 in 70ms
+ POST /login 303 in 115ms
+ GET /?tab=road-trip 200 in 264ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 26ms
+ GET /?tab=road-trip 200 in 261ms
+ POST /?tab=road-trip 200 in 98ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 33ms
+  ok  79 [chromium] › e2e\town_checkin.spec.ts:10:7 › Known-town check-ins › confirms a keyboard-selected town, replans from it and shares it with both partners (11.4s)
+ GET /login 200 in 62ms
+ GET /login 200 in 65ms
+ GET / 200 in 60ms
+ POST /login 303 in 116ms
+ GET /?tab=road-trip 200 in 257ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 103ms
+ GET /?tab=road-trip 200 in 57ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 79ms
+ GET /?tab=road-trip 200 in 53ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 18ms
+  ok  80 [chromium] › e2e\town_checkin.spec.ts:54:7 › Known-town check-ins › clears a draft location on route change and never records unmatched text (4.2s)
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ GET /login 200 in 61ms
+ GET /login 200 in 71ms
+ GET / 200 in 59ms
+ POST /login 303 in 112ms
+ GET /?tab=road-trip 200 in 249ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 17ms
+ GET /?tab=road-trip 200 in 250ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 33ms
+  x   81 [chromium] › e2e\town_checkin.spec.ts:74:7 › Known-town check-ins › shows distance context and usable town controls in both languages and screen sizes (9.5s)
+ GET /login 200 in 61ms
+ GET /login 200 in 60ms
+ GET / 200 in 56ms
+ POST /login 303 in 111ms
+ GET /?tab=road-trip 200 in 256ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 24ms
+ GET /?tab=road-trip 200 in 278ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 69ms
+ POST /?tab=road-trip 200 in 281ms
+ GET /?tab=road-trip 200 in 284ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 72ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 79ms
+ POST /?tab=road-trip 200 in 20ms
+ GET /?tab=road-trip 200 in 53ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 264ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ GET /?tab=road-trip 200 in 288ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 25ms
+[Error: aborted] { code: 'ECONNRESET' }
+ ⨯ uncaughtException: [Error: aborted] { code: 'ECONNRESET' }
+ ⨯ uncaughtException:  [Error: aborted] { code: 'ECONNRESET' }
+ GET /?tab=road-trip 200 in 281ms
+ POST /?tab=road-trip 200 in 39ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 98ms
+ GET /?tab=road-trip 200 in 64ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 24ms
+ ⨯ [Error: aborted]
+ GET /?tab=road-trip 200 in 308ms
+ ○ Compiling /_error ...
+ ✓ Compiled /_error in 923ms (2505 modules)
+ POST /?tab=road-trip 200 in 1683ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 260ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 28ms
+  x   82 [chromium] › e2e\transit_execution.spec.ts:37:7 › Road Trip workspace journey (E2E) › plans four days, flags a delay, holds a suggested stop and vetoes moving a locked hotel (24.1s)
+  -   83 [chromium] › e2e\transit_execution.spec.ts:84:7 › Road Trip workspace journey (E2E) › asks for confirmation before moving the target arrival
+  -   84 [chromium] › e2e\transit_execution.spec.ts:95:7 › Road Trip workspace journey (E2E) › switching the route updates the header
+  -   85 [chromium] › e2e\transit_execution.spec.ts:105:7 › Road Trip workspace journey (E2E) › keeps all routes and both entry legs in sync with saved documents
+  -   86 [chromium] › e2e\transit_execution.spec.ts:134:7 › Road Trip workspace journey (E2E) › reopens documents with current bookings and keeps the folding card separate from the detailed itinerary
+  -   87 [chromium] › e2e\transit_execution.spec.ts:179:7 › Road Trip workspace journey (E2E) › measures mobile map controls and captures bilingual desktop/mobile print evidence
+  -   88 [chromium] › e2e\transit_execution.spec.ts:220:7 › Road Trip workspace journey (E2E) › progress belongs to the route it was checked in on and returns when switching back
+  -   89 [chromium] › e2e\transit_execution.spec.ts:244:7 › Road Trip workspace journey (E2E) › a stale open settings form cannot silently restore a route the partner switched
+  -   90 [chromium] › e2e\transit_execution.spec.ts:265:7 › Road Trip workspace journey (E2E) › the seasonal badge follows the tyre setting
+  -   91 [chromium] › e2e\transit_execution.spec.ts:279:7 › Road Trip workspace journey (E2E) › a tapped check-in survives a reload and is visible to the other partner
+  -   92 [chromium] › e2e\transit_execution.spec.ts:296:7 › Road Trip workspace journey (E2E) › keeps the expense log, protocols and pocket card, with suggested nights unbooked
+ GET /login 200 in 178ms
+ GET /login 200 in 56ms
+ GET / 200 in 60ms
+ POST /login 303 in 114ms
+ GET /?tab=road-trip 200 in 602ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 20ms
+  ok  93 [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in en at 1440px (6.2s)
+ GET /login 200 in 62ms
+ GET /login 200 in 58ms
+ GET / 200 in 60ms
+ POST /login 303 in 102ms
+ GET /?tab=road-trip 200 in 258ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 22ms
+  ok  94 [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in en at 390px (5.2s)
+ GET /login 200 in 60ms
+ GET /login 200 in 70ms
+ GET / 200 in 59ms
+ POST /login 303 in 112ms
+ GET /?tab=road-trip 200 in 247ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 26ms
+  ok  95 [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in pl at 1440px (5.6s)
+ GET /login 200 in 60ms
+ GET /login 200 in 59ms
+ GET / 200 in 70ms
+ POST /login 303 in 126ms
+ GET /?tab=road-trip 200 in 250ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 27ms
+  ok  96 [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in pl at 390px (5.3s)
+ GET /login 200 in 59ms
+ GET /login 200 in 75ms
+ GET / 200 in 66ms
+ POST /login 303 in 132ms
+ POST / 200 in 114ms
+ GET / 200 in 70ms
+ GET / 200 in 198ms
+ GET /login 200 in 57ms
+ GET / 200 in 64ms
+ POST /login 303 in 116ms
+ POST / 200 in 42ms
+ GET / 200 in 218ms
+ POST / 200 in 94ms
+ GET / 200 in 57ms
+  ok  97 [chromium] › e2e\trip_persistence.spec.ts:4:5 › shares saved arrival anchors between partner sessions and rejects invalid arrival dates (5.6s)
+ GET /login 200 in 57ms
+ GET /login 200 in 64ms
+ GET / 200 in 61ms
+ POST /login 303 in 100ms
+ GET /?tab=road-trip 200 in 225ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 118ms
+ POST /?tab=road-trip 200 in 76ms
+ GET /?tab=road-trip 200 in 55ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 82ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 75ms
+ POST /?tab=road-trip 200 in 22ms
+ GET /?tab=road-trip 200 in 276ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 20ms
+  ok  98 [chromium] › e2e\trip_progress_pins.spec.ts:22:5 › uses a saved check-in for the remaining plan and suggestions when arrival is a later target (10.1s)
+ GET /login 200 in 63ms
+ GET /login 200 in 69ms
+ GET / 200 in 70ms
+ POST /login 303 in 104ms
+  ok  99 [chromium] › e2e\warsaw_handover.spec.ts:11:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should record utility meter readings and compute delta differences (2.0s)
+ GET /login 200 in 68ms
+ GET /login 200 in 67ms
+ GET / 200 in 64ms
+ POST /login 303 in 91ms
+  ok 100 [chromium] › e2e\warsaw_handover.spec.ts:23:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should increment and decrement key and RFID tag counters (1.9s)
+ GET /login 200 in 61ms
+ GET /login 200 in 69ms
+ GET / 200 in 56ms
+ POST /login 303 in 108ms
+ POST /?tab=warsaw-handover 200 in 67ms
+ POST /?tab=warsaw-handover 200 in 134ms
+ GET /?tab=warsaw-handover 200 in 127ms
+  ok 101 [chromium] › e2e\warsaw_handover.spec.ts:34:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should add room inventory item and update condition ratings (3.2s)
+ GET /login 200 in 64ms
+ GET /login 200 in 64ms
+ GET / 200 in 57ms
+ POST /login 303 in 110ms
+  ok 102 [chromium] › e2e\warsaw_handover.spec.ts:56:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should open Warsaw Handover Protocol modal and validate A4 print view (1.9s)
+ GET /login 200 in 65ms
+ GET /login 200 in 65ms
+ GET / 200 in 57ms
+ POST /login 303 in 109ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 28ms
+ ⨯ [Error: aborted]
+ GET /?tab=road-trip 200 in 389ms
+ POST /?tab=road-trip 200 in 37ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 30ms
+  ok 103 [mobile-chromium] › e2e\mobile_offline.spec.ts:8:7 › Mobile offline relocation journey › uses the mobile drawer, then serves the registered-worker shell offline (4.0s)
+ GET /login 200 in 73ms
+ GET /login 200 in 71ms
+ GET / 200 in 69ms
+ POST /login 303 in 112ms
+ GET /?tab=road-trip 200 in 296ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 32ms
+  x  104 [mobile-chromium] › e2e\overnight_stays.spec.ts:24:5 › warns about a low garage, persists a locked night for both partners, and cancels it (8.3s)
+ GET /login 200 in 62ms
+ GET /login 200 in 64ms
+ GET / 200 in 62ms
+ POST /login 303 in 115ms
+ GET /?tab=road-trip 200 in 270ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 80ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 29ms
+ GET /?tab=road-trip 200 in 257ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 16ms
+  ok 105 [mobile-chromium] › e2e\transit_checkin_offline.spec.ts:9:7 › Offline check-in on mobile › queues a tap while offline and syncs it when the connection returns (5.1s)
+ GET /login 200 in 63ms
+ GET /login 200 in 66ms
+ GET / 200 in 70ms
+ POST /login 303 in 124ms
+ GET /?tab=road-trip 200 in 250ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 74ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 25ms
+ GET /?tab=road-trip 200 in 263ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 17ms
+  ok 106 [mobile-chromium] › e2e\transit_checkin_offline.spec.ts:25:7 › Offline check-in on mobile › keeps a confirmed town through an offline reload and then syncs it (5.8s)
+ GET /login 200 in 65ms
+ GET /login 200 in 68ms
+ GET / 200 in 70ms
+ POST /login 303 in 114ms
+ GET /?tab=road-trip 200 in 260ms
+ POST /?tab=road-trip 200 in 18ms
+ GET /login 200 in 69ms
+ GET /login 200 in 86ms
+ GET / 200 in 63ms
+ POST /login 303 in 118ms
+ GET /?tab=road-trip 200 in 287ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 93ms
+ GET /?tab=road-trip 200 in 56ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 86ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 27ms
+ GET /?tab=road-trip 200 in 300ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 92ms
+ GET /?tab=road-trip 200 in 58ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 18ms
+  ok 107 [mobile-chromium] › e2e\transit_checkin_offline.spec.ts:43:7 › Offline check-in on mobile › keeps the tap-time route when another partner switches route before the queue syncs (9.9s)
+
+
+  1) [chromium] › e2e\cargo_payload.spec.ts:61:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should place a box in the roof box, show the capacity bar and warnings, and persist after reload 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('roof-box-gauge')
+    Expected pattern: /5 kg over its 55 kg capacity|przekracza pojemność 55 kg o 5 kg/
+    Received string:  "Roof box loadIn the roof box: 60 kg / 55 kg (109.1%)+5 kgSpace left = roof limit 75 kg − bars 5 kg − empty box 15 kgThe roof box is 5 kg over its 55 kg limit. Move items to the boot or cabin.Keep heavy items low: E2E Roof Box Skis weigh more than 10 kg. Move them to the boot."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByTestId('roof-box-gauge') with timeout 5000ms
+      - waiting for getByTestId('roof-box-gauge')
+        14 × locator resolved to <div data-testid="roof-box-gauge" class="bg-white border border-stone-200/90 rounded-3xl p-5 space-y-3 shadow-sm">…</div>
+           - unexpected value "Roof box loadIn the roof box: 60 kg / 55 kg (109.1%)+5 kgSpace left = roof limit 75 kg − bars 5 kg − empty box 15 kgThe roof box is 5 kg over its 55 kg limit. Move items to the boot or cabin.Keep heavy items low: E2E Roof Box Skis weigh more than 10 kg. Move them to the boot."
+
+
+      72 |     await expect(roofGauge.getByRole("progressbar")).toHaveAttribute("aria-valuemax", "55");
+      73 |     await expect(roofGauge).toContainText("60 kg");
+    > 74 |     await expect(roofGauge).toContainText(/5 kg over its 55 kg capacity|przekracza pojemność 55 kg o 5 kg/);
+         |                             ^
+      75 |     await expect(roofGauge).toContainText(/Keep heavy items low|Ciężkie rzeczy trzymaj nisko/);
+      76 |
+      77 |     await page.reload();
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\cargo_payload.spec.ts:74:29
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\cargo_payload-Cargo-Payloa-ac350-gs-and-persist-after-reload-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\cargo_payload-Cargo-Payloa-ac350-gs-and-persist-after-reload-chromium\error-context.md
+
+  2) [chromium] › e2e\departure_exception.spec.ts:50:9 › sets, shares and clears a departure time for one day at 1440 in en 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByTestId('departure-form').getByLabel('Trip date', { exact: true }).locator('option')
+    Timeout: 5000ms
+    - Expected  - 3
+    + Received  + 3
+
+      Array [
+    -   "2026-11-04",
+    -   "2026-11-05",
+    -   "2026-11-06",
+    +   "Wed 4 Nov",
+    +   "Thu 5 Nov",
+    +   "Fri 6 Nov",
+      ]
+
+    Call log:
+      - Expect "toHaveText" getByTestId('departure-form').getByLabel('Trip date', { exact: true }).locator('option') with timeout 5000ms
+      - waiting for getByTestId('departure-form').getByLabel('Trip date', { exact: true }).locator('option')
+        14 × locator resolved to 3 elements
+
+
+      78 |         const normal = form.getByRole("button", { name: departure.normal, exact: true });
+      79 |         const save = form.getByRole("button", { name: departure.save, exact: true });
+    > 80 |         await expect(date.locator("option")).toHaveText(["2026-11-04", "2026-11-05", "2026-11-06"]);
+         |                                              ^
+      81 |         await expect(time).toHaveAttribute("type", "time");
+      82 |         await expect(time).toHaveValue("07:00");
+      83 |         await expect(save).toBeDisabled();
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\departure_exception.spec.ts:80:46
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\departure_exception-sets-s-3b738-e-for-one-day-at-1440-in-en-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\departure_exception-sets-s-3b738-e-for-one-day-at-1440-in-en-chromium\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\departure_exception-sets-s-3b738-e-for-one-day-at-1440-in-en-chromium\error-context.md
+
+  3) [chromium] › e2e\departure_exception.spec.ts:50:9 › sets, shares and clears a departure time for one day at 1440 in pl 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByTestId('departure-form').getByLabel('Data podróży', { exact: true }).locator('option')
+    Timeout: 5000ms
+    - Expected  - 3
+    + Received  + 3
+
+      Array [
+    -   "2026-11-04",
+    -   "2026-11-05",
+    -   "2026-11-06",
+    +   "śr., 4 lis",
+    +   "czw., 5 lis",
+    +   "pt., 6 lis",
+      ]
+
+    Call log:
+      - Expect "toHaveText" getByTestId('departure-form').getByLabel('Data podróży', { exact: true }).locator('option') with timeout 5000ms
+      - waiting for getByTestId('departure-form').getByLabel('Data podróży', { exact: true }).locator('option')
+        14 × locator resolved to 3 elements
+
+
+      78 |         const normal = form.getByRole("button", { name: departure.normal, exact: true });
+      79 |         const save = form.getByRole("button", { name: departure.save, exact: true });
+    > 80 |         await expect(date.locator("option")).toHaveText(["2026-11-04", "2026-11-05", "2026-11-06"]);
+         |                                              ^
+      81 |         await expect(time).toHaveAttribute("type", "time");
+      82 |         await expect(time).toHaveValue("07:00");
+      83 |         await expect(save).toBeDisabled();
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\departure_exception.spec.ts:80:46
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\departure_exception-sets-s-849ed-e-for-one-day-at-1440-in-pl-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\departure_exception-sets-s-849ed-e-for-one-day-at-1440-in-pl-chromium\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\departure_exception-sets-s-849ed-e-for-one-day-at-1440-in-pl-chromium\error-context.md
+
+  4) [chromium] › e2e\departure_exception.spec.ts:50:9 › sets, shares and clears a departure time for one day at 390 in en 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByTestId('departure-form').getByLabel('Trip date', { exact: true }).locator('option')
+    Timeout: 5000ms
+    - Expected  - 3
+    + Received  + 3
+
+      Array [
+    -   "2026-11-04",
+    -   "2026-11-05",
+    -   "2026-11-06",
+    +   "Wed 4 Nov",
+    +   "Thu 5 Nov",
+    +   "Fri 6 Nov",
+      ]
+
+    Call log:
+      - Expect "toHaveText" getByTestId('departure-form').getByLabel('Trip date', { exact: true }).locator('option') with timeout 5000ms
+      - waiting for getByTestId('departure-form').getByLabel('Trip date', { exact: true }).locator('option')
+        14 × locator resolved to 3 elements
+
+
+      78 |         const normal = form.getByRole("button", { name: departure.normal, exact: true });
+      79 |         const save = form.getByRole("button", { name: departure.save, exact: true });
+    > 80 |         await expect(date.locator("option")).toHaveText(["2026-11-04", "2026-11-05", "2026-11-06"]);
+         |                                              ^
+      81 |         await expect(time).toHaveAttribute("type", "time");
+      82 |         await expect(time).toHaveValue("07:00");
+      83 |         await expect(save).toBeDisabled();
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\departure_exception.spec.ts:80:46
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\departure_exception-sets-s-eaac8-me-for-one-day-at-390-in-en-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\departure_exception-sets-s-eaac8-me-for-one-day-at-390-in-en-chromium\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\departure_exception-sets-s-eaac8-me-for-one-day-at-390-in-en-chromium\error-context.md
+
+  5) [chromium] › e2e\departure_exception.spec.ts:50:9 › sets, shares and clears a departure time for one day at 390 in pl 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByTestId('departure-form').getByLabel('Data podróży', { exact: true }).locator('option')
+    Timeout: 5000ms
+    - Expected  - 3
+    + Received  + 3
+
+      Array [
+    -   "2026-11-04",
+    -   "2026-11-05",
+    -   "2026-11-06",
+    +   "śr., 4 lis",
+    +   "czw., 5 lis",
+    +   "pt., 6 lis",
+      ]
+
+    Call log:
+      - Expect "toHaveText" getByTestId('departure-form').getByLabel('Data podróży', { exact: true }).locator('option') with timeout 5000ms
+      - waiting for getByTestId('departure-form').getByLabel('Data podróży', { exact: true }).locator('option')
+        14 × locator resolved to 3 elements
+
+
+      78 |         const normal = form.getByRole("button", { name: departure.normal, exact: true });
+      79 |         const save = form.getByRole("button", { name: departure.save, exact: true });
+    > 80 |         await expect(date.locator("option")).toHaveText(["2026-11-04", "2026-11-05", "2026-11-06"]);
+         |                                              ^
+      81 |         await expect(time).toHaveAttribute("type", "time");
+      82 |         await expect(time).toHaveValue("07:00");
+      83 |         await expect(save).toBeDisabled();
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\departure_exception.spec.ts:80:46
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\departure_exception-sets-s-a46e3-me-for-one-day-at-390-in-pl-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\departure_exception-sets-s-a46e3-me-for-one-day-at-390-in-pl-chromium\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\departure_exception-sets-s-a46e3-me-for-one-day-at-390-in-pl-chromium\error-context.md
+
+  6) [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 1440 in en 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Saved driving hours: 2026-11-03: 720 undefined (Today only)', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Saved driving hours: 2026-11-03: 720 undefined (Today only)', { exact: true }) with timeout 5000ms
+      - waiting for getByText('Saved driving hours: 2026-11-03: 720 undefined (Today only)', { exact: true })
+
+
+      92 |       await context.setOffline(false);
+      93 |       await save.click();
+    > 94 |       await expect(page.getByText(`${allowance.savedRules}: 2026-11-03: 720 ${allowance.minutes} (${allowance.today})`, { exact: true })).toBeVisible();
+         |                                                                                                                                           ^
+      95 |       await page.reload();
+      96 |       await open.click();
+      97 |       await expect(hours).toHaveValue("12");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\driving_allowance.spec.ts:94:139
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\driving_allowance-previews-963cd-ing-allowance-at-1440-in-en-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\driving_allowance-previews-963cd-ing-allowance-at-1440-in-en-chromium\error-context.md
+
+  7) [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 1440 in pl 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Zapisane godziny jazdy: 2026-11-03: 720 undefined (Tylko dzisiaj)', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Zapisane godziny jazdy: 2026-11-03: 720 undefined (Tylko dzisiaj)', { exact: true }) with timeout 5000ms
+      - waiting for getByText('Zapisane godziny jazdy: 2026-11-03: 720 undefined (Tylko dzisiaj)', { exact: true })
+
+
+      92 |       await context.setOffline(false);
+      93 |       await save.click();
+    > 94 |       await expect(page.getByText(`${allowance.savedRules}: 2026-11-03: 720 ${allowance.minutes} (${allowance.today})`, { exact: true })).toBeVisible();
+         |                                                                                                                                           ^
+      95 |       await page.reload();
+      96 |       await open.click();
+      97 |       await expect(hours).toHaveValue("12");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\driving_allowance.spec.ts:94:139
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\driving_allowance-previews-da7d2-ing-allowance-at-1440-in-pl-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\driving_allowance-previews-da7d2-ing-allowance-at-1440-in-pl-chromium\error-context.md
+
+  8) [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 390 in en 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Saved driving hours: 2026-11-03: 720 undefined (Today only)', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Saved driving hours: 2026-11-03: 720 undefined (Today only)', { exact: true }) with timeout 5000ms
+      - waiting for getByText('Saved driving hours: 2026-11-03: 720 undefined (Today only)', { exact: true })
+
+
+      92 |       await context.setOffline(false);
+      93 |       await save.click();
+    > 94 |       await expect(page.getByText(`${allowance.savedRules}: 2026-11-03: 720 ${allowance.minutes} (${allowance.today})`, { exact: true })).toBeVisible();
+         |                                                                                                                                           ^
+      95 |       await page.reload();
+      96 |       await open.click();
+      97 |       await expect(hours).toHaveValue("12");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\driving_allowance.spec.ts:94:139
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\driving_allowance-previews-f28de-ving-allowance-at-390-in-en-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\driving_allowance-previews-f28de-ving-allowance-at-390-in-en-chromium\error-context.md
+
+  9) [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 390 in pl 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Zapisane godziny jazdy: 2026-11-03: 720 undefined (Tylko dzisiaj)', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Zapisane godziny jazdy: 2026-11-03: 720 undefined (Tylko dzisiaj)', { exact: true }) with timeout 5000ms
+      - waiting for getByText('Zapisane godziny jazdy: 2026-11-03: 720 undefined (Tylko dzisiaj)', { exact: true })
+
+
+      92 |       await context.setOffline(false);
+      93 |       await save.click();
+    > 94 |       await expect(page.getByText(`${allowance.savedRules}: 2026-11-03: 720 ${allowance.minutes} (${allowance.today})`, { exact: true })).toBeVisible();
+         |                                                                                                                                           ^
+      95 |       await page.reload();
+      96 |       await open.click();
+      97 |       await expect(hours).toHaveValue("12");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\driving_allowance.spec.ts:94:139
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\driving_allowance-previews-33349-ving-allowance-at-390-in-pl-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\driving_allowance-previews-33349-ving-allowance-at-390-in-pl-chromium\error-context.md
+
+  10) [chromium] › e2e\entry_leg_guard.spec.ts:24:5 › allows both entry legs before progress and protects stored progress across corridor switches 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('#trip-settings-panel').getByRole('alert')
+    Expected: "The Road through Poland cannot change after a check-in. Sync queued check-ins and keep the original entry leg."
+    Received: "The road through Poland cannot change after a position is saved. Send any waiting position updates and keep the original road. Nothing was saved."
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" locator('#trip-settings-panel').getByRole('alert') with timeout 5000ms
+      - waiting for locator('#trip-settings-panel').getByRole('alert')
+        13 × locator resolved to <p role="alert">The road through Poland cannot change after a pos…</p>
+           - unexpected value "The road through Poland cannot change after a position is saved. Send any waiting position updates and keep the original road. Nothing was saved."
+
+
+      38 |   await settings.getByLabel("Road through Poland").selectOption("PL_A2");
+      39 |   await settings.getByRole("button", { name: "Save settings", exact: true }).click();
+    > 40 |   await expect(settings.getByRole("alert")).toHaveText(ENTRY_LEG_LOCKED);
+         |                                             ^
+      41 |   await page.reload();
+      42 |   await expect(page.getByTestId("active-route-map")).toHaveAttribute("data-entry", "PL_S8_A4");
+      43 |   await page.getByRole("article", { name: "R2", exact: true }).getByRole("button", { name: "Use this route" }).click();
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\entry_leg_guard.spec.ts:40:45
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\entry_leg_guard-allows-bot-23c53-ss-across-corridor-switches-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\entry_leg_guard-allows-bot-23c53-ss-across-corridor-switches-chromium\error-context.md
+
+  11) [chromium] › e2e\entry_leg_guard.spec.ts:77:5 › blocks entry changes while a local check-in waits offline and keeps it after sync 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('#trip-settings-panel').getByRole('alert')
+    Expected: "The Road through Poland cannot change after a check-in. Sync queued check-ins and keep the original entry leg."
+    Received: "The road through Poland cannot change after a position is saved. Send any waiting position updates and keep the original road. Nothing was saved."
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" locator('#trip-settings-panel').getByRole('alert') with timeout 5000ms
+      - waiting for locator('#trip-settings-panel').getByRole('alert')
+        14 × locator resolved to <p role="alert">The road through Poland cannot change after a pos…</p>
+           - unexpected value "The road through Poland cannot change after a position is saved. Send any waiting position updates and keep the original road. Nothing was saved."
+
+
+      86 |   await settings.getByLabel("Road through Poland").selectOption("PL_A2");
+      87 |   await settings.getByRole("button", { name: "Save settings", exact: true }).click();
+    > 88 |   await expect(settings.getByRole("alert")).toHaveText(ENTRY_LEG_LOCKED);
+         |                                             ^
+      89 |   await expect(page.getByText("Position updates waiting to send: 1")).toBeVisible();
+      90 |   await context.setOffline(false);
+      91 |   await expect(page.getByText("Position updates waiting to send: 0")).toBeVisible();
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\entry_leg_guard.spec.ts:88:45
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\entry_leg_guard-blocks-ent-d676d-ine-and-keeps-it-after-sync-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\entry_leg_guard-blocks-ent-d676d-ine-and-keeps-it-after-sync-chromium\error-context.md
+
+  12) [chromium] › e2e\mutation_boundaries.spec.ts:26:7 › Viewing and receipt mutation boundaries › reconciles seeded Route A receipts into the runway once 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Sync to Runway Expenses' })
+
+
+      29 |
+      30 |     const syncButton = page.getByRole("button", { name: "Sync to Runway Expenses" });
+    > 31 |     await syncButton.click();
+         |                      ^
+      32 |     await expect(page.getByText("Synchronized with Relocation Expenses under Fuel & Tolls!")).toBeVisible();
+      33 |     await syncButton.click();
+      34 |     await expect(page.getByText("Synchronized with Relocation Expenses under Fuel & Tolls!")).toBeVisible();
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\mutation_boundaries.spec.ts:31:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\mutation_boundaries-Viewin-470cf-ceipts-into-the-runway-once-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\mutation_boundaries-Viewin-470cf-ceipts-into-the-runway-once-chromium\error-context.md
+
+  13) [chromium] › e2e\overnight_stays.spec.ts:24:5 › warns about a low garage, persists a locked night for both partners, and cancels it 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('overnight-1').getByText(/Garage is too low/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('overnight-1').getByText(/Garage is too low/) with timeout 5000ms
+      - waiting for getByTestId('overnight-1').getByText(/Garage is too low/)
+
+
+      41 |   await night.getByLabel("Parking fee (€)").fill("12");
+      42 |   await night.getByLabel("Garage height limit (m)").fill("2.04");
+    > 43 |   await expect(night.getByText(/Garage is too low/)).toBeVisible();
+         |                                                      ^
+      44 |   await expect(
+      45 |     night.getByRole("button", { name: "Save as booked", exact: true }),
+      46 |   ).toBeDisabled();
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\overnight_stays.spec.ts:43:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\overnight_stays-warns-abou-34a50-oth-partners-and-cancels-it-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\overnight_stays-warns-abou-34a50-oth-partners-and-cancels-it-chromium\error-context.md
+
+    Error Context: test-results\overnight_stays-warns-abou-34a50-oth-partners-and-cancels-it-chromium\error-context.md
+
+  14) [chromium] › e2e\route_costs.spec.ts:8:5 › a EUR 100 receipt reduces the computed route budget and survives reload 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.fill: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByPlaceholder('Highway section (e.g. A36 Mulhouse)')
+
+
+      12 |   await expect(page.getByTestId("remaining-budget")).toContainText("€862.46");
+      13 |   await page.getByRole("button", { name: /^Tolls/ }).click();
+    > 14 |   await page.getByPlaceholder("Highway section (e.g. A36 Mulhouse)").fill("Route cost E2E receipt");
+         |                                                                      ^
+      15 |   await page.getByPlaceholder("Amount €").fill("100");
+      16 |   await Promise.all([
+      17 |     page.waitForResponse(response => response.request().method() === "POST" && response.status() === 200),
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\route_costs.spec.ts:14:70
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\route_costs-a-EUR-100-rece-d3ce8--budget-and-survives-reload-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\route_costs-a-EUR-100-rece-d3ce8--budget-and-survives-reload-chromium\error-context.md
+
+  15) [chromium] › e2e\tonight_stop.spec.ts:57:9 › chooses a town and shares tentative and booked hotel details at 1440 in en 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('tonight-preview')
+    Expected substring: "2026-11-06"
+    Received string:    "Preview only. Choosing a town does not save your position or change a booking.Today's planned endpoint: Dresden · Tue 3 Nov, 19:40Remaining driving today: 6 h 10 minBreaks today: 1 h 30 minRemaining days: 4 · Remaining nights: 3Valencia arrival: Fri 6 Nov, 14:22Hotel cost change: €0.00Fuel and tolls for the route do not change; unchecked tolls stay unknown.Driving ends 185 min after sunsetEquipment rule on this stretch depends on the weatherDriving starts 3 min before sunriseEquipment rule on this stretch depends on the weatherDriving starts 21 min before sunriseDriving starts 29 min before sunriseWinter equipment rule not checkedSave this stop, then enter the hotel details in Overnight stays below.Save stopping town"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByTestId('tonight-preview') with timeout 5000ms
+      - waiting for getByTestId('tonight-preview')
+        14 × locator resolved to <div data-testid="tonight-preview" class="space-y-2 rounded-xl bg-white p-4">…</div>
+           - unexpected value "Preview only. Choosing a town does not save your position or change a booking.Today's planned endpoint: Dresden · Tue 3 Nov, 19:40Remaining driving today: 6 h 10 minBreaks today: 1 h 30 minRemaining days: 4 · Remaining nights: 3Valencia arrival: Fri 6 Nov, 14:22Hotel cost change: €0.00Fuel and tolls for the route do not change; unchecked tolls stay unknown.Driving ends 185 min after sunsetEquipment rule on this stretch depends on the weatherDriving starts 3 min before sunriseEquipment rule on this stretch depends on the weatherDriving starts 21 min before sunriseDriving starts 29 min before sunriseWinter equipment rule not checkedSave this stop, then enter the hotel details in Overnight stays below.Save stopping town"
+
+
+      79 |       await panel.getByLabel(labels.hours).fill("7");
+      80 |       await panel.getByRole("button", { name: "Dresden", exact: true }).click();
+    > 81 |       await expect(page.getByTestId("tonight-preview")).toContainText("2026-11-06");
+         |                                                         ^
+      82 |       await expect(page.getByTestId("trip-km-progress")).toHaveText(progress!);
+      83 |       const search = panel.getByRole("link", { name: `${labels.search}: Dresden`, exact: true });
+      84 |       await expect(search).toHaveAttribute("href", "https://www.google.com/maps/search/?api=1&query=hotels%20Dresden%20DE");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\tonight_stop.spec.ts:81:57
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\tonight_stop-chooses-a-tow-91fa6-hotel-details-at-1440-in-en-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\tonight_stop-chooses-a-tow-91fa6-hotel-details-at-1440-in-en-chromium\error-context.md
+
+  16) [chromium] › e2e\tonight_stop.spec.ts:57:9 › chooses a town and shares tentative and booked hotel details at 1440 in pl 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('tonight-preview')
+    Expected substring: "2026-11-06"
+    Received string:    "Tylko podgląd. Wybór miejscowości nie zapisuje pozycji ani nie zmienia rezerwacji.Planowany dzisiejszy koniec jazdy: Dresden · wt., 3 lis, 19:40Pozostała dzisiejsza jazda: 6 h 10 minDzisiejsze przerwy: 1 h 30 minPozostałe dni: 4 · Pozostałe noclegi: 3Przyjazd do Walencji: pt., 6 lis, 14:22Zmiana kosztu noclegów: 0,00 €Paliwo i opłaty za trasę się nie zmieniają; niesprawdzone opłaty pozostają nieznane.Jazda kończy się 185 min po zachodzie słońcaZasada wyposażenia na tym odcinku zależy od pogodyJazda zaczyna się 3 min przed wschodem słońcaZasada wyposażenia na tym odcinku zależy od pogodyJazda zaczyna się 21 min przed wschodem słońcaJazda zaczyna się 29 min przed wschodem słońcaZasada wyposażenia zimowego niesprawdzonaZapisz ten postój, a potem wpisz dane hotelu w sekcji Noclegi poniżej.Zapisz miejscowość postoju"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByTestId('tonight-preview') with timeout 5000ms
+      - waiting for getByTestId('tonight-preview')
+        14 × locator resolved to <div data-testid="tonight-preview" class="space-y-2 rounded-xl bg-white p-4">…</div>
+           - unexpected value "Tylko podgląd. Wybór miejscowości nie zapisuje pozycji ani nie zmienia rezerwacji.Planowany dzisiejszy koniec jazdy: Dresden · wt., 3 lis, 19:40Pozostała dzisiejsza jazda: 6 h 10 minDzisiejsze przerwy: 1 h 30 minPozostałe dni: 4 · Pozostałe noclegi: 3Przyjazd do Walencji: pt., 6 lis, 14:22Zmiana kosztu noclegów: 0,00 €Paliwo i opłaty za trasę się nie zmieniają; niesprawdzone opłaty pozostają nieznane.Jazda kończy się 185 min po zachodzie słońcaZasada wyposażenia na tym odcinku zależy od pogodyJazda zaczyna się 3 min przed wschodem słońcaZasada wyposażenia na tym odcinku zależy od pogodyJazda zaczyna się 21 min przed wschodem słońcaJazda zaczyna się 29 min przed wschodem słońcaZasada wyposażenia zimowego niesprawdzonaZapisz ten postój, a potem wpisz dane hotelu w sekcji Noclegi poniżej.Zapisz miejscowość postoju"
+
+
+      79 |       await panel.getByLabel(labels.hours).fill("7");
+      80 |       await panel.getByRole("button", { name: "Dresden", exact: true }).click();
+    > 81 |       await expect(page.getByTestId("tonight-preview")).toContainText("2026-11-06");
+         |                                                         ^
+      82 |       await expect(page.getByTestId("trip-km-progress")).toHaveText(progress!);
+      83 |       const search = panel.getByRole("link", { name: `${labels.search}: Dresden`, exact: true });
+      84 |       await expect(search).toHaveAttribute("href", "https://www.google.com/maps/search/?api=1&query=hotels%20Dresden%20DE");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\tonight_stop.spec.ts:81:57
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\tonight_stop-chooses-a-tow-04729-hotel-details-at-1440-in-pl-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\tonight_stop-chooses-a-tow-04729-hotel-details-at-1440-in-pl-chromium\error-context.md
+
+  17) [chromium] › e2e\tonight_stop.spec.ts:57:9 › chooses a town and shares tentative and booked hotel details at 390 in en 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('tonight-preview')
+    Expected substring: "2026-11-06"
+    Received string:    "Preview only. Choosing a town does not save your position or change a booking.Today's planned endpoint: Dresden · Tue 3 Nov, 19:40Remaining driving today: 6 h 10 minBreaks today: 1 h 30 minRemaining days: 4 · Remaining nights: 3Valencia arrival: Fri 6 Nov, 14:22Hotel cost change: €0.00Fuel and tolls for the route do not change; unchecked tolls stay unknown.Driving ends 185 min after sunsetEquipment rule on this stretch depends on the weatherDriving starts 3 min before sunriseEquipment rule on this stretch depends on the weatherDriving starts 21 min before sunriseDriving starts 29 min before sunriseWinter equipment rule not checkedSave this stop, then enter the hotel details in Overnight stays below.Save stopping town"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByTestId('tonight-preview') with timeout 5000ms
+      - waiting for getByTestId('tonight-preview')
+        14 × locator resolved to <div data-testid="tonight-preview" class="space-y-2 rounded-xl bg-white p-4">…</div>
+           - unexpected value "Preview only. Choosing a town does not save your position or change a booking.Today's planned endpoint: Dresden · Tue 3 Nov, 19:40Remaining driving today: 6 h 10 minBreaks today: 1 h 30 minRemaining days: 4 · Remaining nights: 3Valencia arrival: Fri 6 Nov, 14:22Hotel cost change: €0.00Fuel and tolls for the route do not change; unchecked tolls stay unknown.Driving ends 185 min after sunsetEquipment rule on this stretch depends on the weatherDriving starts 3 min before sunriseEquipment rule on this stretch depends on the weatherDriving starts 21 min before sunriseDriving starts 29 min before sunriseWinter equipment rule not checkedSave this stop, then enter the hotel details in Overnight stays below.Save stopping town"
+
+
+      79 |       await panel.getByLabel(labels.hours).fill("7");
+      80 |       await panel.getByRole("button", { name: "Dresden", exact: true }).click();
+    > 81 |       await expect(page.getByTestId("tonight-preview")).toContainText("2026-11-06");
+         |                                                         ^
+      82 |       await expect(page.getByTestId("trip-km-progress")).toHaveText(progress!);
+      83 |       const search = panel.getByRole("link", { name: `${labels.search}: Dresden`, exact: true });
+      84 |       await expect(search).toHaveAttribute("href", "https://www.google.com/maps/search/?api=1&query=hotels%20Dresden%20DE");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\tonight_stop.spec.ts:81:57
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\tonight_stop-chooses-a-tow-a27d2--hotel-details-at-390-in-en-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\tonight_stop-chooses-a-tow-a27d2--hotel-details-at-390-in-en-chromium\error-context.md
+
+  18) [chromium] › e2e\tonight_stop.spec.ts:57:9 › chooses a town and shares tentative and booked hotel details at 390 in pl 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('tonight-preview')
+    Expected substring: "2026-11-06"
+    Received string:    "Tylko podgląd. Wybór miejscowości nie zapisuje pozycji ani nie zmienia rezerwacji.Planowany dzisiejszy koniec jazdy: Dresden · wt., 3 lis, 19:40Pozostała dzisiejsza jazda: 6 h 10 minDzisiejsze przerwy: 1 h 30 minPozostałe dni: 4 · Pozostałe noclegi: 3Przyjazd do Walencji: pt., 6 lis, 14:22Zmiana kosztu noclegów: 0,00 €Paliwo i opłaty za trasę się nie zmieniają; niesprawdzone opłaty pozostają nieznane.Jazda kończy się 185 min po zachodzie słońcaZasada wyposażenia na tym odcinku zależy od pogodyJazda zaczyna się 3 min przed wschodem słońcaZasada wyposażenia na tym odcinku zależy od pogodyJazda zaczyna się 21 min przed wschodem słońcaJazda zaczyna się 29 min przed wschodem słońcaZasada wyposażenia zimowego niesprawdzonaZapisz ten postój, a potem wpisz dane hotelu w sekcji Noclegi poniżej.Zapisz miejscowość postoju"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByTestId('tonight-preview') with timeout 5000ms
+      - waiting for getByTestId('tonight-preview')
+        14 × locator resolved to <div data-testid="tonight-preview" class="space-y-2 rounded-xl bg-white p-4">…</div>
+           - unexpected value "Tylko podgląd. Wybór miejscowości nie zapisuje pozycji ani nie zmienia rezerwacji.Planowany dzisiejszy koniec jazdy: Dresden · wt., 3 lis, 19:40Pozostała dzisiejsza jazda: 6 h 10 minDzisiejsze przerwy: 1 h 30 minPozostałe dni: 4 · Pozostałe noclegi: 3Przyjazd do Walencji: pt., 6 lis, 14:22Zmiana kosztu noclegów: 0,00 €Paliwo i opłaty za trasę się nie zmieniają; niesprawdzone opłaty pozostają nieznane.Jazda kończy się 185 min po zachodzie słońcaZasada wyposażenia na tym odcinku zależy od pogodyJazda zaczyna się 3 min przed wschodem słońcaZasada wyposażenia na tym odcinku zależy od pogodyJazda zaczyna się 21 min przed wschodem słońcaJazda zaczyna się 29 min przed wschodem słońcaZasada wyposażenia zimowego niesprawdzonaZapisz ten postój, a potem wpisz dane hotelu w sekcji Noclegi poniżej.Zapisz miejscowość postoju"
+
+
+      79 |       await panel.getByLabel(labels.hours).fill("7");
+      80 |       await panel.getByRole("button", { name: "Dresden", exact: true }).click();
+    > 81 |       await expect(page.getByTestId("tonight-preview")).toContainText("2026-11-06");
+         |                                                         ^
+      82 |       await expect(page.getByTestId("trip-km-progress")).toHaveText(progress!);
+      83 |       const search = panel.getByRole("link", { name: `${labels.search}: Dresden`, exact: true });
+      84 |       await expect(search).toHaveAttribute("href", "https://www.google.com/maps/search/?api=1&query=hotels%20Dresden%20DE");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\tonight_stop.spec.ts:81:57
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\tonight_stop-chooses-a-tow-878a3--hotel-details-at-390-in-pl-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\tonight_stop-chooses-a-tow-878a3--hotel-details-at-390-in-pl-chromium\error-context.md
+
+  19) [chromium] › e2e\town_checkin.spec.ts:74:7 › Known-town check-ins › shows distance context and usable town controls in both languages and screen sizes 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByTestId('trip-km-progress')
+    Expected: "0 / 2,767 km"
+    Received: "0 / 2767 km"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByTestId('trip-km-progress') with timeout 5000ms
+      - waiting for getByTestId('trip-km-progress')
+        14 × locator resolved to <span data-testid="trip-km-progress" class="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 font-mono text-base font-bold text-amber-800">0 / 2767 km</span>
+           - unexpected value "0 / 2767 km"
+
+
+       96 |           expect(bounds?.width).toBeGreaterThanOrEqual(44);
+       97 |         }
+    >  98 |         await expect(page.getByTestId("trip-km-progress")).toHaveText("0 / 2,767 km");
+          |                                                            ^
+       99 |         await page.screenshot({ path: `${evidence}/town-${width}-${language}.png` });
+      100 |         measurements.push({ width, language, controls });
+      101 |       }
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\town_checkin.spec.ts:98:60
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\town_checkin-Known-town-ch-9c656--languages-and-screen-sizes-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\town_checkin-Known-town-ch-9c656--languages-and-screen-sizes-chromium\error-context.md
+
+    Error Context: test-results\town_checkin-Known-town-ch-9c656--languages-and-screen-sizes-chromium\error-context.md
+
+  20) [chromium] › e2e\transit_execution.spec.ts:37:7 › Road Trip workspace journey (E2E) › plans four days, flags a delay, holds a suggested stop and vetoes moving a locked hotel 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('replan-option-add_night')
+    Expected substring: "Unlock first"
+    Received string:    "Add a night; target arrival Sat 7 Nov, 15:00Scheduled arrival Sat 7 Nov, 10:36 · 4 h 24 min aheadHotels +€100A booked stay is in the wayThis would move a booked stay. To use it, first remove that booking from the app in Overnight stays. That does not cancel the real reservation."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByTestId('replan-option-add_night') with timeout 5000ms
+      - waiting for getByTestId('replan-option-add_night')
+        13 × locator resolved to <li data-testid="replan-option-add_night" class="flex flex-col justify-between gap-3 rounded-2xl border border-amber-200 bg-white p-4">…</li>
+           - unexpected value "Add a night; target arrival Sat 7 Nov, 15:00Scheduled arrival Sat 7 Nov, 10:36 · 4 h 24 min aheadHotels +€100A booked stay is in the wayThis would move a booked stay. To use it, first remove that booking from the app in Overnight stays. That does not cancel the real reservation."
+
+
+      78 |     await page.getByRole("button", { name: "We're at Dresden" }).click();
+      79 |     const blocked = page.getByTestId("replan-option-add_night");
+    > 80 |     await expect(blocked).toContainText("Unlock first");
+         |                           ^
+      81 |     await expect(blocked.getByRole("button")).toHaveCount(0);
+      82 |   });
+      83 |
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\transit_execution.spec.ts:80:27
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\transit_execution-Road-Tri-b63d3-etoes-moving-a-locked-hotel-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\transit_execution-Road-Tri-b63d3-etoes-moving-a-locked-hotel-chromium\error-context.md
+
+    Error Context: test-results\transit_execution-Road-Tri-b63d3-etoes-moving-a-locked-hotel-chromium\error-context.md
+
+  21) [mobile-chromium] › e2e\overnight_stays.spec.ts:24:5 › warns about a low garage, persists a locked night for both partners, and cancels it 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('overnight-1').getByText(/Garage is too low/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('overnight-1').getByText(/Garage is too low/) with timeout 5000ms
+      - waiting for getByTestId('overnight-1').getByText(/Garage is too low/)
+
+
+      41 |   await night.getByLabel("Parking fee (€)").fill("12");
+      42 |   await night.getByLabel("Garage height limit (m)").fill("2.04");
+    > 43 |   await expect(night.getByText(/Garage is too low/)).toBeVisible();
+         |                                                      ^
+      44 |   await expect(
+      45 |     night.getByRole("button", { name: "Save as booked", exact: true }),
+      46 |   ).toBeDisabled();
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\overnight_stays.spec.ts:43:54
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\overnight_stays-warns-abou-34a50-oth-partners-and-cancels-it-mobile-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\overnight_stays-warns-abou-34a50-oth-partners-and-cancels-it-mobile-chromium\error-context.md
+
+    Error Context: test-results\overnight_stays-warns-abou-34a50-oth-partners-and-cancels-it-mobile-chromium\error-context.md
+
+  21 failed
+    [chromium] › e2e\cargo_payload.spec.ts:61:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should place a box in the roof box, show the capacity bar and warnings, and persist after reload 
+    [chromium] › e2e\departure_exception.spec.ts:50:9 › sets, shares and clears a departure time for one day at 1440 in en 
+    [chromium] › e2e\departure_exception.spec.ts:50:9 › sets, shares and clears a departure time for one day at 1440 in pl 
+    [chromium] › e2e\departure_exception.spec.ts:50:9 › sets, shares and clears a departure time for one day at 390 in en 
+    [chromium] › e2e\departure_exception.spec.ts:50:9 › sets, shares and clears a departure time for one day at 390 in pl 
+    [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 1440 in en 
+    [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 1440 in pl 
+    [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 390 in en 
+    [chromium] › e2e\driving_allowance.spec.ts:46:9 › previews and shares a driving allowance at 390 in pl 
+    [chromium] › e2e\entry_leg_guard.spec.ts:24:5 › allows both entry legs before progress and protects stored progress across corridor switches 
+    [chromium] › e2e\entry_leg_guard.spec.ts:77:5 › blocks entry changes while a local check-in waits offline and keeps it after sync 
+    [chromium] › e2e\mutation_boundaries.spec.ts:26:7 › Viewing and receipt mutation boundaries › reconciles seeded Route A receipts into the runway once 
+    [chromium] › e2e\overnight_stays.spec.ts:24:5 › warns about a low garage, persists a locked night for both partners, and cancels it 
+    [chromium] › e2e\route_costs.spec.ts:8:5 › a EUR 100 receipt reduces the computed route budget and survives reload 
+    [chromium] › e2e\tonight_stop.spec.ts:57:9 › chooses a town and shares tentative and booked hotel details at 1440 in en 
+    [chromium] › e2e\tonight_stop.spec.ts:57:9 › chooses a town and shares tentative and booked hotel details at 1440 in pl 
+    [chromium] › e2e\tonight_stop.spec.ts:57:9 › chooses a town and shares tentative and booked hotel details at 390 in en 
+    [chromium] › e2e\tonight_stop.spec.ts:57:9 › chooses a town and shares tentative and booked hotel details at 390 in pl 
+    [chromium] › e2e\town_checkin.spec.ts:74:7 › Known-town check-ins › shows distance context and usable town controls in both languages and screen sizes 
+    [chromium] › e2e\transit_execution.spec.ts:37:7 › Road Trip workspace journey (E2E) › plans four days, flags a delay, holds a suggested stop and vetoes moving a locked hotel 
+    [mobile-chromium] › e2e\overnight_stays.spec.ts:24:5 › warns about a low garage, persists a locked night for both partners, and cancels it 
+  10 did not run
+  76 passed (11.8m)
+ ELIFECYCLE  Command failed with exit code 1.
+e2e exit=1

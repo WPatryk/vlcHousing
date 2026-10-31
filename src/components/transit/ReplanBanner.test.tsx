@@ -67,7 +67,7 @@ it("offers no way to apply an option that would move a locked hotel", () => {
   const blocked = replans("pl-sieradz", [{ nightIndex: 3, nodeId: "fr-beziers" }]).filter(option => option.requiresUnlock);
   expect(blocked.length).toBeGreaterThan(0);
   renderBanner(blocked);
-  expect(screen.getAllByText("Unlock first")).toHaveLength(blocked.length);
+  expect(screen.getAllByText("A booked stay is in the way")).toHaveLength(blocked.length);
   expect(screen.queryByRole("button", { name: "Apply" })).toBeNull();
 });
 

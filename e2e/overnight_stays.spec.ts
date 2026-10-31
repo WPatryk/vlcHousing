@@ -33,26 +33,26 @@ test("warns about a low garage, persists a locked night for both partners, and c
   await loginViaKeypad(page, "Patryk");
   await page.goto("/?tab=road-trip");
   const night = page.getByTestId("overnight-1");
-  await expect(night.getByText(/Suggested · not booked/)).toBeVisible();
-  await expect(night.getByLabel("Night rate (€)")).toHaveValue("100");
+  await expect(night.getByText(/Tentative stop · not booked/)).toBeVisible();
+  await expect(night.getByLabel("Price per night (€)")).toHaveValue("100");
   await night.getByLabel("Hotel name").fill("Journey hotel");
   await night.getByLabel("Address", { exact: true }).fill("1 Journey Street");
   await night.getByLabel("Booking reference").fill("STAY-416D");
   await night.getByLabel("Parking fee (€)").fill("12");
   await night.getByLabel("Garage height limit (m)").fill("2.04");
-  await expect(night.getByText(/Garage is too low/)).toBeVisible();
+  await expect(night.getByText(/The garage is too low/)).toBeVisible();
   await expect(
-    night.getByRole("button", { name: "Lock stay", exact: true }),
+    night.getByRole("button", { name: "Save as booked", exact: true }),
   ).toBeDisabled();
   await night.getByLabel("Garage height limit (m)").fill("2.05");
-  await expect(night.getByText(/passes the 5 cm margin/)).toBeVisible();
-  await night.getByRole("button", { name: "Lock stay", exact: true }).click();
-  await expect(night.getByText("Locked", { exact: true })).toBeVisible();
+  await expect(night.getByText(/at least 5 cm higher than the measured car/)).toBeVisible();
+  await night.getByRole("button", { name: "Save as booked", exact: true }).click();
+  await expect(night.getByText("Booked stay", { exact: true })).toBeVisible();
   await page.reload();
   await expect(night.getByText("Journey hotel", { exact: true })).toBeVisible();
-  await night.getByRole("button", { name: "Check-in QR Pass" }).click();
+  await night.getByRole("button", { name: "Hotel check-in card (QR)" }).click();
   const dialog = page.getByRole("dialog", {
-    name: "Overnight hotel check-in pass",
+    name: "Hotel check-in card",
   });
   await expect(dialog.getByText("STAY-416D", { exact: true })).toBeVisible();
   await expect(
@@ -62,7 +62,7 @@ test("warns about a low garage, persists a locked night for both partners, and c
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(
-    night.getByRole("link", { name: "google", exact: true }),
+    night.getByRole("link", { name: "Open in Google Maps", exact: true }),
   ).toHaveAttribute(
     "href",
     "https://www.google.com/maps/search/?api=1&query=1%20Journey%20Street",
@@ -77,12 +77,12 @@ test("warns about a low garage, persists a locked night for both partners, and c
       .getByText("Journey hotel", { exact: true }),
   ).toBeVisible();
   await partnerContext.close();
-  await night.getByRole("button", { name: "Cancel stay" }).click();
-  await expect(night.getByText(/Suggested · not booked/)).toBeVisible();
+  await night.getByRole("button", { name: "Remove booking from the app" }).click();
+  await expect(night.getByText(/Tentative stop · not booked/)).toBeVisible();
   await page.reload();
-  await expect(night.getByText(/Suggested · not booked/)).toBeVisible();
+  await expect(night.getByText(/Tentative stop · not booked/)).toBeVisible();
   await expect(
-    night.getByRole("button", { name: "Check-in QR Pass" }),
+    night.getByRole("button", { name: "Hotel check-in card (QR)" }),
   ).toHaveCount(0);
   expect(errors).toEqual([]);
 });

@@ -1,0 +1,82 @@
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/trip_language.spec.ts"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3181
+   - Network:      http://192.168.0.222:3181
+
+ ✓ Starting...
+ ✓ Ready in 2.3s
+ ✓ Compiled /middleware in 148ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2s (671 modules)
+ ✓ Compiled in 507ms (257 modules)
+ GET /login 200 in 2545ms
+
+Running 4 tests using 1 worker
+
+(node:32264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 59ms
+ GET /login 200 in 57ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.4s (2147 modules)
+ GET / 200 in 4405ms
+ POST /login 303 in 4506ms
+ GET /?tab=road-trip 200 in 516ms
+ POST /?tab=road-trip 200 in 128ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=cargo 200 in 91ms
+  ok 1 [chromium] › e2e\trip_language.spec.ts:37:9 › road trip and packing read in en at 1440px (11.4s)
+ GET /login 200 in 86ms
+ GET /login 200 in 62ms
+ GET / 200 in 59ms
+ POST /login 303 in 130ms
+ GET /?tab=road-trip 200 in 264ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=cargo 200 in 78ms
+  ok 2 [chromium] › e2e\trip_language.spec.ts:37:9 › road trip and packing read in en at 390px (9.8s)
+ GET /login 200 in 66ms
+ GET /login 200 in 59ms
+ GET / 200 in 59ms
+ POST /login 303 in 111ms
+ GET /?tab=road-trip 200 in 237ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=cargo 200 in 65ms
+  ok 3 [chromium] › e2e\trip_language.spec.ts:37:9 › road trip and packing read in pl at 1440px (6.6s)
+ GET /login 200 in 60ms
+ GET /login 200 in 60ms
+ GET / 200 in 57ms
+ POST /login 303 in 99ms
+ GET /?tab=road-trip 200 in 259ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=cargo 200 in 72ms
+  ok 4 [chromium] › e2e\trip_language.spec.ts:37:9 › road trip and packing read in pl at 390px (9.7s)
+
+  4 passed (44.7s)

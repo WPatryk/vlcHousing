@@ -6,7 +6,7 @@ Centralized command center and digital assistant for managing the end-to-end rel
 
 ### Visible English and Polish
 
-Visible labels use the everyday terms in [the language guide](docs/language-guide.md), rather than the internal module names below. Technical definitions and their “Avoid” notes describe domain distinctions; they do not require technical wording on buttons or screens.
+Visible labels use the everyday terms in [the language guide](docs/language-guide.md), rather than the internal module names below. Technical definitions and their “Avoid” notes describe domain distinctions; they do not require technical wording on buttons or screens. For example, a **Check-in** is shown as a "position update", a **Pinned Anchor** as a value kept fixed, a **Held Stop** as tentative, a **Locked Stay** as a booked stay, a driving allowance as driving hours, a driving block as a driving stretch, and the R1–R3 corridors as named routes.
 
 **Overview / Przegląd**: the starting section showing the household's move.
 
@@ -534,7 +534,7 @@ A ranked proposal from the current position at an explicit time: extend today, s
 _Avoid_: Reroute, alternative plan, fix.
 
 **Requires Unlock**:
-A re-plan option that would move a **Locked Stay**. It is never applied and the workspace shows "unlock first"; the household must unlock the stay themselves.
+A re-plan option that would move a **Locked Stay**. It is never applied and the workspace says a booked stay is in the way; the household must first remove that booking from the app themselves.
 _Avoid_: Blocked, conflict.
 
 **Tonight’s Stop**:
@@ -550,7 +550,7 @@ A hotel the household explicitly marks as reserved, with a fixed overnight town 
 _Avoid_: Automatic reservation, cancellation with the hotel, tentative hotel.
 
 **Suggested Stop** and **Held Stop**:
-A suggested stop is a planner-chosen overnight town for a night with no booking. Applying a re-plan option holds its suggested stops: the plan keeps using them as planning constraints, but they remain unbooked and can be released ("Release stop"). A held stop that no longer fits is dropped from the plan with a notice. Neither is a **Locked Stay**: only a booked night entered by the household is locked.
+A suggested stop is a planner-chosen overnight town for a night with no booking. Applying a re-plan option holds its suggested stops: the plan keeps using them as planning constraints, but they remain unbooked and can be released ("Remove tentative stop"). A held stop that no longer fits is dropped from the plan with a notice. Neither is a **Locked Stay**: only a booked night entered by the household is locked.
 _Avoid_: Reserved night, booked stop, pinned stop.
 
 ### Active Route Reference (W5 #41.8)

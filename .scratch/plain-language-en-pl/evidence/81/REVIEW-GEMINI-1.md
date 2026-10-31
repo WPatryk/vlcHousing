@@ -1,0 +1,8 @@
+# Independent Google review round 1: changes requested
+
+Candidate: 67551af4ffb3981a6b441b038906efdfff3d4b34. Base: ac341dc5a2f0129b2a3d92e213537e59fdbc5921. Reviewer: antigravity/gemini-3.8-flash-high. No repository mutations; 61-file manifest matches. Historical dirty JSON flags have empty diffs (restoration/stat-cache artifacts). One completed review round; no repair responses yet.
+
+1. Medium: Other Carrier remains English in Polish. CargoBoxCard.tsx:94–98 and145–149 render carrier.name in name/overweight badge; CargoBoxFormModal.tsx:227–233 renders resolvedCarrier.name in cap hint; registry cargo_budget.ts:125 supplies Other Carrier. Existing t.cargo.otherCourier provides Other courier / Inny przewoźnik. Map carrier identifier other to that dictionary entry at display boundaries, preserving named carriers and saved user data.
+2. Low: e2e/trip_language.spec.ts:89–99 measures settings, position, hotels, breakdown and expenses but cargo gets only heading/screenshot checks. Include packing controls at both widths. CargoBoxCard.tsx:183–194 tracking anchor lacks 44px target (recorded desktop32×16 /98×16). Add appropriate touch padding/minimum dimensions and verify mobile too.
+
+Reviewer found the remaining roadtrip plain EN/PL, refusal codes/display translation/stale reload, dates/currency/weight/trip timezone, emergency/FR messages, meaningful assertions and documented preview fallback acceptable. DGT belongs84, print interiors85 and real phones71 remain separate. No business/protection changes identified. Required next: fixes, typecheck/verify and browser language check, manifest/receipts update. Reviewer suggested npm/npx commands; repository pnpm9.15.5 and full final checks take precedence.

@@ -57,8 +57,8 @@ test.describe("Road Trip workspace journey (E2E)", () => {
 
     await page.getByTestId("replan-option-change_unlocked_stay").filter({ hasText: "Mulhouse" }).getByRole("button", { name: "Apply" }).click();
     await expect(page.getByTestId("plan-day-2")).toContainText("Mulhouse");
-    await expect(page.getByTestId("plan-day-2-lock")).toHaveText("Held, not booked");
-    await expect(page.getByTestId("active-route-map")).toContainText("Mulhouse · Held, not booked");
+    await expect(page.getByTestId("plan-day-2-lock")).toHaveText("Tentative, not booked");
+    await expect(page.getByTestId("active-route-map")).toContainText("Mulhouse · Tentative, not booked");
     await expect(page.getByRole("region", { name: "Notifications" })).toContainText("Applied");
     await openRoadTripAt(page, DELAYED);
     await expect(page.getByTestId("plan-day-2")).toContainText("Mulhouse");
@@ -70,14 +70,14 @@ test.describe("Road Trip workspace journey (E2E)", () => {
     await night.getByLabel("Address", { exact: true }).fill("1 Journey Street");
     await night.getByLabel("Booking reference").fill("JOURNEY-3");
     await night.getByLabel("Garage height limit (m)").fill("2.05");
-    await night.getByRole("button", { name: "Lock stay", exact: true }).click();
-    await expect(night.getByText("Locked", { exact: true })).toBeVisible();
+    await night.getByRole("button", { name: "Save as booked", exact: true }).click();
+    await expect(night.getByText("Booked stay", { exact: true })).toBeVisible();
     await expect(page.getByTestId("active-route-map")).toContainText("Béziers · Booked");
 
     await openRoadTripAt(page, NEXT_MORNING);
     await page.getByRole("button", { name: "We're at Dresden" }).click();
     const blocked = page.getByTestId("replan-option-add_night");
-    await expect(blocked).toContainText("Unlock first");
+    await expect(blocked).toContainText("A booked stay is in the way");
     await expect(blocked.getByRole("button")).toHaveCount(0);
   });
 
@@ -109,7 +109,7 @@ test.describe("Road Trip workspace journey (E2E)", () => {
     for (const routeId of ["R3", "R2", "R1B", "R1"]) {
       await page.getByRole("article", { name: routeId, exact: true }).getByRole("button", { name: "Use this route" }).click();
       await expect(map).toHaveAttribute("data-route", routeId);
-      await page.getByRole("button", { name: "Pocket Card (A4)", exact: true }).click();
+      await page.getByRole("button", { name: "Pocket card (A4)", exact: true }).click();
       const card = page.getByRole("dialog");
       await expect(card).toContainText("No booked hotels");
       if (routeId === "R3") await expect(card).toContainText("CHF 40");
@@ -117,16 +117,16 @@ test.describe("Road Trip workspace journey (E2E)", () => {
       await card.getByRole("button", { name: "Close", exact: true }).click();
     }
     await page.getByRole("button", { name: "Trip settings", exact: true }).click();
-    await page.getByLabel("Polish entry leg").selectOption("PL_A2");
-    await page.getByRole("combobox", { name: /3PMSF tyres/ }).selectOption("yes");
+    await page.getByLabel("Road through Poland").selectOption("PL_A2");
+    await page.getByRole("combobox", { name: /3PMSF/ }).selectOption("yes");
     await page.getByRole("button", { name: "Save settings", exact: true }).click();
     await expect(map).toHaveAttribute("data-entry", "PL_A2");
-    await page.getByRole("button", { name: "Pocket Card (A4)", exact: true }).click();
+    await page.getByRole("button", { name: "Pocket card (A4)", exact: true }).click();
     await expect(page.getByRole("dialog")).toContainText("3PMSF: yes");
     await expect(page.getByRole("dialog")).toContainText("PL_A2");
     await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).click();
-    await page.getByLabel("Polish entry leg").selectOption("PL_S8_A4");
-    await page.getByRole("combobox", { name: /3PMSF tyres/ }).selectOption("unknown");
+    await page.getByLabel("Road through Poland").selectOption("PL_S8_A4");
+    await page.getByRole("combobox", { name: /3PMSF/ }).selectOption("unknown");
     await page.getByRole("button", { name: "Save settings", exact: true }).click();
     await expect(map).toHaveAttribute("data-entry", "PL_S8_A4");
   });
@@ -139,15 +139,15 @@ test.describe("Road Trip workspace journey (E2E)", () => {
     await night.getByLabel("Address", { exact: true }).fill("1 W5 Street");
     await night.getByLabel("Booking reference").fill("W5-BOOKED");
     await night.getByLabel("Garage height limit (m)").fill("2.05");
-    await night.getByRole("button", { name: "Lock stay", exact: true }).click();
-    await expect(night.getByText("Locked", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Pocket Card (A4)", exact: true }).click();
+    await night.getByRole("button", { name: "Save as booked", exact: true }).click();
+    await expect(night.getByText("Booked stay", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Pocket card (A4)", exact: true }).click();
     const card = page.getByRole("dialog");
     await expect(card).toContainText("W5 hotel");
     await expect(card).not.toContainText("W5-BOOKED");
     await expect(card).not.toContainText("1 W5 Street");
     await card.getByRole("button", { name: "Close", exact: true }).click();
-    await page.getByRole("button", { name: "Emergency Dossier (A4)", exact: true }).click();
+    await page.getByRole("button", { name: "Emergency information (A4)", exact: true }).click();
     const dossier = page.getByTestId("emergency-dossier");
     await expect(dossier).toContainText("W5-BOOKED");
     await expect(dossier).toContainText("1 W5 Street");
@@ -169,8 +169,8 @@ test.describe("Road Trip workspace journey (E2E)", () => {
     await page.emulateMedia({ media: "screen" });
     await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
-    await night.getByRole("button", { name: "Cancel stay", exact: true }).click();
-    await page.getByRole("button", { name: "Pocket Card (A4)", exact: true }).click();
+    await night.getByRole("button", { name: "Remove booking from the app", exact: true }).click();
+    await page.getByRole("button", { name: "Pocket card (A4)", exact: true }).click();
     await expect(page.getByRole("dialog")).toContainText("No booked hotels");
     await expect(page.getByRole("dialog")).not.toContainText("W5 hotel");
     await page.keyboard.press("Escape");
@@ -201,13 +201,13 @@ test.describe("Road Trip workspace journey (E2E)", () => {
         }
         measurements.push({ width, language, controls });
         await page.screenshot({ path: `${evidence}/map-${width}-${language}.png` });
-        await page.getByRole("button", { name: language === "en" ? "Pocket Card (A4)" : "Karta Kieszonkowa (A4)", exact: true }).click();
+        await page.getByRole("button", { name: language === "en" ? "Pocket card (A4)" : "Karta podręczna (A4)", exact: true }).click();
         await expect(page.getByRole("dialog")).toContainText("PL_S8_A4");
         await page.screenshot({ path: `${evidence}/pocket-${width}-${language}.png` });
         const pocketPdf = await page.pdf({ path: `${evidence}/pocket-${width}-${language}.pdf`, format: "A4", printBackground: true });
         expect(pocketPdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
         await page.keyboard.press("Escape");
-        await page.getByRole("button", { name: language === "en" ? "Emergency Dossier (A4)" : "Raport Awaryjny (A4)", exact: true }).click();
+        await page.getByRole("button", { name: language === "en" ? "Emergency information (A4)" : "Informacje awaryjne (A4)", exact: true }).click();
         await expect(page.getByTestId("emergency-dossier")).toContainText("2026-11-06T15:00:00+01:00");
         await page.screenshot({ path: `${evidence}/dossier-${width}-${language}.png` });
         await page.pdf({ path: `${evidence}/dossier-${width}-${language}.pdf`, format: "A4", printBackground: true });
@@ -225,7 +225,7 @@ test.describe("Road Trip workspace journey (E2E)", () => {
 
     const r2 = page.getByRole("article", { name: "R2", exact: true });
     await r2.getByRole("button", { name: "Use this route" }).click();
-    await expect(page.getByRole("alertdialog")).toContainText("Progress resets for this route; check-ins stay stored.");
+    await expect(page.getByRole("alertdialog")).toContainText("Progress starts again for this route. Saved positions are kept.");
     await page.getByRole("button", { name: "Keep current route" }).click();
     await expect(page.getByTestId("route-name")).toContainText("R1 ·");
 
@@ -244,7 +244,7 @@ test.describe("Road Trip workspace journey (E2E)", () => {
   test("a stale open settings form cannot silently restore a route the partner switched", async ({ page, browser }) => {
     await openRoadTripAt(page);
     await page.getByRole("button", { name: "Trip settings" }).click();
-    await page.getByLabel("3PMSF tyres").selectOption("yes");
+    await page.getByLabel(/3PMSF/).selectOption("yes");
 
     const partnerContext = await browser.newContext();
     const partner = await partnerContext.newPage();
@@ -265,15 +265,15 @@ test.describe("Road Trip workspace journey (E2E)", () => {
   test("the seasonal badge follows the tyre setting", async ({ page }) => {
     await openRoadTripAt(page);
     const card = page.getByRole("article", { name: "R2", exact: true });
-    await expect(card).toContainText("Compliance unverified");
+    await expect(card).toContainText("Winter equipment rules not checked");
     await page.getByRole("button", { name: "Trip settings" }).click();
-    await page.getByLabel("3PMSF tyres").selectOption("no");
+    await page.getByLabel(/3PMSF/).selectOption("no");
     await page.getByRole("button", { name: "Save settings" }).click();
     await expect(page.getByText("Settings saved.")).toBeVisible();
-    await expect(card).toContainText("Not compliant in this period");
-    await page.getByLabel("3PMSF tyres").selectOption("unknown");
+    await expect(card).toContainText("Does not meet the winter equipment rules for these dates");
+    await page.getByLabel(/3PMSF/).selectOption("unknown");
     await page.getByRole("button", { name: "Save settings" }).click();
-    await expect(card).toContainText("Compliance unverified");
+    await expect(card).toContainText("Winter equipment rules not checked");
   });
 
   test("a tapped check-in survives a reload and is visible to the other partner", async ({ page, browser }) => {
@@ -296,12 +296,12 @@ test.describe("Road Trip workspace journey (E2E)", () => {
   test("keeps the expense log, protocols and pocket card, with suggested nights unbooked", async ({ page }) => {
     await switchWorkspace(page, "road-trip");
     await expect(page.getByText(/Fuel|Paliwo|⛽/i).first()).toBeVisible();
-    await expect(page.getByTestId("overnight-1").getByText(/Suggested · not booked|Propozycja · bez rezerwacji/)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Check-in QR Pass" })).toHaveCount(0);
+    await expect(page.getByTestId("overnight-1").getByText(/Tentative stop · not booked|Wstępny postój · bez rezerwacji/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Hotel check-in card (QR)" })).toHaveCount(0);
     await expect(page.getByText(/IHG-99281-WAW|ACCOR-VAL-8831|HCG-GIR-4419/)).toHaveCount(0);
 
-    await page.getByRole("button", { name: "🇫🇷 France" }).click();
-    await expect(page.getByText(/Orange Emergency Call Box/i).first()).toBeVisible();
+    await page.getByRole("button", { name: "France", exact: true }).click();
+    await expect(page.getByText(/orange emergency phone/i).first()).toBeVisible();
 
     await page.getByRole("button", { name: /Pocket Card|Karta Kieszonkowa/i }).first().click();
     const dialog = page.locator("div[role='dialog']").first();

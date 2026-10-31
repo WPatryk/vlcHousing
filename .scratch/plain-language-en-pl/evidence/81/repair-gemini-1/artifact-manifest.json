@@ -1,0 +1,814 @@
+[
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-green-2.txt",
+    "sha256": "261a87564614bb98a5421796b1bcc0dc6653a6a432f8b188ad73d53fd55f8209"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-green.txt",
+    "sha256": "d56796404a02de2843d54bdc4abb52498f83eba48a32443497c8d12474440221"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-red.txt",
+    "sha256": "64ddc8f10f0975e40ca3daf510def9fb6f55b8f6df49608363f7992ac1e1c618"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\complexity-raw.json",
+    "sha256": "a343450cc697d1fb132e4523e8e17abad4ce8a7bffa694dcfbc5a700b8241cff"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\complexity-summary.json",
+    "sha256": "6d451cae1026dae595737a95b290d5c678e1bcff7293f29a14b2df9a2252ff00"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\complexity.txt",
+    "sha256": "26a50e8630e9a6230a8cc4d5673c33ab31acea2fb3516a230611b091499ceb2c"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\e2e-final.txt",
+    "sha256": "df6109ee394ca0ccb3a6e99d2c02f94a66c1042e4ec53059071fb83f9ac01b32"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\final-integrity.json",
+    "sha256": "341ae02fe2de83be130a8ae976fdf78267cd29e189fd1418f09e60cdfad20518"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\final-receipts.json",
+    "sha256": "96a8a755da5ff4fed488e63349993b13661971499a88eb499b8c9dade2d7c81f"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-measurement-summary.json",
+    "sha256": "3a8000184cece76e3e0142d22ed82aed7911271bb7bf66b91a7d60f695da4608"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\full-measurement-summary.json",
+    "sha256": "84f562320a5d5be546a3224441acaa7258c21312e29d71c549eff2aa0b447100"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\historical-before.json",
+    "sha256": "835bb09b64bd0827280c7baa36efc80953bbe63ca1c15363747ea09b87b199a4"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\historical-extra-paths.json",
+    "sha256": "1ff45aa0f92263063b372b69aa92d4b0c590b758985c7c4520289902b3932a4b"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\historical-restored.json",
+    "sha256": "756246a90e5bb3a4e7543188efcde61d36715ec2a330f70d517dd67bf21a172d"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\manifest-before-full-result.json",
+    "sha256": "b6d0a762593d17ecb6f85b9141d3952cd824577e6190bfc0aab0e6119f28fffe"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\measure-complexity.cjs",
+    "sha256": "3e54acba7b85468e4c816f2e18623c3b79656b2cf08beda246e94c0e2106e079"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\old-log-hashes.json",
+    "sha256": "be060096500e069aa3d7449ea699d9f4991d8fa092da40843c70b7caa87b4cdf"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\old-logs-preserved.json",
+    "sha256": "33fd16ce403920de6883f2d2dc717f7b317d9c6c6a068d3f5ed2859c30203d27"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\original-source-manifest.json",
+    "sha256": "fc7bb2e6756c9586f2f7812dd342d9b7b35d165f11fb8d51c6f06b3e5d474c2e"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\repair-file-list.json",
+    "sha256": "ba04dc046fcb103320964ca5a85a0a417645a7e5803eb76507de8c3edc6d7d1c"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\restore-history.ps1",
+    "sha256": "a6b9d289aae086841edaa1dea02f7532bc4964bd76aba23b2f5270dd635ea33c"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\run-final.ps1",
+    "sha256": "d20f285aebba02a0691cebf91ee9d789e9253cedf9db1f154be32bd5b229fd78"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\touch-red.txt",
+    "sha256": "d7ae7e93a837e45c6aa4db7359d42a5fcbbfdb5352d5e8a3cc97ae64ae36dd72"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\typecheck-final.txt",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\unit-final.txt",
+    "sha256": "5dda06013e604ed74199f2ec51d02b2cdc783f092442ecd4c8519035aab21f64"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\unit-green.txt",
+    "sha256": "bce493986fb3ffcd85b8659d70e5fdfc19c3c73bd35bf2797e67519e274e984f"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\unit-red.txt",
+    "sha256": "9a7396257884552dbe8032ebb0ccde1767910ba424f1f3fb326cbc8454d17181"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\verify-final.txt",
+    "sha256": "66c34cc23f7d30078e0a9b44d616fe0c993414799ac44855130df73c14ed0430"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\versions.txt",
+    "sha256": "4e603cc1ef97fd5e5ea1be5a6b7765c7ba2682f3dba5d0d7f812f16efc023822"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-1440-breakdown.png",
+    "sha256": "af7ad172873606dc81cec2b152a845a29a64aa3cd4a821b5df70a0d60b995f5b"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-1440-departure-time.png",
+    "sha256": "002f4e859dd5b9929798fffdf8b8235e873ad550e958551c10d36ec1ae1f5086"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-1440-driving-hours.png",
+    "sha256": "d2fc70a5eea06a6e693ff6f1f8acfbd7faa08d3c523788141ddc85675499bdb6"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-1440-emergency-numbers.png",
+    "sha256": "15ba75a433b1f679545744f91d11b789ecfb3e937a26cd8738dfca76cf6bdfcd"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-1440-equipment.png",
+    "sha256": "05095a98604ce5e37d46ee7f5ddaecbcd8a66d99c1c1cb453a8af64e3d209255"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-1440-expenses.png",
+    "sha256": "ca20b4a946c76ff4247b64370d151152996a82489b6fb7f4fb73541af1569dff"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-1440-header.png",
+    "sha256": "cbd342a5ed78adde4d878eb4aac5b8157f2b07f835e8a79b432ee6a8e7943814"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-1440-hotels.png",
+    "sha256": "aefd8c1b6161dbd6db3c6e843f25b7bc706889a2ac37ebc93bcb748257030698"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-1440-observations.json",
+    "sha256": "774208c62d343dd5aae3e71151998e1f93af3e9f767e1f915dc1eca765d7e53a"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-1440-packing.png",
+    "sha256": "96f0a9459c232c5f0b40c408d03f2fdedaf502c851821db4fedef9bd5b37a90c"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-1440-parcel-form.png",
+    "sha256": "cf3fb0ded66bc292d03424ede53a12e7e1dcdf7bde712e1c4990e20672468485"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-1440-parcel.png",
+    "sha256": "50617ef4f0cfc2d3998ebd70860c3cd9f82d390c1388176c19d0131090aaa079"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-1440-position.png",
+    "sha256": "f589c40cd4e1f203aa09b79aff28a896e410df65a313c29cfe3d63ec46ebab79"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-1440-settings-offline.png",
+    "sha256": "48cd6ae6f6c626eb69140b4b85f0a28b5ee8f328e67003e22eb778a099102003"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-1440-settings.png",
+    "sha256": "41986d250fff00b80b035213dcd01c21a82b8b0b2c966ca8b6d65c5f514ac29c"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-1440-tonight-preview.png",
+    "sha256": "db490413e5d7e74e8854034d8299d6a4b84b3e96cdf929fece0454605809b1bd"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-390-breakdown.png",
+    "sha256": "8b74112793a40f30decb6404e9035db5b2fbae655ec0b6de93b157ec4923bc48"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-390-departure-time.png",
+    "sha256": "15fdf833108c3590f0dc5e208c7dd646b288d58aad6fc07a12c84882e50e22f7"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-390-driving-hours.png",
+    "sha256": "5f066a77ad1cf7dfa82fadf392e21a809f3d81374088937f00b20465bdde711a"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-390-emergency-numbers.png",
+    "sha256": "af163ac83fc0bb9205651bc8a0c9b0823210ae97ac49f8f0e405cd3ad2018194"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-390-equipment.png",
+    "sha256": "1e45ca4f08c3d67b2eb9404d27120954786906ec9f19750a998d9fd996824391"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-390-expenses.png",
+    "sha256": "750a668cb8bb20f7b0d9c1ba2a8479f4391d0012e8f00c79aef8c748d9504ef4"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-390-header.png",
+    "sha256": "457cfdfb2d597982f46a36e8cfb71b140a976658ab1398fec2c415a3fc2c7f2e"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-390-hotels.png",
+    "sha256": "fddfe7b5783bf79c6f1eff979b4791f31bfa82ff503dae47f33659da6a71c712"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-390-observations.json",
+    "sha256": "7ef88316acdd56b1799413988052b70ed19a5ec6ee5c586faca0660c7d887344"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-390-packing.png",
+    "sha256": "84cfe6a8974475fc1a19b1c4b2cba45b2be7b0b400e74bdc2b31df6467cd59d1"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-390-parcel-form.png",
+    "sha256": "9f9dbe0ac5cb13da9a3aa93abe00dba6a3341b88685fd7e365a53a1e4a640e51"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-390-parcel.png",
+    "sha256": "437c4b50a17f7c1004cf9c4db0203ed96a278a1ed31284dce2619fa67f974a96"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-390-position.png",
+    "sha256": "2e4ef23e31d60dd307bb499302a1a17d42bd25099f787aa02358ea78dbaea8d4"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-390-settings-offline.png",
+    "sha256": "f8df5ae3520f961ec12bb499afdc049cbfd50d272658695cd97a89f691bf49d7"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-390-settings.png",
+    "sha256": "3eddb7370ce9ed773e37022e324e43e5e9e6314a8dafd8eac80c9b838fe20b2c"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\en-390-tonight-preview.png",
+    "sha256": "d3fb589b9d60fb95a5a38540736412b29ae780bbc00478f51cd2930434ff47d5"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-1440-breakdown.png",
+    "sha256": "b42a82d76be459231ff4ef6382b8c9a22397351f4cec49d67a7fa0affd3a20ac"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-1440-departure-time.png",
+    "sha256": "316c0964cc17cdc36d6507ab204642cdfc8c23e544b07194bdef11b1522b7697"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-1440-driving-hours.png",
+    "sha256": "3be9531b6a71fc31bde619266454e39158797a384310bffb278fc1d0dff6ee49"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-1440-emergency-numbers.png",
+    "sha256": "1b5d1cb8e11be1448abffc047263883e2781a0eda1801296530373efcef09a27"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-1440-equipment.png",
+    "sha256": "969fb0b6635638f20f1a015a2eee8587f1a8d0ae25890cb7d98b77bf4f63777c"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-1440-expenses.png",
+    "sha256": "c21a0d784f284392be853c395d86e4d9082f78ea4858ddd270e0c90ee51bf2ec"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-1440-header.png",
+    "sha256": "a023d48649cbea0273125d5d397cc3c118b5783fb851712ae27e494f106ae3ed"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-1440-hotels.png",
+    "sha256": "b85b6aa901081597cc560a71f6534f8d549a834387060c1946b24e567bce64dc"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-1440-observations.json",
+    "sha256": "5f6866bf9d0fffdd1297464156c44a90ed73a8ca0ab6ea76767dbebb4de7d5be"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-1440-packing.png",
+    "sha256": "4b3eb16e601cd3dcc0c301c45e105a9ef8a8be5a4e17a4f15ca3e471ec3e19cc"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-1440-parcel-form.png",
+    "sha256": "1d36269005636543ce056a08067b642fc4141653ca075d5b23cdc8d0f365e78a"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-1440-parcel.png",
+    "sha256": "81e57f1ccd0ebb7defb561c1d302bc005a18a522bce0e7f18f1f97b8864b6683"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-1440-position.png",
+    "sha256": "77eceeba7ab0f06e9b07ab6bfad5a1033518ad7cb4226a466d58beffd4d6a5b9"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-1440-settings-offline.png",
+    "sha256": "6748016c4200a38dd927365a2012530eee2cfcab5f4b956f9f5b17fef886105f"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-1440-settings.png",
+    "sha256": "52d72e3768ad058195501449341460b2f180c5e35aaf76232bb7a38dc1330c4b"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-1440-tonight-preview.png",
+    "sha256": "d846058fc6d807b8efd3401524a4e0ac8cf17d002d4cde24a759f6420e17643f"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-390-breakdown.png",
+    "sha256": "b513d6feb21bb1ee1cccd0a6519ad4f330a634a188597b6e09efb81d9af8a291"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-390-departure-time.png",
+    "sha256": "17a8a4e9db8291e9473dd20a6cdacaef1c4ba94751edf33750c68ed7cc7bc0b7"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-390-driving-hours.png",
+    "sha256": "4bcc999705e5278f6ee2c83e9443435fd40409dee68d7b642fc8fefab24175cb"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-390-emergency-numbers.png",
+    "sha256": "2c52d3d14fde1f0271d82f23ea3d602395cbb732bca6adbae1f73f07d62dd16f"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-390-equipment.png",
+    "sha256": "a06bcb1bde9a3eb7cf61fc3f91b08baa59889e416c9a3958e770180073009f94"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-390-expenses.png",
+    "sha256": "709af868a8541d02b36b68f5f248f114759a44cf9f538e36dc6c32b411988922"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-390-header.png",
+    "sha256": "7f6e540a1c55384206cbcc1bc5235135c71a5bf0a3f255ca81b4cabde02c9f4a"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-390-hotels.png",
+    "sha256": "f30ec7ea7ae2e741dbce954f528344157acdd4f27c83f682c2c4cc854367fc7a"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-390-observations.json",
+    "sha256": "88d51560f7187f491bb2a26aa8937f53a40c57a1e67f279cc05d3d834413a3fe"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-390-packing.png",
+    "sha256": "8b319cf6bd5f3d90a526aeb525c295a165b4c0deeb63ca4fd5a39a0e3962cf9c"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-390-parcel-form.png",
+    "sha256": "d4b3fe9483ccd12b205705431ba7330eb73877b9d219dcb715dd47de82e1a7b2"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-390-parcel.png",
+    "sha256": "d80e8b08487caf8ef575f8d56ad0d017f49f48ed0e9d607dda2dbe3818ccd2a2"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-390-position.png",
+    "sha256": "5e7cf1623427070f29c45fd4121c173004e6c628277d9b83cbe4f917c4a8c2ff"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-390-settings-offline.png",
+    "sha256": "c1fafcb28fd326cbdb748e0b8f98a40bbcb26a6c94aeaa2a21324d9252e03ef6"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-390-settings.png",
+    "sha256": "0d023af1fbe057820e36d4b324d0b48e24d8c47dd31873f3b76330886cf246be"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser\\pl-390-tonight-preview.png",
+    "sha256": "592f53a68a91455a7c9afe31ac897fb2db73b19a49d9c69edb4c18357df93c18"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-attempt-1\\en-1440-breakdown.png",
+    "sha256": "af7ad172873606dc81cec2b152a845a29a64aa3cd4a821b5df70a0d60b995f5b"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-attempt-1\\en-1440-departure-time.png",
+    "sha256": "002f4e859dd5b9929798fffdf8b8235e873ad550e958551c10d36ec1ae1f5086"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-attempt-1\\en-1440-driving-hours.png",
+    "sha256": "d2fc70a5eea06a6e693ff6f1f8acfbd7faa08d3c523788141ddc85675499bdb6"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-attempt-1\\en-1440-emergency-numbers.png",
+    "sha256": "c05f98ad086ca6d2ad7c025b6bf553e5468b54a76612d19ffdcd992a206dae14"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-attempt-1\\en-1440-equipment.png",
+    "sha256": "270c69a53959e209bd2f7c70f87f906c91333d1290e380860f11c4dff4033a7c"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-attempt-1\\en-1440-expenses.png",
+    "sha256": "87edff18ff2f58a286c679a485443b53d847f9b4c2a5d1325f451414981066bc"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-attempt-1\\en-1440-header.png",
+    "sha256": "09b4530012e48c0b8a8b2006704f3087947401fbf53333154fc76f49edaf754f"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-attempt-1\\en-1440-hotels.png",
+    "sha256": "95f686b05ac2fe9e9b58c1f2c0b2adcabc255c8b3aa8642373d7479594f8f819"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-attempt-1\\en-1440-observations.json",
+    "sha256": "7d5de125c32f32036856baadae336cd6d4fe5c6a4645c9711c8d990559a52fd6"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-attempt-1\\en-1440-packing.png",
+    "sha256": "f6723108c1a68958f6b0cec7c11d2bd1a4539c190864514b6fc9a2d6b90f2ff4"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-attempt-1\\en-1440-parcel-form.png",
+    "sha256": "943f9b7a704d0bbe2a3b38cc1c6b9304146d406fc0fc8e8a2b5debcbbfbcc61e"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-attempt-1\\en-1440-parcel.png",
+    "sha256": "187583fd4d4a417d3e77fd4d9e32128c2b62f19964f7d7f19ce5f52b098ec03d"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-attempt-1\\en-1440-position.png",
+    "sha256": "f589c40cd4e1f203aa09b79aff28a896e410df65a313c29cfe3d63ec46ebab79"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-attempt-1\\en-1440-settings-offline.png",
+    "sha256": "48cd6ae6f6c626eb69140b4b85f0a28b5ee8f328e67003e22eb778a099102003"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-attempt-1\\en-1440-settings.png",
+    "sha256": "41986d250fff00b80b035213dcd01c21a82b8b0b2c966ca8b6d65c5f514ac29c"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-attempt-1\\en-1440-tonight-preview.png",
+    "sha256": "db490413e5d7e74e8854034d8299d6a4b84b3e96cdf929fece0454605809b1bd"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-red\\en-1440-breakdown.png",
+    "sha256": "af7ad172873606dc81cec2b152a845a29a64aa3cd4a821b5df70a0d60b995f5b"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-red\\en-1440-departure-time.png",
+    "sha256": "002f4e859dd5b9929798fffdf8b8235e873ad550e958551c10d36ec1ae1f5086"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-red\\en-1440-driving-hours.png",
+    "sha256": "d2fc70a5eea06a6e693ff6f1f8acfbd7faa08d3c523788141ddc85675499bdb6"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-red\\en-1440-emergency-numbers.png",
+    "sha256": "c05f98ad086ca6d2ad7c025b6bf553e5468b54a76612d19ffdcd992a206dae14"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-red\\en-1440-equipment.png",
+    "sha256": "270c69a53959e209bd2f7c70f87f906c91333d1290e380860f11c4dff4033a7c"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-red\\en-1440-expenses.png",
+    "sha256": "87edff18ff2f58a286c679a485443b53d847f9b4c2a5d1325f451414981066bc"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-red\\en-1440-header.png",
+    "sha256": "dc67c86d1ecdac4137a8d0147e18b5a33f0a08cc75eb7696e9d35490821e99e3"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-red\\en-1440-hotels.png",
+    "sha256": "95f686b05ac2fe9e9b58c1f2c0b2adcabc255c8b3aa8642373d7479594f8f819"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-red\\en-1440-parcel-form.png",
+    "sha256": "0233d07660efda239aa58bfcbe683d2d68102daa5d60cd3063ea0cf8f3047b13"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-red\\en-1440-parcel.png",
+    "sha256": "e4870b7a0c93cf9f809eb64897555b765acb3a972e16442ba9283934912e75cd"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-red\\en-1440-position.png",
+    "sha256": "f589c40cd4e1f203aa09b79aff28a896e410df65a313c29cfe3d63ec46ebab79"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-red\\en-1440-settings-offline.png",
+    "sha256": "48cd6ae6f6c626eb69140b4b85f0a28b5ee8f328e67003e22eb778a099102003"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-red\\en-1440-settings.png",
+    "sha256": "41986d250fff00b80b035213dcd01c21a82b8b0b2c966ca8b6d65c5f514ac29c"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\browser-red\\en-1440-tonight-preview.png",
+    "sha256": "db490413e5d7e74e8854034d8299d6a4b84b3e96cdf929fece0454605809b1bd"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-1440-breakdown.png",
+    "sha256": "af7ad172873606dc81cec2b152a845a29a64aa3cd4a821b5df70a0d60b995f5b"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-1440-departure-time.png",
+    "sha256": "002f4e859dd5b9929798fffdf8b8235e873ad550e958551c10d36ec1ae1f5086"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-1440-driving-hours.png",
+    "sha256": "d2fc70a5eea06a6e693ff6f1f8acfbd7faa08d3c523788141ddc85675499bdb6"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-1440-emergency-numbers.png",
+    "sha256": "c05f98ad086ca6d2ad7c025b6bf553e5468b54a76612d19ffdcd992a206dae14"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-1440-equipment.png",
+    "sha256": "270c69a53959e209bd2f7c70f87f906c91333d1290e380860f11c4dff4033a7c"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-1440-expenses.png",
+    "sha256": "87edff18ff2f58a286c679a485443b53d847f9b4c2a5d1325f451414981066bc"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-1440-header.png",
+    "sha256": "dc67c86d1ecdac4137a8d0147e18b5a33f0a08cc75eb7696e9d35490821e99e3"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-1440-hotels.png",
+    "sha256": "95f686b05ac2fe9e9b58c1f2c0b2adcabc255c8b3aa8642373d7479594f8f819"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-1440-observations.json",
+    "sha256": "e7a8dd6f68535bc9abb072b79d17d0905419e79143bed1622740d0703f74b1d8"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-1440-packing.png",
+    "sha256": "f6723108c1a68958f6b0cec7c11d2bd1a4539c190864514b6fc9a2d6b90f2ff4"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-1440-parcel-form.png",
+    "sha256": "943f9b7a704d0bbe2a3b38cc1c6b9304146d406fc0fc8e8a2b5debcbbfbcc61e"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-1440-parcel.png",
+    "sha256": "187583fd4d4a417d3e77fd4d9e32128c2b62f19964f7d7f19ce5f52b098ec03d"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-1440-position.png",
+    "sha256": "f589c40cd4e1f203aa09b79aff28a896e410df65a313c29cfe3d63ec46ebab79"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-1440-settings-offline.png",
+    "sha256": "48cd6ae6f6c626eb69140b4b85f0a28b5ee8f328e67003e22eb778a099102003"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-1440-settings.png",
+    "sha256": "41986d250fff00b80b035213dcd01c21a82b8b0b2c966ca8b6d65c5f514ac29c"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-1440-tonight-preview.png",
+    "sha256": "db490413e5d7e74e8854034d8299d6a4b84b3e96cdf929fece0454605809b1bd"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-390-breakdown.png",
+    "sha256": "5f51bf406506769de69039555f2c275976db0288778bd5b6d617c16d1cac98d0"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-390-departure-time.png",
+    "sha256": "06fee3109dd2e6f69c8c6f7198382194c5b5467b9fb6bf58ca14eca6f4e25284"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-390-driving-hours.png",
+    "sha256": "a60330695485b214899e07dcdcc95689ff62b9a8841c6b250ef5c7d12601c212"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-390-emergency-numbers.png",
+    "sha256": "11a7e21bebcb739f014ed8f87b61fb1260969a2e1a34ab69d12a8ce90deb76b8"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-390-equipment.png",
+    "sha256": "1554808228cfb9047fb10ea9d8551648c9ff6b1b6bb26a086d37abc604d3d096"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-390-expenses.png",
+    "sha256": "fad19dd62ff0f9c3672e66ba0afa79917c62f979276bccbfe64c2d6d5d657de5"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-390-header.png",
+    "sha256": "b1ef221d6fc3063189768565886c4a7fde8885a507b1512ca8b1f44edcd65076"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-390-hotels.png",
+    "sha256": "2b84cc762cfd11289f46459b5445c8300b381ba22dc9871aff1caae1163b9d99"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-390-observations.json",
+    "sha256": "14985cdf0f85071b8b35a46e6bfd9b867d0fd008a05d24019c5e833958b9d330"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-390-packing.png",
+    "sha256": "e31420920d600ed8e95fa73f5fb74d544427c04203105899eafc679b09180082"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-390-parcel-form.png",
+    "sha256": "9f9dbe0ac5cb13da9a3aa93abe00dba6a3341b88685fd7e365a53a1e4a640e51"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-390-parcel.png",
+    "sha256": "d13c912723a23fde2d09ce9ed807df94eeeacb55dd9776ec172cf33c9a10941a"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-390-position.png",
+    "sha256": "6ec407a83ab7e7f561ff4e1cd67e2811cb7ce3d2de07c741907585be9acb0a72"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-390-settings-offline.png",
+    "sha256": "fedbfb9b7a3f5450dff30ced0446c00cdc48047f71974434ea4175a6b3893d01"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-390-settings.png",
+    "sha256": "e696544ccf0d787554404b5d8eb0ff444f9c3f4f3a6207cde923168e6b91fca9"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\en-390-tonight-preview.png",
+    "sha256": "46aa608486dc803bde9f229b93362070c08de2fafc1c91f0b66bb5b912c1aa10"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-1440-breakdown.png",
+    "sha256": "88af7d7a87a84e9adabeb26466604a68af7524aaebf57ea62edb8e2a4280e598"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-1440-departure-time.png",
+    "sha256": "316c0964cc17cdc36d6507ab204642cdfc8c23e544b07194bdef11b1522b7697"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-1440-driving-hours.png",
+    "sha256": "3be9531b6a71fc31bde619266454e39158797a384310bffb278fc1d0dff6ee49"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-1440-emergency-numbers.png",
+    "sha256": "d2c60413497d8040b2277514fdf3d84cd9d53b84fbeb3ddf10c30e363b211ffd"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-1440-equipment.png",
+    "sha256": "a76e50fce6b5aa16e242b61281d2d79066c29b6bcb411f9ab5b2d4715d1fd36a"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-1440-expenses.png",
+    "sha256": "8305750aa1cfda46102176dc4c74cd76f916052d9e6f496380371aab4d0d2c5a"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-1440-header.png",
+    "sha256": "0d53531a762229837c1d74666e8d0baef060a368b2832d808f9f9543b8020340"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-1440-hotels.png",
+    "sha256": "0f9b33e98ff78a33fab35a1e10e40feee671460c3711816c5402dece1141f176"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-1440-observations.json",
+    "sha256": "774208c62d343dd5aae3e71151998e1f93af3e9f767e1f915dc1eca765d7e53a"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-1440-packing.png",
+    "sha256": "a298e4bff382300a2f3736e85730ac531ee5a185dcebd4b55145e09bee1f12fb"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-1440-parcel-form.png",
+    "sha256": "579786ae86f17be164aebd106c18cc5237f9b45f3083ec93d6f8b09e718c2e1c"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-1440-parcel.png",
+    "sha256": "0029e61c13900e3af512f1b3c96dc355037ce648184271884525bfa991ef7cfd"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-1440-position.png",
+    "sha256": "3ca7002ffb93bed7064cb907a2ae9e846f64942263af8e6b72b087273c59e92d"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-1440-settings-offline.png",
+    "sha256": "6748016c4200a38dd927365a2012530eee2cfcab5f4b956f9f5b17fef886105f"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-1440-settings.png",
+    "sha256": "52d72e3768ad058195501449341460b2f180c5e35aaf76232bb7a38dc1330c4b"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-1440-tonight-preview.png",
+    "sha256": "d846058fc6d807b8efd3401524a4e0ac8cf17d002d4cde24a759f6420e17643f"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-390-breakdown.png",
+    "sha256": "d0a2056331f1b6895e1996d357210fa26cd1d18f5ba81100f5a4cc009b72ff6e"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-390-departure-time.png",
+    "sha256": "e0d774078a3cf55e2aa8542581dc630f72d2a562e0825bcf6ce3374a5f17ef5a"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-390-driving-hours.png",
+    "sha256": "f04cb070722653f5ca13b7057461dd803df19b60603e041e5dfb96ae49e28e2a"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-390-emergency-numbers.png",
+    "sha256": "8d29f99c79604a67cc0c3e257c90f6ac7916693682c0bf832044c8f3ebf513a6"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-390-equipment.png",
+    "sha256": "9b1b39e2461641a9d2eb025464bfb4597f3201521afffddfb0b604273dc2e1ab"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-390-expenses.png",
+    "sha256": "c59e93dc01dc7a2be9e6835dbf0d01de873e61ac42ce24f2fcd7e5dc781ea778"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-390-header.png",
+    "sha256": "cc44a34d4d2ed44fbeb3b7aa1bfb7f1d115ca96734f1a7650b0d3e36bd7e5920"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-390-hotels.png",
+    "sha256": "503454f9372c41249ac033ac50e596503b986c3913cb157339e6f82619724c34"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-390-observations.json",
+    "sha256": "7ef88316acdd56b1799413988052b70ed19a5ec6ee5c586faca0660c7d887344"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-390-packing.png",
+    "sha256": "0afa3466ba89748e8e4c33b20644c10aa476093a84284a2c19aacbdfd82f29a2"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-390-parcel-form.png",
+    "sha256": "d4b3fe9483ccd12b205705431ba7330eb73877b9d219dcb715dd47de82e1a7b2"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-390-parcel.png",
+    "sha256": "d80e8b08487caf8ef575f8d56ad0d017f49f48ed0e9d607dda2dbe3818ccd2a2"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-390-position.png",
+    "sha256": "7c44066ed313b1999211a536b729a9b0b7d1a5e6bb841b4a1ff309cc425dd9f5"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-390-settings-offline.png",
+    "sha256": "732e0da24ec469112a884eb9aabb657e9cc7391f44891f2b5675e65508b99d6f"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-390-settings.png",
+    "sha256": "887b02da2f1126305d4953795a4d1625acc15579c81d655e50fd735893359521"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\focused-browser\\pl-390-tonight-preview.png",
+    "sha256": "b316f70b202433569c02def4392c4e10ee57c8966dd62fc594ad89ad875f1ca4"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\touch-red-browser\\en-1440-breakdown.png",
+    "sha256": "af7ad172873606dc81cec2b152a845a29a64aa3cd4a821b5df70a0d60b995f5b"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\touch-red-browser\\en-1440-departure-time.png",
+    "sha256": "002f4e859dd5b9929798fffdf8b8235e873ad550e958551c10d36ec1ae1f5086"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\touch-red-browser\\en-1440-driving-hours.png",
+    "sha256": "d2fc70a5eea06a6e693ff6f1f8acfbd7faa08d3c523788141ddc85675499bdb6"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\touch-red-browser\\en-1440-emergency-numbers.png",
+    "sha256": "c05f98ad086ca6d2ad7c025b6bf553e5468b54a76612d19ffdcd992a206dae14"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\touch-red-browser\\en-1440-equipment.png",
+    "sha256": "270c69a53959e209bd2f7c70f87f906c91333d1290e380860f11c4dff4033a7c"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\touch-red-browser\\en-1440-expenses.png",
+    "sha256": "87edff18ff2f58a286c679a485443b53d847f9b4c2a5d1325f451414981066bc"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\touch-red-browser\\en-1440-header.png",
+    "sha256": "dc67c86d1ecdac4137a8d0147e18b5a33f0a08cc75eb7696e9d35490821e99e3"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\touch-red-browser\\en-1440-hotels.png",
+    "sha256": "95f686b05ac2fe9e9b58c1f2c0b2adcabc255c8b3aa8642373d7479594f8f819"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\touch-red-browser\\en-1440-observations.json",
+    "sha256": "7a38d8c04c8e2a44b11037bd8482d18d3cf1e92c34d52de6b9fbd9c123319e1b"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\touch-red-browser\\en-1440-packing.png",
+    "sha256": "5e47a2b5c2b89cc64c12281cd8ef5bbffbc080c86bf66c32829af6373798476f"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\touch-red-browser\\en-1440-parcel-form.png",
+    "sha256": "943f9b7a704d0bbe2a3b38cc1c6b9304146d406fc0fc8e8a2b5debcbbfbcc61e"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\touch-red-browser\\en-1440-parcel.png",
+    "sha256": "034fd0d87259688a47c6c05d11e3f86e70c1cbff6f3412c57fa32665c539de7e"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\touch-red-browser\\en-1440-position.png",
+    "sha256": "5cc371716e6d3b491f0321ff5f01b4c0990151cbdaddbe3d782e492c40d13fa4"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\touch-red-browser\\en-1440-settings-offline.png",
+    "sha256": "48cd6ae6f6c626eb69140b4b85f0a28b5ee8f328e67003e22eb778a099102003"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\touch-red-browser\\en-1440-settings.png",
+    "sha256": "41986d250fff00b80b035213dcd01c21a82b8b0b2c966ca8b6d65c5f514ac29c"
+  },
+  {
+    "path": ".scratch\\plain-language-en-pl\\evidence\\81\\repair-gemini-1\\touch-red-browser\\en-1440-tonight-preview.png",
+    "sha256": "db490413e5d7e74e8854034d8299d6a4b84b3e96cdf929fece0454605809b1bd"
+  }
+]

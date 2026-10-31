@@ -7,6 +7,7 @@ import type { TripPlan, TripPosition } from "@/lib/calculators/trip_planner_type
 import { buildRouteMap } from "@/lib/maps/active_route_map";
 import type { RouteDefinition } from "@/lib/routes/route_types";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { formatNumber } from "@/lib/calculators/currency_converter";
 
 const MAP_PADDING_PX = 24;
 const MARKER_SIZE_PX = 44;
@@ -55,11 +56,11 @@ export function ActiveRouteMap({ route, plan, stays, position }: {
 
   return <section aria-label={copy.title} data-testid="active-route-map" data-route={route.id} data-entry={route.entryLeg} className="active-route-map bg-white border border-stone-200 rounded-3xl p-5 space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h3 className="font-serif font-bold">{copy.title} · {route.id} · {Math.round(plan.totals.km)} km</h3>
+      <h3 className="font-serif font-bold">{copy.title} · {route.id} · {formatNumber(plan.totals.km, 0, language)} km</h3>
       <button type="button" className="min-h-[44px] min-w-[44px] rounded-xl border px-3 text-sm" onClick={() => mapRef.current?.fitBounds(model.coordinates, { padding: [MAP_PADDING_PX, MAP_PADDING_PX] })}>{copy.fit}</button>
     </div>
     <div ref={container} className="h-[380px] sm:h-[460px] rounded-xl z-0" />
-    <p className="text-xs text-stone-600">{position ? `${copy.position}: ${Math.round(position.kmFromStart)} km · ${position.at}` : copy.noPosition}</p>
+    <p className="text-xs text-stone-600">{position ? `${copy.position}: ${formatNumber(position.kmFromStart, 0, language)} km · ${new Date(position.at).toLocaleString(language === "pl" ? "pl-PL" : "en-GB")}` : copy.noPosition}</p>
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs" aria-label={copy.legend}>
       {model.markers.map(marker => <li key={`${marker.id}-${marker.night}`}><span style={{ color: stateColor[marker.state] }}>● </span>{marker.name} · {copy[marker.state]}</li>)}
     </ul>

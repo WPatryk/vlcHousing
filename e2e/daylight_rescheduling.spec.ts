@@ -32,7 +32,7 @@ test("daylight-only settings explain waits and impossible pins in both languages
   await page.goto("/?tab=road-trip");
   await page.getByRole("button", { name: "Trip settings", exact: true }).click();
   const settings = page.locator("#trip-settings-panel");
-  await settings.getByLabel("Driving after dark").selectOption("forbid");
+  await settings.getByLabel("Driving in the dark").selectOption("forbid");
   await settings.getByRole("button", { name: "Save settings", exact: true }).click();
   await expect(settings.getByRole("status")).toHaveText("Settings saved.");
   await expect(page.getByTestId("plan-day-2")).toContainText("Wait for daylight until 07:02");
@@ -57,7 +57,7 @@ test("daylight-only settings explain waits and impossible pins in both languages
         expect(control.height).toBeGreaterThanOrEqual(44);
       }
       measurements.push({ width, language, controls });
-      await page.getByRole("button", { name: language === "en" ? "Emergency Dossier (A4)" : "Raport Awaryjny (A4)", exact: true }).click();
+      await page.getByRole("button", { name: language === "en" ? "Emergency information (A4)" : "Informacje awaryjne (A4)", exact: true }).click();
       await expect(page.getByTestId("emergency-dossier")).toContainText("2026-11-06T14:50:26.296+01:00");
       await page.pdf({ path: `${evidence}/dossier-${width}-${language}.pdf`, format: "A4", printBackground: true });
       await page.keyboard.press("Escape");
@@ -66,16 +66,16 @@ test("daylight-only settings explain waits and impossible pins in both languages
   await page.evaluate(() => localStorage.setItem("vlc_lang_pref", "en"));
   await page.reload();
   await page.getByRole("button", { name: "Trip settings", exact: true }).click();
-  await settings.getByLabel("Departure (ISO timestamp with offset)", { exact: true }).fill("2026-11-03T05:00:00+01:00");
-  await settings.getByRole("button", { name: "Pin days", exact: true }).click();
-  await settings.getByRole("button", { name: "Pin departure", exact: true }).click();
+  await settings.getByLabel("Departure date and time", { exact: true }).fill("2026-11-03T05:00:00+01:00");
+  await settings.getByRole("button", { name: "Keep days fixed", exact: true }).click();
+  await settings.getByRole("button", { name: "Keep departure fixed", exact: true }).click();
   await settings.getByRole("button", { name: "Save settings", exact: true }).click();
   await expect(settings.getByRole("status")).toHaveText("Settings saved.");
-  await expect(page.getByRole("region", { name: "Day-by-day plan" })).toContainText("Not feasible with these limits");
+  await expect(page.getByRole("region", { name: "Day-by-day plan" })).toContainText("Does not fit these driving limits");
   await page.screenshot({ path: `${evidence}/impossible-pins.png` });
-  await settings.getByRole("button", { name: "Pin departure", exact: true }).click();
-  await settings.getByRole("button", { name: "Pin days", exact: true }).click();
-  await settings.getByLabel("Driving after dark").selectOption("warn");
+  await settings.getByRole("button", { name: "Keep departure fixed", exact: true }).click();
+  await settings.getByRole("button", { name: "Keep days fixed", exact: true }).click();
+  await settings.getByLabel("Driving in the dark").selectOption("warn");
   await settings.getByRole("button", { name: "Save settings", exact: true }).click();
   await expect(settings.getByRole("status")).toHaveText("Settings saved.");
   await writeFile(`${evidence}/touch-targets.json`, JSON.stringify(measurements, null, 2));
@@ -92,7 +92,7 @@ test("a nighttime check-in keeps route progress and waits for daylight", async (
   await page.goto("/?tab=road-trip");
   await page.getByRole("button", { name: "Trip settings", exact: true }).click();
   const settings = page.locator("#trip-settings-panel");
-  await settings.getByLabel("Driving after dark").selectOption("forbid");
+  await settings.getByLabel("Driving in the dark").selectOption("forbid");
   await settings.getByRole("button", { name: "Save settings", exact: true }).click();
   await expect(settings.getByRole("status")).toHaveText("Settings saved.");
   await page.getByRole("button", { name: "We're at Wrocław", exact: true }).click();

@@ -1,0 +1,55 @@
+{
+  "smallControls": {
+    "settings": [],
+    "position": [],
+    "hotels": [],
+    "breakdown": [
+      {
+        "label": "How far along the route you are",
+        "width": 617,
+        "height": 16
+      }
+    ],
+    "expenses": [],
+    "cargo": [
+      {
+        "label": "DPD",
+        "width": 32,
+        "height": 16
+      },
+      {
+        "label": "DPD",
+        "width": 32,
+        "height": 16
+      },
+      {
+        "label": "Other courier",
+        "width": 98,
+        "height": 16
+      },
+      {
+        "label": "DPD",
+        "width": 32,
+        "height": 16
+      },
+      {
+        "label": "DPD",
+        "width": 32,
+        "height": 16
+      },
+      {
+        "label": "Other courier",
+        "width": 98,
+        "height": 16
+      },
+      {
+        "label": "Other courier",
+        "width": 98,
+        "height": 16
+      }
+    ],
+    "cargoForm": []
+  },
+  "cargoControlCount": 62,
+  "errors": []
+}

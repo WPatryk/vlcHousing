@@ -91,7 +91,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await expect(form.getByRole("alert")).toHaveText(copy.tripSave.offline);
       await context.setOffline(false);
       await save.click();
-      await expect(page.getByText(`${allowance.savedRules}: 2026-11-03: 720 ${allowance.minutes} (${allowance.today})`, { exact: true })).toBeVisible();
+      await expect(page.getByText(`${allowance.savedRules}: ${language === "pl" ? "wt., 3 lis" : "Tue 3 Nov"}: 12 h 0 min (${allowance.today})`, { exact: true })).toBeVisible();
       await page.reload();
       await open.click();
       await expect(hours).toHaveValue("12");
@@ -113,13 +113,13 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
         await page.reload();
         await open.click();
         await expect(hours).toHaveValue("10");
-        await expect(form).toContainText("2026-11-04");
+        await expect(form).toContainText(language === "pl" ? "śr., 4 lis" : "Wed 4 Nov");
         await page.getByRole("button", { name: copy.whereAreWe.atCheckpoint.replace("{place}", "Wrocław"), exact: true }).click();
         await hours.fill("12");
         await scope.selectOption("remaining");
         await expect(save).toBeEnabled();
         await save.click();
-        await expect(page.getByText(`${allowance.savedRules}: 2026-11-03: 720 ${allowance.minutes} (${allowance.today}); 2026-11-04: 720 ${allowance.minutes} (${allowance.remaining})`, { exact: true })).toBeVisible();
+        await expect(page.getByText(`${allowance.savedRules}: ${language === "pl" ? "wt., 3 lis" : "Tue 3 Nov"}: 12 h 0 min (${allowance.today}); ${language === "pl" ? "śr., 4 lis" : "Wed 4 Nov"}: 12 h 0 min (${allowance.remaining})`, { exact: true })).toBeVisible();
         await page.screenshot({ path: `${evidence}/after-midnight-${viewport.width}-${language}.png`, fullPage: true });
         const progressDatabase = createClient({ url: `file:${path.join(process.cwd(), ".e2e/properties.db")}` });
         try {

@@ -7,17 +7,29 @@ import type { RouteDefinition } from "@/lib/routes/route_types";
 import { kmFromStart } from "@/lib/routes/route_catalog";
 import { checkinsForRoute, currentPosition, deriveCheckpoints, kmFromOdometer, snapToRoute, type PositionCheckin } from "@/lib/routes/position";
 import { connectionFromRouteKey, type CheckinInput } from "@/lib/pwa/checkin_queue";
+import { CHECKIN_BEYOND_ROUTE_ERROR, CHECKIN_NODE_MISMATCH_ERROR } from "@/lib/actions/checkin_route";
+import { ROUTE_CHANGED_ERROR, TRIP_AUTH_ERROR } from "@/lib/actions/trip_validation";
+import { formatNumber } from "@/lib/calculators/currency_converter";
+import type { Translations } from "@/lib/i18n/translations";
 import { useCheckinQueue } from "./useCheckinQueue";
 import { TownCheckin } from "./TownCheckin";
 
 const NEXT_CHECKPOINT_COUNT = 3;
+const QUEUE_ERRORS: Record<string, string> = { storage: "storageError", sync: "syncError", connection: "syncError", undo: "undoError" };
+
+function rejectionReason(error: string, text: Translations["whereAreWe"]) {
+  if (error === "route_changed" || error === ROUTE_CHANGED_ERROR) return text.routeChanged;
+  if (error === CHECKIN_BEYOND_ROUTE_ERROR) return text.beyondRoute;
+  if (error === CHECKIN_NODE_MISMATCH_ERROR) return text.nodeMismatch;
+  return error === TRIP_AUTH_ERROR ? text.signedOut : text.rejectedOther;
+}
 const GEOLOCATION_TIMEOUT_MS = 10000;
 const buttonClass = "min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600";
 
 type SaveCheckin = (input: CheckinInput) => Promise<void>;
 
 function LocationCheckin({ route, isDisabled, save }: { route: RouteDefinition; isDisabled: boolean; save: SaveCheckin }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const text = t.whereAreWe;
   const [candidate, setCandidate] = useState<CheckinInput | null>(null);
   const [message, setMessage] = useState("");
@@ -46,7 +58,7 @@ function LocationCheckin({ route, isDisabled, save }: { route: RouteDefinition; 
     <button type="button" className={buttonClass} disabled={isDisabled || isLocating} onClick={locate}>{isLocating ? text.locating : text.useLocation}</button>
     {message && <p role="alert" className="text-amber-900">{message}</p>}
     {candidate && <div className="space-y-2 rounded-xl bg-orange-50 p-4">
-      <p>{text.before.replace("{km}", String(Math.round(kmFromStart(route, nextNode.id) - candidate.kmFromStart))).replace("{place}", nextNode.name)}</p>
+      <p>{text.before.replace("{km}", formatNumber(kmFromStart(route, nextNode.id) - candidate.kmFromStart, 0, language)).replace("{place}", nextNode.name)}</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" className={buttonClass} disabled={isDisabled} onClick={async () => { await save(candidate); setCandidate(null); }}>{text.confirmLocation}</button>
         <button type="button" className={buttonClass} onClick={() => setCandidate(null)}>{text.cancel}</button>
@@ -82,7 +94,7 @@ function OdometerCheckin({ route, startOdometerKm, isDisabled, save }: { route: 
 
 /** `onPositionChange` reports the latest position, including check-ins still waiting in the outbox. */
 export function WhereAreWeCard({ route, checkins, onPositionChange }: { route: RouteDefinition; checkins: TripCheckin[]; onPositionChange?: (position: PositionCheckin | undefined) => void }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const text = t.whereAreWe;
   const routeKey = `${route.id}:${route.entryLeg}:${route.germanConnection}`;
   const outbox = useCheckinQueue(routeKey, checkins);
@@ -105,7 +117,7 @@ export function WhereAreWeCard({ route, checkins, onPositionChange }: { route: R
       {next.map(node => <button type="button" className={`${buttonClass} border-orange-700 bg-orange-700 text-white`} key={node.id} disabled={isDisabled} onClick={() => outbox.enqueue({ source: "tap", nodeId: node.id, kmFromStart: node.kmFromStart, at: new Date().toISOString() })}>{text.atCheckpoint.replace("{place}", node.name)}</button>)}
     </div>
     {lastTap && <button type="button" className={buttonClass} disabled={isDisabled || !lastTap.canUndo} onClick={() => typeof lastTap.id === "string" ? outbox.discard(lastTap.id) : outbox.undo(lastTap.id)}>{text.undo.replace("{place}", route.nodes.find(node => node.id === lastTap.nodeId)?.name ?? "")}</button>}
-    <div role="status" aria-live="polite">{text.pending.replace("{count}", String(outbox.queue.length))}</div>
+    <div role="status" aria-live="polite">{text.pending.replace("{count}", formatNumber(outbox.queue.length, 0, language))}</div>
     <QueueFeedback outbox={outbox} />
     <TownCheckin key={`town-${routeKey}`} route={route} isDisabled={isDisabled} save={outbox.enqueue} />
     <LocationCheckin key={routeKey} route={route} isDisabled={isDisabled} save={outbox.enqueue} />
@@ -122,7 +134,7 @@ function PositionReadout({ route, position }: { route: RouteDefinition; position
   return <>
     <h3 className="font-serif text-xl font-bold">{text.title}</h3>
     <p>{currentNode?.name ?? text.betweenCheckpoints}</p>
-    <p className="text-lg font-semibold">{text.progress.replace("{done}", String(Math.round(doneKm))).replace("{remaining}", String(Math.round(totalKm - doneKm)))}</p>
+    <p className="text-lg font-semibold">{text.progress.replace("{done}", formatNumber(doneKm, 0, language)).replace("{remaining}", formatNumber(totalKm - doneKm, 0, language))}</p>
     {position ? <p className="text-sm text-stone-600">{text.lastCheckin} <time dateTime={position.at}>{new Date(position.at).toLocaleString(language === "pl" ? "pl-PL" : "en-GB")}</time></p> : <p>{text.noCheckin}</p>}
   </>;
 }
@@ -131,9 +143,9 @@ function QueueFeedback({ outbox }: { outbox: ReturnType<typeof useCheckinQueue> 
   const { t } = useLanguage();
   const text = t.whereAreWe;
   return <div className="space-y-2">
-    {outbox.error && <p role="alert">{outbox.error === "storage" ? text.storageError : text.syncError}</p>}
+    {outbox.error && <p role="alert">{text[(QUEUE_ERRORS[outbox.error] ?? "syncError") as keyof typeof text]}</p>}
     {outbox.queue.filter(item => item.error).map(item => <div key={item.id} className="rounded-xl bg-amber-50 p-3">
-      <p role="alert">{text.rejected} {item.error === "route_changed" ? text.routeChanged : item.error}</p>
+      <p role="alert">{text.rejected} {rejectionReason(item.error!, text)}</p>
       <button type="button" className={buttonClass} disabled={outbox.isBusy} onClick={() => outbox.discard(item.id)}>{text.discard}</button>
     </div>)}
     <button type="button" className={buttonClass} disabled={outbox.isBusy || !outbox.isReady} onClick={() => outbox.synchronize()}>{text.sync}</button>

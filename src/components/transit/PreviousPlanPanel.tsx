@@ -12,7 +12,8 @@ import { getDaylight } from "@/lib/calculators/daylight";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { formatWallClock } from "@/lib/i18n/trip_format";
 import { PLAN_CHANGED_ERROR } from "@/lib/actions/trip_validation";
-import { TripVersionContext, TripWriteFeedback, assertTripOnline, tripWriteError } from "./TripWriteFeedback";
+import { TRIP_WRITE_FAILED, TripVersionContext, TripWriteFeedback, assertTripOnline, tripWriteError } from "./TripWriteFeedback";
+import { formatNumber } from "@/lib/calculators/currency_converter";
 import { describeWarning } from "./TripDayPlan";
 import { useNow } from "./useNow";
 
@@ -29,7 +30,7 @@ function PreviousPlanDays({ preview }: { preview: NonNullable<ReturnType<typeof 
   return <>
     <ol className="space-y-3">{preview.active.plan.days.map(day => <li key={day.date} className="rounded-xl bg-white p-4">
       <p>{formatWallClock(day.startAt, language)} → {formatWallClock(day.endAt, language)}</p>
-      <p>{Math.round(day.startKm)}–{Math.round(day.endKm)} km · {preview.active.route.nodes.find(node => node.id === day.overnightNodeId)?.name ?? "Valencia"}</p>
+      <p>{formatNumber(day.startKm, 0, language)}–{formatNumber(day.endKm, 0, language)} km · {preview.active.route.nodes.find(node => node.id === day.overnightNodeId)?.name ?? "Valencia"}</p>
     </li>)}</ol>
     {preview.active.plan.warnings.map((warning, index) => <p key={index}>{describeWarning(t.roadTrip, warning)}</p>)}
   </>;
@@ -59,7 +60,7 @@ function PreviousPlanReview({ previous, preview, position, isArrivalConfirmed, o
   const copy = t.previousPlan;
   const canRestore = preview?.canSave === true;
   return <div data-testid="previous-plan-preview" className="space-y-4">
-    <p>{copy.fromPosition}: {Math.round(position?.kmFromStart ?? 0)} km</p>
+    <p>{copy.fromPosition}: {formatNumber(position?.kmFromStart ?? 0, 0, language)} km</p>
     <p>{copy.arrival}: {formatWallClock(previous.settings.arrivalAt!, language)}</p>
     {preview && <PreviousPlanDays preview={preview} />}
     <PreviousPlanStays stays={previous.stays} preview={preview} />
@@ -85,13 +86,13 @@ function PreviousPlanDraft(props: Props) {
     let isActive = true;
     void getTripStateAction().then(result => {
       if (!isActive) return;
-      if (!result.success) setMessage(copy.failed);
+      if (!result.success) setMessage(TRIP_WRITE_FAILED);
       else if (result.data.plan.planVersion !== version) setMessage(PLAN_CHANGED_ERROR);
       else setPrevious(result.data.plan.previousPlan);
       setIsLoaded(true);
-    }).catch(() => { if (isActive) { setMessage(copy.failed); setIsLoaded(true); } });
+    }).catch(() => { if (isActive) { setMessage(TRIP_WRITE_FAILED); setIsLoaded(true); } });
     return () => { isActive = false; };
-  }, [version, copy.failed]);
+  }, [version]);
   const preview = previous && now ? inspect({ ...props, previous, now, daylight: getDaylight, vehicleHeightM: props.heightM ?? undefined }) : undefined;
 
   async function restore() {
@@ -102,17 +103,17 @@ function PreviousPlanDraft(props: Props) {
       assertTripOnline();
       const result = await saveCompleteTripAction({ ...props.settings, expectedPlanVersion: version, expectedRouteId: props.settings.activeRouteId,
         expectedEntryLeg: props.settings.entryLeg, expectedConnection: props.settings.germanConnection ?? "hermsdorf", shouldRestorePrevious: true, isArrivalConfirmed });
-      if (!result.success) { setMessage(tripWriteError(result.error, copy.failed)); return; }
+      if (!result.success) { setMessage(tripWriteError(result.error)); return; }
       props.onToggle();
       router.refresh();
-    } catch (error) { setMessage(tripWriteError(error, copy.failed)); }
+    } catch (error) { setMessage(tripWriteError(error)); }
     finally { setIsBusy(false); }
   }
 
   return <section data-testid="previous-plan" className="space-y-4 rounded-3xl border border-stone-200 bg-stone-50 p-5 sm:p-6">
     <h3 id="previous-plan-title" tabIndex={-1} className="font-serif text-xl font-bold">{copy.title}</h3>
     <p>{copy.explanation}</p>
-    <TripWriteFeedback message={message} />
+    <TripWriteFeedback message={message} fallback={copy.failed} />
     {isLoaded && !previous && !message && <p>{copy.empty}</p>}
     {previous && <button type="button" className={buttonClass} aria-expanded={props.isOpen} onClick={props.onToggle}>{copy.preview}</button>}
     {props.isOpen && previous && <PreviousPlanReview previous={previous} preview={preview} position={props.position} isArrivalConfirmed={isArrivalConfirmed} onConfirm={() => setIsArrivalConfirmed(!isArrivalConfirmed)} isBusy={isBusy} onRestore={() => void restore()} />}

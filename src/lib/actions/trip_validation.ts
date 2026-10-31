@@ -27,6 +27,16 @@ export const ROUTE_CHANGED_ERROR = "The route was changed by your partner. Reloa
 export const ROUTE_CONFIRMATION_ERROR = "ROUTE_CHANGE_CONFIRMATION_REQUIRED";
 export const ENTRY_LEG_PROGRESS_ERROR = "The Polish entry leg cannot change after a check-in. Recorded distances must keep their original entry leg.";
 export const CONNECTION_RECORDS_ERROR = "The German connection cannot change while check-ins or saved stops use it. Keep the original path.";
+export const TRIP_AUTH_ERROR = "Authentication required to update the household trip.";
+export const TONIGHT_STOP_REFUSED_ERROR = "This stopping town no longer fits. Reload and review the trip before saving.";
+export const DEPARTURE_TIME_REFUSED_ERROR = "This departure time cannot be saved. Reload and review the trip date, bookings and arrival before saving.";
+export const DRIVING_HOURS_REFUSED_ERROR = "This driving allowance is not feasible. Reload and review the trip limits before saving.";
+export const NO_PREVIOUS_PLAN_ERROR = "There is no previous plan to restore.";
+export const PREVIOUS_PLAN_REFUSED_ERROR = "This previous plan no longer fits the current progress, day rules or bookings. Reload and review the trip.";
+export const PREVIOUS_ARRIVAL_UNCONFIRMED_ERROR = "Confirm the change to the target arrival before restoring.";
+export const BOOKED_STAY_CHANGE_ERROR = "Cancel a locked stay before changing it";
+export const STAY_OFF_ROUTE_ERROR = "Stay must be a route overnight node within the trip nights";
+export const GARAGE_TOO_LOW_ERROR = "Garage clearance is too low for the measured vehicle";
 
 /** Stored progress fixes the shared entry leg; corridor changes keep their route-scoped confirmation rule. */
 export function assertRouteWrite(write: { storedRouteId: string; requestedRouteId: string; expectedRouteId: string;

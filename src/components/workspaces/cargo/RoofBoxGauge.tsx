@@ -3,6 +3,8 @@
 import React from "react";
 import { CargoWarning, PayloadWarningLevel, RoofBoxOptions, RoofBoxSummary, ROOF_HEAVY_ITEM_KG } from "@/lib/calculators/cargo_budget";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { formatKg } from "@/lib/i18n/trip_format";
+import { formatNumber } from "@/lib/calculators/currency_converter";
 import { AlertTriangle, Package } from "lucide-react";
 
 export interface RoofBoxGaugeProps {
@@ -20,7 +22,7 @@ const BAR_COLOR: Record<PayloadWarningLevel, string> = {
 const ROOF_WARNING_CODES: CargoWarning["code"][] = ["roof_over_capacity", "roof_heavy_item", "roof_box_not_fitted"];
 
 export function RoofBoxGauge({ roof, warnings, roofBox }: RoofBoxGaugeProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const roofWarnings = warnings.filter((w) => ROOF_WARNING_CODES.includes(w.code));
 
   if (!roof.isFitted && roofWarnings.length === 0) return null;
@@ -51,10 +53,10 @@ export function RoofBoxGauge({ roof, warnings, roofBox }: RoofBoxGaugeProps) {
           </div>
           <div className="flex flex-col sm:flex-row sm:justify-between gap-1 text-xs font-mono">
             <span className="text-stone-600">
-              {t.cargo.roofBoxContents}: <strong className="text-stone-900">{roof.contentsWeightKg} kg</strong> / {roof.capacityKg} kg ({roof.utilizationPercent}%)
+              {t.cargo.roofBoxContents}: <strong className="text-stone-900">{formatKg(roof.contentsWeightKg, language)}</strong> / {formatKg(roof.capacityKg, language)} ({formatNumber(roof.utilizationPercent, 1, language)}%)
             </span>
             <span className={roof.excessKg > 0 ? "text-rose-600 font-bold" : "text-stone-500"}>
-              {roof.excessKg > 0 ? `+${roof.excessKg} kg` : `${roof.remainingKg} kg ${t.cargo.headroom}`}
+              {roof.excessKg > 0 ? `+${formatKg(roof.excessKg, language)}` : t.cargo.headroom.replace("{kg}", formatKg(roof.remainingKg, language))}
             </span>
           </div>
           <div

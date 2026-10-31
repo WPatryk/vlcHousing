@@ -78,7 +78,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await capturePage(page, panel, `${prefix}-nothing-fits.png`);
       await panel.getByLabel(labels.hours).fill("7");
       await panel.getByRole("button", { name: "Dresden", exact: true }).click();
-      await expect(page.getByTestId("tonight-preview")).toContainText("2026-11-06");
+      await expect(page.getByTestId("tonight-preview")).toContainText(language === "pl" ? "pt., 6 lis" : "Fri 6 Nov");
       await expect(page.getByTestId("trip-km-progress")).toHaveText(progress!);
       const search = panel.getByRole("link", { name: `${labels.search}: Dresden`, exact: true });
       await expect(search).toHaveAttribute("href", "https://www.google.com/maps/search/?api=1&query=hotels%20Dresden%20DE");
@@ -160,7 +160,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
         await expect(page.getByTestId("emergency-dossier")).toContainText("Calle Peñíscola 5, Dresden");
         await page.getByTestId("emergency-dossier").screenshot({ path: `${prefix}-booked-document.png` });
         await page.keyboard.press("Escape");
-        await expect(night).toContainText(labels.release);
+        await expect(night).toContainText(copy.transitHotels.cancelHelp);
         await night.getByRole("button", { name: copy.transitHotels.cancel, exact: true }).click();
         await expect(night.getByLabel(copy.transitHotels.hotelName)).toHaveValue("");
         await expect(page.getByTestId("trip-km-progress")).toHaveText(progress!);

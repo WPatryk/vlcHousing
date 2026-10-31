@@ -1,0 +1,81 @@
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/trip_language.spec.ts"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3181
+   - Network:      http://192.168.0.222:3181
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ✓ Compiled /middleware in 162ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.2s (671 modules)
+ ✓ Compiled in 543ms (257 modules)
+
+Running 4 tests using 1 worker
+
+ GET /login 200 in 2736ms
+(node:16184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 57ms
+ GET /login 200 in 55ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.9s (2147 modules)
+ GET / 200 in 4686ms
+ POST /login 303 in 4776ms
+ GET /?tab=road-trip 200 in 522ms
+ POST /?tab=road-trip 200 in 132ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=cargo 200 in 85ms
+  x  1 [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in en at 1440px (11.6s)
+  -  2 [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in en at 390px
+  -  3 [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in pl at 1440px
+  -  4 [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in pl at 390px
+
+
+  1) [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in en at 1440px ──────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "height": 16,
+    +     "label": "How far along the route you are",
+    +     "width": 617,
+    +   },
+    + ]
+
+      133 |       expect(small.position).toEqual([]);
+      134 |       expect(small.hotels).toEqual([]);
+    > 135 |       expect(small.breakdown).toEqual([]);
+          |                               ^
+      136 |       expect(small.expenses).toEqual([]);
+      137 |       expect(errors).toEqual([]);
+      138 |     });
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\trip_language.spec.ts:135:31
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\trip_language-road-trip-and-packing-read-in-en-at-1440px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\trip_language-road-trip-and-packing-read-in-en-at-1440px-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\trip_language.spec.ts:34:9 › road trip and packing read in en at 1440px ───────
+  3 did not run
+ ELIFECYCLE  Command failed with exit code 1.

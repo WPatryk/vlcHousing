@@ -25,7 +25,7 @@ test.describe("Known-town check-ins", () => {
     await expect(progress).toHaveText("0 / 2,767 km");
     await expect(page.getByText(/About 647 km from departure/)).toBeVisible();
     await page.getByRole("button", { name: "We're here", exact: true }).click();
-    await expect(page.getByText("0 check-ins waiting to sync")).toBeVisible();
+    await expect(page.getByText("Position updates waiting to send: 0")).toBeVisible();
     await expect(progress).toHaveText("647 / 2,767 km");
     await expect(page.getByTestId("plan-day-1")).toContainText("km 647");
     await page.reload();
@@ -43,7 +43,7 @@ test.describe("Known-town check-ins", () => {
       await partner.getByRole("searchbox").fill("Nurem");
       await partner.getByRole("combobox", { name: "Select the town we're in" }).selectOption("de-nuernberg");
       await partner.getByRole("button", { name: "We're here", exact: true }).click();
-      await expect(partner.getByText("0 check-ins waiting to sync")).toBeVisible();
+      await expect(partner.getByText("Position updates waiting to send: 0")).toBeVisible();
       await expect(partner.getByTestId("trip-km-progress")).toHaveText("991 / 2,767 km");
       await page.reload();
       await expect(progress).toHaveText("991 / 2,767 km");
@@ -95,7 +95,7 @@ test.describe("Known-town check-ins", () => {
           expect(bounds?.height).toBeGreaterThanOrEqual(44);
           expect(bounds?.width).toBeGreaterThanOrEqual(44);
         }
-        await expect(page.getByTestId("trip-km-progress")).toHaveText("0 / 2,767 km");
+        await expect(page.getByTestId("trip-km-progress")).toHaveText(language === "pl" ? "0 / 2767 km" : "0 / 2,767 km");
         await page.screenshot({ path: `${evidence}/town-${width}-${language}.png` });
         measurements.push({ width, language, controls });
       }

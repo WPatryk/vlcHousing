@@ -1,0 +1,5 @@
+TURSO var names present: 0
+pnpm: C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\.scratch\plain-language-en-pl\bin\pnpm.cmd
+v24.21.0
+9.15.5
+tsc exit=0

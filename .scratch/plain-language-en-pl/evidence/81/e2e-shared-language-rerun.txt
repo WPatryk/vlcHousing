@@ -1,0 +1,64 @@
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3181
+   - Network:      http://192.168.0.222:3181
+
+ ✓ Starting...
+ ✓ Ready in 2.2s
+ ✓ Compiled /middleware in 152ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.1s (671 modules)
+
+Running 5 tests using 1 worker
+
+ ✓ Compiled in 559ms (257 modules)
+ GET /login 200 in 2683ms
+ GET /login 200 in 64ms
+ POST /login 200 in 51ms
+ GET /login 200 in 62ms
+  ok 1 [chromium] › e2e\shared_language.spec.ts:30:5 › login errors follow a language switch and remain clear after reload (1.5s)
+ GET /login 200 in 53ms
+ GET /login 200 in 59ms
+ GET /login 200 in 52ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.4s (2147 modules)
+ GET / 200 in 4391ms
+ POST /login 303 in 4456ms
+ ○ Compiling /api/diagnostics/health ...
+ ✓ Compiled /api/diagnostics/health in 601ms (2169 modules)
+ GET /api/diagnostics/health 200 in 2735ms
+ GET / 200 in 234ms
+ ✓ Compiled /api/export/backup in 352ms (2171 modules)
+ GET /api/export/backup 200 in 464ms
+  ok 2 [chromium] › e2e\shared_language.spec.ts:49:9 › shared screens retain en at 1440px (13.1s)
+ GET /login 200 in 183ms
+ GET /login 200 in 59ms
+ GET /login 200 in 54ms
+ GET / 200 in 190ms
+ POST /login 303 in 282ms
+ GET /api/diagnostics/health 200 in 17ms
+ GET /api/export/backup 200 in 19ms
+  ok 3 [chromium] › e2e\shared_language.spec.ts:49:9 › shared screens retain en at 390px (4.4s)
+ GET /login 200 in 67ms
+ GET /login 200 in 62ms
+ GET /login 200 in 63ms
+ GET / 200 in 57ms
+ POST /login 303 in 93ms
+ GET /api/diagnostics/health 200 in 12ms
+ GET /api/export/backup 200 in 20ms
+  ok 4 [chromium] › e2e\shared_language.spec.ts:49:9 › shared screens retain pl at 1440px (5.1s)
+ GET /login 200 in 61ms
+ GET /login 200 in 62ms
+ GET /login 200 in 60ms
+ GET / 200 in 55ms
+ POST /login 303 in 99ms
+ GET /api/diagnostics/health 200 in 13ms
+ GET /api/export/backup 200 in 19ms
+  ok 5 [chromium] › e2e\shared_language.spec.ts:49:9 › shared screens retain pl at 390px (4.1s)
+
+  5 passed (35.4s)

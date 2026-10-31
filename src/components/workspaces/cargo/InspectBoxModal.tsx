@@ -42,7 +42,7 @@ export function InspectBoxModal({ box, onClose }: InspectBoxModalProps) {
             </div>
             <div>
               <h3 className="text-sm font-serif font-bold text-stone-900">
-                {language === "pl" ? "Gotowość Kartonu do Zamknięcia i Wysyłki" : "Box Sealing & Dispatch Readiness"}
+                {language === "pl" ? "Czy karton jest gotowy do zamknięcia i wysyłki" : "Is the box ready to seal and send"}
               </h3>
               <p className="text-[11px] font-mono text-stone-500">
                 {box.boxNumber} • {box.title}
@@ -61,7 +61,7 @@ export function InspectBoxModal({ box, onClose }: InspectBoxModalProps) {
         {/* Readiness Score Bar */}
         <div className="bg-stone-50 p-3.5 rounded-2xl border border-stone-200/80 space-y-2">
           <div className="flex justify-between text-xs font-semibold">
-            <span className="text-stone-700">{language === "pl" ? "Wskaźnik Gotowości:" : "Readiness Score:"}</span>
+            <span className="text-stone-700">{language === "pl" ? "Gotowość:" : "Ready:"}</span>
             <span className="font-mono text-stone-900 font-bold">{readiness.readinessScorePercent}%</span>
           </div>
           <div className="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">

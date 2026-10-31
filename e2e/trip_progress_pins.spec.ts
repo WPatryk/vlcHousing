@@ -30,9 +30,9 @@ test("uses a saved check-in for the remaining plan and suggestions when arrival 
   await page.goto("/?tab=road-trip");
   await page.getByRole("button", { name: "Trip settings", exact: true }).click();
   const settings = page.locator("#trip-settings-panel");
-  await settings.getByRole("button", { name: "Pin days", exact: true }).click();
-  await settings.getByRole("button", { name: "Pin departure", exact: true }).click();
-  await settings.getByLabel("Arrival (ISO timestamp with offset)", { exact: true }).fill("2026-11-08T15:00:00+01:00");
+  await settings.getByRole("button", { name: "Keep days fixed", exact: true }).click();
+  await settings.getByRole("button", { name: "Keep departure fixed", exact: true }).click();
+  await settings.getByLabel("Target arrival date and time", { exact: true }).fill("2026-11-08T15:00:00+01:00");
   await settings.getByRole("button", { name: "Save settings", exact: true }).click();
   await expect(settings.getByRole("status")).toHaveText("Settings saved.");
   await page.getByRole("button", { name: "We're at Wrocław", exact: true }).click();

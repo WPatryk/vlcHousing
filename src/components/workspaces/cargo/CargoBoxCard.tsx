@@ -8,6 +8,7 @@ import {
   resolveCarrier,
 } from "@/lib/calculators/cargo_budget";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { formatKg } from "@/lib/i18n/trip_format";
 import {
   CheckSquare,
   Pencil,
@@ -18,6 +19,9 @@ import {
 } from "lucide-react";
 import { CargoCardActionHandlers } from "./types";
 import { PlacementBadge } from "./PlacementBadge";
+
+export const CARGO_STATUS_COPY = { planning: "statusPlanning", packing: "statusPacking", packed: "statusPacked", in_transit: "statusDispatched",
+  delivered: "statusDelivered", listed: "statusListed", sold: "statusSold" } as const;
 
 export interface CargoBoxCardProps extends CargoCardActionHandlers {
   box: CargoBox;
@@ -36,6 +40,7 @@ export function CargoBoxCard({
 
   const isCourier = (box.channel || "").toLowerCase().includes("courier") || (box.channel || "").toLowerCase().includes("freight");
   const carrier = resolveCarrier(box.carrierName, box.trackingCode);
+  const carrierName = { [carrier.id]: carrier.name, other: t.cargo.otherCourier }[carrier.id];
   const isOverweight = isCourier && (box.weightKg || 0) > carrier.maxWeightKg;
   const trackingUrl = generateCarrierTrackingUrl(box.carrierName, box.trackingCode, box.trackingUrl);
 
@@ -94,7 +99,7 @@ export function CargoBoxCard({
           </h4>
           {isCourier && (
             <span className="text-[10px] text-stone-500 font-mono">
-              {carrier.name}
+              {carrierName}
             </span>
           )}
         </div>
@@ -108,7 +113,7 @@ export function CargoBoxCard({
               e.stopPropagation();
               onInspect(box);
             }}
-            className="min-h-[36px] min-w-[36px] flex items-center justify-center text-stone-400 hover:text-amber-700 p-1.5 rounded-lg hover:bg-amber-100 transition-colors cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-amber-700 p-1.5 rounded-lg hover:bg-amber-100 transition-colors cursor-pointer"
             title={t.cargo.inspectBox}
           >
             <CheckSquare className="w-3.5 h-3.5" />
@@ -119,7 +124,7 @@ export function CargoBoxCard({
               e.stopPropagation();
               onEdit(box);
             }}
-            className="min-h-[36px] min-w-[36px] flex items-center justify-center text-stone-400 hover:text-stone-700 p-1.5 rounded-lg hover:bg-stone-200/60 transition-colors cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-stone-700 p-1.5 rounded-lg hover:bg-stone-200/60 transition-colors cursor-pointer"
             title={t.cargo.editBox}
           >
             <Pencil className="w-3.5 h-3.5" />
@@ -131,7 +136,7 @@ export function CargoBoxCard({
               onDelete(box.id, box.title);
             }}
             disabled={isPending}
-            className="min-h-[36px] min-w-[36px] flex items-center justify-center text-stone-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
             title={t.cargo.deleteBox}
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -143,11 +148,11 @@ export function CargoBoxCard({
         <span className="flex items-center gap-1">
           {language === "pl" ? "Waga:" : "Weight:"}{" "}
           <strong className={isOverweight ? "text-rose-700 font-bold" : "text-stone-700"}>
-            {box.weightKg || 0} kg
+            {formatKg(box.weightKg || 0, language)}
           </strong>
           {isOverweight && (
             <span className="text-[9px] bg-rose-100 text-rose-800 border border-rose-200 px-1 rounded font-sans font-semibold">
-              &gt;{carrier.maxWeightKg}kg ({carrier.name})
+              &gt;{carrier.maxWeightKg}kg ({carrierName})
             </span>
           )}
         </span>
@@ -167,7 +172,7 @@ export function CargoBoxCard({
             <button
               type="button"
               onClick={(e) => handleCopyTrackingCode(e, box.trackingCode!)}
-              className="text-stone-400 hover:text-stone-700 cursor-pointer p-0.5"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-stone-700 cursor-pointer p-0.5"
               title={t.cargo.copyTracking}
             >
               {copiedCode === box.trackingCode ? (
@@ -182,9 +187,9 @@ export function CargoBoxCard({
                 target="_blank"
                 rel="noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="text-terracotta-600 hover:text-terracotta-800 flex items-center gap-0.5 font-semibold"
+                className="min-h-[44px] min-w-[44px] px-2 text-terracotta-600 hover:text-terracotta-800 flex items-center justify-center gap-0.5 font-semibold"
               >
-                {carrier.name} <ExternalLink className="w-2.5 h-2.5" />
+                {carrierName} <ExternalLink className="w-2.5 h-2.5" />
               </a>
             )}
           </div>
@@ -214,15 +219,9 @@ export function CargoBoxCard({
             onStatusChange(box.id, e.target.value);
           }}
           disabled={isPending}
-          className="bg-white border border-stone-200 text-stone-700 text-[11px] rounded-xl px-2.5 py-1 min-h-[36px] focus:outline-none focus:border-amber-500 shadow-2xs cursor-pointer"
+          className="bg-white border border-stone-200 text-stone-700 text-[11px] rounded-xl px-2.5 py-1 min-h-[44px] focus:outline-none focus:border-amber-500 shadow-2xs cursor-pointer"
         >
-          <option value="planning">{language === "pl" ? "Planowanie" : "Planning"}</option>
-          <option value="packing">{t.cargo.statusPacking}</option>
-          <option value="packed">{language === "pl" ? "Spakowany" : "Packed"}</option>
-          <option value="in_transit">{t.cargo.statusDispatched}</option>
-          <option value="delivered">{t.cargo.statusDelivered}</option>
-          <option value="listed">{language === "pl" ? "Wystawione" : "Listed"}</option>
-          <option value="sold">{language === "pl" ? "Sprzedane" : "Sold"}</option>
+          {Object.entries(CARGO_STATUS_COPY).map(([value, key]) => <option key={value} value={value}>{t.cargo[key]}</option>)}
         </select>
       </div>
     </div>

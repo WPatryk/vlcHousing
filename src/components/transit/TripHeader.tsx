@@ -50,7 +50,7 @@ export function TripHeader({ route, plan, kmDone, kmTotal, isSettingsOpen, onTog
     <div className="flex flex-col gap-3 lg:items-end">
       <div className="flex flex-wrap items-center gap-3">
         <span data-testid="trip-slack-badge" className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${SLACK_STYLES[slack.kind]}`}>{slackText}</span>
-        <span data-testid="trip-km-progress" className="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 font-mono text-base font-bold text-amber-800">{fillTemplate(copy.kmProgress, { done: formatNumber(Math.round(kmDone)), total: formatNumber(Math.round(kmTotal)) })}</span>
+        <span data-testid="trip-km-progress" className="rounded-2xl border border-stone-200 bg-stone-50 px-4 py-2 font-mono text-base font-bold text-amber-800">{fillTemplate(copy.kmProgress, { done: formatNumber(kmDone, 0, language), total: formatNumber(kmTotal, 0, language) })}</span>
       </div>
       <div className="flex flex-wrap gap-2">
         <button type="button" aria-expanded={isSettingsOpen} aria-controls="trip-settings-panel" onClick={onToggleSettings} className={actionClass}><Settings2 className="h-3.5 w-3.5 text-amber-800" />{copy.tripSettingsBtn}</button>
