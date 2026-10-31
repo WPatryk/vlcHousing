@@ -1,0 +1,90 @@
+[
+  {
+    "path": "AGENTS.md",
+    "sha256": "627effa4020a7082a632d489442744a62f9aa3a865bfccd3a14015249bc3e26d"
+  },
+  {
+    "path": "CONTEXT.md",
+    "sha256": "70314619e280f48aebf315e3d21a6039dacd9010d4cddba907ab7a19d1e5d4b8"
+  },
+  {
+    "path": "e2e/complete_trip_save.spec.ts",
+    "sha256": "0eb3a14a84ace2e10fd80d443c1635d67f751675e65c2627d86ca645f39699b5"
+  },
+  {
+    "path": "e2e/previous_plan.spec.ts",
+    "sha256": "0d6245c744bfdafa85736a38770370597506b86b55dad1a7a4805437018b6f0a"
+  },
+  {
+    "path": "src/app/actions.ts",
+    "sha256": "ef56088ee3bc2ac7e5b4a66e573986dcc4ca4ac425757745f2dabeafd9beff43"
+  },
+  {
+    "path": "src/components/transit/PreviousPlanPanel.tsx",
+    "sha256": "a3bdba6fd2175349e0b7ee39f2be02af03b0d715aa9c072d2f0f5638b7dacd35"
+  },
+  {
+    "path": "src/components/transit/ReplanBanner.test.tsx",
+    "sha256": "12ecab727070d7e72a6a2dee93f1ea6c178c4eaa9c3b22c19b44e2431f1f8ecc"
+  },
+  {
+    "path": "src/components/transit/ReplanBanner.tsx",
+    "sha256": "23f20d427f1bf92ab31de02f8bb4ff6c2ac18b8368b10d6f66121c64d69b3c7f"
+  },
+  {
+    "path": "src/components/transit/saved_trip_documents.test.tsx",
+    "sha256": "e81cb245f3ada803348d77d3bd8ac32db8dfe64b906ae4b7bfb7218e23f7c7c0"
+  },
+  {
+    "path": "src/components/transit/TransitHotelVaultCard.test.tsx",
+    "sha256": "f930f78e53f8dff45996fb1abf8df84ca41a12a3aec473192ea46b267562724e"
+  },
+  {
+    "path": "src/components/workspaces/RoadTripWorkspace.tsx",
+    "sha256": "2a496c630cbebe42c4c2a2f129c0da8607de7237bf6854569f1dcf34c2b8793f"
+  },
+  {
+    "path": "src/db/complete_trip_save.test.ts",
+    "sha256": "12891dce6c5adb3f9fac3ae2f6982d3fbe6c227d66a64c1975274420aa7e7201"
+  },
+  {
+    "path": "src/db/index.ts",
+    "sha256": "56c456afe9b38447e59fdc7ab3fee63d9b052022ab43c0ee1f23404a24c5785a"
+  },
+  {
+    "path": "src/db/schema.ts",
+    "sha256": "bf868acbe120a442729515295695563f9821e8ccd7019d78483efd2c01c09cda"
+  },
+  {
+    "path": "src/db/trip_version.ts",
+    "sha256": "77287ebe9bb377ffeb6a0f673f767777529a2a8d7221d0452d1466c97722a304"
+  },
+  {
+    "path": "src/lib/calculators/daylight_consumers.test.ts",
+    "sha256": "e6875bcd7533e6c18b363a0ef256c59a1ca3aa26b0c0f1846423170fddc6cf43"
+  },
+  {
+    "path": "src/lib/calculators/previous_plan.test.ts",
+    "sha256": "c6f0780a18628406b1e42fe877dbf734c2d593bc35e0cfe38a3b290ceff61e39"
+  },
+  {
+    "path": "src/lib/calculators/previous_plan.ts",
+    "sha256": "edcdb2dec9911a207858ba7635e4306a834691f32282819da6f514edff795c07"
+  },
+  {
+    "path": "src/lib/calculators/trip_allowance.test.ts",
+    "sha256": "4dfb7635e189946f2190f01aed139007f5278e7229212a0ebaa8b21c9f617eac"
+  },
+  {
+    "path": "src/lib/export/trip_documents.test.ts",
+    "sha256": "2e2cf8f6d914ca69de58bc90fccc31394bda921c7c26e3d9da1ce7c46ca369d8"
+  },
+  {
+    "path": "src/lib/i18n/translations.ts",
+    "sha256": "bd63214d8f8660cecc73b9c1dd4ea89c4542ad4af42b05988d0d066efd8028be"
+  },
+  {
+    "path": "src/lib/routes/route_a72_consumers.test.ts",
+    "sha256": "45570af7ad5f33040761d6c6eb36f49d120d3199def31b74d98ed3cab95bbc35"
+  }
+]

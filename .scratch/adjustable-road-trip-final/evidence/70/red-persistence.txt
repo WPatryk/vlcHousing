@@ -1,0 +1,81 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/db/complete_trip_save.test.ts (25 tests | 1 failed | 24 skipped) 1035ms
+   × keeps the previous complete plan for the other partner after reopening 56ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/complete_trip_save.test.ts > keeps the previous complete plan for the other partner after reopening
+AssertionError: expected { success: true, data: { …(3) } } to match object { success: true, …(1) }
+(31 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "data": {
+      "plan": {
+-       "previousPlan": {
+-         "settings": {
++       "activeRouteId": "R1",
++       "arrivalAt": "2026-11-06T15:00:00+01:00",
++       "carriesSocksOrChains": false,
++       "darkness": "warn",
+        "dayDepartureTimes": null,
+        "dayDrivingAllowances": null,
+-           "mainBreakMinutes": 60,
+-         },
+-         "stays": [
+-           {
+-             "bookingUrl": "https://example.com/previous",
+-             "hotelName": "Previous hotel",
+-             "nodeId": "de-dresden",
+-             "status": "suggested",
+-           },
+-         ],
+-       },
++       "dayElapsedWarnMinutes": 660,
++       "days": 4,
++       "departureAt": "2026-11-03T07:00:00+01:00",
++       "earliestStartLocalTime": "07:00",
++       "entryLeg": "PL_S8_A4",
++       "equipment3pmsf": "unknown",
++       "germanConnection": "a72",
++       "hotelNightRateEur": 100,
++       "id": 1,
++       "mainBreakMinutes": 65,
++       "maxBlockMinutes": 300,
++       "maxBlocksPerDay": 2,
++       "maxDailyDrivingMinutes": 600,
++       "midBlockStopMinutes": 15,
++       "paceKmh": 105,
++       "pinnedAnchors": "arrival,days",
++       "planVersion": 2,
++       "preferredBlockMinutes": 240,
++       "scheduledArrivalAt": "2026-11-06T14:27:00+01:00",
++       "slackMinutes": 33,
++       "speedCapKmh": 130,
++       "updatedAt": "2026-10-31T07:34:44.294Z",
++       "updatedBy": "Patryk",
+      },
+    },
+    "success": true,
+  }
+
+ ❯ src/db/complete_trip_save.test.ts:46:46
+     44|   await database.initializeDatabase();
+     45|   session.value = await (await import("@/lib/auth")).signCookie("Marle…
+     46|   expect(await actions.getTripStateAction()).toMatchObject({ success: …
+       |                                              ^
+     47|     settings: { mainBreakMinutes: 60, dayDrivingAllowances: null, dayD…
+     48|     stays: [{ nodeId: "de-dresden", status: "suggested", hotelName: "P…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 24 skipped (25)
+   Start at  08:34:42
+   Duration  2.08s (transform 384ms, setup 0ms, import 501ms, tests 1.04s, environment 0ms)
+

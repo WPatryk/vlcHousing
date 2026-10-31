@@ -1,0 +1,31 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/db/complete_trip_save.test.ts (26 tests | 1 failed | 25 skipped) 1110ms
+   × restores hotel details and both dated rules through the complete save and rejects a competing restore 98ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/complete_trip_save.test.ts > restores hotel details and both dated rules through the complete save and rejects a competing restore
+AssertionError: expected { success: false, …(2) } to match object { success: true }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "success": true,
++   "success": false,
+  }
+
+ ❯ src/db/complete_trip_save.test.ts:57:113
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 25 skipped (26)
+   Start at  08:35:16
+   Duration  2.10s (transform 395ms, setup 0ms, import 500ms, tests 1.11s, environment 0ms)
+

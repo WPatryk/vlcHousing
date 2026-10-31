@@ -1,0 +1,5 @@
+src/app/actions.ts:94 Async function 'updateMilestoneAction' has a complexity of 12. Maximum allowed is 0.
+src/app/actions.ts:245 Async function 'insertCargoBox' has a complexity of 13. Maximum allowed is 0.
+src/app/actions.ts:272 Async function 'addPropertyAction' has a complexity of 32. Maximum allowed is 0.
+src/app/actions.ts:412 Async function 'schedulePropertyViewingAction' has a complexity of 20. Maximum allowed is 0.
+src/app/actions.ts:774 Async function 'addTransitReceiptAction' has a complexity of 13. Maximum allowed is 0.

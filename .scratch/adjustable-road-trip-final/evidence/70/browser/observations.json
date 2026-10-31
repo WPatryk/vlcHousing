@@ -1,0 +1,154 @@
+[
+  {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "language": "en",
+    "openBox": {
+      "x": 57,
+      "y": 428,
+      "width": 201.75,
+      "height": 44
+    },
+    "confirmBox": {
+      "x": 57,
+      "y": 2683,
+      "width": 44,
+      "height": 44
+    },
+    "saveBox": {
+      "x": 57,
+      "y": 488,
+      "width": 200.125,
+      "height": 44
+    },
+    "reloadBox": {
+      "x": 57,
+      "y": -488,
+      "width": 168.421875,
+      "height": 44
+    },
+    "errors": [],
+    "hasReloadAndPartnerVisibility": true,
+    "hasNewerProgress": true,
+    "hasArrivalConfirmation": true,
+    "hasRestore": true,
+    "hasOutdatedScreen": true,
+    "hasInfeasiblePreview": true
+  },
+  {
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "language": "pl",
+    "openBox": {
+      "x": 57,
+      "y": 428,
+      "width": 257.578125,
+      "height": 44
+    },
+    "confirmBox": {
+      "x": 57,
+      "y": 2683,
+      "width": 44,
+      "height": 44
+    },
+    "saveBox": {
+      "x": 57,
+      "y": 488,
+      "width": 224.296875,
+      "height": 44
+    },
+    "reloadBox": {
+      "x": 57,
+      "y": -488,
+      "width": 195.125,
+      "height": 44
+    },
+    "errors": [],
+    "hasReloadAndPartnerVisibility": true,
+    "hasNewerProgress": true,
+    "hasArrivalConfirmation": true,
+    "hasRestore": true,
+    "hasOutdatedScreen": true,
+    "hasInfeasiblePreview": true
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "language": "en",
+    "openBox": {
+      "x": 33,
+      "y": 501.5,
+      "width": 201.75,
+      "height": 44
+    },
+    "confirmBox": {
+      "x": 33,
+      "y": 3424.5,
+      "width": 44,
+      "height": 44
+    },
+    "saveBox": {
+      "x": 33,
+      "y": 461.5,
+      "width": 200.125,
+      "height": 44
+    },
+    "reloadBox": {
+      "x": 33,
+      "y": -686.5,
+      "width": 168.421875,
+      "height": 44
+    },
+    "errors": [],
+    "hasReloadAndPartnerVisibility": true,
+    "hasNewerProgress": true,
+    "hasArrivalConfirmation": true,
+    "hasRestore": true,
+    "hasOutdatedScreen": true,
+    "hasInfeasiblePreview": true
+  },
+  {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "language": "pl",
+    "openBox": {
+      "x": 33,
+      "y": 571.5,
+      "width": 257.578125,
+      "height": 44
+    },
+    "confirmBox": {
+      "x": 33,
+      "y": 3562.5,
+      "width": 44,
+      "height": 44
+    },
+    "saveBox": {
+      "x": 33,
+      "y": 461.5,
+      "width": 224.296875,
+      "height": 44
+    },
+    "reloadBox": {
+      "x": 33,
+      "y": -782.5,
+      "width": 195.125,
+      "height": 44
+    },
+    "errors": [],
+    "hasReloadAndPartnerVisibility": true,
+    "hasNewerProgress": true,
+    "hasArrivalConfirmation": true,
+    "hasRestore": true,
+    "hasOutdatedScreen": true,
+    "hasInfeasiblePreview": true
+  }
+]

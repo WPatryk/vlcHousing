@@ -28,6 +28,7 @@ const localSchemaAdditions = [
     { name: "german_connection", definition: "german_connection TEXT" },
     { name: "day_driving_allowances", definition: "day_driving_allowances TEXT" },
     { name: "day_departure_times", definition: "day_departure_times TEXT" },
+    { name: "previous_plan", definition: "previous_plan TEXT" },
     { name: "plan_version", definition: "plan_version INTEGER NOT NULL DEFAULT 0" }]],
   ["trip_checkins", [{ name: "route_id", definition: "route_id TEXT" },
     { name: "german_connection", definition: "german_connection TEXT NOT NULL DEFAULT 'hermsdorf'" }]],

@@ -102,6 +102,8 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
         const undo = page.getByRole("region", { name: "Notifications" }).getByRole("button", { name: copy.roadTrip.replanUndo, exact: true });
         const undoBox = await getControlSize(undo);
         await undo.click();
+        await expect(page.getByTestId("previous-plan").getByRole("heading", { name: copy.previousPlan.title, exact: true })).toBeFocused();
+        await page.getByTestId("previous-plan").getByRole("button", { name: copy.previousPlan.restore, exact: true }).click();
         await expect(page.getByTestId("plan-day-2")).toContainText("Karlsruhe");
         await apply.click();
         await expect(page.getByTestId("plan-day-2-lock")).toHaveText(copy.roadTrip.stayHeld);

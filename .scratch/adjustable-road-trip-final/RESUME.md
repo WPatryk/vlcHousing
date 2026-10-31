@@ -28,3 +28,7 @@ Historical R1 completion: changes were uncommitted at HEAD 8e43331 before the co
 2026-10-31: #69 candidate committed+pushed; Claude review R1 next.
 2026-10-31: #69 R1 NOT CLEAR; GPT repair R2 then Claude R2.
 2026-10-31: #69 R2 committed+pushed; Claude review R2 next.
+2026-10-31 08:3x Warsaw: #69 merged (PR #87, c9dc81a), closed. Active: #70 on feat/70-restore-previous-plan from c9dc81a; GPT builder next.
+2026-10-31: #70 candidate committed+pushed; Claude review R1 next.
+2026-10-31 09:2x: #70 R1 NOT CLEAR; Claude repair R2 then Gemini R2.
+2026-10-31: #70 R2 committed+pushed; Gemini review R2 next.

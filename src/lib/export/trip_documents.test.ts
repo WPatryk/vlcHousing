@@ -6,7 +6,7 @@ import type { TripOvernightStay } from "@/db/schema";
 
 function savedTrip(routeId: "R1" | "R3") {
   const settings = computeSavedTrip({ ...DEFAULT_TRIP_SETTINGS, activeRouteId: routeId }, []);
-  return { ...settings, pinnedAnchors: settings.pinnedAnchors.join(","), speedCapKmh: settings.speedCapKmh ?? null, id: 1 as const, planVersion: 0, updatedBy: null, updatedAt: "2026-10-26T10:00:00Z" };
+  return { ...settings, pinnedAnchors: settings.pinnedAnchors.join(","), speedCapKmh: settings.speedCapKmh ?? null, id: 1 as const, planVersion: 0, previousPlan: null, updatedBy: null, updatedAt: "2026-10-26T10:00:00Z" };
 }
 
 describe("saved trip documents", () => {

@@ -1,0 +1,36 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/db/complete_trip_save.test.ts (33 tests | 1 failed | 32 skipped) 1090ms
+     × refuses to restore a released booking whose garage no longer clears the measured vehicle 100ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/complete_trip_save.test.ts > previous plan safety > refuses to restore a released booking whose garage no longer clears the measured vehicle
+AssertionError: expected { success: true, data: { …(30) } } to match object { success: false }
+(31 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "success": false,
++   "success": true,
+  }
+
+ ❯ src/db/complete_trip_save.test.ts:109:113
+    107|     expect(await actions.updateRelocationProfileAction({ vehicleHeight…
+    108|     const before = await actions.getTripStateAction();
+    109|     expect(await actions.saveCompleteTripAction({ ...request, expected…
+       |                                                                                                                 ^
+    110|     expect(await actions.getTripStateAction()).toEqual(before);
+    111|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 32 skipped (33)
+   Start at  08:47:36
+   Duration  2.09s (transform 400ms, setup 0ms, import 510ms, tests 1.09s, environment 0ms)
+

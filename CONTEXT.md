@@ -558,3 +558,11 @@ _Avoid_: Check-in revision, partner-specific plan.
 **Outdated Screen**:
 A screen showing a plan version older than the household's latest saved edit. It must reload the shared plan before it can save changes.
 _Avoid_: Lost edit, silent overwrite.
+
+**Previous Plan**:
+The one complete plan replaced by the latest successful plan or hotel edit, shared by both partners after reopening, including day rules, overnight towns and saved hotel details and states.
+_Avoid_: Timeline, plan history, previous recorded position.
+
+**Restore**:
+An explicit return to the previous plan's saved intent, previewed from current time and recorded progress, with current bookings protected and acceptance before moving the target arrival. It changes hotel state in the app only, never a reservation with the hotel.
+_Avoid_: Rewind progress, restore an outside reservation, automatic booking release.
