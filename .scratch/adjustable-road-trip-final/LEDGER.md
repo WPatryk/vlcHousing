@@ -65,3 +65,4 @@ Skills: ticket-group-executor not installed on this PC (searched ~/.claude, ~/.c
 #68 start: branch feat/68-day-departure-exception from origin/master b084da3.
 #68 builder R1 = Claude (GPT usage limit until ~03:00; no waiting per section 6): task node:delegated-task:command%3Amcp%3A95298397-2a5d-4dda-88dc-031d5200feba%3Adelegate-task%3Avlc-final-68-build-r1-claude, claudeAgent_claude_personal/claude-opus-5-5 medium fastMode false, from fde6488. Reviewer must be antigravity/gemini-4-argon-high.
 #68 builder R1 (Claude only) completed. Coordinator gates: evidence/68/coord-*.txt. Concern for review: E2E depends on the real server date being before 2026-11-04 (server "today" from new Date()).
+#68 R1 NOT CLEAR (Gemini): 1 blocking server-clock E2E dependence (also affects merged #67 spec after 7 Nov), 1 non-blocking effectiveNow clamp. Repair R2 → Claude (vlc-final-68-build-r2-claude); reviewer stays Gemini.
