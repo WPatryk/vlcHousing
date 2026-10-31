@@ -1,0 +1,61 @@
+
+> vlc-housing-command-center@0.1.0 verify C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> pnpm lint && pnpm test && pnpm build
+
+
+> vlc-housing-command-center@0.1.0 lint C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> next lint
+
+`next lint` is deprecated and will be removed in Next.js 16.
+For new projects, use create-next-app to choose your preferred linter.
+For existing projects, migrate to the ESLint CLI:
+npx @next/codemod@canary next-lint-to-eslint-cli .
+
+
+./src/components/housing/PropertyIngestionModal.tsx
+414:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/maps/ValenciaNeighborhoodMap.tsx
+417:6  Warning: React Hook useEffect has missing dependencies: 'getPropertyCount' and 'handleSelect'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+
+> vlc-housing-command-center@0.1.0 test C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> vitest run
+
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/lib/search/command_palette.test.ts (20 tests | 1 failed) 96ms
+       × includes all 9 workspace navigation tabs with shortcuts 33ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/search/command_palette.test.ts > command_palette_index > buildSearchIndex > includes all 9 workspace navigation tabs with shortcuts
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/search/command_palette.test.ts:187:76
+    185|       const workspaces = index.filter((i) => i.category === "workspace…
+    186|       expect(workspaces.length).toBe(9);
+    187|       expect(workspaces.some((w) => w.titleEn.includes("Housing Hunter…
+       |                                                                            ^
+    188|       expect(workspaces.some((w) => w.shortcut === "2")).toBe(true);
+    189|       expect(workspaces.some((w) => w.shortcut === "9")).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 110 passed (111)
+      Tests  1 failed | 1305 passed (1306)
+   Start at  16:03:35
+   Duration  19.49s (transform 15.80s, setup 0ms, import 89.17s, tests 45.76s, environment 41.01s)
+
+ ELIFECYCLE  Test failed. See above for more details.
+ ELIFECYCLE  Command failed with exit code 1.
+EXIT_CODE=1

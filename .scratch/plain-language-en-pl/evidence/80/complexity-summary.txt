@@ -1,0 +1,161 @@
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/66/browser/observations-1440-en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/66/browser/observations-1440-pl.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/66/browser/observations-390-en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/66/browser/observations-390-pl.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/67/browser/observations-1440-en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/67/browser/observations-1440-pl.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/67/browser/observations-390-en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/67/browser/observations-390-pl.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/68/browser/observations-1440-en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/68/browser/observations-1440-pl.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/68/browser/observations-390-en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/68/browser/observations-390-pl.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/69/browser/1440-en-observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/69/browser/1440-pl-observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/69/browser/390-pl-observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/70/browser/observations.json', LF will be replaced by CRLF the next time Git touches it
+src/app/layout.tsx before []
+src/app/layout.tsx after []
+src/app/login/page.tsx before []
+src/app/login/page.tsx after []
+src/components/CommandCenterApp.tsx before [
+  {
+    line: 87,
+    message: "Function 'CommandCenterApp' has a complexity of 13. Maximum allowed is 0."
+  },
+  {
+    line: 179,
+    message: 'Arrow function has a complexity of 21. Maximum allowed is 0.'
+  }
+]
+src/components/CommandCenterApp.tsx after [
+  {
+    line: 87,
+    message: "Function 'CommandCenterApp' has a complexity of 13. Maximum allowed is 0."
+  },
+  {
+    line: 179,
+    message: 'Arrow function has a complexity of 21. Maximum allowed is 0.'
+  }
+]
+src/components/brand/BrandLogo.tsx before []
+src/components/brand/BrandLogo.tsx after []
+src/components/layout/CommandPaletteModal.tsx before [
+  {
+    line: 130,
+    message: 'Arrow function has a complexity of 17. Maximum allowed is 0.'
+  }
+]
+src/components/layout/CommandPaletteModal.tsx after [
+  {
+    line: 130,
+    message: 'Arrow function has a complexity of 17. Maximum allowed is 0.'
+  }
+]
+src/components/layout/DiagnosticsModal.tsx before [
+  {
+    line: 44,
+    message: "Function 'DiagnosticsModal' has a complexity of 18. Maximum allowed is 0."
+  }
+]
+src/components/layout/DiagnosticsModal.tsx after []
+src/components/layout/HeaderHUD.tsx before [
+  {
+    line: 35,
+    message: "Function 'HeaderHUD' has a complexity of 26. Maximum allowed is 0."
+  }
+]
+src/components/layout/HeaderHUD.tsx after [
+  {
+    line: 36,
+    message: "Function 'HeaderHUD' has a complexity of 15. Maximum allowed is 0."
+  }
+]
+src/components/layout/MobileNav.tsx before []
+src/components/layout/MobileNav.tsx after []
+src/components/pwa/OfflineStatusBar.tsx before []
+src/components/pwa/OfflineStatusBar.tsx after []
+src/components/ui/DualCurrencyInput.tsx before [
+  {
+    line: 27,
+    message: "Function 'DualCurrencyInput' has a complexity of 22. Maximum allowed is 0."
+  }
+]
+src/components/ui/DualCurrencyInput.tsx after [
+  {
+    line: 28,
+    message: "Function 'DualCurrencyInput' has a complexity of 22. Maximum allowed is 0."
+  }
+]
+src/components/ui/ToastContainer.tsx before []
+src/components/ui/ToastContainer.tsx after []
+src/components/wizard/SettingsModal.tsx before [
+  {
+    line: 55,
+    message: "Function 'SettingsModal' has a complexity of 85. Maximum allowed is 0."
+  }
+]
+src/components/wizard/SettingsModal.tsx after [
+  {
+    line: 46,
+    message: "Function 'SettingsModal' has a complexity of 23. Maximum allowed is 0."
+  }
+]
+src/components/wizard/SetupWizardModal.tsx before [
+  {
+    line: 43,
+    message: "Function 'SetupWizardModal' has a complexity of 63. Maximum allowed is 0."
+  }
+]
+src/components/wizard/SetupWizardModal.tsx after [
+  {
+    line: 46,
+    message: "Function 'SetupWizardModal' has a complexity of 24. Maximum allowed is 0."
+  }
+]
+src/lib/TripCostContext.tsx before []
+src/lib/TripCostContext.tsx after []
+src/lib/calculators/currency_converter.ts before [
+  {
+    line: 461,
+    message: "Function 'calculateHouseholdBudget' has a complexity of 17. Maximum allowed is 0."
+  }
+]
+src/lib/calculators/currency_converter.ts after [
+  {
+    line: 461,
+    message: "Function 'calculateHouseholdBudget' has a complexity of 17. Maximum allowed is 0."
+  }
+]
+src/lib/i18n/LanguageContext.tsx before []
+src/lib/i18n/LanguageContext.tsx after []
+src/lib/i18n/translations.ts before []
+src/lib/i18n/translations.ts after []
+src/lib/search/command_palette_index.ts before [
+  {
+    line: 93,
+    message: "Function 'calculateScore' has a complexity of 23. Maximum allowed is 0."
+  },
+  {
+    line: 412,
+    message: 'Arrow function has a complexity of 13. Maximum allowed is 0.'
+  },
+  {
+    line: 538,
+    message: "Function 'buildSearchIndex' has a complexity of 11. Maximum allowed is 0."
+  }
+]
+src/lib/search/command_palette_index.ts after [
+  {
+    line: 223,
+    message: "Function 'calculateScore' has a complexity of 23. Maximum allowed is 0."
+  },
+  {
+    line: 542,
+    message: 'Arrow function has a complexity of 13. Maximum allowed is 0.'
+  },
+  {
+    line: 668,
+    message: "Function 'buildSearchIndex' has a complexity of 11. Maximum allowed is 0."
+  }
+]

@@ -1,8 +1,11 @@
 "use client";
 import { useContext } from "react";
 import { useRouter } from "next/navigation";
-import { TripVersionContext, TripWriteFeedback, assertTripOnline } from "../transit/TripWriteFeedback";
+import { TripVersionContext, TripWriteFeedback, assertTripOnline, tripWriteError } from "../transit/TripWriteFeedback";
 
+import { fillTemplate } from "@/lib/i18n/trip_format";
+import { profileFieldErrors } from "@/lib/i18n/shared_feedback";
+import { PLAN_CHANGED_ERROR } from "@/lib/actions/trip_validation";
 import { useTripDistanceLabel } from "@/lib/TripCostContext";
 
 
@@ -38,18 +41,6 @@ interface SettingsModalProps {
   onClose: () => void;
   profile?: RelocationProfileData;
   onProfileSaved?: (profile: RelocationProfileData) => void;
-}
-
-function moveDateFailure(result: { error: string; fieldErrors?: Record<string, string[] | undefined> }) {
-  return result.fieldErrors?.moveDate?.[0] ?? result.error;
-}
-
-function savedSuccessMessage(t: { settings?: { savedSuccess?: string } }) {
-  return t.settings?.savedSuccess || "Settings saved successfully!";
-}
-
-function saveErrorMessage(err: unknown) {
-  return err instanceof Error ? err.message : "Could not save the arrival date";
 }
 
 export function SettingsModal({
@@ -91,13 +82,13 @@ export function SettingsModal({
 
   const metrics = calculateProfileDerivedMetrics(formData);
 
-  const savedMessage = savedSuccessMessage(t);
+  const savedMessage = t.settings.savedSuccess;
 
   const handleSave = async () => {
     const validation = validateRelocationProfileInput(formData);
     if (!validation.isValid) {
-      setErrors(validation.errors);
-      showToast({ type: "error", message: "Please correct the relocation settings errors." });
+      setErrors(profileFieldErrors(validation.errors, t));
+      showToast({ type: "error", message: t.shared.correctFields });
       return;
     }
     setErrors({});
@@ -106,7 +97,9 @@ export function SettingsModal({
       assertTripOnline();
       const result = await updateRelocationProfileAction({ ...formData, expectedPlanVersion });
       if (!result.success) {
-        setErrors({ moveDate: moveDateFailure(result) });
+        if (result.error === PLAN_CHANGED_ERROR) setErrors({ moveDate: PLAN_CHANGED_ERROR });
+        else if (result.fieldErrors) setErrors({ moveDate: t.shared.correctFields, ...profileFieldErrors(result.fieldErrors, t) });
+        else setErrors({ moveDate: result.error === "arrivalAt lies outside the years 0100-9999 the planner can represent" ? t.profileErrors.arrivalRange : t.shared.saveFailed });
         return;
       }
       setExpectedPlanVersion(result.data.planVersion);
@@ -120,8 +113,8 @@ export function SettingsModal({
         setToastMessage(null);
       }, 3000);
     } catch (err) {
-      setErrors({ moveDate: saveErrorMessage(err) });
-      showToast({ type: "error", message: "Failed to update profile." });
+      setErrors({ moveDate: tripWriteError(err, t.shared.saveFailed) });
+      showToast({ type: "error", message: t.shared.saveFailed });
     } finally {
       setIsSaving(false);
     }
@@ -130,7 +123,7 @@ export function SettingsModal({
   const handleReset = () => {
     setFormData(DEFAULT_RELOCATION_PROFILE);
     setErrors({});
-    setToastMessage(t.settings?.resetSuccess || "Profile reset to default baseline.");
+    setToastMessage(t.settings.resetSuccess);
     setTimeout(() => {
       setToastMessage(null);
     }, 3000);
@@ -157,16 +150,16 @@ export function SettingsModal({
             </div>
             <div>
               <h2 id="settings-title" className="text-lg font-serif font-bold text-stone-900">
-                {t.settings?.modalTitle || "Relocation Profile Settings"}
+                {t.settings.modalTitle}
               </h2>
               <p className="text-xs text-stone-500">
-                {t.settings?.modalSubtitle || "Update dynamic move dates, pet profiles, vehicle payload, and household income parameters."}
+                {t.settings.modalSubtitle}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            aria-label="Close settings"
+            aria-label={t.settings.close}
             className="w-10 h-10 min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -177,52 +170,53 @@ export function SettingsModal({
         <div className="px-6 pt-3 bg-stone-100/70 border-b border-stone-200 shrink-0 flex items-center gap-2 overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveTab("general")}
-            className={`flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs font-semibold border-b-2 transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs font-semibold shrink-0 border-b-2 transition-all cursor-pointer ${
               activeTab === "general"
                 ? "bg-white text-terracotta-700 border-terracotta-600 shadow-sm"
                 : "text-stone-600 hover:text-stone-900 border-transparent"
             }`}
           >
             <Calendar className="w-3.5 h-3.5" />
-            <span>{t.settings?.tabGeneral || "Move & Corridor"}</span>
+            <span>{t.settings.tabGeneral}</span>
           </button>
           <button
             onClick={() => setActiveTab("pets")}
-            className={`flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs font-semibold border-b-2 transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs font-semibold shrink-0 border-b-2 transition-all cursor-pointer ${
               activeTab === "pets"
                 ? "bg-white text-terracotta-700 border-terracotta-600 shadow-sm"
                 : "text-stone-600 hover:text-stone-900 border-transparent"
             }`}
           >
             <HeartHandshake className="w-3.5 h-3.5" />
-            <span>{t.settings?.tabPets || "Pets"}</span>
+            <span>{t.settings.tabPets}</span>
           </button>
           <button
             onClick={() => setActiveTab("vehicle")}
-            className={`flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs font-semibold border-b-2 transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs font-semibold shrink-0 border-b-2 transition-all cursor-pointer ${
               activeTab === "vehicle"
                 ? "bg-white text-terracotta-700 border-terracotta-600 shadow-sm"
                 : "text-stone-600 hover:text-stone-900 border-transparent"
             }`}
           >
             <Car className="w-3.5 h-3.5" />
-            <span>{t.settings?.tabVehicle || "Vehicle & Cargo"}</span>
+            <span>{t.settings.tabVehicle}</span>
           </button>
           <button
             onClick={() => setActiveTab("financial")}
-            className={`flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs font-semibold border-b-2 transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs font-semibold shrink-0 border-b-2 transition-all cursor-pointer ${
               activeTab === "financial"
                 ? "bg-white text-terracotta-700 border-terracotta-600 shadow-sm"
                 : "text-stone-600 hover:text-stone-900 border-transparent"
             }`}
           >
             <Coins className="w-3.5 h-3.5" />
-            <span>{t.settings?.tabFinancial || "Incomes & Rental"}</span>
+            <span>{t.settings.tabFinancial}</span>
           </button>
         </div>
 
         {/* Tab Body */}
         <div className="p-6 overflow-y-auto space-y-5 flex-1">
+          {Object.entries(errors).map(([field, message]) => <TripWriteFeedback key={field} message={message} />)}
           {toastMessage && (
             <div className="bg-emerald-50 border border-emerald-300 text-emerald-900 px-4 py-3 rounded-2xl text-xs flex items-center gap-2 animate-in fade-in">
               <Check className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -236,7 +230,7 @@ export function SettingsModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="trip-arrival-date" className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard?.moveDateLabel || "Target arrival date"} *
+                    {t.wizard.moveDateLabel} *
                   </label>
                   <input
                     id="trip-arrival-date"
@@ -245,15 +239,15 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, moveDate: e.target.value })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.moveDate && <TripWriteFeedback message={errors.moveDate} />}
+
                 </div>
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    Dynamic Countdown Status
+                    {t.shared.countdown}
                   </label>
                   <div className="min-h-[44px] px-3.5 py-2.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 font-mono text-sm font-bold flex items-center gap-2">
                     <Calendar className="w-4 h-4 text-amber-700" />
-                    <span>{metrics.countdownDisplay}</span>
+                    <span>{metrics.daysRemaining > 0 ? t.common.daysLeft.replace("{days}", String(metrics.daysRemaining)) : metrics.daysRemaining === 0 ? t.common.movingDay : t.common.postArrival}</span>
                     <span className="text-xs font-sans text-amber-800 ml-auto">({formatRelocationDate(formData.moveDate, language === "pl" ? "pl" : "en")})</span>
                   </div>
                 </div>
@@ -262,7 +256,7 @@ export function SettingsModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard?.originCityLabel || "Origin City"}
+                    {t.wizard.originCityLabel}
                   </label>
                   <input
                     type="text"
@@ -270,11 +264,10 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, originCity: e.target.value })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.originCity && <p className="text-xs text-rose-600 font-medium mt-1">{errors.originCity}</p>}
                 </div>
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard?.destinationCityLabel || "Destination City"}
+                    {t.wizard.destinationCityLabel}
                   </label>
                   <input
                     type="text"
@@ -282,14 +275,13 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, destinationCity: e.target.value })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.destinationCity && <p className="text-xs text-rose-600 font-medium mt-1">{errors.destinationCity}</p>}
                 </div>
               </div>
 
               <div className="bg-stone-100 rounded-2xl p-4 border border-stone-200 text-xs text-stone-700 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-terracotta-600" />
-                  <span>Route A Itinerary: {formData.originCity} ➔ Nuremberg ➔ Valence ➔ Girona ➔ {formData.destinationCity}</span>
+                  <span>{t.shared.selectedRoute}: {formData.originCity} ➔ {formData.destinationCity}</span>
                 </div>
                 <span className="font-mono font-bold text-amber-800">{routeDistanceLabel}</span>
               </div>
@@ -302,7 +294,7 @@ export function SettingsModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard?.petsCountLabel || "Number of Pets"}
+                    {t.wizard.petsCountLabel}
                   </label>
                   <input
                     type="number"
@@ -311,40 +303,39 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, petsCount: parseInt(e.target.value, 10) || 0 })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.petsCount && <p className="text-xs text-rose-600 font-medium mt-1">{errors.petsCount}</p>}
                 </div>
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard?.petsTypeLabel || "Pet Species"}
+                    {t.wizard.petsTypeLabel}
                   </label>
                   <select
                     value={formData.petsType}
                     onChange={(e) => setFormData({ ...formData, petsType: e.target.value })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer"
                   >
-                    <option value="cats">Cats (Koty)</option>
-                    <option value="dogs">Dogs (Psy)</option>
-                    <option value="mixed">Mixed (Koty & Psy)</option>
-                    <option value="other">Other</option>
+                    <option value="cats">{t.shared.cats}</option>
+                    <option value="dogs">{t.shared.dogs}</option>
+                    <option value="mixed">{t.shared.mixed}</option>
+                    <option value="other">{t.shared.other}</option>
                   </select>
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                  {t.wizard?.petNamesLabel || "Pet Names"}
+                  {t.wizard.petNamesLabel}
                 </label>
                 <input
                   type="text"
                   value={formData.petNames || ""}
                   onChange={(e) => setFormData({ ...formData, petNames: e.target.value })}
-                  placeholder="Mimi & Gucio"
+                  placeholder={t.shared.petNamesPlaceholder}
                   className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                 />
               </div>
 
               <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 leading-relaxed">
-                <strong>Statutory Animal Welfare Compliance (Ley 2/2023):</strong> {formData.petsCount} {formData.petsType} ({formData.petNames || "Pets"}) require ISO microchip, EU Pet Passport with rabies vaccine active (&gt;21 days), and local RIVIA veterinary transfer in Valencia within 30 days of arrival.
+                <strong>{t.shared.petRequirements}:</strong> {t.shared.petHelp}
               </div>
             </div>
           )}
@@ -354,7 +345,7 @@ export function SettingsModal({
             <div className="space-y-4 animate-in fade-in duration-200">
               <div>
                 <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                  {t.wizard?.vehicleModelLabel || "Car Model"}
+                  {t.wizard.vehicleModelLabel}
                 </label>
                 <input
                   type="text"
@@ -368,7 +359,7 @@ export function SettingsModal({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard?.vehicleMaxPayloadLabel || "Max Payload (kg)"}
+                    {t.wizard.vehicleMaxPayloadLabel}
                   </label>
                   <input
                     type="number"
@@ -376,11 +367,10 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, vehicleMaxPayloadKg: parseFloat(e.target.value) || 0 })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.vehicleMaxPayloadKg && <p className="text-xs text-rose-600 font-medium mt-1">{errors.vehicleMaxPayloadKg}</p>}
                 </div>
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard?.trunkCapacityLabel || "Trunk Budget (kg)"}
+                    {t.wizard.trunkCapacityLabel}
                   </label>
                   <input
                     type="number"
@@ -388,11 +378,10 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, trunkCapacityKg: parseFloat(e.target.value) || 0 })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.trunkCapacityKg && <p className="text-xs text-rose-600 font-medium mt-1">{errors.trunkCapacityKg}</p>}
                 </div>
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard?.passengerWeightLabel || "Passengers (kg)"}
+                    {t.wizard.passengerWeightLabel}
                   </label>
                   <input
                     type="number"
@@ -400,7 +389,6 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, passengerWeightKg: parseFloat(e.target.value) || 0 })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.passengerWeightKg && <p className="text-xs text-rose-600 font-medium mt-1">{errors.passengerWeightKg}</p>}
                 </div>
               </div>
 
@@ -432,7 +420,6 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, roofBarsKg: parseFloat(e.target.value) || 0 })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.roofBarsKg && <p className="text-xs text-rose-600 font-medium mt-1">{errors.roofBarsKg}</p>}
                 </div>
                 <div>
                   <label htmlFor="roof-box-empty-kg" className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
@@ -447,7 +434,6 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, roofBoxEmptyKg: parseFloat(e.target.value) || 0 })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.roofBoxEmptyKg && <p className="text-xs text-rose-600 font-medium mt-1">{errors.roofBoxEmptyKg}</p>}
                 </div>
                 <p className="sm:col-span-2 text-[11px] text-stone-500 font-mono">
                   {t.cargo.roofBoxSettingsHint.replace("{limit}", String(formData.roofLoadLimitKg))}
@@ -455,7 +441,7 @@ export function SettingsModal({
               </div>
 
               <div
-                className={`p-4 rounded-2xl border text-xs flex items-center justify-between ${
+                className={`p-4 rounded-2xl border text-xs flex flex-wrap gap-2 items-center justify-between ${
                   metrics.isPayloadOverloaded
                     ? "bg-red-50 border-red-200 text-red-900"
                     : metrics.payloadUtilizationPercent >= 80
@@ -469,12 +455,12 @@ export function SettingsModal({
                   ) : (
                     <Check className="w-4 h-4 text-emerald-600" />
                   )}
-                  Allocated Payload: {metrics.totalAllocatedPayloadKg} kg / {formData.vehicleMaxPayloadKg} kg
+                  {t.shared.allocatedPayload}: {metrics.totalAllocatedPayloadKg.toLocaleString(language)} kg / {formData.vehicleMaxPayloadKg.toLocaleString(language)} kg
                 </span>
                 <span className="font-mono font-bold">
                   {metrics.isPayloadOverloaded
-                    ? `OVERWEIGHT +${metrics.payloadExcessKg} kg`
-                    : `${metrics.payloadHeadroomKg} kg headroom (${metrics.payloadUtilizationPercent}%)`}
+                    ? fillTemplate(t.shared.overweight, { kg: metrics.payloadExcessKg.toLocaleString(language) })
+                    : fillTemplate(t.shared.headroom, { kg: metrics.payloadHeadroomKg.toLocaleString(language), percent: metrics.payloadUtilizationPercent.toLocaleString(language) })}
                 </span>
               </div>
             </div>
@@ -484,11 +470,11 @@ export function SettingsModal({
           {activeTab === "financial" && (
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-3">
-                <span className="text-xs font-bold text-stone-800 font-mono uppercase">Patryk Income & B2B Tax Regime</span>
+                <span className="text-xs font-bold text-stone-800 font-mono uppercase">{t.shared.patrykIncome}</span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                      {t.wizard?.patrykIncomeLabel || "Income (PLN)"}
+                      {t.wizard.patrykIncomeLabel}
                     </label>
                     <input
                       type="number"
@@ -496,22 +482,21 @@ export function SettingsModal({
                       onChange={(e) => setFormData({ ...formData, patrykMonthlyIncomePln: parseFloat(e.target.value) || 0 })}
                       className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                     />
-                    {errors.patrykMonthlyIncomePln && <p className="text-xs text-rose-600 font-medium mt-1">{errors.patrykMonthlyIncomePln}</p>}
                   </div>
                   <div>
-                    <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">Tax Regime</label>
+                    <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">{t.shared.taxForm}</label>
                     <select
                       value={formData.patrykTaxForm}
                       onChange={(e) => setFormData({ ...formData, patrykTaxForm: e.target.value as "ryczalt" | "linear" | "scale" })}
                       className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer"
                     >
-                      <option value="ryczalt">Ryczałt</option>
-                      <option value="linear">Liniowy 19%</option>
-                      <option value="scale">Skala 12/32%</option>
+                      <option value="ryczalt">{t.shared.ryczalt}</option>
+                      <option value="linear">{t.shared.linear}</option>
+                      <option value="scale">{t.shared.scale}</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">ZUS Type</label>
+                    <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">{t.shared.zusType}</label>
                     <select
                       value={formData.patrykZusType}
                       onChange={(e) => {
@@ -524,21 +509,21 @@ export function SettingsModal({
                       }}
                       className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer"
                     >
-                      <option value="standard">Pełny (1600 zł)</option>
-                      <option value="maly_zus">Mały ZUS (430 zł)</option>
-                      <option value="ulga_na_start">Ulga start (0 zł)</option>
-                      <option value="custom">Własny</option>
+                      <option value="standard">{t.shared.zusFull}</option>
+                      <option value="maly_zus">{t.shared.zusSmall}</option>
+                      <option value="ulga_na_start">{t.shared.zusStart}</option>
+                      <option value="custom">{t.shared.custom}</option>
                     </select>
                   </div>
                 </div>
               </div>
 
               <div className="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-3">
-                <span className="text-xs font-bold text-stone-800 font-mono uppercase">Marlena Income & Regime</span>
+                <span className="text-xs font-bold text-stone-800 font-mono uppercase">{t.shared.marlenaIncome}</span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                      {t.wizard?.marlenaIncomeLabel || "Income (PLN)"}
+                      {t.wizard.marlenaIncomeLabel}
                     </label>
                     <input
                       type="number"
@@ -546,22 +531,21 @@ export function SettingsModal({
                       onChange={(e) => setFormData({ ...formData, marlenaMonthlyIncomePln: parseFloat(e.target.value) || 0 })}
                       className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                     />
-                    {errors.marlenaMonthlyIncomePln && <p className="text-xs text-rose-600 font-medium mt-1">{errors.marlenaMonthlyIncomePln}</p>}
                   </div>
                   <div>
-                    <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">Tax Regime</label>
+                    <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">{t.shared.taxForm}</label>
                     <select
                       value={formData.marlenaTaxForm}
                       onChange={(e) => setFormData({ ...formData, marlenaTaxForm: e.target.value as "ryczalt" | "linear" | "scale" })}
                       className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer"
                     >
-                      <option value="ryczalt">Ryczałt</option>
-                      <option value="linear">Liniowy 19%</option>
-                      <option value="scale">Skala 12/32%</option>
+                      <option value="ryczalt">{t.shared.ryczalt}</option>
+                      <option value="linear">{t.shared.linear}</option>
+                      <option value="scale">{t.shared.scale}</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">ZUS Type</label>
+                    <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">{t.shared.zusType}</label>
                     <select
                       value={formData.marlenaZusType}
                       onChange={(e) => {
@@ -574,10 +558,10 @@ export function SettingsModal({
                       }}
                       className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer"
                     >
-                      <option value="standard">Pełny (1600 zł)</option>
-                      <option value="maly_zus">Mały ZUS (430 zł)</option>
-                      <option value="ulga_na_start">Ulga start (0 zł)</option>
-                      <option value="custom">Własny</option>
+                      <option value="standard">{t.shared.zusFull}</option>
+                      <option value="maly_zus">{t.shared.zusSmall}</option>
+                      <option value="ulga_na_start">{t.shared.zusStart}</option>
+                      <option value="custom">{t.shared.custom}</option>
                     </select>
                   </div>
                 </div>
@@ -586,7 +570,7 @@ export function SettingsModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard?.warsawRentLabel || "Warsaw Rent (PLN)"}
+                    {t.wizard.warsawRentLabel}
                   </label>
                   <input
                     type="number"
@@ -594,11 +578,10 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, warsawApartmentRentPln: parseFloat(e.target.value) || 0 })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.warsawApartmentRentPln && <p className="text-xs text-rose-600 font-medium mt-1">{errors.warsawApartmentRentPln}</p>}
                 </div>
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard?.warsawAdminFeeLabel || "Warsaw Czynsz (PLN)"}
+                    {t.wizard.warsawAdminFeeLabel}
                   </label>
                   <input
                     type="number"
@@ -612,7 +595,7 @@ export function SettingsModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard?.liquidReservesLabel || "Liquid Reserves (EUR)"}
+                    {t.wizard.liquidReservesLabel}
                   </label>
                   <input
                     type="number"
@@ -620,11 +603,10 @@ export function SettingsModal({
                     onChange={(e) => setFormData({ ...formData, liquidReservesEur: parseFloat(e.target.value) || 0 })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.liquidReservesEur && <p className="text-xs text-rose-600 font-medium mt-1">{errors.liquidReservesEur}</p>}
                 </div>
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard?.exchangeRateLabel || "EUR / PLN FX Rate"}
+                    {t.wizard.exchangeRateLabel}
                   </label>
                   <input
                     type="number"
@@ -639,10 +621,10 @@ export function SettingsModal({
               <div className="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-2">
                 <div className="flex justify-between items-center">
                   <span className="text-xs font-bold text-stone-800 font-mono uppercase">
-                    Partner Expense Split Ratio
+                    {t.shared.expenseSplit}
                   </span>
                   <span className="text-xs font-mono font-bold text-stone-900 bg-white px-2.5 py-1 rounded-lg border border-stone-200">
-                    {formData.splitRatioPatrykPercent}% Patryk / {(100 - formData.splitRatioPatrykPercent).toFixed(0)}% Marlena
+                    {formData.splitRatioPatrykPercent.toLocaleString(language)}% Patryk / {(100 - formData.splitRatioPatrykPercent).toFixed(0)}% Marlena
                   </span>
                 </div>
                 <input
@@ -657,27 +639,27 @@ export function SettingsModal({
               </div>
 
               <div className="bg-stone-100 rounded-2xl p-4 border border-stone-200 text-xs space-y-2">
-                <div className="flex items-center justify-between text-stone-700">
-                  <span>Household Base Net Income:</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-stone-700">
+                  <span>{t.shared.baseIncome}</span>
                   <strong className="font-mono font-bold text-stone-900">
-                    €{metrics.totalBaseIncomeEur.toLocaleString()} / mo ({metrics.totalBaseIncomePln.toLocaleString()} PLN)
+                    €{metrics.totalBaseIncomeEur.toLocaleString(language)} {t.shared.perMonth} ({metrics.totalBaseIncomePln.toLocaleString(language)} PLN)
                   </strong>
                 </div>
-                <div className="flex items-center justify-between text-stone-700">
-                  <span>Warsaw Net Rental Surplus (Ryczałt 8.5%):</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-stone-700">
+                  <span>{t.shared.rentalSurplus}</span>
                   <strong className="font-mono font-bold text-emerald-700">
-                    +€{metrics.warsawNetSurplusEur.toLocaleString()} / mo ({metrics.warsawNetSurplusPln.toLocaleString()} PLN)
+                    +€{metrics.warsawNetSurplusEur.toLocaleString(language)} {t.shared.perMonth} ({metrics.warsawNetSurplusPln.toLocaleString(language)} PLN)
                   </strong>
                 </div>
-                <div className="flex items-center justify-between text-stone-700 pt-1.5 border-t border-stone-200">
-                  <span>Total Verifiable Solvency Underwriting:</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-stone-700 pt-1.5 border-t border-stone-200">
+                  <span>{t.shared.effectiveIncome}</span>
                   <strong className="font-mono font-bold text-terracotta-700">
-                    €{metrics.totalEffectiveIncomeEur.toLocaleString()} / mo
+                    €{metrics.totalEffectiveIncomeEur.toLocaleString(language)} {t.shared.perMonth}
                   </strong>
                 </div>
-                <div className="flex items-center justify-between text-stone-600 text-[11px]">
-                  <span>Max Rent (30% DTI): €{metrics.maxRecommendedRent30Eur.toLocaleString()} / mo</span>
-                  <span>Max Rent (35% DTI): €{metrics.maxRecommendedRent35Eur.toLocaleString()} / mo</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-stone-600 text-[11px]">
+                  <span>{t.shared.maxRent30}: €{metrics.maxRecommendedRent30Eur.toLocaleString(language)} {t.shared.perMonth}</span>
+                  <span>{t.shared.maxRent35}: €{metrics.maxRecommendedRent35Eur.toLocaleString(language)} {t.shared.perMonth}</span>
                 </div>
               </div>
             </div>
@@ -692,7 +674,7 @@ export function SettingsModal({
             className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition-colors cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
-            <span>{t.settings?.resetDefaults || "Reset to Defaults"}</span>
+            <span>{t.settings.resetDefaults}</span>
           </button>
 
           <div className="flex items-center gap-2">
@@ -701,7 +683,7 @@ export function SettingsModal({
               disabled={isSaving}
               className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
             >
-              <span>{t.settings?.close || "Close"}</span>
+              <span>{t.settings.close}</span>
             </button>
             <button
               onClick={handleSave}
@@ -710,7 +692,7 @@ export function SettingsModal({
             >
               <Save className="w-4 h-4" />
               {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
-              <span>{isSaving ? "Saving..." : t.settings?.saveChanges || "Save Profile"}</span>
+              <span>{isSaving ? t.shared.saving : t.settings.saveChanges}</span>
             </button>
           </div>
         </div>

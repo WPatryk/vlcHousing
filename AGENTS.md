@@ -6,6 +6,12 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 
 - Use simple, everyday words in all replies to Patryk. Explain technical terms only when needed. Describe what the user can do, what is finished, and what comes next. Keep commands, paths and IDs in a separate technical-reference section.
 
+## Interface language
+
+- For visible copy, errors, accessible labels and locale formatting, read `docs/language-guide.md` and its ticket ownership table. Write English and natural Polish together using the existing dictionary.
+- Preserve user text, official document names, amounts and business rules. Translate expected errors where they are displayed; keep stale-plan/offline error contracts and reload controls.
+- Language selection is available at login. Keep the saved preference, server-rendered page language and client `html.lang` aligned. Trip times use the saved place's clock through `trip_format.ts`.
+
 ## Commands
 
 - **TypeScript App (Next.js)**:

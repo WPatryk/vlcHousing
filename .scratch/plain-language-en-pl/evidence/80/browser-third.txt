@@ -1,0 +1,57 @@
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3181
+   - Network:      http://192.168.0.222:3181
+
+ ✓ Starting...
+ ✓ Ready in 2s
+ ✓ Compiled /middleware in 267ms
+ ✓ Compiled (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 1994ms (670 modules)
+ ✓ Compiled in 488ms (257 modules)
+ GET /login 200 in 2505ms
+
+Running 4 tests using 1 worker
+
+(node:4172) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 61ms
+ GET /login 200 in 64ms
+ GET /login 200 in 52ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.8s (2144 modules)
+ GET / 200 in 5216ms
+ POST /login 303 in 5301ms
+ ○ Compiling /api/diagnostics/health ...
+ ✓ Compiled /api/diagnostics/health in 662ms (2166 modules)
+ GET /api/diagnostics/health 200 in 2799ms
+ GET / 200 in 224ms
+ ✓ Compiled /api/export/backup in 351ms (2168 modules)
+ GET /api/export/backup 200 in 461ms
+  ok 1 [chromium] › e2e\shared_language.spec.ts:13:9 › shared screens retain en at 1440px (13.9s)
+ GET /login 200 in 183ms
+ GET /login 200 in 65ms
+ GET /login 200 in 70ms
+ GET / 200 in 188ms
+ POST /login 303 in 270ms
+ GET /api/diagnostics/health 200 in 18ms
+ GET /api/export/backup 200 in 19ms
+  ok 2 [chromium] › e2e\shared_language.spec.ts:13:9 › shared screens retain en at 390px (4.4s)
+ GET /login 200 in 90ms
+ GET /login 200 in 66ms
+ GET /login 200 in 54ms
+ GET / 200 in 59ms
+ POST /login 303 in 116ms
+ GET /api/diagnostics/health 200 in 12ms
+ GET /api/export/backup 200 in 18ms
+  ok 3 [chromium] › e2e\shared_language.spec.ts:13:9 › shared screens retain pl at 1440px (4.7s)
+ GET /login 200 in 55ms
+ GET /login 200 in 90ms
+ GET /login 200 in 57ms
+ GET / 200 in 62ms
+ POST /login 303 in 118ms
+ GET /api/diagnostics/health 200 in 13ms
+ GET /api/export/backup 200 in 19ms
+  ok 4 [chromium] › e2e\shared_language.spec.ts:13:9 › shared screens retain pl at 390px (4.3s)
+
+  4 passed (34.1s)

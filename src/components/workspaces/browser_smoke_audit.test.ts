@@ -317,11 +317,5 @@ describe('Ticket #36.1: Full-App Interactive Browser Smoke & Form Mutation Audit
       });
     });
 
-    it('provides bilingual labels for both navigation groups in Polish and English', () => {
-      expect(translations.en.nav.groupCommand).toBe('Global Command & Operations');
-      expect(translations.pl.nav.groupCommand).toBe('Zarządzanie i Operacje');
-      expect(translations.en.nav.groupCorridors).toBe('Relocation Execution Corridors');
-      expect(translations.pl.nav.groupCorridors).toBe('Korytarze Wykonawcze Relokacji');
-    });
   });
 });

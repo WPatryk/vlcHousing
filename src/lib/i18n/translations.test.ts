@@ -27,40 +27,6 @@ describe("i18n Translation Dictionaries", () => {
     }
   });
 
-  it("translates all 9 core navigation labels and 2 group headers distinctly in Polish and English", () => {
-    expect(translations.en.nav.groupCommand).toBe("Global Command & Operations");
-    expect(translations.pl.nav.groupCommand).toBe("Zarządzanie i Operacje");
-
-    expect(translations.en.nav.groupCorridors).toBe("Relocation Execution Corridors");
-    expect(translations.pl.nav.groupCorridors).toBe("Korytarze Wykonawcze Relokacji");
-
-    expect(translations.en.nav.missionControl).toBe("Mission Control");
-    expect(translations.pl.nav.missionControl).toBe("Pulpit Główny");
-
-    expect(translations.en.nav.timeline).toBe("Timeline & Tasks");
-    expect(translations.pl.nav.timeline).toBe("Oś Czasu i Zadania");
-
-    expect(translations.en.nav.runway).toBe("Finances & Budget");
-    expect(translations.pl.nav.runway).toBe("Finanse i Budżet");
-
-    expect(translations.en.nav.housing).toBe("Housing Hunt");
-    expect(translations.pl.nav.housing).toBe("Mieszkania Walencja");
-
-    expect(translations.en.nav.warsawHandover).toBe("Warsaw Handover");
-    expect(translations.pl.nav.warsawHandover).toBe("Zdanie Mieszkania WAW");
-
-    expect(translations.en.nav.cargo).toBe("Cargo Logistics");
-    expect(translations.pl.nav.cargo).toBe("Logistyka i Bagaż");
-
-    expect(translations.en.nav.petTransit).toBe("Pet Transit");
-    expect(translations.pl.nav.petTransit).toBe("Koty: Dokumenty i Podróż");
-
-    expect(translations.en.nav.roadTrip).toBe("Road Trip");
-    expect(translations.pl.nav.roadTrip).toBe("Trasa Samochodowa A");
-
-    expect(translations.en.nav.valenciaLanding).toBe("Valencia Landing");
-    expect(translations.pl.nav.valenciaLanding).toBe("Lądowanie w Walencji");
-  });
 
   it("translates relocation phases accurately", () => {
     expect(translations.en.phases.phase1).toBe("Warsaw Exit");

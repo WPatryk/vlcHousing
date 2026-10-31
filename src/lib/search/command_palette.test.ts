@@ -184,7 +184,7 @@ describe("command_palette_index", () => {
       const index = buildSearchIndex({});
       const workspaces = index.filter((i) => i.category === "workspaces");
       expect(workspaces.length).toBe(9);
-      expect(workspaces.some((w) => w.titleEn.includes("Housing Hunter"))).toBe(true);
+      expect(workspaces.some((w) => w.titleEn.includes("Find a home"))).toBe(true);
       expect(workspaces.some((w) => w.shortcut === "2")).toBe(true);
       expect(workspaces.some((w) => w.shortcut === "9")).toBe(true);
     });

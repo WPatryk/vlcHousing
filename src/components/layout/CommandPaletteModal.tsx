@@ -282,7 +282,7 @@ export function CommandPaletteModal({
                 setSelectedIndex(0);
                 inputRef.current?.focus();
               }}
-              title="Clear input"
+              title={t.shared.clearSearch}
               className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-stone-700 rounded-full hover:bg-stone-100 cursor-pointer transition-colors"
             >
               <X className="w-4 h-4" />
@@ -299,7 +299,7 @@ export function CommandPaletteModal({
 
         {/* Partner Filter Pills & Shortcut Legend */}
         <div className="px-4 py-2 bg-stone-100/80 border-b border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600">
-          <div className="flex items-center gap-1.5" role="group" aria-label="Filter partner">
+          <div className="flex items-center gap-1.5" role="group" aria-label={t.shared.partnerFilter}>
             <span className="text-[10px] font-mono font-bold uppercase text-stone-400 mr-1 hidden sm:inline-block">
               {t.commandPalette.hintPartner}:
             </span>
@@ -308,7 +308,7 @@ export function CommandPaletteModal({
                 setPartnerFilter("all");
                 setSelectedIndex(0);
               }}
-              className={`px-2.5 py-1 min-h-[32px] rounded-full text-xs font-medium cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 min-h-[44px] rounded-full text-xs font-medium cursor-pointer transition-colors ${
                 partnerFilter === "all"
                   ? "bg-stone-900 text-white shadow-xs font-semibold"
                   : "bg-white text-stone-600 hover:bg-stone-200"
@@ -321,7 +321,7 @@ export function CommandPaletteModal({
                 setPartnerFilter("Patryk");
                 setSelectedIndex(0);
               }}
-              className={`px-2.5 py-1 min-h-[32px] rounded-full text-xs font-medium inline-flex items-center gap-1 cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 min-h-[44px] rounded-full text-xs font-medium inline-flex items-center gap-1 cursor-pointer transition-colors ${
                 partnerFilter === "Patryk"
                   ? "bg-sky-700 text-white shadow-xs font-semibold"
                   : "bg-white text-stone-600 hover:bg-stone-200"
@@ -334,7 +334,7 @@ export function CommandPaletteModal({
                 setPartnerFilter("Marlena");
                 setSelectedIndex(0);
               }}
-              className={`px-2.5 py-1 min-h-[32px] rounded-full text-xs font-medium inline-flex items-center gap-1 cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 min-h-[44px] rounded-full text-xs font-medium inline-flex items-center gap-1 cursor-pointer transition-colors ${
                 partnerFilter === "Marlena"
                   ? "bg-pink-700 text-white shadow-xs font-semibold"
                   : "bg-white text-stone-600 hover:bg-stone-200"
@@ -347,7 +347,7 @@ export function CommandPaletteModal({
                 setPartnerFilter("Both");
                 setSelectedIndex(0);
               }}
-              className={`px-2.5 py-1 min-h-[32px] rounded-full text-xs font-medium inline-flex items-center gap-1 cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 min-h-[44px] rounded-full text-xs font-medium inline-flex items-center gap-1 cursor-pointer transition-colors ${
                 partnerFilter === "Both"
                   ? "bg-terracotta-700 text-white shadow-xs font-semibold"
                   : "bg-white text-stone-600 hover:bg-stone-200"
@@ -372,7 +372,7 @@ export function CommandPaletteModal({
           ref={listRef}
           className="overflow-y-auto p-2 sm:p-3 space-y-4 max-h-[55vh] focus:outline-hidden"
           role="listbox"
-          aria-label="Search results"
+          aria-label={t.shared.searchResults}
         >
           {flatItems.length === 0 ? (
             <div className="text-center py-12 px-4 space-y-3">
@@ -450,11 +450,6 @@ export function CommandPaletteModal({
                           </div>
 
                           <div className="flex items-center gap-2 shrink-0">
-                            {item.badge && (
-                              <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-stone-100 border border-stone-200/80 text-stone-600 hidden sm:inline-block">
-                                {item.badge}
-                              </span>
-                            )}
                             {item.shortcut && (
                               <span
                                 className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
@@ -483,10 +478,10 @@ export function CommandPaletteModal({
         {/* Footer info bar */}
         <div className="p-3 bg-white border-t border-stone-200 text-[11px] text-stone-500 flex items-center justify-between">
           <span className="font-serif italic">
-            Valencia Housing & Relocation Universal Command Palette
+            {t.shared.searchFooter}
           </span>
           <span className="font-mono text-[10px] text-stone-400">
-            {searchResults.length} {searchResults.length === 1 ? "result" : "results"}
+            {t.shared.resultCount.replace("{count}", String(searchResults.length))}
           </span>
         </div>
       </div>

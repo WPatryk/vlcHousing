@@ -93,7 +93,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
   const [isWizardOpen, setIsWizardOpen] = useState<boolean>(Boolean(initialProfile && !initialProfile.hasCompletedOnboarding));
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const router = useRouter();
   useEffect(() => {
     const settings = tripCostSettings.settings;
@@ -119,7 +119,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
   const [activePhaseId] = useState<number>(2);
 
   const activeRoute = composeRoute(tripCostSettings.settings.activeRouteId, tripCostSettings.settings.entryLeg, tripCostSettings.settings.germanConnection);
-  const routeDistanceLabel = `${formatNumber(Math.round(kmFromStart(activeRoute, "es-valencia")))} km`;
+  const routeDistanceLabel = `${formatNumber(Math.round(kmFromStart(activeRoute, "es-valencia")), 0, language)} km`;
 
   // Core Relocation Statistics
   const pendingTasks = milestones.filter((m) => m.status !== "completed");
@@ -134,15 +134,15 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     // Group 1: Global Command & Operations (1-3)
     { id: "mission-control", group: "command", label: t.nav.missionControl, shortcut: "1", icon: Compass, count: null },
     { id: "timeline", group: "command", label: t.nav.timeline, shortcut: "2", icon: Calendar, count: pendingTasks.length },
-    { id: "runway", group: "command", label: t.nav.runway, shortcut: "3", icon: CreditCard, count: currency === "PLN" ? `${formatNumber(Math.round(totalExpensesEur * 4.3))} zł` : `€${formatNumber(totalExpensesEur)}` },
+    { id: "runway", group: "command", label: t.nav.runway, shortcut: "3", icon: CreditCard, count: currency === "PLN" ? `${formatNumber(Math.round(totalExpensesEur * 4.3), 0, language)} zł` : `€${formatNumber(totalExpensesEur, 0, language)}` },
     // Group 2: Relocation Execution Corridors (4-9)
     { id: "housing", group: "corridors", label: t.nav.housing, shortcut: "4", icon: Home, count: rentalListings.length },
     { id: "warsaw-handover", group: "corridors", label: t.nav.warsawHandover, shortcut: "5", icon: Building2, count: warsawItems.length },
     { id: "cargo", group: "corridors", label: t.nav.cargo, shortcut: "6", icon: Package, count: `${packedBoxes}/${cargoBoxes.length}` },
     { id: "pet-transit", group: "corridors", label: t.nav.petTransit, shortcut: "7", icon: HeartHandshake, count: "LOT" },
     { id: "road-trip", group: "corridors", label: t.nav.roadTrip, shortcut: "8", icon: Car, count: `${routeDistanceLabel}` },
-    { id: "valencia-landing", group: "corridors", label: t.nav.valenciaLanding, shortcut: "9", icon: Landmark, count: "Phase 4" },
-  ], [routeDistanceLabel, t, pendingTasks.length, currency, totalExpensesEur, rentalListings.length, warsawItems.length, packedBoxes, cargoBoxes.length]);
+    { id: "valencia-landing", group: "corridors", label: t.nav.valenciaLanding, shortcut: "9", icon: Landmark, count: t.shared.phase4 },
+  ], [routeDistanceLabel, language, t, pendingTasks.length, currency, totalExpensesEur, rentalListings.length, warsawItems.length, packedBoxes, cargoBoxes.length]);
 
   // Tab selection with URL search params synchronization
   const handleSelectTab = (tabId: string) => {
@@ -251,17 +251,17 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
         {!profile.setupCoreCompleted && (
           <section className="bg-amber-50 border border-amber-200 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h1 className="font-serif font-bold text-stone-900">Initialize project</h1>
-              <p className="text-sm text-stone-700">Add the route and move date to start. Household, housing, logistics, and companion animals remain optional.</p>
+              <h1 className="font-serif font-bold text-stone-900">{t.shared.setup}</h1>
+              <p className="text-sm text-stone-700">{t.shared.setupHint}</p>
             </div>
-            <button onClick={() => setIsWizardOpen(true)} className="min-h-[44px] px-4 rounded-xl bg-terracotta-600 text-white text-sm font-semibold cursor-pointer hover:bg-terracotta-700 transition-colors">Initialize project</button>
+            <button onClick={() => setIsWizardOpen(true)} className="min-h-[44px] px-4 rounded-xl bg-terracotta-600 text-white text-sm font-semibold cursor-pointer hover:bg-terracotta-700 transition-colors">{t.shared.setup}</button>
           </section>
         )}
 
         {/* Dual-Group Consolidated Horizontal Workspace Navigation Bar */}
         <nav
           role="tablist"
-          aria-label="Workspaces"
+          aria-label={t.shared.workspaces}
           className="bg-white border border-stone-200/90 rounded-3xl p-2 sm:p-2.5 shadow-xs flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar"
         >
           {/* Group 1: Global Command & Operations */}
@@ -363,7 +363,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
         </nav>
 
         {/* Active Workspace View Rendering */}
-        <section aria-label="Active Workspace" className="transition-opacity duration-200">
+        <section aria-label={t.shared.activeWorkspace} className="transition-opacity duration-200">
           {activeTab === "mission-control" && (
             <MissionControlWorkspace
               properties={properties}
@@ -489,7 +489,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
           cargo: `${packedBoxes}/${cargoBoxes.length}`,
           warsaw: warsawItems.length,
           timeline: pendingTasks.length,
-          runway: currency === "PLN" ? `${formatNumber(Math.round(totalExpensesEur * 4.3))} zł` : `€${formatNumber(totalExpensesEur)}`,
+          runway: currency === "PLN" ? `${formatNumber(Math.round(totalExpensesEur * 4.3), 0, language)} zł` : `€${formatNumber(totalExpensesEur, 0, language)}`,
         }}
       />
     </div>

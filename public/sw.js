@@ -153,7 +153,7 @@ self.addEventListener("fetch", (event) => {
             if (request.mode === "navigate") {
               return caches.match("/");
             }
-            return new Response("Offline (Pyrenees Mountain Pass)", {
+            return new Response("Offline. Reconnect and try again. / Brak internetu. Połącz się i spróbuj ponownie.", {
               status: 503,
               statusText: "Service Unavailable Offline",
               headers: { "Content-Type": "text/plain" },

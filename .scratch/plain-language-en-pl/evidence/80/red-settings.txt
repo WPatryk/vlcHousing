@@ -1,0 +1,180 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/wizard/shared_language.test.tsx (2 tests | 2 failed) 271ms
+   × shows the missing city beside the field in Polish without submitting 191ms
+   × hides unexpected server details and explains how to check an uncertain save 77ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/wizard/shared_language.test.tsx > shows the missing city beside the field in Polish without submitting
+TestingLibraryElementError: Unable to find an element with the text: Wpisz miasto wyjazdu.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto"
+    >
+      <div
+        aria-labelledby="settings-title"
+        aria-modal="true"
+        class="bg-[#FAF8F5] border border-stone-300 w-full max-w-3xl rounded-3xl shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]"
+        role="dialog"
+      >
+        <div
+          class="bg-white border-b border-stone-200 px-6 py-4 flex items-center justify-between shrink-0"
+        >
+          <div
+            class="flex items-center gap-3"
+          >
+            <div
+              class="w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-800 border border-amber-200 shadow-sm"
+            >
+              <svg
+                class="lucide lucide-settings w-5 h-5 text-terracotta-600"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+                />
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="3"
+                />
+              </svg>
+            </div>
+            <div>
+              <h2
+                class="text-lg font-serif font-bold text-stone-900"
+                id="settings-title"
+              >
+                Ustawienia przeprowadzki
+              </h2>
+              <p
+                class="text-xs text-stone-500"
+              >
+                Zmień przyjazd, dane zwierząt, obciążenie auta i dochody domowników.
+              </p>
+            </div>
+          </div>
+          <button
+            aria-label="Close settings"
+            class="w-10 h-10 min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
+          >
+            <svg
+              class="lucide lucide-x w-5 h-5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M18 6 6 18"
+              />
+              <path
+                d="m6 6 12 12"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="px-6 pt-3 bg-stone-100/70 border-b border-stone-200 shrink-0 flex items-center gap-2 overflow-x-auto no-scrollbar"
+        >
+          <button
+            class="flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs font-semibold border-b-2 transition-all cursor-pointer bg-white text-terracotta-700 border-terracotta-600 shadow-sm"
+          >
+            <svg
+              class="lucide lucide-calendar w-3.5 h-3.5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M8 2v4"
+              />
+              <path
+                d="M16 2v4"
+              />
+              <rect
+                height="18"
+                rx="2"
+                width="18"
+                x="3"
+                y="4"
+              />
+              <path
+                d="M3 10h18"
+              />
+            </svg>
+            <span>
+              Miasta i przyjazd
+            </span>
+          </button>
+          <button
+            class="flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs font-semibold border-b-2 transition-all cursor-pointer text-stone-600 hover:text-stone-900 border-transparent"
+          >
+            <svg
+              class="lucide lucide-heart-handshake w-3.5 h-3.5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-wid...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/wizard/shared_language.test.tsx:17:17
+     15|   render(<LanguageProvider initialLanguage="pl"><SettingsModal isOpen …
+     16|   fireEvent.click(screen.getByRole("button", { name: /Zapisz/ }));
+     17|   expect(screen.getByText("Wpisz miasto wyjazdu.")).toBeTruthy();
+       |                 ^
+     18|   expect(updateRelocationProfileAction).not.toHaveBeenCalled();
+     19| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/components/wizard/shared_language.test.tsx > hides unexpected server details and explains how to check an uncertain save
+AssertionError: expected 'SQLITE_BUSY private diagnostic' to be 'Nie udało się potwierdzić zapisu. Odś…' // Object.is equality
+
+Expected: "Nie udało się potwierdzić zapisu. Odśwież i sprawdź najnowsze dane przed kolejną próbą."
+Received: "SQLITE_BUSY private diagnostic"
+
+ ❯ src/components/wizard/shared_language.test.tsx:25:58
+     23|   render(<LanguageProvider initialLanguage="pl"><SettingsModal isOpen …
+     24|   fireEvent.click(screen.getByRole("button", { name: /Zapisz/ }));
+     25|   expect((await screen.findByRole("alert")).textContent).toBe("Nie uda…
+       |                                                          ^
+     26|   expect(screen.queryByText(/SQLITE_BUSY/)).toBeNull();
+     27| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:52:52
+   Duration  24.78s (transform 348ms, setup 0ms, import 23.17s, tests 271ms, environment 1.11s)
+

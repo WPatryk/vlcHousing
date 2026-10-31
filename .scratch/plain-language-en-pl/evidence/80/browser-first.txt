@@ -1,0 +1,175 @@
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3181
+   - Network:      http://192.168.0.222:3181
+
+ ✓ Starting...
+ ✓ Ready in 1998ms
+ ✓ Compiled /middleware in 150ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.1s (670 modules)
+
+Running 4 tests using 1 worker
+
+ ✓ Compiled in 502ms (257 modules)
+ GET /login 200 in 2644ms
+(node:17648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 57ms
+ GET /login 200 in 86ms
+ GET /login 200 in 66ms
+ GET /login 200 in 55ms
+ ○ Compiling / ...
+ ✓ Compiled / in 6s (2144 modules)
+ GET / 200 in 7717ms
+ POST /login 303 in 8115ms
+  x  1 [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain en at 1440px (18.2s)
+(node:55528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 147ms
+ GET /login 200 in 63ms
+ GET /login 200 in 59ms
+ GET /login 200 in 55ms
+ GET / 200 in 58ms
+ POST /login 303 in 141ms
+  x  2 [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain en at 390px (8.6s)
+(node:9276) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 67ms
+ GET /login 200 in 53ms
+ GET /login 200 in 55ms
+ GET /login 200 in 56ms
+ GET / 200 in 99ms
+ POST /login 303 in 175ms
+  x  3 [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain pl at 1440px (9.6s)
+(node:36784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 55ms
+ GET /login 200 in 60ms
+ GET /login 200 in 53ms
+ GET /login 200 in 52ms
+ GET / 200 in 63ms
+ POST /login 303 in 116ms
+  x  4 [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain pl at 390px (8.6s)
+
+
+  1) [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain en at 1440px ────────────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'Move settings', exact: true }).getByRole('alert')
+    Expected pattern: /connection|online|internet/i
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByRole('dialog', { name: 'Move settings', exact: true }).getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Move settings', exact: true }).getByRole('alert')
+
+
+      51 |       await context.setOffline(true);
+      52 |       await settings.getByRole("button", { name: /Save Changes|Zapisz Zmiany/i }).click();
+    > 53 |       await expect(settings.getByRole("alert")).toHaveText(language === "pl" ? /Połącz/ : /connection|online|internet/i);
+         |                                                 ^
+      54 |       await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-offline.png`) });
+      55 |       await context.setOffline(false);
+      56 |       await page.keyboard.press("Escape");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\shared_language.spec.ts:53:49
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\shared_language-shared-screens-retain-en-at-1440px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\shared_language-shared-screens-retain-en-at-1440px-chromium\error-context.md
+
+  2) [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain en at 390px ─────────────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'Move settings', exact: true }).getByRole('alert')
+    Expected pattern: /connection|online|internet/i
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByRole('dialog', { name: 'Move settings', exact: true }).getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Move settings', exact: true }).getByRole('alert')
+
+
+      51 |       await context.setOffline(true);
+      52 |       await settings.getByRole("button", { name: /Save Changes|Zapisz Zmiany/i }).click();
+    > 53 |       await expect(settings.getByRole("alert")).toHaveText(language === "pl" ? /Połącz/ : /connection|online|internet/i);
+         |                                                 ^
+      54 |       await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-offline.png`) });
+      55 |       await context.setOffline(false);
+      56 |       await page.keyboard.press("Escape");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\shared_language.spec.ts:53:49
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\shared_language-shared-screens-retain-en-at-390px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\shared_language-shared-screens-retain-en-at-390px-chromium\error-context.md
+
+  3) [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain pl at 1440px ────────────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'Ustawienia przeprowadzki', exact: true }).getByRole('alert')
+    Expected pattern: /Połącz/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByRole('dialog', { name: 'Ustawienia przeprowadzki', exact: true }).getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Ustawienia przeprowadzki', exact: true }).getByRole('alert')
+
+
+      51 |       await context.setOffline(true);
+      52 |       await settings.getByRole("button", { name: /Save Changes|Zapisz Zmiany/i }).click();
+    > 53 |       await expect(settings.getByRole("alert")).toHaveText(language === "pl" ? /Połącz/ : /connection|online|internet/i);
+         |                                                 ^
+      54 |       await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-offline.png`) });
+      55 |       await context.setOffline(false);
+      56 |       await page.keyboard.press("Escape");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\shared_language.spec.ts:53:49
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\shared_language-shared-screens-retain-pl-at-1440px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\shared_language-shared-screens-retain-pl-at-1440px-chromium\error-context.md
+
+  4) [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain pl at 390px ─────────────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'Ustawienia przeprowadzki', exact: true }).getByRole('alert')
+    Expected pattern: /Połącz/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByRole('dialog', { name: 'Ustawienia przeprowadzki', exact: true }).getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Ustawienia przeprowadzki', exact: true }).getByRole('alert')
+
+
+      51 |       await context.setOffline(true);
+      52 |       await settings.getByRole("button", { name: /Save Changes|Zapisz Zmiany/i }).click();
+    > 53 |       await expect(settings.getByRole("alert")).toHaveText(language === "pl" ? /Połącz/ : /connection|online|internet/i);
+         |                                                 ^
+      54 |       await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-offline.png`) });
+      55 |       await context.setOffline(false);
+      56 |       await page.keyboard.press("Escape");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\shared_language.spec.ts:53:49
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\shared_language-shared-screens-retain-pl-at-390px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\shared_language-shared-screens-retain-pl-at-390px-chromium\error-context.md
+
+  4 failed
+    [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain en at 1440px ─────────────
+    [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain en at 390px ──────────────
+    [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain pl at 1440px ─────────────
+    [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain pl at 390px ──────────────

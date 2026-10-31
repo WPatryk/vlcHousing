@@ -1,0 +1,192 @@
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3181
+   - Network:      http://192.168.0.222:3181
+
+ ✓ Starting...
+ ✓ Ready in 2s
+ ✓ Compiled /middleware in 152ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.2s (670 modules)
+
+Running 4 tests using 1 worker
+
+(node:20688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ Compiled in 1020ms (257 modules)
+ GET /login 200 in 3238ms
+ GET /login 200 in 75ms
+ GET /login 200 in 66ms
+ GET /login 200 in 73ms
+ GET /login 200 in 88ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.9s (2144 modules)
+ GET / 200 in 4774ms
+ POST /login 303 in 4884ms
+ ○ Compiling /api/diagnostics/health ...
+ ✓ Compiled /api/diagnostics/health in 584ms (2166 modules)
+ GET /api/diagnostics/health 200 in 2886ms
+ GET / 200 in 237ms
+ ○ Compiling /api/export/backup ...
+ ✓ Compiled /api/export/backup in 685ms (2168 modules)
+ GET /api/export/backup 200 in 928ms
+ GET /api/diagnostics/health 200 in 22ms
+  x  1 [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain en at 1440px (19.4s)
+(node:45128) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 183ms
+ GET /login 200 in 66ms
+ GET /login 200 in 64ms
+ GET /login 200 in 54ms
+ GET / 200 in 195ms
+ POST /login 303 in 288ms
+ GET /api/diagnostics/health 200 in 12ms
+ GET /api/export/backup 200 in 26ms
+ GET /api/diagnostics/health 200 in 13ms
+  x  2 [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain en at 390px (9.4s)
+(node:36072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 61ms
+ GET /login 200 in 58ms
+ GET /login 200 in 53ms
+ GET /login 200 in 53ms
+ GET / 200 in 73ms
+ POST /login 303 in 132ms
+ GET /api/diagnostics/health 200 in 13ms
+ GET /api/export/backup 200 in 24ms
+ GET /api/diagnostics/health 200 in 12ms
+  x  3 [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain pl at 1440px (9.9s)
+(node:31392) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 65ms
+ GET /login 200 in 63ms
+ GET /login 200 in 58ms
+ GET /login 200 in 51ms
+ GET / 200 in 71ms
+ POST /login 303 in 124ms
+ GET /api/diagnostics/health 200 in 13ms
+ GET /api/export/backup 200 in 30ms
+ GET /api/diagnostics/health 200 in 15ms
+  x  4 [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain pl at 390px (9.2s)
+
+
+  1) [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain en at 1440px ────────────
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'App status and backups' }).getByRole('alert')
+    Expected substring: "Could not check the app"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog', { name: 'App status and backups' }).getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'App status and backups' }).getByRole('alert')
+
+
+      71 |       await page.route("**/api/diagnostics/health", route => route.fulfill({ status: 503 }));
+      72 |       await diagnostics.getByRole("button", { name: language === "pl" ? "Sprawdź ponownie" : "Check again" }).click();
+    > 73 |       await expect(diagnostics.getByRole("alert")).toContainText(language === "pl" ? "Nie udało się sprawdzić aplikacji" : "Could not check the app");
+         |                                                    ^
+      74 |       await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-diagnostics-failed.png`) });
+      75 |       const overflow = await diagnostics.evaluate(element => element.scrollWidth > element.clientWidth);
+      76 |       expect(overflow).toBe(false);
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\shared_language.spec.ts:73:52
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\shared_language-shared-screens-retain-en-at-1440px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\shared_language-shared-screens-retain-en-at-1440px-chromium\error-context.md
+
+  2) [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain en at 390px ─────────────
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'App status and backups' }).getByRole('alert')
+    Expected substring: "Could not check the app"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog', { name: 'App status and backups' }).getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'App status and backups' }).getByRole('alert')
+
+
+      71 |       await page.route("**/api/diagnostics/health", route => route.fulfill({ status: 503 }));
+      72 |       await diagnostics.getByRole("button", { name: language === "pl" ? "Sprawdź ponownie" : "Check again" }).click();
+    > 73 |       await expect(diagnostics.getByRole("alert")).toContainText(language === "pl" ? "Nie udało się sprawdzić aplikacji" : "Could not check the app");
+         |                                                    ^
+      74 |       await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-diagnostics-failed.png`) });
+      75 |       const overflow = await diagnostics.evaluate(element => element.scrollWidth > element.clientWidth);
+      76 |       expect(overflow).toBe(false);
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\shared_language.spec.ts:73:52
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\shared_language-shared-screens-retain-en-at-390px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\shared_language-shared-screens-retain-en-at-390px-chromium\error-context.md
+
+  3) [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain pl at 1440px ────────────
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'Stan aplikacji i kopie zapasowe' }).getByRole('alert')
+    Expected substring: "Nie udało się sprawdzić aplikacji"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog', { name: 'Stan aplikacji i kopie zapasowe' }).getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Stan aplikacji i kopie zapasowe' }).getByRole('alert')
+
+
+      71 |       await page.route("**/api/diagnostics/health", route => route.fulfill({ status: 503 }));
+      72 |       await diagnostics.getByRole("button", { name: language === "pl" ? "Sprawdź ponownie" : "Check again" }).click();
+    > 73 |       await expect(diagnostics.getByRole("alert")).toContainText(language === "pl" ? "Nie udało się sprawdzić aplikacji" : "Could not check the app");
+         |                                                    ^
+      74 |       await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-diagnostics-failed.png`) });
+      75 |       const overflow = await diagnostics.evaluate(element => element.scrollWidth > element.clientWidth);
+      76 |       expect(overflow).toBe(false);
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\shared_language.spec.ts:73:52
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\shared_language-shared-screens-retain-pl-at-1440px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\shared_language-shared-screens-retain-pl-at-1440px-chromium\error-context.md
+
+  4) [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain pl at 390px ─────────────
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'Stan aplikacji i kopie zapasowe' }).getByRole('alert')
+    Expected substring: "Nie udało się sprawdzić aplikacji"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog', { name: 'Stan aplikacji i kopie zapasowe' }).getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Stan aplikacji i kopie zapasowe' }).getByRole('alert')
+
+
+      71 |       const download = await downloadPromise;
+      72 |       expect(download.suggestedFilename()).toBe("valencia-backup.json");
+    > 73 |       await page.route("**/api/diagnostics/health", route => route.fulfill({ status: 503 }));
+         |                                                    ^
+      74 |       await diagnostics.getByRole("button", { name: language === "pl" ? "Sprawdź ponownie" : "Check again" }).click();
+      75 |       await expect(diagnostics.getByRole("alert")).toContainText(language === "pl" ? "Nie udało się sprawdzić aplikacji" : "Could not check the app");
+      76 |       await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-diagnostics-failed.png`) });
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\shared_language.spec.ts:73:52
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\shared_language-shared-screens-retain-pl-at-390px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\shared_language-shared-screens-retain-pl-at-390px-chromium\error-context.md
+
+  4 failed
+    [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain en at 1440px ─────────────
+    [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain en at 390px ──────────────
+    [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain pl at 1440px ─────────────
+    [chromium] › e2e\shared_language.spec.ts:11:9 › shared screens retain pl at 390px ──────────────

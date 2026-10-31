@@ -43,21 +43,46 @@ interface DiagnosticsModalProps {
 
 export function DiagnosticsModal({ isOpen, onClose }: DiagnosticsModalProps) {
   const { t } = useLanguage();
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setLoading] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [hasBackupFailed, setHasBackupFailed] = useState(false);
   const [health, setHealth] = useState<HealthData | null>(null);
 
   const fetchHealth = async () => {
     setLoading(true);
+    setHasFailed(false);
+    setHealth(null);
     try {
       const res = await fetch("/api/diagnostics/health");
+      if (!res.ok) throw new Error("Status unavailable");
       if (res.ok) {
         const data = await res.json();
         setHealth(data);
       }
-    } catch (err) {
-      console.error("Failed to fetch diagnostics:", err);
+    } catch {
+      setHasFailed(true);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const downloadBackup = async () => {
+    setIsDownloading(true);
+    setHasBackupFailed(false);
+    try {
+      const response = await fetch("/api/export/backup");
+      if (!response.ok) throw new Error("Backup unavailable");
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = response.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] ?? "valencia-backup.json";
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setHasBackupFailed(true);
+    } finally {
+      setIsDownloading(false);
     }
   };
 
@@ -77,8 +102,6 @@ export function DiagnosticsModal({ isOpen, onClose }: DiagnosticsModalProps) {
 
   if (!isOpen) return null;
 
-  const isCloud = health?.storage.isCloud ?? false;
-  const isHealthy = health?.status === "healthy";
 
   return (
     <div
@@ -90,7 +113,7 @@ export function DiagnosticsModal({ isOpen, onClose }: DiagnosticsModalProps) {
       }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs animate-in fade-in duration-150"
     >
-      <div className="bg-white rounded-3xl border border-stone-200 shadow-2xl max-w-lg w-full overflow-hidden text-stone-900">
+      <div className="bg-white rounded-3xl border border-stone-200 shadow-2xl max-w-lg w-full max-h-[92vh] flex flex-col overflow-hidden text-stone-900">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50/80">
           <div className="flex items-center gap-2.5">
@@ -109,7 +132,69 @@ export function DiagnosticsModal({ isOpen, onClose }: DiagnosticsModalProps) {
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-4">
+        <div className="p-6 space-y-4 overflow-y-auto">
+          {isLoading && <p role="status">{t.shared.loadingStatus}</p>}
+          {hasFailed && <p role="alert">{t.shared.statusFailed}</p>}
+          {health && <DiagnosticsDetails health={health} />}
+          {hasBackupFailed && <p role="alert">{t.shared.backupFailed}</p>}
+          {/* Backup Action Card */}
+          <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <div className="text-xs font-bold text-stone-900 font-serif flex items-center gap-1.5">
+                <HardDrive className="w-3.5 h-3.5 text-amber-700" />
+                {t.diagnostics.backupTitle}
+              </div>
+              <p className="text-[11px] text-stone-600">
+                {t.diagnostics.backupDescription}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={downloadBackup}
+              disabled={isDownloading}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-semibold bg-stone-900 text-white hover:bg-stone-800 shadow-sm transition-colors cursor-pointer shrink-0"
+            >
+              <Download className="w-3.5 h-3.5 text-amber-400" />
+              <span>{isDownloading ? t.shared.backupSaving : t.diagnostics.downloadBackup}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Footer Actions */}
+        <div className="flex items-center justify-between px-6 py-4 border-t border-stone-100 bg-stone-50/50">
+          <button
+            onClick={fetchHealth}
+            disabled={isLoading}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-medium text-stone-700 hover:text-stone-900 hover:bg-stone-200/60 transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-amber-600" : ""}`} />
+            <span>{t.diagnostics.testConnection}</span>
+          </button>
+
+          <button
+            onClick={onClose}
+            className="px-4 py-2 min-h-[44px] rounded-xl text-xs font-medium bg-stone-200/80 hover:bg-stone-300 text-stone-800 transition-colors cursor-pointer"
+          >
+            {t.diagnostics.close}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function sessionDescription(health: HealthData, copy: { devSession: string; signedIn: string; guest: string }) {
+  if (!health.session.isAuthenticated) return copy.guest;
+  if (health.session.mode === "development") return copy.devSession;
+  return copy.signedIn.replace("{days}", String(health.session.ttlDays));
+}
+
+function DiagnosticsDetails({ health }: { health: HealthData }) {
+  const { t } = useLanguage();
+  const isCloud = health.storage.isCloud;
+  const isHealthy = health.status === "healthy";
+  return (
+    <>
           {/* Storage & Engine Status */}
           <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-2.5">
             <div className="flex items-center justify-between">
@@ -134,7 +219,7 @@ export function DiagnosticsModal({ isOpen, onClose }: DiagnosticsModalProps) {
             </div>
 
             <div className="text-xs font-mono text-stone-600 truncate bg-white px-3 py-2 rounded-lg border border-stone-200/60">
-              {health?.storage.databaseUrlMasked || "file:data/properties.db"}
+              {health.storage.databaseUrlMasked.replace(/ \(Local\)$/, "")}
             </div>
           </div>
 
@@ -163,7 +248,7 @@ export function DiagnosticsModal({ isOpen, onClose }: DiagnosticsModalProps) {
                 {t.diagnostics.latency}
               </div>
               <div className="mt-1.5 text-sm font-mono font-bold text-stone-800">
-                {health ? `${health.latencyMs} ms` : "—"}
+                {`${health.latencyMs} ms`}
               </div>
             </div>
           </div>
@@ -176,55 +261,14 @@ export function DiagnosticsModal({ isOpen, onClose }: DiagnosticsModalProps) {
                 {t.diagnostics.activePartner}
               </span>
               <span className="font-mono font-bold text-sky-800 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-md">
-                {health?.session.partner || "Guest / Shared"}
+                {health.session.partner || t.shared.guest}
               </span>
             </div>
             <p className="text-xs text-stone-600 leading-relaxed">
-              {health?.session.description || "Checking session credentials..."}
+              {sessionDescription(health, t.shared)}
             </p>
           </div>
 
-          {/* Backup Action Card */}
-          <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 flex items-center justify-between gap-3">
-            <div className="space-y-0.5">
-              <div className="text-xs font-bold text-stone-900 font-serif flex items-center gap-1.5">
-                <HardDrive className="w-3.5 h-3.5 text-amber-700" />
-                {t.diagnostics.backupTitle}
-              </div>
-              <p className="text-[11px] text-stone-600">
-                {t.diagnostics.backupDescription}
-              </p>
-            </div>
-            <a
-              href="/api/export/backup"
-              download
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-semibold bg-stone-900 text-white hover:bg-stone-800 shadow-sm transition-colors cursor-pointer shrink-0"
-            >
-              <Download className="w-3.5 h-3.5 text-amber-400" />
-              <span>{t.diagnostics.downloadBackup}</span>
-            </a>
-          </div>
-        </div>
-
-        {/* Footer Actions */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-stone-100 bg-stone-50/50">
-          <button
-            onClick={fetchHealth}
-            disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-medium text-stone-700 hover:text-stone-900 hover:bg-stone-200/60 transition-colors cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-amber-600" : ""}`} />
-            <span>{t.diagnostics.testConnection}</span>
-          </button>
-
-          <button
-            onClick={onClose}
-            className="px-4 py-2 min-h-[44px] rounded-xl text-xs font-medium bg-stone-200/80 hover:bg-stone-300 text-stone-800 transition-colors cursor-pointer"
-          >
-            {t.diagnostics.close}
-          </button>
-        </div>
-      </div>
-    </div>
+    </>
   );
 }

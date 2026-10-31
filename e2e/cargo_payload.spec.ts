@@ -95,8 +95,8 @@ test.describe("Cargo Payload and Vehicle Weight Budgeting (E2E)", () => {
     await page.locator("form").getByRole("button", { name: /Save|Zapisz/ }).click();
     await expect(page.getByRole("heading", { name: "Fitted switch roof cargo" })).toBeVisible();
     await page.getByRole("button", { name: /Settings|Ustawienia/, exact: true }).click();
-    const settings = page.getByRole("dialog", { name: /Relocation Profile|Ustawienia Profilu/i });
-    await settings.getByRole("button", { name: /Vehicle & Trunk|Samochód i Ładowność/i }).click();
+    const settings = page.getByRole("dialog", { name: /Move settings|Ustawienia przeprowadzki/i });
+    await settings.getByRole("button", { name: /Car and luggage|Samochód i bagaż/i }).click();
     const fittedSwitch = settings.getByRole("switch", { name: /Roof box fitted|Box dachowy zamontowany/ });
     await expect(fittedSwitch).toBeChecked();
     await fittedSwitch.uncheck();
@@ -122,7 +122,7 @@ test.describe("Cargo Payload and Vehicle Weight Budgeting (E2E)", () => {
     await expect(page.getByRole("status").filter({ hasText: /roof box/i })).toContainText(/roof box/i);
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: /Settings|Ustawienia/, exact: true }).click();
-    await settings.getByRole("button", { name: /Vehicle & Trunk|Samochód i Ładowność/i }).click();
+    await settings.getByRole("button", { name: /Car and luggage|Samochód i bagaż/i }).click();
     await expect(fittedSwitch).not.toBeChecked();
     await fittedSwitch.check();
     await settings.getByRole("button", { name: /Save Changes|Zapisz Zmiany/i }).click();

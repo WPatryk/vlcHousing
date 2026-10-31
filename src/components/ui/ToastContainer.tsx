@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useToasts, dismissToast, Toast, ToastType } from "@/lib/ui/toast_store";
 import { CheckCircle2, Info, AlertTriangle, AlertCircle, X } from "lucide-react";
 
@@ -22,6 +23,7 @@ const ICON_STYLES: Record<ToastType, string> = {
 };
 
 export function ToastContainer() {
+  const { t } = useLanguage();
   const toasts = useToasts();
 
   if (toasts.length === 0) {
@@ -31,9 +33,9 @@ export function ToastContainer() {
   return (
     <div
       role="region"
-      aria-label="Notifications"
+      aria-label={t.shared.notifications}
       aria-live="polite"
-      className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none sm:max-w-md"
+      className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2.5 max-w-[calc(100vw-2rem)] w-full pointer-events-none sm:max-w-md"
     >
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} />
@@ -43,6 +45,7 @@ export function ToastContainer() {
 }
 
 function ToastItem({ toast }: { toast: Toast }) {
+  const { t } = useLanguage();
   const Icon = ICONS[toast.type] || Info;
   const iconStyle = ICON_STYLES[toast.type] || ICON_STYLES.info;
 
@@ -68,7 +71,7 @@ function ToastItem({ toast }: { toast: Toast }) {
         >
           <Icon className="w-4 h-4" />
         </div>
-        <p className="text-xs sm:text-sm font-medium leading-snug break-words truncate line-clamp-2 text-stone-800 dark:text-stone-200">
+        <p className="text-xs sm:text-sm font-medium leading-snug break-words text-stone-800 dark:text-stone-200">
           {toast.message}
         </p>
       </div>
@@ -86,7 +89,7 @@ function ToastItem({ toast }: { toast: Toast }) {
         <button
           type="button"
           onClick={() => dismissToast(toast.id)}
-          aria-label="Dismiss notification"
+          aria-label={t.shared.dismissNotification}
           className="min-h-[44px] min-w-[44px] p-2 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800/80 transition-colors inline-flex items-center justify-center cursor-pointer"
         >
           <X className="w-4 h-4" />

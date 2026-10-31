@@ -1,0 +1,431 @@
+{
+  "language": "pl",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "hasOverflow": false,
+  "loginControls": [
+    {
+      "label": "Polski",
+      "width": 70.703125,
+      "height": 44
+    },
+    {
+      "label": "English",
+      "width": 80.203125,
+      "height": 44
+    },
+    {
+      "label": "PatrykFinanse i przeprowadzka",
+      "width": 188.699951171875,
+      "height": 114.75
+    },
+    {
+      "label": "MarlenaZwierzęta i przeprowadzka",
+      "width": 185,
+      "height": 112.5
+    },
+    {
+      "label": "1",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "2",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "3",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "4",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "5",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "6",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "7",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "8",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "9",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "Wyczyść PIN",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "0",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "Usuń ostatnią cyfrę",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "Zaloguj się",
+      "width": 382,
+      "height": 50
+    }
+  ],
+  "headerControls": [
+    {
+      "label": "Szukaj mieszkań, pudeł, zadań i dokumentów (Ctrl+K / ⌘K / /)",
+      "width": 139.265625,
+      "height": 44
+    },
+    {
+      "label": "Wszyscy",
+      "width": 78.375,
+      "height": 44
+    },
+    {
+      "label": "Patryk",
+      "width": 84.359375,
+      "height": 44
+    },
+    {
+      "label": "Marlena",
+      "width": 93.4375,
+      "height": 44
+    },
+    {
+      "label": "Razem",
+      "width": 86.53125,
+      "height": 44
+    },
+    {
+      "label": "🇵🇱 PL",
+      "width": 55.765625,
+      "height": 44
+    },
+    {
+      "label": "🇬🇧 EN",
+      "width": 57.765625,
+      "height": 44
+    },
+    {
+      "label": "€ EUR",
+      "width": 60,
+      "height": 44
+    },
+    {
+      "label": "zł PLN",
+      "width": 67.203125,
+      "height": 44
+    },
+    {
+      "label": "Ustawienia",
+      "width": 109,
+      "height": 44
+    },
+    {
+      "label": "Dokumenty",
+      "width": 113.078125,
+      "height": 44
+    },
+    {
+      "label": "Stan aplikacji",
+      "width": 160.8125,
+      "height": 44
+    },
+    {
+      "label": ".ICS",
+      "width": 70.078125,
+      "height": 44
+    }
+  ],
+  "searchControls": [
+    {
+      "label": "ESC",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "label": "Wszyscy",
+      "width": 70.375,
+      "height": 44
+    },
+    {
+      "label": "Patryk",
+      "width": 72.359375,
+      "height": 44
+    },
+    {
+      "label": "Marlena",
+      "width": 81.4375,
+      "height": 44
+    },
+    {
+      "label": "Razem",
+      "width": 74.53125,
+      "height": 44
+    },
+    {
+      "label": "PrzeglądPodsumowanie przeprowadzki i zadania na dziś[1]",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Terminy i zadaniaZadania, terminy i kalendarz[2]",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Finanse i budżetDochody, wydatki i oszczędności na przeprowadzkę[3]",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Szukanie mieszkaniaMieszkania, oglądanie ofert i dokumenty do najmu[4]",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Zdanie mieszkaniaLiczniki, wyposażenie i protokół zdania mieszkania[5]",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Pakowanie i paczkiBagaż w aucie, pudła i przesyłki kurierskie[6]",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Podróż zwierzątDokumenty zwierząt, szczepienia i podróż[7]",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Podróż samochodemTrasa, dni jazdy, postoje i hotele[8]",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Życie w WalencjiMeldunek, opieka zdrowotna i bank[9]",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Zmień język na polskiUstaw język interfejsu na polski",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Zmień język na angielskiUstaw język interfejsu na angielski",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Pokaż sprawy wszystkichPokaż wszystkie zadania, bagaże i mieszkania dla całej rodziny",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Pokaż sprawy PatrykaPokaż wyłącznie zadania i bagaże przypisane do Patryka",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Pokaż sprawy MarlenyPokaż wyłącznie zadania, koty i rzeczy Marleny",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Ustawienia przeprowadzki i docelowy przyjazdZmień docelowy przyjazd, dochody, obciążenie auta i oszczędności",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Stan aplikacji i kopie zapasoweSprawdź połączenie i pobierz kopię zapasową",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Dokumenty do przeprowadzkiPrzejrzyj i wydrukuj dokumenty",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "E2E Piso Gran Via 1793462195918 (€1350/mies.)Ruzafa (L'Eixample), Eixample • Status: Zgłoszenie wysłane",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Modern 2BR Flat with Terrace in Ruzafa (€1200/mies.)Ruzafa (L'Eixample), Eixample • Status: Obejrzane",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Sunny Renovated Penthouse in Benimaclet (€1050/mies.)Benimaclet, Benimaclet • Status: Po kontakcie",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Bright 3BR near Turia Gardens in El Botànic (€1350/mies.)El Botànic (Extramurs), Extramurs • Status: Po kontakcie",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Box #01 (Trunk): Work Mac, Monitors & PeripheralsBagaż do auta • Pokój: Home Office • Przewoźnik: Car",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Box #02 (Trunk): Document Safe & NIE / Relocation DossierBagaż do auta • Pokój: Living Room • Przewoźnik: Car",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Box #03 (Trunk): Pet Road Essentials & Medical KitBagaż do auta • Pokój: Living Room • Przewoźnik: Car",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Dossier Wypłacalności Najemcy (Seguro de Impago)Ocena ryzyka ARAG / Caser, dochody B2B, DTI < 35% i rezerwy finansowe • ES Arrendamientos",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Warszawski Protokół Zdawczo-Odbiorczy MieszkaniaStany liczników, klucze, inwentarz wyposażenia i klauzule art. 675 k.c. • PL Kodeks Cywilny",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Paszport Podróży Zwierzęcia UE & Zgodność WeterynaryjnaMikroczip ISO, 21 dni kwarantanny wścieklizny UE 576/2013 i wymiary klatki • EU 576/2013",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Aktywna trasa: dossier podróży i procedury awaryjneZapisany plan dni, status noclegów, numery alarmowe, wyposażenie i opłaty • EU Transit Corridor",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Legalizacja Samochodu DGT & Zwolnienie Podatkowe Modelo 06100% zwolnienia z akcyzy (Modelo 06), przegląd ITV i podatek drogowy IVTM • DGT / AEAT España",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Audyt Umowy Najmu w Walencji & Zgodność z LAU 12/20230€ prowizji od najemcy, limit 1m kaucji + max 2m gwarancji, ochrona 5 lat • LAU & Ley 12/2023",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Składana kieszonkowa karta podróżyCztery składane panele: alarmy na aktywnej trasie, wyposażenie, zwierzęta i kontakty rezerwacji • EU Transit Corridor",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Urzędowy Wniosek o Zameldowanie (Padrón Municipal)Pakiet meldunkowy w Urzędzie Miasta Walencja, umowa najmu i wniosek dla pary • Ajuntament de València",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Wniosek o NIE Verde / Rejestracja Obywatela UE (Modelo EX-18)Rejestracja w Policji Krajowej, potwierdzenie środków finansowych i opłata Tasa 790-012 • Policía Nacional / Extranjería",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Wniosek o Kartę Zdrowia SIP & Wybór Lekarza RodzinnegoRejestracja w Conselleria de Sanitat, przypisanie Centro de Salud i lekarza pierwszego kontaktu • GVA Sanitat Universal",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Polecenie Zapłaty SEPA (Orden de Domiciliación SEPA)Zgoda na polecenie zapłaty SEPA CORE dla mediów (prąd, woda, internet, czynsz) • SEPA EPC / Banco de España",
+      "width": 646,
+      "height": 64.5
+    }
+  ],
+  "settingsControls": [
+    {
+      "label": "Zamknij",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "label": "Miasta i przyjazd",
+      "width": 145.828125,
+      "height": 44
+    },
+    {
+      "label": "Zwierzęta",
+      "width": 108.5625,
+      "height": 44
+    },
+    {
+      "label": "Samochód i bagaż",
+      "width": 158.203125,
+      "height": 44
+    },
+    {
+      "label": "Dochody i najem",
+      "width": 148.171875,
+      "height": 44
+    },
+    {
+      "label": "Wczytaj wartości domyślne",
+      "width": 211.75,
+      "height": 44
+    },
+    {
+      "label": "Zamknij",
+      "width": 76.59375,
+      "height": 44
+    },
+    {
+      "label": "Zapisz Zmiany",
+      "width": 142.28125,
+      "height": 44
+    }
+  ],
+  "diagnosticsControls": [
+    {
+      "label": "Zamknij",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "label": "Pobierz kopię",
+      "width": 126.640625,
+      "height": 44
+    },
+    {
+      "label": "Sprawdź ponownie",
+      "width": 157.953125,
+      "height": 44
+    },
+    {
+      "label": "Zamknij",
+      "width": 76.171875,
+      "height": 44
+    }
+  ],
+  "errors": [
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+}

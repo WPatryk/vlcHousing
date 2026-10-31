@@ -115,11 +115,12 @@ export function OfflineStatusBar({ forceOffline = false }: OfflineStatusBarProps
 
             {/* Quick Link: All Dossiers */}
             <button
+              aria-label={t.shared.documents}
               onClick={() => setIsMasterDossierOpen(true)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-full text-xs font-medium bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 shadow-sm transition-colors cursor-pointer"
             >
               <Layers className="w-3.5 h-3.5 text-amber-400" />
-              <span className="hidden sm:inline">Dossiers</span>
+              <span className="hidden sm:inline">{t.shared.documents}</span>
             </button>
 
             {/* Dismiss Banner Button */}

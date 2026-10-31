@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { convertEurToPln, convertPlnToEur, formatNumber, DEFAULT_EUR_PLN_RATE } from "@/lib/calculators/currency_converter";
 
 export type CurrencyCode = "EUR" | "PLN";
@@ -42,6 +43,7 @@ export function DualCurrencyInput({
   className = "",
   helperText,
 }: DualCurrencyInputProps) {
+  const { t, language } = useLanguage();
   const inputId = id || (name ? `input-${name}` : undefined);
   const rate = exchangeRate > 0 ? exchangeRate : DEFAULT_EUR_PLN_RATE;
 
@@ -50,8 +52,8 @@ export function DualCurrencyInput({
     : convertPlnToEur(value, rate);
 
   const counterpartText = currency === "EUR"
-    ? `≈ ${formatNumber(counterpartValue, 2)} zł`
-    : `≈ €${formatNumber(counterpartValue, 2)}`;
+    ? `≈ ${formatNumber(counterpartValue, 2, language)} zł`
+    : `≈ €${formatNumber(counterpartValue, 2, language)}`;
 
   return (
     <div className={`space-y-1.5 ${className}`} data-testid="dual-currency-input">
@@ -61,7 +63,7 @@ export function DualCurrencyInput({
             {label} {required && <span className="text-terracotta-600">*</span>}
           </label>
           <span className="text-[10px] text-stone-600 font-mono">
-            1 EUR = {rate.toFixed(2)} PLN
+            1 EUR = {formatNumber(rate, 2, language)} PLN
           </span>
         </div>
       )}
@@ -89,7 +91,7 @@ export function DualCurrencyInput({
         {/* Currency Segmented Pill Switch */}
         <div
           role="radiogroup"
-          aria-label={label ? `${label} Currency` : "Select Currency"}
+          aria-label={label ? `${label}: ${t.shared.currency}` : t.shared.currency}
           className="flex items-center bg-stone-100 p-1 rounded-2xl border border-stone-200/90 shadow-inner min-h-[44px]"
         >
           <button
@@ -98,7 +100,7 @@ export function DualCurrencyInput({
             aria-checked={currency === "EUR"}
             onClick={() => onCurrencyChange("EUR")}
             disabled={disabled}
-            className={`min-h-[36px] px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 font-mono select-none ${
+            className={`min-h-[44px] px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 font-mono select-none ${
               currency === "EUR"
                 ? "bg-white text-stone-900 shadow-sm border border-stone-200"
                 : "text-stone-700 hover:text-stone-900 hover:bg-stone-200/60"
@@ -112,7 +114,7 @@ export function DualCurrencyInput({
             aria-checked={currency === "PLN"}
             onClick={() => onCurrencyChange("PLN")}
             disabled={disabled}
-            className={`min-h-[36px] px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 font-mono select-none ${
+            className={`min-h-[44px] px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 font-mono select-none ${
               currency === "PLN"
                 ? "bg-white text-stone-900 shadow-sm border border-stone-200"
                 : "text-stone-700 hover:text-stone-900 hover:bg-stone-200/60"

@@ -12,15 +12,15 @@ export type WorkspaceTab =
   | "valencia-landing";
 
 const WORKSPACE_PATTERNS: Record<WorkspaceTab, RegExp> = {
-  "mission-control": /Pulpit Główny|Overview|Centrum Dowodzenia|Mission Control/i,
-  "housing": /Mieszkania Walencja|Housing Hunter|Housing Hunt|Mieszkanie|Housing/i,
-  "cargo": /Logistyka i Bagaż|Cargo Logistics|Ładunek|Cargo/i,
-  "warsaw-handover": /Zdanie Mieszkania WAW|Warsaw Handover|Przekazanie WAW/i,
-  "timeline": /Oś Czasu i Zadania|Timeline & Tasks|Oś Czasu|Timeline/i,
-  "pet-transit": /Koty: Dokumenty i Podróż|Pet Documents & Travel|Pupil|Pet Transit/i,
-  "road-trip": /Trasa Samochodowa A|Route A Transit|Trasa Autem|Road Trip/i,
-  "runway": /Budżet i Wydatki|Budget & Runway|Finances & Budget|Finanse i Budżet|Budżet Runway|Runway/i,
-  "valencia-landing": /Lądowanie w Walencji|Valencia Landing|Lądowanie VLC/i,
+  "mission-control": /Overview|Przegląd/i,
+  "housing": /Find a home|Szukanie mieszkania/i,
+  "cargo": /Packing and parcels|Pakowanie i paczki/i,
+  "warsaw-handover": /Warsaw handover|Zdanie mieszkania/i,
+  "timeline": /Dates and tasks|Terminy i zadania/i,
+  "pet-transit": /Pet travel|Podróż zwierząt/i,
+  "road-trip": /Road trip|Podróż samochodem/i,
+  "runway": /Money and budget|Finanse i budżet/i,
+  "valencia-landing": /Life in Valencia|Życie w Walencji/i,
 };
 
 export async function switchWorkspace(page: Page, tab: WorkspaceTab): Promise<void> {

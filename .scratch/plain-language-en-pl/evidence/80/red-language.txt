@@ -1,0 +1,51 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/lib/i18n/LanguageContext.test.tsx (2 tests | 2 failed) 126ms
+   × keeps the page language and stored preference together after switching and reopening 121ms
+   × uses the server preference when browser storage is unavailable 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/i18n/LanguageContext.test.tsx > keeps the page language and stored preference together after switching and reopening
+AssertionError: expected '' to be 'pl' // Object.is equality
+
+- Expected
++ Received
+
+- pl
+
+ ❯ src/lib/i18n/LanguageContext.test.tsx:17:41
+     15|   const view = render(<LanguageProvider><Preference /></LanguageProvid…
+     16|   fireEvent.click(screen.getByRole("button", { name: "en" }));
+     17|   expect(document.documentElement.lang).toBe("pl");
+       |                                         ^
+     18|   expect(document.cookie).toContain("vlc_lang=pl");
+     19|   view.unmount();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/lib/i18n/LanguageContext.test.tsx > uses the server preference when browser storage is unavailable
+AssertionError: expected '' to be 'pl' // Object.is equality
+
+- Expected
++ Received
+
+- pl
+
+ ❯ src/lib/i18n/LanguageContext.test.tsx:27:41
+     25| it("uses the server preference when browser storage is unavailable", (…
+     26|   render(<LanguageProvider initialLanguage="pl"><Preference /></Langua…
+     27|   expect(document.documentElement.lang).toBe("pl");
+       |                                         ^
+     28| });
+     29|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:50:11
+   Duration  20.87s (transform 136ms, setup 0ms, import 3.49s, tests 126ms, environment 16.54s)
+
