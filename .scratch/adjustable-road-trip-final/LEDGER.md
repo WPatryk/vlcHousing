@@ -32,6 +32,18 @@
 - #68: If the change would drop a held stop or make a booked night unreachable, it is listed and cannot be saved.
 - #68: A time equal to the normal start is treated as "no exception".
 
+- #68: On the test server only, "today" is fixed at 1 Nov 2026 10:00 so browser tests do not start failing once the real date passes; production always uses the real clock.
+- #69: Up to three towns are offered: the planned stop first, then the farthest reachable ones. "Within another N hours" counts driving time only, not breaks.
+- #69: A town that would not fit the current arrival, or would drop another held stop, is not offered. Moving the arrival stays in the adjustment view.
+- #69: The town is saved first; the hotel's name, address and link are then entered in the existing Overnight Stay Vault, with tentative or booked chosen explicitly.
+- #69: The folded pocket card still shows only booked hotels' name and phone; the full details and link are in the detailed trip documents.
+- #69: The cost change shown is the hotel-only estimate (nights × your default nightly rate), not a live quote.
+- #70: The previous plan holds every overnight row (including released ones) so hotel details come back exactly; only one previous plan is kept.
+- #70: Every trip edit replaces the previous plan, even if the arrival does not move. Household Settings saves replace it only when they change the arrival date.
+- #70: Restore stays on the current route; a previous plan on another route is shown but cannot be restored.
+- #70: A current booked hotel must match the previous plan exactly, or the restore is refused; it never releases or edits a booking.
+- #70: Undo after applying a re-plan option now opens the same restore preview instead of quietly undoing.
+
 ## Log
 
 2026-10-30 21:55 Europe/Warsaw: keep-awake PID 31276 started (2880 min cap). Coordinator claudeAgent_claude_personal/claude-opus-5-5 (thread 231ec92c-d050-4a06-9c99-a23ec6af015a).
@@ -87,3 +99,8 @@ Skills: ticket-group-executor not installed on this PC (searched ~/.claude, ~/.c
 #70 candidate 8716e111d089cd2fe37340b2788974d8c010640b pushed (remote = local). Review R1 dispatched: claudeAgent_claude_personal/claude-opus-5-5 medium, clientRequestId vlc-final-70-review-r1-8716e111.
 #70 R1 NOT CLEAR (Claude): 1 blocking — household Settings saves (unchanged moveDate) overwrite previous_plan; 3 non-blocking (dead undo copy/comment, raw node ids in preview, Undo panel not scrolled into view). GPT usage limit until 11:41 → repair R2 by claudeAgent_claude_personal/claude-opus-5-5 medium (section 6, no waiting); #70 now has a Claude contributor → reviewer antigravity/gemini-4-argon-high.
 #70 repair R2 (Claude, task ...vlc-final-70-build-r2-claude): claimPlanVersion shouldCapturePreviousPlan option, profile saves capture only when the arrival date changes; dead undo copy removed; preview town names; Undo scrolls/focuses panel. Coordinator R2 gates: tsc 0; verify 0 (1302 tests); E2E 0 (98/98, 12.2m), evidence/70/coord-r2-*.txt.
+#70 R2 37ea6f933b8cd542824990869f8f084d8e14478d pushed (remote = local). Review R2 dispatched: antigravity/gemini-4-argon-high, clientRequestId vlc-final-70-review-r2-gemini-37ea6f93.
+#70 review R2 CLEAR 37ea6f9 (Gemini), record held at ~/.t3/vlc-batch-pending/70/review-round-2.md for the final docs commit. PR #88 opened, linked, watched.
+#70 PR #88: 3 checks SUCCESS on 37ea6f9; only vercel comment; MERGEABLE/CLEAN. Merged --match-head-commit at 2026-10-31T09:23:06Z, merge a1cb4356e3ad6f7e0223e06199e5e0cf96534789; origin/master contains candidate; unwatched; #70 CLOSED with completion comment. Keep-awake 31276 alive. Families #70: OpenAI (build), Anthropic (repair, R1 review, coordinator), Google (R2 review).
+FINAL start: branch docs/adjustable-trip-batch-final from origin/master a1cb435. Next: combined gates on final master, docs consistency pass, summary, independent review, PR.
+FINAL combined gates on master a1cb4356e3ad6f7e0223e06199e5e0cf96534789: tsc 0; verify 0 (1302 tests/107 files, lint, build); E2E 0 (98/98, 12.3m); Node v24.21.0, pnpm 9.15.5; evidence/FINAL/final-*.txt. Docs consistency pass (AGENTS.md heading, #66 undo wording, #68/#69 bullet order, validation snapshot; CONTEXT.md re-plan/route-switch undo wording), SUMMARY.md + summary.html written by the coordinator (Anthropic) → independent reviewer antigravity/gemini-4-argon-high.

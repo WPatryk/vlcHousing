@@ -488,7 +488,7 @@ A timestamped household position recorded by tap, confirmed GPS snap or odometer
 _Avoid_: Continuous tracking, inferred live location.
 
 **Route switch**:
-A change of the active corridor that needs confirmation when that corridor has check-ins; switching back restores its progress without deleting history. An older form, re-plan apply or undo cannot restore a corridor or entry leg that has since changed.
+A change of the active corridor that needs confirmation when that corridor has check-ins; switching back restores its progress without deleting history. An older form, re-plan apply or a **Restore** cannot restore a corridor or entry leg that has since changed.
 _Avoid_: Reset progress, delete check-ins.
 
 **Off-route**:
@@ -514,7 +514,7 @@ The target arrival is the pinned instant the household must meet (`trip_plan.arr
 _Avoid_: ETA (for either), deadline.
 
 **Re-plan Option**:
-A ranked proposal from the current position at an explicit time: extend today, start earlier tomorrow, add a night, shift the arrival or change a suggested stop when behind schedule; finish earlier or take a longer break when ahead. It carries a candidate plan, the proposed settings and suggested stops, the hotel-only cost change, and whether it moves the target arrival. Nothing is saved until the household applies it, and an applied option can be undone.
+A ranked proposal from the current position at an explicit time: extend today, start earlier tomorrow, add a night, shift the arrival or change a suggested stop when behind schedule; finish earlier or take a longer break when ahead. It carries a candidate plan, the proposed settings and suggested stops, the hotel-only cost change, and whether it moves the target arrival. Nothing is saved until the household applies it; Undo afterwards opens the **Previous Plan** restore preview.
 _Avoid_: Reroute, alternative plan, fix.
 
 **Requires Unlock**:

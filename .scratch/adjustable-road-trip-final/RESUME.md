@@ -32,3 +32,4 @@ Historical R1 completion: changes were uncommitted at HEAD 8e43331 before the co
 2026-10-31: #70 candidate committed+pushed; Claude review R1 next.
 2026-10-31 09:2x: #70 R1 NOT CLEAR; Claude repair R2 then Gemini R2.
 2026-10-31: #70 R2 committed+pushed; Gemini review R2 next.
+2026-10-31 ~10:50 Warsaw: FINAL docs branch docs/adjustable-trip-batch-final committed+pushed; Gemini review next.
