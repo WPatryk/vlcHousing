@@ -1,0 +1,45 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves
+
+ ❯ src/db/complete_trip_save.test.ts (35 tests | 1 failed | 33 skipped) 1161ms
+   × keeps the earlier previous plan when a household settings save leaves the arrival date unchanged 57ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/db/complete_trip_save.test.ts > keeps the earlier previous plan when a household settings save leaves the arrival date unchanged
+AssertionError: expected { success: true, data: { …(3) } } to match object { success: true, …(1) }
+(53 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -2,11 +2,11 @@
+    "data": {
+      "plan": {
+        "mainBreakMinutes": 65,
+        "previousPlan": {
+          "settings": {
+-           "mainBreakMinutes": 60,
++           "mainBreakMinutes": 65,
+          },
+        },
+      },
+    },
+    "success": true,
+
+ ❯ src/db/complete_trip_save.test.ts:59:46
+     57|   if (!state.success) throw new Error("Trip state unavailable");
+     58|   expect(await actions.updateRelocationProfileAction({ expectedPlanVer…
+     59|   expect(await actions.getTripStateAction()).toMatchObject({ success: …
+       |                                              ^
+     60| });
+     61|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 33 skipped (35)
+   Start at  09:22:53
+   Duration  2.22s (transform 422ms, setup 0ms, import 540ms, tests 1.16s, environment 0ms)
+

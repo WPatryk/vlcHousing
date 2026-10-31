@@ -1,9 +1,8 @@
 # Independent review brief — #70 (read-only)
 
 You are an INDEPENDENT, STRICTLY READ-ONLY reviewer for GitHub issue WPatryk/vlcHousing#70 "Restore the previous plan
-after reopening the app". Implementation family: OpenAI codex/gpt-6.1-sol only (the builder stopped on a usage limit
-after finishing code, docs, typecheck and verify; its final full E2E run completed 98/98 without it). You (Anthropic
-Claude) are from a family that contributed no code to this ticket.
+after reopening the app". Implementation families: OpenAI codex/gpt-6.1-sol (round-1 build) and Anthropic Claude Opus 5.5
+(round-2 repair, after GPT hit its usage limit). You (Google Gemini) are from a family that contributed no code.
 
 Checkout: `C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-66-atomic-trip-saves` (folder name historical), branch
 `feat/70-restore-previous-plan`. Base: origin/master `c9dc81a47368289087fa7f7dc530c1abde7b141a` (#66–#69 merged).
@@ -15,6 +14,21 @@ database writes outside a throwaway temp dir. You may read files, run read-only 
 (`corepack pnpm@9.15.5 exec vitest run <file>`) after `. ./.scratch/adjustable-road-trip-final/assert-local.ps1` in
 PowerShell, if they leave tracked files untouched. Record `git rev-parse HEAD` and `git status --short` at start and
 end. Never ask questions.
+
+## Prior rounds
+
+Round 1 (Claude, before Claude contributed code) — NOT CLEAR on 8716e11:
+`.scratch/adjustable-road-trip-final/evidence/70/review-round-1.md`.
+(1) BLOCKING — household Settings saves with an unchanged `moveDate` overwrote `previous_plan` (`claimPlanVersion` always
+captured; `updateRelocationProfileAction` claims whenever `moveDate` is present; `SettingsModal` always sends it).
+(2) dead `replanUndone`/`replanUndoFailed` copy and stale comment; (3) preview showed raw node ids and empty separators;
+(4) Undo opened the panel without scrolling/focus.
+Builder responses (Claude repair): `claimPlanVersion(tx, version, { shouldCapturePreviousPlan = true })`;
+`updateRelocationProfileAction` passes `false` unless the arrival date changes (version still bumps, stale screens still
+rejected); dead keys removed EN/PL, comment fixed; `PreviousPlanStays` resolves town names and drops empty fields; Undo
+scrolls to and focuses `#previous-plan-title`. Evidence: `red-r2-profile-save.txt`, `green-r2-profile-save.txt`, HANDOFF
+decisions 1 and 9, VERIFICATION R2 section. Verify all four are resolved and that every OTHER version-claiming writer
+still captures correctly. No other unresolved objections.
 
 ## Check
 
@@ -41,8 +55,8 @@ end. Never ask questions.
    each change); newer progress, competing edits, reload, save failure covered. Complexity ≤ 10.
 9. Documentation (8a): `AGENTS.md`, `CONTEXT.md`, `evidence/70/HANDOFF.md`, `VERIFICATION.md` accurate against the diff.
 
-Receipts: builder `evidence/70/VERIFICATION.md`, `e2e.txt`; coordinator `evidence/70/coord-gates.txt`,
-`coord-typecheck.txt`, `coord-verify.txt`, `coord-e2e.txt`; browser `evidence/70/browser/` (Playwright Chromium).
+Receipts: builder `evidence/70/VERIFICATION.md`, `e2e.txt`; coordinator `evidence/70/coord-r2-gates.txt`,
+`coord-r2-typecheck.txt`, `coord-r2-verify.txt`, `coord-r2-e2e.txt`; browser `evidence/70/browser/` (Playwright Chromium).
 
 ## Verdict
 

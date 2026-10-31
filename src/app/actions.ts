@@ -935,13 +935,15 @@ export async function updateRelocationProfileAction(formData: (Partial<Relocatio
   const { departureAt: _departure, arrivalAt: _arrival, expectedPlanVersion, ...profileInput } = formData as Partial<RelocationProfileData> & { expectedPlanVersion?: number };
   const result = await db.transaction(async tx => {
     const existing = await tx.query.relocationProfile.findFirst();
+    const storedTrip = await tx.query.tripPlan.findFirst();
+    if (!storedTrip) throw new Error("Household trip is missing");
+    const isArrivalChange = profileInput.moveDate !== undefined && profileInput.moveDate !== storedTrip.arrivalAt.slice(0, 10);
     const currentTrip = profileInput.moveDate === undefined
-      ? await tx.query.tripPlan.findFirst()
-      : await claimPlanVersion(tx, planVersionSchema.parse(expectedPlanVersion));
-    if (!currentTrip) throw new Error("Household trip is missing");
+      ? storedTrip
+      : await claimPlanVersion(tx, planVersionSchema.parse(expectedPlanVersion), { shouldCapturePreviousPlan: isArrivalChange });
     const now = new Date().toISOString();
     let trip = currentTrip;
-    if (profileInput.moveDate !== undefined && profileInput.moveDate !== currentTrip.arrivalAt.slice(0, 10)) {
+    if (isArrivalChange) {
       const date = z.iso.date().parse(profileInput.moveDate);
       const settings = readTripSettings(currentTrip);
       const pins = settings.pinnedAnchors.includes("days") ? ["arrival", "days"] : ["departure", "arrival"];

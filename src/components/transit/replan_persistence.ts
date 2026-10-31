@@ -7,7 +7,7 @@ const CLEARED_STAY_DETAILS = {
   parkingFeeEur: null, garageHeightLimitM: null, parkingSecurityType: null, notes: null,
 } as const;
 
-/** Settings and held stops share one server transaction for apply and undo. */
+/** Settings and held stops share one server transaction when a re-plan option is applied. */
 export async function persistTransition(current: TripSetup, target: TripSetup, expectedPlanVersion: number) {
   try {
     assertTripOnline();

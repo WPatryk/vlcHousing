@@ -79,6 +79,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await open.click();
       await expect(panel).toContainText("Previous hotel Łódź");
       await expect(panel).toContainText("https://example.com/previous");
+      await expect(panel.getByText(`1: Dresden · ${copy.tonightStop.tentative} · Previous hotel Łódź · Peñíscola 5 · https://example.com/previous`, { exact: true })).toBeVisible();
       await mkdir(evidence, { recursive: true });
       const prefix = `${evidence}/${viewport.width}-${language}`;
       await capture(page, panel, `${prefix}-reloaded.png`);

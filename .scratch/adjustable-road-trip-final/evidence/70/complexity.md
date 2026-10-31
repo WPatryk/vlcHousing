@@ -26,3 +26,18 @@ The previous-plan preview is separated from its save controls and data loading; 
 The only functions above 10 are untouched existing actions: updateMilestoneAction (12), insertCargoBox (13), addPropertyAction (32), schedulePropertyViewingAction (20), addTransitReceiptAction (13). Their measurements are unchanged. No new/touched function exceeds 10.
 
 Behavior checks: the focused action/planner/banner suite and full gates are recorded in `VERIFICATION.md`.
+
+## Repair round 2
+
+Measured against HEAD `8716e11` with `node .scratch/adjustable-road-trip-final/evidence/70/measure-complexity-r2.cjs` (same script, writes `complexity-r2-results.json`; functions over 10 in `complexity-r2.txt`, unchanged untouched actions only).
+
+| Function | Before | After |
+| --- | ---: | ---: |
+| claimPlanVersion | 2 | 5 |
+| updateRelocationProfileAction transaction callback | 7 | 7 |
+| PreviousPlanReview | 8 | 8 |
+| PreviousPlanStays | new | 3 (row callback 4) |
+| RoadTripWorkspace | 9 | 9 |
+| openPreviousPlanFromUndo | new | 3 |
+
+No new/touched function exceeds 10.

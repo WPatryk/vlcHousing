@@ -35,6 +35,16 @@ function PreviousPlanDays({ preview }: { preview: NonNullable<ReturnType<typeof 
   </>;
 }
 
+function PreviousPlanStays({ stays, preview }: { stays: TripOvernightStay[]; preview: ReturnType<typeof inspect> }) {
+  const { t } = useLanguage();
+  const nodes = preview?.active.route.nodes ?? [];
+  return <>{stays.filter(stay => stay.status !== "cancelled").map(stay => {
+    const town = nodes.find(node => node.id === stay.nodeId)?.name ?? stay.nodeId;
+    const status = stay.status === "locked" ? t.tonightStop.booked : t.tonightStop.tentative;
+    return <p key={stay.nightIndex} className="break-words">{stay.nightIndex}: {[town, status, stay.hotelName, stay.address, stay.bookingUrl].filter(Boolean).join(" · ")}</p>;
+  })}</>;
+}
+
 function RestoreButton({ preview, isArrivalConfirmed, isBusy, onRestore }: { preview: ReturnType<typeof inspect>; isArrivalConfirmed: boolean; isBusy: boolean; onRestore: () => void }) {
   const { t } = useLanguage();
   const needsConfirmation = preview?.hasArrivalChange === true && !isArrivalConfirmed;
@@ -52,7 +62,7 @@ function PreviousPlanReview({ previous, preview, position, isArrivalConfirmed, o
     <p>{copy.fromPosition}: {Math.round(position?.kmFromStart ?? 0)} km</p>
     <p>{copy.arrival}: {formatWallClock(previous.settings.arrivalAt!, language)}</p>
     {preview && <PreviousPlanDays preview={preview} />}
-    {previous.stays.filter(stay => stay.status !== "cancelled").map(stay => <p key={stay.nightIndex} className="break-words">{stay.nightIndex}: {stay.nodeId} · {stay.status === "locked" ? t.tonightStop.booked : t.tonightStop.tentative} · {stay.hotelName} · {stay.address} · {stay.bookingUrl}</p>)}
+    <PreviousPlanStays stays={previous.stays} preview={preview} />
     {!canRestore && <p role="alert">{copy.infeasible}</p>}
     <p>{copy.bookings}</p>
     {preview?.hasArrivalChange && <label className="flex min-h-[44px] items-center gap-3"><input type="checkbox" className="h-11 w-11 shrink-0" checked={isArrivalConfirmed} onChange={onConfirm} />{copy.confirm}</label>}
@@ -100,7 +110,7 @@ function PreviousPlanDraft(props: Props) {
   }
 
   return <section data-testid="previous-plan" className="space-y-4 rounded-3xl border border-stone-200 bg-stone-50 p-5 sm:p-6">
-    <h3 className="font-serif text-xl font-bold">{copy.title}</h3>
+    <h3 id="previous-plan-title" tabIndex={-1} className="font-serif text-xl font-bold">{copy.title}</h3>
     <p>{copy.explanation}</p>
     <TripWriteFeedback message={message} />
     {isLoaded && !previous && !message && <p>{copy.empty}</p>}

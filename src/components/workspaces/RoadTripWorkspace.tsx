@@ -96,6 +96,12 @@ export function RoadTripWorkspace({
   const { active, banner, heldStays, position, routeCheckins, setPosition, hasTripStarted, kmTotal } = useActiveTrip({ settings, stays: tripStays, checkins: tripCheckins, heightM });
   const { route } = active;
   const isComparisonShown = isComparisonOpen ?? !hasTripStarted;
+  const openPreviousPlanFromUndo = () => {
+    setIsPreviousOpen(true);
+    const heading = document.getElementById("previous-plan-title");
+    heading?.scrollIntoView({ block: "start" });
+    heading?.focus({ preventScroll: true });
+  };
   const vaultKey = `${planVersion}:${settings.activeRouteId}:${tripStays.map((stay) => `${stay.nightIndex}${stay.nodeId}${stay.status}`).join(",")}`;
 
   return (
@@ -124,7 +130,7 @@ export function RoadTripWorkspace({
       <PreviousPlanPanel settings={settings} stays={tripStays} position={position} checkins={routeCheckins} heightM={heightM} isOpen={isPreviousOpen} onToggle={() => setIsPreviousOpen(!isPreviousOpen)} />
 
       {banner.options.length > 0 && (
-        <ReplanBanner options={banner.options} current={{ settings, heldStays }} route={route} isAhead={banner.isAhead} onUndoPreview={() => setIsPreviousOpen(true)} />
+        <ReplanBanner options={banner.options} current={{ settings, heldStays }} route={route} isAhead={banner.isAhead} onUndoPreview={openPreviousPlanFromUndo} />
       )}
 
       <TripDayPlan plan={active.plan} route={route} stays={tripStays} isFromPosition={active.isFromPosition} isHeldDropped={active.isHeldDropped} />

@@ -51,6 +51,20 @@ it("keeps the previous complete plan for the other partner after reopening", asy
   } } } });
 });
 
+it("keeps the earlier previous plan when a household settings save leaves the arrival date unchanged", async () => {
+  expect(await actions.saveCompleteTripAction({ ...request, mainBreakMinutes: 65 })).toMatchObject({ success: true });
+  const state = await actions.getTripStateAction();
+  if (!state.success) throw new Error("Trip state unavailable");
+  expect(await actions.updateRelocationProfileAction({ expectedPlanVersion: 1, moveDate: state.data.plan.arrivalAt.slice(0, 10), petsCount: 3 })).toMatchObject({ success: true });
+  expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: { mainBreakMinutes: 65, previousPlan: { settings: { mainBreakMinutes: 60 } } } } });
+});
+
+it("captures the previous plan when a household settings save moves the arrival date", async () => {
+  expect(await actions.saveCompleteTripAction({ ...request, mainBreakMinutes: 65 })).toMatchObject({ success: true });
+  expect(await actions.updateRelocationProfileAction({ expectedPlanVersion: 1, moveDate: "2026-11-07" })).toMatchObject({ success: true });
+  expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: { arrivalAt: expect.stringMatching(/^2026-11-07/), previousPlan: { settings: { mainBreakMinutes: 65 } } } } });
+});
+
 it("restores hotel details and both dated rules through the complete save and rejects a competing restore", async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-01T10:00:00+01:00") });
   try {
