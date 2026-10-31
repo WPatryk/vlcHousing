@@ -4,8 +4,7 @@ import { useRouter } from "next/navigation";
 import { TripVersionContext, TripWriteFeedback, assertTripOnline, tripWriteError } from "../transit/TripWriteFeedback";
 
 import { fillTemplate } from "@/lib/i18n/trip_format";
-import { profileFieldErrors } from "@/lib/i18n/shared_feedback";
-import { PLAN_CHANGED_ERROR } from "@/lib/actions/trip_validation";
+import { FIELD_ERRORS_SAVE_REFUSAL, profileFieldErrors } from "@/lib/i18n/shared_feedback";
 import { useTripDistanceLabel } from "@/lib/TripCostContext";
 
 
@@ -56,7 +55,7 @@ export function SettingsModal({
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"general" | "pets" | "vehicle" | "financial">("general");
   const [formData, setFormData] = useState<RelocationProfileData>(profile);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Record<string, unknown>>({});
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -66,6 +65,10 @@ export function SettingsModal({
       setExpectedPlanVersion(version);
     }
   }, [profile, isOpen, version]);
+
+  useEffect(() => {
+    if (isOpen) setErrors({});
+  }, [isOpen]);
 
   // Keyboard Escape dismissal
   useEffect(() => {
@@ -87,7 +90,7 @@ export function SettingsModal({
   const handleSave = async () => {
     const validation = validateRelocationProfileInput(formData);
     if (!validation.isValid) {
-      setErrors(profileFieldErrors(validation.errors, t));
+      setErrors(validation.errors);
       showToast({ type: "error", message: t.shared.correctFields });
       return;
     }
@@ -97,9 +100,7 @@ export function SettingsModal({
       assertTripOnline();
       const result = await updateRelocationProfileAction({ ...formData, expectedPlanVersion });
       if (!result.success) {
-        if (result.error === PLAN_CHANGED_ERROR) setErrors({ moveDate: PLAN_CHANGED_ERROR });
-        else if (result.fieldErrors) setErrors({ moveDate: t.shared.correctFields, ...profileFieldErrors(result.fieldErrors, t) });
-        else setErrors({ moveDate: result.error === "arrivalAt lies outside the years 0100-9999 the planner can represent" ? t.profileErrors.arrivalRange : t.shared.saveFailed });
+        setErrors(result.fieldErrors ? { _save: FIELD_ERRORS_SAVE_REFUSAL, ...result.fieldErrors } : { _save: result.error });
         return;
       }
       setExpectedPlanVersion(result.data.planVersion);
@@ -113,7 +114,7 @@ export function SettingsModal({
         setToastMessage(null);
       }, 3000);
     } catch (err) {
-      setErrors({ moveDate: tripWriteError(err, t.shared.saveFailed) });
+      setErrors({ _save: tripWriteError(err, "unknown") });
       showToast({ type: "error", message: t.shared.saveFailed });
     } finally {
       setIsSaving(false);
@@ -216,7 +217,7 @@ export function SettingsModal({
 
         {/* Tab Body */}
         <div className="p-6 overflow-y-auto space-y-5 flex-1">
-          {Object.entries(errors).map(([field, message]) => <TripWriteFeedback key={field} message={message} />)}
+          {Object.entries(profileFieldErrors(errors, t)).map(([field, message]) => <TripWriteFeedback key={field} message={message} />)}
           {toastMessage && (
             <div className="bg-emerald-50 border border-emerald-300 text-emerald-900 px-4 py-3 rounded-2xl text-xs flex items-center gap-2 animate-in fade-in">
               <Check className="w-4 h-4 text-emerald-600 shrink-0" />

@@ -1,0 +1,43 @@
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.overrides". See https://pnpm.io/settings for the new home of each setting.
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.0.222:3000
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ✓ Compiled /middleware in 149ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.1s (671 modules)
+
+Running 4 tests using 1 worker
+
+ ✓ Compiled in 499ms (257 modules)
+ GET /login 200 in 2584ms
+ GET /login 200 in 61ms
+ GET /login 200 in 58ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.8s (2145 modules)
+ GET / 200 in 4673ms
+ POST /login 303 in 4766ms
+{"language":"en","width":1440,"found":{"e":["SECTIONS","ACTIONS","BOXES AND PARCELS","DATES AND TASKS","DOCUMENTS"],"Ruzafa":["SECTIONS","HOMES IN VALENCIA","Modern 2BR Flat with Terrace in Ruzafa (€1,200/month)"],"vet":["SECTIONS","DATES AND TASKS","PET TRAVEL","Can be added to Home Contents policy or contracted standalone (€25-€50/yr). • Status: To do"],"meter":["SECTIONS","DOCUMENTS"],"NIE":["SECTIONS","ACTIONS","HOMES IN VALENCIA","Modern 2BR Flat with Terrace in Ruzafa (€1,200/month)","Sunny Renovated Penthouse in Benimaclet (€1,050/month)","Bright 3BR near Turia Gardens in El Botànic (€1,350/month)","BOXES AND PARCELS","DATES AND TASKS","WARSAW HANDOVER","DOCUMENTS"]},"smallestButton":44,"overflow":false,"errors":[]}
+  ok 1 [chromium] › e2e\zz_tmp_search_headings.spec.ts:9:9 › tmp search headings en 1440 (8.7s)
+ GET /login 200 in 151ms
+ GET /login 200 in 54ms
+ GET / 200 in 58ms
+ POST /login 303 in 150ms
+{"language":"en","width":390,"found":{"e":["SECTIONS","ACTIONS","BOXES AND PARCELS","DATES AND TASKS","DOCUMENTS"],"Ruzafa":["SECTIONS","HOMES IN VALENCIA","Modern 2BR Flat with Terrace in Ruzafa (€1,200/month)"],"vet":["SECTIONS","DATES AND TASKS","PET TRAVEL","Can be added to Home Contents policy or contracted standalone (€25-€50/yr). • Status: To do"],"meter":["SECTIONS","DOCUMENTS"],"NIE":["SECTIONS","ACTIONS","HOMES IN VALENCIA","Modern 2BR Flat with Terrace in Ruzafa (€1,200/month)","Sunny Renovated Penthouse in Benimaclet (€1,050/month)","Bright 3BR near Turia Gardens in El Botànic (€1,350/month)","BOXES AND PARCELS","DATES AND TASKS","WARSAW HANDOVER","DOCUMENTS"]},"smallestButton":44,"overflow":false,"errors":[]}
+  ok 2 [chromium] › e2e\zz_tmp_search_headings.spec.ts:9:9 › tmp search headings en 390 (3.9s)
+ GET /login 200 in 59ms
+ GET /login 200 in 64ms
+ GET / 200 in 59ms
+ POST /login 303 in 116ms
+{"language":"pl","width":1440,"found":{"e":["SEKCJE","DZIAŁANIA","PUDŁA I PACZKI","TERMINY I ZADANIA","DOKUMENTY"],"Ruzafa":["SEKCJE","MIESZKANIA W WALENCJI","Modern 2BR Flat with Terrace in Ruzafa (€1200/mies.)"],"vet":["SEKCJE","TERMINY I ZADANIA","PODRÓŻ ZWIERZĄT","Can be added to Home Contents policy or contracted standalone (€25-€50/yr). • Status: Do zrobienia"],"meter":["SEKCJE","DOKUMENTY"],"NIE":["SEKCJE","DZIAŁANIA","MIESZKANIA W WALENCJI","Modern 2BR Flat with Terrace in Ruzafa (€1200/mies.)","Sunny Renovated Penthouse in Benimaclet (€1050/mies.)","Bright 3BR near Turia Gardens in El Botànic (€1350/mies.)","PUDŁA I PACZKI","TERMINY I ZADANIA","ZDANIE MIESZKANIA","DOKUMENTY"]},"smallestButton":44,"overflow":false,"errors":[]}
+  ok 3 [chromium] › e2e\zz_tmp_search_headings.spec.ts:9:9 › tmp search headings pl 1440 (4.0s)
+ GET /login 200 in 57ms
+ GET /login 200 in 56ms
+ GET / 200 in 69ms
+ POST /login 303 in 125ms
+{"language":"pl","width":390,"found":{"e":["SEKCJE","DZIAŁANIA","PUDŁA I PACZKI","TERMINY I ZADANIA","DOKUMENTY"],"Ruzafa":["SEKCJE","MIESZKANIA W WALENCJI","Modern 2BR Flat with Terrace in Ruzafa (€1200/mies.)"],"vet":["SEKCJE","TERMINY I ZADANIA","PODRÓŻ ZWIERZĄT","Can be added to Home Contents policy or contracted standalone (€25-€50/yr). • Status: Do zrobienia"],"meter":["SEKCJE","DOKUMENTY"],"NIE":["SEKCJE","DZIAŁANIA","MIESZKANIA W WALENCJI","Modern 2BR Flat with Terrace in Ruzafa (€1200/mies.)","Sunny Renovated Penthouse in Benimaclet (€1050/mies.)","Bright 3BR near Turia Gardens in El Botànic (€1350/mies.)","PUDŁA I PACZKI","TERMINY I ZADANIA","ZDANIE MIESZKANIA","DOKUMENTY"]},"smallestButton":44,"overflow":false,"errors":[]}
+  ok 4 [chromium] › e2e\zz_tmp_search_headings.spec.ts:9:9 › tmp search headings pl 390 (3.9s)
+
+  4 passed (27.3s)

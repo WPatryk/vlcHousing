@@ -1,0 +1,2 @@
+src/components/layout/DiagnosticsModal.test.tsx(30,18): error TS2683: 'this' implicitly has type 'any' because it does not have a type annotation.
+src/components/layout/DiagnosticsModal.test.tsx(31,16): error TS2683: 'this' implicitly has type 'any' because it does not have a type annotation.

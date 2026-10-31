@@ -75,7 +75,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
     { id: "housing", label: t.nav.housing, icon: Home, count: counts.housing, shortcut: "4" },
     { id: "warsaw-handover", label: t.nav.warsawHandover, icon: Building2, count: counts.warsaw, shortcut: "5" },
     { id: "cargo", label: t.nav.cargo, icon: Package, count: counts.cargo, shortcut: "6" },
-    { id: "pet-transit", label: t.nav.petTransit, icon: HeartHandshake, count: "LOT", shortcut: "7" },
+    { id: "pet-transit", label: t.nav.petTransit, icon: HeartHandshake, count: t.shared.petBadge, shortcut: "7" },
     { id: "road-trip", label: t.nav.roadTrip, icon: Car, count: `${formatNumber(Math.round(plan.totals.km), 0, language)} km`, shortcut: "8" },
     { id: "valencia-landing", label: t.nav.valenciaLanding, icon: Landmark, count: t.shared.phase4, shortcut: "9" },
   ];

@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
+const BACKUP_URL_RELEASE_DELAY_MS = 1000;
+
 interface HealthData {
   status: "healthy" | "degraded";
   latencyMs: number;
@@ -77,8 +79,13 @@ export function DiagnosticsModal({ isOpen, onClose }: DiagnosticsModalProps) {
       const link = document.createElement("a");
       link.href = url;
       link.download = response.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] ?? "valencia-backup.json";
-      link.click();
-      URL.revokeObjectURL(url);
+      document.body.appendChild(link);
+      try {
+        link.click();
+      } finally {
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), BACKUP_URL_RELEASE_DELAY_MS);
+      }
     } catch {
       setHasBackupFailed(true);
     } finally {

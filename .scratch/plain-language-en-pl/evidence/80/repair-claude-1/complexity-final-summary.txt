@@ -1,0 +1,88 @@
+src/components/CommandCenterApp.tsx before [
+  {
+    line: 87,
+    message: "Function 'CommandCenterApp' has a complexity of 13. Maximum allowed is 0."
+  },
+  {
+    line: 179,
+    message: 'Arrow function has a complexity of 21. Maximum allowed is 0.'
+  }
+]
+src/components/CommandCenterApp.tsx after [
+  {
+    line: 87,
+    message: "Function 'CommandCenterApp' has a complexity of 13. Maximum allowed is 0."
+  },
+  {
+    line: 179,
+    message: 'Arrow function has a complexity of 21. Maximum allowed is 0.'
+  }
+]
+src/components/layout/DiagnosticsModal.tsx before []
+src/components/layout/DiagnosticsModal.tsx after []
+src/components/layout/MobileNav.tsx before []
+src/components/layout/MobileNav.tsx after []
+src/components/wizard/SettingsModal.tsx before [
+  {
+    line: 46,
+    message: "Function 'SettingsModal' has a complexity of 23. Maximum allowed is 0."
+  }
+]
+src/components/wizard/SettingsModal.tsx after [
+  {
+    line: 45,
+    message: "Function 'SettingsModal' has a complexity of 23. Maximum allowed is 0."
+  }
+]
+src/components/wizard/SetupWizardModal.tsx before [
+  {
+    line: 46,
+    message: "Function 'SetupWizardModal' has a complexity of 24. Maximum allowed is 0."
+  }
+]
+src/components/wizard/SetupWizardModal.tsx after [
+  {
+    line: 45,
+    message: "Function 'SetupWizardModal' has a complexity of 24. Maximum allowed is 0."
+  }
+]
+src/lib/calculators/trip_planner_input.ts before []
+src/lib/calculators/trip_planner_input.ts after []
+src/lib/calculators/trip_settings.ts before []
+src/lib/calculators/trip_settings.ts after []
+src/lib/i18n/shared_feedback.ts before []
+src/lib/i18n/shared_feedback.ts after []
+src/lib/i18n/translations.ts before []
+src/lib/i18n/translations.ts after []
+src/lib/search/command_palette_index.ts before [
+  {
+    line: 223,
+    message: "Function 'calculateScore' has a complexity of 23. Maximum allowed is 0."
+  },
+  {
+    line: 542,
+    message: 'Arrow function has a complexity of 13. Maximum allowed is 0.'
+  },
+  {
+    line: 668,
+    message: "Function 'buildSearchIndex' has a complexity of 11. Maximum allowed is 0."
+  }
+]
+src/lib/search/command_palette_index.ts after [
+  {
+    line: 225,
+    message: "Function 'calculateScore' has a complexity of 23. Maximum allowed is 0."
+  },
+  {
+    line: 545,
+    message: 'Arrow function has a complexity of 13. Maximum allowed is 0.'
+  },
+  {
+    line: 671,
+    message: "Function 'buildSearchIndex' has a complexity of 11. Maximum allowed is 0."
+  }
+]
+changed: src/components/wizard/SettingsModal.tsx|Async arrow function {"before":8,"after":6}
+changed: src/components/wizard/SetupWizardModal.tsx|Async arrow function {"before":8,"after":6}
+changed: src/lib/i18n/shared_feedback.ts|Arrow function {"before":2,"after":3}
+changed: src/lib/i18n/shared_feedback.ts|Function 'saveRefusal' {"after":5}

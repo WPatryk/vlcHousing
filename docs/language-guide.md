@@ -1,6 +1,6 @@
 # English and Polish in the app
 
-Use short, direct sentences. Explain what a person can see or do. Use neutral Polish actions and statuses where gender is unnecessary. Keep internal symbols stable; the labels below are for people.
+Use short, direct sentences and sentence case for labels and headings in both languages. Explain what a person can see or do. Search group headings use the menu name of their section, or name the kind of saved item (Homes in Valencia, Boxes and parcels). Use neutral Polish actions and statuses where gender is unnecessary. Keep internal symbols stable; the labels below are for people.
 
 | Meaning | English | Polish |
 | --- | --- | --- |
@@ -11,6 +11,7 @@ Use short, direct sentences. Explain what a person can see or do. Use neutral Po
 | Login action | Sign in | Zaloguj się |
 | Setup action | Set up your move | Zaplanuj przeprowadzkę |
 | Shared profile editor | Move settings | Ustawienia przeprowadzki |
+| Save a form | Save changes | Zapisz zmiany |
 | Search | Search | Wyszukiwanie |
 | Connection and backup tools | App status and backups | Stan aplikacji i kopie zapasowe |
 | Intended arrival | Target arrival | Docelowy przyjazd |
@@ -28,7 +29,7 @@ Keep user-authored names, addresses, notes, booking references, imported listing
 
 Reuse `LanguageContext` and the existing flat translation dictionary. The saved local preference remains supported; the cookie supplies server rendering and the provider keeps `html.lang` current. Use selected-language number formatting. Read trip clock times with `trip_format.ts`, preserving their saved local offset. Input values, exchange rates, dates and calculations retain their meaning.
 
-Expected action failures are translated at their display boundary. Preserve field identity, stale-screen codes, offline refusal and reload actions. Unexpected details receive a translated explanation asking the user to reload and check before retrying: an uncertain response does not prove a save failed. Shared notifications translate their controls; the action that creates a notification owns its message and action label.
+Expected action failures are translated at their display boundary. Keep the error code or untranslated reason in state and translate it while rendering, so a language switch updates it. Recognise a refusal by the constant the server code throws (for example `ARRIVAL_BEFORE_DEPARTURE_ERROR`), never by a copied sentence. Say where errors are shown; do not mention highlighted fields unless fields are actually marked. Preserve field identity, stale-screen codes, offline refusal and reload actions. Unexpected details receive a translated explanation asking the user to reload and check before retrying: an uncertain response does not prove a save failed. Shared notifications translate their controls; the action that creates a notification owns its message and action label.
 
 ## Ownership
 

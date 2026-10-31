@@ -4,8 +4,7 @@ import { useRouter } from "next/navigation";
 import { TripVersionContext, TripWriteFeedback, assertTripOnline, tripWriteError } from "../transit/TripWriteFeedback";
 
 import { fillTemplate } from "@/lib/i18n/trip_format";
-import { profileFieldErrors } from "@/lib/i18n/shared_feedback";
-import { PLAN_CHANGED_ERROR } from "@/lib/actions/trip_validation";
+import { FIELD_ERRORS_SAVE_REFUSAL, profileFieldErrors } from "@/lib/i18n/shared_feedback";
 import { useTripDistanceLabel } from "@/lib/TripCostContext";
 
 
@@ -56,7 +55,7 @@ export function SetupWizardModal({
   const router = useRouter();
   const [step, setStep] = useState<number>(1);
   const [formData, setFormData] = useState<RelocationProfileData>(initialProfile);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Record<string, unknown>>({});
   const [isSaving, setIsSaving] = useState<boolean>(false);
 
   useEffect(() => {
@@ -65,6 +64,10 @@ export function SetupWizardModal({
       setExpectedPlanVersion(version);
     }
   }, [initialProfile, version]);
+
+  useEffect(() => {
+    if (isOpen) setErrors({});
+  }, [isOpen]);
 
   // Keyboard Escape dismissal
   useEffect(() => {
@@ -88,7 +91,7 @@ export function SetupWizardModal({
       destinationCity: formData.destinationCity,
     });
     if (!validation.isValid) {
-      setErrors(profileFieldErrors(validation.errors, t));
+      setErrors(validation.errors);
       showToast({ type: "error", message: t.shared.correctFields });
       return;
     }
@@ -98,9 +101,7 @@ export function SetupWizardModal({
       assertTripOnline();
       const result = await saveSetupCoreAction({ expectedPlanVersion, moveDate: formData.moveDate, originCity: formData.originCity, destinationCity: formData.destinationCity });
       if (!result.success) {
-        if (result.error === PLAN_CHANGED_ERROR) setErrors({ moveDate: PLAN_CHANGED_ERROR });
-        else if (result.fieldErrors) setErrors({ moveDate: t.shared.correctFields, ...profileFieldErrors(result.fieldErrors, t) });
-        else setErrors({ moveDate: result.error === "arrivalAt lies outside the years 0100-9999 the planner can represent" ? t.profileErrors.arrivalRange : t.shared.saveFailed });
+        setErrors(result.fieldErrors ? { _save: FIELD_ERRORS_SAVE_REFUSAL, ...result.fieldErrors } : { _save: result.error });
         return;
       }
       router.refresh();
@@ -109,7 +110,7 @@ export function SetupWizardModal({
       showToast({ type: "success", message: t.shared.setupSaved });
       onClose();
     } catch (err) {
-      setErrors({ moveDate: tripWriteError(err, t.shared.saveFailed) });
+      setErrors({ _save: tripWriteError(err, "unknown") });
     } finally {
       setIsSaving(false);
     }
@@ -178,7 +179,7 @@ export function SetupWizardModal({
 
         {/* Modal Body / Steps */}
         <div className="p-6 overflow-y-auto space-y-5 flex-1">
-          {Object.entries(errors).map(([field, message]) => <TripWriteFeedback key={field} message={message} />)}
+          {Object.entries(profileFieldErrors(errors, t)).map(([field, message]) => <TripWriteFeedback key={field} message={message} />)}
           {/* STEP 1: Move Date & Corridor */}
           {step === 1 && (
             <div className="space-y-4 animate-in fade-in duration-200">

@@ -6,7 +6,7 @@ test("shares saved arrival anchors between partner sessions and rejects invalid 
   await page.locator("header").getByRole("button", { name: "Settings", exact: true }).click();
   let dialog = page.getByRole("dialog");
   await dialog.getByLabel("Target arrival date", { exact: false }).fill("2026-11-07");
-  await dialog.getByRole("button", { name: "Save Changes" }).click();
+  await dialog.getByRole("button", { name: "Save changes" }).click();
   await expect(dialog.getByText("Settings saved.", { exact: true }).first()).toBeVisible();
   await page.keyboard.press("Escape");
   await page.reload();
@@ -17,7 +17,7 @@ test("shares saved arrival anchors between partner sessions and rejects invalid 
   dialog = page.getByRole("dialog");
   await expect(dialog.getByLabel("Target arrival date", { exact: false })).toHaveValue("2026-11-07");
   await dialog.getByLabel("Target arrival date", { exact: false }).fill("0001-01-01");
-  await dialog.getByRole("button", { name: "Save Changes" }).click();
+  await dialog.getByRole("button", { name: "Save changes" }).click();
   await expect(dialog.getByRole("alert").filter({ hasText: "Choose an arrival year from 0100 to 9999." })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.reload();
@@ -25,6 +25,6 @@ test("shares saved arrival anchors between partner sessions and rejects invalid 
   dialog = page.getByRole("dialog");
   await expect(dialog.getByLabel("Target arrival date", { exact: false })).toHaveValue("2026-11-07");
   await dialog.getByLabel("Target arrival date", { exact: false }).fill("2026-11-06");
-  await dialog.getByRole("button", { name: "Save Changes" }).click();
+  await dialog.getByRole("button", { name: "Save changes" }).click();
   await expect(dialog.getByText("Settings saved.", { exact: true }).first()).toBeVisible();
 });

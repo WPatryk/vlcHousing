@@ -335,3 +335,11 @@ describe("command_palette_index", () => {
     });
   });
 });
+
+it("keeps rent cents in both search titles without adding decimals to whole rents", () => {
+  const items = buildSearchIndex({ properties: [{ ...mockProperties[0], price: 1050.50 }, mockProperties[1]] });
+  const rent = items.find(item => item.id === "property_1");
+  expect(rent?.titleEn).toContain("€1,050.50/month");
+  expect(rent?.titlePl).toContain("€1050,50/mies.");
+  expect(items.find(item => item.id === "property_2")?.titleEn).toContain("€1,200/month");
+});

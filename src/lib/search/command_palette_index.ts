@@ -13,6 +13,8 @@ import {
 } from "@/db/schema";
 import { getMasterDossierCatalog } from "@/lib/export/master_dossier";
 
+const RENT_CENT_DECIMALS = 2;
+
 const SEARCH_LABELS: Record<string, readonly [string, string]> = {
   "interested": [
     "Interested",
@@ -416,9 +418,9 @@ function getActionItems(): SearchItem[] {
     {
       id: "action_lang_pl",
       category: "actions",
-      titleEn: "Switch Language to Polish (Polski)",
+      titleEn: "Switch to Polish (Polski)",
       titlePl: "Zmień język na polski",
-      subtitleEn: "Set UI language to Polish",
+      subtitleEn: "Show the app in Polish",
       subtitlePl: "Ustaw język interfejsu na polski",
       keywords: ["polish", "polski", "pl", "jezyk", "tlumaczenie", "language"],
       actionId: "switch_lang_pl",
@@ -427,9 +429,9 @@ function getActionItems(): SearchItem[] {
     {
       id: "action_lang_en",
       category: "actions",
-      titleEn: "Switch Language to English",
+      titleEn: "Switch to English",
       titlePl: "Zmień język na angielski",
-      subtitleEn: "Set UI language to English",
+      subtitleEn: "Show the app in English",
       subtitlePl: "Ustaw język interfejsu na angielski",
       keywords: ["english", "angielski", "en", "jezyk", "translation", "language"],
       actionId: "switch_lang_en",
@@ -539,11 +541,12 @@ function getDossierItems(): SearchItem[] {
  * Builds property search items.
  */
 function getPropertyItems(properties: Property[]): SearchItem[] {
+  const rentDecimals = (price: number) => Number.isInteger(price) ? 0 : RENT_CENT_DECIMALS;
   return properties.map((p) => ({
     id: `property_${p.id}`,
     category: "properties" as const,
-    titleEn: `${p.title} (€${formatNumber(p.price, 0, "en")}/month)`,
-    titlePl: `${p.title} (€${formatNumber(p.price, 0, "pl")}/mies.)`,
+    titleEn: `${p.title} (€${formatNumber(p.price, rentDecimals(p.price), "en")}/month)`,
+    titlePl: `${p.title} (€${formatNumber(p.price, rentDecimals(p.price), "pl")}/mies.)`,
     subtitleEn: `${p.neighborhood || ""}${p.district ? `, ${p.district}` : ""} • Status: ${searchLabel(p.status || "interested", "en")}`,
     subtitlePl: `${p.neighborhood || ""}${p.district ? `, ${p.district}` : ""} • Status: ${searchLabel(p.status || "interested", "pl")}`,
     keywords: [

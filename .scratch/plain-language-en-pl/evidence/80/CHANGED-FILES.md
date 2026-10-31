@@ -45,3 +45,26 @@ Source, tests and current docs (uncommitted):
 - `src/lib/search/command_palette_index.ts`
 
 Evidence: `.scratch/plain-language-en-pl/evidence/80/`. Preserve coordinator batch records and planning imports. The local bin wrapper is host tooling; omit it from application/CI source. Coordinator can force-add intended evidence if ignored.
+
+## 2026-10-31 correction — repair round 1 files
+
+Changed on top of reviewed HEAD a1c1e31 (uncommitted; GPT partial plus Claude completion):
+
+- `docs/language-guide.md`
+- `e2e/shared_language.spec.ts`
+- `e2e/trip_persistence.spec.ts`
+- `src/components/CommandCenterApp.tsx`
+- `src/components/layout/DiagnosticsModal.test.tsx`
+- `src/components/layout/DiagnosticsModal.tsx`
+- `src/components/layout/MobileNav.tsx`
+- `src/components/wizard/SettingsModal.tsx`
+- `src/components/wizard/SetupWizardModal.tsx`
+- `src/components/wizard/shared_language.test.tsx`
+- `src/lib/calculators/trip_planner_input.ts`
+- `src/lib/calculators/trip_settings.ts`
+- `src/lib/i18n/shared_feedback.ts`
+- `src/lib/i18n/translations.ts`
+- `src/lib/search/command_palette.test.ts`
+- `src/lib/search/command_palette_index.ts`
+
+Evidence: `repair-claude-1/` (REPAIR-REPORT.md, logs, `browser/` captures). Leave `repair-claude-1/historical-before.zip` out of the commit.

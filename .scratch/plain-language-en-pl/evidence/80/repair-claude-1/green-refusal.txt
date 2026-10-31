@@ -1,0 +1,32 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/wizard/shared_language.test.tsx (5 tests | 2 failed) 378ms
+   × settings explains a refused arrival and follows a mounted language switch 47ms
+   × setup explains a refused arrival and follows a mounted language switch 40ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/wizard/shared_language.test.tsx > settings explains a refused arrival and follows a mounted language switch
+ FAIL  src/components/wizard/shared_language.test.tsx > setup explains a refused arrival and follows a mounted language switch
+AssertionError: expected 'Could not confirm the save. Reload an…' to be 'Arrival must be after departure. Choo…' // Object.is equality
+
+Expected: "Arrival must be after departure. Choose a later arrival date. Nothing was saved."
+Received: "Could not confirm the save. Reload and check the latest details before trying again."
+
+ ❯ src/components/wizard/shared_language.test.tsx:49:60
+     47|     const view = render(<LanguageProvider initialLanguage="en"><Switch…
+     48|     fireEvent.click(screen.getByRole("button", { name: button }));
+     49|     expect((await screen.findByRole("alert")).textContent).toBe("Arriv…
+       |                                                            ^
+     50|     fireEvent.click(screen.getByRole("button", { name: "Polski" }));
+     51|     expect(screen.getByRole("alert").textContent).toBe("Przyjazd musi …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 5 passed (7)
+   Start at  17:21:14
+   Duration  4.37s (transform 684ms, setup 0ms, import 5.01s, tests 577ms, environment 2.45s)
+

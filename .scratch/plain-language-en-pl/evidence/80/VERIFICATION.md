@@ -61,3 +61,19 @@ Final visual evidence: 46 PNGs (42 shared-screen captures and four current setup
 149 older generated artifacts were restored from their original HEAD blob bytes. A stat-only Git refresh resolved Windows line-ending cache noise; index contents stayed unchanged. Both older evidence trees have clean status. Historical-artifacts-restored.json lists every restored path. Four current setup captures are preserved under this ticket. No owned server listens on 3180 or 3181. The coordinator's keep-awake process was left running and untouched.
 
 Fresh read-only issue snapshots confirm #80 OPEN with no comments and #70 CLOSED. Independent fresh GPT review, commit/push/PR/merge/issue work and power remain with the coordinator. This is ready for review, not a completion or deployment receipt.
+
+## 2026-10-31 correction — repair round 1 receipts
+
+Supersedes the GPT-only review statements above: GPT built the original candidate and part of repair 1; Claude personal Opus 5.5 finished repair 1 after a GPT quota failure. Contributors are OpenAI + Anthropic, so the independent reviewer is Google Gemini. Earlier dated receipts stay as written and describe HEAD a1c1e31 only.
+
+Final tree = HEAD a1c1e31 + uncommitted repair 1 (16 source/test/doc files, listed in CHANGED-FILES.md). Node v24.21.0, pnpm 9.15.5 (batch wrapper). TURSO_* names absent before every app/test command; only this checkout's seeded `.e2e` databases used.
+
+- `repair-claude-1/typecheck-final.txt`: tsc exit 0.
+- `repair-claude-1/verify-final.txt`: exit 0; lint (same 4 existing warnings as the reviewed candidate), 1,314 unit tests in 111 files, production build.
+- `repair-claude-1/e2e-final.txt`: exit 0; 103 passed, 0 failed, 0 flaky, no retries, 12.6 minutes. An earlier full run on the tree before the last search-action wording change also passed 103/103 (`e2e-before-search-wording.txt`).
+- Red→green proof: refusals (`red-refusal.txt` on HEAD by GPT; `red-refusal-claude.txt` by removing the new mapping, 3 failures → `green-refusal-claude.txt` 7/7); language switch (`red-language-switch-head.txt` on HEAD code → green in the same file run); rent cents (`red-rent-claude.txt` on HEAD shows €1,051 → `green-rent-claude.txt` 21/21); backup link (`red-backup-2.txt` → `green-backup.txt`, by GPT).
+- Browser: `repair-claude-1/browser/` holds 42 shared-screen captures plus 4 search-result captures, 46 PNGs in total, EN/PL at 1440x900 and 390x844. Settings captures now show the selected tab (animations disabled, tab content awaited). Search headings checked in `browser-search-headings.txt`: all group names match the menu in both languages, smallest button 44 px, no overflow, no console errors. The throwaway search spec was deleted after use.
+- Complexity (`repair-claude-1/complexity-final-summary.txt`): new `saveRefusal` 5; save handlers dropped from 8 to 6; no existing function above 10 got worse.
+- After each full E2E run the older generated evidence under `.scratch/adjustable-road-trip-final/` was restored with `git checkout`; its status is clean. No listener remains on ports 3180/3181. Nothing staged or committed.
+
+Remaining gaps: physical-phone backup download (#71); the inherited fixed-date settings countdown and search tool callbacks noted above.
