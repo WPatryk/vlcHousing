@@ -55,3 +55,7 @@ States: N normal, E empty, I invalid, L loading, S saved/success, R rejected/ref
 - #85: pocket card and emergency dossier modals/print views (`tripDocument`, `transitPocketCard`), document preview "pre-flight" wording, DGT print view.
 - #80 (done): offline banner and service-worker fallback text. #81 owns only trip-specific offline/queued messages, all covered above.
 - Overview readiness card mentions "Cargo & Logistics" and "flight plan": #82.
+
+## 2026-10-31 correction — round 1 repair coverage
+
+The populated packing card and edit form are now covered in EN/PL at 1440×900 and 390×844. The test creates a heavy Other courier parcel through the screen, checks its card badge/link and edit cap hint, and measures every packing button/link/select/input/textarea without type exclusions. Existing road-trip control measurement scope stays as before. Tracking links now meet the 44 px minimum. See RESPONSE-GEMINI-1.md and repair-gemini-1/ for red/green proof and final results; this entry does not claim independent approval or real-phone acceptance.

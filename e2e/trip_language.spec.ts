@@ -9,7 +9,7 @@ import { translations } from "../src/lib/i18n/translations";
 test.use({ serviceWorkers: "block" });
 test.describe.configure({ mode: "serial" });
 
-const EVIDENCE = path.resolve(".scratch/plain-language-en-pl/evidence/81/browser");
+const EVIDENCE = path.resolve(".scratch/plain-language-en-pl/evidence/81/repair-gemini-1/browser");
 const VIEWPORTS = [{ width: 1440, height: 900 }, { width: 390, height: 844 }];
 const MIN_TOUCH_SIZE_PX = 44;
 const JOURNEY_TIMEOUT_MS = 180_000;
@@ -18,8 +18,11 @@ const TITLES = { en: "Road trip: Warsaw to Valencia", pl: "Podróż samochodem: 
 const OFFLINE_REFUSALS = { en: "Trip changes need an internet connection. Nothing was saved or queued.", pl: "Zmiany podróży wymagają internetu. Niczego nie zapisano ani nie dodano do kolejki." };
 const ISO_INSTANT = /\d{4}-\d\d-\d\dT\d\d:\d\d/;
 
-async function smallControls(container: Locator) {
-  return container.locator("button, a, select, input:not([type=checkbox]):not([type=range])").evaluateAll(elements => elements.map(element => {
+const ROAD_CONTROLS = "button, a, select, input:not([type=checkbox]):not([type=range])";
+const CARGO_CONTROLS = "button, a, select, input, textarea";
+
+async function smallControls(controls: Locator) {
+  return controls.evaluateAll(elements => elements.map(element => {
     const box = element.getBoundingClientRect();
     return { label: element.getAttribute("aria-label") ?? element.textContent?.trim().slice(0, 60), width: Math.round(box.width), height: Math.round(box.height) };
   }).filter(control => control.width > 0 && control.height > 0 && (control.width < 44 || control.height < 44)));
@@ -89,14 +92,46 @@ for (const language of ["en", "pl"] as const) {
       await context.setOffline(false);
       await expectNoSideScroll(page);
 
-      const small = { settings: await smallControls(settings), position: await smallControls(position), hotels: await smallControls(hotels), breakdown: await smallControls(breakdown), expenses: await smallControls(expenses) };
+      const small = { settings: await smallControls(settings.locator(ROAD_CONTROLS)), position: await smallControls(position.locator(ROAD_CONTROLS)), hotels: await smallControls(hotels.locator(ROAD_CONTROLS)), breakdown: await smallControls(breakdown.locator(ROAD_CONTROLS)), expenses: await smallControls(expenses.locator(ROAD_CONTROLS)) };
 
       await switchWorkspace(page, "cargo");
       await expect(page.getByRole("heading", { name: copy.cargo.workspaceTitle })).toBeVisible();
+      const cargo = page.getByRole("heading", { name: copy.cargo.workspaceTitle }).locator("xpath=ancestor::div[contains(@class,'space-y-6')][1]");
+      const parcelTitle = `Carrier language ${prefix}`;
+      await cargo.getByRole("button", { name: copy.cargo.addBoxBtn }).click();
+      const form = cargo.locator("form");
+      await form.locator("input[name=boxNumber]").fill(`LANG-${prefix}`);
+      await form.locator("input[name=title]").fill(parcelTitle);
+      await form.locator("select[name=channel]").selectOption("Courier Freight");
+      await form.locator("select[name=carrierName]").selectOption("Other");
+      await form.locator("input[name=weightKg]").fill("32");
+      await form.locator("input[name=trackingCode]").fill("https://example.com/parcel/language");
+      await form.getByRole("button", { name: copy.common.save, exact: true }).click();
+      const parcel = cargo.getByRole("button").filter({ has: page.getByRole("heading", { name: parcelTitle, exact: true }) }).first();
+      await expect(parcel).toBeVisible();
+      await expect(parcel.getByRole("link")).toBeVisible();
+      const cargoSmall = await smallControls(cargo.locator(CARGO_CONTROLS));
+      const cargoControlCount = await cargo.locator(CARGO_CONTROLS).count();
+      await parcel.screenshot({ path: path.join(EVIDENCE, `${prefix}-parcel.png`), animations: "disabled" });
+      await parcel.getByTitle(copy.cargo.editBox).click();
+      await expect(form.locator("input[name=weightKg]")).toHaveValue("32");
+      const cargoFormSmall = await smallControls(form.locator("..").locator(CARGO_CONTROLS));
+      await form.locator("..").screenshot({ path: path.join(EVIDENCE, `${prefix}-parcel-form.png`), animations: "disabled" });
+      const expectedCarrier = language === "pl" ? "Inny przewoźnik" : "Other courier";
+      const expectedHint = language === "pl"
+        ? "Limit wagi dla wybranego przewoźnika: 31.5 kg (Inny przewoźnik)"
+        : "Max weight limit for selected carrier: 31.5 kg (Other courier)";
+      await expect(form.locator("..")).toContainText(expectedHint);
+      await form.getByRole("button", { name: copy.common.cancel, exact: true }).click();
+      await expect(parcel.getByRole("link", { name: expectedCarrier })).toHaveAttribute("href", "https://example.com/parcel/language");
+      await expect(parcel).toContainText(`>31.5kg (${expectedCarrier})`);
       await expectNoSideScroll(page);
       await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-packing.png`), fullPage: true, animations: "disabled" });
 
-      fs.writeFileSync(path.join(EVIDENCE, `${prefix}-observations.json`), JSON.stringify({ smallControls: small, errors }, null, 2));
+      fs.writeFileSync(path.join(EVIDENCE, `${prefix}-observations.json`), JSON.stringify({ smallControls: { ...small, cargo: cargoSmall, cargoForm: cargoFormSmall }, cargoControlCount, errors }, null, 2));
+      expect(cargoControlCount).toBeGreaterThan(0);
+      expect(cargoSmall).toEqual([]);
+      expect(cargoFormSmall).toEqual([]);
       expect(small.settings).toEqual([]);
       expect(small.position).toEqual([]);
       expect(small.hotels).toEqual([]);

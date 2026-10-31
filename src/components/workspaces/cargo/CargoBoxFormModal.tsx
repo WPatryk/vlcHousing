@@ -84,6 +84,7 @@ export function CargoBoxFormModal({
 
   const isEdit = Boolean(editingBox);
   const resolvedCarrier = resolveCarrier(carrierInput);
+  const carrierName = { [resolvedCarrier.id]: resolvedCarrier.name, other: t.cargo.otherCourier }[resolvedCarrier.id];
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -235,8 +236,8 @@ export function CargoBoxFormModal({
             <Info className="w-3.5 h-3.5 flex-shrink-0" />
             <span>
               {language === "pl"
-                ? `Limit wagi dla wybranego przewoźnika: ${resolvedCarrier.maxWeightKg} kg (${resolvedCarrier.name})`
-                : `Max weight limit for selected carrier: ${resolvedCarrier.maxWeightKg} kg (${resolvedCarrier.name})`}
+                ? `Limit wagi dla wybranego przewoźnika: ${resolvedCarrier.maxWeightKg} kg (${carrierName})`
+                : `Max weight limit for selected carrier: ${resolvedCarrier.maxWeightKg} kg (${carrierName})`}
             </span>
           </div>
 

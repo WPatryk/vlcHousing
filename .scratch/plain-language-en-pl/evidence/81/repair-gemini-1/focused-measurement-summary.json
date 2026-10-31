@@ -1,0 +1,30 @@
+[
+  {
+    "case": "en-1440-observations",
+    "controls": 62,
+    "smallPacking": 0,
+    "smallForm": 0,
+    "errors": 0
+  },
+  {
+    "case": "en-390-observations",
+    "controls": 74,
+    "smallPacking": 0,
+    "smallForm": 0,
+    "errors": 0
+  },
+  {
+    "case": "pl-1440-observations",
+    "controls": 86,
+    "smallPacking": 0,
+    "smallForm": 0,
+    "errors": 0
+  },
+  {
+    "case": "pl-390-observations",
+    "controls": 98,
+    "smallPacking": 0,
+    "smallForm": 0,
+    "errors": 0
+  }
+]

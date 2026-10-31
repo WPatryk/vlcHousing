@@ -1,0 +1,46 @@
+[
+  {
+    "path": "e2e/trip_language.spec.ts",
+    "sha256": "b96bfd1ee84f134d515c844299d70cded1d7a5e34da064705a0afc2e9472d0b7"
+  },
+  {
+    "path": "src/components/workspaces/cargo/CargoBoxCard.tsx",
+    "sha256": "9719c70d9af7df6192cff0ef58cf30fb270d66aced2c8fb13f0d38846b84b6b1"
+  },
+  {
+    "path": "src/components/workspaces/cargo/CargoBoxFormModal.tsx",
+    "sha256": "2e65fdba64f31691fc707d4fd939255d0e427d351758e5e28b63307f1956e3d5"
+  },
+  {
+    "path": "src/components/workspaces/cargo/cargo_language.test.tsx",
+    "sha256": "84d59dea8322327c600ccb69eb70ca3b7221fc9011c7676687aeaea85f80912b"
+  },
+  {
+    "path": ".scratch/plain-language-en-pl/evidence/81/CHANGED-FILES.md",
+    "sha256": "ac5f18bfec4b31682de04b49abdd92a0d749ea85c62cf24dc9ef1bc92483442e"
+  },
+  {
+    "path": ".scratch/plain-language-en-pl/evidence/81/CHECKPOINT.md",
+    "sha256": "644ba40d234c16f169dc9ed2fd118d8c9c310144026a25edcbf0a57e2a2b8d16"
+  },
+  {
+    "path": ".scratch/plain-language-en-pl/evidence/81/HANDOFF.md",
+    "sha256": "94fedc952644b936ec541dedc2642a02dd8fcf106f9310ce994b076fe88871c5"
+  },
+  {
+    "path": ".scratch/plain-language-en-pl/evidence/81/INVENTORY.md",
+    "sha256": "218af91c8c30f707d64ece6808095c2e119b39b459c0b8e65334bf63e5f6a0a3"
+  },
+  {
+    "path": ".scratch/plain-language-en-pl/evidence/81/VERIFICATION.md",
+    "sha256": "d5a1ac6b38ee35c5ea0a1a0c13bf948d3d4372ca8061e68b9717bcb4654ee5c3"
+  },
+  {
+    "path": ".scratch/plain-language-en-pl/evidence/81/source-manifest.json",
+    "sha256": "c31207e9c13f00c2b6df66ef3ba127e1e5c8618019e9b363debddf58832d3bd5"
+  },
+  {
+    "path": ".scratch/plain-language-en-pl/evidence/81/RESPONSE-GEMINI-1.md",
+    "sha256": "c189b81d940a6bb4fd403247eddcbb557a4e492cc59420368129de510a7932db"
+  }
+]

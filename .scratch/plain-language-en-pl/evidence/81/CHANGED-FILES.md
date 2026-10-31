@@ -183,3 +183,18 @@ Preserved unchanged by this continuation; coordinator decides when to include th
 ## Exclusions
 
 Do not commit any historical-before.zip, .scratch/plain-language-en-pl/bin/, generated test databases/build outputs, or the external historical backup. No #66-70/#80 browser artifacts belong in this candidate: their original tracked bytes have been restored. Older #80 review text is the explicit coordinator-owned exception above. Avoid adding entire parent evidence folders.
+
+## 2026-10-31 correction — Google round 1 repair file ownership
+
+OpenAI source/test repair files (relative to reviewed head 67551af4ffb3981a6b441b038906efdfff3d4b34):
+
+- src/components/workspaces/cargo/CargoBoxCard.tsx
+- src/components/workspaces/cargo/CargoBoxFormModal.tsx
+- src/components/workspaces/cargo/cargo_language.test.tsx
+- e2e/trip_language.spec.ts
+
+Updated #81 records: HANDOFF.md, VERIFICATION.md, CHECKPOINT.md, INVENTORY.md, CHANGED-FILES.md and source-manifest.json. New response: RESPONSE-GEMINI-1.md. New repair-only receipts, scripts, observations, hashes and screenshots: repair-gemini-1/. Earlier source manifest bytes are retained there. Earlier logs and screenshots are preserved. The source manifest still covers the same 61 files over the issue base, with current hashes.
+
+Pre-existing coordinator changes in LEDGER.md and RESUME.md, local bin/, untracked #80 historical-before.zip and REVIEW-GEMINI-1.md were not authored by this builder. Historical JSON status flags with empty diffs existed at start. Preserve these distinctions when staging; no index changes are made here. Mixed Anthropic/OpenAI authorship remains; a fresh Google review is needed.
+
+Repair artifact indexes: repair-gemini-1/repair-file-list.json lists every owned source/test/document change with its raw hash; repair-gemini-1/artifact-manifest.json lists every new receipt, script, screenshot and observation in that repair folder (excluding its own hash). The old manifest is preserved separately. Do not stage coordinator LEDGER/RESUME changes, local bin/, the pre-existing #80 archive or review report as builder-authored changes.

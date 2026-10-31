@@ -40,6 +40,7 @@ export function CargoBoxCard({
 
   const isCourier = (box.channel || "").toLowerCase().includes("courier") || (box.channel || "").toLowerCase().includes("freight");
   const carrier = resolveCarrier(box.carrierName, box.trackingCode);
+  const carrierName = { [carrier.id]: carrier.name, other: t.cargo.otherCourier }[carrier.id];
   const isOverweight = isCourier && (box.weightKg || 0) > carrier.maxWeightKg;
   const trackingUrl = generateCarrierTrackingUrl(box.carrierName, box.trackingCode, box.trackingUrl);
 
@@ -98,7 +99,7 @@ export function CargoBoxCard({
           </h4>
           {isCourier && (
             <span className="text-[10px] text-stone-500 font-mono">
-              {carrier.name}
+              {carrierName}
             </span>
           )}
         </div>
@@ -151,7 +152,7 @@ export function CargoBoxCard({
           </strong>
           {isOverweight && (
             <span className="text-[9px] bg-rose-100 text-rose-800 border border-rose-200 px-1 rounded font-sans font-semibold">
-              &gt;{carrier.maxWeightKg}kg ({carrier.name})
+              &gt;{carrier.maxWeightKg}kg ({carrierName})
             </span>
           )}
         </span>
@@ -186,9 +187,9 @@ export function CargoBoxCard({
                 target="_blank"
                 rel="noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="text-terracotta-600 hover:text-terracotta-800 flex items-center gap-0.5 font-semibold"
+                className="min-h-[44px] min-w-[44px] px-2 text-terracotta-600 hover:text-terracotta-800 flex items-center justify-center gap-0.5 font-semibold"
               >
-                {carrier.name} <ExternalLink className="w-2.5 h-2.5" />
+                {carrierName} <ExternalLink className="w-2.5 h-2.5" />
               </a>
             )}
           </div>
