@@ -11,7 +11,7 @@ afterEach(cleanup);
 
 function result(routeId: "R1" | "R3") {
   const plan = computeSavedTrip({ ...DEFAULT_TRIP_SETTINGS, activeRouteId: routeId }, []);
-  return { success: true as const, data: { plan: { ...plan, speedCapKmh: plan.speedCapKmh ?? null, id: 1 as const, planVersion: 0, pinnedAnchors: plan.pinnedAnchors.join(","), updatedAt: "2026-10-26T10:00:00Z", updatedBy: null }, stays: [], checkins: [] } };
+  return { success: true as const, data: { plan: { ...plan, speedCapKmh: plan.speedCapKmh ?? null, id: 1 as const, planVersion: 0, previousPlan: null, pinnedAnchors: plan.pinnedAnchors.join(","), updatedAt: "2026-10-26T10:00:00Z", updatedBy: null }, stays: [], checkins: [] } };
 }
 
 it("reloads saved route content on reopening and never falls back to demo data on failure", async () => {

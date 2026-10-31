@@ -7,6 +7,7 @@ import { overnightStaySchema, nightSchema, checkinSchema, undoCheckinSchema, ass
 import { findTonightStops } from "@/lib/calculators/tonight_stop";
 import { tripSettingsSchema, computeSavedTrip, getTripArrival, type TripSettings } from "@/lib/calculators/trip_settings";
 import { claimPlanVersion } from "@/db/trip_version";
+import { previewPreviousPlan } from "@/lib/calculators/previous_plan";
 import { getSavedTrip, readTripSettings } from "@/db/trip_persistence";
 import { composeRoute } from "@/lib/routes/route_catalog";
 import { previewDepartureException } from "@/lib/calculators/trip_allowance";
@@ -1032,20 +1033,21 @@ export async function saveTripSettingsAction(input: unknown) {
 
 export async function saveCompleteTripAction(input: unknown) {
   const writeSchema = tripSettingsSchema.extend({ expectedRouteId: tripSettingsSchema.shape.activeRouteId, expectedEntryLeg: tripSettingsSchema.shape.entryLeg, expectedConnection: z.enum(["a72", "hermsdorf"]), confirmRouteChange: z.boolean().optional(), expectedPlanVersion: planVersionSchema,
+    shouldRestorePrevious: z.boolean().optional(), isArrivalConfirmed: z.boolean().optional(),
     tonightStop: z.object({ nightIndex: z.number().int().positive(), nodeId: z.string(), remainingDrivingMinutes: z.number().positive().max(1440).optional() }).optional(),
     cancelNights: z.array(z.number().int().positive()).default([]), upserts: z.array(overnightStaySchema).default([]) });
-  const schema = writeSchema.superRefine(({ expectedRouteId: _expected, expectedEntryLeg: _expectedEntry, expectedConnection: _expectedConnection, confirmRouteChange: _confirmed, expectedPlanVersion: _version, cancelNights, upserts, tonightStop, ...settings }, ctx) => {
+  const schema = writeSchema.superRefine(({ expectedRouteId: _expected, expectedEntryLeg: _expectedEntry, expectedConnection: _expectedConnection, confirmRouteChange: _confirmed, expectedPlanVersion: _version, shouldRestorePrevious: _restore, isArrivalConfirmed: _arrival, cancelNights, upserts, tonightStop, ...settings }, ctx) => {
     const isMatchingStop = upserts.length === 1 && upserts[0].nightIndex === tonightStop?.nightIndex && upserts[0].nodeId === tonightStop?.nodeId && cancelNights.length === 0;
     if (tonightStop && !isMatchingStop) ctx.addIssue({ code: "custom", path: ["tonightStop"], message: "Save only the stopping town whose preview was checked." });
     try { computeSavedTrip(settings, []); }
     catch (error) { ctx.addIssue({ code: "custom", path: ["pinnedAnchors"], message: error instanceof Error ? error.message : "Invalid trip settings" }); }
   });
-  return createSafeAction(schema, async ({ expectedRouteId, expectedEntryLeg, expectedConnection, confirmRouteChange, expectedPlanVersion, cancelNights, upserts, tonightStop, ...requested }) => {
+  return createSafeAction(schema, async ({ expectedRouteId, expectedEntryLeg, expectedConnection, confirmRouteChange, expectedPlanVersion, cancelNights, upserts, tonightStop, shouldRestorePrevious, isArrivalConfirmed, ...requested }) => {
     const partner = await requireTripPartner();
     const saved = await db.transaction(async tx => {
       const current = await tx.query.tripPlan.findFirst();
       if (!current) throw new Error("Household trip is missing");
-      const settings = withStoredDayRules(requested, current);
+      const settings = settingsForCompleteSave(requested, current, { shouldRestore: shouldRestorePrevious === true });
       const progress = await tx.select({ routeId: tripCheckins.routeId }).from(tripCheckins);
       const allStays = await tx.select().from(tripOvernightStays);
       assertRouteWrite({ storedRouteId: current.activeRouteId, requestedRouteId: settings.activeRouteId, expectedRouteId,
@@ -1054,12 +1056,9 @@ export async function saveCompleteTripAction(input: unknown) {
         storedEntryLeg: current.entryLeg, requestedEntryLeg: settings.entryLeg, expectedEntryLeg, hasAnyProgress: progress.length > 0,
         hasProgress: progress.some(row => row.routeId == null || row.routeId === current.activeRouteId), isConfirmed: confirmRouteChange === true });
       await claimPlanVersion(tx, expectedPlanVersion);
+      if (shouldRestorePrevious) return restorePreviousTrip(tx, current, allStays, partner, { isArrivalConfirmed: isArrivalConfirmed === true });
       if (tonightStop) await assertTonightStopWrite(tx, settings, allStays, tonightStop);
-      for (const nightIndex of cancelNights) {
-        const stay = allStays.find(row => row.nightIndex === nightIndex);
-        if (stay?.status !== "suggested") throw new Error("Only held stops can be released by a trip adjustment");
-        await tx.update(tripOvernightStays).set({ status: "cancelled", updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripOvernightStays.nightIndex, nightIndex));
-      }
+      await cancelHeldNights(tx, allStays, cancelNights, partner);
       const stays = allStays.filter(stay => stay.status === "locked");
       const plan = computeSavedTrip(settings, stays);
       await assertDayRulesWrite(tx, current, settings, allStays);
@@ -1075,6 +1074,39 @@ export async function saveCompleteTripAction(input: unknown) {
 }
 
 type TripTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+function settingsForCompleteSave(requested: TripSettings, current: typeof tripPlan.$inferSelect, { shouldRestore }: { shouldRestore: boolean }) {
+  if (shouldRestore) {
+    if (!current.previousPlan) throw new Error("There is no previous plan to restore.");
+    return current.previousPlan.settings;
+  }
+  return withStoredDayRules(requested, current);
+}
+
+async function cancelHeldNights(tx: TripTransaction, stays: typeof tripOvernightStays.$inferSelect[], nights: number[], partner: "Patryk" | "Marlena") {
+  for (const nightIndex of nights) {
+    const stay = stays.find(row => row.nightIndex === nightIndex);
+    if (stay?.status !== "suggested") throw new Error("Only held stops can be released by a trip adjustment");
+    await tx.update(tripOvernightStays).set({ status: "cancelled", updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripOvernightStays.nightIndex, nightIndex));
+  }
+}
+
+async function restorePreviousTrip(tx: TripTransaction, current: typeof tripPlan.$inferSelect, stays: typeof tripOvernightStays.$inferSelect[], partner: "Patryk" | "Marlena", confirmation: { isArrivalConfirmed: boolean }) {
+  const previous = current.previousPlan;
+  if (!previous) throw new Error("There is no previous plan to restore.");
+  const checkins = checkinsForRoute(await tx.select().from(tripCheckins), current.activeRouteId);
+  const profile = await tx.query.relocationProfile.findFirst();
+  const preview = previewPreviousPlan({ settings: readTripSettings(current), stays, previous, checkins, position: currentPosition(checkins), now: serverNow(), daylight: getDaylight,
+    vehicleHeightM: profile?.vehicleHeightWithBoxM ?? undefined });
+  if (!preview.canSave) throw new Error("This previous plan no longer fits the current progress, day rules or bookings. Reload and review the trip.");
+  if (preview.hasArrivalChange && !confirmation.isArrivalConfirmed) throw new Error("Confirm the change to the target arrival before restoring.");
+  const computed = computeSavedTrip(previous.settings, previous.stays.filter(stay => stay.status === "locked"));
+  await tx.delete(tripOvernightStays);
+  for (const stay of previous.stays) await tx.insert(tripOvernightStays).values({ ...stay, updatedBy: partner, updatedAt: new Date().toISOString() });
+  const [row] = await tx.update(tripPlan).set({ ...computed, pinnedAnchors: computed.pinnedAnchors.join(","), updatedBy: partner, updatedAt: new Date().toISOString() }).where(eq(tripPlan.id, 1)).returning();
+  await tx.update(relocationProfile).set({ moveDate: getTripArrival(row).slice(0, 10) });
+  return row;
+}
 
 async function assertTonightStopWrite(tx: TripTransaction, settings: TripSettings, stays: typeof tripOvernightStays.$inferSelect[], stop: { nightIndex: number; nodeId: string; remainingDrivingMinutes?: number }) {
   const checkins = checkinsForRoute(await tx.select().from(tripCheckins), settings.activeRouteId);

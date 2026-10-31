@@ -332,6 +332,7 @@ export type NewTransitReceipt = typeof transitReceipts.$inferInsert;
 
 
 export const tripPlan = sqliteTable("trip_plan", {
+  previousPlan: text("previous_plan", { mode: "json" }).$type<import("@/lib/calculators/previous_plan").PreviousPlan>(),
   dayDrivingAllowances: text("day_driving_allowances", { mode: "json" }).$type<import("@/lib/calculators/day_driving_allowance").DayDrivingAllowance[]>(),
   dayDepartureTimes: text("day_departure_times", { mode: "json" }).$type<import("@/lib/calculators/day_driving_allowance").DayDepartureTime[]>(),
   planVersion: integer("plan_version").notNull().default(0),

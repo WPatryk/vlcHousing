@@ -1,0 +1,4 @@
+tsc exit 0
+verify exit 0
+e2e exit -1073741819
+e2e rerun exit 0 (attempt 1 crashed with 0xC0000005 after seeding, before any test: coord-e2e-attempt1-crash.txt)

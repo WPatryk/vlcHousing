@@ -23,8 +23,10 @@ const at = "2026-11-04T10:00:00+01:00";
 const replans = (node: string, lockedStays: { nightIndex: number; nodeId: string }[] = []) =>
   suggestReplans({ route, settings, position: { kmFromStart: kmFromStart(route, node), at }, now: at, lockedStays, daylight: getDaylight });
 
+const onUndoPreview = vi.fn();
+
 function renderBanner(options: ReturnType<typeof replans>) {
-  return render(<LanguageProvider initialLanguage="en"><ReplanBanner options={options} current={{ settings, heldStays: [] }} route={route} isAhead={false} /></LanguageProvider>);
+  return render(<LanguageProvider initialLanguage="en"><ReplanBanner options={options} current={{ settings, heldStays: [] }} route={route} isAhead={false} onUndoPreview={onUndoPreview} /></LanguageProvider>);
 }
 
 beforeEach(() => { vi.resetAllMocks(); resetToastStore(); });
@@ -37,7 +39,8 @@ it("applies a plain driving change with one tap, as a held stop that can be undo
   await waitFor(() => expect(saveCompleteTripAction).toHaveBeenCalledWith(expect.objectContaining({ upserts: expect.arrayContaining([expect.objectContaining(extend.suggestedStays[0])]), expectedPlanVersion: 0 })));
   await waitFor(() => expect(getToasts()).toHaveLength(1));
   await getToasts()[0].action!.onClick();
-  expect(saveCompleteTripAction).toHaveBeenLastCalledWith(expect.objectContaining({ cancelNights: expect.arrayContaining([extend.suggestedStays[0].nightIndex]), expectedPlanVersion: 1 }));
+  expect(onUndoPreview).toHaveBeenCalledOnce();
+  expect(saveCompleteTripAction).toHaveBeenCalledTimes(1);
 });
 
 it("saves a moved arrival only after the confirmation shows the old and new arrival", async () => {
@@ -87,11 +90,11 @@ it("does not send or queue an offline adjustment", async () => {
   expect(getToasts()).toEqual([]);
 });
 
-it("offers a reload from the undo notification when a newer plan prevents undo", async () => {
+it("opens the shared previous-plan preview instead of writing an in-memory undo", async () => {
   renderBanner([replans("pl-wroclaw").find(option => option.kind === "extend_today")!]);
   fireEvent.click(screen.getByRole("button", { name: "Apply" }));
   await waitFor(() => expect(getToasts()).toHaveLength(1));
-  vi.mocked(saveCompleteTripAction).mockResolvedValue({ success: false, error: PLAN_CHANGED_ERROR });
   await getToasts()[0].action!.onClick();
-  expect(getToasts().at(-1)).toMatchObject({ type: "error", message: "The trip was changed on another screen. Reload to see the latest plan before saving.", action: { label: "Reload latest plan" } });
+  expect(onUndoPreview).toHaveBeenCalledOnce();
+  expect(saveCompleteTripAction).toHaveBeenCalledTimes(1);
 });

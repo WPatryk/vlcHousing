@@ -18,6 +18,7 @@ import { TripDayPlan } from "@/components/transit/TripDayPlan";
 import { TripHeader } from "@/components/transit/TripHeader";
 import { DrivingAllowancePanel } from "@/components/transit/DrivingAllowancePanel";
 import { TonightStopPanel } from "@/components/transit/TonightStopPanel";
+import { PreviousPlanPanel } from "@/components/transit/PreviousPlanPanel";
 import { TripSettingsPanel } from "@/components/transit/TripSettingsPanel";
 import { TripVersionContext } from "@/components/transit/TripWriteFeedback";
 import { WhereAreWeCard } from "@/components/transit/WhereAreWeCard";
@@ -87,6 +88,7 @@ export function RoadTripWorkspace({
   const { settings, lockedStays, fxPlnEur, heightM } = useContext(TripCostContext);
   const planVersion = useContext(TripVersionContext);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isPreviousOpen, setIsPreviousOpen] = useState(false);
   const [isComparisonOpen, setIsComparisonOpen] = useState<boolean | undefined>(undefined);
   const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
   const [isPocketCardModalOpen, setIsPocketCardModalOpen] = useState(false);
@@ -119,9 +121,10 @@ export function RoadTripWorkspace({
 
       <DrivingAllowancePanel settings={settings} stays={tripStays} position={position} checkins={routeCheckins} heightM={heightM} />
       <TonightStopPanel settings={settings} stays={tripStays} position={position} checkins={routeCheckins} vehicleHeightM={heightM ?? undefined} />
+      <PreviousPlanPanel settings={settings} stays={tripStays} position={position} checkins={routeCheckins} heightM={heightM} isOpen={isPreviousOpen} onToggle={() => setIsPreviousOpen(!isPreviousOpen)} />
 
       {banner.options.length > 0 && (
-        <ReplanBanner options={banner.options} current={{ settings, heldStays }} route={route} isAhead={banner.isAhead} />
+        <ReplanBanner options={banner.options} current={{ settings, heldStays }} route={route} isAhead={banner.isAhead} onUndoPreview={() => setIsPreviousOpen(true)} />
       )}
 
       <TripDayPlan plan={active.plan} route={route} stays={tripStays} isFromPosition={active.isFromPosition} isHeldDropped={active.isHeldDropped} />

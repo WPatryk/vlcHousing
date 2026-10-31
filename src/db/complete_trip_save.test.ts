@@ -24,8 +24,10 @@ afterAll(() => { database.client.close(); vi.unstubAllEnvs(); });
 beforeEach(async () => {
   const { tripPlan } = await import("./schema");
   const plan = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
-  await database.db.update(tripPlan).set({ ...plan, dayDrivingAllowances: null, planVersion: 0, pinnedAnchors: plan.pinnedAnchors.join(",") });
+  await database.db.update(tripPlan).set({ ...plan, previousPlan: null, dayDrivingAllowances: null, planVersion: 0, pinnedAnchors: plan.pinnedAnchors.join(",") });
   await database.client.execute("DELETE FROM trip_overnight_stays");
+  await database.client.execute("DELETE FROM trip_checkins");
+  await database.client.execute("UPDATE relocation_profile SET vehicle_height_with_box_m = NULL");
   session.value = await (await import("@/lib/auth")).signCookie("Patryk");
 });
 
@@ -36,6 +38,97 @@ it("shares saved dated allowances with the other partner and rejects stale repla
     dayDrivingAllowances: [{ date: "2026-11-03", scope: "today", minutes: 720 }], planVersion: 1,
   } } });
   expect(await actions.saveCompleteTripAction({ ...request, dayDrivingAllowances: [] })).toMatchObject({ success: false, error: expect.stringContaining("Reload") });
+});
+
+it("keeps the previous complete plan for the other partner after reopening", async () => {
+  expect(await actions.upsertOvernightStayAction({ expectedPlanVersion: 0, nightIndex: 1, nodeId: "de-dresden", hotelName: "Previous hotel", bookingUrl: "https://example.com/previous" })).toMatchObject({ success: true });
+  expect(await actions.saveCompleteTripAction({ ...request, expectedPlanVersion: 1, mainBreakMinutes: 65 })).toMatchObject({ success: true });
+  await database.initializeDatabase();
+  session.value = await (await import("@/lib/auth")).signCookie("Marlena");
+  expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: { previousPlan: {
+    settings: { mainBreakMinutes: 60, dayDrivingAllowances: null, dayDepartureTimes: null },
+    stays: [{ nodeId: "de-dresden", status: "suggested", hotelName: "Previous hotel", bookingUrl: "https://example.com/previous" }],
+  } } } });
+});
+
+it("restores hotel details and both dated rules through the complete save and rejects a competing restore", async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-01T10:00:00+01:00") });
+  try {
+    expect(await actions.saveCompleteTripAction({ ...request, dayDepartureTimes: [{ date: "2026-11-04", time: "08:00" }], dayDrivingAllowances: [{ date: "2026-11-04", scope: "today", minutes: 600 }], upserts: [{ nightIndex: 1, nodeId: "de-dresden", hotelName: "Restore hotel", bookingUrl: "https://example.com/restore" }] })).toMatchObject({ success: true });
+    expect(await actions.saveCompleteTripAction({ ...request, expectedPlanVersion: 1, dayDepartureTimes: [], dayDrivingAllowances: [], cancelNights: [1] })).toMatchObject({ success: true });
+    expect(await actions.saveCompleteTripAction({ ...request, expectedPlanVersion: 2, shouldRestorePrevious: true })).toMatchObject({ success: true });
+    expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: { planVersion: 3, dayDepartureTimes: [{ date: "2026-11-04", time: "08:00" }], dayDrivingAllowances: [{ date: "2026-11-04", scope: "today", minutes: 600 }] }, stays: [{ hotelName: "Restore hotel", bookingUrl: "https://example.com/restore", status: "suggested" }] } });
+    const before = await actions.getTripStateAction();
+    expect(await actions.saveCompleteTripAction({ ...request, expectedPlanVersion: 2, shouldRestorePrevious: true })).toMatchObject({ success: false, error: expect.stringContaining("another screen") });
+    expect(await actions.getTripStateAction()).toEqual(before);
+  } finally { vi.useRealTimers(); }
+});
+
+describe("previous plan safety", () => {
+  beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-11-01T10:00:00+01:00") }); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it("keeps the current and previous plan intact when restoring hotel details fails", async () => {
+    expect(await actions.upsertOvernightStayAction({ expectedPlanVersion: 0, nightIndex: 1, nodeId: "de-dresden", hotelName: "Original hotel", bookingUrl: "https://example.com/original" })).toMatchObject({ success: true });
+    expect(await actions.saveCompleteTripAction({ ...request, expectedPlanVersion: 1, cancelNights: [1], mainBreakMinutes: 65 })).toMatchObject({ success: true });
+    const before = await actions.getTripStateAction();
+    await database.client.execute("CREATE TRIGGER fail_restore BEFORE INSERT ON trip_overnight_stays BEGIN SELECT RAISE(ABORT, 'Synthetic restore failure'); END");
+    try {
+      expect(await actions.saveCompleteTripAction({ ...request, expectedPlanVersion: 2, shouldRestorePrevious: true })).toMatchObject({ success: false });
+      expect(await actions.getTripStateAction()).toEqual(before);
+    } finally { await database.client.execute("DROP TRIGGER fail_restore"); }
+  });
+
+  it("refuses to release or overwrite a current booking through restore", async () => {
+    expect(await actions.saveOvernightBookingAction({ expectedPlanVersion: 0, nightIndex: 1, nodeId: "de-dresden", hotelName: "Keep booked hotel" })).toMatchObject({ success: true });
+    const before = await actions.getTripStateAction();
+    expect(await actions.saveCompleteTripAction({ ...request, expectedPlanVersion: 1, shouldRestorePrevious: true })).toMatchObject({ success: false, error: expect.stringContaining("bookings") });
+    expect(await actions.getTripStateAction()).toEqual(before);
+  });
+
+  it("restores the previously booked state only after the current booking was explicitly released", async () => {
+    expect(await actions.saveOvernightBookingAction({ expectedPlanVersion: 0, nightIndex: 1, nodeId: "de-dresden", hotelName: "Saved booking", bookingUrl: "https://example.com/booking" })).toMatchObject({ success: true });
+    expect(await actions.cancelOvernightStayAction({ expectedPlanVersion: 1, nightIndex: 1 })).toMatchObject({ success: true });
+    expect(await actions.saveCompleteTripAction({ ...request, expectedPlanVersion: 2, shouldRestorePrevious: true })).toMatchObject({ success: true });
+    expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { stays: [{ status: "locked", hotelName: "Saved booking", bookingUrl: "https://example.com/booking" }] } });
+  });
+
+  it("requires explicit acceptance before restoring a different target arrival", async () => {
+    expect(await actions.saveCompleteTripAction({ ...request, arrivalAt: "2026-11-07T15:00:00+01:00" })).toMatchObject({ success: true });
+    const before = await actions.getTripStateAction();
+    expect(await actions.saveCompleteTripAction({ ...request, expectedPlanVersion: 1, shouldRestorePrevious: true })).toMatchObject({ success: false, error: expect.stringContaining("Confirm") });
+    expect(await actions.getTripStateAction()).toEqual(before);
+    expect(await actions.saveCompleteTripAction({ ...request, expectedPlanVersion: 1, shouldRestorePrevious: true, isArrivalConfirmed: true })).toMatchObject({ success: true, data: { arrivalAt: "2026-11-06T15:00:00+01:00" } });
+  });
+
+  it("refuses to restore a released booking whose garage no longer clears the measured vehicle", async () => {
+    expect(await actions.updateRelocationProfileAction({ roofBoxFitted: true, vehicleHeightWithBoxM: 1.8 })).toMatchObject({ success: true });
+    expect(await actions.saveOvernightBookingAction({ expectedPlanVersion: 0, nightIndex: 1, nodeId: "de-dresden", hotelName: "Low garage", garageHeightLimitM: 2 })).toMatchObject({ success: true });
+    expect(await actions.cancelOvernightStayAction({ expectedPlanVersion: 1, nightIndex: 1 })).toMatchObject({ success: true });
+    expect(await actions.updateRelocationProfileAction({ vehicleHeightWithBoxM: 2.1 })).toMatchObject({ success: true });
+    const before = await actions.getTripStateAction();
+    expect(await actions.saveCompleteTripAction({ ...request, expectedPlanVersion: 2, shouldRestorePrevious: true })).toMatchObject({ success: false });
+    expect(await actions.getTripStateAction()).toEqual(before);
+  });
+
+  it("rejects a restore that no longer fits newer recorded progress without replacing either plan", async () => {
+    expect(await actions.saveCompleteTripAction({ ...request, arrivalAt: "2026-11-08T15:00:00+01:00" })).toMatchObject({ success: true });
+    await database.client.execute("INSERT INTO trip_checkins (node_id, km_from_start, source, at, created_by, route_id, german_connection) VALUES ('de-dresden', 600, 'tap', '2026-11-07T12:00:00+01:00', 'Marlena', 'R1', 'a72')");
+    const before = await actions.getTripStateAction();
+    expect(await actions.saveCompleteTripAction({ ...request, expectedPlanVersion: 1, shouldRestorePrevious: true, isArrivalConfirmed: true })).toMatchObject({ success: false });
+    expect(await actions.getTripStateAction()).toEqual(before);
+  });
+
+  it("adds an empty previous plan to an existing SQLite file and keeps later snapshots on repeated startup", async () => {
+    const before = await actions.getTripStateAction();
+    await database.client.execute("ALTER TABLE trip_plan DROP COLUMN previous_plan");
+    await database.initializeDatabase();
+    expect(await actions.getTripStateAction()).toEqual(before);
+    expect(await actions.saveCompleteTripAction({ ...request, mainBreakMinutes: 65 })).toMatchObject({ success: true });
+    await database.initializeDatabase();
+    await database.initializeDatabase();
+    expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: { previousPlan: { settings: { mainBreakMinutes: 60 }, stays: [] } } } });
+  });
 });
 
 it("shares a tentative hotel's link without losing day rules", async () => {

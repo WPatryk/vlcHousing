@@ -1,6 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { db } from "./index";
-import { tripPlan } from "./schema";
+import { tripPlan, tripOvernightStays } from "./schema";
+import { readTripSettings } from "./trip_persistence";
 import { PLAN_CHANGED_ERROR } from "@/lib/actions/trip_validation";
 
 type TripTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -10,5 +11,7 @@ export async function claimPlanVersion(tx: TripTransaction, expectedPlanVersion:
   const [plan] = await tx.update(tripPlan).set({ planVersion: sql`${tripPlan.planVersion} + 1` })
     .where(and(eq(tripPlan.id, 1), eq(tripPlan.planVersion, expectedPlanVersion))).returning();
   if (!plan) throw new Error(PLAN_CHANGED_ERROR);
+  const stays = await tx.select().from(tripOvernightStays);
+  await tx.update(tripPlan).set({ previousPlan: { settings: readTripSettings(plan), stays } }).where(eq(tripPlan.id, 1));
   return plan;
 }

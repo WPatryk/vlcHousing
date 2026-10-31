@@ -9,7 +9,6 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatDuration, formatWallClock } from "@/lib/i18n/trip_format";
 import type { RouteDefinition } from "@/lib/routes/route_types";
 import { showToast } from "@/lib/ui/toast_store";
-import { PLAN_CHANGED_ERROR } from "@/lib/actions/trip_validation";
 import { persistTransition } from "./replan_persistence";
 
 const UNDO_TOAST_MS = 12000;
@@ -68,7 +67,7 @@ function OptionAction({ option, isBusy, onApply }: { option: ReplanOption; isBus
 }
 
 /** Proposals only: nothing is saved until Apply (moves of the target arrival also need a confirmation, D18). */
-export function ReplanBanner({ options, current, route, isAhead }: { options: ReplanOption[]; current: TripSetup; route: RouteDefinition; isAhead: boolean }) {
+export function ReplanBanner({ options, current, route, isAhead, onUndoPreview }: { options: ReplanOption[]; current: TripSetup; route: RouteDefinition; isAhead: boolean; onUndoPreview: () => void }) {
   const { t, language } = useLanguage();
   const copy = t.roadTrip;
   const router = useRouter();
@@ -90,14 +89,7 @@ export function ReplanBanner({ options, current, route, isAhead }: { options: Re
     router.refresh();
     showToast({
       message: fillTemplate(copy.replanApplied, { option: describe(option) }), type: "success", duration: UNDO_TOAST_MS,
-      action: { label: copy.replanUndo, onClick: async () => {
-        const undone = await persistTransition(applied, current, result.data.planVersion);
-        if (undone.success) router.refresh();
-        else setMessage(tripWriteError(undone.error, copy.replanUndoFailed));
-        const isOutdated = !undone.success && undone.error === PLAN_CHANGED_ERROR;
-        showToast({ message: undone.success ? copy.replanUndone : isOutdated ? t.tripSave.outdated : copy.replanUndoFailed, type: undone.success ? "info" : "error",
-          action: isOutdated ? { label: t.tripSave.reload, onClick: () => window.location.reload() } : undefined });
-      } },
+      action: { label: copy.replanUndo, onClick: onUndoPreview },
     });
   }
 

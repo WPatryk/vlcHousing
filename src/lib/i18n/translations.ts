@@ -3,6 +3,11 @@ export type Language = "en" | "pl";
 
 export const translations = {
   "en": {
+    previousPlan: {
+      title: "Previous plan", explanation: "The last successful edit keeps one previous plan for both partners, even after reopening. Preview it before restoring.", empty: "No previous plan has been saved yet.", preview: "Preview previous plan", fromPosition: "From recorded progress", arrival: "Target arrival", restore: "Restore previous plan", confirm: "I accept changing the target arrival shown above.",
+      bookings: "This restores saved hotel details and their tentative or booked state in the app only. It does not make, restore or cancel a reservation with a hotel. Current booked hotels stay protected.",
+      infeasible: "This previous plan no longer fits the current progress, route, day rules or bookings. Nothing can be restored. Review the current plan instead.", failed: "The previous plan could not be restored. Reload and review the latest progress, day rules and bookings before trying again.",
+    },
     tonightStop: {
       title: "Tonight's stop", planned: "Planned stopping area", noNight: "No overnight stop remains", mode: "Stopping plan", normal: "Normal planned stop", within: "Stop within another N driving hours", hours: "Remaining driving hours", none: "No listed town fits. Review the driving time, daylight, arrival and bookings.",
       help: "Only listed towns on this route are offered. Before departure, this is the first trip night. Driving hours exclude breaks; daylight waits, day rules and fixed bookings still apply. Searches do not verify prices, rooms, secure parking or height clearance.", search: "Search hotels", preview: "Preview only — choosing a town does not record progress or change a booking.", days: "Remaining days", details: "Save this stop, then enter your hotel's details in the Overnight Stay Vault below.", fixed: "This night is booked and stays fixed. Release it explicitly in the Overnight Stay Vault before changing towns.", save: "Save stopping town", failed: "This town cannot be saved. Reload and review the trip.",
@@ -1091,6 +1096,11 @@ export const translations = {
     },
   },
   "pl": {
+    previousPlan: {
+      title: "Poprzedni plan", explanation: "Ostatnia udana zmiana zachowuje jeden poprzedni plan dla obojga, także po ponownym otwarciu. Sprawdź podgląd przed przywróceniem.", empty: "Nie zapisano jeszcze poprzedniego planu.", preview: "Podgląd poprzedniego planu", fromPosition: "Od zapisanego postępu", arrival: "Docelowy przyjazd", restore: "Przywróć poprzedni plan", confirm: "Akceptuję zmianę docelowego przyjazdu widoczną powyżej.",
+      bookings: "Przywracasz zapisane dane hotelu i stan wstępny lub zarezerwowany tylko w aplikacji. Nie tworzy to, nie przywraca ani nie anuluje rezerwacji w hotelu. Obecne zarezerwowane noclegi są chronione.",
+      infeasible: "Poprzedni plan nie pasuje już do obecnego postępu, trasy, zasad dnia lub rezerwacji. Nie można go przywrócić. Sprawdź obecny plan.", failed: "Nie udało się przywrócić poprzedniego planu. Odśwież i sprawdź najnowszy postęp, zasady dnia oraz rezerwacje przed kolejną próbą.",
+    },
     tonightStop: {
       title: "Dzisiejszy nocleg", planned: "Planowana okolica noclegu", noNight: "Nie ma już noclegów na trasie", mode: "Plan postoju", normal: "Zwykły planowany postój", within: "Postój w ciągu kolejnych N godzin jazdy", hours: "Pozostałe godziny jazdy", none: "Żadna miejscowość z listy nie pasuje. Sprawdź czas jazdy, światło dzienne, przyjazd i rezerwacje.",
       help: "Pokazujemy tylko miejscowości na wybranej trasie. Przed wyjazdem chodzi o pierwszy nocleg podróży. Godziny jazdy nie obejmują przerw; nadal obowiązują światło dzienne, zasady dnia i rezerwacje. Wyszukiwanie nie potwierdza cen, wolnych pokoi, bezpieczeństwa parkingu ani prześwitu.", search: "Szukaj hoteli", preview: "Tylko podgląd — wybór miejscowości nie zapisuje postępu ani nie zmienia rezerwacji.", days: "Pozostałe dni", details: "Zapisz postój, a potem wpisz dane hotelu w Sekcji noclegów poniżej.", fixed: "Ten nocleg jest zarezerwowany i pozostaje stały. Zwolnij go w Sekcji noclegów przed zmianą miejscowości.", save: "Zapisz miejscowość postoju", failed: "Nie można zapisać tej miejscowości. Odśwież i sprawdź plan.",
