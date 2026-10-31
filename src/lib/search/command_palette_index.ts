@@ -1,3 +1,6 @@
+import { translations } from "@/lib/i18n/translations";
+import { formatNumber } from "@/lib/calculators/currency_converter";
+import { formatRelocationDate } from "@/lib/calculators/relocation_profile";
 
 import {
   Property,
@@ -9,6 +12,135 @@ import {
   RelocationExpense,
 } from "@/db/schema";
 import { getMasterDossierCatalog } from "@/lib/export/master_dossier";
+
+const RENT_CENT_DECIMALS = 2;
+
+const SEARCH_LABELS: Record<string, readonly [string, string]> = {
+  "interested": [
+    "Interested",
+    "Do rozważenia"
+  ],
+  "contacted": [
+    "Contacted",
+    "Po kontakcie"
+  ],
+  "visited": [
+    "Viewed",
+    "Obejrzane"
+  ],
+  "applied": [
+    "Application sent",
+    "Zgłoszenie wysłane"
+  ],
+  "accepted": [
+    "Accepted",
+    "Zaakceptowane"
+  ],
+  "rejected": [
+    "Rejected",
+    "Odrzucone"
+  ],
+  "purchased": [
+    "Bought",
+    "Kupione"
+  ],
+  "rented": [
+    "Rented",
+    "Wynajęte"
+  ],
+  "pending": [
+    "To do",
+    "Do zrobienia"
+  ],
+  "in_progress": [
+    "In progress",
+    "W trakcie"
+  ],
+  "completed": [
+    "Done",
+    "Gotowe"
+  ],
+  "blocked": [
+    "Blocked",
+    "Zablokowane"
+  ],
+  "Car Trunk": [
+    "Car luggage",
+    "Bagaż do auta"
+  ],
+  "Courier Freight": [
+    "Courier",
+    "Kurier"
+  ],
+  "Sell WAW": [
+    "Sell in Warsaw",
+    "Sprzedaż w Warszawie"
+  ],
+  "Buy VLC": [
+    "Buy in Valencia",
+    "Zakup w Walencji"
+  ],
+  "brand_new": [
+    "New",
+    "Nowe"
+  ],
+  "good": [
+    "Good",
+    "Dobry"
+  ],
+  "fair": [
+    "Worn",
+    "Zużyte"
+  ],
+  "needs_repair": [
+    "Needs repair",
+    "Do naprawy"
+  ],
+  "Furniture": [
+    "Furniture",
+    "Meble"
+  ],
+  "Appliances": [
+    "Appliances",
+    "Sprzęt AGD"
+  ],
+  "Kitchenware": [
+    "Kitchenware",
+    "Wyposażenie kuchni"
+  ],
+  "Electronics": [
+    "Electronics",
+    "Elektronika"
+  ],
+  "Fixtures": [
+    "Fixed fittings",
+    "Stałe wyposażenie"
+  ],
+  "Other": [
+    "Other",
+    "Inne"
+  ],
+  "Phase 1: Warsaw Exit": [
+    "Leaving Warsaw",
+    "Wyjazd z Warszawy"
+  ],
+  "Phase 2: Cargo & Rentals": [
+    "Packing and housing",
+    "Pakowanie i mieszkanie"
+  ],
+  "Phase 3: Road & Pet Transit": [
+    "Car and pet travel",
+    "Podróż autem i zwierzęta"
+  ],
+  "Phase 4: Valencia Landing": [
+    "Life in Valencia",
+    "Życie w Walencji"
+  ]
+};
+
+function searchLabel(value: string | null, language: "en" | "pl") {
+  return SEARCH_LABELS[value ?? ""]?.[language === "pl" ? 1 : 0] ?? value ?? "";
+}
 
 export type SearchResultCategory =
   | "workspaces"
@@ -170,10 +302,10 @@ function getWorkspaceItems(): SearchItem[] {
     {
       id: "ws_mission_control",
       category: "workspaces",
-      titleEn: "Mission Control Overview",
-      titlePl: "Pulpit Główny i Przegląd",
-      subtitleEn: "HUD overview, active countdown, and daily morning partner sync",
-      subtitlePl: "Status relokacji, odliczanie dni i codzienna synchronizacja partnerów",
+      titleEn: translations.en.nav.missionControl,
+      titlePl: translations.pl.nav.missionControl,
+      subtitleEn: "Your move at a glance and today’s tasks",
+      subtitlePl: "Podsumowanie przeprowadzki i zadania na dziś",
       keywords: ["overview", "dashboard", "sync", "pulpit", "podsumowanie", "start", "hud"],
       routeTab: "mission-control",
       shortcut: "1",
@@ -182,10 +314,10 @@ function getWorkspaceItems(): SearchItem[] {
     {
       id: "ws_timeline",
       category: "workspaces",
-      titleEn: "Timeline, Tasks & Milestones",
-      titlePl: "Oś Czasu, Zadania i Kamienie Milowe",
-      subtitleEn: "4 relocation phases, statutory deadlines, and Todoist / iCal feeds",
-      subtitlePl: "4 fazy relokacji, terminy urzędowe i synchronizacja kalendarza",
+      titleEn: translations.en.nav.timeline,
+      titlePl: translations.pl.nav.timeline,
+      subtitleEn: "Tasks, deadlines and calendar",
+      subtitlePl: "Zadania, terminy i kalendarz",
       keywords: ["timeline", "tasks", "milestones", "zadania", "terminy", "kalendarz", "faza", "t-30"],
       routeTab: "timeline",
       shortcut: "2",
@@ -194,10 +326,10 @@ function getWorkspaceItems(): SearchItem[] {
     {
       id: "ws_runway",
       category: "workspaces",
-      titleEn: "Budget, Expenses & Move-In Runway",
-      titlePl: "Budżet, Wydatki i Rezerwa Finansowa",
-      subtitleEn: "Moving costs breakdown, committed budget, and 6-month buffer calculation",
-      subtitlePl: "Zestawienie kosztów relokacji, rezerwy finansowe i wydatki w Walencji",
+      titleEn: translations.en.nav.runway,
+      titlePl: translations.pl.nav.runway,
+      subtitleEn: "Income, expenses and savings for the move",
+      subtitlePl: "Dochody, wydatki i oszczędności na przeprowadzkę",
       keywords: ["budget", "runway", "expenses", "finances", "budzet", "wydatki", "koszty", "pieniadze"],
       routeTab: "runway",
       shortcut: "3",
@@ -206,10 +338,10 @@ function getWorkspaceItems(): SearchItem[] {
     {
       id: "ws_housing",
       category: "workspaces",
-      titleEn: "Housing Hunter & Long-term Rentals",
-      titlePl: "Mieszkania Walencja & Długoterminowy Wynajem",
-      subtitleEn: "Idealista listings, LAU compliance, viewing schedules & solvency dossiers",
-      subtitlePl: "Oferty Idealista, audyt umów LAU, wizyty i wypłacalność Seguro de Impago",
+      titleEn: translations.en.nav.housing,
+      titlePl: translations.pl.nav.housing,
+      subtitleEn: "Homes, viewings and rental documents",
+      subtitlePl: "Mieszkania, oglądanie ofert i dokumenty do najmu",
       keywords: ["housing", "rent", "flat", "apartment", "mieszkanie", "wynajem", "idealista", "ruzafa", "botanic"],
       routeTab: "housing",
       shortcut: "4",
@@ -218,10 +350,10 @@ function getWorkspaceItems(): SearchItem[] {
     {
       id: "ws_warsaw_handover",
       category: "workspaces",
-      titleEn: "Warsaw Apartment Handover Protocol",
-      titlePl: "Zdanie Mieszkania w Warszawie",
-      subtitleEn: "Utility meter readings, retained furniture inventory & landlord handover protocol",
-      subtitlePl: "Stan liczników, wyposażenie mieszkania i protokół zdawczo-odbiorczy",
+      titleEn: translations.en.nav.warsawHandover,
+      titlePl: translations.pl.nav.warsawHandover,
+      subtitleEn: "Meter readings, furniture and the handover record",
+      subtitlePl: "Liczniki, wyposażenie i protokół zdania mieszkania",
       keywords: ["warsaw", "handover", "protokol", "zdanie", "warszawa", "liczniki", "kaucja", "meble"],
       routeTab: "warsaw-handover",
       shortcut: "5",
@@ -230,10 +362,10 @@ function getWorkspaceItems(): SearchItem[] {
     {
       id: "ws_cargo",
       category: "workspaces",
-      titleEn: "Cargo Logistics & Inventory",
-      titlePl: "Logistyka i Bagaż Relokacyjny",
-      subtitleEn: "Car trunk allocation, courier freight tracking, and box packing status",
-      subtitlePl: "Pakowanie bagażnika, przesyłki kurierskie i ewidencja kartonów",
+      titleEn: translations.en.nav.cargo,
+      titlePl: translations.pl.nav.cargo,
+      subtitleEn: "Car luggage, boxes and courier parcels",
+      subtitlePl: "Bagaż w aucie, pudła i przesyłki kurierskie",
       keywords: ["cargo", "box", "freight", "courier", "trunk", "bagaz", "paczki", "kartony", "kurier"],
       routeTab: "cargo",
       shortcut: "6",
@@ -242,10 +374,10 @@ function getWorkspaceItems(): SearchItem[] {
     {
       id: "ws_pet_transit",
       category: "workspaces",
-      titleEn: "Pet Transit: Cats Travel & Vet Passport",
-      titlePl: "Koty: Dokumenty, Szczepienia i Podróż",
-      subtitleEn: "EU 576/2013 compliance, 21-day rabies clearance, vet passport & flight rules",
-      subtitlePl: "Paszporty UE dla kotów, szczepienie na wściekliznę i wymogi podróży",
+      titleEn: translations.en.nav.petTransit,
+      titlePl: translations.pl.nav.petTransit,
+      subtitleEn: "Pet documents, vaccinations and travel",
+      subtitlePl: "Dokumenty zwierząt, szczepienia i podróż",
       keywords: ["pet", "cats", "vet", "passport", "rabies", "koty", "zwierzeta", "weterynarz", "paszport"],
       routeTab: "pet-transit",
       shortcut: "7",
@@ -254,10 +386,10 @@ function getWorkspaceItems(): SearchItem[] {
     {
       id: "ws_road_trip",
       category: "workspaces",
-      titleEn: "Route A Transit: Driving Corridor",
-      titlePl: "Trasa Samochodowa A z Kotami",
-      subtitleEn: "PL->DE->FR->ES stops, fuel & toll ledger, pet hotels & emergency hotline",
-      subtitlePl: "Odcinki trasy, koszty paliwa i autostrad, hotele dla kotów i pomoc drogowa",
+      titleEn: translations.en.nav.roadTrip,
+      titlePl: translations.pl.nav.roadTrip,
+      subtitleEn: "Route, driving days, stops and hotels",
+      subtitlePl: "Trasa, dni jazdy, postoje i hotele",
       keywords: ["road", "driving", "transit", "route", "fuel", "tolls", "samochod", "trasa", "autostrady", "paliwo"],
       routeTab: "road-trip",
       shortcut: "8",
@@ -266,10 +398,10 @@ function getWorkspaceItems(): SearchItem[] {
     {
       id: "ws_valencia_landing",
       category: "workspaces",
-      titleEn: "Valencia Landing: Legal, Healthcare & Banking",
-      titlePl: "Lądowanie w Walencji: Urzędy, Zdrowie i Banki",
-      subtitleEn: "Empadronamiento, NIE Verde EX-18, SIP Healthcare, RIVIA & SEPA migration",
-      subtitlePl: "Meldunek Padrón, numer NIE EX-18, opieka zdrowotna SIP i hiszpański IBAN",
+      titleEn: translations.en.nav.valenciaLanding,
+      titlePl: translations.pl.nav.valenciaLanding,
+      subtitleEn: "Local registration, healthcare and banking",
+      subtitlePl: "Meldunek, opieka zdrowotna i bank",
       keywords: ["landing", "nie", "padron", "sip", "rivia", "sepa", "urzedy", "meldunek", "zdrowie", "bank"],
       routeTab: "valencia-landing",
       shortcut: "9",
@@ -286,9 +418,9 @@ function getActionItems(): SearchItem[] {
     {
       id: "action_lang_pl",
       category: "actions",
-      titleEn: "Switch Language to Polish (Polski)",
-      titlePl: "Zmień Język na Polski",
-      subtitleEn: "Set UI language to Polish",
+      titleEn: "Switch to Polish (Polski)",
+      titlePl: "Zmień język na polski",
+      subtitleEn: "Show the app in Polish",
       subtitlePl: "Ustaw język interfejsu na polski",
       keywords: ["polish", "polski", "pl", "jezyk", "tlumaczenie", "language"],
       actionId: "switch_lang_pl",
@@ -297,9 +429,9 @@ function getActionItems(): SearchItem[] {
     {
       id: "action_lang_en",
       category: "actions",
-      titleEn: "Switch Language to English",
-      titlePl: "Zmień Język na Angielski",
-      subtitleEn: "Set UI language to English",
+      titleEn: "Switch to English",
+      titlePl: "Zmień język na angielski",
+      subtitleEn: "Show the app in English",
       subtitlePl: "Ustaw język interfejsu na angielski",
       keywords: ["english", "angielski", "en", "jezyk", "translation", "language"],
       actionId: "switch_lang_en",
@@ -308,8 +440,8 @@ function getActionItems(): SearchItem[] {
     {
       id: "action_partner_all",
       category: "actions",
-      titleEn: "Filter: Whole Family / All Partners",
-      titlePl: "Filtr: Cała Rodzina / Wszyscy",
+      titleEn: "Show everyone’s items",
+      titlePl: "Pokaż sprawy wszystkich",
       subtitleEn: "Show all tasks, cargo and listings for Patryk & Marlena",
       subtitlePl: "Pokaż wszystkie zadania, bagaże i mieszkania dla całej rodziny",
       keywords: ["all", "family", "rodzina", "wszyscy", "filtr", "partner"],
@@ -319,9 +451,9 @@ function getActionItems(): SearchItem[] {
     {
       id: "action_partner_patryk",
       category: "actions",
-      titleEn: "Filter: Patryk's Tasks & Scope",
-      titlePl: "Filtr: Zadania i Zakres Patryka",
-      subtitleEn: "Focus on Patryk's tasks, cargo boxes and car transit",
+      titleEn: "Show Patryk’s items",
+      titlePl: "Pokaż sprawy Patryka",
+      subtitleEn: "Tasks, boxes and homes assigned to Patryk",
       subtitlePl: "Pokaż wyłącznie zadania i bagaże przypisane do Patryka",
       keywords: ["patryk", "tasks", "zadania", "filtr"],
       actionId: "filter_partner_patryk",
@@ -330,9 +462,9 @@ function getActionItems(): SearchItem[] {
     {
       id: "action_partner_marlena",
       category: "actions",
-      titleEn: "Filter: Marlena's Tasks & Scope",
-      titlePl: "Filtr: Zadania i Zakres Marleny",
-      subtitleEn: "Focus on Marlena's tasks, pet transit and Warsaw handover",
+      titleEn: "Show Marlena’s items",
+      titlePl: "Pokaż sprawy Marleny",
+      subtitleEn: "Tasks, boxes and homes assigned to Marlena",
       subtitlePl: "Pokaż wyłącznie zadania, koty i rzeczy Marleny",
       keywords: ["marlena", "tasks", "zadania", "filtr", "koty"],
       actionId: "filter_partner_marlena",
@@ -341,10 +473,10 @@ function getActionItems(): SearchItem[] {
     {
       id: "action_open_settings",
       category: "actions",
-      titleEn: "Relocation Profile Settings & Target Move Date",
-      titlePl: "Ustawienia Profilu Relokacji i Data Wyjazdu",
-      subtitleEn: "Edit target move date, monthly revenues, vehicle payload and savings runway",
-      subtitlePl: "Edytuj datę przeprowadzki, zarobki, ładowność auta i rezerwy finansowe",
+      titleEn: "Move settings and target arrival",
+      titlePl: "Ustawienia przeprowadzki i docelowy przyjazd",
+      subtitleEn: "Edit target arrival, household income, car load and savings",
+      subtitlePl: "Zmień docelowy przyjazd, dochody, obciążenie auta i oszczędności",
       keywords: ["settings", "profile", "ustawienia", "profil", "data", "przychody", "konfiguracja"],
       actionId: "open_settings",
       badge: "Settings",
@@ -352,10 +484,10 @@ function getActionItems(): SearchItem[] {
     {
       id: "action_open_diagnostics",
       category: "actions",
-      titleEn: "System Diagnostics & Cloud Database Sync",
-      titlePl: "Diagnostyka Systemu i Synchronizacja Chmury",
-      subtitleEn: "Inspect Turso latency, partner session expiry, and download JSON backup snapshot",
-      subtitlePl: "Sprawdź opóźnienie bazy Turso, sesję i pobierz kopię zapasową JSON",
+      titleEn: "App status and backups",
+      titlePl: "Stan aplikacji i kopie zapasowe",
+      subtitleEn: "Check the connection and download a backup copy",
+      subtitlePl: "Sprawdź połączenie i pobierz kopię zapasową",
       keywords: ["diagnostics", "sync", "backup", "kopia", "baza", "turso", "sqlite", "health"],
       actionId: "open_diagnostics",
       badge: "Sync HUD",
@@ -363,10 +495,10 @@ function getActionItems(): SearchItem[] {
     {
       id: "action_open_master_dossier",
       category: "actions",
-      titleEn: "Relocation Document Binder (10 Statutory A4 Dossiers)",
-      titlePl: "Segregator Dokumentów Relokacyjnych (10 Wniosków A4)",
-      subtitleEn: "Open master binder to preview or batch print all statutory relocation dossiers",
-      subtitlePl: "Otwórz segregator, aby przejrzeć lub wydrukować komplet 10 urzędowych wniosków A4",
+      titleEn: "Documents for the move",
+      titlePl: "Dokumenty do przeprowadzki",
+      subtitleEn: "Preview and print your documents",
+      subtitlePl: "Przejrzyj i wydrukuj dokumenty",
       keywords: ["dossier", "print", "binder", "segregator", "drukuj", "dokumenty", "pdf", "a4"],
       actionId: "open_master_dossier",
       badge: "A4 Binder",
@@ -409,13 +541,14 @@ function getDossierItems(): SearchItem[] {
  * Builds property search items.
  */
 function getPropertyItems(properties: Property[]): SearchItem[] {
+  const rentDecimals = (price: number) => Number.isInteger(price) ? 0 : RENT_CENT_DECIMALS;
   return properties.map((p) => ({
     id: `property_${p.id}`,
     category: "properties" as const,
-    titleEn: `${p.title} (€${p.price}/m)`,
-    titlePl: `${p.title} (€${p.price}/mies.)`,
-    subtitleEn: `${p.neighborhood || ""}${p.district ? `, ${p.district}` : ""} • Status: ${p.status || "interested"}`,
-    subtitlePl: `${p.neighborhood || ""}${p.district ? `, ${p.district}` : ""} • Status: ${p.status || "interested"}`,
+    titleEn: `${p.title} (€${formatNumber(p.price, rentDecimals(p.price), "en")}/month)`,
+    titlePl: `${p.title} (€${formatNumber(p.price, rentDecimals(p.price), "pl")}/mies.)`,
+    subtitleEn: `${p.neighborhood || ""}${p.district ? `, ${p.district}` : ""} • Status: ${searchLabel(p.status || "interested", "en")}`,
+    subtitlePl: `${p.neighborhood || ""}${p.district ? `, ${p.district}` : ""} • Status: ${searchLabel(p.status || "interested", "pl")}`,
     keywords: [
       p.neighborhood || "",
       p.district || "",
@@ -444,8 +577,8 @@ function getCargoItems(cargoBoxes: CargoBox[]): SearchItem[] {
     category: "cargo" as const,
     titleEn: `${b.boxNumber}: ${b.title}`,
     titlePl: `${b.boxNumber}: ${b.title}`,
-    subtitleEn: `${b.channel} • Room: ${b.destinationRoom || "Living Room"} • Carrier: ${b.carrierName || "N/A"}`,
-    subtitlePl: `${b.channel} • Pokój: ${b.destinationRoom || "Salon"} • Przewoźnik: ${b.carrierName || "Brak"}`,
+    subtitleEn: `${searchLabel(b.channel, "en")} • Room: ${b.destinationRoom || "Living Room"} • Carrier: ${b.carrierName || "N/A"}`,
+    subtitlePl: `${searchLabel(b.channel, "pl")} • Pokój: ${b.destinationRoom || "Salon"} • Przewoźnik: ${b.carrierName || "Brak"}`,
     keywords: [
       b.boxNumber,
       b.title,
@@ -475,8 +608,8 @@ function getMilestoneItems(milestones: Milestone[]): SearchItem[] {
     category: "timeline" as const,
     titleEn: m.title,
     titlePl: m.title,
-    subtitleEn: `${m.phase} • Target: ${m.targetDate} • Status: ${m.status}`,
-    subtitlePl: `${m.phase} • Termin: ${m.targetDate} • Status: ${m.status}`,
+    subtitleEn: `${searchLabel(m.phase, "en")} • Due: ${formatRelocationDate(m.targetDate, "en")} • ${searchLabel(m.status, "en")}`,
+    subtitlePl: `${searchLabel(m.phase, "pl")} • Termin: ${formatRelocationDate(m.targetDate, "pl")} • ${searchLabel(m.status, "pl")}`,
     keywords: [
       m.phase,
       m.track,
@@ -504,8 +637,8 @@ function getWarsawItems(warsawItems: WarsawApartmentItem[]): SearchItem[] {
     category: "handover" as const,
     titleEn: `Warsaw: ${w.itemName}`,
     titlePl: `Warszawa: ${w.itemName}`,
-    subtitleEn: `Room: ${w.room} • Category: ${w.category || "Furniture"} • Condition: ${w.condition || "good"}`,
-    subtitlePl: `Pokój: ${w.room} • Kategoria: ${w.category || "Meble"} • Stan: ${w.condition || "dobry"}`,
+    subtitleEn: `Room: ${w.room} • Category: ${searchLabel(w.category || "Furniture", "en")} • Condition: ${searchLabel(w.condition || "good", "en")}`,
+    subtitlePl: `Pokój: ${w.room} • Kategoria: ${searchLabel(w.category || "Furniture", "pl")} • Stan: ${searchLabel(w.condition || "good", "pl")}`,
     keywords: [w.itemName, w.room, w.category || "", w.condition || "", "warszawa", "meble", "wyposazenie"].filter((k): k is string => Boolean(k)),
     routeTab: "warsaw-handover",
     badge: w.room,
@@ -522,8 +655,8 @@ function getPetStepItems(petSteps: PetTransitStep[]): SearchItem[] {
     category: "pet" as const,
     titleEn: `Pet Care: ${p.title}`,
     titlePl: `Koty: ${p.title}`,
-    subtitleEn: `${p.complianceRule || "EU Travel Rule"} • Status: ${p.status}`,
-    subtitlePl: `${p.complianceRule || "Wymóg podróży UE"} • Status: ${p.status}`,
+    subtitleEn: `${p.complianceRule || "EU Travel Rule"} • Status: ${searchLabel(p.status, "en")}`,
+    subtitlePl: `${p.complianceRule || "Wymóg podróży UE"} • Status: ${searchLabel(p.status, "pl")}`,
     keywords: [p.title, p.stepCode, p.complianceRule || "", p.status || "", "koty", "pet", "weterynarz", "paszport"].filter((k): k is string => Boolean(k)),
     assignedTo: (p.assignedTo as SearchItem["assignedTo"]) || "Marlena",
     routeTab: "pet-transit",

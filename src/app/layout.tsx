@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
+import { translations } from "@/lib/i18n/translations";
 import localFont from "next/font/local";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
@@ -13,9 +15,7 @@ export const viewport: Viewport = {
   userScalable: false,
 };
 
-export const metadata: Metadata = {
-  title: "Valencia Atelier • Warsaw ➔ Valencia Relocation & Housing",
-  description: "Bespoke architectural relocation atelier for Patryk & Marlena: Valencia rental hunting, multi-channel cargo logistics, pet transit dossier, and financial runway.",
+const baseMetadata: Metadata = {
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -32,6 +32,15 @@ export const metadata: Metadata = {
     ],
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const language = (await cookies()).get("vlc_lang")?.value === "pl" ? "pl" : "en";
+  return {
+    ...baseMetadata,
+    title: translations[language].shared.pageTitle,
+    description: translations[language].shared.pageDescription,
+  };
+}
 
 const plusJakartaSans = localFont({
   src: [
@@ -62,15 +71,16 @@ const jetbrainsMono = localFont({
   display: "swap",
 });
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const language = (await cookies()).get("vlc_lang")?.value === "pl" ? "pl" : "en";
   return (
-    <html lang="en" className={`${plusJakartaSans.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}>
+    <html lang={language} className={`${plusJakartaSans.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}>
       <body className="bg-[#FAF8F5] text-stone-900 font-sans antialiased selection:bg-amber-200 selection:text-stone-900 min-h-screen">
-        <LanguageProvider>
+        <LanguageProvider initialLanguage={language}>
           <ServiceWorkerRegister />
           {children}
         </LanguageProvider>

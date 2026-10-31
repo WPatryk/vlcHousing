@@ -1,0 +1,30 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/lib/search/command_palette.test.ts (21 tests | 1 failed) 21ms
+   × keeps rent cents in both search titles without adding decimals to whole rents 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/search/command_palette.test.ts > keeps rent cents in both search titles without adding decimals to whole rents
+AssertionError: expected 'Spacious 3-bed Attic in Ruzafa with T…' to contain '€1,050.5/month'
+
+Expected: "€1,050.5/month"
+Received: "Spacious 3-bed Attic in Ruzafa with Terrace (€1,051/month)"
+
+ ❯ src/lib/search/command_palette.test.ts:342:25
+    340|   const items = buildSearchIndex({ properties: [{ ...mockProperties[0]…
+    341|   const rent = items.find(item => item.id === "property_1");
+    342|   expect(rent?.titleEn).toContain("€1,050.5/month");
+       |                         ^
+    343|   expect(rent?.titlePl).toContain("€1050,5/mies.");
+    344|   expect(items.find(item => item.id === "property_2")?.titleEn).toCont…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 passed (21)
+   Start at  17:21:48
+   Duration  1.27s (transform 243ms, setup 0ms, import 590ms, tests 21ms, environment 0ms)
+

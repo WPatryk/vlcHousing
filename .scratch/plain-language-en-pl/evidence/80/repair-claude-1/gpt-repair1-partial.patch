@@ -1,0 +1,752 @@
+diff --git a/.scratch/plain-language-en-pl/LEDGER.md b/.scratch/plain-language-en-pl/LEDGER.md
+index d5b7f32..cd72fc7 100644
+--- a/.scratch/plain-language-en-pl/LEDGER.md
++++ b/.scratch/plain-language-en-pl/LEDGER.md
+@@ -4,3 +4,7 @@ Clean isolated branch at current origin/master. #70 closed; #80 unassigned; no o
+ Coordinator OpenAI GPT-6.1-sol. User requests GPT family throughout; independent reviewers use fresh GPT tasks. No cross-family claim.
+ Builder #80 launched: codex / gpt-6.1-sol; reasoningEffort medium; serviceTier default; returned selection verified. Coordinator waits for task completion notification. No PR or reviewed head yet.
+ Builder returned uncommitted 41-file candidate; verified receipts: typecheck/verify (1308 tests)/E2E (103 tests) pass. Keep-awake 55768 confirmed. Preparing exact-head GPT review round 1; no prior review findings.
++Review round 1 launched at exact candidate a1c1e31efb3eb9d23d6ebb2c3dc20d3e7cdd0c8e: codex/gpt-6.1-sol medium/default verified. Coordinator appended only RESUME and LEDGER after commit; local bin remains deliberately untracked. Reviewer instructed to make no mutations.
++Correction after user clarification: GPT preference applies to implementation/coordinator. Cross-family review from approved kickoff remains mandatory. Prior coordinator interpretation and GPT-review-only statements are superseded. GPT review round 1 cancellation requested; it cannot satisfy delivery gate. Fresh Claude personal Opus 5.5 review follows; implementation contributions remain OpenAI only.
++Interrupted GPT review preliminary concerns preserved for Claude: lost search price decimals; expected trip rejection hidden by uncertain-save fallback; error can remain in old language after switch. No fixes yet. Claude round 1 launched with these unresolved concerns and full context at a1c1e31. Current docs must reconcile reviewer-routing clarification before delivery.
++Claude review round 1 NOT CLEAR at a1c1e31; no reviewer repository mutations. Eight findings and required doc correction preserved in evidence/80/REVIEW-CLAUDE-1.md. Repair builder follows; completed review rounds 1/4.
+diff --git a/.scratch/plain-language-en-pl/RESUME.md b/.scratch/plain-language-en-pl/RESUME.md
+index 3adb7b3..515cfe4 100644
+--- a/.scratch/plain-language-en-pl/RESUME.md
++++ b/.scratch/plain-language-en-pl/RESUME.md
+@@ -6,3 +6,8 @@ User override: GPT-family models only; separate GPT reviewer replaces cross-fami
+ No earlier work found. Next: builder for #80.
+ Active builder task: node:delegated-task:command%3Amcp%3A6d856061-1ce0-4e3f-8eef-da7f75c79f4c%3Adelegate-task%3Aplain-language-80-builder-round1
+ Builder completed. Next: candidate commit and fresh GPT review round 1.
++Candidate committed/pushed: a1c1e31efb3eb9d23d6ebb2c3dc20d3e7cdd0c8e; remote SHA matches. Active fresh read-only reviewer: node:delegated-task:command%3Amcp%3A6d856061-1ce0-4e3f-8eef-da7f75c79f4c%3Adelegate-task%3Aplain-language-80-review-round1. Await automatic task completion; no PR yet.
++User confirmed restore cross-family verification. GPT reviewer cancelled; use Claude personal Opus 5.5 medium, fastMode false for independent review. GPT builders continue. Source HEAD unchanged.
++Active cross-family reviewer: node:delegated-task:command%3Amcp%3A6d856061-1ce0-4e3f-8eef-da7f75c79f4c%3Adelegate-task%3Aplain-language-80-claude-review-round1; provider/model/options verified Claude personal Opus 5.5 medium/fastMode false.
++Claude round 1 complete NOT CLEAR. Next: GPT repair all findings, affected checks/full final gates, then commit and fresh cross-family review. No PR yet.
++Active GPT repair task: node:delegated-task:command%3Amcp%3A6d856061-1ce0-4e3f-8eef-da7f75c79f4c%3Adelegate-task%3Aplain-language-80-builder-repair1; returned codex/gpt-6.1-sol medium/default verified.
+diff --git a/e2e/shared_language.spec.ts b/e2e/shared_language.spec.ts
+index fcb1974..205b919 100644
+--- a/e2e/shared_language.spec.ts
++++ b/e2e/shared_language.spec.ts
+@@ -5,7 +5,7 @@ import path from "node:path";
+ 
+ test.use({ serviceWorkers: "block" });
+ 
+-const EVIDENCE = path.resolve(".scratch/plain-language-en-pl/evidence/80/browser");
++const EVIDENCE = path.resolve(".scratch/plain-language-en-pl/evidence/80/repair-claude-1/browser");
+ const VIEWPORTS = [{ width: 1440, height: 900 }, { width: 390, height: 844 }];
+ const MIN_TOUCH_SIZE_PX = 44;
+ const JOURNEY_TIMEOUT_MS = 120_000;
+@@ -60,7 +60,7 @@ for (const language of ["en", "pl"] as const) {
+       await expect(page.locator("html")).toHaveAttribute("lang", language);
+       await expect(page.getByText(inLanguage(language, "Access protected by your PIN", "Dostęp chroniony PIN-em"))).toBeVisible();
+       const loginControls = await checkControls(page.locator("main"));
+-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-login.png`), fullPage: true });
++      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-login.png`), fullPage: true, animations: "disabled" });
+       const response = await page.reload();
+       expect(await response!.text()).toContain(`<html lang="${language}"`);
+       await expect(page.getByRole("button", { name: inLanguage(language, "Sign in", "Zaloguj się"), exact: true })).toBeDisabled();
+@@ -69,53 +69,54 @@ for (const language of ["en", "pl"] as const) {
+       await expect(page.getByRole("tab", { name: inLanguage(language, /^Overview/, /^Przegląd/) })).toBeVisible();
+       await expect(page.getByRole("tab")).toHaveCount(9);
+       const headerControls = await checkControls(page.locator("header"));
+-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-shell.png`), fullPage: true });
++      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-shell.png`), fullPage: true, animations: "disabled" });
+ 
+       await page.keyboard.press("Control+k");
+       const search = page.getByRole("dialog", { name: inLanguage(language, "Search", "Wyszukiwanie"), exact: true });
+       const searchControls = await checkControls(search);
+       await search.getByRole("textbox").fill("zzzz-no-such-item");
+       await expect(search.getByText(inLanguage(language, /No results/, /Brak wyników/))).toBeVisible();
+-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-empty-search.png`) });
++      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-empty-search.png`), animations: "disabled" });
+       await search.getByRole("textbox").fill(inLanguage(language, "Move settings", "Ustawienia przeprowadzki"));
+       await search.getByRole("option").first().click();
+       const settings = page.getByRole("dialog", { name: inLanguage(language, "Move settings", "Ustawienia przeprowadzki"), exact: true });
+       await expect(settings).toBeVisible();
+       const settingsControls = await checkControls(settings);
+-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-general.png`) });
++      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-general.png`), animations: "disabled" });
+       await settings.getByRole("button", { name: inLanguage(language, "Pets", "Zwierzęta"), exact: true }).click();
+       await expect(settings.getByRole("option", { name: inLanguage(language, "Cats", "Koty"), exact: true })).toBeAttached();
+-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-pets.png`) });
++      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-pets.png`), animations: "disabled" });
+       await settings.getByRole("button", { name: inLanguage(language, "Car and luggage", "Samochód i bagaż"), exact: true }).click();
+-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-car.png`) });
++      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-car.png`), animations: "disabled" });
+       await settings.getByRole("button", { name: inLanguage(language, "Income and rent", "Dochody i najem"), exact: true }).click();
+       await expect(settings.getByText(inLanguage(language, "How we split expenses", "Podział wydatków"))).toBeVisible();
+-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-money.png`) });
++      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-money.png`), animations: "disabled" });
+       await context.setOffline(true);
+       await settings.getByRole("button", { name: /Save Changes|Zapisz Zmiany/i }).click();
+       await expect(settings.getByRole("alert")).toHaveText(inLanguage(language, "Trip changes need an internet connection. Nothing was saved or queued.", "Zmiany podróży wymagają internetu. Niczego nie zapisano ani nie dodano do kolejki."));
+-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-offline.png`) });
++      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-offline.png`), animations: "disabled" });
+       await context.setOffline(false);
+       await page.keyboard.press("Escape");
+ 
+       if (viewport.width < DESKTOP_NAV_BREAKPOINT_PX) {
+         await page.getByRole("button", { name: inLanguage(language, "Open all sections", "Otwórz wszystkie sekcje") }).click();
+         await expect(page.getByText(inLanguage(language, "All sections", "Wszystkie sekcje"), { exact: true })).toBeVisible();
+-        await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-menu.png`) });
++        await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-menu.png`), animations: "disabled" });
+       }
+       await page.getByRole("button", { name: inLanguage(language, "App status", "Stan aplikacji"), exact: true }).click();
+       const diagnostics = page.getByRole("dialog", { name: inLanguage(language, "App status and backups", "Stan aplikacji i kopie zapasowe") });
+       await expect(diagnostics.getByText(inLanguage(language, "This computer (SQLite)", "Ten komputer (SQLite)"))).toBeVisible();
+       const diagnosticsControls = await checkControls(diagnostics);
+-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-diagnostics.png`) });
++      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-diagnostics.png`), animations: "disabled" });
+       const downloadPromise = page.waitForEvent("download");
+       await diagnostics.getByRole("button", { name: inLanguage(language, "Download backup", "Pobierz kopię"), exact: true }).click();
+       const download = await downloadPromise;
++      expect(await download.failure()).toBeNull();
+       expect(download.suggestedFilename()).toMatch(/^valencia-db-backup-\d{4}-\d{2}-\d{2}\.json$/);
+       await page.route("**/api/diagnostics/health", route => route.fulfill({ status: 503 }));
+       await diagnostics.getByRole("button", { name: inLanguage(language, "Check again", "Sprawdź ponownie") }).click();
+       await expect(diagnostics.getByRole("alert")).toContainText(inLanguage(language, "Could not check the app", "Nie udało się sprawdzić aplikacji"));
+-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-diagnostics-failed.png`) });
++      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-diagnostics-failed.png`), animations: "disabled" });
+       const hasOverflow = await diagnostics.evaluate(element => element.scrollWidth > element.clientWidth);
+       expect(hasOverflow).toBe(false);
+       // The deliberately intercepted 503 produces a browser network diagnostic.
+diff --git a/e2e/trip_persistence.spec.ts b/e2e/trip_persistence.spec.ts
+index 2e2c0c5..509174c 100644
+--- a/e2e/trip_persistence.spec.ts
++++ b/e2e/trip_persistence.spec.ts
+@@ -6,7 +6,7 @@ test("shares saved arrival anchors between partner sessions and rejects invalid
+   await page.locator("header").getByRole("button", { name: "Settings", exact: true }).click();
+   let dialog = page.getByRole("dialog");
+   await dialog.getByLabel("Target arrival date", { exact: false }).fill("2026-11-07");
+-  await dialog.getByRole("button", { name: "Save Changes" }).click();
++  await dialog.getByRole("button", { name: "Save changes" }).click();
+   await expect(dialog.getByText("Settings saved.", { exact: true }).first()).toBeVisible();
+   await page.keyboard.press("Escape");
+   await page.reload();
+@@ -17,7 +17,7 @@ test("shares saved arrival anchors between partner sessions and rejects invalid
+   dialog = page.getByRole("dialog");
+   await expect(dialog.getByLabel("Target arrival date", { exact: false })).toHaveValue("2026-11-07");
+   await dialog.getByLabel("Target arrival date", { exact: false }).fill("0001-01-01");
+-  await dialog.getByRole("button", { name: "Save Changes" }).click();
++  await dialog.getByRole("button", { name: "Save changes" }).click();
+   await expect(dialog.getByRole("alert").filter({ hasText: "Choose an arrival year from 0100 to 9999." })).toBeVisible();
+   await page.keyboard.press("Escape");
+   await page.reload();
+@@ -25,6 +25,6 @@ test("shares saved arrival anchors between partner sessions and rejects invalid
+   dialog = page.getByRole("dialog");
+   await expect(dialog.getByLabel("Target arrival date", { exact: false })).toHaveValue("2026-11-07");
+   await dialog.getByLabel("Target arrival date", { exact: false }).fill("2026-11-06");
+-  await dialog.getByRole("button", { name: "Save Changes" }).click();
++  await dialog.getByRole("button", { name: "Save changes" }).click();
+   await expect(dialog.getByText("Settings saved.", { exact: true }).first()).toBeVisible();
+ });
+diff --git a/src/components/CommandCenterApp.tsx b/src/components/CommandCenterApp.tsx
+index 0d33523..ebd4b17 100644
+--- a/src/components/CommandCenterApp.tsx
++++ b/src/components/CommandCenterApp.tsx
+@@ -139,7 +139,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
+     { id: "housing", group: "corridors", label: t.nav.housing, shortcut: "4", icon: Home, count: rentalListings.length },
+     { id: "warsaw-handover", group: "corridors", label: t.nav.warsawHandover, shortcut: "5", icon: Building2, count: warsawItems.length },
+     { id: "cargo", group: "corridors", label: t.nav.cargo, shortcut: "6", icon: Package, count: `${packedBoxes}/${cargoBoxes.length}` },
+-    { id: "pet-transit", group: "corridors", label: t.nav.petTransit, shortcut: "7", icon: HeartHandshake, count: "LOT" },
++    { id: "pet-transit", group: "corridors", label: t.nav.petTransit, shortcut: "7", icon: HeartHandshake, count: t.shared.flight },
+     { id: "road-trip", group: "corridors", label: t.nav.roadTrip, shortcut: "8", icon: Car, count: `${routeDistanceLabel}` },
+     { id: "valencia-landing", group: "corridors", label: t.nav.valenciaLanding, shortcut: "9", icon: Landmark, count: t.shared.phase4 },
+   ], [routeDistanceLabel, language, t, pendingTasks.length, currency, totalExpensesEur, rentalListings.length, warsawItems.length, packedBoxes, cargoBoxes.length]);
+diff --git a/src/components/layout/DiagnosticsModal.test.tsx b/src/components/layout/DiagnosticsModal.test.tsx
+index d2a4b70..a500f22 100644
+--- a/src/components/layout/DiagnosticsModal.test.tsx
++++ b/src/components/layout/DiagnosticsModal.test.tsx
+@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+ import { LanguageProvider } from "@/lib/i18n/LanguageContext";
+ import { DiagnosticsModal } from "./DiagnosticsModal";
+ 
+-afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); });
++afterEach(() => { cleanup(); localStorage.clear(); vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); });
+ 
+ it("offers a Polish retry after a failed status check without claiming a local database is healthy", async () => {
+   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Network error")));
+@@ -15,3 +15,26 @@ it("offers a Polish retry after a failed status check without claiming a local d
+   fireEvent.click(screen.getByRole("button", { name: "Sprawdź ponownie" }));
+   expect(fetch).toHaveBeenCalledTimes(2);
+ });
++
++it("starts a backup from an attached link and releases its URL after the download handoff", async () => {
++  vi.stubGlobal("fetch", vi.fn(async (url: string) => {
++    if (url !== "/api/export/backup") throw new TypeError("Status unavailable");
++    return new Response("{}", { headers: { "Content-Disposition": 'attachment; filename="saved-backup.json"' } });
++  }));
++  const revoke = vi.fn();
++  URL.createObjectURL = vi.fn().mockReturnValue("blob:backup");
++  URL.revokeObjectURL = revoke;
++  let isAttached = false;
++  let filename = "";
++  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
++    isAttached = this.isConnected;
++    filename = this.download;
++  });
++  render(<LanguageProvider><DiagnosticsModal isOpen onClose={() => {}} /></LanguageProvider>);
++  fireEvent.click(screen.getByRole("button", { name: /Download.*backup/i }));
++  await vi.waitFor(() => expect(filename).toBe("saved-backup.json"));
++  expect(isAttached).toBe(true);
++  expect(revoke).not.toHaveBeenCalled();
++  expect(document.querySelector('a[download]')).toBeNull();
++  await vi.waitFor(() => expect(revoke).toHaveBeenCalledWith("blob:backup"), { timeout: 2000 });
++});
+diff --git a/src/components/layout/DiagnosticsModal.tsx b/src/components/layout/DiagnosticsModal.tsx
+index 45a4b65..8b671b3 100644
+--- a/src/components/layout/DiagnosticsModal.tsx
++++ b/src/components/layout/DiagnosticsModal.tsx
+@@ -14,6 +14,8 @@ import {
+ } from "lucide-react";
+ import { useLanguage } from "@/lib/i18n/LanguageContext";
+ 
++const BACKUP_URL_RELEASE_DELAY_MS = 1000;
++
+ interface HealthData {
+   status: "healthy" | "degraded";
+   latencyMs: number;
+@@ -77,8 +79,14 @@ export function DiagnosticsModal({ isOpen, onClose }: DiagnosticsModalProps) {
+       const link = document.createElement("a");
+       link.href = url;
+       link.download = response.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] ?? "valencia-backup.json";
+-      link.click();
+-      URL.revokeObjectURL(url);
++      document.body.appendChild(link);
++      try {
++        link.click();
++      } finally {
++        link.remove();
++        // Let the browser begin reading the blob before releasing its URL.
++        setTimeout(() => URL.revokeObjectURL(url), BACKUP_URL_RELEASE_DELAY_MS);
++      }
+     } catch {
+       setHasBackupFailed(true);
+     } finally {
+diff --git a/src/components/layout/MobileNav.tsx b/src/components/layout/MobileNav.tsx
+index 7a129eb..1840816 100644
+--- a/src/components/layout/MobileNav.tsx
++++ b/src/components/layout/MobileNav.tsx
+@@ -75,7 +75,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
+     { id: "housing", label: t.nav.housing, icon: Home, count: counts.housing, shortcut: "4" },
+     { id: "warsaw-handover", label: t.nav.warsawHandover, icon: Building2, count: counts.warsaw, shortcut: "5" },
+     { id: "cargo", label: t.nav.cargo, icon: Package, count: counts.cargo, shortcut: "6" },
+-    { id: "pet-transit", label: t.nav.petTransit, icon: HeartHandshake, count: "LOT", shortcut: "7" },
++    { id: "pet-transit", label: t.nav.petTransit, icon: HeartHandshake, count: t.shared.flight, shortcut: "7" },
+     { id: "road-trip", label: t.nav.roadTrip, icon: Car, count: `${formatNumber(Math.round(plan.totals.km), 0, language)} km`, shortcut: "8" },
+     { id: "valencia-landing", label: t.nav.valenciaLanding, icon: Landmark, count: t.shared.phase4, shortcut: "9" },
+   ];
+diff --git a/src/components/wizard/SettingsModal.tsx b/src/components/wizard/SettingsModal.tsx
+index b571209..50d4ba1 100644
+--- a/src/components/wizard/SettingsModal.tsx
++++ b/src/components/wizard/SettingsModal.tsx
+@@ -5,7 +5,6 @@ import { TripVersionContext, TripWriteFeedback, assertTripOnline, tripWriteError
+ 
+ import { fillTemplate } from "@/lib/i18n/trip_format";
+ import { profileFieldErrors } from "@/lib/i18n/shared_feedback";
+-import { PLAN_CHANGED_ERROR } from "@/lib/actions/trip_validation";
+ import { useTripDistanceLabel } from "@/lib/TripCostContext";
+ 
+ 
+@@ -56,7 +55,7 @@ export function SettingsModal({
+   const router = useRouter();
+   const [activeTab, setActiveTab] = useState<"general" | "pets" | "vehicle" | "financial">("general");
+   const [formData, setFormData] = useState<RelocationProfileData>(profile);
+-  const [errors, setErrors] = useState<Record<string, string>>({});
++  const [errors, setErrors] = useState<Record<string, unknown>>({});
+   const [isSaving, setIsSaving] = useState<boolean>(false);
+   const [toastMessage, setToastMessage] = useState<string | null>(null);
+ 
+@@ -67,6 +66,10 @@ export function SettingsModal({
+     }
+   }, [profile, isOpen, version]);
+ 
++  useEffect(() => {
++    if (isOpen) setErrors({});
++  }, [isOpen]);
++
+   // Keyboard Escape dismissal
+   useEffect(() => {
+     const handleKeyDown = (e: KeyboardEvent) => {
+@@ -87,7 +90,7 @@ export function SettingsModal({
+   const handleSave = async () => {
+     const validation = validateRelocationProfileInput(formData);
+     if (!validation.isValid) {
+-      setErrors(profileFieldErrors(validation.errors, t));
++      setErrors(validation.errors);
+       showToast({ type: "error", message: t.shared.correctFields });
+       return;
+     }
+@@ -97,9 +100,7 @@ export function SettingsModal({
+       assertTripOnline();
+       const result = await updateRelocationProfileAction({ ...formData, expectedPlanVersion });
+       if (!result.success) {
+-        if (result.error === PLAN_CHANGED_ERROR) setErrors({ moveDate: PLAN_CHANGED_ERROR });
+-        else if (result.fieldErrors) setErrors({ moveDate: t.shared.correctFields, ...profileFieldErrors(result.fieldErrors, t) });
+-        else setErrors({ moveDate: result.error === "arrivalAt lies outside the years 0100-9999 the planner can represent" ? t.profileErrors.arrivalRange : t.shared.saveFailed });
++        setErrors(result.fieldErrors ? { _save: "fields", ...result.fieldErrors } : { _save: result.error });
+         return;
+       }
+       setExpectedPlanVersion(result.data.planVersion);
+@@ -113,7 +114,7 @@ export function SettingsModal({
+         setToastMessage(null);
+       }, 3000);
+     } catch (err) {
+-      setErrors({ moveDate: tripWriteError(err, t.shared.saveFailed) });
++      setErrors({ _save: tripWriteError(err, "unknown") });
+       showToast({ type: "error", message: t.shared.saveFailed });
+     } finally {
+       setIsSaving(false);
+@@ -216,7 +217,7 @@ export function SettingsModal({
+ 
+         {/* Tab Body */}
+         <div className="p-6 overflow-y-auto space-y-5 flex-1">
+-          {Object.entries(errors).map(([field, message]) => <TripWriteFeedback key={field} message={message} />)}
++          {Object.entries(profileFieldErrors(errors, t)).map(([field, message]) => <TripWriteFeedback key={field} message={message} />)}
+           {toastMessage && (
+             <div className="bg-emerald-50 border border-emerald-300 text-emerald-900 px-4 py-3 rounded-2xl text-xs flex items-center gap-2 animate-in fade-in">
+               <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+diff --git a/src/components/wizard/SetupWizardModal.tsx b/src/components/wizard/SetupWizardModal.tsx
+index 7af34b1..ba97b3e 100644
+--- a/src/components/wizard/SetupWizardModal.tsx
++++ b/src/components/wizard/SetupWizardModal.tsx
+@@ -5,7 +5,6 @@ import { TripVersionContext, TripWriteFeedback, assertTripOnline, tripWriteError
+ 
+ import { fillTemplate } from "@/lib/i18n/trip_format";
+ import { profileFieldErrors } from "@/lib/i18n/shared_feedback";
+-import { PLAN_CHANGED_ERROR } from "@/lib/actions/trip_validation";
+ import { useTripDistanceLabel } from "@/lib/TripCostContext";
+ 
+ 
+@@ -56,7 +55,7 @@ export function SetupWizardModal({
+   const router = useRouter();
+   const [step, setStep] = useState<number>(1);
+   const [formData, setFormData] = useState<RelocationProfileData>(initialProfile);
+-  const [errors, setErrors] = useState<Record<string, string>>({});
++  const [errors, setErrors] = useState<Record<string, unknown>>({});
+   const [isSaving, setIsSaving] = useState<boolean>(false);
+ 
+   useEffect(() => {
+@@ -66,6 +65,10 @@ export function SetupWizardModal({
+     }
+   }, [initialProfile, version]);
+ 
++  useEffect(() => {
++    if (isOpen) setErrors({});
++  }, [isOpen]);
++
+   // Keyboard Escape dismissal
+   useEffect(() => {
+     const handleKeyDown = (e: KeyboardEvent) => {
+@@ -88,7 +91,7 @@ export function SetupWizardModal({
+       destinationCity: formData.destinationCity,
+     });
+     if (!validation.isValid) {
+-      setErrors(profileFieldErrors(validation.errors, t));
++      setErrors(validation.errors);
+       showToast({ type: "error", message: t.shared.correctFields });
+       return;
+     }
+@@ -98,9 +101,7 @@ export function SetupWizardModal({
+       assertTripOnline();
+       const result = await saveSetupCoreAction({ expectedPlanVersion, moveDate: formData.moveDate, originCity: formData.originCity, destinationCity: formData.destinationCity });
+       if (!result.success) {
+-        if (result.error === PLAN_CHANGED_ERROR) setErrors({ moveDate: PLAN_CHANGED_ERROR });
+-        else if (result.fieldErrors) setErrors({ moveDate: t.shared.correctFields, ...profileFieldErrors(result.fieldErrors, t) });
+-        else setErrors({ moveDate: result.error === "arrivalAt lies outside the years 0100-9999 the planner can represent" ? t.profileErrors.arrivalRange : t.shared.saveFailed });
++        setErrors(result.fieldErrors ? { _save: "fields", ...result.fieldErrors } : { _save: result.error });
+         return;
+       }
+       router.refresh();
+@@ -109,7 +110,7 @@ export function SetupWizardModal({
+       showToast({ type: "success", message: t.shared.setupSaved });
+       onClose();
+     } catch (err) {
+-      setErrors({ moveDate: tripWriteError(err, t.shared.saveFailed) });
++      setErrors({ _save: tripWriteError(err, "unknown") });
+     } finally {
+       setIsSaving(false);
+     }
+@@ -178,7 +179,7 @@ export function SetupWizardModal({
+ 
+         {/* Modal Body / Steps */}
+         <div className="p-6 overflow-y-auto space-y-5 flex-1">
+-          {Object.entries(errors).map(([field, message]) => <TripWriteFeedback key={field} message={message} />)}
++          {Object.entries(profileFieldErrors(errors, t)).map(([field, message]) => <TripWriteFeedback key={field} message={message} />)}
+           {/* STEP 1: Move Date & Corridor */}
+           {step === 1 && (
+             <div className="space-y-4 animate-in fade-in duration-200">
+diff --git a/src/components/wizard/shared_language.test.tsx b/src/components/wizard/shared_language.test.tsx
+index 7ff6ef8..215ddc0 100644
+--- a/src/components/wizard/shared_language.test.tsx
++++ b/src/components/wizard/shared_language.test.tsx
+@@ -2,16 +2,17 @@
+ import React from "react";
+ import { afterEach, expect, it, vi } from "vitest";
+ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+-import { LanguageProvider } from "@/lib/i18n/LanguageContext";
++import { LanguageProvider, useLanguage } from "@/lib/i18n/LanguageContext";
++import { SetupWizardModal } from "./SetupWizardModal";
+ import { SettingsModal } from "./SettingsModal";
+ import { DEFAULT_RELOCATION_PROFILE } from "@/lib/calculators/relocation_profile";
+-import { updateRelocationProfileAction } from "@/app/actions";
++import { updateRelocationProfileAction, saveSetupCoreAction } from "@/app/actions";
+ 
+ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+-vi.mock("@/app/actions", () => ({ updateRelocationProfileAction: vi.fn() }));
++vi.mock("@/app/actions", () => ({ updateRelocationProfileAction: vi.fn(), saveSetupCoreAction: vi.fn() }));
+ afterEach(() => { cleanup(); localStorage.clear(); vi.clearAllMocks(); });
+ 
+-it("shows the missing city beside the field in Polish without submitting", () => {
++it("shows the missing city in the error summary in Polish without submitting", () => {
+   render(<LanguageProvider initialLanguage="pl"><SettingsModal isOpen onClose={() => {}} profile={{ ...DEFAULT_RELOCATION_PROFILE, originCity: "" }} /></LanguageProvider>);
+   fireEvent.click(screen.getByRole("button", { name: /Zapisz/ }));
+   expect(screen.getByText("Wpisz miasto wyjazdu.")).toBeTruthy();
+@@ -32,3 +33,51 @@ it("keeps the supported arrival-year range in the Polish explanation", async ()
+   fireEvent.click(screen.getByRole("button", { name: /Zapisz/ }));
+   expect((await screen.findByRole("alert")).textContent).toBe("Wybierz datę przyjazdu z roku od 0100 do 9999.");
+ });
++
++for (const [name, Modal, save, button] of [
++  ["settings", SettingsModal, updateRelocationProfileAction, /Save changes/i],
++  ["setup", SetupWizardModal, saveSetupCoreAction, /Set up your move/],
++] as const) {
++  it(`${name} explains a refused arrival and follows a mounted language switch`, async () => {
++    vi.mocked(save).mockResolvedValue({ success: false, error: "arrivalAt must be after departureAt" });
++    function SwitchLanguage() {
++      const { setLanguage } = useLanguage();
++      return <><button onClick={() => setLanguage("pl")}>Polski</button><button onClick={() => setLanguage("en")}>English</button></>;
++    }
++    const view = render(<LanguageProvider initialLanguage="en"><SwitchLanguage /><Modal isOpen onClose={() => {}} /></LanguageProvider>);
++    fireEvent.click(screen.getByRole("button", { name: button }));
++    expect((await screen.findByRole("alert")).textContent).toBe("Arrival must be after departure. Choose a later arrival date. Nothing was saved.");
++    fireEvent.click(screen.getByRole("button", { name: "Polski" }));
++    expect(screen.getByRole("alert").textContent).toBe("Przyjazd musi być po wyjeździe. Wybierz późniejszą datę przyjazdu. Niczego nie zapisano.");
++    view.rerender(<LanguageProvider initialLanguage="en"><SwitchLanguage /><Modal isOpen={false} onClose={() => {}} /></LanguageProvider>);
++    fireEvent.click(screen.getByRole("button", { name: "English" }));
++    view.rerender(<LanguageProvider initialLanguage="en"><SwitchLanguage /><Modal isOpen onClose={() => {}} /></LanguageProvider>);
++    expect(screen.queryByRole("alert")).toBeNull();
++    fireEvent.click(screen.getByRole("button", { name: button }));
++    expect((await screen.findByRole("alert")).textContent).toBe("Arrival must be after departure. Choose a later arrival date. Nothing was saved.");
++  });
++}
++
++it.each([
++  ["days (4) contradicts departureAt and arrivalAt (2 calendar days)", "The trip length does not match the departure and arrival dates. Review the dates and number of days in Road trip. Nothing was saved."],
++  ["Trip is not feasible: LOCKED_STAY_UNREACHABLE", "The trip does not fit the selected dates, driving limits or booked stays. Review the plan in Road trip. Nothing was saved."],
++])("explains the expected refusal %s", async (error, explanation) => {
++  vi.mocked(updateRelocationProfileAction).mockResolvedValue({ success: false, error });
++  render(<LanguageProvider><SettingsModal isOpen onClose={() => {}} /></LanguageProvider>);
++  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
++  expect((await screen.findByRole("alert")).textContent).toBe(explanation);
++});
++
++it("updates field errors when the open settings change language", async () => {
++  vi.mocked(updateRelocationProfileAction).mockResolvedValue({ success: false, error: "Validation failed", fieldErrors: { originCity: ["Required"] } });
++  function SwitchLanguage() {
++    const { setLanguage } = useLanguage();
++    return <button onClick={() => setLanguage("pl")}>Polski</button>;
++  }
++  render(<LanguageProvider><SwitchLanguage /><SettingsModal isOpen onClose={() => {}} /></LanguageProvider>);
++  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
++  expect(await screen.findByText("Enter the starting city.")).toBeTruthy();
++  fireEvent.click(screen.getByRole("button", { name: "Polski" }));
++  expect(screen.getByText("Wpisz miasto wyjazdu.")).toBeTruthy();
++  expect(screen.getByText("Sprawdź pola wskazane w komunikatach o błędach.")).toBeTruthy();
++});
+diff --git a/src/lib/i18n/shared_feedback.ts b/src/lib/i18n/shared_feedback.ts
+index f33e025..f9b6349 100644
+--- a/src/lib/i18n/shared_feedback.ts
++++ b/src/lib/i18n/shared_feedback.ts
+@@ -1,7 +1,17 @@
++import { tripWriteError } from "@/components/transit/TripWriteFeedback";
+ import type { Translations } from "./translations";
+ 
+ export function profileFieldErrors(errors: Record<string, unknown>, t: Translations): Record<string, string> {
+-  return Object.fromEntries(Object.keys(errors).map(field => [field,
+-    t.profileErrors[field as keyof typeof t.profileErrors] ?? t.shared.correctFields,
++  const refusals: [RegExp, string][] = [
++    [/^arrivalAt must be after departureAt$/, t.profileErrors.arrivalAfterDeparture],
++    [/^days \(\d+\) contradicts departureAt and arrivalAt \(\d+ calendar days\)$/, t.profileErrors.contradictoryDays],
++    [/^Trip is not feasible:/, t.profileErrors.infeasibleTrip],
++    [/^(arrivalAt|departureAt) lies outside the years 0100-9999 /, t.profileErrors.arrivalRange],
++    [/^fields$/, t.shared.correctFields],
++  ];
++  return Object.fromEntries(Object.entries(errors).map(([field, error]) => [field,
++    field === "_save"
++      ? tripWriteError(error, refusals.find(([pattern]) => pattern.test(String(error)))?.[1] ?? t.shared.saveFailed)
++      : t.profileErrors[field as keyof typeof t.profileErrors] ?? t.shared.correctFields,
+   ]));
+ }
+diff --git a/src/lib/i18n/translations.ts b/src/lib/i18n/translations.ts
+index b448e52..38ff933 100644
+--- a/src/lib/i18n/translations.ts
++++ b/src/lib/i18n/translations.ts
+@@ -4,6 +4,9 @@ export type Language = "en" | "pl";
+ export const translations = {
+   "en": {
+     profileErrors: {
++      arrivalAfterDeparture: "Arrival must be after departure. Choose a later arrival date. Nothing was saved.",
++      contradictoryDays: "The trip length does not match the departure and arrival dates. Review the dates and number of days in Road trip. Nothing was saved.",
++      infeasibleTrip: "The trip does not fit the selected dates, driving limits or booked stays. Review the plan in Road trip. Nothing was saved.",
+       arrivalRange: "Choose an arrival year from 0100 to 9999.",
+       "moveDate": "Choose a valid arrival date.",
+       "originCity": "Enter the starting city.",
+@@ -63,6 +66,7 @@ export const translations = {
+       "calendarExport": "Subscribe to or export the calendar",
+       "todoistExport": "Export tasks to Todoist",
+       "phase4": "Stage 4",
++      "flight": "Flight",
+       "clearSearch": "Clear search",
+       "searchResults": "Search results",
+       "searchFooter": "Search your move",
+@@ -75,7 +79,7 @@ export const translations = {
+       "setupOptional": "Other details are optional",
+       "setupDateHelp": "This changes the trip’s target arrival date. Dates and countdowns follow the saved trip plan.",
+       "setupSaved": "Cities and arrival date saved. You can add the other details later.",
+-      "correctFields": "Check the highlighted fields.",
++      "correctFields": "Check the fields named in the error messages.",
+       "saveFailed": "Could not confirm the save. Reload and check the latest details before trying again.",
+       "saving": "Saving…",
+       "countdown": "Time until arrival",
+@@ -86,7 +90,7 @@ export const translations = {
+       "other": "Other",
+       "petNamesPlaceholder": "Pet names",
+       "petRequirements": "Pet travel requirements (Ley 2/2023)",
+-      "petHelp": "Check ISO microchips, EU pet passports and rabies vaccination valid for more than 21 days. Arrange transfer to RIVIA, the Valencian animal register, within 30 days of arrival.",
++      "petHelp": "Check ISO microchips, EU pet passports and a valid rabies vaccination given at least 21 days before travel. Arrange transfer to RIVIA, the Valencian animal register, within 30 days of arrival.",
+       "allocatedPayload": "Total load",
+       "overweight": "Over the limit by {kg} kg",
+       "headroom": "{kg} kg left ({percent}% used)",
+@@ -208,7 +212,7 @@ export const translations = {
+       "edit": "Edit",
+       "delete": "Delete",
+       "cancel": "Cancel",
+-      "save": "Save Changes",
++      "save": "Save changes",
+       "close": "Close",
+       "back": "Back",
+       "next": "Next",
+@@ -615,7 +619,7 @@ export const translations = {
+       "b2bSimulatorSub": "Convert gross Polish invoices to net EUR take-home after ZUS social, health contribution, and 12% Ryczałt tax.",
+       "monthlyGrossPln": "Monthly Gross B2B Invoice (PLN)",
+       "ryczaltRate": "Ryczałt Tax Rate (%)",
+-      "exchangeRate": "EUR/PLN Exchange Rate",
++      "exchangeRate": "EUR/PLN exchange rate",
+       "b2bNetPln": "Net Monthly Take-Home (PLN)",
+       "b2bNetEur": "Net Monthly Take-Home (EUR)",
+       "warsawYieldTitle": "Warsaw Apartment Net Rental Yield Simulator",
+@@ -1063,23 +1067,23 @@ export const translations = {
+       "destinationCityLabel": "Destination city",
+       "step2Title": "Pets",
+       "step2Desc": "Add your pets and check their travel documents.",
+-      "petsCountLabel": "Number of Pets",
+-      "petsTypeLabel": "Pet Species",
+-      "petNamesLabel": "Pet Names",
++      "petsCountLabel": "Number of pets",
++      "petsTypeLabel": "Pet species",
++      "petNamesLabel": "Pet names",
+       "step3Title": "Car and luggage",
+       "step3Desc": "Set the car’s load limits and passenger weight.",
+-      "vehicleModelLabel": "Vehicle Model",
++      "vehicleModelLabel": "Car model",
+       "vehicleMaxPayloadLabel": "Maximum load (kg)",
+       "trunkCapacityLabel": "Luggage limit in the boot (kg)",
+       "passengerWeightLabel": "Passenger weight (kg)",
+       "step4Title": "Income and Warsaw rent",
+       "step4Desc": "Add monthly income, rent from Warsaw and savings.",
+-      "patrykIncomeLabel": "Patryk Monthly Net Income (PLN)",
+-      "marlenaIncomeLabel": "Marlena Monthly Net Income (PLN)",
+-      "warsawRentLabel": "Warsaw Apartment Rent (PLN)",
++      "patrykIncomeLabel": "Patryk’s monthly net income (PLN)",
++      "marlenaIncomeLabel": "Marlena’s monthly net income (PLN)",
++      "warsawRentLabel": "Warsaw rental income (PLN)",
+       "warsawAdminFeeLabel": "Warsaw building administration fees (PLN)",
+       "liquidReservesLabel": "Available savings (EUR)",
+-      "exchangeRateLabel": "EUR/PLN Exchange Rate",
++      "exchangeRateLabel": "EUR/PLN exchange rate",
+       "back": "Back",
+       "next": "Next Step",
+       "finish": "Finish Onboarding",
+@@ -1095,7 +1099,7 @@ export const translations = {
+       "tabFinancial": "Income and rent",
+       "savedSuccess": "Settings saved.",
+       "resetSuccess": "Default values loaded. Save to keep them.",
+-      "saveChanges": "Save Changes",
++      "saveChanges": "Save changes",
+       "resetDefaults": "Use default values",
+       "close": "Close"
+     },
+@@ -1168,11 +1172,11 @@ export const translations = {
+       "placeholder": "Search homes, boxes, tasks or documents…",
+       "categoryWorkspaces": "Sections",
+       "categoryActions": "Actions",
+-      "categoryProperties": "Valencia Properties",
++      "categoryProperties": "Homes in Valencia",
+       "categoryCargo": "Boxes and parcels",
+-      "categoryTimeline": "Timeline & Tasks",
+-      "categoryHandover": "Warsaw Handover",
+-      "categoryPet": "Pet Travel & Vet",
++      "categoryTimeline": "Dates and tasks",
++      "categoryHandover": "Warsaw handover",
++      "categoryPet": "Pet travel",
+       "categoryDossiers": "Documents",
+       "filterAll": "Everyone",
+       "filterPatryk": "Patryk",
+@@ -1185,7 +1189,7 @@ export const translations = {
+       "noResultsTitle": "No results matching \"{query}\"",
+       "noResultsSub": "Try a city, box name, task or document name.",
+       "defaultSuggestions": "Suggested sections and actions",
+-      "close": "Close Search"
++      "close": "Close search"
+     },
+     documentPreview: {
+       modalTitle: "A4 Document Preview & Pre-flight Hub",
+@@ -1208,6 +1212,9 @@ export const translations = {
+   },
+   "pl": {
+     profileErrors: {
++      arrivalAfterDeparture: "Przyjazd musi być po wyjeździe. Wybierz późniejszą datę przyjazdu. Niczego nie zapisano.",
++      contradictoryDays: "Liczba dni podróży nie pasuje do dat wyjazdu i przyjazdu. Sprawdź daty i liczbę dni w sekcji Podróż autem. Niczego nie zapisano.",
++      infeasibleTrip: "Podróż nie mieści się w wybranych datach, limitach jazdy lub zarezerwowanych noclegach. Sprawdź plan w sekcji Podróż autem. Niczego nie zapisano.",
+       arrivalRange: "Wybierz datę przyjazdu z roku od 0100 do 9999.",
+       "moveDate": "Wybierz poprawną datę przyjazdu.",
+       "originCity": "Wpisz miasto wyjazdu.",
+@@ -1267,6 +1274,7 @@ export const translations = {
+       "calendarExport": "Dodaj kalendarz lub pobierz go do pliku",
+       "todoistExport": "Pobierz zadania do Todoist",
+       "phase4": "Etap 4",
++      "flight": "Samolot",
+       "clearSearch": "Wyczyść wyszukiwanie",
+       "searchResults": "Wyniki wyszukiwania",
+       "searchFooter": "Szukaj w planie przeprowadzki",
+@@ -1279,7 +1287,7 @@ export const translations = {
+       "setupOptional": "Pozostałe dane są opcjonalne",
+       "setupDateHelp": "To zmienia docelową datę przyjazdu. Daty i odliczanie wynikają z zapisanego planu podróży.",
+       "setupSaved": "Miasta i data przyjazdu zapisane. Pozostałe dane możesz dodać później.",
+-      "correctFields": "Sprawdź zaznaczone pola.",
++      "correctFields": "Sprawdź pola wskazane w komunikatach o błędach.",
+       "saveFailed": "Nie udało się potwierdzić zapisu. Odśwież i sprawdź najnowsze dane przed kolejną próbą.",
+       "saving": "Zapisywanie…",
+       "countdown": "Czas do przyjazdu",
+@@ -1290,7 +1298,7 @@ export const translations = {
+       "other": "Inne",
+       "petNamesPlaceholder": "Imiona zwierząt",
+       "petRequirements": "Wymogi podróży zwierząt (Ley 2/2023)",
+-      "petHelp": "Sprawdź mikroczipy ISO, paszporty UE i szczepienie przeciw wściekliźnie ważne od ponad 21 dni. Zorganizuj przeniesienie do RIVIA, walenckiego rejestru zwierząt, w ciągu 30 dni od przyjazdu.",
++      "petHelp": "Sprawdź mikroczipy ISO, paszporty UE i ważne szczepienie przeciw wściekliźnie wykonane co najmniej 21 dni przed podróżą. Zorganizuj przeniesienie do RIVIA, walenckiego rejestru zwierząt, w ciągu 30 dni od przyjazdu.",
+       "allocatedPayload": "Łączne obciążenie",
+       "overweight": "Przekroczenie limitu o {kg} kg",
+       "headroom": "Pozostało {kg} kg ({percent}% wykorzystane)",
+@@ -1412,7 +1420,7 @@ export const translations = {
+       "edit": "Edytuj",
+       "delete": "Usuń",
+       "cancel": "Anuluj",
+-      "save": "Zapisz Zmiany",
++      "save": "Zapisz zmiany",
+       "close": "Zamknij",
+       "back": "Wstecz",
+       "next": "Dalej",
+@@ -2267,26 +2275,26 @@ export const translations = {
+       "destinationCityLabel": "Miasto docelowe",
+       "step2Title": "Zwierzęta",
+       "step2Desc": "Dodaj zwierzęta i sprawdź dokumenty podróży.",
+-      "petsCountLabel": "Liczba Zwierząt",
+-      "petsTypeLabel": "Gatunek Zwierząt",
+-      "petNamesLabel": "Imiona Zwierząt",
++      "petsCountLabel": "Liczba zwierząt",
++      "petsTypeLabel": "Gatunek zwierząt",
++      "petNamesLabel": "Imiona zwierząt",
+       "step3Title": "Samochód i bagaż",
+       "step3Desc": "Ustaw limity obciążenia auta i wagę pasażerów.",
+-      "vehicleModelLabel": "Model Samochodu",
++      "vehicleModelLabel": "Model samochodu",
+       "vehicleMaxPayloadLabel": "Maksymalne obciążenie (kg)",
+       "trunkCapacityLabel": "Limit bagażu w bagażniku (kg)",
+       "passengerWeightLabel": "Waga pasażerów (kg)",
+       "step4Title": "Dochody i najem w Warszawie",
+       "step4Desc": "Dodaj miesięczne dochody, wpływy z najmu w Warszawie i oszczędności.",
+-      "patrykIncomeLabel": "Dochód Netto Patryka (PLN)",
+-      "marlenaIncomeLabel": "Dochód Netto Marleny (PLN)",
+-      "warsawRentLabel": "Przychód z Wynajmu w Warszawie (PLN)",
++      "patrykIncomeLabel": "Miesięczny dochód netto Patryka (PLN)",
++      "marlenaIncomeLabel": "Miesięczny dochód netto Marleny (PLN)",
++      "warsawRentLabel": "Przychód z najmu w Warszawie (PLN)",
+       "warsawAdminFeeLabel": "Opłaty administracyjne w Warszawie (PLN)",
+       "liquidReservesLabel": "Dostępne oszczędności (EUR)",
+       "exchangeRateLabel": "Kurs EUR/PLN",
+       "back": "Wstecz",
+       "next": "Dalej",
+-      "finish": "Zakończ Konfigurację",
++      "finish": "Zakończ konfigurację",
+       "saving": "Zapisywanie…"
+     },
+     "settings": {
+@@ -2299,7 +2307,7 @@ export const translations = {
+       "tabFinancial": "Dochody i najem",
+       "savedSuccess": "Ustawienia zapisane.",
+       "resetSuccess": "Wczytano wartości domyślne. Zapisz, aby je zachować.",
+-      "saveChanges": "Zapisz Zmiany",
++      "saveChanges": "Zapisz zmiany",
+       "resetDefaults": "Wczytaj wartości domyślne",
+       "close": "Zamknij"
+     },
+@@ -2374,9 +2382,9 @@ export const translations = {
+       "categoryActions": "Działania",
+       "categoryProperties": "Mieszkania w Walencji",
+       "categoryCargo": "Pudła i paczki",
+-      "categoryTimeline": "Oś Czasu i Zadania",
+-      "categoryHandover": "Zdanie Mieszkania WAW",
+-      "categoryPet": "Koty i Weterynarz",
++      "categoryTimeline": "Terminy i zadania",
++      "categoryHandover": "Przekazanie mieszkania w Warszawie",
++      "categoryPet": "Podróż zwierząt",
+       "categoryDossiers": "Dokumenty",
+       "filterAll": "Wszyscy",
+       "filterPatryk": "Patryk",
+@@ -2389,7 +2397,7 @@ export const translations = {
+       "noResultsTitle": "Brak wyników dla \"{query}\"",
+       "noResultsSub": "Spróbuj nazwy miasta, pudła, zadania lub dokumentu.",
+       "defaultSuggestions": "Proponowane sekcje i działania",
+-      "close": "Zamknij Wyszukiwarkę"
++      "close": "Zamknij wyszukiwanie"
+     },
+     documentPreview: {
+       modalTitle: "Podgląd Dokumentu A4 i Weryfikacja Pre-flight",
+diff --git a/src/lib/search/command_palette.test.ts b/src/lib/search/command_palette.test.ts
+index 60badf4..774905a 100644
+--- a/src/lib/search/command_palette.test.ts
++++ b/src/lib/search/command_palette.test.ts
+@@ -335,3 +335,11 @@ describe("command_palette_index", () => {
+     });
+   });
+ });
++
++it("keeps rent cents in both search titles without adding decimals to whole rents", () => {
++  const items = buildSearchIndex({ properties: [{ ...mockProperties[0], price: 1050.50 }, mockProperties[1]] });
++  const rent = items.find(item => item.id === "property_1");
++  expect(rent?.titleEn).toContain("€1,050.5/month");
++  expect(rent?.titlePl).toContain("€1050,5/mies.");
++  expect(items.find(item => item.id === "property_2")?.titleEn).toContain("€1,200/month");
++});
+diff --git a/src/lib/search/command_palette_index.ts b/src/lib/search/command_palette_index.ts
+index 5b5a16c..5c659a8 100644
+--- a/src/lib/search/command_palette_index.ts
++++ b/src/lib/search/command_palette_index.ts
+@@ -1,5 +1,4 @@
+ import { translations } from "@/lib/i18n/translations";
+-import { formatNumber } from "@/lib/calculators/currency_converter";
+ import { formatRelocationDate } from "@/lib/calculators/relocation_profile";
+ 
+ import {
+@@ -542,8 +541,8 @@ function getPropertyItems(properties: Property[]): SearchItem[] {
+   return properties.map((p) => ({
+     id: `property_${p.id}`,
+     category: "properties" as const,
+-    titleEn: `${p.title} (€${formatNumber(p.price, 0, "en")}/month)`,
+-    titlePl: `${p.title} (€${formatNumber(p.price, 0, "pl")}/mies.)`,
++    titleEn: `${p.title} (€${p.price.toLocaleString("en-US", { maximumFractionDigits: 2 })}/month)`,
++    titlePl: `${p.title} (€${p.price.toLocaleString("pl-PL", { maximumFractionDigits: 2 })}/mies.)`,
+     subtitleEn: `${p.neighborhood || ""}${p.district ? `, ${p.district}` : ""} • Status: ${searchLabel(p.status || "interested", "en")}`,
+     subtitlePl: `${p.neighborhood || ""}${p.district ? `, ${p.district}` : ""} • Status: ${searchLabel(p.status || "interested", "pl")}`,
+     keywords: [

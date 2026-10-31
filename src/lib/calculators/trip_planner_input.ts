@@ -9,6 +9,8 @@ import { CALENDAR_SPAN_MS, daysBetween, isRepresentable, localDate, localInstant
 import type { DrivingLimits, LockedStay, PlanTripInput, TripAnchors, TripPosition } from "./trip_planner_types";
 
 export type TripPlanErrorCode = "INVALID_ANCHORS" | "INVALID_INPUT";
+export const ARRIVAL_BEFORE_DEPARTURE_ERROR = "arrivalAt must be after departureAt";
+export const OUTSIDE_PLANNER_YEARS_ERROR = "lies outside the years 0100-9999 the planner can represent";
 
 export class TripPlanError extends Error {
   readonly code: TripPlanErrorCode;
@@ -87,7 +89,7 @@ function offsetMinutesOf(match: RegExpExecArray): number {
 function parseAnchorInstant(value: string | undefined, field: string, zone: string): number | undefined {
   if (value === undefined) return undefined;
   const ms = parseInstant(value, field, "INVALID_ANCHORS");
-  reject(!isRepresentable(ms, zone), "INVALID_ANCHORS", `${field} lies outside the years 0100-9999 the planner can represent`);
+  reject(!isRepresentable(ms, zone), "INVALID_ANCHORS", `${field} ${OUTSIDE_PLANNER_YEARS_ERROR}`);
   return ms;
 }
 
@@ -120,7 +122,7 @@ export function resolveAnchors(anchors: TripAnchors, limits: DrivingLimits, rout
     return { departureMs: localInstant(firstDate, departureTimeForDate(limits, firstDate), originZone), pinMs, days, canStartFinalDayEarly: true };
   }
   if (pinMs !== undefined) {
-    reject(pinMs <= departure, "INVALID_ANCHORS", "arrivalAt must be after departureAt");
+    reject(pinMs <= departure, "INVALID_ANCHORS", ARRIVAL_BEFORE_DEPARTURE_ERROR);
     const spanDays = daysBetween(localDate(departure, originZone), localDate(pinMs, destinationZone)) + 1;
     reject(days !== undefined && days !== spanDays, "INVALID_ANCHORS", `days (${days}) contradicts departureAt and arrivalAt (${spanDays} calendar days)`);
   }

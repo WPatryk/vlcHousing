@@ -256,8 +256,8 @@ export function normalizeToPln(amount: number, currency: "EUR" | "PLN", rate: nu
 /**
  * Formats a number with standard comma grouping deterministically across SSR and browser.
  */
-export function formatNumber(val: number, decimals: number = 0): string {
-  return new Intl.NumberFormat("en-US", {
+export function formatNumber(val: number, decimals: number = 0, language: "en" | "pl" = "en"): string {
+  return new Intl.NumberFormat(language === "pl" ? "pl-PL" : "en-US", {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   }).format(val);

@@ -1,0 +1,118 @@
+[
+  {
+    "draftNumber": 1,
+    "number": 80,
+    "url": "https://github.com/WPatryk/vlcHousing/issues/80",
+    "title": "Use plain English and Polish on shared screens and navigation",
+    "blockers": [
+      70
+    ],
+    "databaseId": 6132143594,
+    "linksCreated": true,
+    "dependenciesVerified": true,
+    "bodyVerified": true,
+    "state": "open",
+    "statusCheckedOn": "2026-10-31",
+    "openBlockerCount": 0
+  },
+  {
+    "draftNumber": 2,
+    "number": 81,
+    "url": "https://github.com/WPatryk/vlcHousing/issues/81",
+    "title": "Use plain English and Polish for road trips and packing",
+    "blockers": [
+      80
+    ],
+    "databaseId": 6132144596,
+    "linksCreated": true,
+    "dependenciesVerified": true,
+    "bodyVerified": true,
+    "state": "open",
+    "statusCheckedOn": "2026-10-31",
+    "openBlockerCount": 1
+  },
+  {
+    "draftNumber": 3,
+    "number": 82,
+    "url": "https://github.com/WPatryk/vlcHousing/issues/82",
+    "title": "Use plain English and Polish for overview, tasks and Warsaw handover",
+    "blockers": [
+      80
+    ],
+    "databaseId": 6132145357,
+    "linksCreated": true,
+    "dependenciesVerified": true,
+    "bodyVerified": true,
+    "state": "open",
+    "statusCheckedOn": "2026-10-31",
+    "openBlockerCount": 1
+  },
+  {
+    "draftNumber": 4,
+    "number": 83,
+    "url": "https://github.com/WPatryk/vlcHousing/issues/83",
+    "title": "Use plain English and Polish for housing and household finances",
+    "blockers": [
+      80
+    ],
+    "databaseId": 6132146258,
+    "linksCreated": true,
+    "dependenciesVerified": true,
+    "bodyVerified": true,
+    "state": "open",
+    "statusCheckedOn": "2026-10-31",
+    "openBlockerCount": 1
+  },
+  {
+    "draftNumber": 5,
+    "number": 84,
+    "url": "https://github.com/WPatryk/vlcHousing/issues/84",
+    "title": "Use plain English and Polish for pets and settling into Valencia",
+    "blockers": [
+      80
+    ],
+    "databaseId": 6132147079,
+    "linksCreated": true,
+    "dependenciesVerified": true,
+    "bodyVerified": true,
+    "state": "open",
+    "statusCheckedOn": "2026-10-31",
+    "openBlockerCount": 1
+  },
+  {
+    "draftNumber": 6,
+    "number": 85,
+    "url": "https://github.com/WPatryk/vlcHousing/issues/85",
+    "title": "Use clear English and Polish around documents, printing and exports",
+    "blockers": [
+      80
+    ],
+    "databaseId": 6132147922,
+    "linksCreated": true,
+    "dependenciesVerified": true,
+    "bodyVerified": true,
+    "state": "open",
+    "statusCheckedOn": "2026-10-31",
+    "openBlockerCount": 1
+  },
+  {
+    "draftNumber": 7,
+    "number": 86,
+    "url": "https://github.com/WPatryk/vlcHousing/issues/86",
+    "title": "Check plain language and English/Polish coverage across the whole app",
+    "blockers": [
+      81,
+      82,
+      83,
+      84,
+      85
+    ],
+    "databaseId": 6132148788,
+    "linksCreated": true,
+    "dependenciesVerified": true,
+    "bodyVerified": true,
+    "state": "open",
+    "statusCheckedOn": "2026-10-31",
+    "openBlockerCount": 5
+  }
+]

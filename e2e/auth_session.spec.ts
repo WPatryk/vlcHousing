@@ -14,7 +14,7 @@ test.describe("Authentication & Session Lifecycle (E2E)", () => {
     await page.goto("/");
 
     await expect(page).toHaveURL("/");
-    await expect(page.getByRole("group", { name: /Filter by partner/i })).toBeVisible();
+    await expect(page.getByRole("group", { name: /Show items for/i })).toBeVisible();
   });
 
   test("should authenticate Patryk via keypad PIN 0070 and set session cookie", async ({ page, context }) => {
@@ -63,7 +63,7 @@ test.describe("Authentication & Session Lifecycle (E2E)", () => {
     // Enter 5
     await page.getByRole("button", { name: "5", exact: true }).click();
 
-    const unlockBtn = page.getByRole("button", { name: /Unlock Relocation Hub/i });
+    const unlockBtn = page.getByRole("button", { name: /Sign in/i });
     await unlockBtn.click();
 
     // Assert error message shown
@@ -72,7 +72,7 @@ test.describe("Authentication & Session Lifecycle (E2E)", () => {
     await expect(errorMsg).toContainText(/Incorrect PIN|Niepoprawny/i);
 
     // Test C (Clear) button
-    await page.getByRole("button", { name: "C", exact: true }).click();
+    await page.getByRole("button", { name: "Clear PIN", exact: true }).click();
     await expect(unlockBtn).toBeDisabled();
   });
 
@@ -85,29 +85,29 @@ test.describe("Authentication & Session Lifecycle (E2E)", () => {
 
     // Exhaust attempts on this dedicated IP
     for (let i = 0; i < 5; i++) {
-      await page.getByRole("button", { name: "C", exact: true }).click();
+      await page.getByRole("button", { name: "Clear PIN", exact: true }).click();
       await page.getByRole("button", { name: "8", exact: true }).click();
       await page.getByRole("button", { name: "8", exact: true }).click();
       await page.getByRole("button", { name: "8", exact: true }).click();
       await page.getByRole("button", { name: "8", exact: true }).click();
 
-      const unlockBtn = page.getByRole("button", { name: /Unlock Relocation Hub/i });
+      const unlockBtn = page.getByRole("button", { name: /Sign in/i });
       await unlockBtn.click();
     }
 
     const errorMsg = page.locator("p.text-rose-700");
     await expect(errorMsg).toBeVisible();
-    await expect(errorMsg).toContainText(/locked out|zablokowane/i);
+    await expect(errorMsg).toContainText(/Too many attempts|Za dużo prób/i);
   });
 
   test("should support partner context filtering in Header HUD after login", async ({ page }) => {
     await loginViaKeypad(page, "Patryk");
     await expect(page).toHaveURL("/");
 
-    const partnerGroup = page.getByRole("group", { name: /Filter by partner/i });
+    const partnerGroup = page.getByRole("group", { name: /Show items for/i });
     await expect(partnerGroup).toBeVisible();
 
-    const allBtn = partnerGroup.getByRole("button", { name: /Cała Rodzina|Whole Family|Wszyscy|All/i });
+    const allBtn = partnerGroup.getByRole("button", { name: /Everyone|Wszyscy/i });
     const patrykFilterBtn = partnerGroup.getByRole("button", { name: /Patryk/i });
     const marlenaFilterBtn = partnerGroup.getByRole("button", { name: /Marlena/i });
     const bothFilterBtn = partnerGroup.getByRole("button", { name: /Razem|Both/i });

@@ -8,12 +8,12 @@ test.describe("Mobile offline relocation journey", () => {
   test("uses the mobile drawer, then serves the registered-worker shell offline", async ({ page, context }) => {
     await loginViaKeypad(page, "Patryk");
 
-    const drawerButton = page.getByRole("button", { name: "Open more workspaces" });
+    const drawerButton = page.getByRole("button", { name: "Open all sections" });
     await expect(drawerButton).toBeVisible();
     expect((await drawerButton.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     await drawerButton.tap();
 
-    const roadTripButton = page.getByRole("button", { name: /Road Trip|Route A Transit|Trasa Samochodowa A/i });
+    const roadTripButton = page.getByRole("button", { name: /Road trip|Podróż samochodem/i });
     await expect(roadTripButton).toBeVisible();
     await roadTripButton.tap();
     await expect(page.getByText(/2,767 km|2767 km/i).first()).toBeVisible();

@@ -61,7 +61,7 @@ export async function loginViaKeypad(
     }
   }
 
-  const unlockBtn = page.getByRole("button", { name: /Unlock Relocation Hub|Odblokuj/i });
+  const unlockBtn = page.getByRole("button", { name: /Sign in|Zaloguj się/i });
   await expect(unlockBtn).toBeEnabled({ timeout: 5000 });
   await unlockBtn.click();
   await page.waitForURL("**/", { timeout: 15000 });

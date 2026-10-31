@@ -1,0 +1,327 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+stderr | src/components/layout/DiagnosticsModal.test.tsx > offers a Polish retry after a failed status check without claiming a local database is healthy
+Failed to fetch diagnostics: TypeError: Network error
+    at C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared/src/components/layout/DiagnosticsModal.test.tsx:11:52
+    at file:///C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+    at file:///C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+    at file:///C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)
+    at file:///C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)
+    at file:///C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64
+
+ ❯ src/components/layout/DiagnosticsModal.test.tsx (1 test | 1 failed) 1046ms
+   × offers a Polish retry after a failed status check without claiming a local database is healthy 1044ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/layout/DiagnosticsModal.test.tsx > offers a Polish retry after a failed status check without claiming a local database is healthy
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      aria-labelledby="diagnostics-title"
+      aria-modal="true"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs animate-in fade-in duration-150"
+      role="dialog"
+    >
+      <div
+        class="bg-white rounded-3xl border border-stone-200 shadow-2xl max-w-lg w-full overflow-hidden text-stone-900"
+      >
+        <div
+          class="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50/80"
+        >
+          <div
+            class="flex items-center gap-2.5"
+          >
+            <svg
+              class="lucide lucide-activity w-5 h-5 text-amber-600"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"
+              />
+            </svg>
+            <h2
+              class="text-base font-serif font-bold text-stone-900"
+              id="diagnostics-title"
+            >
+              Stan aplikacji i kopie zapasowe
+            </h2>
+          </div>
+          <button
+            aria-label="Zamknij"
+            class="p-1.5 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 transition-colors min-h-[44px] min-w-[44px] inline-flex items-center justify-center cursor-pointer"
+          >
+            <svg
+              class="lucide lucide-x w-5 h-5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M18 6 6 18"
+              />
+              <path
+                d="m6 6 12 12"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="p-6 space-y-4"
+        >
+          <div
+            class="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-2.5"
+          >
+            <div
+              class="flex items-center justify-between"
+            >
+              <span
+                class="text-xs font-semibold uppercase tracking-wider text-stone-500 font-mono flex items-center gap-1.5"
+              >
+                <svg
+                  class="lucide lucide-database w-3.5 h-3.5 text-stone-600"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <ellipse
+                    cx="12"
+                    cy="5"
+                    rx="9"
+                    ry="3"
+                  />
+                  <path
+                    d="M3 5V19A9 3 0 0 0 21 19V5"
+                  />
+                  <path
+                    d="M3 12A9 3 0 0 0 21 12"
+                  />
+                </svg>
+                Miejsce zapisu danych
+              </span>
+              <span
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-100 text-amber-800 border border-amber-300"
+              >
+                <span
+                  class="w-2 h-2 rounded-full bg-amber-500"
+                />
+                Ten komputer (SQLite)
+              </span>
+            </div>
+            <div
+              class="text-xs font-mono text-stone-600 truncate bg-white px-3 py-2 rounded-lg border border-stone-200/60"
+            >
+              file:data/properties.db
+            </div>
+          </div>
+          <div
+            class="grid grid-cols-2 gap-3"
+          >
+            <div
+              class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80"
+            >
+              <div
+                class="text-[11px] font-mono font-semibold text-stone-500 uppercase flex items-center gap-1"
+              >
+                <svg
+                  class="lucide lucide-server w-3 h-3 text-stone-600"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+          ...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      aria-labelledby="diagnostics-title"
+      aria-modal="true"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs animate-in fade-in duration-150"
+      role="dialog"
+    >
+      <div
+        class="bg-white rounded-3xl border border-stone-200 shadow-2xl max-w-lg w-full overflow-hidden text-stone-900"
+      >
+        <div
+          class="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50/80"
+        >
+          <div
+            class="flex items-center gap-2.5"
+          >
+            <svg
+              class="lucide lucide-activity w-5 h-5 text-amber-600"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"
+              />
+            </svg>
+            <h2
+              class="text-base font-serif font-bold text-stone-900"
+              id="diagnostics-title"
+            >
+              Stan aplikacji i kopie zapasowe
+            </h2>
+          </div>
+          <button
+            aria-label="Zamknij"
+            class="p-1.5 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 transition-colors min-h-[44px] min-w-[44px] inline-flex items-center justify-center cursor-pointer"
+          >
+            <svg
+              class="lucide lucide-x w-5 h-5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M18 6 6 18"
+              />
+              <path
+                d="m6 6 12 12"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="p-6 space-y-4"
+        >
+          <div
+            class="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-2.5"
+          >
+            <div
+              class="flex items-center justify-between"
+            >
+              <span
+                class="text-xs font-semibold uppercase tracking-wider text-stone-500 font-mono flex items-center gap-1.5"
+              >
+                <svg
+                  class="lucide lucide-database w-3.5 h-3.5 text-stone-600"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <ellipse
+                    cx="12"
+                    cy="5"
+                    rx="9"
+                    ry="3"
+                  />
+                  <path
+                    d="M3 5V19A9 3 0 0 0 21 19V5"
+                  />
+                  <path
+                    d="M3 12A9 3 0 0 0 21 12"
+                  />
+                </svg>
+                Miejsce zapisu danych
+              </span>
+              <span
+                class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-100 text-amber-800 border border-amber-300"
+              >
+                <span
+                  class="w-2 h-2 rounded-full bg-amber-500"
+                />
+                Ten komputer (SQLite)
+              </span>
+            </div>
+            <div
+              class="text-xs font-mono text-stone-600 truncate bg-white px-3 py-2 rounded-lg border border-stone-200/60"
+            >
+              file:data/properties.db
+            </div>
+          </div>
+          <div
+            class="grid grid-cols-2 gap-3"
+          >
+            <div
+              class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80"
+            >
+              <div
+                class="text-[11px] font-mono font-semibold text-stone-500 uppercase flex items-center gap-1"
+              >
+                <svg
+                  class="lucide lucide-server w-3 h-3 text-stone-600"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+          ...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/layout/DiagnosticsModal.test.tsx:13:24
+     11|   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Netw…
+     12|   render(<LanguageProvider initialLanguage="pl"><DiagnosticsModal isOp…
+     13|   expect((await screen.findByRole("alert")).textContent).toBe("Nie uda…
+       |                        ^
+     14|   expect(screen.queryByText("Ten komputer (SQLite)")).toBeNull();
+     15|   fireEvent.click(screen.getByRole("button", { name: "Sprawdź ponownie…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  15:54:25
+   Duration  4.18s (transform 117ms, setup 0ms, import 1.80s, tests 1.05s, environment 1.11s)
+

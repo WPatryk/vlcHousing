@@ -48,7 +48,7 @@ interface MobileNavProps {
 }
 
 export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNavProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { plan } = useTripCosts();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isCalendarHubOpen, setIsCalendarHubOpen] = useState(false);
@@ -75,9 +75,9 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
     { id: "housing", label: t.nav.housing, icon: Home, count: counts.housing, shortcut: "4" },
     { id: "warsaw-handover", label: t.nav.warsawHandover, icon: Building2, count: counts.warsaw, shortcut: "5" },
     { id: "cargo", label: t.nav.cargo, icon: Package, count: counts.cargo, shortcut: "6" },
-    { id: "pet-transit", label: t.nav.petTransit, icon: HeartHandshake, count: "LOT", shortcut: "7" },
-    { id: "road-trip", label: t.nav.roadTrip, icon: Car, count: `${formatNumber(Math.round(plan.totals.km))} km`, shortcut: "8" },
-    { id: "valencia-landing", label: t.nav.valenciaLanding, icon: Landmark, count: "Phase 4", shortcut: "9" },
+    { id: "pet-transit", label: t.nav.petTransit, icon: HeartHandshake, count: t.shared.petBadge, shortcut: "7" },
+    { id: "road-trip", label: t.nav.roadTrip, icon: Car, count: `${formatNumber(Math.round(plan.totals.km), 0, language)} km`, shortcut: "8" },
+    { id: "valencia-landing", label: t.nav.valenciaLanding, icon: Landmark, count: t.shared.phase4, shortcut: "9" },
   ];
 
   const isSecondaryActive = !primaryTabs.some((t) => t.id === activeTab);
@@ -93,7 +93,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
     <>
       {/* Mobile Bottom Fixed Nav Bar */}
       <nav
-        aria-label="Mobile Navigation Bar"
+        aria-label={t.shared.mobileNav}
         className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FAF8F5]/95 border-t border-stone-200/90 backdrop-blur-2xl px-2 pt-1 pb-safe shadow-[0_-10px_25px_rgba(28,25,23,0.06)]"
       >
         <div className="flex items-center justify-around">
@@ -120,7 +120,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
                     </span>
                   )}
                 </div>
-                <span className="text-[10px] mt-1 tracking-tight truncate max-w-[65px]">{tab.label}</span>
+                <span className="text-[10px] mt-1 tracking-tight break-words text-center max-w-[65px]">{tab.label}</span>
                 {isActive && (
                   <span className="absolute bottom-0 w-6 h-0.5 bg-terracotta-600 rounded-full" />
                 )}
@@ -132,7 +132,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
           <button
             onClick={() => setDrawerOpen(true)}
             aria-expanded={drawerOpen}
-            aria-label="Open more workspaces"
+            aria-label={t.shared.openMore}
             className={`relative flex flex-col items-center justify-center py-2 px-2.5 min-h-[48px] min-w-[44px] rounded-2xl transition-all cursor-pointer ${
               isSecondaryActive || drawerOpen
                 ? "text-stone-900 font-semibold"
@@ -140,7 +140,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
             }`}
           >
             <MoreHorizontal className={`w-5 h-5 ${isSecondaryActive || drawerOpen ? "text-terracotta-600" : ""}`} />
-            <span className="text-[10px] mt-1 tracking-tight">More</span>
+            <span className="text-[10px] mt-1 tracking-tight">{t.shared.more}</span>
             {isSecondaryActive && (
               <span className="absolute bottom-0 w-6 h-0.5 bg-terracotta-600 rounded-full" />
             )}
@@ -162,13 +162,13 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
           <div className="relative bg-[#FAF8F5] border-t border-stone-200/90 rounded-t-3xl p-5 max-h-[85vh] overflow-y-auto pb-safe z-10 shadow-2xl animate-in slide-in-from-bottom duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-stone-200 mb-4">
               <div>
-                <h3 className="text-sm font-serif font-bold text-stone-900 tracking-wide">All Relocation Workspaces</h3>
-                <p className="text-xs text-stone-500">Switch workspace or trigger offline exports</p>
+                <h3 className="text-sm font-serif font-bold text-stone-900 tracking-wide">{t.shared.allSections}</h3>
+                <p className="text-xs text-stone-500">{t.shared.drawerHelp}</p>
               </div>
               <button
                 onClick={() => setDrawerOpen(false)}
                 className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-stone-200/60 hover:bg-stone-200 text-stone-600 hover:text-stone-900 cursor-pointer"
-                aria-label="Close drawer"
+                aria-label={t.shared.closeDrawer}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -203,7 +203,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
                         <Icon className="w-4 h-4" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="text-xs font-semibold truncate">{tab.label}</div>
+                        <div className="text-xs font-semibold break-words">{tab.label}</div>
                         {tab.count !== undefined && tab.count !== null && (
                           <div className="text-[10px] text-stone-500 font-mono truncate">{tab.count}</div>
                         )}
@@ -243,7 +243,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
                         <Icon className="w-4 h-4" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="text-xs font-semibold truncate">{tab.label}</div>
+                        <div className="text-xs font-semibold break-words">{tab.label}</div>
                         {tab.count !== undefined && tab.count !== null && (
                           <div className="text-[10px] text-stone-500 font-mono truncate">{tab.count}</div>
                         )}
@@ -257,9 +257,9 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
             {/* Offline Data & Sync Action Controls */}
             <div className="pt-3 border-t border-stone-200 space-y-2">
               <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono">
-                System Diagnostics & Webcal Hub
+                {t.shared.tools}
               </div>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => {
                     setDrawerOpen(false);
@@ -268,7 +268,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
                   className="flex items-center justify-center gap-1.5 py-3 px-2 min-h-[44px] rounded-2xl bg-white border border-stone-200 text-[11px] font-medium text-stone-700 hover:text-stone-900 shadow-sm transition-colors cursor-pointer"
                 >
                   <Layers className="w-4 h-4 text-amber-700" />
-                  <span>Dossiers</span>
+                  <span>{t.shared.documents}</span>
                 </button>
                 <button
                   onClick={() => {
@@ -278,7 +278,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
                   className="flex items-center justify-center gap-1.5 py-3 px-2 min-h-[44px] rounded-2xl bg-white border border-stone-200 text-[11px] font-medium text-stone-700 hover:text-stone-900 shadow-sm transition-colors cursor-pointer"
                 >
                   <Calendar className="w-4 h-4 text-amber-600" />
-                  <span>Calendar</span>
+                  <span>{t.shared.calendar}</span>
                 </button>
                 <button
                   onClick={() => {
@@ -288,7 +288,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
                   className="flex items-center justify-center gap-1.5 py-3 px-2 min-h-[44px] rounded-2xl bg-white border border-stone-200 text-[11px] font-medium text-stone-700 hover:text-stone-900 shadow-sm transition-colors cursor-pointer"
                 >
                   <Activity className="w-4 h-4 text-emerald-600" />
-                  <span>Sync HUD</span>
+                  <span>{t.shared.appStatus}</span>
                 </button>
                 <a
                   href={todoistExportUrl}

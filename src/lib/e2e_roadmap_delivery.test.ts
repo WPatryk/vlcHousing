@@ -1435,10 +1435,10 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       const plSet = translations.pl.settings;
       expect(Object.keys(enSet).sort()).toEqual(Object.keys(plSet).sort());
 
-      expect(enWiz.modalTitle).toBe("Relocation Profile Onboarding");
-      expect(plWiz.modalTitle).toBe("Konfigurator Profilu Przeprowadzki");
-      expect(enSet.modalTitle).toBe("Relocation Profile Settings");
-      expect(plSet.modalTitle).toBe("Ustawienia Profilu Przeprowadzki");
+      expect(enWiz.modalTitle).toBe("Set up your move");
+      expect(plWiz.modalTitle).toBe("Zaplanuj przeprowadzkę");
+      expect(enSet.modalTitle).toBe("Move settings");
+      expect(plSet.modalTitle).toBe("Ustawienia przeprowadzki");
     });
 
     it("Tier 4.1: Real-world workflow: User updates profile settings with custom rent and verify instantaneous metrics shift", () => {

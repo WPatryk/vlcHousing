@@ -1,0 +1,431 @@
+{
+  "language": "en",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "hasOverflow": false,
+  "loginControls": [
+    {
+      "label": "Polski",
+      "width": 70.703125,
+      "height": 44
+    },
+    {
+      "label": "English",
+      "width": 80.203125,
+      "height": 44
+    },
+    {
+      "label": "PatrykMoney and moving",
+      "width": 188.699951171875,
+      "height": 114.75
+    },
+    {
+      "label": "MarlenaPets and moving",
+      "width": 185,
+      "height": 112.5
+    },
+    {
+      "label": "1",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "2",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "3",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "4",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "5",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "6",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "7",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "8",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "9",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "Clear PIN",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "0",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "Delete last digit",
+      "width": 100,
+      "height": 48
+    },
+    {
+      "label": "Sign in",
+      "width": 382,
+      "height": 50
+    }
+  ],
+  "headerControls": [
+    {
+      "label": "Search homes, boxes, tasks and documents (Ctrl+K / ⌘K / /)",
+      "width": 142.921875,
+      "height": 44
+    },
+    {
+      "label": "Everyone",
+      "width": 82.328125,
+      "height": 44
+    },
+    {
+      "label": "Patryk",
+      "width": 84.359375,
+      "height": 44
+    },
+    {
+      "label": "Marlena",
+      "width": 93.4375,
+      "height": 44
+    },
+    {
+      "label": "Both",
+      "width": 75.75,
+      "height": 44
+    },
+    {
+      "label": "🇵🇱 PL",
+      "width": 55.765625,
+      "height": 44
+    },
+    {
+      "label": "🇬🇧 EN",
+      "width": 57.765625,
+      "height": 44
+    },
+    {
+      "label": "€ EUR",
+      "width": 60,
+      "height": 44
+    },
+    {
+      "label": "zł PLN",
+      "width": 67.203125,
+      "height": 44
+    },
+    {
+      "label": "Settings",
+      "width": 94.46875,
+      "height": 44
+    },
+    {
+      "label": "Documents",
+      "width": 113.109375,
+      "height": 44
+    },
+    {
+      "label": "App status",
+      "width": 132,
+      "height": 44
+    },
+    {
+      "label": ".ICS",
+      "width": 70.078125,
+      "height": 44
+    }
+  ],
+  "searchControls": [
+    {
+      "label": "ESC",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "label": "Everyone",
+      "width": 74.328125,
+      "height": 44
+    },
+    {
+      "label": "Patryk",
+      "width": 72.359375,
+      "height": 44
+    },
+    {
+      "label": "Marlena",
+      "width": 81.4375,
+      "height": 44
+    },
+    {
+      "label": "Both",
+      "width": 63.75,
+      "height": 44
+    },
+    {
+      "label": "OverviewYour move at a glance and today’s tasks[1]",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Dates and tasksTasks, deadlines and calendar[2]",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Money and budgetIncome, expenses and savings for the move[3]",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Find a homeHomes, viewings and rental documents[4]",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Warsaw handoverMeter readings, furniture and the handover record[5]",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Packing and parcelsCar luggage, boxes and courier parcels[6]",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Pet travelPet documents, vaccinations and travel[7]",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Road tripRoute, driving days, stops and hotels[8]",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Life in ValenciaLocal registration, healthcare and banking[9]",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Switch to Polish (Polski)Show the app in Polish",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Switch to EnglishShow the app in English",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Show everyone’s itemsShow all tasks, cargo and listings for Patryk & Marlena",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Show Patryk’s itemsTasks, boxes and homes assigned to Patryk",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Show Marlena’s itemsTasks, boxes and homes assigned to Marlena",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Move settings and target arrivalEdit target arrival, household income, car load and savings",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "App status and backupsCheck the connection and download a backup copy",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Documents for the movePreview and print your documents",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "E2E Piso Gran Via 1793466092367 (€1,350/month)Ruzafa (L'Eixample), Eixample • Status: Application sent",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Modern 2BR Flat with Terrace in Ruzafa (€1,200/month)Ruzafa (L'Eixample), Eixample • Status: Viewed",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Sunny Renovated Penthouse in Benimaclet (€1,050/month)Benimaclet, Benimaclet • Status: Contacted",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Bright 3BR near Turia Gardens in El Botànic (€1,350/month)El Botànic (Extramurs), Extramurs • Status: Contacted",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Box #01 (Trunk): Work Mac, Monitors & PeripheralsCar luggage • Room: Home Office • Carrier: Car",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Box #02 (Trunk): Document Safe & NIE / Relocation DossierCar luggage • Room: Living Room • Carrier: Car",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Box #03 (Trunk): Pet Road Essentials & Medical KitCar luggage • Room: Living Room • Carrier: Car",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Tenant Solvency Dossier (Seguro de Impago)Underwritten by ARAG / Caser with B2B income, DTI < 35%, and liquid runway • ES Arrendamientos",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Warsaw Handover Protocol (Protokół zdawczo-odbiorczy)Structured utility meters, key counts, fixture catalog, and Civil Code art. 675 • PL Kodeks Cywilny",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "EU Pet Transit Compliance Pass & Travel DossierISO 11784/11785 microchip, EU 576/2013 21-day rabies clearance, and carrier bounds • EU 576/2013",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Active Route Road Trip & Emergency DossierSaved day plan, overnight status, emergency numbers, equipment and toll notes • EU Transit Corridor",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "DGT Vehicle Matriculation & Modelo 06 DossierLey 38/1992 Art. 66.1.d 100% tax exemption, ITV checklist, and IVTM municipal tax • DGT / AEAT España",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Valencia Rental Contract & LAU 12/2023 Audit Sheet0€ tenant agency fee, 1m fianza + max 2m guarantee cap, and 5-yr statutory duration • LAU & Ley 12/2023",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Foldable Transit Pocket CardFour folding panels: active-route emergencies, equipment, pet panel and booked hotel contacts • EU Transit Corridor",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "Empadronamiento Municipal Dossier (Padrón de Habitantes)Ajuntament de València registration packet, lease proof, and dual-partner application • Ajuntament de València",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "NIE Verde / EX-18 EU Citizen Registration DossierPolicía Nacional EU registry, proof of funds, and Tasa 790-012 receipt package • Policía Nacional / Extranjería",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "SIP Public Healthcare & Doctor Onboarding DossierConselleria de Sanitat Universal registration, Centro de Salud & family doctor assignment • GVA Sanitat Universal",
+      "width": 646,
+      "height": 64.5
+    },
+    {
+      "label": "SEPA Direct Debit Mandate (Orden de Domiciliación)EPC Core Direct Debit authorization for utilities, community fees, and rent routing • SEPA EPC / Banco de España",
+      "width": 646,
+      "height": 64.5
+    }
+  ],
+  "settingsControls": [
+    {
+      "label": "Close",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "label": "Cities and arrival",
+      "width": 146.578125,
+      "height": 44
+    },
+    {
+      "label": "Pets",
+      "width": 77.875,
+      "height": 44
+    },
+    {
+      "label": "Car and luggage",
+      "width": 146.546875,
+      "height": 44
+    },
+    {
+      "label": "Income and rent",
+      "width": 145.59375,
+      "height": 44
+    },
+    {
+      "label": "Use default values",
+      "width": 158.828125,
+      "height": 44
+    },
+    {
+      "label": "Close",
+      "width": 65.609375,
+      "height": 44
+    },
+    {
+      "label": "Save changes",
+      "width": 142.03125,
+      "height": 44
+    }
+  ],
+  "diagnosticsControls": [
+    {
+      "label": "Close",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "label": "Download backup",
+      "width": 153.890625,
+      "height": 44
+    },
+    {
+      "label": "Check again",
+      "width": 119.203125,
+      "height": 44
+    },
+    {
+      "label": "Close",
+      "width": 65.546875,
+      "height": 44
+    }
+  ],
+  "errors": [
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ]
+}

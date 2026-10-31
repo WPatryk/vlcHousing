@@ -4,6 +4,22 @@ Centralized command center and digital assistant for managing the end-to-end rel
 
 ## Language & Domain Terms
 
+### Visible English and Polish
+
+Visible labels use the everyday terms in [the language guide](docs/language-guide.md), rather than the internal module names below. Technical definitions and their “Avoid” notes describe domain distinctions; they do not require technical wording on buttons or screens.
+
+**Overview / Przegląd**: the starting section showing the household's move.
+
+**Sections / Sekcje**: the nine areas of the app, grouped as **Plan and budget / Plan i budżet** and **Moving and settling in / Przeprowadzka i nowe miejsce**. A section is still called a workspace internally.
+
+**Search / Wyszukiwanie**: search across sections, actions and saved items. Saved names and notes retain their original language.
+
+**Target arrival / Docelowy przyjazd**: when the household wants to arrive, distinct from the arrival the trip plan calculates. Shared setup and settings edit this target; departure remains a separate trip value.
+
+**App status and backups / Stan aplikacji i kopie zapasowe**: connection and sign-in information plus a downloadable copy of saved data. An unavailable status check is not evidence of a local or healthy database.
+
+**Offline / Brak połączenia z internetem**: previously opened pages may be available. It does not mean every document or map is cached, and plan/hotel changes still require a connection.
+
 ### Relocation Readiness Index & Macro Progress HUD
 
 **Relocation Readiness Index (`readiness_index.ts`)**:
@@ -49,7 +65,7 @@ _Avoid_: Disconnected income inputs, duplicate financial forms
 ### Categorized Workspace Navigation & Layout
 
 **Categorized Workspace Navigation (`CommandCenterApp.tsx`, `MobileNav.tsx`)**:
-The dual-group workspace navigation architecture partitioning the 9 workspaces into **Global Command & Operations** (*Mission Control (1)*, *Timeline & Tasks (2)*, *Finances & Budget (3)*) and **Relocation Execution Corridors** (*Housing Hunt (4)*, *Warsaw Handover (5)*, *Cargo Logistics (6)*, *Pet Transit (7)*, *Road Trip (8)*, *Valencia Landing (9)*) with unified numeric shortcuts `1`–`9`, `Alt+Left/Right` cycling, responsive mobile drawer sheet, and URL search param sync (`?tab=...`).
+The nine sections are grouped into **Plan and budget** (Overview, Dates and tasks, Money and budget) and **Moving and settling in** (Find a home, Warsaw handover, Packing and parcels, Pet travel, Road trip, Life in Valencia). Numeric shortcuts `1`–`9`, `Alt+Left/Right`, the mobile menu and `?tab=...` navigation remain unchanged.
 _Avoid_: Tab list, generic menu
 
 ### Universal Search & Command Palette
@@ -112,7 +128,7 @@ The centralized dynamic parameter registry stored in SQLite/LibSQL (`relocation_
 _Avoid_: Static config, hardcoded constants
 
 **First-Run Onboarding Setup Wizard**:
-A 4-step progressive modal (`SetupWizardModal.tsx`) presented on initial launch or incomplete onboarding to tailor dates, pet parameters, vehicle payload capacities, and financial solvency parameters.
+A required cities-and-target-arrival form (`SetupWizardModal.tsx`) shown for incomplete setup. Pet, vehicle and financial details can be edited later in Settings. Legacy step branches are not reachable from the current form.
 _Avoid_: Generic welcome modal, basic form
 
 **Relocation Profile Settings Modal**:
@@ -202,11 +218,11 @@ Standalone mobile progressive web application configured with `#FAF8F5` backgrou
 _Avoid_: Mobile site, responsive web page
 
 **Pyrenees Offline PWA Cache**:
-The multi-tier Service Worker caching engine partitioning application shell and static assets (`vlc-static-v1`, Cache-First), all 6 statutory printable dossiers and export endpoints (`vlc-dossiers-v1`, Stale-While-Revalidate), and Route A Leaflet/OSM map tiles (`vlc-tiles-v1`, Stale-While-Revalidate) to guarantee uninterrupted offline access in Pyrenees mountain passes and border crossing dead zones.
+The Service Worker cache separates static assets, previously fetched document/export responses and map tiles. Offline availability depends on what has been fetched and retained; the cache does not guarantee that every page, document or map is available.
 _Avoid_: Browser cache, local storage dump
 
 **Offline Status Indicator Banner (`OfflineStatusBar`)**:
-The real-time sticky connectivity HUD rendered at the top of the command center whenever `navigator.onLine === false`, confirming offline availability of all 6 statutory dossiers and offering 1-click shortcuts to the Mobile Offline Transit Pocket Card and Master Dossier binder.
+The sticky banner shown when `navigator.onLine === false` explains that previously opened pages may be available and plan/hotel changes need a connection. It offers the existing pocket-card and document shortcuts without claiming their contents are cached.
 _Avoid_: Offline popup, error toast
 
 ### Legal, Tax & Document Binding

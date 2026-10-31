@@ -31,11 +31,19 @@ export function LanguageProvider({
     } catch {}
   }, []);
 
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = translations[language].shared.pageTitle;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", translations[language].shared.pageDescription);
+    try {
+      document.cookie = `vlc_lang=${language}; path=/; max-age=31536000; SameSite=Lax`;
+    } catch {}
+  }, [language]);
+
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
     try {
       localStorage.setItem(STORAGE_KEY, lang);
-      document.cookie = `vlc_lang=${lang}; path=/; max-age=31536000; SameSite=Lax`;
     } catch {}
   };
 

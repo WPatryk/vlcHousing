@@ -1,0 +1,30 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/wizard/shared_language.test.tsx (3 tests | 1 failed) 326ms
+   × keeps the supported arrival-year range in the Polish explanation 62ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/wizard/shared_language.test.tsx > keeps the supported arrival-year range in the Polish explanation
+AssertionError: expected 'Nie udało się potwierdzić zapisu. Odś…' to be 'Wybierz datę przyjazdu z roku od 0100…' // Object.is equality
+
+Expected: "Wybierz datę przyjazdu z roku od 0100 do 9999."
+Received: "Nie udało się potwierdzić zapisu. Odśwież i sprawdź najnowsze dane przed kolejną próbą."
+
+ ❯ src/components/wizard/shared_language.test.tsx:33:58
+     31|   render(<LanguageProvider initialLanguage="pl"><SettingsModal isOpen …
+     32|   fireEvent.click(screen.getByRole("button", { name: /Zapisz/ }));
+     33|   expect((await screen.findByRole("alert")).textContent).toBe("Wybierz…
+       |                                                          ^
+     34| });
+     35|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  16:29:15
+   Duration  4.93s (transform 401ms, setup 0ms, import 2.96s, tests 326ms, environment 1.38s)
+

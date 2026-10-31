@@ -3,6 +3,8 @@ import { useContext } from "react";
 import { useRouter } from "next/navigation";
 import { TripVersionContext, TripWriteFeedback, assertTripOnline, tripWriteError } from "../transit/TripWriteFeedback";
 
+import { fillTemplate } from "@/lib/i18n/trip_format";
+import { FIELD_ERRORS_SAVE_REFUSAL, profileFieldErrors } from "@/lib/i18n/shared_feedback";
 import { useTripDistanceLabel } from "@/lib/TripCostContext";
 
 
@@ -53,7 +55,7 @@ export function SetupWizardModal({
   const router = useRouter();
   const [step, setStep] = useState<number>(1);
   const [formData, setFormData] = useState<RelocationProfileData>(initialProfile);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Record<string, unknown>>({});
   const [isSaving, setIsSaving] = useState<boolean>(false);
 
   useEffect(() => {
@@ -62,6 +64,10 @@ export function SetupWizardModal({
       setExpectedPlanVersion(version);
     }
   }, [initialProfile, version]);
+
+  useEffect(() => {
+    if (isOpen) setErrors({});
+  }, [isOpen]);
 
   // Keyboard Escape dismissal
   useEffect(() => {
@@ -86,7 +92,7 @@ export function SetupWizardModal({
     });
     if (!validation.isValid) {
       setErrors(validation.errors);
-      showToast({ type: "error", message: "Please fix the highlighted fields before proceeding." });
+      showToast({ type: "error", message: t.shared.correctFields });
       return;
     }
     setErrors({});
@@ -95,16 +101,16 @@ export function SetupWizardModal({
       assertTripOnline();
       const result = await saveSetupCoreAction({ expectedPlanVersion, moveDate: formData.moveDate, originCity: formData.originCity, destinationCity: formData.destinationCity });
       if (!result.success) {
-        setErrors({ moveDate: result.fieldErrors?.moveDate?.[0] ?? result.error });
+        setErrors(result.fieldErrors ? { _save: FIELD_ERRORS_SAVE_REFUSAL, ...result.fieldErrors } : { _save: result.error });
         return;
       }
       router.refresh();
       const saved = normalizeRelocationProfile(result.data);
       onProfileSaved?.(saved);
-      showToast({ type: "success", message: "Route and move date saved. You can finish the optional sections later." });
+      showToast({ type: "success", message: t.shared.setupSaved });
       onClose();
     } catch (err) {
-      setErrors({ moveDate: tripWriteError(err, "Failed to save setup.") });
+      setErrors({ _save: tripWriteError(err, "unknown") });
     } finally {
       setIsSaving(false);
     }
@@ -137,16 +143,16 @@ export function SetupWizardModal({
             </div>
             <div>
               <h2 id="wizard-title" className="text-lg font-serif font-bold text-stone-900">
-                {t.wizard?.modalTitle || "Relocation Setup Wizard"}
+                {t.wizard.modalTitle}
               </h2>
               <p className="text-xs text-stone-500">
-                {t.wizard?.modalSubtitle || "Personalize your move timeline and financial calculations."}
+                {t.wizard.modalSubtitle}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            aria-label="Close wizard"
+            aria-label={t.common.close}
             className="w-10 h-10 min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -157,10 +163,10 @@ export function SetupWizardModal({
         <div className="px-6 pt-4 pb-2 bg-stone-100/70 border-b border-stone-200/80 shrink-0">
           <div className="flex items-center justify-between text-xs font-mono font-medium text-stone-600 mb-2">
             <span>
-              Initialize project
+              {t.shared.setup}
             </span>
             <span className="font-bold text-terracotta-700">
-              Route and move date required
+              {t.shared.setupRequired}
             </span>
           </div>
           <div className="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
@@ -173,6 +179,7 @@ export function SetupWizardModal({
 
         {/* Modal Body / Steps */}
         <div className="p-6 overflow-y-auto space-y-5 flex-1">
+          {Object.entries(profileFieldErrors(errors, t)).map(([field, message]) => <TripWriteFeedback key={field} message={message} />)}
           {/* STEP 1: Move Date & Corridor */}
           {step === 1 && (
             <div className="space-y-4 animate-in fade-in duration-200">
@@ -182,14 +189,14 @@ export function SetupWizardModal({
                   <strong className="font-semibold block mb-0.5">
                     {t.wizard?.step1Desc || "Set your target moving date and travel corridor."}
                   </strong>
-                  Timeline countdowns, vehicle booking intervals, and document validity rules will sync to this date.
+                  {t.shared.setupDateHelp}
                 </div>
               </div>
 
               <div className="space-y-3">
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard?.moveDateLabel || "Target arrival date"} *
+                    {t.wizard.moveDateLabel} *
                   </label>
                   <input
                     type="date"
@@ -197,13 +204,12 @@ export function SetupWizardModal({
                     onChange={(e) => setFormData({ ...formData, moveDate: e.target.value })}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
                   />
-                  {errors.moveDate && <TripWriteFeedback message={errors.moveDate} />}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                      {t.wizard?.originCityLabel || "Origin City"}
+                      {t.wizard.originCityLabel}
                     </label>
                     <input
                       type="text"
@@ -215,7 +221,7 @@ export function SetupWizardModal({
                   </div>
                   <div>
                     <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                      {t.wizard?.destinationCityLabel || "Destination City"}
+                      {t.wizard.destinationCityLabel}
                     </label>
                     <input
                       type="text"
@@ -233,7 +239,7 @@ export function SetupWizardModal({
                     {formData.originCity || "Warsaw"} ➔ {formData.destinationCity || "Valencia"}
                   </span>
                   <span className="font-mono font-bold text-amber-800 bg-amber-100 px-2 py-1 rounded-md">
-                    {routeDistanceLabel} • Route A
+                    {routeDistanceLabel}
                   </span>
                 </div>
               </div>
@@ -257,7 +263,7 @@ export function SetupWizardModal({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                      {t.wizard?.petsCountLabel || "Number of Pets"}
+                      {t.wizard.petsCountLabel}
                     </label>
                     <input
                       type="number"
@@ -270,7 +276,7 @@ export function SetupWizardModal({
                   </div>
                   <div>
                     <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                      {t.wizard?.petsTypeLabel || "Pet Species"}
+                      {t.wizard.petsTypeLabel}
                     </label>
                     <select
                       value={formData.petsType}
@@ -287,7 +293,7 @@ export function SetupWizardModal({
 
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard?.petNamesLabel || "Pet Names"}
+                    {t.wizard.petNamesLabel}
                   </label>
                   <input
                     type="text"
@@ -317,7 +323,7 @@ export function SetupWizardModal({
               <div className="space-y-3">
                 <div>
                   <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard?.vehicleModelLabel || "Car Model"}
+                    {t.wizard.vehicleModelLabel}
                   </label>
                   <input
                     type="text"
@@ -331,7 +337,7 @@ export function SetupWizardModal({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                      {t.wizard?.vehicleMaxPayloadLabel || "Max Payload (kg)"}
+                      {t.wizard.vehicleMaxPayloadLabel}
                     </label>
                     <input
                       type="number"
@@ -342,7 +348,7 @@ export function SetupWizardModal({
                   </div>
                   <div>
                     <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                      {t.wizard?.trunkCapacityLabel || "Trunk Budget (kg)"}
+                      {t.wizard.trunkCapacityLabel}
                     </label>
                     <input
                       type="number"
@@ -353,7 +359,7 @@ export function SetupWizardModal({
                   </div>
                   <div>
                     <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                      {t.wizard?.passengerWeightLabel || "Passengers (kg)"}
+                      {t.wizard.passengerWeightLabel}
                     </label>
                     <input
                       type="number"
@@ -409,7 +415,7 @@ export function SetupWizardModal({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                      {t.wizard?.patrykIncomeLabel || "Patryk Net Monthly (PLN)"}
+                      {t.wizard.patrykIncomeLabel}
                     </label>
                     <input
                       type="number"
@@ -420,7 +426,7 @@ export function SetupWizardModal({
                   </div>
                   <div>
                     <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                      {t.wizard?.marlenaIncomeLabel || "Marlena Net Monthly (PLN)"}
+                      {t.wizard.marlenaIncomeLabel}
                     </label>
                     <input
                       type="number"
@@ -434,7 +440,7 @@ export function SetupWizardModal({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                      {t.wizard?.warsawRentLabel || "Warsaw Rent (PLN)"}
+                      {t.wizard.warsawRentLabel}
                     </label>
                     <input
                       type="number"
@@ -445,7 +451,7 @@ export function SetupWizardModal({
                   </div>
                   <div>
                     <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                      {t.wizard?.warsawAdminFeeLabel || "Warsaw Czynsz (PLN)"}
+                      {t.wizard.warsawAdminFeeLabel}
                     </label>
                     <input
                       type="number"
@@ -459,7 +465,7 @@ export function SetupWizardModal({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                      {t.wizard?.liquidReservesLabel || "Liquid Reserves (EUR)"}
+                      {t.wizard.liquidReservesLabel}
                     </label>
                     <input
                       type="number"
@@ -470,7 +476,7 @@ export function SetupWizardModal({
                   </div>
                   <div>
                     <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                      {t.wizard?.exchangeRateLabel || "EUR / PLN FX Rate"}
+                      {t.wizard.exchangeRateLabel}
                     </label>
                     <input
                       type="number"
@@ -518,11 +524,11 @@ export function SetupWizardModal({
             className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold text-white bg-terracotta-600 hover:bg-terracotta-700 shadow-md transition-all cursor-pointer disabled:opacity-50"
           >
             {isSaving ? (
-              <span>{t.wizard?.saving || "Saving..."}</span>
+              <span>{t.wizard.saving}</span>
             ) : (
               <>
                 <Check className="w-4 h-4" />
-                <span>Initialize project</span>
+                <span>{t.shared.setup}</span>
               </>
             )}
           </button>

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 interface BrandLogoProps {
   collapsed?: boolean;
@@ -8,6 +9,7 @@ interface BrandLogoProps {
 }
 
 export function BrandLogo({ collapsed = false, className = "" }: BrandLogoProps) {
+  const { t } = useLanguage();
   return (
     <div className={`flex items-center gap-3.5 ${className}`}>
       {/* Warm Mediterranean Sun & Horizon Medallion */}
@@ -48,7 +50,7 @@ export function BrandLogo({ collapsed = false, className = "" }: BrandLogoProps)
             </span>
           </div>
           <span className="text-[11px] text-stone-500 font-serif italic tracking-wide">
-            Warsaw ➔ Valencia Relocation & Living
+            {t.shared.brandSubtitle}
           </span>
         </div>
       )}

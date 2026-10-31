@@ -2,21 +2,21 @@
 
 import React, { useState, useActionState } from "react";
 import { loginAction, LoginState } from "./actions";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { fillTemplate } from "@/lib/i18n/trip_format";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Partner } from "@/lib/auth";
 import { User, ShieldCheck, Delete, ArrowRight, Lock } from "lucide-react";
 
-const PARTNERS: Array<{ id: Partner; name: string; role: string; avatarBg: string }> = [
+const PARTNERS: Array<{ id: Partner; name: string; avatarBg: string }> = [
   {
     id: "Patryk",
     name: "Patryk",
-    role: "Financials & Logistics",
     avatarBg: "from-blue-600 to-indigo-700",
   },
   {
     id: "Marlena",
     name: "Marlena",
-    role: "Pet Transit & Relocation",
     avatarBg: "from-amber-500 to-rose-600",
   },
 ];
@@ -24,6 +24,7 @@ const PARTNERS: Array<{ id: Partner; name: string; role: string; avatarBg: strin
 const KEYPAD_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "DEL"];
 
 export default function LoginPage() {
+  const { t, language, setLanguage } = useLanguage();
   const [selectedPartner, setSelectedPartner] = useState<Partner>("Patryk");
   const [pin, setPin] = useState("");
   const [state, formAction, isPending] = useActionState<LoginState, FormData>(
@@ -54,11 +55,15 @@ export default function LoginPage() {
       </div>
 
       <div className="w-full max-w-md z-10 space-y-6">
+        <div role="group" aria-label={t.shared.language} className="flex justify-center gap-2">
+          <button type="button" aria-pressed={language === "pl"} onClick={() => setLanguage("pl")} className="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-stone-300">Polski</button>
+          <button type="button" aria-pressed={language === "en"} onClick={() => setLanguage("en")} className="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-stone-300">English</button>
+        </div>
         {/* Header Branding */}
         <div className="flex flex-col items-center text-center space-y-3">
           <BrandLogo />
           <p className="text-xs text-stone-600 font-medium">
-            Enter your 4-digit partner security PIN to access the command center.
+            {t.shared.loginHelp}
           </p>
         </div>
 
@@ -67,7 +72,7 @@ export default function LoginPage() {
           {/* Partner Selector */}
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-3 text-center font-mono">
-              Select Partner Profile
+              {t.shared.choosePartner}
             </label>
             <div className="grid grid-cols-2 gap-3">
               {PARTNERS.map((p) => {
@@ -92,7 +97,7 @@ export default function LoginPage() {
                       <User className="w-5 h-5" />
                     </div>
                     <span className="font-bold text-sm tracking-tight text-stone-900">{p.name}</span>
-                    <span className="text-[10px] text-stone-500 leading-tight mt-0.5">{p.role}</span>
+                    <span className="text-[10px] text-stone-500 leading-tight mt-0.5">{p.id === "Patryk" ? t.shared.patrykRole : t.shared.marlenaRole}</span>
                   </button>
                 );
               })}
@@ -126,8 +131,8 @@ export default function LoginPage() {
 
               {/* Error Message */}
               {state?.error && (
-                <p className="text-xs text-rose-700 font-medium bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-lg text-center mt-2 animate-shake">
-                  {state.error}
+                <p role="alert" className="text-xs text-rose-700 font-medium bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-lg text-center mt-2 animate-shake">
+                  {state.retryAfterSeconds !== undefined ? fillTemplate(t.shared.loginLocked, { seconds: state.retryAfterSeconds }) : state.remainingAttempts !== undefined ? fillTemplate(t.shared.loginIncorrect, { count: state.remainingAttempts }) : t.shared.loginRequired}
                 </p>
               )}
             </div>
@@ -141,14 +146,14 @@ export default function LoginPage() {
                     key={key}
                     type="button"
                     onClick={() => handleKeypadPress(key)}
-                    aria-label={key}
+                    aria-label={key === "DEL" ? t.shared.deleteDigit : key === "C" ? t.shared.clearPin : key}
                     className={`h-12 min-h-[44px] rounded-xl font-bold text-lg transition-all active:scale-95 flex items-center justify-center cursor-pointer ${
                       isControl
                         ? "bg-stone-100 hover:bg-stone-200 border border-stone-200 text-stone-500 text-xs uppercase"
                         : "bg-stone-50 hover:bg-stone-100 border border-stone-200 text-stone-900 shadow-2xs"
                     }`}
                   >
-                    {key === "DEL" ? <Delete className="w-5 h-5 text-stone-500" /> : key}
+                    {key === "DEL" ? <Delete className="w-5 h-5 text-stone-500" /> : key === "C" ? t.shared.clearPin : key}
                   </button>
                 );
               })}
@@ -167,12 +172,12 @@ export default function LoginPage() {
               {isPending ? (
                 <>
                   <div className="w-4 h-4 border-2 border-stone-300 border-t-stone-800 rounded-full animate-spin" />
-                  <span>Verifying Session...</span>
+                  <span>{t.shared.signingIn}</span>
                 </>
               ) : (
                 <>
                   <Lock className="w-4 h-4" />
-                  <span>Unlock Relocation Hub</span>
+                  <span>{t.shared.signIn}</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
@@ -183,7 +188,7 @@ export default function LoginPage() {
         {/* Footer Security Badge */}
         <div className="flex items-center justify-center gap-2 text-stone-500 text-xs font-mono">
           <ShieldCheck className="w-4 h-4 text-sage-600" />
-          <span>Web Crypto HMAC-SHA256 Encrypted Session</span>
+          <span>{t.shared.secureSession}</span>
         </div>
       </div>
     </main>

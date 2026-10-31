@@ -1,0 +1,64 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/wizard/shared_language.test.tsx (7 tests | 3 failed) 494ms
+   × settings explains a refused arrival and follows a mounted language switch 60ms
+   × setup explains a refused arrival and follows a mounted language switch 42ms
+   × explains a trip that cannot fit the chosen days instead of an uncertain save 46ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/wizard/shared_language.test.tsx > settings explains a refused arrival and follows a mounted language switch
+AssertionError: expected 'Could not confirm the save. Reload an…' to be 'Arrival must be after departure. Choo…' // Object.is equality
+
+Expected: "Arrival must be after departure. Choose a later arrival date. Nothing was saved."
+Received: "Could not confirm the save. Reload and check the latest details before trying again."
+
+ ❯ src/components/wizard/shared_language.test.tsx:59:60
+     57|     const view = render(<LanguageProvider initialLanguage="en"><Switch…
+     58|     fireEvent.click(screen.getByRole("button", { name: button }));
+     59|     expect((await screen.findByRole("alert")).textContent).toBe("Arriv…
+       |                                                            ^
+     60|     fireEvent.click(screen.getByRole("button", { name: "Polski" }));
+     61|     expect(screen.getByRole("alert").textContent).toBe("Przyjazd musi …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/components/wizard/shared_language.test.tsx > setup explains a refused arrival and follows a mounted language switch
+AssertionError: expected 'Could not confirm the save. Reload an…' to be 'Arrival must be after departure. Choo…' // Object.is equality
+
+Expected: "Arrival must be after departure. Choose a later arrival date. Nothing was saved."
+Received: "Could not confirm the save. Reload and check the latest details before trying again."
+
+ ❯ src/components/wizard/shared_language.test.tsx:59:60
+     57|     const view = render(<LanguageProvider initialLanguage="en"><Switch…
+     58|     fireEvent.click(screen.getByRole("button", { name: button }));
+     59|     expect((await screen.findByRole("alert")).textContent).toBe("Arriv…
+       |                                                            ^
+     60|     fireEvent.click(screen.getByRole("button", { name: "Polski" }));
+     61|     expect(screen.getByRole("alert").textContent).toBe("Przyjazd musi …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/components/wizard/shared_language.test.tsx > explains a trip that cannot fit the chosen days instead of an uncertain save
+AssertionError: expected 'Could not confirm the save. Reload an…' to be 'The trip does not fit the selected da…' // Object.is equality
+
+Expected: "The trip does not fit the selected dates, driving limits or booked stays. Review the plan in Road trip. Nothing was saved."
+Received: "Could not confirm the save. Reload and check the latest details before trying again."
+
+ ❯ src/components/wizard/shared_language.test.tsx:75:58
+     73|   render(<LanguageProvider><SettingsModal isOpen onClose={() => {}} />…
+     74|   fireEvent.click(screen.getByRole("button", { name: "Save changes" })…
+     75|   expect((await screen.findByRole("alert")).textContent).toBe("The tri…
+       |                                                          ^
+     76| });
+     77|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 4 passed (7)
+   Start at  17:32:26
+   Duration  4.27s (transform 345ms, setup 0ms, import 2.43s, tests 494ms, environment 1.13s)
+

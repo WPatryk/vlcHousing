@@ -99,7 +99,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
         }
         await apply.click();
         await expect(page.getByTestId("plan-day-2-lock")).toHaveText(copy.roadTrip.stayHeld);
-        const undo = page.getByRole("region", { name: "Notifications" }).getByRole("button", { name: copy.roadTrip.replanUndo, exact: true });
+        const undo = page.getByRole("region", { name: copy.shared.notifications }).getByRole("button", { name: copy.roadTrip.replanUndo, exact: true });
         const undoBox = await getControlSize(undo);
         await undo.click();
         await expect(page.getByTestId("previous-plan").getByRole("heading", { name: copy.previousPlan.title, exact: true })).toBeFocused();
@@ -149,9 +149,9 @@ test("explains offline setup in both languages and screen sizes", async ({ page,
       for (const language of ["en", "pl"] as const) {
         await page.evaluate(value => localStorage.setItem("vlc_lang_pref", value), language);
         await page.reload();
-        await page.getByRole("button", { name: "Initialize project", exact: true }).click();
+        await page.getByRole("button", { name: language === "pl" ? "Zaplanuj przeprowadzkę" : "Set up your move", exact: true }).click();
         const dialog = page.getByRole("dialog");
-        const save = dialog.getByRole("button", { name: "Initialize project", exact: true });
+        const save = dialog.getByRole("button", { name: language === "pl" ? "Zaplanuj przeprowadzkę" : "Set up your move", exact: true });
         await expect(save).toBeVisible();
         await context.setOffline(true);
         await save.click();
