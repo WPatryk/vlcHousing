@@ -1,0 +1,284 @@
+TURSO_* absent
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/overview_language.spec.ts"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.0.222:3000
+
+ ✓ Starting...
+ ✓ Ready in 2s
+ ✓ Compiled /middleware in 155ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.1s (671 modules)
+
+Running 4 tests using 1 worker
+
+ ✓ Compiled in 500ms (257 modules)
+ GET /login 200 in 2588ms
+(node:38448) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 63ms
+ GET /login 200 in 58ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.6s (2151 modules)
+ GET / 200 in 4668ms
+ POST /login 303 in 4781ms
+ GET /?tab=timeline 200 in 539ms
+ POST /?tab=timeline 200 in 181ms
+ GET /?tab=timeline 200 in 60ms
+ POST /?tab=timeline 200 in 78ms
+ GET /?tab=timeline 200 in 55ms
+ POST /?tab=timeline 200 in 67ms
+ GET /?tab=timeline 200 in 57ms
+ GET /?tab=warsaw-handover 200 in 268ms
+  x  1 [chromium] › e2e\overview_language.spec.ts:40:9 › overview, tasks and handover use en at 1440px (11.8s)
+(node:41696) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 87ms
+ GET /login 200 in 64ms
+ GET / 200 in 56ms
+ POST /login 303 in 122ms
+ GET /?tab=timeline 200 in 239ms
+ POST /?tab=timeline 200 in 63ms
+ GET /?tab=timeline 200 in 54ms
+ POST /?tab=timeline 200 in 70ms
+ GET /?tab=timeline 200 in 54ms
+ POST /?tab=timeline 200 in 65ms
+ GET /?tab=timeline 200 in 51ms
+ GET /?tab=warsaw-handover 200 in 252ms
+  x  2 [chromium] › e2e\overview_language.spec.ts:40:9 › overview, tasks and handover use en at 390px (5.9s)
+(node:36872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 64ms
+ GET /login 200 in 60ms
+ GET / 200 in 55ms
+ POST /login 303 in 111ms
+ GET /?tab=timeline 200 in 222ms
+ POST /?tab=timeline 200 in 69ms
+ GET /?tab=timeline 200 in 55ms
+ POST /?tab=timeline 200 in 64ms
+ GET /?tab=timeline 200 in 51ms
+ POST /?tab=timeline 200 in 64ms
+ GET /?tab=timeline 200 in 62ms
+ GET /?tab=warsaw-handover 200 in 257ms
+  x  3 [chromium] › e2e\overview_language.spec.ts:40:9 › overview, tasks and handover use pl at 1440px (6.5s)
+(node:15928) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 63ms
+ GET /login 200 in 61ms
+ GET / 200 in 60ms
+ POST /login 303 in 116ms
+ GET /?tab=timeline 200 in 251ms
+ POST /?tab=timeline 200 in 62ms
+ GET /?tab=timeline 200 in 65ms
+ POST /?tab=timeline 200 in 65ms
+ GET /?tab=timeline 200 in 53ms
+ POST /?tab=timeline 200 in 67ms
+ GET /?tab=timeline 200 in 56ms
+ GET /?tab=warsaw-handover 200 in 270ms
+  x  4 [chromium] › e2e\overview_language.spec.ts:40:9 › overview, tasks and handover use pl at 390px (6.0s)
+
+
+  1) [chromium] › e2e\overview_language.spec.ts:40:9 › overview, tasks and handover use en at 1440px 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 22
+
+    - Array []
+    + Array [
+    +   "Living room (4)",
+    +   "All conditions",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    + ]
+
+      32 |     return [...(select as HTMLSelectElement).options].filter(option => context.measureText(option.text).width > room).map(option => option.text);
+      33 |   }), NATIVE_SELECT_ARROW_PX);
+    > 34 |   expect(cutOptions).toEqual([]);
+         |                      ^
+      35 |   return sizes;
+      36 | }
+      37 |
+        at controls (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\overview_language.spec.ts:34:22)
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\overview_language.spec.ts:102:32
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\overview_language-overview-3145a-d-handover-use-en-at-1440px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\overview_language-overview-3145a-d-handover-use-en-at-1440px-chromium\error-context.md
+
+  2) [chromium] › e2e\overview_language.spec.ts:40:9 › overview, tasks and handover use en at 390px 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 22
+
+    - Array []
+    + Array [
+    +   "Living room (4)",
+    +   "All conditions",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    +   "Needs repair",
+    + ]
+
+      32 |     return [...(select as HTMLSelectElement).options].filter(option => context.measureText(option.text).width > room).map(option => option.text);
+      33 |   }), NATIVE_SELECT_ARROW_PX);
+    > 34 |   expect(cutOptions).toEqual([]);
+         |                      ^
+      35 |   return sizes;
+      36 | }
+      37 |
+        at controls (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\overview_language.spec.ts:34:22)
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\overview_language.spec.ts:102:32
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\overview_language-overview-207c5-nd-handover-use-en-at-390px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\overview_language-overview-207c5-nd-handover-use-en-at-390px-chromium\error-context.md
+
+  3) [chromium] › e2e\overview_language.spec.ts:40:9 › overview, tasks and handover use pl at 1440px 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 22
+
+    - Array []
+    + Array [
+    +   "Wszystkie pomieszczenia (18)",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    + ]
+
+      32 |     return [...(select as HTMLSelectElement).options].filter(option => context.measureText(option.text).width > room).map(option => option.text);
+      33 |   }), NATIVE_SELECT_ARROW_PX);
+    > 34 |   expect(cutOptions).toEqual([]);
+         |                      ^
+      35 |   return sizes;
+      36 | }
+      37 |
+        at controls (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\overview_language.spec.ts:34:22)
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\overview_language.spec.ts:102:32
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\overview_language-overview-caffc-d-handover-use-pl-at-1440px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\overview_language-overview-caffc-d-handover-use-pl-at-1440px-chromium\error-context.md
+
+  4) [chromium] › e2e\overview_language.spec.ts:40:9 › overview, tasks and handover use pl at 390px 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 22
+
+    - Array []
+    + Array [
+    +   "Wszystkie pomieszczenia (18)",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    +   "Do naprawy",
+    + ]
+
+      32 |     return [...(select as HTMLSelectElement).options].filter(option => context.measureText(option.text).width > room).map(option => option.text);
+      33 |   }), NATIVE_SELECT_ARROW_PX);
+    > 34 |   expect(cutOptions).toEqual([]);
+         |                      ^
+      35 |   return sizes;
+      36 | }
+      37 |
+        at controls (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\overview_language.spec.ts:34:22)
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\overview_language.spec.ts:102:32
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\overview_language-overview-40a6e-nd-handover-use-pl-at-390px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\overview_language-overview-40a6e-nd-handover-use-pl-at-390px-chromium\error-context.md
+
+  4 failed
+    [chromium] › e2e\overview_language.spec.ts:40:9 › overview, tasks and handover use en at 1440px 
+    [chromium] › e2e\overview_language.spec.ts:40:9 › overview, tasks and handover use en at 390px ─
+    [chromium] › e2e\overview_language.spec.ts:40:9 › overview, tasks and handover use pl at 1440px 
+    [chromium] › e2e\overview_language.spec.ts:40:9 › overview, tasks and handover use pl at 390px ─
+ ELIFECYCLE  Command failed with exit code 1.
+Exit code: 1

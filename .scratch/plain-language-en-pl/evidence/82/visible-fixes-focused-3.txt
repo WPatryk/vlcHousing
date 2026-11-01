@@ -1,0 +1,84 @@
+TURSO_* absent
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/overview_language.spec.ts"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.0.222:3000
+
+ ✓ Starting...
+ ✓ Ready in 2s
+ ✓ Compiled /middleware in 155ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.2s (671 modules)
+
+Running 4 tests using 1 worker
+
+ ✓ Compiled in 518ms (257 modules)
+ GET /login 200 in 2706ms
+(node:20548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 59ms
+ GET /login 200 in 63ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.8s (2151 modules)
+ GET / 200 in 4647ms
+ POST /login 303 in 4777ms
+ GET /?tab=timeline 200 in 523ms
+ POST /?tab=timeline 200 in 176ms
+ GET /?tab=timeline 200 in 57ms
+ POST /?tab=timeline 200 in 78ms
+ GET /?tab=timeline 200 in 57ms
+ POST /?tab=timeline 200 in 62ms
+ GET /?tab=timeline 200 in 54ms
+ GET /?tab=warsaw-handover 200 in 247ms
+  ok 1 [chromium] › e2e\overview_language.spec.ts:39:9 › overview, tasks and handover use en at 1440px (12.4s)
+ GET /login 200 in 86ms
+ GET /login 200 in 64ms
+ GET / 200 in 72ms
+ POST /login 303 in 141ms
+ GET /?tab=timeline 200 in 238ms
+ POST /?tab=timeline 200 in 63ms
+ GET /?tab=timeline 200 in 54ms
+ POST /?tab=timeline 200 in 71ms
+ GET /?tab=timeline 200 in 53ms
+ POST /?tab=timeline 200 in 62ms
+ GET /?tab=timeline 200 in 52ms
+ GET /?tab=warsaw-handover 200 in 256ms
+  ok 2 [chromium] › e2e\overview_language.spec.ts:39:9 › overview, tasks and handover use en at 390px (6.7s)
+ GET /login 200 in 63ms
+ GET /login 200 in 60ms
+ GET / 200 in 52ms
+ POST /login 303 in 107ms
+ GET /?tab=timeline 200 in 223ms
+ POST /?tab=timeline 200 in 63ms
+ GET /?tab=timeline 200 in 53ms
+ POST /?tab=timeline 200 in 74ms
+ GET /?tab=timeline 200 in 54ms
+ POST /?tab=timeline 200 in 74ms
+ GET /?tab=timeline 200 in 60ms
+ GET /?tab=warsaw-handover 200 in 270ms
+  ok 3 [chromium] › e2e\overview_language.spec.ts:39:9 › overview, tasks and handover use pl at 1440px (7.2s)
+ GET /login 200 in 61ms
+ GET /login 200 in 65ms
+ GET / 200 in 57ms
+ POST /login 303 in 108ms
+ GET /?tab=timeline 200 in 249ms
+ POST /?tab=timeline 200 in 71ms
+ GET /?tab=timeline 200 in 53ms
+ POST /?tab=timeline 200 in 63ms
+ GET /?tab=timeline 200 in 51ms
+ POST /?tab=timeline 200 in 63ms
+ GET /?tab=timeline 200 in 63ms
+ GET /?tab=warsaw-handover 200 in 257ms
+  ok 4 [chromium] › e2e\overview_language.spec.ts:39:9 › overview, tasks and handover use pl at 390px (6.3s)
+
+  4 passed (39.4s)
+Exit code: 0

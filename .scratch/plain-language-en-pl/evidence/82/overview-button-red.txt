@@ -1,0 +1,380 @@
+TURSO_* absent
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/timeline/TaskLanguage.test.tsx (5 tests | 1 failed) 594ms
+   × opens the housing section through the overview card's accessible button 211ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/timeline/TaskLanguage.test.tsx > opens the housing section through the overview card's accessible button
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name `/Szukanie mieszkania Mieszkania: 0/`
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Łączny postęp: 53%":
+  <h2
+    class="text-base sm:text-lg font-serif font-bold text-stone-900"
+  />
+
+  Name "Zadania na ten etap":
+  <h2
+    class="text-sm font-serif font-bold text-stone-900"
+  />
+
+  Name "Zadania Patryka":
+  <h3
+    class="text-xs font-serif font-bold text-sky-950"
+  />
+
+  Name "Zadania Marleny":
+  <h3
+    class="text-xs font-serif font-bold text-pink-950"
+  />
+
+  Name "Terminy dokumentów do sprawdzenia":
+  <h3
+    class="text-sm font-serif font-bold text-stone-900"
+  />
+
+  Name "Zadania na ten etap: Pakowanie i mieszkanie":
+  <h3
+    class="text-sm font-serif font-bold text-stone-900"
+  />
+
+  Name "Mieszkania w Walencji":
+  <h3
+    class="text-sm font-serif font-bold text-stone-900"
+  />
+
+  Name "Pakowanie i paczki":
+  <h3
+    class="text-sm font-serif font-bold text-stone-900"
+  />
+
+  Name "Podróż i dokumenty":
+  <h3
+    class="text-sm font-serif font-bold text-stone-900"
+  />
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  <p
+    class="text-xs text-stone-600 max-w-md font-sans"
+  />
+
+  Name "":
+  <p
+    class="text-xs text-stone-600"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Pokaż szczegóły i kolejne zadania":
+  <button
+    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-xs font-serif font-bold text-stone-700 hover:text-stone-950 bg-white hover:bg-stone-100 rounded-2xl border border-stone-200 shadow-2xs transition-all cursor-pointer w-full md:w-auto"
+    data-testid="toggle-readiness-breakdown"
+  />
+
+  Name "Wyjazd z Warszawy 42% Udział w łącznym wyniku: 25%Jeszcze sporo do przygotowania":
+  <button
+    class="bg-white/80 border border-stone-200/80 hover:border-amber-400 hover:shadow-xs transition-all rounded-2xl p-3.5 cursor-pointer group flex flex-col justify-between text-left min-h-[44px]"
+    type="button"
+  />
+
+  Name "Pakowanie i transport 76% Udział w łącznym wyniku: 25%Przygotowania trwają":
+  <button
+    class="bg-white/80 border border-stone-200/80 hover:border-amber-400 hover:shadow-xs transition-all rounded-2xl p-3.5 cursor-pointer group flex flex-col justify-between text-left min-h-[44px]"
+    type="button"
+  />
+
+  Name "Mieszkanie i dokumenty do najmu 49% Udział w łącznym wyniku: 25%Jeszcze sporo do przygotowania":
+  <button
+    class="bg-white/80 border border-stone-200/80 hover:border-amber-400 hover:shadow-xs transition-all rounded-2xl p-3.5 cursor-pointer group flex flex-col justify-between text-left min-h-[44px]"
+    type="button"
+  />
+
+  Name "Pierwsze sprawy w Walencji 43% Udział w łącznym wyniku: 25%Jeszcze sporo do przygotowania":
+  <button
+    class="bg-white/80 border border-stone-200/80 hover:border-amber-400 hover:shadow-xs transition-all rounded-2xl p-3.5 cursor-pointer group flex flex-col justify-between text-left min-h-[44px]"
+    type="button"
+  />
+
+  Name "Dodaj zadanie":
+  <button
+    class="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 transition-colors shadow-2xs cursor-pointer"
+  />
+
+  Name "Zobacz zapisane mieszkania":
+  <button
+    class="min-h-[44px] text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold font-serif cursor-pointer"
+  />
+
+  Name "Otwórz pakowanie":
+  <button
+    class="min-h-[44px] text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold font-serif cursor-pointer"
+  />
+
+  Name "Otwórz podróż autem":
+  <button
+    class="min-h-[44px] text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold font-serif cursor-pointer"
+  />
+
+  --------------------------------------------------
+  strong:
+
+  Name "":
+  <strong
+    class="text-terracotta-700 font-mono text-base font-extrabold"
+  />
+
+  Name "":
+  <strong
+    class="text-pink-700 font-mono text-base font-extrabold"
+  />
+
+  Name "":
+  <strong
+    class="text-sky-700 font-mono text-base font-extrabold"
+  />
+
+  Name "":
+  <strong
+    class="text-stone-900 font-bold"
+  />
+
+  --------------------------------------------------
+  table:
+
+  Name "":
+  <table
+    class="w-full text-left text-xs text-stone-700"
+  />
+
+  --------------------------------------------------
+  rowgroup:
+
+  Name "":
+  <thead
+    class="bg-stone-50/80 text-[11px] uppercase tracking-wider text-stone-500 font-mono border-b border-stone-200"
+  />
+
+  Name "":
+  <tbody
+    class="divide-y divide-stone-100"
+  />
+
+  --------------------------------------------------
+  row:
+
+  Name "Status Etap i zadanie Temat Kto Termin Status Akcje":
+  <tr />
+
+  Name "Brak zadań pasujących do filtrów. Zmień filtr lub dodaj zadanie.":
+  <tr />
+
+  --------------------------------------------------
+  columnheader:
+
+  Name "Status":
+  <th
+    class="py-2.5 px-3 w-10"
+  />
+
+  Name "Etap i zadanie":
+  <th
+    class="py-2.5 px-3"
+  />
+
+  Name "Temat":
+  <th
+    class="py-2.5 px-3"
+  />
+
+  Name "Kto":
+  <th
+    class="py-2.5 px-3"
+  />
+
+  Name "Termin":
+  <th
+    class="py-2.5 px-3"
+  />
+
+  Name "Status":
+  <th
+    class="py-2.5 px-3"
+  />
+
+  Name "Akcje":
+  <th
+    class="py-2.5 px-3 text-right"
+  />
+
+  --------------------------------------------------
+  cell:
+
+  Name "Brak zadań pasujących do filtrów. Zmień filtr lub dodaj zadanie.":
+  <td
+    class="py-8 text-center text-stone-400"
+    colspan="7"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="space-y-6"
+      data-testid="overview-workspace"
+    >
+      <div
+        class="bg-stone-50/90 border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5"
+        data-testid="relocation-readiness-hud"
+      >
+        <div
+          class="flex flex-col md:flex-row items-center justify-between gap-6 pb-4 border-b border-stone-200/80"
+        >
+          <div
+            class="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left"
+          >
+            <div
+              class="relative flex items-center justify-center shrink-0 w-28 h-28 sm:w-32 sm:h-32"
+            >
+              <svg
+                class="w-full h-full transform -rotate-90"
+                viewBox="0 0 100 100"
+              >
+                <circle
+                  class="stroke-stone-200/80"
+                  cx="50"
+                  cy="50"
+                  fill="transparent"
+                  r="44"
+                  stroke-width="8"
+                />
+                <circle
+                  class="stroke-amber-500 transition-all duration-700 ease-out"
+                  cx="50"
+                  cy="50"
+                  fill="transparent"
+                  r="44"
+                  stroke-dasharray="276.46015351590177"
+                  stroke-dashoffset="129.93627215247383"
+                  stroke-linecap="round"
+                  stroke-width="8"
+                />
+              </svg>
+              <div
+                class="absolute inset-0 flex flex-col items-center justify-center text-center"
+              >
+                <span
+                  class="text-2xl sm:text-3xl font-black font-mono text-stone-900 tracking-tight"
+                >
+                  53
+                  %
+                </span>
+                <span
+                  class="text-[10px] sm:text-[11px] font-bold text-stone-500 font-mono uppercase tracking-wider"
+                >
+                  Postęp
+                </span>
+              </div>
+            </div>
+            <div
+              class="space-y-1.5"
+            >
+              <div
+                class="flex flex-wrap items-center justify-center sm:justify-start gap-2"
+              >
+                <span
+                  class="text-xs font-bold font-mono uppercase tracking-wider text-terracotta-700 flex items-center gap-1"
+                >
+                  <svg
+                    class="lucide lucide-zap w-3.5 h-3.5"
+                    fill="none"
+                    height="24"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    width="24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"
+                    />
+                  </svg>
+                  Jak idą przygotowania do przeprowadzki?
+                </span>
+                <span
+                  class="inline-flex items-center gap-1 text-[11px] font-bold font-mono px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-900 border-amber-300"
+                >
+                  <svg
+                    class="lucide lucide-sparkles w-3.5 h-3.5 text-amber-600"
+                    fill="none"
+                    height="24"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    width="24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"
+                    />
+                    <path
+                      d="M20 3v4"
+                    />
+                    <path
+                      d="M22 5h-4"
+                    />
+                    <path
+                      d="M4 17v2"
+                    />
+                    <path
+                      d="M5 18H3"
+                    />
+                  </svg>
+                  Przygotowania trwają
+                </span>
+              </div>
+              <h2
+                class="text-base sm:text-lg font-serif font-bold text-stone-900"
+              >
+                Łączny postęp
+                : 
+                53
+                %
+              </h2>
+              <p
+                class="text-xs text-stone-600 max-w-md font-sans"
+              >
+                Część przygotowań za nami. Otwórz sekcję lub wybierz zadanie poniżej, aby kontynuować.
+              </p>
+            </di...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/timeline/TaskLanguage.test.tsx:70:26
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  00:16:23
+   Duration  4.67s (transform 467ms, setup 0ms, import 2.74s, tests 594ms, environment 1.11s)
+
+Exit code: 1

@@ -1,0 +1,1 @@
+Node: v24.21.0 pnpm: 9.15.5 Branch: feat/82-plain-language-overview Base/HEAD: 9cf238fb668df0b67c777236aab2ac9c50277100

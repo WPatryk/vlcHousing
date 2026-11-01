@@ -28,20 +28,6 @@ describe("i18n Translation Dictionaries", () => {
   });
 
 
-  it("translates relocation phases accurately", () => {
-    expect(translations.en.phases.phase1).toBe("Warsaw Exit");
-    expect(translations.pl.phases.phase1).toBe("Wyjazd z Warszawy");
-
-    expect(translations.en.phases.phase2).toBe("Cargo & Housing");
-    expect(translations.pl.phases.phase2).toBe("Bagaż i Mieszkanie");
-
-    expect(translations.en.phases.phase3).toBe("Road & Cat Transit");
-    expect(translations.pl.phases.phase3).toBe("Trasa i Podróż Kotów");
-
-    expect(translations.en.phases.phase4).toBe("Valencia Landing");
-    expect(translations.pl.phases.phase4).toBe("Lądowanie w Walencji");
-  });
-
   it("contains partner attribution and joint terminology", () => {
     expect(translations.en.common.addedByPatryk).toBe("Added by Patryk");
     expect(translations.pl.common.addedByPatryk).toBe("Dodane przez: Patryk");

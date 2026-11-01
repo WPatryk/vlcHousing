@@ -1,16 +1,19 @@
 import { useSyncExternalStore } from 'react';
+import { Language } from '@/lib/i18n/translations';
+
+type ToastText = string | ((language: Language) => string);
 
 export type ToastType = 'info' | 'success' | 'warning' | 'error';
 
 export interface ToastAction {
-  label: string;
+  label: ToastText;
   onClick: () => void | Promise<void>;
   variant?: 'primary' | 'secondary';
 }
 
 export interface Toast {
   id: string;
-  message: string;
+  message: ToastText;
   type: ToastType;
   duration: number;
   action?: ToastAction;
@@ -18,7 +21,7 @@ export interface Toast {
 }
 
 export interface ToastInput {
-  message: string;
+  message: ToastText;
   type?: ToastType;
   duration?: number;
   action?: ToastAction;

@@ -1,0 +1,73 @@
+TURSO_* absent
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/overview_language.spec.ts" "-g" "pl at 390px"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.0.222:3000
+
+ ✓ Starting...
+ ✓ Ready in 2s
+ ✓ Compiled /middleware in 153ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.2s (671 modules)
+ ✓ Compiled in 574ms (257 modules)
+ GET /login 200 in 2830ms
+
+Running 1 test using 1 worker
+
+(node:48768) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 61ms
+ GET /login 200 in 63ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.3s (2151 modules)
+ GET / 200 in 4337ms
+ POST /login 303 in 4420ms
+ GET /?tab=timeline 200 in 538ms
+  x  1 [chromium] › e2e\overview_language.spec.ts:40:9 › overview, tasks and handover use pl at 390px (8.3s)
+
+
+  1) [chromium] › e2e\overview_language.spec.ts:40:9 › overview, tasks and handover use pl at 390px 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   "Wyjazd z Warszawy",
+    +   "Pakowanie i mieszkanie",
+    +   "Pierwsze sprawy w Walencji",
+    +   "Sprawy na miejscu",
+    +   "Pieniądze i podatki",
+    + ]
+
+      32 |     return [...(select as HTMLSelectElement).options].filter(option => context.measureText(option.text).width > room).map(option => option.text);
+      33 |   }), NATIVE_SELECT_ARROW_PX);
+    > 34 |   expect(cutOptions).toEqual([]);
+         |                      ^
+      35 |   return sizes;
+      36 | }
+      37 |
+        at controls (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\overview_language.spec.ts:34:22)
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\overview_language.spec.ts:69:28
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\overview_language-overview-40a6e-nd-handover-use-pl-at-390px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\overview_language-overview-40a6e-nd-handover-use-pl-at-390px-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\overview_language.spec.ts:40:9 › overview, tasks and handover use pl at 390px ─
+ ELIFECYCLE  Command failed with exit code 1.
+Exit code: 1

@@ -1,0 +1,314 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/timeline/CalendarLanguage.test.tsx (1 test | 1 failed) 1171ms
+   × explains how to copy the calendar link when clipboard access is refused 1169ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/timeline/CalendarLanguage.test.tsx > explains how to copy the calendar link when clipboard access is refused
+TestingLibraryElementError: Unable to find an element with the text: Nie udało się skopiować. Zaznacz link i skopiuj go ręcznie.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      aria-labelledby="calendar-modal-title"
+      aria-modal="true"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-150"
+      role="dialog"
+    >
+      <div
+        class="bg-white rounded-3xl border border-stone-200 shadow-2xl max-w-xl w-full overflow-hidden text-stone-900"
+      >
+        <div
+          class="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50/80"
+        >
+          <div
+            class="flex items-center gap-2.5"
+          >
+            <svg
+              class="lucide lucide-calendar w-5 h-5 text-amber-600"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M8 2v4"
+              />
+              <path
+                d="M16 2v4"
+              />
+              <rect
+                height="18"
+                rx="2"
+                width="18"
+                x="3"
+                y="4"
+              />
+              <path
+                d="M3 10h18"
+              />
+            </svg>
+            <h2
+              class="text-base font-serif font-bold text-stone-900"
+              id="calendar-modal-title"
+            >
+              Subskrypcja Kalendarza (Webcal)
+            </h2>
+          </div>
+          <button
+            aria-label="Zamknij"
+            class="p-1.5 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 transition-colors min-h-[44px] min-w-[44px] inline-flex items-center justify-center cursor-pointer"
+          >
+            <svg
+              class="lucide lucide-x w-5 h-5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M18 6 6 18"
+              />
+              <path
+                d="m6 6 12 12"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="p-6 space-y-5 max-h-[80vh] overflow-y-auto"
+        >
+          <p
+            class="text-xs text-stone-600 leading-relaxed"
+          >
+            Automatycznie synchronizuj terminy i wizyty z Apple Calendar, Google Calendar lub Outlookiem.
+          </p>
+          <div
+            class="space-y-1.5"
+          >
+            <label
+              class="text-xs font-semibold text-stone-500 uppercase tracking-wider font-mono"
+            >
+              Wybierz Osobę
+            </label>
+            <div
+              class="flex flex-wrap items-center gap-2"
+            >
+              <button
+                class="px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium transition-all cursor-pointer border bg-stone-900 text-white border-stone-900 font-semibold shadow-sm"
+              >
+                Wszyscy
+              </button>
+              <button
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium transition-all cursor-pointer border bg-stone-50 border-stone-200 text-stone-600 hover:bg-sky-50 hover:text-sky-800"
+              >
+                <svg
+                  class="lucide lucide-user w-3.5 h-3.5"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"
+                  />
+                  <circle
+                    cx="12"
+                    cy="7"
+                    r="4"
+                  />
+                </svg>
+                 
+                Patryk
+              </button>
+              <button
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium transition-all cursor-pointer border bg-stone-50 border-stone-200 text-stone-600 hover:bg-pink-50 hover:text-pink-800"
+              >
+                <svg
+                  class="lucide lucide-user w-3.5 h-3.5"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  [33...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      aria-labelledby="calendar-modal-title"
+      aria-modal="true"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-150"
+      role="dialog"
+    >
+      <div
+        class="bg-white rounded-3xl border border-stone-200 shadow-2xl max-w-xl w-full overflow-hidden text-stone-900"
+      >
+        <div
+          class="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50/80"
+        >
+          <div
+            class="flex items-center gap-2.5"
+          >
+            <svg
+              class="lucide lucide-calendar w-5 h-5 text-amber-600"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M8 2v4"
+              />
+              <path
+                d="M16 2v4"
+              />
+              <rect
+                height="18"
+                rx="2"
+                width="18"
+                x="3"
+                y="4"
+              />
+              <path
+                d="M3 10h18"
+              />
+            </svg>
+            <h2
+              class="text-base font-serif font-bold text-stone-900"
+              id="calendar-modal-title"
+            >
+              Subskrypcja Kalendarza (Webcal)
+            </h2>
+          </div>
+          <button
+            aria-label="Zamknij"
+            class="p-1.5 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 transition-colors min-h-[44px] min-w-[44px] inline-flex items-center justify-center cursor-pointer"
+          >
+            <svg
+              class="lucide lucide-x w-5 h-5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M18 6 6 18"
+              />
+              <path
+                d="m6 6 12 12"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="p-6 space-y-5 max-h-[80vh] overflow-y-auto"
+        >
+          <p
+            class="text-xs text-stone-600 leading-relaxed"
+          >
+            Automatycznie synchronizuj terminy i wizyty z Apple Calendar, Google Calendar lub Outlookiem.
+          </p>
+          <div
+            class="space-y-1.5"
+          >
+            <label
+              class="text-xs font-semibold text-stone-500 uppercase tracking-wider font-mono"
+            >
+              Wybierz Osobę
+            </label>
+            <div
+              class="flex flex-wrap items-center gap-2"
+            >
+              <button
+                class="px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium transition-all cursor-pointer border bg-stone-900 text-white border-stone-900 font-semibold shadow-sm"
+              >
+                Wszyscy
+              </button>
+              <button
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium transition-all cursor-pointer border bg-stone-50 border-stone-200 text-stone-600 hover:bg-sky-50 hover:text-sky-800"
+              >
+                <svg
+                  class="lucide lucide-user w-3.5 h-3.5"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"
+                  />
+                  <circle
+                    cx="12"
+                    cy="7"
+                    r="4"
+                  />
+                </svg>
+                 
+                Patryk
+              </button>
+              <button
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium transition-all cursor-pointer border bg-stone-50 border-stone-200 text-stone-600 hover:bg-pink-50 hover:text-pink-800"
+              >
+                <svg
+                  class="lucide lucide-user w-3.5 h-3.5"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  [33...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/timeline/CalendarLanguage.test.tsx:14:23
+     12|   render(<LanguageProvider initialLanguage="pl"><CalendarSubscriptionM…
+     13|   fireEvent.click(screen.getByRole("button", { name: /Kopiuj/ }));
+     14|   expect(await screen.findByText("Nie udało się skopiować. Zaznacz lin…
+       |                       ^
+     15|   expect(screen.getByRole("img", { name: "Kod QR do subskrypcji kalend…
+     16| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  23:59:31
+   Duration  4.35s (transform 142ms, setup 0ms, import 1.85s, tests 1.17s, environment 1.10s)
+

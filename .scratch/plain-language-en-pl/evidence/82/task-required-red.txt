@@ -1,0 +1,331 @@
+TURSO_* absent
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/timeline/TaskLanguage.test.tsx (4 tests | 1 failed) 417ms
+   × asks for a task title and date in Polish instead of silently ignoring a blank title 25ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/timeline/TaskLanguage.test.tsx > asks for a task title and date in Polish instead of silently ignoring a blank title
+TestingLibraryElementError: Unable to find an element with the text: Wpisz nazwę zadania i wybierz termin.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      aria-label="Nazwa zadania"
+      aria-modal="true"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs animate-in fade-in duration-150"
+      data-testid="task-dialog"
+      role="dialog"
+    >
+      <div
+        class="bg-white rounded-3xl border border-stone-200 shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-5"
+      >
+        <div
+          class="flex items-center justify-between border-b border-stone-100 pb-3"
+        >
+          <div
+            class="flex items-center gap-2"
+          >
+            <div
+              class="w-8 h-8 rounded-full bg-amber-100 text-amber-900 flex items-center justify-center font-bold"
+            >
+              <svg
+                class="lucide lucide-plus w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M5 12h14"
+                />
+                <path
+                  d="M12 5v14"
+                />
+              </svg>
+            </div>
+            <h3
+              class="text-base font-serif font-bold text-stone-900"
+            >
+              Dodaj zadanie
+            </h3>
+          </div>
+          <button
+            aria-label="Zamknij"
+            class="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
+          >
+            <svg
+              class="lucide lucide-x w-5 h-5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M18 6 6 18"
+              />
+              <path
+                d="m6 6 12 12"
+              />
+            </svg>
+          </button>
+        </div>
+        <form
+          class="space-y-4 text-xs"
+        >
+          <p
+            class="text-rose-700"
+            hidden=""
+            role="alert"
+          >
+            Nie udało się potwierdzić zmiany. Odśwież stronę i sprawdź zadanie przed ponowną próbą.
+          </p>
+          <div>
+            <label
+              class="block font-semibold text-stone-700 mb-1"
+            >
+              Nazwa zadania
+            </label>
+            <input
+              aria-label="Nazwa zadania"
+              class="min-h-[44px] w-full px-3 py-2 border border-stone-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-amber-500 font-sans"
+              placeholder="Np. umówić wizytę w sprawie NIE"
+              required=""
+              type="text"
+              value="   "
+            />
+          </div>
+          <div
+            class="grid grid-cols-2 gap-3"
+          >
+            <div>
+              <label
+                class="block font-semibold text-stone-700 mb-1"
+              >
+                Etap przeprowadzki
+              </label>
+              <select
+                aria-label="Etap przeprowadzki"
+                class="min-h-[44px] w-full px-3 py-2 border border-stone-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-amber-500 font-sans"
+              >
+                <option
+                  value="1"
+                >
+                  Wyjazd z Warszawy
+                </option>
+                <option
+                  value="2"
+                >
+                  Pakowanie i mieszkanie
+                </option>
+                <option
+                  value="3"
+                >
+                  Podróż
+                </option>
+                <option
+                  value="4"
+                >
+                  Pierwsze sprawy w Walencji
+                </option>
+              </select>
+            </div>
+            <div>
+              <label
+                class="block font-semibold text-stone-700 mb-1"
+              >
+                Temat
+              </label>
+              <select
+                aria-label="Temat"
+                class="min-h-[44px] w-full px-3 py-2 border border-stone-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-amber-500 font-sans"
+              >
+                <option
+                  value="housing"
+                >
+                  Mieszkanie
+                </option>
+                <option
+                  value="cargo"
+                >
+                  Pakowanie
+                </option>
+                <option
+                  value="pet_transit"
+                >
+                  Podróż zwierząt
+                </option>
+                <option
+                  value="road_trip"
+                >
+                  Podróż autem
+                </option>
+                <option
+                  value="admin_legal"
+                >
+                  Sprawy na miejscu
+                </option>
+                <option
+                  value="finance"
+                >
+                  Pieniądze i podatki
+                </option>
+              </select>
+            </div>
+          </div>
+          <div
+            class="grid grid-cols-1 sm:grid-cols-3 gap-3"
+          >
+            <div>
+              <label
+                class="block font-semibold text-stone-700 mb-1"
+              >
+                Kto się tym zajmie?
+              </label>
+              <select
+                aria-label="Kto się tym zajmie?"
+                class="min-h-[44px] w-full px-3 py-2 border border-stone-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-amber-500 font-sans"
+              >
+                <option
+                  value="Patryk"
+                >
+                  Patryk
+                </option>
+                <option
+                  value="Marlena"
+                >
+                  Marlena
+                </option>
+                <option
+                  value="Both"
+                >
+                  Razem
+                </option>
+              </select>
+            </div>
+            <div>
+              <label
+                class="block font-semibold text-stone-700 mb-1"
+              >
+                Priorytet
+              </label>
+              <select
+                aria-label="Priorytet"
+                class="min-h-[44px] w-full px-3 py-2 border border-stone-300 rounded-xl bg-white focus:outline-hidden focus:ring-2 focus:ring-amber-500 font-sans"
+              >
+                <option
+                  value="high"
+                >
+                  Wysoki
+                </option>
+                <option
+                  value="medium"
+                >
+                  Średnie
+                </option>
+                <option
+                  value="low"
+                >
+                  Niskie
+                </option>
+              </select>
+            </div>
+            <div>
+              <label
+                class="block font-semibold text-stone-700 mb-1"
+              >
+                Termin
+              </label>
+              <input
+                aria-label="Termin"
+                class="min-h-[44px] w-full px-3 py-2 border border-stone-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-amber-500 font-mono text-xs"
+                required=""
+                type="date"
+                value="2026-10-31"
+              />
+            </div>
+          </div>
+          <div>
+            <label
+              class="block font-semibold text-stone-700 mb-1"
+            >
+              Notatki
+            </label>
+            <textarea
+              aria-label="Notatki"
+              class="min-h-[44px] w-full px-3 py-2 border border-stone-300 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-amber-500 font-sans"
+              placeholder="Co trzeba zrobić, potrzebne dokumenty lub linki"
+              rows="2"
+            />
+          </div>
+          <div
+            class="min-h-[44px] flex items-center gap-2 pt-1"
+          >
+            <input
+              checked=""
+              class="rounded border-stone-300 text-terracotta-600 focus:ring-amber-500"
+              id="isPriorityT30"
+              type="checkbox"
+            />
+            <label
+              class="min-h-[44px] flex items-center text-stone-600 font-medium"
+              for="isPriorityT30"
+            >
+              Pokaż wśród priorytetowych zadań tego etapu
+            </label>
+          </div>
+          <div
+            class="flex items-center justify-end gap-3 pt-3 border-t border-stone-100"
+          >
+            <button
+              class="px-4 py-2.5 min-h-[44px] rounded-xl text-stone-600 hover:bg-stone-100 font-semibold transition-colors cursor-pointer"
+              type="button"
+            >
+              Anuluj
+            </button>
+            <button
+              class="px-5 py-2.5 min-h-[44px] rounded-xl bg-stone-900 text-white font-semibold hover:bg-stone-800 disabled:opacity-50 transition-colors shadow-sm cursor-pointer"
+              type="submit"
+            >
+              Dodaj zadanie
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/timeline/TaskLanguage.test.tsx:62:17
+     60|   fireEvent.change(screen.getByRole("textbox", { name: "Nazwa zadania"…
+     61|   fireEvent.click(screen.getByRole("button", { name: "Dodaj zadanie" }…
+     62|   expect(screen.getByText("Wpisz nazwę zadania i wybierz termin.")).to…
+       |                 ^
+     63|   expect(onAdd).not.toHaveBeenCalled();
+     64| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  00:06:07
+   Duration  3.96s (transform 220ms, setup 0ms, import 2.21s, tests 417ms, environment 1.11s)
+
+Exit code: 1

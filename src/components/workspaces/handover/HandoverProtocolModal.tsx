@@ -27,10 +27,11 @@ export function HandoverProtocolModal({
 }: HandoverProtocolModalProps) {
   const { t, language } = useLanguage();
   const [protocolTab, setProtocolTab] = useState<"preview" | "config">("preview");
+  const [hasCopyError, setHasCopyError] = useState(false);
   const [copied, setCopied] = useState(false);
 
   React.useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) { setHasCopyError(false); return; }
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
@@ -42,10 +43,13 @@ export function HandoverProtocolModal({
 
   const protocolText = generateHandoverProtocolText(details, items);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(protocolText);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+  const handleCopy = async () => {
+    setHasCopyError(false);
+    try {
+      await navigator.clipboard.writeText(protocolText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch { setHasCopyError(true); }
   };
 
   const updateField = (field: keyof HandoverProtocolDetails, value: any) => {
@@ -54,6 +58,10 @@ export function HandoverProtocolModal({
 
   return (
     <div
+      data-testid="handover-protocol-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.handoverUI.document}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto animate-in fade-in duration-150 print:p-0 print:bg-white print:static"
     >
@@ -75,14 +83,14 @@ export function HandoverProtocolModal({
               <button
                 type="button"
                 onClick={() => setProtocolTab("preview")}
-                className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${protocolTab === "preview" ? "bg-white text-stone-900 shadow-xs" : "text-stone-600 hover:text-stone-900"}`}
+                className={`min-h-[44px] px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${protocolTab === "preview" ? "bg-white text-stone-900 shadow-xs" : "text-stone-600 hover:text-stone-900"}`}
               >
                 {t.warsawHandover.tabPreview}
               </button>
               <button
                 type="button"
                 onClick={() => setProtocolTab("config")}
-                className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${protocolTab === "config" ? "bg-white text-stone-900 shadow-xs" : "text-stone-600 hover:text-stone-900"}`}
+                className={`min-h-[44px] px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${protocolTab === "config" ? "bg-white text-stone-900 shadow-xs" : "text-stone-600 hover:text-stone-900"}`}
               >
                 {t.warsawHandover.tabConfig}
               </button>
@@ -116,38 +124,39 @@ export function HandoverProtocolModal({
           </div>
         </div>
 
+        {hasCopyError && <p role="alert" className="text-xs text-rose-700 print:hidden">{t.handoverUI.copyFailed}</p>}
         {/* Tab 1: Configuration Form */}
         {protocolTab === "config" && (
           <div className="space-y-4 bg-stone-50 p-5 rounded-2xl border border-stone-200 text-xs print:hidden shadow-inner">
             <div className="font-serif font-bold text-stone-900 flex items-center gap-1.5 text-sm border-b border-stone-200 pb-2">
               <Edit2 className="w-4 h-4 text-amber-800" />
-              {language === "pl" ? "Konfiguracja Stron Umowy, Adresu i Uwag" : "Parties & Property Configuration"}
+              {t.handoverUI.config}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-stone-700 font-semibold mb-1">
-                  {language === "pl" ? "Typ Protokołu" : "Protocol Type"}
+                  {t.handoverUI.type}
                 </label>
                 <select
                   value={details.protocolType || "handover_to_tenant"}
                   onChange={(e) => updateField("protocolType", e.target.value)}
-                  className="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-stone-900 shadow-2xs font-medium"
+                  className="min-h-[44px] w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-stone-900 shadow-2xs font-medium"
                 >
-                  <option value="handover_to_tenant">{language === "pl" ? "Przekazanie Najemcy" : "Handover to Tenant"}</option>
-                  <option value="return_from_tenant">{language === "pl" ? "Odbiór od Najemcy" : "Return from Tenant"}</option>
+                  <option value="handover_to_tenant">{t.handoverUI.toTenant}</option>
+                  <option value="return_from_tenant">{t.handoverUI.fromTenant}</option>
                 </select>
               </div>
 
               <div className="sm:col-span-2">
                 <label className="block text-stone-700 font-semibold mb-1">
-                  {language === "pl" ? "Adres Lokalu w Warszawie" : "Property Address (Warsaw)"}
+                  {t.handoverUI.address}
                 </label>
                 <input
                   type="text"
                   value={details.propertyAddress}
                   onChange={(e) => updateField("propertyAddress", e.target.value)}
-                  className="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-stone-900 shadow-2xs"
+                  className="min-h-[44px] w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-stone-900 shadow-2xs"
                 />
               </div>
             </div>
@@ -158,25 +167,28 @@ export function HandoverProtocolModal({
                 <div className="font-bold text-stone-900">{t.warsawHandover.landlordDetails}</div>
                 <input
                   type="text"
-                  placeholder="Imię i Nazwisko"
+                  aria-label={t.handoverUI.name}
+                  placeholder={t.handoverUI.name}
                   value={details.landlordName}
                   onChange={(e) => updateField("landlordName", e.target.value)}
-                  className="w-full bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1 text-xs text-stone-900"
+                  className="min-h-[44px] w-full bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1 text-xs text-stone-900"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     type="text"
-                    placeholder="PESEL / DO"
+                    aria-label={t.handoverUI.identity}
+                  placeholder={t.handoverUI.identity}
                     value={details.landlordId || ""}
                     onChange={(e) => updateField("landlordId", e.target.value)}
-                    className="w-full bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1 text-xs text-stone-900 font-mono"
+                    className="min-h-[44px] w-full bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1 text-xs text-stone-900 font-mono"
                   />
                   <input
                     type="text"
-                    placeholder="Telefon"
+                    aria-label={t.handoverUI.phone}
+                  placeholder={t.handoverUI.phone}
                     value={details.landlordPhone || ""}
                     onChange={(e) => updateField("landlordPhone", e.target.value)}
-                    className="w-full bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1 text-xs text-stone-900 font-mono"
+                    className="min-h-[44px] w-full bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1 text-xs text-stone-900 font-mono"
                   />
                 </div>
               </div>
@@ -186,25 +198,28 @@ export function HandoverProtocolModal({
                 <div className="font-bold text-stone-900">{t.warsawHandover.tenantDetails}</div>
                 <input
                   type="text"
-                  placeholder="Imię i Nazwisko Najemcy"
+                  aria-label={t.handoverUI.name}
+                  placeholder={t.handoverUI.name}
                   value={details.tenantName}
                   onChange={(e) => updateField("tenantName", e.target.value)}
-                  className="w-full bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1 text-xs text-stone-900"
+                  className="min-h-[44px] w-full bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1 text-xs text-stone-900"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <input
                     type="text"
-                    placeholder="PESEL / DO"
+                    aria-label={t.handoverUI.identity}
+                  placeholder={t.handoverUI.identity}
                     value={details.tenantId || ""}
                     onChange={(e) => updateField("tenantId", e.target.value)}
-                    className="w-full bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1 text-xs text-stone-900 font-mono"
+                    className="min-h-[44px] w-full bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1 text-xs text-stone-900 font-mono"
                   />
                   <input
                     type="text"
-                    placeholder="Telefon"
+                    aria-label={t.handoverUI.phone}
+                  placeholder={t.handoverUI.phone}
                     value={details.tenantPhone || ""}
                     onChange={(e) => updateField("tenantPhone", e.target.value)}
-                    className="w-full bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1 text-xs text-stone-900 font-mono"
+                    className="min-h-[44px] w-full bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1 text-xs text-stone-900 font-mono"
                   />
                 </div>
               </div>
@@ -212,13 +227,13 @@ export function HandoverProtocolModal({
 
             <div>
               <label className="block text-stone-700 font-semibold mb-1">
-                {language === "pl" ? "Dodatkowe Ustalenia i Uwagi" : "General Notes & Remarks"}
+                {t.handoverUI.remarks}
               </label>
               <textarea
                 rows={2}
                 value={details.generalNotes || ""}
                 onChange={(e) => updateField("generalNotes", e.target.value)}
-                className="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs"
+                className="min-h-[44px] w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs"
               />
             </div>
           </div>

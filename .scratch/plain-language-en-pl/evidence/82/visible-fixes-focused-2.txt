@@ -1,0 +1,116 @@
+TURSO_* absent
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/overview_language.spec.ts"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.0.222:3000
+
+ ✓ Starting...
+ ✓ Ready in 2s
+ ✓ Compiled /middleware in 160ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.1s (671 modules)
+
+Running 4 tests using 1 worker
+
+ ✓ Compiled in 511ms (257 modules)
+ GET /login 200 in 2639ms
+(node:29000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 63ms
+ GET /login 200 in 66ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.4s (2151 modules)
+ GET / 200 in 4539ms
+ POST /login 303 in 4642ms
+ GET /?tab=timeline 200 in 530ms
+ POST /?tab=timeline 200 in 178ms
+ GET /?tab=timeline 200 in 60ms
+ POST /?tab=timeline 200 in 79ms
+ GET /?tab=timeline 200 in 55ms
+ POST /?tab=timeline 200 in 66ms
+ GET /?tab=timeline 200 in 54ms
+ GET /?tab=warsaw-handover 200 in 252ms
+  ok 1 [chromium] › e2e\overview_language.spec.ts:39:9 › overview, tasks and handover use en at 1440px (12.3s)
+ GET /login 200 in 81ms
+ GET /login 200 in 62ms
+ GET / 200 in 56ms
+ POST /login 303 in 96ms
+ GET /?tab=timeline 200 in 245ms
+ POST /?tab=timeline 200 in 67ms
+ GET /?tab=timeline 200 in 55ms
+ POST /?tab=timeline 200 in 71ms
+ GET /?tab=timeline 200 in 53ms
+ POST /?tab=timeline 200 in 65ms
+ GET /?tab=timeline 200 in 53ms
+ GET /?tab=warsaw-handover 200 in 250ms
+  ok 2 [chromium] › e2e\overview_language.spec.ts:39:9 › overview, tasks and handover use en at 390px (6.2s)
+ GET /login 200 in 69ms
+ GET /login 200 in 64ms
+ GET / 200 in 54ms
+ POST /login 303 in 104ms
+ GET /?tab=timeline 200 in 231ms
+ POST /?tab=timeline 200 in 64ms
+ GET /?tab=timeline 200 in 56ms
+ POST /?tab=timeline 200 in 64ms
+ GET /?tab=timeline 200 in 52ms
+ POST /?tab=timeline 200 in 65ms
+ GET /?tab=timeline 200 in 63ms
+ GET /?tab=warsaw-handover 200 in 254ms
+  ok 3 [chromium] › e2e\overview_language.spec.ts:39:9 › overview, tasks and handover use pl at 1440px (7.2s)
+ GET /login 200 in 64ms
+ GET /login 200 in 65ms
+ GET / 200 in 54ms
+ POST /login 303 in 111ms
+ GET /?tab=timeline 200 in 253ms
+ POST /?tab=timeline 200 in 66ms
+ GET /?tab=timeline 200 in 54ms
+ POST /?tab=timeline 200 in 67ms
+ GET /?tab=timeline 200 in 60ms
+ POST /?tab=timeline 200 in 67ms
+ GET /?tab=timeline 200 in 64ms
+ GET /?tab=warsaw-handover 200 in 256ms
+  x  4 [chromium] › e2e\overview_language.spec.ts:39:9 › overview, tasks and handover use pl at 390px (6.1s)
+
+
+  1) [chromium] › e2e\overview_language.spec.ts:39:9 › overview, tasks and handover use pl at 390px 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Kategoria",
+    + ]
+
+      31 |     return neededWidth > shownWidth + 1;
+      32 |   }).map(select => select.getAttribute("aria-label")));
+    > 33 |   expect(cutSelects).toEqual([]);
+         |                      ^
+      34 |   return sizes;
+      35 | }
+      36 |
+        at controls (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\overview_language.spec.ts:33:22)
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\overview_language.spec.ts:109:28
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\overview_language-overview-40a6e-nd-handover-use-pl-at-390px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\overview_language-overview-40a6e-nd-handover-use-pl-at-390px-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\overview_language.spec.ts:39:9 › overview, tasks and handover use pl at 390px ─
+  3 passed (38.7s)
+ ELIFECYCLE  Command failed with exit code 1.
+Exit code: 1

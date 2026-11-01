@@ -1,5 +1,6 @@
 "use client";
 
+import { handoverLabel } from "@/lib/i18n/handover_labels";
 import React from "react";
 import { WarsawApartmentItem } from "@/db/schema";
 import {
@@ -10,6 +11,7 @@ import {
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { Building2, Pencil, X, Loader2 } from "lucide-react";
 import { validateHandoverItemForm } from "@/lib/validation/form_validators";
+import { translations } from "@/lib/i18n/translations";
 import { showToast } from "@/lib/ui/toast_store";
 
 export interface HandoverItemModalProps {
@@ -39,11 +41,15 @@ export function HandoverItemModal({
   isPending = false,
 }: HandoverItemModalProps) {
   const { t, language } = useLanguage();
-  const [errors, setErrors] = React.useState<Record<string, string>>({});
+  const [isSaving, setIsSaving] = React.useState(false);
+  const [hasSaveError, setHasSaveError] = React.useState(false);
+  const isBusy = isPending || isSaving;
+  const [errors, setErrors] = React.useState<Record<string, boolean>>({});
 
   React.useEffect(() => {
     if (!isOpen) {
       setErrors({});
+      setHasSaveError(false);
       return;
     }
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -70,7 +76,7 @@ export function HandoverItemModal({
     ? `${t.common.edit} (${editingItem?.itemName})`
     : t.warsawHandover.addItemBtn;
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const data = {
@@ -85,32 +91,34 @@ export function HandoverItemModal({
     };
     const validation = validateHandoverItemForm(data);
     if (!validation.isValid) {
-      setErrors(validation.errors);
-      showToast({
-        type: "error",
-        message: language === "pl" ? "Uzupełnij wymagane pola przedmiotu." : "Please fill in all required item fields.",
-      });
+      setErrors(Object.fromEntries(Object.keys(validation.errors).map(field => [field, true])));
       return;
     }
     setErrors({});
-    onSave(data);
-    showToast({
-      type: "success",
-      message: isEditing
-        ? (language === "pl" ? `Zaktualizowano "${data.itemName}"` : `Updated "${data.itemName}"`)
-        : (language === "pl" ? `Dodano "${data.itemName}" do protokołu` : `Added "${data.itemName}" to protocol`),
-    });
-    onClose();
+    setIsSaving(true);
+    setHasSaveError(false);
+    try {
+      await onSave(data);
+      showToast({ type: "success", message: (selectedLanguage) => {
+        const copy = translations[selectedLanguage].handoverUI;
+        return (isEditing ? copy.updated : copy.added).replace("{name}", () => data.itemName);
+      }});
+      onClose();
+    } catch { setHasSaveError(true); } finally { setIsSaving(false); }
   };
 
   return (
     <div
+      data-testid="handover-item-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.handoverUI.document}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
       className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
     >
-      <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
+      <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-2xl space-y-4 my-8">
         <div className="flex justify-between items-center border-b border-stone-200 pb-3">
           <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
             {isEditing ? (
@@ -129,13 +137,19 @@ export function HandoverItemModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3 text-xs">
+        <form onSubmit={handleSubmit} className="space-y-3 text-xs" onInvalid={(event) => {
+          event.preventDefault();
+          const field = event.target as HTMLInputElement;
+          setErrors(previous => ({ ...previous, [field.name]: true }));
+        }}>
+          {hasSaveError && <p role="alert" className="text-rose-700">{t.handoverUI.failed}</p>}
           <div>
             <label className="block text-stone-700 font-semibold mb-1">
               {t.warsawHandover.itemName} *
             </label>
             <input
               name="itemName"
+              aria-label={t.warsawHandover.itemName}
               required
               defaultValue={editingItem?.itemName || ""}
               placeholder={
@@ -143,29 +157,30 @@ export function HandoverItemModal({
                   ? "np. Zmywarka BOSCH SilencePlus 60cm"
                   : "e.g. BOSCH Dishwasher SilencePlus 60cm"
               }
-              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 focus:outline-none focus:border-amber-500 min-h-[40px]"
+              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 focus:outline-none focus:border-amber-500 min-h-[44px]"
             />
-            {errors.itemName && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.itemName}</p>}
+            {errors.itemName && <p className="text-rose-600 text-xs mt-1 font-medium">{t.handoverUI.itemNameError}</p>}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-stone-700 font-semibold mb-1">
                 {t.warsawHandover.room} *
               </label>
               <select
                 name="room"
+              aria-label={t.warsawHandover.room}
                 required
                 defaultValue={editingItem?.room || defaultRoom}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 focus:outline-none focus:border-amber-500 min-h-[40px]"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 focus:outline-none focus:border-amber-500 min-h-[44px]"
               >
                 {WARSAW_ROOMS.map((r) => (
                   <option key={r} value={r}>
-                    {r}
+                    {handoverLabel(r, t)}
                   </option>
                 ))}
               </select>
-              {errors.room && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.room}</p>}
+              {errors.room && <p className="text-rose-600 text-xs mt-1 font-medium">{t.handoverUI.roomError}</p>}
             </div>
 
             <div>
@@ -174,12 +189,13 @@ export function HandoverItemModal({
               </label>
               <select
                 name="category"
+              aria-label={t.warsawHandover.category}
                 defaultValue={editingItem?.category || "Furniture"}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 focus:outline-none focus:border-amber-500 min-h-[40px]"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 focus:outline-none focus:border-amber-500 min-h-[44px]"
               >
                 {WARSAW_ITEM_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
-                    {c}
+                    {handoverLabel(c, t)}
                   </option>
                 ))}
               </select>
@@ -193,12 +209,13 @@ export function HandoverItemModal({
               </label>
               <input
                 name="quantity"
+              aria-label={t.warsawHandover.quantity}
                 type="number"
                 min={1}
                 defaultValue={editingItem?.quantity || 1}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono focus:outline-none focus:border-amber-500 min-h-[40px]"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono focus:outline-none focus:border-amber-500 min-h-[44px]"
               />
-              {errors.quantity && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.quantity}</p>}
+              {errors.quantity && <p className="text-rose-600 text-xs mt-1 font-medium">{t.handoverUI.quantityError}</p>}
             </div>
 
             <div>
@@ -207,35 +224,38 @@ export function HandoverItemModal({
               </label>
               <select
                 name="condition"
+              aria-label={t.warsawHandover.condition}
                 defaultValue={editingItem?.condition || "good"}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 focus:outline-none focus:border-amber-500 min-h-[40px]"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 focus:outline-none focus:border-amber-500 min-h-[44px]"
               >
                 <option value="brand_new">{t.warsawHandover.conditionNew}</option>
                 <option value="good">{t.warsawHandover.conditionGood}</option>
                 <option value="fair">{t.warsawHandover.conditionUsed}</option>
                 <option value="needs_repair">{t.warsawHandover.conditionDamaged}</option>
               </select>
+              <p className="text-stone-500 mt-1">{t.handoverUI.conditionHelp}</p>
             </div>
           </div>
 
           <div>
             <label className="block text-stone-700 font-semibold mb-1">
-              {language === "pl" ? "Szacowana Wartość (PLN)" : "Estimated Replacement Value (PLN)"}
+              {t.handoverUI.value}
             </label>
             <input
               name="estimatedValuePln"
+              aria-label={t.handoverUI.value}
               type="number"
               min={0}
               step={10}
               defaultValue={editingItem?.estimatedValuePln || 0}
               placeholder="0"
-              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono focus:outline-none focus:border-amber-500 min-h-[40px]"
+              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono focus:outline-none focus:border-amber-500 min-h-[44px]"
             />
-            {errors.estimatedValuePln && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.estimatedValuePln}</p>}
+            {errors.estimatedValuePln && <p className="text-rose-600 text-xs mt-1 font-medium">{t.handoverUI.valueError}</p>}
           </div>
 
           <div>
-            <label className="flex items-center gap-2 text-stone-700 pt-1 cursor-pointer">
+            <label className="min-h-[44px] flex items-center gap-2 text-stone-700 pt-1 cursor-pointer">
               <input
                 type="checkbox"
                 name="isEssential"
@@ -243,9 +263,7 @@ export function HandoverItemModal({
                 className="rounded border-stone-300 accent-terracotta-600 cursor-pointer"
               />
               <span>
-                {language === "pl"
-                  ? "Element kluczowy protokołu zdawczo-odbiorczego"
-                  : "Essential Item for Handover Protocol (*Element kluczowy protokołu*)"}
+                {t.handoverUI.essential}
               </span>
             </label>
           </div>
@@ -256,6 +274,7 @@ export function HandoverItemModal({
             </label>
             <textarea
               name="notes"
+              aria-label={t.common.notes}
               rows={2}
               defaultValue={editingItem?.notes || ""}
               placeholder={
@@ -277,11 +296,11 @@ export function HandoverItemModal({
             </button>
             <button
               type="submit"
-              disabled={isPending}
+              disabled={isBusy}
               className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 disabled:opacity-50 text-white font-semibold text-xs cursor-pointer shadow-sm min-h-[44px] flex items-center gap-1.5"
             >
-              {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              {isPending ? (language === "pl" ? "Zapisywanie..." : "Saving...") : t.common.save}
+              {isBusy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {isBusy ? t.shared.saving : t.common.save}
             </button>
           </div>
         </form>

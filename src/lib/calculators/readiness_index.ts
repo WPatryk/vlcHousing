@@ -1,3 +1,5 @@
+import { Language, translations } from "@/lib/i18n/translations";
+import { fillTemplate, formatMoney } from "@/lib/i18n/trip_format";
 ﻿/**
  * Relocation Readiness Index & Macro Progress HUD Engine
  * Pure domain calculations for composite readiness score across the 4 flight plan pillars:
@@ -98,7 +100,9 @@ export function getTier(score: number): ReadinessTier {
   return "attention_needed";
 }
 
-function calculateWarsawExit(input: ReadinessIndexInput) {
+function calculateWarsawExit(input: ReadinessIndexInput, language: Language) {
+  const t = translations[language];
+  const n = (value: number) => value.toLocaleString(language);
   const milestones = input.milestones || [];
   const p1Milestones = milestones.filter(
     (m) => m.phaseId === 1 || (m.phase && m.phase.includes("Phase 1"))
@@ -132,15 +136,17 @@ function calculateWarsawExit(input: ReadinessIndexInput) {
   const totalCount = p1Milestones.length + essentialSteps.length + 1;
 
   const highlights = [
-    `${p1Completed}/${p1Milestones.length || 3} Warsaw tasks done`,
-    `${petCompleted}/3 Cat legal docs verified`,
-    `${items.length} Warsaw apartment items logged`,
+    fillTemplate(t.overviewUI.warsawTasks, { done: n(p1Completed), total: n(p1Milestones.length || 3) }),
+    fillTemplate(t.overviewUI.petDocs, { done: n(petCompleted) }),
+    fillTemplate(t.overviewUI.warsawItems, { count: n(items.length) }),
   ];
 
   return { rawScore, completedCount, totalCount, highlights };
 }
 
-function calculateCargoLogistics(input: ReadinessIndexInput) {
+function calculateCargoLogistics(input: ReadinessIndexInput, language: Language) {
+  const t = translations[language];
+  const n = (value: number) => value.toLocaleString(language);
   const boxes = input.cargoBoxes || [];
   const packedBoxes = boxes.filter((b) =>
     ["packed", "loaded", "in_transit", "delivered"].includes(b.status || "")
@@ -171,9 +177,9 @@ function calculateCargoLogistics(input: ReadinessIndexInput) {
   const totalCount = totalBoxes + 1;
 
   const highlights = [
-    `${packedBoxes}/${totalBoxes || 0} Boxes packed`,
-    `${Math.round(trunkWeightKg)}kg / ${trunkCapacityKg}kg Trunk load (${isTrunkOverloaded ? "Overweight" : "Safe"})`,
-    `${freightDispatched}/${freightBoxes.length || 0} DPD dispatches active`,
+    fillTemplate(t.overviewUI.packed, { done: n(packedBoxes), total: n(totalBoxes) }),
+    fillTemplate(t.overviewUI.load, { weight: n(Math.round(trunkWeightKg)), capacity: n(trunkCapacityKg), state: isTrunkOverloaded ? t.overviewUI.over : t.overviewUI.within }),
+    fillTemplate(t.overviewUI.courier, { done: n(freightDispatched), total: n(freightBoxes.length) }),
   ];
 
   return {
@@ -189,7 +195,8 @@ function calculateCargoLogistics(input: ReadinessIndexInput) {
   };
 }
 
-function calculateHousingSolvency(input: ReadinessIndexInput) {
+function calculateHousingSolvency(input: ReadinessIndexInput, language: Language) {
+  const t = translations[language];
   const props = input.properties || [];
   const visitedOrApplied = props.filter((p) =>
     ["visited", "applied", "accepted", "purchased", "rented"].includes(p.status || "")
@@ -228,9 +235,9 @@ function calculateHousingSolvency(input: ReadinessIndexInput) {
   const totalCount = 3;
 
   const highlights = [
-    `${props.length} Properties in radar (${visitedOrApplied.length} visited/active)`,
-    `€${Math.round(reserves)} Liquid reserves (${solvencyScore >= 80 ? "35% DTI Safe" : "Building"})`,
-    `LAU Ley 12/2023 €0 fee compliance verified`,
+    fillTemplate(t.overviewUI.properties, { count: props.length.toLocaleString(language), active: visitedOrApplied.length.toLocaleString(language) }),
+    fillTemplate(t.overviewUI.reserves, { amount: formatMoney(Math.round(reserves), language) }),
+    t.overviewUI.lau,
   ];
 
   return {
@@ -243,7 +250,8 @@ function calculateHousingSolvency(input: ReadinessIndexInput) {
   };
 }
 
-function calculateValenciaLanding(input: ReadinessIndexInput) {
+function calculateValenciaLanding(input: ReadinessIndexInput, language: Language) {
+  const t = translations[language];
   const milestones = input.milestones || [];
   const padronDone = milestones.some(
     (m) => (m.title || "").toLowerCase().includes("empadronamiento") && m.status === "completed"
@@ -299,9 +307,9 @@ function calculateValenciaLanding(input: ReadinessIndexInput) {
   const totalCount = 4;
 
   const highlights = [
-    `Cita Previa: Padrón (${padronDone ? "Booked" : "Pending"}) & EX-18 (${nieDone ? "Booked" : "Pending"})`,
-    `RIVIA Ley 2/2023 registration (${riviaStep?.status === "completed" ? "Ready" : "Prepared"})`,
-    `SIP Healthcare & SEPA utility migration mapped`,
+    fillTemplate(t.overviewUI.appointments, { padron: padronDone ? t.common.completed : t.common.pending, nie: nieDone ? t.common.completed : t.common.pending }),
+    fillTemplate(t.overviewUI.rivia, { state: riviaStep?.status === "completed" ? t.common.completed : t.common.pending }),
+    t.overviewUI.sipSepa,
   ];
 
   return {
@@ -313,7 +321,8 @@ function calculateValenciaLanding(input: ReadinessIndexInput) {
   };
 }
 
-function deriveActionItems(input: ReadinessIndexInput): ReadinessActionItem[] {
+function deriveActionItems(input: ReadinessIndexInput, language: Language): ReadinessActionItem[] {
+  const t = translations[language];
   const items: ReadinessActionItem[] = [];
   const milestones = input.milestones || [];
   const petSteps = input.petSteps || [];
@@ -342,7 +351,7 @@ function deriveActionItems(input: ReadinessIndexInput): ReadinessActionItem[] {
       items.push({
         id: `milestone-${m.id}`,
         pillarKey,
-        title: m.title || "Pending milestone",
+        title: m.title || t.overviewUI.pendingTask,
         owner: (m.assignedTo as any) || "Both",
         targetDate: m.targetDate || undefined,
         priority: (m.priority as any) || "medium",
@@ -357,7 +366,7 @@ function deriveActionItems(input: ReadinessIndexInput): ReadinessActionItem[] {
       items.push({
         id: `pet-${step.id || step.stepCode}`,
         pillarKey: step.stepCode === "rivia_register" ? "valencia_landing" : "warsaw_exit",
-        title: `${step.title || "Pet Requirement"}: ${step.complianceRule || "Pre-departure requirement"}`,
+        title: `${step.title || t.overviewUI.petRequirement}: ${step.complianceRule || t.overviewUI.petRequirement}`,
         owner: (step.assignedTo as any) || "Marlena",
         targetDate: step.targetDate || undefined,
         priority: "high",
@@ -374,7 +383,7 @@ function deriveActionItems(input: ReadinessIndexInput): ReadinessActionItem[] {
     items.push({
       id: "cargo-unpacked-high",
       pillarKey: "cargo_logistics",
-      title: `Pack ${unpackedHighPriority.length} high-priority cargo boxes (Tech / Dossier Safe)`,
+      title: fillTemplate(t.overviewUI.packPriority, { count: unpackedHighPriority.length.toLocaleString(language) }),
       owner: "Both",
       priority: "high",
       actionTab: "cargo",
@@ -391,11 +400,11 @@ function deriveActionItems(input: ReadinessIndexInput): ReadinessActionItem[] {
   });
 }
 
-export function calculateReadinessIndex(input: ReadinessIndexInput): ReadinessIndexResult {
-  const warsaw = calculateWarsawExit(input);
-  const cargo = calculateCargoLogistics(input);
-  const housing = calculateHousingSolvency(input);
-  const valencia = calculateValenciaLanding(input);
+export function calculateReadinessIndex(input: ReadinessIndexInput, language: Language = "en"): ReadinessIndexResult {
+  const warsaw = calculateWarsawExit(input, language);
+  const cargo = calculateCargoLogistics(input, language);
+  const housing = calculateHousingSolvency(input, language);
+  const valencia = calculateValenciaLanding(input, language);
 
   const compositeScore = Math.min(
     100,
@@ -470,7 +479,7 @@ export function calculateReadinessIndex(input: ReadinessIndexInput): ReadinessIn
     compositeScore,
     tier,
     pillars,
-    actionItems: deriveActionItems(input),
+    actionItems: deriveActionItems(input, language),
     summary: {
       totalMilestones: milestones.length,
       completedMilestones,

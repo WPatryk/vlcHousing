@@ -1,0 +1,133 @@
+TURSO_* absent
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3181
+   - Network:      http://192.168.0.222:3181
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ✓ Compiled /middleware in 190ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 1957ms (671 modules)
+ ✓ Compiled in 486ms (257 modules)
+ GET /login 200 in 2464ms
+
+Running 8 tests using 1 worker
+
+(node:9568) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 61ms
+ GET /login 200 in 50ms
+ ○ Compiling / ...
+ ✓ Compiled / in 3s (2151 modules)
+ GET / 200 in 5236ms
+ POST /login 303 in 5331ms
+ GET /?tab=timeline 200 in 508ms
+ POST /?tab=timeline 200 in 176ms
+ GET /?tab=timeline 200 in 59ms
+ POST /?tab=timeline 200 in 76ms
+ GET /?tab=timeline 200 in 54ms
+ POST /?tab=timeline 200 in 66ms
+ GET /?tab=timeline 200 in 54ms
+ GET /?tab=warsaw-handover 200 in 254ms
+  ok 1 [chromium] › e2e\overview_language.spec.ts:25:9 › overview, tasks and handover use en at 1440px (12.8s)
+ GET /login 200 in 80ms
+ GET /login 200 in 62ms
+ GET / 200 in 52ms
+ POST /login 303 in 96ms
+ GET /?tab=timeline 200 in 239ms
+ POST /?tab=timeline 200 in 61ms
+ GET /?tab=timeline 200 in 51ms
+ POST /?tab=timeline 200 in 68ms
+ GET /?tab=timeline 200 in 51ms
+ POST /?tab=timeline 200 in 60ms
+ GET /?tab=timeline 200 in 51ms
+ GET /?tab=warsaw-handover 200 in 250ms
+  ok 2 [chromium] › e2e\overview_language.spec.ts:25:9 › overview, tasks and handover use en at 390px (6.3s)
+ GET /login 200 in 58ms
+ GET /login 200 in 58ms
+ GET / 200 in 54ms
+ POST /login 303 in 110ms
+ GET /?tab=timeline 200 in 223ms
+ POST /?tab=timeline 200 in 63ms
+ GET /?tab=timeline 200 in 54ms
+ POST /?tab=timeline 200 in 94ms
+ GET /?tab=timeline 200 in 52ms
+ POST /?tab=timeline 200 in 72ms
+ GET /?tab=timeline 200 in 55ms
+ GET /?tab=warsaw-handover 200 in 261ms
+  ok 3 [chromium] › e2e\overview_language.spec.ts:25:9 › overview, tasks and handover use pl at 1440px (7.1s)
+ GET /login 200 in 62ms
+ GET /login 200 in 90ms
+ GET / 200 in 53ms
+ POST /login 303 in 105ms
+ GET /?tab=timeline 200 in 259ms
+ POST /?tab=timeline 200 in 65ms
+ GET /?tab=timeline 200 in 55ms
+ POST /?tab=timeline 200 in 194ms
+ GET /?tab=timeline 200 in 56ms
+ POST /?tab=timeline 200 in 69ms
+ GET /?tab=timeline 200 in 67ms
+ GET /?tab=warsaw-handover 200 in 282ms
+  ok 4 [chromium] › e2e\overview_language.spec.ts:25:9 › overview, tasks and handover use pl at 390px (6.6s)
+ GET /login 200 in 60ms
+ GET /login 200 in 81ms
+ GET / 200 in 56ms
+ POST /login 303 in 102ms
+  x  5 [chromium] › e2e\warsaw_handover.spec.ts:11:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should record utility meter readings and compute delta differences (1.9s)
+(node:13040) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 64ms
+ GET /login 200 in 73ms
+ GET / 200 in 67ms
+ POST /login 303 in 97ms
+  ok 6 [chromium] › e2e\warsaw_handover.spec.ts:23:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should increment and decrement key and RFID tag counters (2.1s)
+ GET /login 200 in 72ms
+ GET /login 200 in 63ms
+ GET / 200 in 58ms
+ POST /login 303 in 107ms
+ POST /?tab=warsaw-handover 200 in 67ms
+ GET /?tab=warsaw-handover 200 in 56ms
+ POST /?tab=warsaw-handover 200 in 62ms
+ GET /?tab=warsaw-handover 200 in 53ms
+  ok 7 [chromium] › e2e\warsaw_handover.spec.ts:34:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should add room inventory item and update condition ratings (2.8s)
+ GET /login 200 in 60ms
+ GET /login 200 in 63ms
+ GET / 200 in 58ms
+ POST /login 303 in 107ms
+  ok 8 [chromium] › e2e\warsaw_handover.spec.ts:56:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should open Warsaw Handover Protocol modal and validate A4 print view (2.0s)
+
+
+  1) [chromium] › e2e\warsaw_handover.spec.ts:11:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should record utility meter readings and compute delta differences 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText(/Odczyty liczników|Meter readings/i)
+    Expected: visible
+    Error: strict mode violation: getByText(/Odczyty liczników|Meter readings/i) resolved to 2 elements:
+        1) <p class="text-xs text-stone-600 mt-1.5 leading-relaxed">List the items left in the apartment, meter readi…</p> aka getByText('List the items left in the')
+        2) <h3 class="text-sm font-serif font-bold text-stone-900">Meter readings</h3> aka getByRole('heading', { name: 'Meter readings' })
+
+    Call log:
+      - Expect "toBeVisible" getByText(/Odczyty liczników|Meter readings/i) with timeout 5000ms
+      - waiting for getByText(/Odczyty liczników|Meter readings/i)
+
+
+      10 |
+      11 |   test("should record utility meter readings and compute delta differences", async ({ page }) => {
+    > 12 |     await expect(page.getByText(/Odczyty liczników|Meter readings/i)).toBeVisible();
+         |                                                                       ^
+      13 |
+      14 |     const initialInput = page.getByRole("textbox", { name: /Prąd: Odczyt początkowy|Electricity: Initial reading/ });
+      15 |     await initialInput.fill("12000");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\warsaw_handover.spec.ts:12:71
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\warsaw_handover-Warsaw-Han-19176-d-compute-delta-differences-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\warsaw_handover-Warsaw-Han-19176-d-compute-delta-differences-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\warsaw_handover.spec.ts:11:7 › Warsaw Handover Protocol and Meter Ledgers (E2E) › should record utility meter readings and compute delta differences 
+  7 passed (49.7s)
+Exit code: 1

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useTransition } from "react";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { useRouter } from "next/navigation";
 import { WarsawApartmentItem } from "@/db/schema";
 import {
@@ -41,6 +42,8 @@ export function WarsawHandoverWorkspace({
   meterReadings,
   selectedPartner,
 }: WarsawHandoverWorkspaceProps) {
+  const { t } = useLanguage();
+  const [hasSaveError, setHasSaveError] = useState(false);
   const items = warsawItems || inventoryItems || [];
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -98,41 +101,48 @@ export function WarsawHandoverWorkspace({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const handleSaveItem = (data: any) => {
-    startTransition(async () => {
-      if (editingItem) {
-        await updateWarsawInventoryItemAction(editingItem.id, data);
-        setEditingItem(null);
-      } else {
-        await addWarsawInventoryItemAction(data);
-        setIsAddModalOpen(false);
-      }
-    });
+  const handleSaveItem = async (data: Parameters<typeof addWarsawInventoryItemAction>[0]) => {
+    if (editingItem) {
+      await updateWarsawInventoryItemAction(editingItem.id, data);
+    } else {
+      await addWarsawInventoryItemAction(data);
+    }
+    router.refresh();
   };
 
   const handleConditionChange = (id: number, condition: string) => {
     startTransition(async () => {
-      await updateWarsawItemConditionAction(id, condition);
-      router.refresh();
+      setHasSaveError(false);
+      try {
+        await updateWarsawItemConditionAction(id, condition);
+        router.refresh();
+      } catch { setHasSaveError(true); }
     });
   };
 
   const handleDeleteItem = (id: number) => {
     startTransition(async () => {
-      await deleteWarsawInventoryItemAction(id);
-      router.refresh();
+      setHasSaveError(false);
+      try {
+        await deleteWarsawInventoryItemAction(id);
+        router.refresh();
+      } catch { setHasSaveError(true); }
     });
   };
 
   const handleBulkDelete = (ids: number[]) => {
     startTransition(async () => {
-      await deleteWarsawInventoryItemsBulkAction(ids);
-      router.refresh();
+      setHasSaveError(false);
+      try {
+        await deleteWarsawInventoryItemsBulkAction(ids);
+        router.refresh();
+      } catch { setHasSaveError(true); }
     });
   };
 
   return (
-    <div className="space-y-6">
+    <div data-testid="handover-workspace" className="space-y-6">
+      {hasSaveError && <p role="alert" className="text-rose-700">{t.handoverUI.failed}</p>}
       <HandoverSummaryHUD
         summary={summary}
         roomGroups={roomGroups}

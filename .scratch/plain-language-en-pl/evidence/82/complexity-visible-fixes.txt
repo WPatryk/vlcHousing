@@ -1,0 +1,164 @@
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/66/browser/observations-1440-en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/66/browser/observations-1440-pl.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/66/browser/observations-390-en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/66/browser/observations-390-pl.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/67/browser/observations-1440-en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/67/browser/observations-1440-pl.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/67/browser/observations-390-en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/67/browser/observations-390-pl.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/68/browser/observations-1440-en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/68/browser/observations-1440-pl.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/68/browser/observations-390-en.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/68/browser/observations-390-pl.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/69/browser/1440-en-observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/69/browser/1440-pl-observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/69/browser/390-en-observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/69/browser/390-pl-observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/adjustable-road-trip-final/evidence/70/browser/observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/plain-language-en-pl/LEDGER.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/plain-language-en-pl/RESUME.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/plain-language-en-pl/evidence/80/repair-claude-1/browser/en-1440-observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/plain-language-en-pl/evidence/80/repair-claude-1/browser/en-390-observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/plain-language-en-pl/evidence/80/repair-claude-1/browser/pl-1440-observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.scratch/plain-language-en-pl/evidence/80/repair-claude-1/browser/pl-390-observations.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'AGENTS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'CONTEXT.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/language-guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'e2e/mutation_boundaries.spec.ts', LF will be replaced by CRLF the next time Git touches it
+src/components/mission/RelocationReadinessCard.tsx before []
+src/components/mission/RelocationReadinessCard.tsx after []
+src/components/timeline/CalendarSubscriptionModal.tsx before []
+src/components/timeline/CalendarSubscriptionModal.tsx after []
+src/components/timeline/DocumentExpiryTracker.tsx before []
+src/components/timeline/DocumentExpiryTracker.tsx after []
+src/components/timeline/MilestoneModals.tsx before [
+  {
+    line: 264,
+    message: "Function 'EditMilestoneModal' has a complexity of 22. Maximum allowed is 0."
+  }
+]
+src/components/timeline/MilestoneModals.tsx after [
+  {
+    line: 281,
+    message: "Function 'EditMilestoneModal' has a complexity of 22. Maximum allowed is 0."
+  }
+]
+src/components/timeline/PriorityTasksTable.tsx before []
+src/components/timeline/PriorityTasksTable.tsx after []
+src/components/ui/ToastContainer.tsx before []
+src/components/ui/ToastContainer.tsx after []
+src/components/workspaces/MissionControlWorkspace.tsx before [
+  {
+    line: 51,
+    message: "Function 'MissionControlWorkspace' has a complexity of 12. Maximum allowed is 0."
+  }
+]
+src/components/workspaces/MissionControlWorkspace.tsx after []
+src/components/workspaces/TimelineWorkspace.tsx before []
+src/components/workspaces/TimelineWorkspace.tsx after []
+src/components/workspaces/WarsawHandoverWorkspace.tsx before []
+src/components/workspaces/WarsawHandoverWorkspace.tsx after []
+src/components/workspaces/handover/HandoverItemModal.tsx before [
+  {
+    line: 33,
+    message: "Function 'HandoverItemModal' has a complexity of 35. Maximum allowed is 0."
+  },
+  {
+    line: 73,
+    message: 'Arrow function has a complexity of 13. Maximum allowed is 0.'
+  }
+]
+src/components/workspaces/handover/HandoverItemModal.tsx after [
+  {
+    line: 35,
+    message: "Function 'HandoverItemModal' has a complexity of 34. Maximum allowed is 0."
+  }
+]
+src/components/workspaces/handover/HandoverKeySection.tsx before []
+src/components/workspaces/handover/HandoverKeySection.tsx after []
+src/components/workspaces/handover/HandoverMeterSection.tsx before [
+  {
+    line: 123,
+    message: 'Arrow function has a complexity of 16. Maximum allowed is 0.'
+  }
+]
+src/components/workspaces/handover/HandoverMeterSection.tsx after [
+  {
+    line: 121,
+    message: 'Arrow function has a complexity of 15. Maximum allowed is 0.'
+  }
+]
+src/components/workspaces/handover/HandoverProtocolModal.tsx before [
+  {
+    line: 21,
+    message: "Function 'HandoverProtocolModal' has a complexity of 20. Maximum allowed is 0."
+  }
+]
+src/components/workspaces/handover/HandoverProtocolModal.tsx after [
+  {
+    line: 21,
+    message: "Function 'HandoverProtocolModal' has a complexity of 15. Maximum allowed is 0."
+  }
+]
+src/components/workspaces/handover/HandoverRoomInventory.tsx before [
+  {
+    line: 30,
+    message: "Function 'HandoverRoomInventory' has a complexity of 13. Maximum allowed is 0."
+  }
+]
+src/components/workspaces/handover/HandoverRoomInventory.tsx after []
+src/components/workspaces/handover/HandoverSummaryHUD.tsx before [
+  {
+    line: 31,
+    message: "Function 'HandoverSummaryHUD' has a complexity of 20. Maximum allowed is 0."
+  }
+]
+src/components/workspaces/handover/HandoverSummaryHUD.tsx after []
+src/lib/calculators/readiness_index.ts before [
+  {
+    line: 101,
+    message: "Function 'calculateWarsawExit' has a complexity of 12. Maximum allowed is 0."
+  },
+  {
+    line: 143,
+    message: "Function 'calculateCargoLogistics' has a complexity of 11. Maximum allowed is 0."
+  },
+  {
+    line: 192,
+    message: "Function 'calculateHousingSolvency' has a complexity of 16. Maximum allowed is 0."
+  },
+  {
+    line: 246,
+    message: "Function 'calculateValenciaLanding' has a complexity of 28. Maximum allowed is 0."
+  },
+  {
+    line: 316,
+    message: "Function 'deriveActionItems' has a complexity of 29. Maximum allowed is 0."
+  }
+]
+src/lib/calculators/readiness_index.ts after [
+  {
+    line: 103,
+    message: "Function 'calculateWarsawExit' has a complexity of 12. Maximum allowed is 0."
+  },
+  {
+    line: 198,
+    message: "Function 'calculateHousingSolvency' has a complexity of 15. Maximum allowed is 0."
+  },
+  {
+    line: 253,
+    message: "Function 'calculateValenciaLanding' has a complexity of 28. Maximum allowed is 0."
+  },
+  {
+    line: 324,
+    message: "Function 'deriveActionItems' has a complexity of 29. Maximum allowed is 0."
+  }
+]
+src/lib/i18n/translations.ts before []
+src/lib/i18n/translations.ts after []
+src/lib/ui/toast_store.ts before []
+src/lib/ui/toast_store.ts after []
+src/lib/i18n/handover_labels.ts before []
+src/lib/i18n/handover_labels.ts after []
+src/lib/ui/task_toast.ts before []
+src/lib/ui/task_toast.ts after []

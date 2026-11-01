@@ -1,0 +1,232 @@
+TURSO_* absent
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/previous_plan.spec.ts"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.0.222:3000
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ✓ Compiled /middleware in 154ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.2s (671 modules)
+ ✓ Compiled in 573ms (257 modules)
+ GET /login 200 in 2847ms
+
+Running 4 tests using 1 worker
+
+(node:27972) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 96ms
+ GET /login 200 in 55ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.5s (2151 modules)
+ GET / 200 in 4490ms
+ POST /login 303 in 4577ms
+ GET /?tab=road-trip 200 in 535ms
+ POST /?tab=road-trip 200 in 139ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 116ms
+ POST /?tab=road-trip 200 in 79ms
+ GET /?tab=road-trip 200 in 56ms
+ GET /?tab=road-trip 200 in 256ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 29ms
+ GET /login 200 in 85ms
+ GET /login 200 in 114ms
+ GET / 200 in 65ms
+ POST /login 303 in 110ms
+ GET /?tab=road-trip 200 in 260ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 67ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 141ms
+ GET /?tab=road-trip 200 in 64ms
+ GET /?tab=road-trip 200 in 255ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 34ms
+ GET /?tab=road-trip 200 in 239ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 32ms
+  ok 1 [chromium] › e2e\previous_plan.spec.ts:58:9 › restores the shared previous plan safely at 1440 in en (22.8s)
+ GET /login 200 in 63ms
+ GET /login 200 in 66ms
+ GET / 200 in 58ms
+ POST /login 303 in 105ms
+ GET /?tab=road-trip 200 in 248ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 97ms
+ POST /?tab=road-trip 200 in 75ms
+ GET /?tab=road-trip 200 in 63ms
+ GET /?tab=road-trip 200 in 270ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 23ms
+ GET /login 200 in 67ms
+ GET /login 200 in 66ms
+ GET / 200 in 58ms
+ POST /login 303 in 112ms
+ GET /?tab=road-trip 200 in 266ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 43ms
+ POST /?tab=road-trip 200 in 73ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 114ms
+ GET /?tab=road-trip 200 in 64ms
+ GET /?tab=road-trip 200 in 255ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 27ms
+ GET /?tab=road-trip 200 in 253ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 32ms
+  ok 2 [chromium] › e2e\previous_plan.spec.ts:58:9 › restores the shared previous plan safely at 1440 in pl (17.8s)
+ GET /login 200 in 62ms
+ GET /login 200 in 63ms
+ GET / 200 in 67ms
+ POST /login 303 in 113ms
+ GET /?tab=road-trip 200 in 245ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 91ms
+ POST /?tab=road-trip 200 in 71ms
+ GET /?tab=road-trip 200 in 350ms
+ GET /?tab=road-trip 200 in 348ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 47ms
+ POST /?tab=road-trip 200 in 102ms
+ GET /login 200 in 61ms
+ GET /login 200 in 65ms
+ GET / 200 in 65ms
+ POST /login 303 in 110ms
+ GET /?tab=road-trip 200 in 246ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 69ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 108ms
+ GET /?tab=road-trip 200 in 62ms
+ GET /?tab=road-trip 200 in 247ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 26ms
+ GET /?tab=road-trip 200 in 240ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 20ms
+  ok 3 [chromium] › e2e\previous_plan.spec.ts:58:9 › restores the shared previous plan safely at 390 in en (17.5s)
+ GET /login 200 in 63ms
+ GET /login 200 in 68ms
+ GET / 200 in 67ms
+ POST /login 303 in 113ms
+ GET /?tab=road-trip 200 in 266ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 91ms
+ POST /?tab=road-trip 200 in 83ms
+ GET /?tab=road-trip 200 in 53ms
+ GET /?tab=road-trip 200 in 270ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 17ms
+ GET /login 200 in 69ms
+ GET /login 200 in 67ms
+ GET / 200 in 57ms
+ POST /login 303 in 112ms
+ GET /?tab=road-trip 200 in 272ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 74ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 100ms
+ GET /?tab=road-trip 200 in 72ms
+ GET /?tab=road-trip 200 in 262ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 25ms
+ GET /?tab=road-trip 200 in 255ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 17ms
+  ok 4 [chromium] › e2e\previous_plan.spec.ts:58:9 › restores the shared previous plan safely at 390 in pl (17.4s)
+
+  4 passed (1.4m)
+Exit code: 0

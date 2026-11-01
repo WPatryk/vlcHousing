@@ -1,0 +1,165 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/mission/ReadinessLanguage.test.tsx (1 test | 1 failed) 95ms
+   × shows the Polish breakdown without claiming that unverified requirements are met 93ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/mission/ReadinessLanguage.test.tsx > shows the Polish breakdown without claiming that unverified requirements are met
+TestingLibraryElementError: Unable to find an element with the text: Wyjazd z Warszawy. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="bg-stone-50/90 border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5"
+      data-testid="relocation-readiness-hud"
+    >
+      <div
+        class="flex flex-col md:flex-row items-center justify-between gap-6 pb-4 border-b border-stone-200/80"
+      >
+        <div
+          class="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left"
+        >
+          <div
+            class="relative flex items-center justify-center shrink-0 w-28 h-28 sm:w-32 sm:h-32"
+          >
+            <svg
+              class="w-full h-full transform -rotate-90"
+              viewBox="0 0 100 100"
+            >
+              <circle
+                class="stroke-stone-200/80"
+                cx="50"
+                cy="50"
+                fill="transparent"
+                r="44"
+                stroke-width="8"
+              />
+              <circle
+                class="stroke-amber-500 transition-all duration-700 ease-out"
+                cx="50"
+                cy="50"
+                fill="transparent"
+                r="44"
+                stroke-dasharray="276.46015351590177"
+                stroke-dashoffset="129.93627215247383"
+                stroke-linecap="round"
+                stroke-width="8"
+              />
+            </svg>
+            <div
+              class="absolute inset-0 flex flex-col items-center justify-center text-center"
+            >
+              <span
+                class="text-2xl sm:text-3xl font-black font-mono text-stone-900 tracking-tight"
+              >
+                53
+                %
+              </span>
+              <span
+                class="text-[10px] sm:text-[11px] font-bold text-stone-500 font-mono uppercase tracking-wider"
+              >
+                Score
+              </span>
+            </div>
+          </div>
+          <div
+            class="space-y-1.5"
+          >
+            <div
+              class="flex flex-wrap items-center justify-center sm:justify-start gap-2"
+            >
+              <span
+                class="text-xs font-bold font-mono uppercase tracking-wider text-terracotta-700 flex items-center gap-1"
+              >
+                <svg
+                  class="lucide lucide-zap w-3.5 h-3.5"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"
+                  />
+                </svg>
+                Jak idą przygotowania do przeprowadzki?
+              </span>
+              <span
+                class="inline-flex items-center gap-1 text-[11px] font-bold font-mono px-2.5 py-0.5 rounded-full border bg-amber-100 text-amber-900 border-amber-300"
+              >
+                <svg
+                  class="lucide lucide-sparkles w-3.5 h-3.5 text-amber-600"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"
+                  />
+                  <path
+                    d="M20 3v4"
+                  />
+                  <path
+                    d="M22 5h-4"
+                  />
+                  <path
+                    d="M4 17v2"
+                  />
+                  <path
+                    d="M5 18H3"
+                  />
+                </svg>
+                Przygotowania trwają
+              </span>
+            </div>
+            <h2
+              class="text-base sm:text-lg font-serif font-bold text-stone-900"
+            >
+              Łączny postęp
+              : 
+              53
+              %
+            </h2>
+            <p
+              class="text-xs text-stone-600 max-w-md font-sans"
+            >
+              Część przygotowań za nami. Otwórz sekcję lub wybierz zadanie poniżej, aby kontynuować.
+            </p>
+          </div>
+        </div>
+        <button
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-xs font-serif font-bold text-stone-700 hover:text-stone-950 bg-white hover:bg-stone-100 rounded-2xl border border-stone-200 shadow-2xs transition-all cursor-pointer w-full md:w-auto"
+          data-testid="to...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:109:15
+ ❯ src/components/mission/ReadinessLanguage.test.tsx:16:17
+     14|   /></LanguageProvider>);
+     15|   fireEvent.click(screen.getByTestId("toggle-readiness-breakdown"));
+     16|   expect(screen.getAllByText("Wyjazd z Warszawy").length).toBe(2);
+       |                 ^
+     17|   expect(screen.getByText(/ten wynik nie potwierdza|Zostało kilka spra…
+     18|   expect(screen.queryByText(/LAU Ley 12\/2023 €0 fee compliance verifi…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  23:58:13
+   Duration  3.36s (transform 144ms, setup 0ms, import 1.90s, tests 95ms, environment 1.13s)
+
