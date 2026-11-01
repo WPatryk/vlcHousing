@@ -12,6 +12,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 - Translate expected refusals at the screen, from the constant the server code exports: trip writes through `TripWriteFeedback`, packing in `CargoWorkspace`. Keep the code in state, never the translated sentence.
 - Preserve user text, official document names, amounts and business rules. Translate expected errors where they are displayed; keep stale-plan/offline error contracts and reload controls.
 - Language selection is available at login. Keep the saved preference, server-rendered page language and client `html.lang` aligned. Trip times use the saved place's clock through `trip_format.ts`.
+- Overview scores describe preparation progress, not verified legal readiness. Task and inventory success messages follow confirmed saves; keep saved titles and names intact. Meter/key edits currently stay on the open handover page, so say so. Calendar subscription controls belong to #82; official document text and export responses belong to #85.
 
 ## Commands
 

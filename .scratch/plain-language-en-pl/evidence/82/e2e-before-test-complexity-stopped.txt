@@ -1,0 +1,398 @@
+TURSO_* absent
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> tsx e2e/database_bootstrap.ts && playwright test
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3181
+   - Network:      http://192.168.0.222:3181
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ✓ Compiled /middleware in 149ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.1s (671 modules)
+ ✓ Compiled in 558ms (257 modules)
+ GET /login 200 in 2722ms
+
+Running 111 tests using 1 worker
+
+(node:40128) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 129ms
+  ok   1 [chromium] › e2e\auth_session.spec.ts:5:7 › Authentication & Session Lifecycle (E2E) › redirects an unauthenticated visitor from the protected home route (711ms)
+ GET /login 200 in 56ms
+ GET /login 200 in 58ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.9s (2151 modules)
+ GET / 200 in 4749ms
+ POST /login 303 in 4849ms
+ GET / 200 in 527ms
+  ok   2 [chromium] › e2e\auth_session.spec.ts:12:7 › Authentication & Session Lifecycle (E2E) › allows a valid partner session to open the protected home route (7.4s)
+ GET /login 200 in 88ms
+ GET /login 200 in 66ms
+ GET / 200 in 66ms
+ POST /login 303 in 150ms
+  ok   3 [chromium] › e2e\auth_session.spec.ts:20:7 › Authentication & Session Lifecycle (E2E) › should authenticate Patryk via keypad PIN 0070 and set session cookie (1.7s)
+ GET /login 200 in 61ms
+ GET /login 200 in 65ms
+ GET / 200 in 54ms
+ POST /login 303 in 88ms
+  ok   4 [chromium] › e2e\auth_session.spec.ts:34:7 › Authentication & Session Lifecycle (E2E) › should authenticate Marlena via keypad PIN 7496 and set session cookie (1.7s)
+ GET /login 200 in 64ms
+ GET /login 200 in 65ms
+ POST /login 200 in 19ms
+  ok   5 [chromium] › e2e\auth_session.spec.ts:47:7 › Authentication & Session Lifecycle (E2E) › should display error message on invalid PIN and support keypad clear/delete (1.0s)
+ GET /login 200 in 58ms
+ GET /login 200 in 64ms
+ POST /login 200 in 25ms
+ POST /login 200 in 28ms
+ POST /login 200 in 26ms
+ POST /login 200 in 32ms
+ POST /login 200 in 31ms
+  ok   6 [chromium] › e2e\auth_session.spec.ts:79:7 › Authentication & Session Lifecycle (E2E) › should trigger temporary rate limit lockout after multiple invalid attempts (1.9s)
+ GET /login 200 in 63ms
+ GET /login 200 in 69ms
+ GET / 200 in 74ms
+ POST /login 303 in 121ms
+  ok   7 [chromium] › e2e\auth_session.spec.ts:103:7 › Authentication & Session Lifecycle (E2E) › should support partner context filtering in Header HUD after login (2.5s)
+ ○ Compiling /api/export/calendar ...
+ ✓ Compiled /api/export/calendar in 569ms (2173 modules)
+ GET /api/export/calendar 401 in 722ms
+ ✓ Compiled /api/export/todoist in 330ms (2176 modules)
+ GET /api/export/todoist 401 in 408ms
+ ✓ Compiled /api/export/backup in 302ms (2179 modules)
+ GET /api/export/backup 401 in 374ms
+ ✓ Compiled /api/diagnostics/health in 318ms (2181 modules)
+ GET /api/diagnostics/health 401 in 2316ms
+  ok   8 [chromium] › e2e\authenticated_contracts.spec.ts:12:7 › Authenticated export and diagnostics contracts › rejects anonymous export and diagnostics requests with JSON errors (3.9s)
+ GET /login 200 in 230ms
+ GET /login 200 in 98ms
+ GET / 200 in 213ms
+ POST /login 303 in 307ms
+ GET /api/export/calendar?partner=Patryk 200 in 24ms
+ GET /api/export/todoist?partner=Patryk 200 in 52ms
+ GET /api/export/backup 200 in 64ms
+ GET /api/diagnostics/health 200 in 67ms
+  ok   9 [chromium] › e2e\authenticated_contracts.spec.ts:22:7 › Authenticated export and diagnostics contracts › serves seeded exports and diagnostics to a signed partner session (2.1s)
+ GET /login 200 in 56ms
+ GET /login 200 in 69ms
+ GET / 200 in 54ms
+ POST /login 303 in 96ms
+  ok  10 [chromium] › e2e\bureaucracy_gating.spec.ts:11:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should display Padrón prerequisite lockout warning on EX-18 and unlock after completion (1.8s)
+ GET /login 200 in 65ms
+ GET /login 200 in 74ms
+ GET / 200 in 55ms
+ POST /login 303 in 101ms
+  ok  11 [chromium] › e2e\bureaucracy_gating.spec.ts:25:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should navigate Cita Previa modal tabs: Padrón, EX-18, and Tasa 790 Code 012 (2.0s)
+ GET /login 200 in 60ms
+ GET /login 200 in 63ms
+ GET / 200 in 65ms
+ POST /login 303 in 97ms
+  ok  12 [chromium] › e2e\bureaucracy_gating.spec.ts:57:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should open SIP Healthcare modal, select neighborhood, and switch entitlement pathways (2.0s)
+ GET /login 200 in 58ms
+ GET /login 200 in 65ms
+ GET / 200 in 57ms
+ POST /login 303 in 101ms
+  ok  13 [chromium] › e2e\bureaucracy_gating.spec.ts:89:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should validate SEPA IBAN in modal with valid and invalid inputs (1.9s)
+ GET /login 200 in 78ms
+ GET /login 200 in 61ms
+ GET / 200 in 54ms
+ POST /login 303 in 97ms
+  ok  14 [chromium] › e2e\bureaucracy_gating.spec.ts:121:7 › Valencia Landing & Statutory Bureaucracy Gating (E2E) › should open RIVIA modal with 30-day countdown and verify statutory fee breakdown (2.0s)
+ GET /login 200 in 60ms
+ GET /login 200 in 66ms
+ GET / 200 in 65ms
+ POST /login 303 in 116ms
+ POST /?tab=cargo 200 in 212ms
+  ok  15 [chromium] › e2e\cargo_payload.spec.ts:11:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should create a new cargo box with channel and weight allocation (2.3s)
+ GET /login 200 in 62ms
+ GET /login 200 in 75ms
+ GET / 200 in 54ms
+ POST /login 303 in 102ms
+ POST /?tab=cargo 200 in 66ms
+ POST /?tab=cargo 200 in 63ms
+  ok  16 [chromium] › e2e\cargo_payload.spec.ts:29:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should toggle box status to packed and support instant Undo via toast (1.9s)
+ GET /login 200 in 71ms
+ GET /login 200 in 64ms
+ GET / 200 in 55ms
+ POST /login 303 in 106ms
+  ok  17 [chromium] › e2e\cargo_payload.spec.ts:38:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should dynamically display vehicle trunk payload gauge capacity (1.8s)
+ GET /login 200 in 62ms
+ GET /login 200 in 60ms
+ GET / 200 in 63ms
+ POST /login 303 in 95ms
+ POST /?tab=cargo 200 in 68ms
+  ok  18 [chromium] › e2e\cargo_payload.spec.ts:45:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should display a newly saved DPD courier parcel (2.2s)
+ GET /login 200 in 55ms
+ GET /login 200 in 61ms
+ GET / 200 in 60ms
+ POST /login 303 in 101ms
+ POST /?tab=cargo 200 in 68ms
+ GET /?tab=cargo 200 in 545ms
+  ok  19 [chromium] › e2e\cargo_payload.spec.ts:61:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › should place a box in the roof box, show the capacity bar and warnings, and persist after reload (3.7s)
+ GET /login 200 in 50ms
+ GET /login 200 in 55ms
+ GET / 200 in 63ms
+ POST /login 303 in 104ms
+  ok  20 [chromium] › e2e\cargo_payload.spec.ts:84:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › uses the trunk capacity rather than the total vehicle payload on first render (1.8s)
+ GET /login 200 in 52ms
+ GET /login 200 in 54ms
+ GET / 200 in 57ms
+ POST /login 303 in 110ms
+ POST /?tab=cargo 200 in 81ms
+ POST /?tab=cargo 200 in 77ms
+ GET /?tab=cargo 200 in 65ms
+ GET /?tab=cargo 200 in 215ms
+ POST /?tab=cargo 200 in 18ms
+ POST /?tab=cargo 200 in 82ms
+ GET /?tab=cargo 200 in 61ms
+ GET /?tab=cargo 200 in 199ms
+  ok  21 [chromium] › e2e\cargo_payload.spec.ts:88:7 › Cargo Payload and Vehicle Weight Budgeting (E2E) › persists the fitted switch, keeps roof cargo counted and rejects new roof placement while unfitted (5.5s)
+ GET /login 200 in 59ms
+ GET /login 200 in 73ms
+ GET / 200 in 56ms
+ POST /login 303 in 103ms
+ GET /?tab=road-trip 200 in 218ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 23ms
+ GET /login 200 in 59ms
+ GET /login 200 in 66ms
+ GET / 200 in 55ms
+ POST /login 303 in 108ms
+ GET /?tab=road-trip 200 in 239ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 101ms
+ POST /?tab=road-trip 200 in 86ms
+ GET /?tab=road-trip 200 in 72ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 249ms
+ GET /?tab=road-trip 200 in 268ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 218ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ GET /?tab=road-trip 200 in 251ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 31ms
+ GET /?tab=road-trip 200 in 246ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 86ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 142ms
+ GET /?tab=road-trip 200 in 132ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 92ms
+ GET /?tab=road-trip 200 in 64ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 40ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 97ms
+ GET /?tab=road-trip 200 in 60ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 33ms
+ GET /?tab=road-trip 200 in 232ms
+ POST /?tab=road-trip 200 in 27ms
+ GET /?tab=road-trip 200 in 239ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 78ms
+ POST /?tab=road-trip 200 in 84ms
+ GET /?tab=road-trip 200 in 68ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 72ms
+ POST /?tab=road-trip 200 in 77ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 86ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 19ms
+  ok  22 [chromium] › e2e\complete_trip_save.spec.ts:31:9 › keeps complete saves, undo and outdated screens safe at 1440 in en (22.0s)
+ GET /login 200 in 68ms
+ GET /login 200 in 64ms
+ GET / 200 in 63ms
+ POST /login 303 in 115ms
+ GET /?tab=road-trip 200 in 224ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 24ms
+ GET /login 200 in 64ms
+ GET /login 200 in 73ms
+ GET / 200 in 57ms
+ POST /login 303 in 100ms
+ GET /?tab=road-trip 200 in 276ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 98ms
+ POST /?tab=road-trip 200 in 85ms
+ GET /?tab=road-trip 200 in 69ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 237ms
+ GET /?tab=road-trip 200 in 262ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 236ms
+ GET /?tab=road-trip 200 in 257ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 247ms
+ GET /?tab=road-trip 200 in 257ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 71ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 105ms
+ GET /?tab=road-trip 200 in 57ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 91ms
+ GET /?tab=road-trip 200 in 67ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 82ms
+ GET /?tab=road-trip 200 in 56ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 29ms
+ GET /?tab=road-trip 200 in 228ms
+ POST /?tab=road-trip 200 in 33ms
+ GET /?tab=road-trip 200 in 239ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 86ms
+ POST /?tab=road-trip 200 in 93ms
+ GET /?tab=road-trip 200 in 72ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 86ms
+ POST /?tab=road-trip 200 in 78ms
+ GET /?tab=road-trip 200 in 54ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 84ms
+ GET /?tab=road-trip 200 in 60ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 31ms
+  ok  23 [chromium] › e2e\complete_trip_save.spec.ts:31:9 › keeps complete saves, undo and outdated screens safe at 1440 in pl (22.0s)
+ GET /login 200 in 68ms
+ GET /login 200 in 65ms
+ GET / 200 in 66ms
+ POST /login 303 in 107ms
+ GET /?tab=road-trip 200 in 231ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 29ms
+ GET /login 200 in 64ms
+ GET /login 200 in 62ms
+ GET / 200 in 54ms
+ POST /login 303 in 108ms
+ GET /?tab=road-trip 200 in 263ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 85ms
+ POST /?tab=road-trip 200 in 75ms
+ GET /?tab=road-trip 200 in 53ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 29ms
+ GET /?tab=road-trip 200 in 248ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 17ms

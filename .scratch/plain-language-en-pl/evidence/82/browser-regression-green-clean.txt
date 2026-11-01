@@ -1,0 +1,67 @@
+TURSO_* absent
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/mutation_boundaries.spec.ts" "e2e/mobile_offline.spec.ts"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.0.222:3000
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ✓ Compiled /middleware in 164ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.2s (671 modules)
+
+Running 3 tests using 1 worker
+
+ ✓ Compiled in 563ms (257 modules)
+ GET /login 200 in 2762ms
+(node:39876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 75ms
+ GET /login 200 in 62ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.4s (2151 modules)
+ GET / 200 in 4389ms
+ POST /login 303 in 4481ms
+ POST /?tab=housing 200 in 226ms
+ GET /?tab=timeline 200 in 66ms
+ GET /?tab=timeline 200 in 56ms
+  ok 1 [chromium] › e2e\mutation_boundaries.spec.ts:10:7 › Viewing and receipt mutation boundaries › synchronizes a seeded property viewing to the timeline (7.1s)
+ GET /login 200 in 169ms
+ GET /login 200 in 57ms
+ GET / 200 in 56ms
+ POST /login 303 in 108ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 69ms
+ POST /?tab=road-trip 200 in 61ms
+  ok 2 [chromium] › e2e\mutation_boundaries.spec.ts:27:7 › Viewing and receipt mutation boundaries › reconciles seeded Route A receipts into the runway once (2.8s)
+(node:32184) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 57ms
+ GET /login 200 in 71ms
+ GET / 200 in 56ms
+ POST /login 303 in 115ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 491ms
+ GET /?tab=road-trip 200 in 500ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 19ms
+  ok 3 [mobile-chromium] › e2e\mobile_offline.spec.ts:8:7 › Mobile offline relocation journey › uses the mobile drawer, then serves the registered-worker shell offline (4.0s)
+
+  3 passed (21.6s)
+Exit code: 0

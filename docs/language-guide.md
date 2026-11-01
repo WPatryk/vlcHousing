@@ -41,10 +41,18 @@ Use short, direct sentences and sentence case for labels and headings in both la
 | Payload | Car load | Ładunek auta |
 | Estimated cost | Estimate | Szacunek |
 | Confirmed amount | Verified amount | Zweryfikowana kwota |
+| Weighted overview result | Overall progress | Łączny postęp |
+| Part of the move | Stage | Etap |
+| Unfinished task | To do | Do zrobienia |
+| Shared task owner | Both | Razem |
+| Task completion action | Mark as done | Oznacz jako zrobione |
+| Reverse task completion | Undo | Cofnij |
+| Apartment document preparation | Prepare handover document | Przygotuj protokół |
+| Readings at the start/end | Initial / final reading | Odczyt początkowy / końcowy |
 
 A target is not a computed result, a tentative stop is not a reservation, and removing a hotel record in the app never cancels an outside booking. Road-trip screens say this next to every remove action. "Hotel check-in" keeps its normal hotel meaning; the app's own saved positions are "position updates", so the two are never confused. A setting the planner keeps fixed says "Keep … fixed"; a value it works out says "Calculated …".
 
-Show trip dates and times with `formatTripDate`/`formatWallClock`, durations with `formatDuration`, money with `formatMoney` and weights with `formatKg` (all in `trip_format.ts`); show distances with `formatNumber` and the selected language. Do not use `toFixed` or raw ISO text on screen. Trip settings and driving-hour forms still take typed date-and-time text, so they show the expected format next to the field.
+Show trip dates and times with `formatTripDate`/`formatWallClock`, durations with `formatDuration`, money with `formatMoney` and weights with `formatKg` (all in `trip_format.ts`); show distances with `formatNumber` and the selected language. Do not use `toFixed` or raw ISO text on screen. Do not put CSS `capitalize` on translated text: it turns Polish sentence case into Title Case. On phones, give a select with long options its own row so the closed field shows the whole choice. Trip settings and driving-hour forms still take typed date-and-time text, so they show the expected format next to the field.
 
 Trip refusals are translated in `TripWriteFeedback`: callers store the code returned by `tripWriteError(error)` and pass their own unknown-error text as `fallback`. Add a new trip refusal by exporting its constant from the code that throws it and adding one entry there. Packing refusals use the same rule in `CargoWorkspace`. Show a success message only after the server confirms the save.
 
@@ -56,18 +64,22 @@ Reuse `LanguageContext` and the existing flat translation dictionary. The saved 
 
 Expected action failures are translated at their display boundary. Keep the error code or untranslated reason in state and translate it while rendering, so a language switch updates it. Recognise a refusal by the constant the server code throws (for example `ARRIVAL_BEFORE_DEPARTURE_ERROR`), never by a copied sentence. Say where errors are shown; do not mention highlighted fields unless fields are actually marked. Preserve field identity, stale-screen codes, offline refusal and reload actions. Unexpected details receive a translated explanation asking the user to reload and check before retrying: an uncertain response does not prove a save failed. Shared notifications translate their controls; the action that creates a notification owns its message and action label.
 
+Overview progress is an estimate from the existing preparation rules, not a legal check. Translate generated readiness descriptions from their values and states. Keep saved task and pet text as entered. Use count labels such as "Tasks: 1" / "Zadania: 1" to avoid incorrect singular/plural endings. Task notifications resolve their message and Undo label using the current language when displayed, including after a switch.
+
+Handover forms translate known room/category choices and built-in meter/key descriptions at display time; unknown names, readings, serial numbers and notes stay as entered. The Polish print view and its declarations remain #85's work. Do not call its current photo-reminder toggle a photo upload, or the draft ready to sign. Meter/key edits only last on the open page; remind people to copy/print before leaving. The calendar offers a subscription, which the calendar app refreshes on its own schedule, or a file containing a one-time copy.
+
 ## Ownership
 
 | Ticket | Surfaces and all their normal, empty, loading, invalid, saving, success, rejected and offline states |
 | --- | --- |
 | #80 | Login and PIN feedback; language preference/page metadata; brand subtitle; desktop/mobile menu and header; search chrome, built-in navigation/actions and item summaries; required setup; all four settings tabs; diagnostics and backup control; shared notification controls, currency input and offline banner/fallback. |
 | #81 | Road Trip and packing interiors, routes/maps, position, check-in queues and rejected replay, driving adjustments, stops, hotels, previous-plan preview/restore, car/courier messages and notification producers. Reuse #66–#70 protections. Done in #81 except the DGT card (#84) and the pocket card and emergency information views (#85); #81 renamed only their opening buttons. |
-| #82 | Overview/readiness, task/timeline interiors, Warsaw handover editor, task notifications and generated task explanations. |
+| #82 | Overview/readiness and document-date cards, task/timeline interiors and dialogs, task notifications and generated explanations, calendar subscription controls (including clipboard feedback), Warsaw inventory/meters/keys and handover preparation form. Official print text is #85. |
 | #83 | Housing search/import/viewing interiors and household finance tools, calculations, validation and notifications. |
 | #84 | Pet travel and Valencia registration/healthcare/banking interiors and generated instructions. |
-| #85 | Document catalog descriptions (including their search results), previews, print/export controls, recipient-language labels, calendar subscription interior and export responses. #80 owns the shared entry buttons and diagnostics backup recovery. |
+| #85 | Document catalog descriptions (including their search results), previews, print/export controls, recipient-language labels and export responses. Calendar subscription controls were covered by #82; #85 owns ICS content/responses. #80 owns the shared entry buttons and diagnostics backup recovery. |
 | #86 | Reconcile every inventory and cross-area switch/reload/formatting/error journey. Record actual device gaps; automated Chromium does not complete #71. |
 
 Each owner covers text supplied by its actions/calculations as well as component literals and dictionary entries. Shared search preserves saved text whose origin cannot be safely distinguished; the area owners must review app-generated saved defaults without rewriting household data. Machine-required ICS/CSV/JSON tokens and units are intentional exceptions. The service worker's plain-text fallback is explicitly bilingual because the app may not have loaded a language preference.
 
-Detailed state inventories, evidence and known gaps: `.scratch/plain-language-en-pl/evidence/80/HANDOFF.md` and `.scratch/plain-language-en-pl/evidence/81/HANDOFF.md`.
+Detailed state inventories, evidence and known gaps: `.scratch/plain-language-en-pl/evidence/80/HANDOFF.md`, `.scratch/plain-language-en-pl/evidence/81/HANDOFF.md` and `.scratch/plain-language-en-pl/evidence/82/HANDOFF.md`.

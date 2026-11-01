@@ -29,7 +29,9 @@ export function CalendarSubscriptionModal({
   defaultPartner = "all",
 }: CalendarSubscriptionModalProps) {
   const { t } = useLanguage();
+  const partnerLabels: Record<string, string> = { all: t.common.all, Both: t.common.both, Patryk: t.common.patryk, Marlena: t.common.marlena };
   const [partner, setPartner] = useState<string>(defaultPartner);
+  const [hasCopyError, setHasCopyError] = useState(false);
   const [copied, setCopied] = useState(false);
 
   // Derive origin safely on client
@@ -49,22 +51,24 @@ export function CalendarSubscriptionModal({
   }, [feedUrls.webcalUrl]);
 
   const handleCopy = async () => {
+    setHasCopyError(false);
     try {
       await navigator.clipboard.writeText(feedUrls.httpsUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      // Fallback
+      setHasCopyError(true);
     }
   };
 
   React.useEffect(() => {
+    if (!isOpen) setHasCopyError(false);
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -78,7 +82,7 @@ export function CalendarSubscriptionModal({
       }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-150"
     >
-      <div className="bg-white rounded-3xl border border-stone-200 shadow-2xl max-w-xl w-full overflow-hidden text-stone-900">
+      <div className="bg-white rounded-3xl border border-stone-200 shadow-2xl max-w-xl w-full max-h-[94vh] overflow-y-auto text-stone-900">
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50/80">
           <div className="flex items-center gap-2.5">
@@ -198,7 +202,8 @@ export function CalendarSubscriptionModal({
                 height="140"
                 viewBox="0 0 180 180"
                 className="fill-stone-900"
-                aria-label="Calendar Subscription QR Code"
+                role="img"
+                aria-label={t.tasksUI.qrLabel}
               >
                 <rect width="180" height="180" fill="#ffffff" />
                 <path d={qrSvgPath} />
@@ -214,21 +219,23 @@ export function CalendarSubscriptionModal({
               </p>
               <div className="pt-1">
                 <span className="text-[10px] font-mono text-stone-500 bg-stone-200/60 px-2 py-1 rounded">
-                  Feed: {partner.toUpperCase()}
+                  {t.tasksUI.feedFor} {partnerLabels[partner]}
                 </span>
               </div>
             </div>
           </div>
 
+          <p hidden={!hasCopyError} role="alert" className="text-xs text-rose-700">{t.tasksUI.copyFailed}</p>
           {/* Copyable Feed URL */}
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-stone-500 uppercase tracking-wider font-mono">
               {t.calendarHub.copyUrl}
             </label>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
               <input
                 type="text"
                 readOnly
+                aria-label={t.calendarHub.copyUrl}
                 value={feedUrls.httpsUrl}
                 className="w-full text-xs font-mono bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5 text-stone-700 select-all min-h-[44px]"
               />
@@ -257,7 +264,7 @@ export function CalendarSubscriptionModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-stone-100 bg-stone-50/50">
+        <div className="flex items-center flex-wrap gap-2 justify-between px-6 py-4 border-t border-stone-100 bg-stone-50/50">
           <a
             href={feedUrls.httpsUrl}
             download={`valencia-relocation-${partner}.ics`}

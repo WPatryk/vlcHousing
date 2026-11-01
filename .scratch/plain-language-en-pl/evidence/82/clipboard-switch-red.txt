@@ -1,0 +1,589 @@
+TURSO_* absent
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/timeline/CalendarLanguage.test.tsx (1 test | 1 failed) 462ms
+   × explains how to copy the calendar link when clipboard access is refused 459ms
+ ❯ src/components/workspaces/handover/HandoverLanguage.test.tsx (4 tests | 1 failed) 1410ms
+   × offers printing when copying the handover document fails 1035ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/timeline/CalendarLanguage.test.tsx > explains how to copy the calendar link when clipboard access is refused
+TestingLibraryElementError: Unable to find an accessible element with the role "alert"
+
+Here are the accessible roles:
+
+  button:
+
+  Name "English":
+  <button />
+
+  Name "Close":
+  <button
+    aria-label="Close"
+    class="p-1.5 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 transition-colors min-h-[44px] min-w-[44px] inline-flex items-center justify-center cursor-pointer"
+  />
+
+  Name "Everyone":
+  <button
+    class="px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium transition-all cursor-pointer border bg-stone-900 text-white border-stone-900 font-semibold shadow-sm"
+  />
+
+  Name "Patryk":
+  <button
+    class="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium transition-all cursor-pointer border bg-stone-50 border-stone-200 text-stone-600 hover:bg-sky-50 hover:text-sky-800"
+  />
+
+  Name "Marlena":
+  <button
+    class="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium transition-all cursor-pointer border bg-stone-50 border-stone-200 text-stone-600 hover:bg-pink-50 hover:text-pink-800"
+  />
+
+  Name "Both":
+  <button
+    class="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium transition-all cursor-pointer border bg-stone-50 border-stone-200 text-stone-600 hover:bg-amber-50 hover:text-terracotta-800"
+  />
+
+  Name "Copy calendar link":
+  <button
+    class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold shrink-0 transition-colors cursor-pointer bg-stone-900 text-white hover:bg-stone-800"
+  />
+
+  Name "Close":
+  <button
+    class="px-4 py-2 min-h-[44px] rounded-xl text-xs font-medium bg-stone-200/80 hover:bg-stone-300 text-stone-800 transition-colors cursor-pointer"
+  />
+
+  --------------------------------------------------
+  dialog:
+
+  Name "Add dates to your calendar":
+  <div
+    aria-labelledby="calendar-modal-title"
+    aria-modal="true"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-150"
+    role="dialog"
+  />
+
+  --------------------------------------------------
+  heading:
+
+  Name "Add dates to your calendar":
+  <h2
+    class="text-base font-serif font-bold text-stone-900"
+    id="calendar-modal-title"
+  />
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  <p
+    class="text-xs text-stone-600 leading-relaxed"
+  />
+
+  Name "":
+  <p
+    class="text-xs text-stone-600 leading-relaxed"
+  />
+
+  --------------------------------------------------
+  link:
+
+  Name "Subscribe in Apple Calendar Open the subscription link in Apple Calendar":
+  <a
+    class="flex flex-col justify-between p-4 rounded-2xl bg-amber-500/10 border border-amber-300 hover:bg-amber-500/20 transition-colors group cursor-pointer min-h-[88px]"
+    href="webcal://localhost:3000/api/export/calendar"
+  />
+
+  Name "Subscribe in Google Calendar Open Google Calendar to add this subscription":
+  <a
+    class="flex flex-col justify-between p-4 rounded-2xl bg-sky-50 border border-sky-200 hover:bg-sky-100/80 transition-colors group cursor-pointer min-h-[88px]"
+    href="https://calendar.google.com/calendar/r?cid=webcal%3A%2F%2Flocalhost%3A3000%2Fapi%2Fexport%2Fcalendar"
+    rel="noopener noreferrer"
+    target="_blank"
+  />
+
+  Name "Download calendar file (.ics)":
+  <a
+    class="inline-flex items-center gap-1.5 text-xs text-stone-600 hover:text-stone-900 font-medium py-2 min-h-[44px]"
+    download="valencia-relocation-all.ics"
+    href="http://localhost:3000/api/export/calendar"
+  />
+
+  --------------------------------------------------
+  img:
+
+  Name "QR code for calendar subscription":
+  <svg
+    aria-label="QR code for calendar subscription"
+    class="fill-stone-900"
+    height="140"
+    role="img"
+    viewBox="0 0 180 180"
+    width="140"
+  />
+
+  --------------------------------------------------
+  textbox:
+
+  Name "Copy calendar link":
+  <input
+    aria-label="Copy calendar link"
+    class="w-full text-xs font-mono bg-stone-50 border border-stone-200 rounded-xl px-3 py-2.5 text-stone-700 select-all min-h-[44px]"
+    readonly=""
+    type="text"
+    value="http://localhost:3000/api/export/calendar"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <button>
+      English
+    </button>
+    <div
+      aria-labelledby="calendar-modal-title"
+      aria-modal="true"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-150"
+      role="dialog"
+    >
+      <div
+        class="bg-white rounded-3xl border border-stone-200 shadow-2xl max-w-xl w-full max-h-[94vh] overflow-y-auto text-stone-900"
+      >
+        <div
+          class="flex items-center justify-between px-6 py-4 border-b border-stone-100 bg-stone-50/80"
+        >
+          <div
+            class="flex items-center gap-2.5"
+          >
+            <svg
+              class="lucide lucide-calendar w-5 h-5 text-amber-600"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M8 2v4"
+              />
+              <path
+                d="M16 2v4"
+              />
+              <rect
+                height="18"
+                rx="2"
+                width="18"
+                x="3"
+                y="4"
+              />
+              <path
+                d="M3 10h18"
+              />
+            </svg>
+            <h2
+              class="text-base font-serif font-bold text-stone-900"
+              id="calendar-modal-title"
+            >
+              Add dates to your calendar
+            </h2>
+          </div>
+          <button
+            aria-label="Close"
+            class="p-1.5 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-200/60 transition-colors min-h-[44px] min-w-[44px] inline-flex items-center justify-center cursor-pointer"
+          >
+            <svg
+              class="lucide lucide-x w-5 h-5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M18 6 6 18"
+              />
+              <path
+                d="m6 6 12 12"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="p-6 space-y-5 max-h-[80vh] overflow-y-auto"
+        >
+          <p
+            class="text-xs text-stone-600 leading-relaxed"
+          >
+            Subscribe for task and viewing updates in your calendar app. Downloading a file gives you a one-time copy.
+          </p>
+          <div
+            class="space-y-1.5"
+          >
+            <label
+              class="text-xs font-semibold text-stone-500 uppercase tracking-wider font-mono"
+            >
+              Whose tasks?
+            </label>
+            <div
+              class="flex flex-wrap items-center gap-2"
+            >
+              <button
+                class="px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium transition-all cursor-pointer border bg-stone-900 text-white border-stone-900 font-semibold shadow-sm"
+              >
+                Everyone
+              </button>
+              <button
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium transition-all cursor-pointer border bg-stone-50 border-stone-200 text-stone-600 hover:bg-sky-50 hover:text-sky-800"
+              >
+                <svg
+                  class="lucide lucide-user w-3.5 h-3.5"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"
+                  />
+                  <circle
+                    cx="12"
+                    cy="7"
+                    r="4"
+                  />
+                </svg>
+                 
+                Patryk
+              </button>
+              <button
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium transition-all cursor-pointer border bg-stone-50 border-stone-200 text-stone-600 hover:bg-pink-50 hover:text-pink-800"
+              >
+                <svg
+                  class="lucide lucide-user w-3.5 h-3.5"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="r...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/timeline/CalendarLanguage.test.tsx:27:17
+     25|   expect(screen.getByRole("img", { name: "Kod QR do subskrypcji kalend…
+     26|   fireEvent.click(screen.getByRole("button", { name: "English" }));
+     27|   expect(screen.getByRole("alert").textContent).toBe("Could not copy. …
+       |                 ^
+     28|   expect(screen.getByRole("alert").hidden).toBe(false);
+     29| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/components/workspaces/handover/HandoverLanguage.test.tsx > offers printing when copying the handover document fails
+TestingLibraryElementError: Unable to find an element with the text: Nie udało się skopiować tekstu. Spróbuj ponownie lub wybierz Drukuj dokument.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      aria-label="Protokół zdawczo-odbiorczy"
+      aria-modal="true"
+      class="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto animate-in fade-in duration-150 print:p-0 print:bg-white print:static"
+      data-testid="handover-protocol-dialog"
+      role="dialog"
+    >
+      <div
+        class="bg-white border border-stone-200 rounded-3xl max-w-4xl w-full p-4 sm:p-7 shadow-2xl space-y-4 my-4 max-h-[92vh] overflow-y-auto print:border-none print:shadow-none print:p-0 print:m-0 print:max-h-none"
+      >
+        <div
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200 pb-3 print:hidden"
+        >
+          <div
+            class="flex items-center gap-2"
+          >
+            <div
+              class="w-8 h-8 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold"
+            >
+              <svg
+                class="lucide lucide-printer w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+                />
+                <path
+                  d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"
+                />
+                <rect
+                  height="8"
+                  rx="1"
+                  width="12"
+                  x="6"
+                  y="14"
+                />
+              </svg>
+            </div>
+            <div>
+              <h3
+                class="text-sm font-serif font-bold text-stone-900"
+              >
+                Protokół zdawczo-odbiorczy
+              </h3>
+              <p
+                class="text-[11px] text-stone-500"
+              >
+                Dokument po polsku. Przed podpisaniem sprawdź dane osób, odczyty liczników, liczbę kluczy i stan wyposażenia.
+              </p>
+            </div>
+          </div>
+          <div
+            class="flex flex-wrap items-center gap-2"
+          >
+            <div
+              class="bg-stone-100 p-1 rounded-xl flex items-center gap-1 text-xs"
+            >
+              <button
+                class="min-h-[44px] px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer bg-white text-stone-900 shadow-xs"
+                type="button"
+              >
+                Podgląd dokumentu
+              </button>
+              <button
+                class="min-h-[44px] px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer text-stone-600 hover:text-stone-900"
+                type="button"
+              >
+                Osoby i adres
+              </button>
+            </div>
+            <button
+              class="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer transition-all shadow-2xs min-h-[44px]"
+              type="button"
+            >
+              <svg
+                class="lucide lucide-copy w-3.5 h-3.5"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  height="14"
+                  rx="2"
+                  ry="2"
+                  width="14"
+                  x="8"
+                  y="8"
+                />
+                <path
+                  d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
+                />
+              </svg>
+              Kopiuj treść dokumentu
+            </button>
+            <button
+              class="bg-amber-800 hover:bg-amber-900 text-white px-4 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer transition-all min-h-[44px]"
+              type="button"
+            >
+              <svg
+                class="lucide lucide-printer w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+                />
+                <path
+                  d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"
+                />
+                <...
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      aria-label="Protokół zdawczo-odbiorczy"
+      aria-modal="true"
+      class="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto animate-in fade-in duration-150 print:p-0 print:bg-white print:static"
+      data-testid="handover-protocol-dialog"
+      role="dialog"
+    >
+      <div
+        class="bg-white border border-stone-200 rounded-3xl max-w-4xl w-full p-4 sm:p-7 shadow-2xl space-y-4 my-4 max-h-[92vh] overflow-y-auto print:border-none print:shadow-none print:p-0 print:m-0 print:max-h-none"
+      >
+        <div
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200 pb-3 print:hidden"
+        >
+          <div
+            class="flex items-center gap-2"
+          >
+            <div
+              class="w-8 h-8 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold"
+            >
+              <svg
+                class="lucide lucide-printer w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+                />
+                <path
+                  d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"
+                />
+                <rect
+                  height="8"
+                  rx="1"
+                  width="12"
+                  x="6"
+                  y="14"
+                />
+              </svg>
+            </div>
+            <div>
+              <h3
+                class="text-sm font-serif font-bold text-stone-900"
+              >
+                Protokół zdawczo-odbiorczy
+              </h3>
+              <p
+                class="text-[11px] text-stone-500"
+              >
+                Dokument po polsku. Przed podpisaniem sprawdź dane osób, odczyty liczników, liczbę kluczy i stan wyposażenia.
+              </p>
+            </div>
+          </div>
+          <div
+            class="flex flex-wrap items-center gap-2"
+          >
+            <div
+              class="bg-stone-100 p-1 rounded-xl flex items-center gap-1 text-xs"
+            >
+              <button
+                class="min-h-[44px] px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer bg-white text-stone-900 shadow-xs"
+                type="button"
+              >
+                Podgląd dokumentu
+              </button>
+              <button
+                class="min-h-[44px] px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer text-stone-600 hover:text-stone-900"
+                type="button"
+              >
+                Osoby i adres
+              </button>
+            </div>
+            <button
+              class="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer transition-all shadow-2xs min-h-[44px]"
+              type="button"
+            >
+              <svg
+                class="lucide lucide-copy w-3.5 h-3.5"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  height="14"
+                  rx="2"
+                  ry="2"
+                  width="14"
+                  x="8"
+                  y="8"
+                />
+                <path
+                  d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"
+                />
+              </svg>
+              Kopiuj treść dokumentu
+            </button>
+            <button
+              class="bg-amber-800 hover:bg-amber-900 text-white px-4 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer transition-all min-h-[44px]"
+              type="button"
+            >
+              <svg
+                class="lucide lucide-printer w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+                />
+                <path
+                  d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"
+                />
+                <...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/workspaces/handover/HandoverLanguage.test.tsx:63:23
+     61|   /></LanguageProvider>);
+     62|   fireEvent.click(screen.getByRole("button", { name: "Kopiuj treść dok…
+     63|   expect(await screen.findByText("Nie udało się skopiować tekstu. Spró…
+       |                       ^
+     64|   expect(screen.getByRole("button", { name: "Drukuj dokument (A4)" }))…
+     65| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 3 passed (5)
+   Start at  00:23:32
+   Duration  5.62s (transform 422ms, setup 0ms, import 4.89s, tests 1.87s, environment 2.82s)
+
+Exit code: 1

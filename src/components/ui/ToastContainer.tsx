@@ -45,7 +45,7 @@ export function ToastContainer() {
 }
 
 function ToastItem({ toast }: { toast: Toast }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const Icon = ICONS[toast.type] || Info;
   const iconStyle = ICON_STYLES[toast.type] || ICON_STYLES.info;
 
@@ -72,7 +72,7 @@ function ToastItem({ toast }: { toast: Toast }) {
           <Icon className="w-4 h-4" />
         </div>
         <p className="text-xs sm:text-sm font-medium leading-snug break-words text-stone-800 dark:text-stone-200">
-          {toast.message}
+          {typeof toast.message === "function" ? toast.message(language) : toast.message}
         </p>
       </div>
 
@@ -83,7 +83,7 @@ function ToastItem({ toast }: { toast: Toast }) {
             onClick={handleActionClick}
             className="min-h-[44px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-orange-50 text-orange-700 hover:bg-orange-100 dark:bg-orange-950/50 dark:text-orange-300 dark:hover:bg-orange-900/60 border border-orange-200/60 dark:border-orange-800/40 transition-colors inline-flex items-center justify-center cursor-pointer shadow-sm"
           >
-            {toast.action.label}
+            {typeof toast.action.label === "function" ? toast.action.label(language) : toast.action.label}
           </button>
         )}
         <button

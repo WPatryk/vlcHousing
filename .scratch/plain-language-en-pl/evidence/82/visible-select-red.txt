@@ -1,0 +1,70 @@
+TURSO_* absent
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/overview_language.spec.ts" "-g" "pl at 390px"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.0.222:3000
+
+ ✓ Starting...
+ ✓ Ready in 2.2s
+ ✓ Compiled /middleware in 152ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.2s (671 modules)
+ ✓ Compiled in 571ms (257 modules)
+ GET /login 200 in 2767ms
+
+Running 1 test using 1 worker
+
+(node:28764) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 65ms
+ GET /login 200 in 57ms
+ ○ Compiling / ...
+ ✓ Compiled / in 3.1s (2151 modules)
+ GET / 200 in 5078ms
+ POST /login 303 in 5202ms
+  x  1 [chromium] › e2e\overview_language.spec.ts:40:9 › overview, tasks and handover use pl at 390px (7.5s)
+
+
+  1) [chromium] › e2e\overview_language.spec.ts:40:9 › overview, tasks and handover use pl at 390px 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('overview-workspace').getByText(/^Dostępne oszczędności: 15\s000,00\s€$/)
+    Expected: visible
+    Error: strict mode violation: getByTestId('overview-workspace').getByText(/^Dostępne oszczędności: 15\s000,00\s€$/) resolved to 2 elements:
+        1) <span>Dostępne oszczędności: 15 000,00 €</span> aka getByTestId('readiness-breakdown-drawer').getByText('Dostępne oszczędności: 15 000')
+        2) <span class="font-mono">Dostępne oszczędności: 15 000,00 €</span> aka getByRole('button', { name: 'Zapisane wydatki 7338,00 €' })
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('overview-workspace').getByText(/^Dostępne oszczędności: 15\s000,00\s€$/) with timeout 5000ms
+      - waiting for getByTestId('overview-workspace').getByText(/^Dostępne oszczędności: 15\s000,00\s€$/)
+
+
+      54 |       const overview = page.getByTestId("overview-workspace");
+      55 |       await expect(overview.getByText(inLanguage("Leaving Warsaw", "Wyjazd z Warszawy"), { exact: true }).first()).toBeVisible();
+    > 56 |       await expect(overview.getByText(inLanguage(/^Available savings: €15,000\.00$/, /^Dostępne oszczędności: 15\s000,00\s€$/))).toBeVisible();
+         |                                                                                                                                  ^
+      57 |       const readinessParts = await overview.getByRole("button").filter({ hasText: inLanguage("Share of overall score", "Udział w łącznym wyniku") })
+      58 |         .evaluateAll(buttons => buttons.map(button => [(button as HTMLElement).innerText, button.textContent ?? ""].map(text => text.replace(/\s+/g, ""))));
+      59 |       expect(readinessParts).toHaveLength(4);
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\overview_language.spec.ts:56:130
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\overview_language-overview-40a6e-nd-handover-use-pl-at-390px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\overview_language-overview-40a6e-nd-handover-use-pl-at-390px-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\overview_language.spec.ts:40:9 › overview, tasks and handover use pl at 390px ─
+ ELIFECYCLE  Command failed with exit code 1.
+Exit code: 1

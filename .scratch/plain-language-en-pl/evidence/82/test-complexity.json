@@ -1,0 +1,516 @@
+[
+  {
+    "file": "e2e/overview_language.spec.ts",
+    "functions": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async function 'controls' has a complexity of 2. Maximum allowed is 0.",
+        "line": 11,
+        "column": 1,
+        "nodeType": "FunctionDeclaration",
+        "messageId": "complex",
+        "endLine": 11,
+        "endColumn": 24
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 12,
+        "column": 100,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 12,
+        "endColumn": 102
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 7. Maximum allowed is 0.",
+        "line": 12,
+        "column": 124,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 12,
+        "endColumn": 126
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 17,
+        "column": 17,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 17,
+        "endColumn": 19
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 22,
+        "column": 96,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 22,
+        "endColumn": 98
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 23,
+        "column": 21,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 23,
+        "endColumn": 23
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 24,
+        "column": 18,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 24,
+        "endColumn": 20
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 31,
+        "column": 89,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 31,
+        "endColumn": 91
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 34,
+        "column": 56,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 34,
+        "endColumn": 58
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 37,
+        "column": 34,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 37,
+        "endColumn": 36
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 2. Maximum allowed is 0.",
+        "line": 38,
+        "column": 34,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 38,
+        "endColumn": 36
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 74,
+        "column": 30,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 74,
+        "endColumn": 32
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'writeText' has a complexity of 1. Maximum allowed is 0.",
+        "line": 74,
+        "column": 110,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 74,
+        "endColumn": 121
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 105,
+        "column": 50,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 105,
+        "endColumn": 52
+      }
+    ]
+  },
+  {
+    "file": "e2e/warsaw_handover.spec.ts",
+    "functions": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 5,
+        "column": 70,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 5,
+        "endColumn": 72
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 6,
+        "column": 36,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 6,
+        "endColumn": 38
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 11,
+        "column": 95,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 11,
+        "endColumn": 97
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 23,
+        "column": 85,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 23,
+        "endColumn": 87
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 34,
+        "column": 88,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 34,
+        "endColumn": 90
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 56,
+        "column": 98,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 56,
+        "endColumn": 100
+      }
+    ]
+  },
+  {
+    "file": "src/components/timeline/TaskLanguage.test.tsx",
+    "functions": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 14,
+        "column": 31,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 14,
+        "endColumn": 33
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Method 'useRouter' has a complexity of 1. Maximum allowed is 0.",
+        "line": 14,
+        "column": 37,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 14,
+        "endColumn": 48
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 15,
+        "column": 29,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 15,
+        "endColumn": 31
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 16,
+        "column": 14,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 16,
+        "endColumn": 16
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Function 'SwitchLanguage' has a complexity of 1. Maximum allowed is 0.",
+        "line": 18,
+        "column": 1,
+        "nodeType": "FunctionDeclaration",
+        "messageId": "complex",
+        "endLine": 18,
+        "endColumn": 24
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 20,
+        "column": 30,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 20,
+        "endColumn": 32
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 23,
+        "column": 99,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 23,
+        "endColumn": 101
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 33,
+        "column": 20,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 33,
+        "endColumn": 22
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 36,
+        "column": 96,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 36,
+        "endColumn": 98
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 47,
+        "column": 99,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 47,
+        "endColumn": 101
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 55,
+        "column": 20,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 55,
+        "endColumn": 22
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 58,
+        "column": 94,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 58,
+        "endColumn": 96
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 67,
+        "column": 82,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 67,
+        "endColumn": 84
+      }
+    ]
+  },
+  {
+    "file": "src/components/timeline/CalendarLanguage.test.tsx",
+    "functions": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 8,
+        "column": 14,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 8,
+        "endColumn": 16
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 10,
+        "column": 88,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 10,
+        "endColumn": 90
+      }
+    ]
+  },
+  {
+    "file": "src/components/mission/ReadinessLanguage.test.tsx",
+    "functions": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 9,
+        "column": 14,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 9,
+        "endColumn": 16
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 11,
+        "column": 91,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 11,
+        "endColumn": 93
+      }
+    ]
+  },
+  {
+    "file": "src/components/workspaces/handover/HandoverLanguage.test.tsx",
+    "functions": [
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 11,
+        "column": 14,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 11,
+        "endColumn": 16
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Function 'SwitchLanguage' has a complexity of 1. Maximum allowed is 0.",
+        "line": 13,
+        "column": 1,
+        "nodeType": "FunctionDeclaration",
+        "messageId": "complex",
+        "endLine": 13,
+        "endColumn": 24
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 15,
+        "column": 30,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 15,
+        "endColumn": 32
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 18,
+        "column": 90,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 18,
+        "endColumn": 92
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Async arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 30,
+        "column": 82,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 30,
+        "endColumn": 84
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 43,
+        "column": 33,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 43,
+        "endColumn": 35
+      },
+      {
+        "ruleId": "complexity",
+        "severity": 1,
+        "message": "Arrow function has a complexity of 1. Maximum allowed is 0.",
+        "line": 46,
+        "column": 77,
+        "nodeType": "ArrowFunctionExpression",
+        "messageId": "complex",
+        "endLine": 46,
+        "endColumn": 79
+      }
+    ]
+  }
+]

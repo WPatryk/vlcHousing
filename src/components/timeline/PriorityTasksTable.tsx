@@ -3,6 +3,8 @@
 import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Milestone } from "@/db/schema";
+import { showTaskStatusToast } from "@/lib/ui/task_toast";
+import { translations } from "@/lib/i18n/translations";
 import { showToast } from "@/lib/ui/toast_store";
 import {
   toggleMilestoneStatusAction,
@@ -21,6 +23,7 @@ import {
 } from "lucide-react";
 import { AddMilestoneModal, EditMilestoneModal } from "./MilestoneModals";
 import { PHASE_NAMES, filterMilestones } from "@/lib/milestones/milestone_filters";
+import { formatTripDate } from "@/lib/i18n/trip_format";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 interface PriorityTasksTableProps {
@@ -34,7 +37,7 @@ export function PriorityTasksTable({
   selectedPartner,
   activePhaseId = 2,
 }: PriorityTasksTableProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   
@@ -50,25 +53,22 @@ export function PriorityTasksTable({
   const handleToggle = (task: Milestone) => {
     const currentStatus = task.status || "pending";
     const nextStatus = currentStatus === "completed" ? "pending" : "completed";
-    const statusLabel = nextStatus === "completed" ? "completed" : "pending";
-
+    const undo = async () => {
+      try {
+        await toggleMilestoneStatusAction(task.id, nextStatus);
+        router.refresh();
+      } catch {
+        showToast({ type: "error", message: (language) => translations[language].tasksUI.failed });
+      }
+    };
     startTransition(async () => {
-      await toggleMilestoneStatusAction(task.id, currentStatus);
-      router.refresh();
-    });
-
-    showToast({
-      message: `Task "${task.title}" marked as ${statusLabel}`,
-      type: nextStatus === "completed" ? "success" : "info",
-      action: {
-        label: "Undo",
-        onClick: async () => {
-          startTransition(async () => {
-            await toggleMilestoneStatusAction(task.id, nextStatus);
-            router.refresh();
-          });
-        },
-      },
+      try {
+        await toggleMilestoneStatusAction(task.id, currentStatus);
+        router.refresh();
+        showTaskStatusToast({ title: task.title, status: nextStatus, onUndo: undo });
+      } catch {
+        showToast({ type: "error", message: (language) => translations[language].tasksUI.failed });
+      }
     });
   };
 
@@ -82,10 +82,8 @@ export function PriorityTasksTable({
     assignedTo: string;
     isPriorityT30: boolean;
   }) => {
-    startTransition(async () => {
-      await addMilestoneAction(data);
-      router.refresh();
-    });
+    await addMilestoneAction(data);
+    router.refresh();
   };
 
   const handleUpdate = async (
@@ -102,17 +100,13 @@ export function PriorityTasksTable({
       isPriorityT30?: boolean;
     }
   ) => {
-    startTransition(async () => {
-      await updateMilestoneAction(id, data);
-      router.refresh();
-    });
+    await updateMilestoneAction(id, data);
+    router.refresh();
   };
 
   const handleDelete = async (id: number) => {
-    startTransition(async () => {
-      await deleteMilestoneAction(id);
-      router.refresh();
-    });
+    await deleteMilestoneAction(id);
+    router.refresh();
   };
 
   const getPartnerBadge = (assignedTo: string | null) => {
@@ -204,16 +198,16 @@ export function PriorityTasksTable({
         <div className="flex items-center gap-2">
           <Flame className="w-5 h-5 text-terracotta-600" />
           <h3 className="text-sm font-serif font-bold text-stone-900">
-            {t.missionControl.priorityFocusTitle} {phaseNameMap[activePhaseId] || `Phase ${activePhaseId}`}
+            {t.missionControl.priorityFocusTitle} {phaseNameMap[activePhaseId] || t.timeline.phaseNumber.replace("{id}", String(activePhaseId))}
           </h3>
           <span className="text-xs font-mono font-bold bg-amber-100 text-amber-900 border border-amber-200 px-2 py-0.5 rounded-full">
-            {priorityTasks.length} {t.missionControl.actionItems}
+            {t.overviewUI.important} {priorityTasks.length.toLocaleString(language)}
           </span>
         </div>
         <div className="flex items-center gap-3">
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 transition-colors shadow-2xs cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 transition-colors shadow-2xs cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" /> {t.common.addTask}
           </button>
@@ -254,7 +248,7 @@ export function PriorityTasksTable({
                       onClick={() => handleToggle(task)}
                       disabled={isPending}
                       className="min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer text-stone-400 hover:text-terracotta-600 transition-colors p-2.5"
-                      title={task.status === "completed" ? t.common.completed : t.common.pending}
+                      aria-label={(task.status === "completed" ? t.tasksUI.markPending : t.tasksUI.markDone).replace("{title}", () => task.title)}
                     >
                       {task.status === "completed" ? (
                         <CheckCircle2 className="w-4 h-4 text-sage-600" />
@@ -274,7 +268,7 @@ export function PriorityTasksTable({
                   <td className="py-3 px-3">{getTrackBadge(task.track)}</td>
                   <td className="py-3 px-3">{getPartnerBadge(task.assignedTo)}</td>
                   <td className="py-3 px-3 font-mono text-[11px] text-stone-600">
-                    {task.targetDate || "Sprint Focus"}
+                    {task.targetDate ? formatTripDate(task.targetDate, language) : t.tasksUI.noDate}
                   </td>
                   <td className="py-3 px-3">{getStatusBadge(task.status || "pending")}</td>
                   <td className="py-2 px-2 text-right">
@@ -289,7 +283,9 @@ export function PriorityTasksTable({
                       <button
                         onClick={() => {
                           if (window.confirm(`${t.common.delete} "${task.title}"?`)) {
-                            handleDelete(task.id);
+                            handleDelete(task.id).catch(() => {
+                                  showToast({ type: "error", message: (language) => translations[language].tasksUI.failed });
+                                });
                           }
                         }}
                         className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors cursor-pointer"

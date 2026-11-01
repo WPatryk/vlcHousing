@@ -1,0 +1,90 @@
+TURSO_* absent
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.0.222:3000
+
+ ✓ Starting...
+ ✓ Ready in 2.2s
+ ✓ Compiled /middleware in 151ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 1985ms (671 modules)
+ ✓ Compiled in 501ms (257 modules)
+ GET /login 200 in 2510ms
+
+Running 3 tests using 1 worker
+
+(node:29856) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 70ms
+ GET /login 200 in 66ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.6s (2151 modules)
+ GET / 200 in 4685ms
+ POST /login 303 in 4775ms
+ POST /?tab=housing 200 in 215ms
+ GET /?tab=timeline 200 in 60ms
+ GET /?tab=timeline 200 in 70ms
+  x  1 [chromium] › e2e\mutation_boundaries.spec.ts:10:7 › Viewing and receipt mutation boundaries › synchronizes a seeded property viewing to the timeline (7.3s)
+(node:51420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 165ms
+ GET /login 200 in 55ms
+ GET / 200 in 56ms
+ POST /login 303 in 117ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 40ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 66ms
+ POST /?tab=road-trip 200 in 63ms
+  ok 2 [chromium] › e2e\mutation_boundaries.spec.ts:27:7 › Viewing and receipt mutation boundaries › reconciles seeded Route A receipts into the runway once (3.0s)
+(node:7144) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 55ms
+ GET /login 200 in 116ms
+ GET / 200 in 62ms
+ POST /login 303 in 117ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 23ms
+ ⨯ [Error: aborted]
+ GET /?tab=road-trip 200 in 561ms
+ ○ Compiling /_error ...
+ ✓ Compiled /_error in 724ms (2508 modules)
+  ok 3 [mobile-chromium] › e2e\mobile_offline.spec.ts:8:7 › Mobile offline relocation journey › uses the mobile drawer, then serves the registered-worker shell offline (5.1s)
+
+
+  1) [chromium] › e2e\mutation_boundaries.spec.ts:10:7 › Viewing and receipt mutation boundaries › synchronizes a seeded property viewing to the timeline 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('tr').filter({ hasText: '[Virtual Video Walkthrough] Sunny Renovated Penthouse in Benimaclet' })
+    Expected: visible
+    Error: strict mode violation: locator('tr').filter({ hasText: '[Virtual Video Walkthrough] Sunny Renovated Penthouse in Benimaclet' }) resolved to 2 elements:
+        1) <tr class="hover:bg-amber-50/30 transition-colors group ">…</tr> aka getByRole('row', { name: 'Mark as done: [Virtual Video' }).first()
+        2) <tr class="hover:bg-amber-50/30 transition-colors group ">…</tr> aka getByRole('row', { name: 'Mark as done: [Virtual Video' }).nth(1)
+
+    Call log:
+      - Expect "toBeVisible" locator('tr').filter({ hasText: '[Virtual Video Walkthrough] Sunny Renovated Penthouse in Benimaclet' }) with timeout 5000ms
+      - waiting for locator('tr').filter({ hasText: '[Virtual Video Walkthrough] Sunny Renovated Penthouse in Benimaclet' })
+
+
+      21 |     await switchWorkspace(page, "timeline");
+      22 |     const timelineRow = page.locator("tr").filter({ hasText: `[Virtual Video Walkthrough] ${SEEDED_PROPERTY}` });
+    > 23 |     await expect(timelineRow).toBeVisible();
+         |                               ^
+      24 |     await expect(timelineRow.getByText(VIEWING_DATE_EN, { exact: true })).toBeVisible();
+      25 |   });
+      26 |
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\mutation_boundaries.spec.ts:23:31
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\mutation_boundaries-Viewin-6a86b-rty-viewing-to-the-timeline-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\mutation_boundaries-Viewin-6a86b-rty-viewing-to-the-timeline-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\mutation_boundaries.spec.ts:10:7 › Viewing and receipt mutation boundaries › synchronizes a seeded property viewing to the timeline 
+  2 passed (23.6s)
+Exit code: 1

@@ -1,5 +1,6 @@
 "use client";
 
+import { handoverLabel } from "@/lib/i18n/handover_labels";
 import React, { useState } from "react";
 import { WarsawApartmentItem } from "@/db/schema";
 import { WARSAW_ROOMS, getConditionBadgeConfig } from "@/lib/calculators/warsaw_inventory";
@@ -65,9 +66,7 @@ export function HandoverRoomInventory({
 
   const handleBulkDelete = () => {
     if (selectedItemIds.length === 0) return;
-    const msg = language === "pl"
-      ? `Czy na pewno chcesz usunąć ${selectedItemIds.length} pozycji?`
-      : `Delete ${selectedItemIds.length} items from Warsaw inventory?`;
+    const msg = t.handoverUI.bulkConfirm.replace("{count}", selectedItemIds.length.toLocaleString(language));
     if (confirm(msg)) {
       onBulkDelete(selectedItemIds);
       setSelectedItemIds([]);
@@ -92,21 +91,23 @@ export function HandoverRoomInventory({
           <div className="flex items-center gap-1.5 text-xs text-stone-600">
             <Filter className="w-3.5 h-3.5 text-stone-400" />
             <select
+              aria-label={t.warsawHandover.filterRoom}
               value={selectedRoomFilter}
               onChange={(e) => onSelectRoomFilter(e.target.value)}
-              className="bg-stone-50 border border-stone-200 text-stone-800 text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:border-amber-500 cursor-pointer shadow-2xs"
+              className="min-h-[44px] bg-stone-50 border border-stone-200 text-stone-800 text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:border-amber-500 cursor-pointer shadow-2xs"
             >
               <option value="all">{t.warsawHandover.allRooms} ({items.length})</option>
               {WARSAW_ROOMS.map((r) => (
-                <option key={r} value={r}>{r} ({items.filter((i) => i.room === r).length})</option>
+                <option key={r} value={r}>{handoverLabel(r, t)} ({items.filter((i) => i.room === r).length})</option>
               ))}
             </select>
           </div>
 
           <select
+            aria-label={t.warsawHandover.filterCondition}
             value={conditionFilter}
             onChange={(e) => setConditionFilter(e.target.value)}
-            className="bg-stone-50 border border-stone-200 text-stone-800 text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:border-amber-500 cursor-pointer shadow-2xs"
+            className="min-h-[44px] bg-stone-50 border border-stone-200 text-stone-800 text-xs rounded-xl px-3 py-1.5 focus:outline-none focus:border-amber-500 cursor-pointer shadow-2xs"
           >
             <option value="all">{t.warsawHandover.allConditions}</option>
             <option value="brand_new">{t.warsawHandover.conditionNew}</option>
@@ -118,9 +119,9 @@ export function HandoverRoomInventory({
           {hasActiveFilters && (
             <button
               onClick={() => { onSelectRoomFilter("all"); setConditionFilter("all"); setSearchQuery(""); }}
-              className="text-[11px] text-terracotta-700 hover:text-terracotta-900 underline cursor-pointer"
+              className="min-h-[44px] text-[11px] text-terracotta-700 hover:text-terracotta-900 underline cursor-pointer"
             >
-              {language === "pl" ? "Wyczyść" : "Reset"}
+              {t.handoverUI.reset}
             </button>
           )}
         </div>
@@ -131,8 +132,9 @@ export function HandoverRoomInventory({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label={t.warsawHandover.searchPlaceholder}
             placeholder={t.warsawHandover.searchPlaceholder}
-            className="w-full bg-stone-50 border border-stone-200 text-stone-800 text-xs rounded-xl pl-8 pr-3 py-1.5 focus:outline-none focus:border-amber-500 shadow-2xs"
+            className="min-h-[44px] w-full bg-stone-50 border border-stone-200 text-stone-800 text-xs rounded-xl pl-8 pr-3 py-1.5 focus:outline-none focus:border-amber-500 shadow-2xs"
           />
         </div>
       </div>
@@ -142,10 +144,10 @@ export function HandoverRoomInventory({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-200 pb-3">
           <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
             <Building2 className="w-4 h-4 text-terracotta-600" />
-            {language === "pl" ? `Spis Wyposażenia Mieszkania (${filteredItems.length} pozycji)` : `Warsaw Apartment Inventory Checklist (${filteredItems.length} items)`}
+            {t.handoverUI.inventory} ({filteredItems.length.toLocaleString(language)})
           </h3>
           <span className="text-xs text-stone-500 font-mono">
-            {language === "pl" ? "Widok" : "Showing"} <strong className="text-stone-900">{filteredItems.length}</strong> / <strong className="text-stone-700">{items.length}</strong>
+            {t.handoverUI.shown} <strong className="text-stone-900">{filteredItems.length}</strong> / <strong className="text-stone-700">{items.length}</strong>
           </span>
         </div>
 
@@ -153,13 +155,13 @@ export function HandoverRoomInventory({
           <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
             <div className="flex items-center gap-2 text-xs text-amber-900">
               <span className="bg-amber-600 text-white font-bold px-2 py-0.5 rounded-full text-[11px] font-mono">{selectedItemIds.length}</span>
-              <span>{language === "pl" ? "zaznaczonych" : "selected"}</span>
+              <span>{t.handoverUI.selected}</span>
             </div>
             <div className="flex items-center gap-2">
-              <button onClick={() => setSelectedItemIds([])} className="text-xs text-stone-600 hover:text-stone-900 px-3 py-1 rounded-full bg-white border border-stone-200 cursor-pointer shadow-2xs">
-                {language === "pl" ? "Odznacz" : "Clear"}
+              <button onClick={() => setSelectedItemIds([])} className="min-h-[44px] text-xs text-stone-600 hover:text-stone-900 px-3 py-1 rounded-full bg-white border border-stone-200 cursor-pointer shadow-2xs">
+                {t.handoverUI.clear}
               </button>
-              <button onClick={handleBulkDelete} disabled={isPending} className="text-xs font-semibold text-red-800 px-3 py-1 rounded-full bg-red-100 hover:bg-red-200 border border-red-200 flex items-center gap-1.5 shadow-2xs cursor-pointer min-h-[36px]">
+              <button onClick={handleBulkDelete} disabled={isPending} className="text-xs font-semibold text-red-800 px-3 py-1 rounded-full bg-red-100 hover:bg-red-200 border border-red-200 flex items-center gap-1.5 shadow-2xs cursor-pointer min-h-[44px]">
                 <Trash2 className="w-3.5 h-3.5 text-red-600" /> {t.warsawHandover.deleteSelected.replace("{count}", selectedItemIds.length.toString())}
               </button>
             </div>
@@ -174,7 +176,7 @@ export function HandoverRoomInventory({
               <thead className="bg-stone-50 text-[11px] text-stone-500 uppercase tracking-wider font-mono border-b border-stone-200">
                 <tr>
                   <th className="py-2.5 px-3 w-8">
-                    <input type="checkbox" checked={isAllSelected} onChange={handleToggleSelectAll} className="rounded border-stone-300 accent-terracotta-600 cursor-pointer" />
+                    <input type="checkbox" aria-label={t.handoverUI.selectAll} checked={isAllSelected} onChange={handleToggleSelectAll} className="w-[44px] h-[44px] rounded border-stone-300 accent-terracotta-600 cursor-pointer" />
                   </th>
                   <th className="py-2.5 px-3">{t.warsawHandover.itemName}</th>
                   <th className="py-2.5 px-3">{t.warsawHandover.room}</th>
@@ -192,25 +194,26 @@ export function HandoverRoomInventory({
                   return (
                     <tr key={item.id} className={`transition-colors ${isSelected ? "bg-amber-50/60" : "hover:bg-amber-50/30"}`}>
                       <td className="py-3 px-3 w-8">
-                        <input type="checkbox" checked={isSelected} onChange={() => handleToggleSelect(item.id)} className="rounded border-stone-300 accent-terracotta-600 cursor-pointer" />
+                        <input type="checkbox" aria-label={t.handoverUI.selectItem.replace("{name}", () => item.itemName)} checked={isSelected} onChange={() => handleToggleSelect(item.id)} className="w-[44px] h-[44px] rounded border-stone-300 accent-terracotta-600 cursor-pointer" />
                       </td>
                       <td className="py-3 px-3">
                         <div className="font-bold text-stone-900 flex items-center gap-1.5">
                           {item.itemName}
-                          {item.isEssential && <span title="Essential" className="text-amber-600 text-xs">★</span>}
+                          {item.isEssential && <span title={t.handoverUI.essential} className="text-amber-600 text-xs">★</span>}
                         </div>
                       </td>
                       <td className="py-3 px-3 whitespace-nowrap">
-                        <span className="px-2.5 py-0.5 rounded-full bg-stone-100 border border-stone-200 text-[11px] font-medium">{item.room}</span>
+                        <span className="px-2.5 py-0.5 rounded-full bg-stone-100 border border-stone-200 text-[11px] font-medium">{handoverLabel(item.room, t)}</span>
                       </td>
-                      <td className="py-3 px-3 whitespace-nowrap text-stone-500">{item.category || "Other"}</td>
-                      <td className="py-3 px-3 whitespace-nowrap text-center font-mono font-bold text-stone-900">{item.quantity || 1}</td>
+                      <td className="py-3 px-3 whitespace-nowrap text-stone-500">{handoverLabel(item.category || "Other", t)}</td>
+                      <td className="py-3 px-3 whitespace-nowrap text-center font-mono font-bold text-stone-900">{(item.quantity || 1).toLocaleString(language)}</td>
                       <td className="py-3 px-3 whitespace-nowrap">
                         <select
+                          aria-label={`${t.warsawHandover.condition}: ${item.itemName}`}
                           value={item.condition || "good"}
                           onChange={(e) => onConditionChange(item.id, e.target.value)}
                           disabled={isPending}
-                          className={`text-[11px] font-semibold rounded-full px-2.5 py-1 min-h-[36px] border cursor-pointer ${badge.badgeColor}`}
+                          className={`text-[11px] font-semibold rounded-full px-2.5 py-1 min-h-[44px] border cursor-pointer ${badge.badgeColor}`}
                         >
                           <option value="brand_new">{t.warsawHandover.conditionNew}</option>
                           <option value="good">{t.warsawHandover.conditionGood}</option>

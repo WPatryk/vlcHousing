@@ -1,0 +1,34 @@
+TURSO_* absent
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3181
+   - Network:      http://192.168.0.222:3181
+
+ ✓ Starting...
+ ✓ Ready in 2s
+ ✓ Compiled /middleware in 150ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.2s (671 modules)
+ ✓ Compiled in 642ms (257 modules)
+ GET /login 200 in 2871ms
+
+Running 8 tests using 1 worker
+
+(node:49588) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 89ms
+ GET /login 200 in 67ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.6s (2151 modules)
+ GET / 200 in 4441ms
+ POST /login 303 in 4539ms
+ GET /?tab=timeline 200 in 533ms
+ POST /?tab=timeline 200 in 180ms
+ GET /?tab=timeline 200 in 68ms
+ POST /?tab=timeline 200 in 66ms
+ GET /?tab=timeline 200 in 53ms
+ POST /?tab=timeline 200 in 65ms
+ GET /?tab=timeline 200 in 53ms
+ GET /?tab=warsaw-handover 200 in 277ms
+  ok 1 [chromium] › e2e\overview_language.spec.ts:25:9 › overview, tasks and handover use en at 1440px (11.7s)
+ GET /login 200 in 81ms
+ GET /login 200 in 64ms

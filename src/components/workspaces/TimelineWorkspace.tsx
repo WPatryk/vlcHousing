@@ -3,6 +3,8 @@
 import React, { useState, useTransition, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Milestone } from "@/db/schema";
+import { showTaskStatusToast } from "@/lib/ui/task_toast";
+import { translations } from "@/lib/i18n/translations";
 import { showToast } from "@/lib/ui/toast_store";
 import {
   toggleMilestoneStatusAction,
@@ -26,6 +28,7 @@ import {
 import { AddMilestoneModal, EditMilestoneModal } from "../timeline/MilestoneModals";
 import { CalendarSubscriptionModal } from "../timeline/CalendarSubscriptionModal";
 import { filterMilestones } from "@/lib/milestones/milestone_filters";
+import { formatTripDate } from "@/lib/i18n/trip_format";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 interface TimelineWorkspaceProps {
@@ -39,7 +42,7 @@ export function TimelineWorkspace({
   selectedPartner,
   activePhaseId = 2,
 }: TimelineWorkspaceProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   
@@ -66,25 +69,22 @@ export function TimelineWorkspace({
   const handleToggle = (task: Milestone) => {
     const currentStatus = task.status || "pending";
     const nextStatus = currentStatus === "completed" ? "pending" : "completed";
-    const statusLabel = nextStatus === "completed" ? "completed" : "pending";
-
+    const undo = async () => {
+      try {
+        await toggleMilestoneStatusAction(task.id, nextStatus);
+        router.refresh();
+      } catch {
+        showToast({ type: "error", message: (language) => translations[language].tasksUI.failed });
+      }
+    };
     startTransition(async () => {
-      await toggleMilestoneStatusAction(task.id, currentStatus);
-      router.refresh();
-    });
-
-    showToast({
-      message: `Task "${task.title}" marked as ${statusLabel}`,
-      type: nextStatus === "completed" ? "success" : "info",
-      action: {
-        label: "Undo",
-        onClick: async () => {
-          startTransition(async () => {
-            await toggleMilestoneStatusAction(task.id, nextStatus);
-            router.refresh();
-          });
-        },
-      },
+      try {
+        await toggleMilestoneStatusAction(task.id, currentStatus);
+        router.refresh();
+        showTaskStatusToast({ title: task.title, status: nextStatus, onUndo: undo });
+      } catch {
+        showToast({ type: "error", message: (language) => translations[language].tasksUI.failed });
+      }
     });
   };
 
@@ -98,10 +98,8 @@ export function TimelineWorkspace({
     assignedTo: string;
     isPriorityT30: boolean;
   }) => {
-    startTransition(async () => {
-      await addMilestoneAction(data);
-      router.refresh();
-    });
+    await addMilestoneAction(data);
+    router.refresh();
   };
 
   const handleUpdate = async (
@@ -118,17 +116,13 @@ export function TimelineWorkspace({
       isPriorityT30?: boolean;
     }
   ) => {
-    startTransition(async () => {
-      await updateMilestoneAction(id, data);
-      router.refresh();
-    });
+    await updateMilestoneAction(id, data);
+    router.refresh();
   };
 
   const handleDelete = async (id: number) => {
-    startTransition(async () => {
-      await deleteMilestoneAction(id);
-      router.refresh();
-    });
+    await deleteMilestoneAction(id);
+    router.refresh();
   };
 
   const getPartnerBadge = (assignedTo: string | null) => {
@@ -192,7 +186,7 @@ export function TimelineWorkspace({
   const todoistUrl = `/api/export/todoist?partner=${selectedPartner}`;
 
   return (
-    <div className="space-y-6">
+    <div data-testid="timeline-workspace" className="space-y-6">
       {/* Top Header & Dynamic Export Triggers */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
         <div>
@@ -210,7 +204,7 @@ export function TimelineWorkspace({
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+            className="min-h-[44px] bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" /> {t.timeline.addMilestoneBtn}
           </button>
@@ -223,7 +217,7 @@ export function TimelineWorkspace({
           <a
             href={todoistUrl}
             download
-            className="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+            className="min-h-[44px] bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-sage-600" /> {t.timeline.exportTodoistBtn}
           </a>
@@ -233,13 +227,13 @@ export function TimelineWorkspace({
       {/* Filter Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-stone-200/90 p-4 rounded-2xl shadow-2xs">
         {/* Phase Filter */}
-        <div className="flex items-center gap-1.5 overflow-x-auto">
+        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
           <span className="text-[11px] font-bold text-stone-500 uppercase px-1 flex items-center gap-1 font-mono">
             <Filter className="w-3 h-3 text-stone-400" /> {t.timeline.filterPhase}
           </span>
           <button
             onClick={() => setSelectedPhaseFilter("all")}
-            className={`px-3 py-1 rounded-full text-xs font-semibold cursor-pointer transition-all ${
+            className={`min-h-[44px] min-w-[44px] px-3 py-1 rounded-full text-xs font-semibold cursor-pointer transition-all ${
               selectedPhaseFilter === "all" ? "bg-stone-900 text-white shadow-2xs" : "bg-stone-100 text-stone-600 hover:bg-stone-200"
             }`}
           >
@@ -249,7 +243,7 @@ export function TimelineWorkspace({
             <button
               key={id}
               onClick={() => setSelectedPhaseFilter(id)}
-              className={`px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-all ${
+              className={`min-h-[44px] min-w-[44px] px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-all ${
                 selectedPhaseFilter === id ? "bg-stone-900 text-white shadow-2xs" : "bg-stone-100 text-stone-600 hover:bg-stone-200"
               }`}
             >
@@ -259,13 +253,13 @@ export function TimelineWorkspace({
         </div>
 
         {/* Track Filter */}
-        <div className="flex items-center gap-1.5 overflow-x-auto">
+        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
           <span className="text-[11px] font-bold text-stone-500 uppercase px-1 font-mono">{t.timeline.filterTrack}</span>
           {["all", "housing", "cargo", "pet_transit", "road_trip", "admin_legal", "finance"].map((track) => (
             <button
               key={track}
               onClick={() => setSelectedTrackFilter(track)}
-              className={`px-3 py-1 rounded-full text-xs font-semibold capitalize cursor-pointer transition-all ${
+              className={`min-h-[44px] min-w-[44px] px-3 py-1 rounded-full text-xs font-semibold cursor-pointer transition-all ${
                 selectedTrackFilter === track ? "bg-amber-100 text-amber-900 border border-amber-300 font-bold" : "bg-stone-100 text-stone-600 hover:bg-stone-200"
               }`}
             >
@@ -312,7 +306,8 @@ export function TimelineWorkspace({
                         <button
                           onClick={() => handleToggle(m)}
                           disabled={isPending}
-                          className="text-stone-400 hover:text-sage-600 cursor-pointer p-1 rounded-full hover:bg-stone-100"
+                          aria-label={(isCompleted ? t.tasksUI.markPending : t.tasksUI.markDone).replace("{title}", () => m.title)}
+                          className="min-h-[44px] min-w-[44px] text-stone-400 hover:text-sage-600 cursor-pointer p-1 rounded-full hover:bg-stone-100"
                         >
                           {isCompleted ? (
                             <CheckCircle2 className="w-4 h-4 text-sage-600" />
@@ -323,7 +318,7 @@ export function TimelineWorkspace({
                       </td>
                       <td className="py-3 px-3">
                         <div className="text-[10px] font-bold text-terracotta-700 uppercase tracking-wider font-mono">
-                          {m.phase}
+                          {({ 1: t.phases.phase1, 2: t.phases.phase2, 3: t.phases.phase3, 4: t.phases.phase4 } as Record<number, string>)[m.phaseId] || m.phase}
                         </div>
                         <div className={`font-bold text-sm mt-0.5 ${isCompleted ? "line-through text-stone-400" : "text-stone-900"}`}>
                           {m.title}
@@ -338,7 +333,7 @@ export function TimelineWorkspace({
                         </span>
                       </td>
                       <td className="py-3 px-3 whitespace-nowrap font-mono text-stone-700">
-                        {m.targetDate}
+                        {formatTripDate(m.targetDate, language)}
                       </td>
                       <td className="py-3 px-3 whitespace-nowrap">
                         {getPartnerBadge(m.assignedTo)}
@@ -350,7 +345,7 @@ export function TimelineWorkspace({
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => setEditingTask(m)}
-                            className="p-1.5 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-lg transition-colors cursor-pointer"
+                            className="min-h-[44px] min-w-[44px] p-1.5 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-lg transition-colors cursor-pointer"
                             title={t.common.edit}
                           >
                             <Pencil className="w-3.5 h-3.5" />
@@ -358,10 +353,12 @@ export function TimelineWorkspace({
                           <button
                             onClick={() => {
                               if (window.confirm(`${t.common.delete} "${m.title}"?`)) {
-                                handleDelete(m.id);
+                                handleDelete(m.id).catch(() => {
+                                  showToast({ type: "error", message: (language) => translations[language].tasksUI.failed });
+                                });
                               }
                             }}
-                            className="p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                            className="min-h-[44px] min-w-[44px] p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
                             title={t.common.delete}
                           >
                             <Trash2 className="w-3.5 h-3.5" />

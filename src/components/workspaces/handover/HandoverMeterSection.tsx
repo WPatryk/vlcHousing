@@ -1,4 +1,6 @@
 "use client";
+import { handoverLabel } from "@/lib/i18n/handover_labels";
+
 
 import React, { useState } from "react";
 import { UtilityMeterItem } from "@/lib/calculators/warsaw_inventory";
@@ -59,7 +61,7 @@ export function HandoverMeterSection({
   onChangeMeters,
   onAttachPhoto,
 }: HandoverMeterSectionProps) {
-  const { language } = useLanguage();
+  const { t, language } = useLanguage();
   const [photoUploaded, setPhotoUploaded] = useState<Record<string, boolean>>({});
 
   const handleReadingChange = (id: string, field: "initialReading" | "finalReading" | "meterNumber" | "tariffOrNotes", value: string) => {
@@ -94,25 +96,21 @@ export function HandoverMeterSection({
           </div>
           <div>
             <h3 className="text-sm font-serif font-bold text-stone-900">
-              {language === "pl"
-                ? "Stany Liczników Mediów (Protokół Zdawczy)"
-                : "Utility Meter Readings (Electricity, Water, Heating)"}
+              {t.handoverUI.meters}
             </h3>
             <p className="text-[11px] text-stone-500">
-              {language === "pl"
-                ? "Wprowadź aktualne odczyty z szachtów i załącz dokumentację fotograficzną."
-                : "Record current meter indices and attach verification photo timestamps."}
+              {t.handoverUI.meterHelp}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-stone-100 border border-stone-200 text-stone-700">
-            {configuredCount}/{meters.length} {language === "pl" ? "spisane" : "logged"}
+            {configuredCount}/{meters.length} {t.handoverUI.logged}
           </span>
           {configuredCount === meters.length && (
             <span className="flex items-center gap-1 text-[11px] text-sage-700 font-semibold bg-sage-50 border border-sage-200 px-2 py-0.5 rounded-full font-mono">
-              <CheckCircle2 className="w-3 h-3" /> {language === "pl" ? "Komplet" : "Complete"}
+              <CheckCircle2 className="w-3 h-3" /> {t.handoverUI.complete}
             </span>
           )}
         </div>
@@ -137,10 +135,10 @@ export function HandoverMeterSection({
                   </div>
                   <div>
                     <h4 className="font-serif font-bold text-xs text-stone-900">
-                      {meter.namePl}
+                      {handoverLabel(meter.namePl, t)}
                     </h4>
                     <span className="text-[10px] text-stone-500 font-mono">
-                      {meter.location}
+                      {handoverLabel(meter.location, t)}
                     </span>
                   </div>
                 </div>
@@ -153,13 +151,13 @@ export function HandoverMeterSection({
                       ? "bg-sage-100 border-sage-300 text-sage-800 font-semibold"
                       : "bg-white border-stone-200 text-stone-700 hover:bg-amber-50"
                   }`}
-                  title={language === "pl" ? "Załącz zdjęcie licznika" : "Attach meter photo"}
+                  title={t.handoverUI.photoHelp}
                 >
                   <Camera className="w-3.5 h-3.5" />
                   <span className="text-[11px]">
                     {hasPhoto
-                      ? (language === "pl" ? "Foto ✓" : "Photo ✓")
-                      : (language === "pl" ? "Foto" : "Photo")}
+                      ? t.handoverUI.photoMarked
+                      : t.handoverUI.photo}
                   </span>
                 </button>
               </div>
@@ -168,49 +166,53 @@ export function HandoverMeterSection({
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div>
                   <label className="block text-[11px] font-semibold text-stone-600 mb-1">
-                    {language === "pl" ? "Odczyt Zdawczy" : "Baseline / Initial"} ({meter.unit})
+                    {t.handoverUI.initial} ({meter.unit === "jedn." ? t.handoverUI.units : meter.unit})
                   </label>
                   <input
                     type="text"
+                    aria-label={`${handoverLabel(meter.namePl, t)}: ${t.handoverUI.initial}`}
+                    aria-invalid={!!meterValidation.errors.initialReading}
                     value={meter.initialReading}
                     onChange={(e) =>
                       handleReadingChange(meter.id, "initialReading", e.target.value)
                     }
-                    placeholder="0.00"
-                    className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs text-stone-900 font-mono font-bold focus:outline-none focus:border-amber-500 shadow-2xs"
+                    placeholder={language === "pl" ? "0,00" : "0.00"}
+                    className="min-h-[44px] w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs text-stone-900 font-mono font-bold focus:outline-none focus:border-amber-500 shadow-2xs"
                   />
-                  {meterValidation.errors.initialReading && <p className="text-rose-600 text-[10px] mt-0.5 font-medium">{meterValidation.errors.initialReading}</p>}
+                  {meterValidation.errors.initialReading && <p className="text-rose-600 text-[10px] mt-0.5 font-medium">{t.handoverUI.initialError}</p>}
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-semibold text-stone-600 mb-1">
-                    {language === "pl" ? "Odczyt Końcowy (opcjonalny)" : "Final Reading (optional)"}
+                    {t.handoverUI.final}
                   </label>
                   <input
                     type="text"
+                    aria-label={`${handoverLabel(meter.namePl, t)}: ${t.handoverUI.final}`}
+                    aria-invalid={!!meterValidation.errors.finalReading}
                     value={meter.finalReading || ""}
                     onChange={(e) =>
                       handleReadingChange(meter.id, "finalReading", e.target.value)
                     }
-                    placeholder={language === "pl" ? "np. bieżący" : "e.g. current"}
-                    className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs text-stone-900 font-mono focus:outline-none focus:border-amber-500 shadow-2xs"
+                    placeholder={language === "pl" ? "np. 320,5" : "e.g. 320.5"}
+                    className="min-h-[44px] w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs text-stone-900 font-mono focus:outline-none focus:border-amber-500 shadow-2xs"
                   />
-                  {meterValidation.errors.finalReading && <p className="text-rose-600 text-[10px] mt-0.5 font-medium">{meterValidation.errors.finalReading}</p>}
+                  {meterValidation.errors.finalReading && <p className="text-rose-600 text-[10px] mt-0.5 font-medium">{t.handoverUI.finalError}</p>}
                 </div>
               </div>
               {meterValidation.warning && (
                 <div className="flex items-center gap-1 text-[10px] font-medium text-amber-800 bg-amber-100/90 px-2 py-0.5 rounded-md border border-amber-300">
                   <AlertTriangle className="w-3 h-3 text-amber-700 shrink-0" />
-                  <span>{meterValidation.warning}</span>
+                  <span>{t.handoverUI.readingWarning}</span>
                 </div>
               )}
 
               {/* Diff Calculation & Serial / Tariff Details */}
               <div className="flex items-center justify-between pt-1 text-[11px] border-t border-stone-200/60">
                 <div className="text-stone-500 font-mono">
-                  Nr: <span className="font-semibold text-stone-700">{meter.meterNumber || "—"}</span>
+                  {t.handoverUI.number} <span className="font-semibold text-stone-700">{meter.meterNumber || "—"}</span>
                   {meter.tariffOrNotes && (
-                    <span className="ml-2 text-stone-400">({meter.tariffOrNotes})</span>
+                    <span className="ml-2 text-stone-400">({handoverLabel(meter.tariffOrNotes, t)})</span>
                   )}
                 </div>
 
@@ -218,7 +220,7 @@ export function HandoverMeterSection({
                   <div className="flex items-center gap-1 font-mono text-xs font-bold text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded-md border border-amber-200">
                     <TrendingUp className="w-3 h-3" />
                     <span>
-                      Δ {diffResult.formatted} {meter.unit}
+                      {t.handoverUI.difference} {new Intl.NumberFormat(language === "pl" ? "pl-PL" : "en-GB", { signDisplay: "exceptZero", maximumFractionDigits: 2 }).format(diffResult.diff)} {meter.unit === "jedn." ? t.handoverUI.units : meter.unit}
                     </span>
                   </div>
                 )}

@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { formatTripDate } from "@/lib/i18n/trip_format";
 import React, { useState } from "react";
 import {
   ReadinessIndexResult,
@@ -69,6 +70,7 @@ function getTierBadgeDetails(tier: ReadinessTier, t: any) {
 }
 
 function RadialGauge({ score, tier }: { score: number; tier: ReadinessTier }) {
+  const { t } = useLanguage();
   const radius = 44;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (score / 100) * circumference;
@@ -105,7 +107,7 @@ function RadialGauge({ score, tier }: { score: number; tier: ReadinessTier }) {
           {score}%
         </span>
         <span className="text-[10px] sm:text-[11px] font-bold text-stone-500 font-mono uppercase tracking-wider">
-          Score
+          {t.overviewUI.score}
         </span>
       </div>
     </div>
@@ -119,6 +121,8 @@ function PillarMiniCard({
   pillar: PillarBreakdown;
   onClick: () => void;
 }) {
+  const { t } = useLanguage();
+  const name = { warsaw_exit: t.readinessIndex.pillarWarsaw, cargo_logistics: t.readinessIndex.pillarCargo, housing_solvency: t.readinessIndex.pillarHousing, valencia_landing: t.readinessIndex.pillarLanding }[pillar.key];
   const IconComponent = PILLAR_ICONS[pillar.key] || Compass;
 
   let barBg = "bg-rose-500";
@@ -132,16 +136,17 @@ function PillarMiniCard({
   }
 
   return (
-    <div
+    <button
+      type="button"
       onClick={onClick}
-      className="bg-white/80 border border-stone-200/80 hover:border-amber-400 hover:shadow-xs transition-all rounded-2xl p-3.5 cursor-pointer group flex flex-col justify-between"
+      className="bg-white/80 border border-stone-200/80 hover:border-amber-400 hover:shadow-xs transition-all rounded-2xl p-3.5 cursor-pointer group flex flex-col justify-between text-left min-h-[44px]"
     >
       <div>
         <div className="flex items-center justify-between gap-1.5 mb-1.5">
           <div className="flex items-center gap-1.5 min-w-0">
             <IconComponent className="w-4 h-4 text-stone-500 group-hover:text-terracotta-600 transition-colors shrink-0" />
-            <span className="text-xs font-serif font-bold text-stone-900 truncate">
-              {pillar.name}
+            <span className="text-xs font-serif font-bold text-stone-900">
+              {name}
             </span>
           </div>
           <span className="text-xs font-mono font-bold text-stone-900 shrink-0">
@@ -156,12 +161,12 @@ function PillarMiniCard({
         </div>
       </div>
       <div className="flex items-center justify-between text-[11px] text-stone-500 mt-2 font-mono">
-        <span className="text-[10px] text-stone-400 font-sans">25% Weight</span>
-        <span className={`font-semibold capitalize ${statusText}`}>
-          {pillar.status.replace("_", " ")}
+        <span className="text-[10px] text-stone-400 font-sans">{t.readinessIndex.weight.replace("{pct}", "25")}</span>
+        <span className={`font-semibold ${statusText}`}>
+          {getTierBadgeDetails(pillar.status, t).title}
         </span>
       </div>
-    </div>
+    </button>
   );
 }
 
@@ -172,6 +177,7 @@ function ActionItemRow({
   item: ReadinessActionItem;
   onNavigate: (tab: string) => void;
 }) {
+  const { t, language } = useLanguage();
   const ownerBadge =
     item.owner === "Patryk"
       ? "bg-sky-100 text-sky-800 border-sky-200"
@@ -190,20 +196,20 @@ function ActionItemRow({
           )}
         </div>
         <div className="min-w-0">
-          <div className="text-xs font-semibold text-stone-900 line-clamp-1">{item.title}</div>
+          <div className="text-xs font-semibold text-stone-900">{item.title}</div>
           <div className="flex items-center gap-2 mt-1 text-[11px] text-stone-500 font-mono">
             <span className={`text-[10px] px-1.5 py-0.2 rounded-full border font-bold ${ownerBadge}`}>
-              {item.owner}
+              {item.owner === "Both" ? t.common.both : item.owner}
             </span>
-            {item.targetDate && <span>Due {item.targetDate}</span>}
+            {item.targetDate && <span>{t.tasksUI.due.replace("{date}", formatTripDate(item.targetDate, language))}</span>}
           </div>
         </div>
       </div>
       <button
         onClick={() => onNavigate(item.actionTab)}
-        className="self-end sm:self-auto shrink-0 inline-flex items-center gap-1 px-3 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-semibold font-serif text-terracotta-700 hover:text-terracotta-900 bg-amber-50/80 hover:bg-amber-100 rounded-lg border border-amber-200 transition-colors cursor-pointer"
+        className="self-end sm:self-auto shrink-0 inline-flex items-center gap-1 px-3 py-1.5 min-h-[44px] text-xs font-semibold font-serif text-terracotta-700 hover:text-terracotta-900 bg-amber-50/80 hover:bg-amber-100 rounded-lg border border-amber-200 transition-colors cursor-pointer"
       >
-        <span>Fix</span>
+        <span>{t.tasksUI.open}</span>
         <ArrowUpRight className="w-3.5 h-3.5" />
       </button>
     </div>
@@ -214,7 +220,7 @@ export function RelocationReadinessCard({
   readiness,
   onNavigateTab,
 }: RelocationReadinessCardProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const tierDetails = getTierBadgeDetails(readiness.tier, t);
@@ -302,10 +308,10 @@ export function RelocationReadinessCard({
                       <div className="p-1.5 rounded-lg bg-amber-50 text-terracotta-700 border border-amber-200">
                         <IconComponent className="w-4 h-4" />
                       </div>
-                      <h4 className="text-xs font-serif font-bold text-stone-900">{pillar.name}</h4>
+                      <h4 className="text-xs font-serif font-bold text-stone-900">{{ warsaw_exit: t.readinessIndex.pillarWarsaw, cargo_logistics: t.readinessIndex.pillarCargo, housing_solvency: t.readinessIndex.pillarHousing, valencia_landing: t.readinessIndex.pillarLanding }[pillar.key]}</h4>
                     </div>
                     <span className="text-xs font-mono font-bold text-stone-900 bg-stone-100 px-2 py-0.5 rounded-md">
-                      {pillar.rawScore}% ({(pillar.weightedScore).toFixed(1)} / 25 pts)
+                      {pillar.rawScore}% ({pillar.weightedScore.toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / 25 {t.overviewUI.points})
                     </span>
                   </div>
 
@@ -321,7 +327,7 @@ export function RelocationReadinessCard({
                   <div className="pt-2 border-t border-stone-100 flex justify-end">
                     <button
                       onClick={() => onNavigateTab(pillar.actionTab)}
-                      className="inline-flex items-center gap-1 text-xs font-serif font-semibold text-terracotta-700 hover:text-terracotta-900 cursor-pointer"
+                      className="min-h-[44px] inline-flex items-center gap-1 text-xs font-serif font-semibold text-terracotta-700 hover:text-terracotta-900 cursor-pointer"
                     >
                       <span>{t.readinessIndex.jumpToWorkspace}</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />

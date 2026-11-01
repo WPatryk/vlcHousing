@@ -1,0 +1,829 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/timeline/TaskLanguage.test.tsx (2 tests | 2 failed) 361ms
+   × confirms a saved task in Polish and keeps the title and undo when language changes 259ms
+   × shows recovery guidance instead of claiming completion when saving is uncertain 101ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/timeline/TaskLanguage.test.tsx > confirms a saved task in Polish and keeps the title and undo when language changes
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Oznacz jako zrobione: Call Anna / Zadzwoń"
+
+Here are the accessible roles:
+
+  button:
+
+  Name "English":
+  <button />
+
+  Name "Dodaj zadanie":
+  <button
+    class="bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+  />
+
+  Name "Dodaj do kalendarza":
+  <button
+    class="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
+  />
+
+  Name "Wszystkie etapy":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold cursor-pointer transition-all bg-stone-100 text-stone-600 hover:bg-stone-200"
+  />
+
+  Name "Etap 1":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-all bg-stone-100 text-stone-600 hover:bg-stone-200"
+  />
+
+  Name "Etap 2":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-all bg-stone-900 text-white shadow-2xs"
+  />
+
+  Name "Etap 3":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-all bg-stone-100 text-stone-600 hover:bg-stone-200"
+  />
+
+  Name "Etap 4":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-all bg-stone-100 text-stone-600 hover:bg-stone-200"
+  />
+
+  Name "Wszystkie tematy":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold capitalize cursor-pointer transition-all bg-amber-100 text-amber-900 border border-amber-300 font-bold"
+  />
+
+  Name "Mieszkanie":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold capitalize cursor-pointer transition-all bg-stone-100 text-stone-600 hover:bg-stone-200"
+  />
+
+  Name "Pakowanie":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold capitalize cursor-pointer transition-all bg-stone-100 text-stone-600 hover:bg-stone-200"
+  />
+
+  Name "Podróż zwierząt":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold capitalize cursor-pointer transition-all bg-stone-100 text-stone-600 hover:bg-stone-200"
+  />
+
+  Name "Podróż autem":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold capitalize cursor-pointer transition-all bg-stone-100 text-stone-600 hover:bg-stone-200"
+  />
+
+  Name "Sprawy na miejscu":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold capitalize cursor-pointer transition-all bg-stone-100 text-stone-600 hover:bg-stone-200"
+  />
+
+  Name "Pieniądze i podatki":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold capitalize cursor-pointer transition-all bg-stone-100 text-stone-600 hover:bg-stone-200"
+  />
+
+  Name "":
+  <button
+    class="text-stone-400 hover:text-sage-600 cursor-pointer p-1 rounded-full hover:bg-stone-100"
+  />
+
+  Name "Edytuj":
+  <button
+    class="p-1.5 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-lg transition-colors cursor-pointer"
+    title="Edytuj"
+  />
+
+  Name "Usuń":
+  <button
+    class="p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+    title="Usuń"
+  />
+
+  --------------------------------------------------
+  heading:
+
+  Name "Terminy i zadania":
+  <h2
+    class="text-lg font-serif font-bold text-stone-900"
+  />
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  <p
+    class="text-xs text-stone-600 mt-1"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-stone-500 mt-0.5 leading-relaxed"
+  />
+
+  --------------------------------------------------
+  link:
+
+  Name "Pobierz zadania do Todoist":
+  <a
+    class="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+    download=""
+    href="/api/export/todoist?partner=all"
+  />
+
+  --------------------------------------------------
+  table:
+
+  Name "":
+  <table
+    class="w-full text-left text-xs text-stone-700"
+  />
+
+  --------------------------------------------------
+  rowgroup:
+
+  Name "":
+  <thead
+    class="bg-stone-50 text-[11px] text-stone-500 uppercase tracking-wider font-mono border-b border-stone-200"
+  />
+
+  Name "":
+  <tbody
+    class="divide-y divide-stone-100"
+  />
+
+  --------------------------------------------------
+  row:
+
+  Name "Etap i zadanie Temat Termin Kto Status Akcje":
+  <tr />
+
+  Name "Phase 1: Warsaw Exit Call Anna / Zadzwoń Review LAU compliance clauses and execute contract Mieszkanie 2026-10-25 👥 Razem W realizacji":
+  <tr
+    class="hover:bg-amber-50/30 transition-colors group "
+  />
+
+  --------------------------------------------------
+  columnheader:
+
+  Name "":
+  <th
+    class="py-2.5 px-3 w-8"
+  />
+
+  Name "Etap i zadanie":
+  <th
+    class="py-2.5 px-3"
+  />
+
+  Name "Temat":
+  <th
+    class="py-2.5 px-3"
+  />
+
+  Name "Termin":
+  <th
+    class="py-2.5 px-3"
+  />
+
+  Name "Kto":
+  <th
+    class="py-2.5 px-3"
+  />
+
+  Name "Status":
+  <th
+    class="py-2.5 px-3"
+  />
+
+  Name "Akcje":
+  <th
+    class="py-2.5 px-3 text-right"
+  />
+
+  --------------------------------------------------
+  cell:
+
+  Name "":
+  <td
+    class="py-3 px-3"
+  />
+
+  Name "Phase 1: Warsaw Exit Call Anna / Zadzwoń Review LAU compliance clauses and execute contract":
+  <td
+    class="py-3 px-3"
+  />
+
+  Name "Mieszkanie":
+  <td
+    class="py-3 px-3 whitespace-nowrap"
+  />
+
+  Name "2026-10-25":
+  <td
+    class="py-3 px-3 whitespace-nowrap font-mono text-stone-700"
+  />
+
+  Name "👥 Razem":
+  <td
+    class="py-3 px-3 whitespace-nowrap"
+  />
+
+  Name "W realizacji":
+  <td
+    class="py-3 px-3 whitespace-nowrap"
+  />
+
+  Name "":
+  <td
+    class="py-3 px-3 text-right whitespace-nowrap"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <button>
+      English
+    </button>
+    <div
+      class="space-y-6"
+    >
+      <div
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm"
+      >
+        <div>
+          <div
+            class="flex items-center gap-2"
+          >
+            <div
+              class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-800"
+            >
+              <svg
+                class="lucide lucide-calendar w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M8 2v4"
+                />
+                <path
+                  d="M16 2v4"
+                />
+                <rect
+                  height="18"
+                  rx="2"
+                  width="18"
+                  x="3"
+                  y="4"
+                />
+                <path
+                  d="M3 10h18"
+                />
+              </svg>
+            </div>
+            <h2
+              class="text-lg font-serif font-bold text-stone-900"
+            >
+              Terminy i zadania
+            </h2>
+          </div>
+          <p
+            class="text-xs text-stone-600 mt-1"
+          >
+            Zaplanuj zadania na każdy etap przeprowadzki.
+          </p>
+        </div>
+        <div
+          class="flex flex-wrap items-center gap-3"
+        >
+          <button
+            class="bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+          >
+            <svg
+              class="lucide lucide-plus w-3.5 h-3.5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M5 12h14"
+              />
+              <path
+                d="M12 5v14"
+              />
+            </svg>
+             
+            Dodaj zadanie
+          </button>
+          <button
+            class="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
+          >
+            <svg
+              class="lucide lucide-calendar w-3.5 h-3.5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M8 2v4"
+              />
+              <path
+                d="M16 2v4"
+              />
+              <rect
+                height="18"
+                rx="2"
+                width="18"
+                x="3"
+                y="4"
+              />
+              <path
+                d="M3 10h18"
+              />
+            </svg>
+             
+            Dodaj do kalendarza
+          </button>
+          <a
+            class="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+            download=""
+            href="/api/export/todoist?partner=all"
+          >
+            <svg
+              class="lucide lucide-file-spreadsheet w-3.5 h-3.5 text-sage-600"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"
+              />
+              <path
+                d="M14 2v4a2 2 0 0 0 2 2h4"
+              />
+              <path
+                d="M8 13h2"
+              />
+              <path
+                d="M14 13h2"
+              />
+              <path
+                d="M8 17h2"
+              />
+              <path...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/timeline/TaskLanguage.test.tsx:26:26
+     24|     milestones={[buildMockTask({ id: 82, title: "Call Anna / Zadzwoń",…
+     25|   /></LanguageProvider>);
+     26|   fireEvent.click(screen.getByRole("button", { name: "Oznacz jako zrob…
+       |                          ^
+     27|   await screen.findByText("Zrobione: „Call Anna / Zadzwoń”.");
+     28|   fireEvent.click(screen.getByText("English"));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/components/timeline/TaskLanguage.test.tsx > shows recovery guidance instead of claiming completion when saving is uncertain
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Oznacz jako zrobione: Call Anna"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Terminy i zadania":
+  <h2
+    class="text-lg font-serif font-bold text-stone-900"
+  />
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  <p
+    class="text-xs text-stone-600 mt-1"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-stone-500 mt-0.5 leading-relaxed"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Dodaj zadanie":
+  <button
+    class="bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+  />
+
+  Name "Dodaj do kalendarza":
+  <button
+    class="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
+  />
+
+  Name "Wszystkie etapy":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold cursor-pointer transition-all bg-stone-100 text-stone-600 hover:bg-stone-200"
+  />
+
+  Name "Etap 1":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-all bg-stone-100 text-stone-600 hover:bg-stone-200"
+  />
+
+  Name "Etap 2":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-all bg-stone-900 text-white shadow-2xs"
+  />
+
+  Name "Etap 3":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-all bg-stone-100 text-stone-600 hover:bg-stone-200"
+  />
+
+  Name "Etap 4":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap cursor-pointer transition-all bg-stone-100 text-stone-600 hover:bg-stone-200"
+  />
+
+  Name "Wszystkie tematy":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold capitalize cursor-pointer transition-all bg-amber-100 text-amber-900 border border-amber-300 font-bold"
+  />
+
+  Name "Mieszkanie":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold capitalize cursor-pointer transition-all bg-stone-100 text-stone-600 hover:bg-stone-200"
+  />
+
+  Name "Pakowanie":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold capitalize cursor-pointer transition-all bg-stone-100 text-stone-600 hover:bg-stone-200"
+  />
+
+  Name "Podróż zwierząt":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold capitalize cursor-pointer transition-all bg-stone-100 text-stone-600 hover:bg-stone-200"
+  />
+
+  Name "Podróż autem":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold capitalize cursor-pointer transition-all bg-stone-100 text-stone-600 hover:bg-stone-200"
+  />
+
+  Name "Sprawy na miejscu":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold capitalize cursor-pointer transition-all bg-stone-100 text-stone-600 hover:bg-stone-200"
+  />
+
+  Name "Pieniądze i podatki":
+  <button
+    class="px-3 py-1 rounded-full text-xs font-semibold capitalize cursor-pointer transition-all bg-stone-100 text-stone-600 hover:bg-stone-200"
+  />
+
+  Name "":
+  <button
+    class="text-stone-400 hover:text-sage-600 cursor-pointer p-1 rounded-full hover:bg-stone-100"
+  />
+
+  Name "Edytuj":
+  <button
+    class="p-1.5 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-lg transition-colors cursor-pointer"
+    title="Edytuj"
+  />
+
+  Name "Usuń":
+  <button
+    class="p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+    title="Usuń"
+  />
+
+  --------------------------------------------------
+  link:
+
+  Name "Pobierz zadania do Todoist":
+  <a
+    class="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+    download=""
+    href="/api/export/todoist?partner=all"
+  />
+
+  --------------------------------------------------
+  table:
+
+  Name "":
+  <table
+    class="w-full text-left text-xs text-stone-700"
+  />
+
+  --------------------------------------------------
+  rowgroup:
+
+  Name "":
+  <thead
+    class="bg-stone-50 text-[11px] text-stone-500 uppercase tracking-wider font-mono border-b border-stone-200"
+  />
+
+  Name "":
+  <tbody
+    class="divide-y divide-stone-100"
+  />
+
+  --------------------------------------------------
+  row:
+
+  Name "Etap i zadanie Temat Termin Kto Status Akcje":
+  <tr />
+
+  Name "Phase 1: Warsaw Exit Call Anna Review LAU compliance clauses and execute contract Mieszkanie 2026-10-25 👥 Razem W realizacji":
+  <tr
+    class="hover:bg-amber-50/30 transition-colors group "
+  />
+
+  --------------------------------------------------
+  columnheader:
+
+  Name "":
+  <th
+    class="py-2.5 px-3 w-8"
+  />
+
+  Name "Etap i zadanie":
+  <th
+    class="py-2.5 px-3"
+  />
+
+  Name "Temat":
+  <th
+    class="py-2.5 px-3"
+  />
+
+  Name "Termin":
+  <th
+    class="py-2.5 px-3"
+  />
+
+  Name "Kto":
+  <th
+    class="py-2.5 px-3"
+  />
+
+  Name "Status":
+  <th
+    class="py-2.5 px-3"
+  />
+
+  Name "Akcje":
+  <th
+    class="py-2.5 px-3 text-right"
+  />
+
+  --------------------------------------------------
+  cell:
+
+  Name "":
+  <td
+    class="py-3 px-3"
+  />
+
+  Name "Phase 1: Warsaw Exit Call Anna Review LAU compliance clauses and execute contract":
+  <td
+    class="py-3 px-3"
+  />
+
+  Name "Mieszkanie":
+  <td
+    class="py-3 px-3 whitespace-nowrap"
+  />
+
+  Name "2026-10-25":
+  <td
+    class="py-3 px-3 whitespace-nowrap font-mono text-stone-700"
+  />
+
+  Name "👥 Razem":
+  <td
+    class="py-3 px-3 whitespace-nowrap"
+  />
+
+  Name "W realizacji":
+  <td
+    class="py-3 px-3 whitespace-nowrap"
+  />
+
+  Name "":
+  <td
+    class="py-3 px-3 text-right whitespace-nowrap"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="space-y-6"
+    >
+      <div
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm"
+      >
+        <div>
+          <div
+            class="flex items-center gap-2"
+          >
+            <div
+              class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-800"
+            >
+              <svg
+                class="lucide lucide-calendar w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M8 2v4"
+                />
+                <path
+                  d="M16 2v4"
+                />
+                <rect
+                  height="18"
+                  rx="2"
+                  width="18"
+                  x="3"
+                  y="4"
+                />
+                <path
+                  d="M3 10h18"
+                />
+              </svg>
+            </div>
+            <h2
+              class="text-lg font-serif font-bold text-stone-900"
+            >
+              Terminy i zadania
+            </h2>
+          </div>
+          <p
+            class="text-xs text-stone-600 mt-1"
+          >
+            Zaplanuj zadania na każdy etap przeprowadzki.
+          </p>
+        </div>
+        <div
+          class="flex flex-wrap items-center gap-3"
+        >
+          <button
+            class="bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+          >
+            <svg
+              class="lucide lucide-plus w-3.5 h-3.5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M5 12h14"
+              />
+              <path
+                d="M12 5v14"
+              />
+            </svg>
+             
+            Dodaj zadanie
+          </button>
+          <button
+            class="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
+          >
+            <svg
+              class="lucide lucide-calendar w-3.5 h-3.5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M8 2v4"
+              />
+              <path
+                d="M16 2v4"
+              />
+              <rect
+                height="18"
+                rx="2"
+                width="18"
+                x="3"
+                y="4"
+              />
+              <path
+                d="M3 10h18"
+              />
+            </svg>
+             
+            Dodaj do kalendarza
+          </button>
+          <a
+            class="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+            download=""
+            href="/api/export/todoist?partner=all"
+          >
+            <svg
+              class="lucide lucide-file-spreadsheet w-3.5 h-3.5 text-sage-600"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"
+              />
+              <path
+                d="M14 2v4a2 2 0 0 0 2 2h4"
+              />
+              <path
+                d="M8 13h2"
+              />
+              <path
+                d="M14 13h2"
+              />
+              <path
+                d="M8 17h2"
+              />
+              <path
+                d="M14 17h2"
+              ...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/timeline/TaskLanguage.test.tsx:39:26
+     37|     milestones={[buildMockTask({ id: 82, title: "Call Anna", phaseId: …
+     38|   /></LanguageProvider>);
+     39|   fireEvent.click(screen.getByRole("button", { name: "Oznacz jako zrob…
+       |                          ^
+     40|   await screen.findByText("Nie udało się potwierdzić zmiany. Odśwież s…
+     41|   expect(screen.queryByText(/private database detail/)).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  23:57:00
+   Duration  3.65s (transform 198ms, setup 0ms, import 1.96s, tests 361ms, environment 1.10s)
+

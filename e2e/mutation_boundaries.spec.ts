@@ -4,6 +4,7 @@ import { switchWorkspace } from "./helpers/navigation";
 
 const SEEDED_PROPERTY = "Sunny Renovated Penthouse in Benimaclet";
 const VIEWING_DATE = "2026-12-20";
+const VIEWING_DATE_EN = "Sun 20 Dec";
 
 test.describe("Viewing and receipt mutation boundaries", () => {
   test("synchronizes a seeded property viewing to the timeline", async ({ page }) => {
@@ -20,7 +21,7 @@ test.describe("Viewing and receipt mutation boundaries", () => {
     await switchWorkspace(page, "timeline");
     const timelineRow = page.locator("tr").filter({ hasText: `[Virtual Video Walkthrough] ${SEEDED_PROPERTY}` });
     await expect(timelineRow).toBeVisible();
-    await expect(timelineRow.getByText(VIEWING_DATE)).toBeVisible();
+    await expect(timelineRow.getByText(VIEWING_DATE_EN, { exact: true })).toBeVisible();
   });
 
   test("reconciles seeded Route A receipts into the runway once", async ({ page }) => {

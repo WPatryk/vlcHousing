@@ -1,0 +1,53 @@
+TURSO_* absent
+
+> vlc-housing-command-center@0.1.0 verify C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> pnpm lint && pnpm test && pnpm build
+
+
+> vlc-housing-command-center@0.1.0 lint C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> next lint
+
+`next lint` is deprecated and will be removed in Next.js 16.
+For new projects, use create-next-app to choose your preferred linter.
+For existing projects, migrate to the ESLint CLI:
+npx @next/codemod@canary next-lint-to-eslint-cli .
+
+
+./src/components/housing/PropertyIngestionModal.tsx
+414:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/maps/ValenciaNeighborhoodMap.tsx
+417:6  Warning: React Hook useEffect has missing dependencies: 'getPropertyCount' and 'handleSelect'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+
+> vlc-housing-command-center@0.1.0 test C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> vitest run
+
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+
+ Test Files  117 passed (117)
+      Tests  1332 passed (1332)
+   Start at  00:15:36
+   Duration  20.86s (transform 16.28s, setup 0ms, import 111.97s, tests 53.14s, environment 53.97s)
+
+
+> vlc-housing-command-center@0.1.0 build C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> next build
+
+   ▲ Next.js 15.5.28
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 7.3s
+   Linting and checking validity of types ...
+
+./src/components/housing/PropertyIngestionModal.tsx
+414:19  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/maps/ValenciaNeighborhoodMap.tsx
+417:6  Warning: React Hook useEffect has missing dependencies: 'getPropertyCount' and 'handleSelect'. Either include them or remove the dependency array.  react-hooks/exhaustive-deps
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+   Collecting page data ...

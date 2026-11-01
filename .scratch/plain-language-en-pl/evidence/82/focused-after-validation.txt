@@ -1,0 +1,11 @@
+TURSO_* absent
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  00:08:24
+   Duration  4.42s (transform 460ms, setup 0ms, import 4.25s, tests 681ms, environment 2.39s)
+
+Exit code: 0

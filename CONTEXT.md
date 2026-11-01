@@ -10,6 +10,12 @@ Visible labels use the everyday terms in [the language guide](docs/language-guid
 
 **Overview / Przegląd**: the starting section showing the household's move.
 
+**Preparation progress / Postęp przygotowań**: the existing weighted readiness score, shown with the parts of the move and unfinished tasks. A high score is not legal approval, a confirmed booking, or proof that every requirement is met. The four weights and thresholds remain unchanged.
+
+**Stage / Etap**: the selected part of the move used to filter tasks. Task titles, descriptions and partner names stay as saved; stage, topic, status and shared-owner labels use the selected screen language.
+
+**Handover document / Protokół zdawczo-odbiorczy**: the Polish apartment handover document. Its preparation form uses the selected screen language. Meter readings and key counts stay on the open page and enter its document; they are not saved inventory edits. The inventory itself uses confirmed server saves.
+
 **Sections / Sekcje**: the nine areas of the app, grouped as **Plan and budget / Plan i budżet** and **Moving and settling in / Przeprowadzka i nowe miejsce**. A section is still called a workspace internally.
 
 **Search / Wyszukiwanie**: search across sections, actions and saved items. Saved names and notes retain their original language.
@@ -382,7 +388,7 @@ The fixed viewport positioned above mobile navigation drawer and desktop corners
 _Avoid_: Alert box, notification popup
 
 **Optimistic Action Reconciliation**:
-The immediate optimistic user interface update on high-frequency state changes (cargo box status transitions, milestone task completions, property status updates) paired with an actionable *"Undo"* toast callback for seamless error recovery without UI blocking.
+The immediate optimistic user interface update on high-frequency state changes (cargo box status transitions and property status updates) paired with an actionable *"Undo"* toast callback for error recovery. Task completion notifications wait for server confirmation; an uncertain response shows recovery guidance instead of a success message.
 _Avoid_: Delayed spinner update, blocking wait
 
 ### UI Navigation & Ergonomics
