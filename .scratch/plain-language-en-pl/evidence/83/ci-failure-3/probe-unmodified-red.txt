@@ -1,0 +1,10 @@
+TURSO names present: 0
+node v24.21.0; source db: freshly seeded .e2e/properties.db (pnpm exec tsx e2e/database_bootstrap.ts, exit 0)
+> node .scratch/plain-language-en-pl/evidence/83/ci-failure-3/tools/lock-probe.mjs unmodified
+connection=unmodified options={"url":"file:<tmp>/properties.db"} journal_mode=delete
+FAIL trigger while another process holds a write lock for 1500 ms: {"ok":false,"code":"SQLITE_BUSY","ms":1}
+FAIL trigger while another process holds a read lock for 1500 ms: {"ok":false,"code":"SQLITE_BUSY","ms":2}
+tmp_dir=C:\Users\wiecz\AppData\Local\Temp\vlc-lock-probe-Rs9T85 (libsql keeps the file open until this process exits, so the caller deletes it)
+RED lock-probe.mjs unmodified
+exit 1
+removed probe temp folder after exit: True

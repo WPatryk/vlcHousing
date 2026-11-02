@@ -1,0 +1,39 @@
+diff --git a/e2e/complete_trip_save.spec.ts b/e2e/complete_trip_save.spec.ts
+index 06f9e60..a31c2be 100644
+--- a/e2e/complete_trip_save.spec.ts
++++ b/e2e/complete_trip_save.spec.ts
+@@ -7,6 +7,7 @@ import { resetTripState } from "./helpers/trip_state";
+ import { translations } from "../src/lib/i18n/translations";
+ 
+ const JOURNEY_TIMEOUT_MS = 180_000;
++const DATABASE_LOCK_TIMEOUT_MS = 5000;
+ const MIN_CONTROL_SIZE_PX = 44;
+ const evidence = ".scratch/adjustable-road-trip-final/evidence/66/browser";
+ 
+@@ -21,7 +22,7 @@ async function getControlSize(control: Locator) {
+ test.afterEach(async ({ page }) => {
+   await page.close();
+   await resetTripState();
+-  const database = createClient({ url: `file:${path.join(process.cwd(), ".e2e/properties.db")}` });
++  const database = createClient({ url: `file:${path.join(process.cwd(), ".e2e/properties.db")}`, timeout: DATABASE_LOCK_TIMEOUT_MS });
+   try { await database.execute("UPDATE trip_plan SET hotel_night_rate_eur = 100, main_break_minutes = 60"); }
+   finally { database.close(); }
+ });
+@@ -85,7 +86,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844
+         const option = page.getByTestId("replan-option-change_unlocked_stay").filter({ hasText: "Mulhouse" });
+         const apply = option.getByRole("button", { name: copy.roadTrip.replanApply, exact: true });
+         const applyBox = await getControlSize(apply);
+-        const failureDatabase = createClient({ url: `file:${path.join(process.cwd(), ".e2e/properties.db")}` });
++        const failureDatabase = createClient({ url: `file:${path.join(process.cwd(), ".e2e/properties.db")}`, timeout: DATABASE_LOCK_TIMEOUT_MS });
+         try {
+           await failureDatabase.execute("CREATE TRIGGER fail_complete_trip BEFORE INSERT ON trip_overnight_stays BEGIN SELECT RAISE(ABORT, 'Synthetic interrupted save'); END");
+           await apply.click();
+@@ -139,7 +140,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844
+ 
+ test("explains offline setup in both languages and screen sizes", async ({ page, context }) => {
+   test.setTimeout(JOURNEY_TIMEOUT_MS);
+-  const database = createClient({ url: `file:${path.join(process.cwd(), ".e2e/properties.db")}` });
++  const database = createClient({ url: `file:${path.join(process.cwd(), ".e2e/properties.db")}`, timeout: DATABASE_LOCK_TIMEOUT_MS });
+   const before = await database.execute("SELECT setup_core_completed FROM relocation_profile");
+   try {
+     await database.execute("UPDATE relocation_profile SET setup_core_completed = 0");
