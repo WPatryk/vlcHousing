@@ -1,0 +1,3 @@
+TURSO names present: 0
+> corepack pnpm@9.15.5 exec tsc --noEmit
+exit 0

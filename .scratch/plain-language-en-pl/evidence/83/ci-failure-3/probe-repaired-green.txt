@@ -1,0 +1,28 @@
+TURSO names present: 0
+node v24.21.0; source db: same freshly seeded .e2e/properties.db; probe options mirror the repaired spec: timeout DATABASE_LOCK_TIMEOUT_MS = 5000
+> node .scratch/plain-language-en-pl/evidence/83/ci-failure-3/tools/lock-probe.mjs repaired
+connection=repaired options={"url":"file:<tmp>/properties.db","timeout":5000} journal_mode=delete
+PASS trigger while another process holds a write lock for 1500 ms: {"ok":true,"ms":1528}
+PASS trigger while another process holds a read lock for 1500 ms: {"ok":true,"ms":1626}
+PASS wait stops at 5000 ms when the lock is held for 7000 ms: {"ok":false,"code":"SQLITE_BUSY","ms":5539}
+tmp_dir=C:\Users\wiecz\AppData\Local\Temp\vlc-lock-probe-j9XXzx (libsql keeps the file open until this process exits, so the caller deletes it)
+GREEN lock-probe.mjs repaired
+exit 0
+removed probe temp folder after exit: True
+> node .scratch/plain-language-en-pl/evidence/83/ci-failure-3/tools/lock-probe.mjs unmodified
+connection=unmodified options={"url":"file:<tmp>/properties.db"} journal_mode=delete
+FAIL trigger while another process holds a write lock for 1500 ms: {"ok":false,"code":"SQLITE_BUSY","ms":1}
+FAIL trigger while another process holds a read lock for 1500 ms: {"ok":false,"code":"SQLITE_BUSY","ms":2}
+tmp_dir=C:\Users\wiecz\AppData\Local\Temp\vlc-lock-probe-lW6HCp (libsql keeps the file open until this process exits, so the caller deletes it)
+RED lock-probe.mjs unmodified
+exit 1
+removed probe temp folder after exit: True
+> node .scratch/plain-language-en-pl/evidence/83/ci-failure-3/tools/lock-probe.mjs repaired
+connection=repaired options={"url":"file:<tmp>/properties.db","timeout":5000} journal_mode=delete
+PASS trigger while another process holds a write lock for 1500 ms: {"ok":true,"ms":1521}
+PASS trigger while another process holds a read lock for 1500 ms: {"ok":true,"ms":1626}
+PASS wait stops at 5000 ms when the lock is held for 7000 ms: {"ok":false,"code":"SQLITE_BUSY","ms":5511}
+tmp_dir=C:\Users\wiecz\AppData\Local\Temp\vlc-lock-probe-4LWdG4 (libsql keeps the file open until this process exits, so the caller deletes it)
+GREEN lock-probe.mjs repaired
+exit 0
+removed probe temp folder after exit: True
