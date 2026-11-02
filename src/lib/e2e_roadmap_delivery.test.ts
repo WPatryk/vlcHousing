@@ -441,7 +441,7 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       it("T1.F7.4: step 1 mandates physical ISO microchip transponder reading", () => {
         const checklist = getRiviaTransferChecklist();
         expect(checklist[0].id).toBe("step-chip-scan");
-        expect(checklist[0].title).toBe("Physical ISO Microchip Reading");
+        expect(checklist[0].title).toBe("Vet reads the microchip");
         expect(checklist[0].isRequired).toBe(true);
       });
 
@@ -1302,19 +1302,19 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       const en = translations.en.riviaRegistry;
       expect(en.modalTitle).toContain("RIVIA");
       expect(en.statutoryNotice).toContain("Ley 2/2023");
-      expect(en.tabCountdown).toBe("30-Day Countdown");
-      expect(en.tabChecklist).toBe("Transfer Checklist");
-      expect(en.tabClinics).toBe("Valencia Vet Directory");
-      expect(en.tabDossier).toBe("A4 Transfer Request");
+      expect(en.tabCountdown).toBe("30-day deadline");
+      expect(en.tabChecklist).toBe("Steps at the vet");
+      expect(en.tabClinics).toBe("Vets in Valencia");
+      expect(en.tabDossier).toBe("RIVIA request (A4)");
 
       // 2. Inspect Polish translation dictionary for RIVIA
       const pl = translations.pl.riviaRegistry;
       expect(pl.modalTitle).toContain("RIVIA");
       expect(pl.statutoryNotice).toContain("Ley 2/2023");
-      expect(pl.tabCountdown).toBe("Licznik 30 Dni");
-      expect(pl.tabChecklist).toBe("Lista Kontrolna Transferu");
-      expect(pl.tabClinics).toBe("Katalog Weterynarzy");
-      expect(pl.tabDossier).toBe("Wniosek Transferowy A4");
+      expect(pl.tabCountdown).toBe("Termin 30 dni");
+      expect(pl.tabChecklist).toBe("Kroki u weterynarza");
+      expect(pl.tabClinics).toBe("Weterynarze w Walencji");
+      expect(pl.tabDossier).toBe("Wniosek RIVIA (A4)");
 
       // 3. Verify key parity between EN and PL dictionaries
       const enKeys = Object.keys(en).sort();
@@ -1322,11 +1322,11 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(enKeys).toEqual(plKeys);
 
       // 4. Verify parameter template substitution in both languages
-      const enDays = en.daysRemainingLabel.replace("{days}", "14");
-      expect(enDays).toBe("14 Days Remaining");
+      const enDays = en.statusHealthy.replace("{days}", "14");
+      expect(enDays).toBe("Book an authorised vet to add the microchip to RIVIA. Days left: 14.");
 
-      const plDays = pl.daysRemainingLabel.replace("{days}", "14");
-      expect(plDays).toBe("Pozostało 14 Dni");
+      const plDays = pl.statusHealthy.replace("{days}", "14");
+      expect(plDays).toBe("Umów wizytę u uprawnionego weterynarza, aby wpisać mikroczip do RIVIA. Pozostało dni: 14.");
     });
   });
 

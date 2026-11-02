@@ -1,0 +1,6 @@
+full E2E run 3: proof that Playwright received --trace retain-on-failure (no config, test or source edit)
+1. e2e-final-3.txt lines 4-5, pnpm echo from the worktree:
+   > vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+   > tsx e2e/database_bootstrap.ts && playwright test "--reporter=line" "--trace" "retain-on-failure"
+2. Playwright 1.63.0 `playwright test --help` lists "retain-on-failure" as a --trace choice.
+3. One read-only look at 2026-11-02T16:51:47+01:00 (17 s after start, 2 tests reported): test-results/.playwright-artifacts-0/traces/ held live *.trace and *.network recording files. playwright.config.ts keeps trace "on-first-retry" and retries 0 locally (CI unset), so without the flag no trace would be recorded on a first attempt.

@@ -1,0 +1,20 @@
+
+| src/components/landing/BureaucracyStreamCard.tsx | 24 | 19 | - |
+| src/components/landing/CitaPreviaModal.tsx | 15 | 15 | - |
+| src/components/landing/RiviaRegistryModal.tsx | 17 | 17 | - |
+| src/components/landing/SepaMigrationModal.tsx | 20 | 20 | - |
+| src/components/landing/SipHealthcareModal.tsx | 53 | 19 | - |
+| src/components/pet/PetTransitDossierModal.tsx | 2 | 2 | - |
+| src/components/transit/DgtMatriculationManager.tsx | 15 | 14 | - |
+| src/components/transit/DgtMatriculationModal.tsx | 3 | 3 | - |
+| src/components/workspaces/PetTransitWorkspace.tsx | 16 | 16 | Arrow function: 1 -> 16 |
+| src/components/workspaces/ValenciaLandingWorkspace.tsx | 7 | 7 | - |
+| src/lib/calculators/cita_previa_dossier.ts | 13 | 13 | - |
+| src/lib/calculators/dgt_matriculation.ts | 9 | 9 | - |
+| src/lib/calculators/pet_transit_compliance.ts | 11 | 11 | - |
+| src/lib/calculators/rivia_registry.ts | 12 | 8 | - |
+| src/lib/calculators/sepa_migration.ts | 8 | 8 | - |
+| src/lib/calculators/sip_healthcare.ts | 20 | 20 | Arrow function: 1 -> 20 |
+| src/lib/calculators/valencia_landing.ts | 5 | 5 | - |
+| src/lib/i18n/translations.ts | 0 | 0 | - |
+

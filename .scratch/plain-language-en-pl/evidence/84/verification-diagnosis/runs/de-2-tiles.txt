@@ -1,0 +1,84 @@
+
+### 1440-pl repeat 0 errors=[] offline 6115->6222 ms
+page-side tile requests: 84; finished/failed: 84; failed: []
+  patryk: first start t=2769, last start t=8168, last end t=8171
+  marlena: first start t=5028, last start t=12489, last end t=12491
+  page-side tile requests still open at setOffline(true): 0
+  page-side tile requests started inside offline window: 0
+
+### 1440-pl repeat 1 errors=[] offline 6002->6116 ms
+page-side tile requests: 84; finished/failed: 84; failed: []
+  patryk: first start t=2674, last start t=8202, last end t=8203
+  marlena: first start t=4911, last start t=12602, last end t=12604
+  page-side tile requests still open at setOffline(true): 0
+  page-side tile requests started inside offline window: 0
+
+### 1440-pl repeat 2 errors=[] offline 6075->6182 ms
+page-side tile requests: 84; finished/failed: 84; failed: []
+  patryk: first start t=2819, last start t=8046, last end t=8049
+  marlena: first start t=4978, last start t=12367, last end t=12369
+  page-side tile requests still open at setOffline(true): 0
+  page-side tile requests started inside offline window: 0
+
+### 1440-en repeat 0 errors=[] offline 10878->10964 ms
+page-side tile requests: 84; finished/failed: 84; failed: []
+  patryk: first start t=7445, last start t=14775, last end t=14777
+  marlena: first start t=9825, last start t=19369, last end t=19371
+  page-side tile requests still open at setOffline(true): 0
+  page-side tile requests started inside offline window: 0
+
+### 1440-en repeat 1 errors=[] offline 6075->6164 ms
+page-side tile requests: 84; finished/failed: 84; failed: []
+  patryk: first start t=2764, last start t=8095, last end t=8097
+  marlena: first start t=5006, last start t=12249, last end t=12250
+  page-side tile requests still open at setOffline(true): 0
+  page-side tile requests started inside offline window: 0
+
+### 1440-en repeat 2 errors=[] offline 6032->6118 ms
+page-side tile requests: 84; finished/failed: 84; failed: []
+  patryk: first start t=2690, last start t=8003, last end t=8005
+  marlena: first start t=4966, last start t=12103, last end t=12105
+  page-side tile requests still open at setOffline(true): 0
+  page-side tile requests started inside offline window: 0
+
+### 390-en repeat 0 errors=[] offline 5687->5779 ms
+page-side tile requests: 36; finished/failed: 36; failed: []
+  patryk: first start t=2642, last start t=7552, last end t=7553
+  marlena: first start t=4886, last start t=11035, last end t=11036
+  page-side tile requests still open at setOffline(true): 0
+  page-side tile requests started inside offline window: 0
+
+### 390-en repeat 1 errors=[] offline 5667->5758 ms
+page-side tile requests: 36; finished/failed: 36; failed: []
+  patryk: first start t=2637, last start t=7569, last end t=7570
+  marlena: first start t=4859, last start t=11231, last end t=11232
+  page-side tile requests still open at setOffline(true): 0
+  page-side tile requests started inside offline window: 0
+
+### 390-en repeat 2 errors=[] offline 5567->5659 ms
+page-side tile requests: 36; finished/failed: 36; failed: []
+  patryk: first start t=2639, last start t=7448, last end t=7448
+  marlena: first start t=4787, last start t=10903, last end t=10903
+  page-side tile requests still open at setOffline(true): 0
+  page-side tile requests started inside offline window: 0
+
+### 390-pl repeat 0 errors=[] offline 5790->5890 ms
+page-side tile requests: 36; finished/failed: 36; failed: []
+  patryk: first start t=2663, last start t=7792, last end t=7793
+  marlena: first start t=4960, last start t=11362, last end t=11363
+  page-side tile requests still open at setOffline(true): 0
+  page-side tile requests started inside offline window: 0
+
+### 390-pl repeat 1 errors=[] offline 7751->7850 ms
+page-side tile requests: 36; finished/failed: 36; failed: []
+  patryk: first start t=4609, last start t=9739, last end t=9739
+  marlena: first start t=6868, last start t=13211, last end t=13212
+  page-side tile requests still open at setOffline(true): 0
+  page-side tile requests started inside offline window: 0
+
+### 390-pl repeat 2 errors=[] offline 5577->5675 ms
+page-side tile requests: 36; finished/failed: 36; failed: []
+  patryk: first start t=2609, last start t=7467, last end t=7468
+  marlena: first start t=4780, last start t=10970, last end t=10971
+  page-side tile requests still open at setOffline(true): 0
+  page-side tile requests started inside offline window: 0

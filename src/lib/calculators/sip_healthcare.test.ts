@@ -137,7 +137,7 @@ describe("Prerequisite Gating Validator (validateSipPrerequisites)", () => {
 
     const result = validateSipPrerequisites(dossier, "2026-12-01");
     expect(result.canProceed).toBe(false);
-    expect(result.missingPrerequisites.some((m) => m.toLowerCase().includes("3 meses") || m.toLowerCase().includes("caducado"))).toBe(true);
+    expect(result.missingPrerequisites.some((m) => m.toLowerCase().includes("3 months"))).toBe(true);
   });
 
   it("should block application when missing identity document number", () => {

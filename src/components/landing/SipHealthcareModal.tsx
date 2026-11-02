@@ -14,10 +14,12 @@ import {
   getSipEntitlementChecklist,
   validateSipPrerequisites,
   getDefaultSipDossier,
+  localizeSipSchedule,
   OFFICIAL_SIP_PORTALS,
 } from "@/lib/calculators/sip_healthcare";
 import { SipHealthcareDossierPrintView } from "./SipHealthcareDossierPrintView";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { fillTemplate } from "@/lib/i18n/trip_format";
 import {
   Eye,
   HeartPulse,
@@ -47,13 +49,19 @@ interface SipHealthcareModalProps {
 
 type ModalTab = "pathway" | "health-center" | "dossier";
 
+const SPECIALTY_KEYS = {
+  "Medicina Familiar y Comunitaria": "specialtyFamily",
+  "Pediatría": "specialtyPaediatrics",
+} as const;
+
 export function SipHealthcareModal({
   isOpen,
   onClose,
   partner = "Patryk",
   padronStatus = "pending",
 }: SipHealthcareModalProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const copy = t.sipHealthcare;
   const [activeTab, setActiveTab] = useState<ModalTab>("pathway");
   const [selectedPartner, setSelectedPartner] = useState<"Patryk" | "Marlena">(partner);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -84,8 +92,8 @@ export function SipHealthcareModal({
 
   const centers = getValenciaHealthCenters();
   const currentCenter = dossierData.assignedHealthCenter;
-  const pathwayChecklist = getSipEntitlementChecklist(dossierData.coveragePathway);
-  const validation = validateSipPrerequisites(dossierData);
+  const pathwayChecklist = getSipEntitlementChecklist(dossierData.coveragePathway, language);
+  const validation = validateSipPrerequisites(dossierData, undefined, language);
 
   const handlePartnerChange = (newPartner: "Patryk" | "Marlena") => {
     setSelectedPartner(newPartner);
@@ -125,7 +133,7 @@ export function SipHealthcareModal({
       <div
       role="dialog"
       aria-modal="true"
-      aria-label={t.sipHealthcare?.modalTitle || "SIP Public Healthcare Registration"}
+      aria-label={copy.modalTitle}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -133,22 +141,22 @@ export function SipHealthcareModal({
     >
       <div className="bg-[#FAF8F5] border border-stone-300 rounded-3xl w-full max-w-4xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] text-stone-900">
         {/* Header */}
-        <div className="p-4 sm:p-5 bg-white border-b border-stone-200 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+        <div className="p-4 sm:p-5 bg-white border-b border-stone-200 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-1 min-w-[16rem] items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-terracotta-100 flex items-center justify-center text-terracotta-700 shrink-0">
               <HeartPulse className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-base sm:text-lg font-serif font-bold text-stone-900">
-                  {t.sipHealthcare?.modalTitle || "SIP Public Healthcare Registration (Valencia)"}
+                  {copy.modalTitle}
                 </h3>
                 <span className="bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-full font-mono uppercase">
                   Conselleria de Sanitat
                 </span>
               </div>
               <p className="text-xs text-stone-500 mt-0.5">
-                {t.sipHealthcare?.modalSubtitle || "Centro de Salud assignment, family doctor selection, and S1 vs Autónomo onboarding."}
+                {copy.modalSubtitle}
               </p>
             </div>
           </div>
@@ -157,14 +165,18 @@ export function SipHealthcareModal({
             {/* Partner Switcher */}
             <div className="flex bg-stone-100 p-0.5 rounded-full border border-stone-200">
               <button
+                type="button"
+                aria-pressed={selectedPartner === "Patryk"}
                 onClick={() => handlePartnerChange("Patryk")}
-                className={"px-3 py-1 text-xs font-semibold rounded-full transition-all cursor-pointer " + (selectedPartner === "Patryk" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-800")}
+                className={"min-h-[44px] px-3 py-1 text-xs font-semibold rounded-full transition-all cursor-pointer " + (selectedPartner === "Patryk" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-800")}
               >
                 Patryk
               </button>
               <button
+                type="button"
+                aria-pressed={selectedPartner === "Marlena"}
                 onClick={() => handlePartnerChange("Marlena")}
-                className={"px-3 py-1 text-xs font-semibold rounded-full transition-all cursor-pointer " + (selectedPartner === "Marlena" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-800")}
+                className={"min-h-[44px] px-3 py-1 text-xs font-semibold rounded-full transition-all cursor-pointer " + (selectedPartner === "Marlena" ? "bg-white text-stone-900 shadow-2xs" : "text-stone-500 hover:text-stone-800")}
               >
                 Marlena
               </button>
@@ -173,7 +185,7 @@ export function SipHealthcareModal({
             <button
               onClick={onClose}
               className="min-h-[44px] min-w-[44px] rounded-2xl bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-500 hover:text-stone-900 cursor-pointer shadow-2xs transition-colors"
-              aria-label="Close modal"
+              aria-label={t.common.close}
             >
               <X className="w-5 h-5" />
             </button>
@@ -187,7 +199,7 @@ export function SipHealthcareModal({
             className={"py-3 px-3.5 text-xs font-semibold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap min-h-[44px] " + (activeTab === "pathway" ? "border-terracotta-600 text-terracotta-900 font-bold" : "border-transparent text-stone-500 hover:text-stone-800")}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>{t.sipHealthcare?.tabPathway || "1. Pathway & Prerequisites"}</span>
+            <span>{copy.tabPathway}</span>
           </button>
 
           <button
@@ -195,7 +207,7 @@ export function SipHealthcareModal({
             className={"py-3 px-3.5 text-xs font-semibold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap min-h-[44px] " + (activeTab === "health-center" ? "border-terracotta-600 text-terracotta-900 font-bold" : "border-transparent text-stone-500 hover:text-stone-800")}
           >
             <Stethoscope className="w-3.5 h-3.5" />
-            <span>{t.sipHealthcare?.tabHealthCenter || "2. Health Center & Doctor"}</span>
+            <span>{copy.tabHealthCenter}</span>
           </button>
 
           <button
@@ -203,7 +215,7 @@ export function SipHealthcareModal({
             className={"py-3 px-3.5 text-xs font-semibold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap min-h-[44px] " + (activeTab === "dossier" ? "border-terracotta-600 text-terracotta-900 font-bold" : "border-transparent text-stone-500 hover:text-stone-800")}
           >
             <FileText className="w-3.5 h-3.5" />
-            <span>{t.sipHealthcare?.tabDossier || "3. A4 SIP Dossier"}</span>
+            <span>{copy.tabDossier}</span>
           </button>
         </div>
 
@@ -217,7 +229,7 @@ export function SipHealthcareModal({
                 <div className="bg-amber-50/90 border border-amber-300 rounded-2xl p-4 shadow-2xs space-y-2">
                   <div className="flex items-center gap-2 font-serif font-bold text-amber-950 text-xs">
                     <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
-                    <span>{t.sipHealthcare?.missingPrerequisites || "Prerequisite Alert: Steps Required Before SIP Registration"}</span>
+                    <span>{copy.missingPrerequisites}</span>
                   </div>
                   <ul className="list-disc list-inside space-y-1 text-xs text-amber-900 pl-1">
                     {validation.missingPrerequisites.map((m, idx) => (
@@ -233,14 +245,14 @@ export function SipHealthcareModal({
               ) : (
                 <div className="bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 shadow-2xs flex items-center gap-2 text-xs text-emerald-900 font-medium">
                   <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                  <span>{t.sipHealthcare?.prerequisitesMet || "All Healthcare Prerequisites Verified ✅ (Empadronamiento & Identity Valid)"}</span>
+                  <span>{copy.prerequisitesMet}</span>
                 </div>
               )}
 
               {/* Pathway Selector Cards */}
               <div className="space-y-2">
                 <label className="text-xs font-serif font-bold text-stone-900 uppercase tracking-wider block">
-                  {t.sipHealthcare?.selectPathway || "Select Entitlement Pathway:"}
+                  {copy.selectPathway}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {/* Option A: Alta Autónomo */}
@@ -251,20 +263,25 @@ export function SipHealthcareModal({
                     <div>
                       <div className="flex items-center justify-between gap-1">
                         <h4 className="text-xs font-bold text-stone-950">
-                          {t.sipHealthcare?.pathwayAutonomoTitle || "Option A: Spanish Social Security (Autónomo RETA)"}
+                          {copy.pathwayAutonomoTitle}
                         </h4>
                         <span className="text-[9px] font-mono font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">
                           INSS / TGSS
                         </span>
                       </div>
                       <p className="text-[11px] text-stone-600 mt-1 leading-relaxed">
-                        {t.sipHealthcare?.pathwayAutonomoDesc || "Spanish public healthcare coverage via active freelance B2B (RETA) or employment contract."}
+                        {copy.pathwayAutonomoDesc}
                       </p>
                     </div>
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-terracotta-700 pt-1">
+                    <button
+                      type="button"
+                      aria-pressed={dossierData.coveragePathway === "alta_autonomo"}
+                      onClick={() => handlePathwaySelect("alta_autonomo")}
+                      className="min-h-[44px] flex items-center gap-1.5 text-xs font-semibold text-terracotta-700 pt-1 cursor-pointer"
+                    >
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>{dossierData.coveragePathway === "alta_autonomo" ? "Selected Pathway" : "Select this Option"}</span>
-                    </div>
+                      <span>{dossierData.coveragePathway === "alta_autonomo" ? copy.pathwayChosen : copy.pathwayChoose}</span>
+                    </button>
                   </div>
 
                   {/* Option B: Polish S1 Form */}
@@ -275,20 +292,25 @@ export function SipHealthcareModal({
                     <div>
                       <div className="flex items-center justify-between gap-1">
                         <h4 className="text-xs font-bold text-stone-950">
-                          {t.sipHealthcare?.pathwayS1Title || "Option B: Form S1 Cross-Border Transfer (Polish NFZ)"}
+                          {copy.pathwayS1Title}
                         </h4>
                         <span className="text-[9px] font-mono font-bold bg-sky-100 text-sky-900 px-2 py-0.5 rounded-full">
                           NFZ ➔ INSS
                         </span>
                       </div>
                       <p className="text-[11px] text-stone-600 mt-1 leading-relaxed">
-                        {t.sipHealthcare?.pathwayS1Desc || "Transfer of Polish NFZ health insurance rights to Spain under EU Regulations 883/2004 & 987/2009."}
+                        {copy.pathwayS1Desc}
                       </p>
                     </div>
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-terracotta-700 pt-1">
+                    <button
+                      type="button"
+                      aria-pressed={dossierData.coveragePathway === "s1_polish_nfz"}
+                      onClick={() => handlePathwaySelect("s1_polish_nfz")}
+                      className="min-h-[44px] flex items-center gap-1.5 text-xs font-semibold text-terracotta-700 pt-1 cursor-pointer"
+                    >
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>{dossierData.coveragePathway === "s1_polish_nfz" ? "Selected Pathway" : "Select this Option"}</span>
-                    </div>
+                      <span>{dossierData.coveragePathway === "s1_polish_nfz" ? copy.pathwayChosen : copy.pathwayChoose}</span>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -327,9 +349,9 @@ export function SipHealthcareModal({
                             href={step.officialUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-terracotta-700 hover:text-terracotta-900 mt-1 cursor-pointer"
+                            className="min-h-[44px] inline-flex items-center gap-1 text-[10.5px] font-semibold text-terracotta-700 hover:text-terracotta-900 cursor-pointer"
                           >
-                            <span>Open Official Portal</span>
+                            <span>{copy.openWebsite}</span>
                             <ExternalLink className="w-3 h-3" />
                           </a>
                         )}
@@ -343,7 +365,7 @@ export function SipHealthcareModal({
                     onClick={() => setActiveTab("health-center")}
                     className="min-h-[44px] bg-terracotta-700 hover:bg-terracotta-800 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-sm transition-all cursor-pointer flex items-center gap-1.5"
                   >
-                    <span>Proceed to Health Center & Doctor</span>
+                    <span>{copy.nextHealthCenter}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -357,14 +379,13 @@ export function SipHealthcareModal({
               {/* Filter / Selector Bar */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-stone-200 shadow-2xs">
                 <div>
-                  <label className="text-xs font-bold text-stone-900 block">
-                    {t.sipHealthcare?.selectNeighborhood || "Select Valencia Health District / Centro de Salud:"}
+                  <label htmlFor="sip-health-center" className="text-xs font-bold text-stone-900 block">
+                    {copy.selectNeighborhood}
                   </label>
-                  <p className="text-[11px] text-stone-500">
-                    Assigned automatically based on your Empadronamiento residential address.
-                  </p>
+                  <p className="text-[11px] text-stone-500">{copy.centerAssignedHint}</p>
                 </div>
                 <select
+                  id="sip-health-center"
                   value={currentCenter.id}
                   onChange={(e) => handleCenterSelect(e.target.value)}
                   className="min-h-[44px] bg-stone-50 border border-stone-300 rounded-xl px-3 py-2 text-xs font-medium text-stone-900 cursor-pointer"
@@ -409,30 +430,30 @@ export function SipHealthcareModal({
                   <div className="p-3 bg-stone-50 border border-stone-200 rounded-xl space-y-1">
                     <div className="flex items-center justify-between">
                       <strong className="text-stone-900 font-semibold flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-stone-600" /> Horario Ordinario
+                        <Clock className="w-3.5 h-3.5 text-stone-600" /> {copy.regularHours}
                       </strong>
                       <span className="text-[10px] font-mono text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                        L-V 08:00-21:00
+                        {copy.weekdayHoursBadge}
                       </span>
                     </div>
-                    <p className="text-[11px] text-stone-600">{currentCenter.schedule}</p>
-                    <p className="text-[10px] text-stone-500">Citas previas: {currentCenter.appointmentPhone}</p>
+                    <p className="text-[11px] text-stone-600">{localizeSipSchedule(currentCenter.schedule, language)}</p>
+                    <p className="text-[10px] text-stone-500">{fillTemplate(copy.appointmentPhone, { phone: currentCenter.appointmentPhone })}</p>
                   </div>
 
                   <div className="p-3 bg-rose-50/70 border border-rose-200 rounded-xl space-y-1">
                     <div className="flex items-center justify-between">
                       <strong className="text-rose-950 font-semibold flex items-center gap-1">
-                        <Hospital className="w-3.5 h-3.5 text-rose-700" /> Punto de Urgencias (PAC)
+                        <Hospital className="w-3.5 h-3.5 text-rose-700" /> {copy.pacEmergencyTitle}
                       </strong>
                       <span className="text-[10px] font-mono font-bold text-rose-900 bg-rose-100 px-2 py-0.5 rounded-full border border-rose-300">
-                        24h Urgencias
+                        {copy.pac24hBadge}
                       </span>
                     </div>
                     <p className="text-[11px] text-rose-900">{currentCenter.emergencyPointPac.name}</p>
-                    <p className="text-[10.5px] text-rose-800">{currentCenter.emergencyPointPac.emergencySchedule}</p>
+                    <p className="text-[10.5px] text-rose-800">{localizeSipSchedule(currentCenter.emergencyPointPac.emergencySchedule, language)}</p>
                     <a
                       href={"tel:" + currentCenter.emergencyPointPac.phone}
-                      className="inline-flex items-center gap-1 text-[10.5px] font-bold text-rose-800 hover:underline pt-0.5"
+                      className="inline-flex min-h-[44px] items-center gap-1 text-[10.5px] font-bold text-rose-800 hover:underline"
                     >
                       <Phone className="w-3 h-3" /> {currentCenter.emergencyPointPac.phone}
                     </a>
@@ -441,7 +462,7 @@ export function SipHealthcareModal({
 
                 <div className="p-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs flex items-center justify-between gap-2">
                   <span className="text-stone-600">
-                    Hospital de Referencia: <strong>{currentCenter.referenceHospital}</strong> ({currentCenter.hospitalAddress})
+                    {copy.hospitalRefLabel} <strong>{currentCenter.referenceHospital}</strong> ({currentCenter.hospitalAddress})
                   </span>
                   <a
                     href={OFFICIAL_SIP_PORTALS.citaPreviaSanitat}
@@ -449,7 +470,7 @@ export function SipHealthcareModal({
                     rel="noreferrer"
                     className="min-h-[44px] inline-flex items-center gap-1 bg-white hover:bg-stone-100 border border-stone-200 px-3 py-1.5 rounded-lg text-[11px] font-semibold text-stone-800 transition-colors"
                   >
-                    <span>Cita Previa GVA</span>
+                    <span>{copy.bookCitaSanitat}</span>
                     <ExternalLink className="w-3 h-3 text-stone-500" />
                   </a>
                 </div>
@@ -458,7 +479,7 @@ export function SipHealthcareModal({
               {/* Doctor Allocation List */}
               <div className="space-y-2.5">
                 <h4 className="text-xs font-serif font-bold text-stone-900 uppercase tracking-wider">
-                  {t.sipHealthcare?.assignedDoctorLabel || "Primary Care Family Doctors Available (Médicos de Cabecera):"}
+                  {copy.assignedDoctorLabel}
                 </h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -473,11 +494,11 @@ export function SipHealthcareModal({
                           <div className="flex items-start justify-between gap-1">
                             <strong className="text-xs font-bold text-stone-900">{doc.fullName}</strong>
                             <span className="text-[10px] font-mono text-stone-500 bg-stone-100 px-2 py-0.5 rounded-full">
-                              {doc.shift === "morning" ? "Mañana" : "Tarde"}
+                              {doc.shift === "morning" ? copy.shiftMorning : copy.shiftAfternoon}
                             </span>
                           </div>
                           <p className="text-[11px] text-stone-600">
-                            Col: {doc.collegiateNumber} • {doc.specialty}
+                            {fillTemplate(copy.doctorRegistration, { number: doc.collegiateNumber })} • {copy[SPECIALTY_KEYS[doc.specialty]]}
                           </p>
                           <p className="text-[10px] text-stone-500">{doc.consultationRoom}</p>
                         </div>
@@ -489,9 +510,7 @@ export function SipHealthcareModal({
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>
-                              {isSelected
-                                ? t.sipHealthcare?.selectedDoctorBadge || "Selected Doctor"
-                                : t.sipHealthcare?.selectDoctor || "Select Doctor"}
+                              {isSelected ? copy.selectedDoctorBadge : copy.selectDoctor}
                             </span>
                           </button>
                         </div>
@@ -506,7 +525,7 @@ export function SipHealthcareModal({
                   onClick={() => setActiveTab("dossier")}
                   className="min-h-[44px] bg-terracotta-700 hover:bg-terracotta-800 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-sm transition-all cursor-pointer flex items-center gap-1.5"
                 >
-                  <span>Preview & Print A4 SIP Dossier</span>
+                  <span>{copy.nextDossier}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -518,7 +537,7 @@ export function SipHealthcareModal({
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-stone-100 p-3.5 rounded-2xl border border-stone-200">
                 <div className="text-xs font-medium text-stone-700">
-                  <span>Documento oficial de solicitud SIP listo para presentar en el mostrador del Centro de Salud.</span>
+                  <span>{copy.dossierLanguageNote}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -527,14 +546,14 @@ export function SipHealthcareModal({
                     className="min-h-[44px] bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold px-4 py-2 rounded-xl shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
                   >
                     <Eye className="w-4 h-4 text-amber-800" />
-                    <span>Preview A4</span>
+                    <span>{t.masterDossier.previewAction}</span>
                   </button>
                   <button
                     onClick={handlePrint}
                     className="min-h-[44px] bg-terracotta-700 hover:bg-terracotta-800 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
                   >
                     <Printer className="w-4 h-4" />
-                    <span>{t.sipHealthcare?.printDossier || "Print SIP Dossier (A4)"}</span>
+                    <span>{copy.printDossier}</span>
                   </button>
                 </div>
               </div>
@@ -549,14 +568,15 @@ export function SipHealthcareModal({
         {/* Footer */}
         <div className="bg-stone-100 p-3.5 sm:p-4 border-t border-stone-200 flex justify-between items-center text-xs">
           <span className="text-stone-500 font-mono text-[11px]">
-            Titular: <strong>{dossierData.applicant.fullName}</strong> • Centro:{" "}
+            {copy.applicantLabel} <strong>{dossierData.applicant.fullName}</strong> • {copy.centerLabel}{" "}
             <strong>{dossierData.assignedHealthCenter.name}</strong> ({dossierData.assignedDoctor.fullName})
           </span>
           <button
+            type="button"
             onClick={onClose}
             className="min-h-[44px] px-5 py-2 bg-stone-200 hover:bg-stone-300 text-stone-800 font-semibold rounded-xl transition-colors cursor-pointer"
           >
-            {t.common?.cancel || "Close"}
+            {copy.close}
           </button>
         </div>
       </div>

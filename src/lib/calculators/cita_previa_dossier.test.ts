@@ -177,7 +177,7 @@ describe("Cita Previa Assistant & Padrón / EX-18 Dossier Generator", () => {
     it("contains structured 4-step banking procedure", () => {
       const checklist = getTasa790Checklist(2);
       expect(checklist.steps).toHaveLength(4);
-      expect(checklist.steps[0].title).toContain("Generar Formulario");
+      expect(checklist.steps[0].title).toContain("Fill in form 790-012");
       expect(checklist.steps[3].title).toContain("Comisaría");
     });
   });

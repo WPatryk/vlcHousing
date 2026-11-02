@@ -7,6 +7,7 @@ import {
   getDefaultUtilityItems,
   calculateUtilityMigrationSummary,
   generateSepaMandate,
+  localizeUtilityItem,
   UtilityItem,
   SepaSchemeType,
   SepaPaymentType,
@@ -14,6 +15,7 @@ import {
 import { SepaDirectDebitPrintView } from "@/components/landing/SepaDirectDebitPrintView";
 import { A4DocumentPreviewModal } from "@/components/export/A4DocumentPreviewModal";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { fillTemplate, formatMoney } from "@/lib/i18n/trip_format";
 import {
   Eye,
   CreditCard,
@@ -47,12 +49,13 @@ export function SepaMigrationModal({
   partner = "Patryk",
 }: SepaMigrationModalProps) {
   const { t, language } = useLanguage();
+  const copy = t.sepaMigration;
   const [activeTab, setActiveTab] = useState<"iban" | "checklist" | "mandate">("iban");
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   // IBAN state
   const [ibanInput, setIbanInput] = useState("ES9121000418450200051332");
-  const ibanValidation = validateSpanishIban(ibanInput);
+  const ibanValidation = validateSpanishIban(ibanInput, language);
 
   // Debtor Profile
   const [debtorName, setDebtorName] = useState(
@@ -84,6 +87,7 @@ export function SepaMigrationModal({
   if (!isOpen) return null;
 
   const summary = calculateUtilityMigrationSummary(utilities, ibanValidation);
+  const shownUtilities = utilities.map((item) => localizeUtilityItem(item, language));
   const activeUtility = utilities.find((u) => u.id === selectedUtilityId) || utilities[0];
 
   const handleStatusChange = (id: string, newStatus: UtilityItem["migrationStatus"]) => {
@@ -172,7 +176,7 @@ export function SepaMigrationModal({
           <button
             onClick={onClose}
             className="min-h-[44px] min-w-[44px] rounded-2xl bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-500 hover:text-stone-900 cursor-pointer shadow-2xs transition-colors"
-            aria-label="Close modal"
+            aria-label={t.common.close}
           >
             <X className="w-5 h-5" />
           </button>
@@ -231,11 +235,12 @@ export function SepaMigrationModal({
               {/* Top Overview HUD */}
               <div className="p-5 bg-white border border-stone-200 rounded-2xl shadow-2xs space-y-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5 font-mono">
+                  <label htmlFor="sepa-iban" className="block text-xs font-bold uppercase tracking-wider text-stone-700 mb-1.5 font-mono">
                     {t.sepaMigration.ibanLabel}
                   </label>
                   <div className="relative">
                     <input
+                      id="sepa-iban"
                       type="text"
                       value={ibanInput}
                       onChange={(e) => setIbanInput(e.target.value)}
@@ -266,7 +271,7 @@ export function SepaMigrationModal({
                         {t.sepaMigration.invalidIbanBadge}
                       </span>
                       <p className="text-[11px] text-rose-800">
-                        {ibanValidation.errorMessage || "Please provide a valid 24-character Spanish IBAN."}
+                        {ibanValidation.errorMessage}
                       </p>
                     </div>
                   </div>
@@ -282,7 +287,7 @@ export function SepaMigrationModal({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
                     <div className="p-3 bg-stone-50 rounded-xl border border-stone-200">
-                      <span className="text-[10px] uppercase font-mono text-stone-500 block">Bank Entity</span>
+                      <span className="text-[10px] uppercase font-mono text-stone-500 block">{copy.bankEntityLabel}</span>
                       <strong className="text-stone-950 text-sm">{ibanValidation.commercialBankName}</strong>
                       <span className="text-[10px] text-stone-500 block truncate">{ibanValidation.bankName}</span>
                     </div>
@@ -290,15 +295,17 @@ export function SepaMigrationModal({
                     <div className="p-3 bg-stone-50 rounded-xl border border-stone-200">
                       <span className="text-[10px] uppercase font-mono text-stone-500 block">{t.sepaMigration.bicLabel}</span>
                       <strong className="text-stone-950 font-mono text-sm">{ibanValidation.bic}</strong>
-                      <span className="text-[10px] text-stone-500 block">SWIFT Network</span>
+                      <span className="text-[10px] text-stone-500 block">{copy.swiftNote}</span>
                     </div>
 
                     <div className="p-3 bg-stone-50 rounded-xl border border-stone-200">
-                      <span className="text-[10px] uppercase font-mono text-stone-500 block">Branch & Control (DC)</span>
+                      <span className="text-[10px] uppercase font-mono text-stone-500 block">{copy.branchControlLabel}</span>
                       <strong className="text-stone-950 font-mono text-sm">
                         {ibanValidation.branchCode} • DC {ibanValidation.controlDigits}
                       </strong>
-                      <span className="text-[10px] text-stone-500 block">Account: ...{ibanValidation.accountNumber?.slice(-4)}</span>
+                      <span className="text-[10px] text-stone-500 block">
+                        {fillTemplate(copy.accountEnding, { digits: ibanValidation.accountNumber?.slice(-4) ?? "" })}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -307,7 +314,7 @@ export function SepaMigrationModal({
               {/* Debtor Info Configuration */}
               <div className="p-5 bg-white border border-stone-200 rounded-2xl shadow-2xs space-y-3">
                 <h4 className="text-xs font-serif font-bold uppercase tracking-wider text-stone-900">
-                  Debtor Profile Information (Titular de la Cuenta)
+                  {copy.debtorTitle}
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
@@ -363,7 +370,7 @@ export function SepaMigrationModal({
                     {summary.progressPercentage}%
                   </div>
                   <span className="text-[10px] text-stone-400">
-                    {summary.migratedCount} of {summary.totalServices} migrated
+                    {fillTemplate(copy.migratedOfTotal, { migrated: summary.migratedCount, total: summary.totalServices })}
                   </span>
                 </div>
 
@@ -372,9 +379,9 @@ export function SepaMigrationModal({
                     {t.sepaMigration.summaryTotalMonthly}
                   </span>
                   <div className="text-xl font-serif font-bold text-stone-900 mt-0.5">
-                    €{summary.totalMonthlyRecurringEur}
+                    {formatMoney(summary.totalMonthlyRecurringEur, language)}
                   </div>
-                  <span className="text-[10px] text-stone-400">Total monthly bills</span>
+                  <span className="text-[10px] text-stone-400">{copy.totalMonthlyNote}</span>
                 </div>
 
                 <div className="p-4 bg-white border border-stone-200 rounded-2xl text-center shadow-2xs">
@@ -382,9 +389,9 @@ export function SepaMigrationModal({
                     {t.sepaMigration.summaryMigrated}
                   </span>
                   <div className="text-xl font-serif font-bold text-emerald-800 mt-0.5">
-                    €{summary.migratedMonthlyEur}
+                    {formatMoney(summary.migratedMonthlyEur, language)}
                   </div>
-                  <span className="text-[10px] text-emerald-700 font-medium">Secured in ES IBAN</span>
+                  <span className="text-[10px] text-emerald-700 font-medium">{copy.migratedNote}</span>
                 </div>
 
                 <div className="p-4 bg-white border border-stone-200 rounded-2xl text-center shadow-2xs">
@@ -392,15 +399,15 @@ export function SepaMigrationModal({
                     {t.sepaMigration.summaryPending}
                   </span>
                   <div className="text-xl font-serif font-bold text-amber-800 mt-0.5">
-                    €{summary.pendingMonthlyEur}
+                    {formatMoney(summary.pendingMonthlyEur, language)}
                   </div>
-                  <span className="text-[10px] text-amber-700 font-medium">Pending routing</span>
+                  <span className="text-[10px] text-amber-700 font-medium">{copy.pendingNote}</span>
                 </div>
               </div>
 
               {/* Utility Items List */}
               <div className="space-y-3">
-                {utilities.map((item) => (
+                {shownUtilities.map((item) => (
                   <div
                     key={item.id}
                     className={`p-4 bg-white border rounded-2xl shadow-2xs transition-all space-y-3 ${
@@ -422,7 +429,7 @@ export function SepaMigrationModal({
                               {item.serviceName}
                             </strong>
                             <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-stone-100 text-stone-600 border border-stone-200">
-                              CID: {item.creditorIdentifier.slice(0, 10)}...
+                              {fillTemplate(copy.creditorIdLabel, { id: `${item.creditorIdentifier.slice(0, 10)}...` })}
                             </span>
                           </div>
                           <p className="text-xs text-stone-600 mt-0.5">
@@ -433,14 +440,15 @@ export function SepaMigrationModal({
 
                       <div className="flex items-center gap-3 self-end sm:self-auto">
                         <div className="text-right">
-                          <span className="text-[10px] uppercase font-mono text-stone-400 block">Monthly</span>
+                          <span className="text-[10px] uppercase font-mono text-stone-400 block">{copy.monthlyLabel}</span>
                           <div className="flex items-center gap-1">
                             <span className="text-xs font-bold text-stone-700">€</span>
                             <input
                               type="number"
+                              aria-label={fillTemplate(copy.monthlyAmountFor, { service: item.serviceName })}
                               value={item.estimatedMonthlyEur}
                               onChange={(e) => handleAmountChange(item.id, Number(e.target.value))}
-                              className="w-16 px-1.5 py-0.5 text-xs font-bold text-stone-900 bg-stone-50 border border-stone-200 rounded text-right font-mono"
+                              className="min-h-[44px] w-20 px-1.5 py-0.5 text-xs font-bold text-stone-900 bg-stone-50 border border-stone-200 rounded text-right font-mono"
                             />
                           </div>
                         </div>
@@ -450,7 +458,7 @@ export function SepaMigrationModal({
                           className="min-h-[44px] bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold px-3 py-1.5 rounded-xl flex items-center gap-1 transition-colors cursor-pointer"
                         >
                           <Printer className="w-3.5 h-3.5 text-stone-600" />
-                          <span>Mandate</span>
+                          <span>{copy.mandateButton}</span>
                         </button>
                       </div>
                     </div>
@@ -507,15 +515,16 @@ export function SepaMigrationModal({
               <div className="p-4 bg-white border border-stone-200 rounded-2xl shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3 flex-wrap">
                   <div>
-                    <label className="block text-[10px] font-mono uppercase font-bold text-stone-500 mb-1">
-                      Biller / Creditor
+                    <label htmlFor="sepa-creditor" className="block text-[10px] font-mono uppercase font-bold text-stone-500 mb-1">
+                      {copy.creditorLabel}
                     </label>
                     <select
+                      id="sepa-creditor"
                       value={selectedUtilityId}
                       onChange={(e) => setSelectedUtilityId(e.target.value)}
                       className="px-3 py-1.5 bg-stone-50 border border-stone-300 rounded-xl text-xs font-semibold text-stone-900 min-h-[44px]"
                     >
-                      {utilities.map((u) => (
+                      {shownUtilities.map((u) => (
                         <option key={u.id} value={u.id}>
                           {u.serviceName} ({u.providerName})
                         </option>
@@ -545,7 +554,7 @@ export function SepaMigrationModal({
                     className="min-h-[44px] bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold px-4 py-2.5 rounded-full flex items-center justify-center gap-2 shadow-2xs transition-all cursor-pointer shrink-0"
                   >
                     <Eye className="w-4 h-4 text-amber-800" />
-                    <span>Preview A4</span>
+                    <span>{t.masterDossier.previewAction}</span>
                   </button>
                   <button
                     onClick={() => window.print()}

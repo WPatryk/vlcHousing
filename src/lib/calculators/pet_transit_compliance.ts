@@ -1,4 +1,5 @@
 import { computeSavedTrip, DEFAULT_TRIP_SETTINGS, getTripDeparture } from "./trip_settings";
+import type { Language } from "@/lib/i18n/translations";
 /**
  * Pet Transit Compliance, Veterinary Regulations & EU Passport Validator
  * Implements Regulation (EU) No 576/2013, Spanish Ley 7/2023, and Valencian RIVIA rules.
@@ -231,4 +232,22 @@ export function getValenciaEmergencyVetClinics(): EmergencyVetClinic[] {
       notes: "Neighborhood clinic for fast RIVIA chip registration and health check.",
     },
   ];
+}
+
+const VET_SPECIALTY_PL: Record<string, string> = {
+  "24/7 Intensive Care": "Intensywna terapia 24/7",
+  "Trauma & Surgery": "Urazy i chirurgia",
+  "Diagnostic Imaging": "Diagnostyka obrazowa",
+  "RIVIA Registration": "Rejestracja w RIVIA",
+  "24/7 Emergency & ICU": "Pogotowie i intensywna terapia 24/7",
+  "Internal Medicine": "Choroby wewnętrzne",
+  "Cardiology": "Kardiologia",
+  "Pet Passport Validation": "Sprawdzanie paszportu zwierzęcia",
+  "RIVIA Regional Register": "Regionalny rejestr RIVIA",
+  "Vaccinations": "Szczepienia",
+  "Health Certificates": "Świadectwa zdrowia",
+};
+
+export function localizeVetSpecialty(specialty: string, language: Language): string {
+  return language === "pl" ? VET_SPECIALTY_PL[specialty] ?? specialty : specialty;
 }

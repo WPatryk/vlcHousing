@@ -14,6 +14,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 - Language selection is available at login. Keep the saved preference, server-rendered page language and client `html.lang` aligned. Trip times use the saved place's clock through `trip_format.ts`.
 - Overview scores describe preparation progress, not verified legal readiness. Task and inventory success messages follow confirmed saves; keep saved titles and names intact. Meter/key edits currently stay on the open handover page, so say so. Calendar subscription controls belong to #82; official document text and export responses belong to #85.
 - Housing affordability is an estimate, not an insurer decision. Keep saved/imported listing text intact. Household-finance trial inputs are not saved; housing calculator inputs use profile saves and `TripWriteFeedback`. Spanish landlord messages and contract replies must show their intended language; print interiors belong to #85.
+- Valencia paperwork, car registration and pet helpers state only conditions the code checks and name each printout's language. Calculator text that reaches the screen takes `language` (English by default) or is looked up by id or step number while drawing, so a chosen status survives a language switch; print views keep the English defaults until #85. Saved pet steps stay as entered.
 
 ## Commands
 

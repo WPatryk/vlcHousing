@@ -1,0 +1,18 @@
+restore: Restored 283 files; 1429 hashes match incoming bytes; new files not in snapshot: []
+label: after full run 3 + restore
+date: 2026-11-02T17:12:41.5954991+01:00
+node: v24.21.0
+pnpm (pinned wrapper C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared/.scratch/plain-language-en-pl/bin\pnpm.cmd): 9.15.5
+TURSO_* environment names present: 0 (checked by name only)
+.env / .env.local / .env.prod in worktree:  (empty = absent)
+port 3183 listeners: 0
+git HEAD: 91b11e0230de0839a91be4388373863de6f63dc2
+manifest.py check: manifest match
+history check (read-only): 1429 of 1429 hashes match; mismatched: []; new files not in snapshot: []
+sha256 historical-before.zip: 7af65a5aa71d596b62976bdf8924d183172dcfc7769989d9bf9763c2482c672d
+sha256 historical-hashes.json: 08b0d24215379e8861209c01aa2d3327694822f8d24ecfe1870e6991ee7ec8b2
+sha256 e2e-final.txt: eb93627475887b1a8750e6597f9aca13564761449b760783203efa9d98beaa9c
+sha256 e2e-final-2.txt: 64650315f488b7aeba20de33c8255aaca26f0611cbeaf5c51231c9b66062d32c
+git status --porcelain=v1: 211 lines, sha256 a0329b0ad6ee974be4c2797924b62c9b1445ed3dcf3c0db238b3b88629aeeb3f
+git status lines outside .scratch: 29
+keep-awake 49452 present: True

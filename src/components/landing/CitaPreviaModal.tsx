@@ -16,6 +16,7 @@ import {
 import { PadronDossierPrintView } from "./PadronDossierPrintView";
 import { Ex18NieVerdeDossierPrintView } from "./Ex18NieVerdeDossierPrintView";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { fillTemplate, formatMoney } from "@/lib/i18n/trip_format";
 import {
   Building,
   ShieldCheck,
@@ -45,7 +46,7 @@ export function CitaPreviaModal({
   initialTab = "padron",
   padronStatus = "pending",
 }: CitaPreviaModalProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [activeTab, setActiveTab] = useState<"padron" | "nie-verde" | "tasa790">(initialTab);
   const [selectedPartner, setSelectedPartner] = useState<"Patryk" | "Marlena">("Patryk");
   const [padronData, setPadronData] = useState<PadronDossierData>(getDefaultPadronData());
@@ -71,7 +72,7 @@ export function CitaPreviaModal({
   const currentEx18 = selectedPartner === "Patryk" ? ex18Patryk : ex18Marlena;
   const padronPrereqs = validatePadronPrerequisites(padronData);
   const ex18Prereqs = validateEx18Prerequisites(currentEx18, padronStatus);
-  const tasaChecklist = getTasa790Checklist(2);
+  const tasaChecklist = getTasa790Checklist(2, language);
 
   const handlePrint = () => {
     window.print();
@@ -89,8 +90,8 @@ export function CitaPreviaModal({
     >
       <div className="bg-[#FAF8F5] border border-stone-300 rounded-3xl w-full max-w-4xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] text-stone-900 print:border-none print:shadow-none print:p-0 print:m-0 print:max-w-none print:max-h-none">
         {/* Modal Top Header */}
-        <div className="p-4 sm:p-5 bg-white border-b border-stone-200 flex items-center justify-between gap-3 print:hidden">
-          <div className="flex items-center gap-2.5">
+        <div className="p-4 sm:p-5 bg-white border-b border-stone-200 flex flex-wrap items-center justify-between gap-3 print:hidden">
+          <div className="flex flex-1 min-w-[16rem] items-center gap-2.5">
             <div className="w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-900 shrink-0">
               <Building className="w-5 h-5" />
             </div>
@@ -115,7 +116,7 @@ export function CitaPreviaModal({
             <button
               onClick={onClose}
               className="min-h-[44px] min-w-[44px] rounded-2xl bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-500 hover:text-stone-900 cursor-pointer shadow-2xs transition-colors"
-              aria-label="Close modal"
+              aria-label={t.common.close}
             >
               <X className="w-5 h-5" />
             </button>
@@ -184,9 +185,7 @@ export function CitaPreviaModal({
                     </span>
                     <span className="text-xs text-stone-500 font-mono">Trámite EX.PD.05</span>
                   </div>
-                  <p className="text-xs text-stone-600 mt-1">
-                    Book official appointment at <em>OAC Tabacalera</em> (Carrer Amadeu de Savoia 11) or online.
-                  </p>
+                  <p className="text-xs text-stone-600 mt-1">{t.citaPrevia.padronOfficeHint}</p>
                 </div>
 
                 <a
@@ -220,7 +219,7 @@ export function CitaPreviaModal({
                   </p>
                   <button
                     onClick={() => setActiveTab("padron")}
-                    className="min-h-[40px] bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full inline-flex items-center gap-1 cursor-pointer transition-colors"
+                    className="min-h-[44px] bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full inline-flex items-center gap-1 cursor-pointer transition-colors"
                   >
                     <span>{t.citaPrevia.goToPadron}</span>
                     <ArrowRight className="w-3 h-3" />
@@ -235,7 +234,7 @@ export function CitaPreviaModal({
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => setSelectedPartner("Patryk")}
-                      className={`px-3 py-1.5 min-h-[36px] rounded-full text-xs font-mono font-semibold transition-colors cursor-pointer border ${
+                      className={`px-3 py-1.5 min-h-[44px] rounded-full text-xs font-mono font-semibold transition-colors cursor-pointer border ${
                         selectedPartner === "Patryk"
                           ? "bg-amber-100 text-amber-950 border-amber-300"
                           : "bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100"
@@ -245,7 +244,7 @@ export function CitaPreviaModal({
                     </button>
                     <button
                       onClick={() => setSelectedPartner("Marlena")}
-                      className={`px-3 py-1.5 min-h-[36px] rounded-full text-xs font-mono font-semibold transition-colors cursor-pointer border ${
+                      className={`px-3 py-1.5 min-h-[44px] rounded-full text-xs font-mono font-semibold transition-colors cursor-pointer border ${
                         selectedPartner === "Marlena"
                           ? "bg-pink-100 text-pink-950 border-pink-300"
                           : "bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100"
@@ -283,11 +282,13 @@ export function CitaPreviaModal({
                       790
                     </div>
                     <div>
-                      <h4 className="text-sm font-serif font-bold text-stone-900">
-                        Tasa 790 Código 012 • Certificado de Residente Comunitario
-                      </h4>
+                      <h4 className="text-sm font-serif font-bold text-stone-900">{t.citaPrevia.tasaHeading}</h4>
                       <p className="text-xs text-stone-500 font-mono">
-                        {t.citaPrevia.tasaFeePerPerson} (€{tasaChecklist.totalFeeEur.toFixed(2)} total para {tasaChecklist.applicantsCount} solicitantes)
+                        {fillTemplate(t.citaPrevia.tasaFeePerPerson, {
+                          fee: formatMoney(tasaChecklist.feePerApplicantEur, language),
+                          total: formatMoney(tasaChecklist.totalFeeEur, language),
+                          count: tasaChecklist.applicantsCount,
+                        })}
                       </p>
                     </div>
                   </div>
@@ -325,9 +326,7 @@ export function CitaPreviaModal({
 
                 {/* Participating Banks */}
                 <div className="pt-2 border-t border-stone-200/80">
-                  <span className="text-[11px] font-semibold text-stone-700 block mb-1.5">
-                    🏦 Authorized Spanish Bank ATMs & Branches in Valencia:
-                  </span>
+                  <span className="text-[11px] font-semibold text-stone-700 block mb-1.5">{t.citaPrevia.banksTitle}</span>
                   <div className="flex flex-wrap gap-1.5">
                     {tasaChecklist.participatingBanks.map((bank) => (
                       <span

@@ -1,0 +1,17 @@
+de-1 390-en   r0 tile ms min    1 max 3089 | gap last tile end->offline     2 ms | offline window  94 ms | console err/warn 0
+de-1 390-en   r1 tile ms min    1 max  185 | gap last tile end->offline   653 ms | offline window 106 ms | console err/warn 0
+de-1 390-en   r2 tile ms min    1 max  242 | gap last tile end->offline   635 ms | offline window 104 ms | console err/warn 0
+de-2 1440-pl  r0 tile ms min    2 max  197 | gap last tile end->offline   890 ms | offline window 107 ms | console err/warn 0
+de-2 1440-pl  r1 tile ms min    1 max  199 | gap last tile end->offline   891 ms | offline window 114 ms | console err/warn 0
+de-2 1440-pl  r2 tile ms min    2 max  192 | gap last tile end->offline   913 ms | offline window 107 ms | console err/warn 0
+de-2 1440-en  r0 tile ms min    1 max  222 | gap last tile end->offline   869 ms | offline window  86 ms | console err/warn 0
+de-2 1440-en  r1 tile ms min    1 max  213 | gap last tile end->offline   854 ms | offline window  89 ms | console err/warn 0
+de-2 1440-en  r2 tile ms min    2 max  209 | gap last tile end->offline   879 ms | offline window  86 ms | console err/warn 0
+de-2 390-en   r0 tile ms min    1 max  195 | gap last tile end->offline   618 ms | offline window  92 ms | console err/warn 0
+de-2 390-en   r1 tile ms min    1 max 2488 | gap last tile end->offline   542 ms | offline window  91 ms | console err/warn 0
+de-2 390-en   r2 tile ms min    0 max  191 | gap last tile end->offline   601 ms | offline window  92 ms | console err/warn 0
+de-2 390-pl   r0 tile ms min    1 max  187 | gap last tile end->offline   642 ms | offline window 100 ms | console err/warn 0
+de-2 390-pl   r1 tile ms min    0 max  197 | gap last tile end->offline   686 ms | offline window  99 ms | console err/warn 0
+de-2 390-pl   r2 tile ms min    1 max  204 | gap last tile end->offline   623 ms | offline window  98 ms | console err/warn 0
+overall tile ms 0 3089 | offline window 86 114 | smallest gap 2
+note: times are when Playwright reported the events; in de-1 repeat 0 all tile events arrived in one burst right after a full-page screenshot (started t=10171), so the true finish may have been earlier.

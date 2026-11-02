@@ -1,0 +1,932 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/landing/valencia_language.test.tsx (3 tests | 1 failed | 2 skipped) 625ms
+   × explains the Tasa 790 fee and the bank steps in Polish 623ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/landing/valencia_language.test.tsx > explains the Tasa 790 fee and the bank steps in Polish
+TestingLibraryElementError: Unable to find an accessible element with the role "dialog" and name "Wizyty i formularze: zameldowanie i NIE Verde"
+
+Here are the accessible roles:
+
+  button:
+
+  Name "Polski":
+  <button />
+
+  Name "English":
+  <button />
+
+  Name "Wizyty i formularze":
+  <button
+    class="bg-terracotta-700 hover:bg-terracotta-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
+    type="button"
+  />
+
+  Name "Karta zdrowia SIP":
+  <button
+    class="bg-terracotta-700 hover:bg-terracotta-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
+    type="button"
+  />
+
+  Name "Bank i polecenia zapłaty":
+  <button
+    class="bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
+    type="button"
+  />
+
+  Name "Rejestr zwierząt RIVIA":
+  <button
+    class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
+    type="button"
+  />
+
+  Name "Rejestracja auta (DGT)":
+  <button
+    class="bg-stone-900 hover:bg-black text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
+    type="button"
+  />
+
+  Name "Co przygotować (dokumenty: 4)":
+  <button
+    aria-expanded="false"
+    class="min-h-[44px] text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold flex items-center gap-1 cursor-pointer"
+    type="button"
+  />
+
+  Name "Co przygotować (dokumenty: 4)":
+  <button
+    aria-expanded="false"
+    class="min-h-[44px] text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold flex items-center gap-1 cursor-pointer"
+    type="button"
+  />
+
+  Name "Co przygotować (dokumenty: 5)":
+  <button
+    aria-expanded="false"
+    class="min-h-[44px] text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold flex items-center gap-1 cursor-pointer"
+    type="button"
+  />
+
+  Name "Co przygotować (dokumenty: 3)":
+  <button
+    aria-expanded="false"
+    class="min-h-[44px] text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold flex items-center gap-1 cursor-pointer"
+    type="button"
+  />
+
+  Name "Co przygotować (dokumenty: 2)":
+  <button
+    aria-expanded="false"
+    class="min-h-[44px] text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold flex items-center gap-1 cursor-pointer"
+    type="button"
+  />
+
+  Name "Co przygotować (dokumenty: 4)":
+  <button
+    aria-expanded="false"
+    class="min-h-[44px] text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold flex items-center gap-1 cursor-pointer"
+    type="button"
+  />
+
+  Name "Co przygotować (dokumenty: 2)":
+  <button
+    aria-expanded="false"
+    class="min-h-[44px] text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold flex items-center gap-1 cursor-pointer"
+    type="button"
+  />
+
+  Name "Finanse i budżet":
+  <button
+    class="min-h-[44px] bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold px-3.5 py-2 rounded-full flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+    type="button"
+  />
+
+  Name "Podsumowanie podatków (A4)":
+  <button
+    class="min-h-[44px] bg-stone-900 hover:bg-black text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+    type="button"
+  />
+
+  Name "Drukuj Wniosek Padrón (A4)":
+  <button
+    class="min-h-[44px] bg-terracotta-700 hover:bg-terracotta-800 text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+  />
+
+  Name "Close modal":
+  <button
+    aria-label="Close modal"
+    class="min-h-[44px] min-w-[44px] rounded-2xl bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-500 hover:text-stone-900 cursor-pointer shadow-2xs transition-colors"
+  />
+
+  Name "1. Zameldowanie (Padrón)":
+  <button
+    class="flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-full text-xs font-semibold shrink-0 transition-all cursor-pointer border bg-stone-900 text-white border-stone-900 shadow-sm"
+  />
+
+  Name "2. Rejestracja UE (NIE Verde EX-18)":
+  <button
+    class="flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-full text-xs font-semibold shrink-0 transition-all cursor-pointer border bg-white border-stone-200 text-stone-700 hover:bg-stone-50"
+  />
+
+  Name "3. Opłata Tasa 790-012":
+  <button
+    class="flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-full text-xs font-semibold shrink-0 transition-all cursor-pointer border bg-white border-stone-200 text-stone-700 hover:bg-stone-50"
+  />
+
+  --------------------------------------------------
+  heading:
+
+  Name "Sprawy urzędowe po przyjeździe do Walencji":
+  <h2
+    class="text-lg font-serif font-bold text-stone-900"
+  />
+
+  Name "Zameldowanie (Empadronamiento)":
+  <h4
+    class="font-bold text-xs sm:text-sm text-stone-900"
+  />
+
+  Name "Hiszpańskie konto bankowe (cuenta bancaria)":
+  <h4
+    class="font-bold text-xs sm:text-sm text-stone-900"
+  />
+
+  Name "Zaświadczenie o rejestracji obywatela UE (NIE Verde)":
+  <h4
+    class="font-bold text-xs sm:text-sm text-stone-900"
+  />
+
+  Name "Rejestracja zwierząt w RIVIA (walencki rejestr zwierząt)":
+  <h4
+    class="font-bold text-xs sm:text-sm text-stone-900"
+  />
+
+  Name "Certyfikat cyfrowy do spraw urzędowych online (FNMT / Cl@ve Permanente)":
+  <h4
+    class="font-bold text-xs sm:text-sm text-stone-900"
+  />
+
+  Name "Karta publicznej opieki zdrowotnej (Tarjeta Sanitaria SIP)":
+  <h4
+    class="font-bold text-xs sm:text-sm text-stone-900"
+  />
+
+  Name "Hiszpańska karta SIM i światłowód w domu":
+  <h4
+    class="font-bold text-xs sm:text-sm text-stone-900"
+  />
+
+  Name "Podatki w Hiszpanii czy w Polsce":
+  <h3
+    class="text-sm font-serif font-bold text-stone-900"
+  />
+
+  Name "Asystent Wizyt Urzędowych (Padrón & EX-18)":
+  <h3
+    class="text-sm sm:text-base font-serif font-bold text-stone-900"
+  />
+
+  Name "Sol·licitud d'Inscripció en el Padró Municipal d'Habitants":
+  <h1
+    class="text-base sm:text-lg font-bold uppercase tracking-wider text-slate-950 font-serif"
+  />
+
+  Name "1. Datos de la Vivienda y Título de Ocupación":
+  <h2
+    class="font-bold uppercase text-[11px] bg-slate-100 p-1.5 rounded border border-slate-200 text-slate-900 flex items-center gap-1.5"
+  />
+
+  Name "2. Relación de Personas a Inscribir en la Hoja PadronalCiudadanos Unión Europea":
+  <h2
+    class="font-bold uppercase text-[11px] bg-slate-100 p-1.5 rounded border border-slate-200 text-slate-900 flex items-center justify-between"
+  />
+
+  Name "3. Documentación Original y Justificantes Aportados":
+  <h2
+    class="font-bold uppercase text-[11px] bg-slate-100 p-1.5 rounded border border-slate-200 text-slate-900 flex items-center gap-1.5"
+  />
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  <p
+    class="text-xs text-stone-600 mt-1.5 leading-relaxed"
+  />
+
+  Name "":
+  <p
+    class="text-xs text-amber-800 leading-relaxed"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-stone-500 pl-5"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-stone-500 pl-5"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-stone-500 pl-5"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-stone-500 pl-5"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-stone-500 pl-5"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-stone-500 pl-5"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-stone-500 pl-5"
+  />
+
+  Name "":
+  <p
+    class="text-xs text-stone-500"
+  />
+
+  Name "":
+  <p
+    class="leading-relaxed"
+  />
+
+  Name "":
+  <p
+    class="text-xs text-stone-500 mt-0.5"
+  />
+
+  Name "":
+  <p
+    class="text-xs text-stone-600 mt-1"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-slate-600 font-medium mt-0.5"
+  />
+
+  Name "":
+  <p
+    class="text-slate-700 text-[10.5px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-700 text-[10.5px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-[9.5px] text-slate-500 leading-relaxed italic"
+  />
+
+  --------------------------------------------------
+  combobox:
+
+  Name "Status: Zameldowanie (Empadronamiento)":
+  <select
+    aria-label="Status: Zameldowanie (Empadronamiento)"
+    class="min-h-[44px] text-[11px] bg-stone-50 border border-stone-200 rounded-xl px-2 py-1 text-stone-800 font-mono cursor-pointer"
+  />
+
+  Name "Status: Hiszpańskie konto bankowe (cuenta bancaria)":
+  <select
+    aria-label="Status: Hiszpańskie konto bankowe (cuenta bancaria)"
+    class="min-h-[44px] text-[11px] bg-stone-50 border border-stone-200 rounded-xl px-2 py-1 text-stone-800 font-mono cursor-pointer"
+  />
+
+  Name "Status: Zaświadczenie o rejestracji obywatela UE (NIE Verde)":
+  <select
+    aria-label="Status: Zaświadczenie o rejestracji obywatela UE (NIE Verde)"
+    class="min-h-[44px] text-[11px] bg-stone-50 border border-stone-200 rounded-xl px-2 py-1 text-stone-800 font-mono cursor-pointer"
+  />
+
+  Name "Status: Rejestracja zwierząt w RIVIA (walencki rejestr zwierząt)":
+  <select
+    aria-label="Status: Rejestracja zwierząt w RIVIA (walencki rejestr zwierząt)"
+    class="min-h-[44px] text-[11px] bg-stone-50 border border-stone-200 rounded-xl px-2 py-1 text-stone-800 font-mono cursor-pointer"
+  />
+
+  Name "Status: Certyfikat cyfrowy do spraw urzędowych online (FNMT / Cl@ve Permanente)":
+  <select
+    aria-label="Status: Certyfikat cyfrowy do spraw urzędowych online (FNMT / Cl@ve Permanente)"
+    class="min-h-[44px] text-[11px] bg-stone-50 border border-stone-200 rounded-xl px-2 py-1 text-stone-800 font-mono cursor-pointer"
+  />
+
+  Name "Status: Karta publicznej opieki zdrowotnej (Tarjeta Sanitaria SIP)":
+  <select
+    aria-label="Status: Karta publicznej opieki zdrowotnej (Tarjeta Sanitaria SIP)"
+    class="min-h-[44px] text-[11px] bg-stone-50 border border-stone-200 rounded-xl px-2 py-1 text-stone-800 font-mono cursor-pointer"
+  />
+
+  Name "Status: Hiszpańska karta SIM i światłowód w domu":
+  <select
+    aria-label="Status: Hiszpańska karta SIM i światłowód w domu"
+    class="min-h-[44px] text-[11px] bg-stone-50 border border-stone-200 rounded-xl px-2 py-1 text-stone-800 font-mono cursor-pointer"
+  />
+
+  --------------------------------------------------
+  option:
+
+  Name "Do zrobienia":
+  <option
+    value="pending"
+  />
+
+  Name "Wizyta umówiona":
+  <option
+    value="appointment_booked"
+  />
+
+  Name "Dokumenty złożone":
+  <option
+    value="documents_submitted"
+  />
+
+  Name "Zrobione":
+  <option
+    value="completed"
+  />
+
+  Name "Do zrobienia":
+  <option
+    value="pending"
+  />
+
+  Name "Wizyta umówiona":
+  <option
+    value="appointment_booked"
+  />
+
+  Name "Dokumenty złożone":
+  <option
+    value="documents_submitted"
+  />
+
+  Name "Zrobione":
+  <option
+    value="completed"
+  />
+
+  Name "Do zrobienia":
+  <option
+    value="pending"
+  />
+
+  Name "Wizyta umówiona":
+  <option
+    value="appointment_booked"
+  />
+
+  Name "Dokumenty złożone":
+  <option
+    value="documents_submitted"
+  />
+
+  Name "Zrobione":
+  <option
+    value="completed"
+  />
+
+  Name "Do zrobienia":
+  <option
+    value="pending"
+  />
+
+  Name "Wizyta umówiona":
+  <option
+    value="appointment_booked"
+  />
+
+  Name "Dokumenty złożone":
+  <option
+    value="documents_submitted"
+  />
+
+  Name "Zrobione":
+  <option
+    value="completed"
+  />
+
+  Name "Do zrobienia":
+  <option
+    value="pending"
+  />
+
+  Name "Wizyta umówiona":
+  <option
+    value="appointment_booked"
+  />
+
+  Name "Dokumenty złożone":
+  <option
+    value="documents_submitted"
+  />
+
+  Name "Zrobione":
+  <option
+    value="completed"
+  />
+
+  Name "Do zrobienia":
+  <option
+    value="pending"
+  />
+
+  Name "Wizyta umówiona":
+  <option
+    value="appointment_booked"
+  />
+
+  Name "Dokumenty złożone":
+  <option
+    value="documents_submitted"
+  />
+
+  Name "Zrobione":
+  <option
+    value="completed"
+  />
+
+  Name "Do zrobienia":
+  <option
+    value="pending"
+  />
+
+  Name "Wizyta umówiona":
+  <option
+    value="appointment_booked"
+  />
+
+  Name "Dokumenty złożone":
+  <option
+    value="documents_submitted"
+  />
+
+  Name "Zrobione":
+  <option
+    value="completed"
+  />
+
+  --------------------------------------------------
+  spinbutton:
+
+  Name "Miesięczny przychód przed podatkiem (€)":
+  <input
+    class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono shadow-2xs min-h-[44px]"
+    id="spanish-tax-revenue"
+    step="100"
+    type="number"
+    value="3500"
+  />
+
+  --------------------------------------------------
+  checkbox:
+
+  Name "Stała opłata w pierwszym roku (tarifa plana, 80 € miesięcznie)":
+  <input
+    checked=""
+    class="w-4 h-4 text-amber-800 rounded border-stone-300 cursor-pointer min-h-[20px] min-w-[20px]"
+    type="checkbox"
+  />
+
+  --------------------------------------------------
+  dialog:
+
+  Name "Asystent Wizyt Urzędowych (Padrón & EX-18)":
+  <div
+    aria-label="Asystent Wizyt Urzędowych (Padrón & EX-18)"
+    aria-modal="true"
+    class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-stone-900/60 backdrop-blur-xs overflow-y-auto print:p-0 print:bg-white print:static animate-in fade-in duration-150"
+    role="dialog"
+  />
+
+  --------------------------------------------------
+  emphasis:
+
+  Name "":
+  <em />
+
+  --------------------------------------------------
+  link:
+
+  Name "Umów Padrón (Urząd Miasta Walencja)":
+  <a
+    class="min-h-[44px] bg-stone-900 hover:bg-black text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer shrink-0"
+    href="https://sede.valencia.es/sede/registro/procedimiento/EX.PD.05"
+    rel="noreferrer"
+    target="_blank"
+  />
+
+  --------------------------------------------------
+  strong:
+
+  Name "":
+  <strong
+    class="text-slate-900"
+  />
+
+  Name "":
+  <strong
+    class="text-slate-900"
+  />
+
+  Name "":
+  <strong
+    class="text-slate-900"
+  />
+
+  Name "":
+  <strong
+    class="text-slate-950 text-xs"
+  />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong
+    class="text-slate-950 text-xs"
+  />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  --------------------------------------------------
+  table:
+
+  Name "":
+  <table
+    class="w-full border-collapse border border-slate-300 text-[10px]"
+  />
+
+  --------------------------------------------------
+  rowgroup:
+
+  Name "":
+  <thead
+    class="bg-slate-50"
+  />
+
+  Name "":
+  <tbody />
+
+  --------------------------------------------------
+  row:
+
+  Name "# Nombre Completo y Apellidos Nº Pasaporte (UE) Fecha Nacimiento Lugar y País Nacionalidad":
+  <tr />
+
+  Name "1 Patryk Wieczorekpatryk@example.com • +48 500 000 070 EA7291048 1992-04-15 Warszawa, Polska Polaca (UE)":
+  <tr />
+
+  Name "2 Marlenamarlena@example.com • +48 600 000 567 EB8392019 1994-08-22 Kraków, Polska Polaca (UE)":
+  <tr />
+
+  --------------------------------------------------
+  columnheader:
+
+  Name "#":
+  <th
+    class="border border-slate-300 p-1.5 text-left w-6"
+  />
+
+  Name "Nombre Completo y Apellidos":
+  <th
+    class="border border-slate-300 p-1.5 text-left"
+  />
+
+  Name "Nº Pasaporte (UE)":
+  <th
+    class="border border-slate-300 p-1.5 text-left w-28"
+  />
+
+  Name "Fecha Nacimiento":
+  <th
+    class="border border-slate-300 p-1.5 text-left w-24"
+  />
+
+  Name "Lugar y País":
+  <th
+    class="border border-slate-300 p-1.5 text-left w-28"
+  />
+
+  Name "Nacionalidad":
+  <th
+    class="border border-slate-300 p-1.5 text-left w-24"
+  />
+
+  --------------------------------------------------
+  cell:
+
+  Name "1":
+  <td
+    class="border border-slate-300 p-1.5 text-center font-bold font-mono"
+  />
+
+  Name "Patryk Wieczorekpatryk@example.com • +48 500 000 070":
+  <td
+    class="border border-slate-300 p-1.5 font-semibold text-slate-950"
+  />
+
+  Name "EA7291048":
+  <td
+    class="border border-slate-300 p-1.5 font-mono font-bold text-slate-900"
+  />
+
+  Name "1992-04-15":
+  <td
+    class="border border-slate-300 p-1.5 text-slate-700"
+  />
+
+  Name "Warszawa, Polska":
+  <td
+    class="border border-slate-300 p-1.5 text-slate-700"
+  />
+
+  Name "Polaca (UE)":
+  <td
+    class="border border-slate-300 p-1.5 text-slate-800 font-medium"
+  />
+
+  Name "2":
+  <td
+    class="border border-slate-300 p-1.5 text-center font-bold font-mono"
+  />
+
+  Name "Marlenamarlena@example.com • +48 600 000 567":
+  <td
+    class="border border-slate-300 p-1.5 font-semibold text-slate-950"
+  />
+
+  Name "EB8392019":
+  <td
+    class="border border-slate-300 p-1.5 font-mono font-bold text-slate-900"
+  />
+
+  Name "1994-08-22":
+  <td
+    class="border border-slate-300 p-1.5 text-slate-700"
+  />
+
+  Name "Kraków, Polska":
+  <td
+    class="border border-slate-300 p-1.5 text-slate-700"
+  />
+
+  Name "Polaca (UE)":
+  <td
+    class="border border-slate-300 p-1.5 text-slate-800 font-medium"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <button>
+      Polski
+    </button>
+    <button>
+      English
+    </button>
+    <div
+      class="space-y-6"
+    >
+      <div
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm"
+      >
+        <div>
+          <div
+            class="flex items-center gap-2"
+          >
+            <div
+              class="w-8 h-8 rounded-full bg-terracotta-100 flex items-center justify-center text-terracotta-700"
+            >
+              <svg
+                class="lucide lucide-landmark w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <line
+                  x1="3"
+                  x2="21"
+                  y1="22"
+                  y2="22"
+                />
+                <line
+                  x1="6"
+                  x2="6"
+                  y1="18"
+                  y2="11"
+                />
+                <line
+                  x1="10"
+                  x2="10"
+                  y1="18"
+                  y2="11"
+                />
+                <line
+                  x1="14"
+                  x2="14"
+                  y1="18"
+                  y2="11"
+                />
+                <line
+                  x1="18"
+                  x2="18"
+                  y1="18"
+                  y2="11"
+                />
+                <polygon
+                  points="12 2 20 7 4 7"
+                />
+              </svg>
+            </div>
+            <h2
+              class="text-lg font-serif font-bold text-stone-900"
+            >
+              Sprawy urzędowe po przyjeździe do Walencji
+            </h2>
+            <span
+              class="bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider font-mono"
+            >
+              Etap 4: dni 1–30
+            </span>
+          </div>
+          <p
+            class="text-xs text-stone-600 mt-1.5 leading-relaxed"
+          >
+            Zameldowanie, NIE Verde, konto w banku i przeniesienie poleceń zapłaty, rejestracja zwierząt w RIVIA, certyfikat cyfrowy i karta zdrowia SIP.
+          </p>
+        </div>
+        <div
+          class="flex items-center gap-2.5 flex-wrap sm:flex-nowrap"
+        >
+          <div
+            class="bg-stone-50 border border-stone-200 rounded-2xl px-4 py-2 text-right shadow-2xs"
+          >
+            <div
+              class="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono"
+            >
+              Zrobione kroki
+            </div>
+            <div
+              class="text-base font-serif font-bold text-terracotta-700 font-mono"
+            >
+              0 z 7 (0%)
+            </div>
+          </div>
+          <button
+            class="bg-terracotta-700 hover:bg-terracotta-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
+            type="button"
+          >
+            <svg
+              class="lucide lucide-building w-3.5 h-3.5 text-amber-300"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect
+                height="20"
+                rx="2"
+                ry="2"
+                width="16"
+                x="4"
+                y="2"
+              />
+              <path
+                d="M9 22v-4h6v4"
+              />
+              <path
+                d="M8 6h.01"
+              />
+              <path
+                d="M16 6h.01"
+              />
+              <path
+                d="M12 6h.01"
+              />
+              <path
+                d="M12 10h.01"
+              />
+              <path
+                d="M12 14h.01"
+              />
+              <path
+                d="M16 10h.01"
+              />
+              <path
+                d="M16 14h.01"
+              />
+              <path
+                d="M8 10h.01"
+              />
+              <path
+                d="M8 14h.01"
+              />
+            </svg>
+             
+            Wizyty i formularze
+          </button>
+          <button
+            class[39...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/landing/valencia_language.test.tsx:36:25
+     34|   renderLanding();
+     35|   fireEvent.click(screen.getByRole("button", { name: "Wizyty i formula…
+     36|   const dialog = screen.getByRole("dialog", { name: "Wizyty i formular…
+       |                         ^
+     37|   fireEvent.click(within(dialog).getByRole("button", { name: "3. Opłat…
+     38|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  14:33:29
+   Duration  4.36s (transform 383ms, setup 0ms, import 2.40s, tests 625ms, environment 1.11s)

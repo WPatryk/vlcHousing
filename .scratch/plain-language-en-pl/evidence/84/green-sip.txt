@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+
+ Test Files  4 passed (4)
+      Tests  137 passed (137)
+   Start at  14:41:24
+   Duration  4.39s (transform 839ms, setup 0ms, import 3.47s, tests 761ms, environment 1.20s)
+

@@ -5,6 +5,7 @@ import {
   getDefaultLandingStreams,
   calculateLandingReadiness,
   updateStreamStatus,
+  localizeLandingStream,
   BureaucracyStream,
 } from "@/lib/calculators/valencia_landing";
 import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
@@ -46,7 +47,7 @@ export function ValenciaLandingWorkspace({
   onNavigateTab,
   onOpenSettings,
 }: ValenciaLandingWorkspaceProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [streams, setStreams] = useState<BureaucracyStream[]>(getDefaultLandingStreams());
   const [isDgtModalOpen, setIsDgtModalOpen] = useState(false);
   const [isCitaPreviaModalOpen, setIsCitaPreviaModalOpen] = useState(false);
@@ -177,7 +178,7 @@ export function ValenciaLandingWorkspace({
         {filteredStreams.map((stream) => (
           <BureaucracyStreamCard
             key={stream.id}
-            stream={stream}
+            stream={localizeLandingStream(stream, language)}
             onStatusChange={handleStatusChange}
             onOpenDossier={handleOpenDossier}
             isPadronCompleted={isPadronDone}

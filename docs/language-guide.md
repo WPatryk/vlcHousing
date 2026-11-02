@@ -85,13 +85,13 @@ Handover forms translate known room/category choices and built-in meter/key desc
 | #81 | Road Trip and packing interiors, routes/maps, position, check-in queues and rejected replay, driving adjustments, stops, hotels, previous-plan preview/restore, car/courier messages and notification producers. Reuse #66–#70 protections. Done in #81 except the DGT card (#84) and the pocket card and emergency information views (#85); #81 renamed only their opening buttons. |
 | #82 | Overview/readiness and document-date cards, task/timeline interiors and dialogs, task notifications and generated explanations, calendar subscription controls (including clipboard feedback), Warsaw inventory/meters/keys and handover preparation form. Official print text is #85. |
 | #83 | Housing search/import/viewing interiors and household finance tools, calculations, validation and notifications. |
-| #84 | Pet travel and Valencia registration/healthcare/banking interiors and generated instructions. |
+| #84 | Pet travel and Valencia registration/healthcare/banking/car registration interiors (including the Road Trip DGT card) and generated instructions. Print views of these helpers are #85. |
 | #85 | Document catalog descriptions (including their search results), previews, print/export controls, recipient-language labels and export responses. Calendar subscription controls were covered by #82; #85 owns ICS content/responses. #80 owns the shared entry buttons and diagnostics backup recovery. |
 | #86 | Reconcile every inventory and cross-area switch/reload/formatting/error journey. Record actual device gaps; automated Chromium does not complete #71. |
 
 Each owner covers text supplied by its actions/calculations as well as component literals and dictionary entries. Shared search preserves saved text whose origin cannot be safely distinguished; the area owners must review app-generated saved defaults without rewriting household data. Machine-required ICS/CSV/JSON tokens and units are intentional exceptions. The service worker's plain-text fallback is explicitly bilingual because the app may not have loaded a language preference.
 
-Detailed state inventories, evidence and known gaps: `.scratch/plain-language-en-pl/evidence/80/HANDOFF.md`, `.scratch/plain-language-en-pl/evidence/81/HANDOFF.md` and `.scratch/plain-language-en-pl/evidence/82/HANDOFF.md`.
+Detailed state inventories, evidence and known gaps: `.scratch/plain-language-en-pl/evidence/80/HANDOFF.md`, `.scratch/plain-language-en-pl/evidence/81/HANDOFF.md`, `.scratch/plain-language-en-pl/evidence/82/HANDOFF.md` and `.scratch/plain-language-en-pl/evidence/84/HANDOFF.md`.
 
 ## Housing and household money (#83)
 
@@ -102,3 +102,11 @@ Housing listing statuses and expense statuses translate for display; saved title
 Household income/rent/savings changes in Money and budget are temporary trial numbers; expenses are saved. Housing calculator inputs keep their existing profile persistence. The interface states this difference. Landlord messages, contract replies and generated reports intended for a landlord remain Spanish, with explicit labels; review their claims before sending. Printable document text and recipient-language corrections are handed to #85. Unmounted legacy finance components are outside the visible journey and remain unchanged.
 
 New tasks created by a scheduled home viewing use the language cookie for their app-written title and description. Insert the listing title and personal notes literally. Existing saved task text stays as saved, and calendar identifiers/date/ownership rules do not change.
+
+## Pets and settling into Valencia (#84)
+
+Each paperwork helper says what the process is for, who needs it, what to bring and the next action. Keep official names (padrón/Empadronamiento, NIE Verde, EX-18, Tasa 790-012, SIP, RIVIA, SEPA, Modelo 06, IEDMT, IVTM, ITV) and explain them once in the selected language. Fees use `formatMoney` ("Fee: none" when there is none), deadlines `formatTripDate`, counts the "label: N" form. State only conditions the code checks: the DGT exemption depends on filing Modelo 06 within 60 days of the padrón, 6 months of car ownership and 12 months living outside Spain. Lists the app cannot vouch for say "saved clinic list", never "verified".
+
+Calculator text that reaches the screen is a `Record<Language, …>` table. Functions take `language` with English as the default, or the component looks the text up by id or step number while drawing (`localizeLandingStream`, `localizeUtilityItem`, `localizeMatriculationStep`), so a chosen status or ticked step survives a language switch. Known data strings such as opening hours and clinic or ITV services translate at display time; anything unknown shows as stored. Calculator defaults that print views read stay English until #85 changes those views.
+
+Every helper names the language of its printout (forms in Spanish, the pet pass in English, DGT headings in Spanish). Preview and print buttons follow the screen language (`masterDossier.previewAction` for "Preview A4"); the printed bodies belong to #85. Pet step names, notes, rules, pet type and names stay as saved, including the seeded English steps. On phones, dialog headers put their buttons under the title (`flex-wrap`, title `min-w-[16rem]`).
