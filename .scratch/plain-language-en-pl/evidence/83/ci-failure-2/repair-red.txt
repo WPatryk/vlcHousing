@@ -1,0 +1,1413 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/transit/WhereAreWeCard.test.tsx (20 tests | 2 failed) 3638ms
+   × shows Polish controls and does not silently drop a rejected item 1043ms
+   × undoes a saved tap through the action and restores the next checkpoint 1076ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/transit/WhereAreWeCard.test.tsx > shows Polish controls and does not silently drop a rejected item
+TestingLibraryElementError: Unable to find an element with the text: Tej aktualizacji pozycji nie zapisano. Serwer jej nie przyjął. Odrzuć ją i zapisz pozycję ponownie.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <section
+      aria-busy="false"
+      aria-label="Gdzie jesteśmy?"
+      class="space-y-4 rounded-3xl border border-stone-200 bg-white p-5 text-stone-900 shadow-sm sm:p-6"
+    >
+      <h3
+        class="font-serif text-xl font-bold"
+      >
+        Gdzie jesteśmy?
+      </h3>
+      <p>
+        Między miejscowościami na trasie
+      </p>
+      <p
+        class="text-lg font-semibold"
+      >
+        Przejechano 0 km · pozostało 2767 km
+      </p>
+      <p>
+        Nie zapisano jeszcze pozycji.
+      </p>
+      <div
+        class="grid gap-2 sm:grid-cols-3"
+      >
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"
+          type="button"
+        >
+          Jesteśmy w: Sieradz
+        </button>
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"
+          type="button"
+        >
+          Jesteśmy w: Wrocław
+        </button>
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"
+          type="button"
+        >
+          Jesteśmy w: Zgorzelec / Görlitz
+        </button>
+      </div>
+      <div
+        aria-live="polite"
+        role="status"
+      >
+        Aktualizacje pozycji czekające na wysłanie: 0
+      </div>
+      <div
+        class="space-y-2"
+      >
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
+          type="button"
+        >
+          Wyślij czekające aktualizacje pozycji
+        </button>
+      </div>
+      <div
+        class="space-y-3 border-t border-stone-200 pt-4"
+      >
+        <p
+          class="text-sm text-stone-600"
+          id="town-checkin-hint"
+        >
+          Zapisz, gdzie jesteście teraz, a nie przyszły postój. Miejscowości oznaczają przybliżone punkty przy drodze, nie centra miast. Wyszukanie lub wybór niczego nie zapisuje bez potwierdzenia.
+        </p>
+        <label
+          class="block font-medium"
+          for="town-checkin-search"
+        >
+          Znajdź miejscowość na tej trasie
+        </label>
+        <input
+          aria-describedby="town-checkin-hint"
+          class="min-h-[44px] w-full rounded-xl border border-stone-300 px-3"
+          id="town-checkin-search"
+          type="search"
+          value=""
+        />
+        <label
+          class="block font-medium"
+          for="town-checkin-select"
+        >
+          Wybierz miejscowość, w której jesteśmy
+        </label>
+        <select
+          class="min-h-[44px] w-full min-w-0 rounded-xl border border-stone-300 px-3"
+          id="town-checkin-select"
+        >
+          <option
+            value=""
+          >
+            Wybierz miejscowość z listy
+          </option>
+          <option
+            value="pl-warszawa"
+          >
+            Warsaw
+             · 
+            0
+             km
+          </option>
+          <option
+            value="pl-sieradz"
+          >
+            Sieradz
+             · 
+            225
+             km
+          </option>
+          <option
+            value="pl-wroclaw"
+          >
+            Wrocław
+             · 
+            374
+             km
+          </option>
+          <option
+            value="pl-de-zgorzelec-gorlitz"
+          >
+            Zgorzelec / Görlitz
+             · 
+            547
+             km
+          </option>
+          <option
+            value="de-dresden"
+          >
+            Dresden
+             · 
+            647
+             km
+          </option>
+          <option
+            value="de-hermsdorfer-kreuz"
+          >
+            Hermsdorfer Kreuz
+             · 
+            792
+             km
+          </option>
+          <option
+            value="de-nuernberg"
+          >
+            Nuremberg
+             · 
+            991
+             km
+          </option>
+          <option
+            value="de-karlsruhe"
+          >
+            Karlsruhe
+             · 
+            1229
+             km
+          </option>
+          <option
+            value="de-fr-neuenburg-chalampe"
+          >
+            Neuenburg / Chalampé
+             · 
+            1389
+             km
+          </option>
+          <option
+            value="fr-mulhouse"
+          >
+            Mulhouse
+             · 
+            1409
+             km
+          </option>
+          <option
+            value="fr-besancon"
+          >
+            Besançon
+             · 
+            1537
+             km
+          </option>
+          <option
+            value="fr-bourg-en-bresse"
+          >
+            Bourg-en-Bresse
+             · 
+            1704
+             km
+          </option>
+          <option
+            value="fr-lyon"
+          >
+            Lyon
+             · 
+            1786
+             km
+          </option>
+          <option
+            value="fr-orange"
+          >
+            Orange
+             · 
+            1985
+             km
+          </option>
+          <option
+            value="fr-beziers"
+          >
+            Béziers
+             · 
+            2151
+             km
+          </option>
+          <option
+            value="fr-perpignan"
+          >
+            Perpignan
+             · 
+            2237
+             km
+          </option>
+          <option
+            value="fr-es-le-perthus"
+          >
+            Le Perthus / La Jonquera
+             · 
+            2267
+             km
+          </option>
+          <option
+            value="es-girona"
+          >
+            Girona
+             · 
+            2325
+             km
+          </option>
+          <option
+            value="es-barcelona"
+          >
+            Barcelona motorway ring
+             · 
+            2416
+             km
+          </option>
+          <option
+            value="es-tarragona"
+          >
+            Tarragona
+             · 
+            2510
+             km
+          </option>
+          <option
+            value="es-castello"
+          >
+            Castelló de la Plana
+             · 
+            2695
+             km
+          </option>
+          <option
+            value="es-valencia"
+          >
+            Valencia
+             · 
+            2767
+             km
+          </option>
+        </select>
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-orange-700 bg-orange-700 px-4 py-3 font-medium text-white disabled:opacity-50"
+          disabled=""
+          type="button"
+        >
+          Jesteśmy tutaj
+        </button>
+      </div>
+      <div
+        class="space-y-3"
+      >
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
+          type="button"
+        >
+          Użyj mojej lokalizacji
+        </button>
+      </div>
+      <form
+        class="space-y-2 border-t border-stone-200 pt-4"
+      >
+        <label
+          class="block font-medium"
+          for="trip-odometer"
+        >
+          Licznik przebiegu (km)
+        </label>
+        <p
+          class="text-sm text-stone-600"
+          id="trip-odometer-hint"
+        >
+          Przed wyjazdem zapisz początkowy stan licznika. Ustawi to pozycję na 0 km.
+        </p>
+        <div
+          class="flex flex-wrap gap-2"
+        >
+          <input
+            aria-describedby="trip-odometer-hint"
+            class="min-h-[44px] w-40 rounded-xl border border-stone-300 px-3"
+            id="trip-odometer"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            type="number"
+            value=""
+          />
+          <button
+            class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
+            type="submit"
+          >
+            Zapisz stan przy wyjeździe
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <section
+      aria-busy="false"
+      aria-label="Gdzie jesteśmy?"
+      class="space-y-4 rounded-3xl border border-stone-200 bg-white p-5 text-stone-900 shadow-sm sm:p-6"
+    >
+      <h3
+        class="font-serif text-xl font-bold"
+      >
+        Gdzie jesteśmy?
+      </h3>
+      <p>
+        Między miejscowościami na trasie
+      </p>
+      <p
+        class="text-lg font-semibold"
+      >
+        Przejechano 0 km · pozostało 2767 km
+      </p>
+      <p>
+        Nie zapisano jeszcze pozycji.
+      </p>
+      <div
+        class="grid gap-2 sm:grid-cols-3"
+      >
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"
+          type="button"
+        >
+          Jesteśmy w: Sieradz
+        </button>
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"
+          type="button"
+        >
+          Jesteśmy w: Wrocław
+        </button>
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"
+          type="button"
+        >
+          Jesteśmy w: Zgorzelec / Görlitz
+        </button>
+      </div>
+      <div
+        aria-live="polite"
+        role="status"
+      >
+        Aktualizacje pozycji czekające na wysłanie: 0
+      </div>
+      <div
+        class="space-y-2"
+      >
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
+          type="button"
+        >
+          Wyślij czekające aktualizacje pozycji
+        </button>
+      </div>
+      <div
+        class="space-y-3 border-t border-stone-200 pt-4"
+      >
+        <p
+          class="text-sm text-stone-600"
+          id="town-checkin-hint"
+        >
+          Zapisz, gdzie jesteście teraz, a nie przyszły postój. Miejscowości oznaczają przybliżone punkty przy drodze, nie centra miast. Wyszukanie lub wybór niczego nie zapisuje bez potwierdzenia.
+        </p>
+        <label
+          class="block font-medium"
+          for="town-checkin-search"
+        >
+          Znajdź miejscowość na tej trasie
+        </label>
+        <input
+          aria-describedby="town-checkin-hint"
+          class="min-h-[44px] w-full rounded-xl border border-stone-300 px-3"
+          id="town-checkin-search"
+          type="search"
+          value=""
+        />
+        <label
+          class="block font-medium"
+          for="town-checkin-select"
+        >
+          Wybierz miejscowość, w której jesteśmy
+        </label>
+        <select
+          class="min-h-[44px] w-full min-w-0 rounded-xl border border-stone-300 px-3"
+          id="town-checkin-select"
+        >
+          <option
+            value=""
+          >
+            Wybierz miejscowość z listy
+          </option>
+          <option
+            value="pl-warszawa"
+          >
+            Warsaw
+             · 
+            0
+             km
+          </option>
+          <option
+            value="pl-sieradz"
+          >
+            Sieradz
+             · 
+            225
+             km
+          </option>
+          <option
+            value="pl-wroclaw"
+          >
+            Wrocław
+             · 
+            374
+             km
+          </option>
+          <option
+            value="pl-de-zgorzelec-gorlitz"
+          >
+            Zgorzelec / Görlitz
+             · 
+            547
+             km
+          </option>
+          <option
+            value="de-dresden"
+          >
+            Dresden
+             · 
+            647
+             km
+          </option>
+          <option
+            value="de-hermsdorfer-kreuz"
+          >
+            Hermsdorfer Kreuz
+             · 
+            792
+             km
+          </option>
+          <option
+            value="de-nuernberg"
+          >
+            Nuremberg
+             · 
+            991
+             km
+          </option>
+          <option
+            value="de-karlsruhe"
+          >
+            Karlsruhe
+             · 
+            1229
+             km
+          </option>
+          <option
+            value="de-fr-neuenburg-chalampe"
+          >
+            Neuenburg / Chalampé
+             · 
+            1389
+             km
+          </option>
+          <option
+            value="fr-mulhouse"
+          >
+            Mulhouse
+             · 
+            1409
+             km
+          </option>
+          <option
+            value="fr-besancon"
+          >
+            Besançon
+             · 
+            1537
+             km
+          </option>
+          <option
+            value="fr-bourg-en-bresse"
+          >
+            Bourg-en-Bresse
+             · 
+            1704
+             km
+          </option>
+          <option
+            value="fr-lyon"
+          >
+            Lyon
+             · 
+            1786
+             km
+          </option>
+          <option
+            value="fr-orange"
+          >
+            Orange
+             · 
+            1985
+             km
+          </option>
+          <option
+            value="fr-beziers"
+          >
+            Béziers
+             · 
+            2151
+             km
+          </option>
+          <option
+            value="fr-perpignan"
+          >
+            Perpignan
+             · 
+            2237
+             km
+          </option>
+          <option
+            value="fr-es-le-perthus"
+          >
+            Le Perthus / La Jonquera
+             · 
+            2267
+             km
+          </option>
+          <option
+            value="es-girona"
+          >
+            Girona
+             · 
+            2325
+             km
+          </option>
+          <option
+            value="es-barcelona"
+          >
+            Barcelona motorway ring
+             · 
+            2416
+             km
+          </option>
+          <option
+            value="es-tarragona"
+          >
+            Tarragona
+             · 
+            2510
+             km
+          </option>
+          <option
+            value="es-castello"
+          >
+            Castelló de la Plana
+             · 
+            2695
+             km
+          </option>
+          <option
+            value="es-valencia"
+          >
+            Valencia
+             · 
+            2767
+             km
+          </option>
+        </select>
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-orange-700 bg-orange-700 px-4 py-3 font-medium text-white disabled:opacity-50"
+          disabled=""
+          type="button"
+        >
+          Jesteśmy tutaj
+        </button>
+      </div>
+      <div
+        class="space-y-3"
+      >
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
+          type="button"
+        >
+          Użyj mojej lokalizacji
+        </button>
+      </div>
+      <form
+        class="space-y-2 border-t border-stone-200 pt-4"
+      >
+        <label
+          class="block font-medium"
+          for="trip-odometer"
+        >
+          Licznik przebiegu (km)
+        </label>
+        <p
+          class="text-sm text-stone-600"
+          id="trip-odometer-hint"
+        >
+          Przed wyjazdem zapisz początkowy stan licznika. Ustawi to pozycję na 0 km.
+        </p>
+        <div
+          class="flex flex-wrap gap-2"
+        >
+          <input
+            aria-describedby="trip-odometer-hint"
+            class="min-h-[44px] w-40 rounded-xl border border-stone-300 px-3"
+            id="trip-odometer"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            type="number"
+            value=""
+          />
+          <button
+            class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
+            type="submit"
+          >
+            Zapisz stan przy wyjeździe
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</body>
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/transit/WhereAreWeCard.test.tsx:220:16
+    218|   render(<LanguageProvider initialLanguage="pl"><WhereAreWeCard route=…
+    219|   fireEvent.click(await screen.findByRole("button", { name: "Jesteśmy …
+    220|   await screen.findByText("Tej aktualizacji pozycji nie zapisano. Serw…
+       |                ^
+    221|   expect(screen.getByText("Aktualizacje pozycji czekające na wysłanie:…
+    222|   fireEvent(window, new Event("online"));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/components/transit/WhereAreWeCard.test.tsx > undoes a saved tap through the action and restores the next checkpoint
+TestingLibraryElementError: Unable to find an element with the text: Position updates waiting to send: 0. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <section
+      aria-busy="false"
+      aria-label="Where are we?"
+      class="space-y-4 rounded-3xl border border-stone-200 bg-white p-5 text-stone-900 shadow-sm sm:p-6"
+    >
+      <h3
+        class="font-serif text-xl font-bold"
+      >
+        Where are we?
+      </h3>
+      <p>
+        Between towns on the route
+      </p>
+      <p
+        class="text-lg font-semibold"
+      >
+        0 km done · 2,767 km remaining
+      </p>
+      <p>
+        No position saved yet.
+      </p>
+      <div
+        class="grid gap-2 sm:grid-cols-3"
+      >
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"
+          type="button"
+        >
+          We're at Sieradz
+        </button>
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"
+          type="button"
+        >
+          We're at Wrocław
+        </button>
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"
+          type="button"
+        >
+          We're at Zgorzelec / Görlitz
+        </button>
+      </div>
+      <div
+        aria-live="polite"
+        role="status"
+      >
+        Position updates waiting to send: 1
+      </div>
+      <div
+        class="space-y-2"
+      >
+        <div
+          class="rounded-xl bg-amber-50 p-3"
+        >
+          <p
+            role="alert"
+          >
+            This position update was not saved.
+             
+            The server refused it. Discard it and save your position again.
+          </p>
+          <button
+            class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
+            type="button"
+          >
+            Discard this position update
+          </button>
+        </div>
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
+          type="button"
+        >
+          Send waiting position updates
+        </button>
+      </div>
+      <div
+        class="space-y-3 border-t border-stone-200 pt-4"
+      >
+        <p
+          class="text-sm text-stone-600"
+          id="town-checkin-hint"
+        >
+          Record where you are now, not a future stop. Towns mark approximate points along the road, not town centres. Searching or selecting saves nothing until you confirm.
+        </p>
+        <label
+          class="block font-medium"
+          for="town-checkin-search"
+        >
+          Find a town on this route
+        </label>
+        <input
+          aria-describedby="town-checkin-hint"
+          class="min-h-[44px] w-full rounded-xl border border-stone-300 px-3"
+          id="town-checkin-search"
+          type="search"
+          value=""
+        />
+        <label
+          class="block font-medium"
+          for="town-checkin-select"
+        >
+          Select the town we're in
+        </label>
+        <select
+          class="min-h-[44px] w-full min-w-0 rounded-xl border border-stone-300 px-3"
+          id="town-checkin-select"
+        >
+          <option
+            value=""
+          >
+            Choose a listed town
+          </option>
+          <option
+            value="pl-warszawa"
+          >
+            Warsaw
+             · 
+            0
+             km
+          </option>
+          <option
+            value="pl-sieradz"
+          >
+            Sieradz
+             · 
+            225
+             km
+          </option>
+          <option
+            value="pl-wroclaw"
+          >
+            Wrocław
+             · 
+            374
+             km
+          </option>
+          <option
+            value="pl-de-zgorzelec-gorlitz"
+          >
+            Zgorzelec / Görlitz
+             · 
+            547
+             km
+          </option>
+          <option
+            value="de-dresden"
+          >
+            Dresden
+             · 
+            647
+             km
+          </option>
+          <option
+            value="de-hermsdorfer-kreuz"
+          >
+            Hermsdorfer Kreuz
+             · 
+            792
+             km
+          </option>
+          <option
+            value="de-nuernberg"
+          >
+            Nuremberg
+             · 
+            991
+             km
+          </option>
+          <option
+            value="de-karlsruhe"
+          >
+            Karlsruhe
+             · 
+            1,229
+             km
+          </option>
+          <option
+            value="de-fr-neuenburg-chalampe"
+          >
+            Neuenburg / Chalampé
+             · 
+            1,389
+             km
+          </option>
+          <option
+            value="fr-mulhouse"
+          >
+            Mulhouse
+             · 
+            1,409
+             km
+          </option>
+          <option
+            value="fr-besancon"
+          >
+            Besançon
+             · 
+            1,537
+             km
+          </option>
+          <option
+            value="fr-bourg-en-bresse"
+          >
+            Bourg-en-Bresse
+             · 
+            1,704
+             km
+          </option>
+          <option
+            value="fr-lyon"
+          >
+            Lyon
+             · 
+            1,786
+             km
+          </option>
+          <option
+            value="fr-orange"
+          >
+            Orange
+             · 
+            1,985
+             km
+          </option>
+          <option
+            value="fr-beziers"
+          >
+            Béziers
+             · 
+            2,151
+             km
+          </option>
+          <option
+            value="fr-perpignan"
+          >
+            Perpignan
+             · 
+            2,237
+             km
+          </option>
+          <option
+            value="fr-es-le-perthus"
+          >
+            Le Perthus / La Jonquera
+             · 
+            2,267
+             km
+          </option>
+          <option
+            value="es-girona"
+          >
+            Girona
+             · 
+            2,325
+             km
+          </option>
+          <option
+            value="es-barcelona"
+          >
+            Barcelona motorway ring
+             · 
+            2,416
+             km
+          </option>
+          <option
+            value="es-tarragona"
+          >
+            Tarragona
+             · 
+            2,510
+             km
+          </option>
+          <option
+            value="es-castello"
+          >
+            Castelló de la Plana
+             · 
+            2,695
+             km
+          </option>
+          <option
+            value="es-valencia"
+          >
+            Valencia
+             · 
+            2,767
+             km
+          </option>
+        </select>
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-orange-700 bg-orange-700 px-4 py-3 font-medium text-white disabled:opacity-50"
+          disabled=""
+          type="button"
+        >
+          We're here
+        </button>
+      </div>
+      <div
+        class="space-y-3"
+      >
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
+          type="button"
+        >
+          Use my location
+        </button>
+      </div>
+      <form
+        class="space-y-2 border-t border-stone-200 pt-4"
+      >
+        <label
+          class="block font-medium"
+          for="trip-odometer"
+        >
+          Odometer (km)
+        </label>
+        <p
+          class="text-sm text-stone-600"
+          id="trip-odometer-hint"
+        >
+          At departure, record the starting odometer before driving. This sets position to 0 km.
+        </p>
+        <div
+          class="flex flex-wrap gap-2"
+        >
+          <input
+            aria-describedby="trip-odometer-hint"
+            class="min-h-[44px] w-40 rounded-xl border border-stone-300 px-3"
+            id="trip-odometer"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            type="number"
+            value=""
+          />
+          <button
+            class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
+            type="submit"
+          >
+            Save departure reading
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</body>
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <section
+      aria-busy="false"
+      aria-label="Where are we?"
+      class="space-y-4 rounded-3xl border border-stone-200 bg-white p-5 text-stone-900 shadow-sm sm:p-6"
+    >
+      <h3
+        class="font-serif text-xl font-bold"
+      >
+        Where are we?
+      </h3>
+      <p>
+        Between towns on the route
+      </p>
+      <p
+        class="text-lg font-semibold"
+      >
+        0 km done · 2,767 km remaining
+      </p>
+      <p>
+        No position saved yet.
+      </p>
+      <div
+        class="grid gap-2 sm:grid-cols-3"
+      >
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"
+          type="button"
+        >
+          We're at Sieradz
+        </button>
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"
+          type="button"
+        >
+          We're at Wrocław
+        </button>
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 border-orange-700 bg-orange-700 text-white"
+          type="button"
+        >
+          We're at Zgorzelec / Görlitz
+        </button>
+      </div>
+      <div
+        aria-live="polite"
+        role="status"
+      >
+        Position updates waiting to send: 1
+      </div>
+      <div
+        class="space-y-2"
+      >
+        <div
+          class="rounded-xl bg-amber-50 p-3"
+        >
+          <p
+            role="alert"
+          >
+            This position update was not saved.
+             
+            The server refused it. Discard it and save your position again.
+          </p>
+          <button
+            class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
+            type="button"
+          >
+            Discard this position update
+          </button>
+        </div>
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
+          type="button"
+        >
+          Send waiting position updates
+        </button>
+      </div>
+      <div
+        class="space-y-3 border-t border-stone-200 pt-4"
+      >
+        <p
+          class="text-sm text-stone-600"
+          id="town-checkin-hint"
+        >
+          Record where you are now, not a future stop. Towns mark approximate points along the road, not town centres. Searching or selecting saves nothing until you confirm.
+        </p>
+        <label
+          class="block font-medium"
+          for="town-checkin-search"
+        >
+          Find a town on this route
+        </label>
+        <input
+          aria-describedby="town-checkin-hint"
+          class="min-h-[44px] w-full rounded-xl border border-stone-300 px-3"
+          id="town-checkin-search"
+          type="search"
+          value=""
+        />
+        <label
+          class="block font-medium"
+          for="town-checkin-select"
+        >
+          Select the town we're in
+        </label>
+        <select
+          class="min-h-[44px] w-full min-w-0 rounded-xl border border-stone-300 px-3"
+          id="town-checkin-select"
+        >
+          <option
+            value=""
+          >
+            Choose a listed town
+          </option>
+          <option
+            value="pl-warszawa"
+          >
+            Warsaw
+             · 
+            0
+             km
+          </option>
+          <option
+            value="pl-sieradz"
+          >
+            Sieradz
+             · 
+            225
+             km
+          </option>
+          <option
+            value="pl-wroclaw"
+          >
+            Wrocław
+             · 
+            374
+             km
+          </option>
+          <option
+            value="pl-de-zgorzelec-gorlitz"
+          >
+            Zgorzelec / Görlitz
+             · 
+            547
+             km
+          </option>
+          <option
+            value="de-dresden"
+          >
+            Dresden
+             · 
+            647
+             km
+          </option>
+          <option
+            value="de-hermsdorfer-kreuz"
+          >
+            Hermsdorfer Kreuz
+             · 
+            792
+             km
+          </option>
+          <option
+            value="de-nuernberg"
+          >
+            Nuremberg
+             · 
+            991
+             km
+          </option>
+          <option
+            value="de-karlsruhe"
+          >
+            Karlsruhe
+             · 
+            1,229
+             km
+          </option>
+          <option
+            value="de-fr-neuenburg-chalampe"
+          >
+            Neuenburg / Chalampé
+             · 
+            1,389
+             km
+          </option>
+          <option
+            value="fr-mulhouse"
+          >
+            Mulhouse
+             · 
+            1,409
+             km
+          </option>
+          <option
+            value="fr-besancon"
+          >
+            Besançon
+             · 
+            1,537
+             km
+          </option>
+          <option
+            value="fr-bourg-en-bresse"
+          >
+            Bourg-en-Bresse
+             · 
+            1,704
+             km
+          </option>
+          <option
+            value="fr-lyon"
+          >
+            Lyon
+             · 
+            1,786
+             km
+          </option>
+          <option
+            value="fr-orange"
+          >
+            Orange
+             · 
+            1,985
+             km
+          </option>
+          <option
+            value="fr-beziers"
+          >
+            Béziers
+             · 
+            2,151
+             km
+          </option>
+          <option
+            value="fr-perpignan"
+          >
+            Perpignan
+             · 
+            2,237
+             km
+          </option>
+          <option
+            value="fr-es-le-perthus"
+          >
+            Le Perthus / La Jonquera
+             · 
+            2,267
+             km
+          </option>
+          <option
+            value="es-girona"
+          >
+            Girona
+             · 
+            2,325
+             km
+          </option>
+          <option
+            value="es-barcelona"
+          >
+            Barcelona motorway ring
+             · 
+            2,416
+             km
+          </option>
+          <option
+            value="es-tarragona"
+          >
+            Tarragona
+             · 
+            2,510
+             km
+          </option>
+          <option
+            value="es-castello"
+          >
+            Castelló de la Plana
+             · 
+            2,695
+             km
+          </option>
+          <option
+            value="es-valencia"
+          >
+            Valencia
+             · 
+            2,767
+             km
+          </option>
+        </select>
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-orange-700 bg-orange-700 px-4 py-3 font-medium text-white disabled:opacity-50"
+          disabled=""
+          type="button"
+        >
+          We're here
+        </button>
+      </div>
+      <div
+        class="space-y-3"
+      >
+        <button
+          class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
+          type="button"
+        >
+          Use my location
+        </button>
+      </div>
+      <form
+        class="space-y-2 border-t border-stone-200 pt-4"
+      >
+        <label
+          class="block font-medium"
+          for="trip-odometer"
+        >
+          Odometer (km)
+        </label>
+        <p
+          class="text-sm text-stone-600"
+          id="trip-odometer-hint"
+        >
+          At departure, record the starting odometer before driving. This sets position to 0 km.
+        </p>
+        <div
+          class="flex flex-wrap gap-2"
+        >
+          <input
+            aria-describedby="trip-odometer-hint"
+            class="min-h-[44px] w-40 rounded-xl border border-stone-300 px-3"
+            id="trip-odometer"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            type="number"
+            value=""
+          />
+          <button
+            class="min-h-[44px] min-w-[44px] rounded-xl border border-stone-300 px-4 py-3 text-left font-medium disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
+            type="submit"
+          >
+            Save departure reading
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</body>
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/transit/WhereAreWeCard.test.tsx:232:16
+    230|   fireEvent.click(screen.getByRole("button", { name: "We're at Sieradz…
+    231|   await waitFor(() => expect(recordCheckinAction).toHaveBeenCalledWith…
+    232|   await screen.findByText("Position updates waiting to send: 0");
+       |                ^
+    233|   await waitFor(() => expect(screen.getByRole("button", { name: "Undo …
+    234|   fireEvent.click(screen.getByRole("button", { name: "Undo position at…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 18 passed (20)
+   Start at  11:36:43
+   Duration  5.78s (transform 261ms, setup 45ms, import 746ms, tests 3.64s, environment 1.13s)
+

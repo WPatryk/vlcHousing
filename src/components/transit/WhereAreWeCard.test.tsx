@@ -216,7 +216,8 @@ it("can undo a pending tap without contacting the server", async () => {
 it("shows Polish controls and does not silently drop a rejected item", async () => {
   vi.mocked(recordCheckinAction).mockResolvedValueOnce({ success: false, error: "Validation failed", fieldErrors: {} });
   render(<LanguageProvider initialLanguage="pl"><WhereAreWeCard route={composeRoute("R1", "PL_S8_A4", "hermsdorf")} checkins={[]} /></LanguageProvider>);
-  fireEvent.click(await screen.findByRole("button", { name: "Jesteśmy w: Sieradz" }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Jesteśmy w: Sieradz" }).hasAttribute("disabled")).toBe(false));
+  fireEvent.click(screen.getByRole("button", { name: "Jesteśmy w: Sieradz" }));
   await screen.findByText("Tej aktualizacji pozycji nie zapisano. Serwer jej nie przyjął. Odrzuć ją i zapisz pozycję ponownie.");
   expect(screen.getByText("Aktualizacje pozycji czekające na wysłanie: 1")).toBeTruthy();
   fireEvent(window, new Event("online"));

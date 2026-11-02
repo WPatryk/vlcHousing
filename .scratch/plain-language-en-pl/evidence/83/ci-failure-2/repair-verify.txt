@@ -1,0 +1,10 @@
+
+> vlc-housing-command-center@0.1.0 verify C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> pnpm lint && pnpm test && pnpm build
+
+[WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.overrides". See https://pnpm.io/settings for the new home of each setting.
+[ERROR] This project is configured to use 9.15.5 of pnpm. Your current pnpm is v11.13.1
+Corepack invoked pnpm with this version, and pnpm does not switch versions when running under corepack.
+Align the "packageManager" field in package.json with "devEngines.packageManager", or invoke pnpm directly (without corepack) so it can switch versions automatically.
+If you want to bypass this version check, you can set the "pmOnFail" configuration to "warn" or "ignore" (e.g. via --pm-on-fail=ignore). If using "devEngines.packageManager", you can set its "onFail" to "warn" or "ignore"
+ ELIFECYCLE  Command failed with exit code 1.

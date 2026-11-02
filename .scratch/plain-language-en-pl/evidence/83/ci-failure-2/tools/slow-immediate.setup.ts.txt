@@ -1,0 +1,4 @@
+const realSetTimeout = globalThis.setTimeout;
+const delayMs = Number(process.env.SLOW_IMMEDIATE_MS ?? "5");
+globalThis.setImmediate = ((callback: (...args: unknown[]) => void, ...args: unknown[]) =>
+  realSetTimeout(callback, delayMs, ...args)) as unknown as typeof setImmediate;

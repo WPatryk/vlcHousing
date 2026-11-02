@@ -1,0 +1,10 @@
+Proposed test-only repair. NOT applied to the repository. Checked only on a throwaway copy (since deleted).
+
+--- a/src/components/transit/WhereAreWeCard.test.tsx
++++ b/src/components/transit/WhereAreWeCard.test.tsx
+@@ -218,3 +218,4 @@ it("shows Polish controls and does not silently drop a rejected item", async ()
+   render(<LanguageProvider initialLanguage="pl"><WhereAreWeCard route={composeRoute("R1", "PL_S8_A4", "hermsdorf")} checkins={[]} /></LanguageProvider>);
+-  fireEvent.click(await screen.findByRole("button", { name: "Jesteśmy w: Sieradz" }));
++  await waitFor(() => expect(screen.getByRole("button", { name: "Jesteśmy w: Sieradz" }).hasAttribute("disabled")).toBe(false));
++  fireEvent.click(screen.getByRole("button", { name: "Jesteśmy w: Sieradz" }));
+   await screen.findByText("Tej aktualizacji pozycji nie zapisano. Serwer jej nie przyjął. Odrzuć ją i zapisz pozycję ponownie.");
