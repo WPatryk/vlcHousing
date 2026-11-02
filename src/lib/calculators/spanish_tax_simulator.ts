@@ -88,7 +88,7 @@ function simulatePolishRyczalt(grossEur: number, ryczaltRate: number): TaxRegime
   return {
     regime: "polish_ryczalt",
     titleEn: `Polish B2B Ryczałt (${ryczaltRate}%)`,
-    titlePl: `Polski B2B Ryczałt (${ryczaltRate}%)`,
+    titlePl: `Polski B2B, ryczałt (${ryczaltRate.toLocaleString("pl-PL")}%)`,
     monthlyGrossEur: grossEur,
     monthlySocialSecurityEur: monthlyZusNfz,
     monthlyIncomeTaxEur: Number(monthlyTax.toFixed(2)),
@@ -129,7 +129,7 @@ function simulateSpanishAutonomo(
   return {
     regime: "spanish_autonomo",
     titleEn: isTarifaPlana ? "Spanish Autónomo (Tarifa Plana €80)" : "Spanish Autónomo (Standard RETA)",
-    titlePl: isTarifaPlana ? "Hiszpański Autónomo (Tarifa Plana €80)" : "Hiszpański Autónomo (Zwykły RETA)",
+    titlePl: isTarifaPlana ? "Hiszpańska działalność – autónomo (tarifa plana 80 €)" : "Hiszpańska działalność – autónomo (zwykła składka RETA)",
     monthlyGrossEur: grossEur,
     monthlySocialSecurityEur: retaQuota,
     monthlyIncomeTaxEur: Number(monthlyTax.toFixed(2)),
@@ -160,7 +160,7 @@ function simulateBeckhamLaw(grossEur: number): TaxRegimeComparison {
   return {
     regime: "beckham_law",
     titleEn: "Beckham Law Special Regime (Art. 93 LIRPF)",
-    titlePl: "Prawo Beckhama (Art. 93 LIRPF)",
+    titlePl: "Ustawa Beckhama (art. 93 LIRPF)",
     monthlyGrossEur: grossEur,
     monthlySocialSecurityEur: monthlySocialSecurity,
     monthlyIncomeTaxEur: Number(monthlyTax.toFixed(2)),
@@ -205,7 +205,7 @@ export function simulateSpanishTaxScenarios(input: SpanishTaxSimulatorInput): Ta
     "Under Art. 9 LIRPF and the Polish-Spanish Double Tax Treaty, spending > 183 days in Spain or having your center of vital economic interests in Valencia triggers full Spanish tax residency for the tax year.";
 
   const taxResidency183DaysAlertPl =
-    "Zgodnie z art. 9 LIRPF i polsko-hiszpańską umową o unikaniu podwójnego opodatkowania, pobyt > 183 dni w Hiszpanii lub centrum interesów życiowych w Walencji powoduje pełną hiszpańską rezydencję podatkową.";
+    "Zgodnie z art. 9 LIRPF i polsko-hiszpańską umową o unikaniu podwójnego opodatkowania pobyt w Hiszpanii dłuższy niż 183 dni w roku albo ośrodek interesów życiowych w Walencji oznacza pełną hiszpańską rezydencję podatkową za ten rok.";
 
   return {
     polishRyczalt,

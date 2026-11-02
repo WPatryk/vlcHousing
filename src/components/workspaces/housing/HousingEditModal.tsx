@@ -4,8 +4,8 @@ import React, { useState, useEffect } from "react";
 import { Property } from "@/db/schema";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { validateHousingForm } from "@/lib/validation/form_validators";
-import { showToast } from "@/lib/ui/toast_store";
 import { Pencil, Trash2, X, Loader2 } from "lucide-react";
+import { PROPERTY_STATUSES, housingFieldError, propertyStatusLabel } from "./housing_copy";
 
 interface HousingEditModalProps {
   property: Property | null;
@@ -24,9 +24,9 @@ export function HousingEditModal({
   onDelete,
   isPending = false,
 }: HousingEditModalProps) {
-  const { t, language } = useLanguage();
-  const isPl = language === "pl";
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const { t } = useLanguage();
+  const [errors, setErrors] = useState<Record<string, boolean>>({});
+  const fieldError = (field: string) => errors[field] && <p className="text-rose-600 text-xs mt-1 font-medium">{housingFieldError(field, t.housing)}</p>;
 
   useEffect(() => {
     if (!isOpen) {
@@ -68,11 +68,7 @@ export function HousingEditModal({
 
     const validation = validateHousingForm(formInput);
     if (!validation.isValid) {
-      setErrors(validation.errors);
-      showToast({
-        type: "error",
-        message: isPl ? "Popraw błędy w formularzu mieszkania." : "Please correct the highlighted errors.",
-      });
+      setErrors(Object.fromEntries(Object.keys(validation.errors).map((field) => [field, true])));
       return;
     }
 
@@ -105,10 +101,10 @@ export function HousingEditModal({
       }}
       className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
     >
-      <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
+      <div role="dialog" aria-modal="true" aria-label={t.housing.editTitle.replace("{title}", () => property.title)} className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 shadow-2xl space-y-4 my-8">
         <div className="flex justify-between items-center border-b border-stone-200 pb-3">
           <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
-            <Pencil className="w-4 h-4 text-terracotta-600" /> {t.common.edit} ({property.title})
+            <Pencil className="w-4 h-4 text-terracotta-600" /> {t.housing.editTitle.replace("{title}", () => property.title)}
           </h3>
           <button
             onClick={onClose}
@@ -119,157 +115,162 @@ export function HousingEditModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3 text-xs">
+        <form onSubmit={handleSubmit} noValidate className="space-y-3 text-xs">
           <div>
-            <label className="block text-stone-700 font-semibold mb-1">{isPl ? "Tytuł Oferty *" : "Listing Title *"}</label>
+            <label htmlFor="housing-edit-title" className="block text-stone-700 font-semibold mb-1">{t.housing.titleLabel} <span aria-hidden="true">*</span></label>
             <input
+              id="housing-edit-title"
               name="title"
               required
               defaultValue={property.title}
-              placeholder="e.g. Sunny 2BR Apartment with Terrace"
-              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
+              placeholder={t.housing.titlePlaceholder}
+              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[44px]"
             />
-            {errors.title && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.title}</p>}
+            {fieldError("title")}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-stone-700 font-semibold mb-1">{t.housing.priceEur} *</label>
+              <label htmlFor="housing-edit-price" className="block text-stone-700 font-semibold mb-1">{t.housing.priceEur} <span aria-hidden="true">*</span></label>
               <input
+                id="housing-edit-price"
                 name="price"
                 type="number"
                 required
                 defaultValue={property.price}
                 placeholder="1200"
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono min-h-[40px]"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono min-h-[44px]"
               />
-              {errors.price && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.price}</p>}
+              {fieldError("price")}
             </div>
             <div>
-              <label className="block text-stone-700 font-semibold mb-1">{t.housing.district} *</label>
+              <label htmlFor="housing-edit-area" className="block text-stone-700 font-semibold mb-1">{t.housing.district} <span aria-hidden="true">*</span></label>
               <input
+                id="housing-edit-area"
                 name="neighborhood"
                 required
                 defaultValue={property.neighborhood || "Ruzafa (L'Eixample)"}
-                placeholder="Ruzafa, Benimaclet..."
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
+                placeholder={t.housing.areaPlaceholder}
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[44px]"
               />
-              {errors.neighborhood && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.neighborhood}</p>}
+              {fieldError("neighborhood")}
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-stone-700 font-semibold mb-1">{t.housing.roomsLabel}</label>
+              <label htmlFor="housing-edit-bedrooms" className="block text-stone-700 font-semibold mb-1">{t.housing.roomsLabel}</label>
               <input
+                id="housing-edit-bedrooms"
                 name="bedrooms"
                 type="number"
                 defaultValue={property.bedrooms || 2}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[44px]"
               />
-              {errors.bedrooms && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.bedrooms}</p>}
+              {fieldError("bedrooms")}
             </div>
             <div>
-              <label className="block text-stone-700 font-semibold mb-1">{t.housing.bathroomsLabel}</label>
+              <label htmlFor="housing-edit-bathrooms" className="block text-stone-700 font-semibold mb-1">{t.housing.bathroomsLabel}</label>
               <input
+                id="housing-edit-bathrooms"
                 name="bathrooms"
                 type="number"
                 defaultValue={property.bathrooms || 1}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[44px]"
               />
-              {errors.bathrooms && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.bathrooms}</p>}
+              {fieldError("bathrooms")}
             </div>
             <div>
-              <label className="block text-stone-700 font-semibold mb-1">{t.housing.surfaceLabel} (m²)</label>
+              <label htmlFor="housing-edit-area-size" className="block text-stone-700 font-semibold mb-1">{t.housing.surfaceLabel}</label>
               <input
+                id="housing-edit-area-size"
                 name="usefulSqm"
                 type="number"
                 defaultValue={property.usefulSqm || 75}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[44px]"
               />
-              {errors.usefulSqm && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.usefulSqm}</p>}
+              {fieldError("usefulSqm")}
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-stone-700 font-semibold mb-1">{t.housing.addedBy}</label>
+              <label htmlFor="housing-edit-added-by" className="block text-stone-700 font-semibold mb-1">{t.housing.addedBy}</label>
               <select
+                id="housing-edit-added-by"
                 name="assignedTo"
                 defaultValue={property.assignedTo || "Both"}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 cursor-pointer min-h-[40px]"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 cursor-pointer min-h-[44px]"
               >
                 <option value="Both">👥 {t.common.jointBoth}</option>
                 <option value="Patryk">👤 Patryk</option>
                 <option value="Marlena">👩 Marlena</option>
               </select>
-              {errors.assignedTo && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.assignedTo}</p>}
+              {fieldError("assignedTo")}
             </div>
             <div>
-              <label className="block text-stone-700 font-semibold mb-1">{t.common.status}</label>
+              <label htmlFor="housing-edit-status" className="block text-stone-700 font-semibold mb-1">{t.common.status}</label>
               <select
+                id="housing-edit-status"
                 name="status"
                 defaultValue={property.status || "interested"}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 cursor-pointer min-h-[40px]"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 cursor-pointer min-h-[44px]"
               >
-                <option value="interested">{t.housing.statusPending}</option>
-                <option value="contacted">{isPl ? "Skontaktowano" : "Contacted"}</option>
-                <option value="visited">{t.housing.statusViewing}</option>
-                <option value="applied">{isPl ? "Aplikowano" : "Applied"}</option>
-                <option value="accepted">{t.housing.statusAccepted}</option>
-                <option value="rejected">{t.housing.statusRejected}</option>
+                {PROPERTY_STATUSES.map((status) => <option key={status} value={status}>{propertyStatusLabel(status, t.housing)}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-stone-700 font-semibold mb-1">{isPl ? "Gwarancja (Mies.)" : "Extra Guarantee"}</label>
+              <label htmlFor="housing-edit-guarantee" className="block text-stone-700 font-semibold mb-1">{t.housing.extraGuarantee}</label>
               <input
+                id="housing-edit-guarantee"
                 name="guaranteeMonths"
                 type="number"
                 max={2}
                 min={0}
                 defaultValue={property.additionalGuaranteeMonths || 0}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[40px]"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 min-h-[44px]"
               />
-              {errors.guaranteeMonths && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.guaranteeMonths}</p>}
+              {fieldError("guaranteeMonths")}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 pt-1">
-            <label className="flex items-center gap-2 text-stone-700">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <label className="min-h-[44px] flex items-center gap-2 text-stone-700">
               <input type="checkbox" name="hasElevator" defaultChecked={property.hasElevator ?? true} className="accent-terracotta-600 rounded" />
-              {isPl ? "Winda" : "Has Elevator"}
+              {t.housing.lift}
             </label>
-            <label className="flex items-center gap-2 text-stone-700">
+            <label className="min-h-[44px] flex items-center gap-2 text-stone-700">
               <input type="checkbox" name="hasTerrace" defaultChecked={property.hasTerrace ?? true} className="accent-terracotta-600 rounded" />
-              {isPl ? "Taras / Balkon" : "Has Terrace / Balcony"}
+              {t.housing.hasTerrace}
             </label>
-            <label className="flex items-center gap-2 text-stone-700">
+            <label className="min-h-[44px] flex items-center gap-2 text-stone-700">
               <input type="checkbox" name="hasAc" defaultChecked={property.hasAc ?? true} className="accent-terracotta-600 rounded" />
-              {isPl ? "Klimatyzacja (AC)" : "Has AC"}
+              {t.housing.airConditioning}
             </label>
-            <label className="flex items-center gap-2 text-stone-700">
+            <label className="min-h-[44px] flex items-center gap-2 text-stone-700">
               <input type="checkbox" name="allowsPets" defaultChecked={property.allowsPets ?? true} className="accent-terracotta-600 rounded" />
-              {isPl ? "🐾 Zwierzęta Dozwolone" : "🐾 Allows Pets"}
+              🐾 {t.housing.petsAllowed}
             </label>
           </div>
 
           <div>
-            <label className="block text-stone-700 font-semibold mb-1">{t.housing.urlLabel}</label>
+            <label htmlFor="housing-edit-link" className="block text-stone-700 font-semibold mb-1">{t.housing.urlLabel}</label>
             <input
+              id="housing-edit-link"
               name="sourceUrl"
               defaultValue={property.sourceUrl || ""}
               placeholder="https://www.idealista.com/inmueble/..."
-              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs font-mono min-h-[40px]"
+              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs font-mono min-h-[44px]"
             />
           </div>
 
-          <div className="flex justify-between items-center pt-3 border-t border-stone-200">
+          <div className="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-stone-200">
             <button
               type="button"
               onClick={() => onDelete(property.id)}
               className="px-3.5 py-2 rounded-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer min-h-[44px]"
             >
-              <Trash2 className="w-3.5 h-3.5" /> {isPl ? "Usuń Mieszkanie" : "Delete Property"}
+              <Trash2 className="w-3.5 h-3.5" /> {t.housing.deleteHome}
             </button>
             <div className="flex items-center gap-2">
               <button
@@ -285,7 +286,7 @@ export function HousingEditModal({
                 className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm min-h-[44px] flex items-center gap-1.5 disabled:opacity-50"
               >
                 {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                {isPending ? (isPl ? "Zapisywanie..." : "Saving...") : t.common.save}
+                {isPending ? t.shared.saving : t.common.save}
               </button>
             </div>
           </div>

@@ -4,7 +4,7 @@ import React from "react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { Building2 } from "lucide-react";
 import { DualCurrencyInput, CurrencyCode } from "@/components/ui/DualCurrencyInput";
-import { formatNumber } from "@/lib/calculators/currency_converter";
+import { formatMoney } from "@/lib/i18n/trip_format";
 
 export interface WarsawRentalCardProps {
   grossRent: number;
@@ -58,13 +58,13 @@ export function WarsawRentalCard({
               {t.runway.warsawRentalTitle}
             </h3>
             <p className="text-[10px] text-stone-500 font-mono">
-              Najem Prywatny (8.5% Ryczałt)
+              {t.runway.warsawRentalSubtitle}
             </p>
           </div>
         </div>
 
         {/* Include in Solvency Toggle */}
-        <label className="flex items-center gap-2 cursor-pointer bg-stone-50 hover:bg-stone-100 border border-stone-200 px-3 py-1.5 rounded-2xl min-h-[40px] select-none">
+        <label className="flex items-center gap-2 cursor-pointer bg-stone-50 hover:bg-stone-100 border border-stone-200 px-3 py-1.5 rounded-2xl min-h-[44px] select-none">
           <input
             type="checkbox"
             checked={includeInSolvency}
@@ -72,7 +72,7 @@ export function WarsawRentalCard({
             className="w-4 h-4 accent-sage-600 rounded cursor-pointer"
           />
           <span className="text-xs font-semibold text-stone-800">
-            {language === "pl" ? "Uwzględnij w Solvency" : "Include in Solvency"}
+            {t.runway.includeInSolvency}
           </span>
         </label>
       </div>
@@ -101,18 +101,18 @@ export function WarsawRentalCard({
 
       {/* Tax Rate & Net Surplus Box */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-stone-50/90 border border-stone-200/80 rounded-2xl p-4 text-xs">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
           <span className="text-stone-600 font-medium font-mono text-[11px]">
             {t.runway.ryczaltRate}:
           </span>
           <select
-            aria-label="Warsaw Rental Ryczałt Tax Rate"
+            aria-label={t.runway.warsawTaxRateLabel}
             value={taxRate}
             onChange={(e) => onTaxRateChange(Number(e.target.value))}
-            className="bg-white border border-stone-200 text-stone-900 text-xs rounded-xl px-2.5 py-1 font-mono shadow-2xs cursor-pointer min-h-[36px]"
+            className="w-full sm:w-auto max-w-full bg-white border border-stone-200 text-stone-900 text-xs rounded-xl px-2.5 py-1 font-mono shadow-2xs cursor-pointer min-h-[44px]"
           >
-            <option value={0.085}>8.5% (do 100k PLN)</option>
-            <option value={0.125}>12.5% (ponad 100k PLN)</option>
+            <option value={0.085}>{t.runway.tax85}</option>
+            <option value={0.125}>{t.runway.tax125}</option>
           </select>
         </div>
 
@@ -121,9 +121,9 @@ export function WarsawRentalCard({
             {t.runway.netSurplus}
           </div>
           <div className="text-lg font-serif font-bold text-sage-800 font-mono">
-            +€{formatNumber(netSurplusEur, 2)}{" "}
+            {formatMoney(netSurplusEur, language, { isSigned: true })}{" "}
             <span className="text-xs text-stone-500 font-normal font-mono">
-              / mo (≈ +{formatNumber(netSurplusPln)} zł)
+              (≈ {formatMoney(netSurplusPln, language, { currency: "PLN", fractionDigits: 0, isSigned: true })})
             </span>
           </div>
         </div>

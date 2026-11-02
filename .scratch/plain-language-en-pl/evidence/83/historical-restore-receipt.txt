@@ -1,0 +1,7 @@
+Historical restore after e2e-final-candidate-10 (2026-11-02T09:24:54+01:00)
+Source: evidence/83/historical-resume3-before.zip (660 entries; names equal the 660 keys of historical-resume3-hashes.json; every entry's bytes matched its saved hash before restore)
+Differing from saved incoming hashes before restore: 260
+Files rewritten from ZIP bytes: 260 (only files that differed)
+ZIP entries under evidence/83: 0 (current #83 captures not touched)
+After restore: missing 0, differing 0 of 660
+Method: per-entry byte copy from the ZIP; no git restore, no extract to repo root.

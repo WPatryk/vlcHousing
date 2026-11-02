@@ -54,6 +54,7 @@ import {
   Landmark,
 } from "lucide-react";
 import { formatNumber } from "@/lib/calculators/currency_converter";
+import { formatMoney } from "@/lib/i18n/trip_format";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 interface CommandCenterAppProps {
@@ -128,13 +129,16 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     (b) => b.status === "packed" || b.status === "in_transit" || b.status === "delivered"
   ).length;
   const totalExpensesEur = expenses.reduce((acc, e) => acc + e.amountEur, 0);
+  const expenseBadge = currency === "PLN"
+    ? formatMoney(Math.round(totalExpensesEur * 4.3), language, { currency: "PLN", fractionDigits: 0 })
+    : formatMoney(totalExpensesEur, language, { fractionDigits: 0 });
 
   // 9 Workspace Navigation Items in 2 Distinct Visual/Semantic Groups
   const navTabs = useMemo(() => [
     // Group 1: Global Command & Operations (1-3)
     { id: "mission-control", group: "command", label: t.nav.missionControl, shortcut: "1", icon: Compass, count: null },
     { id: "timeline", group: "command", label: t.nav.timeline, shortcut: "2", icon: Calendar, count: pendingTasks.length },
-    { id: "runway", group: "command", label: t.nav.runway, shortcut: "3", icon: CreditCard, count: currency === "PLN" ? `${formatNumber(Math.round(totalExpensesEur * 4.3), 0, language)} zł` : `€${formatNumber(totalExpensesEur, 0, language)}` },
+    { id: "runway", group: "command", label: t.nav.runway, shortcut: "3", icon: CreditCard, count: expenseBadge },
     // Group 2: Relocation Execution Corridors (4-9)
     { id: "housing", group: "corridors", label: t.nav.housing, shortcut: "4", icon: Home, count: rentalListings.length },
     { id: "warsaw-handover", group: "corridors", label: t.nav.warsawHandover, shortcut: "5", icon: Building2, count: warsawItems.length },
@@ -142,7 +146,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     { id: "pet-transit", group: "corridors", label: t.nav.petTransit, shortcut: "7", icon: HeartHandshake, count: t.shared.petBadge },
     { id: "road-trip", group: "corridors", label: t.nav.roadTrip, shortcut: "8", icon: Car, count: `${routeDistanceLabel}` },
     { id: "valencia-landing", group: "corridors", label: t.nav.valenciaLanding, shortcut: "9", icon: Landmark, count: t.shared.phase4 },
-  ], [routeDistanceLabel, language, t, pendingTasks.length, currency, totalExpensesEur, rentalListings.length, warsawItems.length, packedBoxes, cargoBoxes.length]);
+  ], [routeDistanceLabel, t, pendingTasks.length, expenseBadge, rentalListings.length, warsawItems.length, packedBoxes, cargoBoxes.length]);
 
   // Tab selection with URL search params synchronization
   const handleSelectTab = (tabId: string) => {
@@ -489,7 +493,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
           cargo: `${packedBoxes}/${cargoBoxes.length}`,
           warsaw: warsawItems.length,
           timeline: pendingTasks.length,
-          runway: currency === "PLN" ? `${formatNumber(Math.round(totalExpensesEur * 4.3), 0, language)} zł` : `€${formatNumber(totalExpensesEur, 0, language)}`,
+          runway: expenseBadge,
         }}
       />
     </div>

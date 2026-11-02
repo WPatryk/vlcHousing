@@ -3,7 +3,7 @@
 import React from "react";
 import { Property } from "@/db/schema";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { formatNumber } from "@/lib/calculators/currency_converter";
+import { formatMoney } from "@/lib/i18n/trip_format";
 import { calculateRentalCosts } from "@/lib/calculators/valencia_rental_costs";
 import {
   WarsawRentalYieldResult,
@@ -51,8 +51,9 @@ export interface HousingStatsHUDProps {
 }
 
 export function HousingStatsHUD(props: HousingStatsHUDProps) {
-  const { language } = useLanguage();
-  const isPl = language === "pl";
+  const { t, language } = useLanguage();
+  const euros = (amount: number) => formatMoney(amount, language, { fractionDigits: 0 });
+  const zloty = (amount: number) => formatMoney(amount, language, { currency: "PLN", fractionDigits: 0 });
 
   const totalProps = props.properties.length;
   const avgPrice = totalProps > 0 ? props.properties.reduce((sum, p) => sum + (p.price || 0), 0) / totalProps : 0;
@@ -74,40 +75,40 @@ export function HousingStatsHUD(props: HousingStatsHUDProps) {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div className="bg-white border border-stone-200/90 rounded-2xl p-4 shadow-sm space-y-1">
           <div className="flex items-center justify-between text-[11px] text-stone-500 font-semibold">
-            <span>{isPl ? "Mieszkania w bazie" : "Candidate Properties"}</span>
+            <span>{t.housing.statHomes}</span>
             <Home className="w-4 h-4 text-terracotta-600" />
           </div>
           <div className="text-xl font-bold font-mono text-stone-900">{totalProps}</div>
           <div className="text-[10px] text-stone-400 font-mono">
-            {props.properties.filter((p) => p.status === "accepted" || p.status === "approved").length} {isPl ? "zaakceptowanych" : "approved"}
+            {t.housing.statAccepted.replace("{count}", String(props.properties.filter((p) => p.status === "accepted" || p.status === "approved").length))}
           </div>
         </div>
 
         <div className="bg-white border border-stone-200/90 rounded-2xl p-4 shadow-sm space-y-1">
           <div className="flex items-center justify-between text-[11px] text-stone-500 font-semibold">
-            <span>{isPl ? "Średni Czynsz" : "Average Rent"}</span>
+            <span>{t.housing.statAvgRent}</span>
             <Coins className="w-4 h-4 text-amber-600" />
           </div>
-          <div className="text-xl font-bold font-mono text-stone-900">€{formatNumber(Math.round(avgPrice))}</div>
-          <div className="text-[10px] text-stone-400 font-mono">≈ {formatNumber(Math.round(avgPrice * props.exchangeRate))} PLN/mo</div>
+          <div className="text-xl font-bold font-mono text-stone-900">{euros(Math.round(avgPrice))}</div>
+          <div className="text-[10px] text-stone-400 font-mono">{t.housing.approxPerMonth.replace("{amount}", zloty(Math.round(avgPrice * props.exchangeRate)))}</div>
         </div>
 
         <div className="bg-white border border-stone-200/90 rounded-2xl p-4 shadow-sm space-y-1">
           <div className="flex items-center justify-between text-[11px] text-stone-500 font-semibold">
-            <span>{isPl ? "Średnia Kaucja" : "Avg Move-In Capital"}</span>
+            <span>{t.housing.statAvgDeposit}</span>
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="text-xl font-bold font-mono text-stone-900">€{formatNumber(Math.round(avgDeposit))}</div>
-          <div className="text-[10px] text-stone-400 font-mono">{isPl ? "Fianza + Gwarancja" : "Deposit + Guarantee"}</div>
+          <div className="text-xl font-bold font-mono text-stone-900">{euros(Math.round(avgDeposit))}</div>
+          <div className="text-[10px] text-stone-400 font-mono">{t.housing.statDepositHelp}</div>
         </div>
 
         <div className="bg-stone-900 text-white rounded-2xl p-4 shadow-sm space-y-1 border border-stone-800">
           <div className="flex items-center justify-between text-[11px] text-amber-300 font-semibold">
-            <span>{isPl ? "Zysk z Warszawy" : "Warsaw Yield Offset"}</span>
+            <span>{t.housing.statWarsaw}</span>
             <TrendingUp className="w-4 h-4 text-amber-400" />
           </div>
-          <div className="text-xl font-bold font-mono text-amber-300">+€{formatNumber(props.warsawYieldResult.netMonthlySurplusEur, 2)}</div>
-          <div className="text-[10px] text-stone-400 font-mono">+{formatNumber(props.warsawYieldResult.netMonthlySurplusPln)} PLN/mo net</div>
+          <div className="text-xl font-bold font-mono text-amber-300">{formatMoney(props.warsawYieldResult.netMonthlySurplusEur, language, { isSigned: true })}</div>
+          <div className="text-[10px] text-stone-400 font-mono">{t.housing.perMonth.replace("{amount}", formatMoney(props.warsawYieldResult.netMonthlySurplusPln, language, { currency: "PLN", isSigned: true, fractionDigits: 0 }))}</div>
         </div>
       </div>
 

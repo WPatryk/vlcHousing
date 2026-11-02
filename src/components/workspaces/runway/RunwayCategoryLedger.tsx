@@ -2,7 +2,8 @@
 
 import React from "react";
 import { RelocationExpense } from "@/db/schema";
-import { formatNumber, convertEurToPln } from "@/lib/calculators/currency_converter";
+import { convertEurToPln } from "@/lib/calculators/currency_converter";
+import { formatMoney } from "@/lib/i18n/trip_format";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { PieChart, Pencil, Trash2 } from "lucide-react";
 
@@ -28,6 +29,8 @@ export function RunwayCategoryLedger({
   isPending = false,
 }: RunwayCategoryLedgerProps) {
   const { t, language } = useLanguage();
+  const euros = (amount: number) => formatMoney(amount, language, { fractionDigits: 0 });
+  const zloty = (amount: number) => formatMoney(convertEurToPln(amount, exchangeRate), language, { currency: "PLN", fractionDigits: 0 });
 
   const filteredExpenses = expenses.filter((e) => {
     if (selectedPartner === "all") return true;
@@ -108,15 +111,15 @@ export function RunwayCategoryLedger({
                 {getCategoryName(cat)}
               </span>
               <div className="text-base font-serif font-bold text-stone-900 font-mono">
-                €{formatNumber(amount)}
+                {euros(amount)}
               </div>
               {showPlnValues && (
                 <div className="text-[10px] text-stone-500 font-mono">
-                  ≈ {formatNumber(convertEurToPln(amount, exchangeRate))} PLN
+                  ≈ {zloty(amount)}
                 </div>
               )}
-              <div className="text-[10px] text-stone-400 font-mono">
-                {Math.round((amount / (totalSpent || 1)) * 100)}% {language === "pl" ? "całego budżetu" : "of total runway"}
+              <div className="text-[10px] text-stone-400">
+                {t.runway.shareOfTotal.replace("{percent}", String(Math.round((amount / (totalSpent || 1)) * 100)))}
               </div>
             </div>
           ))}
@@ -129,10 +132,10 @@ export function RunwayCategoryLedger({
           <table className="w-full text-left text-xs text-stone-700">
             <thead className="bg-stone-50 text-[11px] text-stone-500 uppercase tracking-wider font-mono border-b border-stone-200">
               <tr>
-                <th className="py-2.5 px-3">{language === "pl" ? "Pozycja Wydatku" : "Expense Item"}</th>
+                <th className="py-2.5 px-3">{t.runway.colItem}</th>
                 <th className="py-2.5 px-3">{t.runway.colCategory}</th>
                 <th className="py-2.5 px-3">{t.runway.colAmount}</th>
-                {showPlnValues && <th className="py-2.5 px-3">{language === "pl" ? "Kwota (PLN)" : "Amount (PLN)"}</th>}
+                {showPlnValues && <th className="py-2.5 px-3">{t.runway.colAmountPln}</th>}
                 <th className="py-2.5 px-3">{t.runway.colPayer}</th>
                 <th className="py-2.5 px-3">{t.runway.colStatus}</th>
                 <th className="py-2.5 px-3 text-right">{t.common.actions}</th>
@@ -151,11 +154,11 @@ export function RunwayCategoryLedger({
                     {getCategoryName(exp.category)}
                   </td>
                   <td className="py-3 px-3 whitespace-nowrap font-mono font-bold text-sm text-stone-900">
-                    €{formatNumber(exp.amountEur)}
+                    {euros(exp.amountEur)}
                   </td>
                   {showPlnValues && (
                     <td className="py-3 px-3 whitespace-nowrap font-mono text-stone-500 text-xs">
-                      {formatNumber(convertEurToPln(exp.amountEur, exchangeRate))} PLN
+                      {zloty(exp.amountEur)}
                     </td>
                   )}
                   <td className="py-3 px-3 whitespace-nowrap">
@@ -163,11 +166,11 @@ export function RunwayCategoryLedger({
                   </td>
                   <td className="py-3 px-3 whitespace-nowrap">
                     <select
-                      aria-label="Payment Status"
+                      aria-label={t.runway.paymentFor.replace("{name}", () => exp.name)}
                       value={exp.paymentStatus || "estimated"}
                       onChange={(e) => onStatusChange(exp.id, e.target.value)}
                       disabled={isPending}
-                      className={`text-[11px] font-bold rounded-full px-2.5 py-1 min-h-[36px] border cursor-pointer font-mono ${
+                      className={`text-[11px] font-bold rounded-full px-2.5 py-1 min-h-[44px] border cursor-pointer font-mono ${
                         exp.paymentStatus === "paid"
                           ? "bg-sage-100 text-sage-800 border-sage-200"
                           : exp.paymentStatus === "booked"
@@ -175,9 +178,9 @@ export function RunwayCategoryLedger({
                           : "bg-stone-100 text-stone-600 border-stone-200"
                       }`}
                     >
-                      <option value="estimated">{language === "pl" ? "Szacowany" : "Estimated"}</option>
-                      <option value="booked">{language === "pl" ? "Zarezerwowany" : "Booked"}</option>
-                      <option value="paid">{language === "pl" ? "Opłacony" : "Paid"}</option>
+                      <option value="estimated">{t.runway.statusEstimated}</option>
+                      <option value="booked">{t.runway.statusBooked}</option>
+                      <option value="paid">{t.runway.statusPaid}</option>
                     </select>
                   </td>
                   <td className="py-2 px-2 whitespace-nowrap text-right">
@@ -186,6 +189,7 @@ export function RunwayCategoryLedger({
                         onClick={() => onEditExpense(exp)}
                         className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-stone-800 p-2 rounded-xl hover:bg-stone-100 transition-colors cursor-pointer"
                         title={t.common.edit}
+                        aria-label={t.common.edit}
                       >
                         <Pencil className="w-4 h-4" />
                       </button>
@@ -194,6 +198,7 @@ export function RunwayCategoryLedger({
                         disabled={isPending}
                         className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-rose-600 p-2 rounded-xl hover:bg-rose-50 transition-colors cursor-pointer"
                         title={t.common.delete}
+                        aria-label={t.common.delete}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

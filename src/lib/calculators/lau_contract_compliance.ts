@@ -68,8 +68,8 @@ function evaluateAgencyFee(feeEur: number): LauClauseEvaluation {
       ? "0€ charged to tenant. Fully compliant with Spanish Housing Law 12/2023."
       : `Illegal fee of €${feeEur} charged to tenant. Under Ley 12/2023, agency fees are strictly borne by the landlord.`,
     explanationPl: isCompliant
-      ? "0 zł prowizji od najemcy. Pełna zgodność z hiszpańską ustawą mieszkaniową 12/2023."
-      : `Nielegalna prowizja €${feeEur}. Zgodnie z Ley 12/2023 prowizję agencji w całości pokrywa wynajmujący.`,
+      ? "Najemca nie płaci prowizji (0 €). To zgodne z hiszpańską ustawą mieszkaniową 12/2023."
+      : `Niezgodna z prawem prowizja ${feeEur} € od najemcy. Według Ley 12/2023 prowizję agencji płaci wyłącznie wynajmujący.`,
     renegotiationTextEs:
       "Según el artículo 20.1 de la LAU modificado por la Ley 12/2023 por el derecho a la vivienda, los gastos de gestión inmobiliaria y formalización son a cargo exclusivo del arrendador.",
   };
@@ -90,8 +90,8 @@ function evaluateDepositCaps(fianza: number, garantia: number): LauClauseEvaluat
       ? `Legal fianza (${fianza}m) + garantía adicional (${garantia}m) are within statutory 2-month supplementary cap.`
       : `Deposit exceeds statutory limit. Primary residential leases cap additional guarantees at a maximum of 2 months' rent.`,
     explanationPl: isCompliant
-      ? `Kaucja ustawowa (${fianza} mies.) + gwarancja (${garantia} mies.) mieszczą się w ustawowym limicie 2 miesięcy.`
-      : `Kaucja przekracza limit ustawowy. LAU ogranicza dodatkowe gwarancje do maksymalnie 2 miesięcy czynszu.`,
+      ? `Kaucja (${fianza} mies.) i dodatkowa gwarancja (${garantia} mies.) mieszczą się w limicie: dodatkowa gwarancja to najwyżej 2 miesiące.`
+      : `Kaucja przekracza limit. LAU pozwala na dodatkową gwarancję najwyżej za 2 miesiące czynszu.`,
     renegotiationTextEs:
       "El artículo 36.5 de la LAU limita expresamente las garantías adicionales a un máximo de dos mensualidades de renta en contratos de vivienda habitual.",
   };
@@ -108,7 +108,7 @@ function evaluateContractDuration(years: number, landlordType: "natural_person" 
     isCompliant,
     severity: "valid",
     explanationEn: `Tenant is entitled to mandatory annual extensions up to ${minRequiredYears} years (${years} year initial term).`,
-    explanationPl: `Najemcy przysługuje prawo do corocznego przedłużenia umowy do łącznie ${minRequiredYears} lat.`,
+    explanationPl: `Najemca może co roku przedłużać umowę, łącznie do ${minRequiredYears} lat (pierwszy okres: ${years} r.).`,
     renegotiationTextEs:
       `Conforme al artículo 9.1 de la LAU, el arrendatario tiene derecho a prórrogas anuales obligatorias hasta alcanzar un mínimo de ${minRequiredYears} años.`,
   };
@@ -127,8 +127,8 @@ function evaluateRentUpdate(method: string): LauClauseEvaluation {
       ? "Rent updates capped by official statutory index (IRAV / 3% statutory ceiling)."
       : "Uncapped IPC indexation detected. Spanish law limits updates to statutory reference indices.",
     explanationPl: isCompliant
-      ? "Waloryzacja ograniczona oficjalnym wskaźnikiem ustawowym (IRAV / limit 3%)."
-      : "Wykryto nieograniczoną waloryzację IPC. Prawo hiszpańskie ogranicza podwyżki wskaźnikiem IRAV.",
+      ? "Podwyżki czynszu są ograniczone oficjalnym wskaźnikiem (IRAV / limit 3%)."
+      : "Umowa podnosi czynsz według wskaźnika cen IPC bez limitu. Prawo hiszpańskie ogranicza podwyżki oficjalnym wskaźnikiem IRAV.",
     renegotiationTextEs:
       "La actualización de la renta debe ajustarse al nuevo índice de referencia regulado por la Ley 12/2023 por el derecho a la vivienda.",
   };
@@ -149,8 +149,8 @@ function evaluateEarlyTermination(afterMonths: number, penaltyMonths: number): L
       ? `Tenant can terminate after ${afterMonths} months with 30 days notice. Penalty capped at max 1 month/year.`
       : "Abusive early termination clause. Penalties exceeding 1 month per year remaining are null and void.",
     explanationPl: isCompliant
-      ? `Najemca może wypowiedzieć umowę po ${afterMonths} mies. z 30-dniowym wyprzedzeniem. Kara maks 1 mies./rok.`
-      : "Niedozwolona klauzula wypowiedzenia. Kary przekraczające 1 miesiąc na rok są nieważne z mocy prawa.",
+      ? `Najemca może wypowiedzieć umowę po ${afterMonths} mies. z 30-dniowym wyprzedzeniem. Kara to najwyżej 1 miesiąc czynszu za każdy pozostały rok.`
+      : "Niedozwolony zapis o wypowiedzeniu. Kara wyższa niż 1 miesiąc czynszu za każdy pozostały rok jest z mocy prawa nieważna.",
     renegotiationTextEs:
       "El artículo 11 de la LAU establece el derecho a desistir transcurridos 6 meses con preaviso de 30 días, con indemnización máxima de una mensualidad por año pendiente.",
   };
@@ -169,8 +169,8 @@ function evaluateHabitabilityRepairs(tenantRepairsAll: boolean): LauClauseEvalua
       ? "Landlord preserves habitability; tenant is only responsible for small minor repairs."
       : "Illegal clause. Landlord cannot shift structural/habitability repairs onto the tenant.",
     explanationPl: isCompliant
-      ? "Wynajmujący pokrywa naprawy zdatności; najemca odpowiada jedynie za drobne naprawy bieżące."
-      : "Klauzula abuzywna. Wynajmujący nie może przenieść napraw instalacji/strukturalnych na najemcę.",
+      ? "Wynajmujący dba o to, by mieszkanie nadawało się do zamieszkania; najemca płaci tylko za drobne bieżące naprawy."
+      : "Niedozwolony zapis. Wynajmujący nie może przerzucić na najemcę napraw konstrukcji ani instalacji.",
     renegotiationTextEs:
       "El artículo 21.1 de la LAU impone al arrendador la obligación de realizar todas las reparaciones necesarias para conservar la vivienda en condiciones de habitabilidad sin repercusión de cuota.",
   };
@@ -189,8 +189,8 @@ function evaluateCommunityIbi(specified: boolean): LauClauseEvaluation {
       ? "Community and IBI pass-through costs are clearly specified with exact annual amounts."
       : "Community/IBI cannot be passed to tenant unless exact annual amounts are stated in contract.",
     explanationPl: isCompliant
-      ? "Koszty wspólnoty i podatek IBI są sprecyzowane z dokładnymi kwotami rocznymi."
-      : "Koszty wspólnoty/IBI nie mogą obciążać najemcy, jeśli w umowie brak określonej kwoty rocznej.",
+      ? "Umowa podaje dokładne roczne kwoty opłat wspólnoty i podatku IBI."
+      : "Opłaty wspólnoty i podatek IBI nie mogą obciążać najemcy, jeśli umowa nie podaje ich rocznej kwoty.",
     renegotiationTextEs:
       "Para que los gastos de comunidad e IBI sean a cargo del arrendatario, el contrato debe determinar el importe anual de los mismos a la fecha de la firma (Art. 20.1 LAU).",
   };
@@ -221,8 +221,8 @@ export function evaluateLauContractCompliance(input: LauContractClauseInput): La
     : `Found ${criticalIssuesCount} critical legal violations and ${warningIssuesCount} warnings requiring renegotiation.`;
 
   const summaryPl = isFullyCompliant
-    ? "Umowa najmu jest w 100% zgodna z przepisami LAU i ustawą 12/2023."
-    : `Wykryto ${criticalIssuesCount} krytycznych naruszeń prawa oraz ${warningIssuesCount} ostrzeżeń wymagających renegocjacji.`;
+    ? "Wszystkie sprawdzone warunki są zgodne z LAU i Ley 12/2023."
+    : `Poważne problemy: ${criticalIssuesCount}. Ostrzeżenia: ${warningIssuesCount}. Poproś o zmiany przed podpisaniem.`;
 
   return {
     overallScore,

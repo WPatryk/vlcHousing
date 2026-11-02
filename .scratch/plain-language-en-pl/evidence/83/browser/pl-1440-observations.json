@@ -1,0 +1,1705 @@
+{
+  "errors": [],
+  "overflows": [],
+  "measurements": {
+    "import-refused": [
+      {
+        "label": "Zamknij",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Z linku",
+        "width": 228,
+        "height": 44
+      },
+      {
+        "label": "Wklej tekst",
+        "width": 228,
+        "height": 44
+      },
+      {
+        "label": "Kod strony",
+        "width": 228,
+        "height": 44
+      },
+      {
+        "label": "Link do ogłoszenia (Idealista, Fotocasa, Habitaclia, Pisos.com, Spotahome)",
+        "width": 536.90625,
+        "height": 44
+      },
+      {
+        "label": "Wczytaj link",
+        "width": 131.09375,
+        "height": 44
+      },
+      {
+        "label": "Tytuł oferty *",
+        "width": 710,
+        "height": 44
+      },
+      {
+        "label": "Czynsz (€ miesięcznie) *",
+        "width": 228.65625,
+        "height": 44
+      },
+      {
+        "label": "Dzielnica",
+        "width": 228.671875,
+        "height": 44
+      },
+      {
+        "label": "Kto jest zainteresowany",
+        "width": 228.671875,
+        "height": 44
+      },
+      {
+        "label": "Sypialnie",
+        "width": 168.5,
+        "height": 44
+      },
+      {
+        "label": "Łazienki",
+        "width": 168.5,
+        "height": 44
+      },
+      {
+        "label": "Powierzchnia (m²)",
+        "width": 168.5,
+        "height": 44
+      },
+      {
+        "label": "Piętro",
+        "width": 168.5,
+        "height": 44
+      },
+      {
+        "label": "Winda",
+        "width": 171.5,
+        "height": 50
+      },
+      {
+        "label": "Taras lub balkon",
+        "width": 171.5,
+        "height": 50
+      },
+      {
+        "label": "Klimatyzacja",
+        "width": 171.5,
+        "height": 50
+      },
+      {
+        "label": "🐾 Zwierzęta dozwolone",
+        "width": 171.5,
+        "height": 50
+      },
+      {
+        "label": "Anuluj",
+        "width": 75.28125,
+        "height": 44
+      },
+      {
+        "label": "Zapisz mieszkanie",
+        "width": 151.75,
+        "height": 44
+      }
+    ],
+    "import-review": [
+      {
+        "label": "Zamknij",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Z linku",
+        "width": 228,
+        "height": 44
+      },
+      {
+        "label": "Wklej tekst",
+        "width": 228,
+        "height": 44
+      },
+      {
+        "label": "Kod strony",
+        "width": 228,
+        "height": 44
+      },
+      {
+        "label": "Wczytaj tekst ponownie",
+        "width": 128.53125,
+        "height": 44
+      },
+      {
+        "label": "Albo wklej tekst ogłoszenia:",
+        "width": 676,
+        "height": 70
+      },
+      {
+        "label": "Tytuł oferty *",
+        "width": 710,
+        "height": 44
+      },
+      {
+        "label": "Czynsz (€ miesięcznie) *",
+        "width": 228.65625,
+        "height": 44
+      },
+      {
+        "label": "Dzielnica",
+        "width": 228.671875,
+        "height": 44
+      },
+      {
+        "label": "Kto jest zainteresowany",
+        "width": 228.671875,
+        "height": 44
+      },
+      {
+        "label": "Sypialnie",
+        "width": 168.5,
+        "height": 44
+      },
+      {
+        "label": "Łazienki",
+        "width": 168.5,
+        "height": 44
+      },
+      {
+        "label": "Powierzchnia (m²)",
+        "width": 168.5,
+        "height": 44
+      },
+      {
+        "label": "Piętro",
+        "width": 168.5,
+        "height": 44
+      },
+      {
+        "label": "Winda",
+        "width": 171.5,
+        "height": 50
+      },
+      {
+        "label": "Taras lub balkon",
+        "width": 171.5,
+        "height": 50
+      },
+      {
+        "label": "Klimatyzacja",
+        "width": 171.5,
+        "height": 50
+      },
+      {
+        "label": "🐾 Zwierzęta dozwolone",
+        "width": 171.5,
+        "height": 50
+      },
+      {
+        "label": "Anuluj",
+        "width": 75.28125,
+        "height": 44
+      },
+      {
+        "label": "Zapisz mieszkanie",
+        "width": 151.75,
+        "height": 44
+      }
+    ],
+    "viewing": [
+      {
+        "label": "Zamknij",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Na miejscu",
+        "width": 223,
+        "height": 44
+      },
+      {
+        "label": "Rozmowa wideo",
+        "width": 223,
+        "height": 44
+      },
+      {
+        "label": "Data *",
+        "width": 221,
+        "height": 44
+      },
+      {
+        "label": "Godzina *",
+        "width": 221,
+        "height": 44
+      },
+      {
+        "label": "Kto idzie",
+        "width": 221,
+        "height": 44
+      },
+      {
+        "label": "Miejsce spotkania",
+        "width": 221,
+        "height": 44
+      },
+      {
+        "label": "Notatki i pytania do wynajmującego",
+        "width": 454,
+        "height": 50
+      },
+      {
+        "label": "Dodaj do zadań i kalendarza",
+        "width": 182.171875,
+        "height": 44
+      },
+      {
+        "label": "Anuluj",
+        "width": 67.28125,
+        "height": 44
+      },
+      {
+        "label": "Zapisz oglądanie",
+        "width": 136.609375,
+        "height": 44
+      }
+    ],
+    "inquiry": [
+      {
+        "label": "Zamknij",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Przyjazny (prywatny wynajmujący)",
+        "width": 199.328125,
+        "height": 50
+      },
+      {
+        "label": "Oficjalny (agencja)",
+        "width": 199.328125,
+        "height": 50
+      },
+      {
+        "label": "Krótki (WhatsApp)",
+        "width": 199.328125,
+        "height": 50
+      },
+      {
+        "label": "Wspomnij o dochodach i dokumentach",
+        "width": 188,
+        "height": 80
+      },
+      {
+        "label": "Wspomnij o naszym kocie",
+        "width": 188,
+        "height": 80
+      },
+      {
+        "label": "Data wprowadzenia się (po hiszpańsku)",
+        "width": 188,
+        "height": 44
+      },
+      {
+        "label": "Wiadomość po hiszpańsku",
+        "width": 614,
+        "height": 229
+      },
+      {
+        "label": "Kopiuj wiadomość",
+        "width": 163,
+        "height": 44
+      },
+      {
+        "label": "Otwórz w WhatsAppie",
+        "width": 201.46875,
+        "height": 44
+      },
+      {
+        "label": "Gotowe",
+        "width": 79.4375,
+        "height": 44
+      }
+    ],
+    "contract": [
+      {
+        "label": "Warunki umowy",
+        "width": 115.671875,
+        "height": 44
+      },
+      {
+        "label": "Odpowiedzi po hiszpańsku",
+        "width": 179.359375,
+        "height": 44
+      },
+      {
+        "label": "Arkusz A4",
+        "width": 80.4375,
+        "height": 44
+      },
+      {
+        "label": "Zamknij",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Czynsz (€ miesięcznie)",
+        "width": 257.328125,
+        "height": 44
+      },
+      {
+        "label": "Prowizja agencji pobierana od ciebie (€)",
+        "width": 257.328125,
+        "height": 44
+      },
+      {
+        "label": "Wynajmujący",
+        "width": 257.34375,
+        "height": 44
+      },
+      {
+        "label": "Kaucja (fianza, miesiące)",
+        "width": 257.328125,
+        "height": 44
+      },
+      {
+        "label": "Dodatkowa gwarancja (garantía adicional, miesiące)",
+        "width": 257.328125,
+        "height": 44
+      },
+      {
+        "label": "Coroczna podwyżka czynszu",
+        "width": 257.34375,
+        "height": 44
+      },
+      {
+        "label": "Czy musisz płacić za wszystkie naprawy?",
+        "width": 396,
+        "height": 58
+      },
+      {
+        "label": "Czy umowa podaje roczne kwoty opłat wspólnoty i podatku od nieruchomości IBI?",
+        "width": 396,
+        "height": 58
+      }
+    ],
+    "landlord-numbers": [
+      {
+        "label": "Dokument (A4)",
+        "width": 111.421875,
+        "height": 44
+      },
+      {
+        "label": "Liczby i dokumenty",
+        "width": 135.046875,
+        "height": 44
+      },
+      {
+        "label": "Tekst do skopiowania",
+        "width": 148.015625,
+        "height": 44
+      },
+      {
+        "label": "Podgląd A4",
+        "width": 119.328125,
+        "height": 44
+      },
+      {
+        "label": "Drukuj lub zapisz jako PDF",
+        "width": 200.875,
+        "height": 44
+      },
+      {
+        "label": "Zamknij",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Finanse i budżet",
+        "width": 138.578125,
+        "height": 44
+      },
+      {
+        "label": "Czynsz (€ miesięcznie)",
+        "width": 257.328125,
+        "height": 44
+      },
+      {
+        "label": "Dzielnica w Walencji",
+        "width": 257.328125,
+        "height": 44
+      },
+      {
+        "label": "Oszczędności w banku w UE (€)",
+        "width": 257.34375,
+        "height": 44
+      },
+      {
+        "label": "Patryk",
+        "width": 231.328125,
+        "height": 44
+      },
+      {
+        "label": "Marlena",
+        "width": 231.328125,
+        "height": 44
+      },
+      {
+        "label": "Uwzględnij dochód z najmu w Warszawie",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Najem w Warszawie po kosztach (€)",
+        "width": 231.34375,
+        "height": 44
+      },
+      {
+        "label": "Paszporty lub dowody osobiste z UEPasaportes / Documentos de Identidad UE en vigorID-EU-2026-PAT-MAR",
+        "width": 394,
+        "height": 70
+      },
+      {
+        "label": "Wpis działalności gospodarczej (CEIDG)Registro de Actividad Económica CEIDG / UECEIDG-PL-B2B-ACT",
+        "width": 394,
+        "height": 70
+      },
+      {
+        "label": "Długoterminowe umowy B2BContratos Mercantiles de Prestación de Servicios IndefinidosCTR-B2B-REMOTE-EU",
+        "width": 394,
+        "height": 70
+      },
+      {
+        "label": "Faktury i wpłaty z ostatnich 6–12 miesięcyFacturación de los últimos 6-12 meses y Justificantes de CobroINV-REC-LAST12M",
+        "width": 394,
+        "height": 70
+      },
+      {
+        "label": "Roczne zeznanie podatkowe i certyfikat rezydencji podatkowejDeclaración Fiscal Anual (IRPF / PIT) y Certificado de Residencia FiscalTAX-PIT-CERT-OK",
+        "width": 394,
+        "height": 86
+      },
+      {
+        "label": "Zaświadczenie z banku o oszczędnościach (15 000 € i więcej)Certificado Bancario de Titularidad y Fondos Líquidos (€15.000+)BNK-RES-EUR-15K",
+        "width": 394,
+        "height": 86
+      },
+      {
+        "label": "Umowa najmu mieszkania w Warszawie i ryczałtContrato de Arrendamiento del Inmueble de Varsovia y Ryczałt 8,5%WAW-RENT-OFFSET",
+        "width": 394,
+        "height": 86
+      },
+      {
+        "label": "Paszport zwierzęcia, mikrochip i szczepienie przeciw wściekliźniePasaporte Veterinario Europeo, Microchip ISO y Vacunación AntirrábicaPET-PASSPORT-ISO-EU",
+        "width": 394,
+        "height": 86
+      }
+    ],
+    "home-invalid": [
+      {
+        "label": "Zamknij",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Tytuł oferty *",
+        "width": 454,
+        "height": 44
+      },
+      {
+        "label": "Czynsz (€ miesięcznie) *",
+        "width": 221,
+        "height": 44
+      },
+      {
+        "label": "Dzielnica *",
+        "width": 221,
+        "height": 44
+      },
+      {
+        "label": "Sypialnie",
+        "width": 143.328125,
+        "height": 44
+      },
+      {
+        "label": "Łazienki",
+        "width": 143.328125,
+        "height": 44
+      },
+      {
+        "label": "Powierzchnia (m²)",
+        "width": 143.328125,
+        "height": 44
+      },
+      {
+        "label": "Dodane przez",
+        "width": 143.328125,
+        "height": 44
+      },
+      {
+        "label": "Status",
+        "width": 143.328125,
+        "height": 44
+      },
+      {
+        "label": "Dodatkowa gwarancja (miesiące)",
+        "width": 143.328125,
+        "height": 44
+      },
+      {
+        "label": "Winda",
+        "width": 223,
+        "height": 44
+      },
+      {
+        "label": "Taras lub balkon",
+        "width": 223,
+        "height": 44
+      },
+      {
+        "label": "Klimatyzacja",
+        "width": 223,
+        "height": 44
+      },
+      {
+        "label": "🐾 Zwierzęta dozwolone",
+        "width": 223,
+        "height": 44
+      },
+      {
+        "label": "Link do ogłoszenia",
+        "width": 454,
+        "height": 44
+      },
+      {
+        "label": "Usuń to mieszkanie",
+        "width": 159.71875,
+        "height": 44
+      },
+      {
+        "label": "Anuluj",
+        "width": 65.953125,
+        "height": 44
+      },
+      {
+        "label": "Zapisz zmiany",
+        "width": 111.03125,
+        "height": 44
+      }
+    ],
+    "homes": [
+      {
+        "label": "Zaplanuj przeprowadzkę",
+        "width": 196.703125,
+        "height": 44
+      },
+      {
+        "label": "Przegląd[1]",
+        "width": 140.734375,
+        "height": 44
+      },
+      {
+        "label": "Terminy i zadania14[2]",
+        "width": 223.546875,
+        "height": 44
+      },
+      {
+        "label": "Finanse i budżet7838 €[3]",
+        "width": 244.03125,
+        "height": 44
+      },
+      {
+        "label": "Szukanie mieszkania6[4]",
+        "width": 237.609375,
+        "height": 44
+      },
+      {
+        "label": "Zdanie mieszkania18[5]",
+        "width": 232.484375,
+        "height": 44
+      },
+      {
+        "label": "Pakowanie i paczki8/11[6]",
+        "width": 246.6875,
+        "height": 44
+      },
+      {
+        "label": "Podróż zwierzątDokumenty[7]",
+        "width": 260.265625,
+        "height": 44
+      },
+      {
+        "label": "Podróż samochodem2767 km[8]",
+        "width": 281.484375,
+        "height": 44
+      },
+      {
+        "label": "Życie w WalencjiEtap 4[9]",
+        "width": 245.6875,
+        "height": 44
+      },
+      {
+        "label": "€ i zł",
+        "width": 61.9375,
+        "height": 44
+      },
+      {
+        "label": "tylko €",
+        "width": 59.15625,
+        "height": 44
+      },
+      {
+        "label": "tylko zł",
+        "width": 59.65625,
+        "height": 44
+      },
+      {
+        "label": "Dokumenty dla wynajmującego",
+        "width": 225.3125,
+        "height": 44
+      },
+      {
+        "label": "Sprawdź umowę najmu",
+        "width": 178.34375,
+        "height": 44
+      },
+      {
+        "label": "Zakładka w przeglądarce",
+        "width": 191.609375,
+        "height": 46
+      },
+      {
+        "label": "Dodaj mieszkanie",
+        "width": 150.875,
+        "height": 48
+      },
+      {
+        "label": "Dodaj z linku",
+        "width": 1105.546875,
+        "height": 44
+      },
+      {
+        "label": "Wczytaj ofertę",
+        "width": 116.484375,
+        "height": 44
+      },
+      {
+        "label": "Pokaż wszystkie mieszkania",
+        "width": 205.703125,
+        "height": 44
+      },
+      {
+        "label": "Centrum miasta",
+        "width": 137.75,
+        "height": 44
+      },
+      {
+        "label": "Pokaż mieszkania (6)",
+        "width": 179,
+        "height": 44
+      },
+      {
+        "label": "Powiększ",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Pomniejsz",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Leaflet",
+        "width": 48.03125,
+        "height": 44
+      },
+      {
+        "label": "OpenStreetMap",
+        "width": 84.71875,
+        "height": 44
+      },
+      {
+        "label": "Ruzafa (4)",
+        "width": 79.296875,
+        "height": 44
+      },
+      {
+        "label": "Benimaclet (1)",
+        "width": 103.28125,
+        "height": 44
+      },
+      {
+        "label": "El Botànic (1)",
+        "width": 94.515625,
+        "height": 44
+      },
+      {
+        "label": "El Carmen (0)",
+        "width": 99.28125,
+        "height": 44
+      },
+      {
+        "label": "El Cabanyal (0)",
+        "width": 107.875,
+        "height": 44
+      },
+      {
+        "label": "Pokaż mieszkania: Ruzafa",
+        "width": 296,
+        "height": 44
+      },
+      {
+        "label": "Przybliż dzielnicę",
+        "width": 296,
+        "height": 44
+      },
+      {
+        "label": "Kurs euro do złotego",
+        "width": 56,
+        "height": 44
+      },
+      {
+        "label": "Czynsz od najemcy (PLN)",
+        "width": 289.5,
+        "height": 44
+      },
+      {
+        "label": "Czynsz administracyjny",
+        "width": 141.75,
+        "height": 44
+      },
+      {
+        "label": "Rezerwa na naprawy",
+        "width": 141.75,
+        "height": 44
+      },
+      {
+        "label": "Podatek od najmu (ryczałt)",
+        "width": 289.5,
+        "height": 44
+      },
+      {
+        "label": "Finanse i budżet",
+        "width": 156.578125,
+        "height": 44
+      },
+      {
+        "label": "Uwzględnij dochód z najmu w Warszawie (+452 € miesięcznie)",
+        "width": 333.96875,
+        "height": 46
+      },
+      {
+        "label": "Patryk: dochód netto miesięcznie",
+        "width": 189,
+        "height": 44
+      },
+      {
+        "label": "Waluta: Patryk: dochód netto miesięcznie",
+        "width": 96,
+        "height": 44
+      },
+      {
+        "label": "Marlena: dochód netto miesięcznie",
+        "width": 189,
+        "height": 44
+      },
+      {
+        "label": "Waluta: Marlena: dochód netto miesięcznie",
+        "width": 96,
+        "height": 44
+      },
+      {
+        "label": "Raty kredytów miesięcznie",
+        "width": 189,
+        "height": 44
+      },
+      {
+        "label": "Waluta: Raty kredytów miesięcznie",
+        "width": 96,
+        "height": 44
+      },
+      {
+        "label": "Szukaj mieszkań",
+        "width": 946.421875,
+        "height": 44
+      },
+      {
+        "label": "Tablica",
+        "width": 84.671875,
+        "height": 44
+      },
+      {
+        "label": "Karty",
+        "width": 75.03125,
+        "height": 44
+      },
+      {
+        "label": "Tabela",
+        "width": 81.875,
+        "height": 44
+      },
+      {
+        "label": "Wszystkie6",
+        "width": 106.234375,
+        "height": 44
+      },
+      {
+        "label": "Interesujące1",
+        "width": 119.78125,
+        "height": 44
+      },
+      {
+        "label": "Po kontakcie4",
+        "width": 123,
+        "height": 44
+      },
+      {
+        "label": "Obejrzane1",
+        "width": 108.203125,
+        "height": 44
+      },
+      {
+        "label": "Wysłano zgłoszenie",
+        "width": 139.109375,
+        "height": 44
+      },
+      {
+        "label": "Zaakceptowane",
+        "width": 117.828125,
+        "height": 44
+      },
+      {
+        "label": "Odrzucone",
+        "width": 89.109375,
+        "height": 44
+      },
+      {
+        "label": "Wszyscy",
+        "width": 72.375,
+        "height": 44
+      },
+      {
+        "label": "👤 Patryk",
+        "width": 77.5625,
+        "height": 44
+      },
+      {
+        "label": "👩 Marlena",
+        "width": 86.609375,
+        "height": 44
+      },
+      {
+        "label": "👥 Wspólne (Razem)",
+        "width": 140.765625,
+        "height": 44
+      },
+      {
+        "label": "Maks. czynsz (€):",
+        "width": 96,
+        "height": 44
+      },
+      {
+        "label": "Sypialnie:Dowolnie1+2+3+",
+        "width": 75,
+        "height": 44
+      },
+      {
+        "label": "Otwórz ogłoszenie",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Status: 83 pl-1440 Piso $& {rent} Ruzafa",
+        "width": 156,
+        "height": 44
+      },
+      {
+        "label": "Dokumenty dla wynajmującego",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Napisz do wynajmującego",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Umów oglądanie",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Sprawdź umowę najmu",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Edytuj",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Usuń",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Otwórz ogłoszenie",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Status: 83 en-390 Piso $& {rent} Ruzafa",
+        "width": 156,
+        "height": 44
+      },
+      {
+        "label": "Dokumenty dla wynajmującego",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Napisz do wynajmującego",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Umów oglądanie",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Sprawdź umowę najmu",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Edytuj",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Usuń",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Otwórz ogłoszenie",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Status: 83 en-1440 Piso $& {rent} Ruzafa",
+        "width": 156,
+        "height": 44
+      },
+      {
+        "label": "Dokumenty dla wynajmującego",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Napisz do wynajmującego",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Umów oglądanie",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Sprawdź umowę najmu",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Edytuj",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Usuń",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Otwórz ogłoszenie",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Status: Modern 2BR Flat with Terrace in Ruzafa",
+        "width": 156,
+        "height": 44
+      },
+      {
+        "label": "Dokumenty dla wynajmującego",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Napisz do wynajmującego",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Umów oglądanie",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Sprawdź umowę najmu",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Edytuj",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Usuń",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Otwórz ogłoszenie",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Status: Sunny Renovated Penthouse in Benimaclet",
+        "width": 156,
+        "height": 44
+      },
+      {
+        "label": "Dokumenty dla wynajmującego",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Napisz do wynajmującego",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Umów oglądanie",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Sprawdź umowę najmu",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Edytuj",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Usuń",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Status: Bright 3BR near Turia Gardens in El Botànic",
+        "width": 156,
+        "height": 44
+      },
+      {
+        "label": "Dokumenty dla wynajmującego",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Napisz do wynajmującego",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Umów oglądanie",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Sprawdź umowę najmu",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Edytuj",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Usuń",
+        "width": 44,
+        "height": 44
+      }
+    ],
+    "finance": [
+      {
+        "label": "Zaplanuj przeprowadzkę",
+        "width": 196.703125,
+        "height": 44
+      },
+      {
+        "label": "Przegląd[1]",
+        "width": 140.828125,
+        "height": 44
+      },
+      {
+        "label": "Terminy i zadania14[2]",
+        "width": 223.546875,
+        "height": 44
+      },
+      {
+        "label": "Finanse i budżet7838 €[3]",
+        "width": 242.53125,
+        "height": 44
+      },
+      {
+        "label": "Szukanie mieszkania6[4]",
+        "width": 238.421875,
+        "height": 44
+      },
+      {
+        "label": "Zdanie mieszkania18[5]",
+        "width": 232.484375,
+        "height": 44
+      },
+      {
+        "label": "Pakowanie i paczki8/11[6]",
+        "width": 246.6875,
+        "height": 44
+      },
+      {
+        "label": "Podróż zwierzątDokumenty[7]",
+        "width": 260.265625,
+        "height": 44
+      },
+      {
+        "label": "Podróż samochodem2767 km[8]",
+        "width": 281.484375,
+        "height": 44
+      },
+      {
+        "label": "Życie w WalencjiEtap 4[9]",
+        "width": 245.6875,
+        "height": 44
+      },
+      {
+        "label": "Dokumenty dla wynajmującego",
+        "width": 207.296875,
+        "height": 52
+      },
+      {
+        "label": "Kwoty: € i zł",
+        "width": 110.90625,
+        "height": 54
+      },
+      {
+        "label": "Dodaj wydatek",
+        "width": 126.046875,
+        "height": 52
+      },
+      {
+        "label": "Kurs euro do złotego",
+        "width": 56,
+        "height": 44
+      },
+      {
+        "label": "",
+        "width": 256.5,
+        "height": 44
+      },
+      {
+        "label": "€ EUR",
+        "width": 58.8125,
+        "height": 44
+      },
+      {
+        "label": "zł PLN",
+        "width": 64.015625,
+        "height": 44
+      },
+      {
+        "label": "B2B",
+        "width": 47.609375,
+        "height": 44
+      },
+      {
+        "label": "Pensja netto",
+        "width": 110.40625,
+        "height": 44
+      },
+      {
+        "label": "",
+        "width": 487.171875,
+        "height": 44
+      },
+      {
+        "label": "€ EUR",
+        "width": 56.8125,
+        "height": 44
+      },
+      {
+        "label": "zł PLN",
+        "width": 66.015625,
+        "height": 44
+      },
+      {
+        "label": "Szczegóły podatku i ZUS",
+        "width": 628,
+        "height": 44
+      },
+      {
+        "label": "Forma opodatkowania",
+        "width": 598,
+        "height": 44
+      },
+      {
+        "label": "Stawka ryczałtu",
+        "width": 598,
+        "height": 44
+      },
+      {
+        "label": "Pełny (1600 zł)",
+        "width": 145,
+        "height": 44
+      },
+      {
+        "label": "Mały ZUS (430 zł)",
+        "width": 145,
+        "height": 44
+      },
+      {
+        "label": "Ulga na start (0 zł)",
+        "width": 145,
+        "height": 44
+      },
+      {
+        "label": "Własna kwota",
+        "width": 145,
+        "height": 44
+      },
+      {
+        "label": "B2B",
+        "width": 45.609375,
+        "height": 44
+      },
+      {
+        "label": "Pensja netto",
+        "width": 112.40625,
+        "height": 44
+      },
+      {
+        "label": "",
+        "width": 487.171875,
+        "height": 44
+      },
+      {
+        "label": "€ EUR",
+        "width": 58.8125,
+        "height": 44
+      },
+      {
+        "label": "zł PLN",
+        "width": 64.015625,
+        "height": 44
+      },
+      {
+        "label": "Uwzględnij przy ocenie czynszu",
+        "width": 230.140625,
+        "height": 44
+      },
+      {
+        "label": "",
+        "width": 515.171875,
+        "height": 44
+      },
+      {
+        "label": "€ EUR",
+        "width": 56.8125,
+        "height": 44
+      },
+      {
+        "label": "zł PLN",
+        "width": 66.015625,
+        "height": 44
+      },
+      {
+        "label": "",
+        "width": 515.171875,
+        "height": 44
+      },
+      {
+        "label": "€ EUR",
+        "width": 56.8125,
+        "height": 44
+      },
+      {
+        "label": "zł PLN",
+        "width": 66.015625,
+        "height": 44
+      },
+      {
+        "label": "Stawka ryczałtu od najmu w Warszawie",
+        "width": 287,
+        "height": 44
+      },
+      {
+        "label": "",
+        "width": 256.5,
+        "height": 44
+      },
+      {
+        "label": "€ EUR",
+        "width": 58.8125,
+        "height": 44
+      },
+      {
+        "label": "zł PLN",
+        "width": 64.015625,
+        "height": 44
+      },
+      {
+        "label": "",
+        "width": 256.5,
+        "height": 44
+      },
+      {
+        "label": "€ EUR",
+        "width": 58.8125,
+        "height": 44
+      },
+      {
+        "label": "zł PLN",
+        "width": 64.015625,
+        "height": 44
+      },
+      {
+        "label": "",
+        "width": 256.515625,
+        "height": 44
+      },
+      {
+        "label": "€ EUR",
+        "width": 58.8125,
+        "height": 44
+      },
+      {
+        "label": "zł PLN",
+        "width": 64.015625,
+        "height": 44
+      },
+      {
+        "label": "Jak dzielimy koszty",
+        "width": 1284,
+        "height": 44
+      },
+      {
+        "label": "50 / 50",
+        "width": 76.421875,
+        "height": 44
+      },
+      {
+        "label": "60 / 40",
+        "width": 76.421875,
+        "height": 44
+      },
+      {
+        "label": "70 / 30",
+        "width": 76.421875,
+        "height": 44
+      },
+      {
+        "label": "Dopasuj do dochodów (73,1 / 26,9)",
+        "width": 250.234375,
+        "height": 44
+      },
+      {
+        "label": "Płatność: Valencia Apartment Fianza & Garantía Adicional (3m Deposit)",
+        "width": 214,
+        "height": 44
+      },
+      {
+        "label": "Edytuj",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Usuń",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Płatność: First Month Advance Rent",
+        "width": 214,
+        "height": 44
+      },
+      {
+        "label": "Edytuj",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Usuń",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Płatność: DPD Express Courier Freight (4 Large Boxes / 70kg)",
+        "width": 214,
+        "height": 44
+      },
+      {
+        "label": "Edytuj",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Usuń",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Płatność: Route A Fuel Budget (2,650 km @ 7.5L/100km)",
+        "width": 214,
+        "height": 44
+      },
+      {
+        "label": "Edytuj",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Usuń",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Płatność: French Motorway Tolls (A36, A39, A7, A9) + Polish A2",
+        "width": 214,
+        "height": 44
+      },
+      {
+        "label": "Edytuj",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Usuń",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Płatność: Bip&Go Electronic Toll Badge + Shipping to Warsaw",
+        "width": 214,
+        "height": 44
+      },
+      {
+        "label": "Edytuj",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Usuń",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Płatność: Transit Hotels (3 Nights with Private Secure Parking)",
+        "width": 214,
+        "height": 44
+      },
+      {
+        "label": "Edytuj",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Usuń",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Płatność: Pet Passport, Pre-Travel Vet Clinical Exam & Airline/Train Fee",
+        "width": 214,
+        "height": 44
+      },
+      {
+        "label": "Edytuj",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Usuń",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Płatność: IKEA Valencia Furniture & Living Essentials Starter Buffer",
+        "width": 214,
+        "height": 44
+      },
+      {
+        "label": "Edytuj",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Usuń",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Płatność: Spanish Vehicle Matriculation (ITV Import + DGT Fee + Plates)",
+        "width": 214,
+        "height": 44
+      },
+      {
+        "label": "Edytuj",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Usuń",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Płatność: Sworn Spanish Translations of Polish Nóminas & Documents",
+        "width": 214,
+        "height": 44
+      },
+      {
+        "label": "Edytuj",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Usuń",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Płatność: 83 en-1440 Tłumaczenie $&",
+        "width": 214,
+        "height": 44
+      },
+      {
+        "label": "Edytuj",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Usuń",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Płatność: 83 en-390 Tłumaczenie $&",
+        "width": 214,
+        "height": 44
+      },
+      {
+        "label": "Edytuj",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Usuń",
+        "width": 44,
+        "height": 44
+      }
+    ],
+    "sharing": [
+      {
+        "label": "Jak dzielimy koszty",
+        "width": 1284,
+        "height": 44
+      },
+      {
+        "label": "50 / 50",
+        "width": 76.421875,
+        "height": 44
+      },
+      {
+        "label": "60 / 40",
+        "width": 76.421875,
+        "height": 44
+      },
+      {
+        "label": "70 / 30",
+        "width": 76.421875,
+        "height": 44
+      },
+      {
+        "label": "Dopasuj do dochodów (73,1 / 26,9)",
+        "width": 250.234375,
+        "height": 44
+      }
+    ],
+    "expense-invalid": [
+      {
+        "label": "Zamknij",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Nazwa wydatku",
+        "width": 454,
+        "height": 44
+      },
+      {
+        "label": "Kategoria",
+        "width": 221,
+        "height": 44
+      },
+      {
+        "label": "Kwota (€) *",
+        "width": 80.171875,
+        "height": 44
+      },
+      {
+        "label": "€ EUR",
+        "width": 58.8125,
+        "height": 44
+      },
+      {
+        "label": "zł PLN",
+        "width": 64.015625,
+        "height": 44
+      },
+      {
+        "label": "Kto zapłacił",
+        "width": 221,
+        "height": 44
+      },
+      {
+        "label": "Płatność",
+        "width": 221,
+        "height": 44
+      },
+      {
+        "label": "Notatki",
+        "width": 454,
+        "height": 50
+      },
+      {
+        "label": "Anuluj",
+        "width": 65.953125,
+        "height": 44
+      },
+      {
+        "label": "Zapisz zmiany",
+        "width": 119.03125,
+        "height": 44
+      }
+    ],
+    "tax": [],
+    "tax-results": []
+  }
+}

@@ -9,7 +9,8 @@ import {
   calculateEffectiveSpanishRent,
   calculateCombinedSolvencyWithRentalIncome,
 } from "@/lib/calculators/warsaw_rental_yield";
-import { formatNumber } from "@/lib/calculators/currency_converter";
+import { formatMoney } from "@/lib/i18n/trip_format";
+import { PROPERTY_STATUSES, propertyStatusLabel } from "./housing_copy";
 import {
   ExternalLink,
   MapPin,
@@ -65,7 +66,7 @@ export function HousingTableRow({
   isPending,
 }: HousingTableRowProps) {
   const { t, language } = useLanguage();
-  const isPl = language === "pl";
+  const percent = (value: number) => value.toLocaleString(language === "pl" ? "pl-PL" : "en-GB");
 
   const costs = calculateRentalCosts({
     monthlyRent: property.price,
@@ -106,24 +107,25 @@ export function HousingTableRow({
           type="checkbox"
           checked={isSelected}
           onChange={() => onToggleSelect(property.id)}
-          className="accent-terracotta-600 rounded cursor-pointer"
+          aria-label={t.housing.selectHome.replace("{title}", () => property.title)}
+          className="w-[44px] h-[44px] accent-terracotta-600 rounded cursor-pointer"
         />
       </td>
       <td className="py-3 px-3">
         <div className="font-bold text-stone-900 flex items-center gap-1.5">
           {property.title}
           {property.sourceUrl && (
-            <a href={property.sourceUrl} target="_blank" rel="noreferrer" className="text-terracotta-600 hover:text-terracotta-800">
+            <a href={property.sourceUrl} target="_blank" rel="noreferrer" className="min-h-[44px] min-w-[44px] flex items-center justify-center text-terracotta-600 hover:text-terracotta-800" title={t.housing.openListing} aria-label={t.housing.openListing}>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           )}
         </div>
         <div className="text-[11px] text-stone-500 mt-0.5">
-          {property.bedrooms} {isPl ? "pok." : "Bed"} • {property.bathrooms} {isPl ? "łaz." : "Bath"} • {property.usefulSqm || property.totalSqm || "--"} m²
-          {property.hasTerrace && (isPl ? " • Taras" : " • Terrace")}
-          {property.hasElevator && (isPl ? " • Winda" : " • Elevator")}
-          {property.hasAc && " • AC"}
-          {property.allowsPets && (isPl ? " • 🐾 Zwierzęta OK" : " • 🐾 Pets OK")}
+          {t.housing.bedroomsCount.replace("{count}", String(property.bedrooms))} • {t.housing.bathroomsCount.replace("{count}", String(property.bathrooms))} • {(property.usefulSqm || property.totalSqm)?.toLocaleString(language === "pl" ? "pl-PL" : "en-GB") || "--"} m²
+          {property.hasTerrace && ` • ${t.housing.terrace}`}
+          {property.hasElevator && ` • ${t.housing.lift}`}
+          {property.hasAc && ` • ${t.housing.airConditioning}`}
+          {property.allowsPets && ` • 🐾 ${t.housing.petsAllowed}`}
         </div>
       </td>
       <td className="py-3 px-3 whitespace-nowrap text-stone-600">
@@ -133,33 +135,32 @@ export function HousingTableRow({
         </div>
       </td>
       <td className="py-3 px-3 whitespace-nowrap">
-        <div className="font-mono font-bold text-stone-900 text-sm">€{formatNumber(property.price)}/mo</div>
+        <div className="font-mono font-bold text-stone-900 text-sm">{t.housing.perMonth.replace("{amount}", formatMoney(property.price, language, { fractionDigits: 0 }))}</div>
         <div className="mt-1">
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-100 text-sage-800 border border-sage-200 font-mono">
+          <span title={t.housing.afterWarsawRentHelp} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-100 text-sage-800 border border-sage-200">
             <ArrowDownRight className="w-3 h-3 text-sage-600" />
-            €{effRent.effectiveOutOfPocketRentEur.toFixed(2)}/mo
-            <span className="text-sage-700 font-normal">(-{effRent.savingsPercentage}%)</span>
+            {t.housing.afterWarsawRent.replace("{amount}", formatMoney(effRent.effectiveOutOfPocketRentEur, language)).replace("{percent}", percent(effRent.savingsPercentage))}
           </span>
         </div>
       </td>
       <td className="py-3 px-3 whitespace-nowrap">
-        <div className="font-mono text-stone-900 font-semibold">€{formatNumber(costs.totalDeposit)}</div>
-        <div className="text-[10px] text-stone-500">{costs.fianzaMonths}m Fianza + {costs.additionalGuaranteeMonths}m Gar.</div>
+        <div className="font-mono text-stone-900 font-semibold">{formatMoney(costs.totalDeposit, language, { fractionDigits: 0 })}</div>
+        <div className="text-[10px] text-stone-500">{t.housing.depositMonths.replace("{deposit}", percent(costs.fianzaMonths)).replace("{guarantee}", percent(costs.additionalGuaranteeMonths))}</div>
       </td>
       <td className="py-3 px-3 whitespace-nowrap">
         {propSolv.isSolvent ? (
           propSolv.isSolvent && !baseSolv.isSolvent ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300">
-              <Sparkles className="w-3 h-3 text-amber-600" /> {isPl ? "Z najmem" : "Yield OK"} ({propSolv.dtiPercentage}%)
+            <span title={t.housing.affordabilityHelp} className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300">
+              <Sparkles className="w-3 h-3 text-amber-600" /> {t.housing.affordableWithWarsaw.replace("{percent}", percent(propSolv.dtiPercentage))}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sage-100 text-sage-800 border border-sage-200">
-              <CheckCircle2 className="w-3.5 h-3.5 text-sage-600" /> OK ({propSolv.dtiPercentage}%)
+            <span title={t.housing.affordabilityHelp} className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sage-100 text-sage-800 border border-sage-200">
+              <CheckCircle2 className="w-3.5 h-3.5 text-sage-600" /> {t.housing.affordable.replace("{percent}", percent(propSolv.dtiPercentage))}
             </span>
           )
         ) : (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-800 border border-red-200">
-            <XCircle className="w-3.5 h-3.5 text-red-600" /> {propSolv.dtiPercentage}% DTI
+          <span title={t.housing.affordabilityHelp} className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-800 border border-red-200">
+            <XCircle className="w-3.5 h-3.5 text-red-600" /> {t.housing.overLimit.replace("{percent}", percent(propSolv.dtiPercentage))}
           </span>
         )}
       </td>
@@ -169,36 +170,32 @@ export function HousingTableRow({
           value={property.status || "interested"}
           onChange={(e) => onStatusChange(property.id, e.target.value)}
           disabled={isPending}
-          className="bg-stone-50 border border-stone-200 text-stone-800 text-xs rounded-xl px-2.5 py-1.5 min-h-[36px] focus:outline-none focus:border-amber-500 cursor-pointer"
+          aria-label={t.housing.statusFor.replace("{title}", () => property.title)}
+          className="bg-stone-50 border border-stone-200 text-stone-800 text-xs rounded-xl px-2.5 py-1.5 min-h-[44px] focus:outline-none focus:border-amber-500 cursor-pointer"
         >
-          <option value="interested">{t.housing.statusPending}</option>
-          <option value="contacted">{isPl ? "Skontaktowano" : "Contacted"}</option>
-          <option value="visited">{t.housing.statusViewing}</option>
-          <option value="applied">{isPl ? "Aplikowano" : "Applied"}</option>
-          <option value="accepted">{t.housing.statusAccepted}</option>
-          <option value="rejected">{t.housing.statusRejected}</option>
+          {PROPERTY_STATUSES.map((status) => <option key={status} value={status}>{propertyStatusLabel(status, t.housing)}</option>)}
         </select>
       </td>
       <td className="py-2 px-2 whitespace-nowrap text-right">
         <div className="flex items-center justify-end gap-1">
-          <button type="button" onClick={() => onSolvencyDossier(property)} className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-emerald-100 text-emerald-800 cursor-pointer p-2" title={t.housing.solvencyDossier}>
+          <button type="button" onClick={() => onSolvencyDossier(property)} className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-emerald-100 text-emerald-800 cursor-pointer p-2" title={t.housing.solvencyDossier} aria-label={t.housing.solvencyDossier}>
             <ShieldCheck className="w-4 h-4" />
           </button>
-          <button onClick={() => onLandlordInquiry(property)} className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-amber-100 text-amber-800 cursor-pointer p-2" title={t.housing.inquireLandlord}>
+          <button onClick={() => onLandlordInquiry(property)} className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-amber-100 text-amber-800 cursor-pointer p-2" title={t.housing.inquireLandlord} aria-label={t.housing.inquireLandlord}>
             <MessageSquareQuote className="w-4 h-4" />
           </button>
-          <button onClick={() => onScheduleViewing(property)} className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-sky-100 text-sky-700 cursor-pointer p-2" title={t.housing.scheduleViewing}>
+          <button onClick={() => onScheduleViewing(property)} className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-sky-100 text-sky-700 cursor-pointer p-2" title={t.housing.scheduleViewing} aria-label={t.housing.scheduleViewing}>
             <CalendarClock className="w-4 h-4" />
           </button>
           {onAuditLau && (
-            <button onClick={() => onAuditLau(property)} className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-amber-100 text-amber-800 cursor-pointer p-2" title={t.housing.auditLau}>
+            <button onClick={() => onAuditLau(property)} className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-amber-100 text-amber-800 cursor-pointer p-2" title={t.housing.auditLau} aria-label={t.housing.auditLau}>
               <Scale className="w-4 h-4" />
             </button>
           )}
-          <button onClick={() => onEdit(property)} className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-stone-100 text-stone-500 hover:text-stone-900 cursor-pointer p-2" title={t.common.edit}>
+          <button onClick={() => onEdit(property)} className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-stone-100 text-stone-500 hover:text-stone-900 cursor-pointer p-2" title={t.common.edit} aria-label={t.common.edit}>
             <Pencil className="w-4 h-4" />
           </button>
-          <button onClick={() => onDelete(property.id)} disabled={isPending} className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-red-50 text-stone-400 hover:text-red-600 cursor-pointer p-2" title={t.common.delete}>
+          <button onClick={() => onDelete(property.id)} disabled={isPending} className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-red-50 text-stone-400 hover:text-red-600 cursor-pointer p-2" title={t.common.delete} aria-label={t.common.delete}>
             <Trash2 className="w-4 h-4" />
           </button>
         </div>

@@ -86,4 +86,12 @@ describe("lau_contract_compliance calculator", () => {
     expect(result.clauses.length).toBe(7);
     expect(result.overallScore).toBeGreaterThanOrEqual(80);
   });
+
+  it("states an illegal agency fee in euros in the Polish explanation", () => {
+    const result = evaluateLauContractCompliance({ ...getDefaultLauContractAuditInput(), agencyFeeChargedToTenantEur: 1200 });
+    const compliant = evaluateLauContractCompliance(getDefaultLauContractAuditInput());
+
+    expect(result.clauses.find((c) => c.clauseId === "agency_fees")?.explanationPl).toContain("1200 €");
+    expect(compliant.clauses.find((c) => c.clauseId === "agency_fees")?.explanationPl).not.toContain("zł");
+  });
 });

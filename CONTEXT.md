@@ -16,6 +16,14 @@ Visible labels use the everyday terms in [the language guide](docs/language-guid
 
 **Handover document / Protokół zdawczo-odbiorczy**: the Polish apartment handover document. Its preparation form uses the selected screen language. Meter readings and key counts stay on the open page and enter its document; they are not saved inventory edits. The inventory itself uses confirmed server saves.
 
+**Finding a home / Szukanie mieszkania**: importing or entering a listing, comparing homes and recording contact/viewing status. Listing titles, addresses, notes and messages stay as entered. “Accepted” is the saved listing status; it is not an insurer decision.
+
+**Rent as a share of income / Czynsz jako część dochodu**: the existing affordability ratio, after subtracting loan payments and adding positive Warsaw rent when selected. The 35% comparison is an estimate, not insurer approval. *Seguro de Impago* is insurance against unpaid rent.
+
+**Money and budget / Finanse i budżet**: income after tax and ZUS, Warsaw rental surplus, savings, moving expenses and the partners' share of costs. Income/rent/savings changed in this section are temporary trial numbers; expenses are saved. Housing calculator changes use the existing profile save. An “estimated” expense is distinguished from a booked or paid expense.
+
+**Landlord documents / Dokumenty dla wynajmującego**: documents and generated messages for a Spanish recipient. The interface explains their Spanish language and asks the person to check the details. Preparation does not mean that an insurer has accepted an application. The separate document ticket owns printable text.
+
 **Sections / Sekcje**: the nine areas of the app, grouped as **Plan and budget / Plan i budżet** and **Moving and settling in / Przeprowadzka i nowe miejsce**. A section is still called a workspace internally.
 
 **Search / Wyszukiwanie**: search across sections, actions and saved items. Saved names and notes retain their original language.

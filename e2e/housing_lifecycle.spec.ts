@@ -9,17 +9,17 @@ test.describe("Housing Lifecycle and Solvency Pipeline (E2E)", () => {
   });
 
   test("should add property manually via form modal and display in list", async ({ page }) => {
-    const addPropBtn = page.getByRole("button", { name: /Dodaj Mieszkanie|Dodaj ofertę|Add Property/i }).first();
+    const addPropBtn = page.getByRole("button", { name: /Dodaj mieszkanie|Add a home/i }).first();
     await addPropBtn.click();
 
-    await expect(page.getByText("Multi-Channel Property Ingestion Engine")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Add a home" })).toBeVisible();
 
     const testTitle = "E2E Piso Gran Via " + Date.now();
-    await page.getByRole("button", { name: /Screenshot OCR/i }).first().click();
+    await page.getByRole("button", { name: "Paste text" }).first().click();
     await page.locator("textarea").first().fill("Piso en Ruzafa, 1350€/mes, 85m2, 2 hab, 1 baño");
-    await page.locator("input[placeholder*='Luminoso']").fill(testTitle);
+    await page.getByLabel(/^Listing title/).fill(testTitle);
 
-    const saveBtn = page.getByRole("button", { name: /Save to Candidate Properties|Zapisz/i });
+    const saveBtn = page.getByRole("button", { name: /Save home|Zapisz mieszkanie/i });
     await saveBtn.click();
 
     await expect(page.getByText(testTitle)).toBeVisible({ timeout: 10000 });
@@ -31,35 +31,35 @@ test.describe("Housing Lifecycle and Solvency Pipeline (E2E)", () => {
 
     await fastInput.fill("https://www.fotocasa.es/es/alquiler/vivienda/valencia-capital/ruzafa/18273645/d");
 
-    const fastBtn = page.getByRole("button", { name: /Pobierz Ofertę|Ingest Listing|Szybki import/i });
+    const fastBtn = page.getByRole("button", { name: /Wczytaj ofertę|Read the listing/i });
     await fastBtn.click();
 
-    await expect(page.getByText("Multi-Channel Property Ingestion Engine")).toBeVisible();
-    await expect(page.getByRole("button", { name: /Direct URL Scraper/i })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Screenshot OCR/i })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Anti-Bot/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Add a home" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "From a link" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Paste text" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Page code" })).toBeVisible();
 
     await closeModal(page);
-    await expect(page.getByText("Multi-Channel Property Ingestion Engine")).not.toBeVisible();
+    await expect(page.getByRole("heading", { name: "Add a home" })).not.toBeVisible();
   });
 
   test("should switch between Kanban and Table views and update status pipeline", async ({ page }) => {
-    const tableBtn = page.locator("button[title='Table View']");
+    const tableBtn = page.getByRole("button", { name: "Table", exact: true });
     await tableBtn.click();
     await expect(page.locator("table")).toBeVisible();
 
-    const kanbanBtn = page.locator("button[title='Kanban Board']");
+    const kanbanBtn = page.getByRole("button", { name: "Board", exact: true });
     await kanbanBtn.click();
     await expect(page.locator("table")).not.toBeVisible();
 
-    const firstStatusSelect = page.locator("select").filter({ hasText: /Rozważane|Considering|Zainteresowany|Interested|Pending/i }).first();
+    const firstStatusSelect = page.locator("select").filter({ hasText: /Interesujące|Interested/i }).first();
     await expect(firstStatusSelect).toBeVisible();
     await firstStatusSelect.selectOption("applied");
-    await expect(page.getByText(/updated to applied|Aplikacja|Applied/i).first()).toBeVisible({ timeout: 5000 });
+    await expect(page.getByText(/^“.+”: Applied$/).first()).toBeVisible({ timeout: 5000 });
   });
 
   test("should open the Solvency Score dossier", async ({ page }) => {
-    const solvencyBtn = page.getByRole("button", { name: /Dossier Wypłacalności|Solvency Dossier/i }).first();
+    const solvencyBtn = page.getByRole("button", { name: /Dokumenty dla wynajmującego|Documents for the landlord/i }).first();
     await solvencyBtn.click();
 
     await expect(page.getByText(/Seguro de Impago/i).first()).toBeVisible();
@@ -67,8 +67,8 @@ test.describe("Housing Lifecycle and Solvency Pipeline (E2E)", () => {
   });
 
   test("should retain rental and household simulator inputs after reload", async ({ page }) => {
-    const grossRentInput = page.getByText(/Warsaw Gross Rent|Czynsz Najmu w Warszawie/i).locator("..").locator("input");
-    const patrykIncomeInput = page.getByText(/Patryk: Dochód Netto/i).locator("..").locator("..").locator("input");
+    const grossRentInput = page.getByLabel("Rent from the tenant (PLN)");
+    const patrykIncomeInput = page.getByLabel("Patryk: net income a month", { exact: true });
 
     const saveWarsawRent = page.waitForResponse((response) => response.request().method() === "POST" && response.url().split("?")[0] === page.url().split("?")[0]);
     await grossRentInput.fill("3210");
@@ -86,14 +86,14 @@ test.describe("Housing Lifecycle and Solvency Pipeline (E2E)", () => {
   });
 
   test("should delete property and reconcile UI", async ({ page }) => {
-    const addPropBtn = page.getByRole("button", { name: /Dodaj Mieszkanie|Dodaj ofertę|Add Property/i }).first();
+    const addPropBtn = page.getByRole("button", { name: /Dodaj mieszkanie|Add a home/i }).first();
     await addPropBtn.click();
 
     const tempTitle = "Delete Target " + Date.now();
-    await page.getByRole("button", { name: /Screenshot OCR/i }).first().click();
+    await page.getByRole("button", { name: "Paste text" }).first().click();
     await page.locator("textarea").first().fill("Piso en Ruzafa, 1100€/mes, 85m2, 2 hab, 1 baño");
-    await page.locator("input[placeholder*='Luminoso']").fill(tempTitle);
-    await page.getByRole("button", { name: /Save to Candidate Properties|Zapisz/i }).click();
+    await page.getByLabel(/^Listing title/).fill(tempTitle);
+    await page.getByRole("button", { name: /Save home|Zapisz mieszkanie/i }).click();
 
     await expect(page.getByText(tempTitle, { exact: true })).toBeVisible({ timeout: 10000 });
 

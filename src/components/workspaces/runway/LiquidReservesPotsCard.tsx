@@ -4,7 +4,8 @@ import React from "react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { Landmark, PiggyBank, Clock } from "lucide-react";
 import { DualCurrencyInput, CurrencyCode } from "@/components/ui/DualCurrencyInput";
-import { formatNumber, HouseholdBudgetResult } from "@/lib/calculators/currency_converter";
+import { HouseholdBudgetResult } from "@/lib/calculators/currency_converter";
+import { formatMoney } from "@/lib/i18n/trip_format";
 
 export interface LiquidReservesPotsCardProps {
   budget: HouseholdBudgetResult;
@@ -39,7 +40,7 @@ export function LiquidReservesPotsCard({
   onJointReservesCurrencyChange,
   exchangeRate,
 }: LiquidReservesPotsCardProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   return (
     <div
@@ -64,8 +65,8 @@ export function LiquidReservesPotsCard({
         {/* Total Months of Runway Badge */}
         <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-2xl min-h-[40px]">
           <Clock className="w-4 h-4 text-amber-700" />
-          <span className="text-xs font-mono font-bold text-amber-900">
-            {budget.monthsOfRunwayCoverage.toFixed(1)} {t.runway.monthsRunway}
+          <span className="text-xs font-bold text-amber-900">
+            {t.runway.monthsRunway.replace("{months}", budget.monthsOfRunwayCoverage.toLocaleString(language === "pl" ? "pl-PL" : "en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 }))}
           </span>
         </div>
       </div>
@@ -119,15 +120,15 @@ export function LiquidReservesPotsCard({
           <div className="text-sky-950 font-semibold">
             {t.runway.totalReserves}:{" "}
             <span className="font-serif font-bold text-sm text-sky-900 font-mono">
-              €{formatNumber(budget.totalLiquidReservesEur, 2)}
+              {formatMoney(budget.totalLiquidReservesEur, language)}
             </span>{" "}
             <span className="text-sky-700 font-normal font-mono">
-              (≈ {formatNumber(budget.totalLiquidReservesPln)} zł)
+              (≈ {formatMoney(budget.totalLiquidReservesPln, language, { currency: "PLN", fractionDigits: 0 })})
             </span>
           </div>
         </div>
         <div className="text-[11px] font-mono text-sky-800 font-medium">
-          Coverage: €{formatNumber(budget.valenciaMonthlyBurnEur)}/mo burn
+          {t.runway.coverage.replace("{amount}", formatMoney(budget.valenciaMonthlyBurnEur, language, { fractionDigits: 0 }))}
         </div>
       </div>
     </div>

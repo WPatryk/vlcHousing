@@ -35,6 +35,17 @@ import {
   ExternalLink,
 } from "lucide-react";
 
+const DOCUMENT_NAME_KEYS = {
+  "doc-dni-passport": "docDniPassport",
+  "doc-ceidg-b2b": "docCeidgB2b",
+  "doc-invoices-banking": "docInvoicesBanking",
+  "doc-b2b-contracts": "docB2bContracts",
+  "doc-tax-declaration": "docTaxDeclaration",
+  "doc-bank-reserves": "docBankReserves",
+  "doc-warsaw-rental": "docWarsawRental",
+  "doc-pet-passport": "docPetPassport",
+} as const;
+
 export interface SolvencyDossierModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -66,8 +77,7 @@ export function SolvencyDossierModal({
   onNavigateTab,
   onOpenSettings,
 }: SolvencyDossierModalProps) {
-  const { t, language } = useLanguage();
-  const isPl = language === "pl";
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<"print" | "config" | "text">("print");
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
@@ -101,6 +111,7 @@ export function SolvencyDossierModal({
 
   const [copiedSummary, setCopiedSummary] = useState(false);
   const [copiedMarkdown, setCopiedMarkdown] = useState(false);
+  const [hasCopyFailed, setHasCopyFailed] = useState(false);
 
   // Sync state if profile defaults change
   React.useEffect(() => {
@@ -182,15 +193,24 @@ export function SolvencyDossierModal({
   };
 
   const handleCopySummary = () => {
-    navigator.clipboard.writeText(dossierPackage.spanishExecutiveSummary);
-    setCopiedSummary(true);
-    setTimeout(() => setCopiedSummary(false), 2500);
+    navigator.clipboard.writeText(dossierPackage.spanishExecutiveSummary).then(() => {
+      setHasCopyFailed(false);
+      setCopiedSummary(true);
+      setTimeout(() => setCopiedSummary(false), 2500);
+    }, () => setHasCopyFailed(true));
   };
 
   const handleCopyMarkdown = () => {
-    navigator.clipboard.writeText(dossierPackage.markdownSolvencyReport);
-    setCopiedMarkdown(true);
-    setTimeout(() => setCopiedMarkdown(false), 2500);
+    navigator.clipboard.writeText(dossierPackage.markdownSolvencyReport).then(() => {
+      setHasCopyFailed(false);
+      setCopiedMarkdown(true);
+      setTimeout(() => setCopiedMarkdown(false), 2500);
+    }, () => setHasCopyFailed(true));
+  };
+
+  const documentName = (id: string, fallback: string) => {
+    const key = DOCUMENT_NAME_KEYS[id as keyof typeof DOCUMENT_NAME_KEYS];
+    return key ? t.housing[key] : fallback;
   };
 
   const handleNavigateRunway = () => {
@@ -219,7 +239,7 @@ export function SolvencyDossierModal({
         }}
         className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto print:p-0 print:bg-white print:static animate-in fade-in duration-150"
       >
-        <div className="bg-white border border-stone-200 rounded-3xl max-w-4xl w-full p-4 sm:p-7 shadow-2xl space-y-5 my-4 print:border-none print:shadow-none print:p-0 print:m-0">
+        <div role="dialog" aria-modal="true" aria-label={t.housing.dossierTitle} className="bg-white border border-stone-200 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto print:max-h-none print:overflow-visible p-4 sm:p-7 shadow-2xl space-y-5 my-4 print:border-none print:shadow-none print:p-0 print:m-0">
           {/* Header Controls (Hidden in Print) */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200 pb-3 print:hidden">
             <div className="flex items-center gap-2.5">
@@ -229,7 +249,7 @@ export function SolvencyDossierModal({
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="text-sm font-serif font-bold text-stone-900">
-                    Dossier de Solvencia • Seguro de Impago (ARAG / Caser)
+                    {t.housing.dossierTitle}
                   </h3>
                   {/* Single Financial Source of Truth Badge */}
                   {!isCustomOverride ? (
@@ -238,7 +258,7 @@ export function SolvencyDossierModal({
                       className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold px-2 py-0.5 rounded-full"
                     >
                       <Sparkles className="w-3 h-3 text-emerald-600" />
-                      {isPl ? "Zsynchronizowano z profilem finansowym" : "Synced with Financial Profile"}
+                      {t.housing.dossierSynced}
                     </span>
                   ) : (
                     <span
@@ -246,51 +266,54 @@ export function SolvencyDossierModal({
                       className="inline-flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-300 text-[10px] font-semibold px-2 py-0.5 rounded-full"
                     >
                       <Edit2 className="w-3 h-3 text-amber-600" />
-                      {isPl ? "Własna symulacja (nadpisano)" : "Custom Scenario Override"}
+                      {t.housing.dossierCustom}
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-stone-500 font-mono">
-                  Dokument akredytacji dochodów, solvencji DTI i gwarancji najmu dla agencji w Walencji
+                <p className="text-[11px] text-stone-500">
+                  {t.housing.dossierSubtitle}
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               {/* Tab switch */}
-              <div className="bg-stone-100 p-1 rounded-xl flex items-center gap-1 text-xs">
+              <div role="group" aria-label={t.housing.dossierTitle} className="bg-stone-100 p-1 rounded-xl flex flex-wrap items-center gap-1 text-xs">
                 <button
                   type="button"
                   onClick={() => setActiveTab("print")}
-                  className={`px-3 py-1.5 min-h-[36px] rounded-lg font-semibold transition-all cursor-pointer ${
+                  aria-pressed={activeTab === "print"}
+                  className={`px-3 py-1.5 min-h-[44px] rounded-lg font-semibold transition-all cursor-pointer ${
                     activeTab === "print"
                       ? "bg-white text-stone-900 shadow-xs"
                       : "text-stone-600 hover:text-stone-900"
                   }`}
                 >
-                  📄 Vista A4 / PDF
+                  {t.housing.tabDocument}
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab("config")}
-                  className={`px-3 py-1.5 min-h-[36px] rounded-lg font-semibold transition-all cursor-pointer ${
+                  aria-pressed={activeTab === "config"}
+                  className={`px-3 py-1.5 min-h-[44px] rounded-lg font-semibold transition-all cursor-pointer ${
                     activeTab === "config"
                       ? "bg-white text-stone-900 shadow-xs"
                       : "text-stone-600 hover:text-stone-900"
                   }`}
                 >
-                  ⚙️ Ajustes y Rentas
+                  {t.housing.tabNumbers}
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab("text")}
-                  className={`px-3 py-1.5 min-h-[36px] rounded-lg font-semibold transition-all cursor-pointer ${
+                  aria-pressed={activeTab === "text"}
+                  className={`px-3 py-1.5 min-h-[44px] rounded-lg font-semibold transition-all cursor-pointer ${
                     activeTab === "text"
                       ? "bg-white text-stone-900 shadow-xs"
                       : "text-stone-600 hover:text-stone-900"
                   }`}
                 >
-                  📋 Texto / Copiar
+                  {t.housing.tabCopy}
                 </button>
               </div>
 
@@ -299,21 +322,21 @@ export function SolvencyDossierModal({
                 onClick={() => setIsPreviewOpen(true)}
                 className="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
               >
-                <Eye className="w-4 h-4 text-amber-800" /> Podgląd A4
+                <Eye className="w-4 h-4 text-amber-800" /> {t.housing.preview}
               </button>
               <button
                 type="button"
                 onClick={handlePrint}
                 className="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 min-h-[44px] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer transition-all"
               >
-                <Printer className="w-4 h-4" /> Drukuj / PDF (Ctrl+P)
+                <Printer className="w-4 h-4" /> {t.housing.print}
               </button>
 
               <button
                 type="button"
                 onClick={onClose}
                 className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
-                aria-label="Close modal"
+                aria-label={t.common.close}
               >
                 ✕
               </button>
@@ -325,28 +348,26 @@ export function SolvencyDossierModal({
             <div className="flex items-center gap-2 text-stone-600 text-[11px]">
               <Sparkles className="w-3.5 h-3.5 text-amber-600" />
               <span>
-                {isPl
-                  ? "Dane bazowe pobierane automatycznie z głównego silnika B2B / profilu relokacyjnego."
-                  : "Baseline figures automatically derived from centralized B2B financial engine."}
+                {t.housing.dossierSource}
               </span>
             </div>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleNavigateRunway}
-                className="min-h-[36px] px-3 py-1.5 bg-white hover:bg-stone-100 text-stone-800 border border-stone-200 rounded-xl font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                className="min-h-[44px] px-3 py-1.5 bg-white hover:bg-stone-100 text-stone-800 border border-stone-200 rounded-xl font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
               >
                 <CreditCard className="w-3.5 h-3.5 text-amber-700" />
-                <span>{isPl ? "Finanse i Budżet (Runway)" : "Finances & Runway"}</span>
+                <span>{t.nav.runway}</span>
               </button>
               {onOpenSettings && (
                 <button
                   type="button"
                   onClick={handleSettingsClick}
-                  className="min-h-[36px] px-3 py-1.5 bg-white hover:bg-stone-100 text-stone-800 border border-stone-200 rounded-xl font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                  className="min-h-[44px] px-3 py-1.5 bg-white hover:bg-stone-100 text-stone-800 border border-stone-200 rounded-xl font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                 >
                   <Settings className="w-3.5 h-3.5 text-stone-600" />
-                  <span>{isPl ? "Konfiguracja B2B / Podatki" : "B2B / Tax Settings"}</span>
+                  <span>{t.housing.taxSettings}</span>
                 </button>
               )}
             </div>
@@ -357,16 +378,16 @@ export function SolvencyDossierModal({
             <div className="bg-stone-50 p-5 rounded-2xl border border-stone-200 space-y-4 text-xs print:hidden shadow-inner animate-in fade-in duration-150">
               <div className="flex items-center justify-between border-b border-stone-200 pb-2">
                 <div className="font-serif font-bold text-stone-900 flex items-center gap-1.5 text-sm">
-                  <Edit2 className="w-4 h-4 text-emerald-700" /> Parámetros Financieros y Documentación Acreditativa
+                  <Edit2 className="w-4 h-4 text-emerald-700" /> {t.housing.tabNumbers}
                 </div>
                 {isCustomOverride && (
                   <button
                     type="button"
                     onClick={handleResetToProfile}
-                    className="min-h-[36px] px-3 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 rounded-xl font-semibold flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
+                    className="min-h-[44px] px-3 py-1 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 rounded-xl font-semibold flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>{isPl ? "Przywróć dane z profilu" : "Reset to Profile Defaults"}</span>
+                    <span>{t.housing.resetNumbers}</span>
                   </button>
                 )}
               </div>
@@ -374,39 +395,42 @@ export function SolvencyDossierModal({
               {/* Target Rent & Location */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-stone-700 block mb-1 font-semibold">Renta Mensual Solicitada (€/mes)</label>
+                  <label htmlFor="dossier-rent" className="text-stone-700 block mb-1 font-semibold">{t.housing.rentRequested}</label>
                   <div className="relative">
                     <span className="absolute left-3 top-2.5 text-stone-400 font-mono">€</span>
                     <input
+                      id="dossier-rent"
                       type="number"
                       min={100}
                       step={25}
                       value={targetRent}
                       onChange={(e) => setTargetRent(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-full bg-white border border-stone-200 rounded-xl pl-7 pr-3 py-2 text-stone-900 shadow-2xs font-mono font-bold min-h-[40px]"
+                      className="w-full bg-white border border-stone-200 rounded-xl pl-7 pr-3 py-2 text-stone-900 shadow-2xs font-mono font-bold min-h-[44px]"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="text-stone-700 block mb-1 font-semibold">Barrio / Distrito en Valencia</label>
+                  <label htmlFor="dossier-area" className="text-stone-700 block mb-1 font-semibold">{t.housing.dossierArea}</label>
                   <input
+                    id="dossier-area"
                     type="text"
                     value={targetNeighborhood}
                     onChange={(e) => setTargetNeighborhood(e.target.value)}
-                    className="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-stone-900 shadow-2xs min-h-[40px]"
+                    className="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-stone-900 shadow-2xs min-h-[44px]"
                   />
                 </div>
                 <div>
-                  <label className="text-stone-700 block mb-1 font-semibold">Reservas Líquidas en Banco UE (€)</label>
+                  <label htmlFor="dossier-savings" className="text-stone-700 block mb-1 font-semibold">{t.housing.savingsEu}</label>
                   <div className="relative">
                     <span className="absolute left-3 top-2.5 text-stone-400 font-mono">€</span>
                     <input
+                      id="dossier-savings"
                       type="number"
                       min={0}
                       step={500}
                       value={liquidReserves}
                       onChange={(e) => setLiquidReserves(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-full bg-white border border-stone-200 rounded-xl pl-7 pr-3 py-2 text-stone-900 shadow-2xs font-mono font-bold min-h-[40px]"
+                      className="w-full bg-white border border-stone-200 rounded-xl pl-7 pr-3 py-2 text-stone-900 shadow-2xs font-mono font-bold min-h-[44px]"
                     />
                   </div>
                 </div>
@@ -416,54 +440,58 @@ export function SolvencyDossierModal({
               <div className="space-y-2 pt-2 border-t border-stone-200">
                 <div className="flex justify-between items-center">
                   <div className="font-bold text-stone-800 text-xs">
-                    Ingresos Netos Mensuales Demostrables (€/mes)
+                    {t.housing.incomeHeading}
                   </div>
                   <span className="text-[11px] text-stone-500">
-                    {isPl ? "Wartości domyślnie zsynchronizowane z profilem B2B" : "Values default to centralized B2B engine"}
+                    {t.housing.incomeHelp}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="p-3 bg-white rounded-xl border border-stone-200 space-y-1 shadow-2xs">
-                    <label className="text-stone-700 font-semibold block">Patryk (B2B Remote UE)</label>
+                    <label htmlFor="dossier-patryk" className="text-stone-700 font-semibold block">{t.common.patryk}</label>
                     <input
+                      id="dossier-patryk"
                       type="number"
                       min={0}
                       step={100}
                       value={patrykNet}
                       onChange={(e) => setPatrykNet(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-full bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-stone-900 min-h-[36px]"
+                      className="w-full bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-stone-900 min-h-[44px]"
                     />
                   </div>
                   <div className="p-3 bg-white rounded-xl border border-stone-200 space-y-1 shadow-2xs">
-                    <label className="text-stone-700 font-semibold block">Marlena (Operations Remote)</label>
+                    <label htmlFor="dossier-marlena" className="text-stone-700 font-semibold block">{t.common.marlena}</label>
                     <input
+                      id="dossier-marlena"
                       type="number"
                       min={0}
                       step={50}
                       value={marlenaNet}
                       onChange={(e) => setMarlenaNet(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-full bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-stone-900 min-h-[36px]"
+                      className="w-full bg-stone-50 border border-stone-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-stone-900 min-h-[44px]"
                     />
                   </div>
                   <div className="p-3 bg-white rounded-xl border border-stone-200 space-y-1 shadow-2xs">
                     <div className="flex justify-between items-center">
-                      <label className="text-stone-700 font-semibold block">Renta Varsovia (Neto EUR)</label>
+                      <label htmlFor="dossier-warsaw" className="text-stone-700 font-semibold block">{t.housing.warsawIncome}</label>
                       <input
                         type="checkbox"
                         checked={includeWarsawYield}
                         onChange={(e) => setIncludeWarsawYield(e.target.checked)}
-                        className="rounded border-stone-300 text-emerald-600 cursor-pointer min-h-[20px] min-w-[20px]"
-                        title="Incluir en el cálculo de solvencia"
+                        className="rounded border-stone-300 text-emerald-600 cursor-pointer min-h-[44px] min-w-[44px]"
+                        title={t.housing.includeWarsawToggle}
+                        aria-label={t.housing.includeWarsawToggle}
                       />
                     </div>
                     <input
+                      id="dossier-warsaw"
                       type="number"
                       min={0}
                       step={10}
                       disabled={!includeWarsawYield}
                       value={warsawNetEur}
                       onChange={(e) => setWarsawNetEur(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-full bg-stone-50 disabled:opacity-50 border border-stone-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-stone-900 min-h-[36px]"
+                      className="w-full bg-stone-50 disabled:opacity-50 border border-stone-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-stone-900 min-h-[44px]"
                     />
                   </div>
                 </div>
@@ -473,9 +501,9 @@ export function SolvencyDossierModal({
               <div className="space-y-2 pt-2 border-t border-stone-200">
                 <div className="flex justify-between items-center">
                   <span className="font-bold text-stone-800 text-xs">
-                    Lista de Verificación Documental Anexada ({checklist.filter((c) => c.isAttached).length}/{checklist.length})
+                    {t.housing.checklistHeading.replace("{attached}", String(checklist.filter((c) => c.isAttached).length)).replace("{total}", String(checklist.length))}
                   </span>
-                  <span className="text-[11px] text-stone-500">Marcar documentos adjuntos</span>
+                  <span className="text-[11px] text-stone-500">{t.housing.checklistHelp}</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {checklist.map((doc) => (
@@ -490,7 +518,10 @@ export function SolvencyDossierModal({
                           onChange={() => handleToggleDoc(doc.id)}
                           className="rounded border-stone-300 text-emerald-600 cursor-pointer min-h-[20px] min-w-[20px]"
                         />
-                        <span className="text-stone-800 font-medium truncate text-xs">{doc.titleEs}</span>
+                        <span className="text-xs">
+                          <span className="text-stone-800 font-medium block">{documentName(doc.id, doc.titleEs)}</span>
+                          <span lang="es" className="text-[10px] text-stone-500 block">{doc.titleEs}</span>
+                        </span>
                       </div>
                       <span className="text-[10px] font-mono text-stone-500 uppercase">{doc.referenceCode}</span>
                     </label>
@@ -505,31 +536,34 @@ export function SolvencyDossierModal({
             <div className="bg-stone-50 p-5 rounded-2xl border border-stone-200 space-y-4 text-xs print:hidden shadow-inner animate-in fade-in duration-150">
               <div className="flex justify-between items-center border-b border-stone-200 pb-2">
                 <span className="font-serif font-bold text-stone-900 flex items-center gap-1.5 text-sm">
-                  <FileText className="w-4 h-4 text-emerald-700" /> Plantillas de Mensaje y Resumen para Inmobiliarias
+                  <FileText className="w-4 h-4 text-emerald-700" /> {t.housing.copyHeading}
                 </span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={handleCopySummary}
-                    className="bg-white hover:bg-stone-100 text-stone-800 border border-stone-200 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer transition-all shadow-2xs min-h-[36px]"
+                    className="bg-white hover:bg-stone-100 text-stone-800 border border-stone-200 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer transition-all shadow-2xs min-h-[44px]"
                   >
                     {copiedSummary ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                    {copiedSummary ? "Copiado!" : "Copiar Resumen"}
+                    {copiedSummary ? t.housing.copied : t.housing.copySummary}
                   </button>
                   <button
                     type="button"
                     onClick={handleCopyMarkdown}
-                    className="bg-white hover:bg-stone-100 text-stone-800 border border-stone-200 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer transition-all shadow-2xs min-h-[36px]"
+                    className="bg-white hover:bg-stone-100 text-stone-800 border border-stone-200 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer transition-all shadow-2xs min-h-[44px]"
                   >
                     {copiedMarkdown ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                    {copiedMarkdown ? "Copiado!" : "Copiar Informe Markdown"}
+                    {copiedMarkdown ? t.housing.copied : t.housing.copyReport}
                   </button>
                 </div>
               </div>
 
+              {hasCopyFailed && <p role="alert" className="text-rose-700">{t.housing.copyFailed}</p>}
               <div className="space-y-2">
-                <label className="text-stone-700 font-semibold block">Resumen Ejecutivo (Idealista / WhatsApp / Email)</label>
+                <label htmlFor="dossier-summary" className="text-stone-700 font-semibold block">{t.housing.summaryLabel}</label>
                 <textarea
+                  id="dossier-summary"
+                  lang="es"
                   rows={4}
                   readOnly
                   value={dossierPackage.spanishExecutiveSummary}
@@ -538,8 +572,10 @@ export function SolvencyDossierModal({
               </div>
 
               <div className="space-y-2">
-                <label className="text-stone-700 font-semibold block">Informe Completo de Solvencia (Markdown)</label>
+                <label htmlFor="dossier-report" className="text-stone-700 font-semibold block">{t.housing.reportLabel}</label>
                 <textarea
+                  id="dossier-report"
+                  lang="es"
                   rows={7}
                   readOnly
                   value={dossierPackage.markdownSolvencyReport}

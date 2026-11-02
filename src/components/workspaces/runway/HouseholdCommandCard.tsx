@@ -4,7 +4,8 @@ import React from "react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { TrendingUp, ShieldCheck, PieChart, Coins } from "lucide-react";
 import { DualCurrencyInput, CurrencyCode } from "@/components/ui/DualCurrencyInput";
-import { formatNumber, HouseholdBudgetResult } from "@/lib/calculators/currency_converter";
+import { HouseholdBudgetResult } from "@/lib/calculators/currency_converter";
+import { formatMoney } from "@/lib/i18n/trip_format";
 
 export interface HouseholdCommandCardProps {
   budget: HouseholdBudgetResult;
@@ -26,6 +27,10 @@ export function HouseholdCommandCard({
   onExchangeRateChange,
 }: HouseholdCommandCardProps) {
   const { t, language } = useLanguage();
+  const euros = (amount: number, options: { fractionDigits?: number; isSigned?: boolean } = {}) => formatMoney(amount, language, options);
+  const zloty = (amount: number, isSigned = false) => formatMoney(amount, language, { currency: "PLN", fractionDigits: 0, isSigned });
+  const percent = (value: number) => value.toLocaleString(language === "pl" ? "pl-PL" : "en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const isWithinLimit = budget.isSolvencyApproved;
 
   return (
     <div
@@ -43,22 +48,22 @@ export function HouseholdCommandCard({
               {t.runway.householdHudTitle}
             </h3>
             <p className="text-[10px] text-stone-500 font-mono">
-              Patryk + Marlena + Warsaw Yield
+              {t.runway.householdHudSub}
             </p>
           </div>
         </div>
 
         {/* Live FX Editor */}
-        <div className="flex items-center gap-1.5 bg-stone-50 border border-stone-200 px-3 py-1 rounded-2xl font-mono text-stone-900 font-bold shadow-2xs min-h-[40px] text-xs">
+        <div className="flex items-center gap-1.5 bg-stone-50 border border-stone-200 px-3 py-1 rounded-2xl font-mono text-stone-900 font-bold shadow-2xs min-h-[44px] text-xs">
           <Coins className="w-3.5 h-3.5 text-amber-600" />
           <span>1 EUR =</span>
           <input
-            aria-label="Exchange Rate EUR to PLN"
+            aria-label={t.runway.exchangeRateLabel}
             type="number"
             step="0.01"
             value={exchangeRate}
             onChange={(e) => onExchangeRateChange(Number(e.target.value) || 4.30)}
-            className="w-14 bg-white border border-stone-200 rounded-lg px-1.5 py-0.5 text-amber-900 font-mono font-bold focus:outline-hidden text-right shadow-2xs"
+            className="w-14 min-h-[44px] bg-white border border-stone-200 rounded-lg px-1.5 py-0.5 text-amber-900 font-mono font-bold focus:outline-hidden text-right shadow-2xs"
           />
           <span>PLN</span>
         </div>
@@ -72,11 +77,10 @@ export function HouseholdCommandCard({
             {t.runway.combinedInflow}
           </div>
           <div className="text-xl font-serif font-bold text-stone-900 font-mono">
-            €{formatNumber(budget.combinedNetMonthlyEur, 2)}
-            <span className="text-xs text-stone-500 font-normal"> / mo</span>
+            {euros(budget.combinedNetMonthlyEur)}
           </div>
           <div className="text-xs font-bold text-stone-700 font-mono">
-            ≈ {formatNumber(budget.combinedNetMonthlyPln)} zł / mo
+            ≈ {zloty(budget.combinedNetMonthlyPln)}
           </div>
         </div>
 
@@ -103,54 +107,54 @@ export function HouseholdCommandCard({
               budget.isCashflowPositive ? "text-emerald-700" : "text-rose-600"
             }`}
           >
-            {budget.isCashflowPositive ? "+" : ""}€{formatNumber(budget.netMonthlySurplusEur, 2)}
-            <span className="text-xs text-stone-500 font-normal"> / mo</span>
+            {euros(budget.netMonthlySurplusEur, { isSigned: true })}
           </div>
           <div className="text-xs font-bold text-stone-700 font-mono">
-            ≈ {budget.isCashflowPositive ? "+" : ""}{formatNumber(budget.netMonthlySurplusPln)} zł / mo
+            ≈ {zloty(budget.netMonthlySurplusPln, true)}
           </div>
         </div>
       </div>
 
       {/* Partner Contribution Ratio Bar */}
       <div className="space-y-2 bg-stone-50/80 border border-stone-200/70 rounded-2xl p-4 text-xs">
-        <div className="flex items-center justify-between font-mono text-[11px]">
+        <div className="flex flex-wrap gap-2 items-center justify-between font-mono text-[11px]">
           <span className="flex items-center gap-1.5 text-stone-700 font-semibold">
             <PieChart className="w-3.5 h-3.5 text-amber-700" />
             {t.runway.partnerContribution}
           </span>
           <span className="font-bold text-stone-900">
-            Patryk {budget.patrykContributionPercent.toFixed(1)}% / Marlena {budget.marlenaContributionPercent.toFixed(1)}%
+            Patryk {percent(budget.patrykContributionPercent)}% / Marlena {percent(budget.marlenaContributionPercent)}%
           </span>
         </div>
         <div className="w-full h-3 bg-stone-200 rounded-full overflow-hidden flex shadow-inner">
           <div
             style={{ width: `${budget.patrykContributionPercent}%` }}
             className="h-full bg-amber-500 transition-all duration-300"
-            title={`Patryk: ${budget.patrykContributionPercent.toFixed(1)}%`}
+            title={`Patryk: ${percent(budget.patrykContributionPercent)}%`}
           />
           <div
             style={{ width: `${budget.marlenaContributionPercent}%` }}
             className="h-full bg-emerald-500 transition-all duration-300"
-            title={`Marlena: ${budget.marlenaContributionPercent.toFixed(1)}%`}
+            title={`Marlena: ${percent(budget.marlenaContributionPercent)}%`}
           />
         </div>
       </div>
 
       {/* Spanish Seguro de Impago Solvency Indicator */}
-      <div className="bg-sage-50 border border-sage-200 rounded-2xl p-4 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className={`${isWithinLimit ? "bg-sage-50 border-sage-200" : "bg-rose-50 border-rose-200"} border rounded-2xl p-4 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3`}>
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-sage-700 flex-shrink-0" />
           <span className="text-stone-800 leading-relaxed">
-            {language === "pl" ? (
-              <>Dla benchmarku <strong>€{budget.benchmarkRentEur}/mies.</strong> (maks. 35% DTI), łączny dochód netto wynosi <strong>€{formatNumber(budget.combinedNetMonthlyEur)}/mies.</strong> (DTI: <strong>{budget.solvencyDtiPercent.toFixed(1)}%</strong>). Margines bezpieczeństwa: <strong>+€{formatNumber(budget.solvencySafetyMarginEur)}/mies.</strong></>
-            ) : (
-              <>For benchmark rent <strong>€{budget.benchmarkRentEur}/mo</strong> (35% DTI max), household net is <strong>€{formatNumber(budget.combinedNetMonthlyEur)}/mo</strong> (DTI: <strong>{budget.solvencyDtiPercent.toFixed(1)}%</strong>). Solvency buffer: <strong>+€{formatNumber(budget.solvencySafetyMarginEur)}/mo</strong>.</>
-            )}
+            {t.runway.solvencyLine
+              .replace("{rent}", euros(budget.benchmarkRentEur, { fractionDigits: 0 }))
+              .replace("{percent}", percent(budget.solvencyDtiPercent))
+              .replace("{income}", euros(budget.combinedNetMonthlyEur, { fractionDigits: 0 }))}{" "}
+            {(isWithinLimit ? t.runway.solvencyRoom : t.runway.solvencyOverBy).replace("{amount}", euros(Math.abs(budget.solvencySafetyMarginEur), { fractionDigits: 0 }))}{" "}
+            {t.runway.solvencyEstimate}
           </span>
         </div>
-        <span className="bg-sage-100 text-sage-800 border border-sage-200 text-[10px] font-bold px-3 py-1 rounded-full whitespace-nowrap self-start sm:self-auto font-mono">
-          {t.runway.solvencyQualifiedNotice}
+        <span className={`${isWithinLimit ? "bg-sage-100 text-sage-800 border-sage-200" : "bg-rose-100 text-rose-800 border-rose-200"} border text-[10px] font-bold px-3 py-1 rounded-full whitespace-nowrap self-start sm:self-auto font-mono`}>
+          {isWithinLimit ? t.runway.solvencyQualifiedNotice : t.runway.solvencyOverNotice}
         </span>
       </div>
     </div>

@@ -39,6 +39,8 @@ import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import { cookies } from "next/headers";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 import { serverNow } from "@/lib/server_clock";
+import { translations } from "@/lib/i18n/translations";
+import { formatMoney } from "@/lib/i18n/trip_format";
 
 const VEHICLE_HEIGHT_MARGIN_M = 0.05;
 
@@ -427,7 +429,7 @@ export async function schedulePropertyViewingAction(formData: {
   if (!property) return { success: false, error: "Property not found" };
 
   const rawDate = formData.viewingDate.trim();
-  const datePart = rawDate.includes("T") ? rawDate.split("T")[0] : rawDate;
+  const datePart = rawDate.split("T")[0];
   const timePart = formData.viewingTime || (rawDate.includes("T") ? rawDate.split("T")[1] : "17:00");
   const fullDateTime = `${datePart} ${timePart}`;
 
@@ -452,18 +454,30 @@ export async function schedulePropertyViewingAction(formData: {
 
   // 3. Sync to Timeline Milestones & Calendar export
   if (formData.syncToTimeline !== false) {
+    const language = (await cookies()).get("vlc_lang")?.value === "pl" ? "pl" : "en";
+    const copy = translations[language].housing;
     const isVideo = formData.viewingType === "video";
-    const typeLabel = isVideo ? "Virtual Video Walkthrough" : "Property Viewing";
+    const typeLabel = isVideo ? copy.videoViewingTask : copy.inPersonViewingTask;
+    const formatLabel = { in_person: copy.inPerson, video: copy.video }[formData.viewingType || "in_person"];
     const title = `[${typeLabel}] ${property.title}`;
     const location = formData.location || property.address || property.neighborhood || "Valencia, Spain";
     const icsUid = `viewing-prop-${property.id}-${datePart.replace(/-/g, "")}@vlchousing.app`;
+    const descriptionValues = {
+      title: property.title,
+      rent: copy.perMonth.replace("{amount}", formatMoney(property.price, language)),
+      type: formatLabel,
+      notes: formData.notes || "",
+    };
 
     await db.insert(milestones).values({
       phaseId: 2,
-      phase: PHASE_NAMES[2] || "Phase 2: Cargo & Rentals",
+      phase: PHASE_NAMES[2],
       track: "housing",
       title,
-      description: `Scheduled viewing for ${property.title} (€${property.price}/mo). Type: ${formData.viewingType || "in_person"}. ${formData.notes || ""}`,
+      description: copy.viewingTaskDescription.replace(
+        /\{(title|rent|type|notes)\}/g,
+        (_, field: keyof typeof descriptionValues) => descriptionValues[field]
+      ),
       targetDate: datePart,
       priority: "high",
       status: "pending",

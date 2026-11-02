@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { formatNumber, convertEurToPln } from "@/lib/calculators/currency_converter";
+import { convertEurToPln } from "@/lib/calculators/currency_converter";
+import { formatMoney } from "@/lib/i18n/trip_format";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export interface RunwaySummaryHUDProps {
@@ -22,6 +23,8 @@ export function RunwaySummaryHUD({
   exchangeRate,
 }: RunwaySummaryHUDProps) {
   const { t, language } = useLanguage();
+  const euros = (amount: number) => formatMoney(amount, language, { fractionDigits: 0 });
+  const zloty = (amount: number) => formatMoney(convertEurToPln(amount, exchangeRate), language, { currency: "PLN", fractionDigits: 0 });
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" data-testid="runway-summary-hud">
@@ -30,15 +33,15 @@ export function RunwaySummaryHUD({
           {t.runway.totalCommitted}
         </div>
         <div className="text-2xl font-serif font-bold text-amber-800 font-mono mt-1">
-          €{formatNumber(totalSpent)}
+          {euros(totalSpent)}
         </div>
         {showPlnValues && (
           <div className="text-xs font-mono text-stone-600 font-medium mt-0.5">
-            ≈ {formatNumber(convertEurToPln(totalSpent, exchangeRate))} PLN
+            ≈ {zloty(totalSpent)}
           </div>
         )}
         <div className="text-xs text-stone-500 mt-1">
-          {t.runway.targetBudget}: €{formatNumber(targetBudget)} ({formatNumber(convertEurToPln(targetBudget, exchangeRate))} PLN)
+          {t.runway.targetBudgetLine.replace("{eur}", euros(targetBudget)).replace("{pln}", zloty(targetBudget))}
         </div>
       </div>
 
@@ -47,15 +50,15 @@ export function RunwaySummaryHUD({
           {t.runway.actualPaid}
         </div>
         <div className="text-2xl font-serif font-bold text-sky-800 font-mono mt-1">
-          €{formatNumber(paidTotal)}
+          {euros(paidTotal)}
         </div>
         {showPlnValues && (
           <div className="text-xs font-mono text-stone-600 font-medium mt-0.5">
-            ≈ {formatNumber(convertEurToPln(paidTotal, exchangeRate))} PLN
+            ≈ {zloty(paidTotal)}
           </div>
         )}
         <div className="text-xs text-stone-500 mt-1">
-          {language === "pl" ? "Rozliczono przelewem / kartą" : "Settled via bank / cards"}
+          {t.runway.paidHelp}
         </div>
       </div>
 
@@ -64,15 +67,15 @@ export function RunwaySummaryHUD({
           {t.runway.budgetRemaining}
         </div>
         <div className="text-2xl font-serif font-bold text-terracotta-700 font-mono mt-1">
-          €{formatNumber(remainingBudget)}
+          {euros(remainingBudget)}
         </div>
         {showPlnValues && (
           <div className="text-xs font-mono text-stone-600 font-medium mt-0.5">
-            ≈ {formatNumber(convertEurToPln(remainingBudget, exchangeRate))} PLN
+            ≈ {zloty(remainingBudget)}
           </div>
         )}
         <div className="text-xs text-stone-500 mt-1">
-          {language === "pl" ? "Rezerwa bezpieczeństwa" : "Contingency safety runway"}
+          {t.runway.remainingHelp}
         </div>
       </div>
     </div>

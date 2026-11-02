@@ -34,6 +34,11 @@ import { VALENCIA_NEIGHBORHOODS } from "@/lib/maps/route_map_data";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { validateHousingForm } from "@/lib/validation/form_validators";
 import { showToast } from "@/lib/ui/toast_store";
+import { translations } from "@/lib/i18n/translations";
+import { housingFieldError } from "@/components/workspaces/housing/housing_copy";
+
+type ReadResult = { kind: "link" | "partial" | "text" | "page"; count: number };
+type LinkProblem = "required" | "invalid" | "rejected";
 
 interface PropertyIngestionModalProps {
   isOpen: boolean;
@@ -49,6 +54,7 @@ export function PropertyIngestionModal({
   onSaveProperty,
 }: PropertyIngestionModalProps) {
   const { t, language } = useLanguage();
+  const locale = language === "pl" ? "pl-PL" : "en-GB";
   const [activeTab, setActiveTab] = useState<"url" | "ocr" | "bridge">("url");
   const [isPending, startTransition] = useTransition();
   const [isLoadingFetch, setIsLoadingFetch] = useState(false);
@@ -67,13 +73,19 @@ export function PropertyIngestionModal({
   // Ingested / Editable Property State
   const [ingestedData, setIngestedData] = useState<PartialIngestedListing | null>(null);
   const [extractedFields, setExtractedFields] = useState<string[]>([]);
-  const [antiBotWarning, setAntiBotWarning] = useState<{
-    isBlocked: boolean;
-    provider?: string;
-    message?: string;
-  } | null>(null);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isBlocked, setIsBlocked] = useState(false);
+  const [readResult, setReadResult] = useState<ReadResult | null>(null);
+  const [linkProblem, setLinkProblem] = useState<LinkProblem | null>(null);
+  const [errors, setErrors] = useState<Record<string, boolean>>({});
+  const [hasSaveFailed, setHasSaveFailed] = useState(false);
+  const fieldError = (field: string) => errors[field] && <p className="text-rose-600 text-xs mt-1 font-medium">{housingFieldError(field, t.housing)}</p>;
+  const linkProblemText = { required: t.housing.linkRequired, invalid: t.housing.linkInvalid, rejected: t.housing.linkRejected };
+  const readResultText = (result: ReadResult) => ({
+    link: t.housing.readFromLink,
+    partial: t.housing.readPartial,
+    text: t.housing.readText.replace("{count}", String(result.count)),
+    page: t.housing.readPage.replace("{count}", String(result.count)),
+  })[result.kind];
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -93,19 +105,18 @@ export function PropertyIngestionModal({
   const handleFetchUrl = async (urlToFetch?: string) => {
     const targetUrl = (urlToFetch || urlInput).trim();
     if (!targetUrl) {
-      setErrors({ url: "Please enter a portal listing URL to scrape." });
+      setLinkProblem("required");
       return;
     }
     if (!targetUrl.startsWith("http://") && !targetUrl.startsWith("https://")) {
-      setErrors({ url: "URL must begin with https:// or http://" });
-      showToast({ type: "error", message: "Invalid URL format." });
+      setLinkProblem("invalid");
       return;
     }
-    setErrors({});
+    setLinkProblem(null);
 
     setIsLoadingFetch(true);
-    setStatusMessage(null);
-    setAntiBotWarning(null);
+    setReadResult(null);
+    setIsBlocked(false);
 
     try {
       const res = await fetch("/api/ingest/property", {
@@ -119,18 +130,16 @@ export function PropertyIngestionModal({
       if (data.property) {
         setIngestedData(data.property);
         setExtractedFields(data.extractedFields || []);
-        if (data.antiBotWarning && data.antiBotWarning.isBlocked) {
-          setAntiBotWarning(data.antiBotWarning);
-          setStatusMessage("Anti-bot protected portal. Extracted metadata from URL structure.");
-        } else {
-          setStatusMessage("Successfully extracted portal listing metadata!");
-        }
+        setIsBlocked(Boolean(data.antiBotWarning?.isBlocked));
+        setReadResult({ kind: "link", count: 0 });
+      } else {
+        setLinkProblem("rejected");
       }
     } catch (err: any) {
       // Local client fallback
       const localResult = ingestListingPayload({ url: targetUrl, sourceUrl: targetUrl });
       setIngestedData(localResult.property);
-      setStatusMessage("Extracted preliminary details from URL structure.");
+      setReadResult({ kind: "partial", count: 0 });
     } finally {
       setIsLoadingFetch(false);
     }
@@ -152,7 +161,7 @@ export function PropertyIngestionModal({
       ...result.property,
     }));
     setExtractedFields(result.extractedFields);
-    setStatusMessage(`Extracted ${result.extractedFields.length} attributes from listing text!`);
+    setReadResult({ kind: "text", count: result.extractedFields.length });
   };
 
   // 3. Image File Upload Handler
@@ -185,7 +194,7 @@ export function PropertyIngestionModal({
       ...result.property,
     }));
     setExtractedFields(result.extractedFields);
-    setStatusMessage(`Successfully imported ${result.extractedFields.length} attributes via Browser Bridge!`);
+    setReadResult({ kind: "page", count: result.extractedFields.length });
   };
 
   // 5. Bookmarklet Code Copier
@@ -193,17 +202,23 @@ export function PropertyIngestionModal({
     typeof window !== "undefined" ? window.location.origin : "http://localhost:3000"
   );
 
+  const [hasCopyFailed, setHasCopyFailed] = useState(false);
   const handleCopyBookmarklet = () => {
-    navigator.clipboard.writeText(bookmarkletCode);
-    setIsCopiedBookmarklet(true);
-    setTimeout(() => setIsCopiedBookmarklet(false), 2500);
+    navigator.clipboard.writeText(bookmarkletCode).then(
+      () => {
+        setHasCopyFailed(false);
+        setIsCopiedBookmarklet(true);
+        setTimeout(() => setIsCopiedBookmarklet(false), 2500);
+      },
+      () => setHasCopyFailed(true)
+    );
   };
 
   // 6. Form Submission / Save Property
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     if (!ingestedData) {
-      showToast({ type: "error", message: "Please scrape or enter property details first." });
+      setErrors({ title: true });
       return;
     }
     const validation = validateHousingForm({
@@ -216,11 +231,21 @@ export function PropertyIngestionModal({
       assignedTo: ingestedData.assignedTo,
     });
     if (!validation.isValid) {
-      setErrors(validation.errors);
-      showToast({ type: "error", message: "Please complete all required listing fields." });
+      setErrors(Object.fromEntries(Object.keys(validation.errors).map((field) => [field, true])));
       return;
     }
     setErrors({});
+    setHasSaveFailed(false);
+
+    const confirmSaved = () => {
+      const savedTitle = ingestedData.title || "Valencia Rental Property";
+      showToast({ type: "success", message: (language) => translations[language].housing.savedToast.replace("{title}", () => savedTitle) });
+      setIngestedData(null);
+      setPastedText("");
+      setBridgeHtml("");
+      setUrlInput("");
+      onClose();
+    };
 
     startTransition(async () => {
       await onSaveProperty({
@@ -257,13 +282,7 @@ export function PropertyIngestionModal({
         cons: ingestedData.cons || null,
         privateNotes: ingestedData.privateNotes || null,
         description: ingestedData.description || null,
-      });
-      showToast({ type: "success", message: `Listing "${ingestedData.title || "Valencia Rental"}" saved to candidates!` });
-      setIngestedData(null);
-      setPastedText("");
-      setBridgeHtml("");
-      setUrlInput("");
-      onClose();
+      }).then(confirmSaved, () => setHasSaveFailed(true));
     });
   };
 
@@ -276,7 +295,7 @@ export function PropertyIngestionModal({
       }}
       className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-150"
     >
-      <div className="bg-white border border-stone-200 rounded-3xl max-w-3xl w-full p-5 sm:p-7 shadow-2xl space-y-5 my-6 max-h-[92vh] overflow-y-auto">
+      <div role="dialog" aria-modal="true" aria-label={t.housing.importTitle} className="bg-white border border-stone-200 rounded-3xl max-w-3xl w-full p-5 sm:p-7 shadow-2xl space-y-5 my-6 max-h-[92vh] overflow-y-auto">
         {/* Header */}
         <div className="flex justify-between items-center border-b border-stone-200 pb-3.5">
           <div className="flex items-center gap-2.5">
@@ -286,31 +305,29 @@ export function PropertyIngestionModal({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-serif font-bold text-stone-900">
-                  Multi-Channel Property Ingestion Engine
+                  {t.housing.importTitle}
                 </h3>
-                <span className="bg-terracotta-100 text-terracotta-800 border border-terracotta-200 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase font-mono">
-                  3-Way Hub
-                </span>
               </div>
               <p className="text-xs text-stone-500 font-serif italic">
-                Direct URL Schema Scraper • Multimodal Screenshot OCR • Live Anti-Bot Bridge
+                {t.housing.importSubtitle}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
             className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
-            aria-label="Close modal"
+            aria-label={t.common.close}
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* 3-Channel Tabs */}
-        <div className="grid grid-cols-3 gap-1.5 bg-stone-100 p-1.5 rounded-2xl border border-stone-200 text-xs">
+        <div role="group" aria-label={t.housing.importTitle} className="grid grid-cols-3 gap-1.5 bg-stone-100 p-1.5 rounded-2xl border border-stone-200 text-xs">
           <button
             type="button"
             onClick={() => setActiveTab("url")}
+            aria-pressed={activeTab === "url"}
             className={`min-h-[44px] px-3 py-2 rounded-xl font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               activeTab === "url"
                 ? "bg-white text-stone-900 shadow-sm border border-stone-200"
@@ -318,13 +335,13 @@ export function PropertyIngestionModal({
             }`}
           >
             <Globe className="w-4 h-4 text-sky-600" />
-            <span className="hidden sm:inline">1. Direct URL Scraper</span>
-            <span className="sm:hidden">URL</span>
+            <span>{t.housing.tabLink}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("ocr")}
+            aria-pressed={activeTab === "ocr"}
             className={`min-h-[44px] px-3 py-2 rounded-xl font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               activeTab === "ocr"
                 ? "bg-white text-stone-900 shadow-sm border border-stone-200"
@@ -332,13 +349,13 @@ export function PropertyIngestionModal({
             }`}
           >
             <ImageIcon className="w-4 h-4 text-emerald-600" />
-            <span className="hidden sm:inline">2. Screenshot OCR / Paste</span>
-            <span className="sm:hidden">OCR Paste</span>
+            <span>{t.housing.tabText}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("bridge")}
+            aria-pressed={activeTab === "bridge"}
             className={`min-h-[44px] px-3 py-2 rounded-xl font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               activeTab === "bridge"
                 ? "bg-white text-stone-900 shadow-sm border border-stone-200"
@@ -346,19 +363,19 @@ export function PropertyIngestionModal({
             }`}
           >
             <ShieldAlert className="w-4 h-4 text-amber-600" />
-            <span className="hidden sm:inline">3. Anti-Bot Bridge</span>
-            <span className="sm:hidden">Anti-Bot</span>
+            <span>{t.housing.tabPage}</span>
           </button>
         </div>
 
         {/* Tab 1: Direct URL Ingestion */}
         {activeTab === "url" && (
           <div className="space-y-3 bg-stone-50/80 p-4 rounded-2xl border border-stone-200">
-            <label className="block text-xs font-bold text-stone-800">
-              Paste Listing URL (Fotocasa, Habitaclia, Pisos.com, Spotahome, Idealista)
+            <label htmlFor="import-link" className="block text-xs font-bold text-stone-800">
+              {t.housing.linkLabel}
             </label>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <input
+                id="import-link"
                 type="url"
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
@@ -377,12 +394,13 @@ export function PropertyIngestionModal({
                 ) : (
                   <Zap className="w-4 h-4" />
                 )}
-                Fetch & Extract
+                {isLoadingFetch ? t.housing.reading : t.housing.readLink}
               </button>
             </div>
+            {linkProblem && <p role="alert" className="text-rose-700 text-xs font-medium">{linkProblemText[linkProblem]}</p>}
             <div className="text-[11px] text-stone-500 flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>Automatically parses Schema.org JSON-LD, OpenGraph tags, and portal microdata.</span>
+              <span>{t.housing.linkHelp}</span>
             </div>
           </div>
         )}
@@ -391,10 +409,10 @@ export function PropertyIngestionModal({
         {activeTab === "ocr" && (
           <div className="space-y-3 bg-stone-50/80 p-4 rounded-2xl border border-stone-200">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-stone-800">
-                Screenshot / Image Dropzone or Raw Text Extractor
-              </label>
-              <span className="text-[10px] text-stone-500 font-mono">Press Ctrl+V anywhere</span>
+              <span className="text-xs font-bold text-stone-800">
+                {t.housing.textLabel}
+              </span>
+              <span className="text-[10px] text-stone-500 font-mono">{t.housing.pasteHint}</span>
             </div>
 
             {/* Drop / Paste Zone */}
@@ -413,24 +431,24 @@ export function PropertyIngestionModal({
                 <div className="flex items-center justify-center gap-3">
                   <img
                     src={pastedImageSrc}
-                    alt="Pasted screenshot"
+                    alt={t.housing.imageAlt}
                     className="h-16 w-auto rounded-lg object-cover border border-stone-200 shadow-xs"
                   />
                   <div className="text-left text-xs">
                     <span className="font-bold text-emerald-700 flex items-center gap-1">
-                      <CheckCircle2 className="w-4 h-4" /> Image Loaded into Vision Extractor
+                      <CheckCircle2 className="w-4 h-4" /> {t.housing.imageLoaded}
                     </span>
-                    <span className="text-[10px] text-stone-500 block">Click to select different image</span>
+                    <span className="text-[10px] text-stone-500 block">{t.housing.imageOther}</span>
                   </div>
                 </div>
               ) : (
                 <div className="space-y-1">
                   <UploadCloud className="w-7 h-7 text-stone-400 mx-auto" />
                   <div className="text-xs font-semibold text-stone-700">
-                    Paste screenshot (`Ctrl+V`) or drag image here
+                    {t.housing.imageDrop}
                   </div>
                   <div className="text-[10px] text-stone-400">
-                    Extracts price, m², rooms, floor, terrace, AC, elevator, and pets automatically.
+                    {t.housing.imageHelp}
                   </div>
                 </div>
               )}
@@ -439,16 +457,17 @@ export function PropertyIngestionModal({
             {/* Text Paste Fallback */}
             <div>
               <div className="flex justify-between items-center mb-1">
-                <span className="text-[11px] font-semibold text-stone-600">Or Paste Listing Text Snippet:</span>
+                <label htmlFor="import-text" className="text-[11px] font-semibold text-stone-600">{t.housing.textSnippet}</label>
                 <button
                   type="button"
                   onClick={() => handleParseText()}
-                  className="text-[11px] text-terracotta-600 hover:text-terracotta-800 font-bold underline cursor-pointer"
+                  className="min-h-[44px] text-[11px] text-terracotta-600 hover:text-terracotta-800 font-bold underline cursor-pointer"
                 >
-                  ⚡ Re-parse Text
+                  {t.housing.rereadText}
                 </button>
               </div>
               <textarea
+                id="import-text"
                 ref={textareaRef}
                 rows={3}
                 value={pastedText}
@@ -456,7 +475,7 @@ export function PropertyIngestionModal({
                   setPastedText(e.target.value);
                   handleParseText(e.target.value);
                 }}
-                placeholder="Paste raw listing copy (e.g. 1.200 €/mes • 85 m² • 2 hab. • 1 baño • 3ª planta con ascensor y terraza • Aire acondicionado • Se admiten mascotas • Ruzafa)"
+                placeholder={t.housing.textPlaceholder}
                 className="w-full bg-white border border-stone-200 rounded-xl p-2.5 text-xs text-stone-900 font-mono focus:outline-none focus:border-terracotta-500 shadow-inner"
               />
             </div>
@@ -470,10 +489,10 @@ export function PropertyIngestionModal({
               <ShieldAlert className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
               <div>
                 <h4 className="font-bold text-amber-900">
-                  Idealista & Anti-Bot Protected Portals (HITL Session Bridge)
+                  {t.housing.pageTitle}
                 </h4>
                 <p className="text-amber-800 text-[11px] mt-0.5 leading-relaxed">
-                  Idealista blocks automated scrapers with DataDome/Cloudflare challenges. Use our 1-click Bookmarklet or paste the listing HTML snippet directly after solving the CAPTCHA in your normal browser tab.
+                  {t.housing.pageHelp}
                 </p>
               </div>
             </div>
@@ -481,9 +500,9 @@ export function PropertyIngestionModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
               {/* Option A: Bookmarklet */}
               <div className="bg-white p-3 rounded-xl border border-amber-200 space-y-2">
-                <span className="font-bold text-stone-900 block text-[11px]">Option A: 1-Click Bookmarklet</span>
+                <span className="font-bold text-stone-900 block text-[11px]">{t.housing.optionBookmark}</span>
                 <p className="text-[10px] text-stone-500 leading-tight">
-                  Click the button below to copy the bookmarklet. Run it on any Idealista listing to auto-export.
+                  {t.housing.optionBookmarkHelp}
                 </p>
                 <button
                   type="button"
@@ -495,15 +514,16 @@ export function PropertyIngestionModal({
                   ) : (
                     <Copy className="w-4 h-4" />
                   )}
-                  {isCopiedBookmarklet ? "Copied to Clipboard!" : "Copy Bookmarklet Code"}
+                  {isCopiedBookmarklet ? t.housing.copied : t.housing.copySnippet}
                 </button>
+                {hasCopyFailed && <p role="alert" className="text-rose-700 text-[11px]">{t.housing.copyFailed}</p>}
               </div>
 
               {/* Option B: Open Portal */}
               <div className="bg-white p-3 rounded-xl border border-amber-200 space-y-2">
-                <span className="font-bold text-stone-900 block text-[11px]">Option B: Live Browser Tab</span>
+                <span className="font-bold text-stone-900 block text-[11px]">{t.housing.optionBrowser}</span>
                 <p className="text-[10px] text-stone-500 leading-tight">
-                  Open listing, solve any CAPTCHA prompt, and paste the page snippet below.
+                  {t.housing.optionBrowserHelp}
                 </p>
                 {urlInput ? (
                   <a
@@ -512,11 +532,11 @@ export function PropertyIngestionModal({
                     rel="noreferrer"
                     className="min-h-[44px] w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer shadow-xs text-center"
                   >
-                    <ExternalLink className="w-4 h-4" /> Open Listing in Browser ↗
+                    <ExternalLink className="w-4 h-4" /> {t.housing.openListing}
                   </a>
                 ) : (
                   <div className="text-[11px] text-stone-400 italic p-2 bg-stone-50 rounded-lg text-center">
-                    Enter a URL in Tab 1 first
+                    {t.housing.enterLinkFirst}
                   </div>
                 )}
               </div>
@@ -524,15 +544,16 @@ export function PropertyIngestionModal({
 
             {/* Direct HTML Snippet Paste */}
             <div className="space-y-1 pt-1">
-              <span className="text-[11px] font-bold text-stone-700 block">
-                Paste Page HTML / Inspect Elements Snippet:
-              </span>
+              <label htmlFor="import-page" className="text-[11px] font-bold text-stone-700 block">
+                {t.housing.pasteCode}
+              </label>
               <div className="flex gap-2">
                 <textarea
+                  id="import-page"
                   rows={2}
                   value={bridgeHtml}
                   onChange={(e) => setBridgeHtml(e.target.value)}
-                  placeholder="Paste <div class='main-info...'> or full page source here..."
+                  placeholder={t.housing.pasteCodePlaceholder}
                   className="flex-1 bg-white border border-amber-200 rounded-xl p-2 text-xs font-mono text-stone-900"
                 />
                 <button
@@ -541,7 +562,7 @@ export function PropertyIngestionModal({
                   disabled={!bridgeHtml.trim()}
                   className="min-h-[44px] bg-amber-800 hover:bg-amber-900 disabled:opacity-50 text-white text-xs font-bold px-4 rounded-xl flex items-center justify-center gap-1 cursor-pointer"
                 >
-                  <Zap className="w-4 h-4" /> Ingest Snippet
+                  <Zap className="w-4 h-4" /> {t.housing.readCode}
                 </button>
               </div>
             </div>
@@ -549,76 +570,79 @@ export function PropertyIngestionModal({
         )}
 
         {/* Anti-Bot or Status Notification Banner */}
-        {antiBotWarning && antiBotWarning.isBlocked && (
+        {isBlocked && (
           <div className="bg-amber-100/90 text-amber-900 border border-amber-300 rounded-2xl p-3 text-xs flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
-              <span>{antiBotWarning.message}</span>
+              <span>{t.housing.blocked}</span>
             </div>
             <button
               type="button"
               onClick={() => setActiveTab("bridge")}
               className="text-[11px] font-bold underline text-amber-900 hover:text-amber-950 cursor-pointer whitespace-nowrap"
             >
-              Open Bridge ↗
+              {t.housing.openPageTab}
             </button>
           </div>
         )}
 
-        {statusMessage && !antiBotWarning?.isBlocked && (
-          <div className="bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-2xl p-3 text-xs flex items-center gap-2">
+        {readResult && !isBlocked && (
+          <div role="status" className="bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-2xl p-3 text-xs flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>{statusMessage}</span>
+            <span>{readResultText(readResult)}</span>
           </div>
         )}
 
         {/* Extracted Listing Review Form */}
-        <form onSubmit={handleSave} className="space-y-4 text-xs">
+        <form onSubmit={handleSave} noValidate className="space-y-4 text-xs">
           <div className="flex items-center justify-between border-b border-stone-200 pb-2">
             <div className="flex items-center gap-2">
               <Home className="w-4 h-4 text-terracotta-600" />
               <h4 className="font-serif font-bold text-sm text-stone-900">
-                Listing Review & Leaflet Pin Preview
+                {t.housing.reviewTitle}
               </h4>
             </div>
 
             {extractedFields.length > 0 && (
               <span className="bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full font-mono flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-emerald-600" /> {extractedFields.length} Auto-Extracted Fields
+                <Sparkles className="w-3 h-3 text-emerald-600" /> {t.housing.foundCount.replace("{count}", String(extractedFields.length))}
               </span>
             )}
           </div>
 
           <div>
-            <label className="block text-stone-700 font-semibold mb-1">Listing Title *</label>
+            <label htmlFor="import-title" className="block text-stone-700 font-semibold mb-1">{t.housing.titleLabel} <span aria-hidden="true">*</span></label>
             <input
+              id="import-title"
               required
               value={ingestedData?.title || ""}
               onChange={(e) => setIngestedData((prev) => ({ ...prev, title: e.target.value }))}
-              placeholder="e.g. Luminoso 2BR Apartment with Terrace in Ruzafa"
-              className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-semibold min-h-[40px]"
+              placeholder={t.housing.titlePlaceholder}
+              className="min-h-[44px] w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-semibold"
             />
-            {errors.title && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.title}</p>}
+            {fieldError("title")}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-stone-700 font-semibold mb-1">Monthly Rent (€) *</label>
+              <label htmlFor="import-rent" className="block text-stone-700 font-semibold mb-1">{t.housing.priceEur} <span aria-hidden="true">*</span></label>
               <input
+                id="import-rent"
                 type="number"
                 required
                 value={ingestedData?.price || 1200}
                 onChange={(e) =>
                   setIngestedData((prev) => ({ ...prev, price: Number(e.target.value) || 0 }))
                 }
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono font-bold min-h-[40px]"
+                className="min-h-[44px] w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono font-bold"
               />
-              {errors.price && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.price}</p>}
+              {fieldError("price")}
             </div>
 
             <div>
-              <label className="block text-stone-700 font-semibold mb-1">Neighborhood</label>
+              <label htmlFor="import-area" className="block text-stone-700 font-semibold mb-1">{t.housing.district}</label>
               <select
+                id="import-area"
                 value={ingestedData?.neighborhood || "Ruzafa (L'Eixample)"}
                 onChange={(e) => {
                   const targetNeigh = VALENCIA_NEIGHBORHOODS.find((n) => n.name === e.target.value);
@@ -630,7 +654,7 @@ export function PropertyIngestionModal({
                     longitude: targetNeigh?.geoCenter[1],
                   }));
                 }}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-semibold cursor-pointer"
+                className="min-h-[44px] w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-semibold cursor-pointer"
               >
                 {VALENCIA_NEIGHBORHOODS.map((n) => (
                   <option key={n.id} value={n.name}>
@@ -641,8 +665,9 @@ export function PropertyIngestionModal({
             </div>
 
             <div>
-              <label className="block text-stone-700 font-semibold mb-1">Assigned Partner</label>
+              <label htmlFor="import-partner" className="block text-stone-700 font-semibold mb-1">{t.housing.partner}</label>
               <select
+                id="import-partner"
                 value={ingestedData?.assignedTo || "Both"}
                 onChange={(e) =>
                   setIngestedData((prev) => ({
@@ -650,9 +675,9 @@ export function PropertyIngestionModal({
                     assignedTo: e.target.value as "Patryk" | "Marlena" | "Both",
                   }))
                 }
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 cursor-pointer"
+                className="min-h-[44px] w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 cursor-pointer"
               >
-                <option value="Both">👥 Both (Patryk & Marlena)</option>
+                <option value="Both">👥 {t.housing.bothPartners}</option>
                 <option value="Patryk">👤 Patryk</option>
                 <option value="Marlena">👩 Marlena</option>
               </select>
@@ -661,55 +686,59 @@ export function PropertyIngestionModal({
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
-              <label className="block text-stone-700 font-semibold mb-1">Bedrooms</label>
+              <label htmlFor="import-bedrooms" className="block text-stone-700 font-semibold mb-1">{t.housing.roomsLabel}</label>
               <input
+                id="import-bedrooms"
                 type="number"
                 value={ingestedData?.bedrooms || 2}
                 onChange={(e) =>
                   setIngestedData((prev) => ({ ...prev, bedrooms: Number(e.target.value) || 1 }))
                 }
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono"
+                className="min-h-[44px] w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono"
               />
             </div>
             <div>
-              <label className="block text-stone-700 font-semibold mb-1">Bathrooms</label>
+              <label htmlFor="import-bathrooms" className="block text-stone-700 font-semibold mb-1">{t.housing.bathroomsLabel}</label>
               <input
+                id="import-bathrooms"
                 type="number"
                 value={ingestedData?.bathrooms || 1}
                 onChange={(e) =>
                   setIngestedData((prev) => ({ ...prev, bathrooms: Number(e.target.value) || 1 }))
                 }
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono"
+                className="min-h-[44px] w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono"
               />
             </div>
             <div>
-              <label className="block text-stone-700 font-semibold mb-1">Area (m²)</label>
+              <label htmlFor="import-size" className="block text-stone-700 font-semibold mb-1">{t.housing.surfaceLabel}</label>
               <input
+                id="import-size"
                 type="number"
                 value={ingestedData?.usefulSqm || 75}
                 onChange={(e) =>
                   setIngestedData((prev) => ({ ...prev, usefulSqm: Number(e.target.value) || 0 }))
                 }
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono min-h-[40px]"
+                className="min-h-[44px] w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono"
               />
-              {errors.usefulSqm && <p className="text-rose-600 text-xs mt-1 font-medium">{errors.usefulSqm}</p>}
+              {fieldError("usefulSqm")}
             </div>
             <div>
-              <label className="block text-stone-700 font-semibold mb-1">Floor Number</label>
+              <label htmlFor="import-floor" className="block text-stone-700 font-semibold mb-1">{t.housing.floorLabel}</label>
               <input
+                id="import-floor"
                 type="number"
                 value={ingestedData?.floorNumber ?? 2}
                 onChange={(e) =>
                   setIngestedData((prev) => ({ ...prev, floorNumber: Number(e.target.value) || 0 }))
                 }
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono"
+                className="min-h-[44px] w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono"
               />
             </div>
           </div>
 
           {/* Statutory Caps & Amenities */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-            <label className="flex items-center gap-2 text-stone-700 cursor-pointer bg-stone-50 p-2 rounded-xl border border-stone-200">
+            <label className="min-h-[44px] flex items-center gap-2 text-stone-700 cursor-pointer bg-stone-50 p-2 rounded-xl border border-stone-200">
               <input
                 type="checkbox"
                 checked={ingestedData?.hasElevator ?? true}
@@ -718,10 +747,10 @@ export function PropertyIngestionModal({
                 }
                 className="accent-terracotta-600 rounded"
               />
-              <span>Elevator</span>
+              <span>{t.housing.lift}</span>
             </label>
 
-            <label className="flex items-center gap-2 text-stone-700 cursor-pointer bg-stone-50 p-2 rounded-xl border border-stone-200">
+            <label className="min-h-[44px] flex items-center gap-2 text-stone-700 cursor-pointer bg-stone-50 p-2 rounded-xl border border-stone-200">
               <input
                 type="checkbox"
                 checked={ingestedData?.hasTerrace ?? false}
@@ -730,10 +759,10 @@ export function PropertyIngestionModal({
                 }
                 className="accent-terracotta-600 rounded"
               />
-              <span>Terrace / Balcony</span>
+              <span>{t.housing.hasTerrace}</span>
             </label>
 
-            <label className="flex items-center gap-2 text-stone-700 cursor-pointer bg-stone-50 p-2 rounded-xl border border-stone-200">
+            <label className="min-h-[44px] flex items-center gap-2 text-stone-700 cursor-pointer bg-stone-50 p-2 rounded-xl border border-stone-200">
               <input
                 type="checkbox"
                 checked={ingestedData?.hasAc ?? true}
@@ -742,10 +771,10 @@ export function PropertyIngestionModal({
                 }
                 className="accent-terracotta-600 rounded"
               />
-              <span>Air Conditioning</span>
+              <span>{t.housing.airConditioning}</span>
             </label>
 
-            <label className="flex items-center gap-2 text-stone-700 cursor-pointer bg-stone-50 p-2 rounded-xl border border-stone-200">
+            <label className="min-h-[44px] flex items-center gap-2 text-stone-700 cursor-pointer bg-stone-50 p-2 rounded-xl border border-stone-200">
               <input
                 type="checkbox"
                 checked={ingestedData?.allowsPets ?? true}
@@ -754,35 +783,36 @@ export function PropertyIngestionModal({
                 }
                 className="accent-terracotta-600 rounded"
               />
-              <span>🐾 Allows Pets</span>
+              <span>🐾 {t.housing.petsAllowed}</span>
             </label>
           </div>
 
           {/* Map Pin Placement Preview Badge */}
-          <div className="bg-stone-50 p-3 rounded-2xl border border-stone-200 flex items-center justify-between">
+          <div className="bg-stone-50 p-3 rounded-2xl border border-stone-200 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-stone-700">
               <MapPin className="w-4 h-4 text-terracotta-600" />
               <span>
-                <strong>Leaflet Pin:</strong> {ingestedData?.neighborhood || "Valencia"} (
+                {t.housing.mapPin.replace("{area}", ingestedData?.neighborhood || "Valencia")} (
                 <span className="font-mono text-[11px] text-stone-500">
-                  {ingestedData?.latitude?.toFixed(4)}, {ingestedData?.longitude?.toFixed(4)}
+                  {ingestedData?.latitude?.toLocaleString(locale, { minimumFractionDigits: 4, maximumFractionDigits: 4 })} / {ingestedData?.longitude?.toLocaleString(locale, { minimumFractionDigits: 4, maximumFractionDigits: 4 })}
                 </span>
                 )
               </span>
             </div>
             <div className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-800 font-bold bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-200">
-              <Scale className="w-3 h-3" /> LAU 0€ Fee / 1m Fianza Cap
+              <Scale className="w-3 h-3" /> {t.housing.lauNote}
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-between items-center pt-3 border-t border-stone-200">
+          {hasSaveFailed && <p role="alert" className="text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5">{t.shared.saveFailed}</p>}
+          <div className="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-stone-200">
             <button
               type="button"
               onClick={onClose}
               className="min-h-[44px] px-5 py-2.5 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 font-semibold cursor-pointer transition-colors"
             >
-              Cancel
+              {t.common.cancel}
             </button>
 
             <button
@@ -791,7 +821,7 @@ export function PropertyIngestionModal({
               className="min-h-[44px] px-6 py-2.5 rounded-full bg-terracotta-600 hover:bg-terracotta-700 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer transition-all"
             >
               {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-              {isPending ? "Saving Listing..." : "💾 Save to Candidate Properties"}
+              {isPending ? t.shared.saving : t.housing.saveHome}
             </button>
           </div>
         </form>

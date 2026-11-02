@@ -13,6 +13,7 @@ interface HousingBookmarkletModalProps {
 export function HousingBookmarkletModal({ isOpen, onClose }: HousingBookmarkletModalProps) {
   const { t } = useLanguage();
   const [isCopied, setIsCopied] = useState(false);
+  const [hasCopyFailed, setHasCopyFailed] = useState(false);
 
   React.useEffect(() => {
     if (!isOpen) return;
@@ -30,9 +31,14 @@ export function HousingBookmarkletModal({ isOpen, onClose }: HousingBookmarkletM
   );
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(bookmarkletCode);
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 2500);
+    navigator.clipboard.writeText(bookmarkletCode).then(
+      () => {
+        setHasCopyFailed(false);
+        setIsCopied(true);
+        setTimeout(() => setIsCopied(false), 2500);
+      },
+      () => setHasCopyFailed(true)
+    );
   };
 
   return (
@@ -42,7 +48,7 @@ export function HousingBookmarkletModal({ isOpen, onClose }: HousingBookmarkletM
       }}
       className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
     >
-      <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
+      <div role="dialog" aria-modal="true" aria-label={t.housing.bookmarkletModalTitle} className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
         <div className="flex justify-between items-center border-b border-stone-200 pb-3">
           <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
             <Bookmark className="w-4 h-4 text-amber-600" /> {t.housing.bookmarkletModalTitle}
@@ -63,13 +69,15 @@ export function HousingBookmarkletModal({ isOpen, onClose }: HousingBookmarkletM
             {bookmarkletCode}
           </div>
 
+          {hasCopyFailed && <p role="alert" className="text-rose-700">{t.housing.copyFailed}</p>}
+
           <div className="flex justify-end gap-2 pt-2">
             <button
               onClick={handleCopy}
               className="px-4 py-2 min-h-[44px] rounded-full bg-stone-900 hover:bg-stone-800 text-white font-semibold text-xs flex items-center gap-1.5 shadow-md cursor-pointer transition-all"
             >
               {isCopied ? <Check className="w-4 h-4 text-sage-400" /> : <Copy className="w-4 h-4" />}
-              {isCopied ? t.common.copied : t.housing.copySnippet}
+              {isCopied ? t.housing.copied : t.housing.copySnippet}
             </button>
           </div>
         </div>

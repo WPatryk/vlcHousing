@@ -10,8 +10,8 @@ import {
   PolishTaxForm,
   ZusOption,
   STATUTORY_ZUS_RATES,
-  formatNumber,
 } from "@/lib/calculators/currency_converter";
+import { formatMoney } from "@/lib/i18n/trip_format";
 
 export interface PartnerIncomeCardProps {
   partner: "Patryk" | "Marlena";
@@ -38,19 +38,19 @@ export interface PartnerIncomeCardProps {
 }
 
 const RYCZALT_OPTIONS = [
-  { rate: 0.12, label: "12% (IT / Software)" },
-  { rate: 0.085, label: "8.5% (Services)" },
-  { rate: 0.14, label: "14% (Health / Eng)" },
-  { rate: 0.15, label: "15% (Standard)" },
-  { rate: 0.17, label: "17% (Professions)" },
-];
+  { rate: 0.12, labelKey: "ryczaltRate12" },
+  { rate: 0.085, labelKey: "ryczaltRate85" },
+  { rate: 0.14, labelKey: "ryczaltRate14" },
+  { rate: 0.15, labelKey: "ryczaltRate15" },
+  { rate: 0.17, labelKey: "ryczaltRate17" },
+] as const;
 
-const ZUS_OPTIONS: { id: ZusOption; pl: string; en: string }[] = [
-  { id: "standard", pl: "Pełny (1600)", en: "Full (1.6k)" },
-  { id: "maly_zus", pl: "Mały (430)", en: "Small (430)" },
-  { id: "ulga_na_start", pl: "Ulga (0 zł)", en: "Start (0 zł)" },
-  { id: "custom", pl: "Własna", en: "Custom" },
-];
+const ZUS_OPTIONS = [
+  { id: "standard", labelKey: "zusStandard", amountPln: STATUTORY_ZUS_RATES.standard },
+  { id: "maly_zus", labelKey: "zusMalyZus", amountPln: STATUTORY_ZUS_RATES.maly_zus },
+  { id: "ulga_na_start", labelKey: "zusUlgaNaStart", amountPln: STATUTORY_ZUS_RATES.ulga_na_start },
+  { id: "custom", labelKey: "zusCustom", amountPln: null },
+] as const;
 
 export function PartnerIncomeCard({
   partner,
@@ -77,6 +77,8 @@ export function PartnerIncomeCard({
   const [isTaxDrawerOpen, setIsTaxDrawerOpen] = useState(false);
   const isPatryk = partner === "Patryk";
   const isB2B = regime !== "flat_net";
+  const zloty = (amount: number) => formatMoney(amount || 0, language, { currency: "PLN", fractionDigits: 0 });
+  const taxFormLabels = { ryczalt: t.runway.taxFormRyczalt, linear: t.runway.taxFormLinear, scale: t.runway.taxFormScale };
 
   const handleTaxFormSelect = (newForm: PolishTaxForm) => {
     onTaxFormChange?.(newForm);
@@ -98,15 +100,15 @@ export function PartnerIncomeCard({
             <User className="w-4 h-4" />
           </div>
           <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
-            {partner}&apos;s Income
-            <span className="text-[10px] font-mono font-normal text-stone-500">({isB2B ? `B2B ${taxForm.toUpperCase()}` : "Flat Net"})</span>
+            {t.runway.incomeTitle.replace("{name}", partner)}
+            <span className="text-[10px] font-normal text-stone-500">({isB2B ? `${t.runway.regimeB2b}: ${taxFormLabels[taxForm]}` : t.runway.flatNetRegimeLabel})</span>
           </h3>
         </div>
 
         {/* 2-Pill Segmented Regime Toggle */}
-        <div className="flex items-center bg-stone-100 p-1 rounded-2xl border border-stone-200 shadow-inner min-h-[40px]">
-          <button type="button" onClick={() => onRegimeChange(`b2b_${taxForm}` as IncomeRegime)} className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer font-mono ${isB2B ? "bg-white text-stone-900 shadow-sm border border-stone-200" : "text-stone-700 hover:text-stone-900"}`}>B2B</button>
-          <button type="button" onClick={() => onRegimeChange("flat_net")} className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer font-mono ${!isB2B ? "bg-white text-stone-900 shadow-sm border border-stone-200" : "text-stone-700 hover:text-stone-900"}`}>{language === "pl" ? "Pensja Netto" : "Flat Net"}</button>
+        <div role="group" aria-label={t.runway.toggleRegime} className="flex items-center bg-stone-100 p-1 rounded-2xl border border-stone-200 shadow-inner">
+          <button type="button" aria-pressed={isB2B} onClick={() => onRegimeChange(`b2b_${taxForm}` as IncomeRegime)} className={`min-h-[44px] px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer font-mono ${isB2B ? "bg-white text-stone-900 shadow-sm border border-stone-200" : "text-stone-700 hover:text-stone-900"}`}>{t.runway.regimeB2b}</button>
+          <button type="button" aria-pressed={!isB2B} onClick={() => onRegimeChange("flat_net")} className={`min-h-[44px] px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer font-mono ${!isB2B ? "bg-white text-stone-900 shadow-sm border border-stone-200" : "text-stone-700 hover:text-stone-900"}`}>{t.runway.flatNetRegimeLabel}</button>
         </div>
       </div>
 
@@ -117,18 +119,18 @@ export function PartnerIncomeCard({
         <div className="bg-stone-50/90 border border-stone-200/80 rounded-2xl p-3.5 space-y-1">
           <div className="flex justify-between items-center text-[10px] font-mono text-stone-500 uppercase tracking-wider">
             <span>{t.runway.netTakeHome}</span>
-            {isB2B && <span className="text-amber-800 font-bold">Tax: {earnings.effectiveTaxRatePercentage.toFixed(1)}%</span>}
+            {isB2B && <span className="text-amber-800 font-bold">{t.runway.taxShare.replace("{percent}", earnings.effectiveTaxRatePercentage.toLocaleString(language === "pl" ? "pl-PL" : "en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 }))}</span>}
           </div>
           <div className="text-lg font-serif font-bold text-stone-900 font-mono">
-            €{formatNumber(earnings.netMonthlyEur, 2)}{" "}
-            <span className="text-xs font-normal text-stone-500 font-mono">/ mo (≈ {formatNumber(earnings.netMonthlyPln)} zł)</span>
+            {formatMoney(earnings.netMonthlyEur, language)}{" "}
+            <span className="text-xs font-normal text-stone-500 font-mono">(≈ {zloty(earnings.netMonthlyPln)})</span>
           </div>
         </div>
 
         {/* Expandable Tax & Deductions Drawer for B2B */}
         {isB2B && (
           <div className="pt-1">
-            <button type="button" onClick={() => setIsTaxDrawerOpen(!isTaxDrawerOpen)} className="w-full flex items-center justify-between text-stone-600 hover:text-stone-900 font-medium text-xs bg-stone-50 hover:bg-stone-100 border border-stone-200 px-3 py-2 rounded-xl cursor-pointer transition-colors min-h-[40px]">
+            <button type="button" onClick={() => setIsTaxDrawerOpen(!isTaxDrawerOpen)} aria-expanded={isTaxDrawerOpen} className="w-full flex items-center justify-between text-stone-600 hover:text-stone-900 font-medium text-xs bg-stone-50 hover:bg-stone-100 border border-stone-200 px-3 py-2 rounded-xl cursor-pointer transition-colors min-h-[44px]">
               <span className="flex items-center gap-1.5 font-mono text-[11px]"><Settings2 className="w-3.5 h-3.5 text-stone-500" />{t.runway.configTaxDrawer}</span>
               {isTaxDrawerOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
@@ -136,8 +138,8 @@ export function PartnerIncomeCard({
             {isTaxDrawerOpen && (
               <div className="mt-2.5 p-3.5 bg-stone-50 border border-stone-200 rounded-2xl space-y-3 animate-in fade-in duration-150">
                 <div>
-                  <label className="block text-[11px] text-stone-700 font-semibold mb-1">{t.runway.taxFormLabel}</label>
-                  <select value={taxForm} onChange={(e) => handleTaxFormSelect(e.target.value as PolishTaxForm)} className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs text-stone-900 font-mono shadow-2xs min-h-[38px]">
+                  <label htmlFor={`${partner}-tax-form`} className="block text-[11px] text-stone-700 font-semibold mb-1">{t.runway.taxFormLabel}</label>
+                  <select id={`${partner}-tax-form`} value={taxForm} onChange={(e) => handleTaxFormSelect(e.target.value as PolishTaxForm)} className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs text-stone-900 font-mono shadow-2xs min-h-[44px]">
                     <option value="ryczalt">{t.runway.taxFormRyczalt}</option>
                     <option value="linear">{t.runway.taxFormLinear}</option>
                     <option value="scale">{t.runway.taxFormScale}</option>
@@ -146,37 +148,37 @@ export function PartnerIncomeCard({
 
                 {taxForm === "ryczalt" ? (
                   <div>
-                    <label className="block text-[11px] text-stone-700 font-semibold mb-1">{t.runway.ryczaltRate}</label>
-                    <select value={ryczaltRate} onChange={(e) => onRyczaltRateChange(Number(e.target.value))} className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs text-stone-900 font-mono shadow-2xs min-h-[38px]">
-                      {RYCZALT_OPTIONS.map((opt) => (<option key={opt.rate} value={opt.rate}>{opt.label}</option>))}
+                    <label htmlFor={`${partner}-ryczalt`} className="block text-[11px] text-stone-700 font-semibold mb-1">{t.runway.ryczaltRate}</label>
+                    <select id={`${partner}-ryczalt`} value={ryczaltRate} onChange={(e) => onRyczaltRateChange(Number(e.target.value))} className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs text-stone-900 font-mono shadow-2xs min-h-[44px]">
+                      {RYCZALT_OPTIONS.map((opt) => (<option key={opt.rate} value={opt.rate}>{t.runway[opt.labelKey]}</option>))}
                     </select>
                   </div>
                 ) : (
                   <div>
-                    <label className="block text-[11px] text-stone-700 font-semibold mb-1">{t.runway.deductibleCostsLabel}</label>
-                    <input type="number" min="0" value={deductibleCostsPln} onChange={(e) => onDeductibleCostsPlnChange?.(Math.max(0, Number(e.target.value) || 0))} className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs text-stone-900 font-mono shadow-2xs min-h-[38px]" />
+                    <label htmlFor={`${partner}-costs`} className="block text-[11px] text-stone-700 font-semibold mb-1">{t.runway.deductibleCostsLabel}</label>
+                    <input id={`${partner}-costs`} type="number" min="0" value={deductibleCostsPln} onChange={(e) => onDeductibleCostsPlnChange?.(Math.max(0, Number(e.target.value) || 0))} className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs text-stone-900 font-mono shadow-2xs min-h-[44px]" />
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-[11px] text-stone-700 font-semibold mb-1">{t.runway.zusTypeLabel}</label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-1.5">
+                  <span className="block text-[11px] text-stone-700 font-semibold mb-1">{t.runway.zusTypeLabel}</span>
+                  <div role="group" aria-label={t.runway.zusTypeLabel} className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-1.5">
                     {ZUS_OPTIONS.map((opt) => (
-                      <button key={opt.id} type="button" onClick={() => handleZusOptionSelect(opt.id)} className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-all cursor-pointer font-mono text-center ${zusType === opt.id ? "bg-stone-900 text-white border-stone-900" : "bg-white text-stone-700 border-stone-200 hover:bg-stone-100"}`}>
-                        {language === "pl" ? opt.pl : opt.en}
+                      <button key={opt.id} type="button" aria-pressed={zusType === opt.id} onClick={() => handleZusOptionSelect(opt.id)} className={`min-h-[44px] px-2 py-1 rounded-lg text-[10px] font-bold border transition-all cursor-pointer font-mono text-center ${zusType === opt.id ? "bg-stone-900 text-white border-stone-900" : "bg-white text-stone-700 border-stone-200 hover:bg-stone-100"}`}>
+                        {opt.amountPln === null ? t.runway[opt.labelKey] : t.runway[opt.labelKey].replace("{amount}", zloty(opt.amountPln))}
                       </button>
                     ))}
                   </div>
                   {zusType === "custom" && (
-                    <input type="number" min="0" value={zusSocialPln} onChange={(e) => onZusSocialPlnChange(Math.max(0, Number(e.target.value) || 0))} placeholder={t.runway.customZusPln} className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs text-stone-900 font-mono shadow-2xs min-h-[38px] mt-1" />
+                    <input type="number" min="0" value={zusSocialPln} onChange={(e) => onZusSocialPlnChange(Math.max(0, Number(e.target.value) || 0))} placeholder={t.runway.customZusPln} aria-label={t.runway.customZusPln} className="w-full bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs text-stone-900 font-mono shadow-2xs min-h-[44px] mt-1" />
                   )}
                 </div>
 
                 <div className="pt-2 border-t border-stone-200 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px] font-mono text-stone-600 bg-white/60 p-2 rounded-xl">
-                  <div><span className="text-stone-400 block uppercase">Base</span><span className="font-bold text-stone-800">{formatNumber(earnings.taxableBasePln)} zł</span></div>
-                  <div><span className="text-stone-400 block uppercase">Tax</span><span className="font-bold text-amber-700">-{formatNumber(earnings.incomeTaxPln)} zł</span></div>
-                  <div><span className="text-stone-400 block uppercase">ZUS</span><span className="font-bold text-stone-700">-{formatNumber(earnings.zusSocialPln)} zł</span></div>
-                  <div><span className="text-stone-400 block uppercase">Health</span><span className="font-bold text-stone-700">-{formatNumber(earnings.healthContributionPln)} zł</span></div>
+                  <div><span className="text-stone-400 block">{t.runway.taxableBase}</span><span className="font-bold text-stone-800">{zloty(earnings.taxableBasePln)}</span></div>
+                  <div><span className="text-stone-400 block">{t.runway.incomeTax}</span><span className="font-bold text-amber-700">{zloty(-earnings.incomeTaxPln)}</span></div>
+                  <div><span className="text-stone-400 block">ZUS</span><span className="font-bold text-stone-700">{zloty(-earnings.zusSocialPln)}</span></div>
+                  <div><span className="text-stone-400 block">{t.runway.healthContributionCalculated}</span><span className="font-bold text-stone-700">{zloty(-earnings.healthContributionPln)}</span></div>
                 </div>
               </div>
             )}

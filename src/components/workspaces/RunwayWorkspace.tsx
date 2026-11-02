@@ -10,6 +10,8 @@ import { calculatePartnerSettlement } from "@/lib/calculators/relocation_runway"
 import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import { SolvencyDossierModal } from "@/components/housing/SolvencyDossierModal";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { translations } from "@/lib/i18n/translations";
+import { showToast } from "@/lib/ui/toast_store";
 import { RunwaySummaryHUD, RunwaySettlementCard, RunwayCategoryLedger, RunwayExpenseModal, PartnerIncomeCard, WarsawRentalCard, HouseholdCommandCard, LiquidReservesPotsCard } from "./runway";
 import { CreditCard, Plus, ArrowRightLeft, ShieldCheck } from "lucide-react";
 
@@ -28,7 +30,7 @@ export function RunwayWorkspace({
   onNavigateTab,
   onOpenSettings,
 }: RunwayWorkspaceProps) {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -107,22 +109,26 @@ export function RunwayWorkspace({
     exchangeRate,
   });
 
+  const showSaveFailed = () => showToast({ type: "error", message: (language) => translations[language].shared.saveFailed });
+
   const handleDeleteExpense = (id: number, name: string) => {
-    const msg = language === "pl" ? `Czy na pewno usunąć "${name}"?` : `Delete "${name}"?`;
-    if (confirm(msg)) startTransition(async () => { await deleteRelocationExpenseAction(id); router.refresh(); });
+    if (confirm(t.runway.confirmDelete.replace("{name}", () => name))) startTransition(async () => {
+      await deleteRelocationExpenseAction(id).then(() => router.refresh(), showSaveFailed);
+    });
   };
 
   const handleStatusChange = (id: number, status: string) => {
-    startTransition(async () => { await updateRelocationExpenseAction(id, { paymentStatus: status }); router.refresh(); });
+    startTransition(async () => {
+      await updateRelocationExpenseAction(id, { paymentStatus: status }).then(() => router.refresh(), showSaveFailed);
+    });
   };
 
   const handleSaveExpense = async (data: Parameters<typeof addRelocationExpenseAction>[0]) => {
-    startTransition(async () => {
-      if (editingExpense) await updateRelocationExpenseAction(editingExpense.id, data);
-      else await addRelocationExpenseAction(data);
-      setEditingExpense(null);
-      setIsAddModalOpen(false);
-    });
+    if (editingExpense) await updateRelocationExpenseAction(editingExpense.id, data);
+    else await addRelocationExpenseAction(data);
+    router.refresh();
+    setEditingExpense(null);
+    setIsAddModalOpen(false);
   };
 
   return (
@@ -132,19 +138,19 @@ export function RunwayWorkspace({
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-800"><CreditCard className="w-4 h-4" /></div>
             <h2 className="text-lg font-serif font-bold text-stone-900">{t.runway.workspaceTitle}</h2>
-            <span className="bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider font-mono">PLN ⇄ EUR Live FX</span>
           </div>
           <p className="text-xs text-stone-600 mt-1.5">{t.runway.workspaceSubtitle}</p>
+          <p className="text-[11px] text-stone-500 mt-1">{t.runway.notSavedNote}</p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-          <button type="button" onClick={() => setIsSolvencyModalOpen(true)} className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm min-h-[40px] cursor-pointer">
+          <button type="button" onClick={() => setIsSolvencyModalOpen(true)} className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm min-h-[44px] cursor-pointer">
             <ShieldCheck className="w-4 h-4" /> {t.runway.solvencyDossierBtn}
           </button>
-          <button onClick={() => setShowPlnValues(!showPlnValues)} className="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-2xs min-h-[40px] cursor-pointer">
-            <ArrowRightLeft className="w-3.5 h-3.5 text-stone-600" /> {showPlnValues ? (language === "pl" ? "Dwie (PLN+EUR)" : "Dual (PLN+EUR)") : "EUR Only"}
+          <button type="button" onClick={() => setShowPlnValues(!showPlnValues)} className="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-2xs min-h-[44px] cursor-pointer">
+            <ArrowRightLeft className="w-3.5 h-3.5 text-stone-600" /> {showPlnValues ? t.runway.amountsBoth : t.runway.amountsEur}
           </button>
-          <button onClick={() => { setEditingExpense(null); setIsAddModalOpen(true); }} className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm min-h-[40px] cursor-pointer">
+          <button type="button" onClick={() => { setEditingExpense(null); setIsAddModalOpen(true); }} className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm min-h-[44px] cursor-pointer">
             <Plus className="w-4 h-4" /> {t.runway.addExpenseBtn}
           </button>
         </div>
