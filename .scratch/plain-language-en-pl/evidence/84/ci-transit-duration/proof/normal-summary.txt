@@ -1,0 +1,12 @@
+normal: {'startTime': '2026-11-02T18:28:34.736Z', 'duration': 99249.175, 'expected': 11, 'skipped': 0, 'unexpected': 0, 'flaky': 0}
+plans four days, flags a delay, holds a suggested stop and vetoes moving a locked hotel: passed, 22021ms
+asks for confirmation before moving the target arrival: passed, 5307ms
+switching the route updates the header: passed, 4385ms
+keeps all routes and both entry legs in sync with saved documents: passed, 9440ms
+reopens documents with current bookings and keeps the folding card separate from the detailed itinerary: passed, 5375ms
+measures mobile map controls and captures bilingual desktop/mobile print evidence: passed, 13805ms
+progress belongs to the route it was checked in on and returns when switching back: passed, 6438ms
+a stale open settings form cannot silently restore a route the partner switched: passed, 9271ms
+the seasonal badge follows the tyre setting: passed, 4687ms
+a tapped check-in survives a reload and is visible to the other partner: passed, 8508ms
+keeps the expense log, protocols and pocket card, with suggested nights unbooked: passed, 2642ms

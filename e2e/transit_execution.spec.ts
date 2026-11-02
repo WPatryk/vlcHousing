@@ -8,6 +8,7 @@ const ON_SCHEDULE = new Date("2026-11-03T09:00:00+01:00");
 const DELAYED = new Date("2026-11-04T10:00:00+01:00");
 const NEXT_MORNING = new Date("2026-11-05T10:00:00+01:00");
 const BROWSER_EVIDENCE_TIMEOUT_MS = 120_000;
+const REPLAN_JOURNEY_TIMEOUT_MS = 60_000;
 const SIERADZ_KM = /^225 \/ 2,767 km$/;
 
 async function openRoadTripAt(page: Page, time?: Date) {
@@ -35,6 +36,7 @@ test.describe("Road Trip workspace journey (E2E)", () => {
   test.afterAll(resetTripState);
 
   test("plans four days, flags a delay, holds a suggested stop and vetoes moving a locked hotel", async ({ page }) => {
+    test.setTimeout(REPLAN_JOURNEY_TIMEOUT_MS);
     await openRoadTripAt(page);
     await expect(page.getByTestId("trip-dates")).toContainText("Tue 3 Nov, 07:00");
     await expect(page.getByTestId("trip-dates")).toContainText("Fri 6 Nov, 15:00");

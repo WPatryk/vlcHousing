@@ -1,0 +1,5 @@
+test.trace: page/console error events 0
+1-trace.trace: page/console error events 0
+1-trace.network: response status counts {200: 267, 307: 1, 303: 1, 101: 4, -1: 1}
+0-trace.trace: page/console error events 0
+0-trace.network: response status counts {}
