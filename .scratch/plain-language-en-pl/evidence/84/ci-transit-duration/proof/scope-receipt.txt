@@ -1,0 +1,5 @@
+Base: 7ecab9917712b1a62b608aa897a04a1093c1e56e
+Candidate: exactly two added lines, independently compared to base as UTF-8 (newline-normalized)
+Unchanged assertion lines: 87
+Scratch proof assertion lines: identical
+Candidate SHA256: d20d05ef3e41c1c772c9962dc4a9abcc263e8f84539701f35aa83be83cf53044

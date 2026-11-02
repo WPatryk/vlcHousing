@@ -1,0 +1,1 @@
+Proposed safe files scanned for known test credentials and authentication material; zero matches. Raw/private records excluded.

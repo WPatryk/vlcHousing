@@ -1,0 +1,8 @@
+green: {'startTime': '2026-11-02T18:27:32.959Z', 'duration': 50236.109, 'expected': 1, 'skipped': 0, 'unexpected': 0, 'flaky': 0}
+plans four days, flags a delay, holds a suggested stop and vetoes moving a locked hotel: passed, 43066ms
+DELAYED_DOCUMENT 1: 3000ms
+DELAYED_DOCUMENT 2: 3000ms
+DELAYED_DOCUMENT 3: 3000ms
+DELAYED_DOCUMENT 4: 3000ms
+DELAYED_DOCUMENT 5: 3000ms
+DELAYED_DOCUMENT 6: 3000ms

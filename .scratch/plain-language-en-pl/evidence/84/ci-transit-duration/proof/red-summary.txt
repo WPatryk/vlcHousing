@@ -1,0 +1,9 @@
+red: {'startTime': '2026-11-02T18:26:35.587Z', 'duration': 42543.274, 'expected': 0, 'skipped': 0, 'unexpected': 1, 'flaky': 0}
+plans four days, flags a delay, holds a suggested stop and vetoes moving a locked hotel: timedOut, 33914ms
+Test timeout of 30000ms exceeded.
+Error: page.goto: Test timeout of 30000ms exceeded.
+DELAYED_DOCUMENT 1: 3000ms
+DELAYED_DOCUMENT 2: 3000ms
+DELAYED_DOCUMENT 3: 3000ms
+DELAYED_DOCUMENT 4: 3000ms
+DELAYED_DOCUMENT 5: 3000ms
