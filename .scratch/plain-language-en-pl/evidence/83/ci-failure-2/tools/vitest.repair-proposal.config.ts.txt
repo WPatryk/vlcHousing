@@ -1,0 +1,11 @@
+import path from "path";
+import { mergeConfig } from "vitest/config";
+import base from "../../../../../../vitest.config";
+
+export default mergeConfig(base, {
+  root: path.resolve(__dirname, "../../../../../../"),
+  test: {
+    include: [".scratch/plain-language-en-pl/evidence/83/ci-failure-2/tools/repair-proposal/*.test.tsx"],
+    setupFiles: process.env.SLOW_IMMEDIATE === "1" ? [path.resolve(__dirname, "slow-immediate.setup.ts")] : [],
+  },
+});
