@@ -24,6 +24,10 @@ Visible labels use the everyday terms in [the language guide](docs/language-guid
 
 **Landlord documents / Dokumenty dla wynajmującego**: documents and generated messages for a Spanish recipient. The interface explains their Spanish language and asks the person to check the details. Preparation does not mean that an insurer has accepted an application. The separate document ticket owns printable text.
 
+**Car registration / Rejestracja auta (DGT)**: registering the household car in Spain: COC, ITV inspection, Valencia road tax (IVTM), Modelo 06, the DGT application, plates, insurance and deregistering in Poland. The **Modelo 06 exemption** removes the registration tax (IEDMT) only when it is filed within 60 days of the padrón, after at least 6 months of owning the car and 12 months of living outside Spain. The 60-day slider is a what-if, not a tax decision.
+
+**Pet steps / Kroki dla zwierząt**: the household's own vet, document and travel steps for its pets. Their names, notes and rules stay as saved. The vet clinic list is a saved list, not a verified directory.
+
 **Sections / Sekcje**: the nine areas of the app, grouped as **Plan and budget / Plan i budżet** and **Moving and settling in / Przeprowadzka i nowe miejsce**. A section is still called a workspace internally.
 
 **Search / Wyszukiwanie**: search across sections, actions and saved items. Saved names and notes retain their original language.

@@ -24,12 +24,14 @@ import {
   getRiviaTransferChecklist,
   getCentralValenciaVetClinics,
   getDefaultRiviaDossier,
+  localizeClinicSchedule,
   RiviaDossierData,
   RiviaVetClinic,
 } from "@/lib/calculators/rivia_registry";
 import { RiviaTransferRequestPrintView } from "./RiviaTransferRequestPrintView";
 import { A4DocumentPreviewModal } from "@/components/export/A4DocumentPreviewModal";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { fillTemplate, formatMoney, formatTripDate } from "@/lib/i18n/trip_format";
 
 interface RiviaRegistryModalProps {
   isOpen: boolean;
@@ -39,12 +41,21 @@ interface RiviaRegistryModalProps {
 
 type ModalTab = "countdown" | "checklist" | "clinics" | "dossier";
 
+const STATUS_ACTION_KEYS = {
+  healthy: "statusHealthy",
+  urgent: "statusUrgent",
+  critical: "statusCritical",
+  expired: "statusExpired",
+  completed: "statusCompleted",
+} as const;
+
 export function RiviaRegistryModal({
   isOpen,
   onClose,
   partner = "Marlena",
 }: RiviaRegistryModalProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const copy = t.riviaRegistry;
   const [activeTab, setActiveTab] = useState<ModalTab>("countdown");
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [dossierData, setDossierData] = useState<RiviaDossierData>(() =>
@@ -75,8 +86,8 @@ export function RiviaRegistryModal({
     arrivalDate: selectedArrivalDate,
   });
   const fees = calculateRiviaRegistrationFees(true);
-  const validation = validateRiviaPrerequisites(dossierData);
-  const checklist = getRiviaTransferChecklist(dossierData);
+  const validation = validateRiviaPrerequisites(dossierData, language);
+  const checklist = getRiviaTransferChecklist(dossierData, language);
   const clinics = getCentralValenciaVetClinics(districtFilter);
 
   const handleSelectClinic = (clinic: RiviaVetClinic) => {
@@ -209,16 +220,13 @@ export function RiviaRegistryModal({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">
-                      {t.riviaRegistry.daysRemainingLabel.replace(
-                        "{days}",
-                        String(countdown.daysRemaining)
-                      )}
+                      {copy.daysRemainingLabel}
                     </span>
                     <div className="text-2xl sm:text-3xl font-bold font-mono text-stone-900 mt-0.5">
-                      {countdown.daysRemaining} Días
+                      {countdown.daysRemaining}
                     </div>
                     <span className="text-xs text-stone-500">
-                      Plazo límite: <strong>{countdown.deadlineDate}</strong>
+                      {copy.deadlineLabel} <strong>{formatTripDate(countdown.deadlineDate, language)}</strong>
                     </span>
                   </div>
 
@@ -228,16 +236,16 @@ export function RiviaRegistryModal({
                         countdown.status
                       )}`}
                     >
-                      {countdown.actionRequired}
+                      {fillTemplate(copy[STATUS_ACTION_KEYS[countdown.status]], { days: countdown.daysRemaining })}
                     </span>
                     <label className="text-[11px] text-stone-500 font-medium flex items-center gap-1.5 mt-1">
                       <Calendar className="w-3.5 h-3.5 text-stone-400" />
-                      {t.riviaRegistry.arrivalDateLabel}:
+                      {copy.arrivalDateLabel}:
                       <input
                         type="date"
                         value={selectedArrivalDate}
                         onChange={(e) => setSelectedArrivalDate(e.target.value)}
-                        className="bg-stone-50 border border-stone-300 rounded px-2 py-1 text-xs font-mono font-medium min-h-[36px]"
+                        className="bg-stone-50 border border-stone-300 rounded px-2 py-1 text-xs font-mono font-medium min-h-[44px]"
                       />
                     </label>
                   </div>
@@ -246,9 +254,9 @@ export function RiviaRegistryModal({
                 {/* Progress Bar */}
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-[11px] text-stone-500">
-                    <span>Llegada ({countdown.arrivalDate})</span>
-                    <span>Progreso: {countdown.percentageElapsed}%</span>
-                    <span>Límite ({countdown.deadlineDate})</span>
+                    <span>{fillTemplate(copy.progressArrival, { date: formatTripDate(countdown.arrivalDate, language) })}</span>
+                    <span>{fillTemplate(copy.progressElapsed, { percent: countdown.percentageElapsed })}</span>
+                    <span>{fillTemplate(copy.progressDeadline, { date: formatTripDate(countdown.deadlineDate, language) })}</span>
                   </div>
                   <div className="w-full bg-stone-100 rounded-full h-3 overflow-hidden border border-stone-200">
                     <div
@@ -279,32 +287,28 @@ export function RiviaRegistryModal({
                       {t.riviaRegistry.vetFeeLabel}
                     </span>
                     <strong className="text-sm font-bold text-stone-900 font-mono mt-0.5 block">
-                      €{fees.veterinaryRiviaFeeEur.toFixed(2)}
+                      {formatMoney(fees.veterinaryRiviaFeeEur, language)}
                     </strong>
-                    <span className="text-[10px] text-stone-400">
-                      Clínica Colaboradora ICOVV
-                    </span>
+                    <span className="text-[10px] text-stone-400">{copy.vetFeeNote}</span>
                   </div>
                   <div className="p-3 bg-stone-50 rounded-xl border border-stone-200">
                     <span className="text-stone-500 block text-[11px]">
                       {t.riviaRegistry.municipalFeeLabel}
                     </span>
                     <strong className="text-sm font-bold text-stone-900 font-mono mt-0.5 block">
-                      €{fees.municipalCensoFeeEur.toFixed(2)}
+                      {formatMoney(fees.municipalCensoFeeEur, language)}
                     </strong>
-                    <span className="text-[10px] text-stone-400">
-                      Chapa Censal Ajuntament
-                    </span>
+                    <span className="text-[10px] text-stone-400">{copy.municipalFeeNote}</span>
                   </div>
                   <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
                     <span className="text-emerald-800 block text-[11px] font-semibold">
                       {t.riviaRegistry.totalFeeLabel}
                     </span>
                     <strong className="text-base font-bold text-emerald-950 font-mono mt-0.5 block">
-                      €{fees.totalEstimatedFeeEur.toFixed(2)}
+                      {formatMoney(fees.totalEstimatedFeeEur, language)}
                     </strong>
                     <span className="text-[10px] text-emerald-700">
-                      Trámite Completo Milo
+                      {fillTemplate(copy.totalFeeNote, { pet: dossierData.pet.name })}
                     </span>
                   </div>
                 </div>
@@ -356,7 +360,7 @@ export function RiviaRegistryModal({
                           href={step.officialUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[11px] text-emerald-700 hover:text-emerald-800 font-semibold underline min-h-[36px]"
+                          className="inline-flex items-center gap-1 text-[11px] text-emerald-700 hover:text-emerald-800 font-semibold underline min-h-[44px]"
                         >
                           {step.officialUrl} <ExternalLink className="w-3 h-3" />
                         </a>
@@ -413,7 +417,7 @@ export function RiviaRegistryModal({
                           </h4>
                           {clinic.is24hEmergency && (
                             <span className="bg-rose-100 text-rose-800 border border-rose-200 text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0">
-                              24h Urgencias
+                              {copy.emergency24h}
                             </span>
                           )}
                         </div>
@@ -424,7 +428,7 @@ export function RiviaRegistryModal({
                           </span>
                         </div>
                         <div className="text-[10px] text-stone-500">
-                          Horario: {clinic.schedule}
+                          {fillTemplate(copy.clinicHours, { hours: localizeClinicSchedule(clinic.schedule, language) })}
                         </div>
                       </div>
 
@@ -461,9 +465,7 @@ export function RiviaRegistryModal({
           {activeTab === "dossier" && (
             <div className="space-y-4">
               <div className="flex justify-between items-center bg-stone-100 p-3 rounded-xl border border-stone-200">
-                <span className="text-xs font-medium text-stone-700">
-                  Documento oficial listo para firmar con el veterinario colegiado.
-                </span>
+                <span className="text-xs font-medium text-stone-700">{copy.dossierLanguageNote}</span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -471,7 +473,7 @@ export function RiviaRegistryModal({
                     className="min-h-[44px] bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold px-4 py-2 rounded-xl shadow-xs flex items-center gap-2 transition-all cursor-pointer"
                   >
                     <Eye className="w-4 h-4 text-amber-800" />
-                    <span>Preview A4</span>
+                    <span>{t.masterDossier.previewAction}</span>
                   </button>
                   <button
                     onClick={handlePrint}
@@ -493,7 +495,7 @@ export function RiviaRegistryModal({
         {/* Footer */}
         <div className="bg-stone-100 p-3.5 sm:p-4 border-t border-stone-200 flex justify-between items-center text-xs">
           <span className="text-stone-500 font-mono text-[11px]">
-            Titular: <strong>{dossierData.owner.fullName}</strong> • Mascota:{" "}
+            {copy.ownerLabel} <strong>{dossierData.owner.fullName}</strong> • {copy.petLabel}{" "}
             <strong>{dossierData.pet.name}</strong>
           </span>
           <button

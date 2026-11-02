@@ -13,7 +13,7 @@ describe("valencia_landing calculator", () => {
 
     const padron = streams.find((s) => s.id === "stream-padron");
     expect(padron?.statutoryDeadlineDays).toBe(30);
-    expect(padron?.prerequisites).toContain("Signed Long-Term Rental Contract (Contrato de Arrendamiento)");
+    expect(padron?.prerequisites).toContain("Signed long-term rental contract (Contrato de Arrendamiento)");
 
     const nie = streams.find((s) => s.id === "stream-nie-verde");
     expect(nie?.statutoryDeadlineDays).toBe(90);

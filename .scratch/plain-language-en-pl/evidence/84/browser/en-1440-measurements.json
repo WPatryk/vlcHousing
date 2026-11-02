@@ -1,0 +1,121 @@
+{
+  "landing": {
+    "controls": 33,
+    "smallestWidth": 96,
+    "smallestHeight": 44,
+    "clipped": 0,
+    "pageOverflowPx": 0
+  },
+  "cita-tasa": {
+    "controls": 6,
+    "smallestWidth": 44,
+    "smallestHeight": 44,
+    "clipped": 0,
+    "pageOverflowPx": 0
+  },
+  "sip-steps": {
+    "controls": 15,
+    "smallestWidth": 44,
+    "smallestHeight": 44,
+    "clipped": 0,
+    "pageOverflowPx": 0
+  },
+  "sip-centre": {
+    "controls": 15,
+    "smallestWidth": 44,
+    "smallestHeight": 44,
+    "clipped": 0,
+    "pageOverflowPx": 0
+  },
+  "rivia-deadline": {
+    "controls": 7,
+    "smallestWidth": 44,
+    "smallestHeight": 44,
+    "clipped": 0,
+    "pageOverflowPx": 0
+  },
+  "rivia-steps": {
+    "controls": 8,
+    "smallestWidth": 44,
+    "smallestHeight": 44,
+    "clipped": 0,
+    "pageOverflowPx": 0
+  },
+  "sepa-iban": {
+    "controls": 8,
+    "smallestWidth": 44,
+    "smallestHeight": 44,
+    "clipped": 0,
+    "pageOverflowPx": 0
+  },
+  "sepa-bills": {
+    "controls": 34,
+    "smallestWidth": 44,
+    "smallestHeight": 44,
+    "clipped": 0,
+    "pageOverflowPx": 0
+  },
+  "dgt-steps": {
+    "controls": 23,
+    "smallestWidth": 44,
+    "smallestHeight": 44,
+    "clipped": 0,
+    "pageOverflowPx": 0
+  },
+  "dgt-deadline": {
+    "controls": 8,
+    "smallestWidth": 44,
+    "smallestHeight": 44,
+    "clipped": 0,
+    "pageOverflowPx": 0
+  },
+  "dgt-itv": {
+    "controls": 10,
+    "smallestWidth": 44,
+    "smallestHeight": 44,
+    "clipped": 0,
+    "pageOverflowPx": 0
+  },
+  "dgt-print-tab": {
+    "controls": 8,
+    "smallestWidth": 44,
+    "smallestHeight": 44,
+    "clipped": 0,
+    "pageOverflowPx": 0
+  },
+  "road-trip-dgt-card": {
+    "controls": 1,
+    "smallestWidth": 172,
+    "smallestHeight": 44,
+    "clipped": 0,
+    "pageOverflowPx": 0
+  },
+  "pets": {
+    "controls": 36,
+    "smallestWidth": 44,
+    "smallestHeight": 44,
+    "clipped": 0,
+    "pageOverflowPx": 0
+  },
+  "pets-add-step": {
+    "controls": 10,
+    "smallestWidth": 44,
+    "smallestHeight": 44,
+    "clipped": 0,
+    "pageOverflowPx": 0
+  },
+  "pets-edit-step": {
+    "controls": 10,
+    "smallestWidth": 44,
+    "smallestHeight": 44,
+    "clipped": 0,
+    "pageOverflowPx": 0
+  },
+  "pets-travel-papers": {
+    "controls": 2,
+    "smallestWidth": 44,
+    "smallestHeight": 44,
+    "clipped": 0,
+    "pageOverflowPx": 0
+  }
+}

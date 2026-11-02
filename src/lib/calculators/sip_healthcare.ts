@@ -5,6 +5,102 @@
  * entitlement checklists, statutory prerequisite gating, and A4 printable SIP application dossiers.
  */
 
+import type { Language } from "@/lib/i18n/translations";
+
+const SIP_PATHWAY_TEXT: Record<
+  Language,
+  Record<SipCoveragePathway, { title: string; description: string; steps: { title: string; description: string }[] }>
+> = {
+  en: {
+    alta_autonomo: {
+      title: "Steps for option A: Spanish Social Security as self-employed (Autónomo, RETA)",
+      description: "You join Spanish social security as a self-employed professional (B2B). This gives you and the family members on your insurance full public healthcare in Valencia.",
+      steps: [
+        { title: "Get your social security number (NAF)", description: "Apply for the NAF online on the Import@ss portal of the Social Security Treasury (TGSS) with your NIE or passport." },
+        { title: "Register your business with the tax office (Modelo 036 / 037)", description: "Tell the tax office (AEAT) that you are starting your business, under the right activity code (epígrafe IAE)." },
+        { title: "Register as self-employed (alta en RETA)", description: "Register with social security as self-employed within 30 days of starting your business. The state flat rate (tarifa plana) is €80 a month." },
+        { title: "Download your health cover certificate from the INSS", description: "Get the official INSS certificate (Documento de Acreditación del Derecho a la Asistencia Sanitaria) online and bring it to the health centre." },
+        { title: "Register at the health centre and get the SIP card", description: "Bring the INSS certificate, the padrón certificate and your passport or NIE to the health centre desk. They will assign your family doctor (médico de cabecera)." },
+      ],
+    },
+    s1_polish_nfz: {
+      title: "Steps for option B: form S1 from the Polish NFZ",
+      description: "Your right to public healthcare moves from Poland to Spain under EU Regulations 883/2004 and 987/2009. This route is for remote workers and pensioners.",
+      steps: [
+        { title: "Ask the NFZ in Poland for form S1", description: "Request form S1 (Zaświadczenie o prawie do świadczeń rzeczowych) from your regional NFZ branch (Mazowiecki OW NFZ, Warsaw)." },
+        { title: "Book an appointment at CAISS / INSS in Valencia", description: "Book an appointment at a social security information office (CAISS) in Valencia (Calle Bailén 9 or Sant Vicent Màrtir 92)." },
+        { title: "Register form S1 with the INSS", description: "Bring the original S1 from the NFZ with your padrón certificate and passport. The INSS then issues your Spanish health cover document." },
+        { title: "Register at your health centre and get the SIP card", description: "Give the INSS document to the health centre in your area (for example Ruzafa or Botànic). They will assign your family doctor." },
+      ],
+    },
+  },
+  pl: {
+    alta_autonomo: {
+      title: "Kroki dla opcji A: hiszpańskie ubezpieczenie społeczne jako osoba samozatrudniona (Autónomo, RETA)",
+      description: "Zgłaszasz się do hiszpańskiego ubezpieczenia społecznego jako osoba samozatrudniona (B2B). Daje to Tobie i osobom zgłoszonym do Twojego ubezpieczenia pełny dostęp do publicznej opieki zdrowotnej w Walencji.",
+      steps: [
+        { title: "Uzyskaj numer ubezpieczenia społecznego (NAF)", description: "Złóż wniosek o NAF online na portalu Import@ss hiszpańskiego urzędu ubezpieczeń (TGSS), podając NIE lub paszport." },
+        { title: "Zgłoś działalność w urzędzie skarbowym (Modelo 036 / 037)", description: "Zgłoś w urzędzie skarbowym (AEAT) rozpoczęcie działalności z właściwym kodem działalności (epígrafe IAE)." },
+        { title: "Zarejestruj się jako osoba samozatrudniona (alta en RETA)", description: "Zarejestruj się w ubezpieczeniu społecznym jako osoba samozatrudniona w ciągu 30 dni od rozpoczęcia działalności. Państwowa stawka ryczałtowa (tarifa plana) to 80 € miesięcznie." },
+        { title: "Pobierz z INSS zaświadczenie o prawie do opieki zdrowotnej", description: "Pobierz online oficjalne zaświadczenie INSS (Documento de Acreditación del Derecho a la Asistencia Sanitaria) i zabierz je do przychodni." },
+        { title: "Zapisz się w przychodni i odbierz kartę SIP", description: "Zanieś do rejestracji w przychodni zaświadczenie INSS, zaświadczenie o zameldowaniu i paszport lub NIE. Tam zostanie przydzielony lekarz rodzinny (médico de cabecera)." },
+      ],
+    },
+    s1_polish_nfz: {
+      title: "Kroki dla opcji B: formularz S1 z polskiego NFZ",
+      description: "Prawo do publicznej opieki zdrowotnej przechodzi z Polski do Hiszpanii na podstawie rozporządzeń UE 883/2004 i 987/2009. Ta ścieżka jest dla osób pracujących zdalnie i emerytów.",
+      steps: [
+        { title: "Poproś NFZ w Polsce o formularz S1", description: "Złóż wniosek o formularz S1 (Zaświadczenie o prawie do świadczeń rzeczowych) w swoim oddziale wojewódzkim NFZ (Mazowiecki OW NFZ, Warszawa)." },
+        { title: "Umów wizytę w CAISS / INSS w Walencji", description: "Umów wizytę w biurze informacji ubezpieczeń społecznych (CAISS) w Walencji (Calle Bailén 9 lub Sant Vicent Màrtir 92)." },
+        { title: "Zarejestruj formularz S1 w INSS", description: "Zanieś oryginał S1 z NFZ razem z zaświadczeniem o zameldowaniu i paszportem. INSS wyda wtedy hiszpański dokument o prawie do opieki zdrowotnej." },
+        { title: "Zapisz się w swojej przychodni i odbierz kartę SIP", description: "Oddaj dokument z INSS w przychodni w swojej okolicy (np. Ruzafa lub Botànic). Tam zostanie przydzielony lekarz rodzinny." },
+      ],
+    },
+  },
+};
+
+const SIP_PREREQUISITE_TEXT: Record<Language, Record<"padronMissing" | "padronMissingBlocker" | "padronExpired" | "padronExpiredBlocker" | "identity" | "socialSecurity" | "s1", string>> = {
+  en: {
+    padronMissing: "Padrón certificate for your Valencia address (Certificado de Empadronamiento), required",
+    padronMissingBlocker: "You need the padrón certificate (Certificado de Empadronamiento) first. Your address decides your health area (Zona Básica de Salud) and your health centre.",
+    padronExpired: "Padrón certificate is too old (it must be less than 3 months old)",
+    padronExpiredBlocker: "Your padrón certificate (Certificado de Empadronamiento) is more than 3 months old. Ask the Ajuntament de València for a new one (volante).",
+    identity: "Valid passport number or NIE of the applicant",
+    socialSecurity: "Spanish social security number (NAF) or the INSS health cover certificate",
+    s1: "Form S1 from the NFZ, registered at CAISS / INSS Valencia",
+  },
+  pl: {
+    padronMissing: "Zaświadczenie o zameldowaniu w Walencji (Certificado de Empadronamiento), wymagane",
+    padronMissingBlocker: "Najpierw potrzebne jest zaświadczenie o zameldowaniu (Certificado de Empadronamiento). Od adresu zależy rejon (Zona Básica de Salud) i przychodnia.",
+    padronExpired: "Zaświadczenie o zameldowaniu jest za stare (musi mieć mniej niż 3 miesiące)",
+    padronExpiredBlocker: "Zaświadczenie o zameldowaniu (Certificado de Empadronamiento) ma więcej niż 3 miesiące. Poproś Ajuntament de València o nowe (volante).",
+    identity: "Numer ważnego paszportu lub NIE osoby składającej wniosek",
+    socialSecurity: "Hiszpański numer ubezpieczenia społecznego (NAF) lub zaświadczenie INSS o prawie do opieki zdrowotnej",
+    s1: "Formularz S1 z NFZ, zarejestrowany w CAISS / INSS Valencia",
+  },
+};
+
+const SIP_SCHEDULE_TEXT: Record<Language, Record<string, string>> = {
+  en: {
+    "Lunes a Viernes: 08:00 - 21:00": "Monday to Friday: 08:00–21:00",
+    "Lunes a Sábado: 15:00 - 08:00 • Domingos y Festivos: 24h": "Monday to Saturday: 15:00–08:00 • Sundays and public holidays: 24 hours",
+    "Lunes a Sábado: 15:00 - 08:00 • Festivos: 24h": "Monday to Saturday: 15:00–08:00 • Public holidays: 24 hours",
+    "Tardes desde las 15:00 y fines de semana 24h": "Afternoons from 15:00 and weekends 24 hours",
+    "Noches y fines de semana 24h": "Nights and weekends 24 hours",
+  },
+  pl: {
+    "Lunes a Viernes: 08:00 - 21:00": "Od poniedziałku do piątku: 08:00–21:00",
+    "Lunes a Sábado: 15:00 - 08:00 • Domingos y Festivos: 24h": "Od poniedziałku do soboty: 15:00–08:00 • Niedziele i święta: całą dobę",
+    "Lunes a Sábado: 15:00 - 08:00 • Festivos: 24h": "Od poniedziałku do soboty: 15:00–08:00 • Święta: całą dobę",
+    "Tardes desde las 15:00 y fines de semana 24h": "Po południu od 15:00, w weekendy całą dobę",
+    "Noches y fines de semana 24h": "Noce i weekendy całą dobę",
+  },
+};
+
+export function localizeSipSchedule(schedule: string, language: Language): string {
+  return SIP_SCHEDULE_TEXT[language][schedule] ?? schedule;
+}
+
 export interface PrimaryCareDoctor {
   id: string;
   fullName: string;
@@ -365,50 +461,20 @@ export function getAvailableDoctors(healthCenterId: string): PrimaryCareDoctor[]
 /**
  * Generates official step-by-step checklist and document package for the chosen entitlement pathway.
  */
-export function getSipEntitlementChecklist(pathway: SipCoveragePathway): SipPathwayChecklist {
+export function getSipEntitlementChecklist(pathway: SipCoveragePathway, language: Language = "en"): SipPathwayChecklist {
+  const text = SIP_PATHWAY_TEXT[language][pathway];
   if (pathway === "alta_autonomo") {
     return {
       pathway: "alta_autonomo",
-      title: "Vía 1: Régimen Especial Trabajadores Autónomos (RETA / INSS)",
+      title: text.title,
       authority: "Instituto Nacional de la Seguridad Social (INSS) & TGSS",
-      description:
-        "Afiliación a la Seguridad Social española como profesional autónomo (B2B). Otorga derecho pleno a la asistencia sanitaria pública valenciana para el titular y beneficiarios.",
+      description: text.description,
       steps: [
-        {
-          stepNumber: 1,
-          title: "Obtención del Número de Afiliación (NAF)",
-          description: "Solicitar el NAF online en el portal Import@ss de la Tesorería General de la Seguridad Social con NIE o Pasaporte.",
-          officialUrl: "https://portal.seg-social.gob.es",
-          authority: "TGSS Import@ss",
-        },
-        {
-          stepNumber: 2,
-          title: "Alta en el Censo de Empresarios (Modelo 036 / 037)",
-          description: "Declaración censal de inicio de actividad económica en la Agencia Tributaria (AEAT) en el epígrafe IAE correspondiente.",
-          officialUrl: "https://sede.agenciatributaria.gob.es",
-          authority: "Agencia Tributaria (AEAT)",
-        },
-        {
-          stepNumber: 3,
-          title: "Alta en RETA en la Seguridad Social",
-          description: "Formalizar el alta en autónomos dentro de los 30 días posteriores al inicio de actividad con tarifa plana estatal de 80€/mes.",
-          officialUrl: "https://portal.seg-social.gob.es",
-          authority: "TGSS",
-        },
-        {
-          stepNumber: 4,
-          title: "Descargar Documento de Acreditación del Derecho a la Asistencia Sanitaria",
-          description: "Obtener el certificado acreditativo oficial del INSS en la Sede Electrónica para presentarlo en el Centro de Salud.",
-          officialUrl: OFFICIAL_SIP_PORTALS.inssAsistenciaSanitaria,
-          authority: "INSS",
-        },
-        {
-          stepNumber: 5,
-          title: "Inscripción en el Centro de Salud y Emisión de Tarjeta SIP",
-          description: "Presentar el certificado del INSS + Padrón + Pasaporte/NIE en el mostrador del Centro de Salud para asignar médico de cabecera.",
-          officialUrl: OFFICIAL_SIP_PORTALS.sanitatGva,
-          authority: "Conselleria de Sanitat Universal",
-        },
+        { stepNumber: 1, ...text.steps[0], officialUrl: "https://portal.seg-social.gob.es", authority: "TGSS Import@ss" },
+        { stepNumber: 2, ...text.steps[1], officialUrl: "https://sede.agenciatributaria.gob.es", authority: "Agencia Tributaria (AEAT)" },
+        { stepNumber: 3, ...text.steps[2], officialUrl: "https://portal.seg-social.gob.es", authority: "TGSS" },
+        { stepNumber: 4, ...text.steps[3], officialUrl: OFFICIAL_SIP_PORTALS.inssAsistenciaSanitaria, authority: "INSS" },
+        { stepNumber: 5, ...text.steps[4], officialUrl: OFFICIAL_SIP_PORTALS.sanitatGva, authority: "Conselleria de Sanitat Universal" },
       ],
       requiredDocuments: [
         "Certificado de Empadronamiento en Valencia (emitido < 3 meses)",
@@ -423,39 +489,14 @@ export function getSipEntitlementChecklist(pathway: SipCoveragePathway): SipPath
   // S1 Polish NFZ pathway
   return {
     pathway: "s1_polish_nfz",
-    title: "Vía 2: Formulario S1 / Transferencia Transfronteriza (NFZ Polska ➔ INSS)",
+    title: text.title,
     authority: "Narodowy Fundusz Zdrowia (NFZ) & CAISS / INSS Valencia",
-    description:
-      "Transferencia del derecho a la cobertura médica pública desde Polonia a España bajo los Reglamentos Comunitarios (CE 883/2004 y 987/2009) para trabajadores en remoto, teletrabajadores y pensionistas.",
+    description: text.description,
     steps: [
-      {
-        stepNumber: 1,
-        title: "Solicitud del Formulario S1 en NFZ (Polonia)",
-        description: "Solicitar el documento S1 / 'Zaświadczenie o prawie do świadczeń rzeczowych' en el Oddział Wojewódzki NFZ (Warszawa / Mazowiecki OW NFZ).",
-        officialUrl: OFFICIAL_SIP_PORTALS.nfzPolandS1,
-        authority: "NFZ Polska (Centrala)",
-      },
-      {
-        stepNumber: 2,
-        title: "Cita Previa en CAISS / INSS en Valencia",
-        description: "Reservar cita en el Centro de Atención e Información de la Seguridad Social (CAISS) en Valencia (Calle Bailén 9 o Sant Vicent Màrtir 92).",
-        officialUrl: OFFICIAL_SIP_PORTALS.sedeSeguridadSocial,
-        authority: "CAISS / INSS Valencia",
-      },
-      {
-        stepNumber: 3,
-        title: "Registro y Homologación del Formulario S1 en INSS",
-        description: "Presentar el original del S1 de NFZ junto con el Padrón y Pasaporte para que el INSS emita el documento de cobertura sanitaria española.",
-        officialUrl: OFFICIAL_SIP_PORTALS.inssAsistenciaSanitaria,
-        authority: "INSS España",
-      },
-      {
-        stepNumber: 4,
-        title: "Alta en el Centro de Salud Asignado y Emisión de SIP",
-        description: "Entregar el reconocimiento del INSS en el Centro de Salud de tu barrio (Ruzafa / Botànic) para la asignación de médico de familia.",
-        officialUrl: OFFICIAL_SIP_PORTALS.sanitatGva,
-        authority: "Centro de Salud / Conselleria de Sanitat",
-      },
+      { stepNumber: 1, ...text.steps[0], officialUrl: OFFICIAL_SIP_PORTALS.nfzPolandS1, authority: "NFZ Polska (Centrala)" },
+      { stepNumber: 2, ...text.steps[1], officialUrl: OFFICIAL_SIP_PORTALS.sedeSeguridadSocial, authority: "CAISS / INSS Valencia" },
+      { stepNumber: 3, ...text.steps[2], officialUrl: OFFICIAL_SIP_PORTALS.inssAsistenciaSanitaria, authority: "INSS España" },
+      { stepNumber: 4, ...text.steps[3], officialUrl: OFFICIAL_SIP_PORTALS.sanitatGva, authority: "Centro de Salud / Conselleria de Sanitat" },
     ],
     requiredDocuments: [
       "Original del Formulario S1 expedido por el NFZ de Polonia",
@@ -472,43 +513,45 @@ export function getSipEntitlementChecklist(pathway: SipCoveragePathway): SipPath
  */
 export function validateSipPrerequisites(
   data: SipDossierData,
-  currentDate: string = new Date().toISOString().split("T")[0]
+  currentDate: string = new Date().toISOString().split("T")[0],
+  language: Language = "en"
 ): PrerequisiteGatingResult {
+  const text = SIP_PREREQUISITE_TEXT[language];
   const missing: string[] = [];
   const warnings: string[] = [];
   let blockerMessage: string | undefined;
 
   // Gate 1: Padrón Municipal verification
   if (!data.isPadronCompleted || !data.padronIssuedDate) {
-    missing.push("Certificado de Empadronamiento en Valencia (obligatorio)");
-    blockerMessage =
-      "Prerequisito Bloqueante: El Certificado de Empadronamiento (Padrón Municipal) es imprescindible para determinar la Zona Básica de Salud y asignar el Centro de Salud correspondiente.";
+    missing.push(text.padronMissing);
+    blockerMessage = text.padronMissingBlocker;
   } else {
     // Check 3 months validity (< 90 days)
     const pDate = new Date(data.padronIssuedDate);
     const cDate = new Date(currentDate);
     const daysDiff = Math.round((cDate.getTime() - pDate.getTime()) / (1000 * 60 * 60 * 24));
     if (daysDiff > 90) {
-      missing.push("Certificado de Empadronamiento caducado (debe tener menos de 3 meses de antigüedad)");
-      blockerMessage =
-        "El Certificado de Empadronamiento tiene más de 3 meses de antigüedad. Debes solicitar un volante actualizado en el Ajuntament de València.";
+      missing.push(text.padronExpired);
+      blockerMessage = text.padronExpiredBlocker;
     }
   }
 
   // Gate 2: Identity document verification
   if (!data.applicant.docNumber || data.applicant.docNumber.trim() === "") {
-    missing.push("Número de Pasaporte en vigor o NIE del solicitante");
+    missing.push(text.identity);
   }
 
   // Gate 3: Entitlement verification by pathway
-  if (data.coveragePathway === "alta_autonomo") {
-    if (!data.socialSecurityNumber && !data.hasInssEntitlementCert) {
-      missing.push("Número de Afiliación a la Seguridad Social (NAF) o Certificado de Asistencia Sanitaria del INSS");
-    }
-  } else if (data.coveragePathway === "s1_polish_nfz") {
-    if (!data.s1FormCertificateNumber || !data.isS1ValidatedByInss) {
-      missing.push("Formulario S1 emitido por el NFZ y validado en CAISS / INSS Valencia");
-    }
+  const isEntitlementMissingByPathway: Record<SipCoveragePathway, boolean> = {
+    alta_autonomo: !data.socialSecurityNumber && !data.hasInssEntitlementCert,
+    s1_polish_nfz: !data.s1FormCertificateNumber || !data.isS1ValidatedByInss,
+  };
+  const entitlementText: Record<SipCoveragePathway, string> = {
+    alta_autonomo: text.socialSecurity,
+    s1_polish_nfz: text.s1,
+  };
+  if (isEntitlementMissingByPathway[data.coveragePathway]) {
+    missing.push(entitlementText[data.coveragePathway]);
   }
 
   return {

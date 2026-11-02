@@ -1,0 +1,7 @@
+date: 2026-11-02T16:14:49+01:00
+after full E2E run 2 (e2e-final-2.txt)
+preserve-history.py restore: Restored 274 files; 1429 hashes match incoming bytes; new files not in snapshot: []
+sha256 historical-before.zip: 7af65a5aa71d596b62976bdf8924d183172dcfc7769989d9bf9763c2482c672d (before run: 7af65a5aa71d596b62976bdf8924d183172dcfc7769989d9bf9763c2482c672d)
+sha256 historical-hashes.json: 08b0d24215379e8861209c01aa2d3327694822f8d24ecfe1870e6991ee7ec8b2 (before run: 08b0d24215379e8861209c01aa2d3327694822f8d24ecfe1870e6991ee7ec8b2)
+manifest.py check: manifest match
+git status --porcelain=v1: 211 lines, sha256 30e659fa7458eb06ef357e6493c73f1df2c32f1b4f3cab239ee3112017a14dac (before run: 211 lines, 30e659fa7458eb06ef357e6493c73f1df2c32f1b4f3cab239ee3112017a14dac)

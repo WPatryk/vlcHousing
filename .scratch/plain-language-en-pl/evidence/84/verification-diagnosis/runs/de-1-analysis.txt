@@ -1,0 +1,225 @@
+
+### 390-en repeat 0 errors=[]
+console errors/warnings and failed requests:
+  t=  7548 patryk  requestfailed   POST /?tab=road-trip sw=False fromSw= net::ERR_ABORTED | after: before first mark
+  t=  7611 patryk  requestfailed   POST /?tab=road-trip sw=False fromSw= net::ERR_ABORTED | after: before first mark
+  t=  7723 patryk  requestfailed   POST /?tab=road-trip sw=False fromSw= net::ERR_ABORTED | after: before first mark
+  t=  7957 marlena requestfailed   POST /login sw=False fromSw= net::ERR_ABORTED | after: before first mark
+  t= 10936 patryk  requestfailed   POST /?tab=road-trip sw=False fromSw= net::ERR_ABORTED | after: online save clicked
+  t= 11003 patryk  requestfailed   GET  /?tab=road-trip&_rsc=pp6_N2PolsqCdSFg sw=False fromSw= net::ERR_ABORTED | after: online save clicked
+  t= 13081 marlena requestfailed   GET  /?tab=road-trip&_rsc=Wd2eZSVPHMilXirl sw=False fromSw= net::ERR_ABORTED | after: reload start
+  t= 13362 marlena requestfailed   GET  /?tab=road-trip&_rsc=Wd2eZSVPHMilXirl sw=False fromSw= net::ERR_ABORTED | after: reload start
+  t= 15735 patryk  requestfailed   POST /?tab=road-trip sw=False fromSw= net::ERR_ABORTED | after: second save click
+  t= 15795 patryk  requestfailed   GET  /?tab=road-trip&_rsc=pp6_N2PolsqCdSFg sw=False fromSw= net::ERR_ABORTED | after: second save click
+  t= 18817 patryk  requestfailed   POST /?tab=road-trip sw=False fromSw= net::ERR_ABORTED | after: clear start
+  t= 18887 patryk  requestfailed   GET  /?tab=road-trip&_rsc=pp6_N2PolsqCdSFg sw=False fromSw= net::ERR_ABORTED | after: clear start
+offline window (setOffline(true) start t=10598 -> setOffline(false) done t=10692, 94 ms): 0 events
+screenshot-to-offline gap (screenshot preview start t=10171 -> setOffline(true) start t=10598, 427 ms): 36 events
+  t= 10575 marlena requestfinished GET  https://a.tile.openstreetmap.org/4/7/5.png sw=False fromSw=True 200 | after: 
+  t= 10575 patryk  requestfinished GET  https://c.tile.openstreetmap.org/4/7/4.png sw=False fromSw=True 200 | after: 
+  t= 10575 patryk  requestfinished GET  https://a.tile.openstreetmap.org/4/7/5.png sw=False fromSw=True 200 | after: 
+  t= 10575 marlena requestfinished GET  https://c.tile.openstreetmap.org/4/9/5.png sw=False fromSw=True 200 | after: 
+  t= 10589 patryk  requestfinished GET  https://a.tile.openstreetmap.org/4/8/4.png sw=False fromSw=True 200 | after: 
+  t= 10589 patryk  requestfinished GET  https://b.tile.openstreetmap.org/4/9/4.png sw=False fromSw=True 200 | after: 
+  t= 10589 marlena requestfinished GET  https://a.tile.openstreetmap.org/4/8/4.png sw=False fromSw=True 200 | after: 
+  t= 10595 marlena requestfinished GET  https://a.tile.openstreetmap.org/4/9/6.png sw=False fromSw=True 200 | after: 
+  t= 10595 patryk  requestfinished GET  https://c.tile.openstreetmap.org/4/9/5.png sw=False fromSw=True 200 | after: 
+  t= 10595 marlena requestfinished GET  https://b.tile.openstreetmap.org/4/7/6.png sw=False fromSw=True 200 | after: 
+  t= 10595 marlena requestfinished GET  https://c.tile.openstreetmap.org/4/7/4.png sw=False fromSw=True 200 | after: 
+  t= 10595 patryk  requestfinished GET  https://c.tile.openstreetmap.org/4/8/6.png sw=False fromSw=True 200 | after: 
+  t= 10595 marlena requestfinished GET  https://c.tile.openstreetmap.org/4/8/6.png sw=False fromSw=True 200 | after: 
+  t= 10595 patryk  requestfinished GET  https://b.tile.openstreetmap.org/4/8/5.png sw=False fromSw=True 200 | after: 
+  t= 10595 marlena requestfinished GET  https://b.tile.openstreetmap.org/4/8/5.png sw=False fromSw=True 200 | after: 
+  t= 10595 patryk  requestfinished GET  https://a.tile.openstreetmap.org/4/9/6.png sw=False fromSw=True 200 | after: 
+  t= 10595 marlena requestfinished GET  https://b.tile.openstreetmap.org/4/9/4.png sw=False fromSw=True 200 | after: 
+  t= 10595 patryk  requestfinished GET  https://b.tile.openstreetmap.org/4/7/6.png sw=False fromSw=True 200 | after: 
+  t= 10595 marlena requestfinished GET  https://a.tile.openstreetmap.org/4/7/5.png sw=True fromSw=False 200 | after: 
+  t= 10595 marlena requestfinished GET  https://c.tile.openstreetmap.org/4/9/5.png sw=True fromSw=False 200 | after: 
+  t= 10595 marlena requestfinished GET  https://a.tile.openstreetmap.org/4/8/4.png sw=True fromSw=False 200 | after: 
+  t= 10595 marlena requestfinished GET  https://a.tile.openstreetmap.org/4/9/6.png sw=True fromSw=False 200 | after: 
+  t= 10595 marlena requestfinished GET  https://b.tile.openstreetmap.org/4/7/6.png sw=True fromSw=False 200 | after: 
+  t= 10595 marlena requestfinished GET  https://c.tile.openstreetmap.org/4/7/4.png sw=True fromSw=False 200 | after: 
+  t= 10595 marlena requestfinished GET  https://c.tile.openstreetmap.org/4/8/6.png sw=True fromSw=False 200 | after: 
+  t= 10595 marlena requestfinished GET  https://b.tile.openstreetmap.org/4/8/5.png sw=True fromSw=False 200 | after: 
+  t= 10595 marlena requestfinished GET  https://b.tile.openstreetmap.org/4/9/4.png sw=True fromSw=False 200 | after: 
+  t= 10595 patryk  requestfinished GET  https://c.tile.openstreetmap.org/4/7/4.png sw=True fromSw=False 200 | after: 
+  t= 10595 patryk  requestfinished GET  https://a.tile.openstreetmap.org/4/7/5.png sw=True fromSw=False 200 | after: 
+  t= 10596 patryk  requestfinished GET  https://a.tile.openstreetmap.org/4/8/4.png sw=True fromSw=False 200 | after: 
+  t= 10596 patryk  requestfinished GET  https://b.tile.openstreetmap.org/4/9/4.png sw=True fromSw=False 200 | after: 
+  t= 10596 patryk  requestfinished GET  https://c.tile.openstreetmap.org/4/9/5.png sw=True fromSw=False 200 | after: 
+  t= 10596 patryk  requestfinished GET  https://c.tile.openstreetmap.org/4/8/6.png sw=True fromSw=False 200 | after: 
+  t= 10596 patryk  requestfinished GET  https://b.tile.openstreetmap.org/4/8/5.png sw=True fromSw=False 200 | after: 
+  t= 10596 patryk  requestfinished GET  https://a.tile.openstreetmap.org/4/9/6.png sw=True fromSw=False 200 | after: 
+  t= 10596 patryk  requestfinished GET  https://b.tile.openstreetmap.org/4/7/6.png sw=True fromSw=False 200 | after: 
+reload gap (first saved text seen t=11410 -> reload done t=13578, 2168 ms): 61 events
+  t= 11417 patryk  request         POST /?tab=road-trip sw=False fromSw=  | after: 
+  t= 11421 patryk  requestfinished POST /?tab=road-trip sw=False fromSw=False 200 | after: 
+  t= 11425 patryk  request         GET  /?tab=road-trip sw=False fromSw=  | after: 
+  t= 11426 patryk  request         GET  /?tab=road-trip sw=True fromSw=  | after: 
+  t= 11455 patryk  request         POST /?tab=road-trip sw=False fromSw=  | after: 
+  t= 11456 patryk  requestfinished POST /?tab=road-trip sw=False fromSw=False 200 | after: 
+  t= 11685 patryk  navigated            /?tab=road-trip sw= fromSw=  | after: 
+  t= 11687 patryk  request         GET  /_next/static/css/app/layout.css?v=1793633337865 sw=True fromSw=  | after: 
+  t= 11687 patryk  request         GET  /_next/static/chunks/webpack.js?v=1793633337865 sw=True fromSw=  | after: 
+  t= 11688 patryk  request         GET  /_next/static/css/app/layout.css?v=1793633337865 sw=False fromSw=  | after: 
+  t= 11689 patryk  request         GET  /_next/static/chunks/webpack.js?v=1793633337865 sw=False fromSw=  | after: 
+  t= 11689 patryk  request         GET  /_next/static/chunks/main-app.js?v=1793633337865 sw=False fromSw=  | after: 
+  t= 11689 patryk  request         GET  /_next/static/chunks/app-pages-internals.js sw=False fromSw=  | after: 
+  t= 11689 patryk  request         GET  /_next/static/chunks/app/page.js sw=False fromSw=  | after: 
+  t= 11689 patryk  request         GET  /_next/static/chunks/app/layout.js sw=False fromSw=  | after: 
+  t= 11690 patryk  request         GET  /_next/static/chunks/main-app.js?v=1793633337865 sw=True fromSw=  | after: 
+  t= 11693 patryk  requestfinished GET  /_next/static/chunks/app-pages-internals.js sw=False fromSw=True 200 | after: 
+  t= 11696 patryk  requestfinished GET  /_next/static/chunks/app/layout.js sw=False fromSw=True 200 | after: 
+  t= 11709 patryk  requestfinished GET  /_next/static/css/app/layout.css?v=1793633337865 sw=True fromSw=False 200 | after: 
+  t= 11711 patryk  requestfinished GET  /_next/static/css/app/layout.css?v=1793633337865 sw=False fromSw=True 200 | after: 
+  t= 11714 patryk  requestfinished GET  /?tab=road-trip sw=True fromSw=False 200 | after: 
+  t= 11716 patryk  requestfinished GET  /?tab=road-trip sw=False fromSw=True 200 | after: 
+  t= 11716 patryk  requestfinished GET  /_next/static/chunks/webpack.js?v=1793633337865 sw=True fromSw=False 200 | after: 
+  t= 11732 patryk  request         GET  /_next/static/media/558ca1a6aa3cb55e-s.p.woff2 sw=False fromSw=  | after: 
+  t= 11732 patryk  request         GET  /_next/static/media/5611c55482296524-s.p.woff2 sw=False fromSw=  | after: 
+  t= 11732 patryk  request         GET  /_next/static/media/4b9bb515ce6d026f-s.p.woff2 sw=False fromSw=  | after: 
+  t= 11732 patryk  request         GET  /_next/static/media/636a5ac981f94f8b-s.p.woff2 sw=False fromSw=  | after: 
+  t= 11734 patryk  requestfinished GET  /_next/static/media/558ca1a6aa3cb55e-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t= 11734 patryk  requestfinished GET  /_next/static/chunks/webpack.js?v=1793633337865 sw=False fromSw=True 200 | after: 
+  t= 11806 patryk  request         GET  /_next/static/media/6d831b18ae5b01dc-s.p.woff2 sw=False fromSw=  | after: 
+  t= 11808 patryk  requestfinished GET  /_next/static/media/5611c55482296524-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t= 11809 patryk  requestfinished GET  /_next/static/media/4b9bb515ce6d026f-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t= 11809 patryk  requestfinished GET  /_next/static/media/636a5ac981f94f8b-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t= 11809 patryk  requestfinished GET  /_next/static/media/6d831b18ae5b01dc-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t= 11815 patryk  requestfinished GET  /_next/static/chunks/app/page.js sw=False fromSw=True 200 | after: 
+  t= 11841 patryk  request         GET  /_next/static/media/e92f802bb57ccffe-s.p.woff2 sw=False fromSw=  | after: 
+  t= 11841 patryk  request         GET  /_next/static/media/9e7b0a821b9dfcb4-s.p.woff2 sw=False fromSw=  | after: 
+  t= 11844 patryk  requestfinished GET  /_next/static/media/e92f802bb57ccffe-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t= 11844 patryk  requestfinished GET  /_next/static/media/9e7b0a821b9dfcb4-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t= 12029 marlena request         GET  /?tab=road-trip&_rsc=Wd2eZSVPHMilXirl sw=False fromSw=  | after: 
+  t= 12029 marlena request         GET  /?tab=road-trip&_rsc=Wd2eZSVPHMilXirl sw=True fromSw=  | after: 
+  t= 12030 marlena request         GET  /_next/static/webpack/85f6b71d71a16e96.webpack.hot-update.json sw=False fromSw=  | after: 
+  t= 12031 marlena request         GET  /_next/static/webpack/85f6b71d71a16e96.webpack.hot-update.json sw=True fromSw=  | after: 
+  t= 12044 marlena requestfinished GET  /_next/static/webpack/85f6b71d71a16e96.webpack.hot-update.json sw=True fromSw=False 200 | after: 
+  t= 12044 marlena requestfinished GET  /_next/static/webpack/85f6b71d71a16e96.webpack.hot-update.json sw=False fromSw=True 200 | after: 
+  t= 12044 marlena request         GET  /_next/static/webpack/webpack.85f6b71d71a16e96.hot-update.js sw=False fromSw=  | after: 
+  t= 12044 marlena request         GET  /_next/static/webpack/webpack.85f6b71d71a16e96.hot-update.js sw=True fromSw=  | after: 
+  t= 12057 marlena requestfinished GET  /_next/static/webpack/webpack.85f6b71d71a16e96.hot-update.js sw=True fromSw=False 200 | after: 
+  t= 12057 marlena requestfinished GET  /_next/static/webpack/webpack.85f6b71d71a16e96.hot-update.js sw=False fromSw=True 200 | after: 
+  t= 13078 marlena request         GET  /?tab=road-trip&_rsc=Wd2eZSVPHMilXirl sw=False fromSw=  | after: 
+  t= 13079 marlena request         GET  /?tab=road-trip&_rsc=Wd2eZSVPHMilXirl sw=True fromSw=  | after: 
+  t= 13081 marlena requestfailed   GET  /?tab=road-trip&_rsc=Wd2eZSVPHMilXirl sw=False fromSw= net::ERR_ABORTED | after: 
+  t= 13081 marlena requestfinished GET  /?tab=road-trip&_rsc=Wd2eZSVPHMilXirl sw=True fromSw=False 200 | after: 
+  t= 13357 marlena requestfinished GET  /?tab=road-trip&_rsc=Wd2eZSVPHMilXirl sw=True fromSw=False 200 | after: 
+  t= 13361 marlena request         GET  /_next/static/css/app/layout.css?v=1793633339518 sw=True fromSw=  | after: 
+  t= 13361 marlena request         GET  /_next/static/css/app/layout.css?v=1793633339518 sw=False fromSw=  | after: 
+  t= 13362 marlena requestfailed   GET  /?tab=road-trip&_rsc=Wd2eZSVPHMilXirl sw=False fromSw= net::ERR_ABORTED | after: 
+  t= 13367 marlena requestfinished GET  /_next/static/css/app/layout.css?v=1793633339518 sw=True fromSw=False 200 | after: 
+  t= 13374 marlena requestfinished GET  /_next/static/css/app/layout.css?v=1793633339518 sw=False fromSw=True 200 | after: 
+  t= 13400 patryk  requestfinished GET  /_next/static/chunks/main-app.js?v=1793633337865 sw=False fromSw=True 200 | after: 
+  t= 13400 patryk  requestfinished GET  /_next/static/chunks/main-app.js?v=1793633337865 sw=True fromSw=False 200 | after: 
+
+### 390-en repeat 1 errors=[]
+console errors/warnings and failed requests:
+  t=   898 patryk  requestfailed   POST /login sw=False fromSw= net::ERR_ABORTED | after: before first mark
+  t=  2862 patryk  requestfailed   POST /?tab=road-trip sw=False fromSw= net::ERR_ABORTED | after: before first mark
+  t=  6129 patryk  requestfailed   GET  /?tab=road-trip&_rsc=pp6_N2PolsqCdSFg sw=False fromSw= net::ERR_ABORTED | after: online save clicked
+  t=  6603 patryk  requestfailed   POST /?tab=road-trip sw=False fromSw= net::ERR_ABORTED | after: reload start
+  t=  9335 patryk  requestfailed   POST /?tab=road-trip sw=False fromSw= net::ERR_ABORTED | after: second save click
+  t=  9496 patryk  requestfailed   GET  /?tab=road-trip&_rsc=pp6_N2PolsqCdSFg sw=False fromSw= net::ERR_ABORTED | after: second save click
+  t= 12180 patryk  requestfailed   GET  /?tab=road-trip&_rsc=pp6_N2PolsqCdSFg sw=False fromSw= net::ERR_ABORTED | after: clear start
+offline window (setOffline(true) start t=5760 -> setOffline(false) done t=5866, 106 ms): 0 events
+screenshot-to-offline gap (screenshot preview start t=5362 -> setOffline(true) start t=5760, 398 ms): 0 events
+reload gap (first saved text seen t=6562 -> reload done t=7196, 634 ms): 41 events
+  t=  6569 patryk  request         POST /?tab=road-trip sw=False fromSw=  | after: 
+  t=  6572 patryk  requestfinished POST /?tab=road-trip sw=False fromSw=False 200 | after: 
+  t=  6575 patryk  request         GET  /?tab=road-trip sw=False fromSw=  | after: 
+  t=  6576 patryk  request         GET  /?tab=road-trip sw=True fromSw=  | after: 
+  t=  6603 patryk  request         POST /?tab=road-trip sw=False fromSw=  | after: 
+  t=  6603 patryk  requestfailed   POST /?tab=road-trip sw=False fromSw= net::ERR_ABORTED | after: 
+  t=  6846 patryk  navigated            /?tab=road-trip sw= fromSw=  | after: 
+  t=  6848 patryk  request         GET  /_next/static/css/app/layout.css?v=1793633353791 sw=True fromSw=  | after: 
+  t=  6848 patryk  request         GET  /_next/static/chunks/webpack.js?v=1793633353791 sw=True fromSw=  | after: 
+  t=  6849 patryk  request         GET  /_next/static/css/app/layout.css?v=1793633353791 sw=False fromSw=  | after: 
+  t=  6849 patryk  request         GET  /_next/static/chunks/webpack.js?v=1793633353791 sw=False fromSw=  | after: 
+  t=  6849 patryk  request         GET  /_next/static/chunks/main-app.js?v=1793633353791 sw=False fromSw=  | after: 
+  t=  6849 patryk  request         GET  /_next/static/chunks/app-pages-internals.js sw=False fromSw=  | after: 
+  t=  6849 patryk  request         GET  /_next/static/chunks/app/page.js sw=False fromSw=  | after: 
+  t=  6849 patryk  request         GET  /_next/static/chunks/app/layout.js sw=False fromSw=  | after: 
+  t=  6850 patryk  request         GET  /_next/static/chunks/main-app.js?v=1793633353791 sw=True fromSw=  | after: 
+  t=  6853 patryk  requestfinished GET  /_next/static/chunks/app-pages-internals.js sw=False fromSw=True 200 | after: 
+  t=  6860 patryk  requestfinished GET  /_next/static/chunks/app/layout.js sw=False fromSw=True 200 | after: 
+  t=  6860 patryk  requestfinished GET  /?tab=road-trip sw=True fromSw=False 200 | after: 
+  t=  6862 patryk  requestfinished GET  /_next/static/css/app/layout.css?v=1793633353791 sw=True fromSw=False 200 | after: 
+  t=  6862 patryk  requestfinished GET  /_next/static/chunks/webpack.js?v=1793633353791 sw=True fromSw=False 200 | after: 
+  t=  6865 patryk  requestfinished GET  /_next/static/css/app/layout.css?v=1793633353791 sw=False fromSw=True 200 | after: 
+  t=  6866 patryk  requestfinished GET  /?tab=road-trip sw=False fromSw=True 200 | after: 
+  t=  6866 patryk  requestfinished GET  /_next/static/chunks/webpack.js?v=1793633353791 sw=False fromSw=True 200 | after: 
+  t=  6881 patryk  request         GET  /_next/static/media/558ca1a6aa3cb55e-s.p.woff2 sw=False fromSw=  | after: 
+  t=  6881 patryk  request         GET  /_next/static/media/5611c55482296524-s.p.woff2 sw=False fromSw=  | after: 
+  t=  6881 patryk  request         GET  /_next/static/media/4b9bb515ce6d026f-s.p.woff2 sw=False fromSw=  | after: 
+  t=  6881 patryk  request         GET  /_next/static/media/636a5ac981f94f8b-s.p.woff2 sw=False fromSw=  | after: 
+  t=  6882 patryk  requestfinished GET  /_next/static/media/558ca1a6aa3cb55e-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t=  6950 patryk  request         GET  /_next/static/media/6d831b18ae5b01dc-s.p.woff2 sw=False fromSw=  | after: 
+  t=  6951 patryk  requestfinished GET  /_next/static/media/5611c55482296524-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t=  6953 patryk  requestfinished GET  /_next/static/media/4b9bb515ce6d026f-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t=  6953 patryk  requestfinished GET  /_next/static/media/636a5ac981f94f8b-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t=  6953 patryk  requestfinished GET  /_next/static/media/6d831b18ae5b01dc-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t=  6959 patryk  requestfinished GET  /_next/static/chunks/app/page.js sw=False fromSw=True 200 | after: 
+  t=  6987 patryk  request         GET  /_next/static/media/e92f802bb57ccffe-s.p.woff2 sw=False fromSw=  | after: 
+  t=  6987 patryk  request         GET  /_next/static/media/9e7b0a821b9dfcb4-s.p.woff2 sw=False fromSw=  | after: 
+  t=  6988 patryk  requestfinished GET  /_next/static/media/e92f802bb57ccffe-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t=  6989 patryk  requestfinished GET  /_next/static/media/9e7b0a821b9dfcb4-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t=  7021 patryk  requestfinished GET  /_next/static/chunks/main-app.js?v=1793633353791 sw=False fromSw=True 200 | after: 
+  t=  7021 patryk  requestfinished GET  /_next/static/chunks/main-app.js?v=1793633353791 sw=True fromSw=False 200 | after: 
+
+### 390-en repeat 2 errors=[]
+console errors/warnings and failed requests:
+  t=   844 patryk  requestfailed   POST /login sw=False fromSw= net::ERR_ABORTED | after: before first mark
+  t=  2696 patryk  requestfailed   POST /?tab=road-trip sw=False fromSw= net::ERR_ABORTED | after: before first mark
+  t=  5995 patryk  requestfailed   GET  /?tab=road-trip&_rsc=pp6_N2PolsqCdSFg sw=False fromSw= net::ERR_ABORTED | after: online save clicked
+  t=  6481 patryk  requestfailed   POST /?tab=road-trip sw=False fromSw= net::ERR_ABORTED | after: reload start
+  t=  9122 patryk  requestfailed   POST /?tab=road-trip sw=False fromSw= net::ERR_ABORTED | after: second save click
+  t=  9189 patryk  requestfailed   GET  /?tab=road-trip&_rsc=pp6_N2PolsqCdSFg sw=False fromSw= net::ERR_ABORTED | after: second save click
+  t= 10058 patryk  requestfailed   POST /?tab=road-trip sw=False fromSw= net::ERR_ABORTED | after: partner reload start
+  t= 11748 patryk  requestfailed   POST /?tab=road-trip sw=False fromSw= net::ERR_ABORTED | after: clear start
+  t= 11834 patryk  requestfailed   GET  /?tab=road-trip&_rsc=pp6_N2PolsqCdSFg sw=False fromSw= net::ERR_ABORTED | after: clear start
+offline window (setOffline(true) start t=5623 -> setOffline(false) done t=5727, 104 ms): 0 events
+screenshot-to-offline gap (screenshot preview start t=5223 -> setOffline(true) start t=5623, 400 ms): 0 events
+reload gap (first saved text seen t=6437 -> reload done t=7065, 628 ms): 41 events
+  t=  6444 patryk  request         POST /?tab=road-trip sw=False fromSw=  | after: 
+  t=  6447 patryk  requestfinished POST /?tab=road-trip sw=False fromSw=False 200 | after: 
+  t=  6450 patryk  request         GET  /?tab=road-trip sw=False fromSw=  | after: 
+  t=  6451 patryk  request         GET  /?tab=road-trip sw=True fromSw=  | after: 
+  t=  6481 patryk  request         POST /?tab=road-trip sw=False fromSw=  | after: 
+  t=  6481 patryk  requestfailed   POST /?tab=road-trip sw=False fromSw= net::ERR_ABORTED | after: 
+  t=  6712 patryk  navigated            /?tab=road-trip sw= fromSw=  | after: 
+  t=  6713 patryk  request         GET  /_next/static/css/app/layout.css?v=1793633367704 sw=True fromSw=  | after: 
+  t=  6714 patryk  request         GET  /_next/static/chunks/webpack.js?v=1793633367704 sw=True fromSw=  | after: 
+  t=  6715 patryk  request         GET  /_next/static/css/app/layout.css?v=1793633367704 sw=False fromSw=  | after: 
+  t=  6715 patryk  request         GET  /_next/static/chunks/webpack.js?v=1793633367704 sw=False fromSw=  | after: 
+  t=  6715 patryk  request         GET  /_next/static/chunks/main-app.js?v=1793633367704 sw=False fromSw=  | after: 
+  t=  6715 patryk  request         GET  /_next/static/chunks/app-pages-internals.js sw=False fromSw=  | after: 
+  t=  6715 patryk  request         GET  /_next/static/chunks/app/page.js sw=False fromSw=  | after: 
+  t=  6715 patryk  request         GET  /_next/static/chunks/app/layout.js sw=False fromSw=  | after: 
+  t=  6716 patryk  request         GET  /_next/static/chunks/main-app.js?v=1793633367704 sw=True fromSw=  | after: 
+  t=  6719 patryk  requestfinished GET  /_next/static/chunks/app-pages-internals.js sw=False fromSw=True 200 | after: 
+  t=  6724 patryk  requestfinished GET  /_next/static/chunks/app/layout.js sw=False fromSw=True 200 | after: 
+  t=  6726 patryk  requestfinished GET  /_next/static/css/app/layout.css?v=1793633367704 sw=True fromSw=False 200 | after: 
+  t=  6727 patryk  requestfinished GET  /?tab=road-trip sw=True fromSw=False 200 | after: 
+  t=  6728 patryk  requestfinished GET  /_next/static/chunks/webpack.js?v=1793633367704 sw=True fromSw=False 200 | after: 
+  t=  6729 patryk  requestfinished GET  /?tab=road-trip sw=False fromSw=True 200 | after: 
+  t=  6730 patryk  requestfinished GET  /_next/static/css/app/layout.css?v=1793633367704 sw=False fromSw=True 200 | after: 
+  t=  6730 patryk  requestfinished GET  /_next/static/chunks/webpack.js?v=1793633367704 sw=False fromSw=True 200 | after: 
+  t=  6745 patryk  request         GET  /_next/static/media/558ca1a6aa3cb55e-s.p.woff2 sw=False fromSw=  | after: 
+  t=  6746 patryk  request         GET  /_next/static/media/5611c55482296524-s.p.woff2 sw=False fromSw=  | after: 
+  t=  6746 patryk  request         GET  /_next/static/media/4b9bb515ce6d026f-s.p.woff2 sw=False fromSw=  | after: 
+  t=  6746 patryk  request         GET  /_next/static/media/636a5ac981f94f8b-s.p.woff2 sw=False fromSw=  | after: 
+  t=  6747 patryk  requestfinished GET  /_next/static/media/558ca1a6aa3cb55e-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t=  6814 patryk  request         GET  /_next/static/media/6d831b18ae5b01dc-s.p.woff2 sw=False fromSw=  | after: 
+  t=  6815 patryk  requestfinished GET  /_next/static/media/5611c55482296524-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t=  6817 patryk  requestfinished GET  /_next/static/media/4b9bb515ce6d026f-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t=  6817 patryk  requestfinished GET  /_next/static/media/636a5ac981f94f8b-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t=  6817 patryk  requestfinished GET  /_next/static/media/6d831b18ae5b01dc-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t=  6823 patryk  requestfinished GET  /_next/static/chunks/app/page.js sw=False fromSw=True 200 | after: 
+  t=  6849 patryk  request         GET  /_next/static/media/e92f802bb57ccffe-s.p.woff2 sw=False fromSw=  | after: 
+  t=  6849 patryk  request         GET  /_next/static/media/9e7b0a821b9dfcb4-s.p.woff2 sw=False fromSw=  | after: 
+  t=  6851 patryk  requestfinished GET  /_next/static/media/e92f802bb57ccffe-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t=  6851 patryk  requestfinished GET  /_next/static/media/9e7b0a821b9dfcb4-s.p.woff2 sw=False fromSw=True 200 | after: 
+  t=  6887 patryk  requestfinished GET  /_next/static/chunks/main-app.js?v=1793633367704 sw=False fromSw=True 200 | after: 
+  t=  6891 patryk  requestfinished GET  /_next/static/chunks/main-app.js?v=1793633367704 sw=True fromSw=False 200 | after: 

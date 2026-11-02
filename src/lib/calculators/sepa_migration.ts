@@ -5,6 +5,48 @@
  * and generates official Spanish SEPA Direct Debit Mandates (Orden de Domiciliación de Adeudo Directo SEPA).
  */
 
+import type { Language } from "@/lib/i18n/translations";
+
+const IBAN_ERROR_TEXT: Record<Language, Record<"country" | "length" | "characters" | "checksum" | "checksumFailed", string>> = {
+  en: {
+    country: "A Spanish IBAN must start with ES.",
+    length: "A Spanish IBAN has exactly 24 characters (you entered {count}).",
+    characters: "The IBAN can only contain letters and digits.",
+    checksum: "This IBAN is not valid: the checksum does not match. Check for a typo.",
+    checksumFailed: "The IBAN could not be checked. Check the number and try again.",
+  },
+  pl: {
+    country: "Hiszpański IBAN musi zaczynać się od ES.",
+    length: "Hiszpański IBAN ma dokładnie 24 znaki (wpisano: {count}).",
+    characters: "IBAN może zawierać tylko litery i cyfry.",
+    checksum: "Ten IBAN jest nieprawidłowy: suma kontrolna się nie zgadza. Sprawdź, czy nie ma literówki.",
+    checksumFailed: "Nie udało się sprawdzić numeru IBAN. Sprawdź numer i spróbuj ponownie.",
+  },
+};
+
+const UTILITY_TEXT: Record<Language, Record<string, Pick<UtilityItem, "serviceName" | "notes">>> = {
+  en: {
+    "util-electric": { serviceName: "Electricity and gas", notes: "Direct debit for electricity (Iberdrola Plan Estable or the PVPC tariff)." },
+    "util-water": { serviceName: "Water and sewage", notes: "City water bill every two months, paid by SEPA direct debit." },
+    "util-internet": { serviceName: "Fibre 1 Gbps + 2 mobile SIM cards", notes: "Fast symmetric fibre (1 Gbps Smart) and 2 Spanish mobile lines." },
+    "util-community": { serviceName: "Building fees (Gastos de Comunidad)", notes: "Lift, stair cleaning and upkeep of the building front." },
+    "util-rent": { serviceName: "Monthly rent", notes: "Rent paid by direct debit between the 1st and 5th of each month." },
+    "util-insurance": { serviceName: "Tenant home and liability insurance", notes: "Contents insurance (€30k) and personal liability cover." },
+  },
+  pl: {
+    "util-electric": { serviceName: "Prąd i gaz", notes: "Polecenie zapłaty za prąd (Iberdrola Plan Estable lub taryfa PVPC)." },
+    "util-water": { serviceName: "Woda i kanalizacja", notes: "Miejski rachunek za wodę co dwa miesiące, płacony poleceniem zapłaty SEPA." },
+    "util-internet": { serviceName: "Światłowód 1 Gb/s + 2 karty SIM", notes: "Szybki symetryczny światłowód (1 Gb/s Smart) i 2 hiszpańskie numery komórkowe." },
+    "util-community": { serviceName: "Opłaty za budynek (Gastos de Comunidad)", notes: "Winda, sprzątanie klatki schodowej i utrzymanie elewacji." },
+    "util-rent": { serviceName: "Czynsz najmu", notes: "Czynsz płacony poleceniem zapłaty między 1. a 5. dniem miesiąca." },
+    "util-insurance": { serviceName: "Ubezpieczenie mieszkania i OC najemcy", notes: "Ubezpieczenie rzeczy (30 tys. €) i OC w życiu prywatnym." },
+  },
+};
+
+export function localizeUtilityItem(item: UtilityItem, language: Language): UtilityItem {
+  return { ...item, ...UTILITY_TEXT[language][item.id] };
+}
+
 export interface SpanishBankInfo {
   code: string;
   name: string;
@@ -292,15 +334,16 @@ export function formatIbanDisplay(iban: string): string {
   return parts.join(" ");
 }
 
-export function validateSpanishIban(iban: string): IbanValidationResult {
+export function validateSpanishIban(iban: string, language: Language = "en"): IbanValidationResult {
   const clean = iban.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+  const errors = IBAN_ERROR_TEXT[language];
 
   if (!clean.startsWith("ES")) {
     return {
       rawIban: iban,
       normalizedIban: clean,
       isValid: false,
-      errorMessage: "Spanish IBAN must start with country code ES.",
+      errorMessage: errors.country,
     };
   }
 
@@ -309,7 +352,7 @@ export function validateSpanishIban(iban: string): IbanValidationResult {
       rawIban: iban,
       normalizedIban: clean,
       isValid: false,
-      errorMessage: "Spanish IBAN must contain exactly 24 characters (found " + clean.length + ").",
+      errorMessage: errors.length.replace("{count}", String(clean.length)),
     };
   }
 
@@ -318,7 +361,7 @@ export function validateSpanishIban(iban: string): IbanValidationResult {
       rawIban: iban,
       normalizedIban: clean,
       isValid: false,
-      errorMessage: "IBAN contains invalid characters.",
+      errorMessage: errors.characters,
     };
   }
 
@@ -331,7 +374,7 @@ export function validateSpanishIban(iban: string): IbanValidationResult {
         rawIban: iban,
         normalizedIban: clean,
         isValid: false,
-        errorMessage: "IBAN failed ISO 7064 Modulo-97 checksum verification.",
+        errorMessage: errors.checksum,
       };
     }
   } catch {
@@ -339,7 +382,7 @@ export function validateSpanishIban(iban: string): IbanValidationResult {
       rawIban: iban,
       normalizedIban: clean,
       isValid: false,
-      errorMessage: "Error calculating IBAN checksum.",
+      errorMessage: errors.checksumFailed,
     };
   }
 

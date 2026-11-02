@@ -1,0 +1,160 @@
+diff --git a/e2e/departure_exception.spec.ts b/.scratch/plain-language-en-pl/evidence/84/verification-diagnosis/harness/departure_exception.diag.spec.ts
+index 83f7f7e..02c5ca0 100644
+--- a/e2e/departure_exception.spec.ts
++++ b/.scratch/plain-language-en-pl/evidence/84/verification-diagnosis/harness/departure_exception.diag.spec.ts
+@@ -1,15 +1,18 @@
+-import { test, expect, type Locator } from "@playwright/test";
++// [DEBUG-84de] temporary diagnosis copy of e2e/departure_exception.spec.ts. Journey and assertions unchanged;
++// adds observation only (console location, request/requestfailed incl. service worker, offline/reload marks).
++// Screenshots go to this diagnosis folder instead of the historical evidence/68 folder. No headers are recorded.
++import { test, expect, type Locator, type BrowserContext, type Page } from "@playwright/test";
+ import { createClient, type Row } from "@libsql/client";
+ import path from "node:path";
+ import { mkdir, writeFile } from "node:fs/promises";
+-import { loginViaKeypad } from "./helpers/auth";
+-import { resetTripState } from "./helpers/trip_state";
+-import { translations } from "../src/lib/i18n/translations";
+-import { computeSavedTrip, DEFAULT_TRIP_SETTINGS } from "../src/lib/calculators/trip_settings";
++import { loginViaKeypad } from "../../../../../../e2e/helpers/auth";
++import { resetTripState } from "../../../../../../e2e/helpers/trip_state";
++import { translations } from "../../../../../../src/lib/i18n/translations";
++import { computeSavedTrip, DEFAULT_TRIP_SETTINGS } from "../../../../../../src/lib/calculators/trip_settings";
+ 
+ const JOURNEY_TIMEOUT_MS = 180_000;
+ const MIN_CONTROL_SIZE_PX = 44;
+-const evidence = ".scratch/adjustable-road-trip-final/evidence/68/browser";
++const evidence = `${process.env.DIAG_OUTPUT_DIR}/captures`;
+ const columns = ["departure_at", "arrival_at", "days", "pinned_anchors", "scheduled_arrival_at", "slack_minutes", "german_connection", "day_driving_allowances", "day_departure_times", "plan_version"];
+ const BEFORE_DEPARTURE = new Date("2026-11-01T10:00:00+01:00");
+ let original: Row;
+@@ -45,13 +48,35 @@ async function getControlSize(control: Locator) {
+   return bounds;
+ }
+ 
++// [DEBUG-84de] observation helpers
++const short = (url: string) => url.replace(/^https?:\/\/localhost:\d+/, "");
++function observe(events: Record<string, unknown>[], at: () => number, who: string, context: BrowserContext, page: Page) {
++  page.on("console", message => {
++    if (message.type() !== "error" && message.type() !== "warning") return;
++    const location = message.location();
++    events.push({ t: at(), kind: "console", who, type: message.type(), text: message.text(), location: { url: short(location.url), line: location.lineNumber, column: location.columnNumber } });
++  });
++  page.on("framenavigated", frame => { if (frame === page.mainFrame()) events.push({ t: at(), kind: "navigated", who, url: short(frame.url()) }); });
++  context.on("serviceworker", worker => events.push({ t: at(), kind: "serviceworker", who, url: short(worker.url()) }));
++  context.on("request", request => events.push({ t: at(), kind: "request", who, method: request.method(), url: short(request.url()), type: request.resourceType(), navigation: request.isNavigationRequest(), sw: !!request.serviceWorker() }));
++  context.on("requestfailed", request => events.push({ t: at(), kind: "requestfailed", who, method: request.method(), url: short(request.url()), type: request.resourceType(), error: request.failure()?.errorText, sw: !!request.serviceWorker() }));
++  context.on("requestfinished", request => { void request.response().then(response => events.push({ t: at(), kind: "requestfinished", who, method: request.method(), url: short(request.url()), status: response?.status(), fromSw: response?.fromServiceWorker(), sw: !!request.serviceWorker() })).catch(() => undefined); });
++}
++
+ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+   for (const language of ["en", "pl"] as const) {
++    const caseName = `${viewport.width}-${language}`;
+     test(`sets, shares and clears a departure time for one day at ${viewport.width} in ${language}`, async ({ page, browser, context }) => {
+       test.setTimeout(JOURNEY_TIMEOUT_MS);
++      const events: Record<string, unknown>[] = [];
++      const started = Date.now();
++      const at = () => Date.now() - started;
++      const mark = (label: string) => events.push({ t: at(), kind: "mark", label });
++      observe(events, at, "patryk", context, page);
+       const copy = translations[language];
+       const departure = copy.departureException;
+       const errors: string[] = [];
++      try {
+       await page.setViewportSize(viewport);
+       await page.clock.setFixedTime(BEFORE_DEPARTURE);
+       await context.addInitScript(value => localStorage.setItem("vlc_lang_pref", value), language);
+@@ -63,6 +88,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844
+       try {
+         await partnerContext.addInitScript(value => localStorage.setItem("vlc_lang_pref", value), language);
+         const partner = await partnerContext.newPage();
++        observe(events, at, "marlena", partnerContext, partner);
+         await partner.clock.setFixedTime(BEFORE_DEPARTURE);
+         partner.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+         partner.on("pageerror", error => errors.push(error.message));
+@@ -89,21 +115,32 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844
+         await expect(save).toBeEnabled();
+         await mkdir(evidence, { recursive: true });
+         await form.scrollIntoViewIfNeeded();
++        mark("screenshot preview start");
+         await page.screenshot({ path: `${evidence}/preview-${viewport.width}-${language}.png`, fullPage: true });
++        mark("setOffline(true) start");
+         await context.setOffline(true);
++        mark("setOffline(true) done");
+         await save.click();
++        mark("offline save clicked");
+         await expect(form.getByRole("alert")).toHaveText(copy.tripSave.offline);
++        mark("offline alert seen");
+         await context.setOffline(false);
++        mark("setOffline(false) done");
+         await save.click();
++        mark("online save clicked");
+         await expect(page.getByText(`${departure.saved}: ${day4} 09:30`, { exact: true })).toBeVisible();
++        mark("first saved text seen");
+         await expect(page.getByTestId("plan-day-2")).toContainText("09:30–");
+         await expect(page.getByTestId("plan-day-3")).toContainText("07:00–");
++        mark("reload start");
+ 
+         await page.reload();
++        mark("reload done");
+         await open.click();
+         await expect(page.getByText(`${departure.saved}: ${day4} 09:30`, { exact: true })).toBeVisible();
+         await expect(time).toHaveValue("09:30");
+         await page.screenshot({ path: `${evidence}/reloaded-${viewport.width}-${language}.png`, fullPage: true });
++        mark("reloaded checks done");
+ 
+         await date.selectOption("2026-11-06");
+         await time.fill("13:00");
+@@ -118,15 +155,18 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844
+         await page.screenshot({ path: `${evidence}/confirmation-${viewport.width}-${language}.png`, fullPage: true });
+         await confirm.check();
+         await expect(save).toBeEnabled();
++        mark("second save click");
+         await save.click();
+         await expect(page.getByText(`${departure.saved}: ${day4} 09:30; ${day6} 13:00`, { exact: true })).toBeVisible();
+         await expect(page.getByTestId("plan-day-3-lock")).toHaveText(copy.roadTrip.stayHeld);
++        mark("partner reload start");
+ 
+         await partner.reload();
+         await partner.getByRole("button", { name: copy.drivingAllowance.title, exact: true }).click();
+         await expect(partner.getByText(`${departure.saved}: ${day4} 09:30; ${day6} 13:00`, { exact: true })).toBeVisible();
+         await expect(partner.getByTestId("plan-day-2")).toContainText("09:30–");
+         await partner.screenshot({ path: `${evidence}/partner-${viewport.width}-${language}.png`, fullPage: true });
++        mark("clear start");
+ 
+         await date.selectOption("2026-11-04");
+         await normal.click();
+@@ -135,12 +175,14 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844
+         await expect(page.getByText(`${departure.saved}: ${day6} 13:00`, { exact: true })).toBeVisible();
+         await expect(page.getByTestId("plan-day-2")).toContainText("07:00–");
+         await page.screenshot({ path: `${evidence}/cleared-${viewport.width}-${language}.png`, fullPage: true });
++        mark("partner outdated save start");
+ 
+         const partnerForm = partner.getByTestId("departure-form");
+         await partnerForm.getByLabel(departure.date, { exact: true }).selectOption("2026-11-05");
+         await partnerForm.getByLabel(departure.time, { exact: true }).fill("08:00");
+         await partnerForm.getByRole("button", { name: departure.save, exact: true }).click();
+         await expect(partnerForm.getByRole("alert")).toHaveText(copy.tripSave.outdated);
++        mark("partner outdated alert seen");
+ 
+         const client = database();
+         try {
+@@ -149,10 +191,19 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844
+           expect(row.arrival_at).toBe("2026-11-06T22:00:00+01:00");
+           expect((await client.execute("SELECT night_index, node_id, status FROM trip_overnight_stays")).rows.map(stay => [stay.night_index, stay.node_id, stay.status])).toEqual([[3, "fr-beziers", "suggested"]]);
+         } finally { client.close(); }
++        mark("final errors check");
+         expect(errors).toEqual([]);
+         await writeFile(`${evidence}/observations-${viewport.width}-${language}.json`, JSON.stringify({ viewport, language, errors, controls: { ...sizes, confirm: confirmBox },
+           journeys: ["set", "preview", "offline refusal", "save", "day card", "reload", "booking conflict", "arrival confirmation", "partner view", "clear", "outdated screen", "held stop unchanged"] }, null, 2));
+       } finally { await partnerContext.close(); }
++      } finally {
++        mark("end");
++        const marks = events.filter(event => event.kind === "mark");
++        const markBefore = (t: number) => [...marks].reverse().find(m => (m.t as number) <= t)?.label ?? "before first mark";
++        const signal = events.filter(event => event.kind === "requestfailed" || event.kind === "console").map(event => ({ ...event, afterMark: markBefore(event.t as number) }));
++        await writeFile(test.info().outputPath(`diag-${caseName}-repeat${test.info().repeatEachIndex}.json`), JSON.stringify({ caseName, repeat: test.info().repeatEachIndex, errors, signal, events }, null, 1));
++        console.log(`[DEBUG-84de] ${caseName} repeat ${test.info().repeatEachIndex}: errors=${JSON.stringify(errors)} signal=${JSON.stringify(signal)}`);
++      }
+     });
+   }
+ }

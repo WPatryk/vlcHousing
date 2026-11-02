@@ -1,0 +1,847 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/landing/valencia_language.test.tsx (7 tests | 1 failed | 6 skipped) 632ms
+   × explains the car registration steps and the 60-day Modelo 06 deadline in Polish 629ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/landing/valencia_language.test.tsx > explains the car registration steps and the 60-day Modelo 06 deadline in Polish
+TestingLibraryElementError: Unable to find an accessible element with the role "dialog" and name "Rejestracja auta w Hiszpanii (DGT)"
+
+Here are the accessible roles:
+
+  button:
+
+  Name "Polski":
+  <button />
+
+  Name "English":
+  <button />
+
+  Name "Wizyty i formularze":
+  <button
+    class="bg-terracotta-700 hover:bg-terracotta-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
+    type="button"
+  />
+
+  Name "Karta zdrowia SIP":
+  <button
+    class="bg-terracotta-700 hover:bg-terracotta-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
+    type="button"
+  />
+
+  Name "Bank i polecenia zapłaty":
+  <button
+    class="bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
+    type="button"
+  />
+
+  Name "Rejestr zwierząt RIVIA":
+  <button
+    class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
+    type="button"
+  />
+
+  Name "Rejestracja auta (DGT)":
+  <button
+    class="bg-stone-900 hover:bg-black text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
+    type="button"
+  />
+
+  Name "Co przygotować (dokumenty: 4)":
+  <button
+    aria-expanded="false"
+    class="min-h-[44px] text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold flex items-center gap-1 cursor-pointer"
+    type="button"
+  />
+
+  Name "Co przygotować (dokumenty: 4)":
+  <button
+    aria-expanded="false"
+    class="min-h-[44px] text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold flex items-center gap-1 cursor-pointer"
+    type="button"
+  />
+
+  Name "Co przygotować (dokumenty: 5)":
+  <button
+    aria-expanded="false"
+    class="min-h-[44px] text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold flex items-center gap-1 cursor-pointer"
+    type="button"
+  />
+
+  Name "Co przygotować (dokumenty: 3)":
+  <button
+    aria-expanded="false"
+    class="min-h-[44px] text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold flex items-center gap-1 cursor-pointer"
+    type="button"
+  />
+
+  Name "Co przygotować (dokumenty: 2)":
+  <button
+    aria-expanded="false"
+    class="min-h-[44px] text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold flex items-center gap-1 cursor-pointer"
+    type="button"
+  />
+
+  Name "Co przygotować (dokumenty: 4)":
+  <button
+    aria-expanded="false"
+    class="min-h-[44px] text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold flex items-center gap-1 cursor-pointer"
+    type="button"
+  />
+
+  Name "Co przygotować (dokumenty: 2)":
+  <button
+    aria-expanded="false"
+    class="min-h-[44px] text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold flex items-center gap-1 cursor-pointer"
+    type="button"
+  />
+
+  Name "Finanse i budżet":
+  <button
+    class="min-h-[44px] bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold px-3.5 py-2 rounded-full flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+    type="button"
+  />
+
+  Name "Podsumowanie podatków (A4)":
+  <button
+    class="min-h-[44px] bg-stone-900 hover:bg-black text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+    type="button"
+  />
+
+  Name "Preview A4":
+  <button
+    class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold px-4 py-2 min-h-[44px] rounded-full flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
+    type="button"
+  />
+
+  Name "Print Dossier (PDF)":
+  <button
+    class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2 min-h-[44px] rounded-full flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+  />
+
+  Name "Close modal":
+  <button
+    aria-label="Close modal"
+    class="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
+  />
+
+  Name "8-Step Progress Tracker (0/8)":
+  <button
+    class="px-4 py-2.5 min-h-[44px] text-xs font-semibold rounded-t-xl transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap bg-stone-900 text-white"
+  />
+
+  Name "60-Day Tax Exemption Simulator":
+  <button
+    class="px-4 py-2.5 min-h-[44px] text-xs font-semibold rounded-t-xl transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap text-stone-600 hover:text-stone-900 hover:bg-stone-100"
+  />
+
+  Name "Valencia ITV Station Directory":
+  <button
+    class="px-4 py-2.5 min-h-[44px] text-xs font-semibold rounded-t-xl transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap text-stone-600 hover:text-stone-900 hover:bg-stone-100"
+  />
+
+  Name "A4 Printable Master Package":
+  <button
+    class="px-4 py-2.5 min-h-[44px] text-xs font-semibold rounded-t-xl transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap text-stone-600 hover:text-stone-900 hover:bg-stone-100"
+  />
+
+  Name "":
+  <button
+    class="mt-0.5 text-stone-400 hover:text-emerald-700 min-h-[24px] min-w-[24px] flex items-center justify-center cursor-pointer"
+    type="button"
+  />
+
+  Name "":
+  <button
+    class="mt-0.5 text-stone-400 hover:text-emerald-700 min-h-[24px] min-w-[24px] flex items-center justify-center cursor-pointer"
+    type="button"
+  />
+
+  Name "":
+  <button
+    class="mt-0.5 text-stone-400 hover:text-emerald-700 min-h-[24px] min-w-[24px] flex items-center justify-center cursor-pointer"
+    type="button"
+  />
+
+  Name "":
+  <button
+    class="mt-0.5 text-stone-400 hover:text-emerald-700 min-h-[24px] min-w-[24px] flex items-center justify-center cursor-pointer"
+    type="button"
+  />
+
+  Name "":
+  <button
+    class="mt-0.5 text-stone-400 hover:text-emerald-700 min-h-[24px] min-w-[24px] flex items-center justify-center cursor-pointer"
+    type="button"
+  />
+
+  Name "":
+  <button
+    class="mt-0.5 text-stone-400 hover:text-emerald-700 min-h-[24px] min-w-[24px] flex items-center justify-center cursor-pointer"
+    type="button"
+  />
+
+  Name "":
+  <button
+    class="mt-0.5 text-stone-400 hover:text-emerald-700 min-h-[24px] min-w-[24px] flex items-center justify-center cursor-pointer"
+    type="button"
+  />
+
+  Name "":
+  <button
+    class="mt-0.5 text-stone-400 hover:text-emerald-700 min-h-[24px] min-w-[24px] flex items-center justify-center cursor-pointer"
+    type="button"
+  />
+
+  --------------------------------------------------
+  heading:
+
+  Name "Sprawy urzędowe po przyjeździe do Walencji":
+  <h2
+    class="text-lg font-serif font-bold text-stone-900"
+  />
+
+  Name "Zameldowanie (Empadronamiento)":
+  <h4
+    class="font-bold text-xs sm:text-sm text-stone-900"
+  />
+
+  Name "Hiszpańskie konto bankowe (cuenta bancaria)":
+  <h4
+    class="font-bold text-xs sm:text-sm text-stone-900"
+  />
+
+  Name "Zaświadczenie o rejestracji obywatela UE (NIE Verde)":
+  <h4
+    class="font-bold text-xs sm:text-sm text-stone-900"
+  />
+
+  Name "Rejestracja zwierząt w RIVIA (walencki rejestr zwierząt)":
+  <h4
+    class="font-bold text-xs sm:text-sm text-stone-900"
+  />
+
+  Name "Certyfikat cyfrowy do spraw urzędowych online (FNMT / Cl@ve Permanente)":
+  <h4
+    class="font-bold text-xs sm:text-sm text-stone-900"
+  />
+
+  Name "Karta publicznej opieki zdrowotnej (Tarjeta Sanitaria SIP)":
+  <h4
+    class="font-bold text-xs sm:text-sm text-stone-900"
+  />
+
+  Name "Hiszpańska karta SIM i światłowód w domu":
+  <h4
+    class="font-bold text-xs sm:text-sm text-stone-900"
+  />
+
+  Name "Podatki w Hiszpanii czy w Polsce":
+  <h3
+    class="text-sm font-serif font-bold text-stone-900"
+  />
+
+  Name "Official DGT Spanish Vehicle Matriculation Hub":
+  <h3
+    class="text-sm sm:text-base font-serif font-bold text-stone-900"
+  />
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  <p
+    class="text-xs text-stone-600 mt-1.5 leading-relaxed"
+  />
+
+  Name "":
+  <p
+    class="text-xs text-amber-800 leading-relaxed"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-stone-500 pl-5"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-stone-500 pl-5"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-stone-500 pl-5"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-stone-500 pl-5"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-stone-500 pl-5"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-stone-500 pl-5"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-stone-500 pl-5"
+  />
+
+  Name "":
+  <p
+    class="text-xs text-stone-500"
+  />
+
+  Name "":
+  <p
+    class="leading-relaxed"
+  />
+
+  Name "":
+  <p
+    class="text-xs text-stone-500"
+  />
+
+  Name "":
+  <p />
+
+  Name "":
+  <p
+    class="text-xs text-stone-600 leading-relaxed"
+  />
+
+  Name "":
+  <p
+    class="text-xs text-stone-600 leading-relaxed"
+  />
+
+  Name "":
+  <p
+    class="text-xs text-stone-600 leading-relaxed"
+  />
+
+  Name "":
+  <p
+    class="text-xs text-stone-600 leading-relaxed"
+  />
+
+  Name "":
+  <p
+    class="text-xs text-stone-600 leading-relaxed"
+  />
+
+  Name "":
+  <p
+    class="text-xs text-stone-600 leading-relaxed"
+  />
+
+  Name "":
+  <p
+    class="text-xs text-stone-600 leading-relaxed"
+  />
+
+  Name "":
+  <p
+    class="text-xs text-stone-600 leading-relaxed"
+  />
+
+  --------------------------------------------------
+  combobox:
+
+  Name "Status: Zameldowanie (Empadronamiento)":
+  <select
+    aria-label="Status: Zameldowanie (Empadronamiento)"
+    class="min-h-[44px] text-[11px] bg-stone-50 border border-stone-200 rounded-xl px-2 py-1 text-stone-800 font-mono cursor-pointer"
+  />
+
+  Name "Status: Hiszpańskie konto bankowe (cuenta bancaria)":
+  <select
+    aria-label="Status: Hiszpańskie konto bankowe (cuenta bancaria)"
+    class="min-h-[44px] text-[11px] bg-stone-50 border border-stone-200 rounded-xl px-2 py-1 text-stone-800 font-mono cursor-pointer"
+  />
+
+  Name "Status: Zaświadczenie o rejestracji obywatela UE (NIE Verde)":
+  <select
+    aria-label="Status: Zaświadczenie o rejestracji obywatela UE (NIE Verde)"
+    class="min-h-[44px] text-[11px] bg-stone-50 border border-stone-200 rounded-xl px-2 py-1 text-stone-800 font-mono cursor-pointer"
+  />
+
+  Name "Status: Rejestracja zwierząt w RIVIA (walencki rejestr zwierząt)":
+  <select
+    aria-label="Status: Rejestracja zwierząt w RIVIA (walencki rejestr zwierząt)"
+    class="min-h-[44px] text-[11px] bg-stone-50 border border-stone-200 rounded-xl px-2 py-1 text-stone-800 font-mono cursor-pointer"
+  />
+
+  Name "Status: Certyfikat cyfrowy do spraw urzędowych online (FNMT / Cl@ve Permanente)":
+  <select
+    aria-label="Status: Certyfikat cyfrowy do spraw urzędowych online (FNMT / Cl@ve Permanente)"
+    class="min-h-[44px] text-[11px] bg-stone-50 border border-stone-200 rounded-xl px-2 py-1 text-stone-800 font-mono cursor-pointer"
+  />
+
+  Name "Status: Karta publicznej opieki zdrowotnej (Tarjeta Sanitaria SIP)":
+  <select
+    aria-label="Status: Karta publicznej opieki zdrowotnej (Tarjeta Sanitaria SIP)"
+    class="min-h-[44px] text-[11px] bg-stone-50 border border-stone-200 rounded-xl px-2 py-1 text-stone-800 font-mono cursor-pointer"
+  />
+
+  Name "Status: Hiszpańska karta SIM i światłowód w domu":
+  <select
+    aria-label="Status: Hiszpańska karta SIM i światłowód w domu"
+    class="min-h-[44px] text-[11px] bg-stone-50 border border-stone-200 rounded-xl px-2 py-1 text-stone-800 font-mono cursor-pointer"
+  />
+
+  --------------------------------------------------
+  option:
+
+  Name "Do zrobienia":
+  <option
+    value="pending"
+  />
+
+  Name "Wizyta umówiona":
+  <option
+    value="appointment_booked"
+  />
+
+  Name "Dokumenty złożone":
+  <option
+    value="documents_submitted"
+  />
+
+  Name "Zrobione":
+  <option
+    value="completed"
+  />
+
+  Name "Do zrobienia":
+  <option
+    value="pending"
+  />
+
+  Name "Wizyta umówiona":
+  <option
+    value="appointment_booked"
+  />
+
+  Name "Dokumenty złożone":
+  <option
+    value="documents_submitted"
+  />
+
+  Name "Zrobione":
+  <option
+    value="completed"
+  />
+
+  Name "Do zrobienia":
+  <option
+    value="pending"
+  />
+
+  Name "Wizyta umówiona":
+  <option
+    value="appointment_booked"
+  />
+
+  Name "Dokumenty złożone":
+  <option
+    value="documents_submitted"
+  />
+
+  Name "Zrobione":
+  <option
+    value="completed"
+  />
+
+  Name "Do zrobienia":
+  <option
+    value="pending"
+  />
+
+  Name "Wizyta umówiona":
+  <option
+    value="appointment_booked"
+  />
+
+  Name "Dokumenty złożone":
+  <option
+    value="documents_submitted"
+  />
+
+  Name "Zrobione":
+  <option
+    value="completed"
+  />
+
+  Name "Do zrobienia":
+  <option
+    value="pending"
+  />
+
+  Name "Wizyta umówiona":
+  <option
+    value="appointment_booked"
+  />
+
+  Name "Dokumenty złożone":
+  <option
+    value="documents_submitted"
+  />
+
+  Name "Zrobione":
+  <option
+    value="completed"
+  />
+
+  Name "Do zrobienia":
+  <option
+    value="pending"
+  />
+
+  Name "Wizyta umówiona":
+  <option
+    value="appointment_booked"
+  />
+
+  Name "Dokumenty złożone":
+  <option
+    value="documents_submitted"
+  />
+
+  Name "Zrobione":
+  <option
+    value="completed"
+  />
+
+  Name "Do zrobienia":
+  <option
+    value="pending"
+  />
+
+  Name "Wizyta umówiona":
+  <option
+    value="appointment_booked"
+  />
+
+  Name "Dokumenty złożone":
+  <option
+    value="documents_submitted"
+  />
+
+  Name "Zrobione":
+  <option
+    value="completed"
+  />
+
+  --------------------------------------------------
+  spinbutton:
+
+  Name "Miesięczny przychód przed podatkiem (€)":
+  <input
+    class="w-full bg-white border border-stone-200 rounded-xl px-3 py-2 text-stone-900 font-mono shadow-2xs min-h-[44px]"
+    id="spanish-tax-revenue"
+    step="100"
+    type="number"
+    value="3500"
+  />
+
+  --------------------------------------------------
+  checkbox:
+
+  Name "Stała opłata w pierwszym roku (tarifa plana, 80 € miesięcznie)":
+  <input
+    checked=""
+    class="w-4 h-4 text-amber-800 rounded border-stone-300 cursor-pointer min-h-[20px] min-w-[20px]"
+    type="checkbox"
+  />
+
+  --------------------------------------------------
+  strong:
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  --------------------------------------------------
+  link:
+
+  Name "Portal":
+  <a
+    class="inline-flex items-center gap-1 text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold px-2.5 py-1 rounded-xl bg-terracotta-50 hover:bg-terracotta-100 border border-terracotta-200 transition-colors"
+    href="https://www.certificadodeconformidad.org"
+    rel="noreferrer"
+    target="_blank"
+  />
+
+  Name "Portal":
+  <a
+    class="inline-flex items-center gap-1 text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold px-2.5 py-1 rounded-xl bg-terracotta-50 hover:bg-terracotta-100 border border-terracotta-200 transition-colors"
+    href="https://sitval.com"
+    rel="noreferrer"
+    target="_blank"
+  />
+
+  Name "Portal":
+  <a
+    class="inline-flex items-center gap-1 text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold px-2.5 py-1 rounded-xl bg-terracotta-50 hover:bg-terracotta-100 border border-terracotta-200 transition-colors"
+    href="https://sede.valencia.es"
+    rel="noreferrer"
+    target="_blank"
+  />
+
+  Name "Portal":
+  <a
+    class="inline-flex items-center gap-1 text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold px-2.5 py-1 rounded-xl bg-terracotta-50 hover:bg-terracotta-100 border border-terracotta-200 transition-colors"
+    href="https://sede.agenciatributaria.gob.es"
+    rel="noreferrer"
+    target="_blank"
+  />
+
+  Name "Portal":
+  <a
+    class="inline-flex items-center gap-1 text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold px-2.5 py-1 rounded-xl bg-terracotta-50 hover:bg-terracotta-100 border border-terracotta-200 transition-colors"
+    href="https://sede.dgt.gob.es/es/otros-tramites/cita-previa-jefaturas/"
+    rel="noreferrer"
+    target="_blank"
+  />
+
+  Name "Portal":
+  <a
+    class="inline-flex items-center gap-1 text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold px-2.5 py-1 rounded-xl bg-terracotta-50 hover:bg-terracotta-100 border border-terracotta-200 transition-colors"
+    href="https://www.norauto.es"
+    rel="noreferrer"
+    target="_blank"
+  />
+
+  Name "Portal":
+  <a
+    class="inline-flex items-center gap-1 text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold px-2.5 py-1 rounded-xl bg-terracotta-50 hover:bg-terracotta-100 border border-terracotta-200 transition-colors"
+    href="https://www.correos.es"
+    rel="noreferrer"
+    target="_blank"
+  />
+
+  Name "Portal":
+  <a
+    class="inline-flex items-center gap-1 text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold px-2.5 py-1 rounded-xl bg-terracotta-50 hover:bg-terracotta-100 border border-terracotta-200 transition-colors"
+    href="https://www.gov.pl/web/gov/wyrejestruj-pojazd"
+    rel="noreferrer"
+    target="_blank"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <button>
+      Polski
+    </button>
+    <button>
+      English
+    </button>
+    <div
+      class="space-y-6"
+    >
+      <div
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm"
+      >
+        <div>
+          <div
+            class="flex items-center gap-2"
+          >
+            <div
+              class="w-8 h-8 rounded-full bg-terracotta-100 flex items-center justify-center text-terracotta-700"
+            >
+              <svg
+                class="lucide lucide-landmark w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <line
+                  x1="3"
+                  x2="21"
+                  y1="22"
+                  y2="22"
+                />
+                <line
+                  x1="6"
+                  x2="6"
+                  y1="18"
+                  y2="11"
+                />
+                <line
+                  x1="10"
+                  x2="10"
+                  y1="18"
+                  y2="11"
+                />
+                <line
+                  x1="14"
+                  x2="14"
+                  y1="18"
+                  y2="11"
+                />
+                <line
+                  x1="18"
+                  x2="18"
+                  y1="18"
+                  y2="11"
+                />
+                <polygon
+                  points="12 2 20 7 4 7"
+                />
+              </svg>
+            </div>
+            <h2
+              class="text-lg font-serif font-bold text-stone-900"
+            >
+              Sprawy urzędowe po przyjeździe do Walencji
+            </h2>
+            <span
+              class="bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider font-mono"
+            >
+              Etap 4: dni 1–30
+            </span>
+          </div>
+          <p
+            class="text-xs text-stone-600 mt-1.5 leading-relaxed"
+          >
+            Zameldowanie, NIE Verde, konto w banku i przeniesienie poleceń zapłaty, rejestracja zwierząt w RIVIA, certyfikat cyfrowy i karta zdrowia SIP.
+          </p>
+        </div>
+        <div
+          class="flex items-center gap-2.5 flex-wrap sm:flex-nowrap"
+        >
+          <div
+            class="bg-stone-50 border border-stone-200 rounded-2xl px-4 py-2 text-right shadow-2xs"
+          >
+            <div
+              class="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono"
+            >
+              Zrobione kroki
+            </div>
+            <div
+              class="text-base font-serif font-bold text-terracotta-700 font-mono"
+            >
+              0 z 7 (0%)
+            </div>
+          </div>
+          <button
+            class="bg-terracotta-700 hover:bg-terracotta-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer min-h-[44px]"
+            type="button"
+          >
+            <svg
+              class="lucide lucide-building w-3.5 h-3.5 text-amber-300"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect
+                height="20"
+                rx="2"
+                ry="2"
+                width="16"
+                x="4"
+                y="2"
+              />
+              <path
+                d="M9 22v-4h6v4"
+              />
+              <path
+                d="M8 6h.01"
+              />
+              <path
+                d="M16 6h.01"
+              />
+              <path
+                d="M12 6h.01"
+              />
+              <path
+                d="M12 10h.01"
+              />
+              <path
+                d="M12 14h.01"
+              />
+              <path
+                d="M16 10h.01"
+              />
+              <path
+                d="M16 14h.01"
+              />
+              <path
+                d="M8 10h.01"
+              />
+              <path
+                d="M8 14h.01"
+              />
+            </svg>
+             
+            Wizyty i formularze
+          </button>
+          <button
+            class[39...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/landing/valencia_language.test.tsx:101:25
+     99|   renderLanding();
+    100|   fireEvent.click(screen.getByRole("button", { name: "Rejestracja auta…
+    101|   const dialog = screen.getByRole("dialog", { name: "Rejestracja auta …
+       |                         ^
+    102|
+    103|   expect(within(dialog).getByText("Krok 4: Złóż Modelo 06, aby nie pła…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  14:56:00
+   Duration  4.35s (transform 400ms, setup 0ms, import 2.37s, tests 632ms, environment 1.12s)

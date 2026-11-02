@@ -1,0 +1,13 @@
+date: 2026-11-02T14:19:23+01:00
+node: v24.21.0
+pnpm(pinned wrapper): [WARN] The "pnpm" field in package.json is no longer read by pnpm. The following keys were ignored: "pnpm.overrides". See https://pnpm.io/settings for the new home of each setting.
+9.15.5
+git HEAD: 91b11e0230de0839a91be4388373863de6f63dc2
+branch: feat/84-plain-language-pets-valencia
+pnpm via PowerShell PATH-prepended wrapper: 9.15.5 (Get-Command pnpm -> .scratch/plain-language-en-pl/bin/pnpm.cmd)
+TURSO_* environment names present: 0 (checked by name only)
+.env / .env.local / .env.prod in worktree: absent
+port 3183 listeners: 0
+CI reference: Node 20.x
+port 3183 listeners after final run (2026-11-02T15:53:27.4707551+01:00): 0
+full E2E run 2 (e2e-final-2.txt): start 2026-11-02T15:58:59+01:00, end 2026-11-02T16:14:13+01:00, node v24.21.0, pnpm 9.15.5 wrapper, TURSO_* names 0, port 3183 listeners after: 0

@@ -1,0 +1,2766 @@
+[
+  {
+    "file": "src/components/landing/BureaucracyStreamCard.tsx",
+    "before": [
+      {
+        "line": 25,
+        "name": "Function 'BureaucracyStreamCard'",
+        "value": 24
+      },
+      {
+        "line": 36,
+        "name": "Arrow function",
+        "value": 3
+      },
+      {
+        "line": 42,
+        "name": "Arrow function",
+        "value": 4
+      },
+      {
+        "line": 103,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 143,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 156,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 166,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 181,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 33,
+        "name": "Function 'BureaucracyStreamCard'",
+        "value": 19
+      },
+      {
+        "line": 46,
+        "name": "Arrow function",
+        "value": 3
+      },
+      {
+        "line": 52,
+        "name": "Arrow function",
+        "value": 4
+      },
+      {
+        "line": 113,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 114,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 156,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 169,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 179,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 195,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/components/landing/CitaPreviaModal.tsx",
+    "before": [
+      {
+        "line": 42,
+        "name": "Function 'CitaPreviaModal'",
+        "value": 15
+      },
+      {
+        "line": 56,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 60,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 62,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 66,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 76,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 85,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 128,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 143,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 158,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 222,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 237,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 247,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 308,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 332,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 43,
+        "name": "Function 'CitaPreviaModal'",
+        "value": 15
+      },
+      {
+        "line": 57,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 61,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 63,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 67,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 77,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 86,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 129,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 144,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 159,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 221,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 236,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 246,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 309,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 331,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/components/landing/RiviaRegistryModal.tsx",
+    "before": [
+      {
+        "line": 42,
+        "name": "Function 'RiviaRegistryModal'",
+        "value": 17
+      },
+      {
+        "line": 50,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 57,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 62,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 63,
+        "name": "Arrow function",
+        "value": 3
+      },
+      {
+        "line": 69,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 82,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 83,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 90,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 94,
+        "name": "Arrow function",
+        "value": 6
+      },
+      {
+        "line": 117,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 152,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 163,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 174,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 185,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 239,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 332,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 382,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 385,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 399,
+        "name": "Arrow function",
+        "value": 5
+      },
+      {
+        "line": 440,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 470,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 512,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 52,
+        "name": "Function 'RiviaRegistryModal'",
+        "value": 17
+      },
+      {
+        "line": 61,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 68,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 73,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 74,
+        "name": "Arrow function",
+        "value": 3
+      },
+      {
+        "line": 80,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 93,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 94,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 101,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 105,
+        "name": "Arrow function",
+        "value": 6
+      },
+      {
+        "line": 128,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 163,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 174,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 185,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 196,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 247,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 336,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 386,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 389,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 403,
+        "name": "Arrow function",
+        "value": 5
+      },
+      {
+        "line": 444,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 472,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 514,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/components/landing/SepaMigrationModal.tsx",
+    "before": [
+      {
+        "line": 44,
+        "name": "Function 'SepaMigrationModal'",
+        "value": 20
+      },
+      {
+        "line": 75,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 77,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 81,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 87,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 89,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 90,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 91,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 95,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 96,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 97,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 103,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 127,
+        "name": "Arrow function",
+        "value": 7
+      },
+      {
+        "line": 152,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 184,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 199,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 214,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 241,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 320,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 332,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 344,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 403,
+        "name": "Arrow function",
+        "value": 6
+      },
+      {
+        "line": 442,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 449,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 462,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 473,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 484,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 515,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 518,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 532,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 544,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 551,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 573,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 46,
+        "name": "Function 'SepaMigrationModal'",
+        "value": 20
+      },
+      {
+        "line": 78,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 80,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 84,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 90,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 91,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 93,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 94,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 95,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 99,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 100,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 101,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 107,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 131,
+        "name": "Arrow function",
+        "value": 7
+      },
+      {
+        "line": 156,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 188,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 203,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 218,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 246,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 327,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 339,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 351,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 410,
+        "name": "Arrow function",
+        "value": 6
+      },
+      {
+        "line": 450,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 457,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 470,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 481,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 492,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 524,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 527,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 541,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 553,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 560,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 582,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/components/landing/SipHealthcareModal.tsx",
+    "before": [
+      {
+        "line": 50,
+        "name": "Function 'SipHealthcareModal'",
+        "value": 53
+      },
+      {
+        "line": 60,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 65,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 67,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 74,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 76,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 80,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 90,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 95,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 96,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 102,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 103,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 104,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 112,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 113,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 119,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 129,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 160,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 166,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 186,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 194,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 202,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 223,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 248,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 272,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 311,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 343,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 369,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 372,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 465,
+        "name": "Arrow function",
+        "value": 9
+      },
+      {
+        "line": 487,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 506,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 526,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 568,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 57,
+        "name": "Function 'SipHealthcareModal'",
+        "value": 19
+      },
+      {
+        "line": 68,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 73,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 75,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 82,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 84,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 88,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 98,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 103,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 104,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 110,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 111,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 112,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 120,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 121,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 127,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 137,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 170,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 178,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 198,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 206,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 214,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 235,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 260,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 279,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 289,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 308,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 333,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 365,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 390,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 393,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 486,
+        "name": "Arrow function",
+        "value": 5
+      },
+      {
+        "line": 508,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 525,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 545,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 588,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/components/pet/PetTransitDossierModal.tsx",
+    "before": [
+      {
+        "line": 21,
+        "name": "Function 'PetTransitDossierModal'",
+        "value": 2
+      },
+      {
+        "line": 28,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 30,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 34,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 39,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 45,
+        "name": "Arrow function",
+        "value": 2
+      }
+    ],
+    "after": [
+      {
+        "line": 21,
+        "name": "Function 'PetTransitDossierModal'",
+        "value": 2
+      },
+      {
+        "line": 28,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 30,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 34,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 39,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 48,
+        "name": "Arrow function",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "file": "src/components/transit/DgtMatriculationManager.tsx",
+    "before": [
+      {
+        "line": 34,
+        "name": "Function 'DgtMatriculationManager'",
+        "value": 15
+      },
+      {
+        "line": 45,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 46,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 47,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 51,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 120,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 130,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 140,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 150,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 172,
+        "name": "Arrow function",
+        "value": 5
+      },
+      {
+        "line": 175,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 185,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 223,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 258,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 301,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 316,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 346,
+        "name": "Arrow function",
+        "value": 2
+      }
+    ],
+    "after": [
+      {
+        "line": 47,
+        "name": "Function 'DgtMatriculationManager'",
+        "value": 14
+      },
+      {
+        "line": 60,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 61,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 62,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 66,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 127,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 137,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 147,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 157,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 185,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 185,
+        "name": "Arrow function",
+        "value": 5
+      },
+      {
+        "line": 188,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 200,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 238,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 274,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 317,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 332,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 363,
+        "name": "Arrow function",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "file": "src/components/transit/DgtMatriculationModal.tsx",
+    "before": [
+      {
+        "line": 15,
+        "name": "Function 'DgtMatriculationModal'",
+        "value": 3
+      },
+      {
+        "line": 18,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 20,
+        "name": "Arrow function",
+        "value": 3
+      },
+      {
+        "line": 30,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 35,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 42,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 66,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 95,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 16,
+        "name": "Function 'DgtMatriculationModal'",
+        "value": 3
+      },
+      {
+        "line": 20,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 22,
+        "name": "Arrow function",
+        "value": 3
+      },
+      {
+        "line": 32,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 37,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 47,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 71,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 100,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/components/workspaces/PetTransitWorkspace.tsx",
+    "before": [
+      {
+        "line": 40,
+        "name": "Function 'PetTransitWorkspace'",
+        "value": 12
+      },
+      {
+        "line": 49,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 51,
+        "name": "Async arrow function",
+        "value": 2
+      },
+      {
+        "line": 57,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 60,
+        "name": "Async arrow function",
+        "value": 1
+      },
+      {
+        "line": 67,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 68,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 76,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 79,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 110,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 117,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 152,
+        "name": "Arrow function",
+        "value": 16
+      },
+      {
+        "line": 169,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 228,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 235,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 300,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 311,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 320,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 323,
+        "name": "Async arrow function",
+        "value": 1
+      },
+      {
+        "line": 415,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 436,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 447,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 456,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 459,
+        "name": "Async arrow function",
+        "value": 1
+      },
+      {
+        "line": 553,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 586,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 604,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 618,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 41,
+        "name": "Function 'PetTransitWorkspace'",
+        "value": 12
+      },
+      {
+        "line": 51,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 53,
+        "name": "Async arrow function",
+        "value": 2
+      },
+      {
+        "line": 59,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 62,
+        "name": "Async arrow function",
+        "value": 1
+      },
+      {
+        "line": 69,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 70,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 78,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 81,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 112,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 119,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 155,
+        "name": "Arrow function",
+        "value": 16
+      },
+      {
+        "line": 172,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 232,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 240,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 309,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 320,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 329,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 332,
+        "name": "Async arrow function",
+        "value": 1
+      },
+      {
+        "line": 431,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 455,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 466,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 475,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 478,
+        "name": "Async arrow function",
+        "value": 1
+      },
+      {
+        "line": 579,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 612,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 630,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 644,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/components/workspaces/ValenciaLandingWorkspace.tsx",
+    "before": [
+      {
+        "line": 43,
+        "name": "Function 'ValenciaLandingWorkspace'",
+        "value": 7
+      },
+      {
+        "line": 59,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 62,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 63,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 66,
+        "name": "Arrow function",
+        "value": 6
+      },
+      {
+        "line": 82,
+        "name": "Arrow function",
+        "value": 4
+      },
+      {
+        "line": 121,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 132,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 140,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 148,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 156,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 177,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 198,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 206,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 214,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 221,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 228,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 44,
+        "name": "Function 'ValenciaLandingWorkspace'",
+        "value": 7
+      },
+      {
+        "line": 60,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 63,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 64,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 67,
+        "name": "Arrow function",
+        "value": 6
+      },
+      {
+        "line": 83,
+        "name": "Arrow function",
+        "value": 4
+      },
+      {
+        "line": 122,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 133,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 141,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 149,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 157,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 178,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 199,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 207,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 215,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 222,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 229,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/lib/calculators/cita_previa_dossier.ts",
+    "before": [
+      {
+        "line": 111,
+        "name": "Function 'getDefaultApplicants'",
+        "value": 1
+      },
+      {
+        "line": 155,
+        "name": "Function 'getDefaultPadronData'",
+        "value": 1
+      },
+      {
+        "line": 178,
+        "name": "Function 'getDefaultEx18Data'",
+        "value": 2
+      },
+      {
+        "line": 180,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 201,
+        "name": "Function 'validatePadronPrerequisites'",
+        "value": 9
+      },
+      {
+        "line": 217,
+        "name": "Arrow function",
+        "value": 4
+      },
+      {
+        "line": 239,
+        "name": "Function 'validateEx18Prerequisites'",
+        "value": 8
+      },
+      {
+        "line": 288,
+        "name": "Function 'validateDgtPrerequisites'",
+        "value": 5
+      },
+      {
+        "line": 334,
+        "name": "Function 'getTasa790Checklist'",
+        "value": 2
+      },
+      {
+        "line": 383,
+        "name": "Function 'calculateBureaucracyTimelineDeadlines'",
+        "value": 13
+      }
+    ],
+    "after": [
+      {
+        "line": 153,
+        "name": "Function 'getDefaultApplicants'",
+        "value": 1
+      },
+      {
+        "line": 197,
+        "name": "Function 'getDefaultPadronData'",
+        "value": 1
+      },
+      {
+        "line": 220,
+        "name": "Function 'getDefaultEx18Data'",
+        "value": 2
+      },
+      {
+        "line": 222,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 243,
+        "name": "Function 'validatePadronPrerequisites'",
+        "value": 9
+      },
+      {
+        "line": 259,
+        "name": "Arrow function",
+        "value": 4
+      },
+      {
+        "line": 281,
+        "name": "Function 'validateEx18Prerequisites'",
+        "value": 8
+      },
+      {
+        "line": 330,
+        "name": "Function 'validateDgtPrerequisites'",
+        "value": 5
+      },
+      {
+        "line": 376,
+        "name": "Function 'getTasa790Checklist'",
+        "value": 3
+      },
+      {
+        "line": 409,
+        "name": "Function 'calculateBureaucracyTimelineDeadlines'",
+        "value": 13
+      }
+    ]
+  },
+  {
+    "file": "src/lib/calculators/dgt_matriculation.ts",
+    "before": [
+      {
+        "line": 121,
+        "name": "Function 'getIedmtTaxRate'",
+        "value": 4
+      },
+      {
+        "line": 131,
+        "name": "Function 'getModelo06CountdownStatus'",
+        "value": 4
+      },
+      {
+        "line": 141,
+        "name": "Function 'calculateModelo06TaxSaving'",
+        "value": 7
+      },
+      {
+        "line": 177,
+        "name": "Function 'calculateValenciaIvtm'",
+        "value": 9
+      },
+      {
+        "line": 212,
+        "name": "Function 'getDefaultMatriculationSteps'",
+        "value": 1
+      },
+      {
+        "line": 300,
+        "name": "Function 'getValenciaItvStations'",
+        "value": 1
+      },
+      {
+        "line": 307,
+        "name": "Function 'buildMatriculationPackage'",
+        "value": 3
+      }
+    ],
+    "after": [
+      {
+        "line": 123,
+        "name": "Function 'getIedmtTaxRate'",
+        "value": 4
+      },
+      {
+        "line": 133,
+        "name": "Function 'getModelo06CountdownStatus'",
+        "value": 4
+      },
+      {
+        "line": 143,
+        "name": "Function 'calculateModelo06TaxSaving'",
+        "value": 7
+      },
+      {
+        "line": 179,
+        "name": "Function 'calculateValenciaIvtm'",
+        "value": 9
+      },
+      {
+        "line": 214,
+        "name": "Function 'getDefaultMatriculationSteps'",
+        "value": 1
+      },
+      {
+        "line": 324,
+        "name": "Function 'localizeMatriculationStep'",
+        "value": 1
+      },
+      {
+        "line": 348,
+        "name": "Function 'localizeItvText'",
+        "value": 2
+      },
+      {
+        "line": 355,
+        "name": "Function 'getValenciaItvStations'",
+        "value": 1
+      },
+      {
+        "line": 362,
+        "name": "Function 'buildMatriculationPackage'",
+        "value": 3
+      }
+    ]
+  },
+  {
+    "file": "src/lib/calculators/pet_transit_compliance.ts",
+    "before": [
+      {
+        "line": 70,
+        "name": "Function 'validateMicrochipFormat'",
+        "value": 1
+      },
+      {
+        "line": 77,
+        "name": "Function 'validateMicrochipVaccineSequence'",
+        "value": 3
+      },
+      {
+        "line": 88,
+        "name": "Function 'calculateRabiesValidity'",
+        "value": 2
+      },
+      {
+        "line": 120,
+        "name": "Function 'evaluateCarrierEligibility'",
+        "value": 4
+      },
+      {
+        "line": 139,
+        "name": "Function 'validatePetTransitCompliance'",
+        "value": 11
+      },
+      {
+        "line": 204,
+        "name": "Function 'getValenciaEmergencyVetClinics'",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 71,
+        "name": "Function 'validateMicrochipFormat'",
+        "value": 1
+      },
+      {
+        "line": 78,
+        "name": "Function 'validateMicrochipVaccineSequence'",
+        "value": 3
+      },
+      {
+        "line": 89,
+        "name": "Function 'calculateRabiesValidity'",
+        "value": 2
+      },
+      {
+        "line": 121,
+        "name": "Function 'evaluateCarrierEligibility'",
+        "value": 4
+      },
+      {
+        "line": 140,
+        "name": "Function 'validatePetTransitCompliance'",
+        "value": 11
+      },
+      {
+        "line": 205,
+        "name": "Function 'getValenciaEmergencyVetClinics'",
+        "value": 1
+      },
+      {
+        "line": 251,
+        "name": "Function 'localizeVetSpecialty'",
+        "value": 3
+      }
+    ]
+  },
+  {
+    "file": "src/lib/calculators/rivia_registry.ts",
+    "before": [
+      {
+        "line": 249,
+        "name": "Function 'validateMicrochip'",
+        "value": 5
+      },
+      {
+        "line": 266,
+        "name": "Function 'validateMicrochipFormat'",
+        "value": 1
+      },
+      {
+        "line": 273,
+        "name": "Function 'calculateRiviaStatutoryCountdown'",
+        "value": 6
+      },
+      {
+        "line": 354,
+        "name": "Function 'calculateRiviaRegistrationFees'",
+        "value": 3
+      },
+      {
+        "line": 374,
+        "name": "Function 'validateRiviaPrerequisites'",
+        "value": 12
+      },
+      {
+        "line": 429,
+        "name": "Function 'getRiviaTransferChecklist'",
+        "value": 2
+      },
+      {
+        "line": 520,
+        "name": "Function 'getCentralValenciaVetClinics'",
+        "value": 3
+      },
+      {
+        "line": 526,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 534,
+        "name": "Function 'getDefaultRiviaDossier'",
+        "value": 5
+      },
+      {
+        "line": 565,
+        "name": "Function 'calculateRiviaCountdown'",
+        "value": 1
+      },
+      {
+        "line": 575,
+        "name": "Function 'calculateRiviaFees'",
+        "value": 2
+      },
+      {
+        "line": 584,
+        "name": "Function 'getRiviaChecklist'",
+        "value": 3
+      },
+      {
+        "line": 599,
+        "name": "Function 'getValenciaVeterinaryClinics'",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 298,
+        "name": "Function 'localizeClinicSchedule'",
+        "value": 3
+      },
+      {
+        "line": 305,
+        "name": "Function 'validateMicrochip'",
+        "value": 5
+      },
+      {
+        "line": 322,
+        "name": "Function 'validateMicrochipFormat'",
+        "value": 1
+      },
+      {
+        "line": 329,
+        "name": "Function 'calculateRiviaStatutoryCountdown'",
+        "value": 6
+      },
+      {
+        "line": 410,
+        "name": "Function 'calculateRiviaRegistrationFees'",
+        "value": 3
+      },
+      {
+        "line": 430,
+        "name": "Function 'validateRiviaPrerequisites'",
+        "value": 8
+      },
+      {
+        "line": 471,
+        "name": "Function 'getRiviaTransferChecklist'",
+        "value": 3
+      },
+      {
+        "line": 550,
+        "name": "Function 'getCentralValenciaVetClinics'",
+        "value": 3
+      },
+      {
+        "line": 556,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 564,
+        "name": "Function 'getDefaultRiviaDossier'",
+        "value": 5
+      },
+      {
+        "line": 595,
+        "name": "Function 'calculateRiviaCountdown'",
+        "value": 1
+      },
+      {
+        "line": 605,
+        "name": "Function 'calculateRiviaFees'",
+        "value": 2
+      },
+      {
+        "line": 614,
+        "name": "Function 'getRiviaChecklist'",
+        "value": 3
+      },
+      {
+        "line": 629,
+        "name": "Function 'getValenciaVeterinaryClinics'",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/lib/calculators/sepa_migration.ts",
+    "before": [
+      {
+        "line": 238,
+        "name": "Function 'calculateSpanishControlDigits'",
+        "value": 7
+      },
+      {
+        "line": 270,
+        "name": "Function 'lookupSpanishBank'",
+        "value": 2
+      },
+      {
+        "line": 285,
+        "name": "Function 'formatIbanDisplay'",
+        "value": 3
+      },
+      {
+        "line": 295,
+        "name": "Function 'validateSpanishIban'",
+        "value": 6
+      },
+      {
+        "line": 367,
+        "name": "Function 'getDefaultUtilityItems'",
+        "value": 1
+      },
+      {
+        "line": 450,
+        "name": "Function 'calculateUtilityMigrationSummary'",
+        "value": 3
+      },
+      {
+        "line": 455,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 456,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 457,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 463,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 467,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 468,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 486,
+        "name": "Function 'generateSepaMandate'",
+        "value": 8
+      }
+    ],
+    "after": [
+      {
+        "line": 46,
+        "name": "Function 'localizeUtilityItem'",
+        "value": 1
+      },
+      {
+        "line": 280,
+        "name": "Function 'calculateSpanishControlDigits'",
+        "value": 7
+      },
+      {
+        "line": 312,
+        "name": "Function 'lookupSpanishBank'",
+        "value": 2
+      },
+      {
+        "line": 327,
+        "name": "Function 'formatIbanDisplay'",
+        "value": 3
+      },
+      {
+        "line": 337,
+        "name": "Function 'validateSpanishIban'",
+        "value": 7
+      },
+      {
+        "line": 410,
+        "name": "Function 'getDefaultUtilityItems'",
+        "value": 1
+      },
+      {
+        "line": 493,
+        "name": "Function 'calculateUtilityMigrationSummary'",
+        "value": 3
+      },
+      {
+        "line": 498,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 499,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 500,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 506,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 510,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 511,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 529,
+        "name": "Function 'generateSepaMandate'",
+        "value": 8
+      }
+    ]
+  },
+  {
+    "file": "src/lib/calculators/sip_healthcare.ts",
+    "before": [
+      {
+        "line": 111,
+        "name": "Function 'getValenciaHealthCenters'",
+        "value": 1
+      },
+      {
+        "line": 325,
+        "name": "Function 'findHealthCenterByNeighborhood'",
+        "value": 3
+      },
+      {
+        "line": 329,
+        "name": "Arrow function",
+        "value": 20
+      },
+      {
+        "line": 330,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 359,
+        "name": "Function 'getAvailableDoctors'",
+        "value": 2
+      },
+      {
+        "line": 361,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 368,
+        "name": "Function 'getSipEntitlementChecklist'",
+        "value": 2
+      },
+      {
+        "line": 473,
+        "name": "Function 'validateSipPrerequisites'",
+        "value": 13
+      },
+      {
+        "line": 525,
+        "name": "Function 'getDefaultSipDossier'",
+        "value": 13
+      },
+      {
+        "line": 571,
+        "name": "Function 'generateSipReferenceCode'",
+        "value": 2
+      }
+    ],
+    "after": [
+      {
+        "line": 100,
+        "name": "Function 'localizeSipSchedule'",
+        "value": 2
+      },
+      {
+        "line": 207,
+        "name": "Function 'getValenciaHealthCenters'",
+        "value": 1
+      },
+      {
+        "line": 421,
+        "name": "Function 'findHealthCenterByNeighborhood'",
+        "value": 3
+      },
+      {
+        "line": 425,
+        "name": "Arrow function",
+        "value": 20
+      },
+      {
+        "line": 426,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 455,
+        "name": "Function 'getAvailableDoctors'",
+        "value": 2
+      },
+      {
+        "line": 457,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 464,
+        "name": "Function 'getSipEntitlementChecklist'",
+        "value": 3
+      },
+      {
+        "line": 514,
+        "name": "Function 'validateSipPrerequisites'",
+        "value": 11
+      },
+      {
+        "line": 568,
+        "name": "Function 'getDefaultSipDossier'",
+        "value": 13
+      },
+      {
+        "line": 614,
+        "name": "Function 'generateSipReferenceCode'",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "file": "src/lib/calculators/valencia_landing.ts",
+    "before": [
+      {
+        "line": 35,
+        "name": "Function 'getDefaultLandingStreams'",
+        "value": 1
+      },
+      {
+        "line": 193,
+        "name": "Function 'calculateLandingReadiness'",
+        "value": 5
+      },
+      {
+        "line": 199,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 201,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 203,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 212,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 213,
+        "name": "Arrow function",
+        "value": 4
+      },
+      {
+        "line": 226,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 243,
+        "name": "Function 'updateStreamStatus'",
+        "value": 1
+      },
+      {
+        "line": 249,
+        "name": "Arrow function",
+        "value": 3
+      }
+    ],
+    "after": [
+      {
+        "line": 241,
+        "name": "Function 'localizeLandingStream'",
+        "value": 1
+      },
+      {
+        "line": 245,
+        "name": "Function 'getDefaultLandingStreams'",
+        "value": 1
+      },
+      {
+        "line": 327,
+        "name": "Function 'calculateLandingReadiness'",
+        "value": 5
+      },
+      {
+        "line": 333,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 335,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 337,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 346,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 347,
+        "name": "Arrow function",
+        "value": 4
+      },
+      {
+        "line": 360,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 377,
+        "name": "Function 'updateStreamStatus'",
+        "value": 1
+      },
+      {
+        "line": 383,
+        "name": "Arrow function",
+        "value": 3
+      }
+    ]
+  },
+  {
+    "file": "src/lib/i18n/translations.ts",
+    "before": [],
+    "after": []
+  }
+]

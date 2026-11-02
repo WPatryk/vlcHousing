@@ -1,0 +1,9 @@
+
+e2e-final-3.txt -> e2e-final-3-redacted.txt
+  raw sha256 unchanged: a965e3d2ebea1d3988b996419d9ff9609ece4596e6095efc855c4bb5dc06ad1e
+  redacted sha256: 0fa5c6ec9f75bff5b4cb633362d0ad5f5c88c201483547a93572ae09a607e58b
+  lines raw/redacted: 2892/2892; replacements: {'test PIN MARLENA': 1, 'test PIN PATRYK': 1, 'session secret': 0, 'session cookie value': 0, 'signed session value': 0, 'auth/cookie header': 0}
+  all other lines byte-identical: True; summary/failure lines identical: True; PIN/secret matches left: 0
+  changed line 42: [3/119] [chromium] � e2e\auth_session.spec.ts:20:7 � Authentication & Session Lifecycle (E2E) � should authenticate Patryk via keypad PIN <REDACTED_TEST_PIN_PATRYK> and set session cookie
+  changed line 47: [4/119] [chromium] � e2e\auth_session.spec.ts:34:7 � Authentication & Session Lifecycle (E2E) � should authenticate Marlena via keypad PIN <REDACTED_TEST_PIN_MARLENA> and set session cookie
+  summary: 119 passed (20.8m)

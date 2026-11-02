@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { BureaucracyStream } from "@/lib/calculators/valencia_landing";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { formatMoney } from "@/lib/i18n/trip_format";
 import {
   CheckCircle2,
   Clock,
@@ -14,6 +15,13 @@ import {
   AlertCircle,
   Calendar,
 } from "lucide-react";
+
+const DOSSIER_BUTTON_KEYS = {
+  "stream-padron": "generatePadronDossier",
+  "stream-nie-verde": "generateNieDossier",
+  "stream-sip-health": "generateSipDossier",
+  "stream-rivia": "generateRiviaRequest",
+} as const;
 
 interface BureaucracyStreamCardProps {
   stream: BureaucracyStream;
@@ -28,8 +36,10 @@ export function BureaucracyStreamCard({
   onOpenDossier,
   isPadronCompleted = false,
 }: BureaucracyStreamCardProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [isExpanded, setIsExpanded] = useState(false);
+  const dossierButtonKey = DOSSIER_BUTTON_KEYS[stream.id as keyof typeof DOSSIER_BUTTON_KEYS];
+  const fee = stream.officialFeeEur === 0 ? t.valenciaLanding.feeFree : formatMoney(stream.officialFeeEur ?? 0, language);
   const isDone = stream.status === "completed";
   const isInProgress = stream.status === "appointment_booked" || stream.status === "documents_submitted";
 
@@ -88,7 +98,7 @@ export function BureaucracyStreamCard({
             {stream.title}
           </h4>
           <span className="text-[10px] font-mono text-pink-700 bg-pink-50 border border-pink-200 px-2 py-0.5 rounded-full">
-            👤 {getPartnerLabel(stream.assignedPartner)}
+            👤 {t.valenciaLanding.whoLabel.replace("{name}", getPartnerLabel(stream.assignedPartner))}
           </span>
           {(stream.id === "stream-nie-verde" || stream.id === "stream-dgt") && !isPadronCompleted && (
             <span className="text-[10px] font-mono text-amber-800 bg-amber-100/90 border border-amber-300 px-2 py-0.5 rounded-full flex items-center gap-1">
@@ -100,8 +110,9 @@ export function BureaucracyStreamCard({
           {getStatusBadge()}
           <select
             value={stream.status}
+            aria-label={t.valenciaLanding.statusFor.replace("{title}", () => stream.title)}
             onChange={(e) => onStatusChange(stream.id, e.target.value as BureaucracyStream["status"])}
-            className="text-[11px] bg-stone-50 border border-stone-200 rounded-xl px-2 py-1 text-stone-800 font-mono cursor-pointer"
+            className="min-h-[44px] text-[11px] bg-stone-50 border border-stone-200 rounded-xl px-2 py-1 text-stone-800 font-mono cursor-pointer"
           >
             <option value="pending">{t.valenciaLanding.statusPending}</option>
             <option value="appointment_booked">{t.valenciaLanding.statusCitaBooked}</option>
@@ -127,12 +138,12 @@ export function BureaucracyStreamCard({
         </span>
         {stream.officialFeeEur !== undefined && (
           <span className="bg-stone-100 border border-stone-200 px-2 py-0.5 rounded-full text-stone-700">
-            💶 {t.valenciaLanding.feeLabel.replace("{fee}", stream.officialFeeEur === 0 ? t.valenciaLanding.feeFree : "€" + stream.officialFeeEur)}
+            💶 {t.valenciaLanding.feeLabel.replace("{fee}", fee)}
           </span>
         )}
         {stream.officialFormCode && (
           <span className="bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full text-amber-900">
-            📋 {stream.officialFormCode}
+            📋 {t.valenciaLanding.formCodeLabel.replace("{code}", stream.officialFormCode)}
           </span>
         )}
       </div>
@@ -140,8 +151,10 @@ export function BureaucracyStreamCard({
       {/* Expandable Document Checklist */}
       <div className="pt-1">
         <button
+          type="button"
+          aria-expanded={isExpanded}
           onClick={() => setIsExpanded(!isExpanded)}
-          className="text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold flex items-center gap-1 cursor-pointer"
+          className="min-h-[44px] text-xs text-terracotta-700 hover:text-terracotta-900 font-semibold flex items-center gap-1 cursor-pointer"
         >
           {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           <span>{isExpanded ? t.valenciaLanding.hideRequirements : t.valenciaLanding.viewRequirements.replace("{count}", String(stream.requiredDocuments.length))}</span>
@@ -176,19 +189,14 @@ export function BureaucracyStreamCard({
             )}
 
             <div className="pt-1 flex items-center gap-2 flex-wrap">
-              {onOpenDossier && (stream.id === "stream-padron" || stream.id === "stream-nie-verde" || stream.id === "stream-rivia" || stream.id === "stream-sip-health") && (
+              {onOpenDossier && dossierButtonKey && (
                 <button
+                  type="button"
                   onClick={() => onOpenDossier(stream.id)}
                   className="min-h-[44px] bg-terracotta-700 hover:bg-terracotta-800 text-white text-[11px] font-semibold px-4 py-2 rounded-full shadow-2xs transition-colors cursor-pointer flex items-center gap-1.5"
                 >
                   <FileText className="w-3.5 h-3.5" />
-                  <span>
-                    {stream.id === "stream-padron"
-                      ? t.valenciaLanding.generatePadronDossier
-                      : stream.id === "stream-nie-verde"
-                      ? t.valenciaLanding.generateNieDossier
-                      : stream.id === "stream-sip-health" ? t.valenciaLanding.generateSipDossier : t.valenciaLanding.generateRiviaRequest}
-                  </span>
+                  <span>{t.valenciaLanding[dossierButtonKey]}</span>
                 </button>
               )}
 

@@ -4,7 +4,49 @@
  * prerequisite gating chains, Tasa 790 Código 012 fee tracking, and statutory deadline timers.
  */
 
+import type { Language } from "@/lib/i18n/translations";
+import { formatMoney } from "@/lib/i18n/trip_format";
+
 export const TASA_790_012_FEE_EUR = 12.0;
+
+const TASA_790_STEP_TEXT: Record<Language, { title: string; description: string }[]> = {
+  en: [
+    {
+      title: "Fill in form 790-012 online",
+      description: "Enter your personal details on the Policía Nacional website and download the PDF. It contains 3 copies.",
+    },
+    {
+      title: "Print all 3 copies",
+      description: "Print the copy for the office (Ejemplar para la Administración), your own copy (Ejemplar para el Interesado) and the bank's copy (Ejemplar para la Entidad Colaboradora).",
+    },
+    {
+      title: "Pay the fee at a bank branch or cash machine",
+      description: "Pay {fee} per person in cash or by card at a bank that accepts this fee (for example BBVA, CaixaBank or Santander). The bank or the machine prints a payment stamp or an NRC code.",
+    },
+    {
+      title: "Bring the office copy to the police station (Comisaría)",
+      description: "Take the original office copy (Ejemplar para la Administración) with the bank stamp or the cash machine receipt to your NIE Verde (EX-18) appointment.",
+    },
+  ],
+  pl: [
+    {
+      title: "Wypełnij formularz 790-012 online",
+      description: "Wpisz swoje dane na stronie Policía Nacional i pobierz plik PDF. Zawiera 3 egzemplarze.",
+    },
+    {
+      title: "Wydrukuj wszystkie 3 egzemplarze",
+      description: "Wydrukuj egzemplarz dla urzędu (Ejemplar para la Administración), swój egzemplarz (Ejemplar para el Interesado) i egzemplarz dla banku (Ejemplar para la Entidad Colaboradora).",
+    },
+    {
+      title: "Zapłać opłatę w oddziale banku lub w bankomacie",
+      description: "Zapłać {fee} za osobę gotówką lub kartą w banku, który przyjmuje tę opłatę (np. BBVA, CaixaBank lub Santander). Bank albo bankomat wydrukuje potwierdzenie wpłaty lub kod NRC.",
+    },
+    {
+      title: "Zabierz egzemplarz dla urzędu na komisariat (Comisaría)",
+      description: "Zabierz oryginał egzemplarza dla urzędu (Ejemplar para la Administración) z pieczątką banku lub potwierdzeniem z bankomatu na wizytę w sprawie NIE Verde (EX-18).",
+    },
+  ],
+};
 
 export const OFFICIAL_CITA_PREVIA_PORTALS = {
   valenciaSedePadron: "https://sede.valencia.es/sede/registro/procedimiento/EX.PD.05",
@@ -331,9 +373,10 @@ export function validateDgtPrerequisites(
 /**
  * Generates the official Tasa 790 Código 012 fee and banking checklist.
  */
-export function getTasa790Checklist(applicantsCount: number = 2): Tasa790Checklist {
+export function getTasa790Checklist(applicantsCount: number = 2, language: Language = "en"): Tasa790Checklist {
   const feePerApplicant = TASA_790_012_FEE_EUR;
   const totalFee = feePerApplicant * Math.max(1, applicantsCount);
+  const [fillIn, print, pay, bring] = TASA_790_STEP_TEXT[language];
 
   return {
     formCode: "790-012",
@@ -342,27 +385,10 @@ export function getTasa790Checklist(applicantsCount: number = 2): Tasa790Checkli
     applicantsCount,
     totalFeeEur: totalFee,
     steps: [
-      {
-        stepNumber: 1,
-        title: "Generar Formulario 790-012 Telemáticamente",
-        description: "Rellenar online los datos personales en la Sede de la Policía Nacional y descargar el PDF de 3 copias.",
-        officialUrl: OFFICIAL_CITA_PREVIA_PORTALS.tasa790012,
-      },
-      {
-        stepNumber: 2,
-        title: "Imprimir las 3 Copias del Formulario",
-        description: "Imprimir 'Ejemplar para la Administración', 'Ejemplar para el Interesado' y 'Ejemplar para la Entidad Colaboradora'.",
-      },
-      {
-        stepNumber: 3,
-        title: "Abonar la Tasa en Sucursal Bancaria o Cajero Automático",
-        description: "Pagar €12.00 por solicitante en efectivo o con tarjeta en cualquier banco colaborador (BBVA, CaixaBank, Santander). El cajero/banco imprimirá la validación mecánica o código NRC.",
-      },
-      {
-        stepNumber: 4,
-        title: "Presentar el 'Ejemplar para la Administración' en Comisaría",
-        description: "Llevar la copia original con el sello bancario o resguardo mecánico del cajero a la cita de NIE Verde EX-18.",
-      },
+      { stepNumber: 1, ...fillIn, officialUrl: OFFICIAL_CITA_PREVIA_PORTALS.tasa790012 },
+      { stepNumber: 2, ...print },
+      { stepNumber: 3, title: pay.title, description: pay.description.replace("{fee}", formatMoney(feePerApplicant, language)) },
+      { stepNumber: 4, ...bring },
     ],
     participatingBanks: [
       "BBVA",

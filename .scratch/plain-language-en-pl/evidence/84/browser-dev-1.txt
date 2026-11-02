@@ -1,0 +1,188 @@
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3183
+   - Network:      http://192.168.0.222:3183
+
+ ✓ Starting...
+ ✓ Ready in 2s
+ ✓ Compiled /middleware in 264ms
+ ✓ Compiled (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.2s (671 modules)
+ ✓ Compiled in 576ms (257 modules)
+ GET /login 200 in 2834ms
+
+Running 4 tests using 1 worker
+
+(node:51812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 65ms
+ GET /login 200 in 54ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.3s (2155 modules)
+ GET / 200 in 4171ms
+ POST /login 303 in 4267ms
+ GET /?tab=valencia-landing 200 in 532ms
+  x  1 [chromium] › e2e\valencia_pets_language.spec.ts:32:9 › Valencia paperwork, car registration and pet screens use en at 1440px (7.6s)
+(node:3304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 83ms
+ GET /login 200 in 57ms
+ GET / 200 in 70ms
+ POST /login 303 in 152ms
+ GET /?tab=valencia-landing 200 in 245ms
+  x  2 [chromium] › e2e\valencia_pets_language.spec.ts:32:9 › Valencia paperwork, car registration and pet screens use en at 390px (3.1s)
+(node:35152) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 60ms
+ GET /login 200 in 59ms
+ GET / 200 in 55ms
+ POST /login 303 in 92ms
+ GET /?tab=valencia-landing 200 in 228ms
+  x  3 [chromium] › e2e\valencia_pets_language.spec.ts:32:9 › Valencia paperwork, car registration and pet screens use pl at 1440px (3.1s)
+(node:50596) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 60ms
+ GET /login 200 in 59ms
+ GET / 200 in 56ms
+ POST /login 303 in 106ms
+ GET /?tab=valencia-landing 200 in 243ms
+  x  4 [chromium] › e2e\valencia_pets_language.spec.ts:32:9 › Valencia paperwork, car registration and pet screens use pl at 390px (3.0s)
+
+
+  1) [chromium] › e2e\valencia_pets_language.spec.ts:32:9 › Valencia paperwork, car registration and pet screens use en at 1440px 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "height": 20,
+    +     "label": "",
+    +     "width": 20,
+    +   },
+    + ]
+
+      22 |     .map(element => element.textContent?.trim()));
+      23 |   const pageOverflowPx = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    > 24 |   expect(small).toEqual([]);
+         |                 ^
+      25 |   expect(clipped).toEqual([]);
+      26 |   expect(pageOverflowPx).toBeLessThanOrEqual(0);
+      27 |   return { controls: controls.length, smallestWidth: Math.min(...controls.map(box => box.width)), smallestHeight: Math.min(...controls.map(box => box.height)), clipped: clipped.length, pageOverflowPx };
+        at measure (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\valencia_pets_language.spec.ts:24:17)
+        at capture (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\valencia_pets_language.spec.ts:42:30)
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\valencia_pets_language.spec.ts:64:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\valencia_pets_language-Val-9a3c6-et-screens-use-en-at-1440px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\valencia_pets_language-Val-9a3c6-et-screens-use-en-at-1440px-chromium\error-context.md
+
+  2) [chromium] › e2e\valencia_pets_language.spec.ts:32:9 › Valencia paperwork, car registration and pet screens use en at 390px 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "height": 20,
+    +     "label": "",
+    +     "width": 20,
+    +   },
+    + ]
+
+      22 |     .map(element => element.textContent?.trim()));
+      23 |   const pageOverflowPx = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    > 24 |   expect(small).toEqual([]);
+         |                 ^
+      25 |   expect(clipped).toEqual([]);
+      26 |   expect(pageOverflowPx).toBeLessThanOrEqual(0);
+      27 |   return { controls: controls.length, smallestWidth: Math.min(...controls.map(box => box.width)), smallestHeight: Math.min(...controls.map(box => box.height)), clipped: clipped.length, pageOverflowPx };
+        at measure (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\valencia_pets_language.spec.ts:24:17)
+        at capture (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\valencia_pets_language.spec.ts:42:30)
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\valencia_pets_language.spec.ts:64:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\valencia_pets_language-Val-b88f4-pet-screens-use-en-at-390px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\valencia_pets_language-Val-b88f4-pet-screens-use-en-at-390px-chromium\error-context.md
+
+  3) [chromium] › e2e\valencia_pets_language.spec.ts:32:9 › Valencia paperwork, car registration and pet screens use pl at 1440px 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "height": 20,
+    +     "label": "",
+    +     "width": 20,
+    +   },
+    + ]
+
+      22 |     .map(element => element.textContent?.trim()));
+      23 |   const pageOverflowPx = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    > 24 |   expect(small).toEqual([]);
+         |                 ^
+      25 |   expect(clipped).toEqual([]);
+      26 |   expect(pageOverflowPx).toBeLessThanOrEqual(0);
+      27 |   return { controls: controls.length, smallestWidth: Math.min(...controls.map(box => box.width)), smallestHeight: Math.min(...controls.map(box => box.height)), clipped: clipped.length, pageOverflowPx };
+        at measure (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\valencia_pets_language.spec.ts:24:17)
+        at capture (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\valencia_pets_language.spec.ts:42:30)
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\valencia_pets_language.spec.ts:64:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\valencia_pets_language-Val-43631-et-screens-use-pl-at-1440px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\valencia_pets_language-Val-43631-et-screens-use-pl-at-1440px-chromium\error-context.md
+
+  4) [chromium] › e2e\valencia_pets_language.spec.ts:32:9 › Valencia paperwork, car registration and pet screens use pl at 390px 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "height": 20,
+    +     "label": "",
+    +     "width": 20,
+    +   },
+    + ]
+
+      22 |     .map(element => element.textContent?.trim()));
+      23 |   const pageOverflowPx = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    > 24 |   expect(small).toEqual([]);
+         |                 ^
+      25 |   expect(clipped).toEqual([]);
+      26 |   expect(pageOverflowPx).toBeLessThanOrEqual(0);
+      27 |   return { controls: controls.length, smallestWidth: Math.min(...controls.map(box => box.width)), smallestHeight: Math.min(...controls.map(box => box.height)), clipped: clipped.length, pageOverflowPx };
+        at measure (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\valencia_pets_language.spec.ts:24:17)
+        at capture (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\valencia_pets_language.spec.ts:42:30)
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\valencia_pets_language.spec.ts:64:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\valencia_pets_language-Val-6bff3-pet-screens-use-pl-at-390px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\valencia_pets_language-Val-6bff3-pet-screens-use-pl-at-390px-chromium\error-context.md
+
+  4 failed
+    [chromium] › e2e\valencia_pets_language.spec.ts:32:9 › Valencia paperwork, car registration and pet screens use en at 1440px 
+    [chromium] › e2e\valencia_pets_language.spec.ts:32:9 › Valencia paperwork, car registration and pet screens use en at 390px 
+    [chromium] › e2e\valencia_pets_language.spec.ts:32:9 › Valencia paperwork, car registration and pet screens use pl at 1440px 
+    [chromium] › e2e\valencia_pets_language.spec.ts:32:9 › Valencia paperwork, car registration and pet screens use pl at 390px 

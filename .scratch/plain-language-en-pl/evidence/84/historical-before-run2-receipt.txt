@@ -1,0 +1,7 @@
+date: 2026-11-02T15:58:47+01:00
+purpose: incoming history snapshot check before full E2E run 2 (preserve-history.py save NOT run, so the archive is not replaced)
+historical-hashes.json entries: 1429; current files differing: 0; extra files not in snapshot: 0
+sha256 historical-before.zip: 7af65a5aa71d596b62976bdf8924d183172dcfc7769989d9bf9763c2482c672d
+sha256 historical-hashes.json: 08b0d24215379e8861209c01aa2d3327694822f8d24ecfe1870e6991ee7ec8b2
+git status --porcelain=v1: 211 lines, sha256 30e659fa7458eb06ef357e6493c73f1df2c32f1b4f3cab239ee3112017a14dac
+manifest.py check: manifest match (29 files)

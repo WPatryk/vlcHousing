@@ -42,6 +42,9 @@ export function PetTransitDossierModal({ isOpen, onClose }: PetTransitDossierMod
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.petTransit.dossierTitle}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -54,10 +57,10 @@ export function PetTransitDossierModal({ isOpen, onClose }: PetTransitDossierMod
             <ShieldCheck className="w-5 h-5 text-emerald-700" />
             <div>
               <h3 className="text-sm font-serif font-bold text-stone-900">
-                Official EU Pet Transit Pass & Veterinary Dossier
+                {t.petTransit.dossierTitle}
               </h3>
               <p className="text-xs text-stone-500">
-                Regulation (EU) 576/2013 • Microchip Transponder & Rabies Quarantine Clearance
+                {t.petTransit.dossierSubtitle}
               </p>
             </div>
           </div>
@@ -71,7 +74,7 @@ export function PetTransitDossierModal({ isOpen, onClose }: PetTransitDossierMod
             <button
               onClick={onClose}
               className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
-              aria-label="Close modal"
+              aria-label={t.common.close}
             >
               <X className="w-5 h-5" />
             </button>

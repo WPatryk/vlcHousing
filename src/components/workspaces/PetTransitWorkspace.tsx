@@ -12,7 +12,8 @@ import {
 } from "@/app/actions";
 import { PetTransitDossierModal } from "@/components/pet/PetTransitDossierModal";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { getValenciaEmergencyVetClinics } from "@/lib/calculators/pet_transit_compliance";
+import { getValenciaEmergencyVetClinics, localizeVetSpecialty } from "@/lib/calculators/pet_transit_compliance";
+import { fillTemplate, formatTripDate } from "@/lib/i18n/trip_format";
 import {
   CheckCircle2,
   Circle,
@@ -38,7 +39,8 @@ interface PetTransitWorkspaceProps {
 }
 
 export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetTransitWorkspaceProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const copy = t.petTransit;
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   
@@ -56,7 +58,7 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
 
   const handleDeleteStep = (id: number, title: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (confirm(`Are you sure you want to delete step "${title}"?`)) {
+    if (confirm(fillTemplate(t.tasksUI.deleteConfirm, { title }))) {
       startTransition(async () => {
         await deletePetTransitStepAction(id);
         router.refresh();
@@ -77,7 +79,7 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
   }, []);
 
   const completedCount = petSteps.filter((s) => s.status === "completed").length;
-  const progressPercent = petSteps.length > 0 ? Math.round((completedCount / petSteps.length) * 100) : 0;
+  const progressPercent = Math.round((completedCount / Math.max(petSteps.length, 1)) * 100);
   const vetClinics = getValenciaEmergencyVetClinics();
 
   return (
@@ -89,33 +91,33 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
             <span className="text-2xl">🐾</span>
             <h2 className="text-lg font-serif font-bold text-stone-900">{t.petTransit.workspaceTitle}</h2>
             <span className="bg-pink-100 text-pink-800 border border-pink-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider font-mono">
-              Owner: Marlena
+              {copy.ownerBadge}
             </span>
           </div>
           <p className="text-xs text-stone-600 mt-1.5 leading-relaxed">
-            {t.petTransit.workspaceSubtitle}
+            {copy.workspaceSubtitle}
           </p>
-          {profile && <p className="text-xs text-stone-500 mt-1">Travel profile: {profile.petsCount} {profile.petsType}{profile.petNames ? ` — ${profile.petNames}` : ""}</p>}
+          {profile && <p className="text-xs text-stone-500 mt-1">{fillTemplate(copy.petsInProfile, { count: profile.petsCount, type: profile.petsType })}{profile.petNames ? ` — ${profile.petNames}` : ""}</p>}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <div className="bg-stone-50 border border-stone-200 rounded-2xl px-4 py-2 text-right shadow-2xs">
-            <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono">{t.petTransit.complianceReadiness}</div>
+            <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono">{copy.complianceReadiness}</div>
             <div className="text-base font-serif font-bold text-pink-700">
-              {completedCount} / {petSteps.length} Steps ({progressPercent}%)
+              {fillTemplate(copy.stepsProgress, { completed: completedCount, total: petSteps.length, percent: progressPercent })}
             </div>
           </div>
 
           <button
             onClick={() => setIsDossierModalOpen(true)}
-            className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+            className="min-h-[44px] bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
           >
-            <Printer className="w-3.5 h-3.5" /> {t.petTransit.officialPetPassBtn}
+            <Printer className="w-3.5 h-3.5" /> {copy.officialPetPassBtn}
           </button>
 
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+            className="min-h-[44px] bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" /> {t.petTransit.addStepBtn}
           </button>
@@ -131,7 +133,7 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
               {t.petTransit.microchipAlertTitle}
             </h3>
             <p className="text-amber-800 leading-relaxed">
-              Under EU Regulation 576/2013, the ISO 11784/11785 microchip <strong>MUST be implanted and recorded before or on the exact same day</strong> as the rabies vaccination. Spain does not permit derogations for unvaccinated young pets. Primary rabies vaccination requires a strict <strong>21-day waiting period</strong> before travel validity.
+              {copy.microchipAlertDesc}
             </p>
           </div>
         </div>
@@ -144,11 +146,12 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
             <FileCheck className="w-4 h-4 text-terracotta-600" /> {t.petTransit.actionChecklistTitle}
           </h3>
           <span className="text-xs text-stone-500 font-mono">
-            {completedCount} of {petSteps.length} complete
+            {fillTemplate(copy.stepsDoneCount, { completed: completedCount, total: petSteps.length })}
           </span>
         </div>
 
         <div className="space-y-3">
+          {petSteps.length === 0 && <p className="text-xs text-stone-500">{copy.emptySteps}</p>}
           {petSteps.map((step) => {
             const isDone = step.status === "completed";
             const isInProgress = step.status === "in_progress";
@@ -156,7 +159,7 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
             return (
               <div
                 key={step.id}
-                className={`p-4 rounded-2xl border transition-all flex items-start justify-between gap-3 ${
+                className={`p-4 rounded-2xl border transition-all flex flex-wrap items-start justify-between gap-3 ${
                   isDone
                     ? "bg-sage-50/60 border-sage-200 text-stone-700"
                     : isInProgress
@@ -169,7 +172,8 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
                     onClick={(e) => handleToggle(step, e)}
                     disabled={isPending}
                     className="min-h-[44px] min-w-[44px] flex items-center justify-center -mt-2 -ml-2 text-stone-400 hover:text-sage-600 transition-colors cursor-pointer p-2.5"
-                    title={isDone ? "Mark as pending" : "Mark as completed"}
+                    aria-pressed={isDone}
+                    aria-label={fillTemplate(t.tasksUI.markDone, { title: step.title })}
                   >
                     {isDone ? (
                       <CheckCircle2 className="w-5 h-5 text-sage-600" />
@@ -187,12 +191,12 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
                       </span>
                       {step.targetDate && (
                         <span className="text-[10px] font-mono text-stone-500 bg-white border border-stone-200 px-2 py-0.5 rounded-full shadow-2xs">
-                          Target: {step.targetDate}
+                          {fillTemplate(copy.targetDate, { date: formatTripDate(step.targetDate, language) })}
                         </span>
                       )}
                       {step.assignedTo && (
                         <span className="text-[10px] font-mono text-pink-700 bg-pink-50 border border-pink-200 px-2 py-0.5 rounded-full">
-                          👤 {step.assignedTo}
+                          👤 {step.assignedTo === "Both" ? t.common.both : step.assignedTo}
                         </span>
                       )}
                     </div>
@@ -222,12 +226,13 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
                         : "bg-stone-100 text-stone-600 border border-stone-200"
                     }`}
                   >
-                    {isDone ? "Done" : isInProgress ? "In Progress" : "Pending"}
+                    {isDone ? copy.statusCompleted : isInProgress ? copy.statusInProgress : copy.statusPending}
                   </span>
                   <button
                     onClick={() => setEditingStep(step)}
                     className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-stone-800 p-2 rounded-xl hover:bg-stone-200/60 transition-colors cursor-pointer"
-                    title="Edit step"
+                    aria-label={`${t.common.edit}: ${step.title}`}
+                    title={`${t.common.edit}: ${step.title}`}
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
@@ -235,7 +240,8 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
                     onClick={(e) => handleDeleteStep(step.id, step.title, e)}
                     disabled={isPending}
                     className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-rose-600 p-2 rounded-xl hover:bg-rose-50 transition-colors cursor-pointer"
-                    title="Delete step"
+                    aria-label={`${t.common.delete}: ${step.title}`}
+                    title={`${t.common.delete}: ${step.title}`}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -251,23 +257,23 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
         {/* Airline Comparison Card */}
         <div className="bg-white border border-stone-200/90 rounded-3xl p-5 text-xs space-y-3 shadow-sm">
           <div className="flex items-center gap-2 font-serif font-bold text-stone-900 border-b border-stone-200 pb-2.5">
-            <Plane className="w-4 h-4 text-sky-600" /> Carrier Flight Matrix (Warsaw ➔ Spain)
+            <Plane className="w-4 h-4 text-sky-600" /> {copy.flightsTitle}
           </div>
           <div className="space-y-2.5">
             <div className="bg-stone-50 p-3 rounded-2xl border border-stone-200">
-              <strong className="text-sky-900 font-bold">✈️ LOT Polish Airlines (Direct WAW ➔ MAD)</strong>
+              <strong className="text-sky-900 font-bold">✈️ {copy.lotTitle}</strong>
               <p className="text-stone-600 mt-1 leading-relaxed">
-                In-cabin (PETC) up to <strong>8 kg</strong> (carrier max 55x40x20cm). AVIH cargo hold supported for rigid IATA crates. Fee: ~280 PLN (€65).
+                {copy.lotBody}
               </p>
             </div>
             <div className="bg-stone-50 p-3 rounded-2xl border border-stone-200">
-              <strong className="text-amber-900 font-bold">✈️ Lufthansa / SWISS / KLM (1-Stop ➔ VLC)</strong>
+              <strong className="text-amber-900 font-bold">✈️ {copy.lufthansaTitle}</strong>
               <p className="text-stone-600 mt-1 leading-relaxed">
-                Max 8 kg in cabin (55x40x23cm flexible bag). Brachycephalic (snub-nosed) breeds strictly banned from hold. Fee: ~€60–€100.
+                {copy.lufthansaBody}
               </p>
             </div>
             <div className="bg-red-50 p-2.5 rounded-xl border border-red-200 text-[11px] text-red-800">
-              ⛔ <strong>Ryanair & Wizz Air</strong> maintain strict zero-pet policies on all flights (guide dogs only).
+              ⛔ {copy.lowCostNote}
             </div>
           </div>
         </div>
@@ -275,19 +281,19 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
         {/* Renfe High Speed Train Option */}
         <div className="bg-white border border-stone-200/90 rounded-3xl p-5 text-xs space-y-3 shadow-sm">
           <div className="flex items-center gap-2 font-serif font-bold text-stone-900 border-b border-stone-200 pb-2.5">
-            <Train className="w-4 h-4 text-sage-600" /> Renfe AVE Fast-Track (Madrid ➔ Valencia)
+            <Train className="w-4 h-4 text-sage-600" /> {copy.trainTitle}
           </div>
           <div className="space-y-2.5">
             <div className="bg-stone-50 p-3 rounded-2xl border border-stone-200">
-              <strong className="text-sage-900 font-bold">🚄 Renfe Pet Friendly AVE (1h 50m)</strong>
+              <strong className="text-sage-900 font-bold">🚄 {copy.trainOptionTitle}</strong>
               <p className="text-stone-600 mt-1 leading-relaxed">
-                Pets $\le$ 10 kg travel free or small fee inside carrier (60x35x35cm). Large dogs up to <strong>40 kg</strong> permitted on designated Pet Friendly AVE trains for a flat <strong>€40 supplement</strong>.
+                {copy.trainBody}
               </p>
             </div>
             <div className="bg-stone-50 p-3 rounded-2xl border border-stone-200">
-              <strong className="text-amber-900 font-bold">🏛️ Valencia RIVIA Register (Post-Arrival)</strong>
+              <strong className="text-amber-900 font-bold">🏛️ {copy.riviaCardTitle}</strong>
               <p className="text-stone-600 mt-1 leading-relaxed">
-                Under Valencian Law 2/2023, visit a local vet clinic within <strong>30 days of arrival</strong> to scan chip and link to Spanish NIE.
+                {copy.riviaCardBody}
               </p>
             </div>
           </div>
@@ -297,6 +303,9 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
       {/* Add Step Modal */}
       {isAddModalOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={copy.addModalTitle}
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsAddModalOpen(false);
           }}
@@ -305,12 +314,12 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
           <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
             <div className="flex justify-between items-center border-b border-stone-200 pb-3">
               <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
-                🐾 Add Pet Veterinary / Transit Step
+                🐾 {copy.addModalTitle}
               </h3>
               <button
                 onClick={() => setIsAddModalOpen(false)}
                 className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
-                aria-label="Close modal"
+                aria-label={t.common.close}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -336,75 +345,82 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
               className="space-y-3 text-xs"
             >
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Step Title *</label>
+                <label className="block text-stone-700 font-semibold mb-1" htmlFor="pet-add-title">{copy.fieldTitle}</label>
                 <input
+                  id="pet-add-title"
                   name="title"
                   required
-                  placeholder="e.g. Rabies Booster & Titre Test"
-                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  placeholder={copy.fieldTitlePlaceholder}
+                  className="w-full min-h-[44px] bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Target Date</label>
+                  <label className="block text-stone-700 font-semibold mb-1" htmlFor="pet-add-target-date">{copy.fieldTargetDate}</label>
                   <input
+                    id="pet-add-target-date"
                     name="targetDate"
                     type="date"
-                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                    className="w-full min-h-[44px] bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Assigned Partner</label>
+                  <label className="block text-stone-700 font-semibold mb-1" htmlFor="pet-add-assigned">{copy.fieldAssigned}</label>
                   <select
+                    id="pet-add-assigned"
                     name="assignedTo"
                     defaultValue="Marlena"
-                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                    className="w-full min-h-[44px] bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
                     <option value="Marlena">Marlena</option>
                     <option value="Patryk">Patryk</option>
-                    <option value="Both">Both</option>
+                    <option value="Both">{t.common.both}</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Status</label>
+                <label className="block text-stone-700 font-semibold mb-1" htmlFor="pet-add-status">{copy.fieldStatus}</label>
                 <select
+                  id="pet-add-status"
                   name="status"
                   defaultValue="pending"
-                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  className="w-full min-h-[44px] bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                 >
-                  <option value="pending">Pending</option>
-                  <option value="in_progress">In Progress</option>
-                  <option value="completed">Completed</option>
+                  <option value="pending">{copy.statusPending}</option>
+                  <option value="in_progress">{copy.statusInProgress}</option>
+                  <option value="completed">{copy.statusCompleted}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Description</label>
+                <label className="block text-stone-700 font-semibold mb-1" htmlFor="pet-add-description">{copy.fieldDescription}</label>
                 <input
+                  id="pet-add-description"
                   name="description"
-                  placeholder="e.g. Schedule appointment with certified vet..."
-                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  placeholder={copy.fieldDescriptionPlaceholder}
+                  className="w-full min-h-[44px] bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                 />
               </div>
 
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Compliance Rule / Reference</label>
+                <label className="block text-stone-700 font-semibold mb-1" htmlFor="pet-add-rule">{copy.fieldRule}</label>
                 <input
+                  id="pet-add-rule"
                   name="complianceRule"
-                  placeholder="e.g. EU 576/2013 Art. 6 (21-day waiting)"
-                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  placeholder={copy.fieldRulePlaceholder}
+                  className="w-full min-h-[44px] bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                 />
               </div>
 
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Notes / Microchip / Vaccine Batch</label>
+                <label className="block text-stone-700 font-semibold mb-1" htmlFor="pet-add-notes">{copy.fieldNotes}</label>
                 <textarea
+                  id="pet-add-notes"
                   name="notes"
                   rows={2}
-                  placeholder="e.g. Microchip ID: 616093900012345, Vaccine: Nobivac Rabies..."
+                  placeholder={copy.fieldNotesPlaceholder}
                   className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs"
                 />
               </div>
@@ -413,16 +429,16 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer"
                 >
-                  Cancel
+                  {t.common.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
+                  className="min-h-[44px] px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
                 >
-                  Save Step
+                  {copy.saveStep}
                 </button>
               </div>
             </form>
@@ -433,6 +449,9 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
       {/* Edit Step Modal */}
       {editingStep && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={fillTemplate(copy.editModalTitle, { title: editingStep.title })}
           onClick={(e) => {
             if (e.target === e.currentTarget) setEditingStep(null);
           }}
@@ -441,12 +460,12 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
           <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
             <div className="flex justify-between items-center border-b border-stone-200 pb-3">
               <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
-                <Pencil className="w-4 h-4 text-terracotta-600" /> Edit Pet Step ({editingStep.title})
+                <Pencil className="w-4 h-4 text-terracotta-600" /> {fillTemplate(copy.editModalTitle, { title: editingStep.title })}
               </h3>
               <button
                 onClick={() => setEditingStep(null)}
                 className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
-                aria-label="Close modal"
+                aria-label={t.common.close}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -472,77 +491,84 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
               className="space-y-3 text-xs"
             >
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Step Title *</label>
+                <label className="block text-stone-700 font-semibold mb-1" htmlFor="pet-edit-title">{copy.fieldTitle}</label>
                 <input
+                  id="pet-edit-title"
                   name="title"
                   required
                   defaultValue={editingStep.title}
-                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  className="w-full min-h-[44px] bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Target Date</label>
+                  <label className="block text-stone-700 font-semibold mb-1" htmlFor="pet-edit-target-date">{copy.fieldTargetDate}</label>
                   <input
+                    id="pet-edit-target-date"
                     name="targetDate"
                     type="date"
                     defaultValue={editingStep.targetDate || ""}
-                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                    className="w-full min-h-[44px] bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-stone-700 font-semibold mb-1">Assigned Partner</label>
+                  <label className="block text-stone-700 font-semibold mb-1" htmlFor="pet-edit-assigned">{copy.fieldAssigned}</label>
                   <select
+                    id="pet-edit-assigned"
                     name="assignedTo"
                     defaultValue={editingStep.assignedTo || "Marlena"}
-                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                    className="w-full min-h-[44px] bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   >
                     <option value="Marlena">Marlena</option>
                     <option value="Patryk">Patryk</option>
-                    <option value="Both">Both</option>
+                    <option value="Both">{t.common.both}</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Status</label>
+                <label className="block text-stone-700 font-semibold mb-1" htmlFor="pet-edit-status">{copy.fieldStatus}</label>
                 <select
+                  id="pet-edit-status"
                   name="status"
                   defaultValue={editingStep.status || "pending"}
-                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  className="w-full min-h-[44px] bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                 >
-                  <option value="pending">Pending</option>
-                  <option value="in_progress">In Progress</option>
-                  <option value="completed">Completed</option>
+                  <option value="pending">{copy.statusPending}</option>
+                  <option value="in_progress">{copy.statusInProgress}</option>
+                  <option value="completed">{copy.statusCompleted}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Description</label>
+                <label className="block text-stone-700 font-semibold mb-1" htmlFor="pet-edit-description">{copy.fieldDescription}</label>
                 <input
+                  id="pet-edit-description"
                   name="description"
                   defaultValue={editingStep.description || ""}
-                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  className="w-full min-h-[44px] bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                 />
               </div>
 
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Compliance Rule / Reference</label>
+                <label className="block text-stone-700 font-semibold mb-1" htmlFor="pet-edit-rule">{copy.fieldRule}</label>
                 <input
+                  id="pet-edit-rule"
                   name="complianceRule"
                   defaultValue={editingStep.complianceRule || ""}
-                  className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
+                  className="w-full min-h-[44px] bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                 />
               </div>
 
               <div>
-                <label className="block text-stone-700 font-semibold mb-1">Notes / Microchip / Vaccine Batch</label>
+                <label className="block text-stone-700 font-semibold mb-1" htmlFor="pet-edit-notes">{copy.fieldNotes}</label>
                 <textarea
+                  id="pet-edit-notes"
                   name="notes"
                   rows={2}
                   defaultValue={editingStep.notes || ""}
-                  placeholder="e.g. Microchip ID: 616093900012345, Vaccine: Nobivac Rabies..."
+                  placeholder={copy.fieldNotesPlaceholder}
                   className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900 text-xs"
                 />
               </div>
@@ -551,16 +577,16 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
                 <button
                   type="button"
                   onClick={() => setEditingStep(null)}
-                  className="px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 rounded-full bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs cursor-pointer"
                 >
-                  Cancel
+                  {t.common.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
+                  className="min-h-[44px] px-4 py-2 rounded-full bg-terracotta-600 hover:bg-terracotta-700 text-white font-semibold text-xs cursor-pointer shadow-sm"
                 >
-                  Save Changes
+                  {t.common.save}
                 </button>
               </div>
             </form>
@@ -574,11 +600,11 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
           <div className="flex items-center gap-2">
             <HeartHandshake className="w-4 h-4 text-emerald-600" />
             <h3 className="text-sm font-serif font-bold text-stone-900">
-              Valencia Veterinary Landing Network & 24/7 Emergency Hospitals
+              {copy.emergencyClinicsTitle}
             </h3>
           </div>
           <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase font-mono">
-            RIVIA Verified
+            {copy.clinicsBadge}
           </span>
         </div>
 
@@ -589,21 +615,21 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
                 <strong className="text-stone-900 font-bold block">{clinic.name}</strong>
                 {clinic.is24hEmergency && (
                   <span className="bg-rose-100 text-rose-800 border border-rose-200 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded">
-                    24H ICU
+                    {copy.clinicOpen24h}
                   </span>
                 )}
               </div>
               <p className="text-[11px] text-stone-500">📍 {clinic.address}</p>
               <a
                 href={`tel:${clinic.phone.replace(/[^+\d]/g, "")}`}
-                className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-900 font-mono font-bold text-xs pt-1 cursor-pointer"
+                className="inline-flex items-center gap-1 min-h-[44px] text-emerald-700 hover:text-emerald-900 font-mono font-bold text-xs cursor-pointer"
               >
                 <PhoneCall className="w-3 h-3" /> {clinic.phone}
               </a>
               <div className="pt-1 flex flex-wrap gap-1">
                 {clinic.specialties.map((spec, sIdx) => (
                   <span key={sIdx} className="bg-white border border-stone-200 text-[9px] text-stone-600 px-1.5 py-0.5 rounded">
-                    {spec}
+                    {localizeVetSpecialty(spec, language)}
                   </span>
                 ))}
               </div>

@@ -1,0 +1,73 @@
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3183
+   - Network:      http://192.168.0.222:3183
+
+ ✓ Starting...
+ ✓ Ready in 2s
+ ✓ Compiled /middleware in 261ms
+ ✓ Compiled (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.2s (671 modules)
+
+Running 4 tests using 1 worker
+
+ ✓ Compiled in 546ms (257 modules)
+ GET /login 200 in 2793ms
+(node:42444) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 54ms
+ GET /login 200 in 68ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.7s (2155 modules)
+ GET / 200 in 4590ms
+ POST /login 303 in 4680ms
+ GET /?tab=valencia-landing 200 in 525ms
+ GET /?tab=road-trip 200 in 235ms
+ POST /?tab=road-trip 200 in 155ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 35ms
+ GET /?tab=pet-transit 200 in 232ms
+  ok 1 [chromium] › e2e\valencia_pets_language.spec.ts:34:9 › Valencia paperwork, car registration and pet screens use en at 1440px (13.4s)
+ GET /login 200 in 96ms
+ GET /login 200 in 60ms
+ GET / 200 in 56ms
+ POST /login 303 in 120ms
+ GET /?tab=valencia-landing 200 in 242ms
+ GET /?tab=road-trip 200 in 226ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 32ms
+ GET /?tab=pet-transit 200 in 227ms
+  ok 2 [chromium] › e2e\valencia_pets_language.spec.ts:34:9 › Valencia paperwork, car registration and pet screens use en at 390px (8.4s)
+ GET /login 200 in 63ms
+ GET /login 200 in 68ms
+ GET / 200 in 54ms
+ POST /login 303 in 80ms
+ GET /?tab=valencia-landing 200 in 228ms
+ GET /?tab=road-trip 200 in 221ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 15ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 32ms
+ GET /?tab=pet-transit 200 in 232ms
+  ok 3 [chromium] › e2e\valencia_pets_language.spec.ts:34:9 › Valencia paperwork, car registration and pet screens use pl at 1440px (8.5s)
+ GET /login 200 in 59ms
+ GET /login 200 in 75ms
+ GET / 200 in 52ms
+ POST /login 303 in 99ms
+ GET /?tab=valencia-landing 200 in 234ms
+ GET /?tab=road-trip 200 in 229ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 18ms
+ GET /?tab=pet-transit 200 in 228ms
+  ok 4 [chromium] › e2e\valencia_pets_language.spec.ts:34:9 › Valencia paperwork, car registration and pet screens use pl at 390px (8.0s)
+
+  4 passed (45.3s)

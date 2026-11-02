@@ -1,0 +1,547 @@
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/workspaces/pet_transit_language.test.tsx (2 tests | 2 failed) 270ms
+   × shows a pet step, its status and the travel rules in Polish and asks before deleting it 247ms
+   × says there are no pet steps yet instead of showing an empty list 21ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/workspaces/pet_transit_language.test.tsx > shows a pet step, its status and the travel rules in Polish and asks before deleting it
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Oznacz jako zrobione: Rabies booster / Szczepienie"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Wymogi Weterynaryjne i Podróż Kotów":
+  <h2
+    class="text-lg font-serif font-bold text-stone-900"
+  />
+
+  Name "Kluczowa Zasada Weterynaryjna: Kolejność Czipowania i Szczepienia":
+  <h3
+    class="font-serif font-bold text-amber-900"
+  />
+
+  Name "Lista Kroków Weterynaryjnych i Podróżnych":
+  <h3
+    class="text-sm font-serif font-bold text-stone-900 flex items-center gap-2"
+  />
+
+  Name "Valencia Veterinary Landing Network & 24/7 Emergency Hospitals":
+  <h3
+    class="text-sm font-serif font-bold text-stone-900"
+  />
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  <p
+    class="text-xs text-stone-600 mt-1.5 leading-relaxed"
+  />
+
+  Name "":
+  <p
+    class="text-amber-800 leading-relaxed"
+  />
+
+  Name "":
+  <p
+    class="text-stone-600 mt-1 leading-relaxed"
+  />
+
+  Name "":
+  <p
+    class="text-stone-600 mt-1 leading-relaxed"
+  />
+
+  Name "":
+  <p
+    class="text-stone-600 mt-1 leading-relaxed"
+  />
+
+  Name "":
+  <p
+    class="text-stone-600 mt-1 leading-relaxed"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-stone-500"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-stone-500"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-stone-500"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Paszport i Karta Kotów (A4)":
+  <button
+    class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+  />
+
+  Name "Dodaj Wymóg Weterynaryjny":
+  <button
+    class="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+  />
+
+  Name "Mark as completed":
+  <button
+    class="min-h-[44px] min-w-[44px] flex items-center justify-center -mt-2 -ml-2 text-stone-400 hover:text-sage-600 transition-colors cursor-pointer p-2.5"
+    title="Mark as completed"
+  />
+
+  Name "Edit step":
+  <button
+    class="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-stone-800 p-2 rounded-xl hover:bg-stone-200/60 transition-colors cursor-pointer"
+    title="Edit step"
+  />
+
+  Name "Delete step":
+  <button
+    class="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-rose-600 p-2 rounded-xl hover:bg-rose-50 transition-colors cursor-pointer"
+    title="Delete step"
+  />
+
+  --------------------------------------------------
+  strong:
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong
+    class="text-sky-900 font-bold"
+  />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong
+    class="text-amber-900 font-bold"
+  />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong
+    class="text-sage-900 font-bold"
+  />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong
+    class="text-amber-900 font-bold"
+  />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong
+    class="text-stone-900 font-bold block"
+  />
+
+  Name "":
+  <strong
+    class="text-stone-900 font-bold block"
+  />
+
+  Name "":
+  <strong
+    class="text-stone-900 font-bold block"
+  />
+
+  --------------------------------------------------
+  link:
+
+  Name "+34 96 120 38 05":
+  <a
+    class="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-900 font-mono font-bold text-xs pt-1 cursor-pointer"
+    href="tel:+34961203805"
+  />
+
+  Name "+34 96 363 74 12":
+  <a
+    class="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-900 font-mono font-bold text-xs pt-1 cursor-pointer"
+    href="tel:+34963637412"
+  />
+
+  Name "+34 96 369 12 34":
+  <a
+    class="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-900 font-mono font-bold text-xs pt-1 cursor-pointer"
+    href="tel:+34963691234"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="space-y-6"
+    >
+      <div
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm"
+      >
+        <div>
+          <div
+            class="flex items-center gap-2"
+          >
+            <span
+              class="text-2xl"
+            >
+              🐾
+            </span>
+            <h2
+              class="text-lg font-serif font-bold text-stone-900"
+            >
+              Wymogi Weterynaryjne i Podróż Kotów
+            </h2>
+            <span
+              class="bg-pink-100 text-pink-800 border border-pink-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider font-mono"
+            >
+              Owner: Marlena
+            </span>
+          </div>
+          <p
+            class="text-xs text-stone-600 mt-1.5 leading-relaxed"
+          >
+            Rozporządzenie UE 576/2013, hiszpańska ustawa o ochronie zwierząt Ley 7/2023 i rejestr RIVIA w Walencji.
+          </p>
+        </div>
+        <div
+          class="flex items-center gap-3"
+        >
+          <div
+            class="bg-stone-50 border border-stone-200 rounded-2xl px-4 py-2 text-right shadow-2xs"
+          >
+            <div
+              class="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono"
+            >
+              Gotowość Procedur Weterynaryjnych
+            </div>
+            <div
+              class="text-base font-serif font-bold text-pink-700"
+            >
+              0
+               / 
+              1
+               Steps (
+              0
+              %)
+            </div>
+          </div>
+          <button
+            class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+          >
+            <svg
+              class="lucide lucide-printer w-3.5 h-3.5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+              />
+              <path
+                d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"
+              />
+              <rect
+                height="8"
+                rx="1"
+                width="12"
+                x="6"
+                y="14"
+              />
+            </svg>
+             
+            Paszport i Karta Kotów (A4)
+          </button>
+          <button
+            class="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+          >
+            <svg
+              class="lucide lucide-plus w-4 h-4"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M5 12h14"
+              />
+              <path
+                d="M12 5v14"
+              />
+            </svg>
+             
+            Dodaj Wymóg Weterynaryjny
+          </button>
+        </div>
+      </div>
+      <div
+        class="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 text-xs shadow-2xs"
+      >
+        <div
+          class="flex items-start gap-3"
+        >
+          <svg
+            class="lucide lucide-triangle-alert w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"
+            />
+            <path
+              d="M12 9v4"
+            />
+            <path
+              d="M12 17h.01"
+            />
+          </svg>
+          <div
+            class="space-y-1"
+          >
+            <h3
+              class="font-serif font-bold text-amber-900"
+            >
+              Kluczowa Zasada Weterynaryjna: Kolejność Czipowania i Szczepienia
+            </h3>
+            <p
+              class="text-amber-800 leading-relaxed"
+            >
+              Under EU Regulation 576/2013, the ISO 11784/11785 microchip 
+              <strong>[3...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/workspaces/pet_transit_language.test.tsx:22:17
+     20| it("shows a pet step, its status and the travel rules in Polish and as…
+     21|   renderPets([STEP]);
+     22|   expect(screen.getByRole("button", { name: "Oznacz jako zrobione: Rab…
+       |                 ^
+     23|   expect(screen.getByText("W toku")).toBeTruthy();
+     24|   expect(screen.getByText("Termin: PLACEHOLDER")).toBeTruthy();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/components/workspaces/pet_transit_language.test.tsx > says there are no pet steps yet instead of showing an empty list
+TestingLibraryElementError: Unable to find an element with the text: Nie ma jeszcze kroków. Dodaj pierwszy.. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      class="space-y-6"
+    >
+      <div
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm"
+      >
+        <div>
+          <div
+            class="flex items-center gap-2"
+          >
+            <span
+              class="text-2xl"
+            >
+              🐾
+            </span>
+            <h2
+              class="text-lg font-serif font-bold text-stone-900"
+            >
+              Wymogi Weterynaryjne i Podróż Kotów
+            </h2>
+            <span
+              class="bg-pink-100 text-pink-800 border border-pink-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider font-mono"
+            >
+              Owner: Marlena
+            </span>
+          </div>
+          <p
+            class="text-xs text-stone-600 mt-1.5 leading-relaxed"
+          >
+            Rozporządzenie UE 576/2013, hiszpańska ustawa o ochronie zwierząt Ley 7/2023 i rejestr RIVIA w Walencji.
+          </p>
+        </div>
+        <div
+          class="flex items-center gap-3"
+        >
+          <div
+            class="bg-stone-50 border border-stone-200 rounded-2xl px-4 py-2 text-right shadow-2xs"
+          >
+            <div
+              class="text-[10px] font-bold text-stone-500 uppercase tracking-wider font-mono"
+            >
+              Gotowość Procedur Weterynaryjnych
+            </div>
+            <div
+              class="text-base font-serif font-bold text-pink-700"
+            >
+              0
+               / 
+              0
+               Steps (
+              0
+              %)
+            </div>
+          </div>
+          <button
+            class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+          >
+            <svg
+              class="lucide lucide-printer w-3.5 h-3.5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+              />
+              <path
+                d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"
+              />
+              <rect
+                height="8"
+                rx="1"
+                width="12"
+                x="6"
+                y="14"
+              />
+            </svg>
+             
+            Paszport i Karta Kotów (A4)
+          </button>
+          <button
+            class="bg-terracotta-600 hover:bg-terracotta-700 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+          >
+            <svg
+              class="lucide lucide-plus w-4 h-4"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M5 12h14"
+              />
+              <path
+                d="M12 5v14"
+              />
+            </svg>
+             
+            Dodaj Wymóg Weterynaryjny
+          </button>
+        </div>
+      </div>
+      <div
+        class="bg-amber-50/90 border border-amber-200 rounded-2xl p-4 text-xs shadow-2xs"
+      >
+        <div
+          class="flex items-start gap-3"
+        >
+          <svg
+            class="lucide lucide-triangle-alert w-5 h-5 text-amber-700 flex-shrink-0 mt-0.5"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"
+            />
+            <path
+              d="M12 9v4"
+            />
+            <path
+              d="M12 17h.01"
+            />
+          </svg>
+          <div
+            class="space-y-1"
+          >
+            <h3
+              class="font-serif font-bold text-amber-900"
+            >
+              Kluczowa Zasada Weterynaryjna: Kolejność Czipowania i Szczepienia
+            </h3>
+            <p
+              class="text-amber-800 leading-relaxed"
+            >
+              Under EU Regulation 576/2013, the ISO 11784/11785 microchip 
+              <strong>[3...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/workspaces/pet_transit_language.test.tsx:41:17
+     39| it("says there are no pet steps yet instead of showing an empty list",…
+     40|   renderPets([]);
+     41|   expect(screen.getByText("Nie ma jeszcze kroków. Dodaj pierwszy.")).t…
+       |                 ^
+     42| });
+     43|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  15:03:02
+   Duration  4.32s (transform 300ms, setup 0ms, import 2.29s, tests 270ms, environment 1.10s)
