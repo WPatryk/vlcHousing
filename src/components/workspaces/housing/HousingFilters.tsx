@@ -3,6 +3,7 @@
 import React from "react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { ViewMode, HousingFiltersState } from "./types";
+import { PROPERTY_STATUSES, propertyStatusLabel } from "./housing_copy";
 import {
   Search,
   X,
@@ -34,21 +35,21 @@ export function HousingFilters({
   filteredCount,
   statusCounts = {},
 }: HousingFiltersProps) {
-  const { t, language } = useLanguage();
-  const isPl = language === "pl";
+  const { t } = useLanguage();
 
   const statuses = [
-    { key: "all", label: isPl ? "Wszystkie" : "All", count: totalCount },
-    { key: "interested", label: t.housing.statusPending, count: statusCounts["interested"] ?? 0 },
-    { key: "contacted", label: isPl ? "Skontaktowano" : "Contacted", count: statusCounts["contacted"] ?? 0 },
-    { key: "visited", label: t.housing.statusViewing, count: statusCounts["visited"] ?? 0 },
-    { key: "applied", label: isPl ? "Aplikowano" : "Applied", count: statusCounts["applied"] ?? 0 },
-    { key: "accepted", label: t.housing.statusAccepted, count: statusCounts["accepted"] ?? 0 },
-    { key: "rejected", label: t.housing.statusRejected, count: statusCounts["rejected"] ?? 0 },
+    { key: "all", label: t.housing.statusAll, count: totalCount },
+    ...PROPERTY_STATUSES.map((key) => ({ key, label: propertyStatusLabel(key, t.housing), count: statusCounts[key] ?? 0 })),
+  ];
+
+  const views: { mode: ViewMode; label: string; icon: typeof Columns3 }[] = [
+    { mode: "kanban", label: t.housing.viewBoard, icon: Columns3 },
+    { mode: "grid", label: t.housing.viewCards, icon: LayoutGrid },
+    { mode: "table", label: t.housing.viewTable, icon: TableIcon },
   ];
 
   const partners = [
-    { key: "all", label: isPl ? "Wszyscy" : "All Partners" },
+    { key: "all", label: t.housing.everyone },
     { key: "Patryk", label: "👤 Patryk" },
     { key: "Marlena", label: "👩 Marlena" },
     { key: "Both", label: `👥 ${t.common.jointBoth}` },
@@ -73,14 +74,16 @@ export function HousingFilters({
             type="text"
             value={filters.searchQuery}
             onChange={(e) => onFilterChange("searchQuery", e.target.value)}
-            placeholder={isPl ? "Szukaj po tytule, dzielnicy, opisie..." : "Search by title, district, notes..."}
-            className="w-full bg-stone-50 border border-stone-200 rounded-2xl pl-10 pr-9 py-2 text-xs text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-500 shadow-inner"
+            placeholder={t.housing.searchPlaceholder}
+            aria-label={t.housing.searchLabel}
+            className="min-h-[44px] w-full bg-stone-50 border border-stone-200 rounded-2xl pl-10 pr-9 py-2 text-xs text-stone-900 placeholder-stone-400 focus:outline-none focus:border-amber-500 shadow-inner"
           />
           {filters.searchQuery && (
             <button
               onClick={() => onFilterChange("searchQuery", "")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-1 cursor-pointer"
-              title="Clear search"
+              className="absolute right-0 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-400 hover:text-stone-600 cursor-pointer"
+              title={t.housing.clearSearch}
+              aria-label={t.housing.clearSearch}
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -89,48 +92,28 @@ export function HousingFilters({
 
         <div className="flex items-center gap-2 justify-between sm:justify-end">
           <span className="text-xs text-stone-500 font-mono">
-            {filteredCount} / {totalCount} {isPl ? "ofert" : "listings"}
+            {t.housing.shownCount.replace("{shown}", String(filteredCount)).replace("{total}", String(totalCount))}
           </span>
 
-          <div className="flex items-center bg-stone-100 border border-stone-200 rounded-2xl p-1 gap-1">
-            <button
-              onClick={() => onViewModeChange("kanban")}
-              className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
-                viewMode === "kanban"
-                  ? "bg-stone-900 text-white shadow-xs"
-                  : "text-stone-600 hover:text-stone-900"
-              }`}
-              title="Kanban Board"
-            >
-              <Columns3 className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Kanban</span>
-            </button>
-
-            <button
-              onClick={() => onViewModeChange("grid")}
-              className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
-                viewMode === "grid"
-                  ? "bg-stone-900 text-white shadow-xs"
-                  : "text-stone-600 hover:text-stone-900"
-              }`}
-              title="Card Grid"
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">{isPl ? "Siatka" : "Grid"}</span>
-            </button>
-
-            <button
-              onClick={() => onViewModeChange("table")}
-              className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
-                viewMode === "table"
-                  ? "bg-stone-900 text-white shadow-xs"
-                  : "text-stone-600 hover:text-stone-900"
-              }`}
-              title="Table View"
-            >
-              <TableIcon className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">{isPl ? "Tabela" : "Table"}</span>
-            </button>
+          <div role="group" aria-label={t.housing.viewLabel} className="flex items-center bg-stone-100 border border-stone-200 rounded-2xl p-1 gap-1">
+            {views.map(({ mode, label, icon: Icon }) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => onViewModeChange(mode)}
+                aria-pressed={viewMode === mode}
+                aria-label={label}
+                className={`min-h-[44px] min-w-[44px] justify-center px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  viewMode === mode
+                    ? "bg-stone-900 text-white shadow-xs"
+                    : "text-stone-600 hover:text-stone-900"
+                }`}
+                title={label}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span className="hidden md:inline">{label}</span>
+              </button>
+            ))}
           </div>
         </div>
       </div>
@@ -138,7 +121,7 @@ export function HousingFilters({
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
         <span className="text-stone-400 font-serif italic text-xs mr-1 hidden sm:inline flex-shrink-0">
           <Filter className="w-3.5 h-3.5 inline mr-1 text-amber-600" />
-          {isPl ? "Status:" : "Status:"}
+          {t.housing.statusLabel}:
         </span>
         {statuses.map((s) => {
           const isActive = filters.status === s.key;
@@ -146,7 +129,8 @@ export function HousingFilters({
             <button
               key={s.key}
               onClick={() => onFilterChange("status", s.key)}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 min-h-[32px] ${
+              aria-pressed={isActive}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 min-h-[44px] ${
                 isActive
                   ? "bg-stone-900 text-white shadow-xs"
                   : "bg-stone-100 text-stone-600 hover:bg-stone-200"
@@ -176,7 +160,8 @@ export function HousingFilters({
               <button
                 key={p.key}
                 onClick={() => onFilterChange("partner", p.key)}
-                className={`px-2.5 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                aria-pressed={isActive}
+                className={`min-h-[44px] px-2.5 py-1 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   isActive
                     ? "bg-amber-100 text-amber-950 border border-amber-300 font-bold"
                     : "bg-stone-50 text-stone-600 border border-stone-200 hover:bg-stone-100"
@@ -189,40 +174,39 @@ export function HousingFilters({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center gap-1 bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1 text-xs">
-            <span className="text-stone-500">Max €:</span>
+          <label className="min-h-[44px] flex items-center gap-1 bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1 text-xs">
+            <span className="text-stone-500">{t.housing.maxRent}:</span>
             <input
               type="number"
               step="100"
-              placeholder="e.g. 1500"
+              placeholder={t.housing.maxRentPlaceholder}
               value={filters.maxPrice ?? ""}
               onChange={(e) => onFilterChange("maxPrice", e.target.value ? Number(e.target.value) : undefined)}
-              className="w-16 bg-transparent font-mono font-bold text-stone-800 text-xs focus:outline-none"
+              className="w-24 min-h-[44px] bg-transparent font-mono font-bold text-stone-800 text-xs focus:outline-none"
             />
-          </div>
+          </label>
 
-          <div className="flex items-center gap-1 bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1 text-xs">
-            <span className="text-stone-500">Beds:</span>
+          <label className="min-h-[44px] flex items-center gap-1 bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1 text-xs">
+            <span className="text-stone-500">{t.housing.roomsLabel}:</span>
             <select
               value={filters.minBedrooms ?? ""}
               onChange={(e) => onFilterChange("minBedrooms", e.target.value ? Number(e.target.value) : undefined)}
-              className="bg-transparent font-semibold text-stone-800 text-xs focus:outline-none cursor-pointer"
+              className="min-h-[44px] min-w-[44px] bg-transparent font-semibold text-stone-800 text-xs focus:outline-none cursor-pointer"
             >
-              <option value="">Any</option>
-              <option value="1">1+ bed</option>
-              <option value="2">2+ beds</option>
-              <option value="3">3+ beds</option>
+              <option value="">{t.housing.anyBedrooms}</option>
+              <option value="1">1+</option>
+              <option value="2">2+</option>
+              <option value="3">3+</option>
             </select>
-          </div>
+          </label>
 
           {hasActiveFilters && (
             <button
               onClick={onResetFilters}
-              className="flex items-center gap-1 px-3 py-1 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-semibold transition-colors cursor-pointer"
-              title="Reset all filters"
+              className="min-h-[44px] flex items-center gap-1 px-3 py-1 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-semibold transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3 h-3 text-stone-500" />
-              {isPl ? "Wyczyść filtry" : "Reset Filters"}
+              {t.housing.clearFilters}
             </button>
           )}
         </div>

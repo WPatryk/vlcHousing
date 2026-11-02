@@ -2,7 +2,8 @@
 
 import React from "react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { formatNumber } from "@/lib/calculators/currency_converter";
+import { formatMoney } from "@/lib/i18n/trip_format";
+import { BENCHMARK_RENT_EUR } from "./useHousingWorkspace";
 import {
   HouseholdIncomeResult,
   CombinedSolvencyResult,
@@ -58,7 +59,8 @@ export function HousingSolvencyCard({
   onOpenSettings,
 }: HousingSolvencyCardProps) {
   const { t, language } = useLanguage();
-  const isPl = language === "pl";
+  const euros = (amount: number, fractionDigits?: number) => formatMoney(amount, language, { fractionDigits });
+  const percent = (value: number) => value.toLocaleString(language === "pl" ? "pl-PL" : "en-GB");
 
   const handleNavigateRunway = () => {
     if (onNavigateTab) {
@@ -86,18 +88,19 @@ export function HousingSolvencyCard({
             className="inline-flex items-center gap-1 bg-emerald-950/80 text-emerald-300 border border-emerald-700/60 text-[10px] font-semibold px-2 py-0.5 rounded-full"
           >
             <Sparkles className="w-3 h-3 text-emerald-400" />
-            {isPl ? "Profil Finansowy B2B" : "Synced with B2B Profile"}
+            {t.housing.savedBadge}
           </span>
+          <p className="w-full text-[11px] text-stone-300 leading-relaxed">{t.housing.solvencySimulatorSub}</p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"
             onClick={handleNavigateRunway}
-            className="min-h-[36px] px-3 py-1.5 bg-stone-800 hover:bg-stone-700 text-amber-300 border border-stone-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="min-h-[44px] px-3 py-1.5 bg-stone-800 hover:bg-stone-700 text-amber-300 border border-stone-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <CreditCard className="w-3.5 h-3.5 text-amber-400" />
-            <span>{isPl ? "Finanse i Runway" : "Finances & Runway"}</span>
+            <span>{t.nav.runway}</span>
             <ArrowUpRight className="w-3 h-3 opacity-70" />
           </button>
 
@@ -105,14 +108,14 @@ export function HousingSolvencyCard({
             <button
               type="button"
               onClick={onOpenSettings}
-              className="min-h-[36px] px-3 py-1.5 bg-stone-800 hover:bg-stone-700 text-stone-300 border border-stone-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="min-h-[44px] px-3 py-1.5 bg-stone-800 hover:bg-stone-700 text-stone-300 border border-stone-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Settings className="w-3.5 h-3.5 text-stone-400" />
-              <span>{isPl ? "Podatki B2B" : "Tax Settings"}</span>
+              <span>{t.housing.taxSettings}</span>
             </button>
           )}
 
-          <label className="flex items-center gap-2 cursor-pointer bg-stone-800 border border-stone-700 px-3 py-1.5 rounded-xl text-xs hover:border-amber-500 transition-colors min-h-[36px]">
+          <label className="flex items-center gap-2 cursor-pointer bg-stone-800 border border-stone-700 px-3 py-1.5 rounded-xl text-xs hover:border-amber-500 transition-colors min-h-[44px]">
             <input
               type="checkbox"
               checked={includeWarsawInSolvency}
@@ -120,7 +123,7 @@ export function HousingSolvencyCard({
               className="accent-amber-500 rounded cursor-pointer min-h-[16px] min-w-[16px]"
             />
             <span className="text-amber-200 font-semibold">
-              {t.housing.includeWarsawToggle} (+€{warsawYieldResult.netMonthlySurplusEur.toFixed(0)}/mo)
+              {t.housing.countWarsaw.replace("{amount}", euros(warsawYieldResult.netMonthlySurplusEur, 0))}
             </span>
           </label>
         </div>
@@ -129,21 +132,23 @@ export function HousingSolvencyCard({
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5 items-start text-xs">
         <div className="space-y-1.5 bg-stone-800 p-3.5 rounded-2xl border border-stone-700">
           <div className="flex items-center justify-between">
-            <label className="text-[11px] font-bold text-sky-300 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-sky-400"></span> Patryk: Dochód Netto
+            <label htmlFor="housing-patryk-income" className="text-[11px] font-bold text-sky-300 flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-sky-400"></span> {t.housing.patrykNet}
             </label>
           </div>
           <div className="flex items-center gap-1.5">
             <input
+              id="housing-patryk-income"
               type="number"
               value={patrykIncome}
               onChange={(e) => onPatrykIncomeChange(Number(e.target.value) || 0)}
-              className="w-full bg-stone-900 border border-stone-700 rounded-xl px-2.5 py-1.5 text-sm text-white font-mono min-h-[38px]"
+              className="w-full bg-stone-900 border border-stone-700 rounded-xl px-2.5 py-1.5 text-sm text-white font-mono min-h-[44px]"
             />
             <select
               value={patrykCurrency}
               onChange={(e) => onPatrykCurrencyChange(e.target.value as "EUR" | "PLN")}
-              className="bg-stone-900 border border-stone-700 rounded-xl px-2 py-1.5 text-xs text-sky-300 font-bold font-mono cursor-pointer min-h-[38px]"
+              aria-label={t.housing.currencyFor.replace("{field}", t.housing.patrykNet)}
+              className="bg-stone-900 border border-stone-700 rounded-xl px-2 py-1.5 text-xs text-sky-300 font-bold font-mono cursor-pointer min-h-[44px]"
             >
               <option value="EUR">EUR (€)</option>
               <option value="PLN">PLN (zł)</option>
@@ -153,21 +158,23 @@ export function HousingSolvencyCard({
 
         <div className="space-y-1.5 bg-stone-800 p-3.5 rounded-2xl border border-stone-700">
           <div className="flex items-center justify-between">
-            <label className="text-[11px] font-bold text-pink-300 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-pink-400"></span> Marlena: Dochód Netto
+            <label htmlFor="housing-marlena-income" className="text-[11px] font-bold text-pink-300 flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-pink-400"></span> {t.housing.marlenaNet}
             </label>
           </div>
           <div className="flex items-center gap-1.5">
             <input
+              id="housing-marlena-income"
               type="number"
               value={marlenaIncome}
               onChange={(e) => onMarlenaIncomeChange(Number(e.target.value) || 0)}
-              className="w-full bg-stone-900 border border-stone-700 rounded-xl px-2.5 py-1.5 text-sm text-white font-mono min-h-[38px]"
+              className="w-full bg-stone-900 border border-stone-700 rounded-xl px-2.5 py-1.5 text-sm text-white font-mono min-h-[44px]"
             />
             <select
               value={marlenaCurrency}
               onChange={(e) => onMarlenaCurrencyChange(e.target.value as "EUR" | "PLN")}
-              className="bg-stone-900 border border-stone-700 rounded-xl px-2 py-1.5 text-xs text-pink-300 font-bold font-mono cursor-pointer min-h-[38px]"
+              aria-label={t.housing.currencyFor.replace("{field}", t.housing.marlenaNet)}
+              className="bg-stone-900 border border-stone-700 rounded-xl px-2 py-1.5 text-xs text-pink-300 font-bold font-mono cursor-pointer min-h-[44px]"
             >
               <option value="EUR">EUR (€)</option>
               <option value="PLN">PLN (zł)</option>
@@ -177,19 +184,21 @@ export function HousingSolvencyCard({
 
         <div className="space-y-1.5 bg-stone-800 p-3.5 rounded-2xl border border-stone-700">
           <div className="flex items-center justify-between">
-            <label className="text-[11px] font-bold text-stone-300">{isPl ? "Zobowiązania / Kredyty" : "Existing Debts"}</label>
+            <label htmlFor="housing-debts" className="text-[11px] font-bold text-stone-300">{t.housing.debts}</label>
           </div>
           <div className="flex items-center gap-1.5">
             <input
+              id="housing-debts"
               type="number"
               value={simDebts}
               onChange={(e) => onSimDebtsChange(Number(e.target.value) || 0)}
-              className="w-full bg-stone-900 border border-stone-700 rounded-xl px-2.5 py-1.5 text-sm text-white font-mono min-h-[38px]"
+              className="w-full bg-stone-900 border border-stone-700 rounded-xl px-2.5 py-1.5 text-sm text-white font-mono min-h-[44px]"
             />
             <select
               value={debtsCurrency}
               onChange={(e) => onDebtsCurrencyChange(e.target.value as "EUR" | "PLN")}
-              className="bg-stone-900 border border-stone-700 rounded-xl px-2 py-1.5 text-xs text-stone-300 font-bold font-mono cursor-pointer min-h-[38px]"
+              aria-label={t.housing.currencyFor.replace("{field}", t.housing.debts)}
+              className="bg-stone-900 border border-stone-700 rounded-xl px-2 py-1.5 text-xs text-stone-300 font-bold font-mono cursor-pointer min-h-[44px]"
             >
               <option value="EUR">EUR (€)</option>
               <option value="PLN">PLN (zł)</option>
@@ -199,18 +208,17 @@ export function HousingSolvencyCard({
 
         <div className="bg-stone-950 text-white rounded-2xl p-4 text-xs space-y-2 border border-stone-800">
           <div className="border-b border-stone-800 pb-1.5">
-            <div className="text-[10px] text-stone-400 uppercase font-serif font-bold tracking-wider">{isPl ? "Łączna Baza Netto:" : "Total Household Net:"}</div>
+            <div className="text-[10px] text-stone-400 uppercase font-serif font-bold tracking-wider">{t.housing.householdNet}:</div>
             <div className="text-sm font-extrabold text-white font-mono mt-0.5">
-              €{formatNumber(householdIncomeResult.totalHouseholdIncomeEur, 2)}
+              {euros(householdIncomeResult.totalHouseholdIncomeEur)}
             </div>
           </div>
-          <div className="flex justify-between items-center text-stone-300">
+          <div className="flex flex-wrap justify-between items-center gap-x-2 text-stone-300">
             <span className="text-[11px] font-medium">{t.housing.maxAffordableRent}:</span>
-            <strong className="text-amber-400 font-mono text-sm font-bold">€{formatNumber(solvencyResult.maxAllowedRentEur)}/mo</strong>
+            <strong className="text-amber-400 font-mono text-sm font-bold">{t.housing.perMonth.replace("{amount}", euros(solvencyResult.maxAllowedRentEur, 0))}</strong>
           </div>
-          <div className="flex justify-between items-center text-stone-400 text-[10px] pt-1 border-t border-stone-800">
-            <span>Benchmark (€1 200):</span>
-            <span className="text-amber-400 font-bold font-mono">{solvencyResult.dtiPercentage}% DTI</span>
+          <div className="text-amber-400 text-[10px] pt-1 border-t border-stone-800 font-bold">
+            {t.housing.exampleRent.replace("{amount}", euros(BENCHMARK_RENT_EUR, 0)).replace("{percent}", percent(solvencyResult.dtiPercentage))}
           </div>
         </div>
       </div>

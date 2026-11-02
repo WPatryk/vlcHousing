@@ -56,8 +56,7 @@ export function HousingTableView({
   onAuditLau,
   isPending,
 }: HousingTableViewProps) {
-  const { t, language } = useLanguage();
-  const isPl = language === "pl";
+  const { t } = useLanguage();
 
   const [sortCol, setSortCol] = useState<HousingSortColumn>("price");
   const [sortDir, setSortDir] = useState<HousingSortDirection>("asc");
@@ -93,11 +92,11 @@ export function HousingTableView({
         <div className="flex items-center gap-2 flex-wrap">
           <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
             <Home className="w-4 h-4 text-terracotta-600" />
-            {isPl ? `Kandydujące Mieszkania w Walencji (${properties.length})` : `Valencia Candidate Properties (${properties.length})`}
+            {t.housing.listCount.replace("{count}", String(properties.length))}
           </h3>
           {selectedPropertyIds.length > 0 && (
             <span className="bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-semibold px-2.5 py-0.5 rounded-full font-mono">
-              {selectedPropertyIds.length} {isPl ? "wybranych" : "selected"}
+              {t.housing.selectedCount.replace("{count}", String(selectedPropertyIds.length))}
             </span>
           )}
         </div>
@@ -108,13 +107,13 @@ export function HousingTableView({
               <button
                 onClick={onDeleteBulk}
                 disabled={isPending}
-                className="bg-red-100 hover:bg-red-200 text-red-800 border border-red-200 text-xs font-semibold px-2.5 py-1 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer"
+                className="min-h-[44px] bg-red-100 hover:bg-red-200 text-red-800 border border-red-200 text-xs font-semibold px-2.5 py-1 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5 text-red-600" />
-                {isPl ? `Usuń Wybrane (${selectedPropertyIds.length})` : `Delete Selected (${selectedPropertyIds.length})`}
+                {t.housing.deleteSelected.replace("{count}", String(selectedPropertyIds.length))}
               </button>
-              <button onClick={onClearSelection} className="text-stone-500 hover:text-stone-800 text-xs px-2 py-1 cursor-pointer">
-                {isPl ? "Odznacz Wszystko" : "Clear Selection"}
+              <button onClick={onClearSelection} className="min-h-[44px] text-stone-500 hover:text-stone-800 text-xs px-2 py-1 cursor-pointer">
+                {t.housing.deselectAll}
               </button>
             </div>
           )}
@@ -122,10 +121,10 @@ export function HousingTableView({
           {selectedNeighborhoodFilter && onClearNeighborhoodFilter && (
             <div className="flex items-center gap-2">
               <span className="text-xs text-stone-600">
-                {isPl ? "Filtr:" : "Filtered by:"} <strong className="text-stone-900">{selectedNeighborhoodFilter}</strong>
+                {t.housing.areaFilter.split("{area}")[0]}<strong className="text-stone-900">{selectedNeighborhoodFilter}</strong>
               </span>
-              <button onClick={onClearNeighborhoodFilter} className="text-[11px] text-terracotta-700 hover:text-terracotta-900 underline cursor-pointer">
-                {isPl ? "Wyczyść Filtr" : "Clear Filter"}
+              <button onClick={onClearNeighborhoodFilter} className="min-h-[44px] text-[11px] text-terracotta-700 hover:text-terracotta-900 underline cursor-pointer">
+                {t.housing.showAllAreas}
               </button>
             </div>
           )}
@@ -141,21 +140,22 @@ export function HousingTableView({
                   type="checkbox"
                   checked={selectedPropertyIds.length === properties.length && properties.length > 0}
                   onChange={onToggleSelectAll}
-                  className="accent-terracotta-600 rounded cursor-pointer"
-                  title={isPl ? "Zaznacz Wszystkie" : "Select All"}
+                  className="w-[44px] h-[44px] accent-terracotta-600 rounded cursor-pointer"
+                  title={t.housing.selectAllHomes}
+                  aria-label={t.housing.selectAllHomes}
                 />
               </th>
               <th className="py-2.5 px-3 cursor-pointer select-none" onClick={() => handleSort("title")}>
-                <div className="flex items-center gap-1">{isPl ? "Oferta Mieszkania" : "Property Listing"} {renderSortIcon("title")}</div>
+                <div className="flex items-center gap-1">{t.housing.colListing} {renderSortIcon("title")}</div>
               </th>
               <th className="py-2.5 px-3 cursor-pointer select-none" onClick={() => handleSort("neighborhood")}>
                 <div className="flex items-center gap-1">{t.housing.district} {renderSortIcon("neighborhood")}</div>
               </th>
               <th className="py-2.5 px-3 cursor-pointer select-none" onClick={() => handleSort("price")}>
-                <div className="flex items-center gap-1">{isPl ? "Czynsz Brutto / Netto" : "Gross & Effective Rent"} {renderSortIcon("price")}</div>
+                <div className="flex items-center gap-1">{t.housing.colRent} {renderSortIcon("price")}</div>
               </th>
-              <th className="py-2.5 px-3">{isPl ? "Kaucja i Limit LAU" : "Move-In Deposit Cap"}</th>
-              <th className="py-2.5 px-3">{isPl ? "Zdolność (35% DTI)" : "Solvency (35% DTI)"}</th>
+              <th className="py-2.5 px-3">{t.housing.depositLabel}</th>
+              <th className="py-2.5 px-3">{t.housing.colAffordability}</th>
               <th className="py-2.5 px-3 cursor-pointer select-none" onClick={() => handleSort("assignedTo")}>
                 <div className="flex items-center gap-1">{t.housing.addedBy} {renderSortIcon("assignedTo")}</div>
               </th>

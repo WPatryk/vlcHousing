@@ -144,7 +144,7 @@ function formatFormalInquiry(ctx: TemplateContext): LandlordInquiryResult {
   if (includeDossier) {
     body += `Garantías y Solvencia Económica:\n`;
     body += `• Disponemos de un ratio de endeudamiento inferior al 30% sobre nuestros ingresos netos demostrables.\n`;
-    body += `• Contamos con el dossier completo pre-aprobado para Seguro de Impago (contratos de trabajo, nóminas/facturación, declaraciones fiscales IRPF y certificados bancarios comunitarios).\n`;
+    body += `• Tenemos preparada la documentación completa para solicitar el Seguro de Impago (contratos de trabajo, nóminas/facturación, declaraciones fiscales IRPF y certificados bancarios comunitarios).\n`;
     body += `• Plena disponibilidad para transferencia inmediata de fianza legal (1 mes) y garantía adicional según la LAU.\n\n`;
   }
 

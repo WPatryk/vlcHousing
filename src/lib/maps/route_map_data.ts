@@ -8,12 +8,14 @@ export interface NeighborhoodPolygon {
   avgPricePerSqm: number;
   avgRentPerSqm: number;
   atmosphere: string;
+  atmospherePl: string;
   safetyRating: number;
   centroid: [number, number]; // [x, y] on SVG viewBox
   geoCenter: [number, number]; // [lat, lng]
   polygon: [number, number][]; // [[x, y], ...] on normalized 0-1000 grid
   geoPolygon: [number, number][]; // [[lat, lng], ...]
   highlights: string[];
+  highlightsPl: string[];
   color?: string;
 }
 
@@ -29,6 +31,7 @@ export const VALENCIA_NEIGHBORHOODS: NeighborhoodPolygon[] = [
     avgPricePerSqm: 2950,
     avgRentPerSqm: 14.5,
     atmosphere: "Trendy, bohemian, vibrant dining & cafe culture, close to Central Park",
+    atmospherePl: "Modna i artystyczna, pełna restauracji i kawiarni, blisko Parku Centralnego",
     safetyRating: 5,
     centroid: [520, 620],
     geoCenter: [39.4628, -0.3734],
@@ -53,6 +56,12 @@ export const VALENCIA_NEIGHBORHOODS: NeighborhoodPolygon[] = [
       "Vibrant cafes & expat-friendly coworking",
       "10 min walk to Estació del Nord",
     ],
+    highlightsPl: [
+      "Parc Central (dobry dla psów)",
+      "Mercat de Russafa (świeże produkty)",
+      "Gwarne kawiarnie i coworkingi przyjazne obcokrajowcom",
+      "10 minut pieszo do dworca Estació del Nord",
+    ],
   },
   {
     id: "benimaclet",
@@ -62,6 +71,7 @@ export const VALENCIA_NEIGHBORHOODS: NeighborhoodPolygon[] = [
     avgPricePerSqm: 2300,
     avgRentPerSqm: 12.0,
     atmosphere: "Village vibe, youthful, relaxed plazas, direct tram to beach and metro to center",
+    atmospherePl: "Klimat małej miejscowości, młoda i spokojna, z placami; tramwaj na plażę i metro do centrum",
     safetyRating: 5,
     centroid: [680, 260],
     geoCenter: [39.4865, -0.3610],
@@ -85,6 +95,12 @@ export const VALENCIA_NEIGHBORHOODS: NeighborhoodPolygon[] = [
       "Direct Tram line 4 to Malvarrosa Beach",
       "Quiet residential streets & lower rental costs",
     ],
+    highlightsPl: [
+      "Klimat prawdziwej hiszpańskiej wioski",
+      "Metro linii 3 bezpośrednio na lotnisko i do centrum",
+      "Tramwaj linii 4 bezpośrednio na plażę Malvarrosa",
+      "Ciche ulice mieszkalne i niższe czynsze",
+    ],
   },
   {
     id: "el-botanic",
@@ -94,6 +110,7 @@ export const VALENCIA_NEIGHBORHOODS: NeighborhoodPolygon[] = [
     avgPricePerSqm: 2750,
     avgRentPerSqm: 13.5,
     atmosphere: "Historic, adjacent to botanical gardens and Turia park, quiet residential",
+    atmospherePl: "Zabytkowa i spokojna, obok ogrodu botanicznego i parku Turia",
     safetyRating: 5,
     centroid: [350, 450],
     geoCenter: [39.4725, -0.3855],
@@ -118,6 +135,12 @@ export const VALENCIA_NEIGHBORHOODS: NeighborhoodPolygon[] = [
       "Torres de Quart medieval towers",
       "Calm family and pet-friendly environment",
     ],
+    highlightsPl: [
+      "Bezpośrednie wejście do parku w dawnym korycie Turii",
+      "Jardí Botànic de la Universitat de València",
+      "Średniowieczne wieże Torres de Quart",
+      "Spokojna okolica przyjazna rodzinom i zwierzętom",
+    ],
   },
   {
     id: "el-carmen",
@@ -127,6 +150,7 @@ export const VALENCIA_NEIGHBORHOODS: NeighborhoodPolygon[] = [
     avgPricePerSqm: 3200,
     avgRentPerSqm: 15.0,
     atmosphere: "Historic heart, narrow alleys, vibrant squares, medieval architecture",
+    atmospherePl: "Zabytkowe serce miasta: wąskie uliczki, gwarne place i średniowieczna architektura",
     safetyRating: 4,
     centroid: [460, 370],
     geoCenter: [39.4775, -0.3800],
@@ -151,6 +175,12 @@ export const VALENCIA_NEIGHBORHOODS: NeighborhoodPolygon[] = [
       "Llotja de la Seda (UNESCO site)",
       "Central Market (Mercat Central)",
     ],
+    highlightsPl: [
+      "Średniowieczna brama Torres de Serranos",
+      "Plaça del Tossal i sztuka uliczna",
+      "Llotja de la Seda (zabytek UNESCO)",
+      "Hala targowa Mercat Central",
+    ],
   },
   {
     id: "el-cabanyal",
@@ -160,6 +190,7 @@ export const VALENCIA_NEIGHBORHOODS: NeighborhoodPolygon[] = [
     avgPricePerSqm: 2500,
     avgRentPerSqm: 13.0,
     atmosphere: "Fishermen quarter by the sea, tiled facades, trendy bars and fresh seafood",
+    atmospherePl: "Dawna dzielnica rybacka nad morzem: kafelkowe fasady, modne bary i świeże owoce morza",
     safetyRating: 4,
     centroid: [860, 520],
     geoCenter: [39.4680, -0.3290],
@@ -181,6 +212,12 @@ export const VALENCIA_NEIGHBORHOODS: NeighborhoodPolygon[] = [
       "Mercat del Cabanyal",
       "Unique tiled architectural heritage",
       "Direct tram link to university and city center",
+    ],
+    highlightsPl: [
+      "Blisko pieszo na plaże Las Arenas i Malvarrosa",
+      "Hala targowa Mercat del Cabanyal",
+      "Wyjątkowe kamienice z kafelkowymi fasadami",
+      "Tramwaj bezpośrednio na uniwersytet i do centrum",
     ],
   },
 ];

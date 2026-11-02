@@ -1,0 +1,52 @@
+TURSO_* absent
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/mutation_boundaries.spec.ts"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3183
+   - Network:      http://192.168.0.222:3183
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ✓ Compiled /middleware in 149ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.1s (671 modules)
+
+Running 2 tests using 1 worker
+
+ ✓ Compiled in 536ms (257 modules)
+ GET /login 200 in 2691ms
+(node:21612) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /login 200 in 61ms
+ GET /login 200 in 62ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.4s (2155 modules)
+ GET / 200 in 4356ms
+ POST /login 303 in 4448ms
+ POST /?tab=housing 200 in 209ms
+ GET /?tab=housing 200 in 57ms
+ GET /?tab=timeline 200 in 53ms
+  ok 1 [chromium] › e2e\mutation_boundaries.spec.ts:10:7 › Viewing and receipt mutation boundaries › synchronizes a seeded property viewing to the timeline (7.3s)
+ GET /login 200 in 166ms
+ GET /login 200 in 59ms
+ GET / 200 in 56ms
+ POST /login 303 in 121ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 66ms
+ POST /?tab=road-trip 200 in 71ms
+  ok 2 [chromium] › e2e\mutation_boundaries.spec.ts:27:7 › Viewing and receipt mutation boundaries › reconciles seeded Route A receipts into the runway once (2.9s)
+
+  2 passed (17.2s)
+Exit code: 0

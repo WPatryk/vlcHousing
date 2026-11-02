@@ -22,9 +22,18 @@ import {
   updateRelocationProfileAction,
 } from "@/app/actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { translations } from "@/lib/i18n/translations";
 import { CurrencyMode, ViewMode, HousingFiltersState, HousingWorkspaceProps } from "./types";
 import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import { filterProperties, getStatusCounts } from "./filterProperties";
+import { propertyStatusLabel } from "./housing_copy";
+import { tripWriteError } from "@/components/transit/TripWriteFeedback";
+
+export const BENCHMARK_RENT_EUR = 1200;
+
+function showSaveFailed() {
+  showToast({ type: "error", message: (language) => translations[language].shared.saveFailed });
+}
 
 export function useHousingWorkspace({
   properties,
@@ -33,7 +42,7 @@ export function useHousingWorkspace({
   onNavigateTab,
   onOpenSettings,
 }: HousingWorkspaceProps) {
-  const { language } = useLanguage();
+  const { t } = useLanguage();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -95,10 +104,15 @@ export function useHousingWorkspace({
     profile?.housingDebtsCurrency ?? "EUR"
   );
 
+  const [simulatorSaveProblem, setSimulatorSaveProblem] = useState("");
+
   const saveSimulatorSettings = (settings: Partial<RelocationProfileData>) => {
+    setSimulatorSaveProblem("");
     startTransition(async () => {
-      const result = await updateRelocationProfileAction(settings);
-      if (!result.success) throw new Error(result.error);
+      try {
+        const result = await updateRelocationProfileAction(settings);
+        if (!result.success) setSimulatorSaveProblem(tripWriteError(result.error));
+      } catch (error) { setSimulatorSaveProblem(tripWriteError(error)); }
     });
   };
 
@@ -121,7 +135,7 @@ export function useHousingWorkspace({
   });
 
   const solvencyResult = calculateCombinedSolvencyWithRentalIncome({
-    monthlyRentEur: 1200,
+    monthlyRentEur: BENCHMARK_RENT_EUR,
     baseNetIncomeEur: householdIncomeResult.totalHouseholdIncomeEur,
     warsawRentalYieldEur: warsawYieldResult.netMonthlySurplusEur,
     includeWarsawYield: includeWarsawInSolvency,
@@ -130,7 +144,7 @@ export function useHousingWorkspace({
   });
 
   const baselineSolvency = calculateCombinedSolvencyWithRentalIncome({
-    monthlyRentEur: 1200,
+    monthlyRentEur: BENCHMARK_RENT_EUR,
     baseNetIncomeEur: householdIncomeResult.totalHouseholdIncomeEur,
     warsawRentalYieldEur: warsawYieldResult.netMonthlySurplusEur,
     includeWarsawYield: false,
@@ -141,38 +155,47 @@ export function useHousingWorkspace({
   const filteredProperties = filterProperties(properties, filters, selectedPartner);
   const statusCounts = getStatusCounts(properties);
 
+  const saveStatus = async (id: number, status: string) => {
+    await updatePropertyStatusAction(id, status);
+    router.refresh();
+  };
+
   const handleStatusChange = (id: number, newStatus: string) => {
     const prop = properties.find((p) => p.id === id);
     const oldStatus = prop?.status || "saved";
-    const title = prop?.title || `Property #${id}`;
-    startTransition(async () => {
-      await updatePropertyStatusAction(id, newStatus);
-      router.refresh();
+    const title = prop?.title || `#${id}`;
+    const undo = () => startTransition(async () => {
+      try { await saveStatus(id, oldStatus); } catch { showSaveFailed(); }
     });
-    showToast({
-      message: `"${title}" updated to ${newStatus}`,
-      type: "info",
-      action: {
-        label: "Undo",
-        onClick: async () => {
-          startTransition(async () => {
-            await updatePropertyStatusAction(id, oldStatus);
-            router.refresh();
-          });
+    startTransition(async () => {
+      try {
+        await saveStatus(id, newStatus);
+      } catch {
+        showSaveFailed();
+        return;
+      }
+      showToast({
+        message: (language) => {
+          const copy = translations[language].housing;
+          return copy.statusToast.replace("{status}", propertyStatusLabel(newStatus, copy)).replace("{title}", () => title);
         },
-      },
+        type: "info",
+        action: { label: (language) => translations[language].housing.undo, onClick: undo },
+      });
     });
   };
 
   const handleDeleteProperty = (id: number) => {
     if (
-      window.confirm(
-        language === "pl" ? "Usunąć to mieszkanie z listy?" : "Delete this property listing?"
-      )
+      window.confirm(t.housing.confirmDelete)
     ) {
       startTransition(async () => {
-        await deletePropertyAction(id);
-        setSelectedPropertyIds((prev) => prev.filter((item) => item !== id));
+        try {
+          await deletePropertyAction(id);
+          setSelectedPropertyIds((prev) => prev.filter((item) => item !== id));
+        } catch {
+          showSaveFailed();
+        }
       });
     }
   };
@@ -180,15 +203,15 @@ export function useHousingWorkspace({
   const handleDeleteBulk = () => {
     if (
       selectedPropertyIds.length > 0 &&
-      window.confirm(
-        language === "pl"
-          ? `Usunąć ${selectedPropertyIds.length} mieszkań?`
-          : `Delete ${selectedPropertyIds.length} properties?`
-      )
+      window.confirm(t.housing.confirmDeleteMany.replace("{count}", String(selectedPropertyIds.length)))
     ) {
       startTransition(async () => {
-        await deletePropertiesBulkAction(selectedPropertyIds);
-        setSelectedPropertyIds([]);
+        try {
+          await deletePropertiesBulkAction(selectedPropertyIds);
+          setSelectedPropertyIds([]);
+        } catch {
+          showSaveFailed();
+        }
       });
     }
   };
@@ -203,6 +226,7 @@ export function useHousingWorkspace({
     : null;
 
   return {
+    simulatorSaveProblem,
     viewMode,
     setViewMode,
     currencyMode,
@@ -340,10 +364,8 @@ export function useHousingWorkspace({
       },
       fastUrlInput,
       onSaveIngestedProperty: async (data: any) => {
-        startTransition(async () => {
-          await addPropertyAction(data);
-          router.refresh();
-        });
+        await addPropertyAction(data);
+        router.refresh();
       },
       isEditModalOpen,
       editingProperty,
@@ -353,7 +375,12 @@ export function useHousingWorkspace({
       },
       onSaveEditedProperty: (id: number, data: any) =>
         startTransition(async () => {
-          await updatePropertyAction(id, data);
+          try {
+            await updatePropertyAction(id, data);
+          } catch {
+            showSaveFailed();
+            return;
+          }
           setIsEditModalOpen(false);
           setEditingProperty(null);
           router.refresh();
@@ -369,16 +396,14 @@ export function useHousingWorkspace({
       onCloseInquiryModal: () => setInquiryProperty(null),
       onMarkPropertyContacted: (id: number) =>
         startTransition(async () => {
-          await updatePropertyStatusAction(id, "contacted");
-          router.refresh();
+          try { await saveStatus(id, "contacted"); } catch { showSaveFailed(); }
         }),
       viewingProperty,
       onCloseViewingModal: () => setViewingProperty(null),
       onScheduleViewing: async (formData: any) => {
-        startTransition(async () => {
-          await schedulePropertyViewingAction(formData);
-          router.refresh();
-        });
+        const result = await schedulePropertyViewingAction(formData);
+        router.refresh();
+        return result;
       },
       isSolvencyModalOpen,
       solvencyProperty,

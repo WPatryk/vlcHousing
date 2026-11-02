@@ -28,7 +28,7 @@ export interface HousingModalsContainerProps {
   onMarkPropertyContacted: (id: number) => void;
   viewingProperty: Property | null;
   onCloseViewingModal: () => void;
-  onScheduleViewing: (formData: any) => Promise<void>;
+  onScheduleViewing: (formData: any) => Promise<{ success: boolean }>;
   isSolvencyModalOpen: boolean;
   solvencyProperty: Property | null;
   onCloseSolvencyModal: () => void;

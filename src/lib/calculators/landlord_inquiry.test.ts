@@ -38,6 +38,13 @@ describe("Landlord Inquiry Template Generator", () => {
     expect(result.whatsappUrl).toContain("https://wa.me/34612345678");
   });
 
+  it("describes the rent-default insurance documents as prepared, not approved by an insurer", () => {
+    const result = generateLandlordInquiry(sampleProperty, { tone: "formal", includeSolvencyDossier: true });
+
+    expect(result.body).toContain("Seguro de Impago");
+    expect(result.body).not.toMatch(/aprobad/i);
+  });
+
   it("generates warm professional message tailored for Idealista direct landlord chat", () => {
     const options: LandlordInquiryOptions = {
       tone: "warm_professional",

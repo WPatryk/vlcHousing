@@ -49,6 +49,15 @@ Use short, direct sentences and sentence case for labels and headings in both la
 | Reverse task completion | Undo | Cofnij |
 | Apartment document preparation | Prepare handover document | Przygotuj protokół |
 | Readings at the start/end | Initial / final reading | Odczyt początkowy / końcowy |
+| Listing search | Finding a home in Valencia | Szukanie mieszkania w Walencji |
+| Add/import listing | Add a home | Dodaj mieszkanie |
+| Listing appointment | Schedule a viewing | Umów oglądanie |
+| Household finance | Money and budget | Finanse i budżet |
+| Net earnings | Take-home income | Dochód na rękę |
+| Available capital | Savings | Oszczędności |
+| Monthly surplus | Left after monthly costs | Zostaje po miesięcznych kosztach |
+| Rent-to-income comparison | Rent as a share of income | Czynsz jako część dochodu |
+| Recipient documents | Documents for the landlord | Dokumenty dla wynajmującego |
 
 A target is not a computed result, a tentative stop is not a reservation, and removing a hotel record in the app never cancels an outside booking. Road-trip screens say this next to every remove action. "Hotel check-in" keeps its normal hotel meaning; the app's own saved positions are "position updates", so the two are never confused. A setting the planner keeps fixed says "Keep … fixed"; a value it works out says "Calculated …".
 
@@ -83,3 +92,13 @@ Handover forms translate known room/category choices and built-in meter/key desc
 Each owner covers text supplied by its actions/calculations as well as component literals and dictionary entries. Shared search preserves saved text whose origin cannot be safely distinguished; the area owners must review app-generated saved defaults without rewriting household data. Machine-required ICS/CSV/JSON tokens and units are intentional exceptions. The service worker's plain-text fallback is explicitly bilingual because the app may not have loaded a language preference.
 
 Detailed state inventories, evidence and known gaps: `.scratch/plain-language-en-pl/evidence/80/HANDOFF.md`, `.scratch/plain-language-en-pl/evidence/81/HANDOFF.md` and `.scratch/plain-language-en-pl/evidence/82/HANDOFF.md`.
+
+## Housing and household money (#83)
+
+Explain the existing affordability ratio next to the result: rent as a share of income after loan payments, the 35% comparison and the optional Warsaw rental income. Say it is an estimate, not an insurer decision. Do not call imported/profile values verified. Keep Ryczałt, ZUS, LAU, IBI, IRAV and Seguro de Impago accurate, with the nearby explanation in the selected language. Preserve every formula, rate, threshold and ownership code.
+
+Housing listing statuses and expense statuses translate for display; saved titles, addresses, notes, area names and messages remain intact. App-generated notifications insert saved text literally, including `$&`. Invalid fields retain field identities and translate on render. Confirm saved homes, viewings and expenses only after the server responds. Housing calculator saves use `TripWriteFeedback`, including its reload control for an outdated page.
+
+Household income/rent/savings changes in Money and budget are temporary trial numbers; expenses are saved. Housing calculator inputs keep their existing profile persistence. The interface states this difference. Landlord messages, contract replies and generated reports intended for a landlord remain Spanish, with explicit labels; review their claims before sending. Printable document text and recipient-language corrections are handed to #85. Unmounted legacy finance components are outside the visible journey and remain unchanged.
+
+New tasks created by a scheduled home viewing use the language cookie for their app-written title and description. Insert the listing title and personal notes literally. Existing saved task text stays as saved, and calendar identifiers/date/ownership rules do not change.

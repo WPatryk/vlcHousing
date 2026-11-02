@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { TripWriteFeedback } from "@/components/transit/TripWriteFeedback";
 import { ValenciaNeighborhoodMap } from "@/components/maps/ValenciaNeighborhoodMap";
 import { HousingWorkspaceProps } from "./housing/types";
 import { useHousingWorkspace } from "./housing/useHousingWorkspace";
@@ -38,6 +39,7 @@ export function HousingWorkspace(props: HousingWorkspaceProps) {
       />
 
       {/* Statistical Overview & Solvency Simulator HUD */}
+      <TripWriteFeedback message={ws.simulatorSaveProblem} />
       <HousingStatsHUD {...ws.statsProps} />
 
       {/* Filter Bar & View Switcher */}

@@ -10,6 +10,9 @@ import {
 } from "@/lib/maps/route_map_data";
 import { Property } from "@/db/schema";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { translations, type Language } from "@/lib/i18n/translations";
+import { formatMoney } from "@/lib/i18n/trip_format";
+import { propertyStatusLabel } from "@/components/workspaces/housing/housing_copy";
 import {
   MapPin,
   Home,
@@ -55,7 +58,7 @@ function getPropertyCoordinates(prop: Property, index: number): [number, number]
 /**
  * Creates custom HTML divIcon for candidate properties
  */
-function createPropertyPinHtml(prop: Property, isSelected: boolean) {
+function createPropertyPinHtml(prop: Property, isSelected: boolean, language: Language) {
   const isSale = prop.listingType === "sale";
   const bgClass = isSelected
     ? "bg-terracotta-600 text-white border-terracotta-700 ring-2 ring-terracotta-400"
@@ -63,9 +66,9 @@ function createPropertyPinHtml(prop: Property, isSelected: boolean) {
     ? "bg-amber-600 text-white border-amber-700"
     : "bg-stone-900 text-white border-stone-800";
 
-  const priceFormatted = isSale
-    ? `€${Math.round(prop.price / 1000)}k`
-    : `€${prop.price.toLocaleString()}/m`;
+  const amount = isSale ? Math.round(prop.price / 1000) * 1000 : prop.price;
+  const money = formatMoney(amount, language, { fractionDigits: 0 });
+  const priceFormatted = isSale ? money : translations[language].housing.perMonth.replace("{amount}", money);
 
   return `
     <div class="${bgClass} px-2 py-1 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 shadow-md border transform hover:scale-110 transition-transform cursor-pointer -translate-x-1/2 -translate-y-full whitespace-nowrap">
@@ -79,15 +82,16 @@ function createPropertyPinHtml(prop: Property, isSelected: boolean) {
 /**
  * Generates popup HTML content for a candidate property
  */
-function createPropertyPopupHtml(prop: Property) {
-  const isSale = prop.listingType === "sale";
-  const priceDisplay = isSale
-    ? `€${prop.price.toLocaleString()} Purchase`
-    : `€${prop.price.toLocaleString()}/mo Rent`;
+function createPropertyPopupHtml(prop: Property, language: Language) {
+  const copy = translations[language].housing;
+  const price = formatMoney(prop.price, language, { fractionDigits: 0 });
+  const priceDisplay = prop.listingType === "sale"
+    ? copy.salePrice.replace("{amount}", price)
+    : copy.perMonth.replace("{amount}", price);
 
   const linkHtml = prop.sourceUrl
     ? `<a href="${prop.sourceUrl}" target="_blank" rel="noreferrer" class="inline-flex items-center justify-center w-full bg-stone-900 hover:bg-terracotta-600 text-white font-serif font-bold text-xs py-1.5 px-3 rounded-xl transition-colors mt-2 text-center text-decoration-none">
-        Open Listing ↗
+        ${copy.openListing} ↗
        </a>`
     : "";
 
@@ -97,11 +101,11 @@ function createPropertyPopupHtml(prop: Property) {
         ${prop.title}
       </div>
       <div class="text-xs text-stone-600 mb-2">
-        📍 ${prop.neighborhood || "Valencia"} • ${prop.bedrooms} Bed • ${prop.bathrooms} Bath • ${prop.usefulSqm || 75} m²
+        📍 ${prop.neighborhood || "Valencia"} • ${copy.bedroomsCount.replace("{count}", String(prop.bedrooms))} • ${copy.bathroomsCount.replace("{count}", String(prop.bathrooms))} • ${(prop.usefulSqm || 75).toLocaleString(language === "pl" ? "pl-PL" : "en-GB")} m²
       </div>
       <div class="bg-amber-50 border border-amber-200 rounded-xl p-2 mb-1">
         <div class="font-mono font-bold text-amber-900 text-xs">${priceDisplay}</div>
-        <div class="text-[10px] text-stone-500 font-mono">Status: <strong>${prop.status || "interested"}</strong></div>
+        <div class="text-[10px] text-stone-500 font-mono">${copy.statusLabel}: <strong>${propertyStatusLabel(prop.status || "interested", copy)}</strong></div>
       </div>
       ${linkHtml}
     </div>
@@ -115,7 +119,8 @@ function createDistrictCentroidIcon(
   L: any,
   n: NeighborhoodPolygon,
   isSelected: boolean,
-  count: number
+  count: number,
+  language: Language
 ) {
   const color = n.color || "#c2410c";
   const iconHtml = `
@@ -125,7 +130,7 @@ function createDistrictCentroidIcon(
           ${n.shortName || n.name}
         </div>
         <div class="text-[10px] font-mono font-semibold text-stone-600 leading-tight mt-0.5">
-          €${n.avgRentPerSqm}/m² ${count > 0 ? `• <span class="text-emerald-700 font-bold font-mono">${count}</span>` : ""}
+          ${formatMoney(n.avgRentPerSqm, language, { fractionDigits: 0 })}/m² ${count > 0 ? `• <span class="text-emerald-700 font-bold font-mono">${count}</span>` : ""}
         </div>
       </div>
     </div>
@@ -146,30 +151,31 @@ function NeighborhoodProfileCard({
   activeSelectedId,
   onToggleFilter,
   onZoomCenter,
-  isPl,
 }: {
   neighborhood: NeighborhoodPolygon;
   activeSelectedId: string | null;
   onToggleFilter: (id: string) => void;
   onZoomCenter: (n: NeighborhoodPolygon) => void;
-  isPl: boolean;
 }) {
+  const { t, language } = useLanguage();
+  const isPl = language === "pl";
+  const areaName = neighborhood.shortName || neighborhood.name;
   return (
     <div className="bg-stone-50/80 border border-stone-200/90 rounded-2xl p-4 space-y-3 text-xs">
       <div className="border-b border-stone-200/80 pb-2.5">
         <div className="flex items-center justify-between">
           <span className="text-[10px] uppercase font-mono font-bold text-stone-500">
-            {neighborhood.district} {isPl ? "Dystrykt" : "District"}
+            {t.housing.mapDistrict.replace("{name}", neighborhood.district)}
           </span>
           <span className="bg-sage-100 text-sage-800 border border-sage-200 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full">
-            ⭐ {isPl ? "Bezpieczeństwo" : "Safety"}: {neighborhood.safetyRating}/5
+            ⭐ {t.housing.mapSafety.replace("{rating}", String(neighborhood.safetyRating))}
           </span>
         </div>
         <h4 className="text-base font-serif font-bold text-stone-900 mt-1">
           {neighborhood.name}
         </h4>
         <p className="text-stone-600 text-xs mt-1 leading-relaxed font-serif italic">
-          {neighborhood.atmosphere}
+          {isPl ? neighborhood.atmospherePl : neighborhood.atmosphere}
         </p>
       </div>
 
@@ -177,24 +183,24 @@ function NeighborhoodProfileCard({
       <div className="grid grid-cols-2 gap-2">
         <div className="bg-white p-2.5 rounded-xl border border-stone-200">
           <div className="text-[10px] text-stone-500 uppercase font-mono font-semibold">
-            {isPl ? "Śr. Wynajem" : "Avg Rent"}
+            {t.housing.mapAvgRent}
           </div>
           <div className="text-sm font-bold text-emerald-700 font-mono mt-0.5">
-            €{neighborhood.avgRentPerSqm.toFixed(1)}{" "}
+            {formatMoney(neighborhood.avgRentPerSqm, language, { fractionDigits: 1 })}{" "}
             <span className="text-[10px] font-normal text-stone-500">/ m²</span>
           </div>
-          <div className="text-[10px] text-stone-500 mt-0.5 font-mono">~€1,100–€1,400 (80m²)</div>
+          <div className="text-[10px] text-stone-500 mt-0.5 font-mono">{t.housing.mapRentExample}</div>
         </div>
 
         <div className="bg-white p-2.5 rounded-xl border border-stone-200">
           <div className="text-[10px] text-stone-500 uppercase font-mono font-semibold">
-            {isPl ? "Śr. Zakup" : "Avg Purchase"}
+            {t.housing.mapAvgPurchase}
           </div>
           <div className="text-sm font-bold text-terracotta-700 font-mono mt-0.5">
-            €{neighborhood.avgPricePerSqm.toLocaleString()}{" "}
+            {formatMoney(neighborhood.avgPricePerSqm, language, { fractionDigits: 0 })}{" "}
             <span className="text-[10px] font-normal text-stone-500">/ m²</span>
           </div>
-          <div className="text-[10px] text-stone-500 mt-0.5 font-mono">~€235k (80m²)</div>
+          <div className="text-[10px] text-stone-500 mt-0.5 font-mono">{t.housing.mapBuyExample}</div>
         </div>
       </div>
 
@@ -202,10 +208,10 @@ function NeighborhoodProfileCard({
       <div className="space-y-1.5 bg-white p-3 rounded-xl border border-stone-200">
         <div className="font-semibold text-stone-700 text-xs flex items-center gap-1.5">
           <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-          <span>{isPl ? "Główne Atuty Dzielnicy" : "Key Lifestyle Highlights"}</span>
+          <span>{t.housing.mapHighlights}</span>
         </div>
         <ul className="space-y-1 text-xs text-stone-600">
-          {neighborhood.highlights.map((h, i) => (
+          {(isPl ? neighborhood.highlightsPl : neighborhood.highlights).map((h, i) => (
             <li key={i} className="flex items-start gap-1.5">
               <span className="text-terracotta-600">•</span>
               <span>{h}</span>
@@ -218,24 +224,18 @@ function NeighborhoodProfileCard({
       <div className="space-y-2 pt-1">
         <button
           onClick={() => onToggleFilter(neighborhood.id)}
-          className="w-full bg-stone-900 hover:bg-terracotta-600 text-white font-serif font-bold text-xs py-2 px-3 rounded-xl transition-all shadow-sm cursor-pointer flex items-center justify-center gap-1.5"
+          className="min-h-[44px] w-full bg-stone-900 hover:bg-terracotta-600 text-white font-serif font-bold text-xs py-2 px-3 rounded-xl transition-all shadow-sm cursor-pointer flex items-center justify-center gap-1.5"
         >
           <Home className="w-3.5 h-3.5" />
-          {activeSelectedId === neighborhood.id
-            ? isPl
-              ? "Wyczyść Filtr Dzielnicy"
-              : "Clear District Filter"
-            : isPl
-            ? `Filtruj Oferty: ${neighborhood.shortName || neighborhood.name}`
-            : `Filter ${neighborhood.shortName || neighborhood.name} Listings`}
+          {activeSelectedId === neighborhood.id ? t.housing.showAllAreas : t.housing.mapFilterArea.replace("{name}", areaName)}
         </button>
 
         <button
           onClick={() => onZoomCenter(neighborhood)}
-          className="w-full bg-white hover:bg-stone-100 text-stone-700 border border-stone-200 font-semibold text-xs py-1.5 px-3 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
+          className="min-h-[44px] w-full bg-white hover:bg-stone-100 text-stone-700 border border-stone-200 font-semibold text-xs py-1.5 px-3 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5"
         >
           <Maximize2 className="w-3.5 h-3.5 text-stone-500" />
-          <span>{isPl ? "Przybliż Centrum Dzielnicy" : "Zoom to District Center"}</span>
+          <span>{t.housing.mapZoomArea}</span>
         </button>
       </div>
     </div>
@@ -247,7 +247,7 @@ export function ValenciaNeighborhoodMap({
   selectedNeighborhoodId: controlledSelectedId,
   onSelectNeighborhood,
 }: ValenciaNeighborhoodMapProps) {
-  const { language } = useLanguage();
+  const { t, language } = useLanguage();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<LeafletType.Map | null>(null);
   const layersGroupRef = useRef<LeafletType.FeatureGroup | null>(null);
@@ -326,6 +326,15 @@ export function ValenciaNeighborhoodMap({
     };
   }, []);
 
+  useEffect(() => {
+    if (!isMapReady) return;
+    const titles = [t.housing.zoomIn, t.housing.zoomOut];
+    mapContainerRef.current?.querySelectorAll(".leaflet-control-zoom a").forEach((link, index) => {
+      link.setAttribute("title", titles[index]);
+      link.setAttribute("aria-label", titles[index]);
+    });
+  }, [isMapReady, t.housing.zoomIn, t.housing.zoomOut]);
+
   // Update Overlays (Polygons, Turia park corridor, Candidate property pins)
   useEffect(() => {
     if (!mapInstanceRef.current || !layersGroupRef.current || !isMapReady) return;
@@ -345,7 +354,7 @@ export function ValenciaNeighborhoodMap({
           lineCap: "round",
         });
 
-        turiaLine.bindTooltip("🌿 Jardí del Túria (9 km Green Park Corridor)", {
+        turiaLine.bindTooltip(t.housing.turiaPark, {
           sticky: true,
           className: "bg-white text-emerald-900 font-serif font-bold text-xs border border-emerald-300 px-2 py-1 rounded-xl shadow-md",
         });
@@ -370,8 +379,8 @@ export function ValenciaNeighborhoodMap({
           polygon.bindTooltip(
             `<div class="text-xs font-sans">
               <div class="font-bold text-stone-900 font-serif">${n.name}</div>
-              <div class="text-emerald-700 font-mono font-bold">€${n.avgRentPerSqm}/m² rent • €${n.avgPricePerSqm}/m² buy</div>
-              <div class="text-[10px] text-stone-500 font-mono">Safety: ${n.safetyRating}/5</div>
+              <div class="text-emerald-700 font-mono font-bold">${translations[language].housing.mapTooltipPrices.replace("{rent}", formatMoney(n.avgRentPerSqm, language, { fractionDigits: 1 })).replace("{buy}", formatMoney(n.avgPricePerSqm, language, { fractionDigits: 0 }))}</div>
+              <div class="text-[10px] text-stone-500 font-mono">${translations[language].housing.mapSafety.replace("{rating}", String(n.safetyRating))}</div>
             </div>`,
             {
               sticky: true,
@@ -383,7 +392,7 @@ export function ValenciaNeighborhoodMap({
 
           if (n.geoCenter) {
             const count = getPropertyCount(n);
-            const labelIcon = createDistrictCentroidIcon(L, n, isSelected, count);
+            const labelIcon = createDistrictCentroidIcon(L, n, isSelected, count, language);
             const labelMarker = L.marker(n.geoCenter, { icon: labelIcon });
             labelMarker.on("click", () => handleSelect(n.id));
             group.addLayer(labelMarker);
@@ -401,12 +410,12 @@ export function ValenciaNeighborhoodMap({
 
           const pinIcon = L.divIcon({
             className: "custom-property-marker",
-            html: createPropertyPinHtml(prop, isSelected),
+            html: createPropertyPinHtml(prop, isSelected, language),
             iconSize: [0, 0],
           });
 
           const marker = L.marker(coords, { icon: pinIcon });
-          marker.bindPopup(createPropertyPopupHtml(prop), {
+          marker.bindPopup(createPropertyPopupHtml(prop, language), {
             className: "custom-leaflet-popup",
           });
 
@@ -414,7 +423,7 @@ export function ValenciaNeighborhoodMap({
         });
       }
     });
-  }, [activeSelectedId, properties, showProperties, isMapReady]);
+  }, [activeSelectedId, properties, showProperties, isMapReady, language, t.housing.turiaPark]);
 
   const handleCenterNeighborhood = (n: NeighborhoodPolygon) => {
     handleSelect(n.id);
@@ -439,10 +448,12 @@ export function ValenciaNeighborhoodMap({
     });
   };
 
-  const isPl = language === "pl";
-
   return (
-    <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+    <div className="housing-map bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+      <style>{`
+        .housing-map .leaflet-control-zoom a { width: 44px; height: 44px; line-height: 44px; }
+        .housing-map .leaflet-control-attribution a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+      `}</style>
       {/* Header & Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200/80 pb-3">
         <div className="flex items-center gap-2.5">
@@ -451,39 +462,35 @@ export function ValenciaNeighborhoodMap({
           </div>
           <div>
             <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
-              {isPl
-                ? "Interaktywna Mapa Dzielnic Walencji i Ofert Mieszkaniowych"
-                : "Valencia District & Apartment Geo Explorer"}
+              {t.housing.interactiveMapTitle}
               <span className="bg-sage-100 text-sage-800 border border-sage-200 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full">
                 OpenStreetMap
               </span>
             </h3>
             <p className="text-xs text-stone-500 font-serif italic">
-              {isPl
-                ? "Wskaźniki cen m², korytarz Parku Turia oraz pinezki aktywnych ofert"
-                : "District polygons, price/m² benchmarks, Turia green park corridor & candidate properties"}
+              {t.housing.mapSubtitle}
             </p>
           </div>
         </div>
 
         {/* View Controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {properties.length > 0 && (
             <button
               onClick={handleFitAllProperties}
-              className="bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="min-h-[44px] bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Home className="w-3.5 h-3.5 text-stone-500" />
-              <span>{isPl ? "Pokaż Wszystkie Oferty" : "Fit All Properties"}</span>
+              <span>{t.housing.mapFitAll}</span>
             </button>
           )}
 
           <button
             onClick={handleResetValenciaView}
-            className="bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="min-h-[44px] bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5 text-stone-500" />
-            <span>{isPl ? "Centrum Miasta" : "Reset View"}</span>
+            <span>{t.housing.mapReset}</span>
           </button>
         </div>
       </div>
@@ -495,14 +502,14 @@ export function ValenciaNeighborhoodMap({
           {/* Floating Properties Toggle (if properties exist) */}
           {properties.length > 0 && (
             <div className="absolute top-3 left-3 z-[1000] bg-white/95 backdrop-blur-md border border-stone-200 rounded-xl p-1.5 shadow-md flex items-center gap-2 text-xs">
-              <label className="flex items-center gap-1.5 px-2 py-0.5 text-stone-700 text-xs font-mono font-medium cursor-pointer hover:text-stone-900">
+              <label className="min-h-[44px] flex items-center gap-1.5 px-2 py-0.5 text-stone-700 text-xs font-mono font-medium cursor-pointer hover:text-stone-900">
                 <input
                   type="checkbox"
                   checked={showProperties}
                   onChange={(e) => setShowProperties(e.target.checked)}
                   className="accent-terracotta-600 rounded"
                 />
-                {isPl ? "Pokaż Oferty" : "Show Properties"} ({properties.length})
+                {t.housing.mapShowHomes.replace("{count}", String(properties.length))}
               </label>
             </div>
           )}
@@ -516,7 +523,7 @@ export function ValenciaNeighborhoodMap({
           {/* Quick Jump Bar */}
           <div className="bg-stone-50 border-t border-stone-200 p-2.5 flex items-center gap-1.5 overflow-x-auto">
             <span className="text-[10px] uppercase font-mono font-bold text-stone-400 whitespace-nowrap mr-1">
-              {isPl ? "Skocz do dzielnicy:" : "District:"}
+              {t.housing.mapJump}
             </span>
             {VALENCIA_NEIGHBORHOODS.map((n) => {
               const isSelected = activeSelectedId === n.id;
@@ -525,7 +532,7 @@ export function ValenciaNeighborhoodMap({
                 <button
                   key={n.id}
                   onClick={() => handleCenterNeighborhood(n)}
-                  className={`px-2.5 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border ${
+                  className={`min-h-[44px] px-2.5 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border ${
                     isSelected
                       ? "bg-terracotta-600 text-white border-terracotta-700 shadow-sm"
                       : "bg-white text-stone-700 border-stone-200 hover:bg-stone-100"
@@ -545,7 +552,6 @@ export function ValenciaNeighborhoodMap({
             activeSelectedId={activeSelectedId}
             onToggleFilter={handleSelect}
             onZoomCenter={handleCenterNeighborhood}
-            isPl={isPl}
           />
         )}
       </div>

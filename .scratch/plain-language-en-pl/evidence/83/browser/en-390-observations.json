@@ -1,0 +1,1650 @@
+{
+  "errors": [],
+  "overflows": [],
+  "measurements": {
+    "import-refused": [
+      {
+        "label": "Close",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "From a link",
+        "width": 99.328125,
+        "height": 50
+      },
+      {
+        "label": "Paste text",
+        "width": 99.328125,
+        "height": 50
+      },
+      {
+        "label": "Page code",
+        "width": 99.34375,
+        "height": 50
+      },
+      {
+        "label": "Listing link (Idealista, Fotocasa, Habitaclia, Pisos.com, Spotahome)",
+        "width": 290,
+        "height": 44
+      },
+      {
+        "label": "Read the link",
+        "width": 290,
+        "height": 44
+      },
+      {
+        "label": "Listing title *",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "label": "Rent (€ a month) *",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "label": "Area",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "label": "Who is interested",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "label": "Bedrooms",
+        "width": 156,
+        "height": 44
+      },
+      {
+        "label": "Bathrooms",
+        "width": 156,
+        "height": 44
+      },
+      {
+        "label": "Area (m²)",
+        "width": 156,
+        "height": 44
+      },
+      {
+        "label": "Floor",
+        "width": 156,
+        "height": 44
+      },
+      {
+        "label": "Lift",
+        "width": 158,
+        "height": 44
+      },
+      {
+        "label": "Terrace or balcony",
+        "width": 158,
+        "height": 44
+      },
+      {
+        "label": "Air conditioning",
+        "width": 158,
+        "height": 44
+      },
+      {
+        "label": "🐾 Pets allowed",
+        "width": 158,
+        "height": 44
+      },
+      {
+        "label": "Cancel",
+        "width": 80.75,
+        "height": 44
+      },
+      {
+        "label": "Save home",
+        "width": 112.078125,
+        "height": 44
+      }
+    ],
+    "import-review": [
+      {
+        "label": "Close",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "From a link",
+        "width": 99.328125,
+        "height": 50
+      },
+      {
+        "label": "Paste text",
+        "width": 99.328125,
+        "height": 50
+      },
+      {
+        "label": "Page code",
+        "width": 99.34375,
+        "height": 50
+      },
+      {
+        "label": "Read the text again",
+        "width": 102.109375,
+        "height": 44
+      },
+      {
+        "label": "Or paste the listing text:",
+        "width": 290,
+        "height": 70
+      },
+      {
+        "label": "Listing title *",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "label": "Rent (€ a month) *",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "label": "Area",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "label": "Who is interested",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "label": "Bedrooms",
+        "width": 156,
+        "height": 44
+      },
+      {
+        "label": "Bathrooms",
+        "width": 156,
+        "height": 44
+      },
+      {
+        "label": "Area (m²)",
+        "width": 156,
+        "height": 44
+      },
+      {
+        "label": "Floor",
+        "width": 156,
+        "height": 44
+      },
+      {
+        "label": "Lift",
+        "width": 158,
+        "height": 44
+      },
+      {
+        "label": "Terrace or balcony",
+        "width": 158,
+        "height": 44
+      },
+      {
+        "label": "Air conditioning",
+        "width": 158,
+        "height": 44
+      },
+      {
+        "label": "🐾 Pets allowed",
+        "width": 158,
+        "height": 44
+      },
+      {
+        "label": "Cancel",
+        "width": 80.75,
+        "height": 44
+      },
+      {
+        "label": "Save home",
+        "width": 112.078125,
+        "height": 44
+      }
+    ],
+    "viewing": [
+      {
+        "label": "Close",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "In person",
+        "width": 150,
+        "height": 44
+      },
+      {
+        "label": "Video call",
+        "width": 150,
+        "height": 44
+      },
+      {
+        "label": "Date *",
+        "width": 148,
+        "height": 44
+      },
+      {
+        "label": "Time *",
+        "width": 148,
+        "height": 44
+      },
+      {
+        "label": "Who goes",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Meeting place",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Notes and questions for the landlord",
+        "width": 308,
+        "height": 50
+      },
+      {
+        "label": "Add to tasks and the calendar",
+        "width": 192.53125,
+        "height": 44
+      },
+      {
+        "label": "Cancel",
+        "width": 72.75,
+        "height": 44
+      },
+      {
+        "label": "Save viewing",
+        "width": 115.390625,
+        "height": 44
+      }
+    ],
+    "inquiry": [
+      {
+        "label": "Close",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Friendly (private landlord)",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Formal (agency)",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Short (WhatsApp)",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Mention our income and documents",
+        "width": 278,
+        "height": 44
+      },
+      {
+        "label": "Mention our cat",
+        "width": 278,
+        "height": 44
+      },
+      {
+        "label": "Move-in date (in Spanish)",
+        "width": 278,
+        "height": 44
+      },
+      {
+        "label": "Message in Spanish",
+        "width": 308,
+        "height": 229
+      },
+      {
+        "label": "Copy message",
+        "width": 142.71875,
+        "height": 44
+      },
+      {
+        "label": "Open in WhatsApp",
+        "width": 180.46875,
+        "height": 44
+      },
+      {
+        "label": "Done",
+        "width": 63.125,
+        "height": 44
+      }
+    ],
+    "contract": [
+      {
+        "label": "Contract details",
+        "width": 117.609375,
+        "height": 44
+      },
+      {
+        "label": "Replies in Spanish",
+        "width": 126.328125,
+        "height": 44
+      },
+      {
+        "label": "A4 sheet",
+        "width": 74.90625,
+        "height": 44
+      },
+      {
+        "label": "Close",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Rent (€ a month)",
+        "width": 274,
+        "height": 44
+      },
+      {
+        "label": "Agency fee charged to you (€)",
+        "width": 274,
+        "height": 44
+      },
+      {
+        "label": "Landlord",
+        "width": 274,
+        "height": 44
+      },
+      {
+        "label": "Deposit (fianza, months)",
+        "width": 274,
+        "height": 44
+      },
+      {
+        "label": "Extra guarantee (garantía adicional, months)",
+        "width": 274,
+        "height": 44
+      },
+      {
+        "label": "Yearly rent increase",
+        "width": 274,
+        "height": 44
+      },
+      {
+        "label": "Do you have to pay for all repairs?",
+        "width": 274,
+        "height": 44
+      },
+      {
+        "label": "Does the contract state the yearly community fee and IBI property tax amounts?",
+        "width": 274,
+        "height": 74
+      }
+    ],
+    "landlord-numbers": [
+      {
+        "label": "Document (A4)",
+        "width": 111.890625,
+        "height": 44
+      },
+      {
+        "label": "Numbers and documents",
+        "width": 169.625,
+        "height": 44
+      },
+      {
+        "label": "Text to copy",
+        "width": 94.703125,
+        "height": 44
+      },
+      {
+        "label": "A4 preview",
+        "width": 116.9375,
+        "height": 44
+      },
+      {
+        "label": "Print or save as PDF",
+        "width": 165.046875,
+        "height": 44
+      },
+      {
+        "label": "Close",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Money and budget",
+        "width": 154.9375,
+        "height": 44
+      },
+      {
+        "label": "Rent (€ a month)",
+        "width": 298,
+        "height": 44
+      },
+      {
+        "label": "Area in Valencia",
+        "width": 298,
+        "height": 44
+      },
+      {
+        "label": "Savings in an EU bank (€)",
+        "width": 298,
+        "height": 44
+      },
+      {
+        "label": "Patryk",
+        "width": 272,
+        "height": 44
+      },
+      {
+        "label": "Marlena",
+        "width": 272,
+        "height": 44
+      },
+      {
+        "label": "Count Warsaw rent income",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Warsaw rent after costs (€)",
+        "width": 272,
+        "height": 44
+      },
+      {
+        "label": "Passports or EU ID cardsPasaportes / Documentos de Identidad UE en vigorID-EU-2026-PAT-MAR",
+        "width": 298,
+        "height": 70
+      },
+      {
+        "label": "Polish business registration (CEIDG)Registro de Actividad Económica CEIDG / UECEIDG-PL-B2B-ACT",
+        "width": 298,
+        "height": 86
+      },
+      {
+        "label": "Long-term B2B service contractsContratos Mercantiles de Prestación de Servicios IndefinidosCTR-B2B-REMOTE-EU",
+        "width": 298,
+        "height": 86
+      },
+      {
+        "label": "Invoices and payments from the last 6–12 monthsFacturación de los últimos 6-12 meses y Justificantes de CobroINV-REC-LAST12M",
+        "width": 298,
+        "height": 86
+      },
+      {
+        "label": "Yearly tax return and tax residence certificateDeclaración Fiscal Anual (IRPF / PIT) y Certificado de Residencia FiscalTAX-PIT-CERT-OK",
+        "width": 298,
+        "height": 86
+      },
+      {
+        "label": "Bank certificate of savings (€15,000+)Certificado Bancario de Titularidad y Fondos Líquidos (€15.000+)BNK-RES-EUR-15K",
+        "width": 298,
+        "height": 86
+      },
+      {
+        "label": "Warsaw rental contract and ryczałt taxContrato de Arrendamiento del Inmueble de Varsovia y Ryczałt 8,5%WAW-RENT-OFFSET",
+        "width": 298,
+        "height": 86
+      },
+      {
+        "label": "Pet passport, microchip and rabies vaccinationPasaporte Veterinario Europeo, Microchip ISO y Vacunación AntirrábicaPET-PASSPORT-ISO-EU",
+        "width": 298,
+        "height": 102
+      }
+    ],
+    "home-invalid": [
+      {
+        "label": "Close",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Listing title *",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Rent (€ a month) *",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Area *",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Bedrooms",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Bathrooms",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Area (m²)",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Added by",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Status",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Extra guarantee (months)",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Lift",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Terrace or balcony",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Air conditioning",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "🐾 Pets allowed",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Listing link",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Delete this home",
+        "width": 147.078125,
+        "height": 44
+      },
+      {
+        "label": "Cancel",
+        "width": 72.328125,
+        "height": 44
+      },
+      {
+        "label": "Save changes",
+        "width": 112.03125,
+        "height": 44
+      }
+    ],
+    "homes": [
+      {
+        "label": "Set up your move",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "label": "Overview[1]",
+        "width": 108.90625,
+        "height": 44
+      },
+      {
+        "label": "Dates and tasks13[2]",
+        "width": 182.21875,
+        "height": 44
+      },
+      {
+        "label": "Money and budget€7,588[3]",
+        "width": 224.15625,
+        "height": 44
+      },
+      {
+        "label": "Find a home5[4]",
+        "width": 153.421875,
+        "height": 44
+      },
+      {
+        "label": "Warsaw handover18[5]",
+        "width": 194.015625,
+        "height": 44
+      },
+      {
+        "label": "Packing and parcels8/11[6]",
+        "width": 218.59375,
+        "height": 44
+      },
+      {
+        "label": "Pet travelDocuments[7]",
+        "width": 187.921875,
+        "height": 44
+      },
+      {
+        "label": "Road trip2,767 km[8]",
+        "width": 180.09375,
+        "height": 44
+      },
+      {
+        "label": "Life in ValenciaStage 4[9]",
+        "width": 205.640625,
+        "height": 44
+      },
+      {
+        "label": "€ and zł",
+        "width": 81.5625,
+        "height": 44
+      },
+      {
+        "label": "€ only",
+        "width": 57,
+        "height": 44
+      },
+      {
+        "label": "zł only",
+        "width": 57.5625,
+        "height": 44
+      },
+      {
+        "label": "Documents for the landlord",
+        "width": 207.875,
+        "height": 44
+      },
+      {
+        "label": "Check a rental contract",
+        "width": 184.859375,
+        "height": 44
+      },
+      {
+        "label": "Browser bookmark",
+        "width": 162.203125,
+        "height": 44
+      },
+      {
+        "label": "Add a home",
+        "width": 122.546875,
+        "height": 44
+      },
+      {
+        "label": "Add from a link",
+        "width": 204.0625,
+        "height": 44
+      },
+      {
+        "label": "Read the listing",
+        "width": 119.9375,
+        "height": 44
+      },
+      {
+        "label": "Show all homes",
+        "width": 135.1875,
+        "height": 44
+      },
+      {
+        "label": "City centre",
+        "width": 110.28125,
+        "height": 44
+      },
+      {
+        "label": "Show homes (5)",
+        "width": 135.8125,
+        "height": 44
+      },
+      {
+        "label": "Zoom in",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Zoom out",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Leaflet",
+        "width": 48.03125,
+        "height": 44
+      },
+      {
+        "label": "OpenStreetMap",
+        "width": 84.71875,
+        "height": 44
+      },
+      {
+        "label": "Ruzafa (3)",
+        "width": 78.875,
+        "height": 44
+      },
+      {
+        "label": "Benimaclet (1)",
+        "width": 103.28125,
+        "height": 44
+      },
+      {
+        "label": "El Botànic (1)",
+        "width": 94.515625,
+        "height": 44
+      },
+      {
+        "label": "El Carmen (0)",
+        "width": 99.28125,
+        "height": 44
+      },
+      {
+        "label": "El Cabanyal (0)",
+        "width": 107.875,
+        "height": 44
+      },
+      {
+        "label": "Show homes in Ruzafa",
+        "width": 290,
+        "height": 44
+      },
+      {
+        "label": "Zoom to the area",
+        "width": 290,
+        "height": 44
+      },
+      {
+        "label": "Euro to złoty exchange rate",
+        "width": 56,
+        "height": 44
+      },
+      {
+        "label": "Rent from the tenant (PLN)",
+        "width": 294,
+        "height": 44
+      },
+      {
+        "label": "Building fee",
+        "width": 144,
+        "height": 44
+      },
+      {
+        "label": "Repair reserve",
+        "width": 144,
+        "height": 44
+      },
+      {
+        "label": "Rental tax (ryczałt)",
+        "width": 294,
+        "height": 44
+      },
+      {
+        "label": "Money and budget",
+        "width": 172.9375,
+        "height": 44
+      },
+      {
+        "label": "Count Warsaw rent income (+€452 a month)",
+        "width": 304.28125,
+        "height": 44
+      },
+      {
+        "label": "Patryk: net income a month",
+        "width": 192,
+        "height": 44
+      },
+      {
+        "label": "Currency: Patryk: net income a month",
+        "width": 96,
+        "height": 44
+      },
+      {
+        "label": "Marlena: net income a month",
+        "width": 192,
+        "height": 44
+      },
+      {
+        "label": "Currency: Marlena: net income a month",
+        "width": 96,
+        "height": 44
+      },
+      {
+        "label": "Loan payments a month",
+        "width": 192,
+        "height": 44
+      },
+      {
+        "label": "Currency: Loan payments a month",
+        "width": 96,
+        "height": 44
+      },
+      {
+        "label": "Search homes",
+        "width": 332,
+        "height": 44
+      },
+      {
+        "label": "Board",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Cards",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Table",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "All5",
+        "width": 62.1875,
+        "height": 44
+      },
+      {
+        "label": "Interested1",
+        "width": 108.375,
+        "height": 44
+      },
+      {
+        "label": "Contacted3",
+        "width": 111.21875,
+        "height": 44
+      },
+      {
+        "label": "Viewed1",
+        "width": 92.03125,
+        "height": 44
+      },
+      {
+        "label": "Applied",
+        "width": 69.671875,
+        "height": 44
+      },
+      {
+        "label": "Accepted",
+        "width": 82.03125,
+        "height": 44
+      },
+      {
+        "label": "Rejected",
+        "width": 76.5625,
+        "height": 44
+      },
+      {
+        "label": "Everyone",
+        "width": 76.328125,
+        "height": 44
+      },
+      {
+        "label": "👤 Patryk",
+        "width": 77.5625,
+        "height": 44
+      },
+      {
+        "label": "👩 Marlena",
+        "width": 86.609375,
+        "height": 44
+      },
+      {
+        "label": "👥 Joint (Both)",
+        "width": 106.375,
+        "height": 44
+      },
+      {
+        "label": "Max rent (€):",
+        "width": 96,
+        "height": 44
+      },
+      {
+        "label": "Bedrooms:Any1+2+3+",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Open the listing",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Status: 83 en-390 Piso $& {rent} Ruzafa",
+        "width": 105,
+        "height": 44
+      },
+      {
+        "label": "Documents for the landlord",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Write to the landlord",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Schedule a viewing",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Check a rental contract",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Edit",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Delete",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Open the listing",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Status: 83 en-1440 Piso $& {rent} Ruzafa",
+        "width": 105,
+        "height": 44
+      },
+      {
+        "label": "Documents for the landlord",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Write to the landlord",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Schedule a viewing",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Check a rental contract",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Edit",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Delete",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Open the listing",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Status: Modern 2BR Flat with Terrace in Ruzafa",
+        "width": 105,
+        "height": 44
+      },
+      {
+        "label": "Documents for the landlord",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Write to the landlord",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Schedule a viewing",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Check a rental contract",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Edit",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Delete",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Open the listing",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Status: Sunny Renovated Penthouse in Benimaclet",
+        "width": 105,
+        "height": 44
+      },
+      {
+        "label": "Documents for the landlord",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Write to the landlord",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Schedule a viewing",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Check a rental contract",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Edit",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Delete",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Status: Bright 3BR near Turia Gardens in El Botànic",
+        "width": 105,
+        "height": 44
+      },
+      {
+        "label": "Documents for the landlord",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Write to the landlord",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Schedule a viewing",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Check a rental contract",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Edit",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Delete",
+        "width": 44,
+        "height": 44
+      }
+    ],
+    "finance": [
+      {
+        "label": "Set up your move",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "label": "Overview[1]",
+        "width": 108.984375,
+        "height": 44
+      },
+      {
+        "label": "Dates and tasks13[2]",
+        "width": 182.21875,
+        "height": 44
+      },
+      {
+        "label": "Money and budget€7,588[3]",
+        "width": 222.84375,
+        "height": 44
+      },
+      {
+        "label": "Find a home5[4]",
+        "width": 155.015625,
+        "height": 44
+      },
+      {
+        "label": "Warsaw handover18[5]",
+        "width": 194.015625,
+        "height": 44
+      },
+      {
+        "label": "Packing and parcels8/11[6]",
+        "width": 218.59375,
+        "height": 44
+      },
+      {
+        "label": "Pet travelDocuments[7]",
+        "width": 187.921875,
+        "height": 44
+      },
+      {
+        "label": "Road trip2,767 km[8]",
+        "width": 180.09375,
+        "height": 44
+      },
+      {
+        "label": "Life in ValenciaStage 4[9]",
+        "width": 205.640625,
+        "height": 44
+      },
+      {
+        "label": "Documents for the landlord",
+        "width": 211.875,
+        "height": 44
+      },
+      {
+        "label": "Amounts: € and zł",
+        "width": 157.84375,
+        "height": 44
+      },
+      {
+        "label": "Add an expense",
+        "width": 145.90625,
+        "height": 44
+      },
+      {
+        "label": "Euro to złoty exchange rate",
+        "width": 56,
+        "height": 44
+      },
+      {
+        "label": "",
+        "width": 149.171875,
+        "height": 44
+      },
+      {
+        "label": "€ EUR",
+        "width": 58.8125,
+        "height": 44
+      },
+      {
+        "label": "zł PLN",
+        "width": 64.015625,
+        "height": 44
+      },
+      {
+        "label": "B2B",
+        "width": 47.609375,
+        "height": 44
+      },
+      {
+        "label": "Net salary",
+        "width": 96,
+        "height": 44
+      },
+      {
+        "label": "",
+        "width": 183.171875,
+        "height": 44
+      },
+      {
+        "label": "€ EUR",
+        "width": 56.8125,
+        "height": 44
+      },
+      {
+        "label": "zł PLN",
+        "width": 66.015625,
+        "height": 44
+      },
+      {
+        "label": "Tax and ZUS details",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "label": "Tax rules",
+        "width": 294,
+        "height": 44
+      },
+      {
+        "label": "Ryczałt rate",
+        "width": 294,
+        "height": 44
+      },
+      {
+        "label": "Full (PLN 1,600)",
+        "width": 144,
+        "height": 44
+      },
+      {
+        "label": "Mały ZUS (PLN 430)",
+        "width": 144,
+        "height": 44
+      },
+      {
+        "label": "Ulga na start (PLN 0)",
+        "width": 144,
+        "height": 44
+      },
+      {
+        "label": "Custom",
+        "width": 144,
+        "height": 44
+      },
+      {
+        "label": "B2B",
+        "width": 45.609375,
+        "height": 44
+      },
+      {
+        "label": "Net salary",
+        "width": 98,
+        "height": 44
+      },
+      {
+        "label": "",
+        "width": 183.171875,
+        "height": 44
+      },
+      {
+        "label": "€ EUR",
+        "width": 58.8125,
+        "height": 44
+      },
+      {
+        "label": "zł PLN",
+        "width": 64.015625,
+        "height": 44
+      },
+      {
+        "label": "Count in rent affordability",
+        "width": 324,
+        "height": 44
+      },
+      {
+        "label": "",
+        "width": 183.171875,
+        "height": 44
+      },
+      {
+        "label": "€ EUR",
+        "width": 56.8125,
+        "height": 44
+      },
+      {
+        "label": "zł PLN",
+        "width": 66.015625,
+        "height": 44
+      },
+      {
+        "label": "",
+        "width": 183.171875,
+        "height": 44
+      },
+      {
+        "label": "€ EUR",
+        "width": 56.8125,
+        "height": 44
+      },
+      {
+        "label": "zł PLN",
+        "width": 66.015625,
+        "height": 44
+      },
+      {
+        "label": "Ryczałt rate for Warsaw rent",
+        "width": 290,
+        "height": 44
+      },
+      {
+        "label": "",
+        "width": 149.171875,
+        "height": 44
+      },
+      {
+        "label": "€ EUR",
+        "width": 58.8125,
+        "height": 44
+      },
+      {
+        "label": "zł PLN",
+        "width": 64.015625,
+        "height": 44
+      },
+      {
+        "label": "",
+        "width": 149.171875,
+        "height": 44
+      },
+      {
+        "label": "€ EUR",
+        "width": 58.8125,
+        "height": 44
+      },
+      {
+        "label": "zł PLN",
+        "width": 64.015625,
+        "height": 44
+      },
+      {
+        "label": "",
+        "width": 149.171875,
+        "height": 44
+      },
+      {
+        "label": "€ EUR",
+        "width": 58.8125,
+        "height": 44
+      },
+      {
+        "label": "zł PLN",
+        "width": 64.015625,
+        "height": 44
+      },
+      {
+        "label": "How we split costs",
+        "width": 290,
+        "height": 44
+      },
+      {
+        "label": "50 / 50",
+        "width": 76.421875,
+        "height": 44
+      },
+      {
+        "label": "60 / 40",
+        "width": 76.421875,
+        "height": 44
+      },
+      {
+        "label": "70 / 30",
+        "width": 76.421875,
+        "height": 44
+      },
+      {
+        "label": "Match our income (73.1 / 26.9)",
+        "width": 221.984375,
+        "height": 44
+      },
+      {
+        "label": "Payment: Valencia Apartment Fianza & Garantía Adicional (3m Deposit)",
+        "width": 148,
+        "height": 44
+      },
+      {
+        "label": "Edit",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Delete",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Payment: First Month Advance Rent",
+        "width": 148,
+        "height": 44
+      },
+      {
+        "label": "Edit",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Delete",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Payment: DPD Express Courier Freight (4 Large Boxes / 70kg)",
+        "width": 148,
+        "height": 44
+      },
+      {
+        "label": "Edit",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Delete",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Payment: Route A Fuel Budget (2,650 km @ 7.5L/100km)",
+        "width": 148,
+        "height": 44
+      },
+      {
+        "label": "Edit",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Delete",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Payment: French Motorway Tolls (A36, A39, A7, A9) + Polish A2",
+        "width": 148,
+        "height": 44
+      },
+      {
+        "label": "Edit",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Delete",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Payment: Bip&Go Electronic Toll Badge + Shipping to Warsaw",
+        "width": 148,
+        "height": 44
+      },
+      {
+        "label": "Edit",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Delete",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Payment: Transit Hotels (3 Nights with Private Secure Parking)",
+        "width": 148,
+        "height": 44
+      },
+      {
+        "label": "Edit",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Delete",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Payment: Pet Passport, Pre-Travel Vet Clinical Exam & Airline/Train Fee",
+        "width": 148,
+        "height": 44
+      },
+      {
+        "label": "Edit",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Delete",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Payment: IKEA Valencia Furniture & Living Essentials Starter Buffer",
+        "width": 148,
+        "height": 44
+      },
+      {
+        "label": "Edit",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Delete",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Payment: Spanish Vehicle Matriculation (ITV Import + DGT Fee + Plates)",
+        "width": 148,
+        "height": 44
+      },
+      {
+        "label": "Edit",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Delete",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Payment: Sworn Spanish Translations of Polish Nóminas & Documents",
+        "width": 148,
+        "height": 44
+      },
+      {
+        "label": "Edit",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Delete",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Payment: 83 en-1440 Tłumaczenie $&",
+        "width": 148,
+        "height": 44
+      },
+      {
+        "label": "Edit",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Delete",
+        "width": 44,
+        "height": 44
+      }
+    ],
+    "sharing": [
+      {
+        "label": "How we split costs",
+        "width": 290,
+        "height": 44
+      },
+      {
+        "label": "50 / 50",
+        "width": 76.421875,
+        "height": 44
+      },
+      {
+        "label": "60 / 40",
+        "width": 76.421875,
+        "height": 44
+      },
+      {
+        "label": "70 / 30",
+        "width": 76.421875,
+        "height": 44
+      },
+      {
+        "label": "Match our income (73.1 / 26.9)",
+        "width": 221.984375,
+        "height": 44
+      }
+    ],
+    "expense-invalid": [
+      {
+        "label": "Close",
+        "width": 44,
+        "height": 44
+      },
+      {
+        "label": "Expense name",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Category",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Amount (€) *",
+        "width": 167.171875,
+        "height": 44
+      },
+      {
+        "label": "€ EUR",
+        "width": 58.8125,
+        "height": 44
+      },
+      {
+        "label": "zł PLN",
+        "width": 64.015625,
+        "height": 44
+      },
+      {
+        "label": "Who paid",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Payment",
+        "width": 308,
+        "height": 44
+      },
+      {
+        "label": "Notes",
+        "width": 308,
+        "height": 50
+      },
+      {
+        "label": "Cancel",
+        "width": 72.328125,
+        "height": 44
+      },
+      {
+        "label": "Save changes",
+        "width": 120.03125,
+        "height": 44
+      }
+    ],
+    "tax": [],
+    "tax-results": []
+  }
+}

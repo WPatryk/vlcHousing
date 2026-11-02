@@ -12,14 +12,14 @@ test.describe("Viewing and receipt mutation boundaries", () => {
     await switchWorkspace(page, "housing");
 
     const property = page.locator("article, tr, div.group").filter({ hasText: SEEDED_PROPERTY }).first();
-    await property.getByRole("button", { name: "Schedule Viewing" }).click();
+    await property.getByRole("button", { name: "Schedule a viewing" }).click();
     await page.locator("input[type=date]").fill(VIEWING_DATE);
-    await page.getByRole("button", { name: "Virtual Video Walkthrough" }).click();
-    await page.getByRole("button", { name: "Schedule Viewing", exact: true }).last().click();
-    await expect(page.getByText(`Viewing scheduled for \"${SEEDED_PROPERTY}\" on ${VIEWING_DATE}`)).toBeVisible();
+    await page.getByRole("button", { name: "Video call" }).click();
+    await page.getByRole("button", { name: "Save viewing", exact: true }).click();
+    await expect(page.getByText(`Viewing saved: “${SEEDED_PROPERTY}”, ${VIEWING_DATE_EN}, 17:00.`)).toBeVisible();
 
     await switchWorkspace(page, "timeline");
-    const timelineRow = page.locator("tr").filter({ hasText: `[Virtual Video Walkthrough] ${SEEDED_PROPERTY}` });
+    const timelineRow = page.locator("tr").filter({ hasText: `[Video viewing] ${SEEDED_PROPERTY}` });
     await expect(timelineRow).toBeVisible();
     await expect(timelineRow.getByText(VIEWING_DATE_EN, { exact: true })).toBeVisible();
   });

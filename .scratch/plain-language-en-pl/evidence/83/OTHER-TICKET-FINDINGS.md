@@ -1,0 +1,10 @@
+# Findings outside ticket 83 wording
+
+- The contract form is mounted before a listing is selected. Its input state is initialized from the first initialRent prop and does not reset on a later selected listing. The phone capture showed the selected listing at 1,350 EUR while the contract input still showed its initial 1,200 EUR. The same useState initialization exists at the base commit. This is state behavior, not a translation/formula change; not repaired here. The coordinator should record it separately rather than treating the listing's rent as automatically loaded.
+- Printable Spanish solvency/tax/contract report wording and its legal/insurance claims remain ticket 85. The surrounding housing UI now states the language and estimate limits, but this ticket is not print-content approval.
+- Standard Leaflet/OpenStreetMap attribution names and credit remain the existing map attribution. Official area names, portal brands, and saved/imported descriptions remain unchanged.
+- Physical-device acceptance remains ticket 71; no real phone was used.
+- Shared ticket 80 `src/components/ui/DualCurrencyInput.tsx:56` shows the converted euro amount as `≈ €5813,95` in Polish; other Polish amounts put the symbol after the number (`4626,05 €`). Seen on the 83 finance screen; not in the 83 candidate; not repaired here.
+- Ticket 84: the Valencia paperwork card (`BureaucracyStreamCard.tsx:147`, `valenciaLanding.viewRequirements`) shows "Zobacz Wymagane Dokumenty (n)" with English-style capitals, and its stream titles/time labels ("Spanish Mobile SIM & Fiber Internet Installation", "Day 1 - 3 Post-Arrival") stay English in Polish.
+- Inherited E2E timing case: `complete_trip_save.spec.ts` 390 en can catch `net::ERR_INTERNET_DISCONNECTED` console messages during its deliberate offline step (83 run 9; #82 master CI needed one retry on the same case). Not changed here.
+- Environment: during 83 run 8 Windows briefly refused to open the historical capture `evidence/81/repair-gemini-1/browser/pl-1440-parcel-form.png` for writing (`UNKNOWN: unknown error, open`). The ticket 81 spec writes into that historical folder on every run; the file was free afterwards.

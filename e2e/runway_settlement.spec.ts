@@ -9,7 +9,7 @@ test.describe("Relocation Runway & Dual-Currency Split Settlement (E2E)", () => 
   });
 
   test("should add relocation expense across categories with partner assignment", async ({ page }) => {
-    const addExpenseBtn = page.getByRole("button", { name: /Dodaj Wydatek|Add Expense/i }).first();
+    const addExpenseBtn = page.getByRole("button", { name: /Dodaj wydatek|Add an expense/i }).first();
     await addExpenseBtn.click();
 
     await expect(page.locator("[data-testid='runway-expense-modal']")).toBeVisible();
@@ -27,14 +27,14 @@ test.describe("Relocation Runway & Dual-Currency Split Settlement (E2E)", () => 
   });
 
   test("should toggle expense payment status between estimated and paid", async ({ page }) => {
-    const statusSelect = page.locator("select").filter({ hasText: /Szacowany|Estimated|Opłacony|Paid|Zarezerwowany|Booked/i }).first();
+    const statusSelect = page.locator("select").filter({ hasText: /Szacunek|Estimate|Opłacone|Paid|Zarezerwowane|Booked/i }).first();
     await expect(statusSelect).toBeVisible();
     await statusSelect.selectOption("paid");
     await expect(statusSelect).toHaveValue("paid");
   });
 
   test("should toggle dual-currency PLN ⇄ EUR live FX calculations", async ({ page }) => {
-    const currencyToggle = page.getByRole("button", { name: /Dual|EUR Only|Dwie/i }).first();
+    const currencyToggle = page.getByRole("button", { name: /Amounts: € and zł|Amounts: € only|Kwoty:/i }).first();
     await expect(currencyToggle).toBeVisible();
 
     await currencyToggle.click();

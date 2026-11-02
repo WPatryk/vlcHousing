@@ -10,13 +10,13 @@ test.describe("Multi-Channel Property Ingestion & Viewing Sync (E2E)", () => {
 
   test("should parse raw snippet text and populate candidate form fields", async ({ page }) => {
     // Open property ingestion modal
-    const addBtn = page.getByRole("button", { name: /Dodaj Mieszkanie|Dodaj ofertę|Add Property/i }).first();
+    const addBtn = page.getByRole("button", { name: /Dodaj mieszkanie|Add a home/i }).first();
     await addBtn.click();
 
-    await expect(page.getByText("Multi-Channel Property Ingestion Engine")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Add a home" })).toBeVisible();
 
-    // Switch to the OCR tab, which accepts raw listing text as a clipboard fallback.
-    const snippetTab = page.getByRole("button", { name: /Screenshot OCR/i }).first();
+    // Switch to the text tab, which accepts pasted listing text.
+    const snippetTab = page.getByRole("button", { name: "Paste text" });
     await snippetTab.click();
 
     // Paste sample listing text into the textarea
@@ -24,50 +24,50 @@ test.describe("Multi-Channel Property Ingestion & Viewing Sync (E2E)", () => {
     await expect(snippetInput).toBeVisible();
     await snippetInput.fill("Piso en Ruzafa, 1200€/mes, 85m2, 2 hab, 1 baño, amueblado, exterior, ascensor, fianza 1 mes");
 
-    const parseBtn = page.getByRole("button", { name: /Re-parse Text/i });
+    const parseBtn = page.getByRole("button", { name: "Read the text again" });
     await parseBtn.click();
 
     // Verify the parser populated the rent field from the pasted listing.
-    const priceInput = page.getByText("Monthly Rent (€) *", { exact: true }).locator("..").locator("input");
+    const priceInput = page.getByLabel(/^Rent \(€ a month\)/);
     await expect(priceInput).toHaveValue("1200");
 
     await closeModal(page);
   });
 
-  test("should display OCR screenshot ingestion tab in ingestion modal", async ({ page }) => {
+  test("should display the pasted text and image tab in the add-a-home dialog", async ({ page }) => {
     // Open ingestion modal
-    const addBtn = page.getByRole("button", { name: /Dodaj Mieszkanie|Dodaj ofertę|Add Property/i }).first();
+    const addBtn = page.getByRole("button", { name: /Dodaj mieszkanie|Add a home/i }).first();
     await addBtn.click();
 
-    await expect(page.getByText("Multi-Channel Property Ingestion Engine")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Add a home" })).toBeVisible();
 
-    // Switch to OCR / Screenshot tab
-    const ocrTab = page.getByRole("button", { name: /Screenshot OCR/i }).first();
+    // Switch to the pasted text and image tab
+    const ocrTab = page.getByRole("button", { name: "Paste text" });
     await ocrTab.click();
 
-    // Verify OCR tab content is displayed
-    const ocrContent = page.getByText("Or Paste Listing Text Snippet:");
+    // Verify the tab content is displayed
+    const ocrContent = page.getByText("Or paste the listing text:");
     await expect(ocrContent).toBeVisible();
 
     await closeModal(page);
   });
 
   test("should schedule property viewing and verify status update", async ({ page }) => {
-    await page.getByRole("button", { name: "Schedule Viewing" }).first().click();
+    await page.getByRole("button", { name: "Schedule a viewing" }).first().click();
 
-    await expect(page.getByRole("heading", { name: /Schedule Valencia Property Viewing/i })).toBeVisible();
-    await page.getByRole("button", { name: "Schedule Viewing" }).last().click();
-    await expect(page.getByText(/Viewing scheduled for/i)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Schedule a viewing" })).toBeVisible();
+    await page.getByRole("button", { name: "Save viewing" }).click();
+    await expect(page.getByText(/^Viewing saved: /)).toBeVisible();
   });
 
   test("should open LAU Contract Auditor modal and validate compliance evaluation", async ({ page }) => {
-    // Open LAU Auditor modal from Housing header (text: "Audyt LAU" or "LAU Audit")
-    const lauBtn = page.getByRole("button", { name: "LAU Contract Audit", exact: true }).first();
+    // Open the rental contract check from the housing header
+    const lauBtn = page.getByRole("button", { name: "Check a rental contract", exact: true }).first();
     await lauBtn.click();
 
-    await expect(page.getByRole("heading", { name: /Valencia Rental Contract.*LAU 12\/2023 Auditor/i })).toBeVisible();
-    await expect(page.getByText(/Agency Fee Charged to Tenant/i)).toBeVisible();
-    await expect(page.getByText(/Fianza \(Months\)/i)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Check a rental contract" })).toBeVisible();
+    await expect(page.getByText("Agency fee charged to you (€)")).toBeVisible();
+    await expect(page.getByText("Deposit (fianza, months)")).toBeVisible();
     await expect(page.getByText(/Rent updates capped by official statutory index.*IRAV/i)).toBeVisible();
 
     await closeModal(page);
@@ -77,20 +77,20 @@ test.describe("Multi-Channel Property Ingestion & Viewing Sync (E2E)", () => {
     // Create 2 test properties
     const titles: string[] = [];
     for (let i = 0; i < 2; i++) {
-      const addBtn = page.getByRole("button", { name: /Dodaj Mieszkanie|Dodaj ofertę|Add Property/i }).first();
+      const addBtn = page.getByRole("button", { name: /Dodaj mieszkanie|Add a home/i }).first();
       await addBtn.click();
 
       const title = `Bulk Delete Test ${i} ${Date.now()}`;
       titles.push(title);
-      await page.getByRole("button", { name: /Screenshot OCR/i }).first().click();
+      await page.getByRole("button", { name: "Paste text" }).click();
       await page.locator("textarea").first().fill("Piso en Ruzafa, 1200€/mes, 85m2, 2 hab, 1 baño");
-      await page.locator("input[placeholder*='Luminoso']").fill(title);
-      await page.getByRole("button", { name: /Save to Candidate Properties|Zapisz/i }).click();
+      await page.getByLabel(/^Listing title/).fill(title);
+      await page.getByRole("button", { name: /Save home|Zapisz mieszkanie/i }).click();
       await expect(page.getByText(title, { exact: true })).toBeVisible({ timeout: 10000 });
     }
 
     // Switch to Table view
-    const tableBtn = page.locator("button[title='Table View']");
+    const tableBtn = page.getByRole("button", { name: "Table", exact: true });
     await tableBtn.click();
     await expect(page.locator("table")).toBeVisible();
 
@@ -104,7 +104,7 @@ test.describe("Multi-Channel Property Ingestion & Viewing Sync (E2E)", () => {
 
     // Click bulk delete button
     page.on("dialog", (d) => d.accept());
-    const bulkDeleteBtn = page.getByRole("button", { name: /Delete Selected|Usuń Zaznaczone|Bulk Delete/i }).first();
+    const bulkDeleteBtn = page.getByRole("button", { name: /Delete selected|Usuń zaznaczone/i }).first();
     await bulkDeleteBtn.click();
 
     for (const title of titles) {

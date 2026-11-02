@@ -13,6 +13,7 @@ Warsaw ➔ Valencia Relocation & Dual-Mode Housing Assistant.
 - Preserve user text, official document names, amounts and business rules. Translate expected errors where they are displayed; keep stale-plan/offline error contracts and reload controls.
 - Language selection is available at login. Keep the saved preference, server-rendered page language and client `html.lang` aligned. Trip times use the saved place's clock through `trip_format.ts`.
 - Overview scores describe preparation progress, not verified legal readiness. Task and inventory success messages follow confirmed saves; keep saved titles and names intact. Meter/key edits currently stay on the open handover page, so say so. Calendar subscription controls belong to #82; official document text and export responses belong to #85.
+- Housing affordability is an estimate, not an insurer decision. Keep saved/imported listing text intact. Household-finance trial inputs are not saved; housing calculator inputs use profile saves and `TripWriteFeedback`. Spanish landlord messages and contract replies must show their intended language; print interiors belong to #85.
 
 ## Commands
 
