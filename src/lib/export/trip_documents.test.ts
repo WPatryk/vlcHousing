@@ -26,8 +26,8 @@ describe("saved trip documents", () => {
     expect(held.itinerary[0].state).toBe("held");
     const locked = buildTripDocuments({ plan: savedTrip("R1"), stays: [{ ...stay, status: "locked", hotelName: null, phone: null }] });
     expect(locked.itinerary[0].state).toBe("locked");
-    expect(locked.pocket.panel4_hotels.stops[0].hotelName).toBe("Unknown / Brak danych");
-    expect(locked.pocket.panel4_hotels.stops[0].phone).toBe("Unknown / Brak danych");
+    expect(locked.pocket.panel4_hotels.stops[0].hotelName).toBe("");
+    expect(locked.pocket.panel4_hotels.stops[0].phone).toBe("");
     expect(locked.pocket.panel4_hotels.stops[0].bookingRef).toBe("");
     expect(locked.itinerary[0].stay?.bookingRef).toBe("HELD-REF");
     const cancelled = buildTripDocuments({ plan: savedTrip("R1"), stays: [{ ...stay, status: "cancelled" }] });
@@ -38,11 +38,12 @@ describe("saved trip documents", () => {
     const swiss = buildTripDocuments({ plan: savedTrip("R3"), stays: [] });
     expect(swiss.contacts.find(contact => contact.country === "CH")?.phone).toBe("112 / 117 / 118 / 144");
     expect(swiss.notes.join(" ")).toContain("CHF 40");
+    expect(swiss.notes.join(" ")).toContain("valid 1 Dec 2025 – 31 Jan 2027");
     const french = buildTripDocuments({ plan: savedTrip("R1"), stays: [] });
     expect(french.countries).toEqual(["PL", "DE", "FR", "ES"]);
     expect(french.contacts.some(contact => contact.country === "CH")).toBe(false);
     expect(french.notes.join(" ")).not.toContain("CHF 40");
-    expect(french.notes.join(" ")).toContain("unverified");
+    expect(french.notes).toContain("France: toll prices are incomplete and not checked.");
     expect(french.targetArrivalAt).toBe("2026-11-06T15:00:00+01:00");
     expect(french.scheduledArrivalAt).not.toBe(french.targetArrivalAt);
     expect(french.pocket.panel3_pet.microchipNumber).toBe("616093900012345");

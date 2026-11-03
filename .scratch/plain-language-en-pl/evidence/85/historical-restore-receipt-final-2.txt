@@ -1,0 +1,3 @@
+Restored 295 files; 1788 hashes match incoming bytes; new files not in snapshot: []
+port 3183 listeners: 0
+keep-awake 49452 present: True

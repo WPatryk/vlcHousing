@@ -2,6 +2,7 @@
 
 import type { TripDocuments } from "@/lib/export/trip_documents";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { fillTemplate, formatTripDate, formatWallClock } from "@/lib/i18n/trip_format";
 
 
 import React from "react";
@@ -20,8 +21,9 @@ import {
 
 export function TransitPocketCardPrintView({ trip }: { trip: TripDocuments }) {
   const cardData = trip.pocket;
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const copy = t.tripDocument;
+  const time = (instant: string) => <time dateTime={instant}>{formatWallClock(instant, language)}</time>;
 
   return (
     <div className="bg-white text-stone-900 font-sans p-4 sm:p-6 rounded-2xl shadow-sm border border-stone-300 text-[11px] space-y-4 print:border-none print:shadow-none print:p-0 print:m-0 print:space-y-2 print:text-black">
@@ -31,16 +33,16 @@ export function TransitPocketCardPrintView({ trip }: { trip: TripDocuments }) {
           <ShieldAlert className="w-5 h-5 text-amber-800 print:text-black" />
           <div>
             <h1 className="text-sm sm:text-base font-serif font-bold uppercase tracking-wider text-stone-950">
-              Warsaw ➔ Valencia • Foldable Transit Pocket Card
+              {t.transitPocketCard.cardTitle}
             </h1>
             <p className="text-[10px] text-stone-600">
-              {trip.route.id} · {trip.route.entryLeg} · {Math.round(trip.plan.totals.km)} km · {trip.countries.join(" → ")}
+              {trip.summary}
             </p>
           </div>
         </div>
         <div className="text-right text-[10px] font-mono text-stone-500">
-          <div>{copy.departure}: {trip.departureAt}</div><div>{copy.targetArrival}: {trip.targetArrivalAt}</div><div>{copy.scheduledArrival}: {trip.scheduledArrivalAt}</div><div>Ref: <strong className="text-stone-900">{cardData.serialCode}</strong></div>
-          <div>Travelers: <strong className="text-stone-900">{cardData.travelers}</strong></div>
+          <div>{copy.departure}: {time(trip.departureAt)}</div><div>{copy.targetArrival}: {time(trip.targetArrivalAt)}</div><div>{copy.scheduledArrival}: {time(trip.scheduledArrivalAt)}</div><div>{copy.cardNumber}: <strong className="text-stone-900">{cardData.serialCode}</strong></div>
+          <div>{copy.travellers}: <strong className="text-stone-900">{cardData.travelers}</strong></div>
         </div>
       </div>
 
@@ -49,11 +51,11 @@ export function TransitPocketCardPrintView({ trip }: { trip: TripDocuments }) {
         {/* PANEL 1: Emergency & Assistance */}
         <div className="border-2 border-dashed border-stone-300 print:border-stone-400 rounded-xl p-3 bg-stone-50/60 print:bg-white flex flex-col justify-between space-y-2 relative">
           <span className="absolute top-2 right-2 text-[9px] font-mono bg-stone-200 print:bg-stone-100 px-1.5 py-0.5 rounded font-bold">
-            PANEL 1
+            1
           </span>
           <div>
             <h2 className="font-serif font-bold text-xs text-amber-950 print:text-black flex items-center gap-1.5 border-b border-stone-200 pb-1">
-              <PhoneCall className="w-3.5 h-3.5 text-red-700" /> Emergency Hotlines
+              <PhoneCall className="w-3.5 h-3.5 text-red-700" /> {copy.emergency}
             </h2>
             <div className="divide-y divide-stone-200/80 mt-1.5 space-y-1">
               {cardData.panel1_emergency.contacts.map((c, idx) => (
@@ -75,7 +77,7 @@ export function TransitPocketCardPrintView({ trip }: { trip: TripDocuments }) {
         {/* PANEL 2: Vehicle & Toll Credentials */}
         <div className="border-2 border-dashed border-stone-300 print:border-stone-400 rounded-xl p-3 bg-stone-50/60 print:bg-white flex flex-col justify-between space-y-2 relative">
           <span className="absolute top-2 right-2 text-[9px] font-mono bg-stone-200 print:bg-stone-100 px-1.5 py-0.5 rounded font-bold">
-            PANEL 2
+            2
           </span>
           <div>
             <h2 className="font-serif font-bold text-xs text-stone-900 print:text-black flex items-center gap-1.5 border-b border-stone-200 pb-1">
@@ -83,23 +85,23 @@ export function TransitPocketCardPrintView({ trip }: { trip: TripDocuments }) {
             </h2>
             <div className="space-y-1.5 mt-1.5 text-[10px]">
               <div className="flex justify-between border-b border-stone-200/60 pb-0.5">
-                <span className="text-stone-500">Vehicle:</span>
-                <strong className="text-stone-900">{cardData.panel2_vehicle.model}</strong>
+                <span className="text-stone-500">{copy.vehicle}:</span>
+                <strong className="text-stone-900">{cardData.panel2_vehicle.model || copy.unknown}</strong>
               </div>
               <div className="flex justify-between border-b border-stone-200/60 pb-0.5">
-                <span className="text-stone-500">Plate & VIN:</span>
-                <strong className="font-mono text-stone-900">{cardData.panel2_vehicle.licensePlate} • {cardData.panel2_vehicle.vin.slice(-8) || copy.unknown}</strong>
+                <span className="text-stone-500">{copy.plateVin}:</span>
+                <strong className="font-mono text-stone-900">{cardData.panel2_vehicle.licensePlate || copy.unknown} • {cardData.panel2_vehicle.vin.slice(-8) || copy.unknown}</strong>
               </div>
               <div className="flex justify-between border-b border-stone-200/60 pb-0.5">
-                <span className="text-stone-500">Insurance & Policy:</span>
-                <strong className="font-mono text-stone-900">{cardData.panel2_vehicle.insurancePolicyNumber}</strong>
+                <span className="text-stone-500">{copy.insurancePolicy}:</span>
+                <strong className="font-mono text-stone-900">{cardData.panel2_vehicle.insurancePolicyNumber || copy.unknown}</strong>
               </div>
               <div className="flex justify-between border-b border-stone-200/60 pb-0.5">
-                <span className="text-stone-500">Green Card #:</span>
-                <strong className="font-mono text-stone-900">{cardData.panel2_vehicle.greenCardNumber}</strong>
+                <span className="text-stone-500">{copy.greenCard}:</span>
+                <strong className="font-mono text-stone-900">{cardData.panel2_vehicle.greenCardNumber || copy.unknown}</strong>
               </div>
               <div className="flex justify-between border-b border-stone-200/60 pb-0.5">
-                <span className="text-stone-500">Toll Transponders:</span>
+                <span className="text-stone-500">{copy.tollDevices}:</span>
                 <strong className="text-stone-900">{cardData.panel2_vehicle.tollBadges.join(", ") || copy.unknown}</strong>
               </div>
             </div>
@@ -112,33 +114,32 @@ export function TransitPocketCardPrintView({ trip }: { trip: TripDocuments }) {
         {/* PANEL 3: Pet Health & 24h Vet */}
         <div className="border-2 border-dashed border-stone-300 print:border-stone-400 rounded-xl p-3 bg-stone-50/60 print:bg-white flex flex-col justify-between space-y-2 relative">
           <span className="absolute top-2 right-2 text-[9px] font-mono bg-stone-200 print:bg-stone-100 px-1.5 py-0.5 rounded font-bold">
-            PANEL 3
+            3
           </span>
           <div>
             <h2 className="font-serif font-bold text-xs text-amber-950 print:text-black flex items-center gap-1.5 border-b border-stone-200 pb-1">
-              <Dog className="w-3.5 h-3.5 text-amber-700" /> Pet Health & Vet Pass
+              <Dog className="w-3.5 h-3.5 text-amber-700" /> {t.transitPocketCard.panel3Title}
             </h2>
             <div className="space-y-1.5 mt-1.5 text-[10px]">
               <div className="flex justify-between border-b border-stone-200/60 pb-0.5">
-                <span className="text-stone-500">Dog Name & Breed:</span>
+                <span className="text-stone-500">{copy.pet}:</span>
                 <strong className="text-stone-900">{cardData.panel3_pet.dogName} ({cardData.panel3_pet.breed})</strong>
               </div>
               <div className="flex justify-between border-b border-stone-200/60 pb-0.5">
-                <span className="text-stone-500">Microchip ISO #:</span>
+                <span className="text-stone-500">{copy.microchip}:</span>
                 <strong className="font-mono text-amber-900 font-bold">{cardData.panel3_pet.microchipNumber}</strong>
               </div>
               <div className="flex justify-between border-b border-stone-200/60 pb-0.5">
-                <span className="text-stone-500">EU Pet Passport:</span>
+                <span className="text-stone-500">{copy.petPassport}:</span>
                 <strong className="font-mono text-stone-900">{cardData.panel3_pet.passportNumber}</strong>
               </div>
-              <div className="flex justify-between border-b border-stone-200/60 pb-0.5">
-                <span className="text-stone-500">Rabies Clearance:</span>
-                <strong className="font-mono text-stone-900">Valid to {cardData.panel3_pet.rabiesValidUntil}</strong>
+              <div className="border-b border-stone-200/60 pb-0.5">
+                <strong className="text-stone-900">{fillTemplate(copy.rabiesValid, { date: formatTripDate(cardData.panel3_pet.rabiesValidUntil, language, { isWithYear: true }) })}</strong>
               </div>
             </div>
           </div>
           <div className="border-t border-stone-200 pt-1.5 text-[9px] text-stone-700 flex justify-between items-center">
-            <span>24h Vet: {cardData.panel3_pet.emergencyVetClinicName.slice(0, 25)}...</span>
+            <span>{copy.vet24h}: {cardData.panel3_pet.emergencyVetClinicName.slice(0, 25)}...</span>
             <strong className="font-mono text-red-800">{cardData.panel3_pet.emergencyVet24hPhone}</strong>
           </div>
         </div>
@@ -146,7 +147,7 @@ export function TransitPocketCardPrintView({ trip }: { trip: TripDocuments }) {
         {/* PANEL 4: 3 Overnight Hotels */}
         <div className="border-2 border-dashed border-stone-300 print:border-stone-400 rounded-xl p-3 bg-stone-50/60 print:bg-white flex flex-col justify-between space-y-2 relative">
           <span className="absolute top-2 right-2 text-[9px] font-mono bg-stone-200 print:bg-stone-100 px-1.5 py-0.5 rounded font-bold">
-            PANEL 4
+            4
           </span>
           <div>
             <h2 className="font-serif font-bold text-xs text-stone-900 print:text-black flex items-center gap-1.5 border-b border-stone-200 pb-1">
@@ -157,19 +158,19 @@ export function TransitPocketCardPrintView({ trip }: { trip: TripDocuments }) {
               {cardData.panel4_hotels.stops.map((s) => (
                 <div key={s.night} className="border-b border-stone-200/60 pb-1">
                   <div className="flex justify-between">
-                    <strong className="text-stone-900">N{s.night}: {s.city}</strong>
-                    
+                    <strong className="text-stone-900">{fillTemplate(copy.night, { night: s.night })}: {s.city}</strong>
+
                   </div>
                   <div className="flex justify-between text-[9px] text-stone-500">
-                    <span>{s.hotelName}</span>
-                    <span className="font-mono">{s.phone}</span>
+                    <span>{s.hotelName || copy.unknown}</span>
+                    <span className="font-mono">{s.phone || copy.unknown}</span>
                   </div>
                 </div>
               ))}
             </div>
           </div>
           <div className="border-t border-stone-200 pt-1.5 text-[9px] text-stone-500 italic">
-            ✂️ Fold along dashed lines into 4 compact panels. Keep in vehicle glovebox or passport wallet.
+            ✂️ {t.transitPocketCard.foldingInstructions}
           </div>
         </div>
       </div>

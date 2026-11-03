@@ -117,11 +117,11 @@ test("shares the shorter path after save and reload, and keeps recorded progress
       await page.screenshot({ path: `${evidence}/settings-${viewport.width}-${language}.png` });
       observations.push({ viewport, language, connectionControl: box, progress: await page.getByTestId("trip-km-progress").innerText() });
       await page.getByRole("button", { name: language === "en" ? "Pocket card (A4)" : "Karta podręczna (A4)", exact: true }).click();
-      await expect(page.getByRole("dialog")).toContainText("S8: A72 via Chemnitz / Hof");
+      await expect(page.getByRole("dialog")).toContainText(language === "en" ? "Road through Germany: A72 via Chemnitz / Hof" : "Droga przez Niemcy: A72 przez Chemnitz / Hof");
       await page.screenshot({ path: `${evidence}/pocket-${viewport.width}-${language}.png` });
       await page.keyboard.press("Escape");
       await page.getByRole("button", { name: language === "en" ? "Emergency information (A4)" : "Informacje awaryjne (A4)", exact: true }).click();
-      await expect(page.getByTestId("emergency-dossier")).toContainText("S8: A72 via Chemnitz / Hof");
+      await expect(page.getByTestId("emergency-dossier")).toContainText(language === "en" ? "Road through Germany: A72 via Chemnitz / Hof" : "Droga przez Niemcy: A72 przez Chemnitz / Hof");
       await page.screenshot({ path: `${evidence}/dossier-${viewport.width}-${language}.png` });
       await page.keyboard.press("Escape");
     }

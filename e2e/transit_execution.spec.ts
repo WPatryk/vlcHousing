@@ -124,8 +124,8 @@ test.describe("Road Trip workspace journey (E2E)", () => {
     await page.getByRole("button", { name: "Save settings", exact: true }).click();
     await expect(map).toHaveAttribute("data-entry", "PL_A2");
     await page.getByRole("button", { name: "Pocket card (A4)", exact: true }).click();
-    await expect(page.getByRole("dialog")).toContainText("3PMSF: yes");
-    await expect(page.getByRole("dialog")).toContainText("PL_A2");
+    await expect(page.getByRole("dialog")).toContainText("Winter tyres with the mountain and snowflake symbol (3PMSF): Yes");
+    await expect(page.getByRole("dialog")).toContainText("A2 via Poznań / Berlin");
     await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).click();
     await page.getByLabel("Road through Poland").selectOption("PL_S8_A4");
     await page.getByRole("combobox", { name: /3PMSF/ }).selectOption("unknown");
@@ -154,14 +154,14 @@ test.describe("Road Trip workspace journey (E2E)", () => {
     await expect(dossier).toContainText("W5-BOOKED");
     await expect(dossier).toContainText("1 W5 Street");
     await expect(dossier).toContainText("Target arrival:");
-    await expect(dossier).toContainText("Saved scheduled arrival:");
+    await expect(dossier).toContainText("Expected arrival in the saved plan:");
     await page.keyboard.press("Escape");
     await page.locator("header button:has(svg.lucide-layers)").first().click();
     const master = page.getByRole("dialog").first();
-    const row = master.locator("div.rounded-2xl").filter({ has: page.locator("h4").filter({ hasText: /Active Route Road Trip/ }) });
+    const row = master.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Emergency information for the trip", exact: true }) });
     await row.locator("button:has(svg.lucide-eye)").click();
     await expect(page.getByTestId("emergency-dossier")).toContainText("W5-BOOKED");
-    await page.getByRole("button", { name: "Zoom Out (-)", exact: true }).click();
+    await page.getByRole("dialog", { name: "Document preview" }).getByRole("button", { name: "Zoom out", exact: true }).click();
     await page.emulateMedia({ media: "print" });
     await expect(page.getByTestId("emergency-dossier").locator("..")).toHaveCSS("transform", "none");
     const masterPdfPath = process.env.W5_CAPTURE_EVIDENCE === "1"
@@ -204,13 +204,13 @@ test.describe("Road Trip workspace journey (E2E)", () => {
         measurements.push({ width, language, controls });
         await page.screenshot({ path: `${evidence}/map-${width}-${language}.png` });
         await page.getByRole("button", { name: language === "en" ? "Pocket card (A4)" : "Karta podręczna (A4)", exact: true }).click();
-        await expect(page.getByRole("dialog")).toContainText("PL_S8_A4");
+        await expect(page.getByRole("dialog")).toContainText("S8 + A4");
         await page.screenshot({ path: `${evidence}/pocket-${width}-${language}.png` });
         const pocketPdf = await page.pdf({ path: `${evidence}/pocket-${width}-${language}.pdf`, format: "A4", printBackground: true });
         expect(pocketPdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
         await page.keyboard.press("Escape");
         await page.getByRole("button", { name: language === "en" ? "Emergency information (A4)" : "Informacje awaryjne (A4)", exact: true }).click();
-        await expect(page.getByTestId("emergency-dossier")).toContainText("2026-11-06T15:00:00+01:00");
+        await expect(page.getByTestId("emergency-dossier").locator('time[datetime="2026-11-06T15:00:00+01:00"]')).toBeVisible();
         await page.screenshot({ path: `${evidence}/dossier-${width}-${language}.png` });
         await page.pdf({ path: `${evidence}/dossier-${width}-${language}.pdf`, format: "A4", printBackground: true });
         await page.keyboard.press("Escape");

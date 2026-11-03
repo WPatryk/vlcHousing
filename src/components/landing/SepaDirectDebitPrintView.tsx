@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { formatDateEs } from "@/lib/export/spanish_format";
 import { SepaMandateData } from "@/lib/calculators/sepa_migration";
 import { Landmark, CreditCard, ShieldCheck, FileCheck2, User, Building, MapPin } from "lucide-react";
 
@@ -29,7 +30,7 @@ export function SepaDirectDebitPrintView({ mandate }: SepaDirectDebitPrintViewPr
         <div className="text-right text-[10px] font-mono text-slate-500 space-y-0.5 self-end">
           <div>Ref. Mandato: <strong className="text-slate-900 font-bold">{mandate.mandateReference}</strong></div>
           <div>Tipo: <strong className="text-slate-900">{mandate.paymentType === "RCUR" ? "Pago Recurrente (RCUR)" : "Pago Único (OOFF)"}</strong></div>
-          <div>Fecha: <strong className="text-slate-900">{mandate.signDate}</strong></div>
+          <div>Fecha: <strong className="text-slate-900">{formatDateEs(mandate.signDate)}</strong></div>
         </div>
       </div>
 

@@ -58,7 +58,7 @@ test("daylight-only settings explain waits and impossible pins in both languages
       }
       measurements.push({ width, language, controls });
       await page.getByRole("button", { name: language === "en" ? "Emergency information (A4)" : "Informacje awaryjne (A4)", exact: true }).click();
-      await expect(page.getByTestId("emergency-dossier")).toContainText("2026-11-06T14:50:26.296+01:00");
+      await expect(page.getByTestId("emergency-dossier").locator('time[datetime="2026-11-06T14:50:26.296+01:00"]').first()).toBeVisible();
       await page.pdf({ path: `${evidence}/dossier-${width}-${language}.pdf`, format: "A4", printBackground: true });
       await page.keyboard.press("Escape");
     }

@@ -1,0 +1,32 @@
+TURSO_* absent
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/export/RecipientPrintLanguage.test.tsx (7 tests | 1 failed) 152ms
+   × asks for the rabies dates to be checked instead of declaring them correct 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/export/RecipientPrintLanguage.test.tsx > asks for the rabies dates to be checked instead of declaring them correct
+AssertionError: expected 'Solicitud de Alta y Transferencia de …' not to contain 'Posterior a Microchip (Conforme)'
+
+Expected: "Posterior a Microchip (Conforme)"
+Received: "Solicitud de Alta y Transferencia de Microchip en RIVIAConsell Valencià de Col·legis Veterinaris (CVCV) • Registro Supramunicipal de Identificación de Animales de Compañía • Ley 2/2023Ref: RIVIA-TRA-20261102-MILOModelo: RIVIA-MOD-TR01Fecha: 2026-11-02Animal RegistradoMilo (Teckel Miniatura (Miniature Dachshund))Especie CaninaMicrochip ISO 11784/8561609390012345615 Dígitos FDX-BPasaporte ComunitarioPL-0192837Pasaporte europeo emitido en PoloniaPlazo Ley 2/202330 Días NaturalesDesde Llegada Física 1. Datos de Identificación del Animal de CompañíaNombre del Animal:MiloEspecie y Sexo:Canina • Macho (Sin esterilizar)Raza y Capa:Teckel Miniatura (Miniature Dachshund) • Negro y Fuego (Black and Tan)Fecha de Nacimiento:2022-04-15Código de Microchip:616093900123456Fecha de Implantación:2022-06-10Ubicación del Transpondedor:Lateral izquierdo del cuello (Left cervical side)Pasaporte UE:PL-0192837 2. Datos de la Persona Titular (Responsable Legal)Nombre Completo:MarlenaDocumento de Identidad (PASSPORT):EK4829104 (Polaca (UE))Domicilio en Valencia:Carrer del Pintor Salvador Abril 24, pta 446005 València (Ruzafa - L'Eixample)Teléfono de Contacto (Red Alerta RIVIA):+34 611 234 567 • marlena@example.com 3. Registro Sanitario y Vacuna Antirrábica OficialVacuna Inoculada:Nobivac RabiesVacuna Inactivada Autorizada UEFecha de Vacunación:2026-06-10Posterior a Microchip (Conforme)Inmunidad Válida Hasta:2027-06-10Vacuna de refuerzo en vigor 4. Centro Veterinario Colaborador del RIVIA DesignadoClínica Veterinaria RuzafaCarrer de Cadis 56, 46006 València • Ruzafa (L'Eixample)Tel: +34 96 380 68 51 • Mon–Fri: 10:00–14:00, 17:00–20:00 | Sat: 10:30–13:30[X] Lectura física electrónica de transpondedor ISO conforme.[X] Cotejo de Pasaporte Europeo y titularidad legal.[X] Grabación telemática en plataforma RIVIA en plazo ≤ 2 días hábiles.Declaración Responsable (Ley 2/2023 de la Generalitat Valenciana): La persona titular declara bajo su responsabilidad que los datos reflejados en esta solicitud son veraces y corresponden fielmente al animal presentado, solicitando su inscripción reglamentaria en el Registro Supramunicipal de Identificación de Animales de Compañía de la Comunitat Valenciana (RIVIA).Firma de la Persona TitularFdo.: MarlenaFirma y Sello del/de la Veterinario/a Colaborador/aN.º Colegiado/a ICOVV: ___________________"
+
+ ❯ src/components/export/RecipientPrintLanguage.test.tsx:79:114
+     77| it("asks for the rabies dates to be checked instead of declaring them …
+     78|   const rivia = printedText(<RiviaTransferRequestPrintView data={getDe…
+     79|   for (const unchecked of ["Posterior a Microchip (Conforme)", "Vacuna…
+       |                                                                                                                  ^
+     80|   expect(rivia).toContain("Comprobar que es posterior a la implantació…
+     81|   expect(rivia).toContain("Comprobar la fecha de validez en el pasapor…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  23:12:54
+   Duration  4.15s (transform 429ms, setup 0ms, import 2.65s, tests 152ms, environment 1.12s)
+
+Exit code: 1

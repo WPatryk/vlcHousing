@@ -1,0 +1,6 @@
+date: 2026-11-02T22:35:26.7577065+01:00
+node: v24.21.0 (CI uses Node 20.x)
+pnpm: 9.15.5 via .scratch/plain-language-en-pl/bin/pnpm.cmd
+playwright: Version 1.63.0
+base: 96f5b4059df3cffccee1881fe0911f8312d0e05a
+branch: feat/85-plain-language-documents-exports

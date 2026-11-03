@@ -22,7 +22,11 @@ Visible labels use the everyday terms in [the language guide](docs/language-guid
 
 **Money and budget / Finanse i budżet**: income after tax and ZUS, Warsaw rental surplus, savings, moving expenses and the partners' share of costs. Income/rent/savings changed in this section are temporary trial numbers; expenses are saved. Housing calculator changes use the existing profile save. An “estimated” expense is distinguished from a booked or paid expense.
 
-**Landlord documents / Dokumenty dla wynajmującego**: documents and generated messages for a Spanish recipient. The interface explains their Spanish language and asks the person to check the details. Preparation does not mean that an insurer has accepted an application. The separate document ticket owns printable text.
+**Landlord documents / Dokumenty dla wynajmującego**: documents and generated messages for a Spanish recipient. The interface explains their Spanish language and asks the person to check the details. Preparation does not mean that an insurer has accepted an application. The printed solvency summary says the applicants prepared it and that it is an estimate.
+
+**Document language / Język dokumentu**: the language a printout is written in, chosen for whoever receives it: Spanish for Spanish offices, landlords and insurers; Polish for the Warsaw handover record; English for the EU pet travel pass; the screen language for the household's own records (emergency information, pocket card, rental contract check, tax summary). It is separate from the screen language: a Spanish form stays Spanish when the screen is Polish.
+
+**Calendar file / Plik kalendarza**: a one-time copy of dates and tasks. Its app-written labels use the screen language chosen when it is downloaded; saved task text stays as saved. A calendar subscription is refreshed by the calendar app and stays in English.
 
 **Car registration / Rejestracja auta (DGT)**: registering the household car in Spain: COC, ITV inspection, Valencia road tax (IVTM), Modelo 06, the DGT application, plates, insurance and deregistering in Poland. The **Modelo 06 exemption** removes the registration tax (IEDMT) only when it is filed within 60 days of the padrón, after at least 6 months of owning the car and 12 months of living outside Spain. The 60-day slider is a what-if, not a tax decision.
 
@@ -254,7 +258,7 @@ The multi-regime fiscal model evaluating net monthly retained income under Spani
 _Avoid_: Tax calculator, salary tool
 
 **Relocation Master Document Binder**:
-The central master export hub consolidating all 6 statutory A4 printable dossiers (Solvency Dossier, Warsaw Handover Protocol, Pet Transit Pass, Road Emergency Dossier, DGT Matriculation Dossier, LAU Contract Audit Sheet) into a single verified package.
+The list of the app's 11 printable A4 documents (shown as "Documents to print"), each with its purpose, document language, preview and completeness check. It does not verify the documents; the household checks the details before printing.
 _Avoid_: Doc folder, all pdfs
 
 **Route A Transit Packing Protocol**:

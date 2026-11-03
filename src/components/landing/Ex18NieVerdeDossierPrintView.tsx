@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { formatDateEs, formatEuroEs } from "@/lib/export/spanish_format";
 import { Ex18DossierData } from "@/lib/calculators/cita_previa_dossier";
 import { ShieldCheck, UserCheck, Euro, FileCheck2, Building2, BadgePercent } from "lucide-react";
 
@@ -44,7 +45,7 @@ export function Ex18NieVerdeDossierPrintView({ data }: Ex18NieVerdeDossierPrintV
         <div className="text-right text-[10px] font-mono text-slate-500 space-y-0.5 self-end">
           <div>Ref: <strong className="text-slate-900">{refCode}</strong></div>
           <div>Formulario: <strong className="text-slate-900">Modelo EX-18</strong></div>
-          <div>Fecha: <strong className="text-slate-900">{printDate}</strong></div>
+          <div>Fecha: <strong className="text-slate-900">{formatDateEs(printDate)}</strong></div>
         </div>
       </div>
 
@@ -55,7 +56,7 @@ export function Ex18NieVerdeDossierPrintView({ data }: Ex18NieVerdeDossierPrintV
             Tasa 790 Código 012
           </span>
           <div className="text-base font-bold text-emerald-900 print:text-black font-mono mt-0.5">
-            €{tasa790FeeEur.toFixed(2)}
+            {formatEuroEs(tasa790FeeEur)}
           </div>
           <span className="text-[9px] font-semibold text-emerald-700 print:text-black block">
             {tasa790Status === "paid_at_bank" ? "Abonada en Sucursal (NRC)" : "Pendiente de Abono"}
@@ -70,7 +71,7 @@ export function Ex18NieVerdeDossierPrintView({ data }: Ex18NieVerdeDossierPrintV
             Ajuntament de València
           </div>
           <span className="text-[9px] text-slate-500 block">
-            Fecha: {padronIssuedDate || "Vigente (< 3 meses)"}
+            Fecha: {formatDateEs(padronIssuedDate || "Vigente (< 3 meses)")}
           </span>
         </div>
 
@@ -79,10 +80,10 @@ export function Ex18NieVerdeDossierPrintView({ data }: Ex18NieVerdeDossierPrintV
             Solvencia Declarada
           </span>
           <div className="text-base font-bold text-slate-950 font-mono mt-0.5">
-            €{applicant.liquidFundsEur.toLocaleString()}
+            {formatEuroEs(applicant.liquidFundsEur)}
           </div>
           <span className="text-[9px] text-emerald-700 print:text-black block font-semibold">
-            &ge; €7.200 Mínimo Legal
+            &ge; 7.200 € Mínimo Legal
           </span>
         </div>
 
@@ -116,7 +117,7 @@ export function Ex18NieVerdeDossierPrintView({ data }: Ex18NieVerdeDossierPrintV
               <strong>Documento de Viaje:</strong> Pasaporte Nº {applicant.docNumber}
             </p>
             <p className="text-slate-600 text-[10px]">
-              <strong>Fecha y Lugar de Nacimiento:</strong> {applicant.birthDate} ({applicant.birthPlace})
+              <strong>Fecha y Lugar de Nacimiento:</strong> {formatDateEs(applicant.birthDate)} ({applicant.birthPlace})
             </p>
             <p className="text-slate-600 text-[10px]">
               <strong>Estado de Residencia:</strong> Ciudadano de Estado Miembro de la Unión Europea
@@ -154,7 +155,7 @@ export function Ex18NieVerdeDossierPrintView({ data }: Ex18NieVerdeDossierPrintV
             <span className="font-mono font-bold text-slate-900">{getEconomicTitle()}</span>
           </div>
           <p>
-            El solicitante declara disponer de <strong>recursos económicos suficientes</strong> (€{applicant.liquidFundsEur.toLocaleString()} en cuenta bancaria y facturación B2B transfronteriza) para sí y los miembros de su familia, de modo que no constituyen una carga para la asistencia social en España durante su período de residencia.
+            El solicitante declara disponer de <strong>recursos económicos suficientes</strong> ({formatEuroEs(applicant.liquidFundsEur)} en cuenta bancaria y facturación B2B transfronteriza) para sí y los miembros de su familia, de modo que no constituyen una carga para la asistencia social en España durante su período de residencia.
           </p>
           <p>
             Asimismo, acredita la disposición de <strong>cobertura sanitaria integral</strong> mediante {applicant.healthInsuranceProvider || "Formulario S1 / Tarjeta Sanitaria Europea EKUZ"}, que proporciona cobertura equivalente a la del Sistema Nacional de Salud español.
@@ -168,14 +169,14 @@ export function Ex18NieVerdeDossierPrintView({ data }: Ex18NieVerdeDossierPrintV
           <span className="flex items-center gap-1.5">
             <Euro className="w-3.5 h-3.5 text-slate-700" /> 3. Justificante de Abono de Tasa 790 Código 012
           </span>
-          <span className="text-[10px] font-mono text-slate-600">Importe: €12,00</span>
+          <span className="text-[10px] font-mono text-slate-600">Importe: 12,00 €</span>
         </h2>
         <div className="grid grid-cols-2 gap-3 text-[10.5px]">
           <div className="p-2.5 bg-white border border-slate-200 rounded space-y-1">
             <div><strong>Código de Tasa:</strong> 790 - Código 012</div>
             <div><strong>Trámite:</strong> Certificado de registro de residente comunitario</div>
-            <div><strong>Importe Estatutario:</strong> €{tasa790FeeEur.toFixed(2)}</div>
-            <div><strong>Referencia NRC / Resguardo:</strong> <span className="font-mono font-bold">{tasa790Nrc || "NRC-PENDING-BANK"}</span></div>
+            <div><strong>Importe Estatutario:</strong> {formatEuroEs(tasa790FeeEur)}</div>
+            <div><strong>Referencia NRC / Resguardo:</strong> <span className="font-mono font-bold">{tasa790Nrc || "Pendiente: se obtiene al pagar en el banco"}</span></div>
           </div>
           <div className="p-2.5 bg-slate-50 border border-slate-300 rounded border-dashed flex flex-col justify-center items-center text-center text-slate-500">
             <span className="text-[9px] uppercase font-mono tracking-wider font-bold">
@@ -197,9 +198,9 @@ export function Ex18NieVerdeDossierPrintView({ data }: Ex18NieVerdeDossierPrintV
           <div>☑ <strong>Formulario Modelo EX-18 Cumplimentado</strong> (por duplicado y firmado)</div>
           <div>☑ <strong>Pasaporte Polaco Original en Vigor</strong> y fotocopia completa</div>
           <div>☑ <strong>Certificado de Empadronamiento en Valencia</strong> (&lt; 3 meses)</div>
-          <div>☑ <strong>Certificado de Saldo Bancario / Extracto</strong> (&gt; €7.200)</div>
+          <div>☑ <strong>Certificado de Saldo Bancario / Extracto</strong> (&gt; 7.200 €)</div>
           <div>☑ <strong>Acreditación de Cobertura Sanitaria</strong> (Formulario S1 / Seguro Privado)</div>
-          <div>☑ <strong>Ejemplar para la Administración de la Tasa 790-012</strong> abonada (€12.00)</div>
+          <div>☑ <strong>Ejemplar para la Administración de la Tasa 790-012</strong> abonada (12,00 €)</div>
         </div>
       </div>
 

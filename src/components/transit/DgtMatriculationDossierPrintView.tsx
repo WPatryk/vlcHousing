@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { formatDateEs, formatEuroEs, formatNumberEs } from "@/lib/export/spanish_format";
 import {
   FullMatriculationPackage,
 } from "@/lib/calculators/dgt_matriculation";
@@ -15,6 +16,25 @@ import {
   Clock,
 } from "lucide-react";
 
+const STEP_TEXT_ES: Record<number, { title: string; authority: string }> = {
+  1: { title: "Obtener el Certificado de Conformidad (COC) o la Ficha Reducida", authority: "Fabricante / ingeniero colegiado en España" },
+  2: { title: "Superar la inspección ITV de importación en Valencia", authority: "Estación ITV autorizada (ITV San Antonio / Campanar / Vara de Quart)" },
+  3: { title: "Pagar el impuesto municipal de circulación (IVTM, modelo A601)", authority: "Ajuntament de València (sede.valencia.es)" },
+  4: { title: "Presentar el Modelo 06 de exención (Agencia Tributaria)", authority: "Agencia Estatal de Administración Tributaria (AEAT)" },
+  5: { title: "Solicitar la matriculación en la DGT", authority: "Jefatura Provincial de Tráfico de Valencia (Calle Mora de Rubielos 4)" },
+  6: { title: "Fabricar y colocar las placas de matrícula acrílicas", authority: "Taller autorizado (Norauto / Feu Vert Valencia)" },
+  7: { title: "Seguro del vehículo en España y distintivo ambiental de la DGT", authority: "Aseguradora española (Mapfre / Allianz / Línea Directa) y Correos" },
+  8: { title: "Dar de baja el vehículo en Polonia (Wydział Komunikacji)", authority: "Ayuntamiento polaco (Wydział Komunikacji) y aseguradora (PZU / Warta)" },
+};
+
+const CVF_BRACKET_ES: Record<string, string> = {
+  "Less than 8 CVF": "Menos de 8 CVF",
+  "8 to 11.99 CVF": "De 8 a 11,99 CVF",
+  "12 to 15.99 CVF": "De 12 a 15,99 CVF",
+  "16 to 19.99 CVF": "De 16 a 19,99 CVF",
+  "20 CVF and above": "20 CVF o más",
+};
+
 interface DgtMatriculationDossierPrintViewProps {
   pkg: FullMatriculationPackage;
   ownerName?: string;
@@ -24,7 +44,7 @@ interface DgtMatriculationDossierPrintViewProps {
 export function DgtMatriculationDossierPrintView({
   pkg,
   ownerName = "Patryk Wieczorek",
-  nieNumber = "NIE-PENDING (EX-18)",
+  nieNumber = "Pendiente (solicitud EX-18)",
 }: DgtMatriculationDossierPrintViewProps) {
   const { vehicle, steps, taxExemption, ivtm, totalEstimatedLegalizationCostEur, totalExemptionSavingsEur } = pkg;
   const printDate = new Date().toISOString().split("T")[0];
@@ -48,7 +68,7 @@ export function DgtMatriculationDossierPrintView({
         <div className="text-right text-[10px] font-mono text-slate-500 space-y-0.5 self-end">
           <div>Ref: <strong className="text-slate-900">{refCode}</strong></div>
           <div>Matrícula Actual: <strong className="text-slate-900">{vehicle.currentPlate} (PL)</strong></div>
-          <div>Fecha: <strong className="text-slate-900">{printDate}</strong></div>
+          <div>Fecha: <strong className="text-slate-900">{formatDateEs(printDate)}</strong></div>
         </div>
       </div>
 
@@ -59,10 +79,10 @@ export function DgtMatriculationDossierPrintView({
             Ahorro Modelo 06
           </span>
           <div className="text-base font-bold text-emerald-800 print:text-black font-mono mt-0.5">
-            €{totalExemptionSavingsEur.toLocaleString()}
+            {formatEuroEs(totalExemptionSavingsEur)}
           </div>
           <span className="text-[9px] font-semibold text-emerald-700 print:text-black block">
-            100% Exento IEDMT ({taxExemption.taxBracketPercentage}%)
+            100% Exento IEDMT ({formatNumberEs(taxExemption.taxBracketPercentage)}%)
           </span>
         </div>
 
@@ -71,7 +91,7 @@ export function DgtMatriculationDossierPrintView({
             Tasa Oficial DGT (1.1)
           </span>
           <div className="text-base font-bold text-slate-950 font-mono mt-0.5">
-            €{pkg.officialDgtFeeEur.toFixed(2)}
+            {formatEuroEs(pkg.officialDgtFeeEur)}
           </div>
           <span className="text-[9px] text-slate-500 block font-mono">
             Tasa DGT 2026
@@ -83,10 +103,10 @@ export function DgtMatriculationDossierPrintView({
             IVTM Valencia (A601)
           </span>
           <div className="text-base font-bold text-slate-950 font-mono mt-0.5">
-            €{ivtm.quarterlyProratedRateEur.toFixed(2)}
+            {formatEuroEs(ivtm.quarterlyProratedRateEur)}
           </div>
           <span className="text-[9px] text-slate-500 block">
-            {ivtm.cvfBracket} (Prorrateado)
+            {CVF_BRACKET_ES[ivtm.cvfBracket] ?? ivtm.cvfBracket} (Prorrateado)
           </span>
         </div>
 
@@ -95,7 +115,7 @@ export function DgtMatriculationDossierPrintView({
             Coste Total Trámite
           </span>
           <div className="text-base font-bold text-slate-950 font-mono mt-0.5">
-            €{totalEstimatedLegalizationCostEur.toFixed(2)}
+            {formatEuroEs(totalEstimatedLegalizationCostEur)}
           </div>
           <span className="text-[9px] text-emerald-700 print:text-black block font-semibold">
             ITV + Placas + Tasas
@@ -120,10 +140,10 @@ export function DgtMatriculationDossierPrintView({
               <strong>Número de Bastidor (VIN):</strong> {vehicle.vin}
             </p>
             <p className="text-slate-600 text-[10px]">
-              <strong>Emisiones CO2 (WLTP):</strong> {vehicle.co2WltpGPerKm} g/km (Tramo IEDMT: {taxExemption.taxBracketPercentage}%)
+              <strong>Emisiones CO2 (WLTP):</strong> {formatNumberEs(vehicle.co2WltpGPerKm)} g/km (Tramo IEDMT: {formatNumberEs(taxExemption.taxBracketPercentage)}%)
             </p>
             <p className="text-slate-600 text-[10px]">
-              <strong>Potencia Fiscal (CVF):</strong> {vehicle.fiscalHorsepowerCvf} CVF • Valor Fiscal Estimado: €{vehicle.estimatedFiscalValueEur.toLocaleString()}
+              <strong>Potencia Fiscal (CVF):</strong> {formatNumberEs(vehicle.fiscalHorsepowerCvf)} CVF • Valor Fiscal Estimado: {formatEuroEs(vehicle.estimatedFiscalValueEur)}
             </p>
           </div>
 
@@ -189,13 +209,13 @@ export function DgtMatriculationDossierPrintView({
                   #{s.stepNumber}
                 </td>
                 <td className="border border-slate-300 p-1 font-semibold text-slate-900">
-                  {s.title}
+                  {(STEP_TEXT_ES[s.stepNumber] ?? s).title}
                 </td>
                 <td className="border border-slate-300 p-1 text-slate-600 text-[9.5px]">
-                  {s.authority}
+                  {(STEP_TEXT_ES[s.stepNumber] ?? s).authority}
                 </td>
                 <td className="border border-slate-300 p-1 text-right font-mono font-bold text-slate-900">
-                  {s.estimatedFeeEur === 0 ? "0.00 € (Exento)" : `€${s.estimatedFeeEur.toFixed(2)}`}
+                  {s.estimatedFeeEur === 0 ? "0,00 € (Exento)" : formatEuroEs(s.estimatedFeeEur)}
                 </td>
               </tr>
             ))}

@@ -1,0 +1,80 @@
+TURSO_* absent
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/lib/export/document_preview.test.ts (20 tests | 4 failed) 37ms
+       × shows no broken characters in any title, recipient or check 6ms
+       × translates every check label and hint into Polish 1ms
+       × keeps the official Spanish name next to the Polish explanation of a missing family doctor 1ms
+       × does not show an internal document code as the title 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/export/document_preview.test.ts > Document Pre-flight Validation Hub > Completeness text in the selected language > shows no broken characters in any title, recipient or check
+AssertionError: en sip_healthcare: expected 'SIP Public Healthcare & Doctor Onboar…' not to contain '\ufffd'
+
+Expected: "�"
+Received: "SIP Public Healthcare & Doctor Onboarding Dossier Conselleria de Sanitat Universal i Salut P�blica (GVA) Applicant Identity & Passport / NIE Number Applicant full name and official passport / NIE are required. Designated Valencia Health Center (Centro de Salud) Select the primary care clinic assigned to your residential barrio. Allocated Primary Care Doctor (M�dico de Cabecera) Select your designated family doctor from the available roster. Empadronamiento Municipal Certificate Verified Empadronamiento (<90 days old) must be completed before official SIP desk submission"
+
+ ❯ src/lib/export/document_preview.test.ts:267:51
+    265|           const result = validateDocumentPreflight(type, {}, language);
+    266|           const text = [result.dossierTitle, result.statutoryAuthority…
+    267|           expect(text, `${language} ${type}`).not.toContain('�');
+       |                                                   ^
+    268|         }
+    269|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/lib/export/document_preview.test.ts > Document Pre-flight Validation Hub > Completeness text in the selected language > translates every check label and hint into Polish
+AssertionError: solvency_dossier solv-patryk-id: expected 'Patryk Identity & Tax Document Number' not to be 'Patryk Identity & Tax Document Number' // Object.is equality
+ ❯ src/lib/export/document_preview.test.ts:277:58
+    275|         const polish = validateDocumentPreflight(type, {}, 'pl');
+    276|         polish.checks.forEach((check, index) => {
+    277|           expect(check.label, `${type} ${check.id}`).not.toBe(english.…
+       |                                                          ^
+    278|           expect(check.hint, `${type} ${check.id}`).not.toBe(english.c…
+    279|         });
+ ❯ src/lib/export/document_preview.test.ts:276:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/lib/export/document_preview.test.ts > Document Pre-flight Validation Hub > Completeness text in the selected language > keeps the official Spanish name next to the Polish explanation of a missing family doctor
+AssertionError: expected 'Allocated Primary Care Doctor (M\ufff…' to be 'Lekarz rodzinny (Médico de Cabecera)' // Object.is equality
+
+Expected: "Lekarz rodzinny (Médico de Cabecera)"
+Received: "Allocated Primary Care Doctor (M�dico de Cabecera)"
+
+ ❯ src/lib/export/document_preview.test.ts:287:81
+    285|       const result = validateDocumentPreflight('sip_healthcare', sipDa…
+    286|       expect(result.status).toBe('warning');
+    287|       expect(result.checks.find((c) => c.id === 'sip-doctor-allocated'…
+       |                                                                                 ^
+    288|     });
+    289|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/lib/export/document_preview.test.ts > Document Pre-flight Validation Hub > Completeness text in the selected language > does not show an internal document code as the title
+AssertionError: expected 'Official Relocation Dossier (rivia_pe…' not to contain 'rivia_pet_registry'
+
+Expected: "rivia_pet_registry"
+Received: "Official Relocation Dossier (rivia_pet_registry)"
+
+ ❯ src/lib/export/document_preview.test.ts:291:90
+    289|
+    290|     it('does not show an internal document code as the title', () => {
+    291|       expect(validateDocumentPreflight('rivia_pet_registry', {}, 'en')…
+       |                                                                                          ^
+    292|     });
+    293|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 16 passed (20)
+   Start at  21:09:22
+   Duration  779ms (transform 117ms, setup 0ms, import 228ms, tests 37ms, environment 0ms)
+
+Exit code: 1

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { formatDateEs } from "@/lib/export/spanish_format";
 import { SipDossierData, generateSipReferenceCode } from "@/lib/calculators/sip_healthcare";
 import {
   Building2,
@@ -39,7 +40,7 @@ export function SipHealthcareDossierPrintView({ data }: SipHealthcareDossierPrin
         <div className="text-right text-[10px] font-mono text-slate-500 space-y-0.5 self-end">
           <div>Ref: <strong className="text-slate-900">{refCode}</strong></div>
           <div>Trámite: <strong className="text-slate-900">GVA-SIP-01</strong></div>
-          <div>Fecha: <strong className="text-slate-900">{printDate}</strong></div>
+          <div>Fecha: <strong className="text-slate-900">{formatDateEs(printDate)}</strong></div>
         </div>
       </div>
 
@@ -114,7 +115,7 @@ export function SipHealthcareDossierPrintView({ data }: SipHealthcareDossierPrin
               <strong>Documento ({data.applicant.docType}):</strong> {data.applicant.docNumber}
             </p>
             <p className="text-slate-600 text-[10px]">
-              <strong>Fecha y Lugar de Nacimiento:</strong> {data.applicant.birthDate} ({data.applicant.birthPlace})
+              <strong>Fecha y Lugar de Nacimiento:</strong> {formatDateEs(data.applicant.birthDate)} ({data.applicant.birthPlace})
             </p>
           </div>
 

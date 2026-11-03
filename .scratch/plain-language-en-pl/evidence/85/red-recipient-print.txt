@@ -1,0 +1,83 @@
+TURSO_* absent
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/export/RecipientPrintLanguage.test.tsx (4 tests | 4 failed) 126ms
+   × presents the solvency summary as prepared by the applicants, not as an official insurer report 58ms
+   × keeps the Spanish EX-18, DGT and RIVIA documents free of English placeholders 15ms
+   × writes the English pet travel pass timing without T-minus shorthand 28ms
+   × prints the Polish handover record with whole Polish condition labels and Polish room names 22ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/export/RecipientPrintLanguage.test.tsx > presents the solvency summary as prepared by the applicants, not as an official insurer report
+AssertionError: expected 'Dossier de Solvencia y Garantías de A…' not to contain 'Informe Oficial de Suscripción'
+
+Expected: "Informe Oficial de Suscripción"
+Received: "Dossier de Solvencia y Garantías de ArrendamientoInforme Oficial de Suscripción para Seguro de Impago de Alquiler (ARAG / Caser / Mutua) y ArrendadorRef: VLC-SOLV-20261102Fecha: 2026-11-02Validez: 30 díasRenta Objetivo€1200/mesRuzafa / ValenciaIngresos Netos Demostrables€4152,33/mes€49 827,96/año netoTasa de Esfuerzo (DTI)28.9%Límite Seguro: 35.0%Reservas Líquidas UE€15 00012.5 meses de renta 1. Perfil Profesional de los Co-Titulares (Unidad de Convivencia)Patryk WieczorekSenior Software EngineerRégimen: Contrato mercantil B2B indefinido en remoto con empresa tecnológica europea (7 años de experiencia).Residencia Fiscal / NIF: Polonia / UE (Régimen Ryczałt 12% con IVA-UE intracomunitario) (PL90010199999 / NIP: 5213899999).Ingreso Neto:€2500/mes (€30 000/año)MarlenaOperations SpecialistRégimen: Contrato de servicios / gestión operativa en remoto (4 años de experiencia).Residencia Fiscal: Polonia / UE (PL93081512345).Ingreso Neto:€1200/mes (€14 400/año) 2. Cuadro Económico y Flujos de Ingresos ComputablesConcepto / Fuente de IngresosNaturaleza / JustificanteMensual NetoAnual NetoIngresos Profesionales B2B — Patryk WieczorekFacturas emitidas, contratos mercantiles y liquidaciones trimestrales€2500€30 000Ingresos Profesionales — MarlenaServicios en remoto y extractos bancarios periódicos€1200€14 400Rendimiento Neto Arrendamiento Inmueble VarsoviaTítulo de propiedad, contrato de alquiler y tributación Ryczałt 8,5%+€452,33+€5427,96TOTAL INGRESOS DEMOSTRABLES COMPUTABLES€4152,33€49 827,96 3. Evaluación de Solvencia para Seguro de Impago (ARAG / Caser)Dictamen de Solvencia:SOLVENCIA ÓPTIMA (RIESGO BAJO)Margen de Seguridad: +€253,32/mesRenta Máxima Recomendada (30%):€1245,7/mesRenta Máxima Asegurable (35%):€1453,32/mesIngresos Mínimos Requeridos (35%):€3428,57/mes 4. Índice de Documentación Acreditativa Adjunta8 de 8 documentos verificadosEstadoRef. DocDocumento AcreditativoDescripción y Relevancia✓ ADJUNTOID-EU-2026-PAT-MARPasaportes / Documentos de Identidad UE en vigorDocumentación acreditativa de identidad de Patryk y Marlena (Ciudadanos UE).✓ ADJUNTOCEIDG-PL-B2B-ACTRegistro de Actividad Económica CEIDG / UECertificado oficial de actividad empresarial y alta censal B2B en la Unión Europea.✓ ADJUNTOCTR-B2B-REMOTE-EUContratos Mercantiles de Prestación de Servicios IndefinidosContratos de servicios tecnológicos y operativos en remoto con empresas internacionales.✓ ADJUNTOINV-REC-LAST12MFacturación de los últimos 6-12 meses y Justificantes de CobroHistórico de facturas emitidas y extractos bancarios de recepción de transferencias periódicas.✓ ADJUNTOTAX-PIT-CERT-OKDeclaración Fiscal Anual (IRPF / PIT) y Certificado de Residencia FiscalDeclaraciones fiscales tributarias liquidadas y certificado de estar al corriente de pago.✓ ADJUNTOBNK-RES-EUR-15KCertificado Bancario de Titularidad y Fondos Líquidos (€15.000+)Acreditación de reservas líquidas inmediatas equivalentes a >12 meses de renta en cuenta bancaria UE.✓ ADJUNTOWAW-RENT-OFFSETContrato de Arrendamiento del Inmueble de Varsovia y Ryczałt 8,5%Título de propiedad y contrato de alquiler generador de rentas pasivas netas recurrentes (+€452/mes).✓ ADJUNTOPET-PASSPORT-ISO-EUPasaporte Veterinario Europeo, Microchip ISO y Vacunación AntirrábicaDocumentación sanitaria completa de mascota (gato adulto esterilizado y educado).5. Marco Normativo y Garantías de Contratación• Fianza Legal y Garantías (LAU Art. 36.1 & 36.5): Disponibilidad para transferencia inmediata de 1 mes de fianza legal obligatoria (€1200) más garantía adicional máxima legal (hasta €2400) en cuenta bancaria española/SEPA.• Honorarios Inmobiliarios (Ley 12/2023 Art. 20.1): Conforme a la legislación vigente de vivienda habitual, los gastos de gestión y formalización de contrato son a cargo del arrendador (0€ para el inquilino).• Autorización de Verificación: Los solicitantes autorizan expresamente a la compañía aseguradora de impago y al arrendador a contrastar la autenticidad de los certificados tributarios y bancarios aportados.Patryk WieczorekCO-TITULAR / ARRENDATARIODNI/Pasaporte: PL90010199999 / NIP: 5213899999MarlenaCO-TITULAR / ARRENDATARIADNI/Pasaporte: PL93081512345"
+
+ ❯ src/components/export/RecipientPrintLanguage.test.tsx:31:20
+     29|   const note = "Preparado por los solicitantes para el arrendador y la…
+     30|   const text = printedText(<SeguroDeImpagoDossierPrintView pkg={pkg} /…
+     31|   expect(text).not.toContain("Informe Oficial de Suscripción");
+       |                    ^
+     32|   expect(text).toContain(note);
+     33|   expect(pkg.markdownSolvencyReport).not.toContain("Informe Oficial de…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/components/export/RecipientPrintLanguage.test.tsx > keeps the Spanish EX-18, DGT and RIVIA documents free of English placeholders
+AssertionError: expected 'Certificado de Registro de Ciudadano …' not to contain 'NRC-PENDING-BANK'
+
+Expected: "NRC-PENDING-BANK"
+Received: "Certificado de Registro de Ciudadano de la Unión (NIE Verde)Ministerio del Interior • Dirección General de la Policía • Comisaría de Valencia (Real Decreto 240/2007)Ref: VLC-EX18-PATRYK-20261102Formulario: Modelo EX-18Fecha: 2026-11-02Tasa 790 Código 012€12.00Pendiente de AbonoPadrón VinculadoAjuntament de ValènciaFecha: 2026-11-21Solvencia Declarada€18 500≥ €7.200 Mínimo LegalCobertura SanitariaFormulario S1 (NFZ)Sin Copagos / Completa 1. Datos Personales del Ciudadano de la Unión SolicitantePatryk WieczorekPolaca (UE)Documento de Viaje: Pasaporte Nº EA7291048Fecha y Lugar de Nacimiento: 1992-04-15 (Warszawa, Polska)Estado de Residencia: Ciudadano de Estado Miembro de la Unión EuropeaDomicilio en ValenciaCP 46004Dirección: Carrer de Russafa 24, pta 6Teléfono Móvil: +48 500 000 070Correo Electrónico: patryk@example.com 2. Supuesto de Residencia Estatutaria (Art. 7 RD 240/2007)Supuesto Legal Aplicable:Trabajador Autónomo / B2B Remoto (UE) con Recursos PropiosEl solicitante declara disponer de recursos económicos suficientes (€18 500 en cuenta bancaria y facturación B2B transfronteriza) para sí y los miembros de su familia, de modo que no constituyen una carga para la asistencia social en España durante su período de residencia.Asimismo, acredita la disposición de cobertura sanitaria integral mediante NFZ Polska (Form S1 / EKUZ), que proporciona cobertura equivalente a la del Sistema Nacional de Salud español. 3. Justificante de Abono de Tasa 790 Código 012Importe: €12,00Código de Tasa: 790 - Código 012Trámite: Certificado de registro de residente comunitarioImporte Estatutario: €12.00Referencia NRC / Resguardo: NRC-PENDING-BANK[Sello de Caja / Validación Mecánica Bancaria]Banco Colaborador (BBVA / CaixaBank / Santander / Sabadell) 4. Documentación Original y Fotocopias que se Acompañan☑ Formulario Modelo EX-18 Cumplimentado (por duplicado y firmado)☑ Pasaporte Polaco Original en Vigor y fotocopia completa☑ Certificado de Empadronamiento en Valencia (< 3 meses)☑ Certificado de Saldo Bancario / Extracto (> €7.200)☑ Acreditación de Cobertura Sanitaria (Formulario S1 / Seguro Privado)☑ Ejemplar para la Administración de la Tasa 790-012 abonada (€12.00)El solicitante solicita la expedición del Certificado de Registro de Ciudadano de la Unión Europea y asignación formal de Número de Identidad de Extranjero (NIE).Patryk WieczorekFIRMA DEL SOLICITANTE (EA7291048)[Registro de Entrada Comisaría de Valencia]OFICINA DE EXTRANJERÍA / POLICÍA NACIONAL"
+
+ ❯ src/components/export/RecipientPrintLanguage.test.tsx:39:20
+     37| it("keeps the Spanish EX-18, DGT and RIVIA documents free of English p…
+     38|   const ex18 = printedText(<Ex18NieVerdeDossierPrintView data={getDefa…
+     39|   expect(ex18).not.toContain("NRC-PENDING-BANK");
+       |                    ^
+     40|   expect(ex18).toContain("Pendiente: se obtiene al pagar en el banco");
+     41|   cleanup();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/components/export/RecipientPrintLanguage.test.tsx > writes the English pet travel pass timing without T-minus shorthand
+AssertionError: expected 'EU Pet Transit & Veterinary Complianc…' not to contain 'T-48h'
+
+Expected: "T-48h"
+Received: "EU Pet Transit & Veterinary Compliance PassRegulation (EU) No 576/2013 • Spanish Ley 7/2023 de Bienestar Animal • RIVIA Comunitat ValencianaRef: EU-PET-123456-20261102Passport No: PL-0192837Printed: 2026-11-02Transponder ISO 11784616093900123456✓ Implanted: 2022-06-10Rabies Vaccine StatusVALID FOR TRAVELExpires: 2027-06-10Carrier & Weight6.7 kg (In-Cabin)48x28x22 cmSpanish Landing StatusRIVIA < 30 DaysLey 7/2023 Compliant 1. Pet Identification & Owner DetailsMilo (Dog)Miniature DachshundDate of Birth: 2022-04-15Pet Passport ID: PL-0192837 (Krajowa Izba Lekarsko-Weterynaryjna)Microchip Transponder: 616093900123456 (ISO 11784/11785 FDX-B)Registered Owner(s)EU CitizensOwners: Marlena & PatrykDestination: Valencia, Comunitat Valenciana, SpainEmergency Phone: +48 600 000 000 / +34 600 000 000 2. Vaccination Record & Pre-Travel Clinical Health CheckRequirement / TreatmentVaccine / ManufacturerAdministeredValid UntilCompliance BasisRabies Primary / BoosterNobivac Rabies2026-06-102027-06-10EU 576/2013 Art. 6 (Microchip ≥ Vaccine)Clinical Health Exam (Section X)Pre-departure vet fit-to-travel stampT-48h to T-24h10 days windowLOT / Lufthansa / Carrier Mandate 3. Spanish Landing Rules & 24/7 Emergency Veterinary Hospitals• RIVIA Registration (Ley 2/2023 Comunitat Valenciana): Visit an authorized Valencia vet clinic within 30 days of arrival to register microchip and link to Spanish NIE.• Mandatory Dog Liability Insurance (Ley 7/2023 Art. 30.3): Continuous third-party civil liability insurance coverage (min €150,000) required.• Unattended Rule: Dogs must not be left unattended for > 24 consecutive hours.24/7 Emergency Veterinary Centers (Valencia):Hospital Veterinario Valencia Sur (24h)📍 Avinguda de Picassent 28, 46460 Silla (Valencia)📞 +34 96 120 38 05Hospital Veterinario UCV (Universidad Católica de Valencia)📍 Calle Guillem de Castro 94, 46001 Valencia📞 +34 96 363 74 12Marlena & PatrykPET OWNER / PERSON RESPONSIBLE[Authorized Veterinary Stamp & Signature]CERTIFIED VETERINARY PRACTITIONER (SECTION X)"
+
+ ❯ src/components/export/RecipientPrintLanguage.test.tsx:56:20
+     54| it("writes the English pet travel pass timing without T-minus shorthan…
+     55|   const text = printedText(<PetTransitPassPrintView pet={CANONICAL_PET…
+     56|   expect(text).not.toContain("T-48h");
+       |                    ^
+     57|   expect(text).toContain("48 to 24 hours before departure");
+     58|   expect(text).toContain("Rabies (first dose or booster)");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/components/export/RecipientPrintLanguage.test.tsx > prints the Polish handover record with whole Polish condition labels and Polish room names
+AssertionError: expected 'PROTOKÓŁ ZDAWCZO-ODBIORCZY WYDANIA LO…' to contain 'Ślady użytkowania'
+
+Expected: "Ślady użytkowania"
+Received: "PROTOKÓŁ ZDAWCZO-ODBIORCZY WYDANIA LOKALU MIESZKALNEGOZałącznik do Umowy Najmu Lokalu Mieszkalnego • WarszawaData sporządzenia:2026-11-031. Dane Stron i Przedmiotu NajmuWynajmujący (Zdający):PatrykNajemca (Odbierający):NajemcaPESEL / Nr dowodu: ........................................Tel: ........................................Adres Lokalu Mieszkalnego: ul. Mokotowska 45 m. 12, 00-542 Warszawa2. Stany Liczników Mediów na Dzień PrzekazaniaMedium / RodzajNr LicznikaLokalizacjaStan LicznikaJednostkaUwagi / TaryfaEnergia elektryczna (Prąd)E-748219/2021Klatka schodowa / Szacht14820.5kWhTaryfa G11Woda zimna (ZW)ZW-094182Łazienka / Szacht312.45m³Licznik z nakładką radiowąWoda ciepła (CW)CW-082194Łazienka / Szacht189.12m³Licznik z nakładką radiowąCentralne Ogrzewanie (C.O.)CO-551029Szacht korytarz42.18GJCiepłomierz mieszkaniowy3. Przekazane Klucze, Chipy i PilotyKlucze do drzwi wejściowych (Gerda/atest)2 komplety kluczy (po 2 sztuki w komplecie)2 szt.Chipy / Pastylki do domofonuChipy RFID zbliżeniowe do klatki schodowej2 szt.Klucz do skrzynki pocztowejKlucz standardowy skrzynkowy1 szt.Pilot do bramy garażowej / szlabanuPilot dwukanałowy1 szt.Klucz / Dostęp do altany śmietnikowejKlucz uniwersalny / kod dostępu1 szt.4. Spis Wyposażenia, Mebli i Urządzeń AGD/RTV📍 KitchenPozycji: 1 • Wartość szac.: 100 PLNLp.Przedmiot / WyposażenieKategoriaIlośćStanUwagi / Numery seryjne1SzafkaAppliances1Ślady-📍 BedroomPozycji: 1 • Wartość szac.: 100 PLNLp.Przedmiot / WyposażenieKategoriaIlośćStanUwagi / Numery seryjne1PralkaGarden tools1Wymaga-5. Oświadczenia Prawne Stron i Uwagi KońcoweNajemca oświadcza, że dokonał szczegółowych oględzin Lokalu mieszkalnego, zapoznał się z jego stanem technicznym, wyposażeniem i instalacjami oraz potwierdza, że Lokal znajduje się w stanie zdatnym do umówionego użytku.Wskazane w pkt 2 stany liczników mediów stanowią podstawę do bieżącego rozliczania kosztów zużycia mediów w okresie trwania Umowy Najmu.Najemca kwituje odbiór wyszczególnionych w pkt 3 kluczy, chipów i pilotów dostępu oraz zobowiązuje się do ich zwrotu w stanie kompletnym po wygaśnięciu umowy.Najemca zobowiązuje się do używania Lokalu i jego wyposażenia zgodnie z przeznaczeniem oraz dbania o jego należyty stan techniczny (art. 681 Kodeksu Cywilnego).Protokół sporządzono w dwóch jednobrzmiących egzemplarzach, po jednym dla każdej ze Stron.WYNAJMUJĄCY (Zdający):Patryk(podpis czytelny)NAJEMCA (Odbierający):Najemca(podpis czytelny)"
+
+ ❯ src/components/export/RecipientPrintLanguage.test.tsx:68:16
+     66|     { itemName: "Pralka", room: "Bedroom", category: "Garden tools", q…
+     67|   const text = printedText(<ProtokolZdawczoOdbiorczyPrintView details=…
+     68|   expect(text).toContain("Ślady użytkowania");
+       |                ^
+     69|   expect(text).toContain("Wymaga naprawy");
+     70|   expect(text).toContain("Kuchnia");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  21:37:14
+   Duration  3.96s (transform 388ms, setup 0ms, import 2.49s, tests 126ms, environment 1.12s)
+
+Exit code: 1

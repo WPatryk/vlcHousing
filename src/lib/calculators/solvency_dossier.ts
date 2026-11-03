@@ -203,7 +203,7 @@ export const DEFAULT_SOLVENCY_CHECKLIST: DocumentChecklistItem[] = [
   {
     id: "doc-bank-reserves",
     category: "bancario",
-    titleEs: "Certificado Bancario de Titularidad y Fondos Líquidos (€15.000+)",
+    titleEs: "Certificado Bancario de Titularidad y Fondos Líquidos (15.000 € o más)",
     descriptionEs: "Acreditación de reservas líquidas inmediatas equivalentes a >12 meses de renta en cuenta bancaria UE.",
     isAttached: true,
     isRequired: true,
@@ -213,7 +213,7 @@ export const DEFAULT_SOLVENCY_CHECKLIST: DocumentChecklistItem[] = [
     id: "doc-warsaw-rental",
     category: "inmueble",
     titleEs: "Contrato de Arrendamiento del Inmueble de Varsovia y Ryczałt 8,5%",
-    descriptionEs: "Título de propiedad y contrato de alquiler generador de rentas pasivas netas recurrentes (+€452/mes).",
+    descriptionEs: "Título de propiedad y contrato de alquiler generador de rentas pasivas netas recurrentes (+452 €/mes).",
     isAttached: true,
     isRequired: false,
     referenceCode: "WAW-RENT-OFFSET",
@@ -648,7 +648,7 @@ Dossier de Solvencia para Arrendamiento en ${neighborhood} (${propertyTitle}):
 
   let markdownSolvencyReport = `
 # DOSSIER DE SOLVENCIA Y GARANTÍAS DE ARRENDAMIENTO
-**Informe Oficial de Suscripción para Seguro de Impago y Arrendador**  
+**Preparado por los solicitantes para el arrendador y la aseguradora de impago. Es una estimación, no una decisión de la aseguradora.**  
 *Fecha: ${dateStr} • Referencia: VLC-SOLV-${dateStr.replace(/-/g, "")}*
 
 ---

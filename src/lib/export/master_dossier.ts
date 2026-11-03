@@ -4,6 +4,8 @@
  * Bundles and coordinates all 10 statutory A4 printable dossiers.
  */
 
+export type DocumentOutputLanguage = "es" | "esVa" | "esEn" | "pl" | "en" | "screen";
+
 export interface MasterDossierItem {
   id: string;
   category: "housing" | "warsaw" | "pet" | "transit" | "landing";
@@ -11,6 +13,7 @@ export interface MasterDossierItem {
   titlePl: string;
   subtitleEn: string;
   subtitlePl: string;
+  outputLanguage: DocumentOutputLanguage;
   jurisdiction: string;
   pagesEstimate: number;
   isReady: boolean;
@@ -27,17 +30,19 @@ export interface MasterDossierBundleSummary {
 }
 
 /**
- * Returns the catalog of all 10 official statutory relocation dossiers.
+ * Returns the catalog of all printable relocation documents.
+ * outputLanguage is the language the printed page is written in, not the screen language.
  */
 export function getMasterDossierCatalog(): MasterDossierItem[] {
   return [
     {
       id: "solvency_dossier",
       category: "housing",
-      titleEn: "Tenant Solvency Dossier (Seguro de Impago)",
-      titlePl: "Dossier Wypłacalności Najemcy (Seguro de Impago)",
-      subtitleEn: "Underwritten by ARAG / Caser with B2B income, DTI < 35%, and liquid runway",
-      subtitlePl: "Ocena ryzyka ARAG / Caser, dochody B2B, DTI < 35% i rezerwy finansowe",
+      titleEn: "Solvency summary for the landlord (Seguro de Impago)",
+      titlePl: "Podsumowanie wypłacalności dla wynajmującego (Seguro de Impago)",
+      subtitleEn: "Income, rent as a share of income (35% comparison) and savings, for the landlord or rent-guarantee insurer. An estimate, not an insurer decision.",
+      subtitlePl: "Dochód, czynsz jako część dochodu (porównanie z 35%) i oszczędności dla wynajmującego lub ubezpieczyciela czynszu. To szacunek, nie decyzja ubezpieczyciela.",
+      outputLanguage: "es",
       jurisdiction: "ES Arrendamientos",
       pagesEstimate: 1,
       isReady: true,
@@ -46,10 +51,11 @@ export function getMasterDossierCatalog(): MasterDossierItem[] {
     {
       id: "warsaw_handover",
       category: "warsaw",
-      titleEn: "Warsaw Handover Protocol (Protokół zdawczo-odbiorczy)",
-      titlePl: "Warszawski Protokół Zdawczo-Odbiorczy Mieszkania",
-      subtitleEn: "Structured utility meters, key counts, fixture catalog, and Civil Code art. 675",
-      subtitlePl: "Stany liczników, klucze, inwentarz wyposażenia i klauzule art. 675 k.c.",
+      titleEn: "Warsaw flat handover record (protokół zdawczo-odbiorczy)",
+      titlePl: "Protokół zdawczo-odbiorczy mieszkania w Warszawie",
+      subtitleEn: "Meter readings, keys, furniture list and the statements of both sides (art. 675 of the Polish Civil Code).",
+      subtitlePl: "Odczyty liczników, klucze, spis wyposażenia i oświadczenia stron (art. 675 Kodeksu cywilnego).",
+      outputLanguage: "pl",
       jurisdiction: "PL Kodeks Cywilny",
       pagesEstimate: 2,
       isReady: true,
@@ -58,10 +64,11 @@ export function getMasterDossierCatalog(): MasterDossierItem[] {
     {
       id: "pet_transit_pass",
       category: "pet",
-      titleEn: "EU Pet Transit Compliance Pass & Travel Dossier",
-      titlePl: "Paszport Podróży Zwierzęcia UE & Zgodność Weterynaryjna",
-      subtitleEn: "ISO 11784/11785 microchip, EU 576/2013 21-day rabies clearance, and carrier bounds",
-      subtitlePl: "Mikroczip ISO, 21 dni kwarantanny wścieklizny UE 576/2013 i wymiary klatki",
+      titleEn: "EU pet travel pass",
+      titlePl: "Karta podróży zwierzęcia (UE)",
+      subtitleEn: "Microchip, rabies vaccination with the 21-day wait (EU 576/2013) and carrier details.",
+      subtitlePl: "Mikroczip, szczepienie przeciw wściekliźnie z 21-dniowym okresem oczekiwania (UE 576/2013) i dane transportera.",
+      outputLanguage: "en",
       jurisdiction: "EU 576/2013",
       pagesEstimate: 1,
       isReady: true,
@@ -70,11 +77,12 @@ export function getMasterDossierCatalog(): MasterDossierItem[] {
     {
       id: "road_emergency_dossier",
       category: "transit",
-      titleEn: "Active Route Road Trip & Emergency Dossier",
-      titlePl: "Aktywna trasa: dossier podróży i procedury awaryjne",
-      subtitleEn: "Saved day plan, overnight status, emergency numbers, equipment and toll notes",
-      subtitlePl: "Zapisany plan dni, status noclegów, numery alarmowe, wyposażenie i opłaty",
-      jurisdiction: "EU Transit Corridor",
+      titleEn: "Emergency information for the trip",
+      titlePl: "Informacje awaryjne na podróż",
+      subtitleEn: "Saved day plan, overnight stays, emergency numbers, equipment and tolls for the selected route.",
+      subtitlePl: "Zapisany plan dni, noclegi, numery alarmowe, wyposażenie i opłaty dla wybranej trasy.",
+      outputLanguage: "screen",
+      jurisdiction: "EU",
       pagesEstimate: 1,
       isReady: true,
       refPrefix: "ROAD-EMERG",
@@ -82,10 +90,11 @@ export function getMasterDossierCatalog(): MasterDossierItem[] {
     {
       id: "dgt_matriculation",
       category: "landing",
-      titleEn: "DGT Vehicle Matriculation & Modelo 06 Dossier",
-      titlePl: "Legalizacja Samochodu DGT & Zwolnienie Podatkowe Modelo 06",
-      subtitleEn: "Ley 38/1992 Art. 66.1.d 100% tax exemption, ITV checklist, and IVTM municipal tax",
-      subtitlePl: "100% zwolnienia z akcyzy (Modelo 06), przegląd ITV i podatek drogowy IVTM",
+      titleEn: "Car registration in Spain (DGT and Modelo 06)",
+      titlePl: "Rejestracja auta w Hiszpanii (DGT i Modelo 06)",
+      subtitleEn: "Steps and documents for Spanish plates, the Modelo 06 registration tax exemption, the ITV inspection and Valencia road tax (IVTM).",
+      subtitlePl: "Kroki i dokumenty do hiszpańskiej rejestracji, zwolnienia z podatku rejestracyjnego (Modelo 06), przeglądu ITV i podatku drogowego w Walencji (IVTM).",
+      outputLanguage: "es",
       jurisdiction: "DGT / AEAT España",
       pagesEstimate: 1,
       isReady: true,
@@ -94,10 +103,11 @@ export function getMasterDossierCatalog(): MasterDossierItem[] {
     {
       id: "lau_contract_audit",
       category: "housing",
-      titleEn: "Valencia Rental Contract & LAU 12/2023 Audit Sheet",
-      titlePl: "Audyt Umowy Najmu w Walencji & Zgodność z LAU 12/2023",
-      subtitleEn: "0€ tenant agency fee, 1m fianza + max 2m guarantee cap, and 5-yr statutory duration",
-      subtitlePl: "0€ prowizji od najemcy, limit 1m kaucji + max 2m gwarancji, ochrona 5 lat",
+      titleEn: "Rental contract check (LAU and Ley 12/2023)",
+      titlePl: "Sprawdzenie umowy najmu (LAU i Ley 12/2023)",
+      subtitleEn: "Checked contract terms such as the agency fee, deposit and guarantee limits and contract length. Suggested replies stay in Spanish.",
+      subtitlePl: "Sprawdzone warunki umowy, np. prowizja agencji, limity kaucji i gwarancji oraz długość umowy. Proponowane odpowiedzi są po hiszpańsku.",
+      outputLanguage: "screen",
       jurisdiction: "LAU & Ley 12/2023",
       pagesEstimate: 1,
       isReady: true,
@@ -106,11 +116,12 @@ export function getMasterDossierCatalog(): MasterDossierItem[] {
     {
       id: "transit_pocket_card",
       category: "transit",
-      titleEn: "Foldable Transit Pocket Card",
-      titlePl: "Składana kieszonkowa karta podróży",
-      subtitleEn: "Four folding panels: active-route emergencies, equipment, pet panel and booked hotel contacts",
-      subtitlePl: "Cztery składane panele: alarmy na aktywnej trasie, wyposażenie, zwierzęta i kontakty rezerwacji",
-      jurisdiction: "EU Transit Corridor",
+      titleEn: "Pocket card for the trip",
+      titlePl: "Karta podręczna na podróż",
+      subtitleEn: "One A4 page folded into four: emergency numbers, car and tolls, pet details and booked hotels.",
+      subtitlePl: "Jedna strona A4 złożona na cztery: numery alarmowe, auto i opłaty, dane zwierzęcia i zarezerwowane hotele.",
+      outputLanguage: "screen",
+      jurisdiction: "EU",
       pagesEstimate: 1,
       isReady: true,
       refPrefix: "ROAD-POCKET",
@@ -118,10 +129,11 @@ export function getMasterDossierCatalog(): MasterDossierItem[] {
     {
       id: "padron_dossier",
       category: "landing",
-      titleEn: "Empadronamiento Municipal Dossier (Padrón de Habitantes)",
-      titlePl: "Urzędowy Wniosek o Zameldowanie (Padrón Municipal)",
-      subtitleEn: "Ajuntament de València registration packet, lease proof, and dual-partner application",
-      subtitlePl: "Pakiet meldunkowy w Urzędzie Miasta Walencja, umowa najmu i wniosek dla pary",
+      titleEn: "Padrón registration request (Ajuntament de València)",
+      titlePl: "Wniosek o zameldowanie (padrón, Ajuntament de València)",
+      subtitleEn: "Town hall registration for both of you, with the rental contract as proof of address.",
+      subtitlePl: "Zameldowanie w urzędzie miasta dla was obojga, z umową najmu jako dowodem adresu.",
+      outputLanguage: "esVa",
       jurisdiction: "Ajuntament de València",
       pagesEstimate: 1,
       isReady: true,
@@ -130,10 +142,11 @@ export function getMasterDossierCatalog(): MasterDossierItem[] {
     {
       id: "ex18_dossier",
       category: "landing",
-      titleEn: "NIE Verde / EX-18 EU Citizen Registration Dossier",
-      titlePl: "Wniosek o NIE Verde / Rejestracja Obywatela UE (Modelo EX-18)",
-      subtitleEn: "Policía Nacional EU registry, proof of funds, and Tasa 790-012 receipt package",
-      subtitlePl: "Rejestracja w Policji Krajowej, potwierdzenie środków finansowych i opłata Tasa 790-012",
+      titleEn: "EU registration certificate and NIE (form EX-18)",
+      titlePl: "Zaświadczenie o rejestracji obywatela UE i NIE (formularz EX-18)",
+      subtitleEn: "For the Policía Nacional: proof of funds, health cover and the Tasa 790-012 receipt.",
+      subtitlePl: "Dla Policía Nacional: dowód środków, ubezpieczenie zdrowotne i potwierdzenie opłaty Tasa 790-012.",
+      outputLanguage: "es",
       jurisdiction: "Policía Nacional / Extranjería",
       pagesEstimate: 1,
       isReady: true,
@@ -142,10 +155,11 @@ export function getMasterDossierCatalog(): MasterDossierItem[] {
     {
       id: "sip_healthcare_dossier",
       category: "landing",
-      titleEn: "SIP Public Healthcare & Doctor Onboarding Dossier",
-      titlePl: "Wniosek o Kartę Zdrowia SIP & Wybór Lekarza Rodzinnego",
-      subtitleEn: "Conselleria de Sanitat Universal registration, Centro de Salud & family doctor assignment",
-      subtitlePl: "Rejestracja w Conselleria de Sanitat, przypisanie Centro de Salud i lekarza pierwszego kontaktu",
+      titleEn: "SIP health card and family doctor",
+      titlePl: "Karta zdrowia SIP i lekarz rodzinny",
+      subtitleEn: "Registration with the Valencian health service, your health centre (Centro de Salud) and family doctor.",
+      subtitlePl: "Rejestracja w walenckiej służbie zdrowia, przychodnia (Centro de Salud) i lekarz rodzinny.",
+      outputLanguage: "esVa",
       jurisdiction: "GVA Sanitat Universal",
       pagesEstimate: 1,
       isReady: true,
@@ -154,10 +168,11 @@ export function getMasterDossierCatalog(): MasterDossierItem[] {
     {
       id: "sepa_mandate",
       category: "landing",
-      titleEn: "SEPA Direct Debit Mandate (Orden de Domiciliación)",
-      titlePl: "Polecenie Zapłaty SEPA (Orden de Domiciliación SEPA)",
-      subtitleEn: "EPC Core Direct Debit authorization for utilities, community fees, and rent routing",
-      subtitlePl: "Zgoda na polecenie zapłaty SEPA CORE dla mediów (prąd, woda, internet, czynsz)",
+      titleEn: "SEPA direct debit mandate (Orden de Domiciliación)",
+      titlePl: "Polecenie zapłaty SEPA (Orden de Domiciliación)",
+      subtitleEn: "Lets a company take regular payments from your Spanish bank account, for example for electricity, water, internet or rent.",
+      subtitlePl: "Pozwala firmie pobierać regularne płatności z hiszpańskiego konta, np. za prąd, wodę, internet lub czynsz.",
+      outputLanguage: "esEn",
       jurisdiction: "SEPA EPC / Banco de España",
       pagesEstimate: 1,
       isReady: true,

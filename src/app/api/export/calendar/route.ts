@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { milestones } from "@/db/schema";
 import { generateIcsCalendar } from "@/lib/export/calendar";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
+import { translations } from "@/lib/i18n/translations";
 
 function checkTokenAuth(searchParams: URLSearchParams): boolean {
   const token = searchParams.get("token");
@@ -34,9 +35,11 @@ async function isAuthorized(request: NextRequest): Promise<boolean> {
 }
 
 export async function GET(request: NextRequest) {
+  const language = request.cookies.get("vlc_lang")?.value === "pl" ? "pl" : "en";
+  const copy = translations[language].exportResponse;
   if (!(await isAuthorized(request))) {
     return NextResponse.json(
-      { error: "Unauthorized. Provide a valid ?token= or sign in." },
+      { error: copy.calendarUnauthorized },
       { status: 401 }
     );
   }
@@ -46,7 +49,7 @@ export async function GET(request: NextRequest) {
     const partner = searchParams.get("partner") || "all";
 
     const allMilestones = await db.select().from(milestones);
-    const icsContent = generateIcsCalendar(allMilestones, { partner });
+    const icsContent = generateIcsCalendar(allMilestones, { partner, language });
 
     const filename = `valencia-relocation-${partner}.ics`;
 
@@ -61,7 +64,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("Error generating .ics calendar export:", error);
     return NextResponse.json(
-      { error: "Failed to generate calendar export" },
+      { error: copy.calendarFailed },
       { status: 500 }
     );
   }

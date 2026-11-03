@@ -1,0 +1,32 @@
+TURSO_* absent
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/transit/saved_trip_documents.test.tsx (3 tests | 1 failed) 284ms
+   × labels the Polish pocket card and leaves missing car details to be written by hand 39ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/transit/saved_trip_documents.test.tsx > labels the Polish pocket card and leaves missing car details to be written by hand
+AssertionError: expected 'Karta podręczna na podróżDrukuj lub z…' to contain 'PLACEHOLDER-RABIES'
+
+Expected: "PLACEHOLDER-RABIES"
+Received: "Karta podręczna na podróżDrukuj lub zapisz jako PDF (A4)ZamknijPokazuje podróż w ostatnio zapisanej wersji. Po każdej zmianie wydrukuj lub zapisz PDF ponownie. Brakujące dane nie zostały sprawdzone.Karta podręczna na podróżR1 · Trasa przez dolinę Rodanu · S8 + A4 · 2726 km · PL → DE → FR → ESWyjazd: wt., 3 lis, 07:00Docelowy przyjazd: pt., 6 lis, 15:00Przewidywany przyjazd: pt., 6 lis, 14:22Numer karty: VLC-POCKET-20261102Podróżni: Patryk & Marlena1 Numery alarmowePL • Numer alarmowyPolicja, straż pożarna i pogotowie112DE • Numer alarmowyPolicja, straż pożarna i pogotowie112FR • Numer alarmowyPolicja, straż pożarna i pogotowie112ES • Numer alarmowyPolicja, straż pożarna i pogotowie112Pokazuje podróż w ostatnio zapisanej wersji. Po każdej zmianie wydrukuj lub zapisz PDF ponownie. Brakujące dane nie zostały sprawdzone.2 Wyposażenie, opłaty i winietySamochód:Brak w aplikacji – wpisz ręcznieNr rejestracyjny i VIN (ostatnie 8 znaków):Brak w aplikacji – wpisz ręcznie • Brak w aplikacji – wpisz ręcznieNumer polisy:Brak w aplikacji – wpisz ręcznieNumer Zielonej Karty (ubezpieczenie auta za granicą):Brak w aplikacji – wpisz ręcznieUrządzenia do opłat drogowych:Brak w aplikacji – wpisz ręcznieDroga przez Niemcy: A72 przez Chemnitz / Hof (tylko trasa S8; trasa A2 się nie zmienia)Francja: ceny opłat drogowych są niepełne i niesprawdzone.PL: S8 i A4 dla aut osobowych do 3,5 t · PLN 0Opony zimowe z symbolem góry i płatka śniegu (3PMSF): Nie wiemWieziemy skarpety śnieżne lub łańcuchy: NieTo Twoje własne odpowiedzi o wyposażeniu. Nie potwierdzają, że auto spełnia przepisy.3 Zdrowie zwierzęcia i weterynarzZwierzę i rasa:Baron (Golden Retriever (Male, 32 kg))Numer mikroczipa:616093900012345Paszport zwierzęcia (UE):PL 12 345678Szczepienie na wściekliznę ważne do 20 maj 2027Weterynarz całodobowy: Hospital Veterinario Cruz...+34 963 78 78 884 Kontakty zarezerwowanych hoteliBrak zarezerwowanych hoteli✂️ Złóż wzdłuż przerywanych linii na 4 małe panele. Trzymaj kartę w schowku auta lub przy paszportach."
+
+ ❯ src/components/transit/saved_trip_documents.test.tsx:58:16
+     56|   for (const english of ["Foldable", "PANEL 1", "Dog Name", "Travelers…
+     57|   expect(text).toContain("Brak w aplikacji – wpisz ręcznie");
+     58|   expect(text).toContain("PLACEHOLDER-RABIES");
+       |                ^
+     59| });
+     60|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  21:26:48
+   Duration  4.23s (transform 405ms, setup 0ms, import 2.59s, tests 284ms, environment 1.12s)
+
+Exit code: 1

@@ -1,0 +1,61 @@
+{
+  "binder-header": {
+    "controls": 1,
+    "small": [],
+    "offscreen": [],
+    "clipped": [],
+    "pageOverflowPx": 0
+  },
+  "binder-list": {
+    "controls": 11,
+    "small": [],
+    "offscreen": [],
+    "clipped": [],
+    "pageOverflowPx": 0
+  },
+  "binder-footer": {
+    "controls": 1,
+    "small": [],
+    "offscreen": [],
+    "clipped": [
+      "Close"
+    ],
+    "pageOverflowPx": 0
+  },
+  "preview-contract-check": {
+    "controls": 7,
+    "small": [],
+    "offscreen": [
+      {
+        "label": "Print or save as PDF (A4)Print",
+        "width": 81,
+        "height": 44,
+        "right": 467
+      },
+      {
+        "label": "Close preview",
+        "width": 44,
+        "height": 44,
+        "right": 519
+      }
+    ],
+    "clipped": [
+      "Document language: the language you use in the app"
+    ],
+    "pageOverflowPx": 0
+  },
+  "emergency": {
+    "controls": 2,
+    "small": [],
+    "offscreen": [],
+    "clipped": [],
+    "pageOverflowPx": 0
+  },
+  "pocket-card": {
+    "controls": 2,
+    "small": [],
+    "offscreen": [],
+    "clipped": [],
+    "pageOverflowPx": 0
+  }
+}

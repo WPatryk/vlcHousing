@@ -1,0 +1,285 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Warsaw Valencia Relocation//Housing Command Center//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:🇪🇸 Przeprowadzka Warszawa → Walencja: terminy i zadania
+X-WR-TIMEZONE:Europe/Madrid
+BEGIN:VEVENT
+UID:milestone-1-2026-10-25@vlchousing.app
+DTSTAMP:20261103T045654Z
+DTSTART;VALUE=DATE:20261025
+SUMMARY:[Patryk] Gather 3 last Polish payslips + sworn Spanish translation for Seguro de Impago
+DESCRIPTION:Required by Spanish landlords & default insurers (ARAG/Caser) to prove solvency under 35% DTI ratio.\n\nTemat: Mieszkanie\nEtap 1: Wyjazd z Warszawy\nStatus: Ukończone
+CATEGORIES:HOUSING
+STATUS:CONFIRMED
+LOCATION:Warsaw\, Poland
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Przypomnienie: [Patryk] Gather 3 last Polish payslips + sworn Spanish translation for Seguro de Impago
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Termin dziś: [Patryk] Gather 3 last Polish payslips + sworn Spanish translation for Seguro de Impago
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milestone-2-2026-10-15@vlchousing.app
+DTSTAMP:20261103T045654Z
+DTSTART;VALUE=DATE:20261015
+SUMMARY:[Razem] Formal notice to Warsaw landlord (1-month lease termination window)
+DESCRIPTION:Send written contract termination notice to current Polish landlord in accordance with Polish lease.\n\nTemat: Sprawy na miejscu\nEtap 1: Wyjazd z Warszawy\nStatus: Ukończone
+CATEGORIES:ADMIN_LEGAL
+STATUS:CONFIRMED
+LOCATION:Warsaw\, Poland
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Przypomnienie: [Razem] Formal notice to Warsaw landlord (1-month lease termination window)
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Termin dziś: [Razem] Formal notice to Warsaw landlord (1-month lease termination window)
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milestone-3-2026-10-20@vlchousing.app
+DTSTAMP:20261103T045654Z
+DTSTART;VALUE=DATE:20261020
+SUMMARY:[Patryk] Review Polish B2B / tax standing with accountant for cross-border move
+DESCRIPTION:Ensure Polish tax compliance and evaluate Certificate of Fiscal Residence / A1 posting options.\n\nTemat: Pieniądze i podatki\nEtap 1: Wyjazd z Warszawy\nStatus: Ukończone
+CATEGORIES:FINANCE
+STATUS:CONFIRMED
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Przypomnienie: [Patryk] Review Polish B2B / tax standing with accountant for cross-border move
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Termin dziś: [Patryk] Review Polish B2B / tax standing with accountant for cross-border move
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milestone-4-2026-11-10@vlchousing.app
+DTSTAMP:20261103T045654Z
+DTSTART;VALUE=DATE:20261110
+SUMMARY:[Marlena] Book pre-flight Polish vet clinical check & EU Pet Passport stamp
+DESCRIPTION:Mandatory clinical examination stamped in Section X of EU Pet Passport within 24-48h of departure.\n\nTemat: Podróż zwierząt\nEtap 2: Pakowanie i mieszkanie\nStatus: W trakcie
+CATEGORIES:PET_TRANSIT
+STATUS:TENTATIVE
+LOCATION:Klinika Weterynaryjna Warszawa
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Przypomnienie: [Marlena] Book pre-flight Polish vet clinical check & EU Pet Passport stamp
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Termin dziś: [Marlena] Book pre-flight Polish vet clinical check & EU Pet Passport stamp
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milestone-5-2026-11-01@vlchousing.app
+DTSTAMP:20261103T045654Z
+DTSTART;VALUE=DATE:20261101
+SUMMARY:[Patryk] Order Bip&Go / Fulli electronic toll transponder for French/Spanish highways
+DESCRIPTION:Transponder mounted on windshield for 30 km/h non-stop Liber-t lanes in France & Via-T in Spain.\n\nTemat: Podróż autem\nEtap 2: Pakowanie i mieszkanie\nStatus: Do zrobienia
+CATEGORIES:ROAD_TRIP
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Przypomnienie: [Patryk] Order Bip&Go / Fulli electronic toll transponder for French/Spanish highways
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Termin dziś: [Patryk] Order Bip&Go / Fulli electronic toll transponder for French/Spanish highways
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milestone-6-2026-11-05@vlchousing.app
+DTSTAMP:20261103T045654Z
+DTSTART;VALUE=DATE:20261105
+SUMMARY:[Razem] Schedule and confirm Valencia apartment viewing appointments
+DESCRIPTION:Coordinate with estate agents in Ruzafa\, Benimaclet\, and El Botànic for arrival viewing week.\n\nTemat: Mieszkanie\nEtap 2: Pakowanie i mieszkanie\nStatus: W trakcie
+CATEGORIES:HOUSING
+STATUS:TENTATIVE
+LOCATION:Valencia\, Spain
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Przypomnienie: [Razem] Schedule and confirm Valencia apartment viewing appointments
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Termin dziś: [Razem] Schedule and confirm Valencia apartment viewing appointments
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milestone-7-2026-11-08@vlchousing.app
+DTSTAMP:20261103T045654Z
+DTSTART;VALUE=DATE:20261108
+SUMMARY:[Patryk] Finalize DPD Courier freight collection date in Warsaw
+DESCRIPTION:Dispatch heavy clothing & kitchen boxes ahead of road trip departure.\n\nTemat: Pakowanie\nEtap 2: Pakowanie i mieszkanie\nStatus: Do zrobienia
+CATEGORIES:CARGO
+STATUS:TENTATIVE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Przypomnienie: [Patryk] Finalize DPD Courier freight collection date in Warsaw
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Termin dziś: [Patryk] Finalize DPD Courier freight collection date in Warsaw
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:trip-day-1
+DTSTAMP:20261103T045654Z
+DTSTART;VALUE=DATE:20261103
+SUMMARY:[Patryk] Trip day 1: Dresden
+DESCRIPTION:Planned arrival 2026-11-03T14:40:00+01:00. Overnight town suggestion only\; no hotel booking or parking clearance verified.\n\nTemat: Podróż autem\nEtap 3: Podróż\nStatus: Do zrobienia
+CATEGORIES:ROAD_TRIP
+STATUS:TENTATIVE
+LOCATION:Dresden
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Przypomnienie: [Patryk] Trip day 1: Dresden
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Termin dziś: [Patryk] Trip day 1: Dresden
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:trip-day-2
+DTSTAMP:20261103T045654Z
+DTSTART;VALUE=DATE:20261104
+SUMMARY:[Patryk] Trip day 2: Mulhouse
+DESCRIPTION:Planned arrival 2026-11-04T15:22:00+01:00. Overnight town suggestion only\; no hotel booking or parking clearance verified.\n\nTemat: Podróż autem\nEtap 3: Podróż\nStatus: Do zrobienia
+CATEGORIES:ROAD_TRIP
+STATUS:TENTATIVE
+LOCATION:Mulhouse
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Przypomnienie: [Patryk] Trip day 2: Mulhouse
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Termin dziś: [Patryk] Trip day 2: Mulhouse
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:trip-day-3
+DTSTAMP:20261103T045654Z
+DTSTART;VALUE=DATE:20261105
+SUMMARY:[Patryk] Trip day 3: Béziers
+DESCRIPTION:Planned arrival 2026-11-05T15:34:00+01:00. Overnight town suggestion only\; no hotel booking or parking clearance verified.\n\nTemat: Podróż autem\nEtap 3: Podróż\nStatus: Do zrobienia
+CATEGORIES:ROAD_TRIP
+STATUS:TENTATIVE
+LOCATION:Béziers
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Przypomnienie: [Patryk] Trip day 3: Béziers
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Termin dziś: [Patryk] Trip day 3: Béziers
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:trip-day-4
+DTSTAMP:20261103T045654Z
+DTSTART;VALUE=DATE:20261106
+SUMMARY:[Patryk] Trip day 4: Valencia
+DESCRIPTION:Planned arrival 2026-11-06T14:22:00+01:00. Overnight town suggestion only\; no hotel booking or parking clearance verified.\n\nTemat: Podróż autem\nEtap 3: Podróż\nStatus: Do zrobienia
+CATEGORIES:ROAD_TRIP
+STATUS:TENTATIVE
+LOCATION:Valencia
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Przypomnienie: [Patryk] Trip day 4: Valencia
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Termin dziś: [Patryk] Trip day 4: Valencia
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milestone-12-2026-11-20@vlchousing.app
+DTSTAMP:20261103T045654Z
+DTSTART;VALUE=DATE:20261120
+SUMMARY:[Razem] Book appointment for Empadronamiento at Ayuntamiento de Valencia
+DESCRIPTION:Register municipal residency to unlock Spanish healthcare (SIP)\, public transit passes\, and DGT matriculation.\n\nTemat: Sprawy na miejscu\nEtap 4: Pierwsze sprawy w Walencji\nStatus: Do zrobienia
+CATEGORIES:ADMIN_LEGAL
+STATUS:TENTATIVE
+LOCATION:Ajuntament de València
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Przypomnienie: [Razem] Book appointment for Empadronamiento at Ayuntamiento de Valencia
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Termin dziś: [Razem] Book appointment for Empadronamiento at Ayuntamiento de Valencia
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milestone-13-2026-11-22@vlchousing.app
+DTSTAMP:20261103T045654Z
+DTSTART;VALUE=DATE:20261122
+SUMMARY:[Marlena] Register pet in RIVIA database at local Valencia veterinary clinic
+DESCRIPTION:Mandatory registration under Valencian Law 2/2023 within 30 days of arrival.\n\nTemat: Podróż zwierząt\nEtap 4: Pierwsze sprawy w Walencji\nStatus: Do zrobienia
+CATEGORIES:PET_TRANSIT
+STATUS:TENTATIVE
+LOCATION:Valencia\, Spain
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Przypomnienie: [Marlena] Register pet in RIVIA database at local Valencia veterinary clinic
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Termin dziś: [Marlena] Register pet in RIVIA database at local Valencia veterinary clinic
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:milestone-14-2026-11-25@vlchousing.app
+DTSTAMP:20261103T045654Z
+DTSTART;VALUE=DATE:20261125
+SUMMARY:[Patryk] Submit DGT Modelo 06 for 100% vehicle matriculation tax exemption
+DESCRIPTION:File tax exemption with Agencia Tributaria within 60 days of Empadronamiento.\n\nTemat: Sprawy na miejscu\nEtap 4: Pierwsze sprawy w Walencji\nStatus: Do zrobienia
+CATEGORIES:ADMIN_LEGAL
+STATUS:TENTATIVE
+LOCATION:Agencia Tributaria Valencia
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Przypomnienie: [Patryk] Submit DGT Modelo 06 for 100% vehicle matriculation tax exemption
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Termin dziś: [Patryk] Submit DGT Modelo 06 for 100% vehicle matriculation tax exemption
+TRIGGER:-PT2H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,132 @@
+TURSO_* absent
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/documents_language.spec.ts" "--reporter=line" "--trace" "retain-on-failure"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3183
+   - Network:      http://192.168.0.222:3183
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ✓ Compiled /middleware in 151ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.2s (671 modules)
+ ✓ Compiled in 569ms (257 modules)
+ GET /login 200 in 2805ms
+
+Running 4 tests using 1 worker
+
+
+
+(node:45316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[1/4] [chromium] › e2e\documents_language.spec.ts:33:9 › documents, printing and downloads use en at 1440px
+ GET /login 200 in 73ms
+ GET /login 200 in 58ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.5s (2155 modules)
+ GET / 200 in 4640ms
+ POST /login 303 in 4741ms
+ POST / 200 in 164ms
+ POST / 200 in 30ms
+ GET /?tab=road-trip 200 in 581ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 35ms
+ GET /?tab=road-trip 200 in 232ms
+ POST /?tab=road-trip 200 in 41ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 33ms
+ ○ Compiling /api/export/todoist ...
+ ✓ Compiled /api/export/todoist in 1048ms (2181 modules)
+ GET /api/export/todoist?partner=all 200 in 1268ms
+ GET /api/export/calendar?partner=all 200 in 1273ms
+ GET /?tab=road-trip 200 in 298ms
+ GET /api/export/todoist 401 in 13ms
+[2/4] [chromium] › e2e\documents_language.spec.ts:33:9 › documents, printing and downloads use en at 390px
+ GET /login 200 in 211ms
+ GET /login 200 in 58ms
+ GET / 200 in 61ms
+ POST /login 303 in 161ms
+ POST / 200 in 185ms
+ POST / 200 in 21ms
+ GET /?tab=road-trip 200 in 609ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 31ms
+ GET /?tab=road-trip 200 in 245ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /api/export/calendar?partner=all 200 in 15ms
+ GET /api/export/todoist?partner=all 200 in 23ms
+ GET /api/export/todoist 401 in 10ms
+[3/4] [chromium] › e2e\documents_language.spec.ts:33:9 › documents, printing and downloads use pl at 1440px
+ GET /login 200 in 64ms
+ GET /login 200 in 64ms
+ GET / 200 in 65ms
+ POST /login 303 in 125ms
+ POST / 200 in 21ms
+ POST / 200 in 29ms
+ GET /?tab=road-trip 200 in 239ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 17ms
+ GET /?tab=road-trip 200 in 242ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 37ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 44ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /api/export/calendar?partner=all 200 in 18ms
+ GET /api/export/todoist?partner=all 200 in 27ms
+ GET /api/export/todoist 401 in 12ms
+[4/4] [chromium] › e2e\documents_language.spec.ts:33:9 › documents, printing and downloads use pl at 390px
+ GET /login 200 in 61ms
+ GET /login 200 in 61ms
+ GET / 200 in 56ms
+ POST /login 303 in 101ms
+ POST / 200 in 21ms
+ POST / 200 in 28ms
+ GET /?tab=road-trip 200 in 178ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 32ms
+ GET /?tab=road-trip 200 in 182ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 34ms
+ GET /api/export/calendar?partner=all 200 in 15ms
+ GET /api/export/todoist?partner=all 200 in 24ms
+ GET /api/export/todoist 401 in 10ms
+  4 passed (56.8s)
+Exit code: 0

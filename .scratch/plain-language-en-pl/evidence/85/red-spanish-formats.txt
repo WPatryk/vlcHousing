@@ -1,0 +1,35 @@
+TURSO_* absent
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/export/RecipientPrintLanguage.test.tsx (9 tests | 1 failed | 8 skipped) 61ms
+   × prints the Spanish documents with Spanish amounts, decimals and dates 59ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/export/RecipientPrintLanguage.test.tsx > prints the Spanish documents with Spanish amounts, decimals and dates
+AssertionError: solvency: expected 'Dossier de Solvencia y Garantías de A…' not to match /€\s?\d/
+
+- Expected:
+/€\s?\d/
+
++ Received:
+"Dossier de Solvencia y Garantías de ArrendamientoPreparado por los solicitantes para el arrendador y la aseguradora de impago. Es una estimación, no una decisión de la aseguradora.Ref: VLC-SOLV-20261102Fecha: 2026-11-02Validez: 30 díasRenta Objetivo€1200/mesRuzafa / ValenciaIngresos Netos Demostrables€4152,33/mes€49 827,96/año netoTasa de Esfuerzo (DTI)28.9%Límite Seguro: 35.0%Reservas Líquidas UE€15 00012.5 meses de renta 1. Perfil Profesional de los Co-Titulares (Unidad de Convivencia)Patryk WieczorekSenior Software EngineerRégimen: Contrato mercantil B2B indefinido en remoto con empresa tecnológica europea (7 años de experiencia).Residencia Fiscal / NIF: Polonia / UE (Régimen Ryczałt 12% con IVA-UE intracomunitario) (PL90010199999 / NIP: 5213899999).Ingreso Neto:€2500/mes (€30 000/año)MarlenaOperations SpecialistRégimen: Contrato de servicios / gestión operativa en remoto (4 años de experiencia).Residencia Fiscal: Polonia / UE (PL93081512345).Ingreso Neto:€1200/mes (€14 400/año) 2. Cuadro Económico y Flujos de Ingresos ComputablesConcepto / Fuente de IngresosNaturaleza / JustificanteMensual NetoAnual NetoIngresos Profesionales B2B — Patryk WieczorekFacturas emitidas, contratos mercantiles y liquidaciones trimestrales€2500€30 000Ingresos Profesionales — MarlenaServicios en remoto y extractos bancarios periódicos€1200€14 400Rendimiento Neto Arrendamiento Inmueble VarsoviaTítulo de propiedad, contrato de alquiler y tributación Ryczałt 8,5%+€452,33+€5427,96TOTAL INGRESOS DEMOSTRABLES COMPUTABLES€4152,33€49 827,96 3. Evaluación de Solvencia para Seguro de Impago (ARAG / Caser)Dictamen de Solvencia:SOLVENCIA ÓPTIMA (RIESGO BAJO)Margen de Seguridad: +€253,32/mesRenta Máxima Recomendada (30%):€1245,7/mesRenta Máxima Asegurable (35%):€1453,32/mesIngresos Mínimos Requeridos (35%):€3428,57/mes 4. Índice de Documentación Acreditativa Adjunta8 de 8 documentos verificadosEstadoRef. DocDocumento AcreditativoDescripción y Relevancia✓ ADJUNTOID-EU-2026-PAT-MARPasaportes / Documentos de Identidad UE en vigorDocumentación acreditativa de identidad de Patryk y Marlena (Ciudadanos UE).✓ ADJUNTOCEIDG-PL-B2B-ACTRegistro de Actividad Económica CEIDG / UECertificado oficial de actividad empresarial y alta censal B2B en la Unión Europea.✓ ADJUNTOCTR-B2B-REMOTE-EUContratos Mercantiles de Prestación de Servicios IndefinidosContratos de servicios tecnológicos y operativos en remoto con empresas internacionales.✓ ADJUNTOINV-REC-LAST12MFacturación de los últimos 6-12 meses y Justificantes de CobroHistórico de facturas emitidas y extractos bancarios de recepción de transferencias periódicas.✓ ADJUNTOTAX-PIT-CERT-OKDeclaración Fiscal Anual (IRPF / PIT) y Certificado de Residencia FiscalDeclaraciones fiscales tributarias liquidadas y certificado de estar al corriente de pago.✓ ADJUNTOBNK-RES-EUR-15KCertificado Bancario de Titularidad y Fondos Líquidos (€15.000+)Acreditación de reservas líquidas inmediatas equivalentes a >12 meses de renta en cuenta bancaria UE.✓ ADJUNTOWAW-RENT-OFFSETContrato de Arrendamiento del Inmueble de Varsovia y Ryczałt 8,5%Título de propiedad y contrato de alquiler generador de rentas pasivas netas recurrentes (+€452/mes).✓ ADJUNTOPET-PASSPORT-ISO-EUPasaporte Veterinario Europeo, Microchip ISO y Vacunación AntirrábicaDocumentación sanitaria completa de mascota (gato adulto esterilizado y educado).5. Marco Normativo y Garantías de Contratación• Fianza Legal y Garantías (LAU Art. 36.1 & 36.5): Disponibilidad para transferencia inmediata de 1 mes de fianza legal obligatoria (€1200) más garantía adicional máxima legal (hasta €2400) en cuenta bancaria española/SEPA.• Honorarios Inmobiliarios (Ley 12/2023 Art. 20.1): Conforme a la legislación vigente de vivienda habitual, los gastos de gestión y formalización de contrato son a cargo del arrendador (0€ para el inquilino).• Autorización de Verificación: Los solicitantes autorizan expresamente a la compañía aseguradora de impago y al arrendador a contrastar la autenticidad de los certificados tributarios y bancarios aportados.Patryk WieczorekCO-TITULAR / ARRENDATARIODNI/Pasaporte: PL90010199999 / NIP: 5213899999MarlenaCO-TITULAR / ARRENDATARIADNI/Pasaporte: PL93081512345"
+
+ ❯ src/components/export/RecipientPrintLanguage.test.tsx:117:37
+    115|       texts[name] = printedText(document);
+    116|       cleanup();
+    117|       expect(texts[name], name).not.toMatch(/€\s?\d/);
+       |                                     ^
+    118|       expect(texts[name], name).not.toMatch(/\b\d{4}-\d{2}-\d{2}\b/);
+    119|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 skipped (9)
+   Start at  23:17:37
+   Duration  4.05s (transform 466ms, setup 0ms, import 2.66s, tests 61ms, environment 1.11s)
+
+Exit code: 1

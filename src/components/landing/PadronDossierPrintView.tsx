@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { formatDateEs } from "@/lib/export/spanish_format";
 import { PadronDossierData } from "@/lib/calculators/cita_previa_dossier";
 import { Building, ShieldCheck, FileCheck2, UserCheck, Home, Calendar } from "lucide-react";
 
@@ -30,7 +31,7 @@ export function PadronDossierPrintView({ data }: PadronDossierPrintViewProps) {
         <div className="text-right text-[10px] font-mono text-slate-500 space-y-0.5 self-end">
           <div>Ref: <strong className="text-slate-900">{refCode}</strong></div>
           <div>Trámite: <strong className="text-slate-900">EX.PD.05</strong></div>
-          <div>Fecha: <strong className="text-slate-900">{printDate}</strong></div>
+          <div>Fecha: <strong className="text-slate-900">{formatDateEs(printDate)}</strong></div>
         </div>
       </div>
 
@@ -105,7 +106,7 @@ export function PadronDossierPrintView({ data }: PadronDossierPrintViewProps) {
               <strong>Referencia Catastral:</strong> {data.cadastralReference}
             </p>
             <p className="text-slate-600 text-[10px]">
-              <strong>Fecha Inicio Contrato:</strong> {data.leaseStartDate} ({data.leaseDurationMonths} meses)
+              <strong>Fecha Inicio Contrato:</strong> {formatDateEs(data.leaseStartDate)} ({data.leaseDurationMonths} meses)
             </p>
           </div>
 
@@ -162,7 +163,7 @@ export function PadronDossierPrintView({ data }: PadronDossierPrintViewProps) {
                   {app.docNumber}
                 </td>
                 <td className="border border-slate-300 p-1.5 text-slate-700">
-                  {app.birthDate}
+                  {formatDateEs(app.birthDate)}
                 </td>
                 <td className="border border-slate-300 p-1.5 text-slate-700">
                   {app.birthPlace}

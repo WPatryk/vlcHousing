@@ -1,0 +1,132 @@
+TURSO_* absent
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/lib/export/calendar.test.ts (4 tests | 2 failed) 15ms
+     × writes app labels in Polish and inserts saved text, including $& and {title}, exactly as entered 9ms
+     × describes tasks in plain English by default instead of internal codes 3ms
+ ❯ src/app/api/export/export_language.test.ts (1 test | 1 failed) 15ms
+   × refuses signed-out downloads in the language saved in the vlc_lang cookie 13ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/export/calendar.test.ts > RFC 5545 iCalendar Generator > writes app labels in Polish and inserts saved text, including $& and {title}, exactly as entered
+AssertionError: expected 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRO…' to contain 'X-WR-CALNAME:🇪🇸 Przeprowadzka Warsz…'
+
+- Expected
++ Received
+
+- X-WR-CALNAME:🇪🇸 Przeprowadzka Warszawa → Walencja: terminy i zadania
++ BEGIN:VCALENDAR
++ VERSION:2.0
++ PRODID:-//Warsaw Valencia Relocation//Housing Command Center//EN
++ CALSCALE:GREGORIAN
++ METHOD:PUBLISH
++ X-WR-CALNAME:🇪🇸 Warsaw ➔ Valencia Relocation Timeline
++ X-WR-TIMEZONE:Europe/Madrid
++ BEGIN:VEVENT
++ UID:padron-20261120@vlchousing.app
++ DTSTAMP:20261102T204745Z
++ DTSTART;VALUE=DATE:20261120
++ SUMMARY:[Both] Pay $& deposit {title}
++ DESCRIPTION:Bring {rent}\, cash $1\n\nTrack: admin_legal\nPhase: Phase 4: Valencia Landing\nStatus: pending
++ CATEGORIES:ADMIN_LEGAL
++ STATUS:TENTATIVE
++ LOCATION:Ajuntament de València
++ BEGIN:VALARM
++ ACTION:DISPLAY
++ DESCRIPTION:Reminder: [Both] Pay $& deposit {title}
++ TRIGGER:-P1D
++ END:VALARM
++ BEGIN:VALARM
++ ACTION:DISPLAY
++ DESCRIPTION:Due Today: [Both] Pay $& deposit {title}
++ TRIGGER:-PT2H
++ END:VALARM
++ END:VEVENT
++ END:VCALENDAR
+
+ ❯ src/lib/export/calendar.test.ts:80:17
+     78|     const saved = { ...sampleMilestones[2], title: "Pay $& deposit {ti…
+     79|     const ics = generateIcsCalendar([saved], { language: "pl" });
+     80|     expect(ics).toContain("X-WR-CALNAME:🇪🇸 Przeprowadzka Warszawa → …
+       |                 ^
+     81|     expect(ics).toContain("SUMMARY:[Razem] Pay $& deposit {title}");
+     82|     expect(ics).toContain("PLACEHOLDER-PL-DESCRIPTION");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/lib/export/calendar.test.ts > RFC 5545 iCalendar Generator > describes tasks in plain English by default instead of internal codes
+AssertionError: expected 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRO…' to contain 'PLACEHOLDER-EN-DESCRIPTION'
+
+- Expected
++ Received
+
+- PLACEHOLDER-EN-DESCRIPTION
++ BEGIN:VCALENDAR
++ VERSION:2.0
++ PRODID:-//Warsaw Valencia Relocation//Housing Command Center//EN
++ CALSCALE:GREGORIAN
++ METHOD:PUBLISH
++ X-WR-CALNAME:🇪🇸 Warsaw ➔ Valencia Relocation Timeline
++ X-WR-TIMEZONE:Europe/Madrid
++ BEGIN:VEVENT
++ UID:pet-check-20261110@vlchousing.app
++ DTSTAMP:20261102T204745Z
++ DTSTART;VALUE=DATE:20261110
++ SUMMARY:[Marlena] Pre-Flight Polish Vet Clinical Check
++ DESCRIPTION:Vet stamps Section X in EU Pet Passport.\n\nTrack: pet_transit\nPhase: Phase 2: Cargo & Rentals\nStatus: in_progress
++ CATEGORIES:PET_TRANSIT
++ STATUS:TENTATIVE
++ LOCATION:Warsaw\, Poland
++ BEGIN:VALARM
++ ACTION:DISPLAY
++ DESCRIPTION:Reminder: [Marlena] Pre-Flight Polish Vet Clinical Check
++ TRIGGER:-P1D
++ END:VALARM
++ BEGIN:VALARM
++ ACTION:DISPLAY
++ DESCRIPTION:Due Today: [Marlena] Pre-Flight Polish Vet Clinical Check
++ TRIGGER:-PT2H
++ END:VALARM
++ END:VEVENT
++ END:VCALENDAR
+
+ ❯ src/lib/export/calendar.test.ts:91:17
+     89|   it("describes tasks in plain English by default instead of internal …
+     90|     const ics = generateIcsCalendar([sampleMilestones[0]]);
+     91|     expect(ics).toContain("PLACEHOLDER-EN-DESCRIPTION");
+       |                 ^
+     92|     for (const code of ["Track: pet_transit", "Status: in_progress"]) …
+     93|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/app/api/export/export_language.test.ts > refuses signed-out downloads in the language saved in the vlc_lang cookie
+AssertionError: expected { Object (error) } to deeply equal { Object (error) }
+
+- Expected
++ Received
+
+  {
+-   "error": "Zaloguj się albo użyj ważnego linku do kalendarza.",
++   "error": "Unauthorized. Provide a valid ?token= or sign in.",
+  }
+
+ ❯ src/app/api/export/export_language.test.ts:23:39
+     21|     const polishResponse = await get(signedOut(path, "pl"));
+     22|     expect(polishResponse.status).toBe(401);
+     23|     await expect(polishResponse.json()).resolves.toEqual({ error: poli…
+       |                                       ^
+     24|     await expect((await get(signedOut(path))).json()).resolves.toEqual…
+     25|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 2 passed (5)
+   Start at  21:47:44
+   Duration  1.21s (transform 173ms, setup 0ms, import 783ms, tests 30ms, environment 0ms)
+
+Exit code: 1

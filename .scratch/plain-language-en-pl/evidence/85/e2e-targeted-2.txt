@@ -1,0 +1,390 @@
+TURSO_* absent
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/transit_execution.spec.ts" "--reporter=line" "--trace" "retain-on-failure"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3183
+   - Network:      http://192.168.0.222:3183
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ✓ Compiled /middleware in 151ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.2s (671 modules)
+ ✓ Compiled in 574ms (257 modules)
+ GET /login 200 in 2786ms
+
+Running 11 tests using 1 worker
+
+
+
+(node:55256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[1/11] [chromium] › e2e\transit_execution.spec.ts:38:7 › Road Trip workspace journey (E2E) › plans four days, flags a delay, holds a suggested stop and vetoes moving a locked hotel
+ GET /login 200 in 55ms
+ GET /login 200 in 67ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.8s (2155 modules)
+ GET / 200 in 4790ms
+ POST /login 303 in 4888ms
+ GET /?tab=road-trip 200 in 548ms
+ POST /?tab=road-trip 200 in 159ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 42ms
+ POST /?tab=road-trip 200 in 57ms
+ POST /?tab=road-trip 200 in 269ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ GET /?tab=road-trip 200 in 312ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 105ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 269ms
+ GET /?tab=road-trip 200 in 295ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 85ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 103ms
+ GET /?tab=road-trip 200 in 63ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 250ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ GET /?tab=road-trip 200 in 280ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 275ms
+ GET /?tab=road-trip 200 in 279ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 105ms
+ GET /?tab=road-trip 200 in 67ms
+ POST /?tab=road-trip 200 in 37ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 25ms
+ GET /?tab=road-trip 200 in 253ms
+ ⨯ [Error: aborted] { code: 'ECONNRESET', digest: '3830109604' }
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 91ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 30ms
+[2/11] [chromium] › e2e\transit_execution.spec.ts:86:7 › Road Trip workspace journey (E2E) › asks for confirmation before moving the target arrival
+ GET /login 200 in 88ms
+ GET /login 200 in 77ms
+ GET / 200 in 63ms
+ POST /login 303 in 130ms
+ GET /?tab=road-trip 200 in 276ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 70ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 20ms
+[3/11] [chromium] › e2e\transit_execution.spec.ts:97:7 › Road Trip workspace journey (E2E) › switching the route updates the header
+ GET /login 200 in 71ms
+ GET /login 200 in 77ms
+ GET / 200 in 59ms
+ POST /login 303 in 118ms
+ GET /?tab=road-trip 200 in 264ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 106ms
+ GET /?tab=road-trip 200 in 137ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 88ms
+ GET /?tab=road-trip 200 in 58ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 22ms
+[4/11] [chromium] › e2e\transit_execution.spec.ts:107:7 › Road Trip workspace journey (E2E) › keeps all routes and both entry legs in sync with saved documents
+ GET /login 200 in 73ms
+ GET /login 200 in 66ms
+ GET / 200 in 58ms
+ POST /login 303 in 115ms
+ GET /?tab=road-trip 200 in 264ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 108ms
+ GET /?tab=road-trip 200 in 59ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 76ms
+ GET /?tab=road-trip 200 in 55ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 82ms
+ GET /?tab=road-trip 200 in 56ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 88ms
+ GET /?tab=road-trip 200 in 62ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 93ms
+ POST /?tab=road-trip 200 in 83ms
+ GET /?tab=road-trip 200 in 58ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 93ms
+ POST /?tab=road-trip 200 in 82ms
+ GET /?tab=road-trip 200 in 52ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 30ms
+[5/11] [chromium] › e2e\transit_execution.spec.ts:136:7 › Road Trip workspace journey (E2E) › reopens documents with current bookings and keeps the folding card separate from the detailed itinerary
+ GET /login 200 in 60ms
+ GET /login 200 in 70ms
+ GET / 200 in 60ms
+ POST /login 303 in 120ms
+ GET /?tab=road-trip 200 in 278ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 97ms
+ GET /?tab=road-trip 200 in 58ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 78ms
+ POST /?tab=road-trip 200 in 31ms
+ GET /?tab=road-trip 200 in 76ms
+ POST /?tab=road-trip 200 in 22ms
+[6/11] [chromium] › e2e\transit_execution.spec.ts:181:7 › Road Trip workspace journey (E2E) › measures mobile map controls and captures bilingual desktop/mobile print evidence
+ GET /login 200 in 71ms
+ GET /login 200 in 78ms
+ GET / 200 in 59ms
+ POST /login 303 in 98ms
+ GET /?tab=road-trip 200 in 303ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 37ms
+ POST /?tab=road-trip 200 in 30ms
+ GET /?tab=road-trip 200 in 407ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 24ms
+ GET /?tab=road-trip 200 in 266ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 33ms
+ GET /?tab=road-trip 200 in 232ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 33ms
+[7/11] [chromium] › e2e\transit_execution.spec.ts:222:7 › Road Trip workspace journey (E2E) › progress belongs to the route it was checked in on and returns when switching back
+ GET /login 200 in 73ms
+ GET /login 200 in 72ms
+ GET / 200 in 60ms
+ POST /login 303 in 120ms
+ GET /?tab=road-trip 200 in 272ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 76ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 93ms
+ GET /?tab=road-trip 200 in 56ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 70ms
+ GET /?tab=road-trip 200 in 52ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 20ms
+[8/11] [chromium] › e2e\transit_execution.spec.ts:246:7 › Road Trip workspace journey (E2E) › a stale open settings form cannot silently restore a route the partner switched
+ GET /login 200 in 63ms
+ GET /login 200 in 75ms
+ GET / 200 in 61ms
+ POST /login 303 in 108ms
+ GET /?tab=road-trip 200 in 265ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 27ms
+ GET /login 200 in 71ms
+ GET /login 200 in 75ms
+ GET / 200 in 76ms
+ POST /login 303 in 134ms
+ GET /?tab=road-trip 200 in 254ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 42ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 43ms
+ POST /?tab=road-trip 200 in 41ms
+ POST /?tab=road-trip 200 in 93ms
+ GET /?tab=road-trip 200 in 60ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 26ms
+ GET /?tab=road-trip 200 in 72ms
+ GET /?tab=road-trip 200 in 269ms
+ POST /?tab=road-trip 200 in 17ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 26ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 96ms
+ GET /?tab=road-trip 200 in 60ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 19ms
+[9/11] [chromium] › e2e\transit_execution.spec.ts:267:7 › Road Trip workspace journey (E2E) › the seasonal badge follows the tyre setting
+ GET /login 200 in 65ms
+ GET /login 200 in 72ms
+ GET / 200 in 62ms
+ POST /login 303 in 103ms
+ GET /?tab=road-trip 200 in 257ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 23ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 34ms
+ POST /?tab=road-trip 200 in 93ms
+ POST /?tab=road-trip 200 in 87ms
+ GET /?tab=road-trip 200 in 77ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 35ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 91ms
+ POST /?tab=road-trip 200 in 71ms
+ GET /?tab=road-trip 200 in 53ms
+ POST /?tab=road-trip 200 in 40ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 20ms
+[10/11] [chromium] › e2e\transit_execution.spec.ts:281:7 › Road Trip workspace journey (E2E) › a tapped check-in survives a reload and is visible to the other partner
+ GET /login 200 in 65ms
+ GET /login 200 in 75ms
+ GET / 200 in 59ms
+ POST /login 303 in 102ms
+ GET /?tab=road-trip 200 in 257ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 84ms
+ POST /?tab=road-trip 200 in 29ms
+ ⨯ [Error: aborted]
+ GET /?tab=road-trip 200 in 317ms
+ ○ Compiling /_error ...
+ ✓ Compiled /_error in 982ms (2512 modules)
+ POST /?tab=road-trip 200 in 637ms
+ GET /login 200 in 658ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 16ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 31ms
+ GET /login 200 in 96ms
+ GET / 200 in 215ms
+ POST /login 303 in 280ms
+ GET /?tab=road-trip 200 in 714ms
+ POST /?tab=road-trip 200 in 37ms
+ POST /?tab=road-trip 200 in 28ms
+ POST /?tab=road-trip 200 in 38ms
+ POST /?tab=road-trip 200 in 39ms
+ POST /?tab=road-trip 200 in 32ms
+[11/11] [chromium] › e2e\transit_execution.spec.ts:298:7 › Road Trip workspace journey (E2E) › keeps the expense log, protocols and pocket card, with suggested nights unbooked
+ GET /login 200 in 70ms
+ GET /login 200 in 76ms
+ GET / 200 in 62ms
+ POST /login 303 in 107ms
+ POST /?tab=road-trip 200 in 25ms
+ POST /?tab=road-trip 200 in 31ms
+ POST /?tab=road-trip 200 in 30ms
+ POST /?tab=road-trip 200 in 36ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 21ms
+  11 passed (2.1m)
+Exit code: 0

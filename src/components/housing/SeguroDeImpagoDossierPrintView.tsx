@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { formatDateEs, formatEuroEs, formatNumberEs } from "@/lib/export/spanish_format";
 import {
   SolvencyDossierPackage,
 } from "@/lib/calculators/solvency_dossier";
@@ -40,12 +41,12 @@ export function SeguroDeImpagoDossierPrintView({
             </h1>
           </div>
           <p className="text-[11px] text-slate-600 font-medium mt-0.5">
-            Informe Oficial de Suscripción para Seguro de Impago de Alquiler (ARAG / Caser / Mutua) y Arrendador
+            Preparado por los solicitantes para el arrendador y la aseguradora de impago. Es una estimación, no una decisión de la aseguradora.
           </p>
         </div>
         <div className="text-right text-[10px] font-mono text-slate-500 space-y-0.5 self-end">
           <div>Ref: <strong className="text-slate-900">{refCode}</strong></div>
-          <div>Fecha: <strong className="text-slate-900">{dateStr}</strong></div>
+          <div>Fecha: <strong className="text-slate-900">{formatDateEs(dateStr)}</strong></div>
           <div>Validez: <strong className="text-slate-900">30 días</strong></div>
         </div>
       </div>
@@ -57,7 +58,7 @@ export function SeguroDeImpagoDossierPrintView({
             Renta Objetivo
           </span>
           <div className="text-base font-bold text-slate-950 font-mono mt-0.5">
-            €{metrics.targetMonthlyRentEur.toLocaleString()}<span className="text-[10px] text-slate-500 font-normal">/mes</span>
+            {formatEuroEs(metrics.targetMonthlyRentEur)}<span className="text-[10px] text-slate-500 font-normal">/mes</span>
           </div>
           <span className="text-[9px] text-slate-500 block truncate">
             {input.targetNeighborhood || "Valencia"}
@@ -69,10 +70,10 @@ export function SeguroDeImpagoDossierPrintView({
             Ingresos Netos Demostrables
           </span>
           <div className="text-base font-bold text-emerald-700 print:text-black font-mono mt-0.5">
-            €{metrics.totalEffectiveMonthlyIncomeEur.toLocaleString()}<span className="text-[10px] text-slate-500 font-normal">/mes</span>
+            {formatEuroEs(metrics.totalEffectiveMonthlyIncomeEur)}<span className="text-[10px] text-slate-500 font-normal">/mes</span>
           </div>
           <span className="text-[9px] text-slate-500 block font-mono">
-            €{metrics.totalEffectiveAnnualIncomeEur.toLocaleString()}/año neto
+            {formatEuroEs(metrics.totalEffectiveAnnualIncomeEur)}/año neto
           </span>
         </div>
 
@@ -81,10 +82,10 @@ export function SeguroDeImpagoDossierPrintView({
             Tasa de Esfuerzo (DTI)
           </span>
           <div className="text-base font-black text-emerald-800 print:text-black font-mono mt-0.5">
-            {metrics.dtiPercentage}%
+            {formatNumberEs(metrics.dtiPercentage)}%
           </div>
           <span className="text-[9px] font-semibold text-emerald-700 print:text-black block">
-            Límite Seguro: 35.0%
+            Límite Seguro: 35,0%
           </span>
         </div>
 
@@ -93,10 +94,10 @@ export function SeguroDeImpagoDossierPrintView({
             Reservas Líquidas UE
           </span>
           <div className="text-base font-bold text-slate-950 font-mono mt-0.5">
-            €{metrics.liquidReservesEur.toLocaleString()}
+            {formatEuroEs(metrics.liquidReservesEur)}
           </div>
           <span className="text-[9px] text-slate-600 block font-semibold">
-            {metrics.reserveMonthsCoverage} meses de renta
+            {formatNumberEs(metrics.reserveMonthsCoverage)} meses de renta
           </span>
         </div>
       </div>
@@ -122,7 +123,7 @@ export function SeguroDeImpagoDossierPrintView({
             </p>
             <div className="pt-1 flex justify-between text-[11px] font-mono border-t border-slate-100">
               <span className="text-slate-500">Ingreso Neto:</span>
-              <strong className="text-slate-900">€{input.patryk.monthlyNetEur.toLocaleString()}/mes (€{input.patryk.annualNetEur.toLocaleString()}/año)</strong>
+              <strong className="text-slate-900">{formatEuroEs(input.patryk.monthlyNetEur)}/mes ({formatEuroEs(input.patryk.annualNetEur)}/año)</strong>
             </div>
           </div>
 
@@ -141,7 +142,7 @@ export function SeguroDeImpagoDossierPrintView({
             </p>
             <div className="pt-1 flex justify-between text-[11px] font-mono border-t border-slate-100">
               <span className="text-slate-500">Ingreso Neto:</span>
-              <strong className="text-slate-900">€{input.marlena.monthlyNetEur.toLocaleString()}/mes (€{input.marlena.annualNetEur.toLocaleString()}/año)</strong>
+              <strong className="text-slate-900">{formatEuroEs(input.marlena.monthlyNetEur)}/mes ({formatEuroEs(input.marlena.annualNetEur)}/año)</strong>
             </div>
           </div>
         </div>
@@ -170,10 +171,10 @@ export function SeguroDeImpagoDossierPrintView({
                 Facturas emitidas, contratos mercantiles y liquidaciones trimestrales
               </td>
               <td className="border border-slate-300 p-1.5 text-right font-mono font-bold">
-                €{input.patryk.monthlyNetEur.toLocaleString()}
+                {formatEuroEs(input.patryk.monthlyNetEur)}
               </td>
               <td className="border border-slate-300 p-1.5 text-right font-mono text-slate-700">
-                €{input.patryk.annualNetEur.toLocaleString()}
+                {formatEuroEs(input.patryk.annualNetEur)}
               </td>
             </tr>
             <tr>
@@ -184,10 +185,10 @@ export function SeguroDeImpagoDossierPrintView({
                 Servicios en remoto y extractos bancarios periódicos
               </td>
               <td className="border border-slate-300 p-1.5 text-right font-mono font-bold">
-                €{input.marlena.monthlyNetEur.toLocaleString()}
+                {formatEuroEs(input.marlena.monthlyNetEur)}
               </td>
               <td className="border border-slate-300 p-1.5 text-right font-mono text-slate-700">
-                €{input.marlena.annualNetEur.toLocaleString()}
+                {formatEuroEs(input.marlena.annualNetEur)}
               </td>
             </tr>
             {input.includeWarsawYieldInSolvency && (
@@ -199,10 +200,10 @@ export function SeguroDeImpagoDossierPrintView({
                   Título de propiedad, contrato de alquiler y tributación Ryczałt 8,5%
                 </td>
                 <td className="border border-slate-300 p-1.5 text-right font-mono font-bold text-emerald-700 print:text-black">
-                  +€{metrics.monthlyWarsawNetYieldEur.toLocaleString()}
+                  +{formatEuroEs(metrics.monthlyWarsawNetYieldEur)}
                 </td>
                 <td className="border border-slate-300 p-1.5 text-right font-mono text-emerald-700 print:text-black">
-                  +€{metrics.annualWarsawNetYieldEur.toLocaleString()}
+                  +{formatEuroEs(metrics.annualWarsawNetYieldEur)}
                 </td>
               </tr>
             )}
@@ -211,10 +212,10 @@ export function SeguroDeImpagoDossierPrintView({
                 TOTAL INGRESOS DEMOSTRABLES COMPUTABLES
               </td>
               <td className="border border-slate-300 p-2 text-right font-mono text-xs text-slate-950">
-                €{metrics.totalEffectiveMonthlyIncomeEur.toLocaleString()}
+                {formatEuroEs(metrics.totalEffectiveMonthlyIncomeEur)}
               </td>
               <td className="border border-slate-300 p-2 text-right font-mono text-xs text-slate-950">
-                €{metrics.totalEffectiveAnnualIncomeEur.toLocaleString()}
+                {formatEuroEs(metrics.totalEffectiveAnnualIncomeEur)}
               </td>
             </tr>
           </tbody>
@@ -235,21 +236,21 @@ export function SeguroDeImpagoDossierPrintView({
               </span>
             </div>
             <div className="font-mono text-slate-600 text-[10px]">
-              Margen de Seguridad: <strong className="text-emerald-700 print:text-black">+€{metrics.solvencyMargin35Eur.toLocaleString()}/mes</strong>
+              Margen de Seguridad: <strong className="text-emerald-700 print:text-black">+{formatEuroEs(metrics.solvencyMargin35Eur)}/mes</strong>
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[10px]">
             <div>
               <span className="text-slate-500 block">Renta Máxima Recomendada (30%):</span>
-              <strong className="text-slate-900 font-mono text-[11px]">€{metrics.maxRecommendedRent30Eur.toLocaleString()}/mes</strong>
+              <strong className="text-slate-900 font-mono text-[11px]">{formatEuroEs(metrics.maxRecommendedRent30Eur)}/mes</strong>
             </div>
             <div>
               <span className="text-slate-500 block">Renta Máxima Asegurable (35%):</span>
-              <strong className="text-slate-900 font-mono text-[11px]">€{metrics.maxRecommendedRent35Eur.toLocaleString()}/mes</strong>
+              <strong className="text-slate-900 font-mono text-[11px]">{formatEuroEs(metrics.maxRecommendedRent35Eur)}/mes</strong>
             </div>
             <div>
               <span className="text-slate-500 block">Ingresos Mínimos Requeridos (35%):</span>
-              <strong className="text-slate-900 font-mono text-[11px]">€{metrics.minRequiredMonthlyIncome35Eur.toLocaleString()}/mes</strong>
+              <strong className="text-slate-900 font-mono text-[11px]">{formatEuroEs(metrics.minRequiredMonthlyIncome35Eur)}/mes</strong>
             </div>
           </div>
         </div>
@@ -306,7 +307,7 @@ export function SeguroDeImpagoDossierPrintView({
         </h2>
         <div className="p-2.5 bg-slate-50 border border-slate-200 rounded text-[10px] space-y-1 leading-relaxed text-slate-700">
           <p>
-            • <strong>Fianza Legal y Garantías (LAU Art. 36.1 & 36.5):</strong> Disponibilidad para transferencia inmediata de 1 mes de fianza legal obligatoria (€{metrics.statutoryDepositFianzaEur.toLocaleString()}) más garantía adicional máxima legal (hasta €{metrics.maxLegalAdditionalGuaranteeEur.toLocaleString()}) en cuenta bancaria española/SEPA.
+            • <strong>Fianza Legal y Garantías (LAU Art. 36.1 & 36.5):</strong> Disponibilidad para transferencia inmediata de 1 mes de fianza legal obligatoria ({formatEuroEs(metrics.statutoryDepositFianzaEur)}) más garantía adicional máxima legal (hasta {formatEuroEs(metrics.maxLegalAdditionalGuaranteeEur)}) en cuenta bancaria española/SEPA.
           </p>
           <p>
             • <strong>Honorarios Inmobiliarios (Ley 12/2023 Art. 20.1):</strong> Conforme a la legislación vigente de vivienda habitual, los gastos de gestión y formalización de contrato son a cargo del arrendador (0€ para el inquilino).

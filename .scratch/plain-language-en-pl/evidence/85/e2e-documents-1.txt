@@ -1,0 +1,228 @@
+TURSO_* absent
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/documents_language.spec.ts" "--reporter=line" "--trace" "retain-on-failure"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3183
+   - Network:      http://192.168.0.222:3183
+
+ ✓ Starting...
+ ✓ Ready in 5.3s
+ ✓ Compiled /middleware in 209ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.7s (671 modules)
+ ✓ Compiled in 749ms (257 modules)
+ GET /login 200 in 3431ms
+
+Running 4 tests using 1 worker
+
+
+
+(node:14588) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[1/4] [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use en at 1440px
+ GET /login 200 in 64ms
+ GET /login 200 in 63ms
+ ○ Compiling / ...
+ ✓ Compiled / in 3.1s (2155 modules)
+ GET / 200 in 5103ms
+ POST /login 303 in 5212ms
+ POST / 200 in 154ms
+  1) [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use en at 1440px 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'Document preview', exact: true }).locator('.a4-sheet')
+    Expected substring: "Suggested reply to the landlord (in Spanish):"
+    Received string:    "Rental contract check (LAU and Ley 12/2023)Our own check of the contract terms against Spanish rental law. It is not legal advice.Reference: LAU-AUDIT-20261101Printed on Nov 1, 2026Terms without problems: 100%Rent (€ a month)€1,200Agency fee charged to you (€)€0Must be €0 under Ley 12/2023Deposit and extra guarantee1 + 1 monthsAt most 3 months in totalTerms without problems100%Property:Calle de la Reina / Ruzafa, ValènciaLandlord: Private personTenants:Patryk & Marlena (Unión Convivencial)Use: main and permanent home (vivienda habitual)Term by termReal Estate Agency Fees (Honorarios de Agencia)LAU Art. 20.1 & Ley 12/20230€ charged to tenant. Fully compliant with Spanish Housing Law 12/2023.Fianza & Supplementary Guarantee LimitsLAU Art. 36.1 & Art. 36.5Legal fianza (1m) + garantía adicional (1m) are within statutory 2-month supplementary cap.Mandatory Lease Extension RightsLAU Art. 9.1Tenant is entitled to mandatory annual extensions up to 5 years (1 year initial term).Annual Rent Update IndexationLAU Art. 18 & Ley 12/2023Rent updates capped by official statutory index (IRAV / 3% statutory ceiling).Early Termination Rights (Desistimiento)LAU Art. 11Tenant can terminate after 6 months with 30 days notice. Penalty capped at max 1 month/year.Repairs & Habitability PreservationLAU Art. 21Landlord preserves habitability; tenant is only responsible for small minor repairs.Community Fees & IBI Municipal TaxLAU Art. 20.1Community and IBI pass-through costs are clearly specified with exact annual amounts.Relocation Command Center • Rental contract check (LAU and Ley 12/2023)Tenants' signature: ____________________________Patryk & Marlena"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog', { name: 'Document preview', exact: true }).locator('.a4-sheet') with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Document preview', exact: true }).locator('.a4-sheet')
+        14 × locator resolved to <div class="a4-sheet bg-white rounded-xl shadow-2xl border border-stone-300 text-stone-900 origin-top overflow-hidden print:shadow-none print:border-none print:rounded-none print:w-full print:p-0">…</div>
+           - unexpected value "Rental contract check (LAU and Ley 12/2023)Our own check of the contract terms against Spanish rental law. It is not legal advice.Reference: LAU-AUDIT-20261101Printed on Nov 1, 2026Terms without problems: 100%Rent (€ a month)€1,200Agency fee charged to you (€)€0Must be €0 under Ley 12/2023Deposit and extra guarantee1 + 1 monthsAt most 3 months in totalTerms without problems100%Property:Calle de la Reina / Ruzafa, ValènciaLandlord: Private personTenants:Patryk & Marlena (Unión Convivencial)Use: main and permanent home (vivienda habitual)Term by termReal Estate Agency Fees (Honorarios de Agencia)LAU Art. 20.1 & Ley 12/20230€ charged to tenant. Fully compliant with Spanish Housing Law 12/2023.Fianza & Supplementary Guarantee LimitsLAU Art. 36.1 & Art. 36.5Legal fianza (1m) + garantía adicional (1m) are within statutory 2-month supplementary cap.Mandatory Lease Extension RightsLAU Art. 9.1Tenant is entitled to mandatory annual extensions up to 5 years (1 year initial term).Annual Rent Update IndexationLAU Art. 18 & Ley 12/2023Rent updates capped by official statutory index (IRAV / 3% statutory ceiling).Early Termination Rights (Desistimiento)LAU Art. 11Tenant can terminate after 6 months with 30 days notice. Penalty capped at max 1 month/year.Repairs & Habitability PreservationLAU Art. 21Landlord preserves habitability; tenant is only responsible for small minor repairs.Community Fees & IBI Municipal TaxLAU Art. 20.1Community and IBI pass-through costs are clearly specified with exact annual amounts.Relocation Command Center • Rental contract check (LAU and Ley 12/2023)Tenants' signature: ____________________________Patryk & Marlena"
+
+
+      87 |       const lau = await openPreview(binder, inLanguage("Rental contract check (LAU and Ley 12/2023)", "Sprawdzenie umowy najmu (LAU i Ley 12/2023)"));
+      88 |       const sheet = lau.locator(".a4-sheet");
+    > 89 |       await expect(sheet).toContainText(inLanguage("Suggested reply to the landlord (in Spanish):", "Proponowana odpowiedź dla wynajmującego (po hiszpańsku):"));
+         |                           ^
+      90 |       await expect(sheet).not.toContainText("Dictamen Jurídico");
+      91 |       await lau.getByRole("button", { name: inLanguage("Zoom out", "Pomniejsz"), exact: true }).click();
+      92 |       await lau.getByRole("button", { name: inLanguage("Fit to width", "Dopasuj do szerokości"), exact: true }).click();
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\documents_language.spec.ts:89:27
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\documents_language-documen-0a91f--downloads-use-en-at-1440px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\documents_language-documen-0a91f--downloads-use-en-at-1440px-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\documents_language-documen-0a91f--downloads-use-en-at-1440px-chromium\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\documents_language-documen-0a91f--downloads-use-en-at-1440px-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+(node:17452) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[2/4] [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use en at 390px
+ GET /login 200 in 155ms
+ GET /login 200 in 56ms
+ GET / 200 in 78ms
+ POST /login 303 in 145ms
+  2) [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use en at 390px 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Close",
+    + ]
+
+      23 |   const pageOverflowPx = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      24 |   expect(small).toEqual([]);
+    > 25 |   expect(clipped).toEqual([]);
+         |                   ^
+      26 |   expect(pageOverflowPx).toBeLessThanOrEqual(0);
+      27 |   return { controls: controls.length, smallestWidth: Math.min(...controls.map(box => box.width)), smallestHeight: Math.min(...controls.map(box => box.height)), pageOverflowPx };
+      28 | }
+        at measure (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\documents_language.spec.ts:25:19)
+        at capture (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\documents_language.spec.ts:42:30)
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\documents_language.spec.ts:85:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\documents_language-documen-07827-d-downloads-use-en-at-390px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\documents_language-documen-07827-d-downloads-use-en-at-390px-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\documents_language-documen-07827-d-downloads-use-en-at-390px-chromium\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\documents_language-documen-07827-d-downloads-use-en-at-390px-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+
+(node:53136) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[3/4] [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use pl at 1440px
+ GET /login 200 in 56ms
+ GET /login 200 in 64ms
+ GET / 200 in 68ms
+ POST /login 303 in 104ms
+ POST / 200 in 26ms
+  3) [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use pl at 1440px 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'Podgląd dokumentu', exact: true }).locator('.a4-sheet')
+    Expected substring: "Proponowana odpowiedź dla wynajmującego (po hiszpańsku):"
+    Received string:    "Sprawdzenie umowy najmu (LAU i Ley 12/2023)Nasze własne sprawdzenie warunków umowy według hiszpańskiego prawa najmu. To nie jest porada prawna.Oznaczenie: LAU-AUDIT-20261101Wydrukowano: 1 lis 2026Warunki bez problemów: 100%Czynsz (€ miesięcznie)1200 €Prowizja agencji pobierana od ciebie (€)0 €Według Ley 12/2023 musi wynosić 0 €Kaucja i dodatkowe zabezpieczenie1 + 1 mies.Razem najwyżej 3 miesiąceWarunki bez problemów100%Mieszkanie:Calle de la Reina / Ruzafa, ValènciaWynajmujący: Osoba prywatnaNajemcy:Patryk & Marlena (Unión Convivencial)Przeznaczenie: główne i stałe miejsce zamieszkania (vivienda habitual)Warunek po warunkuProwizja Agencji NieruchomościLAU Art. 20.1 & Ley 12/2023Najemca nie płaci prowizji (0 €). To zgodne z hiszpańską ustawą mieszkaniową 12/2023.Kaucja (Fianza) i Gwarancja DodatkowaLAU Art. 36.1 & Art. 36.5Kaucja (1 mies.) i dodatkowa gwarancja (1 mies.) mieszczą się w limicie: dodatkowa gwarancja to najwyżej 2 miesiące.Ustawowe Prawo do Przedłużenia UmowyLAU Art. 9.1Najemca może co roku przedłużać umowę, łącznie do 5 lat (pierwszy okres: 1 r.).Coroczna Waloryzacja CzynszuLAU Art. 18 & Ley 12/2023Podwyżki czynszu są ograniczone oficjalnym wskaźnikiem (IRAV / limit 3%).Prawo do Wcześniejszego WypowiedzeniaLAU Art. 11Najemca może wypowiedzieć umowę po 6 mies. z 30-dniowym wyprzedzeniem. Kara to najwyżej 1 miesiąc czynszu za każdy pozostały rok.Naprawy i Utrzymanie Zdatności do ZamieszkaniaLAU Art. 21Wynajmujący dba o to, by mieszkanie nadawało się do zamieszkania; najemca płaci tylko za drobne bieżące naprawy.Czynsz Wspólnotowy i Podatek IBILAU Art. 20.1Umowa podaje dokładne roczne kwoty opłat wspólnoty i podatku IBI.Relocation Command Center • Sprawdzenie umowy najmu (LAU i Ley 12/2023)Podpis najemców: ____________________________Patryk & Marlena"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog', { name: 'Podgląd dokumentu', exact: true }).locator('.a4-sheet') with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Podgląd dokumentu', exact: true }).locator('.a4-sheet')
+        14 × locator resolved to <div class="a4-sheet bg-white rounded-xl shadow-2xl border border-stone-300 text-stone-900 origin-top overflow-hidden print:shadow-none print:border-none print:rounded-none print:w-full print:p-0">…</div>
+           - unexpected value "Sprawdzenie umowy najmu (LAU i Ley 12/2023)Nasze własne sprawdzenie warunków umowy według hiszpańskiego prawa najmu. To nie jest porada prawna.Oznaczenie: LAU-AUDIT-20261101Wydrukowano: 1 lis 2026Warunki bez problemów: 100%Czynsz (€ miesięcznie)1200 €Prowizja agencji pobierana od ciebie (€)0 €Według Ley 12/2023 musi wynosić 0 €Kaucja i dodatkowe zabezpieczenie1 + 1 mies.Razem najwyżej 3 miesiąceWarunki bez problemów100%Mieszkanie:Calle de la Reina / Ruzafa, ValènciaWynajmujący: Osoba prywatnaNajemcy:Patryk & Marlena (Unión Convivencial)Przeznaczenie: główne i stałe miejsce zamieszkania (vivienda habitual)Warunek po warunkuProwizja Agencji NieruchomościLAU Art. 20.1 & Ley 12/2023Najemca nie płaci prowizji (0 €). To zgodne z hiszpańską ustawą mieszkaniową 12/2023.Kaucja (Fianza) i Gwarancja DodatkowaLAU Art. 36.1 & Art. 36.5Kaucja (1 mies.) i dodatkowa gwarancja (1 mies.) mieszczą się w limicie: dodatkowa gwarancja to najwyżej 2 miesiące.Ustawowe Prawo do Przedłużenia UmowyLAU Art. 9.1Najemca może co roku przedłużać umowę, łącznie do 5 lat (pierwszy okres: 1 r.).Coroczna Waloryzacja CzynszuLAU Art. 18 & Ley 12/2023Podwyżki czynszu są ograniczone oficjalnym wskaźnikiem (IRAV / limit 3%).Prawo do Wcześniejszego WypowiedzeniaLAU Art. 11Najemca może wypowiedzieć umowę po 6 mies. z 30-dniowym wyprzedzeniem. Kara to najwyżej 1 miesiąc czynszu za każdy pozostały rok.Naprawy i Utrzymanie Zdatności do ZamieszkaniaLAU Art. 21Wynajmujący dba o to, by mieszkanie nadawało się do zamieszkania; najemca płaci tylko za drobne bieżące naprawy.Czynsz Wspólnotowy i Podatek IBILAU Art. 20.1Umowa podaje dokładne roczne kwoty opłat wspólnoty i podatku IBI.Relocation Command Center • Sprawdzenie umowy najmu (LAU i Ley 12/2023)Podpis najemców: ____________________________Patryk & Marlena"
+
+
+      87 |       const lau = await openPreview(binder, inLanguage("Rental contract check (LAU and Ley 12/2023)", "Sprawdzenie umowy najmu (LAU i Ley 12/2023)"));
+      88 |       const sheet = lau.locator(".a4-sheet");
+    > 89 |       await expect(sheet).toContainText(inLanguage("Suggested reply to the landlord (in Spanish):", "Proponowana odpowiedź dla wynajmującego (po hiszpańsku):"));
+         |                           ^
+      90 |       await expect(sheet).not.toContainText("Dictamen Jurídico");
+      91 |       await lau.getByRole("button", { name: inLanguage("Zoom out", "Pomniejsz"), exact: true }).click();
+      92 |       await lau.getByRole("button", { name: inLanguage("Fit to width", "Dopasuj do szerokości"), exact: true }).click();
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\documents_language.spec.ts:89:27
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\documents_language-documen-0f05a--downloads-use-pl-at-1440px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\documents_language-documen-0f05a--downloads-use-pl-at-1440px-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\documents_language-documen-0f05a--downloads-use-pl-at-1440px-chromium\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\documents_language-documen-0f05a--downloads-use-pl-at-1440px-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+(node:35000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[4/4] [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use pl at 390px
+ GET /login 200 in 63ms
+ GET /login 200 in 56ms
+ GET / 200 in 65ms
+ POST /login 303 in 111ms
+  4) [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use pl at 390px 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Zamknij",
+    + ]
+
+      23 |   const pageOverflowPx = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      24 |   expect(small).toEqual([]);
+    > 25 |   expect(clipped).toEqual([]);
+         |                   ^
+      26 |   expect(pageOverflowPx).toBeLessThanOrEqual(0);
+      27 |   return { controls: controls.length, smallestWidth: Math.min(...controls.map(box => box.width)), smallestHeight: Math.min(...controls.map(box => box.height)), pageOverflowPx };
+      28 | }
+        at measure (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\documents_language.spec.ts:25:19)
+        at capture (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\documents_language.spec.ts:42:30)
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\documents_language.spec.ts:85:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\documents_language-documen-f3a19-d-downloads-use-pl-at-390px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\documents_language-documen-f3a19-d-downloads-use-pl-at-390px-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\documents_language-documen-f3a19-d-downloads-use-pl-at-390px-chromium\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\documents_language-documen-f3a19-d-downloads-use-pl-at-390px-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  4 failed
+    [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use en at 1440px 
+    [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use en at 390px 
+    [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use pl at 1440px 
+    [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use pl at 390px 
+ ELIFECYCLE  Command failed with exit code 1.
+Exit code: 1

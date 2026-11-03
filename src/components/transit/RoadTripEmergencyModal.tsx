@@ -63,7 +63,7 @@ export function RoadTripEmergencyModal({
             <button
               onClick={onClose}
               className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
-              aria-label="Close modal"
+              aria-label={copy.close}
             >
               <X className="w-5 h-5" />
             </button>

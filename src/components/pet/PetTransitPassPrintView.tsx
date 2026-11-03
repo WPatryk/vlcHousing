@@ -171,7 +171,7 @@ export function PetTransitPassPrintView({
           <tbody>
             <tr>
               <td className="border border-slate-300 p-1.5 font-semibold text-slate-900">
-                Rabies Primary / Booster
+                Rabies (first dose or booster)
               </td>
               <td className="border border-slate-300 p-1.5 text-slate-700">
                 {pet.rabiesVaccineName}
@@ -194,10 +194,10 @@ export function PetTransitPassPrintView({
                 Pre-departure vet fit-to-travel stamp
               </td>
               <td className="border border-slate-300 p-1.5 text-center font-mono text-slate-600">
-                T-48h to T-24h
+                48 to 24 hours before departure
               </td>
               <td className="border border-slate-300 p-1.5 text-center font-mono text-slate-600">
-                10 days window
+                10-day window
               </td>
               <td className="border border-slate-300 p-1.5 text-slate-600 text-[10px]">
                 LOT / Lufthansa / Carrier Mandate

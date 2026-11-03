@@ -14,11 +14,11 @@ test.describe("Statutory Dossiers Binder and A4 Pre-flight Verification (E2E)", 
     const masterModal = page.locator("div[role='dialog']").first();
     await expect(masterModal).toBeVisible();
 
-    await expect(masterModal.getByText(/Tenant Solvency Dossier|Dossier Wypłacalności/i).first()).toBeVisible();
-    await expect(masterModal.getByText(/SIP Public Healthcare|Karta Zdrowia SIP/i).first()).toBeVisible();
-    await expect(masterModal.getByText(/SEPA Direct Debit|Polecenie Zapłaty SEPA/i).first()).toBeVisible();
-    await expect(masterModal.getByText(/EU Pet Transit|Paszport Podróży Zwierzęcia/i).first()).toBeVisible();
-    await expect(masterModal.getByText(/DGT Vehicle Matriculation|Legalizacja Samochodu DGT/i).first()).toBeVisible();
+    await expect(masterModal.getByText("Solvency summary for the landlord (Seguro de Impago)", { exact: true })).toBeVisible();
+    await expect(masterModal.getByText("SIP health card and family doctor", { exact: true })).toBeVisible();
+    await expect(masterModal.getByText("SEPA direct debit mandate (Orden de Domiciliación)", { exact: true })).toBeVisible();
+    await expect(masterModal.getByText("EU pet travel pass", { exact: true })).toBeVisible();
+    await expect(masterModal.getByText("Car registration in Spain (DGT and Modelo 06)", { exact: true })).toBeVisible();
 
     await closeModal(page);
   });
@@ -30,16 +30,16 @@ test.describe("Statutory Dossiers Binder and A4 Pre-flight Verification (E2E)", 
     const masterModal = page.locator("div[role='dialog']").first();
     await expect(masterModal).toBeVisible();
 
-    const solvencyRow = masterModal.locator("div.rounded-2xl").filter({ has: page.locator("h4").filter({ hasText: /Solvency/i }) });
+    const solvencyRow = masterModal.getByRole("listitem").filter({ has: page.locator("h4").filter({ hasText: /Solvency/i }) });
     const previewBtn = solvencyRow.locator("button:has(svg.lucide-eye)").first();
     await previewBtn.evaluate((el: HTMLElement) => el.click());
 
-    const previewModal = page.getByRole("dialog", { name: /Centrum Podglądu|Podgląd Wydruku A4|A4 Document Preview/i });
+    const previewModal = page.getByRole("dialog", { name: "Document preview", exact: true });
     await expect(previewModal).toBeVisible();
 
     const zoomInBtn = previewModal.getByRole("button", { name: /Zoom In/i });
     const zoomOutBtn = previewModal.getByRole("button", { name: /Zoom Out/i });
-    const fitBtn = previewModal.getByRole("button", { name: /Fit Width/i });
+    const fitBtn = previewModal.getByRole("button", { name: /Fit to width/i });
 
     await expect(zoomInBtn).toBeVisible();
     await zoomInBtn.click();
@@ -48,10 +48,10 @@ test.describe("Statutory Dossiers Binder and A4 Pre-flight Verification (E2E)", 
     await expect(fitBtn).toBeVisible();
     await fitBtn.click();
 
-    const preflightToggle = previewModal.locator("button[aria-label='Toggle pre-flight checklist details']").first();
+    const preflightToggle = previewModal.getByRole("button", { name: /^(Required details filled in|Missing details: \d+)$/ });
     await expect(preflightToggle).toBeVisible();
     await preflightToggle.click();
-    await expect(previewModal.getByText(/Pre-flight Verification|Pre-flight Checklist|Weryfikacji Formalnej/i)).toBeVisible();
+    await expect(previewModal.getByText("What to check before you print", { exact: true })).toBeVisible();
 
     const closeBtn = previewModal.locator("button[aria-label*='Close'], button[aria-label*='Zamknij'], button:has(svg.lucide-x)").first();
     await closeBtn.click();
@@ -66,15 +66,15 @@ test.describe("Statutory Dossiers Binder and A4 Pre-flight Verification (E2E)", 
     const masterModal = page.locator("div[role='dialog']").first();
     await expect(masterModal).toBeVisible();
 
-    const sipRow = masterModal.locator("div.rounded-2xl").filter({ has: page.locator("h4").filter({ hasText: /SIP/i }) });
+    const sipRow = masterModal.getByRole("listitem").filter({ has: page.locator("h4").filter({ hasText: /SIP/i }) });
     const sipPreviewBtn = sipRow.locator("button:has(svg.lucide-eye)").first();
     await sipPreviewBtn.evaluate((el: HTMLElement) => el.click());
 
-    const previewModal = page.getByRole("dialog", { name: /Centrum Podglądu|Podgląd Wydruku A4|A4 Document Preview/i });
+    const previewModal = page.getByRole("dialog", { name: "Document preview", exact: true });
     await expect(previewModal).toBeVisible();
     await previewModal.locator("button[aria-label*='Close'], button[aria-label*='Zamknij'], button:has(svg.lucide-x)").first().click();
 
-    const sepaRow = masterModal.locator("div.rounded-2xl").filter({ has: page.locator("h4").filter({ hasText: /SEPA/i }) });
+    const sepaRow = masterModal.getByRole("listitem").filter({ has: page.locator("h4").filter({ hasText: /SEPA/i }) });
     const sepaPreviewBtn = sepaRow.locator("button:has(svg.lucide-eye)").first();
     await sepaPreviewBtn.evaluate((el: HTMLElement) => el.click());
 
@@ -91,15 +91,15 @@ test.describe("Statutory Dossiers Binder and A4 Pre-flight Verification (E2E)", 
     const masterModal = page.locator("div[role='dialog']").first();
     await expect(masterModal).toBeVisible();
 
-    const petRow = masterModal.locator("div.rounded-2xl").filter({ has: page.locator("h4").filter({ hasText: /Pet/i }) });
+    const petRow = masterModal.getByRole("listitem").filter({ has: page.locator("h4").filter({ hasText: /Pet/i }) });
     const petPreviewBtn = petRow.locator("button:has(svg.lucide-eye)").first();
     await petPreviewBtn.evaluate((el: HTMLElement) => el.click());
 
-    const previewModal = page.getByRole("dialog", { name: /Centrum Podglądu|Podgląd Wydruku A4|A4 Document Preview/i });
+    const previewModal = page.getByRole("dialog", { name: "Document preview", exact: true });
     await expect(previewModal).toBeVisible();
     await previewModal.locator("button[aria-label*='Close'], button[aria-label*='Zamknij'], button:has(svg.lucide-x)").first().click();
 
-    const dgtRow = masterModal.locator("div.rounded-2xl").filter({ has: page.locator("h4").filter({ hasText: /DGT/i }) });
+    const dgtRow = masterModal.getByRole("listitem").filter({ has: page.locator("h4").filter({ hasText: /DGT/i }) });
     const dgtPreviewBtn = dgtRow.locator("button:has(svg.lucide-eye)").first();
     await dgtPreviewBtn.evaluate((el: HTMLElement) => el.click());
 

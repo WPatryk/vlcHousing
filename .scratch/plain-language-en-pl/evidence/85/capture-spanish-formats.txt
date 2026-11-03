@@ -1,0 +1,32 @@
+TURSO_* absent
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/export/RecipientPrintLanguage.test.tsx (9 tests | 1 failed | 8 skipped) 127ms
+   × prints the Spanish documents with Spanish amounts, decimals and dates 125ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/export/RecipientPrintLanguage.test.tsx > prints the Spanish documents with Spanish amounts, decimals and dates
+AssertionError: expected 'Dossier de Matriculación de Vehículo …' to contain 'PLACEHOLDER-DGT-CVF'
+
+Expected: "PLACEHOLDER-DGT-CVF"
+Received: "Dossier de Matriculación de Vehículo Importado (UE)DGT Jefatura Provincial de Tráfico de Valencia • Exención IEDMT Modelo 06 (Ley 38/1992 Art. 66.1.d) • IVTM Ajuntament de ValènciaRef: DGT-VLC-234567-20261102Matrícula Actual: WI 98234 (PL)Fecha: 02/11/2026Ahorro Modelo 062730,00 €100% Exento IEDMT (9,75%)Tasa Oficial DGT (1.1)99,77 €Tasa DGT 2026IVTM Valencia (A601)35,97 €De 12 a 15,99 CVF (Prorrateado)Coste Total Trámite385,74 €ITV + Placas + Tasas 1. Datos Técnicos del Vehículo y Titular SolicitanteVolvo V60 Cross Country B5 AWDWI 98234Número de Bastidor (VIN): YV1FZK6ACT1234567Emisiones CO2 (WLTP): 168 g/km (Tramo IEDMT: 9,75%)Potencia Fiscal (CVF): 13,8 CVF • Valor Fiscal Estimado: 28.000,00 €Titular ImportadorPersona FísicaNombre Completo: Patryk WieczorekNIE / Pasaporte: Pendiente (solicitud EX-18)Antigüedad de Titularidad en Origen: 44 meses (≥ 6 meses requeridos) 2. Justificación Legal de Exención 100% (Modelo 06 - Agencia Tributaria)Conforme al Artículo 66.1.d de la Ley 38/1992 de Impuestos Especiales, el solicitante cumple la totalidad de los requisitos estatutarios para la exención total (100%) del Impuesto Especial sobre Determinados Medios de Transporte (IEDMT):Residencia Previa en el Extranjero: Residencia continuada en Polonia durante los últimos 12 meses anteriores al traslado.Uso y Posesión Previa del Vehículo: Adquirido y matriculado en Polonia durante 44 meses (≥ 6 meses requeridos).Plazo Estatutario de Solicitud: Presentación formal dentro de los 60 días naturales siguientes a la fecha del Empadronamiento en Valencia.Compromiso de No Transmisión: Obligación de no transferir, ceder ni alquilar el vehículo durante los 12 meses posteriores a la matriculación en España. 3. Cuadro de Tramitación y Justificantes Aportados8 Fases del Procedimiento DGTPasoTrámite / JustificanteOrganismo / AutoridadTasa / Coste#1Obtener el Certificado de Conformidad (COC) o la Ficha ReducidaFabricante / ingeniero colegiado en España90,00 €#2Superar la inspección ITV de importación en ValenciaEstación ITV autorizada (ITV San Antonio / Campanar / Vara de Quart)125,00 €#3Pagar el impuesto municipal de circulación (IVTM, modelo A601)Ajuntament de València (sede.valencia.es)35,97 €#4Presentar el Modelo 06 de exención (Agencia Tributaria)Agencia Estatal de Administración Tributaria (AEAT)0,00 € (Exento)#5Solicitar la matriculación en la DGTJefatura Provincial de Tráfico de Valencia (Calle Mora de Rubielos 4)99,77 €#6Fabricar y colocar las placas de matrícula acrílicasTaller autorizado (Norauto / Feu Vert Valencia)30,00 €#7Seguro del vehículo en España y distintivo ambiental de la DGTAseguradora española (Mapfre / Allianz / Línea Directa) y Correos5,00 €#8Dar de baja el vehículo en Polonia (Wydział Komunikacji)Ayuntamiento polaco (Wydział Komunikacji) y aseguradora (PZU / Warta)0,00 € (Exento)4. Índice de Documentación Original y Copias Adjuntas• Original Permiso de Circulación Polaco (*Dowód Rejestracyjny*)• Certificado de Conformidad Europeo (COC) / Ficha Reducida• Tarjeta de Inspección Técnica ITV emitida en Valencia• Justificante Telemático Exención AEAT Modelo 06 (NRC)• Justificante de Pago IVTM Modelo A601 (Ajuntament de València)• Certificado de Empadronamiento en Valencia (< 3 meses)• Pasaporte Original en vigor y NIE / Certificado UE• Formulario Oficial Solicitud de Matriculación DGTPatryk WieczorekTITULAR SOLICITANTE / IMPORTADOR[Registro de Entrada DGT Valencia]JEFATURA PROVINCIAL DE TRÁFICO DE VALENCIA"
+
+ ❯ src/components/export/RecipientPrintLanguage.test.tsx:122:23
+    120|     expect(texts.ex18).toContain("Importe Estatutario: 12,00 €");
+    121|     expect(texts.padron).toContain("Fecha Inicio Contrato: 20/11/2026"…
+    122|     expect(texts.dgt).toContain("PLACEHOLDER-DGT-CVF");
+       |                       ^
+    123|     expect(texts.solvency).toContain("PLACEHOLDER-SOLVENCY-DTI");
+    124|   } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 skipped (9)
+   Start at  23:21:17
+   Duration  4.18s (transform 473ms, setup 0ms, import 2.72s, tests 127ms, environment 1.11s)
+
+Exit code: 1

@@ -1,0 +1,32 @@
+TURSO_* absent
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/lib/export/document_preview.test.ts (21 tests | 1 failed) 37ms
+       × writes the general details check as an instruction, because it is shown even when the check passes 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/export/document_preview.test.ts > Document Pre-flight Validation Hub > Completeness text in the selected language > writes the general details check as an instruction, because it is shown even when the check passes
+AssertionError: expected 'This document has no details yet. Fil…' to be 'Fill in the document details where yo…' // Object.is equality
+
+Expected: "Fill in the document details where you prepare it."
+Received: "This document has no details yet. Fill them in where you prepare it."
+
+ ❯ src/lib/export/document_preview.test.ts:298:28
+    296|       const polish = validateDocumentPreflight('lau_contract_audit', {…
+    297|       expect(english.passed).toBe(true);
+    298|       expect(english.hint).toBe('Fill in the document details where yo…
+       |                            ^
+    299|       expect(polish.hint).toBe('Uzupełnij dane dokumentu tam, gdzie go…
+    300|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 20 passed (21)
+   Start at  22:12:54
+   Duration  746ms (transform 116ms, setup 0ms, import 223ms, tests 37ms, environment 0ms)
+
+Exit code: 1

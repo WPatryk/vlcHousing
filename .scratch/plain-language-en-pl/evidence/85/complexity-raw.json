@@ -1,0 +1,1842 @@
+[
+  {
+    "file": "src/app/api/export/backup/route.ts",
+    "before": [
+      {
+        "line": 18,
+        "name": "Async function 'isAuthorized'",
+        "value": 8
+      },
+      {
+        "line": 35,
+        "name": "Async function 'GET'",
+        "value": 3
+      }
+    ],
+    "after": [
+      {
+        "line": 19,
+        "name": "Async function 'isAuthorized'",
+        "value": 8
+      },
+      {
+        "line": 36,
+        "name": "Async function 'GET'",
+        "value": 5
+      }
+    ]
+  },
+  {
+    "file": "src/app/api/export/calendar/route.ts",
+    "before": [
+      {
+        "line": 7,
+        "name": "Function 'checkTokenAuth'",
+        "value": 2
+      },
+      {
+        "line": 13,
+        "name": "Function 'isDevAuthBypass'",
+        "value": 3
+      },
+      {
+        "line": 21,
+        "name": "Async function 'isAuthorized'",
+        "value": 4
+      },
+      {
+        "line": 36,
+        "name": "Async function 'GET'",
+        "value": 4
+      }
+    ],
+    "after": [
+      {
+        "line": 8,
+        "name": "Function 'checkTokenAuth'",
+        "value": 2
+      },
+      {
+        "line": 14,
+        "name": "Function 'isDevAuthBypass'",
+        "value": 3
+      },
+      {
+        "line": 22,
+        "name": "Async function 'isAuthorized'",
+        "value": 4
+      },
+      {
+        "line": 37,
+        "name": "Async function 'GET'",
+        "value": 6
+      }
+    ]
+  },
+  {
+    "file": "src/app/api/export/todoist/route.ts",
+    "before": [
+      {
+        "line": 7,
+        "name": "Async function 'GET'",
+        "value": 5
+      }
+    ],
+    "after": [
+      {
+        "line": 8,
+        "name": "Async function 'GET'",
+        "value": 7
+      }
+    ]
+  },
+  {
+    "file": "src/components/export/A4DocumentPreviewModal.tsx",
+    "before": [
+      {
+        "line": 53,
+        "name": "Function 'PreflightBadge'",
+        "value": 5
+      },
+      {
+        "line": 99,
+        "name": "Function 'PreflightDrawer'",
+        "value": 1
+      },
+      {
+        "line": 121,
+        "name": "Arrow function",
+        "value": 7
+      },
+      {
+        "line": 175,
+        "name": "Function 'ZoomToolbar'",
+        "value": 2
+      },
+      {
+        "line": 237,
+        "name": "Function 'A4DocumentPreviewModal'",
+        "value": 6
+      },
+      {
+        "line": 253,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 259,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 263,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 266,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 268,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 271,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 273,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 277,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 292,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 293,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 294,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 294,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 295,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 305,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 339,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 357,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 382,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 53,
+        "name": "Function 'PreflightBadge'",
+        "value": 5
+      },
+      {
+        "line": 99,
+        "name": "Function 'PreflightDrawer'",
+        "value": 1
+      },
+      {
+        "line": 121,
+        "name": "Arrow function",
+        "value": 7
+      },
+      {
+        "line": 175,
+        "name": "Function 'ZoomToolbar'",
+        "value": 2
+      },
+      {
+        "line": 237,
+        "name": "Function 'A4DocumentPreviewModal'",
+        "value": 7
+      },
+      {
+        "line": 253,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 259,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 263,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 266,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 268,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 271,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 273,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 277,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 293,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 294,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 295,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 295,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 296,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 306,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 340,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 358,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 383,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/components/handover/ProtokolZdawczoOdbiorczyPrintView.tsx",
+    "before": [
+      {
+        "line": 29,
+        "name": "Function 'ProtokolZdawczoOdbiorczyPrintView'",
+        "value": 26
+      },
+      {
+        "line": 123,
+        "name": "Arrow function",
+        "value": 5
+      },
+      {
+        "line": 183,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 220,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 245,
+        "name": "Arrow function",
+        "value": 6
+      },
+      {
+        "line": 288,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 31,
+        "name": "Function 'ProtokolZdawczoOdbiorczyPrintView'",
+        "value": 26
+      },
+      {
+        "line": 125,
+        "name": "Arrow function",
+        "value": 5
+      },
+      {
+        "line": 185,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 222,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 247,
+        "name": "Arrow function",
+        "value": 6
+      },
+      {
+        "line": 290,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/components/housing/LauContractAuditPrintView.tsx",
+    "before": [
+      {
+        "line": 25,
+        "name": "Function 'LauContractAuditPrintView'",
+        "value": 8
+      },
+      {
+        "line": 122,
+        "name": "Arrow function",
+        "value": 5
+      }
+    ],
+    "after": [
+      {
+        "line": 23,
+        "name": "Function 'LauContractAuditPrintView'",
+        "value": 7
+      },
+      {
+        "line": 125,
+        "name": "Arrow function",
+        "value": 7
+      }
+    ]
+  },
+  {
+    "file": "src/components/housing/SeguroDeImpagoDossierPrintView.tsx",
+    "before": [
+      {
+        "line": 24,
+        "name": "Function 'SeguroDeImpagoDossierPrintView'",
+        "value": 4
+      },
+      {
+        "line": 278,
+        "name": "Arrow function",
+        "value": 3
+      }
+    ],
+    "after": [
+      {
+        "line": 25,
+        "name": "Function 'SeguroDeImpagoDossierPrintView'",
+        "value": 4
+      },
+      {
+        "line": 279,
+        "name": "Arrow function",
+        "value": 3
+      }
+    ]
+  },
+  {
+    "file": "src/components/landing/Ex18NieVerdeDossierPrintView.tsx",
+    "before": [
+      {
+        "line": 11,
+        "name": "Function 'Ex18NieVerdeDossierPrintView'",
+        "value": 6
+      },
+      {
+        "line": 16,
+        "name": "Arrow function",
+        "value": 4
+      }
+    ],
+    "after": [
+      {
+        "line": 12,
+        "name": "Function 'Ex18NieVerdeDossierPrintView'",
+        "value": 6
+      },
+      {
+        "line": 17,
+        "name": "Arrow function",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "file": "src/components/landing/PadronDossierPrintView.tsx",
+    "before": [
+      {
+        "line": 11,
+        "name": "Function 'PadronDossierPrintView'",
+        "value": 1
+      },
+      {
+        "line": 152,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 200,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 12,
+        "name": "Function 'PadronDossierPrintView'",
+        "value": 1
+      },
+      {
+        "line": 153,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 201,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/components/landing/RiviaTransferRequestPrintView.tsx",
+    "before": [
+      {
+        "line": 11,
+        "name": "Function 'RiviaTransferRequestPrintView'",
+        "value": 2
+      }
+    ],
+    "after": [
+      {
+        "line": 12,
+        "name": "Function 'RiviaTransferRequestPrintView'",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "file": "src/components/landing/SepaDirectDebitPrintView.tsx",
+    "before": [
+      {
+        "line": 11,
+        "name": "Function 'SepaDirectDebitPrintView'",
+        "value": 7
+      }
+    ],
+    "after": [
+      {
+        "line": 12,
+        "name": "Function 'SepaDirectDebitPrintView'",
+        "value": 7
+      }
+    ]
+  },
+  {
+    "file": "src/components/landing/SipHealthcareDossierPrintView.tsx",
+    "before": [
+      {
+        "line": 18,
+        "name": "Function 'SipHealthcareDossierPrintView'",
+        "value": 10
+      }
+    ],
+    "after": [
+      {
+        "line": 19,
+        "name": "Function 'SipHealthcareDossierPrintView'",
+        "value": 10
+      }
+    ]
+  },
+  {
+    "file": "src/components/landing/SpanishTaxDossierPrintView.tsx",
+    "before": [
+      {
+        "line": 24,
+        "name": "Function 'SpanishTaxDossierPrintView'",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 20,
+        "name": "Function 'SpanishTaxDossierPrintView'",
+        "value": 2
+      },
+      {
+        "line": 28,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 29,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 30,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 31,
+        "name": "Arrow function",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "file": "src/components/layout/MasterDossierModal.tsx",
+    "before": [
+      {
+        "line": 73,
+        "name": "Function 'MasterDossierModal'",
+        "value": 9
+      },
+      {
+        "line": 84,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 86,
+        "name": "Arrow function",
+        "value": 3
+      },
+      {
+        "line": 96,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 103,
+        "name": "Arrow function",
+        "value": 6
+      },
+      {
+        "line": 182,
+        "name": "Arrow function",
+        "value": 11
+      },
+      {
+        "line": 217,
+        "name": "Arrow function",
+        "value": 9
+      },
+      {
+        "line": 246,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 316,
+        "name": "Arrow function",
+        "value": 8
+      },
+      {
+        "line": 357,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 366,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 398,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 87,
+        "name": "Function 'describeDocument'",
+        "value": 3
+      },
+      {
+        "line": 100,
+        "name": "Function 'findBinderDocument'",
+        "value": 3
+      },
+      {
+        "line": 104,
+        "name": "Function 'MasterDossierModal'",
+        "value": 10
+      },
+      {
+        "line": 115,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 117,
+        "name": "Arrow function",
+        "value": 3
+      },
+      {
+        "line": 127,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 133,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 136,
+        "name": "Arrow function",
+        "value": 6
+      },
+      {
+        "line": 247,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 317,
+        "name": "Arrow function",
+        "value": 3
+      },
+      {
+        "line": 363,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 372,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 405,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/components/pet/PetTransitPassPrintView.tsx",
+    "before": [
+      {
+        "line": 29,
+        "name": "Function 'PetTransitPassPrintView'",
+        "value": 3
+      },
+      {
+        "line": 230,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 29,
+        "name": "Function 'PetTransitPassPrintView'",
+        "value": 3
+      },
+      {
+        "line": 230,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/components/transit/DgtMatriculationDossierPrintView.tsx",
+    "before": [
+      {
+        "line": 24,
+        "name": "Function 'DgtMatriculationDossierPrintView'",
+        "value": 3
+      },
+      {
+        "line": 186,
+        "name": "Arrow function",
+        "value": 2
+      }
+    ],
+    "after": [
+      {
+        "line": 44,
+        "name": "Function 'DgtMatriculationDossierPrintView'",
+        "value": 4
+      },
+      {
+        "line": 206,
+        "name": "Arrow function",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "file": "src/components/transit/RoadTripEmergencyModal.tsx",
+    "before": [
+      {
+        "line": 16,
+        "name": "Function 'RoadTripEmergencyModal'",
+        "value": 6
+      },
+      {
+        "line": 23,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 25,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 29,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 34,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 41,
+        "name": "Arrow function",
+        "value": 2
+      }
+    ],
+    "after": [
+      {
+        "line": 16,
+        "name": "Function 'RoadTripEmergencyModal'",
+        "value": 6
+      },
+      {
+        "line": 23,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 25,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 29,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 34,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 41,
+        "name": "Arrow function",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "file": "src/components/transit/RoadTripEmergencyPrintView.tsx",
+    "before": [
+      {
+        "line": 9,
+        "name": "Function 'RoadTripEmergencyPrintView'",
+        "value": 2
+      },
+      {
+        "line": 23,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 26,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 27,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 30,
+        "name": "Arrow function",
+        "value": 5
+      },
+      {
+        "line": 33,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 37,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 38,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 11,
+        "name": "Function 'RoadTripEmergencyPrintView'",
+        "value": 2
+      },
+      {
+        "line": 14,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 15,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 27,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 30,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 31,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 34,
+        "name": "Arrow function",
+        "value": 5
+      },
+      {
+        "line": 37,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 41,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 42,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/components/transit/TransitPocketCardPrintView.tsx",
+    "before": [
+      {
+        "line": 21,
+        "name": "Function 'TransitPocketCardPrintView'",
+        "value": 4
+      },
+      {
+        "line": 59,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 108,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 157,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 22,
+        "name": "Function 'TransitPocketCardPrintView'",
+        "value": 8
+      },
+      {
+        "line": 26,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 61,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 110,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 158,
+        "name": "Arrow function",
+        "value": 3
+      }
+    ]
+  },
+  {
+    "file": "src/components/transit/useSavedTripDocuments.ts",
+    "before": [
+      {
+        "line": 9,
+        "name": "Function 'useSavedTripDocuments'",
+        "value": 1
+      },
+      {
+        "line": 14,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 19,
+        "name": "Async function 'load'",
+        "value": 5
+      },
+      {
+        "line": 30,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 9,
+        "name": "Function 'useSavedTripDocuments'",
+        "value": 2
+      },
+      {
+        "line": 13,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 18,
+        "name": "Async function 'load'",
+        "value": 5
+      },
+      {
+        "line": 29,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/lib/calculators/cita_previa_dossier.ts",
+    "before": [
+      {
+        "line": 153,
+        "name": "Function 'getDefaultApplicants'",
+        "value": 1
+      },
+      {
+        "line": 197,
+        "name": "Function 'getDefaultPadronData'",
+        "value": 1
+      },
+      {
+        "line": 220,
+        "name": "Function 'getDefaultEx18Data'",
+        "value": 2
+      },
+      {
+        "line": 222,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 243,
+        "name": "Function 'validatePadronPrerequisites'",
+        "value": 9
+      },
+      {
+        "line": 259,
+        "name": "Arrow function",
+        "value": 4
+      },
+      {
+        "line": 281,
+        "name": "Function 'validateEx18Prerequisites'",
+        "value": 8
+      },
+      {
+        "line": 330,
+        "name": "Function 'validateDgtPrerequisites'",
+        "value": 5
+      },
+      {
+        "line": 376,
+        "name": "Function 'getTasa790Checklist'",
+        "value": 3
+      },
+      {
+        "line": 409,
+        "name": "Function 'calculateBureaucracyTimelineDeadlines'",
+        "value": 13
+      }
+    ],
+    "after": [
+      {
+        "line": 153,
+        "name": "Function 'getDefaultApplicants'",
+        "value": 1
+      },
+      {
+        "line": 197,
+        "name": "Function 'getDefaultPadronData'",
+        "value": 1
+      },
+      {
+        "line": 220,
+        "name": "Function 'getDefaultEx18Data'",
+        "value": 2
+      },
+      {
+        "line": 222,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 243,
+        "name": "Function 'validatePadronPrerequisites'",
+        "value": 9
+      },
+      {
+        "line": 259,
+        "name": "Arrow function",
+        "value": 4
+      },
+      {
+        "line": 281,
+        "name": "Function 'validateEx18Prerequisites'",
+        "value": 8
+      },
+      {
+        "line": 330,
+        "name": "Function 'validateDgtPrerequisites'",
+        "value": 5
+      },
+      {
+        "line": 376,
+        "name": "Function 'getTasa790Checklist'",
+        "value": 3
+      },
+      {
+        "line": 409,
+        "name": "Function 'calculateBureaucracyTimelineDeadlines'",
+        "value": 13
+      }
+    ]
+  },
+  {
+    "file": "src/lib/calculators/solvency_dossier.ts",
+    "before": [
+      {
+        "line": 232,
+        "name": "Function 'getSolvencyRatingConfig'",
+        "value": 5
+      },
+      {
+        "line": 281,
+        "name": "Function 'calculateSolvencyDTI'",
+        "value": 9
+      },
+      {
+        "line": 330,
+        "name": "Function 'calculateLiquidReservesCoverage'",
+        "value": 4
+      },
+      {
+        "line": 339,
+        "name": "Function 'derivePatrykNetIncome'",
+        "value": 31
+      },
+      {
+        "line": 401,
+        "name": "Function 'deriveMarlenaNetIncome'",
+        "value": 32
+      },
+      {
+        "line": 466,
+        "name": "Function 'deriveSolvencyInputFromProfile'",
+        "value": 36
+      },
+      {
+        "line": 539,
+        "name": "Function 'calculateSolvencyDossierMetrics'",
+        "value": 10
+      },
+      {
+        "line": 622,
+        "name": "Function 'buildSolvencyDossierPackage'",
+        "value": 6
+      },
+      {
+        "line": 628,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 629,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 681,
+        "name": "Arrow function",
+        "value": 3
+      }
+    ],
+    "after": [
+      {
+        "line": 232,
+        "name": "Function 'getSolvencyRatingConfig'",
+        "value": 5
+      },
+      {
+        "line": 281,
+        "name": "Function 'calculateSolvencyDTI'",
+        "value": 9
+      },
+      {
+        "line": 330,
+        "name": "Function 'calculateLiquidReservesCoverage'",
+        "value": 4
+      },
+      {
+        "line": 339,
+        "name": "Function 'derivePatrykNetIncome'",
+        "value": 31
+      },
+      {
+        "line": 401,
+        "name": "Function 'deriveMarlenaNetIncome'",
+        "value": 32
+      },
+      {
+        "line": 466,
+        "name": "Function 'deriveSolvencyInputFromProfile'",
+        "value": 36
+      },
+      {
+        "line": 539,
+        "name": "Function 'calculateSolvencyDossierMetrics'",
+        "value": 10
+      },
+      {
+        "line": 622,
+        "name": "Function 'buildSolvencyDossierPackage'",
+        "value": 6
+      },
+      {
+        "line": 628,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 629,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 681,
+        "name": "Arrow function",
+        "value": 3
+      }
+    ]
+  },
+  {
+    "file": "src/lib/export/calendar.ts",
+    "before": [
+      {
+        "line": 11,
+        "name": "Function 'escapeIcsText'",
+        "value": 1
+      },
+      {
+        "line": 22,
+        "name": "Function 'formatDateToIcs'",
+        "value": 1
+      },
+      {
+        "line": 29,
+        "name": "Function 'generateIcsCalendar'",
+        "value": 12
+      },
+      {
+        "line": 36,
+        "name": "Arrow function",
+        "value": 4
+      }
+    ],
+    "after": [
+      {
+        "line": 25,
+        "name": "Function 'escapeIcsText'",
+        "value": 1
+      },
+      {
+        "line": 36,
+        "name": "Function 'formatDateToIcs'",
+        "value": 1
+      },
+      {
+        "line": 41,
+        "name": "Function 'describeMilestone'",
+        "value": 9
+      },
+      {
+        "line": 55,
+        "name": "Function 'generateIcsCalendar'",
+        "value": 11
+      },
+      {
+        "line": 63,
+        "name": "Arrow function",
+        "value": 4
+      },
+      {
+        "line": 107,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 114,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/lib/export/document_preview_helpers.ts",
+    "before": [
+      {
+        "line": 38,
+        "name": "Function 'calculateA4Scale'",
+        "value": 5
+      },
+      {
+        "line": 59,
+        "name": "Function 'getNextZoomIn'",
+        "value": 3
+      },
+      {
+        "line": 61,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 68,
+        "name": "Function 'getNextZoomOut'",
+        "value": 3
+      },
+      {
+        "line": 71,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 78,
+        "name": "Function 'formatZoomLabel'",
+        "value": 4
+      },
+      {
+        "line": 88,
+        "name": "Function 'validateSolvency'",
+        "value": 14
+      },
+      {
+        "line": 140,
+        "name": "Function 'validateSip'",
+        "value": 11
+      },
+      {
+        "line": 184,
+        "name": "Function 'validateSepa'",
+        "value": 17
+      },
+      {
+        "line": 227,
+        "name": "Function 'validateRivia'",
+        "value": 10
+      },
+      {
+        "line": 273,
+        "name": "Function 'validateDgt'",
+        "value": 8
+      },
+      {
+        "line": 306,
+        "name": "Function 'validateWarsawHandover'",
+        "value": 8
+      },
+      {
+        "line": 339,
+        "name": "Function 'validateGeneric'",
+        "value": 2
+      },
+      {
+        "line": 361,
+        "name": "Function 'validateDocumentPreflight'",
+        "value": 17
+      },
+      {
+        "line": 407,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 40,
+        "name": "Function 'calculateA4Scale'",
+        "value": 5
+      },
+      {
+        "line": 61,
+        "name": "Function 'getNextZoomIn'",
+        "value": 3
+      },
+      {
+        "line": 63,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 70,
+        "name": "Function 'getNextZoomOut'",
+        "value": 3
+      },
+      {
+        "line": 73,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 80,
+        "name": "Function 'formatZoomLabel'",
+        "value": 4
+      },
+      {
+        "line": 180,
+        "name": "Function 'validateSolvency'",
+        "value": 14
+      },
+      {
+        "line": 199,
+        "name": "Function 'validateSip'",
+        "value": 11
+      },
+      {
+        "line": 216,
+        "name": "Function 'validateSepa'",
+        "value": 17
+      },
+      {
+        "line": 232,
+        "name": "Function 'validateRivia'",
+        "value": 10
+      },
+      {
+        "line": 251,
+        "name": "Function 'validateDgt'",
+        "value": 8
+      },
+      {
+        "line": 263,
+        "name": "Function 'validateWarsawHandover'",
+        "value": 8
+      },
+      {
+        "line": 277,
+        "name": "Function 'validateGeneric'",
+        "value": 2
+      },
+      {
+        "line": 299,
+        "name": "Function 'findPreflightSpec'",
+        "value": 2
+      },
+      {
+        "line": 307,
+        "name": "Function 'validateDocumentPreflight'",
+        "value": 9
+      },
+      {
+        "line": 313,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 329,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/lib/export/master_dossier.ts",
+    "before": [
+      {
+        "line": 32,
+        "name": "Function 'getMasterDossierCatalog'",
+        "value": 1
+      },
+      {
+        "line": 172,
+        "name": "Function 'calculateMasterDossierBundleSummary'",
+        "value": 3
+      },
+      {
+        "line": 181,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 182,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 36,
+        "name": "Function 'getMasterDossierCatalog'",
+        "value": 1
+      },
+      {
+        "line": 187,
+        "name": "Function 'calculateMasterDossierBundleSummary'",
+        "value": 3
+      },
+      {
+        "line": 196,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 197,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/lib/export/trip_documents.ts",
+    "before": [
+      {
+        "line": 13,
+        "name": "Function 'buildTripDocuments'",
+        "value": 5
+      },
+      {
+        "line": 14,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 17,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 18,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 19,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 24,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 25,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 25,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 25,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 29,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 30,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 31,
+        "name": "Arrow function",
+        "value": 3
+      },
+      {
+        "line": 35,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 35,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 38,
+        "name": "Arrow function",
+        "value": 5
+      },
+      {
+        "line": 39,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 39,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 17,
+        "name": "Function 'buildTripDocuments'",
+        "value": 8
+      },
+      {
+        "line": 19,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 20,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 23,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 26,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 27,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 33,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 34,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 37,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 37,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 37,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 42,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 43,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 44,
+        "name": "Arrow function",
+        "value": 3
+      },
+      {
+        "line": 48,
+        "name": "Arrow function",
+        "value": 2
+      },
+      {
+        "line": 48,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 51,
+        "name": "Arrow function",
+        "value": 5
+      },
+      {
+        "line": 52,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 52,
+        "name": "Arrow function",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/lib/i18n/translations.ts",
+    "before": [],
+    "after": []
+  },
+  {
+    "file": "src/lib/i18n/trip_format.ts",
+    "before": [
+      {
+        "line": 9,
+        "name": "Function 'fillTemplate'",
+        "value": 1
+      },
+      {
+        "line": 10,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 13,
+        "name": "Function 'formatDuration'",
+        "value": 2
+      },
+      {
+        "line": 20,
+        "name": "Function 'formatClock'",
+        "value": 1
+      },
+      {
+        "line": 24,
+        "name": "Function 'formatWallClock'",
+        "value": 1
+      },
+      {
+        "line": 31,
+        "name": "Function 'formatTripDate'",
+        "value": 1
+      },
+      {
+        "line": 35,
+        "name": "Function 'formatMoney'",
+        "value": 5
+      },
+      {
+        "line": 39,
+        "name": "Function 'formatKg'",
+        "value": 1
+      }
+    ],
+    "after": [
+      {
+        "line": 9,
+        "name": "Function 'fillTemplate'",
+        "value": 1
+      },
+      {
+        "line": 10,
+        "name": "Arrow function",
+        "value": 1
+      },
+      {
+        "line": 13,
+        "name": "Function 'formatDuration'",
+        "value": 2
+      },
+      {
+        "line": 20,
+        "name": "Function 'formatClock'",
+        "value": 1
+      },
+      {
+        "line": 24,
+        "name": "Function 'formatWallClock'",
+        "value": 1
+      },
+      {
+        "line": 31,
+        "name": "Function 'formatTripDate'",
+        "value": 4
+      },
+      {
+        "line": 36,
+        "name": "Function 'formatMoney'",
+        "value": 5
+      },
+      {
+        "line": 40,
+        "name": "Function 'formatKg'",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "src/lib/export/spanish_format.ts",
+    "before": [],
+    "after": [
+      {
+        "line": 4,
+        "name": "Function 'formatEuroEs'",
+        "value": 1
+      },
+      {
+        "line": 8,
+        "name": "Function 'formatNumberEs'",
+        "value": 1
+      },
+      {
+        "line": 13,
+        "name": "Function 'formatDateEs'",
+        "value": 3
+      }
+    ]
+  }
+]

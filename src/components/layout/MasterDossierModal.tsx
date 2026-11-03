@@ -9,6 +9,8 @@ import {
   MasterDossierItem,
 } from "@/lib/export/master_dossier";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import type { Language, Translations } from "@/lib/i18n/translations";
+import { fillTemplate, formatWallClock } from "@/lib/i18n/trip_format";
 import { A4DocumentPreviewModal } from "@/components/export/A4DocumentPreviewModal";
 import { SeguroDeImpagoDossierPrintView } from "@/components/housing/SeguroDeImpagoDossierPrintView";
 import { ProtokolZdawczoOdbiorczyPrintView } from "@/components/handover/ProtokolZdawczoOdbiorczyPrintView";
@@ -19,7 +21,10 @@ import { LauContractAuditPrintView } from "@/components/housing/LauContractAudit
 import { SipHealthcareDossierPrintView } from "@/components/landing/SipHealthcareDossierPrintView";
 import { SepaDirectDebitPrintView } from "@/components/landing/SepaDirectDebitPrintView";
 import { RiviaTransferRequestPrintView } from "@/components/landing/RiviaTransferRequestPrintView";
+import { PadronDossierPrintView } from "@/components/landing/PadronDossierPrintView";
+import { Ex18NieVerdeDossierPrintView } from "@/components/landing/Ex18NieVerdeDossierPrintView";
 import { TransitPocketCardPrintView } from "@/components/transit/TransitPocketCardPrintView";
+import { getDefaultEx18Data, getDefaultPadronData } from "@/lib/calculators/cita_previa_dossier";
 
 import {
   buildSolvencyDossierPackage,
@@ -70,6 +75,32 @@ interface MasterDossierModalProps {
   onOpenDossier?: (dossierId: string) => void;
 }
 
+const OUTPUT_LANGUAGE_KEY = {
+  es: "languageEs",
+  esVa: "languageEsVa",
+  esEn: "languageEsEn",
+  pl: "languagePl",
+  en: "languageEn",
+  screen: "languageScreen",
+} as const;
+
+function describeDocument(item: MasterDossierItem, language: Language, t: Translations) {
+  return {
+    title: language === "pl" ? item.titlePl : item.titleEn,
+    subtitle: language === "pl" ? item.subtitlePl : item.subtitleEn,
+    documentLanguage: fillTemplate(t.masterDossier.documentLanguage, { language: t.masterDossier[OUTPUT_LANGUAGE_KEY[item.outputLanguage]] }),
+  };
+}
+
+interface BinderDocument {
+  content: React.ReactNode;
+  data: unknown;
+}
+
+function findBinderDocument(documents: Map<string, BinderDocument>, id: string | null, fallbackContent: React.ReactNode): BinderDocument {
+  return (id === null ? undefined : documents.get(id)) ?? { content: fallbackContent, data: {} };
+}
+
 export function MasterDossierModal({
   isOpen,
   onClose,
@@ -99,6 +130,8 @@ export function MasterDossierModal({
   if (!isOpen) return null;
 
   const summary = calculateMasterDossierBundleSummary(getTripArrival(anchors).slice(0, 10), dossiers);
+  const previewItem = dossiers.find((item) => item.id === previewDossierId);
+  const previewText = previewItem && describeDocument(previewItem, language, t);
 
   const getDossierIcon = (category: string) => {
     switch (category) {
@@ -175,67 +208,35 @@ export function MasterDossierModal({
   const defaultDgtPkg = buildMatriculationPackage();
   const defaultRiviaData = getDefaultRiviaDossier("Marlena");
 
+  const defaultPadronData = getDefaultPadronData();
+  const defaultEx18Data = getDefaultEx18Data("Patryk");
+  const petCompliance = validatePetTransitCompliance(CANONICAL_PET_PROFILE);
+
   const tripLoading = <p role="status">{tripError || t.tripDocument.loading}</p>;
   const emergencyDocument = tripDocuments ? <RoadTripEmergencyPrintView trip={tripDocuments} /> : tripLoading;
   const pocketDocument = tripDocuments ? <TransitPocketCardPrintView trip={tripDocuments} /> : tripLoading;
+  const solvencyDocument = <SeguroDeImpagoDossierPrintView pkg={defaultSolvencyPkg} />;
+  const sipDocument = { content: <SipHealthcareDossierPrintView data={defaultSipData} />, data: defaultSipData };
 
-  const renderDossierContent = (id: string | null) => {
-    switch (id) {
-      case "solvency_dossier":
-        return <SeguroDeImpagoDossierPrintView pkg={defaultSolvencyPkg} />;
-      case "warsaw_handover":
-        return <ProtokolZdawczoOdbiorczyPrintView details={defaultWarsawDetails} items={defaultWarsawItems} />;
-      case "pet_transit_pass":
-        return (
-          <PetTransitPassPrintView
-            pet={CANONICAL_PET_PROFILE}
-            compliance={validatePetTransitCompliance(CANONICAL_PET_PROFILE)}
-            vetClinics={getValenciaEmergencyVetClinics()}
-          />
-        );
-      case "road_emergency_dossier":
-        return (
-          emergencyDocument
-        );
-      case "dgt_matriculation":
-        return <DgtMatriculationDossierPrintView pkg={defaultDgtPkg} />;
-      case "lau_contract_audit":
-        return <LauContractAuditPrintView auditResult={defaultLauAudit} input={defaultLauInput} />;
-      case "sip_healthcare":
-        return <SipHealthcareDossierPrintView data={defaultSipData} />;
-      case "sepa_mandate":
-        return <SepaDirectDebitPrintView mandate={defaultSepaMandate} />;
-      case "rivia_pet_registry":
-        return <RiviaTransferRequestPrintView data={defaultRiviaData} />;
-      case "transit_pocket_card":
-        return pocketDocument;
-      default:
-        return <SeguroDeImpagoDossierPrintView pkg={defaultSolvencyPkg} />;
-    }
-  };
-
-  const getDossierData = (id: string | null) => {
-    switch (id) {
-      case "solvency_dossier":
-        return defaultSolvencyPkg;
-      case "sip_healthcare":
-        return defaultSipData;
-      case "sepa_mandate":
-        return defaultSepaMandate;
-      case "warsaw_handover":
-        return { items: defaultWarsawItems, details: defaultWarsawDetails };
-      case "rivia_pet_registry":
-        return defaultRiviaData;
-      case "dgt_matriculation":
-        return defaultDgtPkg;
-      case "lau_contract_audit":
-        return { auditResult: defaultLauAudit, input: defaultLauInput };
-      case "pet_transit_pass":
-        return { pet: CANONICAL_PET_PROFILE, compliance: validatePetTransitCompliance(CANONICAL_PET_PROFILE) };
-      default:
-        return {};
-    }
-  };
+  const binderDocuments = new Map<string, BinderDocument>([
+    ["solvency_dossier", { content: solvencyDocument, data: defaultSolvencyPkg }],
+    ["warsaw_handover", { content: <ProtokolZdawczoOdbiorczyPrintView details={defaultWarsawDetails} items={defaultWarsawItems} />, data: { items: defaultWarsawItems, details: defaultWarsawDetails } }],
+    ["pet_transit_pass", {
+      content: <PetTransitPassPrintView pet={CANONICAL_PET_PROFILE} compliance={petCompliance} vetClinics={getValenciaEmergencyVetClinics()} />,
+      data: { pet: CANONICAL_PET_PROFILE, compliance: petCompliance },
+    }],
+    ["road_emergency_dossier", { content: emergencyDocument, data: {} }],
+    ["dgt_matriculation", { content: <DgtMatriculationDossierPrintView pkg={defaultDgtPkg} />, data: defaultDgtPkg }],
+    ["lau_contract_audit", { content: <LauContractAuditPrintView auditResult={defaultLauAudit} input={defaultLauInput} />, data: { auditResult: defaultLauAudit, input: defaultLauInput } }],
+    ["sip_healthcare", sipDocument],
+    ["sip_healthcare_dossier", sipDocument],
+    ["sepa_mandate", { content: <SepaDirectDebitPrintView mandate={defaultSepaMandate} />, data: defaultSepaMandate }],
+    ["rivia_pet_registry", { content: <RiviaTransferRequestPrintView data={defaultRiviaData} />, data: defaultRiviaData }],
+    ["transit_pocket_card", { content: pocketDocument, data: {} }],
+    ["padron_dossier", { content: <PadronDossierPrintView data={defaultPadronData} />, data: defaultPadronData }],
+    ["ex18_dossier", { content: <Ex18NieVerdeDossierPrintView data={defaultEx18Data} />, data: defaultEx18Data }],
+  ]);
+  const previewDocument = findBinderDocument(binderDocuments, previewDossierId, solvencyDocument);
 
   return (
     <>
@@ -259,7 +260,7 @@ export function MasterDossierModal({
                 <h3 className="text-base font-serif font-bold text-stone-900">
                   {t.masterDossier.modalTitle}
                 </h3>
-                <p className="text-xs">{t.tripAnchors.departure}: {getTripDeparture(anchors)} · {t.tripAnchors.arrival}: {getTripArrival(anchors)}</p>
+                <p className="text-xs">{t.tripAnchors.departure}: {formatWallClock(getTripDeparture(anchors), language)} · {t.tripAnchors.arrival}: {formatWallClock(getTripArrival(anchors), language)}</p>
                 <p className="text-xs text-stone-500 font-mono">
                   {t.masterDossier.modalSubtitle}
                 </p>
@@ -269,7 +270,7 @@ export function MasterDossierModal({
               type="button"
               onClick={onClose}
               className="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
-              aria-label="Close modal"
+              aria-label={t.common.close}
             >
               <X className="w-5 h-5" />
             </button>
@@ -298,12 +299,12 @@ export function MasterDossierModal({
                 {t.masterDossier.totalPages}
               </span>
               <span className="text-lg font-mono font-bold text-stone-900">
-                {summary.totalPagesEstimate} {t.masterDossier.pages}
+                {summary.totalPagesEstimate}
               </span>
             </div>
             <div className="bg-white p-2.5 rounded-xl border border-stone-200/80 shadow-2xs">
               <span className="text-stone-500 block text-[10px] uppercase font-bold tracking-wider">
-                Bundle Ref
+                {t.masterDossier.bundleRef}
               </span>
               <span className="text-sm font-mono font-bold text-amber-700 truncate block mt-0.5">
                 {summary.bundleRefCode}
@@ -312,9 +313,11 @@ export function MasterDossierModal({
           </div>
 
           {/* Dossiers List */}
-          <div className="overflow-y-auto space-y-2.5 pr-1 flex-1">
-            {dossiers.map((item) => (
-              <div
+          <ul className="overflow-y-auto space-y-2.5 pr-1 flex-1">
+            {dossiers.map((item) => {
+              const text = describeDocument(item, language, t);
+              return (
+              <li
                 key={item.id}
                 className="bg-stone-50/70 hover:bg-stone-50 border border-stone-200/90 rounded-2xl p-3.5 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs"
               >
@@ -325,28 +328,31 @@ export function MasterDossierModal({
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <h4 className="text-xs font-bold text-stone-900">
-                        {language === "pl" ? item.titlePl : item.titleEn}
+                        {text.title}
                       </h4>
                       <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-stone-200/80 text-stone-700 font-medium">
-                        {item.pagesEstimate} {language === "pl" ? "str." : "p."}
+                        {fillTemplate(t.masterDossier.pageCount, { count: item.pagesEstimate })}
                       </span>
                       {item.isReady ? (
                         <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1">
                           <CheckCircle2 className="w-3 h-3" />
-                          Ready
+                          {t.masterDossier.available}
                         </span>
                       ) : (
                         <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-                          Draft
+                          {t.masterDossier.draft}
                         </span>
                       )}
                     </div>
                     <p className="text-[11px] text-stone-500 mt-0.5">
-                      {language === "pl" ? item.subtitlePl : item.subtitleEn}
+                      {text.subtitle}
                     </p>
-                    <div className="text-[10px] font-mono text-stone-400 mt-1 flex items-center gap-3">
-                      <span>Ref: {item.refPrefix}</span>
-                      <span>Jur: {item.jurisdiction}</span>
+                    <p className="text-[11px] font-semibold text-stone-700 mt-1">
+                      {text.documentLanguage}
+                    </p>
+                    <div className="text-[10px] font-mono text-stone-500 mt-1 flex flex-wrap items-center gap-x-3">
+                      <span>{t.masterDossier.reference}: {item.refPrefix}</span>
+                      <span>{t.masterDossier.legalBasis}: {item.jurisdiction}</span>
                     </div>
                   </div>
                 </div>
@@ -358,7 +364,7 @@ export function MasterDossierModal({
                     className="bg-white hover:bg-stone-100 text-stone-800 border border-stone-200 px-3 py-1.5 min-h-[44px] min-w-[44px] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
                   >
                     <Eye className="w-3.5 h-3.5 text-amber-700" />
-                    <span>{t.masterDossier.previewAction || "Podgląd A4"}</span>
+                    <span>{t.masterDossier.previewAction}</span>
                   </button>
                   {onOpenDossier && (
                     <button
@@ -367,13 +373,14 @@ export function MasterDossierModal({
                       className="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 min-h-[44px] min-w-[44px] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
                     >
                       <Printer className="w-3.5 h-3.5" />
-                      <span>{t.masterDossier.openAction || "Open"}</span>
+                      <span>{t.masterDossier.openAction}</span>
                     </button>
                   )}
                 </div>
-              </div>
-            ))}
-          </div>
+              </li>
+              );
+            })}
+          </ul>
 
           {/* Footer */}
           <div className="border-t border-stone-200 pt-3 flex items-center justify-between text-xs text-stone-500">
@@ -386,20 +393,22 @@ export function MasterDossierModal({
               onClick={onClose}
               className="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-xl font-semibold transition-colors cursor-pointer min-h-[44px] min-w-[44px]"
             >
-              {t.common?.cancel || "Close"}
+              {t.common.close}
             </button>
           </div>
         </div>
       </div>
 
-      {previewDossierId && (
+      {previewItem && (
         <A4DocumentPreviewModal
           isOpen={!!previewDossierId}
           onClose={() => setPreviewDossierId(null)}
-          dossierType={previewDossierId}
-          data={getDossierData(previewDossierId)}
+          dossierType={previewItem.id}
+          data={previewDocument.data}
+          title={previewText?.title}
+          subtitle={previewText?.documentLanguage}
         >
-          {renderDossierContent(previewDossierId)}
+          {previewDocument.content}
         </A4DocumentPreviewModal>
       )}
     </>

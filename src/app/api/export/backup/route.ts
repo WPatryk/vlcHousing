@@ -14,6 +14,7 @@ import {
 } from "@/db/schema";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 import { buildBackupSnapshot } from "@/lib/diagnostics/health";
+import { translations } from "@/lib/i18n/translations";
 
 async function isAuthorized(request: NextRequest): Promise<boolean> {
   const sessionCookie = request.cookies.get(AUTH_COOKIE_NAME)?.value;
@@ -33,9 +34,10 @@ async function isAuthorized(request: NextRequest): Promise<boolean> {
 }
 
 export async function GET(request: NextRequest) {
+  const copy = translations[request.cookies.get("vlc_lang")?.value === "pl" ? "pl" : "en"].exportResponse;
   if (!(await isAuthorized(request))) {
     return NextResponse.json(
-      { error: "Unauthorized. Please log in to download backups." },
+      { error: copy.signInToDownload },
       { status: 401 }
     );
   }
@@ -93,7 +95,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("Error generating database backup:", error);
     return NextResponse.json(
-      { error: "Failed to generate database backup" },
+      { error: copy.backupFailed },
       { status: 500 }
     );
   }

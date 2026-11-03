@@ -3,11 +3,13 @@ import { db } from "@/db";
 import { milestones } from "@/db/schema";
 import { generateTodoistCsv } from "@/lib/export/todoist";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
+import { translations } from "@/lib/i18n/translations";
 
 export async function GET(request: NextRequest) {
+  const copy = translations[request.cookies.get("vlc_lang")?.value === "pl" ? "pl" : "en"].exportResponse;
   const partner = await verifyCookie(request.cookies.get(AUTH_COOKIE_NAME)?.value);
   if (!partner) {
-    return NextResponse.json({ error: "Unauthorized. Please log in to export Todoist CSV." }, { status: 401 });
+    return NextResponse.json({ error: copy.signInToDownload }, { status: 401 });
   }
 
   try {
@@ -29,6 +31,6 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error("Error generating Todoist CSV export:", error);
-    return NextResponse.json({ error: "Failed to generate Todoist CSV export" }, { status: 500 });
+    return NextResponse.json({ error: copy.todoistFailed }, { status: 500 });
   }
 }

@@ -1,0 +1,210 @@
+TURSO_* absent
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/documents_language.spec.ts" "--reporter=line" "--trace" "retain-on-failure"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3183
+   - Network:      http://192.168.0.222:3183
+
+ ✓ Starting...
+ ✓ Ready in 2.1s
+ ✓ Compiled /middleware in 149ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2.2s (671 modules)
+ ✓ Compiled in 610ms (257 modules)
+ GET /login 200 in 2842ms
+
+Running 4 tests using 1 worker
+
+
+
+(node:43404) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[1/4] [chromium] › e2e\documents_language.spec.ts:33:9 › documents, printing and downloads use en at 1440px
+ GET /login 200 in 60ms
+ GET /login 200 in 55ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.4s (2155 modules)
+ GET / 200 in 4506ms
+ POST /login 303 in 4643ms
+ POST / 200 in 166ms
+ POST / 200 in 25ms
+  1) [chromium] › e2e\documents_language.spec.ts:33:9 › documents, printing and downloads use en at 1440px 
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.click: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for getByRole('dialog', { name: 'Documents to print', exact: true }).getByRole('button', { name: 'Close', exact: true }).first()
+        - locator resolved to <button type="button" aria-label="Close" class="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors">…</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - element is outside of the viewport
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - element is outside of the viewport
+        - retrying click action
+          - waiting 100ms
+        319 × waiting for element to be visible, enabled and stable
+            - element is visible, enabled and stable
+            - scrolling into view if needed
+            - done scrolling
+            - element is outside of the viewport
+          - retrying click action
+            - waiting 500ms
+
+
+      111 |       expect(await printToPdf("handover")).toBeGreaterThanOrEqual(1);
+      112 |       await closePreview(handover);
+    > 113 |       await binder.getByRole("button", { name: inLanguage("Close", "Zamknij"), exact: true }).first().click();
+          |                                                                                                       ^
+      114 |       await expect(binder).toBeHidden();
+      115 |
+      116 |       await page.goto("/?tab=road-trip");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\documents_language.spec.ts:113:103
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\documents_language-documen-0a91f--downloads-use-en-at-1440px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\documents_language-documen-0a91f--downloads-use-en-at-1440px-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\documents_language-documen-0a91f--downloads-use-en-at-1440px-chromium\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\documents_language-documen-0a91f--downloads-use-en-at-1440px-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+
+(node:20440) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[2/4] [chromium] › e2e\documents_language.spec.ts:33:9 › documents, printing and downloads use en at 390px
+ GET /login 200 in 162ms
+ GET /login 200 in 50ms
+ GET / 200 in 65ms
+ POST /login 303 in 131ms
+ POST / 200 in 37ms
+ POST / 200 in 19ms
+ GET /?tab=road-trip 200 in 426ms
+ POST /?tab=road-trip 200 in 18ms
+ POST /?tab=road-trip 200 in 20ms
+ POST /?tab=road-trip 200 in 24ms
+ POST /?tab=road-trip 200 in 37ms
+ POST /?tab=road-trip 200 in 33ms
+ POST /?tab=road-trip 200 in 22ms
+ POST /?tab=road-trip 200 in 26ms
+ ○ Compiling /api/export/todoist ...
+ ✓ Compiled /api/export/todoist in 1169ms (2181 modules)
+ GET /api/export/todoist?partner=all 200 in 1462ms
+ GET /api/export/calendar?partner=all 200 in 1467ms
+ GET /?tab=road-trip 200 in 294ms
+ GET /api/export/todoist 401 in 12ms
+[3/4] [chromium] › e2e\documents_language.spec.ts:33:9 › documents, printing and downloads use pl at 1440px
+ GET /login 200 in 180ms
+ GET /login 200 in 54ms
+ GET / 200 in 72ms
+ POST /login 303 in 175ms
+ POST / 200 in 194ms
+ POST / 200 in 26ms
+  2) [chromium] › e2e\documents_language.spec.ts:33:9 › documents, printing and downloads use pl at 1440px 
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.click: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for getByRole('dialog', { name: 'Dokumenty do druku', exact: true }).getByRole('button', { name: 'Zamknij', exact: true }).first()
+        - locator resolved to <button type="button" aria-label="Zamknij" class="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors">…</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - element is outside of the viewport
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - element is outside of the viewport
+        - retrying click action
+          - waiting 100ms
+        328 × waiting for element to be visible, enabled and stable
+            - element is visible, enabled and stable
+            - scrolling into view if needed
+            - done scrolling
+            - element is outside of the viewport
+          - retrying click action
+            - waiting 500ms
+
+
+      111 |       expect(await printToPdf("handover")).toBeGreaterThanOrEqual(1);
+      112 |       await closePreview(handover);
+    > 113 |       await binder.getByRole("button", { name: inLanguage("Close", "Zamknij"), exact: true }).first().click();
+          |                                                                                                       ^
+      114 |       await expect(binder).toBeHidden();
+      115 |
+      116 |       await page.goto("/?tab=road-trip");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\documents_language.spec.ts:113:103
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\documents_language-documen-0f05a--downloads-use-pl-at-1440px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\documents_language-documen-0f05a--downloads-use-pl-at-1440px-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\documents_language-documen-0f05a--downloads-use-pl-at-1440px-chromium\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\documents_language-documen-0f05a--downloads-use-pl-at-1440px-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+(node:30076) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[4/4] [chromium] › e2e\documents_language.spec.ts:33:9 › documents, printing and downloads use pl at 390px
+ GET /login 200 in 56ms
+ GET /login 200 in 50ms
+ GET / 200 in 61ms
+ POST /login 303 in 105ms
+ POST / 200 in 19ms
+ POST / 200 in 34ms
+ GET /?tab=road-trip 200 in 547ms
+ POST /?tab=road-trip 200 in 19ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 32ms
+ POST /?tab=road-trip 200 in 29ms
+ POST /?tab=road-trip 200 in 21ms
+ POST /?tab=road-trip 200 in 27ms
+ POST /?tab=road-trip 200 in 18ms
+ GET /api/export/calendar?partner=all 200 in 30ms
+ GET /api/export/todoist?partner=all 200 in 39ms
+ GET /api/export/todoist 401 in 13ms
+  2 failed
+    [chromium] › e2e\documents_language.spec.ts:33:9 › documents, printing and downloads use en at 1440px 
+    [chromium] › e2e\documents_language.spec.ts:33:9 › documents, printing and downloads use pl at 1440px 
+  2 passed (6.6m)
+ ELIFECYCLE  Command failed with exit code 1.
+Exit code: 1

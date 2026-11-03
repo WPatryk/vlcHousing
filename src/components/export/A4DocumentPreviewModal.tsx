@@ -69,7 +69,7 @@ function PreflightBadge({
           : "bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100"
       }`}
       aria-expanded={isDrawerOpen}
-      aria-label="Toggle pre-flight checklist details"
+      title={t.documentPreview.toggleChecks}
     >
       {isReady ? (
         <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -190,7 +190,7 @@ function ZoomToolbar({
         onClick={onZoomOut}
         title={t.documentPreview.zoomOut}
         aria-label={t.documentPreview.zoomOut}
-        className="min-h-[40px] min-w-[40px] rounded-xl hover:bg-stone-200 flex items-center justify-center text-stone-700 active:scale-95 transition-all cursor-pointer"
+        className="min-h-[44px] min-w-[44px] rounded-xl hover:bg-stone-200 flex items-center justify-center text-stone-700 active:scale-95 transition-all cursor-pointer"
       >
         <ZoomOut className="w-4 h-4" />
       </button>
@@ -199,7 +199,7 @@ function ZoomToolbar({
         type="button"
         onClick={onReset100}
         title={t.documentPreview.actualSize}
-        className="min-h-[40px] px-2.5 rounded-xl hover:bg-stone-200 text-xs font-mono font-bold text-stone-800 flex items-center justify-center transition-all cursor-pointer"
+        className="min-h-[44px] min-w-[44px] px-2.5 rounded-xl hover:bg-stone-200 text-xs font-mono font-bold text-stone-800 flex items-center justify-center transition-all cursor-pointer"
       >
         {scalePercentLabel}
       </button>
@@ -209,7 +209,7 @@ function ZoomToolbar({
         onClick={onZoomIn}
         title={t.documentPreview.zoomIn}
         aria-label={t.documentPreview.zoomIn}
-        className="min-h-[40px] min-w-[40px] rounded-xl hover:bg-stone-200 flex items-center justify-center text-stone-700 active:scale-95 transition-all cursor-pointer"
+        className="min-h-[44px] min-w-[44px] rounded-xl hover:bg-stone-200 flex items-center justify-center text-stone-700 active:scale-95 transition-all cursor-pointer"
       >
         <ZoomIn className="w-4 h-4" />
       </button>
@@ -221,7 +221,7 @@ function ZoomToolbar({
         onClick={onToggleFit}
         title={t.documentPreview.fitWidth}
         aria-label={t.documentPreview.fitWidth}
-        className={`min-h-[40px] px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+        className={`min-h-[44px] min-w-[44px] px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
           isFit
             ? "bg-amber-800 text-white shadow-2xs"
             : "hover:bg-stone-200 text-stone-700"
@@ -243,7 +243,7 @@ export function A4DocumentPreviewModal({
   subtitle,
   children,
 }: A4DocumentPreviewModalProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [mounted, setMounted] = useState(false);
   const [zoom, setZoom] = useState<ZoomLevel>("fit");
   const [containerWidth, setContainerWidth] = useState<number>(850);
@@ -281,13 +281,14 @@ export function A4DocumentPreviewModal({
 
   const preflightResult: DocumentPreflightResult = validateDocumentPreflight(
     dossierType,
-    data
+    data,
+    language
   );
 
   const displayTitle = title || preflightResult.dossierTitle;
   const displaySubtitle = subtitle || t.documentPreview.modalSubtitle;
   const scale = calculateA4Scale(containerWidth, zoom);
-  const zoomLabel = formatZoomLabel(zoom);
+  const zoomLabel = zoom === "fit" ? t.documentPreview.fitShort : formatZoomLabel(zoom);
 
   const handleZoomIn = () => setZoom(getNextZoomIn(zoom));
   const handleZoomOut = () => setZoom(getNextZoomOut(zoom));
@@ -317,21 +318,21 @@ export function A4DocumentPreviewModal({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="text-sm sm:text-base font-serif font-bold text-stone-900 truncate">
+                <h3 className="text-sm sm:text-base font-serif font-bold text-stone-900">
                   {displayTitle}
                 </h3>
                 <span className="hidden sm:inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 font-semibold">
-                  A4 210×297mm
+                  {t.documentPreview.paperSize}
                 </span>
               </div>
-              <p className="text-xs text-stone-500 truncate mt-0.5">
+              <p className="text-xs text-stone-500 mt-0.5">
                 {displaySubtitle}
               </p>
             </div>
           </div>
 
           {/* Action Toolbar */}
-          <div className="flex items-center gap-2 ml-auto">
+          <div className="flex flex-wrap items-center gap-2 ml-auto">
             {/* Pre-flight status badge */}
             <PreflightBadge
               result={preflightResult}
@@ -359,7 +360,7 @@ export function A4DocumentPreviewModal({
             >
               <Printer className="w-4 h-4" />
               <span className="hidden md:inline">{t.documentPreview.printNow}</span>
-              <span className="md:hidden">Print</span>
+              <span className="md:hidden">{t.documentPreview.printShort}</span>
             </button>
 
             {/* Close Button */}

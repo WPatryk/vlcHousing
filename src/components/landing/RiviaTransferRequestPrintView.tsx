@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { formatDateEs } from "@/lib/export/spanish_format";
 import { RiviaDossierData } from "@/lib/calculators/rivia_registry";
 import { Dog, ShieldCheck, Heart, Stethoscope, User, MapPin } from "lucide-react";
 
@@ -31,7 +32,7 @@ export function RiviaTransferRequestPrintView({
         <div className="text-right text-[10px] font-mono text-slate-500 space-y-0.5 self-end">
           <div>Ref: <strong className="text-slate-900">{referenceCode}</strong></div>
           <div>Modelo: <strong className="text-slate-900">RIVIA-MOD-TR01</strong></div>
-          <div>Fecha: <strong className="text-slate-900">{generatedDate}</strong></div>
+          <div>Fecha: <strong className="text-slate-900">{formatDateEs(generatedDate)}</strong></div>
         </div>
       </div>
 
@@ -69,7 +70,7 @@ export function RiviaTransferRequestPrintView({
             {pet.passportNumber}
           </div>
           <span className="text-[9px] text-slate-500 block">
-            EU Pet Passport (PL)
+            Pasaporte europeo emitido en Polonia
           </span>
         </div>
 
@@ -107,7 +108,7 @@ export function RiviaTransferRequestPrintView({
             </div>
             <div className="flex justify-between">
               <span className="text-slate-600">Fecha de Nacimiento:</span>
-              <span className="text-slate-900 font-mono">{pet.dateOfBirth}</span>
+              <span className="text-slate-900 font-mono">{formatDateEs(pet.dateOfBirth)}</span>
             </div>
           </div>
 
@@ -118,7 +119,7 @@ export function RiviaTransferRequestPrintView({
             </div>
             <div className="flex justify-between">
               <span className="text-slate-600">Fecha de Implantación:</span>
-              <span className="text-slate-900 font-mono">{pet.microchipImplantDate}</span>
+              <span className="text-slate-900 font-mono">{formatDateEs(pet.microchipImplantDate)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-600">Ubicación del Transpondedor:</span>
@@ -167,13 +168,13 @@ export function RiviaTransferRequestPrintView({
           </div>
           <div>
             <div className="text-slate-600">Fecha de Vacunación:</div>
-            <div className="font-mono font-semibold text-slate-900">{pet.rabiesVaccinationDate}</div>
-            <div className="text-[10px] text-slate-500">Posterior a Microchip (Conforme)</div>
+            <div className="font-mono font-semibold text-slate-900">{formatDateEs(pet.rabiesVaccinationDate)}</div>
+            <div className="text-[10px] text-slate-500">Comprobar que es posterior a la implantación del microchip</div>
           </div>
           <div>
             <div className="text-slate-600">Inmunidad Válida Hasta:</div>
-            <div className="font-mono font-bold text-emerald-800 print:text-black">{pet.rabiesValidUntilDate}</div>
-            <div className="text-[10px] text-emerald-700 print:text-black font-medium">Booster Activo en Vigor</div>
+            <div className="font-mono font-bold text-emerald-800 print:text-black">{formatDateEs(pet.rabiesValidUntilDate)}</div>
+            <div className="text-[10px] text-emerald-700 print:text-black font-medium">Comprobar la fecha de validez en el pasaporte europeo</div>
           </div>
         </div>
       </div>

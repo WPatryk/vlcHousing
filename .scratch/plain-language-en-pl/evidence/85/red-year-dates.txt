@@ -1,0 +1,68 @@
+TURSO_* absent
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/lib/export/trip_documents.test.ts (3 tests | 1 failed) 63ms
+     × includes Swiss emergency numbers and vignette only on the Swiss route 17ms
+ ❯ src/components/export/RecipientPrintLanguage.test.tsx (8 tests | 1 failed) 154ms
+   × dates the English contract check and tax summary in the day-month-year format used across the app 20ms
+ ❯ src/components/transit/saved_trip_documents.test.tsx (4 tests | 1 failed) 333ms
+   × dates the English pocket card in the day-month-year format used across the app 40ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/export/RecipientPrintLanguage.test.tsx > dates the English contract check and tax summary in the day-month-year format used across the app
+AssertionError: expected 'Rental contract check (LAU and Ley 12…' to contain 'Printed on 2 Nov 2026'
+
+Expected: "Printed on 2 Nov 2026"
+Received: "Rental contract check (LAU and Ley 12/2023)Our own check of the contract terms against Spanish rental law. It is not legal advice.Reference: LAU-AUDIT-20261102Printed on Nov 2, 2026Terms without problems: 100%Rent (€ a month)€1,200Agency fee charged to you (€)€0Must be €0 under Ley 12/2023Deposit and extra guarantee1 + 1 monthsAt most 3 months in totalTerms without problems100%Property:Calle de la Reina / Ruzafa, ValènciaLandlord: Private personTenants:Patryk & Marlena (Unión Convivencial)Use: main and permanent home (vivienda habitual)Term by termReal Estate Agency Fees (Honorarios de Agencia)LAU Art. 20.1 & Ley 12/20230€ charged to tenant. Fully compliant with Spanish Housing Law 12/2023.Fianza & Supplementary Guarantee LimitsLAU Art. 36.1 & Art. 36.5Legal fianza (1m) + garantía adicional (1m) are within statutory 2-month supplementary cap.Mandatory Lease Extension RightsLAU Art. 9.1Tenant is entitled to mandatory annual extensions up to 5 years (1 year initial term).Annual Rent Update IndexationLAU Art. 18 & Ley 12/2023Rent updates capped by official statutory index (IRAV / 3% statutory ceiling).Early Termination Rights (Desistimiento)LAU Art. 11Tenant can terminate after 6 months with 30 days notice. Penalty capped at max 1 month/year.Repairs & Habitability PreservationLAU Art. 21Landlord preserves habitability; tenant is only responsible for small minor repairs.Community Fees & IBI Municipal TaxLAU Art. 20.1Community and IBI pass-through costs are clearly specified with exact annual amounts.Relocation Command Center • Rental contract check (LAU and Ley 12/2023)Tenants' signature: ____________________________Patryk & Marlena"
+
+ ❯ src/components/export/RecipientPrintLanguage.test.tsx:53:127
+     51|   try {
+     52|     const lauInput = getDefaultLauContractAuditInput();
+     53|     expect(printedText(<LauContractAuditPrintView auditResult={evaluat…
+       |                                                                                                                               ^
+     54|     cleanup();
+     55|     const taxInput = { monthlyGrossRevenueEur: 6000, polishRyczaltRate…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/components/transit/saved_trip_documents.test.tsx > dates the English pocket card in the day-month-year format used across the app
+AssertionError: expected 'Pocket card for the tripPrint or save…' to contain 'Rabies vaccine valid until 20 May 2027'
+
+Expected: "Rabies vaccine valid until 20 May 2027"
+Received: "Pocket card for the tripPrint or save as PDF (A4)CloseThis shows the trip as last saved. After any change, print or save the PDF again. Missing details have not been checked.Pocket card for the tripR1 · Rhône valley route · S8 + A4 · 2,726 km · PL → DE → FR → ESDeparture: Tue 3 Nov, 07:00Target arrival: Fri 6 Nov, 15:00Expected arrival: Fri 6 Nov, 14:22Card number: VLC-POCKET-20261102Travellers: Patryk & Marlena1 Emergency numbersPL • Emergency numberPolice, fire service and ambulance112DE • Emergency numberPolice, fire service and ambulance112FR • Emergency numberPolice, fire service and ambulance112ES • Emergency numberPolice, fire service and ambulance112This shows the trip as last saved. After any change, print or save the PDF again. Missing details have not been checked.2 Equipment, tolls and vignettesCar:Not in the app – fill in by handNumber plate and VIN (last 8 characters):Not in the app – fill in by hand • Not in the app – fill in by handInsurance policy number:Not in the app – fill in by handGreen Card number (car insurance abroad):Not in the app – fill in by handToll devices:Not in the app – fill in by handRoad through Germany: A72 via Chemnitz / Hof (S8 route only; the A2 route does not change)France: toll prices are incomplete and not checked.PL: S8 and A4 for cars under 3.5 t · PLN 0Winter tyres with the mountain and snowflake symbol (3PMSF): UnknownWe carry snow socks or chains: NoThese equipment answers are your own. They do not prove the car meets the rules.3 Pet health and vetPet and breed:Baron (Golden Retriever (Male, 32 kg))Microchip number:616093900012345EU pet passport:PL 12 345678Rabies vaccine valid until May 20, 202724-hour vet: Hospital Veterinario Cruz...+34 963 78 78 884 Booked hotel contactsNo booked hotels✂️ Fold along the dashed lines into 4 small panels. Keep the card in the glovebox or with your passports."
+
+ ❯ src/components/transit/saved_trip_documents.test.tsx:55:50
+     53|   render(<LanguageProvider initialLanguage="en"><TransitPocketCardModa…
+     54|   await screen.findByText("Insurance policy number:");
+     55|   expect(screen.getByRole("dialog").textContent).toContain("Rabies vac…
+       |                                                  ^
+     56| });
+     57|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/lib/export/trip_documents.test.ts > saved trip documents > includes Swiss emergency numbers and vignette only on the Swiss route
+AssertionError: expected 'Road through Germany: Original road v…' to contain 'valid 1 Dec 2025 – 31 Jan 2027'
+
+Expected: "valid 1 Dec 2025 – 31 Jan 2027"
+Received: "Road through Germany: Original road via Hermsdorfer Kreuz France: toll prices are incomplete and not checked. CH: motorway vignette for 2026 · CHF 40 · valid Dec 1, 2025 – Jan 31, 2027 PL: S8 and A4 for cars under 3.5 t · PLN 0 Winter tyres with the mountain and snowflake symbol (3PMSF): Unknown We carry snow socks or chains: No These equipment answers are your own. They do not prove the car meets the rules."
+
+ ❯ src/lib/export/trip_documents.test.ts:41:35
+     39|     expect(swiss.contacts.find(contact => contact.country === "CH")?.p…
+     40|     expect(swiss.notes.join(" ")).toContain("CHF 40");
+     41|     expect(swiss.notes.join(" ")).toContain("valid 1 Dec 2025 – 31 Jan…
+       |                                   ^
+     42|     const french = buildTripDocuments({ plan: savedTrip("R1"), stays: …
+     43|     expect(french.countries).toEqual(["PL", "DE", "FR", "ES"]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  3 failed | 12 passed (15)
+   Start at  23:15:10
+   Duration  4.34s (transform 866ms, setup 0ms, import 5.68s, tests 550ms, environment 2.49s)
+
+Exit code: 1

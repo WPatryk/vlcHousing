@@ -8,6 +8,8 @@ import {
   getConditionBadgeConfig,
   getStandardPolishHandoverClauses,
 } from "@/lib/calculators/warsaw_inventory";
+import { handoverLabel } from "@/lib/i18n/handover_labels";
+import { translations } from "@/lib/i18n/translations";
 import {
   FileText,
   Printer,
@@ -223,7 +225,7 @@ export function ProtokolZdawczoOdbiorczyPrintView({
                 <div key={group.room} className="print-avoid-break">
                   <div className="flex justify-between items-center bg-stone-50 print:bg-stone-100 px-3 py-1.5 rounded-t-lg border-t border-x border-stone-300">
                     <span className="font-bold text-xs uppercase text-stone-900 font-mono">
-                      📍 {group.room}
+                      📍 {handoverLabel(group.room, translations.pl)}
                     </span>
                     <span className="text-[11px] font-mono text-stone-600">
                       Pozycji: {group.items.length} • Wartość szac.: {group.totalValuePln.toLocaleString()} PLN
@@ -256,13 +258,13 @@ export function ProtokolZdawczoOdbiorczyPrintView({
                               )}
                             </td>
                             <td className="p-1.5 border-r border-stone-300 text-stone-600 text-[11px]">
-                              {item.category || "Inne"}
+                              {handoverLabel(item.category || "Other", translations.pl)}
                             </td>
                             <td className="p-1.5 border-r border-stone-300 text-center font-mono font-semibold">
                               {item.quantity || 1}
                             </td>
                             <td className="p-1.5 border-r border-stone-300 text-center text-[11px]">
-                              <span className="font-semibold text-stone-800">{badge.label.split(" ")[0]}</span>
+                              <span className="font-semibold text-stone-800">{badge.label.split(" (")[0]}</span>
                             </td>
                             <td className="p-1.5 text-stone-600 text-[11px]">
                               {item.notes || "-"}

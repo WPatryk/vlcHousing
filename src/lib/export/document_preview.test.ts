@@ -12,6 +12,7 @@ import {
 import { getDefaultSipDossier } from '@/lib/calculators/sip_healthcare';
 import { getDefaultRiviaDossier } from '@/lib/calculators/rivia_registry';
 import { generateSepaMandate } from '@/lib/calculators/sepa_migration';
+import { getDefaultHandoverKeys, getDefaultHandoverMeters } from '@/lib/calculators/warsaw_inventory';
 import {
   DEFAULT_PATRYK_SOLVENCY_PROFILE,
   DEFAULT_MARLENA_SOLVENCY_PROFILE,
@@ -214,7 +215,7 @@ describe('Document Pre-flight Validation Hub', () => {
       const result = validateDocumentPreflight('rivia_registry', riviaData);
       expect(result.isReady).toBe(false);
       expect(result.status).toBe('incomplete');
-      expect(result.errors).toContain('Pet microchip must be a valid 15-digit ISO 11784/11785 number');
+      expect(result.errors).toContain("Enter the pet's microchip number: exactly 15 digits.");
     });
   });
 
@@ -236,12 +237,13 @@ describe('Document Pre-flight Validation Hub', () => {
 
     it('validates Warsaw handover protocol', () => {
       const handoverData = {
-        apartmentAddress: 'ul. Sarmacka 10/12, Warszawa',
-        tenantFullName: 'Jan Nowak',
-        tenantDocNumber: 'ABC123456',
-        protocolDate: '2026-11-15',
-        meterReadingsCount: 4,
-        keySetsCount: 3,
+        items: [],
+        details: {
+          propertyAddress: 'ul. Sarmacka 10/12, Warszawa',
+          tenantName: 'Jan Nowak',
+          meters: getDefaultHandoverMeters(),
+          keys: getDefaultHandoverKeys(),
+        },
       };
 
       const result = validateDocumentPreflight('warsaw_handover', handoverData);
@@ -249,10 +251,63 @@ describe('Document Pre-flight Validation Hub', () => {
       expect(result.status).toBe('ready');
     });
 
+    it.each([
+      ['sip_health', getDefaultSipDossier('Patryk', 'alta_autonomo'), 'sip-'],
+      ['rivia_pet_registry', getDefaultRiviaDossier('Marlena'), 'rivia-'],
+    ])('checks the data from the %s dialog with that document\'s own checks', (dialogId, data, checkPrefix) => {
+      const result = validateDocumentPreflight(dialogId, data);
+      expect(result.checks.length).toBeGreaterThan(1);
+      expect(result.checks.every((check) => check.id.startsWith(checkPrefix))).toBe(true);
+    });
+
     it('handles generic fallback dossier with reasonable default', () => {
       const result = validateDocumentPreflight('unknown_dossier', {});
       expect(result.dossierTitle).toBeDefined();
       expect(result.checks.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('Completeness text in the selected language', () => {
+    const documentTypes = ['solvency_dossier', 'sip_healthcare', 'sepa_mandate', 'rivia_registry', 'dgt_matriculation', 'warsaw_handover', 'rivia_pet_registry'];
+
+    it('shows no broken characters in any title, recipient or check', () => {
+      for (const language of ['en', 'pl'] as const) {
+        for (const type of documentTypes) {
+          const result = validateDocumentPreflight(type, {}, language);
+          const text = [result.dossierTitle, result.statutoryAuthority, ...result.checks.flatMap((c) => [c.label, c.hint])].join(' ');
+          expect(text, `${language} ${type}`).not.toContain('�');
+        }
+      }
+    });
+
+    it('translates every check label and hint into Polish', () => {
+      for (const type of documentTypes) {
+        const english = validateDocumentPreflight(type, {}, 'en');
+        const polish = validateDocumentPreflight(type, {}, 'pl');
+        polish.checks.forEach((check, index) => {
+          expect(check.label, `${type} ${check.id}`).not.toBe(english.checks[index].label);
+          expect(check.hint, `${type} ${check.id}`).not.toBe(english.checks[index].hint);
+        });
+      }
+    });
+
+    it('keeps the official Spanish name next to the Polish explanation of a missing family doctor', () => {
+      const sipData = { ...getDefaultSipDossier('Patryk', 'alta_autonomo'), isPadronCompleted: true, assignedDoctor: {} };
+      const result = validateDocumentPreflight('sip_healthcare', sipData, 'pl');
+      expect(result.status).toBe('warning');
+      expect(result.checks.find((c) => c.id === 'sip-doctor-allocated')?.label).toBe('Lekarz rodzinny (Médico de Cabecera)');
+    });
+
+    it('does not show an internal document code as the title', () => {
+      expect(validateDocumentPreflight('rivia_pet_registry', {}, 'en').dossierTitle).not.toContain('rivia_pet_registry');
+    });
+
+    it('writes the general details check as an instruction, because it is shown even when the check passes', () => {
+      const english = validateDocumentPreflight('lau_contract_audit', { input: {} }, 'en').checks[0];
+      const polish = validateDocumentPreflight('lau_contract_audit', { input: {} }, 'pl').checks[0];
+      expect(english.passed).toBe(true);
+      expect(english.hint).toBe('Fill in the document details where you prepare it.');
+      expect(polish.hint).toBe('Uzupełnij dane dokumentu tam, gdzie go przygotowujesz.');
     });
   });
 });

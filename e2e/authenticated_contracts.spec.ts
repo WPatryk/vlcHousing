@@ -2,20 +2,20 @@ import { expect, test } from "@playwright/test";
 import { loginViaKeypad } from "./helpers/auth";
 
 const PROTECTED_ENDPOINTS = [
-  "/api/export/calendar",
-  "/api/export/todoist",
-  "/api/export/backup",
-  "/api/diagnostics/health",
+  ["/api/export/calendar", /^Sign in, or use a valid calendar link\.$/],
+  ["/api/export/todoist", /^Sign in to download this file\.$/],
+  ["/api/export/backup", /^Sign in to download this file\.$/],
+  ["/api/diagnostics/health", /Unauthorized/],
 ] as const;
 
 test.describe("Authenticated export and diagnostics contracts", () => {
   test("rejects anonymous export and diagnostics requests with JSON errors", async ({ request }) => {
-    for (const endpoint of PROTECTED_ENDPOINTS) {
+    for (const [endpoint, error] of PROTECTED_ENDPOINTS) {
       const response = await request.get(endpoint);
 
       expect(response.status(), endpoint).toBe(401);
       expect(response.headers()["content-type"], endpoint).toContain("application/json");
-      await expect(response.json()).resolves.toMatchObject({ error: expect.stringMatching(/Unauthorized/) });
+      await expect(response.json()).resolves.toMatchObject({ error: expect.stringMatching(error) });
     }
   });
 

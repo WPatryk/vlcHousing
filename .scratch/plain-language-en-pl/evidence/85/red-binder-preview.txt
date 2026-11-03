@@ -1,0 +1,451 @@
+TURSO_* absent
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/layout/DocumentBinderLanguage.test.tsx (3 tests | 3 failed) 274ms
+   × lists documents in Polish with their document language and readable trip dates 147ms
+   × opens a preview titled with the chosen document and Polish controls 47ms
+   × explains missing details in Polish inside the A4 preview 79ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/layout/DocumentBinderLanguage.test.tsx > lists documents in Polish with their document language and readable trip dates
+AssertionError: expected 'Segregator Dokumentów RelokacyjnychWy…' not to contain 'Bundle Ref'
+
+Expected: "Bundle Ref"
+Received: "Segregator Dokumentów RelokacyjnychWyjazd: 2026-11-03T07:00:00+01:00 · Docelowy przyjazd: 2026-11-06T15:00:00+01:00Przeglądaj, sprawdzaj i drukuj komplet 6 urzędowych wniosków A4 w jednym miejscu.Liczba Dokumentów11Gotowe do Druku11 / 11Liczba Stron12 stronBundle RefVLC-BUNDLE-20261106Dossier Wypłacalności Najemcy (Seguro de Impago)1 str.ReadyOcena ryzyka ARAG / Caser, dochody B2B, DTI < 35% i rezerwy finansoweRef: VLC-SOLVJur: ES ArrendamientosPodgląd A4Warszawski Protokół Zdawczo-Odbiorczy Mieszkania2 str.ReadyStany liczników, klucze, inwentarz wyposażenia i klauzule art. 675 k.c.Ref: WAW-PROTJur: PL Kodeks CywilnyPodgląd A4Paszport Podróży Zwierzęcia UE & Zgodność Weterynaryjna1 str.ReadyMikroczip ISO, 21 dni kwarantanny wścieklizny UE 576/2013 i wymiary klatkiRef: PET-PASSJur: EU 576/2013Podgląd A4Aktywna trasa: dossier podróży i procedury awaryjne1 str.ReadyZapisany plan dni, status noclegów, numery alarmowe, wyposażenie i opłatyRef: ROAD-EMERGJur: EU Transit CorridorPodgląd A4Legalizacja Samochodu DGT & Zwolnienie Podatkowe Modelo 061 str.Ready100% zwolnienia z akcyzy (Modelo 06), przegląd ITV i podatek drogowy IVTMRef: DGT-M06Jur: DGT / AEAT EspañaPodgląd A4Audyt Umowy Najmu w Walencji & Zgodność z LAU 12/20231 str.Ready0€ prowizji od najemcy, limit 1m kaucji + max 2m gwarancji, ochrona 5 latRef: LAU-AUDITJur: LAU & Ley 12/2023Podgląd A4Składana kieszonkowa karta podróży1 str.ReadyCztery składane panele: alarmy na aktywnej trasie, wyposażenie, zwierzęta i kontakty rezerwacjiRef: ROAD-POCKETJur: EU Transit CorridorPodgląd A4Urzędowy Wniosek o Zameldowanie (Padrón Municipal)1 str.ReadyPakiet meldunkowy w Urzędzie Miasta Walencja, umowa najmu i wniosek dla paryRef: VLC-PADRONJur: Ajuntament de ValènciaPodgląd A4Wniosek o NIE Verde / Rejestracja Obywatela UE (Modelo EX-18)1 str.ReadyRejestracja w Policji Krajowej, potwierdzenie środków finansowych i opłata Tasa 790-012Ref: VLC-EX18Jur: Policía Nacional / ExtranjeríaPodgląd A4Wniosek o Kartę Zdrowia SIP & Wybór Lekarza Rodzinnego1 str.ReadyRejestracja w Conselleria de Sanitat, przypisanie Centro de Salud i lekarza pierwszego kontaktuRef: VLC-SIPJur: GVA Sanitat UniversalPodgląd A4Polecenie Zapłaty SEPA (Orden de Domiciliación SEPA)1 str.ReadyZgoda na polecenie zapłaty SEPA CORE dla mediów (prąd, woda, internet, czynsz)Ref: VLC-SEPAJur: SEPA EPC / Banco de EspañaPodgląd A4Przeglądaj, sprawdzaj i drukuj komplet 6 urzędowych wniosków A4 w jednym miejscu.Anuluj"
+
+ ❯ src/components/layout/DocumentBinderLanguage.test.tsx:17:92
+     15|   const binder = screen.getByRole("dialog");
+     16|   const text = binder.textContent ?? "";
+     17|   for (const hardcodedEnglish of ["Bundle Ref", "Ready", "Ref:", "Jur:…
+       |                                                                                            ^
+     18|   expect(text).not.toMatch(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/);
+     19|   expect(within(binder).getAllByRole("button", { name: "Zamknij" })).t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/components/layout/DocumentBinderLanguage.test.tsx > opens a preview titled with the chosen document and Polish controls
+TestingLibraryElementError: Unable to find an element with the text: Wniosek o zameldowanie (padrón, Ajuntament de València). This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div>
+    <div
+      aria-label="Segregator Dokumentów Relokacyjnych"
+      aria-modal="true"
+      class="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto animate-in fade-in duration-150"
+      role="dialog"
+    >
+      <div
+        class="bg-white border border-stone-200 rounded-3xl max-w-4xl w-full p-4 sm:p-6 shadow-2xl space-y-5 my-4 max-h-[90vh] flex flex-col"
+      >
+        <div
+          class="flex items-center justify-between border-b border-stone-200 pb-3"
+        >
+          <div
+            class="flex items-center gap-3"
+          >
+            <div
+              class="w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-800 shadow-2xs"
+            >
+              <svg
+                class="lucide lucide-file-check2 w-5 h-5"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"
+                />
+                <path
+                  d="M14 2v4a2 2 0 0 0 2 2h4"
+                />
+                <path
+                  d="m3 15 2 2 4-4"
+                />
+              </svg>
+            </div>
+            <div>
+              <h3
+                class="text-base font-serif font-bold text-stone-900"
+              >
+                Segregator Dokumentów Relokacyjnych
+              </h3>
+              <p
+                class="text-xs"
+              >
+                Wyjazd
+                : 
+                2026-11-03T07:00:00+01:00
+                 · 
+                Docelowy przyjazd
+                : 
+                2026-11-06T15:00:00+01:00
+              </p>
+              <p
+                class="text-xs text-stone-500 font-mono"
+              >
+                Przeglądaj, sprawdzaj i drukuj komplet 6 urzędowych wniosków A4 w jednym miejscu.
+              </p>
+            </div>
+          </div>
+          <button
+            aria-label="Close modal"
+            class="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors"
+            type="button"
+          >
+            <svg
+              class="lucide lucide-x w-5 h-5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M18 6 6 18"
+              />
+              <path
+                d="m6 6 12 12"
+              />
+            </svg>
+          </button>
+        </div>
+        <div
+          class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-stone-50 p-3.5 rounded-2xl border border-stone-200 text-xs"
+        >
+          <div
+            class="bg-white p-2.5 rounded-xl border border-stone-200/80 shadow-2xs"
+          >
+            <span
+              class="text-stone-500 block text-[10px] uppercase font-bold tracking-wider"
+            >
+              Liczba Dokumentów
+            </span>
+            <span
+              class="text-lg font-mono font-bold text-stone-900"
+            >
+              11
+            </span>
+          </div>
+          <div
+            class="bg-white p-2.5 rounded-xl border border-stone-200/80 shadow-2xs"
+          >
+            <span
+              class="text-stone-500 block text-[10px] uppercase font-bold tracking-wider"
+            >
+              Gotowe do Druku
+            </span>
+            <span
+              class="text-lg font-mono font-bold text-emerald-700"
+            >
+              11
+               / 
+              11
+            </span>
+          </div>
+          <div
+            class="bg-white p-2.5 rounded-xl border border-stone-200/80 shadow-2xs"
+          >
+            <span
+              class="text-stone-500 block text-[10px] uppercase font-bold tracking-wider"
+            >
+              Liczba Stron
+            </span>
+            <span
+              class="text-lg font-mono font-bold text-stone-900"
+            >
+              12
+               
+              stron
+            </span>
+          </div>
+          <div
+            class="bg-white p-2.5 rounded-xl border border-stone-200/80 shadow-2xs"
+          >
+            <span
+              class="text-stone-500 block text-[10px] uppercase font-bold tracking-wider"
+            >
+              Bundle Ref
+            </span>
+            <span
+              class="text-sm font-mono font-bold text-amber-700 truncate block mt-0.5"
+            ...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/layout/DocumentBinderLanguage.test.tsx:26:28
+     24| it("opens a preview titled with the chosen document and Polish control…
+     25|   render(<LanguageProvider initialLanguage="pl"><MasterDossierModal is…
+     26|   const padronRow = screen.getByText("Wniosek o zameldowanie (padrón, …
+       |                            ^
+     27|   fireEvent.click(within(padronRow).getByRole("button", { name: "Podgl…
+     28|   const preview = screen.getByRole("dialog", { name: "Podgląd dokument…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/components/layout/DocumentBinderLanguage.test.tsx > explains missing details in Polish inside the A4 preview
+TestingLibraryElementError: Unable to find an accessible element with the role "dialog" and name "Podgląd dokumentu"
+
+Here are the accessible roles:
+
+  dialog:
+
+  Name "Podgląd Dokumentu A4 i Weryfikacja Pre-flight":
+  <div
+    aria-label="Podgląd Dokumentu A4 i Weryfikacja Pre-flight"
+    aria-modal="true"
+    class="trip-document-dialog fixed inset-0 z-[70] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-stone-950/70 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-150 print:p-0 print:bg-white print:static"
+    role="dialog"
+  />
+
+  --------------------------------------------------
+  heading:
+
+  Name "SIP health card application":
+  <h3
+    class="text-sm sm:text-base font-serif font-bold text-stone-900 truncate"
+  />
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  <p
+    class="text-xs text-stone-500 truncate mt-0.5"
+  />
+
+  Name "":
+  <p />
+
+  --------------------------------------------------
+  button:
+
+  Name "Toggle pre-flight checklist details":
+  <button
+    aria-expanded="false"
+    aria-label="Toggle pre-flight checklist details"
+    class="min-h-[44px] px-3.5 py-1.5 rounded-2xl flex items-center gap-2 text-xs font-semibold border transition-all cursor-pointer shadow-2xs bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100"
+    type="button"
+  />
+
+  Name "Oddal (-)":
+  <button
+    aria-label="Oddal (-)"
+    class="min-h-[40px] min-w-[40px] rounded-xl hover:bg-stone-200 flex items-center justify-center text-stone-700 active:scale-95 transition-all cursor-pointer"
+    title="Oddal (-)"
+    type="button"
+  />
+
+  Name "Fit":
+  <button
+    class="min-h-[40px] px-2.5 rounded-xl hover:bg-stone-200 text-xs font-mono font-bold text-stone-800 flex items-center justify-center transition-all cursor-pointer"
+    title="100%"
+    type="button"
+  />
+
+  Name "Przybliż (+)":
+  <button
+    aria-label="Przybliż (+)"
+    class="min-h-[40px] min-w-[40px] rounded-xl hover:bg-stone-200 flex items-center justify-center text-stone-700 active:scale-95 transition-all cursor-pointer"
+    title="Przybliż (+)"
+    type="button"
+  />
+
+  Name "Dopasuj szerokość":
+  <button
+    aria-label="Dopasuj szerokość"
+    class="min-h-[40px] px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer bg-amber-800 text-white shadow-2xs"
+    title="Dopasuj szerokość"
+    type="button"
+  />
+
+  Name "Drukuj Dokument (A4)Print":
+  <button
+    class="min-h-[44px] bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2 rounded-2xl flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0"
+    type="button"
+  />
+
+  Name "Zamknij podgląd":
+  <button
+    aria-label="Zamknij podgląd"
+    class="min-h-[44px] min-w-[44px] rounded-2xl bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-500 hover:text-stone-900 cursor-pointer shadow-2xs transition-colors shrink-0"
+    type="button"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<body>
+  <div />
+  <div
+    aria-label="Podgląd Dokumentu A4 i Weryfikacja Pre-flight"
+    aria-modal="true"
+    class="trip-document-dialog fixed inset-0 z-[70] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-stone-950/70 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-150 print:p-0 print:bg-white print:static"
+    role="dialog"
+  >
+    <div
+      class="bg-[#FAF8F5] border border-stone-300 rounded-3xl w-full max-w-6xl shadow-2xl overflow-hidden flex flex-col h-[94vh] max-h-[96vh] text-stone-900 print:border-none print:shadow-none print:p-0 print:m-0 print:h-auto print:max-h-none print:w-full"
+    >
+      <div
+        class="p-3 sm:p-4 bg-white border-b border-stone-200 flex flex-wrap items-center justify-between gap-3 shrink-0 print:hidden"
+      >
+        <div
+          class="flex items-center gap-3 min-w-0"
+        >
+          <div
+            class="w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-900 shrink-0"
+          >
+            <svg
+              class="lucide lucide-file-text w-5 h-5"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"
+              />
+              <path
+                d="M14 2v4a2 2 0 0 0 2 2h4"
+              />
+              <path
+                d="M10 9H8"
+              />
+              <path
+                d="M16 13H8"
+              />
+              <path
+                d="M16 17H8"
+              />
+            </svg>
+          </div>
+          <div
+            class="min-w-0"
+          >
+            <div
+              class="flex items-center gap-2"
+            >
+              <h3
+                class="text-sm sm:text-base font-serif font-bold text-stone-900 truncate"
+              >
+                SIP health card application
+              </h3>
+              <span
+                class="hidden sm:inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 font-semibold"
+              >
+                A4 210×297mm
+              </span>
+            </div>
+            <p
+              class="text-xs text-stone-500 truncate mt-0.5"
+            >
+              Skalowany podgląd dokumentów z automatyczną weryfikacją kompletności i wymogów formalnych.
+            </p>
+          </div>
+        </div>
+        <div
+          class="flex items-center gap-2 ml-auto"
+        >
+          <button
+            aria-expanded="false"
+            aria-label="Toggle pre-flight checklist details"
+            class="min-h-[44px] px-3.5 py-1.5 rounded-2xl flex items-center gap-2 text-xs font-semibold border transition-all cursor-pointer shadow-2xs bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100"
+            type="button"
+          >
+            <svg
+              class="lucide lucide-circle-check w-4 h-4 text-emerald-600 shrink-0"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="10"
+              />
+              <path
+                d="m9 12 2 2 4-4"
+              />
+            </svg>
+            <span
+              class="font-mono"
+            >
+              Gotowy do druku
+            </span>
+            <svg
+              class="lucide lucide-chevron-down w-3.5 h-3.5 opacity-60"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </button>
+          <div
+            class="flex items-center gap-1.5 bg-stone-100 p-1 rounded-2xl border border-stone-200 shrink-0"
+          >
+            <button
+              aria-label="Oddal (-)"
+              class="min-h-[40px] min-w-[40px] rounded-xl hover:bg-stone-200 flex items-center justify-center text-stone-700 active:scale-95 transition-all cursor-pointer"
+              title="Oddal (-)"
+              type="button"
+            >
+              <svg
+                class="lucide lucide-zoom-out w-4 h-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+       ...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/layout/DocumentBinderLanguage.test.tsx:35:26
+     33|   const sipData = { ...getDefaultSipDossier("Patryk", "alta_autonomo")…
+     34|   render(<LanguageProvider initialLanguage="pl"><A4DocumentPreviewModa…
+     35|   const preview = screen.getByRole("dialog", { name: "Podgląd dokument…
+       |                          ^
+     36|   expect(preview.textContent).not.toMatch(/\bFit\b|\bPrint\b/);
+     37|   fireEvent.click(within(preview).getByRole("button", { name: /Brakują…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  21:11:42
+   Duration  4.70s (transform 549ms, setup 0ms, import 3.05s, tests 274ms, environment 1.15s)
+
+Exit code: 1

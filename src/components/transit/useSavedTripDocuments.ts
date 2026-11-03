@@ -7,27 +7,26 @@ import { buildTripDocuments, type TripDocuments } from "@/lib/export/trip_docume
 
 /** Each opening reads saved state, independently of stale workspace props or queued check-ins. */
 export function useSavedTripDocuments({ isOpen }: { isOpen: boolean }) {
-  const { t } = useLanguage();
-  const loadError = t.tripDocument.loadError;
+  const { t, language } = useLanguage();
   const [data, setData] = useState<TripDocuments>();
-  const [error, setError] = useState("");
+  const [hasError, setHasError] = useState(false);
   useEffect(() => {
     let isActive = true;
     setData(undefined);
-    setError("");
+    setHasError(false);
     if (!isOpen) return;
     async function load() {
       try {
         const result = await getTripStateAction();
         if (!result.success) throw new Error(result.error);
-        const next = buildTripDocuments(result.data);
+        const next = buildTripDocuments(result.data, language);
         if (isActive) setData(next);
       } catch {
-        if (isActive) setError(loadError);
+        if (isActive) setHasError(true);
       }
     }
     void load();
     return () => { isActive = false; };
-  }, [isOpen, loadError]);
-  return { data, error };
+  }, [isOpen, language]);
+  return { data, error: hasError ? t.tripDocument.loadError : "" };
 }

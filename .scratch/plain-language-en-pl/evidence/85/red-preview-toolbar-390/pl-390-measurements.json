@@ -1,0 +1,67 @@
+{
+  "binder-header": {
+    "controls": 1,
+    "small": [],
+    "offscreen": [],
+    "clipped": [],
+    "pageOverflowPx": 0
+  },
+  "binder-list": {
+    "controls": 11,
+    "small": [],
+    "offscreen": [],
+    "clipped": [],
+    "pageOverflowPx": 0
+  },
+  "binder-footer": {
+    "controls": 1,
+    "small": [],
+    "offscreen": [],
+    "clipped": [
+      "Zamknij"
+    ],
+    "pageOverflowPx": 0
+  },
+  "preview-contract-check": {
+    "controls": 7,
+    "small": [],
+    "offscreen": [
+      {
+        "label": "Dopasuj do szerokości",
+        "width": 44,
+        "height": 44,
+        "right": 409
+      },
+      {
+        "label": "Drukuj lub zapisz jako PDF (A4)Drukuj",
+        "width": 91,
+        "height": 44,
+        "right": 513
+      },
+      {
+        "label": "Zamknij podgląd",
+        "width": 44,
+        "height": 44,
+        "right": 565
+      }
+    ],
+    "clipped": [
+      "Sprawdzenie umowy najmu (LAU i Ley 12/2023)"
+    ],
+    "pageOverflowPx": 0
+  },
+  "emergency": {
+    "controls": 2,
+    "small": [],
+    "offscreen": [],
+    "clipped": [],
+    "pageOverflowPx": 0
+  },
+  "pocket-card": {
+    "controls": 2,
+    "small": [],
+    "offscreen": [],
+    "clipped": [],
+    "pageOverflowPx": 0
+  }
+}

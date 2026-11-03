@@ -28,8 +28,9 @@ export function formatWallClock(instant: string, language: Language): string {
 }
 
 /** A trip calendar date (YYYY-MM-DD) shown in the selected language without moving it to another day. */
-export function formatTripDate(date: string, language: Language): string {
-  return new Intl.DateTimeFormat(LOCALES[language], { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
+export function formatTripDate(date: string, language: Language, { isWithYear = false }: { isWithYear?: boolean } = {}): string {
+  const parts: Intl.DateTimeFormatOptions = isWithYear ? { day: "numeric", month: "short", year: "numeric" } : { weekday: "short", day: "numeric", month: "short" };
+  return new Intl.DateTimeFormat(LOCALES[language], { ...parts, timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
 }
 
 export function formatMoney(amount: number, language: Language, { currency = "EUR", isSigned = false, fractionDigits }: { currency?: "EUR" | "PLN"; isSigned?: boolean; fractionDigits?: number } = {}): string {

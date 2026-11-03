@@ -1,0 +1,32 @@
+TURSO_* absent
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/export/RecipientPrintLanguage.test.tsx (6 tests | 1 failed) 130ms
+   × prints the tax summary in Polish with Polish option names and amounts 19ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/export/RecipientPrintLanguage.test.tsx > prints the tax summary in Polish with Polish option names and amounts
+AssertionError: expected 'Podsumowanie podatków: Hiszpania czy …' to contain 'PLACEHOLDER-TAX-AMOUNT'
+
+Expected: "PLACEHOLDER-TAX-AMOUNT"
+Received: "Podsumowanie podatków: Hiszpania czy PolskaPorównaj miesięczną kwotę na rękę: polski ryczałt, hiszpańska działalność (autónomo) i ustawa Beckhama (24%). To szacunek, a nie porada podatkowa.Oznaczenie: ES-TAX-20261102Wydrukowano: 2 lis 2026Region podatkowy w Hiszpanii: Comunitat ValencianaMiesięczny przychód przed podatkiem (€)6000 € miesięcznieNa rękę jako autónomo4372 € miesięcznieEfektywna stawka podatku: 27.1%Na rękę z polskim ryczałtem4750 € miesięcznieEfektywna stawka podatku: 20.8%Miesięczne zestawienie według formy opodatkowania🇵🇱 Polski B2B, ryczałt (12%)Przychód przed opodatkowaniem:6000,00 €ZUS i składka zdrowotna:-530,00 €Podatek dochodowy:-720,00 €Na rękę:4750,00 €🇪🇸 Hiszpańska działalność – autónomo (tarifa plana 80 €)Przychód przed opodatkowaniem:6000,00 €Ubezpieczenie społeczne (cuota RETA):-80,00 €Podatek dochodowy (IRPF, Walencja):-1547,92 €Na rękę:4372,08 €🇪🇸 Ustawa Beckhama (art. 93 LIRPF)Przychód przed opodatkowaniem:6000,00 €Ubezpieczenie społeczne (Seguridad Social):-80,00 €Podatek liniowy 24%:-1440,00 €Na rękę:4480,00 €Zasada 183 dni i umowa Hiszpania–Polska o unikaniu podwójnego opodatkowania (CDI / UPO)Zgodnie z art. 9 LIRPF i polsko-hiszpańską umową o unikaniu podwójnego opodatkowania pobyt w Hiszpanii dłuższy niż 183 dni w roku albo ośrodek interesów życiowych w Walencji oznacza pełną hiszpańską rezydencję podatkową za ten rok.Relocation Command Center • Podsumowanie podatków: Hiszpania czy PolskaPodpis podatnika: ____________________________Patryk / Marlena"
+
+ ❯ src/components/export/RecipientPrintLanguage.test.tsx:45:16
+     43|   expect(text).toContain("Podsumowanie podatków: Hiszpania czy Polska"…
+     44|   expect(text).toContain("Polski B2B, ryczałt (12%)");
+     45|   expect(text).toContain("PLACEHOLDER-TAX-AMOUNT");
+       |                ^
+     46| });
+     47|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  21:41:56
+   Duration  4.08s (transform 451ms, setup 0ms, import 2.62s, tests 130ms, environment 1.11s)
+
+Exit code: 1

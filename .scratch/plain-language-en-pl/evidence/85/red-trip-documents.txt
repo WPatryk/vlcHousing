@@ -1,0 +1,569 @@
+TURSO_* absent
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/lib/export/trip_documents.test.ts (3 tests | 2 failed) 74ms
+     × keeps held and cancelled hotel details out of booked contacts 23ms
+     × includes Swiss emergency numbers and vignette only on the Swiss route 19ms
+ ❯ src/components/transit/saved_trip_documents.test.tsx (3 tests | 3 failed) 2099ms
+   × reloads saved route content on reopening and never falls back to demo data on failure 1049ms
+   × prints the Polish emergency information with readable times and no English leftovers 33ms
+   × labels the Polish pocket card and leaves missing car details to be written by hand 1015ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/transit/saved_trip_documents.test.tsx > reloads saved route content on reopening and never falls back to demo data on failure
+AssertionError: expected 'Transit Pocket CardPrint Foldable Car…' to contain 'S8 + A4'
+
+Ignored nodes: comments, script, style
+<html>
+  <head />
+  <body>
+    <div />
+    <div
+      aria-label="Transit Pocket Card"
+      aria-modal="true"
+      class="trip-document-dialog fixed inset-0 z-50 overflow-y-auto bg-stone-900/60 p-3 sm:p-6 print:static print:bg-white print:p-0"
+      role="dialog"
+    >
+      <div
+        class="mx-auto max-w-4xl rounded-2xl bg-white p-3 sm:p-6 space-y-3 print:p-0"
+      >
+        <div
+          class="flex flex-wrap justify-between gap-2 print:hidden"
+        >
+          <h3
+            class="font-serif font-bold"
+          >
+            Transit Pocket Card
+          </h3>
+          <div
+            class="flex gap-2"
+          >
+            <button
+              class="min-h-[44px] min-w-[44px] border rounded-xl px-3"
+              type="button"
+            >
+              Print Foldable Card (A4)
+            </button>
+            <button
+              class="min-h-[44px] min-w-[44px] border rounded-xl px-3"
+              type="button"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+        <p
+          class="text-xs"
+        >
+          Saved trip snapshot. Regenerate PDFs after changes. Missing details remain unverified.
+        </p>
+        <div
+          class="bg-white text-stone-900 font-sans p-4 sm:p-6 rounded-2xl shadow-sm border border-stone-300 text-[11px] space-y-4 print:border-none print:shadow-none print:p-0 print:m-0 print:space-y-2 print:text-black"
+        >
+          <div
+            class="border-b border-stone-300 pb-2 flex flex-col sm:flex-row print:flex-col items-start justify-between gap-2 print:border-stone-400"
+          >
+            <div
+              class="flex items-center gap-2"
+            >
+              <svg
+                class="lucide lucide-shield-alert w-5 h-5 text-amber-800 print:text-black"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+                />
+                <path
+                  d="M12 8v4"
+                />
+                <path
+                  d="M12 16h.01"
+                />
+              </svg>
+              <div>
+                <h1
+                  class="text-sm sm:text-base font-serif font-bold uppercase tracking-wider text-stone-950"
+                >
+                  Warsaw ➔ Valencia • Foldable Transit Pocket Card
+                </h1>
+                <p
+                  class="text-[10px] text-stone-600"
+                >
+                  R1
+                   · 
+                  PL_S8_A4
+                   · 
+                  2726
+                   km · 
+                  PL → DE → FR → ES
+                </p>
+              </div>
+            </div>
+            <div
+              class="text-right text-[10px] font-mono text-stone-500"
+            >
+              <div>
+                Departure
+                : 
+                2026-11-03T07:00:00+01:00
+              </div>
+              <div>
+                Target arrival
+                : 
+                2026-11-06T15:00:00+01:00
+              </div>
+              <div>
+                Scheduled arrival
+                : 
+                2026-11-06T14:22:00+01:00
+              </div>
+              <div>
+                Ref: 
+                <strong
+                  class="text-stone-900"
+                >
+                  VLC-POCKET-20261102
+                </strong>
+              </div>
+              <div>
+                Travelers: 
+                <strong
+                  class="text-stone-900"
+                >
+                  Patryk & Marlena
+                </strong>
+              </div>
+            </div>
+          </div>
+          <div
+            class="grid grid-cols-1 md:grid-cols-2 gap-3 print:grid-cols-2 print:gap-3"
+          >
+            <div
+              class="border-2 border-dashed border-stone-300 print:border-stone-400 rounded-xl p-3 bg-stone-50/60 print:bg-white flex flex-col justify-between space-y-2 relative"
+            >
+              <span
+                class="absolute top-2 right-2 text-[9px] font-mono bg-stone-200 print:bg-stone-100 px-1.5 py-0.5 rounded font-bold"
+              >
+                PANEL 1
+              </span>
+              <div>
+                <h2
+                  class="font-serif font-bold text-xs text-amber-950 print:text-black flex items-center gap-1.5 border-b border-stone-200 pb-1"
+                >
+                  <svg
+                    class="lucide lucide-phone-call w-3.5 h-3.5 text-red-700"
+                    fill="none"
+                    height="24"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"...
+
+Expected: "S8 + A4"
+Received: "Transit Pocket CardPrint Foldable Card (A4)CloseSaved trip snapshot. Regenerate PDFs after changes. Missing details remain unverified.Warsaw ➔ Valencia • Foldable Transit Pocket CardR1 · PL_S8_A4 · 2726 km · PL → DE → FR → ESDeparture: 2026-11-03T07:00:00+01:00Target arrival: 2026-11-06T15:00:00+01:00Scheduled arrival: 2026-11-06T14:22:00+01:00Ref: VLC-POCKET-20261102Travelers: Patryk & MarlenaPANEL 1 Emergency HotlinesPL • Emergency / AlarmPolice / Fire / Ambulance · Policja / Straż / Pogotowie112DE • Emergency / AlarmPolice / Fire / Ambulance · Policja / Straż / Pogotowie112FR • Emergency / AlarmPolice / Fire / Ambulance · Policja / Straż / Pogotowie112ES • Emergency / AlarmPolice / Fire / Ambulance · Policja / Straż / Pogotowie112Saved trip snapshot. Regenerate PDFs after changes. Missing details remain unverified.PANEL 2 Equipment, tolls and vignettesVehicle:Unknown / Brak danychPlate & VIN:Unknown / Brak danych • Unknown / unverifiedInsurance & Policy:Unknown / Brak danychGreen Card #:Unknown / Brak danychToll Transponders:Unknown / unverifiedS8: A72 via Chemnitz / Hof · A2: unchanged / bez zmianFR: tolls incomplete / unverified · opłaty niepełne / niezweryfikowanePL: S8/A4 under-3.5-tonne passenger car corridor · PLN 03PMSF: unknown · chains/socks / łańcuchy/skarpety: no / nieEquipment declarations are not compliance certification · Deklaracje wyposażenia nie potwierdzają zgodnościPANEL 3 Pet Health & Vet PassDog Name & Breed:Baron (Golden Retriever (Male, 32 kg))Microchip ISO #:616093900012345EU Pet Passport:PL 12 345678Rabies Clearance:Valid to 2027-05-2024h Vet: Hospital Veterinario Cruz...+34 963 78 78 88PANEL 4 Booked hotel contactsNo booked hotels✂️ Fold along dashed lines into 4 compact panels. Keep in vehicle glovebox or passport wallet."
+
+ ❯ src/components/transit/saved_trip_documents.test.tsx:23:70
+     21|   const onClose = vi.fn();
+     22|   const view = render(<TransitPocketCardModal isOpen onClose={onClose}…
+     23|   await waitFor(() => expect(screen.getByRole("dialog").textContent).t…
+       |                                                                      ^
+     24|   expect(screen.getByRole("dialog").textContent).not.toContain("CHF 40…
+     25|   view.rerender(<TransitPocketCardModal isOpen={false} onClose={onClos…
+ ❯ runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:47:12
+ ❯ checkCallback node_modules/@testing-library/dom/dist/wait-for.js:124:77
+ ❯ Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:118:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/components/transit/saved_trip_documents.test.tsx > prints the Polish emergency information with readable times and no English leftovers
+AssertionError: expected 'Dossier awaryjne podróżyR1 · PL_S8_A4…' not to contain 'PL_S8_A4'
+
+Expected: "PL_S8_A4"
+Received: "Dossier awaryjne podróżyR1 · PL_S8_A4 · 2726 km · PL → DE → FR → ESWyjazd: 2026-11-03T07:00:00+01:00Docelowy przyjazd: 2026-11-06T15:00:00+01:00Zapisany planowany przyjazd: 2026-11-06T14:22:00+01:00Przyjazd według planu (z zachowanymi postojami): 2026-11-06T14:22:00+01:00Zapisany stan podróży. Po zmianach wygeneruj PDF ponownie. Brakujące dane pozostają niezweryfikowane.Numery alarmowePL: 112 · Police / Fire / Ambulance · Policja / Straż / PogotowieDE: 112 · Police / Fire / Ambulance · Policja / Straż / PogotowieFR: 112 · Police / Fire / Ambulance · Policja / Straż / PogotowieES: 112 · Police / Fire / Ambulance · Policja / Straż / PogotowieWyposażenie, opłaty i winietyS8: A72 via Chemnitz / Hof · A2: unchanged / bez zmianFR: tolls incomplete / unverified · opłaty niepełne / niezweryfikowanePL: S8/A4 under-3.5-tonne passenger car corridor · PLN 03PMSF: unknown · chains/socks / łańcuchy/skarpety: no / nieEquipment declarations are not compliance certification · Deklaracje wyposażenia nie potwierdzają zgodnościPlan dni i status noclegów1 · 2026-11-03 · Dresden · Propozycja, bez rezerwacji2026-11-03T07:00:00+01:00 → 2026-11-03T14:40:00+01:00 · 0–647 km2026-11-03T07:00:00+01:00 → 2026-11-03T10:20:00+01:00 · 0–324 km2026-11-03T11:20:00+01:00 → 2026-11-03T14:40:00+01:00 · 324–647 kmZasada wyposażenia na tym odcinku zależy od pogody2 · 2026-11-04 · Mulhouse · Propozycja, bez rezerwacji2026-11-04T07:00:00+01:00 → 2026-11-04T15:22:00+01:00 · 647–1368 km2026-11-04T07:00:00+01:00 → 2026-11-04T10:41:00+01:00 · 647–1008 km2026-11-04T11:41:00+01:00 → 2026-11-04T15:22:00+01:00 · 1008–1368 kmJazda zaczyna się 3 min przed wschodem słońcaZasada wyposażenia na tym odcinku zależy od pogody3 · 2026-11-05 · Béziers · Propozycja, bez rezerwacji2026-11-05T07:00:00+01:00 → 2026-11-05T15:34:00+01:00 · 1368–2110 km2026-11-05T07:00:00+01:00 → 2026-11-05T10:47:00+01:00 · 1368–1739 km2026-11-05T11:47:00+01:00 → 2026-11-05T15:34:00+01:00 · 1739–2110 kmJazda zaczyna się 21 min przed wschodem słońca4 · 2026-11-06 · Valencia · Cel2026-11-06T07:00:00+01:00 → 2026-11-06T14:22:00+01:00 · 2110–2726 km2026-11-06T07:00:00+01:00 → 2026-11-06T10:11:00+01:00 · 2110–2418 km2026-11-06T11:11:00+01:00 → 2026-11-06T14:22:00+01:00 · 2418–2726 kmJazda zaczyna się 29 min przed wschodem słońcaZasada wyposażenia zimowego niesprawdzona"
+
+ ❯ src/components/transit/saved_trip_documents.test.tsx:43:156
+     41|   const dossier = await screen.findByTestId("emergency-dossier");
+     42|   const text = dossier.textContent ?? "";
+     43|   for (const leftover of ["PL_S8_A4", "bez zmian", "Police /", "tolls …
+       |                                                                                                                                                            ^
+     44|   expect(text).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+     45|   expect(text).toContain("Droga przez Niemcy: A72 przez Chemnitz / Hof…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  src/components/transit/saved_trip_documents.test.tsx > labels the Polish pocket card and leaves missing car details to be written by hand
+TestingLibraryElementError: Unable to find an element with the text: Numer polisy. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+
+Ignored nodes: comments, script, style
+<body>
+  <div />
+  <div
+    aria-label="Kieszonkowa karta podróży"
+    aria-modal="true"
+    class="trip-document-dialog fixed inset-0 z-50 overflow-y-auto bg-stone-900/60 p-3 sm:p-6 print:static print:bg-white print:p-0"
+    role="dialog"
+  >
+    <div
+      class="mx-auto max-w-4xl rounded-2xl bg-white p-3 sm:p-6 space-y-3 print:p-0"
+    >
+      <div
+        class="flex flex-wrap justify-between gap-2 print:hidden"
+      >
+        <h3
+          class="font-serif font-bold"
+        >
+          Kieszonkowa karta podróży
+        </h3>
+        <div
+          class="flex gap-2"
+        >
+          <button
+            class="min-h-[44px] min-w-[44px] border rounded-xl px-3"
+            type="button"
+          >
+            Drukuj Składaną Kartę (A4)
+          </button>
+          <button
+            class="min-h-[44px] min-w-[44px] border rounded-xl px-3"
+            type="button"
+          >
+            Zamknij
+          </button>
+        </div>
+      </div>
+      <p
+        class="text-xs"
+      >
+        Zapisany stan podróży. Po zmianach wygeneruj PDF ponownie. Brakujące dane pozostają niezweryfikowane.
+      </p>
+      <div
+        class="bg-white text-stone-900 font-sans p-4 sm:p-6 rounded-2xl shadow-sm border border-stone-300 text-[11px] space-y-4 print:border-none print:shadow-none print:p-0 print:m-0 print:space-y-2 print:text-black"
+      >
+        <div
+          class="border-b border-stone-300 pb-2 flex flex-col sm:flex-row print:flex-col items-start justify-between gap-2 print:border-stone-400"
+        >
+          <div
+            class="flex items-center gap-2"
+          >
+            <svg
+              class="lucide lucide-shield-alert w-5 h-5 text-amber-800 print:text-black"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+              />
+              <path
+                d="M12 8v4"
+              />
+              <path
+                d="M12 16h.01"
+              />
+            </svg>
+            <div>
+              <h1
+                class="text-sm sm:text-base font-serif font-bold uppercase tracking-wider text-stone-950"
+              >
+                Warsaw ➔ Valencia • Foldable Transit Pocket Card
+              </h1>
+              <p
+                class="text-[10px] text-stone-600"
+              >
+                R1
+                 · 
+                PL_S8_A4
+                 · 
+                2726
+                 km · 
+                PL → DE → FR → ES
+              </p>
+            </div>
+          </div>
+          <div
+            class="text-right text-[10px] font-mono text-stone-500"
+          >
+            <div>
+              Wyjazd
+              : 
+              2026-11-03T07:00:00+01:00
+            </div>
+            <div>
+              Docelowy przyjazd
+              : 
+              2026-11-06T15:00:00+01:00
+            </div>
+            <div>
+              Planowany przyjazd
+              : 
+              2026-11-06T14:22:00+01:00
+            </div>
+            <div>
+              Ref: 
+              <strong
+                class="text-stone-900"
+              >
+                VLC-POCKET-20261102
+              </strong>
+            </div>
+            <div>
+              Travelers: 
+              <strong
+                class="text-stone-900"
+              >
+                Patryk & Marlena
+              </strong>
+            </div>
+          </div>
+        </div>
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 gap-3 print:grid-cols-2 print:gap-3"
+        >
+          <div
+            class="border-2 border-dashed border-stone-300 print:border-stone-400 rounded-xl p-3 bg-stone-50/60 print:bg-white flex flex-col justify-between space-y-2 relative"
+          >
+            <span
+              class="absolute top-2 right-2 text-[9px] font-mono bg-stone-200 print:bg-stone-100 px-1.5 py-0.5 rounded font-bold"
+            >
+              PANEL 1
+            </span>
+            <div>
+              <h2
+                class="font-serif font-bold text-xs text-amber-950 print:text-black flex items-center gap-1.5 border-b border-stone-200 pb-1"
+              >
+                <svg
+                  class="lucide lucide-phone-call w-3.5 h-3.5 text-red-700"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+  ...
+
+Ignored nodes: comments, script, style
+<body>
+  <div />
+  <div
+    aria-label="Kieszonkowa karta podróży"
+    aria-modal="true"
+    class="trip-document-dialog fixed inset-0 z-50 overflow-y-auto bg-stone-900/60 p-3 sm:p-6 print:static print:bg-white print:p-0"
+    role="dialog"
+  >
+    <div
+      class="mx-auto max-w-4xl rounded-2xl bg-white p-3 sm:p-6 space-y-3 print:p-0"
+    >
+      <div
+        class="flex flex-wrap justify-between gap-2 print:hidden"
+      >
+        <h3
+          class="font-serif font-bold"
+        >
+          Kieszonkowa karta podróży
+        </h3>
+        <div
+          class="flex gap-2"
+        >
+          <button
+            class="min-h-[44px] min-w-[44px] border rounded-xl px-3"
+            type="button"
+          >
+            Drukuj Składaną Kartę (A4)
+          </button>
+          <button
+            class="min-h-[44px] min-w-[44px] border rounded-xl px-3"
+            type="button"
+          >
+            Zamknij
+          </button>
+        </div>
+      </div>
+      <p
+        class="text-xs"
+      >
+        Zapisany stan podróży. Po zmianach wygeneruj PDF ponownie. Brakujące dane pozostają niezweryfikowane.
+      </p>
+      <div
+        class="bg-white text-stone-900 font-sans p-4 sm:p-6 rounded-2xl shadow-sm border border-stone-300 text-[11px] space-y-4 print:border-none print:shadow-none print:p-0 print:m-0 print:space-y-2 print:text-black"
+      >
+        <div
+          class="border-b border-stone-300 pb-2 flex flex-col sm:flex-row print:flex-col items-start justify-between gap-2 print:border-stone-400"
+        >
+          <div
+            class="flex items-center gap-2"
+          >
+            <svg
+              class="lucide lucide-shield-alert w-5 h-5 text-amber-800 print:text-black"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+              />
+              <path
+                d="M12 8v4"
+              />
+              <path
+                d="M12 16h.01"
+              />
+            </svg>
+            <div>
+              <h1
+                class="text-sm sm:text-base font-serif font-bold uppercase tracking-wider text-stone-950"
+              >
+                Warsaw ➔ Valencia • Foldable Transit Pocket Card
+              </h1>
+              <p
+                class="text-[10px] text-stone-600"
+              >
+                R1
+                 · 
+                PL_S8_A4
+                 · 
+                2726
+                 km · 
+                PL → DE → FR → ES
+              </p>
+            </div>
+          </div>
+          <div
+            class="text-right text-[10px] font-mono text-stone-500"
+          >
+            <div>
+              Wyjazd
+              : 
+              2026-11-03T07:00:00+01:00
+            </div>
+            <div>
+              Docelowy przyjazd
+              : 
+              2026-11-06T15:00:00+01:00
+            </div>
+            <div>
+              Planowany przyjazd
+              : 
+              2026-11-06T14:22:00+01:00
+            </div>
+            <div>
+              Ref: 
+              <strong
+                class="text-stone-900"
+              >
+                VLC-POCKET-20261102
+              </strong>
+            </div>
+            <div>
+              Travelers: 
+              <strong
+                class="text-stone-900"
+              >
+                Patryk & Marlena
+              </strong>
+            </div>
+          </div>
+        </div>
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 gap-3 print:grid-cols-2 print:gap-3"
+        >
+          <div
+            class="border-2 border-dashed border-stone-300 print:border-stone-400 rounded-xl p-3 bg-stone-50/60 print:bg-white flex flex-col justify-between space-y-2 relative"
+          >
+            <span
+              class="absolute top-2 right-2 text-[9px] font-mono bg-stone-200 print:bg-stone-100 px-1.5 py-0.5 rounded font-bold"
+            >
+              PANEL 1
+            </span>
+            <div>
+              <h2
+                class="font-serif font-bold text-xs text-amber-950 print:text-black flex items-center gap-1.5 border-b border-stone-200 pb-1"
+              >
+                <svg
+                  class="lucide lucide-phone-call w-3.5 h-3.5 text-red-700"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+  ...
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/components/transit/saved_trip_documents.test.tsx:54:16
+     52|   vi.mocked(getTripStateAction).mockResolvedValue(result("R1"));
+     53|   render(<LanguageProvider initialLanguage="pl"><TransitPocketCardModa…
+     54|   await screen.findByText("Numer polisy");
+       |                ^
+     55|   const text = screen.getByRole("dialog").textContent ?? "";
+     56|   for (const english of ["Foldable", "PANEL 1", "Dog Name", "Travelers…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  src/lib/export/trip_documents.test.ts > saved trip documents > keeps held and cancelled hotel details out of booked contacts
+AssertionError: expected 'Unknown / Brak danych' to be '' // Object.is equality
+
+- Expected
++ Received
+
++ Unknown / Brak danych
+
+ ❯ src/lib/export/trip_documents.test.ts:29:60
+     27|     const locked = buildTripDocuments({ plan: savedTrip("R1"), stays: …
+     28|     expect(locked.itinerary[0].state).toBe("locked");
+     29|     expect(locked.pocket.panel4_hotels.stops[0].hotelName).toBe("");
+       |                                                            ^
+     30|     expect(locked.pocket.panel4_hotels.stops[0].phone).toBe("");
+     31|     expect(locked.pocket.panel4_hotels.stops[0].bookingRef).toBe("");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  src/lib/export/trip_documents.test.ts > saved trip documents > includes Swiss emergency numbers and vignette only on the Swiss route
+AssertionError: expected [ …(5) ] to include 'France: toll prices are incomplete an…'
+ ❯ src/lib/export/trip_documents.test.ts:45:26
+     43|     expect(french.contacts.some(contact => contact.country === "CH")).…
+     44|     expect(french.notes.join(" ")).not.toContain("CHF 40");
+     45|     expect(french.notes).toContain("France: toll prices are incomplete…
+       |                          ^
+     46|     expect(french.targetArrivalAt).toBe("2026-11-06T15:00:00+01:00");
+     47|     expect(french.scheduledArrivalAt).not.toBe(french.targetArrivalAt);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  5 failed | 1 passed (6)
+   Start at  21:23:00
+   Duration  5.99s (transform 561ms, setup 0ms, import 3.10s, tests 2.17s, environment 1.16s)
+
+Exit code: 1

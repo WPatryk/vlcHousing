@@ -1,0 +1,264 @@
+TURSO_* absent
+
+> vlc-housing-command-center@0.1.0 test:e2e C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared
+> tsx e2e/database_bootstrap.ts && playwright test "e2e/documents_language.spec.ts" "--reporter=line" "--trace" "retain-on-failure"
+
+Ensuring database schema tables exist...
+Checking if data already exists...
+Seeding canonical relocation profile...
+Seeding Warsaw apartment inventory items...
+Seeding canonical relocation domain data...
+Database seeded successfully with all canonical relocation data!
+   ▲ Next.js 15.5.28
+   - Local:        http://localhost:3183
+   - Network:      http://192.168.0.222:3183
+
+ ✓ Starting...
+ ✓ Ready in 2s
+ ✓ Compiled /middleware in 151ms (116 modules)
+ ○ Compiling /login ...
+ ✓ Compiled /login in 2s (671 modules)
+ ✓ Compiled in 506ms (257 modules)
+ GET /login 200 in 2575ms
+
+Running 4 tests using 1 worker
+
+
+(node:2224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/4] [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use en at 1440px
+ GET /login 200 in 61ms
+ GET /login 200 in 58ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.8s (2155 modules)
+ GET / 200 in 5122ms
+ POST /login 303 in 5228ms
+ POST / 200 in 162ms
+ POST / 200 in 32ms
+  1) [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use en at 1440px 
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.click: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for getByRole('dialog', { name: 'Documents to print', exact: true }).getByRole('button', { name: 'Close', exact: true }).first()
+        - locator resolved to <button type="button" aria-label="Close" class="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors">…</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - element is outside of the viewport
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - element is outside of the viewport
+        - retrying click action
+          - waiting 100ms
+        318 × waiting for element to be visible, enabled and stable
+            - element is visible, enabled and stable
+            - scrolling into view if needed
+            - done scrolling
+            - element is outside of the viewport
+          - retrying click action
+            - waiting 500ms
+
+
+      106 |       expect(await printToPdf("handover")).toBeGreaterThanOrEqual(1);
+      107 |       await closePreview(handover);
+    > 108 |       await binder.getByRole("button", { name: inLanguage("Close", "Zamknij"), exact: true }).first().click();
+          |                                                                                                       ^
+      109 |       await expect(binder).toBeHidden();
+      110 |
+      111 |       await page.goto("/?tab=road-trip");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\documents_language.spec.ts:108:103
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\documents_language-documen-0a91f--downloads-use-en-at-1440px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\documents_language-documen-0a91f--downloads-use-en-at-1440px-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\documents_language-documen-0a91f--downloads-use-en-at-1440px-chromium\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\documents_language-documen-0a91f--downloads-use-en-at-1440px-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+
+(node:49612) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[2/4] [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use en at 390px
+ GET /login 200 in 175ms
+ GET /login 200 in 52ms
+ GET / 200 in 65ms
+ POST /login 303 in 119ms
+ POST / 200 in 26ms
+  2) [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use en at 390px 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Document language: the language you use in the app",
+    + ]
+
+      23 |   const pageOverflowPx = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      24 |   expect(small).toEqual([]);
+    > 25 |   expect(clipped).toEqual([]);
+         |                   ^
+      26 |   expect(pageOverflowPx).toBeLessThanOrEqual(0);
+      27 |   return { controls: controls.length, smallestWidth: Math.min(...controls.map(box => box.width)), smallestHeight: Math.min(...controls.map(box => box.height)), pageOverflowPx };
+      28 | }
+        at measure (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\documents_language.spec.ts:25:19)
+        at capture (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\documents_language.spec.ts:42:30)
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\documents_language.spec.ts:99:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\documents_language-documen-07827-d-downloads-use-en-at-390px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\documents_language-documen-07827-d-downloads-use-en-at-390px-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\documents_language-documen-07827-d-downloads-use-en-at-390px-chromium\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\documents_language-documen-07827-d-downloads-use-en-at-390px-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+
+(node:28376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[3/4] [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use pl at 1440px
+ GET /login 200 in 55ms
+ GET /login 200 in 51ms
+ GET / 200 in 65ms
+ POST /login 303 in 121ms
+ POST / 200 in 29ms
+ POST / 200 in 27ms
+  3) [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use pl at 1440px 
+
+    Test timeout of 180000ms exceeded.
+
+    Error: locator.click: Test timeout of 180000ms exceeded.
+    Call log:
+      - waiting for getByRole('dialog', { name: 'Dokumenty do druku', exact: true }).getByRole('button', { name: 'Zamknij', exact: true }).first()
+        - locator resolved to <button type="button" aria-label="Zamknij" class="min-h-[44px] min-w-[44px] flex items-center justify-center text-stone-500 hover:text-stone-900 rounded-2xl bg-stone-100 hover:bg-stone-200 cursor-pointer shadow-2xs transition-colors">…</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - element is outside of the viewport
+        - retrying click action
+        - waiting 20ms
+        2 × waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - element is outside of the viewport
+        - retrying click action
+          - waiting 100ms
+        328 × waiting for element to be visible, enabled and stable
+            - element is visible, enabled and stable
+            - scrolling into view if needed
+            - done scrolling
+            - element is outside of the viewport
+          - retrying click action
+            - waiting 500ms
+
+
+      106 |       expect(await printToPdf("handover")).toBeGreaterThanOrEqual(1);
+      107 |       await closePreview(handover);
+    > 108 |       await binder.getByRole("button", { name: inLanguage("Close", "Zamknij"), exact: true }).first().click();
+          |                                                                                                       ^
+      109 |       await expect(binder).toBeHidden();
+      110 |
+      111 |       await page.goto("/?tab=road-trip");
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\documents_language.spec.ts:108:103
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\documents_language-documen-0f05a--downloads-use-pl-at-1440px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\documents_language-documen-0f05a--downloads-use-pl-at-1440px-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\documents_language-documen-0f05a--downloads-use-pl-at-1440px-chromium\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\documents_language-documen-0f05a--downloads-use-pl-at-1440px-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+(node:13408) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[4/4] [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use pl at 390px
+ GET /login 200 in 52ms
+ GET /login 200 in 61ms
+ GET / 200 in 58ms
+ POST /login 303 in 118ms
+ POST / 200 in 29ms
+  4) [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use pl at 390px 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Sprawdzenie umowy najmu (LAU i Ley 12/2023)",
+    + ]
+
+      23 |   const pageOverflowPx = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      24 |   expect(small).toEqual([]);
+    > 25 |   expect(clipped).toEqual([]);
+         |                   ^
+      26 |   expect(pageOverflowPx).toBeLessThanOrEqual(0);
+      27 |   return { controls: controls.length, smallestWidth: Math.min(...controls.map(box => box.width)), smallestHeight: Math.min(...controls.map(box => box.height)), pageOverflowPx };
+      28 | }
+        at measure (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\documents_language.spec.ts:25:19)
+        at capture (C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\documents_language.spec.ts:42:30)
+        at C:\Users\wiecz\.t3\worktrees\vlcHousing\feat-80-plain-language-shared\e2e\documents_language.spec.ts:99:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\documents_language-documen-f3a19-d-downloads-use-pl-at-390px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\documents_language-documen-f3a19-d-downloads-use-pl-at-390px-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\documents_language-documen-f3a19-d-downloads-use-pl-at-390px-chromium\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\documents_language-documen-f3a19-d-downloads-use-pl-at-390px-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  4 failed
+    [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use en at 1440px 
+    [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use en at 390px 
+    [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use pl at 1440px 
+    [chromium] › e2e\documents_language.spec.ts:32:9 › documents, printing and downloads use pl at 390px 
+ ELIFECYCLE  Command failed with exit code 1.
+Exit code: 1

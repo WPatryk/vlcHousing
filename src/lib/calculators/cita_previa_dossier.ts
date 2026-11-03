@@ -227,7 +227,7 @@ export function getDefaultEx18Data(partner: "Patryk" | "Marlena"): Ex18DossierDa
     isPadronCompleted: false,
     tasa790Status: "pending",
     tasa790FeeEur: TASA_790_012_FEE_EUR,
-    tasa790Nrc: "NRC-PENDING-BANK",
+    tasa790Nrc: "",
     bankPaymentReceiptNumber: "",
     submissionOffice: "Comisaría de Policía Valencia - Patraix (Calle dels Gremis 6) / Bailén 9",
     officialFormCode: "Modelo EX-18 (Certificado de Registro de Ciudadano de la Unión)",

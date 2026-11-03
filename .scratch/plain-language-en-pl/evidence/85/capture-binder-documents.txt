@@ -1,0 +1,1348 @@
+TURSO_* absent
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/components/layout/DocumentBinderLanguage.test.tsx (6 tests | 3 failed) 845ms
+   × previews the document named in the row: Wniosek o zameldowanie (padrón, Ajuntament de València) 205ms
+   × previews the document named in the row: Zaświadczenie o rejestracji obywatela UE i NIE (formularz EX-18) 155ms
+   × previews the document named in the row: Karta zdrowia SIP i lekarz rodzinny 159ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/layout/DocumentBinderLanguage.test.tsx > previews the document named in the row: Wniosek o zameldowanie (padrón, Ajuntament de València)
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "PLACEHOLDER"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Wniosek o zameldowanie (padrón, Ajuntament de València)":
+  <h3
+    class="text-sm sm:text-base font-serif font-bold text-stone-900"
+  />
+
+  Name "Sol·licitud d'Inscripció en el Padró Municipal d'Habitants":
+  <h1
+    class="text-base sm:text-lg font-bold uppercase tracking-wider text-slate-950 font-serif"
+  />
+
+  Name "1. Datos de la Vivienda y Título de Ocupación":
+  <h2
+    class="font-bold uppercase text-[11px] bg-slate-100 p-1.5 rounded border border-slate-200 text-slate-900 flex items-center gap-1.5"
+  />
+
+  Name "2. Relación de Personas a Inscribir en la Hoja PadronalCiudadanos Unión Europea":
+  <h2
+    class="font-bold uppercase text-[11px] bg-slate-100 p-1.5 rounded border border-slate-200 text-slate-900 flex items-center justify-between"
+  />
+
+  Name "3. Documentación Original y Justificantes Aportados":
+  <h2
+    class="font-bold uppercase text-[11px] bg-slate-100 p-1.5 rounded border border-slate-200 text-slate-900 flex items-center gap-1.5"
+  />
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  <p
+    class="text-xs text-stone-500 mt-0.5"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-slate-600 font-medium mt-0.5"
+  />
+
+  Name "":
+  <p
+    class="text-slate-700 text-[10.5px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-700 text-[10.5px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-[9.5px] text-slate-500 leading-relaxed italic"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Wymagane dane uzupełnione":
+  <button
+    aria-expanded="false"
+    class="min-h-[44px] px-3.5 py-1.5 rounded-2xl flex items-center gap-2 text-xs font-semibold border transition-all cursor-pointer shadow-2xs bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100"
+    title="Pokaż lub ukryj listę danych do sprawdzenia"
+    type="button"
+  />
+
+  Name "Pomniejsz":
+  <button
+    aria-label="Pomniejsz"
+    class="min-h-[44px] min-w-[44px] rounded-xl hover:bg-stone-200 flex items-center justify-center text-stone-700 active:scale-95 transition-all cursor-pointer"
+    title="Pomniejsz"
+    type="button"
+  />
+
+  Name "Dopasuj":
+  <button
+    class="min-h-[44px] min-w-[44px] px-2.5 rounded-xl hover:bg-stone-200 text-xs font-mono font-bold text-stone-800 flex items-center justify-center transition-all cursor-pointer"
+    title="Rzeczywisty rozmiar (100%)"
+    type="button"
+  />
+
+  Name "Powiększ":
+  <button
+    aria-label="Powiększ"
+    class="min-h-[44px] min-w-[44px] rounded-xl hover:bg-stone-200 flex items-center justify-center text-stone-700 active:scale-95 transition-all cursor-pointer"
+    title="Powiększ"
+    type="button"
+  />
+
+  Name "Dopasuj do szerokości":
+  <button
+    aria-label="Dopasuj do szerokości"
+    class="min-h-[44px] min-w-[44px] px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer bg-amber-800 text-white shadow-2xs"
+    title="Dopasuj do szerokości"
+    type="button"
+  />
+
+  Name "Drukuj lub zapisz jako PDF (A4)Drukuj":
+  <button
+    class="min-h-[44px] bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2 rounded-2xl flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0"
+    type="button"
+  />
+
+  Name "Zamknij podgląd":
+  <button
+    aria-label="Zamknij podgląd"
+    class="min-h-[44px] min-w-[44px] rounded-2xl bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-500 hover:text-stone-900 cursor-pointer shadow-2xs transition-colors shrink-0"
+    type="button"
+  />
+
+  --------------------------------------------------
+  strong:
+
+  Name "":
+  <strong
+    class="text-slate-900"
+  />
+
+  Name "":
+  <strong
+    class="text-slate-900"
+  />
+
+  Name "":
+  <strong
+    class="text-slate-900"
+  />
+
+  Name "":
+  <strong
+    class="text-slate-950 text-xs"
+  />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong
+    class="text-slate-950 text-xs"
+  />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  --------------------------------------------------
+  table:
+
+  Name "":
+  <table
+    class="w-full border-collapse border border-slate-300 text-[10px]"
+  />
+
+  --------------------------------------------------
+  rowgroup:
+
+  Name "":
+  <thead
+    class="bg-slate-50"
+  />
+
+  Name "":
+  <tbody />
+
+  --------------------------------------------------
+  row:
+
+  Name "# Nombre Completo y Apellidos Nº Pasaporte (UE) Fecha Nacimiento Lugar y País Nacionalidad":
+  <tr />
+
+  Name "1 Patryk Wieczorekpatryk@example.com • +48 500 000 070 EA7291048 1992-04-15 Warszawa, Polska Polaca (UE)":
+  <tr />
+
+  Name "2 Marlenamarlena@example.com • +48 600 000 567 EB8392019 1994-08-22 Kraków, Polska Polaca (UE)":
+  <tr />
+
+  --------------------------------------------------
+  columnheader:
+
+  Name "#":
+  <th
+    class="border border-slate-300 p-1.5 text-left w-6"
+  />
+
+  Name "Nombre Completo y Apellidos":
+  <th
+    class="border border-slate-300 p-1.5 text-left"
+  />
+
+  Name "Nº Pasaporte (UE)":
+  <th
+    class="border border-slate-300 p-1.5 text-left w-28"
+  />
+
+  Name "Fecha Nacimiento":
+  <th
+    class="border border-slate-300 p-1.5 text-left w-24"
+  />
+
+  Name "Lugar y País":
+  <th
+    class="border border-slate-300 p-1.5 text-left w-28"
+  />
+
+  Name "Nacionalidad":
+  <th
+    class="border border-slate-300 p-1.5 text-left w-24"
+  />
+
+  --------------------------------------------------
+  cell:
+
+  Name "1":
+  <td
+    class="border border-slate-300 p-1.5 text-center font-bold font-mono"
+  />
+
+  Name "Patryk Wieczorekpatryk@example.com • +48 500 000 070":
+  <td
+    class="border border-slate-300 p-1.5 font-semibold text-slate-950"
+  />
+
+  Name "EA7291048":
+  <td
+    class="border border-slate-300 p-1.5 font-mono font-bold text-slate-900"
+  />
+
+  Name "1992-04-15":
+  <td
+    class="border border-slate-300 p-1.5 text-slate-700"
+  />
+
+  Name "Warszawa, Polska":
+  <td
+    class="border border-slate-300 p-1.5 text-slate-700"
+  />
+
+  Name "Polaca (UE)":
+  <td
+    class="border border-slate-300 p-1.5 text-slate-800 font-medium"
+  />
+
+  Name "2":
+  <td
+    class="border border-slate-300 p-1.5 text-center font-bold font-mono"
+  />
+
+  Name "Marlenamarlena@example.com • +48 600 000 567":
+  <td
+    class="border border-slate-300 p-1.5 font-semibold text-slate-950"
+  />
+
+  Name "EB8392019":
+  <td
+    class="border border-slate-300 p-1.5 font-mono font-bold text-slate-900"
+  />
+
+  Name "1994-08-22":
+  <td
+    class="border border-slate-300 p-1.5 text-slate-700"
+  />
+
+  Name "Kraków, Polska":
+  <td
+    class="border border-slate-300 p-1.5 text-slate-700"
+  />
+
+  Name "Polaca (UE)":
+  <td
+    class="border border-slate-300 p-1.5 text-slate-800 font-medium"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<div
+  aria-label="Podgląd dokumentu"
+  aria-modal="true"
+  class="trip-document-dialog fixed inset-0 z-[70] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-stone-950/70 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-150 print:p-0 print:bg-white print:static"
+  role="dialog"
+>
+  <div
+    class="bg-[#FAF8F5] border border-stone-300 rounded-3xl w-full max-w-6xl shadow-2xl overflow-hidden flex flex-col h-[94vh] max-h-[96vh] text-stone-900 print:border-none print:shadow-none print:p-0 print:m-0 print:h-auto print:max-h-none print:w-full"
+  >
+    <div
+      class="p-3 sm:p-4 bg-white border-b border-stone-200 flex flex-wrap items-center justify-between gap-3 shrink-0 print:hidden"
+    >
+      <div
+        class="flex items-center gap-3 min-w-0"
+      >
+        <div
+          class="w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-900 shrink-0"
+        >
+          <svg
+            class="lucide lucide-file-text w-5 h-5"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"
+            />
+            <path
+              d="M14 2v4a2 2 0 0 0 2 2h4"
+            />
+            <path
+              d="M10 9H8"
+            />
+            <path
+              d="M16 13H8"
+            />
+            <path
+              d="M16 17H8"
+            />
+          </svg>
+        </div>
+        <div
+          class="min-w-0"
+        >
+          <div
+            class="flex items-center gap-2"
+          >
+            <h3
+              class="text-sm sm:text-base font-serif font-bold text-stone-900"
+            >
+              Wniosek o zameldowanie (padrón, Ajuntament de València)
+            </h3>
+            <span
+              class="hidden sm:inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 font-semibold"
+            >
+              A4 (210 × 297 mm)
+            </span>
+          </div>
+          <p
+            class="text-xs text-stone-500 mt-0.5"
+          >
+            Język dokumentu: hiszpański (tytuł formularza po walencku)
+          </p>
+        </div>
+      </div>
+      <div
+        class="flex flex-wrap items-center gap-2 ml-auto"
+      >
+        <button
+          aria-expanded="false"
+          class="min-h-[44px] px-3.5 py-1.5 rounded-2xl flex items-center gap-2 text-xs font-semibold border transition-all cursor-pointer shadow-2xs bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100"
+          title="Pokaż lub ukryj listę danych do sprawdzenia"
+          type="button"
+        >
+          <svg
+            class="lucide lucide-circle-check w-4 h-4 text-emerald-600 shrink-0"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+            />
+            <path
+              d="m9 12 2 2 4-4"
+            />
+          </svg>
+          <span
+            class="font-mono"
+          >
+            Wymagane dane uzupełnione
+          </span>
+          <svg
+            class="lucide lucide-chevron-down w-3.5 h-3.5 opacity-60"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="m6 9 6 6 6-6"
+            />
+          </svg>
+        </button>
+        <div
+          class="flex items-center gap-1.5 bg-stone-100 p-1 rounded-2xl border border-stone-200 shrink-0"
+        >
+          <button
+            aria-label="Pomniejsz"
+            class="min-h-[44px] min-w-[44px] rounded-xl hover:bg-stone-200 flex items-center justify-center text-stone-700 active:scale-95 transition-all cursor-pointer"
+            title="Pomniejsz"
+            type="button"
+          >
+            <svg
+              class="lucide lucide-zoom-out w-4 h-4"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+      ...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/layout/DocumentBinderLanguage.test.tsx:43:26
+     41|   expect(preview.textContent).toContain(printedHeading);
+     42|   expect(preview.textContent).not.toContain("Preparado por los solicit…
+     43|   expect(within(preview).getByRole("button", { name: "PLACEHOLDER" }))…
+       |                          ^
+     44| });
+     45|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/components/layout/DocumentBinderLanguage.test.tsx > previews the document named in the row: Zaświadczenie o rejestracji obywatela UE i NIE (formularz EX-18)
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "PLACEHOLDER"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Zaświadczenie o rejestracji obywatela UE i NIE (formularz EX-18)":
+  <h3
+    class="text-sm sm:text-base font-serif font-bold text-stone-900"
+  />
+
+  Name "Certificado de Registro de Ciudadano de la Unión (NIE Verde)":
+  <h1
+    class="text-base sm:text-lg font-bold uppercase tracking-wider text-slate-950 font-serif"
+  />
+
+  Name "1. Datos Personales del Ciudadano de la Unión Solicitante":
+  <h2
+    class="font-bold uppercase text-[11px] bg-slate-100 p-1.5 rounded border border-slate-200 text-slate-900 flex items-center gap-1.5"
+  />
+
+  Name "2. Supuesto de Residencia Estatutaria (Art. 7 RD 240/2007)":
+  <h2
+    class="font-bold uppercase text-[11px] bg-slate-100 p-1.5 rounded border border-slate-200 text-slate-900 flex items-center gap-1.5"
+  />
+
+  Name "3. Justificante de Abono de Tasa 790 Código 012Importe: €12,00":
+  <h2
+    class="font-bold uppercase text-[11px] bg-slate-100 p-1.5 rounded border border-slate-200 text-slate-900 flex items-center justify-between"
+  />
+
+  Name "4. Documentación Original y Fotocopias que se Acompañan":
+  <h2
+    class="font-bold uppercase text-[11px] bg-slate-100 p-1.5 rounded border border-slate-200 text-slate-900 flex items-center gap-1.5"
+  />
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  <p
+    class="text-xs text-stone-500 mt-0.5"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-slate-600 font-medium mt-0.5"
+  />
+
+  Name "":
+  <p
+    class="text-slate-700 text-[10.5px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-700 text-[10.5px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p />
+
+  Name "":
+  <p />
+
+  Name "":
+  <p
+    class="text-[9.5px] text-slate-500 leading-relaxed italic"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Wymagane dane uzupełnione":
+  <button
+    aria-expanded="false"
+    class="min-h-[44px] px-3.5 py-1.5 rounded-2xl flex items-center gap-2 text-xs font-semibold border transition-all cursor-pointer shadow-2xs bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100"
+    title="Pokaż lub ukryj listę danych do sprawdzenia"
+    type="button"
+  />
+
+  Name "Pomniejsz":
+  <button
+    aria-label="Pomniejsz"
+    class="min-h-[44px] min-w-[44px] rounded-xl hover:bg-stone-200 flex items-center justify-center text-stone-700 active:scale-95 transition-all cursor-pointer"
+    title="Pomniejsz"
+    type="button"
+  />
+
+  Name "Dopasuj":
+  <button
+    class="min-h-[44px] min-w-[44px] px-2.5 rounded-xl hover:bg-stone-200 text-xs font-mono font-bold text-stone-800 flex items-center justify-center transition-all cursor-pointer"
+    title="Rzeczywisty rozmiar (100%)"
+    type="button"
+  />
+
+  Name "Powiększ":
+  <button
+    aria-label="Powiększ"
+    class="min-h-[44px] min-w-[44px] rounded-xl hover:bg-stone-200 flex items-center justify-center text-stone-700 active:scale-95 transition-all cursor-pointer"
+    title="Powiększ"
+    type="button"
+  />
+
+  Name "Dopasuj do szerokości":
+  <button
+    aria-label="Dopasuj do szerokości"
+    class="min-h-[44px] min-w-[44px] px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer bg-amber-800 text-white shadow-2xs"
+    title="Dopasuj do szerokości"
+    type="button"
+  />
+
+  Name "Drukuj lub zapisz jako PDF (A4)Drukuj":
+  <button
+    class="min-h-[44px] bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2 rounded-2xl flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0"
+    type="button"
+  />
+
+  Name "Zamknij podgląd":
+  <button
+    aria-label="Zamknij podgląd"
+    class="min-h-[44px] min-w-[44px] rounded-2xl bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-500 hover:text-stone-900 cursor-pointer shadow-2xs transition-colors shrink-0"
+    type="button"
+  />
+
+  --------------------------------------------------
+  strong:
+
+  Name "":
+  <strong
+    class="text-slate-900"
+  />
+
+  Name "":
+  <strong
+    class="text-slate-900"
+  />
+
+  Name "":
+  <strong
+    class="text-slate-900"
+  />
+
+  Name "":
+  <strong
+    class="text-slate-950 text-xs"
+  />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong
+    class="text-slate-950 text-xs"
+  />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<div
+  aria-label="Podgląd dokumentu"
+  aria-modal="true"
+  class="trip-document-dialog fixed inset-0 z-[70] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-stone-950/70 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-150 print:p-0 print:bg-white print:static"
+  role="dialog"
+>
+  <div
+    class="bg-[#FAF8F5] border border-stone-300 rounded-3xl w-full max-w-6xl shadow-2xl overflow-hidden flex flex-col h-[94vh] max-h-[96vh] text-stone-900 print:border-none print:shadow-none print:p-0 print:m-0 print:h-auto print:max-h-none print:w-full"
+  >
+    <div
+      class="p-3 sm:p-4 bg-white border-b border-stone-200 flex flex-wrap items-center justify-between gap-3 shrink-0 print:hidden"
+    >
+      <div
+        class="flex items-center gap-3 min-w-0"
+      >
+        <div
+          class="w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-900 shrink-0"
+        >
+          <svg
+            class="lucide lucide-file-text w-5 h-5"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"
+            />
+            <path
+              d="M14 2v4a2 2 0 0 0 2 2h4"
+            />
+            <path
+              d="M10 9H8"
+            />
+            <path
+              d="M16 13H8"
+            />
+            <path
+              d="M16 17H8"
+            />
+          </svg>
+        </div>
+        <div
+          class="min-w-0"
+        >
+          <div
+            class="flex items-center gap-2"
+          >
+            <h3
+              class="text-sm sm:text-base font-serif font-bold text-stone-900"
+            >
+              Zaświadczenie o rejestracji obywatela UE i NIE (formularz EX-18)
+            </h3>
+            <span
+              class="hidden sm:inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 font-semibold"
+            >
+              A4 (210 × 297 mm)
+            </span>
+          </div>
+          <p
+            class="text-xs text-stone-500 mt-0.5"
+          >
+            Język dokumentu: hiszpański
+          </p>
+        </div>
+      </div>
+      <div
+        class="flex flex-wrap items-center gap-2 ml-auto"
+      >
+        <button
+          aria-expanded="false"
+          class="min-h-[44px] px-3.5 py-1.5 rounded-2xl flex items-center gap-2 text-xs font-semibold border transition-all cursor-pointer shadow-2xs bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100"
+          title="Pokaż lub ukryj listę danych do sprawdzenia"
+          type="button"
+        >
+          <svg
+            class="lucide lucide-circle-check w-4 h-4 text-emerald-600 shrink-0"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+            />
+            <path
+              d="m9 12 2 2 4-4"
+            />
+          </svg>
+          <span
+            class="font-mono"
+          >
+            Wymagane dane uzupełnione
+          </span>
+          <svg
+            class="lucide lucide-chevron-down w-3.5 h-3.5 opacity-60"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="m6 9 6 6 6-6"
+            />
+          </svg>
+        </button>
+        <div
+          class="flex items-center gap-1.5 bg-stone-100 p-1 rounded-2xl border border-stone-200 shrink-0"
+        >
+          <button
+            aria-label="Pomniejsz"
+            class="min-h-[44px] min-w-[44px] rounded-xl hover:bg-stone-200 flex items-center justify-center text-stone-700 active:scale-95 transition-all cursor-pointer"
+            title="Pomniejsz"
+            type="button"
+          >
+            <svg
+              class="lucide lucide-zoom-out w-4 h-4"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+    ...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/layout/DocumentBinderLanguage.test.tsx:43:26
+     41|   expect(preview.textContent).toContain(printedHeading);
+     42|   expect(preview.textContent).not.toContain("Preparado por los solicit…
+     43|   expect(within(preview).getByRole("button", { name: "PLACEHOLDER" }))…
+       |                          ^
+     44| });
+     45|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/components/layout/DocumentBinderLanguage.test.tsx > previews the document named in the row: Karta zdrowia SIP i lekarz rodzinny
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "PLACEHOLDER"
+
+Here are the accessible roles:
+
+  heading:
+
+  Name "Karta zdrowia SIP i lekarz rodzinny":
+  <h3
+    class="text-sm sm:text-base font-serif font-bold text-stone-900"
+  />
+
+  Name "Sol·licitud d'Alta en el Sistema d'Informació Poblacional (SIP)":
+  <h1
+    class="text-base sm:text-lg font-bold uppercase tracking-wider text-slate-950 font-serif"
+  />
+
+  Name "1. Datos Identificativos del Solicitante":
+  <h2
+    class="font-bold uppercase text-[11px] bg-slate-100 p-1.5 rounded border border-slate-200 text-slate-900 flex items-center gap-1.5"
+  />
+
+  Name "2. Modalidad de Acreditación del Derecho a la Asistencia SanitariaINSS / Reglamentos UE":
+  <h2
+    class="font-bold uppercase text-[11px] bg-slate-100 p-1.5 rounded border border-slate-200 text-slate-900 flex items-center justify-between"
+  />
+
+  Name "3. Centro de Salud y Equipo de Atención Primaria":
+  <h2
+    class="font-bold uppercase text-[11px] bg-slate-100 p-1.5 rounded border border-slate-200 text-slate-900 flex items-center gap-1.5"
+  />
+
+  Name "4. Documentación Original Aportada":
+  <h2
+    class="font-bold uppercase text-[11px] bg-slate-100 p-1.5 rounded border border-slate-200 text-slate-900 flex items-center gap-1.5"
+  />
+
+  --------------------------------------------------
+  paragraph:
+
+  Name "":
+  <p
+    class="text-xs text-stone-500 mt-0.5"
+  />
+
+  Name "":
+  <p
+    class="text-[11px] text-slate-600 font-medium mt-0.5"
+  />
+
+  Name "":
+  <p
+    class="text-slate-700 text-[10.5px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-700 text-[10.5px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-700 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-700 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-slate-600 text-[10px]"
+  />
+
+  Name "":
+  <p
+    class="text-[9.5px] text-slate-500 leading-relaxed italic"
+  />
+
+  --------------------------------------------------
+  button:
+
+  Name "Wymagane dane uzupełnione":
+  <button
+    aria-expanded="false"
+    class="min-h-[44px] px-3.5 py-1.5 rounded-2xl flex items-center gap-2 text-xs font-semibold border transition-all cursor-pointer shadow-2xs bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100"
+    title="Pokaż lub ukryj listę danych do sprawdzenia"
+    type="button"
+  />
+
+  Name "Pomniejsz":
+  <button
+    aria-label="Pomniejsz"
+    class="min-h-[44px] min-w-[44px] rounded-xl hover:bg-stone-200 flex items-center justify-center text-stone-700 active:scale-95 transition-all cursor-pointer"
+    title="Pomniejsz"
+    type="button"
+  />
+
+  Name "Dopasuj":
+  <button
+    class="min-h-[44px] min-w-[44px] px-2.5 rounded-xl hover:bg-stone-200 text-xs font-mono font-bold text-stone-800 flex items-center justify-center transition-all cursor-pointer"
+    title="Rzeczywisty rozmiar (100%)"
+    type="button"
+  />
+
+  Name "Powiększ":
+  <button
+    aria-label="Powiększ"
+    class="min-h-[44px] min-w-[44px] rounded-xl hover:bg-stone-200 flex items-center justify-center text-stone-700 active:scale-95 transition-all cursor-pointer"
+    title="Powiększ"
+    type="button"
+  />
+
+  Name "Dopasuj do szerokości":
+  <button
+    aria-label="Dopasuj do szerokości"
+    class="min-h-[44px] min-w-[44px] px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer bg-amber-800 text-white shadow-2xs"
+    title="Dopasuj do szerokości"
+    type="button"
+  />
+
+  Name "Drukuj lub zapisz jako PDF (A4)Drukuj":
+  <button
+    class="min-h-[44px] bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold px-4 py-2 rounded-2xl flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0"
+    type="button"
+  />
+
+  Name "Zamknij podgląd":
+  <button
+    aria-label="Zamknij podgląd"
+    class="min-h-[44px] min-w-[44px] rounded-2xl bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-stone-500 hover:text-stone-900 cursor-pointer shadow-2xs transition-colors shrink-0"
+    type="button"
+  />
+
+  --------------------------------------------------
+  strong:
+
+  Name "":
+  <strong
+    class="text-slate-900"
+  />
+
+  Name "":
+  <strong
+    class="text-slate-900"
+  />
+
+  Name "":
+  <strong
+    class="text-slate-900"
+  />
+
+  Name "":
+  <strong
+    class="text-slate-950 text-xs"
+  />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong
+    class="text-slate-950 text-xs"
+  />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong
+    class="text-slate-900"
+  />
+
+  Name "":
+  <strong
+    class="text-slate-900 font-mono"
+  />
+
+  Name "":
+  <strong
+    class="text-slate-950 text-xs block"
+  />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong
+    class="text-slate-950 text-xs block"
+  />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  Name "":
+  <strong />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<div
+  aria-label="Podgląd dokumentu"
+  aria-modal="true"
+  class="trip-document-dialog fixed inset-0 z-[70] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-stone-950/70 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-150 print:p-0 print:bg-white print:static"
+  role="dialog"
+>
+  <div
+    class="bg-[#FAF8F5] border border-stone-300 rounded-3xl w-full max-w-6xl shadow-2xl overflow-hidden flex flex-col h-[94vh] max-h-[96vh] text-stone-900 print:border-none print:shadow-none print:p-0 print:m-0 print:h-auto print:max-h-none print:w-full"
+  >
+    <div
+      class="p-3 sm:p-4 bg-white border-b border-stone-200 flex flex-wrap items-center justify-between gap-3 shrink-0 print:hidden"
+    >
+      <div
+        class="flex items-center gap-3 min-w-0"
+      >
+        <div
+          class="w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-900 shrink-0"
+        >
+          <svg
+            class="lucide lucide-file-text w-5 h-5"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"
+            />
+            <path
+              d="M14 2v4a2 2 0 0 0 2 2h4"
+            />
+            <path
+              d="M10 9H8"
+            />
+            <path
+              d="M16 13H8"
+            />
+            <path
+              d="M16 17H8"
+            />
+          </svg>
+        </div>
+        <div
+          class="min-w-0"
+        >
+          <div
+            class="flex items-center gap-2"
+          >
+            <h3
+              class="text-sm sm:text-base font-serif font-bold text-stone-900"
+            >
+              Karta zdrowia SIP i lekarz rodzinny
+            </h3>
+            <span
+              class="hidden sm:inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 font-semibold"
+            >
+              A4 (210 × 297 mm)
+            </span>
+          </div>
+          <p
+            class="text-xs text-stone-500 mt-0.5"
+          >
+            Język dokumentu: hiszpański (tytuł formularza po walencku)
+          </p>
+        </div>
+      </div>
+      <div
+        class="flex flex-wrap items-center gap-2 ml-auto"
+      >
+        <button
+          aria-expanded="false"
+          class="min-h-[44px] px-3.5 py-1.5 rounded-2xl flex items-center gap-2 text-xs font-semibold border transition-all cursor-pointer shadow-2xs bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100"
+          title="Pokaż lub ukryj listę danych do sprawdzenia"
+          type="button"
+        >
+          <svg
+            class="lucide lucide-circle-check w-4 h-4 text-emerald-600 shrink-0"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+            />
+            <path
+              d="m9 12 2 2 4-4"
+            />
+          </svg>
+          <span
+            class="font-mono"
+          >
+            Wymagane dane uzupełnione
+          </span>
+          <svg
+            class="lucide lucide-chevron-down w-3.5 h-3.5 opacity-60"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="m6 9 6 6 6-6"
+            />
+          </svg>
+        </button>
+        <div
+          class="flex items-center gap-1.5 bg-stone-100 p-1 rounded-2xl border border-stone-200 shrink-0"
+        >
+          <button
+            aria-label="Pomniejsz"
+            class="min-h-[44px] min-w-[44px] rounded-xl hover:bg-stone-200 flex items-center justify-center text-stone-700 active:scale-95 transition-all cursor-pointer"
+            title="Pomniejsz"
+            type="button"
+          >
+            <svg
+              class="lucide lucide-zoom-out w-4 h-4"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+  ...
+ ❯ Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ ❯ src/components/layout/DocumentBinderLanguage.test.tsx:43:26
+     41|   expect(preview.textContent).toContain(printedHeading);
+     42|   expect(preview.textContent).not.toContain("Preparado por los solicit…
+     43|   expect(within(preview).getByRole("button", { name: "PLACEHOLDER" }))…
+       |                          ^
+     44| });
+     45|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 passed (6)
+   Start at  23:10:58
+   Duration  5.24s (transform 620ms, setup 0ms, import 3.06s, tests 845ms, environment 1.11s)
+
+Exit code: 1

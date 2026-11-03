@@ -1,0 +1,50 @@
+TURSO_* absent
+
+ RUN  v4.1.12 C:/Users/wiecz/.t3/worktrees/vlcHousing/feat-80-plain-language-shared
+
+ ❯ src/lib/export/document_preview.test.ts (23 tests | 3 failed) 36ms
+       × validates Warsaw handover protocol 5ms
+       × checks the data from the sip_health dialog with that document's own checks 0ms
+       × checks the data from the rivia_pet_registry dialog with that document's own checks 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/export/document_preview.test.ts > Document Pre-flight Validation Hub > Other Relocation Dossiers Pre-flight > validates Warsaw handover protocol
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/lib/export/document_preview.test.ts:250:30
+    248|
+    249|       const result = validateDocumentPreflight('warsaw_handover', hand…
+    250|       expect(result.isReady).toBe(true);
+       |                              ^
+    251|       expect(result.status).toBe('ready');
+    252|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/lib/export/document_preview.test.ts > Document Pre-flight Validation Hub > Other Relocation Dossiers Pre-flight > checks the data from the sip_health dialog with that document's own checks
+ FAIL  src/lib/export/document_preview.test.ts > Document Pre-flight Validation Hub > Other Relocation Dossiers Pre-flight > checks the data from the rivia_pet_registry dialog with that document's own checks
+AssertionError: expected 1 to be greater than 1
+ ❯ src/lib/export/document_preview.test.ts:259:36
+    257|     ])('checks the data from the %s dialog with that document\'s own c…
+    258|       const result = validateDocumentPreflight(dialogId, data);
+    259|       expect(result.checks.length).toBeGreaterThan(1);
+       |                                    ^
+    260|       expect(result.checks.every((check) => check.id.startsWith(checkP…
+    261|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 20 passed (23)
+   Start at  23:11:41
+   Duration  796ms (transform 127ms, setup 0ms, import 249ms, tests 36ms, environment 0ms)
+
+Exit code: 1
