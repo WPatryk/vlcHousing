@@ -1,5 +1,7 @@
 # 🗺️ Warsaw ➔ Valencia Relocation & Housing Assistant Roadmap
 
+> **Casita transition (2026-11-21):** the move is done and this app is becoming *Casita*, a daily-life household app. Current plan: [`docs/casita/ROADMAP.md`](docs/casita/ROADMAP.md) and [`docs/casita/DECISIONS.md`](docs/casita/DECISIONS.md). Housing, Warsaw Handover, Cargo and Road Trip were removed in step 0; descriptions of them below are historical until step 1 rewrites this file.
+
 Central product roadmap and delivery tracking for **Patryk & Marlena's** relocation command center.
 
 ---

@@ -10,6 +10,7 @@ import {
 } from "@/lib/calculators/valencia_landing";
 import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import { BureaucracyStreamCard } from "@/components/landing/BureaucracyStreamCard";
+import { DocumentExpiryTracker } from "@/components/timeline/DocumentExpiryTracker";
 import { SpanishTaxSimulatorCard } from "@/components/landing/SpanishTaxSimulatorCard";
 import { DgtMatriculationModal } from "@/components/transit/DgtMatriculationModal";
 import { CitaPreviaModal } from "@/components/landing/CitaPreviaModal";
@@ -185,6 +186,10 @@ export function ValenciaLandingWorkspace({
           />
         ))}
       </div>
+
+
+      {/* Document expiry dates (moved from the old Mission Control) */}
+      <DocumentExpiryTracker />
 
       {/* Spanish Autónomo vs Polish B2B Tax Residency Simulator */}
       <SpanishTaxSimulatorCard

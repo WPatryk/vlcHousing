@@ -1,5 +1,7 @@
 # 🇪🇸 Warsaw ➔ Valencia Relocation & Housing Command Center
 
+> **Casita transition (2026-11-21):** the move is done and this app is becoming *Casita*, a daily-life household app. Current plan: [`docs/casita/ROADMAP.md`](docs/casita/ROADMAP.md) and [`docs/casita/DECISIONS.md`](docs/casita/DECISIONS.md). Housing, Warsaw Handover, Cargo and Road Trip were removed in step 0; descriptions of them below are historical until step 1 rewrites this file.
+
 A comprehensive, private digital command center for managing the end-to-end relocation from Warsaw to Valencia, Spain. Designed for **Patryk & Marlena** to orchestrate apartment hunting, moving logistics, pet transit, road-trip routes, Spanish bureaucracy, financial runways, and official tenant solvency dossiers.
 
 The offline Route Catalog compares four Warsaw–Valencia corridors with S8/A4 or A2 Polish entry legs. The default R1/S8–A4 corridor is 2,767 km. Distances, geometry, fuel defaults and toll/seasonal provenance are documented in [Route alternatives 2026](docs/research/route-alternatives-2026.md); complete French toll totals and some road-zone boundaries remain unverified. Checkpoint, hotel and active-route planner integration is mounted in the Road Trip workspace (#41.6). Verification evidence: [#41.1 real run](.scratch/roadmap-trip-planner/evidence/41-1/real-run.md).

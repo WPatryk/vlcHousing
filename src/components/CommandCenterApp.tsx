@@ -1,152 +1,60 @@
 "use client";
 
 import { TripVersionContext } from "./transit/TripWriteFeedback";
-import { PLAN_CHANGED_ERROR } from "@/lib/actions/trip_validation";
-import { composeRoute, kmFromStart } from "@/lib/routes/route_catalog";
 import { TripCostContext, type TripCostSettings } from "@/lib/TripCostContext";
-import { upgradeTripConnectionAction } from "@/app/actions";
-import { CHECKIN_QUEUE_KEY, parseCheckinQueue } from "@/lib/pwa/checkin_queue";
-import { showToast } from "@/lib/ui/toast_store";
-import { useRouter } from "next/navigation";
 
 import { TripAnchorContext } from "@/lib/TripAnchorContext";
 import { OfflineStatusBar } from "./pwa/OfflineStatusBar";
 import React, { useState, useEffect, useMemo } from "react";
-import {
-  Property,
-  CargoBox,
-  Milestone,
-  PetTransitStep,
-  RelocationExpense,
-  Neighborhood,
-  WarsawApartmentItem,
-  TransitLog,
-  TransitReceipt,
-  TripCheckin,
-  TripOvernightStay,
-} from "@/db/schema";
+import { Milestone, PetTransitStep, RelocationExpense } from "@/db/schema";
 import { HeaderHUD } from "./layout/HeaderHUD";
-import { CommandPaletteModal } from "./layout/CommandPaletteModal";
 import { SetupWizardModal } from "./wizard/SetupWizardModal";
 import { SettingsModal } from "./wizard/SettingsModal";
 import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import { useSyncedProfileDates } from "./useSyncedProfileDates";
 import { MobileNav } from "./layout/MobileNav";
 import { ToastContainer } from "./ui/ToastContainer";
-import { MissionControlWorkspace } from "./workspaces/MissionControlWorkspace";
-import { HousingWorkspace } from "./workspaces/HousingWorkspace";
-import { WarsawHandoverWorkspace } from "./workspaces/WarsawHandoverWorkspace";
-import { CargoWorkspace } from "./workspaces/CargoWorkspace";
 import { TimelineWorkspace } from "./workspaces/TimelineWorkspace";
 import { PetTransitWorkspace } from "./workspaces/PetTransitWorkspace";
-import { RoadTripWorkspace } from "./workspaces/RoadTripWorkspace";
 import { RunwayWorkspace } from "./workspaces/RunwayWorkspace";
 import { ValenciaLandingWorkspace } from "./workspaces/ValenciaLandingWorkspace";
-import {
-  Compass,
-  Home,
-  Package,
-  Building2,
-  Calendar,
-  HeartHandshake,
-  Car,
-  CreditCard,
-  Landmark,
-} from "lucide-react";
-import { formatNumber } from "@/lib/calculators/currency_converter";
+import { Calendar, HeartHandshake, CreditCard, Landmark } from "lucide-react";
 import { formatMoney } from "@/lib/i18n/trip_format";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 interface CommandCenterAppProps {
-  properties: Property[];
-  cargoBoxes: CargoBox[];
   milestones: Milestone[];
   petSteps: PetTransitStep[];
   expenses: RelocationExpense[];
-  neighborhoods: Neighborhood[];
-  warsawItems?: WarsawApartmentItem[];
-  transitLogs?: TransitLog[];
-  transitReceipts?: TransitReceipt[];
   initialProfile?: RelocationProfileData;
   tripCostSettings: TripCostSettings;
   planVersion: number;
-  tripStays?: TripOvernightStay[];
-  tripCheckins?: TripCheckin[];
-}
-
-type EmptyListKey = "properties" | "cargoBoxes" | "milestones" | "petSteps" | "expenses" | "neighborhoods" | "warsawItems" | "transitLogs" | "transitReceipts" | "tripStays" | "tripCheckins";
-const EMPTY_LISTS: Required<Pick<CommandCenterAppProps, EmptyListKey>> = {
-  properties: [], cargoBoxes: [], milestones: [], petSteps: [], expenses: [], neighborhoods: [],
-  warsawItems: [], transitLogs: [], transitReceipts: [], tripStays: [], tripCheckins: [],
-};
-
-function withEmptyLists(props: CommandCenterAppProps) {
-  const definedProps: Partial<CommandCenterAppProps> = Object.fromEntries(Object.entries(props).filter(([, value]) => value !== undefined));
-  return { ...EMPTY_LISTS, ...definedProps } as CommandCenterAppProps & typeof EMPTY_LISTS;
 }
 
 export function CommandCenterApp(props: CommandCenterAppProps) {
-  const {
-    properties, cargoBoxes, milestones, petSteps, expenses, neighborhoods, warsawItems,
-    transitLogs, transitReceipts, initialProfile, tripCostSettings, tripStays, tripCheckins,
-  } = withEmptyLists(props);
+  const { milestones, petSteps, expenses, initialProfile, tripCostSettings } = props;
   const [profile, setProfile] = useSyncedProfileDates(initialProfile);
   const [isWizardOpen, setIsWizardOpen] = useState<boolean>(Boolean(initialProfile && !initialProfile.hasCompletedOnboarding));
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
-  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
   const { t, language } = useLanguage();
-  const router = useRouter();
-  useEffect(() => {
-    const settings = tripCostSettings.settings;
-    if (settings.germanConnection !== null || settings.entryLeg !== "PL_S8_A4" || tripCheckins.length > 0 || tripStays.some(stay => stay.status !== "cancelled")) return;
-    try {
-      if (parseCheckinQueue(localStorage.getItem(CHECKIN_QUEUE_KEY)).length > 0) return;
-      void upgradeTripConnectionAction({ expectedRouteId: settings.activeRouteId, expectedEntryLeg: settings.entryLeg, expectedConnection: "hermsdorf", expectedPlanVersion: props.planVersion })
-        .then(result => {
-          if (!result.success) {
-            if (result.error === PLAN_CHANGED_ERROR) showToast({ type: "error", message: t.tripSave.outdated,
-              action: { label: t.tripSave.reload, onClick: () => window.location.reload() } });
-            return;
-          }
-          if (!result.data.hasChanged) return;
-          showToast({ type: "success", message: t.routeCosts.connectionUpdated });
-          router.refresh();
-        }).catch(() => { /* A later online visit can retry; no offline edit is queued. */ });
-    } catch { /* Keep the original path when the local queue cannot be read. */ }
-  }, [props.planVersion, tripCostSettings.settings, tripCheckins, tripStays, router, t.routeCosts.connectionUpdated, t.tripSave.outdated, t.tripSave.reload]);
-  const [activeTab, setActiveTab] = useState<string>("mission-control");
+  const [activeTab, setActiveTab] = useState<string>("timeline");
   const [selectedPartner, setSelectedPartner] = useState<string>("all");
   const [currency, setCurrency] = useState<"EUR" | "PLN">("EUR");
   const [activePhaseId] = useState<number>(2);
 
-  const activeRoute = composeRoute(tripCostSettings.settings.activeRouteId, tripCostSettings.settings.entryLeg, tripCostSettings.settings.germanConnection);
-  const routeDistanceLabel = `${formatNumber(Math.round(kmFromStart(activeRoute, "es-valencia")), 0, language)} km`;
-
-  // Core Relocation Statistics
   const pendingTasks = milestones.filter((m) => m.status !== "completed");
-  const rentalListings = properties.filter((p) => p.listingType === "rent");
-  const packedBoxes = cargoBoxes.filter(
-    (b) => b.status === "packed" || b.status === "in_transit" || b.status === "delivered"
-  ).length;
   const totalExpensesEur = expenses.reduce((acc, e) => acc + e.amountEur, 0);
   const expenseBadge = currency === "PLN"
     ? formatMoney(Math.round(totalExpensesEur * 4.3), language, { currency: "PLN", fractionDigits: 0 })
     : formatMoney(totalExpensesEur, language, { fractionDigits: 0 });
 
-  // 9 Workspace Navigation Items in 2 Distinct Visual/Semantic Groups
+  // Temporary navigation until the Casita redesign (docs/casita/ROADMAP.md, step 3).
   const navTabs = useMemo(() => [
-    // Group 1: Global Command & Operations (1-3)
-    { id: "mission-control", group: "command", label: t.nav.missionControl, shortcut: "1", icon: Compass, count: null },
-    { id: "timeline", group: "command", label: t.nav.timeline, shortcut: "2", icon: Calendar, count: pendingTasks.length },
-    { id: "runway", group: "command", label: t.nav.runway, shortcut: "3", icon: CreditCard, count: expenseBadge },
-    // Group 2: Relocation Execution Corridors (4-9)
-    { id: "housing", group: "corridors", label: t.nav.housing, shortcut: "4", icon: Home, count: rentalListings.length },
-    { id: "warsaw-handover", group: "corridors", label: t.nav.warsawHandover, shortcut: "5", icon: Building2, count: warsawItems.length },
-    { id: "cargo", group: "corridors", label: t.nav.cargo, shortcut: "6", icon: Package, count: `${packedBoxes}/${cargoBoxes.length}` },
-    { id: "pet-transit", group: "corridors", label: t.nav.petTransit, shortcut: "7", icon: HeartHandshake, count: t.shared.petBadge },
-    { id: "road-trip", group: "corridors", label: t.nav.roadTrip, shortcut: "8", icon: Car, count: `${routeDistanceLabel}` },
-    { id: "valencia-landing", group: "corridors", label: t.nav.valenciaLanding, shortcut: "9", icon: Landmark, count: t.shared.phase4 },
-  ], [routeDistanceLabel, t, pendingTasks.length, expenseBadge, rentalListings.length, warsawItems.length, packedBoxes, cargoBoxes.length]);
+    { id: "timeline", group: "command", label: t.nav.timeline, icon: Calendar, count: pendingTasks.length },
+    { id: "runway", group: "command", label: t.nav.runway, icon: CreditCard, count: expenseBadge },
+    { id: "pet-transit", group: "corridors", label: t.nav.petTransit, icon: HeartHandshake, count: null },
+    { id: "valencia-landing", group: "corridors", label: t.nav.valenciaLanding, icon: Landmark, count: null },
+  ], [t, pendingTasks.length, expenseBadge]);
 
   // Tab selection with URL search params synchronization
   const handleSelectTab = (tabId: string) => {
@@ -168,70 +76,6 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     }
   }, [navTabs]);
 
-  // Search Index Dataset
-  const searchData = useMemo(() => ({
-    properties,
-    cargoBoxes,
-    milestones,
-    warsawItems,
-    petSteps,
-    expenses,
-  }), [properties, cargoBoxes, milestones, warsawItems, petSteps, expenses]);
-
-  // Global Keyboard Shortcuts (Cmd+K / Ctrl+K, /, 1-9 and Alt+Arrows)
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Global shortcut: Cmd+K / Ctrl+K
-      if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
-        e.preventDefault();
-        setIsCommandPaletteOpen((prev) => !prev);
-        return;
-      }
-
-      const target = e.target as HTMLElement;
-      const isInputFocused =
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.isContentEditable);
-
-      if (isInputFocused) {
-        return;
-      }
-
-      // Quick search trigger: '/'
-      if (e.key === "/") {
-        e.preventDefault();
-        setIsCommandPaletteOpen(true);
-        return;
-      }
-
-      // Keys 1-9 workspace jumping
-      const keyNum = parseInt(e.key, 10);
-      if (!isNaN(keyNum) && keyNum >= 1 && keyNum <= navTabs.length && !e.altKey && !e.ctrlKey && !e.metaKey) {
-        e.preventDefault();
-        handleSelectTab(navTabs[keyNum - 1].id);
-        return;
-      }
-
-      // Alt + Left / Right cycling
-      if (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
-        e.preventDefault();
-        const currentIndex = navTabs.findIndex((t) => t.id === activeTab);
-        if (currentIndex !== -1) {
-          const nextIndex =
-            e.key === "ArrowRight"
-              ? (currentIndex + 1) % navTabs.length
-              : (currentIndex - 1 + navTabs.length) % navTabs.length;
-          handleSelectTab(navTabs[nextIndex].id);
-        }
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [activeTab, navTabs]);
-
   return (
     <TripVersionContext.Provider value={props.planVersion}>
     <TripCostContext.Provider value={{ ...tripCostSettings, consumptionLPer100Km: profile.loadedConsumptionLPer100Km, heightM: profile.vehicleHeightWithBoxM, fxPlnEur: profile.housingExchangeRate }}>
@@ -247,7 +91,6 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
         profile={profile}
         onProfileSaved={(updated) => setProfile(updated)}
         onOpenSettings={() => setIsSettingsOpen(true)}
-        onOpenSearch={() => setIsCommandPaletteOpen(true)}
       />
 
       {/* Main Command Center Container */}
@@ -303,13 +146,6 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
                       {tab.count}
                     </span>
                   )}
-                  <span
-                    className={`hidden xl:inline-block text-[9px] font-mono px-1 rounded ${
-                      isActive ? "text-amber-300" : "text-stone-400"
-                    }`}
-                  >
-                    [{tab.shortcut}]
-                  </span>
                 </button>
               );
             })}
@@ -353,13 +189,6 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
                       {tab.count}
                     </span>
                   )}
-                  <span
-                    className={`hidden xl:inline-block text-[9px] font-mono px-1 rounded ${
-                      isActive ? "text-amber-300" : "text-stone-400"
-                    }`}
-                  >
-                    [{tab.shortcut}]
-                  </span>
                 </button>
               );
             })}
@@ -368,45 +197,6 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
 
         {/* Active Workspace View Rendering */}
         <section aria-label={t.shared.activeWorkspace} className="transition-opacity duration-200">
-          {activeTab === "mission-control" && (
-            <MissionControlWorkspace
-              properties={properties}
-              cargoBoxes={cargoBoxes}
-              milestones={milestones}
-              expenses={expenses}
-              warsawItems={warsawItems}
-              petSteps={petSteps}
-              currency={currency}
-              selectedPartner={selectedPartner}
-              activePhaseId={activePhaseId}
-              profile={profile}
-              onNavigateTab={handleSelectTab}
-            />
-          )}
-
-          {activeTab === "housing" && (
-            <HousingWorkspace
-              properties={properties}
-              selectedPartner={selectedPartner}
-              profile={profile}
-            />
-          )}
-
-          {activeTab === "warsaw-handover" && (
-            <WarsawHandoverWorkspace
-              warsawItems={warsawItems}
-              selectedPartner={selectedPartner}
-            />
-          )}
-
-          {activeTab === "cargo" && (
-            <CargoWorkspace
-              cargoBoxes={cargoBoxes}
-              selectedPartner={selectedPartner}
-              profile={profile}
-            />
-          )}
-
           {activeTab === "timeline" && (
             <TimelineWorkspace
               milestones={milestones}
@@ -419,17 +209,6 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
             <PetTransitWorkspace
               petSteps={petSteps}
               selectedPartner={selectedPartner}
-              profile={profile}
-            />
-          )}
-
-          {activeTab === "road-trip" && (
-            <RoadTripWorkspace
-              selectedPartner={selectedPartner}
-              transitLogs={transitLogs}
-              transitReceipts={transitReceipts}
-              tripStays={tripStays}
-              tripCheckins={tripCheckins}
               profile={profile}
             />
           )}
@@ -449,17 +228,6 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
           )}
         </section>
       </main>
-
-      {/* Global Command Palette & Universal Search Modal */}
-      <CommandPaletteModal
-        isOpen={isCommandPaletteOpen}
-        onClose={() => setIsCommandPaletteOpen(false)}
-        data={searchData}
-        activePartner={selectedPartner}
-        onSelectPartner={setSelectedPartner}
-        onNavigateTab={handleSelectTab}
-        onOpenSettings={() => setIsSettingsOpen(true)}
-      />
 
       {/* Persistent Relocation Profile Settings Modal */}
       <SettingsModal
@@ -489,12 +257,10 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
         onSelectTab={handleSelectTab}
         partner={selectedPartner}
         counts={{
-          housing: rentalListings.length,
-          cargo: `${packedBoxes}/${cargoBoxes.length}`,
-          warsaw: warsawItems.length,
           timeline: pendingTasks.length,
           runway: expenseBadge,
         }}
+        onOpenSettings={() => setIsSettingsOpen(true)}
       />
     </div>
     </TripAnchorContext.Provider>

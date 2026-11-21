@@ -9,7 +9,6 @@ import { dismissAllToasts } from "@/lib/ui/toast_store";
 import { toggleMilestoneStatusAction } from "@/app/actions";
 import { buildMockTask } from "../../../tests/fixtures/factories";
 import { AddMilestoneModal } from "./MilestoneModals";
-import { MissionControlWorkspace } from "@/components/workspaces/MissionControlWorkspace";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/app/actions", () => ({ toggleMilestoneStatusAction: vi.fn(), addMilestoneAction: vi.fn(), updateMilestoneAction: vi.fn(), deleteMilestoneAction: vi.fn() }));
@@ -62,12 +61,5 @@ it("asks for a task title and date in Polish instead of silently ignoring a blan
   fireEvent.click(screen.getByRole("button", { name: "Dodaj zadanie" }));
   expect(screen.getByText("Wpisz nazwę zadania i wybierz termin.")).toBeTruthy();
   expect(onAdd).not.toHaveBeenCalled();
-});
-
-it("opens the housing section through the overview card's accessible button", () => {
-  const onNavigateTab = vi.fn();
-  render(<LanguageProvider initialLanguage="pl"><MissionControlWorkspace properties={[]} cargoBoxes={[]} milestones={[]} expenses={[]} selectedPartner="all" onNavigateTab={onNavigateTab} /></LanguageProvider>);
-  fireEvent.click(screen.getByRole("button", { name: /Szukanie mieszkania Mieszkania: 0/ }));
-  expect(onNavigateTab).toHaveBeenCalledWith("housing");
 });
 

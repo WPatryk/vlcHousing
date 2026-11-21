@@ -1,0 +1,112 @@
+# Casita decisions record
+
+> Source of truth for *what* Casita is and *why*. The step order, status and workflow live in [ROADMAP.md](ROADMAP.md).
+
+## From relocation planner to daily-life app
+
+Agreed with Patryk on 2026-11-21 (grilling session, decisions Q1–Q81). The move is done; the app now serves daily life for Patryk and Marlena in Valencia. The cat is still in Poland and moves at the end of December 2026.
+
+## Why: the reasoning behind the key decisions
+
+Short reasons, so later steps can tell a firm rule from a guess. Q-numbers refer to the grilling session of 2026-11-21.
+
+| Decision | Why |
+|---|---|
+| **Rebuild this app, not a new one** (Q61) | Login, the database (local + Turso), deployment, CI, offline mode, two languages, the Polish tax engine, the calendar feed, Papers and Pets already work. Money, Shopping and Calendar are new code either way, so a fresh start would only throw away working infrastructure. New parts get their own tables to avoid inheriting move-specific shapes. |
+| **Remove the move sections completely** (Q2) | Hidden code still has to be kept compiling and tested on every change; the old version stays in git (`relocation-final`) and the data in the database and the backup. |
+| **Old tables stay until step 12** (Q3) | Deleting data cannot be undone; dropping tables gets its own reviewed step with a fresh backup once nothing reads them. |
+| **Log shared spending only** (Q4) | Few enough entries that both partners keep doing it; personal spending is nobody else's business and is not needed for the joint budget. |
+| **Joint account + settle-up rule** (Q5, Q14) | Mirrors how the household already works: contributions by income share; a shared purchase paid by card is settled at the share the other would have paid from the joint account. The joint account never reimburses, because that would mean paying yourself back with your own contribution. |
+| **Split from the 12-month net-income average, frozen per month** (Q36, Q41, Q42) | Matches the current habit and smooths B2B income swings; freezing means old settlements never change when the setting or incomes change. |
+| **Tax set up once, income typed monthly, "valid from" dates** (Q7, Q18, Q19) | Taxes are rules, income is the only monthly variable; residency in Spain will change the rules later without rewriting past months. Skala uses year-to-date income because its thresholds are yearly. |
+| **Euros for daily life, PLN where money is PLN** (Q6, Q31, Q50) | Spending happens in euros now; contributions, Polish income and most paybacks are in złoty, so both are shown. The NBP rate is fetched because typing rates by hand is what went stale before (4.30 vs 4.40). |
+| **Opening balance 9,000 PLN from the household's notes** | The app's move-cost list is incomplete; the notes are what both partners agreed. |
+| **Start Money on 2027-01-01** (Q75) | The Excel file is one file per year; a clean year boundary keeps totals comparable and leaves time for design and a December dry run. |
+| **Keep the Excel categories, improved** (Q32, Q39) | Three years of history only stay comparable if the new tree maps from the old one; unused categories go, missing ones are found through the monthly "Other" review. |
+| **One shared list that refreshes, not live sync** (Q8, Q45) | Live sync is a lot of infrastructure for a two-person list; a refresh every few seconds plus an offline outbox is enough in a shop. |
+| **Calendar sends to Google, one way** (Q9, Q52) | Reading Google into the app needs Google sign-in and token handling for little gain; both partners already live in their phone calendar. |
+| **Shared to-dos in the app, personal ones in Todoist** (Q54, Q62) | Only Patryk uses Todoist; Marlena needs a shared place, and syncing two to-do systems breaks easily. |
+| **Papers per person** (Q65) | The partners are at different stages (Patryk has NIE and a bank account; Marlena has nothing yet), and that will last months. |
+| **Design draft before building Money** (Q69) | Building Money in the old look and restyling it a month later would be double work. |
+| **Phone first** (Q70) | Logging, shopping and ticking off happen on the phone; only budget planning benefits from a big screen. |
+| **No bank connection** (Q16) | Spanish/Polish bank APIs are costly and risky for a two-person app; a monthly typed balance catches mistakes. |
+| **Every step updates every document** (2026-11-21) | Steps run in separate conversations; the documents are the only memory they share, so stale docs would send the next step in the wrong direction. |
+
+## Name and look
+
+- New name: **Casita**. The repository name stays.
+- Whole app redesigned, **phone first**, light and dark mode following the phone, Polish and English.
+- Design step first: clickable draft made with **huashu-design** (after a code review; pinned version) and checked with **ui-ux-pro-max**. Draft = 3 styles x light/dark x 2 tab layouts (Calendar tab vs To-dos tab), Polish text, made-up amounts. Screens: Today, add expense, monthly budget, settle-up, shopping list, calendar, to-dos, one Papers appointment (padrón). Published as a private claude.ai page for both phones.
+- Patryk picks the style, the tab layout and the Today order from the draft.
+- Removed UI extras: top HUD, command palette + 1–9 shortcuts, diagnostics modal, master dossier binder. A4 printouts for Papers stay.
+
+## Removed
+
+- Workspaces: Housing, Warsaw Handover, Cargo, Road Trip (incl. route catalog, planner, daylight, check-ins, re-plan, hotels, emergency protocols, pocket card, transit expense log). Pending trip tickets (#41.8, #41.9, `forbid` follow-up) are cancelled.
+- Before removal: full backup of live data (`/api/export/backup` while logged in) and git tag `relocation-final`.
+- Old tables stay in the database unused; dropped later in a separate, backup-checked step. Startup migrations stay additive.
+- Open move tasks move to Papers / Pets / Calendar; finished ones live only in the backup.
+
+## Sections
+
+### Today (home)
+Next 7 days (events, bills, deadlines), budget left this month and month progress ("can still spend per day"), settle-up balance in EUR and PLN, shopping list, next pet and Papers step. Order decided in the design draft. A "+" (expense / shopping item / to-do) is reachable from every screen.
+
+### Money
+- **Scope:** shared spending only. Personal spending is not logged.
+- **Entry:** one entry per expense: amount, subcategory, date, note, paid by (joint account / Patryk / Marlena); for personal payers also *shared* or *for the other person*.
+- **Categories:** two levels, editable (rename, move, reorder, hide). Starting tree (ordered by spend):
+  - Food: Groceries, Restaurants & delivery, Bakery, Coffee & tea, Drinks/alcohol
+  - Home: Rent, Electricity, Water & gas, Internet & phones, Cleaning supplies, Paper goods, Furniture & appliances, Repairs, Home insurance
+  - Cats: Food, Litter, Vet & medicine, Accessories, Transport & care
+  - Transport: Fuel, Parking, Car service & insurance, Taxi/Uber/Cabify, Public transport
+  - Health & body: Cosmetics, Dental, Pharmacy, Doctors
+  - Subscriptions: Netflix, Spotify, YouTube, Other
+  - Going out: Parties, Concerts & festivals, Cinema/theatre/museum, Sport & attractions
+  - Travel: Accommodation, Tickets, Car rental, Attractions, Food while travelling
+  - Gifts & occasions; Paperwork & fees (tasas, gestoría, translations); Other
+  - Monthly review of "Other" notes to discover missing categories.
+- **Monthly plan:** per subcategory; a new month starts as a copy of the previous plan.
+- **Income:** per-person tax setup entered once, with a *valid from* date. Patryk: B2B ryczałt 12%, fixed ZUS 2,757.34 PLN/month. Marlena: B2B skala podatkowa (tax from year-to-date income, optional monthly business costs, "ZUS paid this month" field pre-filled with an estimate; details to be added later). Each month: one gross income number per person.
+- **Joint account:** suggested contribution = monthly plan x income share of net income. Split basis is a setting: *12-month average* (default) or *this month only*. Each month's split is frozen when the month closes; changing the setting affects only future months. Warsaw flat rent counts as joint income.
+- **Settle-up:** joint-account spending creates no debt. A shared purchase paid personally makes the other owe their share at that month's split; *for the other person* makes them owe 100 %. Directions net into one balance, kept in EUR, always shown as "€X ≈ Y PLN" (NBP rate fetched daily, editable per payment). Paybacks go person to person, recorded in the currency sent (usually PLN). The joint account never reimburses.
+- **Starting balance:** fixed from the household's own notes (2026-11-21): Marlena owed Patryk **10,610 PLN** for move costs; after her 1,610 PLN payback on 2026-11-14 the opening balance is **Marlena owes Patryk 9,000 PLN**. The app's move-expense list is incomplete (an app recalculation gave 9,457.99 PLN before the payback at the stored 4.40 rate), so it is not used to derive the balance. The opening balance is entered as one PLN amount and shown as "€X ≈ 9,000 PLN".
+- **Bills:** fixed bills (rent, subscriptions) auto-added on their due date; variable bills (electricity, water) create a reminder to enter the amount.
+- **Joint balance:** no bank connection; occasional manual balance entry with a difference check.
+- **History:** Excel 2024–2026 (`D:\OneDrive\Finanse i praca\budżet domowy\Budżet domowy {year} - PLN - wspólny.xlsx`) imported as monthly totals per subcategory in PLN, via an old→new category mapping Patryk approves. Excel finishes 2026; app logging starts **2027-01-01 in EUR**. Excel/CSV export available.
+- Tax simulators folded at the bottom of Money.
+
+### Shopping
+- One shared grocery list: name, optional amount, optional shop tag, filter by shop. Ticked items go to "bought" and clear the next day. "Usual items" from history. Works offline (outbox pattern) and refreshes every few seconds.
+- "Log this shop" opens an expense prefilled with Food › Groceries and the shop as note.
+- Things to buy: bigger items with estimated price, link, priority; "Bought" turns one into an expense; the planned total shows in Money.
+
+### Calendar and to-dos
+- Events: title, date, optional time, for (Patryk / Marlena / Both), note, repeat (monthly / yearly). Bills, pet steps, Papers deadlines and dated to-dos appear automatically.
+- One shared webcal link for Google Calendar, one-way, with alarms (bills 1 day before; Papers 7 days and 1 day before; own events user-chosen).
+- Shared to-dos: for, optional date, optional repeat, one-level checklist. Dated to-dos show in the calendar; undated only in the list and on Today. No Todoist sync (Patryk's personal to-dos stay in Todoist).
+
+### Papers
+- Tracked per person. Patryk: NIE number (white certificate) done, Spanish bank account done, padrón appointment 2026-11-27 12:30, Junta Marítim, C/ Barraca 53. Marlena: everything open.
+- Appointments have address (opens Google Maps), link, who it is for, editable document checklist; ready-made lists for padrón, NIE, SIP and the other known procedures. Suggest asking whether Marlena can be registered at the same padrón appointment. A4 printouts stay.
+
+### Pets
+- Unchanged for now. Checklist deadlines count back from Marlena's return flight with the cat (end of December 2026; dates added when booked). The pet panel from the old pocket card moves here. After the cat arrives: general cat care (vet, vaccines, food).
+
+## Order of work
+
+1. Backup and `relocation-final` tag; remove the four old sections and UI extras.
+2. Design draft; Patryk chooses style, tabs and Today order.
+3. Money (ready and tested before 2027-01-01).
+4. Shopping.
+5. Calendar, to-dos, Today.
+6. Tidy Papers and Pets.
+
+## Can be added later
+
+Marlena's ZUS details; cat flight dates; category edits.
+
+## Architecture notes
+
+- Rebuild in place: keep auth, LibSQL/Turso setup, CI, PWA, i18n, tax engine (`currency_converter.ts`), calendar feed, Papers and Pets modules. New features get their own tables; do not bend `relocation_expenses` or the 80-column `relocation_profile`.
+- Existing settlement maths (`relocation_runway.ts`) is correct for one fixed ratio but counts unpaid costs, uses an unsaved slider split and has no repayment record.

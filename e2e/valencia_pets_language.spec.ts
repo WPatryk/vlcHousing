@@ -106,13 +106,6 @@ for (const language of ["en", "pl"] as const) {
       await capture("dgt-print-tab", dgt);
       await closeDialog(dgt);
 
-      await page.goto("/?tab=road-trip");
-      const dgtCard = page.locator("div.rounded-3xl").filter({ has: page.getByRole("heading", { name: inLanguage("Car registration tax: Modelo 06 exemption", "Podatek rejestracyjny auta: zwolnienie Modelo 06"), exact: true }) }).last();
-      await dgtCard.getByRole("heading").first().evaluate(heading => heading.scrollIntoView({ block: "center" }));
-      await capture("road-trip-dgt-card", dgtCard);
-      await dgtCard.getByRole("button", { name: inLanguage("Open car registration steps", "Otwórz kroki rejestracji auta"), exact: true }).click();
-      await closeDialog(page.getByRole("dialog", { name: inLanguage("Registering the car in Spain (DGT)", "Rejestracja auta w Hiszpanii (DGT)"), exact: true }));
-
       await page.goto("/?tab=pet-transit");
       await expect(page.getByRole("heading", { name: inLanguage("Pets: documents, travel and vet care", "Zwierzęta: dokumenty, podróż i weterynarz"), exact: true })).toBeVisible();
       await capture("pets", page.locator("main"), true);

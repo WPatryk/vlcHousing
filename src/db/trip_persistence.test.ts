@@ -30,20 +30,6 @@ it("creates one household plan without receipts or booked stays and preserves ed
   expect((await database.client.execute("SELECT pets_count, pet_names FROM relocation_profile")).rows[0]).toMatchObject({ pets_count: 2, pet_names: "Mimi & Gucio" });
 });
 
-it("saves real trip actions across signed partner sessions and rejects tampering", async () => {
-  const { signCookie } = await import("@/lib/auth");
-  const actions = await import("@/app/actions");
-  const { DEFAULT_TRIP_SETTINGS } = await import("@/lib/calculators/trip_settings");
-  session.value = await signCookie("Patryk");
-  expect(await actions.saveTripSettingsAction({ expectedPlanVersion: await currentVersion(), ...DEFAULT_TRIP_SETTINGS, mainBreakMinutes: 65, expectedRouteId: "R1", expectedConnection: "a72", expectedEntryLeg: "PL_S8_A4" })).toMatchObject({ success: true });
-  session.value = await signCookie("Marlena");
-  expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: { mainBreakMinutes: 65, updatedBy: "Patryk" } } });
-  expect(await actions.saveTripSettingsAction({ expectedPlanVersion: await currentVersion(), ...DEFAULT_TRIP_SETTINGS, pinnedAnchors: ["arrival"] })).toMatchObject({ success: false, fieldErrors: { pinnedAnchors: expect.any(Array) } });
-  expect(await actions.saveTripSettingsAction({ expectedPlanVersion: await currentVersion(), ...DEFAULT_TRIP_SETTINGS, updatedBy: "Patryk" })).toMatchObject({ success: false });
-  session.value = "Marlena.forged";
-  expect(await actions.recordCheckinAction({ germanConnection: "a72", nodeId: "pl-warszawa", kmFromStart: 0, source: "tap", at: "2026-11-03T07:00:00+01:00" })).toMatchObject({ success: false });
-});
-
 it("preserves real receipts and logs when purging exact historical sample signatures twice", async () => {
   const c = database.client;
   await c.execute({ sql: "INSERT INTO transit_receipts (timestamp, location_or_highway, amount_eur, receipt_ref, notes) VALUES (?, ?, ?, ?, ?)", args: ["2026-11-15T09:30:00Z", "Orlen Konin Północ (A2 Motorway)", 74.69, "ORL-WAW-01", "Fuel Fill-up: 48.5L @ €1.54/L"] });
@@ -55,28 +41,7 @@ it("preserves real receipts and logs when purging exact historical sample signat
   expect((await c.execute("SELECT notes FROM transit_logs")).rows).toEqual([expect.objectContaining({ notes: "Real driving log" })]);
 });
 
-it("persists stays, locks and check-ins for the other partner and supports cancel and undo", async () => {
-  const actions = await import("@/app/actions");
-  const { signCookie } = await import("@/lib/auth");
-  session.value = await signCookie("Patryk");
-  expect(await actions.upsertOvernightStayAction({ expectedPlanVersion: await currentVersion(), nightIndex: 1, nodeId: "de-dresden", notes: "Household selected town; hotel not booked" })).toMatchObject({ success: true });
-  expect(await actions.lockOvernightStayAction({ expectedPlanVersion: await currentVersion(), nightIndex: 1 })).toMatchObject({ success: true, data: { status: "locked", updatedBy: "Patryk" } });
-  expect(await actions.upsertOvernightStayAction({ expectedPlanVersion: await currentVersion(), nightIndex: 1, nodeId: "fr-mulhouse" })).toMatchObject({ success: false });
-  const checkin = await actions.recordCheckinAction({ germanConnection: "a72", nodeId: "pl-warszawa", kmFromStart: 0, source: "tap", at: "2026-11-03T07:00:00+01:00" });
-  expect(checkin).toMatchObject({ success: true, data: { createdBy: "Patryk" } });
-  session.value = await signCookie("Marlena");
-  expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { stays: [expect.objectContaining({ nodeId: "de-dresden", status: "locked" })], checkins: [expect.objectContaining({ createdBy: "Patryk" })] } });
-  expect(await actions.cancelOvernightStayAction({ expectedPlanVersion: await currentVersion(), nightIndex: 1 })).toMatchObject({ success: true, data: { status: "cancelled", updatedBy: "Marlena" } });
-  if (!checkin.success) throw new Error("Check-in failed");
-  expect(await actions.undoCheckinAction({ id: checkin.data.id })).toMatchObject({ success: true });
-  expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { checkins: [] } });
-  expect(await actions.recordCheckinAction({ germanConnection: "a72", nodeId: "pl-warszawa", kmFromStart: 100, source: "tap", at: "2026-11-03T07:00:00+01:00" })).toMatchObject({ success: false });
-  expect(await actions.upsertOvernightStayAction({ expectedPlanVersion: await currentVersion(), nightIndex: 2, nodeId: "not-a-route-node" })).toMatchObject({ success: false });
-  expect(await actions.upsertOvernightStayAction({ expectedPlanVersion: await currentVersion(), nightIndex: 1, nodeId: "es-girona" })).toMatchObject({ success: true });
-  expect(await actions.lockOvernightStayAction({ expectedPlanVersion: await currentVersion(), nightIndex: 1 })).toMatchObject({ success: false });
-});
-
-it("keeps both existing profile writers and trip settings in sync without losing household data", async () => {
+it("keeps both profile writers and the saved trip arrival in sync without losing household data", async () => {
   const actions = await import("@/app/actions");
   const { signCookie } = await import("@/lib/auth");
   session.value = await signCookie("Patryk");
@@ -84,22 +49,7 @@ it("keeps both existing profile writers and trip settings in sync without losing
   expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: { arrivalAt: "2026-11-07T15:00:00+01:00", pinnedAnchors: "arrival,days" } } });
   await actions.saveSetupCoreAction({ expectedPlanVersion: await currentVersion(), moveDate: "2026-11-08", originCity: "Warsaw", destinationCity: "Valencia" });
   expect((await actions.getRelocationProfileAction())).toMatchObject({ moveDate: "2026-11-08", petsCount: 2, petNames: "Mimi & Gucio", patrykMonthlyIncomePln: 26000 });
-  const { DEFAULT_TRIP_SETTINGS } = await import("@/lib/calculators/trip_settings");
-  expect(await actions.saveTripSettingsAction({ expectedPlanVersion: await currentVersion(), ...DEFAULT_TRIP_SETTINGS, expectedRouteId: "R1", expectedConnection: "a72", expectedEntryLeg: "PL_S8_A4" })).toMatchObject({ success: true });
-  expect((await actions.getRelocationProfileAction())).toMatchObject({ moveDate: "2026-11-06" });
-});
-
-it("rejects invalid equipment, route, driving limits and check-in sources without changing saved settings", async () => {
-  const actions = await import("@/app/actions");
-  const { DEFAULT_TRIP_SETTINGS } = await import("@/lib/calculators/trip_settings");
-  const { signCookie } = await import("@/lib/auth");
-  session.value = await signCookie("Patryk");
-  for (const changes of [{ equipment3pmsf: "probably" }, { activeRouteId: "R9" }, { preferredBlockMinutes: 301, maxBlockMinutes: 300 }, { pinnedAnchors: ["days", "days"] }]) {
-    expect(await actions.saveTripSettingsAction({ expectedPlanVersion: await currentVersion(), ...DEFAULT_TRIP_SETTINGS, ...changes, expectedRouteId: "R1", expectedConnection: "a72", expectedEntryLeg: "PL_S8_A4" })).toMatchObject({ success: false });
-  }
-  expect(await actions.recordCheckinAction({ germanConnection: "a72", kmFromStart: 0, source: "gps", at: "2026-11-03T07:00:00+01:00" })).toMatchObject({ success: false, fieldErrors: { lat: expect.any(Array) } });
   expect(await actions.updateRelocationProfileAction({ expectedPlanVersion: await currentVersion(), moveDate: "0001-01-01" })).toMatchObject({ success: false });
-  expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: { arrivalAt: "2026-11-06T15:00:00+01:00", mainBreakMinutes: 60 } } });
 });
 
 it("seeds one road-trip milestone per planned day with real node names and replaces only legacy sample legs", async () => {
@@ -116,25 +66,6 @@ it("seeds one road-trip milestone per planned day with real node names and repla
   expect(titles).toContain("Book pet-friendly rest stop");
   expect(titles.filter(title => title.startsWith("Trip day "))).toHaveLength(Number(trip.days));
   expect(titles.some(title => title.startsWith("Route A Leg"))).toBe(false);
-});
-
-it("reloads hotel default, equipment and vehicle edits from real SQLite and rejects invalid hotel prices", async () => {
-  const { signCookie } = await import("@/lib/auth");
-  const actions = await import("@/app/actions");
-  const { DEFAULT_TRIP_SETTINGS } = await import("@/lib/calculators/trip_settings");
-  session.value = await signCookie("Patryk");
-  expect(await actions.saveTripSettingsAction({ expectedPlanVersion: await currentVersion(), ...DEFAULT_TRIP_SETTINGS, hotelNightRateEur: 125, equipment3pmsf: "yes", carriesSocksOrChains: true, expectedRouteId: "R1", expectedConnection: "a72", expectedEntryLeg: "PL_S8_A4" })).toMatchObject({ success: true });
-  expect(await actions.updateRelocationProfileAction({ loadedConsumptionLPer100Km: 9, vehicleHeightWithBoxM: 2.1 })).toMatchObject({ success: true });
-  await database.initializeDatabase();
-  session.value = await signCookie("Marlena");
-  expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: { hotelNightRateEur: 125, equipment3pmsf: "yes", carriesSocksOrChains: true } } });
-  expect(await actions.getRelocationProfileAction()).toMatchObject({ loadedConsumptionLPer100Km: 9, vehicleHeightWithBoxM: 2.1 });
-  const { createClient } = await import("@libsql/client");
-  const reloaded = createClient({ url: `file:${path.join(directory, "trip.db").replace(/\\/g, "/")}` });
-  try {
-    expect((await reloaded.execute("SELECT hotel_night_rate_eur, equipment_3pmsf, carries_socks_or_chains FROM trip_plan")).rows[0]).toMatchObject({ hotel_night_rate_eur: 125, equipment_3pmsf: "yes", carries_socks_or_chains: 1 });
-  } finally { reloaded.close(); }
-  expect(await actions.saveTripSettingsAction({ expectedPlanVersion: await currentVersion(), ...DEFAULT_TRIP_SETTINGS, hotelNightRateEur: -1, expectedRouteId: "R1", expectedConnection: "a72", expectedEntryLeg: "PL_S8_A4" })).toMatchObject({ success: false, fieldErrors: { hotelNightRateEur: expect.any(Array) } });
 });
 
 async function currentVersion() {
