@@ -1,5 +1,7 @@
 # Warsaw ➔ Valencia Relocation & Housing Assistant
 
+> **Casita transition (2026-11-21):** the move is done and this app is becoming *Casita*, a daily-life household app. Current plan: [`docs/casita/ROADMAP.md`](docs/casita/ROADMAP.md) and [`docs/casita/DECISIONS.md`](docs/casita/DECISIONS.md). Housing, Warsaw Handover, Cargo and Road Trip were removed in step 0; descriptions of them below are historical until step 1 rewrites this file.
+
 Centralized command center and digital assistant for managing the end-to-end relocation from Warsaw to Valencia, including Valencia rental/purchase property hunting, moving logistics, timeline bureaucracy, pet travel, partner task allocation, financial planning, and Spanish tenant solvency underwriting.
 
 ## Language & Domain Terms

@@ -1,0 +1,325 @@
+<title>Casita Roadmap</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one reading column; a status summary, then the step track (azulejo-tile markers), workflow, documents, reasons, ledger. */
+:root {
+  --bg: #f6f7f8;
+  --surface: #ffffff;
+  --ink: #17232b;
+  --muted: #55636c;
+  --line: #dde3e7;
+  --accent: #1b5e8c;      /* Valencian tile blue */
+  --accent-soft: #e3eef6;
+  --warm: #c8781d;        /* orange-tree accent, used sparingly */
+  --done: #2f7d4f;  --done-soft: #e2f2e8;
+  --doing: #9a5b00; --doing-soft: #fbefd9;
+  --review: #5b4bb3; --review-soft: #ebe8f8;
+  --planned: #66737b; --planned-soft: #eef1f3;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f171c; --surface: #16222a; --ink: #e6edf1; --muted: #9aa9b2; --line: #273641;
+  --accent: #7db8e3; --accent-soft: #1b3142; --warm: #e8a04e;
+  --done: #7fd09c; --done-soft: #183726; --doing: #f0b65c; --doing-soft: #3a2a0f;
+  --review: #b3a7f5; --review-soft: #2a2550; --planned: #a2afb7; --planned-soft: #212e37;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f171c; --surface: #16222a; --ink: #e6edf1; --muted: #9aa9b2; --line: #273641;
+  --accent: #7db8e3; --accent-soft: #1b3142; --warm: #e8a04e;
+  --done: #7fd09c; --done-soft: #183726; --doing: #f0b65c; --doing-soft: #3a2a0f;
+  --review: #b3a7f5; --review-soft: #2a2550; --planned: #a2afb7; --planned-soft: #212e37;
+  color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--body); }
+.wrap { max-width: 920px; margin: 0 auto; padding-block: 36px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 44px; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 2.8rem); letter-spacing: -0.01em; }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+section { display: grid; gap: 16px; }
+.lede { color: var(--muted); font-size: 1.05rem; }
+
+/* header */
+header { display: grid; gap: 14px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: 14px; }
+
+/* summary */
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 6px; }
+.tile .num { font: 700 1.9rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.tile .lbl { color: var(--muted); font-size: 13px; }
+.tile.deadline { border-color: var(--warm); }
+.tile.deadline .num { color: var(--warm); }
+.bar { height: 8px; border-radius: 99px; background: var(--planned-soft); overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--done); }
+
+/* steps */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.step { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; position: relative; padding-bottom: 18px; }
+.step::before { content: ""; position: absolute; left: 21px; top: 44px; bottom: 0; width: 2px; background: var(--line); }
+.step:last-child::before { display: none; }
+.tilemark { width: 44px; height: 44px; border-radius: 8px; display: grid; place-items: center;
+  font: 700 15px/1 var(--mono); border: 2px solid var(--line); background: var(--surface); color: var(--muted);
+  background-image: radial-gradient(circle at 50% 50%, transparent 52%, var(--planned-soft) 53%, var(--planned-soft) 60%, transparent 61%); }
+.step[data-status="done"] .tilemark { border-color: var(--done); color: var(--done); background-image: radial-gradient(circle, transparent 52%, var(--done-soft) 53%, var(--done-soft) 60%, transparent 61%); }
+.step[data-status="in progress"] .tilemark { border-color: var(--doing); color: var(--doing); background-image: radial-gradient(circle, transparent 52%, var(--doing-soft) 53%, var(--doing-soft) 60%, transparent 61%); }
+.step[data-status="in review"] .tilemark { border-color: var(--review); color: var(--review); background-image: radial-gradient(circle, transparent 52%, var(--review-soft) 53%, var(--review-soft) 60%, transparent 61%); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.card-head h3 { flex: 1 1 auto; }
+.pill { font: 500 12px/1 var(--mono); padding: 5px 9px; border-radius: 99px; white-space: nowrap; }
+.pill[data-s="done"] { background: var(--done-soft); color: var(--done); }
+.pill[data-s="in progress"] { background: var(--doing-soft); color: var(--doing); }
+.pill[data-s="in review"] { background: var(--review-soft); color: var(--review); }
+.pill[data-s="planned"] { background: var(--planned-soft); color: var(--planned); }
+.money-tag { font: 500 11px/1 var(--mono); color: var(--warm); border: 1px solid var(--warm); border-radius: 99px; padding: 4px 8px; }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); }
+.facts b { color: var(--ink); font-weight: 600; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; font-size: 14px; }
+.done-when { font-size: 14px; border-left: 3px solid var(--accent); padding-left: 10px; }
+details summary { cursor: pointer; color: var(--accent); font-size: 14px; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+
+/* workflow */
+.flow { counter-reset: f; list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.flow li { counter-increment: f; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start; }
+.flow li::before { content: counter(f); font: 700 14px/34px var(--mono); text-align: center; width: 34px; height: 34px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+.flow b { font-weight: 600; }
+code { font: 500 13px/1.4 var(--mono); background: var(--accent-soft); color: var(--ink); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.kickoff { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.kickoff code { background: none; padding: 0; font-size: 14px; }
+button.copy { font: 600 14px var(--body); color: var(--accent); background: var(--accent-soft); border: 0; border-radius: 8px; min-height: 40px; padding: 0 14px; cursor: pointer; }
+
+/* tables */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font: 500 12px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+td:first-child { font-weight: 600; min-width: 170px; }
+
+.mermaid-box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; overflow-x: auto; }
+.ledger { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 14px; }
+.ledger li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; }
+.ledger time { font: 500 12px/1.6 var(--mono); color: var(--muted); }
+footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+@media (max-width: 520px) { .ledger li { grid-template-columns: 1fr; gap: 2px; } td:first-child { min-width: 130px; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Patryk &amp; Marlena · Valencia</span>
+    <h1>Casita roadmap</h1>
+    <p class="lede">The move is done. The relocation planner is turning into Casita: money, shopping, calendar, pets and papers for daily life. Each step runs in its own conversation; this page and <code>docs/casita/ROADMAP.md</code> keep them on track.</p>
+    <div class="meta"><span id="asof"></span><span>Repository: <a href="https://github.com/WPatryk/vlcHousing" rel="noopener">WPatryk/vlcHousing</a></span></div>
+  </header>
+
+  <section aria-labelledby="h-now">
+    <h2 id="h-now">Where we are</h2>
+    <div class="summary" id="summary"></div>
+  </section>
+
+  <section aria-labelledby="h-steps">
+    <h2 id="h-steps">Steps</h2>
+    <p class="lede">Money (steps 4–7) has a fixed date: it must be live before the household stops using the Excel file on 1 January 2027.</p>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <section aria-labelledby="h-deps">
+    <h2 id="h-deps">What waits for what</h2>
+    <div class="mermaid-box"><pre class="mermaid" id="deps"></pre></div>
+  </section>
+
+  <section aria-labelledby="h-flow">
+    <h2 id="h-flow">How every step runs</h2>
+    <div class="kickoff">
+      <code id="kickoff-text">/grill-me Step N of docs/casita/ROADMAP.md. Read docs/casita/ROADMAP.md and docs/casita/DECISIONS.md first.</code>
+      <button class="copy" id="copy-kickoff" type="button">Copy kick-off</button>
+    </div>
+    <ol class="flow" id="flow"></ol>
+  </section>
+
+  <section aria-labelledby="h-docs">
+    <h2 id="h-docs">Documents every step updates</h2>
+    <p class="lede">The steps run in separate conversations, so these documents are their shared memory. A step is not done until all of them match the merged code.</p>
+    <div class="tbl"><table><thead><tr><th>Document</th><th>What to update</th></tr></thead><tbody id="docs"></tbody></table></div>
+  </section>
+
+  <section aria-labelledby="h-why">
+    <h2 id="h-why">Why we decided this way</h2>
+    <p class="lede">The short reasons behind the decisions that shape every step. The full record is <code>docs/casita/DECISIONS.md</code>.</p>
+    <div class="tbl"><table><thead><tr><th>Decision</th><th>Why</th></tr></thead><tbody id="why"></tbody></table></div>
+  </section>
+
+  <section aria-labelledby="h-ledger">
+    <h2 id="h-ledger">Ledger</h2>
+    <ul class="ledger" id="ledger"></ul>
+  </section>
+
+  <footer>Source: <code>docs/casita/roadmap.html</code>, generated from the same facts as <code>docs/casita/ROADMAP.md</code>. Edit the <code>DATA</code> block at the top of the script and republish to the same link.</footer>
+</div>
+
+<script>
+/* ===== DATA: the only part to edit when a step changes. Keep it in sync with docs/casita/ROADMAP.md. ===== */
+const DATA = {
+  asOf: "2026-11-21",
+  moneyDeadline: "2027-01-01",
+  repo: "https://github.com/WPatryk/vlcHousing",
+  steps: [
+    { n: 0, name: "Remove relocation sections", status: "in review", deps: [], pr: 98, issue: null,
+      scope: ["Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, command palette and master dossier binder removed", "All trip write actions removed; data tables kept", "Document expiry dates moved to Papers; phones reach Settings from the menu"],
+      doneWhen: "PR merged; the live app opens on tasks, money, pets and papers." },
+    { n: 1, name: "Foundation clean-up", status: "planned", deps: [0],
+      scope: ["Replace trip anchors with one stored arrival date; delete the remaining route/trip code and tests", "Backup download into Settings; diagnostics window removed", "Pet panel from the pocket card into Pets", "Rewrite AGENTS.md, CONTEXT.md, README.md; remove the legacy Python app"],
+      doneWhen: "No file imports route/trip code; all checks pass; Pets and Papers still count from the arrival date." },
+    { n: 2, name: "Design draft", status: "planned", deps: [0],
+      scope: ["huashu-design: 3 style directions, checked with ui-ux-pro-max", "Screens: Today, add expense, monthly budget, settle-up, shopping, calendar, to-dos, padrón appointment", "Light + dark, two tab layouts, Polish text, made-up amounts; private page for both phones"],
+      doneWhen: "Style, tab layout and Today order chosen; written to docs/casita/DESIGN.md." },
+    { n: 3, name: "Design system + new app shell", status: "planned", deps: [1, 2],
+      scope: ["Tokens, light/dark, phone-first layout, bottom tabs, global “+”, Settings", "Name Casita everywhere (title, PWA manifest, icons, login)", "Pets, Papers, tasks and money moved into the new shell; old header and menus removed"],
+      doneWhen: "The app runs in the new look on phone and desktop in Polish and English." },
+    { n: 4, name: "Money A · expenses and monthly plan", status: "planned", deps: [3], money: true,
+      scope: ["Two-level categories (editable); one entry per expense with who paid and shared / for the other", "Quick add from “+”; month view with planned vs spent and “can still spend per day”", "Monthly plan per subcategory, copied forward"],
+      doneWhen: "Both partners add, edit and delete expenses on the phone; month totals are tested." },
+    { n: 5, name: "Money B · income, tax, contributions", status: "planned", deps: [4], money: true,
+      scope: ["Tax setup per person with a valid-from date (Patryk ryczałt 12 %, ZUS 2,757.34 PLN; Marlena skala, year to date)", "Monthly gross income → net; Warsaw rent as joint income", "Split from the 12-month average (or this month), frozen at month end; suggested contributions"],
+      doneWhen: "A sample month's net income matches a hand calculation; closing a month freezes its split." },
+    { n: 6, name: "Money C · settle-up and opening balance", status: "planned", deps: [4, 5], money: true,
+      scope: ["Personal-card purchases settled at the month's split, netted into one balance in € and PLN", "Daily NBP rate, editable per payment; paybacks in the currency sent", "Opening balance: Marlena owes Patryk 9,000 PLN (open: keep it in PLN or convert once)"],
+      doneWhen: "The IKEA €100 / vet €50 example nets to “Patryk owes Marlena €2”; the opening balance shows 9,000 PLN." },
+    { n: 7, name: "Money D · history, export, bills", status: "planned", deps: [4, 5], money: true,
+      scope: ["Import 2024–2026 monthly totals from Excel through an approved category mapping", "Excel/CSV export; fixed bills auto-added, variable bills remind", "Manual joint-account balance with a difference check"],
+      doneWhen: "Imported month totals equal the Excel sheets; a December dry run works." },
+    { n: 8, name: "Shopping", status: "planned", deps: [3],
+      scope: ["Shared grocery list with shop tags, usual items, offline adds, refresh every few seconds", "“Log this shop” → expense (needs step 4)", "Things to buy with price, link, priority; “Bought” → expense"],
+      doneWhen: "Two phones see each other's changes within seconds; offline items arrive after reconnecting." },
+    { n: 9, name: "Calendar and shared to-dos", status: "planned", deps: [3],
+      scope: ["Events and shared to-dos (for whom, date, repeat, checklist)", "One shared Google Calendar link with reminders", "Open move tasks migrated"],
+      doneWhen: "The subscribed feed shows events with reminders on both phones." },
+    { n: 10, name: "Today screen", status: "planned", deps: [6, 8, 9],
+      scope: ["Next 7 days, budget left, settle-up, shopping, next pet and Papers step"],
+      doneWhen: "Every number on Today matches its section." },
+    { n: 11, name: "Papers per person + Pets", status: "planned", deps: [3, 9],
+      scope: ["Papers per person; appointments with address, link and a document checklist", "Pets checklist filled; deadlines counted back from Marlena's flight with the cat"],
+      doneWhen: "Marlena's padrón can be planned with a pre-filled checklist; pet deadlines follow the flight date." },
+    { n: 12, name: "Retire old tables and leftovers", status: "planned", deps: [11],
+      scope: ["Fresh backup, then a reviewed one-off drop of the 11 relocation tables and unused profile columns", "Remove unused translation keys"],
+      doneWhen: "Backup verified, production migrated, app runs without the old tables." }
+  ],
+  flow: [
+    ["Kick-off", "a new conversation starts with the copied message above."],
+    ["Questions with /grill-me", "one round at a time, each with a recommended answer; new decisions go into DECISIONS.md with a reason."],
+    ["Tickets with /to-tickets", "Patryk runs it; the step becomes GitHub issues (label casita) with the “done when” list as acceptance criteria."],
+    ["Own branch", "a git worktree from an up-to-date origin/master, branch casita/step-N-name."],
+    ["Tests first", "every money, tax, split and import calculation with /tdd."],
+    ["Check everything", "pnpm verify, pnpm test:e2e, then phone and desktop, Polish and English, light and dark."],
+    ["Review", "/code-review against the issue, findings fixed."],
+    ["Update every document", "the list below, in the same pull request."],
+    ["Pull request", "/pr with a plain-language summary and evidence; CI and the Vercel preview pass."],
+    ["Patryk tests and merges", "money steps are tried with real numbers on the preview first."],
+    ["Close-out", "status to done, ledger entry, issues closed, this page republished, worktree removed."]
+  ],
+  docs: [
+    ["docs/casita/ROADMAP.md", "Status table, step scope if it changed, a ledger entry"],
+    ["This page (docs/casita/roadmap.html)", "The same changes, republished to the same link"],
+    ["docs/casita/DECISIONS.md", "New or changed decisions, each with its reason"],
+    ["AGENTS.md", "Commands, architecture notes and rules for code that was added, changed or removed"],
+    ["CONTEXT.md", "Domain words that were added, renamed or retired"],
+    ["README.md", "What the app does and how to run it"],
+    ["docs/casita/DESIGN.md (from step 2)", "Design tokens, components and screen rules that changed"],
+    ["Claude memory", "Only facts the repository does not hold (dates, preferences)"]
+  ],
+  why: [
+    ["Rebuild this app, not a new one", "Login, database, deployment, tests, offline mode, two languages, the Polish tax engine, Papers and Pets already work. Money, Shopping and Calendar are new either way."],
+    ["Remove the move sections completely", "Hidden code still has to be maintained; the old version stays in git (relocation-final) and the data stays in the database."],
+    ["Log shared spending only", "Few enough entries that both of you keep doing it; personal spending is not needed for the joint budget."],
+    ["Joint account + settle-up rule", "Matches how you already work. A card purchase is settled at the share the other would have paid from the joint account; the joint account never pays anyone back, because that would mean repaying yourself with your own contribution."],
+    ["Split from the 12-month average, frozen per month", "Smooths B2B income swings and keeps old settlements from changing later."],
+    ["Tax set up once, income typed monthly", "Tax is rules, income is the only monthly variable; valid-from dates handle the switch to Spanish rules later. Skala needs year-to-date income because its thresholds are yearly."],
+    ["Euros for daily life, złoty where money is złoty", "Spending is in euros; contributions and paybacks are in złoty. The NBP rate is fetched because hand-typed rates go stale (4.30 vs 4.40)."],
+    ["Opening balance 9,000 PLN", "The app's move-cost list is incomplete; your own notes are what you both agreed."],
+    ["Money starts 1 January 2027", "One Excel file per year; a clean boundary keeps totals comparable and leaves time for design and a December dry run."],
+    ["Shared to-dos in the app", "Only Patryk uses Todoist; Marlena needs a shared place, and syncing two to-do apps breaks easily."],
+    ["Design before Money", "Building Money in the old look and restyling it later would be double work."],
+    ["Every step updates every document", "Separate conversations share nothing but the documents; stale documents send the next step the wrong way."]
+  ],
+  ledger: [
+    ["2026-11-21", "Decisions agreed in the grilling session (Q1–Q81)."],
+    ["2026-11-21", "Production backup taken: 15 tables, counts verified. Live pet checklist is empty; live EUR→PLN rate is 4.40."],
+    ["2026-11-21", "huashu-design reviewed and installed at e1d3a59."],
+    ["2026-11-21", "Step 0 rebuilt on the current GitHub version (the local copy was 77 changes behind); PR #98. Phones got a Settings button in the menu."],
+    ["2026-11-21", "Opening settle-up balance fixed: Marlena owes Patryk 9,000 PLN (10,610 − 1,610 paid back on 14 Nov)."]
+  ]
+};
+/* ===== end of DATA ===== */
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmtDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+$("asof").textContent = "Updated " + fmtDate(DATA.asOf);
+
+const done = DATA.steps.filter((s) => s.status === "done").length;
+const active = DATA.steps.filter((s) => s.status === "in progress" || s.status === "in review");
+const next = DATA.steps.find((s) => s.status === "planned" && s.deps.every((d) => DATA.steps[d].status === "done"));
+const today = new Date(); today.setHours(0, 0, 0, 0);
+const daysLeft = Math.max(0, Math.round((new Date(DATA.moneyDeadline + "T00:00:00") - today) / 86400000));
+const moneyDone = DATA.steps.filter((s) => s.money && s.status === "done").length;
+const moneyAll = DATA.steps.filter((s) => s.money).length;
+$("summary").innerHTML = `
+  <div class="tile"><span class="num">${done} / ${DATA.steps.length}</span><span class="lbl">steps done</span>
+    <div class="bar" role="img" aria-label="${done} of ${DATA.steps.length} steps done"><span style="width:${(done / DATA.steps.length) * 100}%"></span></div></div>
+  <div class="tile"><span class="num">${active.length ? active.map((s) => s.n).join(", ") : "—"}</span><span class="lbl">${active.length ? "now: " + esc(active.map((s) => s.name + " (" + s.status + ")").join("; ")) : "nothing in progress"}</span></div>
+  <div class="tile"><span class="num">${next ? next.n : "—"}</span><span class="lbl">${next ? "can start next: " + esc(next.name) : "nothing unblocked yet"}</span></div>
+  <div class="tile deadline"><span class="num">${daysLeft}</span><span class="lbl">days until Money must be live (${fmtDate(DATA.moneyDeadline)}) · ${moneyDone}/${moneyAll} money steps done</span></div>`;
+
+$("steps").innerHTML = DATA.steps.map((s) => {
+  const deps = s.deps.length ? s.deps.map((d) => "step " + d).join(", ") : "nothing";
+  const links = [
+    s.issue ? `<a href="${DATA.repo}/issues/${s.issue}" rel="noopener">issue #${s.issue}</a>` : "",
+    s.pr ? `<a href="${DATA.repo}/pull/${s.pr}" rel="noopener">PR #${s.pr}</a>` : ""
+  ].filter(Boolean).join(" · ");
+  return `<li class="step" data-status="${s.status}">
+    <span class="tilemark" aria-hidden="true">${s.n}</span>
+    <div class="card">
+      <div class="card-head"><h3>${esc(s.name)}</h3>${s.money ? '<span class="money-tag">before 1 Jan</span>' : ""}<span class="pill" data-s="${s.status}">${s.status}</span></div>
+      <div class="facts"><span>Waits for <b>${deps}</b></span>${links ? `<span>${links}</span>` : ""}</div>
+      <p class="done-when"><b>Done when:</b> ${esc(s.doneWhen)}</p>
+      <details><summary>What is in it</summary><ul>${s.scope.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>
+    </div></li>`;
+}).join("");
+
+const short = (s) => s.name.replace(/ ·.*$/, "").replace(/ \+.*$/, "");
+const lines = ["flowchart LR"];
+DATA.steps.forEach((s) => lines.push(`  s${s.n}["${s.n} ${short(s)}"]`));
+DATA.steps.forEach((s) => s.deps.forEach((d) => lines.push(`  s${d} --> s${s.n}`)));
+lines.push("  classDef done fill:#e2f2e8,stroke:#2f7d4f,color:#17232b;");
+lines.push("  classDef doing fill:#fbefd9,stroke:#9a5b00,color:#17232b;");
+lines.push("  classDef review fill:#ebe8f8,stroke:#5b4bb3,color:#17232b;");
+lines.push("  classDef planned fill:#eef1f3,stroke:#66737b,color:#17232b;");
+DATA.steps.forEach((s) => lines.push(`  class s${s.n} ${{ "done": "done", "in progress": "doing", "in review": "review" }[s.status] || "planned"};`));
+$("deps").textContent = lines.join("\n");
+
+$("flow").innerHTML = DATA.flow.map(([t, d]) => `<li><span><b>${esc(t)}</b>: ${esc(d)}</span></li>`).join("");
+$("docs").innerHTML = DATA.docs.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("");
+$("why").innerHTML = DATA.why.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("");
+$("ledger").innerHTML = DATA.ledger.slice().reverse().map(([d, t]) => `<li><time datetime="${d}">${fmtDate(d)}</time><span>${esc(t)}</span></li>`).join("");
+
+$("copy-kickoff").addEventListener("click", async (e) => {
+  const text = $("kickoff-text").textContent;
+  try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied"; }
+  catch { const r = document.createRange(); r.selectNodeContents($("kickoff-text")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); e.target.textContent = "Selected, press Ctrl+C"; }
+  setTimeout(() => { e.target.textContent = "Copy kick-off"; }, 2500);
+});
+</script>

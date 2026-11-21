@@ -1,0 +1,152 @@
+# Casita roadmap
+
+> **How to use this file.** Every step below is done in its **own conversation**. Each conversation starts by reading this file and [DECISIONS.md](DECISIONS.md) (what Casita is and why) and ends by updating **every project document** (see *Documents every step updates*), including the Status table, the Ledger and the roadmap page. This file is the source of truth; the roadmap page is its readable view.
+>
+> **Roadmap page:** see the *Roadmap page* line in the Ledger for the link. Its source is [`roadmap.html`](roadmap.html); republish it to the same link after every change.
+
+**Hard date:** Money (steps 4–7) must be live and tested before **2027-01-01**, when household spending moves from Excel to the app.
+
+## Status
+
+| Step | Name | Depends on | Status | Issue | PR |
+|---|---|---|---|---|---|
+| 0 | Remove relocation sections | – | in review | – | #98 |
+| 1 | Foundation clean-up | 0 | planned | | |
+| 2 | Design draft (huashu-design) | 0 | planned | | |
+| 3 | Design system + new app shell | 1, 2 | planned | | |
+| 4 | Money A: categories, expenses, monthly plan | 3 | planned | | |
+| 5 | Money B: income, tax setup, joint contributions | 4 | planned | | |
+| 6 | Money C: settle-up, NBP rate, opening balance | 4, 5 | planned | | |
+| 7 | Money D: Excel history import, export, bills, balance check | 4, 5 | planned | | |
+| 8 | Shopping: groceries and things to buy | 3 (4 for "log this shop") | planned | | |
+| 9 | Calendar and shared to-dos | 3 | planned | | |
+| 10 | Today screen | 6, 8, 9 | planned | | |
+| 11 | Papers per person + Pets rework | 3, 9 | planned | | |
+| 12 | Retire old tables and leftovers | 11 + fresh backup | planned | | |
+
+Statuses: `planned` → `in progress` → `in review` → `done`. Steps 8, 9 and 11 can run alongside Money once step 3 is merged, but only one step is in review at a time so Patryk can test each properly.
+
+## Steps
+
+### 0 · Remove relocation sections
+Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command palette and the master dossier binder, with every trip write action (settings, stays, check-ins, catalog upgrade); data tables kept. Document expiry dates moved to Papers; phones reach Settings from the menu. **Done when:** PR merged, live app opens on tasks/money/pets/papers.
+
+### 1 · Foundation clean-up
+- Replace the trip anchors (`trip_settings`, `TripAnchorContext`, `trip_persistence`) with one stored **arrival date**; delete the remaining route/trip code (`routes/`, `trip_planner*`, `route_costs`, `route_comparison`, `daylight`, `driving_transit_costs`, `TripCostContext`, trip settings action and UI).
+- Move the backup download into Settings; remove the diagnostics window.
+- Move the pet panel from the transit pocket card into Pets; delete the pocket card and `useSavedTripDocuments`.
+- Delete the remaining trip tests (`trip_persistence.test.ts`, `trip_planner*`, `trip_allowance`, `route_a72_consumers`, …) together with the code.
+- Rewrite `AGENTS.md`, `CONTEXT.md` and `README.md` for Casita (step 0 only added a transition banner and dropped notes for deleted modules); remove the root `ROADMAP.md` trip content and the legacy Python app (`app.py`, `backend/`, `templates/`, `test_db.py`, `requirements.txt`) after confirming it is unused.
+- **Done when:** no file imports route/trip code; `pnpm verify` and `pnpm test:e2e` pass; Pets/Papers deadlines still count from the arrival date.
+
+### 2 · Design draft
+- Use **huashu-design** (installed, pinned `e1d3a59`) for 3 style directions, checked with **ui-ux-pro-max**.
+- Draft screens: Today, add expense, monthly budget, settle-up, shopping list, calendar, to-dos, padrón appointment. Polish text, made-up amounts, light + dark, 2 tab layouts (Calendar tab vs To-dos tab).
+- Publish as a private claude.ai page for both phones.
+- **Done when:** Patryk (and Marlena) chose style, tab layout and Today order; choices and design tokens written to `docs/casita/DESIGN.md`.
+
+### 3 · Design system + new app shell
+- Implement tokens, light/dark, phone-first layout, bottom tabs, the global "+" button, Settings, the name **Casita** (title, PWA manifest, icons, login page).
+- Existing Pets, Papers, tasks and Runway screens moved into the new shell unchanged in behaviour; new sections show placeholders.
+- Remove the old header HUD and dual-group navigation.
+- **Done when:** the app runs in the new look on phone and desktop in PL/EN; e2e journeys updated; no old HUD code left.
+
+### 4 · Money A: categories, expenses, monthly plan
+- New tables: two-level categories (editable, ordered, hideable), expense entries (amount EUR, subcategory, date, note, paid by joint/Patryk/Marlena, shared / for the other), monthly plan per subcategory (copied from the previous month).
+- Quick add from "+", month view (planned vs spent, "can still spend per day"), monthly "Other" notes review.
+- Starting category tree from DECISIONS.md.
+- **Done when:** expenses can be added, edited and deleted from the phone by both partners; month totals are right (unit tests); the plan copies forward.
+
+### 5 · Money B: income, tax setup, joint contributions
+- Per-person tax setup with *valid from* (Patryk: ryczałt 12 %, fixed ZUS 2,757.34 PLN; Marlena: skala with year-to-date tax, optional costs, editable "ZUS paid"). Reuse and test `currency_converter.ts`.
+- Monthly gross income per person → net; Warsaw rent as joint income.
+- Contribution split setting (12-month average default / this month), frozen when the month closes; suggested contributions = plan × share.
+- **Done when:** the net income for a sample month matches a hand calculation Patryk confirms; closing a month freezes its split.
+
+### 6 · Money C: settle-up, NBP rate, opening balance
+- Settle-up from personal-card entries at the month's split ("for the other" = 100 %), netted into one balance, shown as € and PLN.
+- Daily NBP mid rate (public API, no personal data sent), editable per payment; paybacks recorded in the currency sent.
+- Opening balance **Marlena owes Patryk 9,000 PLN**. *Open question for this step:* keep this move debt in PLN, or convert once to EUR on entry (DECISIONS says balances are kept in EUR).
+- **Done when:** the worked examples in DECISIONS (IKEA €100 / vet €50 → Patryk owes €2) pass as tests; the opening balance shows 9,000 PLN.
+
+### 7 · Money D: Excel import, export, bills, balance check
+- Import 2024–2026 monthly totals per subcategory (PLN) from `D:\OneDrive\Finanse i praca\budżet domowy\Budżet domowy {year} - PLN - wspólny.xlsx` through an old→new category mapping that Patryk approves; import the contributions history for the 12-month split.
+- Excel/CSV export.
+- Regular bills: fixed ones auto-added, variable ones create an "enter amount" reminder.
+- Manual joint account balance with a difference check.
+- **Done when:** the imported totals per month equal the Excel sheet totals; a December dry run works; Money is ready for 2027-01-01.
+
+### 8 · Shopping
+- Shared grocery list (amount, shop tag, filter), bought section cleared the next day, "usual items", offline outbox and a refresh every few seconds.
+- "Log this shop" → expense (needs step 4).
+- Things to buy with price, link, priority; "Bought" → expense; planned total in Money.
+- **Done when:** two phones see each other's changes within seconds; items added offline arrive after reconnecting.
+
+### 9 · Calendar and shared to-dos
+- Events (for, time, note, monthly/yearly repeat); shared to-dos (for, optional date, repeat, one-level checklist); dated to-dos in the calendar.
+- One shared webcal link with alarms (bills 1 day; Papers 7 days + 1 day; own events chosen).
+- Open move tasks migrated; finished ones left only in the backup.
+- **Done when:** the feed subscribed in Google Calendar shows events with reminders on both phones.
+
+### 10 · Today screen
+- The next 7 days, budget left, settle-up, shopping, next pet and Papers step, in the order chosen in step 2.
+- **Done when:** every number on Today matches its section.
+
+### 11 · Papers per person + Pets rework
+- Papers tracked per person (Patryk: NIE number ✓, bank ✓, padrón 2026-11-27 12:30 Junta Marítim, C/ Barraca 53; Marlena: all open); appointments with address, link, for-whom and an editable document checklist from templates; A4 printouts kept.
+- Pets: fill the empty live checklist; deadlines counted back from Marlena's flight with the cat (dates added when booked); later switch to cat care.
+- **Done when:** Marlena's padrón can be planned with a pre-filled checklist; pet deadlines move when the flight date changes.
+
+### 12 · Retire old tables and leftovers
+- Fresh backup first; then a one-off, reviewed migration that drops the relocation tables (`properties`, `viewings`, `neighborhoods`, `cargo_boxes`, `cargo_items`, `warsaw_apartment_items`, `transit_logs`, `transit_receipts`, `trip_plan`, `trip_overnight_stays`, `trip_checkins`) and unused `relocation_profile` columns; remove unused translation keys.
+- **Done when:** the backup is verified, production migrated, and the app runs without the old tables.
+
+## Workflow for each step
+
+Each step runs in its own conversation (thread). The coordinating conversation starts it; Patryk answers the questions and tests the result.
+
+1. **Kick-off message** for the new conversation:
+   > `/grill-me` Step N of `docs/casita/ROADMAP.md`. Read `docs/casita/ROADMAP.md` and `docs/casita/DECISIONS.md` first.
+2. **Settle open questions with `/grill-me`** (the grilling skill): one round at a time, each question with a recommended answer, until nothing in the step is left to guess. New or changed decisions go into DECISIONS.md with a one-line *why*.
+3. **Tickets with `/to-tickets`.** Patryk types `/to-tickets` (it is a user-run skill): the step becomes one or more GitHub issues (label `casita`), each a thin end-to-end slice with its blocking issues and the step's *Done when* list as acceptance criteria. Issue numbers go into the Status table.
+4. **Isolated branch.** Start from an up-to-date `origin/master` (`git fetch` first; the local checkout was once 77 commits behind) in a git worktree, branch `casita/step-N-<name>`.
+5. **Tests first** for every calculation (money, tax, split, settle-up, import totals) with `/tdd`. UI follows `docs/casita/DESIGN.md` once step 2 is done.
+6. **Verify.** `pnpm verify`, `pnpm test:e2e`, then a browser check on phone (390 px) and desktop (1440 px), in Polish and English, light and dark.
+7. **Review** with `/code-review` against the issue; fix the findings.
+8. **Update every document** (list below) in the same PR.
+9. **PR** with `/pr`: plain-language summary, evidence, merge danger. CI and the Vercel preview must pass.
+10. **Patryk tests and merges.** For Money steps, with real numbers on the Vercel preview first.
+11. **Close-out:** Status table → `done`, Ledger entry, close the issues, republish the roadmap page, delete the worktree, update the coordinating conversation.
+
+### Documents every step updates
+
+| Document | What to update |
+|---|---|
+| `docs/casita/ROADMAP.md` | Status table, the step's description if scope changed, a Ledger entry |
+| `docs/casita/roadmap.html` + the published page | Same changes as ROADMAP.md, then republish to the same link |
+| `docs/casita/DECISIONS.md` | New or changed decisions, each with its *why* |
+| `AGENTS.md` | Commands, architecture notes and invariants for added, changed or removed code |
+| `CONTEXT.md` | Domain terms that were added, renamed or retired |
+| `README.md` | What the app does, how to run it |
+| `docs/casita/DESIGN.md` (from step 2) | Tokens, components and screen rules that changed |
+| Memory (`casita-redesign`) | Only facts not in the repo (e.g. deadlines, people's preferences) |
+
+A step is not `done` until all of these match the merged code.
+
+### Rules for every step
+- Keep pure calculations in `src/lib/` with unit tests; new features get **their own tables** (do not reuse `relocation_expenses` or grow `relocation_profile`).
+- Startup migrations stay **additive**; anything destructive is a reviewed one-off step with a fresh backup (step 12).
+- Never put real amounts or personal data into the design draft or external services.
+- Plain language in every summary to Patryk; commands and paths go in a separate technical section (AGENTS.md rule).
+- GitHub CLI runs as `WPatryk` for this repository (`gh auth switch --user WPatryk`).
+
+## Ledger
+
+Short entries, newest last: what was finished, numbers that matter, deviations from DECISIONS.
+
+- **2026-11-21 · Decisions agreed** (grilling Q1–Q81) → DECISIONS.md.
+- **2026-11-21 · Backup** of production taken (`valencia-db-backup-2026-11-21.json`, 15 tables, counts verified). The live `pet_transit_steps` table is empty. The live EUR→PLN rate is 4.40.
+- **2026-11-21 · huashu-design** reviewed and installed at `e1d3a59` (core is local only; cloud scripts need own keys and are not used).
+- **2026-11-21 · Step 0** first built on a stale local `master` (`0b53209`, 77 commits behind GitHub); rebuilt on `origin/master` `96f5b40` (branch `feat/casita-cleanup`, PR #98). Git tag `relocation-final` moved to `96f5b40`. Phones lost their only route to Settings with the command palette, so the menu got a Settings button.
+- **2026-11-21 · Roadmap page** published (private): https://claude.ai/artifact/FjR8q3HgcHxAiynPSgtNga — source `docs/casita/roadmap.html`; republish to the same link with the `url` parameter from other conversations.
+- **2026-11-21 · Opening settle-up balance** fixed at Marlena owes Patryk 9,000 PLN (10,610 PLN − 1,610 PLN payback on 2026-11-14), from the household's notes.
