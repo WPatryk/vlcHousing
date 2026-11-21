@@ -1,18 +1,15 @@
 "use client";
 
-import { useTripCosts } from "@/lib/TripCostContext";
-import { formatNumber } from "@/lib/calculators/currency_converter";
 import { useNow } from "../transit/useNow";
 import { useTripAnchors } from "@/lib/TripAnchorContext";
 import { formatWallClock } from "@/lib/i18n/trip_format";
 import { getNextTripAnchor } from "@/lib/calculators/trip_settings";
 import React, { useState } from "react";
 import { BrandLogo } from "../brand/BrandLogo";
-import { Calendar, FileSpreadsheet, User, Users, Database, Layers, Settings, Search } from "lucide-react";
+import { Calendar, FileSpreadsheet, User, Users, Database, Settings } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { DiagnosticsModal } from "./DiagnosticsModal";
 import { CalendarSubscriptionModal } from "../timeline/CalendarSubscriptionModal";
-import { MasterDossierModal } from "./MasterDossierModal";
 import { SettingsModal } from "../wizard/SettingsModal";
 import { RelocationProfileData, formatRelocationDate } from "@/lib/calculators/relocation_profile";
 
@@ -25,7 +22,6 @@ interface HeaderHUDProps {
   profile?: RelocationProfileData;
   onProfileSaved?: (profile: RelocationProfileData) => void;
   onOpenSettings?: () => void;
-  onOpenSearch?: () => void;
 }
 
 function describeCountdown(common: { daysLeft: string; movingDay: string; postArrival: string }, diffDays: number): string {
@@ -42,16 +38,13 @@ export function HeaderHUD({
   profile,
   onProfileSaved,
   onOpenSettings,
-  onOpenSearch,
 }: HeaderHUDProps) {
   const { t, language, setLanguage } = useLanguage();
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
   const [isCalendarHubOpen, setIsCalendarHubOpen] = useState(false);
-  const [isMasterDossierOpen, setIsMasterDossierOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   const anchors = useTripAnchors();
-  const { plan } = useTripCosts();
   const now = useNow();
   const today = new Date(now ?? 0);
   const activeMoveDate = getNextTripAnchor(anchors, today);
@@ -71,28 +64,10 @@ export function HeaderHUD({
     <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 border-b border-stone-200/80 backdrop-blur-md px-3 sm:px-8 py-3.5 shadow-xs">
       <div className="max-w-[1680px] mx-auto flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4">
         {/* Brand Logo & Editorial Title */}
-        <div><BrandLogo /><p className="text-xs text-stone-600" data-testid="active-route-km">{t.routeCosts.activeDistance}: {formatNumber(Math.round(plan.totals.km), 0, language)} km</p></div>
+        <div><BrandLogo /></div>
 
         {/* Global HUD Controls, Partner Filter, Language, Currency & Telemetry */}
         <div className="flex flex-wrap items-center justify-between w-full md:w-auto gap-2 sm:gap-3.5">
-          {/* Quick Universal Search Trigger Button */}
-          {onOpenSearch && (
-            <button
-              onClick={onOpenSearch}
-              title={t.commandPalette.triggerTooltip}
-              aria-label={t.commandPalette.triggerTooltip}
-              className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white/95 border border-stone-300/80 text-stone-700 hover:text-stone-900 hover:border-amber-400 shadow-xs hover:shadow-sm transition-all cursor-pointer group"
-            >
-              <Search className="w-3.5 h-3.5 text-amber-600 group-hover:text-amber-700 transition-colors" />
-              <span className="text-stone-600 font-medium hidden sm:inline-block">
-                {t.commandPalette.triggerLabel}
-              </span>
-              <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono font-bold bg-stone-100 text-stone-500 rounded border border-stone-200 group-hover:bg-amber-100/80 group-hover:text-amber-900 transition-colors">
-                ⌘K
-              </kbd>
-            </button>
-          )}
-
           {/* Partner Selector */}
           <div
             role="group"
@@ -221,14 +196,6 @@ export function HeaderHUD({
               <span>{t.settings.openSettings}</span>
             </button>
             <button
-              onClick={() => setIsMasterDossierOpen(true)}
-              title={t.masterDossier.modalTitle}
-              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-amber-400 shadow-xs transition-colors cursor-pointer"
-            >
-              <Layers className="w-3.5 h-3.5 text-amber-700" />
-              <span>{t.shared.documents}</span>
-            </button>
-            <button
               onClick={() => setIsDiagnosticsOpen(true)}
               title={t.diagnostics.modalTitle}
               className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-emerald-50/80 border border-emerald-200 text-emerald-800 hover:bg-emerald-100/80 hover:border-emerald-300 shadow-xs transition-colors cursor-pointer"
@@ -294,10 +261,6 @@ export function HeaderHUD({
         defaultPartner={selectedPartner}
       />
 
-      <MasterDossierModal
-        isOpen={isMasterDossierOpen}
-        onClose={() => setIsMasterDossierOpen(false)}
-      />
 
       <SettingsModal
         isOpen={isSettingsOpen}

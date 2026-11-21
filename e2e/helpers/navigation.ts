@@ -1,24 +1,14 @@
 import { expect, Page } from "@playwright/test";
 
 export type WorkspaceTab =
-  | "mission-control"
-  | "housing"
-  | "cargo"
-  | "warsaw-handover"
   | "timeline"
   | "pet-transit"
-  | "road-trip"
   | "runway"
   | "valencia-landing";
 
 const WORKSPACE_PATTERNS: Record<WorkspaceTab, RegExp> = {
-  "mission-control": /Overview|Przegląd/i,
-  "housing": /Find a home|Szukanie mieszkania/i,
-  "cargo": /Packing and parcels|Pakowanie i paczki/i,
-  "warsaw-handover": /Warsaw handover|Zdanie mieszkania/i,
   "timeline": /Dates and tasks|Terminy i zadania/i,
   "pet-transit": /Pet travel|Podróż zwierząt/i,
-  "road-trip": /Road trip|Podróż samochodem/i,
   "runway": /Money and budget|Finanse i budżet/i,
   "valencia-landing": /Life in Valencia|Życie w Walencji/i,
 };

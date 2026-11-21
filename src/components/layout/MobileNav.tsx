@@ -1,30 +1,22 @@
 "use client";
 
-import { useTripCosts } from "@/lib/TripCostContext";
-import { formatNumber } from "@/lib/calculators/currency_converter";
 
 
 import React, { useState } from "react";
 import {
-  Compass,
-  Home,
-  Package,
-  Building2,
   MoreHorizontal,
   Calendar,
   HeartHandshake,
-  Car,
   CreditCard,
   X,
   FileSpreadsheet,
   Activity,
   Landmark,
-  Layers,
+  Settings,
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { CalendarSubscriptionModal } from "../timeline/CalendarSubscriptionModal";
 import { DiagnosticsModal } from "./DiagnosticsModal";
-import { MasterDossierModal } from "./MasterDossierModal";
 
 export interface MobileNavItem {
   id: string;
@@ -39,45 +31,36 @@ interface MobileNavProps {
   onSelectTab: (tabId: string) => void;
   partner: string;
   counts: {
-    housing?: number;
-    cargo?: string;
-    warsaw?: number;
     timeline?: number;
     runway?: string;
   };
+  onOpenSettings: () => void;
 }
 
-export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNavProps) {
-  const { t, language } = useLanguage();
-  const { plan } = useTripCosts();
+export function MobileNav({ activeTab, onSelectTab, partner, counts, onOpenSettings }: MobileNavProps) {
+  const { t } = useLanguage();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isCalendarHubOpen, setIsCalendarHubOpen] = useState(false);
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
-  const [isMasterDossierOpen, setIsMasterDossierOpen] = useState(false);
 
-  // 4 Primary bottom bar tabs: Mission Control, Timeline, Runway, Housing
+  // Primary bottom bar tabs (temporary until the Casita redesign, roadmap step 3)
   const primaryTabs: MobileNavItem[] = [
-    { id: "mission-control", label: t.nav.missionControl, icon: Compass },
     { id: "timeline", label: t.nav.timeline, icon: Calendar, count: counts.timeline },
     { id: "runway", label: t.nav.runway, icon: CreditCard, count: counts.runway },
-    { id: "housing", label: t.nav.housing, icon: Home, count: counts.housing },
+    { id: "pet-transit", label: t.nav.petTransit, icon: HeartHandshake },
+    { id: "valencia-landing", label: t.nav.valenciaLanding, icon: Landmark },
   ];
 
   // Group 1: Global Command & Operations (in drawer)
   const commandTabs: MobileNavItem[] = [
-    { id: "mission-control", label: t.nav.missionControl, icon: Compass, shortcut: "1" },
-    { id: "timeline", label: t.nav.timeline, icon: Calendar, count: counts.timeline, shortcut: "2" },
-    { id: "runway", label: t.nav.runway, icon: CreditCard, count: counts.runway, shortcut: "3" },
+    { id: "timeline", label: t.nav.timeline, icon: Calendar, count: counts.timeline },
+    { id: "runway", label: t.nav.runway, icon: CreditCard, count: counts.runway },
   ];
 
-  // Group 2: Relocation Execution Corridors (in drawer)
+  // Group 2: Daily life areas (in drawer)
   const corridorTabs: MobileNavItem[] = [
-    { id: "housing", label: t.nav.housing, icon: Home, count: counts.housing, shortcut: "4" },
-    { id: "warsaw-handover", label: t.nav.warsawHandover, icon: Building2, count: counts.warsaw, shortcut: "5" },
-    { id: "cargo", label: t.nav.cargo, icon: Package, count: counts.cargo, shortcut: "6" },
-    { id: "pet-transit", label: t.nav.petTransit, icon: HeartHandshake, count: t.shared.petBadge, shortcut: "7" },
-    { id: "road-trip", label: t.nav.roadTrip, icon: Car, count: `${formatNumber(Math.round(plan.totals.km), 0, language)} km`, shortcut: "8" },
-    { id: "valencia-landing", label: t.nav.valenciaLanding, icon: Landmark, count: t.shared.phase4, shortcut: "9" },
+    { id: "pet-transit", label: t.nav.petTransit, icon: HeartHandshake },
+    { id: "valencia-landing", label: t.nav.valenciaLanding, icon: Landmark },
   ];
 
   const isSecondaryActive = !primaryTabs.some((t) => t.id === activeTab);
@@ -263,12 +246,12 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
                 <button
                   onClick={() => {
                     setDrawerOpen(false);
-                    setIsMasterDossierOpen(true);
+                    onOpenSettings();
                   }}
                   className="flex items-center justify-center gap-1.5 py-3 px-2 min-h-[44px] rounded-2xl bg-white border border-stone-200 text-[11px] font-medium text-stone-700 hover:text-stone-900 shadow-sm transition-colors cursor-pointer"
                 >
-                  <Layers className="w-4 h-4 text-amber-700" />
-                  <span>{t.shared.documents}</span>
+                  <Settings className="w-4 h-4 text-stone-700" />
+                  <span>{t.settings.openSettings}</span>
                 </button>
                 <button
                   onClick={() => {
@@ -315,10 +298,6 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNav
         onClose={() => setIsDiagnosticsOpen(false)}
       />
 
-      <MasterDossierModal
-        isOpen={isMasterDossierOpen}
-        onClose={() => setIsMasterDossierOpen(false)}
-      />
     </>
   );
 }

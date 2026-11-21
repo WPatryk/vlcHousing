@@ -36,7 +36,7 @@ async function controls(container: Locator) {
 
 for (const language of ["en", "pl"] as const) {
   for (const width of [1440, 390]) {
-    test(`overview, tasks and handover use ${language} at ${width}px`, async ({ page }) => {
+    test(`tasks and calendar use ${language} at ${width}px`, async ({ page }) => {
       test.setTimeout(JOURNEY_TIMEOUT_MS);
       fs.mkdirSync(EVIDENCE, { recursive: true });
       const inLanguage = <T>(english: T, polish: T): T => language === "pl" ? polish : english;
@@ -49,17 +49,6 @@ for (const language of ["en", "pl"] as const) {
       await page.goto("/login");
       await page.getByRole("button", { name: inLanguage("English", "Polski"), exact: true }).click();
       await loginViaKeypad(page);
-      await page.getByTestId("toggle-readiness-breakdown").click();
-      const overview = page.getByTestId("overview-workspace");
-      await expect(overview.getByText(inLanguage("Leaving Warsaw", "Wyjazd z Warszawy"), { exact: true }).first()).toBeVisible();
-      await expect(overview.locator("span.font-mono").filter({ hasText: inLanguage(/^Available savings: €15,000\.00$/, /^Dostępne oszczędności: 15\s000,00\s€$/) })).toBeVisible();
-      const readinessParts = await overview.getByRole("button").filter({ hasText: inLanguage("Share of overall score", "Udział w łącznym wyniku") })
-        .evaluateAll(buttons => buttons.map(button => [(button as HTMLElement).innerText, button.textContent ?? ""].map(text => text.replace(/\s+/g, ""))));
-      expect(readinessParts).toHaveLength(4);
-      for (const [shown, written] of readinessParts) expect(shown).toBe(written);
-      const overviewControls = await controls(overview);
-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-overview.png`), fullPage: true, animations: "disabled" });
-
       await page.goto("/?tab=timeline");
       const timeline = page.getByTestId("timeline-workspace");
       await timeline.getByRole("button", { name: inLanguage("All stages", "Wszystkie etapy"), exact: true }).click();
@@ -93,35 +82,10 @@ for (const language of ["en", "pl"] as const) {
       await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-calendar-refused.png`), animations: "disabled" });
       await page.keyboard.press("Escape");
 
-      await page.goto("/?tab=warsaw-handover");
-      const handover = page.getByTestId("handover-workspace");
-      await expect(handover.getByText(inLanguage(/^≈ €[\d,]+\.\d{2} \(4\.30 PLN\/EUR\)$/, /^≈ [\d\s]+,\d{2}\s€ \(4,30 PLN\/EUR\)$/))).toBeVisible();
-      await handover.getByRole("textbox", { name: inLanguage("Electricity: Initial reading", "Prąd: Odczyt początkowy"), exact: true }).fill("-1");
-      await expect(handover.getByText(inLanguage("Enter an initial reading of zero or more.", "Wpisz odczyt początkowy: liczbę równą zero lub większą."))).toBeVisible();
-      const handoverControls = await controls(handover);
-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-handover-invalid.png`), fullPage: true, animations: "disabled" });
-      await handover.getByRole("button", { name: inLanguage("Add an item", "Dodaj przedmiot"), exact: true }).click();
-      const itemDialog = page.getByTestId("handover-item-dialog");
-      await itemDialog.getByRole("textbox", { name: inLanguage("Item name and brand", "Nazwa i marka przedmiotu") }).fill("My chair / Moje krzesło");
-      await itemDialog.getByRole("spinbutton", { name: inLanguage("Quantity", "Liczba sztuk"), exact: true }).fill("0");
-      await itemDialog.getByRole("button", { name: inLanguage("Save changes", "Zapisz zmiany"), exact: true }).click();
-      await expect(itemDialog.getByText(inLanguage("Enter a whole number of items, at least 1.", "Wpisz całkowitą liczbę sztuk, co najmniej 1."))).toBeVisible();
-      const itemControls = await controls(itemDialog);
-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-item-invalid.png`), animations: "disabled" });
-      await page.keyboard.press("Escape");
-      await handover.getByRole("textbox", { name: inLanguage("Search names, categories or notes…", "Szukaj nazwy, kategorii lub notatki…") }).fill("no-match-82");
-      await expect(handover.getByText(inLanguage("No items match these filters. Clear the filters or add an item.", "Brak pasujących przedmiotów. Wyczyść filtry lub dodaj przedmiot."))).toBeVisible();
-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-inventory-empty.png`), animations: "disabled" });
-      await handover.getByRole("button", { name: inLanguage("Prepare handover document", "Przygotuj protokół"), exact: true }).click();
-      const protocol = page.getByTestId("handover-protocol-dialog");
-      await protocol.getByRole("button", { name: inLanguage("People and address", "Osoby i adres"), exact: true }).click();
-      const protocolControls = await controls(protocol);
-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-protocol-preparation.png`), animations: "disabled" });
-      await page.keyboard.press("Escape");
       const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
       expect(hasOverflow).toBe(false);
       expect(errors).toEqual([]);
-      fs.writeFileSync(path.join(EVIDENCE, `${prefix}-observations.json`), JSON.stringify({ language, width, hasOverflow, errors, overviewControls, taskControls, timelineControls, calendarControls, handoverControls, itemControls, protocolControls }, null, 2));
+      fs.writeFileSync(path.join(EVIDENCE, `${prefix}-observations.json`), JSON.stringify({ language, width, hasOverflow, errors, taskControls, timelineControls, calendarControls }, null, 2));
     });
   }
 }

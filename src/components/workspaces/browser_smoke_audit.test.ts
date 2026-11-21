@@ -1,15 +1,10 @@
-﻿import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { verifyPartnerPin, signCookie, verifyCookie } from '@/lib/auth';
 import { authRateLimiter } from '@/lib/rate_limit';
 import { calculateWarsawRentalYield, calculateCombinedSolvencyWithRentalIncome } from '@/lib/calculators/warsaw_rental_yield';
-import { calculateCargoBudget, evaluateBoxDispatchReadiness } from '@/lib/calculators/cargo_budget';
-import { calculateInventorySummary, groupItemsByRoom } from '@/lib/calculators/warsaw_inventory';
 import { validateMicrochipFormat } from '@/lib/calculators/rivia_registry';
 import { calculateRabiesQuarantineStatus } from '@/lib/calculators/dossier_deadlines';
 import { validateSpanishIban, calculateUtilityMigrationSummary, type UtilityItem } from '@/lib/calculators/sepa_migration';
-import { buildSearchIndex, searchIndex } from '@/lib/search/command_palette_index';
-import { translations } from '@/lib/i18n/translations';
-import { buildMockProperty, buildMockCargoBox, buildMockTask } from '../../../tests/fixtures/factories';
 
 describe('Ticket #36.1: Full-App Interactive Browser Smoke & Form Mutation Audit Suite', () => {
   describe('1. Login & Partner Session Gate Invariants (/login)', () => {
@@ -73,17 +68,6 @@ describe('Ticket #36.1: Full-App Interactive Browser Smoke & Form Mutation Audit
 
       expect(solvency.isSolvent).toBe(true);
       expect(solvency.dtiPercentage).toBeLessThan(35);
-    });
-
-    it('filters properties by district and partner assignment', () => {
-      const mockProps = [
-        buildMockProperty({ id: 1, neighborhood: 'Ruzafa', assignedTo: 'Patryk', price: 1200 }),
-        buildMockProperty({ id: 2, neighborhood: 'Benimaclet', assignedTo: 'Marlena', price: 1050 }),
-      ];
-
-      expect(mockProps.length).toBe(2);
-      expect(mockProps.filter(p => p.neighborhood === 'Ruzafa').length).toBe(1);
-      expect(mockProps.filter(p => p.assignedTo === 'Patryk').length).toBe(1);
     });
 
     it('verifies Single Financial Source of Truth across Solvency Dossier and Spanish Tax Simulator', () => {
@@ -164,71 +148,6 @@ describe('Ticket #36.1: Full-App Interactive Browser Smoke & Form Mutation Audit
     });
   });
 
-  describe('3. Warsaw Handover Workspace Utility Meters & Asset Valuation', () => {
-    it('calculates utility meter consumption deltas accurately', () => {
-      const baselineKwh = 14820.5;
-      const finalKwh = 14850.5;
-      const deltaKwh = finalKwh - baselineKwh;
-      expect(deltaKwh).toBe(30.0);
-
-      const baselineM3 = 312.45;
-      const finalM3 = 318.95;
-      const deltaM3 = finalM3 - baselineM3;
-      expect(deltaM3).toBeCloseTo(6.5, 2);
-    });
-
-    it('calculates retained Warsaw asset summary and room grouping', () => {
-      const mockItems = [
-        { id: 1, itemName: 'Dishwasher', room: 'Kitchen', estimatedValuePln: 2500, condition: 'good', isEssential: true, quantity: 1, category: 'Appliances', notes: null, createdAt: '', updatedAt: '' },
-        { id: 2, itemName: 'Sofa', room: 'Living Room', estimatedValuePln: 4000, condition: 'good', isEssential: true, quantity: 1, category: 'Furniture', notes: null, createdAt: '', updatedAt: '' },
-      ];
-
-      const summary = calculateInventorySummary(mockItems, 4.30);
-      expect(summary.totalItems).toBe(2);
-      expect(summary.totalValuePln).toBe(6500);
-      expect(summary.totalValueEur).toBeCloseTo(1511.63, 2);
-
-      const roomGroups = groupItemsByRoom(mockItems);
-      const populatedGroups = roomGroups.filter(g => g.items.length > 0);
-      expect(populatedGroups.length).toBe(2);
-    });
-  });
-
-  describe('4. Cargo & Logistics Workspace Budgeting & Dispatch', () => {
-    it('calculates trunk payload headroom and weight budget warnings', () => {
-      const boxes = [
-        buildMockCargoBox({ id: 1, channel: 'Car Trunk', weightKg: 20 }),
-        buildMockCargoBox({ id: 2, channel: 'Car Trunk', weightKg: 30 }),
-      ];
-
-      const budget = calculateCargoBudget(boxes, {
-        trunkCapacityKg: 180,
-        vehicleMaxPayloadKg: 450,
-        passengerWeightKg: 160,
-      });
-      expect(budget.trunkPayload.trunkWeightKg).toBe(50);
-      expect(budget.trunkPayload.remainingTrunkKg).toBe(130);
-      expect(budget.trunkPayload.isVehicleOverloaded).toBe(false);
-      expect(budget.trunkPayload.warningLevel).toBe('safe');
-    });
-
-    it('evaluates box sealing and dispatch readiness checklist', () => {
-      const readyBox = buildMockCargoBox({
-        id: 1,
-        weightKg: 20,
-        destinationRoom: 'Kitchen',
-        notes: 'Double wrapped, fragile glassware',
-        channel: 'Courier Freight',
-        trackingCode: '0192837192',
-        status: 'packed',
-      });
-
-      const readiness = evaluateBoxDispatchReadiness(readyBox);
-      expect(readiness.readinessScorePercent).toBeGreaterThanOrEqual(80);
-      expect(readiness.hasTrackingCode).toBe(true);
-    });
-  });
-
   describe('5. Pet Transit Compliance & Statutory Quarantine Rules', () => {
     it('validates 15-digit ISO 11784/11785 microchip standard', () => {
       expect(validateMicrochipFormat('616093900012345')).toBe(true);
@@ -270,52 +189,4 @@ describe('Ticket #36.1: Full-App Interactive Browser Smoke & Form Mutation Audit
     });
   });
 
-  describe('7. Universal Command Palette (Cmd+K) Fuzzy Search & Navigation', () => {
-    it('searches across candidate properties, cargo boxes and statutory dossiers', () => {
-      const data = {
-        properties: [buildMockProperty({ id: 1, title: 'Sunny Penthouse in Benimaclet', neighborhood: 'Benimaclet', price: 1050 })],
-        cargoBoxes: [buildMockCargoBox({ id: 1, title: 'Work Mac & Monitors', boxNumber: 'Box #01' })],
-        milestones: [buildMockTask({ id: 1, title: 'Order Bip&Go transponder' })],
-        warsawItems: [],
-        petSteps: [],
-        expenses: [],
-      };
-
-      const items = buildSearchIndex(data);
-      const results = searchIndex(items, 'Penthouse', { partner: 'all' });
-      expect(results.length).toBeGreaterThan(0);
-      expect(results.some(r => r.item.titleEn.includes('Penthouse'))).toBe(true);
-
-      const cargoResults = searchIndex(items, 'Mac', { partner: 'all' });
-      expect(cargoResults.some(r => r.item.titleEn.includes('Mac'))).toBe(true);
-    });
-  });
-
-  describe('8. Workspace Navigation Hierarchy & Dual-Group Structure (Ticket #34)', () => {
-    it('indexes all 9 workspaces with correct 1-9 shortcuts and sequential tab order', () => {
-      const index = buildSearchIndex({});
-      const workspaces = index.filter(i => i.category === 'workspaces');
-      expect(workspaces.length).toBe(9);
-
-      const expectedSequence = [
-        { shortcut: '1', routeTab: 'mission-control', titleSub: 'Mission Control' },
-        { shortcut: '2', routeTab: 'timeline', titleSub: 'Timeline' },
-        { shortcut: '3', routeTab: 'runway', titleSub: 'Budget' },
-        { shortcut: '4', routeTab: 'housing', titleSub: 'Housing Hunter' },
-        { shortcut: '5', routeTab: 'warsaw-handover', titleSub: 'Warsaw' },
-        { shortcut: '6', routeTab: 'cargo', titleSub: 'Cargo' },
-        { shortcut: '7', routeTab: 'pet-transit', titleSub: 'Pet Transit' },
-        { shortcut: '8', routeTab: 'road-trip', titleSub: 'Route A' },
-        { shortcut: '9', routeTab: 'valencia-landing', titleSub: 'Valencia Landing' },
-      ];
-
-      expectedSequence.forEach((expected) => {
-        const item = workspaces.find(w => w.shortcut === expected.shortcut);
-        expect(item).toBeDefined();
-        expect(item?.routeTab).toBe(expected.routeTab);
-        expect(item?.badge).toBe(`Workspace [${expected.shortcut}]`);
-      });
-    });
-
-  });
 });

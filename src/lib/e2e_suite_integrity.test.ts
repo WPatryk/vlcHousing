@@ -22,9 +22,9 @@ describe("Playwright E2E Test Suite Integrity & Invariants", () => {
     }
   });
 
-  it("runs the offline check-in journey only on the mobile project", async () => {
+  it("runs the mobile offline journey only on the mobile project", async () => {
     const { default: config } = await import("../../playwright.config");
-    const spec = "**/transit_checkin_offline.spec.ts";
+    const spec = "**/mobile_offline.spec.ts";
     const projects = Object.fromEntries((config.projects ?? []).map((project) => [project.name, project]));
     expect(projects["mobile-chromium"].testMatch).toContain(spec);
     expect(projects["chromium"].testIgnore).toContain(spec);
@@ -53,12 +53,9 @@ describe("Playwright E2E Test Suite Integrity & Invariants", () => {
     expect(pkg.scripts["test:e2e:ui"]).toBe("tsx e2e/database_bootstrap.ts && playwright test --ui");
   });
 
-  it("should verify all 6 required E2E user journey spec files exist", () => {
+  it("should verify the required E2E user journey spec files exist", () => {
     const expectedSpecs = [
       "e2e/auth_session.spec.ts",
-      "e2e/housing_lifecycle.spec.ts",
-      "e2e/cargo_payload.spec.ts",
-      "e2e/warsaw_handover.spec.ts",
       "e2e/runway_settlement.spec.ts",
       "e2e/statutory_dossiers.spec.ts",
     ];

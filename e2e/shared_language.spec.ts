@@ -66,19 +66,17 @@ for (const language of ["en", "pl"] as const) {
       await expect(page.getByRole("button", { name: inLanguage(language, "Sign in", "Zaloguj się"), exact: true })).toBeDisabled();
       await loginViaKeypad(page);
       await expect(page.locator("html")).toHaveAttribute("lang", language);
-      await expect(page.getByRole("tab", { name: inLanguage(language, /^Overview/, /^Przegląd/) })).toBeVisible();
-      await expect(page.getByRole("tab")).toHaveCount(9);
+      await expect(page.getByRole("tab", { name: inLanguage(language, /^Dates and tasks/, /^Terminy i zadania/) })).toBeVisible();
+      await expect(page.getByRole("tab")).toHaveCount(4);
       const headerControls = await checkControls(page.locator("header"));
       await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-shell.png`), fullPage: true, animations: "disabled" });
 
-      await page.keyboard.press("Control+k");
-      const search = page.getByRole("dialog", { name: inLanguage(language, "Search", "Wyszukiwanie"), exact: true });
-      const searchControls = await checkControls(search);
-      await search.getByRole("textbox").fill("zzzz-no-such-item");
-      await expect(search.getByText(inLanguage(language, /No results/, /Brak wyników/))).toBeVisible();
-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-empty-search.png`), animations: "disabled" });
-      await search.getByRole("textbox").fill(inLanguage(language, "Move settings", "Ustawienia przeprowadzki"));
-      await search.getByRole("option").first().click();
+      if (viewport.width < DESKTOP_NAV_BREAKPOINT_PX) {
+        await page.getByRole("button", { name: inLanguage(language, "Open all sections", "Otwórz wszystkie sekcje") }).click();
+        await page.getByRole("button", { name: inLanguage(language, /^Settings$/, /^Ustawienia$/) }).click();
+      } else {
+        await page.locator("header").getByRole("button", { name: inLanguage(language, /^Settings$/, /^Ustawienia$/) }).click();
+      }
       const settings = page.getByRole("dialog", { name: inLanguage(language, "Move settings", "Ustawienia przeprowadzki"), exact: true });
       await expect(settings).toBeVisible();
       const settingsControls = await checkControls(settings);
@@ -122,7 +120,7 @@ for (const language of ["en", "pl"] as const) {
       expect(hasOverflow).toBe(false);
       // The deliberately intercepted 503 produces a browser network diagnostic.
       expect(errors.filter(error => !error.includes("503"))).toEqual([]);
-      fs.writeFileSync(path.join(EVIDENCE, `${prefix}-observations.json`), JSON.stringify({ language, viewport, hasOverflow, loginControls, headerControls, searchControls, settingsControls, diagnosticsControls, errors }, null, 2));
+      fs.writeFileSync(path.join(EVIDENCE, `${prefix}-observations.json`), JSON.stringify({ language, viewport, hasOverflow, loginControls, headerControls, settingsControls, diagnosticsControls, errors }, null, 2));
     });
   }
 }

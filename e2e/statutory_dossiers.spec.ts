@@ -1,111 +1,28 @@
 import { test, expect } from "@playwright/test";
 import { loginViaKeypad } from "./helpers/auth";
-import { closeModal } from "./helpers/navigation";
+import { switchWorkspace } from "./helpers/navigation";
 
-test.describe("Statutory Dossiers Binder and A4 Pre-flight Verification (E2E)", () => {
+// The master dossier binder was removed (docs/casita/ROADMAP.md, step 0); A4 printouts stay reachable from Papers.
+test.describe("Statutory A4 dossiers from Papers (E2E)", () => {
   test.beforeEach(async ({ page }) => {
     await loginViaKeypad(page, "Patryk");
+    await switchWorkspace(page, "valencia-landing");
   });
 
-  test("should open Master Dossier binder from Header HUD and display catalog", async ({ page }) => {
-    const dossiersBtn = page.locator("header button:has(svg.lucide-layers), button:has(svg.lucide-layers)").first();
-    await dossiersBtn.click();
+  test("previews the SIP application with zoom controls and the pre-flight checklist", async ({ page }) => {
+    await page.getByRole("button", { name: /SIP health card|Karta zdrowia SIP/i }).first().click();
+    const sipModal = page.getByRole("dialog").first();
+    await sipModal.getByRole("button", { name: /3\. SIP application \(A4\)|3\. Wniosek o kartę SIP \(A4\)/i }).click();
+    await sipModal.getByRole("button", { name: /Preview A4|Podgląd A4/i }).first().click();
 
-    const masterModal = page.locator("div[role='dialog']").first();
-    await expect(masterModal).toBeVisible();
-
-    await expect(masterModal.getByText(/Tenant Solvency Dossier|Dossier Wypłacalności/i).first()).toBeVisible();
-    await expect(masterModal.getByText(/SIP Public Healthcare|Karta Zdrowia SIP/i).first()).toBeVisible();
-    await expect(masterModal.getByText(/SEPA Direct Debit|Polecenie Zapłaty SEPA/i).first()).toBeVisible();
-    await expect(masterModal.getByText(/EU Pet Transit|Paszport Podróży Zwierzęcia/i).first()).toBeVisible();
-    await expect(masterModal.getByText(/DGT Vehicle Matriculation|Legalizacja Samochodu DGT/i).first()).toBeVisible();
-
-    await closeModal(page);
-  });
-
-  test("should preview Solvency Dossier with zoom controls and preflight checklist", async ({ page }) => {
-    const dossiersBtn = page.locator("header button:has(svg.lucide-layers), button:has(svg.lucide-layers)").first();
-    await dossiersBtn.click();
-
-    const masterModal = page.locator("div[role='dialog']").first();
-    await expect(masterModal).toBeVisible();
-
-    const solvencyRow = masterModal.locator("div.rounded-2xl").filter({ has: page.locator("h4").filter({ hasText: /Solvency/i }) });
-    const previewBtn = solvencyRow.locator("button:has(svg.lucide-eye)").first();
-    await previewBtn.evaluate((el: HTMLElement) => el.click());
-
-    const previewModal = page.getByRole("dialog", { name: /Centrum Podglądu|Podgląd Wydruku A4|A4 Document Preview/i });
-    await expect(previewModal).toBeVisible();
-
-    const zoomInBtn = previewModal.getByRole("button", { name: /Zoom In/i });
-    const zoomOutBtn = previewModal.getByRole("button", { name: /Zoom Out/i });
-    const fitBtn = previewModal.getByRole("button", { name: /Fit Width/i });
-
-    await expect(zoomInBtn).toBeVisible();
-    await zoomInBtn.click();
-    await expect(zoomOutBtn).toBeVisible();
-    await zoomOutBtn.click();
-    await expect(fitBtn).toBeVisible();
-    await fitBtn.click();
+    const previewModal = page.getByRole("dialog").last();
+    await expect(previewModal.getByRole("button", { name: /Zoom in|Powiększ/i })).toBeVisible();
+    await previewModal.getByRole("button", { name: /Zoom in|Powiększ/i }).click();
+    await previewModal.getByRole("button", { name: /Zoom out|Pomniejsz/i }).click();
 
     const preflightToggle = previewModal.locator("button[aria-label='Toggle pre-flight checklist details']").first();
     await expect(preflightToggle).toBeVisible();
     await preflightToggle.click();
-    await expect(previewModal.getByText(/Pre-flight Verification|Pre-flight Checklist|Weryfikacji Formalnej/i)).toBeVisible();
-
-    const closeBtn = previewModal.locator("button[aria-label*='Close'], button[aria-label*='Zamknij'], button:has(svg.lucide-x)").first();
-    await closeBtn.click();
-    await expect(previewModal).not.toBeVisible();
-    await closeModal(page);
-  });
-
-  test("should preview SIP Healthcare and SEPA Direct Debit dossiers with preflight validation", async ({ page }) => {
-    const dossiersBtn = page.locator("header button:has(svg.lucide-layers), button:has(svg.lucide-layers)").first();
-    await dossiersBtn.click();
-
-    const masterModal = page.locator("div[role='dialog']").first();
-    await expect(masterModal).toBeVisible();
-
-    const sipRow = masterModal.locator("div.rounded-2xl").filter({ has: page.locator("h4").filter({ hasText: /SIP/i }) });
-    const sipPreviewBtn = sipRow.locator("button:has(svg.lucide-eye)").first();
-    await sipPreviewBtn.evaluate((el: HTMLElement) => el.click());
-
-    const previewModal = page.getByRole("dialog", { name: /Centrum Podglądu|Podgląd Wydruku A4|A4 Document Preview/i });
-    await expect(previewModal).toBeVisible();
-    await previewModal.locator("button[aria-label*='Close'], button[aria-label*='Zamknij'], button:has(svg.lucide-x)").first().click();
-
-    const sepaRow = masterModal.locator("div.rounded-2xl").filter({ has: page.locator("h4").filter({ hasText: /SEPA/i }) });
-    const sepaPreviewBtn = sepaRow.locator("button:has(svg.lucide-eye)").first();
-    await sepaPreviewBtn.evaluate((el: HTMLElement) => el.click());
-
-    await expect(previewModal).toBeVisible();
-    await previewModal.locator("button[aria-label*='Close'], button[aria-label*='Zamknij'], button:has(svg.lucide-x)").first().click();
-
-    await closeModal(page);
-  });
-
-  test("should preview Pet Transit and DGT Modelo 06 matriculation dossiers", async ({ page }) => {
-    const dossiersBtn = page.locator("header button:has(svg.lucide-layers), button:has(svg.lucide-layers)").first();
-    await dossiersBtn.click();
-
-    const masterModal = page.locator("div[role='dialog']").first();
-    await expect(masterModal).toBeVisible();
-
-    const petRow = masterModal.locator("div.rounded-2xl").filter({ has: page.locator("h4").filter({ hasText: /Pet/i }) });
-    const petPreviewBtn = petRow.locator("button:has(svg.lucide-eye)").first();
-    await petPreviewBtn.evaluate((el: HTMLElement) => el.click());
-
-    const previewModal = page.getByRole("dialog", { name: /Centrum Podglądu|Podgląd Wydruku A4|A4 Document Preview/i });
-    await expect(previewModal).toBeVisible();
-    await previewModal.locator("button[aria-label*='Close'], button[aria-label*='Zamknij'], button:has(svg.lucide-x)").first().click();
-
-    const dgtRow = masterModal.locator("div.rounded-2xl").filter({ has: page.locator("h4").filter({ hasText: /DGT/i }) });
-    const dgtPreviewBtn = dgtRow.locator("button:has(svg.lucide-eye)").first();
-    await dgtPreviewBtn.evaluate((el: HTMLElement) => el.click());
-
-    await expect(previewModal).toBeVisible();
-    await previewModal.locator("button[aria-label*='Close'], button[aria-label*='Zamknij'], button:has(svg.lucide-x)").first().click();
-
-    await closeModal(page);
+    await expect(preflightToggle).toHaveAttribute("aria-expanded", "true");
   });
 });

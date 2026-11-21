@@ -6,7 +6,6 @@ import { composeRoute, kmFromStart } from "../routes/route_catalog";
 import { getDaylight } from "./daylight";
 import { buildTripDocuments } from "../export/trip_documents";
 import { compareRoute } from "./route_comparison";
-import { buildRouteMap } from "../maps/active_route_map";
 
 it("shows an infeasible remaining-route preview without moving recorded progress", () => {
   const preview = previewDrivingAllowance({ settings: { ...DEFAULT_TRIP_SETTINGS,
@@ -23,13 +22,10 @@ it("uses the saved allowance in reopened documents and the shared budget project
   const saved = { ...computed, id: 1 as const, planVersion: 1, previousPlan: null, pinnedAnchors: computed.pinnedAnchors.join(","), speedCapKmh: computed.speedCapKmh ?? null, updatedAt: "2026-10-31T00:00:00Z", updatedBy: null };
   const documents = buildTripDocuments({ plan: saved, stays: [] });
   const budget = compareRoute(computed, "R1", { consumptionLPer100Km: 8.5 }, [], 4.3);
-  const map = buildRouteMap({ route: documents.route, plan: documents.plan, stays: [] });
   expect(documents.itinerary[0]).toMatchObject({ overnightNodeId: "pl-wroclaw", endKm: 373.7 });
   expect(budget.plan.days[0]).toMatchObject({ overnightNodeId: "pl-wroclaw", endKm: 373.7 });
   expect(documents.scheduledArrivalAt).toBe("2026-11-06T14:22:00+01:00");
   expect(budget.costs.tolls.totalEur).toBeNaN();
-  expect(map.markers.find(marker => marker.night === 1)).toMatchObject({ id: "pl-wroclaw", state: "suggested" });
-  expect(map.position).toBeUndefined();
 });
 
 it("does not reinterpret a held stop as a different calendar night when departure changes", () => {

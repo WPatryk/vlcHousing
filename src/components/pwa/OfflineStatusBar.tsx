@@ -1,10 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { WifiOff, ShieldCheck, FileText, X, Layers } from "lucide-react";
+import { WifiOff, ShieldCheck, FileText, X } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { TransitPocketCardModal } from "../transit/TransitPocketCardModal";
-import { MasterDossierModal } from "../layout/MasterDossierModal";
 
 interface OfflineStatusBarProps {
   forceOffline?: boolean;
@@ -20,7 +19,6 @@ export function OfflineStatusBar({ forceOffline = false }: OfflineStatusBarProps
   const [isOffline, setIsOffline] = useState(forceOffline);
   const [isDismissed, setIsDismissed] = useState(false);
   const [isPocketCardOpen, setIsPocketCardOpen] = useState(false);
-  const [isMasterDossierOpen, setIsMasterDossierOpen] = useState(false);
 
   useEffect(() => {
     console.log("[OfflineStatusBar] Mounted, navigator.onLine:", typeof navigator !== "undefined" ? navigator.onLine : null);
@@ -114,14 +112,6 @@ export function OfflineStatusBar({ forceOffline = false }: OfflineStatusBarProps
             </button>
 
             {/* Quick Link: All Dossiers */}
-            <button
-              aria-label={t.shared.documents}
-              onClick={() => setIsMasterDossierOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] rounded-full text-xs font-medium bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 shadow-sm transition-colors cursor-pointer"
-            >
-              <Layers className="w-3.5 h-3.5 text-amber-400" />
-              <span className="hidden sm:inline">{t.shared.documents}</span>
-            </button>
 
             {/* Dismiss Banner Button */}
             <button
@@ -140,10 +130,6 @@ export function OfflineStatusBar({ forceOffline = false }: OfflineStatusBarProps
         onClose={() => setIsPocketCardOpen(false)}
       />
 
-      <MasterDossierModal
-        isOpen={isMasterDossierOpen}
-        onClose={() => setIsMasterDossierOpen(false)}
-      />
     </>
   );
 }
