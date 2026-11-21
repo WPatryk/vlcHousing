@@ -35,6 +35,7 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - Replace the trip anchors (`trip_settings`, `TripAnchorContext`, `trip_persistence`) with one stored **arrival date**; delete the remaining route/trip code (`routes/`, `trip_planner*`, `route_costs`, `route_comparison`, `daylight`, `driving_transit_costs`, `TripCostContext`, trip settings action and UI).
 - Move the backup download into Settings; remove the diagnostics window.
 - Move the pet panel from the transit pocket card into Pets; delete the pocket card and `useSavedTripDocuments`.
+- Stop the language E2E specs (`finance_language`, `tasks_language`, `shared_language`, `valencia_pets_language`) writing screenshots into tracked `.scratch/plain-language-en-pl/evidence/` folders on every run (write to an ignored folder instead); restore any such files before committing.
 - Delete the remaining trip tests (`trip_persistence.test.ts`, `trip_planner*`, `trip_allowance`, `route_a72_consumers`, …) together with the code.
 - Rewrite `AGENTS.md`, `CONTEXT.md` and `README.md` for Casita (step 0 only added a transition banner and dropped notes for deleted modules); remove the root `ROADMAP.md` trip content and the legacy Python app (`app.py`, `backend/`, `templates/`, `test_db.py`, `requirements.txt`) after confirming it is unused.
 - **Done when:** no file imports route/trip code; `pnpm verify` and `pnpm test:e2e` pass; Pets/Papers deadlines still count from the arrival date.
