@@ -115,8 +115,8 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 Each step runs in its own conversation (thread). The coordinating conversation starts it; Patryk answers the questions. Steps merge once CI passes, except Money steps 4–7, which Patryk tests first.
 
 1. **Kick-off message** for the new conversation:
-   > `/grill-me` Step N of `docs/casita/ROADMAP.md`. Read `docs/casita/ROADMAP.md` and `docs/casita/DECISIONS.md` first.
-2. **Settle open questions with `/grill-me`** (the grilling skill): one round at a time, each question with a recommended answer, until nothing in the step is left to guess. Any question Patryk does not cite or answer explicitly is accepted with the recommended answer; it is never asked again. New or changed decisions go into DECISIONS.md with a one-line *why*.
+   > `/wpatryk-delivery` Step N of `docs/casita/ROADMAP.md`. Read `docs/casita/ROADMAP.md`, `docs/casita/DECISIONS.md` and `docs/casita/DESIGN.md` first.
+2. **Settle open questions with the grilling skill** (the delivery skill starts it): one round at a time, each question with a recommended answer, until nothing in the step is left to guess. Any question Patryk does not cite or answer explicitly is accepted with the recommended answer; it is never asked again. New or changed decisions go into DECISIONS.md with a one-line *why*.
 3. **Tickets with `/to-tickets`.** Once Patryk agrees with the plan summary, the agent runs `/to-tickets` itself: the step becomes one or more GitHub issues (label `casita`), each a thin end-to-end slice with its blocking issues and the step's *Done when* list as acceptance criteria. Issue numbers go into the Status table.
 4. **Isolated branch.** Start from an up-to-date `origin/master` (`git fetch` first; the local checkout was once 77 commits behind) in a git worktree, branch `casita/step-N-<name>`.
 5. **Tests first** for every calculation (money, tax, split, settle-up, import totals) with `/tdd`. UI follows `docs/casita/DESIGN.md` once step 2 is done.

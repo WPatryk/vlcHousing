@@ -144,7 +144,7 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
   <section aria-labelledby="h-flow">
     <h2 id="h-flow">How every step runs</h2>
     <div class="kickoff">
-      <code id="kickoff-text">/grill-me Step N of docs/casita/ROADMAP.md. Read docs/casita/ROADMAP.md and docs/casita/DECISIONS.md first.</code>
+      <code id="kickoff-text">/wpatryk-delivery Step N of docs/casita/ROADMAP.md. Read docs/casita/ROADMAP.md, docs/casita/DECISIONS.md and docs/casita/DESIGN.md first.</code>
       <button class="copy" id="copy-kickoff" type="button">Copy kick-off</button>
     </div>
     <ol class="flow" id="flow"></ol>
@@ -222,7 +222,7 @@ const DATA = {
   ],
   flow: [
     ["Kick-off", "a new conversation starts with the copied message above."],
-    ["Questions with /grill-me", "one round at a time, each with a recommended answer; a question Patryk does not answer counts as yes to the recommendation; new decisions go into DECISIONS.md with a reason."],
+    ["Questions with the grilling skill", "one round at a time, each with a recommended answer; a question Patryk does not answer counts as yes to the recommendation; new decisions go into DECISIONS.md with a reason."],
     ["Tickets with /to-tickets", "the agent runs it once Patryk agrees with the plan; the step becomes GitHub issues (label casita) with the “done when” list as acceptance criteria."],
     ["Own branch", "a git worktree from an up-to-date origin/master, branch casita/step-N-name."],
     ["Tests first", "every money, tax, split and import calculation with /tdd."],
