@@ -6,7 +6,7 @@ import { switchWorkspace } from "./helpers/navigation";
 test.describe("Statutory A4 dossiers from Papers (E2E)", () => {
   test.beforeEach(async ({ page }) => {
     await loginViaKeypad(page, "Patryk");
-    await switchWorkspace(page, "valencia-landing");
+    await switchWorkspace(page, "papers");
   });
 
   test("previews the SIP application with zoom controls and the pre-flight checklist", async ({ page }) => {

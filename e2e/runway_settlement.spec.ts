@@ -5,7 +5,7 @@ import { switchWorkspace, closeModal } from "./helpers/navigation";
 test.describe("Relocation Runway & Dual-Currency Split Settlement (E2E)", () => {
   test.beforeEach(async ({ page }) => {
     await loginViaKeypad(page, "Patryk");
-    await switchWorkspace(page, "runway");
+    await switchWorkspace(page, "money");
   });
 
   test("should add relocation expense across categories with partner assignment", async ({ page }) => {

@@ -35,12 +35,14 @@ interface TimelineWorkspaceProps {
   milestones: Milestone[];
   selectedPartner: string;
   activePhaseId?: number;
+  addTaskRequest?: number;
 }
 
 export function TimelineWorkspace({
   milestones,
   selectedPartner,
   activePhaseId = 2,
+  addTaskRequest = 0,
 }: TimelineWorkspaceProps) {
   const { t, language } = useLanguage();
   const router = useRouter();
@@ -51,6 +53,11 @@ export function TimelineWorkspace({
   );
   const [selectedTrackFilter, setSelectedTrackFilter] = useState<string>("all");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [handledAddTaskRequest, setHandledAddTaskRequest] = useState(0);
+  if (addTaskRequest !== handledAddTaskRequest) {
+    setHandledAddTaskRequest(addTaskRequest);
+    if (addTaskRequest > 0) setIsAddModalOpen(true);
+  }
   const [isCalendarHubOpen, setIsCalendarHubOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Milestone | null>(null);
 

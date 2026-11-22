@@ -2,15 +2,15 @@ import { expect, test } from "@playwright/test";
 import { loginViaKeypad } from "./helpers/auth";
 
 test.describe("Mobile offline household journey", () => {
-  test("uses the mobile drawer, then serves the registered-worker shell offline", async ({ page, context }) => {
+  test("uses the phone menu, then serves the registered-worker shell offline", async ({ page, context }) => {
     await loginViaKeypad(page, "Patryk");
 
-    const drawerButton = page.getByRole("button", { name: "Open all sections" });
+    const drawerButton = page.getByRole("button", { name: /^(More|Więcej): / });
     await expect(drawerButton).toBeVisible();
     expect((await drawerButton.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     await drawerButton.tap();
 
-    const papersButton = page.getByRole("button", { name: /^(Life in Valencia|Życie w Walencji)/i }).last();
+    const papersButton = page.getByRole("dialog").getByRole("button", { name: /^(Documents|Dokumenty)$/ });
     await expect(papersButton).toBeVisible();
     await papersButton.tap();
     await expect(page.getByRole("heading", { name: /Taxes in Spain or Poland|Podatki w Hiszpanii czy w Polsce/i })).toBeVisible();
@@ -23,10 +23,10 @@ test.describe("Mobile offline household journey", () => {
     });
 
     await page.reload();
-    await expect(page.locator("header")).toBeVisible();
+    await expect(page.getByRole("banner")).toBeVisible();
     await context.setOffline(true);
     await page.reload();
-    await expect(page.locator("header")).toBeVisible();
+    await expect(page.getByRole("banner")).toBeVisible();
     await context.setOffline(false);
   });
 });

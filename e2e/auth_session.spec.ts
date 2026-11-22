@@ -22,7 +22,7 @@ test.describe("Authentication & Session Lifecycle (E2E)", () => {
 
     // Assert redirection to home
     await expect(page).toHaveURL("/");
-    await expect(page.locator("header")).toBeVisible();
+    await expect(page.getByRole("navigation", { name: /^(Sections|Sekcje)$/ })).toBeVisible();
 
     // Assert session cookie is set
     const cookies = await context.cookies();
@@ -36,7 +36,7 @@ test.describe("Authentication & Session Lifecycle (E2E)", () => {
 
     // Assert redirection to home
     await expect(page).toHaveURL("/");
-    await expect(page.locator("header")).toBeVisible();
+    await expect(page.getByRole("navigation", { name: /^(Sections|Sekcje)$/ })).toBeVisible();
 
     const cookies = await context.cookies();
     const sessionCookie = cookies.find((c) => c.name === AUTH_COOKIE_NAME);
@@ -100,7 +100,7 @@ test.describe("Authentication & Session Lifecycle (E2E)", () => {
     await expect(errorMsg).toContainText(/Too many attempts|Za dużo prób/i);
   });
 
-  test("should support partner context filtering in Header HUD after login", async ({ page }) => {
+  test("should support partner context filtering on the tasks screen after login", async ({ page }) => {
     await loginViaKeypad(page, "Patryk");
     await expect(page).toHaveURL("/");
 

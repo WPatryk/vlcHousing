@@ -5,7 +5,7 @@ import { switchWorkspace, closeModal } from "./helpers/navigation";
 test.describe("Valencia Landing & Statutory Bureaucracy Gating (E2E)", () => {
   test.beforeEach(async ({ page }) => {
     await loginViaKeypad(page, "Patryk");
-    await switchWorkspace(page, "valencia-landing");
+    await switchWorkspace(page, "papers");
   });
 
   test("should display Padrón prerequisite lockout warning on EX-18 and unlock after completion", async ({ page }) => {

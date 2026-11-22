@@ -1,3 +1,5 @@
+import React from "react";
+
 export function AzulejoTiles() {
   return (
     <div className="azulejo" aria-hidden="true">
