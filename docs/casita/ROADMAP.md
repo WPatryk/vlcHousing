@@ -11,9 +11,9 @@
 | Step | Name | Depends on | Status | Issue | PR |
 |---|---|---|---|---|---|
 | 0 | Remove relocation sections | – | done | – | #98 |
-| 1 | Foundation clean-up | 0 | in review | #99–#104 | #105 |
+| 1 | Foundation clean-up | 0 | done | #99–#104 | #105 |
 | 2 | Design draft (huashu-design) | 0 | done | – | #106 |
-| 3 | Design system + new app shell | 1, 2 | planned | | |
+| 3 | Design system + new app shell | 1, 2 | in progress | #107–#111 | |
 | 4 | Money A: categories, expenses, monthly plan | 3 | planned | | |
 | 5 | Money B: income, tax setup, joint contributions | 4 | planned | | |
 | 6 | Money C: settle-up, NBP rate, opening balance | 4, 5 | planned | | |
@@ -116,8 +116,8 @@ Each step runs in its own conversation (thread). The coordinating conversation s
 
 1. **Kick-off message** for the new conversation:
    > `/grill-me` Step N of `docs/casita/ROADMAP.md`. Read `docs/casita/ROADMAP.md` and `docs/casita/DECISIONS.md` first.
-2. **Settle open questions with `/grill-me`** (the grilling skill): one round at a time, each question with a recommended answer, until nothing in the step is left to guess. New or changed decisions go into DECISIONS.md with a one-line *why*.
-3. **Tickets with `/to-tickets`.** Patryk types `/to-tickets` (it is a user-run skill): the step becomes one or more GitHub issues (label `casita`), each a thin end-to-end slice with its blocking issues and the step's *Done when* list as acceptance criteria. Issue numbers go into the Status table.
+2. **Settle open questions with `/grill-me`** (the grilling skill): one round at a time, each question with a recommended answer, until nothing in the step is left to guess. Any question Patryk does not cite or answer explicitly is accepted with the recommended answer; it is never asked again. New or changed decisions go into DECISIONS.md with a one-line *why*.
+3. **Tickets with `/to-tickets`.** Once Patryk agrees with the plan summary, the agent runs `/to-tickets` itself: the step becomes one or more GitHub issues (label `casita`), each a thin end-to-end slice with its blocking issues and the step's *Done when* list as acceptance criteria. Issue numbers go into the Status table.
 4. **Isolated branch.** Start from an up-to-date `origin/master` (`git fetch` first; the local checkout was once 77 commits behind) in a git worktree, branch `casita/step-N-<name>`.
 5. **Tests first** for every calculation (money, tax, split, settle-up, import totals) with `/tdd`. UI follows `docs/casita/DESIGN.md` once step 2 is done.
 6. **Verify.** `pnpm verify`, `pnpm test:e2e`, then a browser check on phone (390 px) and desktop (1440 px), in Polish and English (light only: Casita has no dark mode).
@@ -162,3 +162,6 @@ Short entries, newest last: what was finished, numbers that matter, deviations f
 - **2026-11-21 · Step 0 merged** (PR #98, a088ea7) after CI passed; steps 1 and 2 started in their own conversations.
 - **2026-11-22 · Step 1** built as #99–#104 (PR #105, after GPT-6.2 Sol, Gemini 4 Neon, code and complexity reviews): trip code and the Leaflet map removed (~14,000 lines), cat checks from the 2026-12-30 flight, backup in Settings; default delivery workflow now lives in Patryk's `wpatryk-delivery` skill.
 - **2026-11-22 · Step 2 design draft:** nine versions built in parallel by three model families from one brief and one sample-data file, compared on a private page with a per-person choice panel: https://claude.ai/artifact/25ozB3kQPYVHy5ohhxfVih. Azulejo (GPT-6.2 Sol) won; three designer passes followed; Po 1 (Claude Opus 5.5) chosen, light only. New "Co robimy?" section (ideas, restaurants, films) from Marlena's review → step 13. Phone and computer now equally important (replaces "phone first"). No app code changed, so local e2e/verify were skipped; PR CI still ran. Opus helpers hit the 5-hour usage limit once and were rerun.
+- **2026-11-22 · Step 1 merged** (PR #105, ce405c0) after CI passed.
+- **2026-11-22 · Step 2 merged** (PR #106, 4f62cb4).
+- **2026-11-22 · Step 3** questions settled (Q1–Q17) and split into #107–#111. Pieniądze keeps the existing money screen until step 4 so settlement data is not lost; the CSP map hosts are removed here, not in step 12.
