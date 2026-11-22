@@ -58,6 +58,7 @@ jobs:
             playwright-report/
             test-results/
           if-no-files-found: ignore
+          retention-days: 7
 
       - name: Run dependency security audit
         run: pnpm audit --audit-level=high
