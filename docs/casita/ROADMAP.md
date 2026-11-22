@@ -12,7 +12,7 @@
 |---|---|---|---|---|---|
 | 0 | Remove relocation sections | – | done | – | #98 |
 | 1 | Foundation clean-up | 0 | in review | #99–#104 | #105 |
-| 2 | Design draft (huashu-design) | 0 | in review | – | #PRNUM |
+| 2 | Design draft (huashu-design) | 0 | in review | – | #106 |
 | 3 | Design system + new app shell | 1, 2 | planned | | |
 | 4 | Money A: categories, expenses, monthly plan | 3 | planned | | |
 | 5 | Money B: income, tax setup, joint contributions | 4 | planned | | |
