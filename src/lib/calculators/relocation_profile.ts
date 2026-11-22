@@ -1,7 +1,7 @@
 /**
  * Relocation Profile & Dynamic Configuration Engine
  * Pure domain calculations for dynamic relocation parameters, countdowns,
- * household income aggregations, Warsaw rental offsets, and vehicle payload budgeting.
+ * household income aggregations and Warsaw rental offsets.
  */
 
 export interface RelocationProfileData {
@@ -14,17 +14,6 @@ export interface RelocationProfileData {
   petsCount: number;
   petsType: string; // 'cats' | 'dogs' | 'mixed' | 'other'
   petNames?: string;
-  roofBoxFitted: boolean;
-  vehicleHeightWithBoxM: number | null;
-  roofLoadLimitKg: number;
-  roofBarsKg: number;
-  roofBoxEmptyKg: number;
-  roofBoxSpeedCapKmh: number;
-  loadedConsumptionLPer100Km: number;
-  vehicleModel: string;
-  vehicleMaxPayloadKg: number;
-  trunkCapacityKg: number;
-  passengerWeightKg: number;
 
   // Multi-Partner Incomes & Regimes
   patrykMonthlyIncomePln: number;
@@ -99,11 +88,6 @@ export const DEFAULT_RELOCATION_PROFILE: RelocationProfileData = {
   petsCount: 2,
   petsType: "cats",
   petNames: "Mimi & Gucio",
-  roofBoxFitted: true, vehicleHeightWithBoxM: null, roofLoadLimitKg: 75, roofBarsKg: 5, roofBoxEmptyKg: 15, roofBoxSpeedCapKmh: 130, loadedConsumptionLPer100Km: 8.5,
-  vehicleModel: "Skoda Octavia Combi",
-  vehicleMaxPayloadKg: 450,
-  trunkCapacityKg: 180,
-  passengerWeightKg: 160,
 
   patrykMonthlyIncomePln: 26000,
   marlenaMonthlyIncomePln: 12000,
@@ -174,11 +158,6 @@ export interface ProfileDerivedMetrics {
   totalEffectiveIncomeEur: number;
   maxRecommendedRent30Eur: number;
   maxRecommendedRent35Eur: number;
-  totalAllocatedPayloadKg: number;
-  payloadHeadroomKg: number;
-  payloadExcessKg: number;
-  payloadUtilizationPercent: number;
-  isPayloadOverloaded: boolean;
 }
 
 export function calculateProfileDerivedMetrics(profile: RelocationProfileData): ProfileDerivedMetrics {
@@ -202,18 +181,6 @@ export function calculateProfileDerivedMetrics(profile: RelocationProfileData): 
   const maxRecommendedRent30Eur = Math.round(totalEffectiveIncomeEur * 0.30 * 100) / 100;
   const maxRecommendedRent35Eur = Math.round(totalEffectiveIncomeEur * 0.35 * 100) / 100;
 
-  const trunkCap = Math.max(0, profile.trunkCapacityKg || 0);
-  const passWeight = Math.max(0, profile.passengerWeightKg || 0);
-  const maxPayload = Math.max(0, profile.vehicleMaxPayloadKg || 0);
-  const totalAllocatedPayloadKg = trunkCap + passWeight;
-
-  const isPayloadOverloaded = totalAllocatedPayloadKg > maxPayload;
-  const payloadHeadroomKg = isPayloadOverloaded ? 0 : maxPayload - totalAllocatedPayloadKg;
-  const payloadExcessKg = isPayloadOverloaded ? totalAllocatedPayloadKg - maxPayload : 0;
-  const payloadUtilizationPercent = maxPayload > 0
-    ? Math.round((totalAllocatedPayloadKg / maxPayload) * 1000) / 10
-    : 100;
-
   return {
     patrykIncomeEur,
     marlenaIncomeEur,
@@ -225,11 +192,6 @@ export function calculateProfileDerivedMetrics(profile: RelocationProfileData): 
     totalEffectiveIncomeEur,
     maxRecommendedRent30Eur,
     maxRecommendedRent35Eur,
-    totalAllocatedPayloadKg,
-    payloadHeadroomKg,
-    payloadExcessKg,
-    payloadUtilizationPercent,
-    isPayloadOverloaded,
   };
 }
 
@@ -253,18 +215,6 @@ export function validateRelocationProfileInput(input: Partial<RelocationProfileD
 
   if (input.petsCount !== undefined && (input.petsCount < 0 || !Number.isInteger(input.petsCount))) {
     errors.petsCount = "Pets count must be a non-negative whole number";
-  }
-
-  if (input.vehicleMaxPayloadKg !== undefined && input.vehicleMaxPayloadKg <= 0) {
-    errors.vehicleMaxPayloadKg = "Vehicle maximum payload must be greater than 0 kg";
-  }
-
-  if (input.roofBarsKg !== undefined && input.roofBarsKg < 0) {
-    errors.roofBarsKg = "Roof bars weight cannot be negative";
-  }
-
-  if (input.roofBoxEmptyKg !== undefined && input.roofBoxEmptyKg < 0) {
-    errors.roofBoxEmptyKg = "Empty roof box weight cannot be negative";
   }
 
   if (input.patrykMonthlyIncomePln !== undefined && input.patrykMonthlyIncomePln < 0) {
@@ -303,14 +253,6 @@ export function validateRelocationProfileInput(input: Partial<RelocationProfileD
     errors.exchangeRateEurPln = "Exchange rate must be positive (e.g., 4.30)";
   }
 
-  if (
-    input.vehicleMaxPayloadKg !== undefined &&
-    input.passengerWeightKg !== undefined &&
-    input.passengerWeightKg >= input.vehicleMaxPayloadKg
-  ) {
-    errors.passengerWeightKg = "Passenger allowance cannot exceed vehicle max payload";
-  }
-
   return {
     isValid: Object.keys(errors).length === 0,
     errors,
@@ -334,18 +276,6 @@ export function formatRelocationDate(
   }
 }
 
-function normalizeRoofBoxEquipment(raw: Partial<RelocationProfileData>) {
-  return {
-    roofBoxFitted: raw.roofBoxFitted ?? true,
-    vehicleHeightWithBoxM: raw.vehicleHeightWithBoxM ?? null,
-    roofLoadLimitKg: raw.roofLoadLimitKg ?? 75,
-    roofBarsKg: raw.roofBarsKg ?? 5,
-    roofBoxEmptyKg: raw.roofBoxEmptyKg ?? 15,
-    roofBoxSpeedCapKmh: raw.roofBoxSpeedCapKmh ?? 130,
-    loadedConsumptionLPer100Km: raw.loadedConsumptionLPer100Km ?? 8.5,
-  };
-}
-
 export function normalizeRelocationProfile(raw?: Partial<RelocationProfileData> | Record<string, any> | null): RelocationProfileData {
   if (!raw) return { ...DEFAULT_RELOCATION_PROFILE };
   return {
@@ -358,11 +288,6 @@ export function normalizeRelocationProfile(raw?: Partial<RelocationProfileData> 
     petsCount: typeof raw.petsCount === "number" ? raw.petsCount : DEFAULT_RELOCATION_PROFILE.petsCount,
     petsType: raw.petsType || DEFAULT_RELOCATION_PROFILE.petsType,
     petNames: raw.petNames || DEFAULT_RELOCATION_PROFILE.petNames,
-    ...normalizeRoofBoxEquipment(raw),
-    vehicleModel: raw.vehicleModel || DEFAULT_RELOCATION_PROFILE.vehicleModel,
-    vehicleMaxPayloadKg: typeof raw.vehicleMaxPayloadKg === "number" ? raw.vehicleMaxPayloadKg : DEFAULT_RELOCATION_PROFILE.vehicleMaxPayloadKg,
-    trunkCapacityKg: typeof raw.trunkCapacityKg === "number" ? raw.trunkCapacityKg : DEFAULT_RELOCATION_PROFILE.trunkCapacityKg,
-    passengerWeightKg: typeof raw.passengerWeightKg === "number" ? raw.passengerWeightKg : DEFAULT_RELOCATION_PROFILE.passengerWeightKg,
 
     patrykMonthlyIncomePln: typeof raw.patrykMonthlyIncomePln === "number" ? raw.patrykMonthlyIncomePln : DEFAULT_RELOCATION_PROFILE.patrykMonthlyIncomePln,
     marlenaMonthlyIncomePln: typeof raw.marlenaMonthlyIncomePln === "number" ? raw.marlenaMonthlyIncomePln : DEFAULT_RELOCATION_PROFILE.marlenaMonthlyIncomePln,

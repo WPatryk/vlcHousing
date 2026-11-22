@@ -1338,9 +1338,6 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(DEFAULT_RELOCATION_PROFILE.petsCount).toBe(2);
       expect(DEFAULT_RELOCATION_PROFILE.petsType).toBe("cats");
       expect(DEFAULT_RELOCATION_PROFILE.petNames).toBe("Mimi & Gucio");
-      expect(DEFAULT_RELOCATION_PROFILE.vehicleMaxPayloadKg).toBe(450);
-      expect(DEFAULT_RELOCATION_PROFILE.trunkCapacityKg).toBe(180);
-      expect(DEFAULT_RELOCATION_PROFILE.passengerWeightKg).toBe(160);
       expect(DEFAULT_RELOCATION_PROFILE.patrykMonthlyIncomePln).toBe(26000);
       expect(DEFAULT_RELOCATION_PROFILE.marlenaMonthlyIncomePln).toBe(12000);
       expect(DEFAULT_RELOCATION_PROFILE.warsawApartmentRentPln).toBe(3000);
@@ -1365,25 +1362,6 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(metrics.maxRecommendedRent35Eur).toBe(3251.34);
     });
 
-    it("Tier 1.3: Vehicle payload budgeting calculates headroom and detects overloads correctly", () => {
-      const normalMetrics = calculateProfileDerivedMetrics(DEFAULT_RELOCATION_PROFILE);
-      expect(normalMetrics.totalAllocatedPayloadKg).toBe(340);
-      expect(normalMetrics.payloadHeadroomKg).toBe(110);
-      expect(normalMetrics.isPayloadOverloaded).toBe(false);
-
-      const overloaded = {
-        ...DEFAULT_RELOCATION_PROFILE,
-        vehicleMaxPayloadKg: 400,
-        trunkCapacityKg: 260,
-        passengerWeightKg: 180,
-      };
-      const overloadedMetrics = calculateProfileDerivedMetrics(overloaded);
-      expect(overloadedMetrics.totalAllocatedPayloadKg).toBe(440);
-      expect(overloadedMetrics.payloadExcessKg).toBe(40);
-      expect(overloadedMetrics.payloadHeadroomKg).toBe(0);
-      expect(overloadedMetrics.isPayloadOverloaded).toBe(true);
-    });
-
     it("Tier 2.1: Input validation rejects invalid dates, blank cities, and negative numbers", () => {
       const invalid = validateRelocationProfileInput({
         moveDate: "bad-date",
@@ -1391,7 +1369,6 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
         destinationCity: "  ",
         patrykMonthlyIncomePln: -500,
         petsCount: -2,
-        vehicleMaxPayloadKg: -100,
         exchangeRateEurPln: 0,
       });
       expect(invalid.isValid).toBe(false);
@@ -1400,7 +1377,6 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(invalid.errors.destinationCity).toBeDefined();
       expect(invalid.errors.patrykMonthlyIncomePln).toBeDefined();
       expect(invalid.errors.petsCount).toBeDefined();
-      expect(invalid.errors.vehicleMaxPayloadKg).toBeDefined();
       expect(invalid.errors.exchangeRateEurPln).toBeDefined();
     });
 

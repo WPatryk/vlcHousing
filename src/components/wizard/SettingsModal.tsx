@@ -2,7 +2,6 @@
 import { useRouter } from "next/navigation";
 import { TripWriteFeedback, assertTripOnline, tripWriteError } from "../transit/TripWriteFeedback";
 
-import { fillTemplate } from "@/lib/i18n/trip_format";
 import { FIELD_ERRORS_SAVE_REFUSAL, profileFieldErrors } from "@/lib/i18n/shared_feedback";
 
 
@@ -10,13 +9,11 @@ import React, { useState, useEffect } from "react";
 import {
   Settings,
   HeartHandshake,
-  Car,
   Coins,
   Save,
   RotateCcw,
   Check,
   X,
-  AlertCircle,
   Loader2,
   Download,
   HardDrive,
@@ -49,7 +46,7 @@ export function SettingsModal({
 }: SettingsModalProps) {
   const { t, language } = useLanguage();
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"pets" | "vehicle" | "financial">("pets");
+  const [activeTab, setActiveTab] = useState<"pets" | "financial">("pets");
   const [formData, setFormData] = useState<RelocationProfileData>(profile);
   const [errors, setErrors] = useState<Record<string, unknown>>({});
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -175,17 +172,6 @@ export function SettingsModal({
             <span>{t.settings.tabPets}</span>
           </button>
           <button
-            onClick={() => setActiveTab("vehicle")}
-            className={`flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs font-semibold shrink-0 border-b-2 transition-all cursor-pointer ${
-              activeTab === "vehicle"
-                ? "bg-white text-terracotta-700 border-terracotta-600 shadow-sm"
-                : "text-stone-600 hover:text-stone-900 border-transparent"
-            }`}
-          >
-            <Car className="w-3.5 h-3.5" />
-            <span>{t.settings.tabVehicle}</span>
-          </button>
-          <button
             onClick={() => setActiveTab("financial")}
             className={`flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs font-semibold shrink-0 border-b-2 transition-all cursor-pointer ${
               activeTab === "financial"
@@ -256,132 +242,6 @@ export function SettingsModal({
 
               <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 leading-relaxed">
                 <strong>{t.shared.petRequirements}:</strong> {t.shared.petHelp}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 3: Vehicle & Cargo */}
-          {activeTab === "vehicle" && (
-            <div className="space-y-4 animate-in fade-in duration-200">
-              <div>
-                <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                  {t.wizard.vehicleModelLabel}
-                </label>
-                <input
-                  type="text"
-                  value={formData.vehicleModel || ""}
-                  onChange={(e) => setFormData({ ...formData, vehicleModel: e.target.value })}
-                  placeholder="Skoda Octavia Combi"
-                  className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard.vehicleMaxPayloadLabel}
-                  </label>
-                  <input
-                    type="number"
-                    value={formData.vehicleMaxPayloadKg}
-                    onChange={(e) => setFormData({ ...formData, vehicleMaxPayloadKg: parseFloat(e.target.value) || 0 })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard.trunkCapacityLabel}
-                  </label>
-                  <input
-                    type="number"
-                    value={formData.trunkCapacityKg}
-                    onChange={(e) => setFormData({ ...formData, trunkCapacityKg: parseFloat(e.target.value) || 0 })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard.passengerWeightLabel}
-                  </label>
-                  <input
-                    type="number"
-                    value={formData.passengerWeightKg}
-                    onChange={(e) => setFormData({ ...formData, passengerWeightKg: parseFloat(e.target.value) || 0 })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label htmlFor="roof-box-fitted" className="sm:col-span-2 flex items-start gap-3 min-h-[44px] cursor-pointer">
-                  <input
-                    id="roof-box-fitted"
-                    type="checkbox"
-                    role="switch"
-                    checked={formData.roofBoxFitted}
-                    onChange={(e) => setFormData({ ...formData, roofBoxFitted: e.target.checked })}
-                    className="h-11 w-11 shrink-0 accent-amber-600"
-                  />
-                  <span>
-                    <span className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider">{t.cargo.roofBoxFittedLabel}</span>
-                    <span className="block text-[11px] text-stone-500 font-mono mt-0.5">{t.cargo.roofBoxFittedHelp}</span>
-                  </span>
-                </label>
-                <div>
-                  <label htmlFor="roof-bars-kg" className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.cargo.roofBoxBarsLabel}
-                  </label>
-                  <input
-                    id="roof-bars-kg"
-                    type="number"
-                    min={0}
-                    step="0.5"
-                    value={formData.roofBarsKg}
-                    onChange={(e) => setFormData({ ...formData, roofBarsKg: parseFloat(e.target.value) || 0 })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="roof-box-empty-kg" className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.cargo.roofBoxEmptyLabel}
-                  </label>
-                  <input
-                    id="roof-box-empty-kg"
-                    type="number"
-                    min={0}
-                    step="0.5"
-                    value={formData.roofBoxEmptyKg}
-                    onChange={(e) => setFormData({ ...formData, roofBoxEmptyKg: parseFloat(e.target.value) || 0 })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                  />
-                </div>
-                <p className="sm:col-span-2 text-[11px] text-stone-500 font-mono">
-                  {t.cargo.roofBoxSettingsHint.replace("{limit}", String(formData.roofLoadLimitKg))}
-                </p>
-              </div>
-
-              <div
-                className={`p-4 rounded-2xl border text-xs flex flex-wrap gap-2 items-center justify-between ${
-                  metrics.isPayloadOverloaded
-                    ? "bg-red-50 border-red-200 text-red-900"
-                    : metrics.payloadUtilizationPercent >= 80
-                    ? "bg-amber-50 border-amber-200 text-amber-900"
-                    : "bg-emerald-50 border-emerald-200 text-emerald-900"
-                }`}
-              >
-                <span className="font-medium flex items-center gap-1.5">
-                  {metrics.isPayloadOverloaded ? (
-                    <AlertCircle className="w-4 h-4 text-rose-600 font-medium" />
-                  ) : (
-                    <Check className="w-4 h-4 text-emerald-600" />
-                  )}
-                  {t.shared.allocatedPayload}: {metrics.totalAllocatedPayloadKg.toLocaleString(language)} kg / {formData.vehicleMaxPayloadKg.toLocaleString(language)} kg
-                </span>
-                <span className="font-mono font-bold">
-                  {metrics.isPayloadOverloaded
-                    ? fillTemplate(t.shared.overweight, { kg: metrics.payloadExcessKg.toLocaleString(language) })
-                    : fillTemplate(t.shared.headroom, { kg: metrics.payloadHeadroomKg.toLocaleString(language), percent: metrics.payloadUtilizationPercent.toLocaleString(language) })}
-                </span>
               </div>
             </div>
           )}

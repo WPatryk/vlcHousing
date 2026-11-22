@@ -286,10 +286,6 @@ export async function getRelocationProfileAction() {
       petsCount: 2,
       petsType: "cats",
       petNames: "Mimi & Gucio",
-      vehicleModel: "Skoda Octavia Combi",
-      vehicleMaxPayloadKg: 450.0,
-      trunkCapacityKg: 180.0,
-      passengerWeightKg: 160.0,
       patrykMonthlyIncomePln: 26000.0,
       marlenaMonthlyIncomePln: 12000.0,
       warsawApartmentRentPln: 3000.0,
@@ -305,11 +301,7 @@ export async function getRelocationProfileAction() {
 }
 
 export async function updateRelocationProfileAction(formData: Partial<RelocationProfileData> | Partial<NewRelocationProfile>) {
-  return createSafeAction(z.looseObject({ roofBoxFitted: z.boolean().optional(),
-    vehicleHeightWithBoxM: z.number().positive().nullable().optional(), roofLoadLimitKg: z.number().positive().optional(),
-    roofBarsKg: z.number().nonnegative().optional(), roofBoxEmptyKg: z.number().nonnegative().optional(),
-    roofBoxSpeedCapKmh: z.number().positive().optional(), loadedConsumptionLPer100Km: z.number().positive().optional(),
-  }), async () => {
+  return createSafeAction(z.looseObject({}), async () => {
   const partner = await verifyCookie((await cookies()).get(AUTH_COOKIE_NAME)?.value);
   if (!partner) throw new Error("Authentication required to update shared setup.");
   const { moveDate: _moveDate, ...profileInput } = formData as Partial<RelocationProfileData>;
