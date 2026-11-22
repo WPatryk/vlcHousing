@@ -132,7 +132,7 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
 
   <section aria-labelledby="h-steps">
     <h2 id="h-steps">Steps</h2>
-    <p class="lede">Money (steps 4–7) has a fixed date: it must be live before the household stops using the Excel file on 1 January 2027.</p>
+    <p class="lede">Money goes live as soon as steps 4–7 are done and Patryk has tested them, starting on the 1st of that month (expenses since the 1st are typed in once), so a month is never split between Excel and Casita. There is no fixed date; sooner is better. Step 14 (automatic backups) comes next and must be done first.</p>
     <ol class="steps" id="steps"></ol>
   </section>
 
@@ -174,7 +174,6 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
 /* ===== DATA: the only part to edit when a step changes. Keep it in sync with docs/casita/ROADMAP.md. ===== */
 const DATA = {
   asOf: "2026-11-22",
-  moneyDeadline: "2027-01-01",
   repo: "https://github.com/WPatryk/vlcHousing",
   steps: [
     { n: 0, name: "Remove relocation sections", status: "done", deps: [], pr: 98, issue: null,
@@ -198,9 +197,9 @@ const DATA = {
     { n: 6, name: "Money C · settle-up and opening balance", status: "planned", deps: [4, 5], money: true,
       scope: ["Personal-card purchases settled at the month's split, netted into one balance in € and PLN", "Daily NBP rate, editable per payment; paybacks in the currency sent", "Opening balance: Marlena owes Patryk 9,000 PLN (open: keep it in PLN or convert once)"],
       doneWhen: "The IKEA €100 / vet €50 example nets to “Patryk owes Marlena €2”; the opening balance shows 9,000 PLN." },
-    { n: 7, name: "Money D · history, export, bills", status: "planned", deps: [4, 5], money: true,
-      scope: ["Import 2024–2026 monthly totals from Excel through an approved category mapping", "Excel/CSV export; fixed bills auto-added, variable bills remind", "Manual joint-account balance with a difference check"],
-      doneWhen: "Imported month totals equal the Excel sheets; a December dry run works." },
+    { n: 7, name: "Money D · history, export, bills", status: "planned", deps: [4, 5, 14], money: true,
+      scope: ["Import monthly totals from 2024 up to the month before go-live from Excel through an approved category mapping", "Excel/CSV export; fixed bills auto-added, variable bills remind", "Manual joint-account balance with a difference check"],
+      doneWhen: "Imported month totals equal the Excel sheets; a one-month dry run works; Money is ready to go live." },
     { n: 8, name: "Shopping", status: "planned", deps: [3],
       scope: ["Shared grocery list with shop tags, usual items, offline adds, refresh every few seconds", "“Log this shop” → expense (needs step 4)", "Things to buy with price, link, priority; “Bought” → expense"],
       doneWhen: "Two phones see each other's changes within seconds; offline items arrive after reconnecting." },
@@ -213,12 +212,15 @@ const DATA = {
     { n: 11, name: "Papers per person + Pets", status: "planned", deps: [3, 9],
       scope: ["Papers per person; appointments with address, link and a document checklist", "Pets checklist filled; deadlines counted back from Marlena's flight with the cat; the cat flight date becomes editable"],
       doneWhen: "Marlena's padrón can be planned with a pre-filled checklist; pet deadlines follow the flight date." },
-    { n: 12, name: "Retire old tables and leftovers", status: "planned", deps: [11],
+    { n: 12, name: "Retire old tables and leftovers", status: "planned", deps: [11, 14],
       scope: ["Fresh backup, then a reviewed one-off drop of the 11 relocation tables and unused profile columns", "Remove unused translation keys (including the old menu keys left by step 3)"],
       doneWhen: "Backup verified, production migrated, app runs without the old tables." },
     { n: 13, name: "Co robimy? · ideas, restaurants, films", status: "planned", deps: [3, 9],
       scope: ["Pomysły with type, when, place and “Zaplanuj” onto a calendar day; “Byliśmy” marks them done", "Restauracje with price level and who wants to go; Filmy with cinema or VOD and “Obejrzane”", "Planned ideas show in the calendar and on Today"],
-      doneWhen: "Both partners add, plan and tick off items on the phone; a planned idea appears in the calendar and on Today." }
+      doneWhen: "Both partners add, plan and tick off items on the phone; a planned idea appears in the calendar and on Today." },
+    { n: 14, name: "Automatic backups (do next)", status: "planned", deps: [3],
+      scope: ["Found in step 3: the GitHub backup job has never saved a file, yet shows green", "A real scheduled export of the production database, kept as a downloadable file; the job fails loudly when it breaks", "Deployment runbook updated; full GitHub artifact storage cleared so CI screenshots upload again"],
+      doneWhen: "A scheduled run produces a backup whose table counts match production; a broken export turns the run red." }
   ],
   flow: [
     ["Kick-off", "a new conversation starts with the copied message above."],
@@ -252,12 +254,12 @@ const DATA = {
     ["Tax set up once, income typed monthly", "Tax is rules, income is the only monthly variable; valid-from dates handle the switch to Spanish rules later. Skala needs year-to-date income because its thresholds are yearly."],
     ["Euros for daily life, złoty where money is złoty", "Spending is in euros; contributions and paybacks are in złoty. The NBP rate is fetched because hand-typed rates go stale (4.30 vs 4.40)."],
     ["Opening balance 9,000 PLN", "The app's move-cost list is incomplete; your own notes are what you both agreed."],
-    ["Money starts 1 January 2027", "One Excel file per year; a clean boundary keeps totals comparable and leaves time for design and a December dry run."],
+    ["Money goes live as soon as it is ready", "You want the whole app live as early as possible; 1 January was only a clean Excel year boundary. Starting on the 1st of a month keeps each month whole in one place."],
     ["Shared to-dos in the app", "Only Patryk uses Todoist; Marlena needs a shared place, and syncing two to-do apps breaks easily."],
     ["Design before Money", "Building Money in the old look and restyling it later would be double work."],
     ["Phone and computer equally important", "You use the app as much on a computer (planning, calendar, lists) as on the phone, so every screen has a layout for each."],
     ["Azulejo look, light only", "You both chose it from nine versions and three reworks; the dark version looked worse, and one theme is half the building and testing."],
-    ["Co robimy? after Money", "A shared place for weekend ideas, restaurants and films, from Marlena's review; it waits until Money is live for 1 January."],
+    ["Co robimy? after Money", "A shared place for weekend ideas, restaurants and films, from Marlena's review; it comes after Money so it does not delay it."],
     ["Every step updates every document", "Separate conversations share nothing but the documents; stale documents send the next step the wrong way."]
   ],
   ledger: [
@@ -273,7 +275,8 @@ const DATA = {
     ["2026-11-22", "Step 2 merged (PR #106, 4f62cb4)."],
     ["2026-11-22", "Step 3 questions settled (Q1–Q17) and split into issues #107–#111; the money screen stays as it is until step 4 so no settlement data is lost."],
     ["2026-11-22", "Step 3 built as #107–#111, checked by four reviews: Azulejo colours and fonts, the name Casita with new app icons, Ustawienia as its own section, a new app frame; old header, menus and €/zł switch removed (59 files). 502 unit tests and 37 browser tests pass. Partner chips only on Zadania and Dokumenty, Pieniądze always the whole household (a change to Q10). Offline copies must be opened online once more after the update. Helpers hit the usage limit once and were rerun."],
-    ["2026-11-22", "Step 3 merged (PR #112) after CI passed; backup checked before merge. Found: the GitHub backup job has never saved a file; backups are manual until it is fixed."]
+    ["2026-11-22", "Step 3 merged (PR #112) after CI passed; backup checked before merge. Found: the GitHub backup job has never saved a file; backups are manual until it is fixed."],
+    ["2026-11-22", "Plan change: Money has no fixed 1 January date; it goes live as soon as steps 4–7 are tested, from the 1st of that month. New step 14 fixes the automatic backups and comes next."]
   ]
 };
 /* ===== end of DATA ===== */
@@ -287,8 +290,6 @@ $("asof").textContent = "Updated " + fmtDate(DATA.asOf);
 const done = DATA.steps.filter((s) => s.status === "done").length;
 const active = DATA.steps.filter((s) => s.status === "in progress" || s.status === "in review");
 const next = DATA.steps.find((s) => s.status === "planned" && s.deps.every((d) => DATA.steps[d].status === "done"));
-const today = new Date(); today.setHours(0, 0, 0, 0);
-const daysLeft = Math.max(0, Math.round((new Date(DATA.moneyDeadline + "T00:00:00") - today) / 86400000));
 const moneyDone = DATA.steps.filter((s) => s.money && s.status === "done").length;
 const moneyAll = DATA.steps.filter((s) => s.money).length;
 $("summary").innerHTML = `
@@ -296,7 +297,7 @@ $("summary").innerHTML = `
     <div class="bar" role="img" aria-label="${done} of ${DATA.steps.length} steps done"><span style="width:${(done / DATA.steps.length) * 100}%"></span></div></div>
   <div class="tile"><span class="num">${active.length ? active.map((s) => s.n).join(", ") : "—"}</span><span class="lbl">${active.length ? "now: " + esc(active.map((s) => s.name + " (" + s.status + ")").join("; ")) : "nothing in progress"}</span></div>
   <div class="tile"><span class="num">${next ? next.n : "—"}</span><span class="lbl">${next ? "can start next: " + esc(next.name) : "nothing unblocked yet"}</span></div>
-  <div class="tile deadline"><span class="num">${daysLeft}</span><span class="lbl">days until Money must be live (${fmtDate(DATA.moneyDeadline)}) · ${moneyDone}/${moneyAll} money steps done</span></div>`;
+  <div class="tile deadline"><span class="num">${moneyDone} / ${moneyAll}</span><span class="lbl">money steps done · Money goes live as soon as they are tested</span></div>`;
 
 $("steps").innerHTML = DATA.steps.map((s) => {
   const deps = s.deps.length ? s.deps.map((d) => "step " + d).join(", ") : "nothing";
@@ -307,7 +308,7 @@ $("steps").innerHTML = DATA.steps.map((s) => {
   return `<li class="step" data-status="${s.status}">
     <span class="tilemark" aria-hidden="true">${s.n}</span>
     <div class="card">
-      <div class="card-head"><h3>${esc(s.name)}</h3>${s.money ? '<span class="money-tag">before 1 Jan</span>' : ""}<span class="pill" data-s="${s.status}">${s.status}</span></div>
+      <div class="card-head"><h3>${esc(s.name)}</h3>${s.money ? '<span class="money-tag">Money</span>' : ""}<span class="pill" data-s="${s.status}">${s.status}</span></div>
       <div class="facts"><span>Waits for <b>${deps}</b></span>${links ? `<span>${links}</span>` : ""}</div>
       <p class="done-when"><b>Done when:</b> ${esc(s.doneWhen)}</p>
       <details><summary>What is in it</summary><ul>${s.scope.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>
