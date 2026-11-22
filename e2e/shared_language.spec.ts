@@ -5,7 +5,7 @@ import path from "node:path";
 
 test.use({ serviceWorkers: "block" });
 
-const EVIDENCE = path.resolve(".scratch/plain-language-en-pl/evidence/80/repair-claude-1/browser");
+const EVIDENCE = path.resolve("test-results/language-evidence/shared_language");
 const VIEWPORTS = [{ width: 1440, height: 900 }, { width: 390, height: 844 }];
 const MIN_TOUCH_SIZE_PX = 44;
 const JOURNEY_TIMEOUT_MS = 120_000;
