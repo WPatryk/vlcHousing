@@ -11,7 +11,7 @@
 | Step | Name | Depends on | Status | Issue | PR |
 |---|---|---|---|---|---|
 | 0 | Remove relocation sections | – | done | – | #98 |
-| 1 | Foundation clean-up | 0 | in progress | #99–#104 | |
+| 1 | Foundation clean-up | 0 | in review | #99–#104 | #105 |
 | 2 | Design draft (huashu-design) | 0 | in progress | | |
 | 3 | Design system + new app shell | 1, 2 | planned | | |
 | 4 | Money A: categories, expenses, monthly plan | 3 | planned | | |
@@ -154,4 +154,4 @@ Short entries, newest last: what was finished, numbers that matter, deviations f
 - **2026-11-21 · Roadmap page** published (private): https://claude.ai/artifact/FjR8q3HgcHxAiynPSgtNga — source `docs/casita/roadmap.html`; republish to the same link with the `url` parameter from other conversations.
 - **2026-11-21 · Opening settle-up balance** fixed at Marlena owes Patryk 9,000 PLN (10,610 PLN − 1,610 PLN payback on 2026-11-14), from the household's notes.
 - **2026-11-21 · Step 0 merged** (PR #98, a088ea7) after CI passed; steps 1 and 2 started in their own conversations.
-- **2026-11-22 · Step 1** built as #99–#104 (one PR): trip code removed (~8,800 lines), cat checks from the 2026-12-30 flight, backup in Settings; default delivery workflow now lives in Patryk's `wpatryk-delivery` skill.
+- **2026-11-22 · Step 1** built as #99–#104 (PR #105, after GPT-6.2 Sol, Gemini 4 Neon, code and complexity reviews): trip code and the Leaflet map removed (~14,000 lines), cat checks from the 2026-12-30 flight, backup in Settings; default delivery workflow now lives in Patryk's `wpatryk-delivery` skill.

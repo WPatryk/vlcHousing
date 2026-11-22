@@ -180,7 +180,7 @@ const DATA = {
     { n: 0, name: "Remove relocation sections", status: "done", deps: [], pr: 98, issue: null,
       scope: ["Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, command palette and master dossier binder removed", "All trip write actions removed; data tables kept", "Document expiry dates moved to Papers; phones reach Settings from the menu"],
       doneWhen: "PR merged; the live app opens on tasks, money, pets and papers." },
-    { n: 1, name: "Foundation clean-up", status: "in progress", deps: [0], issue: 99,
+    { n: 1, name: "Foundation clean-up", status: "in review", deps: [0], issue: 99, pr: 105,
       scope: ["Issues #99–#104, one pull request", "No stored arrival date any more; both cat checks count from the booked cat flight on 30 Dec 2026", "Remaining route and trip code deleted (about 8,800 lines); a guard test stops it coming back", "Pocket card deleted with its made-up pet panel; nothing moved to Pets", "Diagnostics window removed; backup download now in Settings; Car tab and payload maths removed", "Language test screenshots go to an ignored folder; legacy Python app and old docs removed; README, AGENTS and CONTEXT rewritten", "Trip tables still created at startup and unused translation keys kept until step 12"],
       doneWhen: "No file imports route/trip code (guard test); pnpm verify and pnpm test:e2e pass; the cat checks count from the cat flight date." },
     { n: 2, name: "Design draft", status: "in progress", deps: [0],
@@ -261,7 +261,7 @@ const DATA = {
     ["2026-11-21", "Step 0 rebuilt on the current GitHub version (the local copy was 77 changes behind); PR #98. Phones got a Settings button in the menu."],
     ["2026-11-21", "Opening settle-up balance fixed: Marlena owes Patryk 9,000 PLN (10,610 − 1,610 paid back on 14 Nov)."],
     ["2026-11-21", "Step 0 merged (PR #98, a088ea7) after CI passed; steps 1 and 2 started in their own conversations."],
-    ["2026-11-22", "Step 1 built as #99–#104 (one PR): trip code removed (about 8,800 lines), cat checks from the 30 Dec flight, backup in Settings; the default delivery workflow now lives in Patryk's wpatryk-delivery skill."]
+    ["2026-11-22", "Step 1 built as #99–#104 in PR #105, checked by four reviews: trip code and the old map removed (about 14,000 lines), cat checks from the 30 Dec flight, backup in Settings; the default delivery workflow now lives in Patryk's wpatryk-delivery skill."]
   ]
 };
 /* ===== end of DATA ===== */
