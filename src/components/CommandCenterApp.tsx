@@ -70,7 +70,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
   return (
     <>
     <OfflineStatusBar />
-    <div className="min-h-screen bg-[#FAF8F5] text-stone-900 font-sans selection:bg-amber-200 selection:text-stone-900">
+    <div className="min-h-screen bg-page text-stone-900 font-sans selection:bg-amber-200 selection:text-stone-900">
       {/* Master Top Command HUD */}
       <HeaderHUD
         selectedPartner={selectedPartner}
