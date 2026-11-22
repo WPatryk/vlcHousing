@@ -183,11 +183,11 @@ const DATA = {
     { n: 1, name: "Foundation clean-up", status: "in review", deps: [0], issue: 99, pr: 105,
       scope: ["Issues #99–#104, one pull request", "No stored arrival date any more; both cat checks count from the booked cat flight on 30 Dec 2026", "Remaining route and trip code deleted (about 8,800 lines); a guard test stops it coming back", "Pocket card deleted with its made-up pet panel; nothing moved to Pets", "Diagnostics window removed; backup download now in Settings; Car tab and payload maths removed", "Language test screenshots go to an ignored folder; legacy Python app and old docs removed; README, AGENTS and CONTEXT rewritten", "Trip tables still created at startup and unused translation keys kept until step 12"],
       doneWhen: "No file imports route/trip code (guard test); pnpm verify and pnpm test:e2e pass; the cat checks count from the cat flight date." },
-    { n: 2, name: "Design draft", status: "in progress", deps: [0],
-      scope: ["huashu-design: 3 style directions, checked with ui-ux-pro-max", "Screens: Today, add expense, monthly budget, settle-up, shopping, calendar, to-dos, padrón appointment", "Light + dark, two tab layouts, Polish text, made-up amounts; private page for both phones"],
+    { n: 2, name: "Design draft", status: "in review", deps: [0], pr: PRNUM, issue: null,
+      scope: ["Nine clickable versions (Azulejo, Calma, Mercado × Claude Opus, GPT-6.2 Sol, Gemini 4 Neon) on a private page with a choice panel", "Both chose Azulejo; three designer passes reworked it; Po 1 won: light only, phone and computer equal", "Tabs: Dziś, Pieniądze, Zakupy, Kalendarz (with to-dos), Co robimy?; Papers, Pets and Settings in a top-right menu", "Full ui-ux-pro-max check on the winner; tokens and rules in docs/casita/DESIGN.md, the draft in docs/casita/draft/"],
       doneWhen: "Style, tab layout and Today order chosen; written to docs/casita/DESIGN.md." },
     { n: 3, name: "Design system + new app shell", status: "planned", deps: [1, 2],
-      scope: ["Tokens, light/dark, phone-first layout, bottom tabs, global “+”, Settings", "Name Casita everywhere (title, PWA manifest, icons, login)", "Pets, Papers, tasks and money moved into the new shell; old header and menus removed"],
+      scope: ["DESIGN.md: tokens, light only, Young Serif + Schibsted Grotesk, drawn azulejo materials and icons", "Phone and computer layouts: bottom tabs + top-right menu, side menu on the computer; global “+”, Settings", "Name Casita everywhere (title, PWA manifest, icons, login)", "Pets, Papers, tasks and money moved into the new shell; old header and menus removed"],
       doneWhen: "The app runs in the new look on phone and desktop in Polish and English." },
     { n: 4, name: "Money A · expenses and monthly plan", status: "planned", deps: [3], money: true,
       scope: ["Two-level categories (editable); one entry per expense with who paid and shared / for the other", "Quick add from “+”; month view with planned vs spent and “can still spend per day”", "Monthly plan per subcategory, copied forward"],
@@ -208,14 +208,17 @@ const DATA = {
       scope: ["Events and shared to-dos (for whom, date, repeat, checklist)", "One shared Google Calendar link with reminders", "Open move tasks migrated"],
       doneWhen: "The subscribed feed shows events with reminders on both phones." },
     { n: 10, name: "Today screen", status: "planned", deps: [6, 8, 9],
-      scope: ["Next 7 days, budget left, settle-up, shopping, next pet and Papers step"],
+      scope: ["Next 7 days (with planned ideas once step 13 exists), budget left, settle-up, shopping, next pet and Papers step, in that order (reorderable)"],
       doneWhen: "Every number on Today matches its section." },
     { n: 11, name: "Papers per person + Pets", status: "planned", deps: [3, 9],
       scope: ["Papers per person; appointments with address, link and a document checklist", "Pets checklist filled; deadlines counted back from Marlena's flight with the cat; the cat flight date becomes editable"],
       doneWhen: "Marlena's padrón can be planned with a pre-filled checklist; pet deadlines follow the flight date." },
     { n: 12, name: "Retire old tables and leftovers", status: "planned", deps: [11],
       scope: ["Fresh backup, then a reviewed one-off drop of the 11 relocation tables and unused profile columns", "Remove unused translation keys"],
-      doneWhen: "Backup verified, production migrated, app runs without the old tables." }
+      doneWhen: "Backup verified, production migrated, app runs without the old tables." },
+    { n: 13, name: "Co robimy? · ideas, restaurants, films", status: "planned", deps: [3, 9],
+      scope: ["Pomysły with type, when, place and “Zaplanuj” onto a calendar day; “Byliśmy” marks them done", "Restauracje with price level and who wants to go; Filmy with cinema or VOD and “Obejrzane”", "Planned ideas show in the calendar and on Today"],
+      doneWhen: "Both partners add, plan and tick off items on the phone; a planned idea appears in the calendar and on Today." }
   ],
   flow: [
     ["Kick-off", "a new conversation starts with the copied message above."],
@@ -223,7 +226,7 @@ const DATA = {
     ["Tickets with /to-tickets", "Patryk runs it; the step becomes GitHub issues (label casita) with the “done when” list as acceptance criteria."],
     ["Own branch", "a git worktree from an up-to-date origin/master, branch casita/step-N-name."],
     ["Tests first", "every money, tax, split and import calculation with /tdd."],
-    ["Check everything", "pnpm verify, pnpm test:e2e, then phone and desktop, Polish and English, light and dark."],
+    ["Check everything", "pnpm verify, pnpm test:e2e, then phone and desktop, Polish and English (light only; there is no dark mode)."],
     ["Review", "/code-review against the issue, the cyclomatic-complexity check and two outside reviews (GPT-6.2 Sol, Gemini 4 Neon); findings fixed. Tickets are built by one helper agent each, using ponytail (the wpatryk-delivery skill)."],
     ["Update every document", "the list below, in the same pull request."],
     ["Pull request", "/pr with a plain-language summary and evidence; CI and the Vercel preview pass."],
@@ -252,6 +255,9 @@ const DATA = {
     ["Money starts 1 January 2027", "One Excel file per year; a clean boundary keeps totals comparable and leaves time for design and a December dry run."],
     ["Shared to-dos in the app", "Only Patryk uses Todoist; Marlena needs a shared place, and syncing two to-do apps breaks easily."],
     ["Design before Money", "Building Money in the old look and restyling it later would be double work."],
+    ["Phone and computer equally important", "You use the app as much on a computer (planning, calendar, lists) as on the phone, so every screen has a layout for each."],
+    ["Azulejo look, light only", "You both chose it from nine versions and three reworks; the dark version looked worse, and one theme is half the building and testing."],
+    ["Co robimy? after Money", "A shared place for weekend ideas, restaurants and films, from Marlena's review; it waits until Money is live for 1 January."],
     ["Every step updates every document", "Separate conversations share nothing but the documents; stale documents send the next step the wrong way."]
   ],
   ledger: [
@@ -261,7 +267,8 @@ const DATA = {
     ["2026-11-21", "Step 0 rebuilt on the current GitHub version (the local copy was 77 changes behind); PR #98. Phones got a Settings button in the menu."],
     ["2026-11-21", "Opening settle-up balance fixed: Marlena owes Patryk 9,000 PLN (10,610 − 1,610 paid back on 14 Nov)."],
     ["2026-11-21", "Step 0 merged (PR #98, a088ea7) after CI passed; steps 1 and 2 started in their own conversations."],
-    ["2026-11-22", "Step 1 built as #99–#104 in PR #105, checked by four reviews: trip code and the old map removed (about 14,000 lines), cat checks from the 30 Dec flight, backup in Settings; the default delivery workflow now lives in Patryk's wpatryk-delivery skill."]
+    ["2026-11-22", "Step 1 built as #99–#104 in PR #105, checked by four reviews: trip code and the old map removed (about 14,000 lines), cat checks from the 30 Dec flight, backup in Settings; the default delivery workflow now lives in Patryk's wpatryk-delivery skill."],
+    ["2026-11-22", "Step 2: nine design versions by three model families compared on a private page; Azulejo won, three reworks followed, Po 1 chosen (light only). New “Co robimy?” section → step 13. Phone and computer now equally important."]
   ]
 };
 /* ===== end of DATA ===== */

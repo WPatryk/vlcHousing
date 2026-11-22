@@ -28,7 +28,10 @@ Short reasons, so later steps can tell a firm rule from a guess. Q-numbers refer
 | **Shared to-dos in the app, personal ones in Todoist** (Q54, Q62) | Only Patryk uses Todoist; Marlena needs a shared place, and syncing two to-do systems breaks easily. |
 | **Papers per person** (Q65) | The partners are at different stages (Patryk has NIE and a bank account; Marlena has nothing yet), and that will last months. |
 | **Design draft before building Money** (Q69) | Building Money in the old look and restyling it a month later would be double work. |
-| **Phone first** (Q70) | Logging, shopping and ticking off happen on the phone; only budget planning benefits from a big screen. |
+| **Phone and computer equally important** (step 2, replaces Q70 "phone first") | Both partners use the app as much on a computer (planning, calendar, lists) as on the phone, so every screen gets its own layout for each. |
+| **Azulejo look, light only** (step 2) | Both partners chose it from nine versions and three designer passes; the dark version looked worse, and one theme is half the building and testing. |
+| **"Co robimy?" section** (step 2, from Marlena's review) | A shared place for weekend ideas, restaurants and films in Valencia; it comes after Money so it does not compete with the 2027-01-01 date. |
+| **Design draft built by three model families with the same data** (step 2) | Patryk allowed GPT-6.2 Sol and Gemini 4 Neon the same access as Claude for the draft (names and the padrón appointment; amounts invented), to compare more varied designs. |
 | **No bank connection** (Q16) | Spanish/Polish bank APIs are costly and risky for a two-person app; a monthly typed balance catches mistakes. |
 | **Every step updates every document** (2026-11-21) | Steps run in separate conversations; the documents are the only memory they share, so stale docs would send the next step in the wrong direction. |
 | **No stored arrival date; cat checks count from the cat flight 2026-12-30** (step 1, 2026-11-22) | The people have already arrived, so a move date and countdown only show stale numbers; the cat's flight is the one date still ahead and it is booked. |
@@ -40,9 +43,9 @@ Short reasons, so later steps can tell a firm rule from a guess. Q-numbers refer
 ## Name and look
 
 - New name: **Casita**. The repository name stays.
-- Whole app redesigned, **phone first**, light and dark mode following the phone, Polish and English.
+- Whole app redesigned in the **Azulejo** look, **phone and computer equally important**, **light only** (no dark mode), Polish and English. The look, tokens and screen rules live in [DESIGN.md](DESIGN.md).
 - Design step first: clickable draft made with **huashu-design** (after a code review; pinned version) and checked with **ui-ux-pro-max**. Draft = 3 styles x light/dark x 2 tab layouts (Calendar tab vs To-dos tab), Polish text, made-up amounts. Screens: Today, add expense, monthly budget, settle-up, shopping list, calendar, to-dos, one Papers appointment (padrón). Published as a private claude.ai page for both phones.
-- Patryk picks the style, the tab layout and the Today order from the draft.
+- Chosen on 2026-11-22 by Patryk and Marlena: Azulejo after a designer pass; Kalendarz tab with to-dos inside it plus a **Co robimy?** tab; Dokumenty, Zwierzęta and Ustawienia behind a top-right menu on the phone; Today order unchanged (next 7 days, budget, settle-up, shopping, next pet/Papers step). Draft page: see the Ledger.
 - Removed UI extras: top HUD, command palette + 1–9 shortcuts, diagnostics modal, master dossier binder. A4 printouts for Papers stay.
 
 ## Removed
@@ -55,7 +58,7 @@ Short reasons, so later steps can tell a firm rule from a guess. Q-numbers refer
 ## Sections
 
 ### Today (home)
-Next 7 days (events, bills, deadlines), budget left this month and month progress ("can still spend per day"), settle-up balance in EUR and PLN, shopping list, next pet and Papers step. Order decided in the design draft. A "+" (expense / shopping item / to-do) is reachable from every screen.
+Next 7 days (events, bills, deadlines, planned ideas), budget left this month and month progress ("can still spend per day"), settle-up balance in EUR and PLN, shopping list, next pet and Papers step, in that order (reorderable). A "+" (expense / shopping item / to-do / idea, restaurant or film) is reachable from every screen.
 
 ### Money
 - **Scope:** shared spending only. Personal spending is not logged.
@@ -91,6 +94,10 @@ Next 7 days (events, bills, deadlines), budget left this month and month progres
 - One shared webcal link for Google Calendar, one-way, with alarms (bills 1 day before; Papers 7 days and 1 day before; own events user-chosen).
 - Shared to-dos: for, optional date, optional repeat, one-level checklist. Dated to-dos show in the calendar; undated only in the list and on Today. No Todoist sync (Patryk's personal to-dos stay in Todoist).
 
+### Co robimy? (free time)
+- Three lists: **Pomysły** (ideas: title, type — jedzenie, targ, wycieczka, kultura, ruch —, when or how often, place opening Google Maps, note, optional link, who added it), **Restauracje** (name, cuisine, area, price €–€€€, Google Maps, who wants to go, note) and **Filmy** (title, cinema or VOD service, who wants to see it, note).
+- "Zaplanuj" puts an idea on a calendar day (it then shows in Kalendarz and in Today's next 7 days); "Byliśmy" / "Obejrzane" mark an item done with the date. No ratings, costs or photos for now. Ideas without a date never show on Today.
+
 ### Papers
 - Tracked per person. Patryk: NIE number (white certificate) done, Spanish bank account done, padrón appointment 2026-11-27 12:30, Junta Marítim, C/ Barraca 53. Marlena: everything open.
 - Appointments have address (opens Google Maps), link, who it is for, editable document checklist; ready-made lists for padrón, NIE, SIP and the other known procedures. Suggest asking whether Marlena can be registered at the same padrón appointment. A4 printouts stay.
@@ -106,6 +113,7 @@ Next 7 days (events, bills, deadlines), budget left this month and month progres
 4. Shopping.
 5. Calendar, to-dos, Today.
 6. Tidy Papers and Pets.
+7. Co robimy? (ideas, restaurants, films).
 
 ## Can be added later
 

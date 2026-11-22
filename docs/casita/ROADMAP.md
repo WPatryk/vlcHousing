@@ -12,7 +12,7 @@
 |---|---|---|---|---|---|
 | 0 | Remove relocation sections | – | done | – | #98 |
 | 1 | Foundation clean-up | 0 | in review | #99–#104 | #105 |
-| 2 | Design draft (huashu-design) | 0 | in progress | | |
+| 2 | Design draft (huashu-design) | 0 | in review | – | #PRNUM |
 | 3 | Design system + new app shell | 1, 2 | planned | | |
 | 4 | Money A: categories, expenses, monthly plan | 3 | planned | | |
 | 5 | Money B: income, tax setup, joint contributions | 4 | planned | | |
@@ -23,6 +23,7 @@
 | 10 | Today screen | 6, 8, 9 | planned | | |
 | 11 | Papers per person + Pets rework | 3, 9 | planned | | |
 | 12 | Retire old tables and leftovers | 11 + fresh backup | planned | | |
+| 13 | Co robimy?: ideas, restaurants, films | 3, 9 | planned | | |
 
 Statuses: `planned` → `in progress` → `in review` → `done`. Steps 8, 9 and 11 can run alongside Money once step 3 is merged, but only one step is in review at a time so each PR is reviewed on its own.
 
@@ -43,13 +44,13 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - **Done when:** no file imports route/trip code (guard test); `pnpm verify` and `pnpm test:e2e` pass; the cat checks count from the cat flight date.
 
 ### 2 · Design draft
-- Use **huashu-design** (installed, pinned `e1d3a59`) for 3 style directions, checked with **ui-ux-pro-max**.
-- Draft screens: Today, add expense, monthly budget, settle-up, shopping list, calendar, to-dos, padrón appointment. Polish text, made-up amounts, light + dark, 2 tab layouts (Calendar tab vs To-dos tab).
-- Publish as a private claude.ai page for both phones.
+- Nine clickable versions (styles Azulejo, Calma, Mercado × Claude Opus 5.5, GPT-6.2 Sol, Gemini 4 Neon) made with **huashu-design** (pinned `e1d3a59`, no cloud scripts) from one brief and one sample-data file; Polish text, invented amounts, phone and computer layouts; published as a private claude.ai page with a per-person "Nasz wybór" panel.
+- Both partners chose **Azulejo** (GPT-6.2 Sol's version); three designer passes (one per model family) reworked it; **Po 1** (Opus) won. Light only; Kalendarz tab with to-dos inside; new **Co robimy?** tab (step 13).
+- Full **ui-ux-pro-max** check on the winner; tokens, materials, icons, navigation and screen rules in [`DESIGN.md`](DESIGN.md); the chosen draft is in [`draft/`](draft/).
 - **Done when:** Patryk (and Marlena) chose style, tab layout and Today order; choices and design tokens written to `docs/casita/DESIGN.md`.
 
 ### 3 · Design system + new app shell
-- Implement tokens, light/dark, phone-first layout, bottom tabs, the global "+" button, Settings, the name **Casita** (title, PWA manifest, icons, login page).
+- Implement [`DESIGN.md`](DESIGN.md): tokens, light only, self-hosted Young Serif + Schibsted Grotesk, the drawn azulejo materials and icon set, phone and computer layouts (bottom tabs + top-right menu on the phone, side menu on the computer), the global "+" button, Settings, the name **Casita** (title, PWA manifest, app icon from `draft/icon.svg`, login page).
 - Existing Pets, Papers, tasks and Runway screens moved into the new shell unchanged in behaviour; new sections show placeholders.
 - Remove the old header HUD and dual-group navigation.
 - **Done when:** the app runs in the new look on phone and desktop in PL/EN; e2e journeys updated; no old HUD code left.
@@ -92,7 +93,7 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - **Done when:** the feed subscribed in Google Calendar shows events with reminders on both phones.
 
 ### 10 · Today screen
-- The next 7 days, budget left, settle-up, shopping, next pet and Papers step, in the order chosen in step 2.
+- The next 7 days (incl. planned ideas once step 13 exists), budget left, settle-up, shopping, next pet and Papers step, in the order chosen in step 2 (reorderable with arrows).
 - **Done when:** every number on Today matches its section.
 
 ### 11 · Papers per person + Pets rework
@@ -104,6 +105,11 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - Fresh backup first; then a one-off, reviewed migration that drops the relocation tables (`properties`, `viewings`, `neighborhoods`, `cargo_boxes`, `cargo_items`, `warsaw_apartment_items`, `transit_logs`, `transit_receipts`, `trip_plan`, `trip_overnight_stays`, `trip_checkins`) and unused `relocation_profile` columns; remove unused translation keys.
 - **Done when:** the backup is verified, production migrated, and the app runs without the old tables.
 
+### 13 · Co robimy? (ideas, restaurants, films)
+- New tab with three shared lists: **Pomysły** (type, when/repeat, place → Google Maps, note, link, who added it; "Zaplanuj" puts it on a calendar day, "Byliśmy" marks it done), **Restauracje** (cuisine, area, price €–€€€, who wants to go; "Byliśmy") and **Filmy** (cinema or VOD, who wants to see it; "Obejrzane"). Own tables; "+" gets "Pomysł, restauracja lub film".
+- Planned ideas show in Kalendarz and in Today's next 7 days; undated ideas never on Today.
+- **Done when:** both partners add, plan and tick off items from the phone; a planned idea appears in the calendar and on Today.
+
 ## Workflow for each step
 
 Each step runs in its own conversation (thread). The coordinating conversation starts it; Patryk answers the questions. Steps merge once CI passes, except Money steps 4–7, which Patryk tests first.
@@ -114,7 +120,7 @@ Each step runs in its own conversation (thread). The coordinating conversation s
 3. **Tickets with `/to-tickets`.** Patryk types `/to-tickets` (it is a user-run skill): the step becomes one or more GitHub issues (label `casita`), each a thin end-to-end slice with its blocking issues and the step's *Done when* list as acceptance criteria. Issue numbers go into the Status table.
 4. **Isolated branch.** Start from an up-to-date `origin/master` (`git fetch` first; the local checkout was once 77 commits behind) in a git worktree, branch `casita/step-N-<name>`.
 5. **Tests first** for every calculation (money, tax, split, settle-up, import totals) with `/tdd`. UI follows `docs/casita/DESIGN.md` once step 2 is done.
-6. **Verify.** `pnpm verify`, `pnpm test:e2e`, then a browser check on phone (390 px) and desktop (1440 px), in Polish and English, light and dark.
+6. **Verify.** `pnpm verify`, `pnpm test:e2e`, then a browser check on phone (390 px) and desktop (1440 px), in Polish and English (light only: Casita has no dark mode).
 7. **Review** with `/code-review` against the issue, plus the `cyclomatic-complexity` skill and two outside reviews (GPT-6.2 Sol, Gemini 4 Neon); fix the findings. Steps 5–7 follow Patryk's `wpatryk-delivery` skill: one helper agent per ticket, using `ponytail`.
 8. **Update every document** (list below) in the same PR.
 9. **PR** with `/pr`: plain-language summary, evidence, merge danger. CI and the Vercel preview must pass.
@@ -155,3 +161,4 @@ Short entries, newest last: what was finished, numbers that matter, deviations f
 - **2026-11-21 · Opening settle-up balance** fixed at Marlena owes Patryk 9,000 PLN (10,610 PLN − 1,610 PLN payback on 2026-11-14), from the household's notes.
 - **2026-11-21 · Step 0 merged** (PR #98, a088ea7) after CI passed; steps 1 and 2 started in their own conversations.
 - **2026-11-22 · Step 1** built as #99–#104 (PR #105, after GPT-6.2 Sol, Gemini 4 Neon, code and complexity reviews): trip code and the Leaflet map removed (~14,000 lines), cat checks from the 2026-12-30 flight, backup in Settings; default delivery workflow now lives in Patryk's `wpatryk-delivery` skill.
+- **2026-11-22 · Step 2 design draft:** nine versions built in parallel by three model families from one brief and one sample-data file, compared on a private page with a per-person choice panel: https://claude.ai/artifact/25ozB3kQPYVHy5ohhxfVih. Azulejo (GPT-6.2 Sol) won; three designer passes followed; Po 1 (Claude Opus 5.5) chosen, light only. New "Co robimy?" section (ideas, restaurants, films) from Marlena's review → step 13. Phone and computer now equally important (replaces "phone first"). No app code changed, so local e2e/verify were skipped; PR CI still ran. Opus helpers hit the 5-hour usage limit once and were rerun.
