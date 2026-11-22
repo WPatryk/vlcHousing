@@ -65,8 +65,8 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
 
   useEffect(() => {
     const tab = new URL(window.location.href).searchParams.get("tab");
-    const fromUrl = screenFromTab(tab);
-    if (!fromUrl) return;
+    if (!tab) return;
+    const fromUrl = screenFromTab(tab) ?? "tasks";
     setScreen(fromUrl);
     if (fromUrl !== tab) writeTabToUrl(fromUrl);
   }, []);

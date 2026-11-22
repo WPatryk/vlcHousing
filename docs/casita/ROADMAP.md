@@ -13,7 +13,7 @@
 | 0 | Remove relocation sections | – | done | – | #98 |
 | 1 | Foundation clean-up | 0 | done | #99–#104 | #105 |
 | 2 | Design draft (huashu-design) | 0 | done | – | #106 |
-| 3 | Design system + new app shell | 1, 2 | in progress | #107–#111 | |
+| 3 | Design system + new app shell | 1, 2 | in review | #107–#111 | |
 | 4 | Money A: categories, expenses, monthly plan | 3 | planned | | |
 | 5 | Money B: income, tax setup, joint contributions | 4 | planned | | |
 | 6 | Money C: settle-up, NBP rate, opening balance | 4, 5 | planned | | |
@@ -50,8 +50,10 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - **Done when:** Patryk (and Marlena) chose style, tab layout and Today order; choices and design tokens written to `docs/casita/DESIGN.md`.
 
 ### 3 · Design system + new app shell
-- Implement [`DESIGN.md`](DESIGN.md): tokens, light only, self-hosted Young Serif + Schibsted Grotesk, the drawn azulejo materials and icon set, phone and computer layouts (bottom tabs + top-right menu on the phone, side menu on the computer), the global "+" button, Settings, the name **Casita** (title, PWA manifest, app icon from `draft/icon.svg`, login page).
-- Existing Pets, Papers, tasks and Runway screens moved into the new shell unchanged in behaviour; new sections show placeholders.
+- Implement [`DESIGN.md`](DESIGN.md): tokens, light only, self-hosted Young Serif + Schibsted Grotesk, the drawn azulejo materials and icon set, phone and computer layouts (bottom tabs + top-right menu on the phone, side menu on the computer), the global "+" button (only Zadanie for now), the name **Casita** (title, PWA manifest, app icon from `draft/icon.svg`, login page).
+- **Ustawienia** becomes its own section (pets and income tabs, language, calendar/Todoist exports, backup).
+- Existing Pets, Papers, tasks and Runway screens moved into the new shell unchanged in behaviour; old palettes point at the new tokens, old screens are not rewritten. Dziś, Zakupy, the Kalendarz half and Co robimy? show placeholders; the start screen is Kalendarz › Zadania until step 10.
+- Partner chips only on Zadania and Dokumenty; Pieniądze always shows the whole household. The €/zł switch and the menu expense badge are dropped.
 - Remove the old header HUD and dual-group navigation.
 - **Done when:** the app runs in the new look on phone and desktop in PL/EN; e2e journeys updated; no old HUD code left.
 
@@ -102,7 +104,7 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - **Done when:** Marlena's padrón can be planned with a pre-filled checklist; pet deadlines move when the flight date changes.
 
 ### 12 · Retire old tables and leftovers
-- Fresh backup first; then a one-off, reviewed migration that drops the relocation tables (`properties`, `viewings`, `neighborhoods`, `cargo_boxes`, `cargo_items`, `warsaw_apartment_items`, `transit_logs`, `transit_receipts`, `trip_plan`, `trip_overnight_stays`, `trip_checkins`) and unused `relocation_profile` columns; remove unused translation keys.
+- Fresh backup first; then a one-off, reviewed migration that drops the relocation tables (`properties`, `viewings`, `neighborhoods`, `cargo_boxes`, `cargo_items`, `warsaw_apartment_items`, `transit_logs`, `transit_receipts`, `trip_plan`, `trip_overnight_stays`, `trip_checkins`) and unused `relocation_profile` columns; remove unused translation keys (including the old `nav.*` and the `shared.*` keys left by step 3's old header and menus).
 - **Done when:** the backup is verified, production migrated, and the app runs without the old tables.
 
 ### 13 · Co robimy? (ideas, restaurants, films)
@@ -165,3 +167,4 @@ Short entries, newest last: what was finished, numbers that matter, deviations f
 - **2026-11-22 · Step 1 merged** (PR #105, ce405c0) after CI passed.
 - **2026-11-22 · Step 2 merged** (PR #106, 4f62cb4).
 - **2026-11-22 · Step 3** questions settled (Q1–Q17) and split into #107–#111. Pieniądze keeps the existing money screen until step 4 so settlement data is not lost; the CSP map hosts are removed here, not in step 12.
+- **2026-11-22 · Step 3** built as #107–#111 (branch `casita/step-3-design-system-shell`), checked by four reviews (`/code-review`, cyclomatic complexity, GPT-6.2 Sol, Gemini 4 Neon) and their fixes: Azulejo tokens and fonts, the name Casita with new app icons, Ustawienia as its own section, a new app frame (phone tabs + menu, computer side menu, "+"), the old header, menus and €/zł switch removed (59 files, about 1,700 lines removed and 1,400 added). Unit tests 502, e2e 37 pass. Change to Q10: partner chips only on Zadania and Dokumenty (Pets never used the filter), and Pieniądze always shows the whole household. Offline caches renamed to `v2`, so pages must be opened online once more to work offline. Helpers hit the usage limit once and were rerun.

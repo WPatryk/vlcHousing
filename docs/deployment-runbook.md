@@ -16,9 +16,7 @@ Step-by-step checklist to deploy the **Valencia MoveOS Relocation Command Center
 
 ## Self-hosted fonts (#41.6c, 2026-10-25)
 
-The app bundles Plus Jakarta Sans (300–800), Newsreader (400–700, normal and italic), and JetBrains Mono (400–700) through `next/font/local`. Latin and Latin Extended WOFF2 assets and their SIL Open Font Licences live in `src/app/fonts/`. Font builds do not require access to Google Fonts. Keep the three existing CSS variables when updating fonts. Source URLs and the blocked-host build proof are in [#41.6c evidence](../.scratch/roadmap-trip-planner/evidence/41-6c/real-run.md).
-
-Settings → vehicle now saves the roof-box fitted flag through the existing profile action. Turning it off preserves existing roof cargo and its weight; new roof placement is rejected. No schema migration is added. Trunk capacity starts from the saved trunk budget (180 kg by default); a fitted roof box with zero capacity and cargo shows a full red bar.
+The app bundles Schibsted Grotesk (400–700), Young Serif (400) and JetBrains Mono (400–700) through `next/font/local` (Casita step 3). The WOFF2 files and their SIL Open Font Licences live in `src/app/fonts/`. Schibsted Grotesk and Young Serif are complete files; JetBrains Mono still uses Latin and Latin Extended split files, which drop some Polish letters in printouts. Font builds do not require access to Google Fonts. Keep the three existing CSS variables when updating fonts. Source URLs and the blocked-host build proof are in [#41.6c evidence](../.scratch/roadmap-trip-planner/evidence/41-6c/real-run.md).
 
 For isolated parallel checks, `E2E_PORT` selects the browser and test-server port (default 3000). #41.6c uses 3003.
 
@@ -119,7 +117,7 @@ webcal://<your-vercel-domain>/api/export/calendar?partner=Both&token=<YOUR_CALEN
 ## 🔄 Updating Data & Automated Daily Backups
 
 - Any property, viewing note, expense, cargo box, or milestone created by either Patryk or Marlena immediately writes to the Turso cloud database and syncs instantly across all devices.
-- **Automated GitHub Actions Backup Cron**: `.github/workflows/backup-cron.yml` runs daily at 03:00 UTC (and on manual trigger `workflow_dispatch`), generating timestamped JSON snapshots of all 9 core tables with 30-day artifact retention.
+- **The GitHub Actions backup job does not back anything up (found 2026-11-22).** `.github/workflows/backup-cron.yml` crashes on every run and still shows green, uploads no file, and never connects to Turso. Until it is fixed, take backups by hand (next line).
 - Instant manual snapshot download is available via `/api/export/backup?token=<CALENDAR_TOKEN>` or the **Backup copy** card at the bottom of Settings.
 
 ---

@@ -5,8 +5,8 @@ Use short, direct sentences and sentence case for labels and headings in both la
 | Meaning | English | Polish |
 | --- | --- | --- |
 | App areas | Sections | Sekcje |
-| First menu group | Plan and budget | Plan i budżet |
-| Second menu group | Moving and settling in | Przeprowadzka i nowe miejsce |
+| Second menu group (computer side menu) | Home and papers | Dom i papiery |
+| Phone menu with the other sections | More | Więcej |
 | Login action | Sign in | Zaloguj się |
 | Shared profile editor | Move settings | Ustawienia przeprowadzki |
 | Save a form | Save changes | Zapisz zmiany |
@@ -30,7 +30,7 @@ Settings saves translate the offline refusal in `TripWriteFeedback`: callers sto
 
 Keep user-authored names, addresses, notes and saved document text as entered. Do not infer the original language or rewrite saved records. Preserve official names (NIE, EX-18, RIVIA, SIP, SEPA, ZUS, Ryczałt) and required recipient-language declarations. Explain an unfamiliar name in the interface language. The document ticket owns clear intended-language labels.
 
-Reuse `LanguageContext` and the existing flat translation dictionary. The saved local preference remains supported; the cookie supplies server rendering and the provider keeps `html.lang` current. Use selected-language number formatting. Input values, exchange rates, dates and calculations retain their meaning.
+The language control is in Ustawienia and on the login page (there is no header switch any more). Reuse `LanguageContext` and the existing flat translation dictionary. The saved local preference remains supported; the cookie supplies server rendering and the provider keeps `html.lang` current. Use selected-language number formatting. Input values, exchange rates, dates and calculations retain their meaning.
 
 Expected action failures are translated at their display boundary. Keep the error code or untranslated reason in state and translate it while rendering, so a language switch updates it. Recognise a refusal by the constant the server code throws, never by a copied sentence. Say where errors are shown; do not mention highlighted fields unless fields are actually marked. Preserve field identity, stale-screen codes, offline refusal and reload actions. Unexpected details receive a translated explanation asking the user to reload and check before retrying: an uncertain response does not prove a save failed. Shared notifications translate their controls; the action that creates a notification owns its message and action label.
 

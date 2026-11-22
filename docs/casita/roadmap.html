@@ -186,8 +186,8 @@ const DATA = {
     { n: 2, name: "Design draft", status: "done", deps: [0], pr: 106, issue: null,
       scope: ["Nine clickable versions (Azulejo, Calma, Mercado × Claude Opus, GPT-6.2 Sol, Gemini 4 Neon) on a private page with a choice panel", "Both chose Azulejo; three designer passes reworked it; Po 1 won: light only, phone and computer equal", "Tabs: Dziś, Pieniądze, Zakupy, Kalendarz (with to-dos), Co robimy?; Papers, Pets and Settings in a top-right menu", "Full ui-ux-pro-max check on the winner; tokens and rules in docs/casita/DESIGN.md, the draft in docs/casita/draft/"],
       doneWhen: "Style, tab layout and Today order chosen; written to docs/casita/DESIGN.md." },
-    { n: 3, name: "Design system + new app shell", status: "in progress", deps: [1, 2], issue: 107,
-      scope: ["DESIGN.md: tokens, light only, Young Serif + Schibsted Grotesk, drawn azulejo materials and icons", "Phone and computer layouts: bottom tabs + top-right menu, side menu on the computer; global “+”, Settings", "Name Casita everywhere (title, PWA manifest, icons, login)", "Pets, Papers, tasks and money moved into the new shell; old header and menus removed"],
+    { n: 3, name: "Design system + new app shell", status: "in review", deps: [1, 2], issue: 107,
+      scope: ["Issues #107–#111, one pull request", "DESIGN.md: tokens, light only, Young Serif + Schibsted Grotesk, drawn azulejo materials and icons", "Phone and computer layouts: bottom tabs + top-right menu, side menu on the computer; global “+” (only Zadanie for now)", "Ustawienia is its own section: pets and income, language, calendar/Todoist exports, backup", "Name Casita everywhere (title, PWA manifest, icons, login)", "Pets, Papers, tasks and money moved into the new shell; old palettes point at the new colours, old screens not rewritten; start screen Kalendarz › Zadania until step 10", "Partner chips only on Zadania and Dokumenty; Pieniądze always shows the whole household; old header, menus and €/zł switch removed"],
       doneWhen: "The app runs in the new look on phone and desktop in Polish and English." },
     { n: 4, name: "Money A · expenses and monthly plan", status: "planned", deps: [3], money: true,
       scope: ["Two-level categories (editable); one entry per expense with who paid and shared / for the other", "Quick add from “+”; month view with planned vs spent and “can still spend per day”", "Monthly plan per subcategory, copied forward"],
@@ -214,7 +214,7 @@ const DATA = {
       scope: ["Papers per person; appointments with address, link and a document checklist", "Pets checklist filled; deadlines counted back from Marlena's flight with the cat; the cat flight date becomes editable"],
       doneWhen: "Marlena's padrón can be planned with a pre-filled checklist; pet deadlines follow the flight date." },
     { n: 12, name: "Retire old tables and leftovers", status: "planned", deps: [11],
-      scope: ["Fresh backup, then a reviewed one-off drop of the 11 relocation tables and unused profile columns", "Remove unused translation keys"],
+      scope: ["Fresh backup, then a reviewed one-off drop of the 11 relocation tables and unused profile columns", "Remove unused translation keys (including the old menu keys left by step 3)"],
       doneWhen: "Backup verified, production migrated, app runs without the old tables." },
     { n: 13, name: "Co robimy? · ideas, restaurants, films", status: "planned", deps: [3, 9],
       scope: ["Pomysły with type, when, place and “Zaplanuj” onto a calendar day; “Byliśmy” marks them done", "Restauracje with price level and who wants to go; Filmy with cinema or VOD and “Obejrzane”", "Planned ideas show in the calendar and on Today"],
@@ -271,7 +271,8 @@ const DATA = {
     ["2026-11-22", "Step 2: nine design versions by three model families compared on a private page; Azulejo won, three reworks followed, Po 1 chosen (light only). New “Co robimy?” section → step 13. Phone and computer now equally important."],
     ["2026-11-22", "Step 1 merged (PR #105, ce405c0) after CI passed."],
     ["2026-11-22", "Step 2 merged (PR #106, 4f62cb4)."],
-    ["2026-11-22", "Step 3 questions settled (Q1–Q17) and split into issues #107–#111; the money screen stays as it is until step 4 so no settlement data is lost."]
+    ["2026-11-22", "Step 3 questions settled (Q1–Q17) and split into issues #107–#111; the money screen stays as it is until step 4 so no settlement data is lost."],
+    ["2026-11-22", "Step 3 built as #107–#111, checked by four reviews: Azulejo colours and fonts, the name Casita with new app icons, Ustawienia as its own section, a new app frame; old header, menus and €/zł switch removed (59 files). 502 unit tests and 37 browser tests pass. Partner chips only on Zadania and Dokumenty, Pieniądze always the whole household (a change to Q10). Offline copies must be opened online once more after the update. Helpers hit the usage limit once and were rerun."]
   ]
 };
 /* ===== end of DATA ===== */

@@ -4,11 +4,13 @@ A private household app for Patryk and Marlena in Valencia. It started as a Wars
 
 ## What the app does today
 
-- **Dates and tasks** – the household task list with owners (Patryk, Marlena, Both), add/edit/done with undo, and a calendar feed subscription.
-- **Money and budget (Runway)** – each partner's income after Polish tax and ZUS (ryczałt, 19% flat, tax scale or a flat net salary), Warsaw rent income, savings pots, logged expenses with the partners' split, and the "Documents for the landlord" solvency printout. Amounts can be shown in EUR or PLN.
-- **Pet travel (Pets)** – the cats' vet and document steps, the pet pass printout and 24-hour vets. The rabies check counts to the cat flight on **2026-12-30** and the RIVIA registration to 30 days after it.
-- **Life in Valencia (Papers)** – padrón and NIE appointments, SIP healthcare, a Spanish bank account and direct debits, RIVIA pet registration, document expiry dates, the Spanish tax simulator and the DGT car registration (counted from the padrón). Each helper has an A4 printout.
-- **Settings** – two tabs, *Pets* and *Income and rent*, and a *Backup copy* card that downloads all saved data.
+The app is called **Casita** and uses the Azulejo look (light only). Phones get bottom tabs (Dziś, Pieniądze, Zakupy, Kalendarz, Co robimy?) and a top-right menu (Dokumenty, Zwierzęta, Ustawienia); computers get a side menu. Dziś, Zakupy, the calendar view and Co robimy? are placeholders until their steps; the app opens on Kalendarz › Zadania.
+
+- **Zadania (Tasks)** – the household task list with owners (Patryk, Marlena, Both), add/edit/done with undo, and a calendar feed subscription.
+- **Pieniądze (Money)** – each partner's income after Polish tax and ZUS (ryczałt, 19% flat, tax scale or a flat net salary), Warsaw rent income, savings pots, logged expenses with the partners' split, and the "Documents for the landlord" solvency printout. It always shows the whole household.
+- **Zwierzęta (Pets)** – the cats' vet and document steps, the pet pass printout and 24-hour vets. The rabies check counts to the cat flight on **2026-12-30** and the RIVIA registration to 30 days after it.
+- **Dokumenty (Papers)** – padrón and NIE appointments, SIP healthcare, a Spanish bank account and direct debits, RIVIA pet registration, document expiry dates, the Spanish tax simulator and the DGT car registration (counted from the padrón). Each helper has an A4 printout.
+- **Ustawienia (Settings)** – *Pets* and *Income and rent* tabs, the app language, calendar and Todoist exports, and a *Backup copy* card that downloads all saved data.
 - **Everywhere** – Polish and English, sign-in with a PIN per partner, an offline banner when the phone loses connection, and a calendar feed (`webcal://`) for Google or Apple Calendar.
 
 ## Run it locally
@@ -31,6 +33,7 @@ pnpm lint
 pnpm typecheck
 pnpm test        # unit tests (Vitest)
 pnpm test:e2e    # browser tests (Playwright) on their own seeded copy in .e2e/
+                 # if Docker holds port 3000: E2E_PORT=3100 pnpm test:e2e
 pnpm verify      # lint + unit tests + production build (no browser tests)
 ```
 

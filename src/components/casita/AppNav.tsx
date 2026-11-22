@@ -54,6 +54,7 @@ export function AppNav({ section, onNavigate, onAddTask }: AppNavProps) {
           aria-label={t.shell.moreLabel}
           aria-haspopup="dialog"
           data-active={HOME_SECTIONS.includes(section) || undefined}
+          aria-current={HOME_SECTIONS.includes(section) ? "true" : undefined}
           onClick={() => setOpenMenu("more")}
         >
           <CasitaIcon name="menu" />

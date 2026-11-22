@@ -39,6 +39,13 @@ Short reasons, so later steps can tell a firm rule from a guess. Q-numbers refer
 | **Diagnostics window removed, backup kept in Settings** (step 1) | Only the backup download was still useful; the status check was move-era tooling. |
 | **Settings Car tab removed** (step 1) | Car model, payload and roof box only fed the road trip, which no longer exists. |
 | **Merge on green CI; Money steps wait for Patryk** (step 1) | Most steps are checked by tests and CI; money mistakes hit real budgets, so steps 4–7 wait until Patryk has tried them with real numbers on the Vercel preview. |
+| **Ustawienia is its own section** (step 3, Q11) | It now holds pets, income, language, the calendar/Todoist exports and the backup; that is too much for a pop-up window, and the menu needs a real place to send people. |
+| **€/zł switch dropped** (step 3, Q10) | It used a hand-typed 4.30 rate that had gone stale; Money shows € and PLN side by side with the NBP rate from step 6. |
+| **Pieniądze always shows the whole household** (step 3 review, changes Q10) | Money is shared by both partners, so a per-person filter would show only part of the shared numbers; the calendar/Todoist exports also always cover the whole household. |
+| **Partner chips only where they filter** (step 3 review, changes Q10) | Chips sit on Zadania and Dokumenty; Pets ignored the filter, so its chips were removed rather than showing a choice that does nothing. |
+| **Start screen Kalendarz › Zadania until step 10** (step 3, Q6) | Dziś is only a placeholder until step 10 fills it; tasks are the screen used most today. |
+| **"+" shows only actions that work** (step 3, Q4) | A button that leads nowhere confuses; each later step adds its own action (expense, shopping item, idea). |
+| **Old palettes point at the new colours; old screens not rewritten** (step 3, Q12) | Old screens get the Azulejo colours for free and are redrawn properly when their own step rebuilds them (4, 9, 11); grey Tailwind colours stay until then. |
 
 ## Name and look
 
@@ -46,7 +53,7 @@ Short reasons, so later steps can tell a firm rule from a guess. Q-numbers refer
 - Whole app redesigned in the **Azulejo** look, **phone and computer equally important**, **light only** (no dark mode), Polish and English. The look, tokens and screen rules live in [DESIGN.md](DESIGN.md).
 - Design step first: clickable draft made with **huashu-design** (after a code review; pinned version) and checked with **ui-ux-pro-max**. Draft = 3 styles x light/dark x 2 tab layouts (Calendar tab vs To-dos tab), Polish text, made-up amounts. Screens: Today, add expense, monthly budget, settle-up, shopping list, calendar, to-dos, one Papers appointment (padrón). Published as a private claude.ai page for both phones.
 - Chosen on 2026-11-22 by Patryk and Marlena: Azulejo after a designer pass; Kalendarz tab with to-dos inside it plus a **Co robimy?** tab; Dokumenty, Zwierzęta and Ustawienia behind a top-right menu on the phone; Today order unchanged (next 7 days, budget, settle-up, shopping, next pet/Papers step). Draft page: see the Ledger.
-- Removed UI extras: top HUD, command palette + 1–9 shortcuts, diagnostics modal, master dossier binder. A4 printouts for Papers stay.
+- Removed UI extras: top HUD, command palette + 1–9 shortcuts, diagnostics modal, master dossier binder, the €/zł switch and the menu expense badge (step 3). A4 printouts for Papers stay.
 
 ## Removed
 

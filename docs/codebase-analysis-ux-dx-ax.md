@@ -16,7 +16,7 @@ The **vlcHousing Command Center** is an end-to-end relocation management platfor
 - **Persistence**: Dual-mode LibSQL (`@libsql/client`) connecting to local SQLite (`data/properties.db`) or Turso Cloud (AWS EU-West) with Drizzle ORM.
 - **Unit Test Suite**: **401/401 tests passing** across 40 test suites in ~3.8 seconds (`pnpm test` via Vitest).
 - **Security**: Timing-attack resistant constant-time PIN auth gate (`crypto.subtle` SHA-256), in-memory sliding-window IP rate limiting (max 5 attempts / 60s), and strict Content Security Policy (CSP) with HSTS preload.
-- **Offline & Feeds**: Service Worker PWA with Pyrenees mountain cache partitioning (`vlc-static-v1`, `vlc-dossiers-v1`, `vlc-tiles-v1`), dynamic RFC 5545 `.ics` / `webcal://` calendar generator with QR subscription, and JSON database backup exporter.
+- **Offline & Feeds**: Service Worker PWA with Pyrenees mountain cache partitioning (now `vlc-static-v2` and `vlc-dossiers-v2`; the map-tile cache is gone), dynamic RFC 5545 `.ics` / `webcal://` calendar generator with QR subscription, and JSON database backup exporter.
 - **A4 Print Engine**: 6 statutory A4 printable dossiers formatted with `@media print` rules for browser PDF generation.
 
 ---
@@ -27,11 +27,9 @@ The **vlcHousing Command Center** is an end-to-end relocation management platfor
 graph TD
     subgraph ClientApp ["Presentation Layer (src/components)"]
         CC["CommandCenterApp.tsx"]
-        HUD["HeaderHUD.tsx"]
-        NAV["MobileNav.tsx"]
+        NAV["casita/AppNav.tsx (replaced HeaderHUD and MobileNav in Casita step 3)"]
         OFFLINE["OfflineStatusBar.tsx"]
         
-        CC --> HUD
         CC --> NAV
         CC --> OFFLINE
         
@@ -108,7 +106,7 @@ flowchart TD
 ### 1. Global Command Palette (`Cmd+K` / `Ctrl+K`)
 * **Need**: Navigating between 9 workspaces to find a specific cargo box, property candidate, or legal clause requires multiple clicks.
 * **Proposal**:
-  * Implement an accessible modal triggered by `Cmd+K` / `Ctrl+K` or a search button in `HeaderHUD.tsx`.
+  * Implement an accessible modal triggered by `Cmd+K` / `Ctrl+K` or a search button in the header (the palette was removed in Casita step 0 and `HeaderHUD.tsx` in step 3).
   * Indexes:
     * **Properties**: Address, neighborhood, price, status.
     * **Cargo**: Box numbers (`Box #04`), item names, tracking numbers.
