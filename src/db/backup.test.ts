@@ -15,11 +15,12 @@ async function createDatabase(statements: string[]) {
 }
 
 describe("writeBackup", () => {
-  it("copies every table with its rows and counts", async () => {
+  it("copies every table with its rows, counts and table definitions", async () => {
     const { url, outFile } = await createDatabase([
       "CREATE TABLE relocation_expenses (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, amount REAL)",
       "INSERT INTO relocation_expenses VALUES (1, 'Van rental', 410.5), (2, 'Cat crate', 89)",
-      "CREATE TABLE money_accounts (id INTEGER PRIMARY KEY, name TEXT)",
+      "CREATE TABLE money_accounts (id INTEGER PRIMARY KEY, name TEXT UNIQUE)",
+      "CREATE INDEX money_accounts_by_name ON money_accounts (name)",
       "INSERT INTO money_accounts VALUES (7, 'Joint')",
       "CREATE TABLE neighborhoods (id INTEGER PRIMARY KEY)",
     ]);
@@ -31,6 +32,12 @@ describe("writeBackup", () => {
     expect(snapshot.tables.relocation_expenses).toEqual([
       { id: 1, title: "Van rental", amount: 410.5 },
       { id: 2, title: "Cat crate", amount: 89 },
+    ]);
+    expect(snapshot.schema).toEqual([
+      "CREATE TABLE money_accounts (id INTEGER PRIMARY KEY, name TEXT UNIQUE)",
+      "CREATE TABLE neighborhoods (id INTEGER PRIMARY KEY)",
+      "CREATE TABLE relocation_expenses (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, amount REAL)",
+      "CREATE INDEX money_accounts_by_name ON money_accounts (name)",
     ]);
   });
 

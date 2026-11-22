@@ -3,13 +3,10 @@ import path from "node:path";
 import { createClient, type Value } from "@libsql/client";
 import { buildBackupSnapshot } from "../lib/diagnostics/health";
 
-const TABLE_LIST_SQL = `
-  SELECT name FROM sqlite_master
-  WHERE type = 'table'
-    AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\'
-    AND name NOT LIKE 'libsql\\_%' ESCAPE '\\'
-    AND name NOT LIKE '\\_litestream%' ESCAPE '\\'
-  ORDER BY name`;
+export const USER_OBJECT_FILTER = `
+  name NOT LIKE 'sqlite\\_%' ESCAPE '\\'
+  AND name NOT LIKE 'libsql\\_%' ESCAPE '\\'
+  AND name NOT LIKE '\\_litestream%' ESCAPE '\\'`;
 
 const quoteIdentifier = (name: string) => `"${name.replaceAll('"', '""')}"`;
 
@@ -24,10 +21,11 @@ export async function writeBackup(env: Record<string, string | undefined>, outFi
 
   const client = createClient({ url, authToken });
   const tables: Record<string, Record<string, Value>[]> = {};
+  let schema: string[] = [];
   try {
     const transaction = await client.transaction("read");
     try {
-      const tableList = await transaction.execute(TABLE_LIST_SQL);
+      const tableList = await transaction.execute(`SELECT name FROM sqlite_master WHERE type = 'table' AND ${USER_OBJECT_FILTER} ORDER BY name`);
       if (tableList.rows.length === 0) throw new Error("Database has no tables");
 
       for (const { name } of tableList.rows) {
@@ -43,6 +41,10 @@ export async function writeBackup(env: Record<string, string | undefined>, outFi
         }
         tables[table] = result.rows.map((row) => Object.fromEntries(result.columns.map((column, i) => [column, row[i]])));
       }
+      const schemaList = await transaction.execute(
+        `SELECT sql FROM sqlite_master WHERE type IN ('table', 'index') AND sql IS NOT NULL AND ${USER_OBJECT_FILTER} ORDER BY type DESC, name`,
+      );
+      schema = schemaList.rows.map(({ sql }) => String(sql));
       await transaction.commit();
     } finally {
       transaction.close();
@@ -51,7 +53,7 @@ export async function writeBackup(env: Record<string, string | undefined>, outFi
     client.close();
   }
 
-  const snapshot = buildBackupSnapshot(tables, url);
+  const snapshot = { ...buildBackupSnapshot(tables, url), schema };
   const total = Object.values(snapshot.recordCounts).reduce((sum, n) => sum + n, 0);
   if (total === 0) throw new Error("Backup holds 0 rows in total");
 

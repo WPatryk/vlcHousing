@@ -117,7 +117,7 @@ webcal://<your-vercel-domain>/api/export/calendar?partner=Both&token=<YOUR_CALEN
 ## 🔄 Updating Data & Automated Daily Backups
 
 - Any property, viewing note, expense, cargo box, or milestone created by either Patryk or Marlena immediately writes to the Turso cloud database and syncs instantly across all devices.
-- **Daily backup job.** `.github/workflows/backup-cron.yml` runs every day at 03:00 UTC (and on a manual run from the Actions tab). `src/db/backup.ts` connects to Turso with the read-only repo secrets `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`, copies every table in the database (from its own table list, so new tables are included) and saves one JSON file as a GitHub artifact kept 90 days. The file has the same top-level fields as the manual backup, but its rows keep the database's own column names and values (`created_at`, `0`/`1`), while the manual download uses the app's names (`createdAt`, `true`/`false`). The log shows only table names, row counts and, on failure, a short error code.
+- **Daily backup job.** `.github/workflows/backup-cron.yml` runs every day at 03:00 UTC (and on a manual run from the Actions tab). `src/db/backup.ts` connects to Turso with the read-only repo secrets `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`, copies every table in the database (from its own table list, so new tables are included) and saves one JSON file as a GitHub artifact kept 90 days. The file has the same top-level fields as the manual backup plus `schema`, the database's own `CREATE TABLE` and `CREATE INDEX` statements, so a restore rebuilds the exact tables production has; its rows keep the database's own column names and values (`created_at`, `0`/`1`), while the manual download uses the app's names (`createdAt`, `true`/`false`). The log shows only table names, row counts and, on failure, a short error code.
 - The run turns red when a secret is missing, Turso cannot be reached, the database has no tables, the backup holds 0 rows, a table's copied rows differ from its `COUNT(*)`, a table holds binary or infinite values that JSON cannot store, the run takes longer than 10 minutes, or there is no file to upload. GitHub emails a red scheduled run to the person who last changed the schedule in the workflow file, if that person has **Actions** notifications turned on (GitHub → Settings → Notifications → Actions: *Only notify for failed workflows*).
 - Instant manual snapshot download is available via `/api/export/backup?token=<CALENDAR_TOKEN>` or the **Backup copy** card at the bottom of Settings.
 
@@ -135,11 +135,11 @@ In the event of accidental data corruption, database loss, or provider outage, f
 
 ### Step 2: Check the Snapshot
 
-The file holds `version`, `exportedAt`, `engine`, `tables` (every table, as rows) and `recordCounts`. Check that `exportedAt` is the date you expect and that `recordCounts` look right (for example the number of expenses). The job already checked each table's rows against its `COUNT(*)` before saving the file.
+The file holds `version`, `exportedAt`, `engine`, `tables` (every table, as rows), `recordCounts` and `schema` (the table definitions). Only the daily job's file has `schema`; the restore refuses the Settings download. Check that `exportedAt` is the date you expect and that `recordCounts` look right (for example the number of expenses). The job already checked each table's rows against its `COUNT(*)` before saving the file.
 
 ### Step 3: Restore to Turso Cloud (Option A)
 
-`src/db/restore.ts` loads the backup file into an **empty** database that already has the app's tables. Before writing it checks that each table's rows match `recordCounts`, that every table and column in the file exists in the target and that every table the file covers is empty; if any check fails it stops and writes nothing. It inserts all rows in one transaction and checks each table's `COUNT(*)` against `recordCounts` before saving. The log shows only table names, row counts and, on failure, a short error code. Agents never run it against the production database; a person runs it, against a new database.
+`src/db/restore.ts` loads the backup file into a database with **no tables at all** and builds the tables from the file's `schema`, so they match production exactly (do not run `pnpm db:push` first: its tables differ slightly from production's, and the restore refuses a database that has any table). It refuses a file without `schema`, without tables or with 0 rows, and a file whose rows do not match `recordCounts`. In one transaction it creates the tables and indexes, checks that every row has exactly the table's columns, inserts all rows and checks each table's `COUNT(*)` against `recordCounts`; if anything fails, nothing is saved. The log shows only table names, row counts and, on failure, a short error code. Agents never run it against the production database; a person runs it, against a new database.
 
 ```bash
 # 1. Create a new database and a token that can write to it
@@ -149,41 +149,44 @@ turso db tokens create vlc-housing-db-restored
 
 # 2. Point this terminal at the new database (do this before any pnpm command)
 export TURSO_DATABASE_URL="libsql://vlc-housing-db-restored-xxx.turso.io"
-export TURSO_AUTH_TOKEN="<new-turso-token>"
+export TURSO_AUTH_TOKEN="paste-the-new-token-here"
+BACKUP_FILE="valencia-db-backup-YYYY-MM-DD_HHMMSS.json"
 
-# 3. Create the tables from src/db/schema.ts (no rows)
-pnpm db:push
+# 3. Build the tables and load the backup (no pnpm db:push)
+pnpm tsx src/db/restore.ts "$BACKUP_FILE"
 
-# 4. Load the backup
-pnpm tsx src/db/restore.ts valencia-db-backup-<timestamp>.json
-
-# 5. Compare the printed counts with recordCounts in the file, then point Vercel's
-#    TURSO_DATABASE_URL and TURSO_AUTH_TOKEN at the new database, redeploy and check health
-curl -s https://<your-vercel-domain>/api/diagnostics/health
+# 4. Go on only if it printed the counts and no "Restore failed". Compare the counts with
+#    recordCounts in the file, then point Vercel's TURSO_DATABASE_URL and TURSO_AUTH_TOKEN
+#    at the new database, redeploy and check health
+curl -s https://your-vercel-domain/api/diagnostics/health
 ```
 
-Run the restore before the app starts against the new database: on start the app adds a default `trip_plan` row, and the restore then refuses the database.
+Run the restore before the app first starts against the new database: on start the app creates its tables and a default `trip_plan` row, and the restore then refuses the database.
 
 ### Step 4: Emergency Local SQLite Offline Fallback (Option B)
 
 If Turso cloud is unreachable:
 
 ```bash
-# 1. Move any old local database out of the way (the restore needs an empty one)
-mv data/properties.db data/properties.db.bak
+# 1. Move any old local database and its -wal / -shm files out of the way (the restore needs an empty one)
+mkdir -p data
+for f in data/properties.db data/properties.db-wal data/properties.db-shm; do
+  if [ -e "$f" ]; then mv "$f" "$f.bak"; fi
+done
 
 # 2. Point this terminal at the local file (the token is required but not checked for files)
 export TURSO_DATABASE_URL="file:data/properties.db"
 export TURSO_AUTH_TOKEN="local"
+BACKUP_FILE="valencia-db-backup-YYYY-MM-DD_HHMMSS.json"
 
-# 3. Create the tables, load the backup and compare the printed counts with recordCounts
-pnpm db:push
-pnpm tsx src/db/restore.ts valencia-db-backup-<timestamp>.json
+# 3. Build the tables and load the backup (no pnpm db:push)
+pnpm tsx src/db/restore.ts "$BACKUP_FILE"
 
-# 4. Start the local server with zero cloud dependencies
-unset TURSO_DATABASE_URL TURSO_AUTH_TOKEN
+# 4. Go on only if it printed the counts and no "Restore failed". Start the app on the
+#    local file: keep TURSO_DATABASE_URL exported, because .env.local may hold the cloud
+#    URL and a variable set in the terminal wins over .env.local
 pnpm dev
-# App will run in local SQLite fallback mode on http://localhost:3000
+# App runs on the local file at http://localhost:3000
 ```
 
 
