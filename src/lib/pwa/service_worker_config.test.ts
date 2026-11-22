@@ -14,8 +14,8 @@ import {
 describe("PWA Service Worker & Pyrenees Offline Cache Configuration", () => {
   describe("Cache Names & Buckets", () => {
     it("defines distinct cache buckets for static assets and dossiers", () => {
-      expect(STATIC_CACHE_NAME).toBe("vlc-static-v1");
-      expect(DOSSIERS_CACHE_NAME).toBe("vlc-dossiers-v1");
+      expect(STATIC_CACHE_NAME).toBe("vlc-static-v2");
+      expect(DOSSIERS_CACHE_NAME).toBe("vlc-dossiers-v2");
       expect(ALL_CACHES).toEqual([
         STATIC_CACHE_NAME,
         DOSSIERS_CACHE_NAME,
@@ -26,8 +26,11 @@ describe("PWA Service Worker & Pyrenees Offline Cache Configuration", () => {
       const precacheUrls = getPrecacheUrls();
       expect(precacheUrls).toContain("/");
       expect(precacheUrls).toContain("/manifest.json");
-      expect(precacheUrls).toContain("/icons/icon-192.svg");
-      expect(precacheUrls).toContain("/icons/icon-512.svg");
+      expect(precacheUrls).toContain("/icons/icon.svg");
+      expect(precacheUrls).toContain("/icons/icon-192.png");
+      expect(precacheUrls).toContain("/icons/icon-512.png");
+      expect(precacheUrls).toContain("/icons/icon-maskable-512.png");
+      expect(precacheUrls).toContain("/icons/apple-touch-icon.png");
       expect(precacheUrls.length).toBeGreaterThanOrEqual(4);
     });
   });
@@ -35,7 +38,7 @@ describe("PWA Service Worker & Pyrenees Offline Cache Configuration", () => {
   describe("Cache Strategy Resolution (Cache-First vs Stale-While-Revalidate vs Network-Only)", () => {
     it("assigns Cache-First strategy to static assets, fonts, icons, and stylesheets", () => {
       expect(getCacheStrategy("http://localhost:3000/_next/static/chunks/app.js")).toBe("cache-first");
-      expect(getCacheStrategy("http://localhost:3000/icons/icon-192.svg")).toBe("cache-first");
+      expect(getCacheStrategy("http://localhost:3000/icons/icon.svg")).toBe("cache-first");
       expect(getCacheStrategy("http://localhost:3000/mockups/mockup_warm_atelier.jpg")).toBe("cache-first");
       expect(getCacheStrategy("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans")).toBe("cache-first");
       expect(getCacheStrategy("https://fonts.gstatic.com/s/plusjakartasans/v8/font.woff2")).toBe("cache-first");
@@ -61,7 +64,7 @@ describe("PWA Service Worker & Pyrenees Offline Cache Configuration", () => {
     it("routes static assets into STATIC_CACHE_NAME", () => {
       expect(getCacheBucket("http://localhost:3000/_next/static/css/app.css")).toBe(STATIC_CACHE_NAME);
       expect(getCacheBucket("https://fonts.gstatic.com/s/font.woff2")).toBe(STATIC_CACHE_NAME);
-      expect(getCacheBucket("http://localhost:3000/icons/icon-512.svg")).toBe(STATIC_CACHE_NAME);
+      expect(getCacheBucket("http://localhost:3000/icons/icon-512.png")).toBe(STATIC_CACHE_NAME);
     });
 
     it("routes pages and APIs into DOSSIERS_CACHE_NAME and keeps export downloads out of every bucket", () => {
@@ -75,7 +78,7 @@ describe("PWA Service Worker & Pyrenees Offline Cache Configuration", () => {
   describe("URL Pattern Matchers", () => {
     it("identifies static assets correctly by extension and path", () => {
       expect(isStaticAssetUrl("http://localhost:3000/_next/static/media/logo.png")).toBe(true);
-      expect(isStaticAssetUrl("http://localhost:3000/icons/icon-192.svg")).toBe(true);
+      expect(isStaticAssetUrl("http://localhost:3000/icons/icon.svg")).toBe(true);
       expect(isStaticAssetUrl("http://localhost:3000/styles.css")).toBe(true);
       expect(isStaticAssetUrl("https://fonts.googleapis.com/css2")).toBe(true);
       expect(isStaticAssetUrl("https://fonts.gstatic.com/s/roboto.woff2")).toBe(true);

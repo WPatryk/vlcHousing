@@ -231,8 +231,8 @@ export const translations = {
     },
     shared: {
       "language": "Language",
-      "pageTitle": "Valencia Atelier · Our move",
-      "pageDescription": "Plan your move from Warsaw to Valencia: housing, travel, packing, documents and budget.",
+      "pageTitle": "Casita",
+      "pageDescription": "Our shared life in Valencia: the move, documents, to-dos and budget.",
       "brandSubtitle": "Warsaw ➔ Valencia · Our move",
       "loginHelp": "Choose your name and enter your 4-digit PIN.",
       "choosePartner": "Who is signing in?",
@@ -453,6 +453,28 @@ export const translations = {
       "petTransit": "Pet travel",
       "roadTrip": "Road trip",
       "valenciaLanding": "Life in Valencia"
+    },
+    "shell": {
+      "today": "Today",
+      "money": "Money",
+      "shopping": "Shopping",
+      "calendar": "Calendar",
+      "tasks": "Tasks",
+      "ideas": "What’s on?",
+      "papers": "Documents",
+      "pets": "Pets",
+      "settings": "Settings",
+      "add": "Add",
+      "task": "Task",
+      "moreTitle": "More",
+      "moreLabel": "More: Documents, Pets, Settings",
+      "mainMenu": "Main menu",
+      "sections": "Sections",
+      "homeGroup": "Home and papers",
+      "close": "Close",
+      "skipToContent": "Skip to content",
+      "calendarViews": "Calendar view",
+      "comingSoon": "This section is coming soon."
     },
     "phases": {
       "flightPlan": "Relocation Plan",
@@ -1796,6 +1818,7 @@ export const translations = {
       "resetSuccess": "Default values loaded. Save to keep them.",
       "saveChanges": "Save changes",
       "resetDefaults": "Use default values",
+      "exportsTitle": "Exports and backup",
       "close": "Close"
     },
     "sipHealthcare": {
@@ -2203,8 +2226,8 @@ export const translations = {
     },
     shared: {
       "language": "Język",
-      "pageTitle": "Valencia Atelier · Nasza przeprowadzka",
-      "pageDescription": "Zaplanuj przeprowadzkę z Warszawy do Walencji: mieszkanie, podróż, pakowanie, dokumenty i budżet.",
+      "pageTitle": "Casita",
+      "pageDescription": "Nasze wspólne sprawy w Walencji: przeprowadzka, dokumenty, zadania i budżet.",
       "brandSubtitle": "Warszawa ➔ Walencja · Nasza przeprowadzka",
       "loginHelp": "Wybierz swoje imię i wpisz 4-cyfrowy PIN.",
       "choosePartner": "Kto się loguje?",
@@ -2425,6 +2448,28 @@ export const translations = {
       "petTransit": "Podróż zwierząt",
       "roadTrip": "Podróż samochodem",
       "valenciaLanding": "Życie w Walencji"
+    },
+    "shell": {
+      "today": "Dziś",
+      "money": "Pieniądze",
+      "shopping": "Zakupy",
+      "calendar": "Kalendarz",
+      "tasks": "Zadania",
+      "ideas": "Co robimy?",
+      "papers": "Dokumenty",
+      "pets": "Zwierzęta",
+      "settings": "Ustawienia",
+      "add": "Dodaj",
+      "task": "Zadanie",
+      "moreTitle": "Więcej",
+      "moreLabel": "Więcej: Dokumenty, Zwierzęta, Ustawienia",
+      "mainMenu": "Menu główne",
+      "sections": "Sekcje",
+      "homeGroup": "Dom i papiery",
+      "close": "Zamknij",
+      "skipToContent": "Przejdź do treści",
+      "calendarViews": "Widok kalendarza",
+      "comingSoon": "Ta sekcja pojawi się wkrótce."
     },
     "phases": {
       "flightPlan": "Plan Relokacji",
@@ -3768,6 +3813,7 @@ export const translations = {
       "resetSuccess": "Wczytano wartości domyślne. Zapisz, aby je zachować.",
       "saveChanges": "Zapisz zmiany",
       "resetDefaults": "Wczytaj wartości domyślne",
+      "exportsTitle": "Eksport i kopia zapasowa",
       "close": "Zamknij"
     },
     "sipHealthcare": {

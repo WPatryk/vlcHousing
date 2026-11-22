@@ -1,24 +1,27 @@
 import { expect, Page } from "@playwright/test";
 
-export type WorkspaceTab =
-  | "timeline"
-  | "pet-transit"
-  | "runway"
-  | "valencia-landing";
+export type WorkspaceTab = "money" | "papers";
 
-const WORKSPACE_PATTERNS: Record<WorkspaceTab, RegExp> = {
-  "timeline": /Dates and tasks|Terminy i zadania/i,
-  "pet-transit": /Pet travel|Podróż zwierząt/i,
-  "runway": /Money and budget|Finanse i budżet/i,
-  "valencia-landing": /Life in Valencia|Życie w Walencji/i,
+const SECTION_NAMES: Record<WorkspaceTab, RegExp> = {
+  money: /^(Money|Pieniądze)$/,
+  papers: /^(Documents|Dokumenty)$/,
 };
 
 export async function switchWorkspace(page: Page, tab: WorkspaceTab): Promise<void> {
-  const pattern = WORKSPACE_PATTERNS[tab];
-  const tabBtn = page.locator("button[role='tab']").filter({ hasText: pattern }).first();
-  await expect(tabBtn).toBeVisible();
-  await tabBtn.click();
-  await expect(tabBtn).toHaveAttribute("aria-selected", "true");
+  const name = SECTION_NAMES[tab];
+  const sideMenu = page.getByRole("navigation", { name: /^(Sections|Sekcje)$/ });
+  const phoneTabs = page.getByRole("navigation", { name: /^(Main menu|Menu główne)$/ });
+  await expect(sideMenu.or(phoneTabs).filter({ visible: true })).toBeVisible();
+  const isPhone = !(await sideMenu.isVisible());
+  if (isPhone && tab === "papers") {
+    await page.getByRole("button", { name: /^(More|Więcej): / }).click();
+    await page.getByRole("dialog").getByRole("button", { name }).click();
+  } else {
+    const item = (isPhone ? phoneTabs : sideMenu).getByRole("button", { name });
+    await item.click();
+    await expect(item).toHaveAttribute("aria-current", "page");
+  }
+  await expect(page).toHaveURL(new RegExp(`[?&]tab=${tab}$`));
 }
 
 export async function closeModal(page: Page): Promise<void> {

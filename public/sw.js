@@ -9,16 +9,21 @@
  * - Offline fallback when crossing network dead zones in the Pyrenees
  */
 
-const STATIC_CACHE = "vlc-static-v1";
-const DOSSIERS_CACHE = "vlc-dossiers-v1";
+// One version for both caches: cached pages name script files that only the matching static cache holds.
+const CACHE_VERSION = "v2";
+const STATIC_CACHE = `vlc-static-${CACHE_VERSION}`;
+const DOSSIERS_CACHE = `vlc-dossiers-${CACHE_VERSION}`;
 
 const ALL_CACHES = [STATIC_CACHE, DOSSIERS_CACHE];
 
 const PRECACHE_ASSETS = [
   "/",
   "/manifest.json",
-  "/icons/icon-192.svg",
-  "/icons/icon-512.svg",
+  "/icons/icon.svg",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/icons/icon-maskable-512.png",
+  "/icons/apple-touch-icon.png",
 ];
 
 // Install Event — precache core application shell

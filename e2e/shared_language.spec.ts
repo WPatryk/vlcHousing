@@ -9,7 +9,7 @@ const EVIDENCE = path.resolve("test-results/language-evidence/shared_language");
 const VIEWPORTS = [{ width: 1440, height: 900 }, { width: 390, height: 844 }];
 const MIN_TOUCH_SIZE_PX = 44;
 const JOURNEY_TIMEOUT_MS = 120_000;
-const DESKTOP_NAV_BREAKPOINT_PX = 1024;
+const DESKTOP_NAV_BREAKPOINT_PX = 900;
 
 function inLanguage<T>(language: "en" | "pl", english: T, polish: T): T {
   return language === "pl" ? polish : english;
@@ -66,19 +66,19 @@ for (const language of ["en", "pl"] as const) {
       await expect(page.getByRole("button", { name: inLanguage(language, "Sign in", "Zaloguj się"), exact: true })).toBeDisabled();
       await loginViaKeypad(page);
       await expect(page.locator("html")).toHaveAttribute("lang", language);
-      await expect(page.getByRole("tab", { name: inLanguage(language, /^Dates and tasks/, /^Terminy i zadania/) })).toBeVisible();
-      await expect(page.getByRole("tab")).toHaveCount(4);
-      const headerControls = await checkControls(page.locator("header"));
+      const isPhone = viewport.width < DESKTOP_NAV_BREAKPOINT_PX;
+      await expect(page.getByRole("button", { name: inLanguage(language, "Tasks", "Zadania"), exact: true })).toHaveAttribute("aria-current", "page");
+      const mainNav = page.getByRole("navigation", { name: isPhone ? inLanguage(language, "Main menu", "Menu główne") : inLanguage(language, "Sections", "Sekcje"), exact: true });
+      await expect(mainNav.getByRole("button")).toHaveCount(isPhone ? 5 : 8);
+      const shellControls = await checkControls(page.locator(".side-menu, .phone-header, .phone-tabs"));
       await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-shell.png`), fullPage: true, animations: "disabled" });
 
-      if (viewport.width < DESKTOP_NAV_BREAKPOINT_PX) {
-        await page.getByRole("button", { name: inLanguage(language, "Open all sections", "Otwórz wszystkie sekcje") }).click();
-        await page.getByRole("button", { name: inLanguage(language, /^Settings$/, /^Ustawienia$/) }).click();
-      } else {
-        await page.locator("header").getByRole("button", { name: inLanguage(language, /^Settings$/, /^Ustawienia$/) }).click();
-      }
-      const settings = page.getByRole("dialog", { name: inLanguage(language, "Move settings", "Ustawienia przeprowadzki"), exact: true });
+      if (isPhone) await page.getByRole("button", { name: inLanguage(language, "More: Documents, Pets, Settings", "Więcej: Dokumenty, Zwierzęta, Ustawienia") }).click();
+      const settingsMenu = isPhone ? page.getByRole("dialog") : mainNav;
+      await settingsMenu.getByRole("button", { name: inLanguage(language, "Settings", "Ustawienia"), exact: true }).click();
+      const settings = page.getByRole("region", { name: inLanguage(language, "Settings", "Ustawienia"), exact: true });
       await expect(settings).toBeVisible();
+      await expect(page).toHaveURL(/[?&]tab=settings$/);
       const settingsControls = await checkControls(settings);
       await settings.getByRole("button", { name: inLanguage(language, "Pets", "Zwierzęta"), exact: true }).click();
       await expect(settings.getByRole("option", { name: inLanguage(language, "Cats", "Koty"), exact: true })).toBeAttached();
@@ -93,20 +93,30 @@ for (const language of ["en", "pl"] as const) {
       expect(download.suggestedFilename()).toMatch(/^valencia-db-backup-\d{4}-\d{2}-\d{2}\.json$/);
       const hasOverflow = await settings.evaluate(element => element.scrollWidth > element.clientWidth);
       expect(hasOverflow).toBe(false);
+      // Service workers are blocked here, so load every font face now as the worker cache would.
+      // allSettled: next/font fallback faces use local("Arial"), which Linux CI does not have.
+      await page.evaluate(() => Promise.allSettled([...document.fonts].map(font => font.load())));
       await context.setOffline(true);
       await settings.getByRole("button", { name: /Save Changes|Zapisz Zmiany/i }).click();
       await expect(settings.getByRole("alert")).toHaveText(inLanguage(language, "Settings changes need an internet connection. Nothing was saved or queued.", "Zmiany ustawień wymagają internetu. Niczego nie zapisano ani nie dodano do kolejki."));
       await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-offline.png`), animations: "disabled" });
       await context.setOffline(false);
-      await page.keyboard.press("Escape");
+      const otherLanguage = language === "pl" ? "en" : "pl";
+      await settings.getByRole("button", { name: inLanguage(language, "Polski", "English"), exact: true }).click();
+      await expect(page.locator("html")).toHaveAttribute("lang", otherLanguage);
+      await page.reload();
+      await expect(page.locator("html")).toHaveAttribute("lang", otherLanguage);
+      await expect(page.getByRole("region", { name: inLanguage(language, "Ustawienia", "Settings"), exact: true })).toBeVisible();
+      await page.getByRole("button", { name: inLanguage(language, "English", "Polski"), exact: true }).click();
+      await expect(page.locator("html")).toHaveAttribute("lang", language);
 
-      if (viewport.width < DESKTOP_NAV_BREAKPOINT_PX) {
-        await page.getByRole("button", { name: inLanguage(language, "Open all sections", "Otwórz wszystkie sekcje") }).click();
-        await expect(page.getByText(inLanguage(language, "All sections", "Wszystkie sekcje"), { exact: true })).toBeVisible();
+      if (isPhone) {
+        await page.getByRole("button", { name: inLanguage(language, "More: Documents, Pets, Settings", "Więcej: Dokumenty, Zwierzęta, Ustawienia") }).click();
+        await expect(page.getByRole("dialog", { name: inLanguage(language, "More", "Więcej") })).toBeVisible();
         await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-menu.png`), animations: "disabled" });
       }
       expect(errors).toEqual([]);
-      fs.writeFileSync(path.join(EVIDENCE, `${prefix}-observations.json`), JSON.stringify({ language, viewport, hasOverflow, loginControls, headerControls, settingsControls, errors }, null, 2));
+      fs.writeFileSync(path.join(EVIDENCE, `${prefix}-observations.json`), JSON.stringify({ language, viewport, hasOverflow, loginControls, shellControls, settingsControls, errors }, null, 2));
     });
   }
 }

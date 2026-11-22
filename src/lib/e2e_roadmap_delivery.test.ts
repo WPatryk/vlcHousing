@@ -268,16 +268,13 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
         expect(cspHeader).toContain("default-src 'self'");
       });
 
-      it("T1.F4.2: permits Leaflet OpenStreetMap and CartoDB tile origins in img-src", () => {
-        expect(cspHeader).toContain("img-src 'self' data: blob:");
-        expect(cspHeader).toContain("https://*.tile.openstreetmap.org");
-        expect(cspHeader).toContain("https://*.basemaps.cartocdn.com");
+      it("T1.F4.2: img-src allows only self, data and blob, with no map tile hosts", () => {
+        expect(cspHeader).toContain("img-src 'self' data: blob:;");
+        expect(cspHeader).not.toMatch(/openstreetmap|cartocdn|osm\.org/);
       });
 
-      it("T1.F4.3: permits map tile endpoints in connect-src", () => {
-        expect(cspHeader).toContain("connect-src 'self'");
-        expect(cspHeader).toContain("https://*.tile.openstreetmap.org");
-        expect(cspHeader).toContain("https://*.basemaps.cartocdn.com");
+      it("T1.F4.3: connect-src allows self and the database hosts", () => {
+        expect(cspHeader).toContain("connect-src 'self' https://*.turso.io https://*.libsql.hrana;");
       });
 
       it("T1.F4.4: permits Web Worker and Service Worker registration via worker-src", () => {
@@ -749,10 +746,9 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
         csp = routes[0].headers.find((h) => h.key === "Content-Security-Policy")?.value || "";
       });
 
-      it("T2.BC4.1: restricts connect-src to authorized map tile providers and origin", () => {
+      it("T2.BC4.1: allows no map tile providers", () => {
         expect(csp).toContain("connect-src 'self'");
-        expect(csp).toContain("https://*.tile.openstreetmap.org");
-        expect(csp).toContain("https://*.basemaps.cartocdn.com");
+        expect(csp).not.toMatch(/openstreetmap|cartocdn|osm\.org/);
       });
 
       it("T2.BC4.2: restricts worker-src to 'self' blob: for PWA service worker lifecycle", () => {
@@ -1179,7 +1175,7 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(secondLockStatus.retryAfterSeconds).toBe(120); // Doubled backoff
     });
 
-    it("Scenario 4.2: Full browser navigation with Leaflet maps and service worker under strict CSP", async () => {
+    it("Scenario 4.2: Full browser navigation with service worker under strict CSP", async () => {
       // 1. Client fetches PWA service worker asset (/sw.js)
       expect(isWhitelisted("/sw.js")).toBe(true);
 
@@ -1189,12 +1185,10 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       // 3. Client navigates to protected workspace (/landing) without authentication
       expect(isWhitelisted("/landing")).toBe(false);
 
-      // 4. CSP policy is inspected to verify that Leaflet tile servers are permitted
+      // 4. CSP policy is inspected to verify that the service worker is permitted
       const routes = await nextConfig.headers!();
       const csp = routes[0].headers.find((h) => h.key === "Content-Security-Policy")?.value || "";
 
-      expect(csp).toContain("https://*.tile.openstreetmap.org");
-      expect(csp).toContain("https://*.basemaps.cartocdn.com");
       expect(csp).toContain("worker-src 'self' blob:");
 
       // 5. Partner authenticates and gets full access with valid signed cookie

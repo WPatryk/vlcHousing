@@ -11,9 +11,9 @@
 | Step | Name | Depends on | Status | Issue | PR |
 |---|---|---|---|---|---|
 | 0 | Remove relocation sections | – | done | – | #98 |
-| 1 | Foundation clean-up | 0 | in review | #99–#104 | #105 |
+| 1 | Foundation clean-up | 0 | done | #99–#104 | #105 |
 | 2 | Design draft (huashu-design) | 0 | done | – | #106 |
-| 3 | Design system + new app shell | 1, 2 | planned | | |
+| 3 | Design system + new app shell | 1, 2 | done | #107–#111 | #112 |
 | 4 | Money A: categories, expenses, monthly plan | 3 | planned | | |
 | 5 | Money B: income, tax setup, joint contributions | 4 | planned | | |
 | 6 | Money C: settle-up, NBP rate, opening balance | 4, 5 | planned | | |
@@ -50,8 +50,10 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - **Done when:** Patryk (and Marlena) chose style, tab layout and Today order; choices and design tokens written to `docs/casita/DESIGN.md`.
 
 ### 3 · Design system + new app shell
-- Implement [`DESIGN.md`](DESIGN.md): tokens, light only, self-hosted Young Serif + Schibsted Grotesk, the drawn azulejo materials and icon set, phone and computer layouts (bottom tabs + top-right menu on the phone, side menu on the computer), the global "+" button, Settings, the name **Casita** (title, PWA manifest, app icon from `draft/icon.svg`, login page).
-- Existing Pets, Papers, tasks and Runway screens moved into the new shell unchanged in behaviour; new sections show placeholders.
+- Implement [`DESIGN.md`](DESIGN.md): tokens, light only, self-hosted Young Serif + Schibsted Grotesk, the drawn azulejo materials and icon set, phone and computer layouts (bottom tabs + top-right menu on the phone, side menu on the computer), the global "+" button (only Zadanie for now), the name **Casita** (title, PWA manifest, app icon from `draft/icon.svg`, login page).
+- **Ustawienia** becomes its own section (pets and income tabs, language, calendar/Todoist exports, backup).
+- Existing Pets, Papers, tasks and Runway screens moved into the new shell unchanged in behaviour; old palettes point at the new tokens, old screens are not rewritten. Dziś, Zakupy, the Kalendarz half and Co robimy? show placeholders; the start screen is Kalendarz › Zadania until step 10.
+- Partner chips only on Zadania and Dokumenty; Pieniądze always shows the whole household. The €/zł switch and the menu expense badge are dropped.
 - Remove the old header HUD and dual-group navigation.
 - **Done when:** the app runs in the new look on phone and desktop in PL/EN; e2e journeys updated; no old HUD code left.
 
@@ -102,7 +104,7 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - **Done when:** Marlena's padrón can be planned with a pre-filled checklist; pet deadlines move when the flight date changes.
 
 ### 12 · Retire old tables and leftovers
-- Fresh backup first; then a one-off, reviewed migration that drops the relocation tables (`properties`, `viewings`, `neighborhoods`, `cargo_boxes`, `cargo_items`, `warsaw_apartment_items`, `transit_logs`, `transit_receipts`, `trip_plan`, `trip_overnight_stays`, `trip_checkins`) and unused `relocation_profile` columns; remove unused translation keys.
+- Fresh backup first; then a one-off, reviewed migration that drops the relocation tables (`properties`, `viewings`, `neighborhoods`, `cargo_boxes`, `cargo_items`, `warsaw_apartment_items`, `transit_logs`, `transit_receipts`, `trip_plan`, `trip_overnight_stays`, `trip_checkins`) and unused `relocation_profile` columns; remove unused translation keys (including the old `nav.*` and the `shared.*` keys left by step 3's old header and menus).
 - **Done when:** the backup is verified, production migrated, and the app runs without the old tables.
 
 ### 13 · Co robimy? (ideas, restaurants, films)
@@ -115,9 +117,9 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 Each step runs in its own conversation (thread). The coordinating conversation starts it; Patryk answers the questions. Steps merge once CI passes, except Money steps 4–7, which Patryk tests first.
 
 1. **Kick-off message** for the new conversation:
-   > `/grill-me` Step N of `docs/casita/ROADMAP.md`. Read `docs/casita/ROADMAP.md` and `docs/casita/DECISIONS.md` first.
-2. **Settle open questions with `/grill-me`** (the grilling skill): one round at a time, each question with a recommended answer, until nothing in the step is left to guess. New or changed decisions go into DECISIONS.md with a one-line *why*.
-3. **Tickets with `/to-tickets`.** Patryk types `/to-tickets` (it is a user-run skill): the step becomes one or more GitHub issues (label `casita`), each a thin end-to-end slice with its blocking issues and the step's *Done when* list as acceptance criteria. Issue numbers go into the Status table.
+   > `/wpatryk-delivery` Step N of `docs/casita/ROADMAP.md`. Read `docs/casita/ROADMAP.md`, `docs/casita/DECISIONS.md` and `docs/casita/DESIGN.md` first.
+2. **Settle open questions with the grilling skill** (the delivery skill starts it): one round at a time, each question with a recommended answer, until nothing in the step is left to guess. Any question Patryk does not cite or answer explicitly is accepted with the recommended answer; it is never asked again. New or changed decisions go into DECISIONS.md with a one-line *why*.
+3. **Tickets with `/to-tickets`.** Once Patryk agrees with the plan summary, the agent runs `/to-tickets` itself: the step becomes one or more GitHub issues (label `casita`), each a thin end-to-end slice with its blocking issues and the step's *Done when* list as acceptance criteria. Issue numbers go into the Status table.
 4. **Isolated branch.** Start from an up-to-date `origin/master` (`git fetch` first; the local checkout was once 77 commits behind) in a git worktree, branch `casita/step-N-<name>`.
 5. **Tests first** for every calculation (money, tax, split, settle-up, import totals) with `/tdd`. UI follows `docs/casita/DESIGN.md` once step 2 is done.
 6. **Verify.** `pnpm verify`, `pnpm test:e2e`, then a browser check on phone (390 px) and desktop (1440 px), in Polish and English (light only: Casita has no dark mode).
@@ -162,3 +164,8 @@ Short entries, newest last: what was finished, numbers that matter, deviations f
 - **2026-11-21 · Step 0 merged** (PR #98, a088ea7) after CI passed; steps 1 and 2 started in their own conversations.
 - **2026-11-22 · Step 1** built as #99–#104 (PR #105, after GPT-6.2 Sol, Gemini 4 Neon, code and complexity reviews): trip code and the Leaflet map removed (~14,000 lines), cat checks from the 2026-12-30 flight, backup in Settings; default delivery workflow now lives in Patryk's `wpatryk-delivery` skill.
 - **2026-11-22 · Step 2 design draft:** nine versions built in parallel by three model families from one brief and one sample-data file, compared on a private page with a per-person choice panel: https://claude.ai/artifact/25ozB3kQPYVHy5ohhxfVih. Azulejo (GPT-6.2 Sol) won; three designer passes followed; Po 1 (Claude Opus 5.5) chosen, light only. New "Co robimy?" section (ideas, restaurants, films) from Marlena's review → step 13. Phone and computer now equally important (replaces "phone first"). No app code changed, so local e2e/verify were skipped; PR CI still ran. Opus helpers hit the 5-hour usage limit once and were rerun.
+- **2026-11-22 · Step 1 merged** (PR #105, ce405c0) after CI passed.
+- **2026-11-22 · Step 2 merged** (PR #106, 4f62cb4).
+- **2026-11-22 · Step 3** questions settled (Q1–Q17) and split into #107–#111. Pieniądze keeps the existing money screen until step 4 so settlement data is not lost; the CSP map hosts are removed here, not in step 12.
+- **2026-11-22 · Step 3** built as #107–#111 (branch `casita/step-3-design-system-shell`), checked by four reviews (`/code-review`, cyclomatic complexity, GPT-6.2 Sol, Gemini 4 Neon) and their fixes: Azulejo tokens and fonts, the name Casita with new app icons, Ustawienia as its own section, a new app frame (phone tabs + menu, computer side menu, "+"), the old header, menus and €/zł switch removed (59 files, about 1,700 lines removed and 1,400 added). Unit tests 502, e2e 37 pass. Change to Q10: partner chips only on Zadania and Dokumenty (Pets never used the filter), and Pieniądze always shows the whole household. Offline caches renamed to `v2`, so pages must be opened online once more to work offline. Helpers hit the usage limit once and were rerun.
+- **2026-11-22 · Step 3 merged** (PR #112) after CI passed; pre-merge production backup checked (23 expenses, split 72 %, same as 2026-11-21). Found: the GitHub backup job has never saved a file (see deployment runbook); backups are manual until it is fixed.

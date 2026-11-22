@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
 import React from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { DEFAULT_RELOCATION_PROFILE } from "@/lib/calculators/relocation_profile";
-import { buildMockExpense } from "../../tests/fixtures/factories";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import { resetToastStore } from "@/lib/ui/toast_store";
 import { CommandCenterApp } from "./CommandCenterApp";
@@ -12,22 +11,28 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/app/actions", () => ({}));
 afterEach(() => { cleanup(); resetToastStore(); localStorage.clear(); });
 
-function renderApp(language: "en" | "pl", expenses = [buildMockExpense({ amountEur: 7338.4 })]) {
-  return render(<LanguageProvider initialLanguage={language}><CommandCenterApp
-    milestones={[]} petSteps={[]} expenses={expenses}
+function renderApp() {
+  return render(<LanguageProvider initialLanguage="en"><CommandCenterApp
+    milestones={[]} petSteps={[]} expenses={[]}
     initialProfile={DEFAULT_RELOCATION_PROFILE}
   /></LanguageProvider>);
 }
 
-it("shows the menu expense total with the euro sign after the amount in Polish", () => {
-  renderApp("pl");
-  expect(screen.getAllByText("7338 €").length).toBeGreaterThan(0);
-  expect(screen.queryByText("€7338")).toBeNull();
+it("opens on Calendar › Tasks and offers only the Casita sections after the relocation sections were removed", () => {
+  renderApp();
+  const sections = screen.getByRole("navigation", { name: "Sections" });
+  const items = within(sections).getAllByRole("button");
+  expect(items.map((item) => item.textContent)).toEqual(
+    ["Today", "Money", "Shopping", "Calendar", "What’s on?", "Documents", "Pets", "Settings"],
+  );
+  expect(items.map((item) => item.getAttribute("aria-current"))).toEqual(
+    [null, null, null, "page", null, null, null, null],
+  );
+  expect(screen.getByTestId("timeline-workspace")).toBeTruthy();
 });
 
-it("offers only the tasks, money, pets and papers sections after the relocation sections were removed", () => {
-  renderApp("en");
-  const selected = screen.getAllByRole("tab").map((tab) => tab.getAttribute("aria-selected"));
-  expect(selected).toEqual(["true", "false", "false", "false"]);
-  expect(screen.queryByRole("tab", { name: /Road Trip|Housing|Cargo|Warsaw/i })).toBeNull();
+it("falls back to Calendar › Tasks when an old link names a built-in object property as its tab", () => {
+  window.history.replaceState({}, "", "/?tab=constructor");
+  renderApp();
+  expect(screen.getByTestId("timeline-workspace")).toBeTruthy();
 });

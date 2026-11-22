@@ -14,7 +14,7 @@ Chosen by Patryk and Marlena on 2026-11-22 (step 2 grilling, Q1–Q36):
 
 ## Tokens
 
-Light values from the chosen draft. Step 3 puts them in the global stylesheet as CSS custom properties and maps them into Tailwind (`theme.extend.colors.page = 'var(--page)'`, and so on); components use tokens only, never raw hex.
+Light values from the chosen draft. They live as CSS custom properties in `src/app/globals.css` and are mapped into Tailwind in `tailwind.config.ts` (`bg-page`, `text-cobalt`, and so on); components use tokens only, never raw hex. Token colours are mapped through `color-mix()`, so opacity classes like `bg-cobalt/10` work (needs Safari 16.2+). The old palette names (`brand`, `valencia`, `terracotta`, `mediterranean`, `sage`, `atelier`) point at the new tokens until their screens are rebuilt; Tailwind's own `stone`, `slate`, `amber` and `emerald` were not changed, so old screens keep most of their greys until steps 4, 9 and 11.
 
 ### Colour
 
@@ -37,7 +37,7 @@ Light values from the chosen draft. Step 3 puts them in the global stylesheet as
 | `--good` / `--soft-good` | `#22603f` / `#e1efe3` | Done, under budget, cat events |
 | `--bad` | `#a3283f` | Over budget, errors |
 
-Tile and scene colours (only inside drawn material, never under text): `--tile-ground #f8f3e6`, `--tile-wash #c9d8ee`, `--tile-ink #2454a6`, `--tile-dot #d99a2b`, `--sky #f9e7cf`, `--sun #e5a33a`, `--sea #2b5bb0`, `--sea-line #c9d8ee`, `--roof #efe2c5`. Glaze and shadow: `--glaze-hi #ffffffb8`, `--glaze-lo #0d234d1f`, `--shadow #1d2f5512`, `--shadow-strong #1d2f5530`, `--shade #0e1a3380` (dialog backdrop).
+Tile and scene colours (only inside drawn material, never under text): `--tile-ground #f8f3e6`, `--tile-wash #c9d8ee`, `--tile-ink #2454a6`, `--tile-dot #d99a2b`, `--sky #f9e7cf`, `--sun #e5a33a`, `--sea #2b5bb0`, `--sea-line #c9d8ee`, `--roof #efe2c5`. Glaze and shadow: `--glaze-hi #ffffffb8`, `--glaze-lo #0d234d1f`, `--glaze-on-cobalt` (`--on-cobalt` at 25 %, the highlight on cobalt buttons and the active tab tile), `--shadow #1d2f5512`, `--shadow-strong #1d2f5530`, `--shade #0e1a3380` (dialog backdrop).
 
 Semantic colours (`good`, `bad`, `ochre`) carry meaning only and are never decoration. All text pairs pass WCAG AA (4.5:1; 3:1 for text ≥ 24 px).
 
@@ -48,9 +48,9 @@ Semantic colours (`good`, `bad`, `ochre`) carry meaning only and are never decor
 | Display: headings, the "Casita" name, big amounts | **Young Serif** 400 | Fallback `"Iowan Old Style", Georgia, serif`. Its digits are old-style, so day numbers, tile numbers and stamp dates use the text face. |
 | Text: everything else | **Schibsted Grotesk** 400–700 | Fallback `"Segoe UI", system-ui, sans-serif`. `font-variant-numeric: lining-nums tabular-nums` only on amounts and number columns, never on running text (it also spaces punctuation). |
 
-Both have `latin-ext` (ą ę ł ń ó ś ź ż). In the app, self-host both with `next/font` rather than loading Google Fonts at runtime.
+Both have `latin-ext` (ą ę ł ń ó ś ź ż). In the app both are self-hosted with `next/font/local` from `src/app/fonts/` as complete files (the old latin/latin-ext split files dropped Polish letters; JetBrains Mono, used for printouts, still has that problem).
 
-Scale (`--fs-*`): xs 13 · sm 14 · base 16 · md 19 · lg 24 · xl 32 · 2xl 44 · 3xl 60 px. Body line height 1.45, headings 1.12 with `text-wrap: balance`. Eyebrow labels: xs, 700, uppercase, letter-spacing .09em. Nothing below 12 px.
+Scale (`--fs-*`, Tailwind classes `text-fs-xs` … `text-fs-3xl`): xs 13 · sm 14 · base 16 · md 19 · lg 24 · xl 32 · 2xl 44 · 3xl 60 px. Body line height 1.45, headings 1.12 with `text-wrap: balance`. Eyebrow labels: xs, 700, uppercase, letter-spacing .09em. Nothing below 12 px.
 
 ### Shape, space, elevation
 
@@ -70,17 +70,23 @@ Drawn in code only (SVG masks, CSS gradients, `feTurbulence`), no image files:
 - **Mural:** a small tile-mural scene on "Co robimy?" (Albufera barraca, boat, sun).
 - **No texture under text:** money screens, forms and lists are plain paper.
 
+In the app: `.plaster`, `.azulejo`, `.cenefa` and `.plaque` are CSS classes in `src/app/globals.css`; `src/components/casita/AzulejoTiles.tsx` draws the tile field.
+
 Details only this app has: numbered tiles (01–05) on the Today blocks; month progress as 30 small tiles ("kafelki"); a framed date tile on appointments; a round clay stamp ("Byliśmy", "Obejrzane" + date) on finished items.
 
 ## Icons
 
 One hand-drawn set on a 24-unit grid: 1.75 stroke, round caps and joins, 2.5 corner radius; some icons carry a small filled tile-diamond. 22 px by default, 18 px inside chips and links. The active tab icon sits in a glazed `--cobalt-deep` tile. The app icon ([`draft/icon.svg`](draft/icon.svg)) is a glazed cobalt tile with corner rings, a whitewashed house in the same stroke, a clay door and an ochre diamond; step 3 exports it for the PWA manifest and the favicon. Lucide stays allowed only where the set has no icon, matched to the same stroke.
 
+In the app the set is `CasitaIcon` (`src/components/casita/CasitaIcon.tsx`): `today`, `money`, `shopping`, `calendar`, `tasks`, `ideas`, `papers`, `pets`, `settings`, `menu`, `plus`, `check`, `person`, `close`. App icons are in `public/icons/` (`icon.svg` for the favicon; 192 and 512 px PNG, a maskable 512 px PNG and the 180 px `apple-touch-icon.png`; the maskable and iPhone icons use the square variant).
+
 ## Navigation
 
-- **Phone (< 900 px):** bottom tabs **Dziś · Pieniądze · Zakupy · Kalendarz · Co robimy?**. A menu button at the top right of the header opens **Dokumenty, Zwierzęta, Ustawienia**. A round floating **"+"** at the bottom right (above the tabs) opens: Wydatek / Do listy zakupów / Zadanie / Pomysł, restauracja lub film.
+- **Phone (< 900 px):** bottom tabs **Dziś · Pieniądze · Zakupy · Kalendarz · Co robimy?**. A menu button ("Więcej") at the top right of the header opens **Dokumenty, Zwierzęta, Ustawienia**. A round floating **"+"** at the bottom right (above the tabs) opens: Wydatek / Do listy zakupów / Zadanie / Pomysł, restauracja lub film. It shows only actions that already work (step 3: Zadanie); each later step adds its own.
 - **Computer (≥ 900 px):** a left side menu (220–260 px) with "+ Dodaj" at the top, then Dziś, Pieniądze, Zakupy, Kalendarz, Co robimy?, then a second group Dokumenty, Zwierzęta, Ustawienia. No "Więcej", no keyboard shortcuts.
 - **Inside sections:** Pieniądze = Budżet miesiąca | Rozliczenie; Kalendarz = Kalendarz | Zadania; Co robimy? = Pomysły | Restauracje | Filmy. Each uses the same segmented switch.
+- **In the app:** the frame is `src/components/casita/AppNav.tsx` (styles `.nav-item`, `.add-fab`, `.add-wide` in `globals.css`). The app stays one page; sections are chosen with `?tab=`: `today`, `money`, `shopping`, `calendar`, `tasks`, `ideas`, `papers`, `pets`, `settings`. Old ids (`timeline`, `runway`, `pet-transit`, `valencia-landing`) redirect to the new ones. The start screen is Kalendarz › Zadania until step 10 builds Dziś. English names: Today, Money, Shopping, Calendar, Tasks, What's on?, Documents, Pets, Settings.
+- **Partner chips** (`PartnerChips.tsx`) sit only on Zadania and Dokumenty, where they filter; Pieniądze always shows the whole household.
 - Breakpoints: 370 px (form pairs side by side), 600–899 px (two-column Today and ideas), 900 px (computer layout), 1220 px (three-column Today with the week block spanning two).
 
 ## Screens
@@ -107,4 +113,4 @@ Planned ideas (after "Zaplanuj") show in Kalendarz and in Dziś "Najbliższe 7 d
 
 ## Quality check (ui-ux-pro-max, 2026-11-22)
 
-Run on the chosen draft, light, at 390 × 844 and 1440 × 900, every screen and dialog: text contrast ≥ 4.5:1 (≥ 3:1 for large text), tap targets ≥ 44 px, no horizontal scroll, no text below 12 px, every button and link named, every input labelled, no script errors, both fonts loaded with tabular figures. One finding fixed: stamp text was 10 px (now 12 px, stamp 96 px). Still to check in step 3 in the real app: screen-reader order, safe areas on a real iPhone, and English text lengths.
+Run on the chosen draft, light, at 390 × 844 and 1440 × 900, every screen and dialog: text contrast ≥ 4.5:1 (≥ 3:1 for large text), tap targets ≥ 44 px, no horizontal scroll, no text below 12 px, every button and link named, every input labelled, no script errors, both fonts loaded with tabular figures. One finding fixed: stamp text was 10 px (now 12 px, stamp 96 px). Step 3 browser check in the real app (2026-11-22, 390 × 844 and 1440 × 900, PL and EN): screen-reader order is sensible (skip link, menu, "+", then the section), English text fits, tap targets ≥ 44 px, focus ring visible, no CSP or script errors. Still open: safe areas on a real iPhone (the app uses `viewportFit: cover`; Patryk checks it on the preview). Wide old tables on Pieniądze and Zadania scroll sideways inside their own box on the phone until steps 4 and 9 rebuild them.

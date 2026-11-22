@@ -1,19 +1,17 @@
 "use client";
 
 import { OfflineStatusBar } from "./pwa/OfflineStatusBar";
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { Milestone, PetTransitStep, RelocationExpense } from "@/db/schema";
-import { HeaderHUD } from "./layout/HeaderHUD";
-import { SettingsModal } from "./wizard/SettingsModal";
+import { SettingsSection } from "./wizard/SettingsSection";
 import { RelocationProfileData, DEFAULT_RELOCATION_PROFILE } from "@/lib/calculators/relocation_profile";
-import { MobileNav } from "./layout/MobileNav";
 import { ToastContainer } from "./ui/ToastContainer";
 import { TimelineWorkspace } from "./workspaces/TimelineWorkspace";
 import { PetTransitWorkspace } from "./workspaces/PetTransitWorkspace";
 import { RunwayWorkspace } from "./workspaces/RunwayWorkspace";
 import { ValenciaLandingWorkspace } from "./workspaces/ValenciaLandingWorkspace";
-import { Calendar, HeartHandshake, CreditCard, Landmark } from "lucide-react";
-import { formatMoney } from "@/lib/i18n/trip_format";
+import { AppNav, ScreenId } from "./casita/AppNav";
+import { PartnerChips } from "./casita/PartnerChips";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 interface CommandCenterAppProps {
@@ -23,214 +21,98 @@ interface CommandCenterAppProps {
   initialProfile?: RelocationProfileData;
 }
 
+const SCREEN_IDS: ScreenId[] = ["today", "money", "shopping", "calendar", "tasks", "ideas", "papers", "pets", "settings"];
+const OLD_TAB_IDS = new Map<string, ScreenId>([["timeline", "tasks"], ["runway", "money"], ["pet-transit", "pets"], ["valencia-landing", "papers"]]);
+
+function screenFromTab(tab: string | null): ScreenId | undefined {
+  return tab ? OLD_TAB_IDS.get(tab) ?? SCREEN_IDS.find((id) => id === tab) : undefined;
+}
+
+function writeTabToUrl(screen: ScreenId) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("tab", screen);
+  window.history.replaceState({}, "", url.toString());
+}
+
+function SectionHeading({ title }: { title: string }) {
+  return <h1 className="font-serif text-fs-xl text-cobalt leading-[1.12] text-balance">{title}</h1>;
+}
+
+function HiddenHeading({ title }: { title: string }) {
+  return <h1 className="sr-only">{title}</h1>;
+}
+
 export function CommandCenterApp(props: CommandCenterAppProps) {
   const { milestones, petSteps, expenses, initialProfile } = props;
   const [profile, setProfile] = useState<RelocationProfileData>(initialProfile ?? DEFAULT_RELOCATION_PROFILE);
-  const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
-  const { t, language } = useLanguage();
-  const [activeTab, setActiveTab] = useState<string>("timeline");
+  const { t } = useLanguage();
+  const [screen, setScreen] = useState<ScreenId>("tasks");
+  const [addTaskRequest, setAddTaskRequest] = useState(0);
   const [selectedPartner, setSelectedPartner] = useState<string>("all");
-  const [currency, setCurrency] = useState<"EUR" | "PLN">("EUR");
   const [activePhaseId] = useState<number>(2);
 
-  const pendingTasks = milestones.filter((m) => m.status !== "completed");
-  const totalExpensesEur = expenses.reduce((acc, e) => acc + e.amountEur, 0);
-  const expenseBadge = currency === "PLN"
-    ? formatMoney(Math.round(totalExpensesEur * 4.3), language, { currency: "PLN", fractionDigits: 0 })
-    : formatMoney(totalExpensesEur, language, { fractionDigits: 0 });
-
-  // Temporary navigation until the Casita redesign (docs/casita/ROADMAP.md, step 3).
-  const navTabs = useMemo(() => [
-    { id: "timeline", group: "command", label: t.nav.timeline, icon: Calendar, count: pendingTasks.length },
-    { id: "runway", group: "command", label: t.nav.runway, icon: CreditCard, count: expenseBadge },
-    { id: "pet-transit", group: "corridors", label: t.nav.petTransit, icon: HeartHandshake, count: null },
-    { id: "valencia-landing", group: "corridors", label: t.nav.valenciaLanding, icon: Landmark, count: null },
-  ], [t, pendingTasks.length, expenseBadge]);
-
-  // Tab selection with URL search params synchronization
-  const handleSelectTab = (tabId: string) => {
-    setActiveTab(tabId);
-    if (typeof window !== "undefined") {
-      const url = new URL(window.location.href);
-      url.searchParams.set("tab", tabId);
-      window.history.replaceState({}, "", url.toString());
-    }
+  const navigate = (next: ScreenId) => {
+    setScreen(next);
+    setAddTaskRequest(0);
+    writeTabToUrl(next);
   };
 
-  // Sync initial tab from URL search params if present
+  const addTask = () => {
+    setScreen("tasks");
+    setAddTaskRequest((count) => count + 1);
+    writeTabToUrl("tasks");
+  };
+
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const url = new URL(window.location.href);
-    const tabParam = url.searchParams.get("tab");
-    if (tabParam && navTabs.some((tab) => tab.id === tabParam)) {
-      setActiveTab(tabParam);
-    }
-  }, [navTabs]);
+    const tab = new URL(window.location.href).searchParams.get("tab");
+    if (!tab) return;
+    const fromUrl = screenFromTab(tab) ?? "tasks";
+    setScreen(fromUrl);
+    if (fromUrl !== tab) writeTabToUrl(fromUrl);
+  }, []);
+
+  const comingSoon = <p className="text-fs-base text-muted">{t.shell.comingSoon}</p>;
+  const partnerChips = <PartnerChips value={selectedPartner} onChange={setSelectedPartner} />;
+  const placeholder = (title: string) => <><SectionHeading title={title} />{comingSoon}</>;
+  const calendar = (body: React.ReactNode) => (
+    <>
+      <SectionHeading title={t.shell.calendar} />
+      <div role="group" aria-label={t.shell.calendarViews} className="switch">
+        <button type="button" aria-current={screen === "calendar" ? "page" : undefined} onClick={() => navigate("calendar")}>{t.shell.calendar}</button>
+        <button type="button" aria-current={screen === "tasks" ? "page" : undefined} onClick={() => navigate("tasks")}>{t.shell.tasks}</button>
+      </div>
+      {body}
+    </>
+  );
+
+  const screens: Record<ScreenId, () => React.ReactNode> = {
+    today: () => placeholder(t.shell.today),
+    shopping: () => placeholder(t.shell.shopping),
+    ideas: () => placeholder(t.shell.ideas),
+    calendar: () => calendar(comingSoon),
+    tasks: () => calendar(<>
+      {partnerChips}
+      <TimelineWorkspace milestones={milestones} selectedPartner={selectedPartner} activePhaseId={activePhaseId} addTaskRequest={addTaskRequest} />
+    </>),
+    money: () => <><HiddenHeading title={t.shell.money} /><RunwayWorkspace expenses={expenses} selectedPartner="all" profile={profile} /></>,
+    papers: () => <><HiddenHeading title={t.shell.papers} />{partnerChips}<ValenciaLandingWorkspace selectedPartner={selectedPartner} /></>,
+    pets: () => <><HiddenHeading title={t.shell.pets} /><PetTransitWorkspace petSteps={petSteps} selectedPartner={selectedPartner} profile={profile} /></>,
+    settings: () => <SettingsSection profile={profile} onProfileSaved={setProfile} />,
+  };
 
   return (
     <>
-    <OfflineStatusBar />
-    <div className="min-h-screen bg-[#FAF8F5] text-stone-900 font-sans selection:bg-amber-200 selection:text-stone-900">
-      {/* Master Top Command HUD */}
-      <HeaderHUD
-        selectedPartner={selectedPartner}
-        onSelectPartner={setSelectedPartner}
-        currency={currency}
-        onCurrencyChange={setCurrency}
-        profile={profile}
-        onProfileSaved={(updated) => setProfile(updated)}
-        onOpenSettings={() => setIsSettingsOpen(true)}
-      />
-
-      {/* Main Command Center Container */}
-      <main className="max-w-[1680px] mx-auto px-3 sm:px-8 py-4 sm:py-6 pb-24 lg:pb-12 space-y-5 sm:space-y-6">
-        {/* Dual-Group Consolidated Horizontal Workspace Navigation Bar */}
-        <nav
-          role="tablist"
-          aria-label={t.shared.workspaces}
-          className="bg-white border border-stone-200/90 rounded-3xl p-2 sm:p-2.5 shadow-xs flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar"
-        >
-          {/* Group 1: Global Command & Operations */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <div className="hidden md:flex items-center gap-1.5 px-2 py-1 text-[10px] font-bold font-mono uppercase tracking-wider text-stone-500 shrink-0 select-none">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-              <span>{t.nav.groupCommand}</span>
-            </div>
-            {navTabs.filter((tab) => tab.group === "command").map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-
-              return (
-                <button
-                  key={tab.id}
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => handleSelectTab(tab.id)}
-                  className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 min-h-[44px] rounded-2xl text-xs font-medium shrink-0 transition-all cursor-pointer border ${
-                    isActive
-                      ? "bg-stone-900 text-white border-stone-900 shadow-sm font-semibold"
-                      : "bg-stone-50/80 border-stone-200 text-stone-700 hover:bg-stone-100 hover:text-stone-900 hover:border-stone-300"
-                  }`}
-                >
-                  <Icon className={`w-4 h-4 ${isActive ? "text-amber-400" : "text-stone-500"}`} />
-                  <span>{tab.label}</span>
-                  {tab.count !== undefined && tab.count !== null && (
-                    <span
-                      className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold ${
-                        isActive
-                          ? "bg-white/20 text-white"
-                          : "bg-amber-100/90 text-amber-900 border border-amber-200/70"
-                      }`}
-                    >
-                      {tab.count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Group Separator */}
-          <div className="h-7 w-[1px] bg-stone-200 mx-1 shrink-0" aria-hidden="true" />
-
-          {/* Group 2: Relocation Execution Corridors */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <div className="hidden md:flex items-center gap-1.5 px-2 py-1 text-[10px] font-bold font-mono uppercase tracking-wider text-stone-500 shrink-0 select-none">
-              <span className="w-1.5 h-1.5 rounded-full bg-terracotta-600" />
-              <span>{t.nav.groupCorridors}</span>
-            </div>
-            {navTabs.filter((tab) => tab.group === "corridors").map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-
-              return (
-                <button
-                  key={tab.id}
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => handleSelectTab(tab.id)}
-                  className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 min-h-[44px] rounded-2xl text-xs font-medium shrink-0 transition-all cursor-pointer border ${
-                    isActive
-                      ? "bg-stone-900 text-white border-stone-900 shadow-sm font-semibold"
-                      : "bg-stone-50/80 border-stone-200 text-stone-700 hover:bg-stone-100 hover:text-stone-900 hover:border-stone-300"
-                  }`}
-                >
-                  <Icon className={`w-4 h-4 ${isActive ? "text-amber-400" : "text-stone-500"}`} />
-                  <span>{tab.label}</span>
-                  {tab.count !== undefined && tab.count !== null && (
-                    <span
-                      className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold ${
-                        isActive
-                          ? "bg-white/20 text-white"
-                          : "bg-amber-100/90 text-amber-900 border border-amber-200/70"
-                      }`}
-                    >
-                      {tab.count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-
-        {/* Active Workspace View Rendering */}
-        <section aria-label={t.shared.activeWorkspace} className="transition-opacity duration-200">
-          {activeTab === "timeline" && (
-            <TimelineWorkspace
-              milestones={milestones}
-              selectedPartner={selectedPartner}
-              activePhaseId={activePhaseId}
-            />
-          )}
-
-          {activeTab === "pet-transit" && (
-            <PetTransitWorkspace
-              petSteps={petSteps}
-              selectedPartner={selectedPartner}
-              profile={profile}
-            />
-          )}
-
-          {activeTab === "runway" && (
-            <RunwayWorkspace
-              expenses={expenses}
-              selectedPartner={selectedPartner}
-              profile={profile}
-            />
-          )}
-
-          {activeTab === "valencia-landing" && (
-            <ValenciaLandingWorkspace
-              selectedPartner={selectedPartner}
-            />
-          )}
-        </section>
-      </main>
-
-      {/* Persistent Relocation Profile Settings Modal */}
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        profile={profile}
-        onProfileSaved={(updated) => setProfile(updated)}
-        onClose={() => setIsSettingsOpen(false)}
-      />
-
-      {/* Toast Notification Container */}
-      <ToastContainer />
-
-      {/* Mobile Fixed Bottom Navigation Bar & Drawer */}
-      <MobileNav
-        activeTab={activeTab}
-        onSelectTab={handleSelectTab}
-        partner={selectedPartner}
-        counts={{
-          timeline: pendingTasks.length,
-          runway: expenseBadge,
-        }}
-        onOpenSettings={() => setIsSettingsOpen(true)}
-      />
-    </div>
+      <OfflineStatusBar />
+      <div className="plaster casita-shell text-text font-sans">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-paper focus:px-4 focus:py-3 focus:rounded-control">
+          {t.shell.skipToContent}
+        </a>
+        <AppNav section={screen === "tasks" ? "calendar" : screen} onNavigate={navigate} onAddTask={addTask} />
+        <main id="main" tabIndex={-1} className="casita-main space-y-5">
+          {screens[screen]()}
+        </main>
+        <ToastContainer />
+      </div>
     </>
   );
 }
