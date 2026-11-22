@@ -94,7 +94,8 @@ for (const language of ["en", "pl"] as const) {
       const hasOverflow = await settings.evaluate(element => element.scrollWidth > element.clientWidth);
       expect(hasOverflow).toBe(false);
       // Service workers are blocked here, so load every font face now as the worker cache would.
-      await page.evaluate(() => Promise.all([...document.fonts].map(font => font.load())));
+      // allSettled: next/font fallback faces use local("Arial"), which Linux CI does not have.
+      await page.evaluate(() => Promise.allSettled([...document.fonts].map(font => font.load())));
       await context.setOffline(true);
       await settings.getByRole("button", { name: /Save Changes|Zapisz Zmiany/i }).click();
       await expect(settings.getByRole("alert")).toHaveText(inLanguage(language, "Settings changes need an internet connection. Nothing was saved or queued.", "Zmiany ustawień wymagają internetu. Niczego nie zapisano ani nie dodano do kolejki."));
