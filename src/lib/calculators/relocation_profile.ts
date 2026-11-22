@@ -1,18 +1,12 @@
-import { computeSavedTrip, DEFAULT_TRIP_SETTINGS, getNextTripAnchor } from "./trip_settings";
-const DEFAULT_TRIP = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
-const MS_PER_DAY = 86_400_000;
 /**
  * Relocation Profile & Dynamic Configuration Engine
  * Pure domain calculations for dynamic relocation parameters, countdowns,
- * household income aggregations, Warsaw rental offsets, and vehicle payload budgeting.
+ * household income aggregations and Warsaw rental offsets.
  */
 
 export interface RelocationProfileData {
   id?: number;
-  /** @deprecated Arrival-date mirror. Use trip anchor helpers for travel and deadline calculations. */
   moveDate: string;
-  departureAt: string;
-  arrivalAt: string;
   originCity: string;
   originCountry: string;
   destinationCity: string;
@@ -20,17 +14,6 @@ export interface RelocationProfileData {
   petsCount: number;
   petsType: string; // 'cats' | 'dogs' | 'mixed' | 'other'
   petNames?: string;
-  roofBoxFitted: boolean;
-  vehicleHeightWithBoxM: number | null;
-  roofLoadLimitKg: number;
-  roofBarsKg: number;
-  roofBoxEmptyKg: number;
-  roofBoxSpeedCapKmh: number;
-  loadedConsumptionLPer100Km: number;
-  vehicleModel: string;
-  vehicleMaxPayloadKg: number;
-  trunkCapacityKg: number;
-  passengerWeightKg: number;
 
   // Multi-Partner Incomes & Regimes
   patrykMonthlyIncomePln: number;
@@ -98,8 +81,6 @@ export interface RelocationProfileData {
 
 export const DEFAULT_RELOCATION_PROFILE: RelocationProfileData = {
   moveDate: "2026-11-06",
-  departureAt: DEFAULT_TRIP.departureAt,
-  arrivalAt: DEFAULT_TRIP.arrivalAt,
   originCity: "Warsaw",
   originCountry: "Poland",
   destinationCity: "Valencia",
@@ -107,11 +88,6 @@ export const DEFAULT_RELOCATION_PROFILE: RelocationProfileData = {
   petsCount: 2,
   petsType: "cats",
   petNames: "Mimi & Gucio",
-  roofBoxFitted: true, vehicleHeightWithBoxM: null, roofLoadLimitKg: 75, roofBarsKg: 5, roofBoxEmptyKg: 15, roofBoxSpeedCapKmh: 130, loadedConsumptionLPer100Km: 8.5,
-  vehicleModel: "Skoda Octavia Combi",
-  vehicleMaxPayloadKg: 450,
-  trunkCapacityKg: 180,
-  passengerWeightKg: 160,
 
   patrykMonthlyIncomePln: 26000,
   marlenaMonthlyIncomePln: 12000,
@@ -172,11 +148,6 @@ export const DEFAULT_RELOCATION_PROFILE: RelocationProfileData = {
 };
 
 export interface ProfileDerivedMetrics {
-  daysRemaining: number;
-  isMovingDay: boolean;
-  isPostArrival: boolean;
-  daysSinceArrival: number;
-  countdownDisplay: string;
   patrykIncomeEur: number;
   marlenaIncomeEur: number;
   totalBaseIncomePln: number;
@@ -187,36 +158,9 @@ export interface ProfileDerivedMetrics {
   totalEffectiveIncomeEur: number;
   maxRecommendedRent30Eur: number;
   maxRecommendedRent35Eur: number;
-  totalAllocatedPayloadKg: number;
-  payloadHeadroomKg: number;
-  payloadExcessKg: number;
-  payloadUtilizationPercent: number;
-  isPayloadOverloaded: boolean;
 }
 
-export function calculateProfileDerivedMetrics(
-  profile: RelocationProfileData,
-  referenceDate?: Date
-): ProfileDerivedMetrics {
-  const refDate = referenceDate || new Date("2026-10-15T00:00:00Z");
-  const moveDate = new Date(getNextTripAnchor(profile, refDate));
-
-  const utcRef = Date.UTC(refDate.getUTCFullYear(), refDate.getUTCMonth(), refDate.getUTCDate());
-  const utcMove = Date.UTC(moveDate.getUTCFullYear(), moveDate.getUTCMonth(), moveDate.getUTCDate());
-
-  const diffTime = utcMove - utcRef;
-  const daysRemaining = Math.round(diffTime / MS_PER_DAY);
-  const isMovingDay = daysRemaining === 0;
-  const isPostArrival = daysRemaining < 0;
-  const daysSinceArrival = isPostArrival ? Math.abs(daysRemaining) : 0;
-
-  let countdownDisplay = `T-${daysRemaining} Days`;
-  if (isMovingDay) {
-    countdownDisplay = "T-0 Moving Day!";
-  } else if (isPostArrival) {
-    countdownDisplay = `T+${daysSinceArrival} Days (Arrived)`;
-  }
-
+export function calculateProfileDerivedMetrics(profile: RelocationProfileData): ProfileDerivedMetrics {
   const rate = profile.exchangeRateEurPln > 0 ? profile.exchangeRateEurPln : 4.30;
   const patrykPln = Math.max(0, profile.patrykMonthlyIncomePln || 0);
   const marlenaPln = Math.max(0, profile.marlenaMonthlyIncomePln || 0);
@@ -237,24 +181,7 @@ export function calculateProfileDerivedMetrics(
   const maxRecommendedRent30Eur = Math.round(totalEffectiveIncomeEur * 0.30 * 100) / 100;
   const maxRecommendedRent35Eur = Math.round(totalEffectiveIncomeEur * 0.35 * 100) / 100;
 
-  const trunkCap = Math.max(0, profile.trunkCapacityKg || 0);
-  const passWeight = Math.max(0, profile.passengerWeightKg || 0);
-  const maxPayload = Math.max(0, profile.vehicleMaxPayloadKg || 0);
-  const totalAllocatedPayloadKg = trunkCap + passWeight;
-
-  const isPayloadOverloaded = totalAllocatedPayloadKg > maxPayload;
-  const payloadHeadroomKg = isPayloadOverloaded ? 0 : maxPayload - totalAllocatedPayloadKg;
-  const payloadExcessKg = isPayloadOverloaded ? totalAllocatedPayloadKg - maxPayload : 0;
-  const payloadUtilizationPercent = maxPayload > 0
-    ? Math.round((totalAllocatedPayloadKg / maxPayload) * 1000) / 10
-    : 100;
-
   return {
-    daysRemaining,
-    isMovingDay,
-    isPostArrival,
-    daysSinceArrival,
-    countdownDisplay,
     patrykIncomeEur,
     marlenaIncomeEur,
     totalBaseIncomePln,
@@ -265,11 +192,6 @@ export function calculateProfileDerivedMetrics(
     totalEffectiveIncomeEur,
     maxRecommendedRent30Eur,
     maxRecommendedRent35Eur,
-    totalAllocatedPayloadKg,
-    payloadHeadroomKg,
-    payloadExcessKg,
-    payloadUtilizationPercent,
-    isPayloadOverloaded,
   };
 }
 
@@ -279,32 +201,8 @@ export function validateRelocationProfileInput(input: Partial<RelocationProfileD
 } {
   const errors: Record<string, string> = {};
 
-  if (!input.moveDate || !/^\d{4}-\d{2}-\d{2}$/.test(input.moveDate)) {
-    errors.moveDate = "Valid move date is required (YYYY-MM-DD)";
-  }
-
-  if (!input.originCity || input.originCity.trim().length === 0) {
-    errors.originCity = "Origin city is required";
-  }
-
-  if (!input.destinationCity || input.destinationCity.trim().length === 0) {
-    errors.destinationCity = "Destination city is required";
-  }
-
   if (input.petsCount !== undefined && (input.petsCount < 0 || !Number.isInteger(input.petsCount))) {
     errors.petsCount = "Pets count must be a non-negative whole number";
-  }
-
-  if (input.vehicleMaxPayloadKg !== undefined && input.vehicleMaxPayloadKg <= 0) {
-    errors.vehicleMaxPayloadKg = "Vehicle maximum payload must be greater than 0 kg";
-  }
-
-  if (input.roofBarsKg !== undefined && input.roofBarsKg < 0) {
-    errors.roofBarsKg = "Roof bars weight cannot be negative";
-  }
-
-  if (input.roofBoxEmptyKg !== undefined && input.roofBoxEmptyKg < 0) {
-    errors.roofBoxEmptyKg = "Empty roof box weight cannot be negative";
   }
 
   if (input.patrykMonthlyIncomePln !== undefined && input.patrykMonthlyIncomePln < 0) {
@@ -343,50 +241,9 @@ export function validateRelocationProfileInput(input: Partial<RelocationProfileD
     errors.exchangeRateEurPln = "Exchange rate must be positive (e.g., 4.30)";
   }
 
-  if (
-    input.vehicleMaxPayloadKg !== undefined &&
-    input.passengerWeightKg !== undefined &&
-    input.passengerWeightKg >= input.vehicleMaxPayloadKg
-  ) {
-    errors.passengerWeightKg = "Passenger allowance cannot exceed vehicle max payload";
-  }
-
   return {
     isValid: Object.keys(errors).length === 0,
     errors,
-  };
-}
-
-export function formatRelocationDate(
-  dateStr: string,
-  locale: "en" | "pl" = "en"
-): string {
-  try {
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return dateStr;
-    return d.toLocaleDateString(locale === "pl" ? "pl-PL" : "en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  } catch {
-    return dateStr;
-  }
-}
-
-function normalizeTripAnchors(raw: Partial<RelocationProfileData>) {
-  return { departureAt: raw.departureAt || DEFAULT_TRIP.departureAt, arrivalAt: raw.arrivalAt || DEFAULT_TRIP.arrivalAt };
-}
-
-function normalizeRoofBoxEquipment(raw: Partial<RelocationProfileData>) {
-  return {
-    roofBoxFitted: raw.roofBoxFitted ?? true,
-    vehicleHeightWithBoxM: raw.vehicleHeightWithBoxM ?? null,
-    roofLoadLimitKg: raw.roofLoadLimitKg ?? 75,
-    roofBarsKg: raw.roofBarsKg ?? 5,
-    roofBoxEmptyKg: raw.roofBoxEmptyKg ?? 15,
-    roofBoxSpeedCapKmh: raw.roofBoxSpeedCapKmh ?? 130,
-    loadedConsumptionLPer100Km: raw.loadedConsumptionLPer100Km ?? 8.5,
   };
 }
 
@@ -395,7 +252,6 @@ export function normalizeRelocationProfile(raw?: Partial<RelocationProfileData> 
   return {
     id: raw.id ?? undefined,
     moveDate: raw.moveDate || DEFAULT_RELOCATION_PROFILE.moveDate,
-    ...normalizeTripAnchors(raw),
     originCity: raw.originCity || DEFAULT_RELOCATION_PROFILE.originCity,
     originCountry: raw.originCountry || DEFAULT_RELOCATION_PROFILE.originCountry,
     destinationCity: raw.destinationCity || DEFAULT_RELOCATION_PROFILE.destinationCity,
@@ -403,11 +259,6 @@ export function normalizeRelocationProfile(raw?: Partial<RelocationProfileData> 
     petsCount: typeof raw.petsCount === "number" ? raw.petsCount : DEFAULT_RELOCATION_PROFILE.petsCount,
     petsType: raw.petsType || DEFAULT_RELOCATION_PROFILE.petsType,
     petNames: raw.petNames || DEFAULT_RELOCATION_PROFILE.petNames,
-    ...normalizeRoofBoxEquipment(raw),
-    vehicleModel: raw.vehicleModel || DEFAULT_RELOCATION_PROFILE.vehicleModel,
-    vehicleMaxPayloadKg: typeof raw.vehicleMaxPayloadKg === "number" ? raw.vehicleMaxPayloadKg : DEFAULT_RELOCATION_PROFILE.vehicleMaxPayloadKg,
-    trunkCapacityKg: typeof raw.trunkCapacityKg === "number" ? raw.trunkCapacityKg : DEFAULT_RELOCATION_PROFILE.trunkCapacityKg,
-    passengerWeightKg: typeof raw.passengerWeightKg === "number" ? raw.passengerWeightKg : DEFAULT_RELOCATION_PROFILE.passengerWeightKg,
 
     patrykMonthlyIncomePln: typeof raw.patrykMonthlyIncomePln === "number" ? raw.patrykMonthlyIncomePln : DEFAULT_RELOCATION_PROFILE.patrykMonthlyIncomePln,
     marlenaMonthlyIncomePln: typeof raw.marlenaMonthlyIncomePln === "number" ? raw.marlenaMonthlyIncomePln : DEFAULT_RELOCATION_PROFILE.marlenaMonthlyIncomePln,

@@ -1,27 +1,22 @@
 "use client";
-import { useContext } from "react";
 import { useRouter } from "next/navigation";
-import { TripVersionContext, TripWriteFeedback, assertTripOnline, tripWriteError } from "../transit/TripWriteFeedback";
+import { TripWriteFeedback, assertTripOnline, tripWriteError } from "../transit/TripWriteFeedback";
 
-import { fillTemplate } from "@/lib/i18n/trip_format";
 import { FIELD_ERRORS_SAVE_REFUSAL, profileFieldErrors } from "@/lib/i18n/shared_feedback";
-import { useTripDistanceLabel } from "@/lib/TripCostContext";
 
 
 import React, { useState, useEffect } from "react";
 import {
   Settings,
-  Calendar,
   HeartHandshake,
-  Car,
   Coins,
   Save,
   RotateCcw,
   Check,
   X,
-  AlertCircle,
-  MapPin,
   Loader2,
+  Download,
+  HardDrive,
 } from "lucide-react";
 import { showToast } from "@/lib/ui/toast_store";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -30,10 +25,11 @@ import {
   DEFAULT_RELOCATION_PROFILE,
   calculateProfileDerivedMetrics,
   validateRelocationProfileInput,
-  formatRelocationDate,
   normalizeRelocationProfile,
 } from "@/lib/calculators/relocation_profile";
 import { updateRelocationProfileAction } from "@/app/actions";
+
+const BACKUP_URL_RELEASE_DELAY_MS = 1000;
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -49,11 +45,8 @@ export function SettingsModal({
   onProfileSaved,
 }: SettingsModalProps) {
   const { t, language } = useLanguage();
-  const routeDistanceLabel = useTripDistanceLabel();
-  const version = useContext(TripVersionContext);
-  const [expectedPlanVersion, setExpectedPlanVersion] = useState(version);
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"general" | "pets" | "vehicle" | "financial">("general");
+  const [activeTab, setActiveTab] = useState<"pets" | "financial">("pets");
   const [formData, setFormData] = useState<RelocationProfileData>(profile);
   const [errors, setErrors] = useState<Record<string, unknown>>({});
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -62,9 +55,8 @@ export function SettingsModal({
   useEffect(() => {
     if (profile) {
       setFormData(profile);
-      setExpectedPlanVersion(version);
     }
-  }, [profile, isOpen, version]);
+  }, [profile, isOpen]);
 
   useEffect(() => {
     if (isOpen) setErrors({});
@@ -98,12 +90,11 @@ export function SettingsModal({
     setIsSaving(true);
     try {
       assertTripOnline();
-      const result = await updateRelocationProfileAction({ ...formData, expectedPlanVersion });
+      const result = await updateRelocationProfileAction(formData);
       if (!result.success) {
         setErrors(result.fieldErrors ? { _save: FIELD_ERRORS_SAVE_REFUSAL, ...result.fieldErrors } : { _save: result.error });
         return;
       }
-      setExpectedPlanVersion(result.data.planVersion);
       router.refresh();
       if (onProfileSaved) {
         onProfileSaved(normalizeRelocationProfile(result.data));
@@ -170,17 +161,6 @@ export function SettingsModal({
         {/* Tab Navigation */}
         <div className="px-6 pt-3 bg-stone-100/70 border-b border-stone-200 shrink-0 flex items-center gap-2 overflow-x-auto no-scrollbar">
           <button
-            onClick={() => setActiveTab("general")}
-            className={`flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs font-semibold shrink-0 border-b-2 transition-all cursor-pointer ${
-              activeTab === "general"
-                ? "bg-white text-terracotta-700 border-terracotta-600 shadow-sm"
-                : "text-stone-600 hover:text-stone-900 border-transparent"
-            }`}
-          >
-            <Calendar className="w-3.5 h-3.5" />
-            <span>{t.settings.tabGeneral}</span>
-          </button>
-          <button
             onClick={() => setActiveTab("pets")}
             className={`flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs font-semibold shrink-0 border-b-2 transition-all cursor-pointer ${
               activeTab === "pets"
@@ -190,17 +170,6 @@ export function SettingsModal({
           >
             <HeartHandshake className="w-3.5 h-3.5" />
             <span>{t.settings.tabPets}</span>
-          </button>
-          <button
-            onClick={() => setActiveTab("vehicle")}
-            className={`flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs font-semibold shrink-0 border-b-2 transition-all cursor-pointer ${
-              activeTab === "vehicle"
-                ? "bg-white text-terracotta-700 border-terracotta-600 shadow-sm"
-                : "text-stone-600 hover:text-stone-900 border-transparent"
-            }`}
-          >
-            <Car className="w-3.5 h-3.5" />
-            <span>{t.settings.tabVehicle}</span>
           </button>
           <button
             onClick={() => setActiveTab("financial")}
@@ -222,70 +191,6 @@ export function SettingsModal({
             <div className="bg-emerald-50 border border-emerald-300 text-emerald-900 px-4 py-3 rounded-2xl text-xs flex items-center gap-2 animate-in fade-in">
               <Check className="w-4 h-4 text-emerald-600 shrink-0" />
               <span className="font-semibold">{toastMessage}</span>
-            </div>
-          )}
-
-          {/* TAB 1: General Move Date & Corridor */}
-          {activeTab === "general" && (
-            <div className="space-y-4 animate-in fade-in duration-200">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="trip-arrival-date" className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard.moveDateLabel} *
-                  </label>
-                  <input
-                    id="trip-arrival-date"
-                    type="date"
-                    value={formData.moveDate}
-                    onChange={(e) => setFormData({ ...formData, moveDate: e.target.value })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                  />
-
-                </div>
-                <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.shared.countdown}
-                  </label>
-                  <div className="min-h-[44px] px-3.5 py-2.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 font-mono text-sm font-bold flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-amber-700" />
-                    <span>{metrics.daysRemaining > 0 ? t.common.daysLeft.replace("{days}", String(metrics.daysRemaining)) : metrics.daysRemaining === 0 ? t.common.movingDay : t.common.postArrival}</span>
-                    <span className="text-xs font-sans text-amber-800 ml-auto">({formatRelocationDate(formData.moveDate, language === "pl" ? "pl" : "en")})</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard.originCityLabel}
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.originCity}
-                    onChange={(e) => setFormData({ ...formData, originCity: e.target.value })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard.destinationCityLabel}
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.destinationCity}
-                    onChange={(e) => setFormData({ ...formData, destinationCity: e.target.value })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                  />
-                </div>
-              </div>
-
-              <div className="bg-stone-100 rounded-2xl p-4 border border-stone-200 text-xs text-stone-700 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-terracotta-600" />
-                  <span>{t.shared.selectedRoute}: {formData.originCity} ➔ {formData.destinationCity}</span>
-                </div>
-                <span className="font-mono font-bold text-amber-800">{routeDistanceLabel}</span>
-              </div>
             </div>
           )}
 
@@ -337,132 +242,6 @@ export function SettingsModal({
 
               <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 leading-relaxed">
                 <strong>{t.shared.petRequirements}:</strong> {t.shared.petHelp}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 3: Vehicle & Cargo */}
-          {activeTab === "vehicle" && (
-            <div className="space-y-4 animate-in fade-in duration-200">
-              <div>
-                <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                  {t.wizard.vehicleModelLabel}
-                </label>
-                <input
-                  type="text"
-                  value={formData.vehicleModel || ""}
-                  onChange={(e) => setFormData({ ...formData, vehicleModel: e.target.value })}
-                  placeholder="Skoda Octavia Combi"
-                  className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard.vehicleMaxPayloadLabel}
-                  </label>
-                  <input
-                    type="number"
-                    value={formData.vehicleMaxPayloadKg}
-                    onChange={(e) => setFormData({ ...formData, vehicleMaxPayloadKg: parseFloat(e.target.value) || 0 })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard.trunkCapacityLabel}
-                  </label>
-                  <input
-                    type="number"
-                    value={formData.trunkCapacityKg}
-                    onChange={(e) => setFormData({ ...formData, trunkCapacityKg: parseFloat(e.target.value) || 0 })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard.passengerWeightLabel}
-                  </label>
-                  <input
-                    type="number"
-                    value={formData.passengerWeightKg}
-                    onChange={(e) => setFormData({ ...formData, passengerWeightKg: parseFloat(e.target.value) || 0 })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label htmlFor="roof-box-fitted" className="sm:col-span-2 flex items-start gap-3 min-h-[44px] cursor-pointer">
-                  <input
-                    id="roof-box-fitted"
-                    type="checkbox"
-                    role="switch"
-                    checked={formData.roofBoxFitted}
-                    onChange={(e) => setFormData({ ...formData, roofBoxFitted: e.target.checked })}
-                    className="h-11 w-11 shrink-0 accent-amber-600"
-                  />
-                  <span>
-                    <span className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider">{t.cargo.roofBoxFittedLabel}</span>
-                    <span className="block text-[11px] text-stone-500 font-mono mt-0.5">{t.cargo.roofBoxFittedHelp}</span>
-                  </span>
-                </label>
-                <div>
-                  <label htmlFor="roof-bars-kg" className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.cargo.roofBoxBarsLabel}
-                  </label>
-                  <input
-                    id="roof-bars-kg"
-                    type="number"
-                    min={0}
-                    step="0.5"
-                    value={formData.roofBarsKg}
-                    onChange={(e) => setFormData({ ...formData, roofBarsKg: parseFloat(e.target.value) || 0 })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="roof-box-empty-kg" className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.cargo.roofBoxEmptyLabel}
-                  </label>
-                  <input
-                    id="roof-box-empty-kg"
-                    type="number"
-                    min={0}
-                    step="0.5"
-                    value={formData.roofBoxEmptyKg}
-                    onChange={(e) => setFormData({ ...formData, roofBoxEmptyKg: parseFloat(e.target.value) || 0 })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                  />
-                </div>
-                <p className="sm:col-span-2 text-[11px] text-stone-500 font-mono">
-                  {t.cargo.roofBoxSettingsHint.replace("{limit}", String(formData.roofLoadLimitKg))}
-                </p>
-              </div>
-
-              <div
-                className={`p-4 rounded-2xl border text-xs flex flex-wrap gap-2 items-center justify-between ${
-                  metrics.isPayloadOverloaded
-                    ? "bg-red-50 border-red-200 text-red-900"
-                    : metrics.payloadUtilizationPercent >= 80
-                    ? "bg-amber-50 border-amber-200 text-amber-900"
-                    : "bg-emerald-50 border-emerald-200 text-emerald-900"
-                }`}
-              >
-                <span className="font-medium flex items-center gap-1.5">
-                  {metrics.isPayloadOverloaded ? (
-                    <AlertCircle className="w-4 h-4 text-rose-600 font-medium" />
-                  ) : (
-                    <Check className="w-4 h-4 text-emerald-600" />
-                  )}
-                  {t.shared.allocatedPayload}: {metrics.totalAllocatedPayloadKg.toLocaleString(language)} kg / {formData.vehicleMaxPayloadKg.toLocaleString(language)} kg
-                </span>
-                <span className="font-mono font-bold">
-                  {metrics.isPayloadOverloaded
-                    ? fillTemplate(t.shared.overweight, { kg: metrics.payloadExcessKg.toLocaleString(language) })
-                    : fillTemplate(t.shared.headroom, { kg: metrics.payloadHeadroomKg.toLocaleString(language), percent: metrics.payloadUtilizationPercent.toLocaleString(language) })}
-                </span>
               </div>
             </div>
           )}
@@ -665,6 +444,7 @@ export function SettingsModal({
               </div>
             </div>
           )}
+          <BackupCard />
         </div>
 
         {/* Footer */}
@@ -697,6 +477,62 @@ export function SettingsModal({
             </button>
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function BackupCard() {
+  const { t } = useLanguage();
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [hasBackupFailed, setHasBackupFailed] = useState(false);
+
+  const downloadBackup = async () => {
+    setIsDownloading(true);
+    setHasBackupFailed(false);
+    try {
+      const response = await fetch("/api/export/backup");
+      if (!response.ok) throw new Error("Backup unavailable");
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = response.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] ?? "valencia-backup.json";
+      document.body.appendChild(link);
+      try {
+        link.click();
+      } finally {
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), BACKUP_URL_RELEASE_DELAY_MS);
+      }
+    } catch {
+      setHasBackupFailed(true);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      {hasBackupFailed && <p role="alert" className="text-xs text-rose-700">{t.shared.backupFailed}</p>}
+      <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-0.5">
+          <div className="text-xs font-bold text-stone-900 font-serif flex items-center gap-1.5">
+            <HardDrive className="w-3.5 h-3.5 text-amber-700" />
+            {t.diagnostics.backupTitle}
+          </div>
+          <p className="text-[11px] text-stone-600">
+            {t.diagnostics.backupDescription}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={downloadBackup}
+          disabled={isDownloading}
+          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-semibold bg-stone-900 text-white hover:bg-stone-800 shadow-sm transition-colors cursor-pointer shrink-0"
+        >
+          <Download className="w-3.5 h-3.5 text-amber-400" />
+          <span>{isDownloading ? t.shared.backupSaving : t.diagnostics.downloadBackup}</span>
+        </button>
       </div>
     </div>
   );

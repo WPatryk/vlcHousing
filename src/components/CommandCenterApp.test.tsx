@@ -2,7 +2,6 @@
 import React from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import { DEFAULT_TRIP_SETTINGS } from "@/lib/calculators/trip_settings";
 import { DEFAULT_RELOCATION_PROFILE } from "@/lib/calculators/relocation_profile";
 import { buildMockExpense } from "../../tests/fixtures/factories";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
@@ -16,8 +15,7 @@ afterEach(() => { cleanup(); resetToastStore(); localStorage.clear(); });
 function renderApp(language: "en" | "pl", expenses = [buildMockExpense({ amountEur: 7338.4 })]) {
   return render(<LanguageProvider initialLanguage={language}><CommandCenterApp
     milestones={[]} petSteps={[]} expenses={expenses}
-    initialProfile={DEFAULT_RELOCATION_PROFILE} planVersion={0}
-    tripCostSettings={{ settings: DEFAULT_TRIP_SETTINGS, lockedStays: [] }}
+    initialProfile={DEFAULT_RELOCATION_PROFILE}
   /></LanguageProvider>);
 }
 

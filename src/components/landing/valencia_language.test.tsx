@@ -59,7 +59,7 @@ it("guides the SIP health card steps and health centre details in Polish", () =>
 
 it("explains the RIVIA deadline, fees and vet steps in Polish", () => {
   vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date("2026-12-14T12:00:00Z"));
+  vi.setSystemTime(new Date("2027-01-24T12:00:00Z"));
   renderLanding();
   fireEvent.click(screen.getByRole("button", { name: "Rejestr zwierząt RIVIA" }));
   const dialog = screen.getByRole("dialog", { name: "Rejestr zwierząt RIVIA (2 koty)" });

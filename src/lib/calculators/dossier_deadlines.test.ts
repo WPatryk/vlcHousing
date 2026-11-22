@@ -54,6 +54,16 @@ describe("Document Dossier & Legal Expiration Countdown Tracker", () => {
     expect(result.deadlineDate).toBe("2026-12-18");
   });
 
+  it("shows the full 30-day RIVIA window before the cat arrives", () => {
+    const result = calculateRiviaRegistrationCountdown({
+      arrivalDate: "2026-12-30",
+      currentDate: "2026-11-22",
+    });
+
+    expect(result.daysRemaining).toBe(30);
+    expect(result.deadlineDate).toBe("2027-01-29");
+  });
+
   it("validates 21-day rabies quarantine rule under EU Regulation 576/2013", () => {
     // Vaccinated on 2026-06-10, travel on 2026-11-15 (>21 days)
     const validCheck = calculateRabiesQuarantineStatus({
@@ -89,5 +99,9 @@ describe("Document Dossier & Legal Expiration Countdown Tracker", () => {
     expect(dossier.riviaPetRegister.status).toBe("healthy");
     expect(dossier.rabiesCompliance.status).toBe("valid");
     expect(dossier.allCriticalDocumentsValid).toBe(true);
+  });
+
+  it("counts the rabies check from the cat's booked flight by default", () => {
+    expect(calculateDossierDeadlines({ currentDate: "2026-11-25" }).rabiesCompliance.targetTravelDate).toBe("2026-12-30");
   });
 });

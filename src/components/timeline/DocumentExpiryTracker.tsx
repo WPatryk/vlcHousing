@@ -1,8 +1,7 @@
 "use client";
 
 import { useNow } from "@/components/transit/useNow";
-import { useTripAnchors } from "@/lib/TripAnchorContext";
-import { getTripDeparture, getTripArrival } from "@/lib/calculators/trip_settings";
+import { CAT_FLIGHT_DATE } from "@/lib/calculators/pet_transit_compliance";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatTripDate } from "@/lib/i18n/trip_format";
 import React, { useState } from "react";
@@ -27,7 +26,7 @@ interface DocumentExpiryTrackerProps {
   empadronamientoDate?: string;
   arrivalDate?: string;
   rabiesDate?: string;
-  targetMoveDate?: string;
+  targetTravelDate?: string;
 }
 
 const dayOf = (instant: string) => instant.slice(0, 10);
@@ -36,21 +35,20 @@ export function DocumentExpiryTracker({
   empadronamientoDate = "2026-11-20",
   arrivalDate,
   rabiesDate = "2026-06-10",
-  targetMoveDate,
+  targetTravelDate,
 }: DocumentExpiryTrackerProps) {
   const { t, language } = useLanguage();
   const dateLabel = (value: string | null) => value ? formatTripDate(value, language) : "—";
-  const anchors = useTripAnchors();
   const [empDate, setEmpDate] = useState<string>(empadronamientoDate);
-  const [arrDate, setArrDate] = useState<string>(arrivalDate ?? getTripArrival(anchors).slice(0, 10));
+  const [arrDate, setArrDate] = useState<string>(arrivalDate ?? CAT_FLIGHT_DATE);
 
   const now = useNow();
   const dossier = calculateDossierDeadlines({
-    currentDate: dayOf(now ?? getTripDeparture(anchors)),
+    currentDate: dayOf(now ?? CAT_FLIGHT_DATE),
     empadronamientoDate: empDate,
     arrivalDate: arrDate,
     rabiesVaccinationDate: rabiesDate,
-    targetTravelDate: targetMoveDate ?? getTripDeparture(anchors).slice(0, 10),
+    targetTravelDate,
   });
 
   const dgtNext = fillTemplate(t.deadlineUI.dgtAction, { days: dossier.dgtModelo06.daysRemaining.toLocaleString(language) });

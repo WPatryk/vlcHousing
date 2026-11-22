@@ -96,9 +96,8 @@ describe("additive startup migrations on a remote-mode database (simulated with 
 
   it("keeps the page, profile and backup reads working afterwards", async () => {
     await database.initializeDatabase();
-    const { getSavedTrip } = await import("./trip_persistence");
     const schema = await import("./schema");
-    expect(await getSavedTrip()).toMatchObject({ id: 1, activeRouteId: "R1" });
+    expect(await database.db.query.tripPlan.findFirst()).toMatchObject({ id: 1, activeRouteId: "R1" });
     expect(await database.db.query.relocationProfile.findFirst()).toMatchObject({ moveDate: "2026-11-15", roofBoxFitted: true, roofLoadLimitKg: 75, roofBarsKg: 5, roofBoxEmptyKg: 15 });
     expect(await database.db.select().from(schema.cargoBoxes)).toEqual([expect.objectContaining({ title: "Existing household box", placement: "trunk" })]);
     expect(await database.db.select().from(schema.tripPlan)).toHaveLength(1);
@@ -108,7 +107,7 @@ describe("additive startup migrations on a remote-mode database (simulated with 
 });
 
 describe("local mode and fresh databases", () => {
-  it("still purges legacy fixtures, replaces sample milestones and syncs the move-date mirror locally", async () => {
+  it("still purges legacy fixtures locally", async () => {
     await openDatabase(false);
     await seedOldProductionShape();
     expect(database.shouldRunDestructiveMigrations()).toBe(true);
@@ -116,10 +115,6 @@ describe("local mode and fresh databases", () => {
     const c = database.client;
     expect((await c.execute("SELECT * FROM transit_receipts")).rows).toHaveLength(0);
     expect((await c.execute("SELECT * FROM transit_logs")).rows).toHaveLength(0);
-    expect((await c.execute("SELECT move_date FROM relocation_profile")).rows[0].move_date).toBe("2026-11-06");
-    const titles = (await c.execute("SELECT title FROM milestones WHERE track = 'road_trip'")).rows.map(row => String(row.title));
-    expect(titles.some(title => title.startsWith("Route A Leg"))).toBe(false);
-    expect(titles.filter(title => title.startsWith("Trip day ")).length).toBeGreaterThan(0);
   });
 
   it("creates the roof-box columns from createAllTables alone", async () => {

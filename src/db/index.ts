@@ -171,13 +171,19 @@ async function setUpDatabase() {
   for (const [table, columns] of localSchemaAdditions) {
     await addMissingLocalColumns(table, columns);
   }
-  const destructive = shouldRunDestructiveMigrations();
-  const { bootstrapTripPersistence, migrateTripMilestonesIfNeeded } = await import("./trip_persistence");
-  await bootstrapTripPersistence({ syncMoveDate: destructive });
-  if (!destructive) return;
+  await db.insert(schema.tripPlan).values(DEFAULT_TRIP_PLAN_ROW).onConflictDoNothing();
+  if (!shouldRunDestructiveMigrations()) return;
   await purgeLegacyTransitFixtures(client);
-  await migrateTripMilestonesIfNeeded();
 }
+
+const DEFAULT_TRIP_PLAN_ROW = {
+  id: 1, hotelNightRateEur: 100, activeRouteId: "R1", entryLeg: "PL_S8_A4", germanConnection: "a72",
+  departureAt: "2026-11-03T07:00:00+01:00", arrivalAt: "2026-11-06T15:00:00+01:00", days: 4, pinnedAnchors: "arrival,days",
+  scheduledArrivalAt: "2026-11-06T14:22:00+01:00", slackMinutes: 38, preferredBlockMinutes: 240, maxBlockMinutes: 300,
+  maxBlocksPerDay: 2, maxDailyDrivingMinutes: 600, dayElapsedWarnMinutes: 660, midBlockStopMinutes: 15, mainBreakMinutes: 60,
+  earliestStartLocalTime: "07:00", darkness: "warn", paceKmh: 105, speedCapKmh: 130, equipment3pmsf: "unknown",
+  carriesSocksOrChains: false, updatedAt: new Date().toISOString(),
+} satisfies typeof schema.tripPlan.$inferInsert;
 
 /**
  * Ensures all required tables and indices are created.

@@ -176,6 +176,10 @@ describe("RIVIA Registry Domain Calculator", () => {
       expect(res.blockerMessage).toBeUndefined();
     });
 
+    it("counts the 30-day register from the cat's arrival on its booked flight", () => {
+      expect(getDefaultRiviaDossier("Marlena").arrivalDate).toBe("2026-12-30");
+    });
+
     it("has 0 warnings when empadronamiento is already obtained", () => {
       const dossier = getDefaultRiviaDossier("Marlena");
       dossier.hasEmpadronamiento = true;

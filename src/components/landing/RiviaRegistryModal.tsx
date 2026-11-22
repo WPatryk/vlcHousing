@@ -28,6 +28,7 @@ import {
   RiviaDossierData,
   RiviaVetClinic,
 } from "@/lib/calculators/rivia_registry";
+import { CAT_FLIGHT_DATE } from "@/lib/calculators/pet_transit_compliance";
 import { RiviaTransferRequestPrintView } from "./RiviaTransferRequestPrintView";
 import { A4DocumentPreviewModal } from "@/components/export/A4DocumentPreviewModal";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -62,7 +63,7 @@ export function RiviaRegistryModal({
     getDefaultRiviaDossier(partner)
   );
   const [districtFilter, setDistrictFilter] = useState<string>("all");
-  const [selectedArrivalDate, setSelectedArrivalDate] = useState<string>("2026-11-19");
+  const [selectedArrivalDate, setSelectedArrivalDate] = useState<string>(CAT_FLIGHT_DATE);
 
   // Keep dossier partner in sync
   useEffect(() => {

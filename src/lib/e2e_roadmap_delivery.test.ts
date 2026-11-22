@@ -61,7 +61,6 @@ import {
   calculateProfileDerivedMetrics,
   validateRelocationProfileInput,
   normalizeRelocationProfile,
-  formatRelocationDate,
   RelocationProfileData,
 } from "./calculators/relocation_profile";
 
@@ -1338,9 +1337,6 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(DEFAULT_RELOCATION_PROFILE.petsCount).toBe(2);
       expect(DEFAULT_RELOCATION_PROFILE.petsType).toBe("cats");
       expect(DEFAULT_RELOCATION_PROFILE.petNames).toBe("Mimi & Gucio");
-      expect(DEFAULT_RELOCATION_PROFILE.vehicleMaxPayloadKg).toBe(450);
-      expect(DEFAULT_RELOCATION_PROFILE.trunkCapacityKg).toBe(180);
-      expect(DEFAULT_RELOCATION_PROFILE.passengerWeightKg).toBe(160);
       expect(DEFAULT_RELOCATION_PROFILE.patrykMonthlyIncomePln).toBe(26000);
       expect(DEFAULT_RELOCATION_PROFILE.marlenaMonthlyIncomePln).toBe(12000);
       expect(DEFAULT_RELOCATION_PROFILE.warsawApartmentRentPln).toBe(3000);
@@ -1349,13 +1345,8 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(DEFAULT_RELOCATION_PROFILE.exchangeRateEurPln).toBe(4.30);
     });
 
-    it("Tier 1.2: Profile derived metrics compute accurate countdown, Warsaw rental surplus, and household solvency", () => {
-      const metrics = calculateProfileDerivedMetrics(DEFAULT_RELOCATION_PROFILE, new Date("2026-10-15T00:00:00Z"));
-      expect(metrics.daysRemaining).toBe(19);
-      expect(metrics.isMovingDay).toBe(false);
-      expect(metrics.isPostArrival).toBe(false);
-      expect(metrics.countdownDisplay).toBe("T-19 Days");
-
+    it("Tier 1.2: Profile derived metrics compute accurate Warsaw rental surplus and household solvency", () => {
+      const metrics = calculateProfileDerivedMetrics(DEFAULT_RELOCATION_PROFILE);
       expect(metrics.patrykIncomeEur).toBe(6046.51);
       expect(metrics.marlenaIncomeEur).toBe(2790.7);
       expect(metrics.totalBaseIncomePln).toBe(38000);
@@ -1370,42 +1361,15 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(metrics.maxRecommendedRent35Eur).toBe(3251.34);
     });
 
-    it("Tier 1.3: Vehicle payload budgeting calculates headroom and detects overloads correctly", () => {
-      const normalMetrics = calculateProfileDerivedMetrics(DEFAULT_RELOCATION_PROFILE);
-      expect(normalMetrics.totalAllocatedPayloadKg).toBe(340);
-      expect(normalMetrics.payloadHeadroomKg).toBe(110);
-      expect(normalMetrics.isPayloadOverloaded).toBe(false);
-
-      const overloaded = {
-        ...DEFAULT_RELOCATION_PROFILE,
-        vehicleMaxPayloadKg: 400,
-        trunkCapacityKg: 260,
-        passengerWeightKg: 180,
-      };
-      const overloadedMetrics = calculateProfileDerivedMetrics(overloaded);
-      expect(overloadedMetrics.totalAllocatedPayloadKg).toBe(440);
-      expect(overloadedMetrics.payloadExcessKg).toBe(40);
-      expect(overloadedMetrics.payloadHeadroomKg).toBe(0);
-      expect(overloadedMetrics.isPayloadOverloaded).toBe(true);
-    });
-
-    it("Tier 2.1: Input validation rejects invalid dates, blank cities, and negative numbers", () => {
+    it("Tier 2.1: Input validation rejects negative numbers and a zero exchange rate", () => {
       const invalid = validateRelocationProfileInput({
-        moveDate: "bad-date",
-        originCity: "",
-        destinationCity: "  ",
         patrykMonthlyIncomePln: -500,
         petsCount: -2,
-        vehicleMaxPayloadKg: -100,
         exchangeRateEurPln: 0,
       });
       expect(invalid.isValid).toBe(false);
-      expect(invalid.errors.moveDate).toBeDefined();
-      expect(invalid.errors.originCity).toBeDefined();
-      expect(invalid.errors.destinationCity).toBeDefined();
       expect(invalid.errors.patrykMonthlyIncomePln).toBeDefined();
       expect(invalid.errors.petsCount).toBeDefined();
-      expect(invalid.errors.vehicleMaxPayloadKg).toBeDefined();
       expect(invalid.errors.exchangeRateEurPln).toBeDefined();
     });
 
@@ -1445,8 +1409,6 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       const customProfile: RelocationProfileData = {
         ...DEFAULT_RELOCATION_PROFILE,
         moveDate: "2026-11-20",
-        departureAt: "2026-11-20T07:00:00+01:00",
-        arrivalAt: "2026-11-23T15:00:00+01:00",
         patrykMonthlyIncomePln: 30000,
         marlenaMonthlyIncomePln: 15000,
         warsawApartmentRentPln: 3500,
@@ -1454,11 +1416,8 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
         exchangeRateEurPln: 4.25,
       };
 
-      const refDate = new Date("2026-11-01T00:00:00Z");
-      const metrics = calculateProfileDerivedMetrics(customProfile, refDate);
+      const metrics = calculateProfileDerivedMetrics(customProfile);
 
-      expect(metrics.daysRemaining).toBe(19);
-      expect(metrics.countdownDisplay).toBe("T-19 Days");
       expect(metrics.totalBaseIncomePln).toBe(45000);
       expect(metrics.totalBaseIncomeEur).toBe(10588.24);
 

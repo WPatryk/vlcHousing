@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 test.use({ serviceWorkers: "block" });
-const EVIDENCE = path.resolve(".scratch/plain-language-en-pl/evidence/84/browser");
+const EVIDENCE = path.resolve("test-results/language-evidence/valencia_pets_language");
 const MIN_TOUCH_PX = 44;
 const JOURNEY_TIMEOUT_MS = 180_000;
 const SHORT_IBAN = "ES91 2100";

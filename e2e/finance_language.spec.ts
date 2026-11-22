@@ -3,7 +3,7 @@ import { loginViaKeypad } from "./helpers/auth";
 import fs from "node:fs";
 import path from "node:path";
 
-const EVIDENCE = path.resolve(".scratch/plain-language-en-pl/evidence/83/browser");
+const EVIDENCE = path.resolve("test-results/language-evidence/finance_language");
 const MIN_TOUCH_PX = 44;
 const JOURNEY_TIMEOUT_MS = 180_000;
 test.use({ serviceWorkers: "block" });

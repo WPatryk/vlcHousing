@@ -3,19 +3,16 @@
  * Service Worker & Pyrenees Offline PWA Cache Configuration
  *
  * Implements Cache-First caching for static assets, fonts, icons, and stylesheets,
- * and Stale-While-Revalidate caching for the 6 statutory printable dossiers,
- * export APIs, and Route A map tiles to ensure 100% offline resilience during
- * Pyrenees mountain passes and border crossing network dead zones.
+ * and Stale-While-Revalidate caching for pages and the statutory printable dossiers.
+ * Export downloads always go to the network.
  */
 
 export const STATIC_CACHE_NAME = "vlc-static-v1";
 export const DOSSIERS_CACHE_NAME = "vlc-dossiers-v1";
-export const TILES_CACHE_NAME = "vlc-tiles-v1";
 
 export const ALL_CACHES = [
   STATIC_CACHE_NAME,
   DOSSIERS_CACHE_NAME,
-  TILES_CACHE_NAME,
 ] as const;
 
 export type CacheBucket = typeof ALL_CACHES[number];
@@ -42,26 +39,14 @@ export function getPrecacheUrls(): string[] {
   ];
 }
 
-/**
- * Checks if a URL points to an OpenStreetMap or CartoDB map tile.
- */
-export function isMapTileUrl(url: string | URL): boolean {
-  const urlStr = typeof url === "string" ? url : url.href;
-  return (
-    urlStr.includes("tile.openstreetmap.org") ||
-    urlStr.includes("basemaps.cartocdn.com") ||
-    urlStr.includes("tile.osm.org")
-  );
+function isExportUrl(url: string | URL): boolean {
+  return new URL(url).pathname.startsWith("/api/export/");
 }
 
 /**
  * Checks if a URL points to static assets, web fonts, icons, or stylesheets.
  */
 export function isStaticAssetUrl(url: string | URL): boolean {
-  if (isMapTileUrl(url)) {
-    return false;
-  }
-
   const urlStr = typeof url === "string" ? url : url.href;
 
   if (
@@ -86,12 +71,8 @@ export function getCacheStrategy(
   url: string | URL,
   method = "GET"
 ): CacheStrategy {
-  if (method.toUpperCase() !== "GET") {
+  if (method.toUpperCase() !== "GET" || isExportUrl(url)) {
     return "network-only";
-  }
-
-  if (isMapTileUrl(url)) {
-    return "stale-while-revalidate";
   }
 
   if (isStaticAssetUrl(url)) {
@@ -105,8 +86,8 @@ export function getCacheStrategy(
  * Resolves the cache bucket name for a given URL.
  */
 export function getCacheBucket(url: string | URL): CacheBucket | null {
-  if (isMapTileUrl(url)) {
-    return TILES_CACHE_NAME;
+  if (isExportUrl(url)) {
+    return null;
   }
 
   if (isStaticAssetUrl(url)) {
@@ -147,14 +128,6 @@ export function getOfflineDossierManifest(): OfflineDossierManifestItem[] {
       refPrefix: "PET-PASS",
     },
     {
-      id: "road_emergency_dossier",
-      nameEn: "Road Trip & Emergency Dossier",
-      namePl: "Karta Drogowa & Procedury Awaryjne",
-      category: "transit",
-      offlineReady: true,
-      refPrefix: "ROAD-EMERG",
-    },
-    {
       id: "dgt_matriculation",
       nameEn: "DGT Vehicle Matriculation & Modelo 06 Dossier",
       namePl: "Legalizacja Samochodu DGT & Zwolnienie Podatkowe Modelo 06",
@@ -169,14 +142,6 @@ export function getOfflineDossierManifest(): OfflineDossierManifestItem[] {
       category: "housing",
       offlineReady: true,
       refPrefix: "LAU-AUDIT",
-    },
-    {
-      id: "transit_pocket_card",
-      nameEn: "Mobile Offline Transit Pocket Card & Road Dossier",
-      namePl: "Kieszonkowa Karta Tranzytowa Offline & Dossier Drogowe",
-      category: "transit",
-      offlineReady: true,
-      refPrefix: "ROAD-POCKET",
     },
   ];
 }

@@ -1,4 +1,4 @@
-import { computeSavedTrip, DEFAULT_TRIP_SETTINGS, getTripDeparture } from "./trip_settings";
+import { CAT_FLIGHT_DATE } from "./pet_transit_compliance";
 /**
  * Document Dossier & Statutory Expiration Deadline Calculations
  * Handles DGT Modelo 06 (60 days), RIVIA (30 days), and Rabies 21-day quarantine rules.
@@ -40,7 +40,7 @@ export interface FullDossierStatus {
 
 function addDaysToDate(dateStr: string, days: number): string {
   const date = new Date(dateStr);
-  date.setDate(date.getDate() + days);
+  date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().split("T")[0];
 }
 
@@ -141,7 +141,7 @@ export function calculateRiviaRegistrationCountdown(params: {
   }
 
   const deadlineDate = addDaysToDate(arrivalDate, totalWindowDays);
-  const daysElapsed = getDayDifference(arrivalDate, currentDate);
+  const daysElapsed = Math.max(0, getDayDifference(arrivalDate, currentDate));
   const daysRemaining = totalWindowDays - daysElapsed;
   const percentageElapsed = Math.min(100, Math.max(0, Math.round((daysElapsed / totalWindowDays) * 100)));
 
@@ -215,7 +215,7 @@ export function calculateDossierDeadlines(params: {
     empadronamientoDate,
     arrivalDate,
     rabiesVaccinationDate = "2026-06-10",
-    targetTravelDate = getTripDeparture(computeSavedTrip(DEFAULT_TRIP_SETTINGS, [])).slice(0, 10),
+    targetTravelDate = CAT_FLIGHT_DATE,
     currentDate = new Date().toISOString().split("T")[0],
   } = params;
 

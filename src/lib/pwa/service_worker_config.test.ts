@@ -2,12 +2,10 @@ import { describe, it, expect } from "vitest";
 import {
   STATIC_CACHE_NAME,
   DOSSIERS_CACHE_NAME,
-  TILES_CACHE_NAME,
   ALL_CACHES,
   getPrecacheUrls,
   getCacheStrategy,
   getCacheBucket,
-  isMapTileUrl,
   isStaticAssetUrl,
   getOfflineDossierManifest,
   isPyreneesDossier,
@@ -15,14 +13,12 @@ import {
 
 describe("PWA Service Worker & Pyrenees Offline Cache Configuration", () => {
   describe("Cache Names & Buckets", () => {
-    it("defines distinct cache buckets for static assets, dossiers, and map tiles", () => {
+    it("defines distinct cache buckets for static assets and dossiers", () => {
       expect(STATIC_CACHE_NAME).toBe("vlc-static-v1");
       expect(DOSSIERS_CACHE_NAME).toBe("vlc-dossiers-v1");
-      expect(TILES_CACHE_NAME).toBe("vlc-tiles-v1");
       expect(ALL_CACHES).toEqual([
         STATIC_CACHE_NAME,
         DOSSIERS_CACHE_NAME,
-        TILES_CACHE_NAME,
       ]);
     });
 
@@ -46,52 +42,37 @@ describe("PWA Service Worker & Pyrenees Offline Cache Configuration", () => {
       expect(getCacheStrategy("http://localhost:3000/globals.css")).toBe("cache-first");
     });
 
-    it("assigns Stale-While-Revalidate strategy to statutory dossiers, export endpoints, and map tiles", () => {
-      expect(getCacheStrategy("http://localhost:3000/api/export/calendar")).toBe("stale-while-revalidate");
-      expect(getCacheStrategy("http://localhost:3000/api/export/backup")).toBe("stale-while-revalidate");
-      expect(getCacheStrategy("http://localhost:3000/api/export/todoist")).toBe("stale-while-revalidate");
+    it("assigns Stale-While-Revalidate strategy to pages and APIs other than exports", () => {
       expect(getCacheStrategy("http://localhost:3000/api/diagnostics/health")).toBe("stale-while-revalidate");
-      expect(getCacheStrategy("https://tile.openstreetmap.org/7/65/42.png")).toBe("stale-while-revalidate");
-      expect(getCacheStrategy("https://a.basemaps.cartocdn.com/rastertiles/voyager/7/65/42.png")).toBe("stale-while-revalidate");
       expect(getCacheStrategy("http://localhost:3000/")).toBe("stale-while-revalidate");
       expect(getCacheStrategy("http://localhost:3000/login")).toBe("stale-while-revalidate");
     });
 
-    it("assigns Network-Only to non-GET requests or mutation endpoints", () => {
+    it("assigns Network-Only to non-GET requests and export downloads", () => {
       expect(getCacheStrategy("http://localhost:3000/api/ingest/property", "POST")).toBe("network-only");
       expect(getCacheStrategy("http://localhost:3000/api/login", "POST")).toBe("network-only");
+      expect(getCacheStrategy("http://localhost:3000/api/export/backup")).toBe("network-only");
+      expect(getCacheStrategy("http://localhost:3000/api/export/calendar")).toBe("network-only");
+      expect(getCacheStrategy("http://localhost:3000/api/export/todoist")).toBe("network-only");
     });
   });
 
   describe("Cache Bucket Allocation", () => {
-    it("routes map tiles into TILES_CACHE_NAME", () => {
-      expect(getCacheBucket("https://tile.openstreetmap.org/10/512/256.png")).toBe(TILES_CACHE_NAME);
-      expect(getCacheBucket("https://b.basemaps.cartocdn.com/rastertiles/voyager/10/512/256.png")).toBe(TILES_CACHE_NAME);
-      expect(getCacheBucket("https://tile.osm.org/10/512/256.png")).toBe(TILES_CACHE_NAME);
-    });
-
     it("routes static assets into STATIC_CACHE_NAME", () => {
       expect(getCacheBucket("http://localhost:3000/_next/static/css/app.css")).toBe(STATIC_CACHE_NAME);
       expect(getCacheBucket("https://fonts.gstatic.com/s/font.woff2")).toBe(STATIC_CACHE_NAME);
       expect(getCacheBucket("http://localhost:3000/icons/icon-512.svg")).toBe(STATIC_CACHE_NAME);
     });
 
-    it("routes export APIs and documents into DOSSIERS_CACHE_NAME", () => {
-      expect(getCacheBucket("http://localhost:3000/api/export/calendar")).toBe(DOSSIERS_CACHE_NAME);
-      expect(getCacheBucket("http://localhost:3000/api/export/backup")).toBe(DOSSIERS_CACHE_NAME);
+    it("routes pages and APIs into DOSSIERS_CACHE_NAME and keeps export downloads out of every bucket", () => {
       expect(getCacheBucket("http://localhost:3000/api/diagnostics/health")).toBe(DOSSIERS_CACHE_NAME);
       expect(getCacheBucket("http://localhost:3000/")).toBe(DOSSIERS_CACHE_NAME);
+      expect(getCacheBucket("http://localhost:3000/api/export/backup")).toBeNull();
+      expect(getCacheBucket("http://localhost:3000/api/export/calendar")).toBeNull();
     });
   });
 
   describe("URL Pattern Matchers", () => {
-    it("identifies map tile URLs correctly", () => {
-      expect(isMapTileUrl("https://tile.openstreetmap.org/6/32/21.png")).toBe(true);
-      expect(isMapTileUrl("https://c.basemaps.cartocdn.com/light_all/6/32/21.png")).toBe(true);
-      expect(isMapTileUrl("https://api.github.com/repos")).toBe(false);
-      expect(isMapTileUrl("http://localhost:3000/api/export/calendar")).toBe(false);
-    });
-
     it("identifies static assets correctly by extension and path", () => {
       expect(isStaticAssetUrl("http://localhost:3000/_next/static/media/logo.png")).toBe(true);
       expect(isStaticAssetUrl("http://localhost:3000/icons/icon-192.svg")).toBe(true);
@@ -103,18 +84,16 @@ describe("PWA Service Worker & Pyrenees Offline Cache Configuration", () => {
   });
 
   describe("Pyrenees Offline Dossier Manifest", () => {
-    it("manifests all 6 statutory dossiers and transit pocket card with offline ready guarantee", () => {
+    it("manifests all 5 statutory dossiers with offline ready guarantee", () => {
       const manifest = getOfflineDossierManifest();
-      expect(manifest.length).toBe(7);
+      expect(manifest.length).toBe(5);
 
       const requiredDossiers = [
         "solvency_dossier",
         "warsaw_handover",
         "pet_transit_pass",
-        "road_emergency_dossier",
         "dgt_matriculation",
         "lau_contract_audit",
-        "transit_pocket_card",
       ];
 
       for (const reqId of requiredDossiers) {
@@ -128,7 +107,6 @@ describe("PWA Service Worker & Pyrenees Offline Cache Configuration", () => {
 
     it("validates Pyrenees offline dossier ID recognition", () => {
       expect(isPyreneesDossier("solvency_dossier")).toBe(true);
-      expect(isPyreneesDossier("transit_pocket_card")).toBe(true);
       expect(isPyreneesDossier("unknown_doc")).toBe(false);
     });
   });
