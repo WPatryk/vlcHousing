@@ -13,7 +13,7 @@
 | 0 | Remove relocation sections | – | done | – | #98 |
 | 1 | Foundation clean-up | 0 | done | #99–#104 | #105 |
 | 2 | Design draft (huashu-design) | 0 | done | – | #106 |
-| 3 | Design system + new app shell | 1, 2 | in review | #107–#111 | |
+| 3 | Design system + new app shell | 1, 2 | in review | #107–#111 | #112 |
 | 4 | Money A: categories, expenses, monthly plan | 3 | planned | | |
 | 5 | Money B: income, tax setup, joint contributions | 4 | planned | | |
 | 6 | Money C: settle-up, NBP rate, opening balance | 4, 5 | planned | | |
