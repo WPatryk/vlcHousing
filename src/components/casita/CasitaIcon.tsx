@@ -12,15 +12,16 @@ const PATHS = {
   settings: <><path d="M4.5 7h9.5M18 7h1.5M4.5 12h3M11.5 12h8M4.5 17h7.5M16 17h3.5" /><circle cx="16" cy="7" r="2" /><circle cx="9.5" cy="12" r="2" /><circle cx="14" cy="17" r="2" /></>,
   menu: <><rect x="4" y="4" width="6.8" height="6.8" rx="1.6" /><rect x="13.2" y="4" width="6.8" height="6.8" rx="1.6" /><rect x="4" y="13.2" width="6.8" height="6.8" rx="1.6" /><path d="m16.6 14.2 2.4 2.4-2.4 2.4-2.4-2.4Z" fill="currentColor" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
-  next: <path d="m9.5 6 6 6-6 6" />,
+  check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  person: <><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" /></>,
   close: <path d="m6.5 6.5 11 11M17.5 6.5l-11 11" />,
 };
 
 export type CasitaIconName = keyof typeof PATHS;
 
-export function CasitaIcon({ name }: { name: CasitaIconName }) {
+export function CasitaIcon({ name, className = "" }: { name: CasitaIconName; className?: string }) {
   return (
-    <svg className="casita-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className={`casita-icon ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {PATHS[name]}
     </svg>
   );

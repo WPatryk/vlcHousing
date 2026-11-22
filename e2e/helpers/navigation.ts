@@ -10,12 +10,14 @@ const SECTION_NAMES: Record<WorkspaceTab, RegExp> = {
 export async function switchWorkspace(page: Page, tab: WorkspaceTab): Promise<void> {
   const name = SECTION_NAMES[tab];
   const sideMenu = page.getByRole("navigation", { name: /^(Sections|Sekcje)$/ });
+  const phoneTabs = page.getByRole("navigation", { name: /^(Main menu|Menu główne)$/ });
+  await expect(sideMenu.or(phoneTabs).filter({ visible: true })).toBeVisible();
   const isPhone = !(await sideMenu.isVisible());
   if (isPhone && tab === "papers") {
     await page.getByRole("button", { name: /^(More|Więcej): / }).click();
     await page.getByRole("dialog").getByRole("button", { name }).click();
   } else {
-    const item = (isPhone ? page.getByRole("navigation", { name: /^(Main menu|Menu główne)$/ }) : sideMenu).getByRole("button", { name });
+    const item = (isPhone ? phoneTabs : sideMenu).getByRole("button", { name });
     await item.click();
     await expect(item).toHaveAttribute("aria-current", "page");
   }

@@ -11,6 +11,8 @@ export type SectionId = Exclude<ScreenId, "tasks">;
 
 const MAIN_SECTIONS: SectionId[] = ["today", "money", "shopping", "calendar", "ideas"];
 const HOME_SECTIONS: SectionId[] = ["papers", "pets", "settings"];
+const SIDE_MENU_ICON_SIZE_PX = 44;
+const PHONE_HEADER_ICON_SIZE_PX = 34;
 
 interface AppNavProps {
   section: SectionId;
@@ -31,7 +33,7 @@ export function AppNav({ section, onNavigate, onAddTask }: AppNavProps) {
       <aside className="side-menu" aria-label={t.shell.mainMenu}>
         <div className="side-menu-head">
           <AzulejoTiles />
-          <div className="plaque brand"><AppIcon size={44} /><span>Casita</span></div>
+          <div className="plaque brand"><AppIcon size={SIDE_MENU_ICON_SIZE_PX} /><span>Casita</span></div>
         </div>
         <div className="cenefa" aria-hidden="true" />
         <button type="button" className="add-wide" aria-haspopup="dialog" onClick={() => setOpenMenu("add")}>
@@ -45,7 +47,7 @@ export function AppNav({ section, onNavigate, onAddTask }: AppNavProps) {
       </aside>
 
       <header className="phone-header">
-        <div className="brand"><AppIcon size={34} /><span>Casita</span></div>
+        <div className="brand"><AppIcon size={PHONE_HEADER_ICON_SIZE_PX} /><span>Casita</span></div>
         <button
           type="button"
           className="icon-button"
@@ -67,13 +69,13 @@ export function AppNav({ section, onNavigate, onAddTask }: AppNavProps) {
 
       {openMenu === "add" && (
         <ShellMenu title={t.shell.add} className="add-menu" onClose={closeMenu}>
-          <MenuButton className="menu-choice" icon="tasks" label={t.shell.task} onClick={onAddTask} />
+          <MenuButton type="submit" className="menu-choice" icon="tasks" label={t.shell.task} onClick={(event) => { event.currentTarget.closest("dialog")?.close(); onAddTask(); }} />
         </ShellMenu>
       )}
       {openMenu === "more" && (
         <ShellMenu title={t.shell.moreTitle} className="more-menu" onClose={closeMenu}>
           {HOME_SECTIONS.map((id) => (
-            <MenuButton key={id} className="menu-choice" icon={id} label={t.shell[id]} isCurrent={id === section} onClick={() => onNavigate(id)} />
+            <MenuButton key={id} type="submit" className="menu-choice" icon={id} label={t.shell[id]} isCurrent={id === section} onClick={() => onNavigate(id)} />
           ))}
         </ShellMenu>
       )}
@@ -82,16 +84,17 @@ export function AppNav({ section, onNavigate, onAddTask }: AppNavProps) {
 }
 
 interface MenuButtonProps {
+  type?: "button" | "submit";
   className: string;
   icon: CasitaIconName;
   label: string;
   isCurrent?: boolean;
-  onClick: () => void;
+  onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
-function MenuButton({ className, icon, label, isCurrent, onClick }: MenuButtonProps) {
+function MenuButton({ type = "button", className, icon, label, isCurrent, onClick }: MenuButtonProps) {
   return (
-    <button type="submit" className={className} aria-current={isCurrent ? "page" : undefined} onClick={onClick}>
+    <button type={type} className={className} aria-current={isCurrent ? "page" : undefined} onClick={onClick}>
       <CasitaIcon name={icon} />
       <span>{label}</span>
     </button>

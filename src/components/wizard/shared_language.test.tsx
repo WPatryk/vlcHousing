@@ -12,7 +12,7 @@ vi.mock("@/app/actions", () => ({ updateRelocationProfileAction: vi.fn() }));
 afterEach(() => { cleanup(); localStorage.clear(); vi.clearAllMocks(); });
 
 it("shows the pets count error in the error summary in Polish without submitting", () => {
-  render(<LanguageProvider initialLanguage="pl"><SettingsSection partner="all" profile={{ ...DEFAULT_RELOCATION_PROFILE, petsCount: -1 }} /></LanguageProvider>);
+  render(<LanguageProvider initialLanguage="pl"><SettingsSection profile={{ ...DEFAULT_RELOCATION_PROFILE, petsCount: -1 }} /></LanguageProvider>);
   fireEvent.click(screen.getByRole("button", { name: /Zapisz/ }));
   expect(screen.getByText("Wpisz liczbę zwierząt: zero lub dodatnią liczbę całkowitą.")).toBeTruthy();
   expect(updateRelocationProfileAction).not.toHaveBeenCalled();
@@ -20,7 +20,7 @@ it("shows the pets count error in the error summary in Polish without submitting
 
 it("hides unexpected server details and explains how to check an uncertain save", async () => {
   vi.mocked(updateRelocationProfileAction).mockResolvedValue({ success: false, error: "SQLITE_BUSY private diagnostic" });
-  render(<LanguageProvider initialLanguage="pl"><SettingsSection partner="all" /></LanguageProvider>);
+  render(<LanguageProvider initialLanguage="pl"><SettingsSection /></LanguageProvider>);
   fireEvent.click(screen.getByRole("button", { name: /Zapisz/ }));
   expect((await screen.findByRole("alert")).textContent).toBe("Nie udało się potwierdzić zapisu. Odśwież i sprawdź najnowsze dane przed kolejną próbą.");
   expect(screen.queryByText(/SQLITE_BUSY/)).toBeNull();
@@ -28,7 +28,7 @@ it("hides unexpected server details and explains how to check an uncertain save"
 
 it("updates field errors when the settings language switch changes language", async () => {
   vi.mocked(updateRelocationProfileAction).mockResolvedValue({ success: false, error: "Validation failed", fieldErrors: { petsCount: ["Too small"] } });
-  render(<LanguageProvider><SettingsSection partner="all" /></LanguageProvider>);
+  render(<LanguageProvider><SettingsSection /></LanguageProvider>);
   fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
   expect(await screen.findByText("Enter a whole number of pets, zero or more.")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Polski" }));

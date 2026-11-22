@@ -45,6 +45,14 @@ export function AddMilestoneModal({
   const [assignedTo, setAssignedTo] = useState("Both");
   const [isPriorityT30, setIsPriorityT30] = useState(true);
 
+  const titleRef = React.useRef<HTMLInputElement>(null);
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const opener = document.activeElement as HTMLElement | null;
+    titleRef.current?.focus();
+    return () => opener?.focus();
+  }, [isOpen]);
+
   React.useEffect(() => {
     if (!isOpen) { setHasInputError(false); setHasSaveError(false); return; }
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -89,7 +97,7 @@ export function AddMilestoneModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs animate-in fade-in duration-150"
+      className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-stone-900/60 backdrop-blur-xs animate-in fade-in duration-150"
     >
       <div className="bg-white rounded-3xl border border-stone-200 shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-5">
         <div className="flex items-center justify-between border-b border-stone-100 pb-3">
@@ -117,7 +125,7 @@ export function AddMilestoneModal({
             <label className="block font-semibold text-stone-700 mb-1">
               {t.tasksUI.title}
             </label>
-            <input aria-label={t.tasksUI.title}
+            <input ref={titleRef} aria-label={t.tasksUI.title}
               type="text"
               required
               value={title}

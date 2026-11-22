@@ -30,3 +30,9 @@ it("opens on Calendar › Tasks and offers only the Casita sections after the re
   );
   expect(screen.getByTestId("timeline-workspace")).toBeTruthy();
 });
+
+it("falls back to Calendar › Tasks when an old link names a built-in object property as its tab", () => {
+  window.history.replaceState({}, "", "/?tab=constructor");
+  renderApp();
+  expect(screen.getByTestId("timeline-workspace")).toBeTruthy();
+});

@@ -9,8 +9,10 @@
  * - Offline fallback when crossing network dead zones in the Pyrenees
  */
 
-const STATIC_CACHE = "vlc-static-v2";
-const DOSSIERS_CACHE = "vlc-dossiers-v1";
+// One version for both caches: cached pages name script files that only the matching static cache holds.
+const CACHE_VERSION = "v2";
+const STATIC_CACHE = `vlc-static-${CACHE_VERSION}`;
+const DOSSIERS_CACHE = `vlc-dossiers-${CACHE_VERSION}`;
 
 const ALL_CACHES = [STATIC_CACHE, DOSSIERS_CACHE];
 

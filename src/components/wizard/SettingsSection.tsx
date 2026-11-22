@@ -7,18 +7,9 @@ import { FIELD_ERRORS_SAVE_REFUSAL, profileFieldErrors } from "@/lib/i18n/shared
 
 
 import React, { useState, useEffect } from "react";
-import {
-  HeartHandshake,
-  Coins,
-  Save,
-  RotateCcw,
-  Check,
-  Loader2,
-  Download,
-  HardDrive,
-  Calendar,
-  FileSpreadsheet,
-} from "lucide-react";
+import { Coins, Save, RotateCcw, Loader2, Download, HardDrive, FileSpreadsheet } from "lucide-react";
+import { CasitaIcon } from "../casita/CasitaIcon";
+import { DEFAULT_EUR_PLN_RATE, STATUTORY_ZUS_RATES, ZusOption } from "@/lib/calculators/currency_converter";
 import { showToast } from "@/lib/ui/toast_store";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
@@ -31,6 +22,8 @@ import {
 import { updateRelocationProfileAction } from "@/app/actions";
 
 const BACKUP_URL_RELEASE_DELAY_MS = 1000;
+const INLINE_MESSAGE_DURATION_MS = 3000;
+const DEFAULT_SPLIT_PATRYK_PERCENT = 50;
 
 const FOCUS = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-clay";
 const FIELD = `w-full min-h-[44px] px-3.5 py-2.5 bg-paper border border-control rounded-control text-text text-fs-sm ${FOCUS}`;
@@ -44,13 +37,11 @@ const SECONDARY_BUTTON = `inline-flex items-center justify-center gap-1.5 px-4 p
 const PRIMARY_BUTTON = `inline-flex items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-control text-fs-sm font-semibold text-on-cobalt bg-cobalt-deep hover:bg-cobalt transition-colors cursor-pointer disabled:opacity-50 ${FOCUS}`;
 
 interface SettingsSectionProps {
-  partner: string;
   profile?: RelocationProfileData;
   onProfileSaved?: (profile: RelocationProfileData) => void;
 }
 
 export function SettingsSection({
-  partner,
   profile = DEFAULT_RELOCATION_PROFILE,
   onProfileSaved,
 }: SettingsSectionProps) {
@@ -95,7 +86,7 @@ export function SettingsSection({
       setToastMessage(savedMessage);
       setTimeout(() => {
         setToastMessage(null);
-      }, 3000);
+      }, INLINE_MESSAGE_DURATION_MS);
     } catch (err) {
       setErrors({ _save: tripWriteError(err, "unknown") });
       showToast({ type: "error", message: t.shared.saveFailed });
@@ -110,13 +101,13 @@ export function SettingsSection({
     setToastMessage(t.settings.resetSuccess);
     setTimeout(() => {
       setToastMessage(null);
-    }, 3000);
+    }, INLINE_MESSAGE_DURATION_MS);
   };
 
   return (
     <section aria-labelledby="settings-title" className="text-text space-y-4">
       <div>
-        <h2 id="settings-title" className="font-serif text-fs-xl text-cobalt leading-[1.12]">{t.settings.openSettings}</h2>
+        <h1 id="settings-title" className="font-serif text-fs-xl text-cobalt leading-[1.12]">{t.settings.openSettings}</h1>
         <p className="text-fs-sm text-muted">{t.settings.modalSubtitle}</p>
       </div>
 
@@ -124,7 +115,7 @@ export function SettingsSection({
         <section aria-label={t.settings.modalTitle} className={`${CARD} min-w-0 space-y-5`}>
           <div role="group" aria-label={t.settings.modalTitle} className="flex flex-wrap gap-2">
             <button type="button" aria-pressed={activeTab === "pets"} onClick={() => setActiveTab("pets")} className={CHOICE}>
-              <HeartHandshake className="w-[18px] h-[18px]" />
+              <CasitaIcon name="pets" className="!w-[18px] !h-[18px]" />
               <span>{t.settings.tabPets}</span>
             </button>
             <button type="button" aria-pressed={activeTab === "financial"} onClick={() => setActiveTab("financial")} className={CHOICE}>
@@ -136,7 +127,7 @@ export function SettingsSection({
           {Object.entries(profileFieldErrors(errors, t)).map(([field, message]) => <TripWriteFeedback key={field} message={message} />)}
           {toastMessage && (
             <div className="bg-soft-good border border-good text-good px-4 py-3 rounded-control text-fs-sm flex items-center gap-2">
-              <Check className="w-4 h-4 shrink-0" />
+              <CasitaIcon name="check" className="!w-4 !h-4" />
               <span className="font-semibold">{toastMessage}</span>
             </div>
           )}
@@ -145,10 +136,10 @@ export function SettingsSection({
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className={LABEL}>
+                  <label htmlFor="settings-petsCount" className={LABEL}>
                     {t.wizard.petsCountLabel}
                   </label>
-                  <input
+                  <input id="settings-petsCount"
                     type="number"
                     min="0"
                     value={formData.petsCount}
@@ -157,10 +148,10 @@ export function SettingsSection({
                   />
                 </div>
                 <div>
-                  <label className={LABEL}>
+                  <label htmlFor="settings-petsType" className={LABEL}>
                     {t.wizard.petsTypeLabel}
                   </label>
-                  <select
+                  <select id="settings-petsType"
                     value={formData.petsType}
                     onChange={(e) => setFormData({ ...formData, petsType: e.target.value })}
                     className={SELECT_FIELD}
@@ -174,10 +165,10 @@ export function SettingsSection({
               </div>
 
               <div>
-                <label className={LABEL}>
+                <label htmlFor="settings-petNames" className={LABEL}>
                   {t.wizard.petNamesLabel}
                 </label>
-                <input
+                <input id="settings-petNames"
                   type="text"
                   value={formData.petNames || ""}
                   onChange={(e) => setFormData({ ...formData, petNames: e.target.value })}
@@ -198,10 +189,10 @@ export function SettingsSection({
                 <span className="text-fs-sm font-bold text-text">{t.shared.patrykIncome}</span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className={LABEL}>
+                    <label htmlFor="settings-patrykMonthlyIncomePln" className={LABEL}>
                       {t.wizard.patrykIncomeLabel}
                     </label>
-                    <input
+                    <input id="settings-patrykMonthlyIncomePln"
                       type="number"
                       value={formData.patrykMonthlyIncomePln}
                       onChange={(e) => setFormData({ ...formData, patrykMonthlyIncomePln: parseFloat(e.target.value) || 0 })}
@@ -209,8 +200,8 @@ export function SettingsSection({
                     />
                   </div>
                   <div>
-                    <label className={LABEL}>{t.shared.taxForm}</label>
-                    <select
+                    <label htmlFor="settings-patrykTaxForm" className={LABEL}>{t.shared.taxForm}</label>
+                    <select id="settings-patrykTaxForm"
                       value={formData.patrykTaxForm}
                       onChange={(e) => setFormData({ ...formData, patrykTaxForm: e.target.value as "ryczalt" | "linear" | "scale" })}
                       className={SELECT_FIELD}
@@ -221,15 +212,15 @@ export function SettingsSection({
                     </select>
                   </div>
                   <div>
-                    <label className={LABEL}>{t.shared.zusType}</label>
-                    <select
+                    <label htmlFor="settings-patrykZusType" className={LABEL}>{t.shared.zusType}</label>
+                    <select id="settings-patrykZusType"
                       value={formData.patrykZusType}
                       onChange={(e) => {
-                        const zType = e.target.value as "standard" | "maly_zus" | "ulga_na_start" | "custom";
+                        const zType = e.target.value as ZusOption;
                         setFormData({
                           ...formData,
                           patrykZusType: zType,
-                          patrykZusSocialPln: zType === "standard" ? 1600 : zType === "maly_zus" ? 430 : zType === "ulga_na_start" ? 0 : formData.patrykZusSocialPln,
+                          patrykZusSocialPln: zType === "custom" ? formData.patrykZusSocialPln : STATUTORY_ZUS_RATES[zType],
                         });
                       }}
                       className={SELECT_FIELD}
@@ -247,10 +238,10 @@ export function SettingsSection({
                 <span className="text-fs-sm font-bold text-text">{t.shared.marlenaIncome}</span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className={LABEL}>
+                    <label htmlFor="settings-marlenaMonthlyIncomePln" className={LABEL}>
                       {t.wizard.marlenaIncomeLabel}
                     </label>
-                    <input
+                    <input id="settings-marlenaMonthlyIncomePln"
                       type="number"
                       value={formData.marlenaMonthlyIncomePln}
                       onChange={(e) => setFormData({ ...formData, marlenaMonthlyIncomePln: parseFloat(e.target.value) || 0 })}
@@ -258,8 +249,8 @@ export function SettingsSection({
                     />
                   </div>
                   <div>
-                    <label className={LABEL}>{t.shared.taxForm}</label>
-                    <select
+                    <label htmlFor="settings-marlenaTaxForm" className={LABEL}>{t.shared.taxForm}</label>
+                    <select id="settings-marlenaTaxForm"
                       value={formData.marlenaTaxForm}
                       onChange={(e) => setFormData({ ...formData, marlenaTaxForm: e.target.value as "ryczalt" | "linear" | "scale" })}
                       className={SELECT_FIELD}
@@ -270,15 +261,15 @@ export function SettingsSection({
                     </select>
                   </div>
                   <div>
-                    <label className={LABEL}>{t.shared.zusType}</label>
-                    <select
+                    <label htmlFor="settings-marlenaZusType" className={LABEL}>{t.shared.zusType}</label>
+                    <select id="settings-marlenaZusType"
                       value={formData.marlenaZusType}
                       onChange={(e) => {
-                        const zType = e.target.value as "standard" | "maly_zus" | "ulga_na_start" | "custom";
+                        const zType = e.target.value as ZusOption;
                         setFormData({
                           ...formData,
                           marlenaZusType: zType,
-                          marlenaZusSocialPln: zType === "standard" ? 1600 : zType === "maly_zus" ? 430 : zType === "ulga_na_start" ? 0 : formData.marlenaZusSocialPln,
+                          marlenaZusSocialPln: zType === "custom" ? formData.marlenaZusSocialPln : STATUTORY_ZUS_RATES[zType],
                         });
                       }}
                       className={SELECT_FIELD}
@@ -294,10 +285,10 @@ export function SettingsSection({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className={LABEL}>
+                  <label htmlFor="settings-warsawApartmentRentPln" className={LABEL}>
                     {t.wizard.warsawRentLabel}
                   </label>
-                  <input
+                  <input id="settings-warsawApartmentRentPln"
                     type="number"
                     value={formData.warsawApartmentRentPln}
                     onChange={(e) => setFormData({ ...formData, warsawApartmentRentPln: parseFloat(e.target.value) || 0 })}
@@ -305,10 +296,10 @@ export function SettingsSection({
                   />
                 </div>
                 <div>
-                  <label className={LABEL}>
+                  <label htmlFor="settings-warsawApartmentAdminFeePln" className={LABEL}>
                     {t.wizard.warsawAdminFeeLabel}
                   </label>
-                  <input
+                  <input id="settings-warsawApartmentAdminFeePln"
                     type="number"
                     value={formData.warsawApartmentAdminFeePln}
                     onChange={(e) => setFormData({ ...formData, warsawApartmentAdminFeePln: parseFloat(e.target.value) || 0 })}
@@ -319,10 +310,10 @@ export function SettingsSection({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className={LABEL}>
+                  <label htmlFor="settings-liquidReservesEur" className={LABEL}>
                     {t.wizard.liquidReservesLabel}
                   </label>
-                  <input
+                  <input id="settings-liquidReservesEur"
                     type="number"
                     value={formData.liquidReservesEur}
                     onChange={(e) => setFormData({ ...formData, liquidReservesEur: parseFloat(e.target.value) || 0 })}
@@ -330,14 +321,14 @@ export function SettingsSection({
                   />
                 </div>
                 <div>
-                  <label className={LABEL}>
+                  <label htmlFor="settings-exchangeRateEurPln" className={LABEL}>
                     {t.wizard.exchangeRateLabel}
                   </label>
-                  <input
+                  <input id="settings-exchangeRateEurPln"
                     type="number"
                     step="0.01"
                     value={formData.exchangeRateEurPln}
-                    onChange={(e) => setFormData({ ...formData, exchangeRateEurPln: parseFloat(e.target.value) || 4.30 })}
+                    onChange={(e) => setFormData({ ...formData, exchangeRateEurPln: parseFloat(e.target.value) || DEFAULT_EUR_PLN_RATE })}
                     className={NUMBER_FIELD}
                   />
                 </div>
@@ -345,20 +336,24 @@ export function SettingsSection({
 
               <div className="border border-line rounded-control p-4 space-y-2">
                 <div className="flex flex-wrap justify-between items-center gap-2">
-                  <span className="text-fs-sm font-bold text-text">
+                  <label htmlFor="settings-split" className="text-fs-sm font-bold text-text">
                     {t.shared.expenseSplit}
-                  </span>
+                  </label>
                   <span className="text-fs-sm font-semibold tabular-nums text-text bg-raised px-2.5 py-1 rounded-tile">
                     {formData.splitRatioPatrykPercent.toLocaleString(language)}% Patryk / {(100 - formData.splitRatioPatrykPercent).toFixed(0)}% Marlena
                   </span>
                 </div>
                 <input
+                  id="settings-split"
                   type="range"
                   min={0}
                   max={100}
                   step={1}
                   value={formData.splitRatioPatrykPercent}
-                  onChange={(e) => setFormData({ ...formData, splitRatioPatrykPercent: parseFloat(e.target.value) || 50 })}
+                  onChange={(e) => {
+                    const percent = parseFloat(e.target.value);
+                    setFormData({ ...formData, splitRatioPatrykPercent: Number.isNaN(percent) ? DEFAULT_SPLIT_PATRYK_PERCENT : percent });
+                  }}
                   className={`w-full min-h-[44px] cursor-pointer accent-cobalt-deep ${FOCUS}`}
                 />
               </div>
@@ -404,7 +399,7 @@ export function SettingsSection({
 
         <div className="space-y-4 min-w-0">
           <section aria-labelledby="settings-language-title" className={`${CARD} space-y-3`}>
-            <h3 id="settings-language-title" className={CARD_TITLE}>{t.shared.language}</h3>
+            <h2 id="settings-language-title" className={CARD_TITLE}>{t.shared.language}</h2>
             <div role="group" aria-label={t.shared.language} className="flex flex-wrap gap-2">
               <button type="button" aria-pressed={language === "pl"} onClick={() => setLanguage("pl")} className={CHOICE}>Polski</button>
               <button type="button" aria-pressed={language === "en"} onClick={() => setLanguage("en")} className={CHOICE}>English</button>
@@ -412,13 +407,13 @@ export function SettingsSection({
           </section>
 
           <section aria-labelledby="settings-exports-title" className={`${CARD} space-y-3`}>
-            <h3 id="settings-exports-title" className={CARD_TITLE}>{t.settings.exportsTitle}</h3>
+            <h2 id="settings-exports-title" className={CARD_TITLE}>{t.settings.exportsTitle}</h2>
             <div className="flex flex-col gap-2">
               <button type="button" onClick={() => setIsCalendarHubOpen(true)} className={SECONDARY_BUTTON}>
-                <Calendar className="w-[18px] h-[18px] shrink-0 text-cobalt" />
+                <CasitaIcon name="calendar" className="!w-[18px] !h-[18px] text-cobalt" />
                 <span>{t.shared.calendarExport}</span>
               </button>
-              <a href={`/api/export/todoist?partner=${partner}`} download="valencia_todoist.csv" className={SECONDARY_BUTTON}>
+              <a href="/api/export/todoist?partner=all" download="valencia_todoist.csv" className={SECONDARY_BUTTON}>
                 <FileSpreadsheet className="w-[18px] h-[18px] shrink-0 text-cobalt" />
                 <span>{t.shared.todoistExport}</span>
               </a>
@@ -431,7 +426,6 @@ export function SettingsSection({
       <CalendarSubscriptionModal
         isOpen={isCalendarHubOpen}
         onClose={() => setIsCalendarHubOpen(false)}
-        defaultPartner={partner}
       />
     </section>
   );

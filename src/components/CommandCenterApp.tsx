@@ -22,10 +22,10 @@ interface CommandCenterAppProps {
 }
 
 const SCREEN_IDS: ScreenId[] = ["today", "money", "shopping", "calendar", "tasks", "ideas", "papers", "pets", "settings"];
-const OLD_TAB_IDS: Record<string, ScreenId> = { timeline: "tasks", runway: "money", "pet-transit": "pets", "valencia-landing": "papers" };
+const OLD_TAB_IDS = new Map<string, ScreenId>([["timeline", "tasks"], ["runway", "money"], ["pet-transit", "pets"], ["valencia-landing", "papers"]]);
 
 function screenFromTab(tab: string | null): ScreenId | undefined {
-  return tab ? OLD_TAB_IDS[tab] ?? SCREEN_IDS.find((id) => id === tab) : undefined;
+  return tab ? OLD_TAB_IDS.get(tab) ?? SCREEN_IDS.find((id) => id === tab) : undefined;
 }
 
 function writeTabToUrl(screen: ScreenId) {
@@ -36,6 +36,10 @@ function writeTabToUrl(screen: ScreenId) {
 
 function SectionHeading({ title }: { title: string }) {
   return <h1 className="font-serif text-fs-xl text-cobalt leading-[1.12] text-balance">{title}</h1>;
+}
+
+function HiddenHeading({ title }: { title: string }) {
+  return <h1 className="sr-only">{title}</h1>;
 }
 
 export function CommandCenterApp(props: CommandCenterAppProps) {
@@ -90,10 +94,10 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
       {partnerChips}
       <TimelineWorkspace milestones={milestones} selectedPartner={selectedPartner} activePhaseId={activePhaseId} addTaskRequest={addTaskRequest} />
     </>),
-    money: () => <RunwayWorkspace expenses={expenses} selectedPartner={selectedPartner} profile={profile} />,
-    papers: () => <>{partnerChips}<ValenciaLandingWorkspace selectedPartner={selectedPartner} /></>,
-    pets: () => <>{partnerChips}<PetTransitWorkspace petSteps={petSteps} selectedPartner={selectedPartner} profile={profile} /></>,
-    settings: () => <SettingsSection partner={selectedPartner} profile={profile} onProfileSaved={setProfile} />,
+    money: () => <><HiddenHeading title={t.shell.money} /><RunwayWorkspace expenses={expenses} selectedPartner="all" profile={profile} /></>,
+    papers: () => <><HiddenHeading title={t.shell.papers} />{partnerChips}<ValenciaLandingWorkspace selectedPartner={selectedPartner} /></>,
+    pets: () => <><HiddenHeading title={t.shell.pets} /><PetTransitWorkspace petSteps={petSteps} selectedPartner={selectedPartner} profile={profile} /></>,
+    settings: () => <SettingsSection profile={profile} onProfileSaved={setProfile} />,
   };
 
   return (

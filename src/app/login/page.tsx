@@ -6,7 +6,8 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate } from "@/lib/i18n/trip_format";
 import { AzulejoTiles } from "@/components/casita/AzulejoTiles";
 import { Partner } from "@/lib/auth";
-import { User, ShieldCheck, Delete, ArrowRight, Lock } from "lucide-react";
+import { ShieldCheck, Delete, ArrowRight, Lock } from "lucide-react";
+import { CasitaIcon } from "@/components/casita/CasitaIcon";
 
 const PARTNERS: Array<{ id: Partner; name: string; avatarBg: string }> = [
   {
@@ -89,7 +90,7 @@ export default function LoginPage() {
                     }`}
                   >
                     <div className={`w-10 h-10 rounded-tile ${p.avatarBg} flex items-center justify-center text-on-cobalt mb-2`}>
-                      <User className="w-5 h-5" />
+                      <CasitaIcon name="person" className="!w-5 !h-5" />
                     </div>
                     <span className="font-bold text-fs-base text-text">{p.name}</span>
                     <span className="text-fs-xs text-muted leading-tight mt-0.5">{p.id === "Patryk" ? t.shared.patrykRole : t.shared.marlenaRole}</span>
@@ -99,7 +100,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <form action={formAction} className="space-y-6">
+          <form action={formAction} onSubmit={() => window.scrollTo(0, 0)} className="space-y-6">
             <input type="hidden" name="partner" value={selectedPartner} />
             <input type="hidden" name="pin" value={pin} />
 

@@ -35,7 +35,7 @@ export function ToastContainer() {
       role="region"
       aria-label={t.shared.notifications}
       aria-live="polite"
-      className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2.5 max-w-[calc(100vw-2rem)] w-full pointer-events-none sm:max-w-md"
+      className="fixed bottom-[calc(156px+env(safe-area-inset-bottom))] min-[900px]:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2.5 max-w-[calc(100vw-2rem)] w-full pointer-events-none sm:max-w-md"
     >
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} />
@@ -63,7 +63,7 @@ function ToastItem({ toast }: { toast: Toast }) {
   return (
     <div
       role="status"
-      className="pointer-events-auto flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[#FAF8F5]/95 backdrop-blur-md border border-stone-200/80 shadow-xl shadow-stone-900/10 text-stone-900 animate-in fade-in slide-in-from-bottom-3 duration-200 transition-all"
+      className="pointer-events-auto flex items-center justify-between gap-3 p-3.5 rounded-xl bg-paper/95 backdrop-blur-md border border-stone-200/80 shadow-xl shadow-stone-900/10 text-stone-900 animate-in fade-in slide-in-from-bottom-3 duration-200 transition-all"
     >
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <div
