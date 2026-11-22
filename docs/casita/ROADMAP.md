@@ -4,7 +4,7 @@
 >
 > **Roadmap page:** see the *Roadmap page* line in the Ledger for the link. Its source is [`roadmap.html`](roadmap.html); republish it to the same link after every change.
 
-**Hard date:** Money (steps 4–7) must be live and tested before **2027-01-01**, when household spending moves from Excel to the app.
+**Money go-live:** Money goes live as soon as steps 4–7 are done and Patryk has tested them, starting on the 1st of that month (expenses since the 1st are typed in once), so a month is never split between Excel and Casita. There is no fixed date; sooner is better. Step 14 (automatic backups) must be done before Money goes live.
 
 ## Status
 
@@ -17,13 +17,14 @@
 | 4 | Money A: categories, expenses, monthly plan | 3 | planned | | |
 | 5 | Money B: income, tax setup, joint contributions | 4 | planned | | |
 | 6 | Money C: settle-up, NBP rate, opening balance | 4, 5 | planned | | |
-| 7 | Money D: Excel history import, export, bills, balance check | 4, 5 | planned | | |
+| 7 | Money D: Excel history import, export, bills, balance check | 4, 5, 14 | planned | | |
 | 8 | Shopping: groceries and things to buy | 3 (4 for "log this shop") | planned | | |
 | 9 | Calendar and shared to-dos | 3 | planned | | |
 | 10 | Today screen | 6, 8, 9 | planned | | |
 | 11 | Papers per person + Pets rework | 3, 9 | planned | | |
-| 12 | Retire old tables and leftovers | 11 + fresh backup | planned | | |
+| 12 | Retire old tables and leftovers | 11, 14 + fresh backup | planned | | |
 | 13 | Co robimy?: ideas, restaurants, films | 3, 9 | planned | | |
+| 14 | Automatic backups (do next) | 3 | planned | | |
 
 Statuses: `planned` → `in progress` → `in review` → `done`. Steps 8, 9 and 11 can run alongside Money once step 3 is merged, but only one step is in review at a time so each PR is reviewed on its own.
 
@@ -76,11 +77,11 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - **Done when:** the worked examples in DECISIONS (IKEA €100 / vet €50 → Patryk owes €2) pass as tests; the opening balance shows 9,000 PLN.
 
 ### 7 · Money D: Excel import, export, bills, balance check
-- Import 2024–2026 monthly totals per subcategory (PLN) from `D:\OneDrive\Finanse i praca\budżet domowy\Budżet domowy {year} - PLN - wspólny.xlsx` through an old→new category mapping that Patryk approves; import the contributions history for the 12-month split.
+- Import the monthly totals from 2024 up to the month before go-live per subcategory (PLN) from `D:\OneDrive\Finanse i praca\budżet domowy\Budżet domowy {year} - PLN - wspólny.xlsx` through an old→new category mapping that Patryk approves; import the contributions history for the 12-month split.
 - Excel/CSV export.
 - Regular bills: fixed ones auto-added, variable ones create an "enter amount" reminder.
 - Manual joint account balance with a difference check.
-- **Done when:** the imported totals per month equal the Excel sheet totals; a December dry run works; Money is ready for 2027-01-01.
+- **Done when:** the imported totals per month equal the Excel sheet totals; a dry run of one month works; Money is ready to go live.
 
 ### 8 · Shopping
 - Shared grocery list (amount, shop tag, filter), bought section cleared the next day, "usual items", offline outbox and a refresh every few seconds.
@@ -111,6 +112,12 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - New tab with three shared lists: **Pomysły** (type, when/repeat, place → Google Maps, note, link, who added it; "Zaplanuj" puts it on a calendar day, "Byliśmy" marks it done), **Restauracje** (cuisine, area, price €–€€€, who wants to go; "Byliśmy") and **Filmy** (cinema or VOD, who wants to see it; "Obejrzane"). Own tables; "+" gets "Pomysł, restauracja lub film".
 - Planned ideas show in Kalendarz and in Today's next 7 days; undated ideas never on Today.
 - **Done when:** both partners add, plan and tick off items from the phone; a planned idea appears in the calendar and on Today.
+
+### 14 · Automatic backups (do next)
+- Found in step 3: `.github/workflows/backup-cron.yml` has never saved a backup. It crashes on every run ("Unexpected token 'export'"), uploads nothing and still shows green; even when it runs it writes empty tables and never reads Turso.
+- Replace it with a real scheduled export of the production database (Turso, or `/api/export/backup`), kept as a downloadable file; the job fails loudly when the export fails or is empty.
+- Update `docs/deployment-runbook.md`. Also clear the full GitHub Actions artifact storage so CI failure screenshots upload again.
+- **Done when:** a scheduled run produces a backup file whose table counts match production, and a broken export turns the run red.
 
 ## Workflow for each step
 
@@ -169,3 +176,4 @@ Short entries, newest last: what was finished, numbers that matter, deviations f
 - **2026-11-22 · Step 3** questions settled (Q1–Q17) and split into #107–#111. Pieniądze keeps the existing money screen until step 4 so settlement data is not lost; the CSP map hosts are removed here, not in step 12.
 - **2026-11-22 · Step 3** built as #107–#111 (branch `casita/step-3-design-system-shell`), checked by four reviews (`/code-review`, cyclomatic complexity, GPT-6.2 Sol, Gemini 4 Neon) and their fixes: Azulejo tokens and fonts, the name Casita with new app icons, Ustawienia as its own section, a new app frame (phone tabs + menu, computer side menu, "+"), the old header, menus and €/zł switch removed (59 files, about 1,700 lines removed and 1,400 added). Unit tests 502, e2e 37 pass. Change to Q10: partner chips only on Zadania and Dokumenty (Pets never used the filter), and Pieniądze always shows the whole household. Offline caches renamed to `v2`, so pages must be opened online once more to work offline. Helpers hit the usage limit once and were rerun.
 - **2026-11-22 · Step 3 merged** (PR #112) after CI passed; pre-merge production backup checked (23 expenses, split 72 %, same as 2026-11-21). Found: the GitHub backup job has never saved a file (see deployment runbook); backups are manual until it is fixed.
+- **2026-11-22 · Plan change** (Patryk): Money has no fixed 2027-01-01 date any more; it goes live as soon as steps 4–7 are tested, from the 1st of that month. New step 14 fixes the automatic backups and comes next, before Money goes live and before step 12.

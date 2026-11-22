@@ -21,7 +21,7 @@ Short reasons, so later steps can tell a firm rule from a guess. Q-numbers refer
 | **Tax set up once, income typed monthly, "valid from" dates** (Q7, Q18, Q19) | Taxes are rules, income is the only monthly variable; residency in Spain will change the rules later without rewriting past months. Skala uses year-to-date income because its thresholds are yearly. |
 | **Euros for daily life, PLN where money is PLN** (Q6, Q31, Q50) | Spending happens in euros now; contributions, Polish income and most paybacks are in złoty, so both are shown. The NBP rate is fetched because typing rates by hand is what went stale before (4.30 vs 4.40). |
 | **Opening balance 9,000 PLN from the household's notes** | The app's move-cost list is incomplete; the notes are what both partners agreed. |
-| **Start Money on 2027-01-01** (Q75) | The Excel file is one file per year; a clean year boundary keeps totals comparable and leaves time for design and a December dry run. |
+| **Money goes live as soon as it is ready, from the 1st of a month** (Q75, changed 2026-11-22) | Patryk wants the whole app live as early as possible; 2027-01-01 was only a clean Excel year boundary. Starting on the 1st of a month keeps each month whole in one place (Excel before, Casita after). |
 | **Keep the Excel categories, improved** (Q32, Q39) | Three years of history only stay comparable if the new tree maps from the old one; unused categories go, missing ones are found through the monthly "Other" review. |
 | **One shared list that refreshes, not live sync** (Q8, Q45) | Live sync is a lot of infrastructure for a two-person list; a refresh every few seconds plus an offline outbox is enough in a shop. |
 | **Calendar sends to Google, one way** (Q9, Q52) | Reading Google into the app needs Google sign-in and token handling for little gain; both partners already live in their phone calendar. |
@@ -30,7 +30,7 @@ Short reasons, so later steps can tell a firm rule from a guess. Q-numbers refer
 | **Design draft before building Money** (Q69) | Building Money in the old look and restyling it a month later would be double work. |
 | **Phone and computer equally important** (step 2, replaces Q70 "phone first") | Both partners use the app as much on a computer (planning, calendar, lists) as on the phone, so every screen gets its own layout for each. |
 | **Azulejo look, light only** (step 2) | Both partners chose it from nine versions and three designer passes; the dark version looked worse, and one theme is half the building and testing. |
-| **"Co robimy?" section** (step 2, from Marlena's review) | A shared place for weekend ideas, restaurants and films in Valencia; it comes after Money so it does not compete with the 2027-01-01 date. |
+| **"Co robimy?" section** (step 2, from Marlena's review) | A shared place for weekend ideas, restaurants and films in Valencia; it comes after Money so it does not delay Money. |
 | **Design draft built by three model families with the same data** (step 2) | Patryk allowed GPT-6.2 Sol and Gemini 4 Neon the same access as Claude for the draft (names and the padrón appointment; amounts invented), to compare more varied designs. |
 | **No bank connection** (Q16) | Spanish/Polish bank APIs are costly and risky for a two-person app; a monthly typed balance catches mistakes. |
 | **Every step updates every document** (2026-11-21) | Steps run in separate conversations; the documents are the only memory they share, so stale docs would send the next step in the wrong direction. |
@@ -88,7 +88,7 @@ Next 7 days (events, bills, deadlines, planned ideas), budget left this month an
 - **Starting balance:** fixed from the household's own notes (2026-11-21): Marlena owed Patryk **10,610 PLN** for move costs; after her 1,610 PLN payback on 2026-11-14 the opening balance is **Marlena owes Patryk 9,000 PLN**. The app's move-expense list is incomplete (an app recalculation gave 9,457.99 PLN before the payback at the stored 4.40 rate), so it is not used to derive the balance. The opening balance is entered as one PLN amount and shown as "€X ≈ 9,000 PLN".
 - **Bills:** fixed bills (rent, subscriptions) auto-added on their due date; variable bills (electricity, water) create a reminder to enter the amount.
 - **Joint balance:** no bank connection; occasional manual balance entry with a difference check.
-- **History:** Excel 2024–2026 (`D:\OneDrive\Finanse i praca\budżet domowy\Budżet domowy {year} - PLN - wspólny.xlsx`) imported as monthly totals per subcategory in PLN, via an old→new category mapping Patryk approves. Excel finishes 2026; app logging starts **2027-01-01 in EUR**. Excel/CSV export available.
+- **History:** Excel from 2024 up to the month before Money goes live (`D:\OneDrive\Finanse i praca\budżet domowy\Budżet domowy {year} - PLN - wspólny.xlsx`) imported as monthly totals per subcategory in PLN, via an old→new category mapping Patryk approves. Excel finishes 2026; app logging starts **2027-01-01 in EUR**. Excel/CSV export available.
 - Tax simulators folded at the bottom of Money.
 
 ### Shopping
@@ -116,7 +116,7 @@ Next 7 days (events, bills, deadlines, planned ideas), budget left this month an
 
 1. Backup and `relocation-final` tag; remove the four old sections and UI extras.
 2. Design draft; Patryk chooses style, tabs and Today order.
-3. Money (ready and tested before 2027-01-01).
+3. Fix the automatic backups (step 14), then Money (live as soon as it is tested).
 4. Shopping.
 5. Calendar, to-dos, Today.
 6. Tidy Papers and Pets.
