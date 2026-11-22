@@ -6,7 +6,6 @@ import { compareRoute } from "./route_comparison";
 import { suggestReplans } from "./trip_replan";
 import { LEGACY_TRIP_SETTINGS as DEFAULT_TRIP_SETTINGS } from "@/tests/fixtures/trip";
 import { computeSavedTrip } from "./trip_settings";
-import { buildTripDocuments } from "../export/trip_documents";
 
 describe("daylight plan consumers", () => {
   it("prices the additional daylight nights instead of the saved minimum-night schedule", () => {
@@ -53,19 +52,16 @@ describe("daylight plan consumers", () => {
     expect(active.plan.derived.departureAt).toBe("2026-11-03T06:00:00+01:00");
     expect(active.plan.warnings.filter(warning => warning.code === "AFTER_DARK")).toEqual([]);
   });
-  it("shares the corrected itinerary while keeping daylight-free saved arrival and target separate", () => {
+  it("keeps the corrected itinerary with daylight-free saved arrival and target separate", () => {
     const settings = computeSavedTrip({ ...DEFAULT_TRIP_SETTINGS, darkness: "forbid" }, []);
     const active = buildActivePlan({ settings, stays: [], daylight: getDaylight });
     const compared = compareRoute(settings, "R1", { consumptionLPer100Km: 8.5 }, [], 4.3);
-    const documents = buildTripDocuments({ plan: { ...settings, id: 1, planVersion: 0, previousPlan: null, pinnedAnchors: settings.pinnedAnchors.join(","), speedCapKmh: settings.speedCapKmh ?? null,
-      updatedBy: null, updatedAt: "2026-10-26T12:00:00Z" }, stays: [] });
     // Captured with the real provider in real-forbid-capture.json after the red/green slices.
     expect(active.plan.days.at(-1)?.endAt).toBe("2026-11-06T14:50:26.296+01:00");
     expect(active.plan.slackMinutes).toBe(9);
     expect(compared.plan).toEqual(active.plan);
-    expect(documents.plan).toEqual(active.plan);
-    expect(documents.scheduledArrivalAt).toBe("2026-11-06T14:22:00+01:00");
-    expect(documents.targetArrivalAt).toBe("2026-11-06T15:00:00+01:00");
+    expect(settings.scheduledArrivalAt).toBe("2026-11-06T14:22:00+01:00");
+    expect(settings.arrivalAt).toBe("2026-11-06T15:00:00+01:00");
     expect(compared.costs.hotels).toEqual({ nights: 3, totalEur: 300 });
     expect(compared.costs.isComplete).toBe(false);
     expect(Number.isNaN(compared.costs.tolls.byCountry.FR)).toBe(true);

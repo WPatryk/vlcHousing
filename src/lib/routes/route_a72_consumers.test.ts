@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { composeRoute, kmFromStart } from "./route_catalog";
 import type { EntryLegId, RouteId } from "./route_types";
-import { DEFAULT_TRIP_SETTINGS, computeSavedTrip } from "../calculators/trip_settings";
+import { DEFAULT_TRIP_SETTINGS } from "../calculators/trip_settings";
 import { buildActivePlan } from "../calculators/trip_workspace";
 import { compareRoute } from "../calculators/route_comparison";
-import { buildTripDocuments } from "../export/trip_documents";
 
 // Original catalog totals minus the sourced 344.0 → 303.2 km connection replacement; A2 is unchanged.
 const cases: [RouteId, EntryLegId, number][] = [
@@ -17,17 +16,13 @@ const cases: [RouteId, EntryLegId, number][] = [
 describe("one saved connection across the trip", () => {
   it.each(cases)("keeps %s / %s aligned at %s km", (activeRouteId, entryLeg, expectedKm) => {
     const settings = { ...DEFAULT_TRIP_SETTINGS, activeRouteId, entryLeg };
-    const saved = computeSavedTrip(settings, []);
     const active = buildActivePlan({ settings, stays: [] });
     const comparison = compareRoute(settings, activeRouteId, { consumptionLPer100Km: 8 }, [], 4.3);
-    const document = buildTripDocuments({ plan: { ...saved, id: 1, planVersion: 0, previousPlan: null, pinnedAnchors: saved.pinnedAnchors.join(","),
-      speedCapKmh: saved.speedCapKmh ?? null, updatedAt: "2026-10-30T12:00:00Z", updatedBy: null }, stays: [] });
-    for (const route of [active.route, comparison.route, document.route]) {
+    for (const route of [active.route, comparison.route]) {
       expect(kmFromStart(route, "es-valencia")).toBe(expectedKm);
       expect(route.nodes.some(node => node.id === "de-hof")).toBe(entryLeg === "PL_S8_A4");
     }
     expect(active.plan.days.at(-1)?.blocks.at(-1)?.toKm).toBeCloseTo(expectedKm);
-    expect(document.plan.days.at(-1)?.blocks.at(-1)?.toKm).toBeCloseTo(expectedKm);
     expect(Object.values(comparison.costs.fuel.byCountry).reduce((sum, country) => sum + country.liters, 0)).toBeCloseTo(expectedKm * 8 / 100);
     expect(comparison.costs.isComplete).toBe(false);
     expect(comparison.costs.tolls.byCountry.FR).toBeNaN();

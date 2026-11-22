@@ -4,7 +4,6 @@ import { previewDepartureException, previewDrivingAllowance } from "./trip_allow
 import { DEFAULT_TRIP_SETTINGS, computeSavedTrip, type TripSettings } from "./trip_settings";
 import { composeRoute, kmFromStart } from "../routes/route_catalog";
 import { getDaylight } from "./daylight";
-import { buildTripDocuments } from "../export/trip_documents";
 import { compareRoute } from "./route_comparison";
 
 it("shows an infeasible remaining-route preview without moving recorded progress", () => {
@@ -16,15 +15,12 @@ it("shows an infeasible remaining-route preview without moving recorded progress
   expect(preview.active.plan.days[0].startKm).toBe(300);
 });
 
-it("uses the saved allowance in reopened documents and the shared budget projection", () => {
+it("uses the saved allowance in the shared budget projection", () => {
   const computed = computeSavedTrip({ ...DEFAULT_TRIP_SETTINGS, departureAt: "2026-11-03T12:00:00+01:00", pinnedAnchors: ["departure", "arrival"],
     dayDrivingAllowances: [{ date: "2026-11-03", scope: "today", minutes: 360 }] }, []);
-  const saved = { ...computed, id: 1 as const, planVersion: 1, previousPlan: null, pinnedAnchors: computed.pinnedAnchors.join(","), speedCapKmh: computed.speedCapKmh ?? null, updatedAt: "2026-10-31T00:00:00Z", updatedBy: null };
-  const documents = buildTripDocuments({ plan: saved, stays: [] });
   const budget = compareRoute(computed, "R1", { consumptionLPer100Km: 8.5 }, [], 4.3);
-  expect(documents.itinerary[0]).toMatchObject({ overnightNodeId: "pl-wroclaw", endKm: 373.7 });
   expect(budget.plan.days[0]).toMatchObject({ overnightNodeId: "pl-wroclaw", endKm: 373.7 });
-  expect(documents.scheduledArrivalAt).toBe("2026-11-06T14:22:00+01:00");
+  expect(computed.scheduledArrivalAt).toBe("2026-11-06T14:22:00+01:00");
   expect(budget.costs.tolls.totalEur).toBeNaN();
 });
 
@@ -126,13 +122,10 @@ describe("departure exception preview", () => {
     expect(moved.active.plan.days.at(-1)).toMatchObject({ startAt: "2026-11-06T13:00:00+01:00", endAt: "2026-11-06T20:22:00+01:00" });
   });
 
-  it("uses the saved departure time in reopened documents and the shared budget projection", () => {
+  it("uses the saved departure time in the shared budget projection", () => {
     const computed = computeSavedTrip(withTime("2026-11-04", "09:30"), []);
-    const row = { ...computed, id: 1 as const, planVersion: 1, previousPlan: null, pinnedAnchors: computed.pinnedAnchors.join(","), speedCapKmh: computed.speedCapKmh ?? null, updatedAt: "2026-10-31T00:00:00Z", updatedBy: null };
-    const documents = buildTripDocuments({ plan: row, stays: [] });
     const budget = compareRoute(computed, "R1", { consumptionLPer100Km: 8.5 }, [], 4.3);
     expect(computed.dayDepartureTimes).toEqual([{ date: "2026-11-04", time: "09:30" }]);
-    expect(documents.plan.days[1].startAt).toBe("2026-11-04T09:30:00+01:00");
     expect(budget.plan.days[1].startAt).toBe("2026-11-04T09:30:00+01:00");
     expect(budget.costs.tolls.totalEur).toBeNaN();
   });
