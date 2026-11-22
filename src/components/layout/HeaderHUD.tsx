@@ -2,9 +2,8 @@
 
 import React, { useState } from "react";
 import { BrandLogo } from "../brand/BrandLogo";
-import { Calendar, FileSpreadsheet, User, Users, Database, Settings } from "lucide-react";
+import { Calendar, FileSpreadsheet, User, Users, Settings } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { DiagnosticsModal } from "./DiagnosticsModal";
 import { CalendarSubscriptionModal } from "../timeline/CalendarSubscriptionModal";
 import { SettingsModal } from "../wizard/SettingsModal";
 import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
@@ -29,7 +28,6 @@ export function HeaderHUD({
   onOpenSettings,
 }: HeaderHUDProps) {
   const { t, language, setLanguage } = useLanguage();
-  const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
   const [isCalendarHubOpen, setIsCalendarHubOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
@@ -161,7 +159,7 @@ export function HeaderHUD({
             </div>
           )}
 
-          {/* Quick Action Exports & Diagnostics HUD */}
+          {/* Quick Action Exports */}
           <div className="hidden lg:flex items-center gap-1.5 border-l border-stone-200 pl-3">
             <button
               onClick={() => onOpenSettings ? onOpenSettings() : setIsSettingsOpen(true)}
@@ -170,18 +168,6 @@ export function HeaderHUD({
             >
               <Settings className="w-3.5 h-3.5 text-stone-700" />
               <span>{t.settings.openSettings}</span>
-            </button>
-            <button
-              onClick={() => setIsDiagnosticsOpen(true)}
-              title={t.diagnostics.modalTitle}
-              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-emerald-50/80 border border-emerald-200 text-emerald-800 hover:bg-emerald-100/80 hover:border-emerald-300 shadow-xs transition-colors cursor-pointer"
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              <Database className="w-3.5 h-3.5 text-emerald-700" />
-              <span className="font-mono font-bold">{t.shared.appStatus}</span>
             </button>
             <button
               onClick={() => setIsCalendarHubOpen(true)}
@@ -203,11 +189,6 @@ export function HeaderHUD({
           </div>
         </div>
       </div>
-
-      <DiagnosticsModal
-        isOpen={isDiagnosticsOpen}
-        onClose={() => setIsDiagnosticsOpen(false)}
-      />
 
       <CalendarSubscriptionModal
         isOpen={isCalendarHubOpen}

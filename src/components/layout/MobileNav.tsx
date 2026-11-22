@@ -10,13 +10,11 @@ import {
   CreditCard,
   X,
   FileSpreadsheet,
-  Activity,
   Landmark,
   Settings,
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { CalendarSubscriptionModal } from "../timeline/CalendarSubscriptionModal";
-import { DiagnosticsModal } from "./DiagnosticsModal";
 
 export interface MobileNavItem {
   id: string;
@@ -41,7 +39,6 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts, onOpenSetti
   const { t } = useLanguage();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isCalendarHubOpen, setIsCalendarHubOpen] = useState(false);
-  const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
 
   // Primary bottom bar tabs (temporary until the Casita redesign, roadmap step 3)
   const primaryTabs: MobileNavItem[] = [
@@ -263,16 +260,6 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts, onOpenSetti
                   <Calendar className="w-4 h-4 text-amber-600" />
                   <span>{t.shared.calendar}</span>
                 </button>
-                <button
-                  onClick={() => {
-                    setDrawerOpen(false);
-                    setIsDiagnosticsOpen(true);
-                  }}
-                  className="flex items-center justify-center gap-1.5 py-3 px-2 min-h-[44px] rounded-2xl bg-white border border-stone-200 text-[11px] font-medium text-stone-700 hover:text-stone-900 shadow-sm transition-colors cursor-pointer"
-                >
-                  <Activity className="w-4 h-4 text-emerald-600" />
-                  <span>{t.shared.appStatus}</span>
-                </button>
                 <a
                   href={todoistExportUrl}
                   download="valencia_todoist.csv"
@@ -291,11 +278,6 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts, onOpenSetti
         isOpen={isCalendarHubOpen}
         onClose={() => setIsCalendarHubOpen(false)}
         defaultPartner={partner}
-      />
-
-      <DiagnosticsModal
-        isOpen={isDiagnosticsOpen}
-        onClose={() => setIsDiagnosticsOpen(false)}
       />
 
     </>

@@ -19,6 +19,8 @@ import {
   X,
   AlertCircle,
   Loader2,
+  Download,
+  HardDrive,
 } from "lucide-react";
 import { showToast } from "@/lib/ui/toast_store";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -30,6 +32,8 @@ import {
   normalizeRelocationProfile,
 } from "@/lib/calculators/relocation_profile";
 import { updateRelocationProfileAction } from "@/app/actions";
+
+const BACKUP_URL_RELEASE_DELAY_MS = 1000;
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -585,6 +589,7 @@ export function SettingsModal({
               </div>
             </div>
           )}
+          <BackupCard />
         </div>
 
         {/* Footer */}
@@ -617,6 +622,62 @@ export function SettingsModal({
             </button>
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function BackupCard() {
+  const { t } = useLanguage();
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [hasBackupFailed, setHasBackupFailed] = useState(false);
+
+  const downloadBackup = async () => {
+    setIsDownloading(true);
+    setHasBackupFailed(false);
+    try {
+      const response = await fetch("/api/export/backup");
+      if (!response.ok) throw new Error("Backup unavailable");
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = response.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] ?? "valencia-backup.json";
+      document.body.appendChild(link);
+      try {
+        link.click();
+      } finally {
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), BACKUP_URL_RELEASE_DELAY_MS);
+      }
+    } catch {
+      setHasBackupFailed(true);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      {hasBackupFailed && <p role="alert" className="text-xs text-rose-700">{t.shared.backupFailed}</p>}
+      <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-0.5">
+          <div className="text-xs font-bold text-stone-900 font-serif flex items-center gap-1.5">
+            <HardDrive className="w-3.5 h-3.5 text-amber-700" />
+            {t.diagnostics.backupTitle}
+          </div>
+          <p className="text-[11px] text-stone-600">
+            {t.diagnostics.backupDescription}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={downloadBackup}
+          disabled={isDownloading}
+          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-semibold bg-stone-900 text-white hover:bg-stone-800 shadow-sm transition-colors cursor-pointer shrink-0"
+        >
+          <Download className="w-3.5 h-3.5 text-amber-400" />
+          <span>{isDownloading ? t.shared.backupSaving : t.diagnostics.downloadBackup}</span>
+        </button>
       </div>
     </div>
   );

@@ -90,6 +90,13 @@ for (const language of ["en", "pl"] as const) {
       await settings.getByRole("button", { name: inLanguage(language, "Income and rent", "Dochody i najem"), exact: true }).click();
       await expect(settings.getByText(inLanguage(language, "How we split expenses", "Podział wydatków"))).toBeVisible();
       await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-money.png`), animations: "disabled" });
+      const downloadPromise = page.waitForEvent("download");
+      await settings.getByRole("button", { name: inLanguage(language, "Download backup", "Pobierz kopię"), exact: true }).click();
+      const download = await downloadPromise;
+      expect(await download.failure()).toBeNull();
+      expect(download.suggestedFilename()).toMatch(/^valencia-db-backup-\d{4}-\d{2}-\d{2}\.json$/);
+      const hasOverflow = await settings.evaluate(element => element.scrollWidth > element.clientWidth);
+      expect(hasOverflow).toBe(false);
       await context.setOffline(true);
       await settings.getByRole("button", { name: /Save Changes|Zapisz Zmiany/i }).click();
       await expect(settings.getByRole("alert")).toHaveText(inLanguage(language, "Trip changes need an internet connection. Nothing was saved or queued.", "Zmiany podróży wymagają internetu. Niczego nie zapisano ani nie dodano do kolejki."));
@@ -102,25 +109,8 @@ for (const language of ["en", "pl"] as const) {
         await expect(page.getByText(inLanguage(language, "All sections", "Wszystkie sekcje"), { exact: true })).toBeVisible();
         await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-menu.png`), animations: "disabled" });
       }
-      await page.getByRole("button", { name: inLanguage(language, "App status", "Stan aplikacji"), exact: true }).click();
-      const diagnostics = page.getByRole("dialog", { name: inLanguage(language, "App status and backups", "Stan aplikacji i kopie zapasowe") });
-      await expect(diagnostics.getByText(inLanguage(language, "This computer (SQLite)", "Ten komputer (SQLite)"))).toBeVisible();
-      const diagnosticsControls = await checkControls(diagnostics);
-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-diagnostics.png`), animations: "disabled" });
-      const downloadPromise = page.waitForEvent("download");
-      await diagnostics.getByRole("button", { name: inLanguage(language, "Download backup", "Pobierz kopię"), exact: true }).click();
-      const download = await downloadPromise;
-      expect(await download.failure()).toBeNull();
-      expect(download.suggestedFilename()).toMatch(/^valencia-db-backup-\d{4}-\d{2}-\d{2}\.json$/);
-      await page.route("**/api/diagnostics/health", route => route.fulfill({ status: 503 }));
-      await diagnostics.getByRole("button", { name: inLanguage(language, "Check again", "Sprawdź ponownie") }).click();
-      await expect(diagnostics.getByRole("alert")).toContainText(inLanguage(language, "Could not check the app", "Nie udało się sprawdzić aplikacji"));
-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-diagnostics-failed.png`), animations: "disabled" });
-      const hasOverflow = await diagnostics.evaluate(element => element.scrollWidth > element.clientWidth);
-      expect(hasOverflow).toBe(false);
-      // The deliberately intercepted 503 produces a browser network diagnostic.
-      expect(errors.filter(error => !error.includes("503"))).toEqual([]);
-      fs.writeFileSync(path.join(EVIDENCE, `${prefix}-observations.json`), JSON.stringify({ language, viewport, hasOverflow, loginControls, headerControls, settingsControls, diagnosticsControls, errors }, null, 2));
+      expect(errors).toEqual([]);
+      fs.writeFileSync(path.join(EVIDENCE, `${prefix}-observations.json`), JSON.stringify({ language, viewport, hasOverflow, loginControls, headerControls, settingsControls, errors }, null, 2));
     });
   }
 }
