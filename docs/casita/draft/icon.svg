@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <defs>
+    <linearGradient id="glaze" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a5cb4"/>
+      <stop offset=".55" stop-color="#1b4592"/>
+      <stop offset="1" stop-color="#12306c"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".28"/>
+      <stop offset=".4" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="tile"><rect width="180" height="180" rx="38"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="180" height="180" fill="url(#glaze)"/>
+    <g fill="none" stroke="#b9cdea" stroke-width="5">
+      <circle cx="0" cy="0" r="34"/><circle cx="180" cy="0" r="34"/>
+      <circle cx="0" cy="180" r="34"/><circle cx="180" cy="180" r="34"/>
+    </g>
+    <g fill="#e0a43a"><circle cx="0" cy="0" r="14"/><circle cx="180" cy="0" r="14"/><circle cx="0" cy="180" r="14"/><circle cx="180" cy="180" r="14"/></g>
+    <path d="M40 92 90 52l50 40M55 84v52h70V84" fill="none" stroke="#fbf6ea" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M77 136v-18a13 13 0 0 1 26 0v18Z" fill="#d0613f"/>
+    <path d="m90 70 8 8-8 8-8-8Z" fill="#e0a43a"/>
+    <rect width="180" height="180" fill="url(#sheen)"/>
+    <rect x="3" y="3" width="174" height="174" rx="35" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="3"/>
+  </g>
+</svg>

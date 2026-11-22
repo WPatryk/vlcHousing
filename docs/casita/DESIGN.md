@@ -1,0 +1,110 @@
+# Casita design
+
+> Source of truth for how Casita looks. Step 3 builds the design system and app shell from this file; every later step follows it. The chosen draft runs as-is from [`draft/index.html`](draft/index.html) (open it in a browser; it uses the sample content in `draft/data.js`, all amounts invented).
+
+## The choice
+
+Chosen by Patryk and Marlena on 2026-11-22 (step 2 grilling, Q1–Q36):
+
+- **Style: Azulejo**, the version made after a designer pass. It is Valencian ceramics: whitewashed lime plaster, Manises cobalt, fired clay, glazed tiles. Nine versions (three styles × three builders) were compared first; *Azulejo 3* won and got three designer passes; *Po 1* won.
+- **Light only.** No dark mode, whatever the phone setting (the dark version looked worse; one theme is half the building and testing).
+- **Phone and computer are equally important.** Each screen has its own phone layout and its own computer layout.
+- **Navigation:** Kalendarz layout with to-dos inside it; a new **Co robimy?** tab.
+- **Today order:** Najbliższe 7 dni → Budżet → Rozliczenie → Lista zakupów → Następny krok (kot i dokumenty). Users can reorder blocks with arrow buttons; this is the default.
+
+## Tokens
+
+Light values from the chosen draft. Step 3 puts them in the global stylesheet as CSS custom properties and maps them into Tailwind (`theme.extend.colors.page = 'var(--page)'`, and so on); components use tokens only, never raw hex.
+
+### Colour
+
+| Token | Value | Use |
+|---|---|---|
+| `--page` | `#f3efe4` | Page ground (whitewashed plaster) |
+| `--paper` | `#fffdf7` | Cards, panels, bars, forms |
+| `--raised` | `#ebe5d6` | Hover, disabled, blank calendar cells |
+| `--text` | `#172a47` | Body text |
+| `--muted` | `#4a576b` | Secondary text, labels |
+| `--line` | `#ddd5c3` | Borders, dividers |
+| `--control` | `#857f70` | Checkbox and input outlines |
+| `--cobalt` | `#1d4a9c` | Links, headings on plaques, active text, big figures |
+| `--cobalt-deep` | `#173d85` | Primary buttons, active tab tile, selected chips |
+| `--on-cobalt` | `#fffdf7` | Text on cobalt |
+| `--soft-cobalt` | `#e3ebf7` | Chips, icon tiles, today cell, events |
+| `--clay` | `#a3402a` | Settle-up, things that need attention, focus ring, stamps |
+| `--soft-clay` | `#f7e5da` | Bills and Papers events, clay icon tiles |
+| `--ochre` | `#87560a` | Warnings as text |
+| `--good` / `--soft-good` | `#22603f` / `#e1efe3` | Done, under budget, cat events |
+| `--bad` | `#a3283f` | Over budget, errors |
+
+Tile and scene colours (only inside drawn material, never under text): `--tile-ground #f8f3e6`, `--tile-wash #c9d8ee`, `--tile-ink #2454a6`, `--tile-dot #d99a2b`, `--sky #f9e7cf`, `--sun #e5a33a`, `--sea #2b5bb0`, `--sea-line #c9d8ee`, `--roof #efe2c5`. Glaze and shadow: `--glaze-hi #ffffffb8`, `--glaze-lo #0d234d1f`, `--shadow #1d2f5512`, `--shadow-strong #1d2f5530`, `--shade #0e1a3380` (dialog backdrop).
+
+Semantic colours (`good`, `bad`, `ochre`) carry meaning only and are never decoration. All text pairs pass WCAG AA (4.5:1; 3:1 for text ≥ 24 px).
+
+### Type
+
+| Role | Font | Notes |
+|---|---|---|
+| Display: headings, the "Casita" name, big amounts | **Young Serif** 400 | Fallback `"Iowan Old Style", Georgia, serif`. Its digits are old-style, so day numbers, tile numbers and stamp dates use the text face. |
+| Text: everything else | **Schibsted Grotesk** 400–700 | Fallback `"Segoe UI", system-ui, sans-serif`. `font-variant-numeric: lining-nums tabular-nums` only on amounts and number columns, never on running text (it also spaces punctuation). |
+
+Both have `latin-ext` (ą ę ł ń ó ś ź ż). In the app, self-host both with `next/font` rather than loading Google Fonts at runtime.
+
+Scale (`--fs-*`): xs 13 · sm 14 · base 16 · md 19 · lg 24 · xl 32 · 2xl 44 · 3xl 60 px. Body line height 1.45, headings 1.12 with `text-wrap: balance`. Eyebrow labels: xs, 700, uppercase, letter-spacing .09em. Nothing below 12 px.
+
+### Shape, space, elevation
+
+- Radius: `--r-tile` 6 px (icon tiles, calendar events), `--r-control` 12 px (buttons, inputs), `--r-card` 18 px (cards, panels, heroes), `--r-plate` 26 px (plaques); chips and the "+" button are round.
+- Spacing on a 2/4 px rhythm; common gaps 8, 10, 12, 14, 18 px; panels 16 px padding on phone, 20–22 px on computer; page gutter 16 px (phone), 26 px (600–899 px), `clamp(24px, 3vw, 48px)` (computer).
+- Elevation by role, not everywhere: panels `0 1px 2px var(--shadow)`; heroes `0 6px 18px var(--shadow)` plus an inset glaze highlight; floating "+" `0 8px 20px var(--shadow-strong)`.
+- Tap targets ≥ 44 px (nav items 48 px). Focus: 3 px `--clay` outline, 3 px offset. Motion: 180 ms colour/shadow transitions, 1 px press, expense panel slides in (220 ms); all collapse under `prefers-reduced-motion`.
+
+## Materials
+
+Drawn in code only (SVG masks, CSS gradients, `feTurbulence`), no image files:
+
+- **Azulejo tile:** one repeating Manises-style tile (eight-point star wash, four-petal cobalt flower, rings at the joins, ochre dots) in three masked layers plus a glaze sheen. 56 px tiles on the phone, 72 px on the computer, 48 px in the sidebar head. Used on the Today hero and the sidebar head.
+- **Cenefa frieze:** a tile border band under the phone header, the sidebar head and the "Co robimy?" hero.
+- **Plaster:** fine grain plus large lime-wash clouds over `--page`.
+- **Plaque:** headings on heroes sit on a white ceramic street-name plaque.
+- **Mural:** a small tile-mural scene on "Co robimy?" (Albufera barraca, boat, sun).
+- **No texture under text:** money screens, forms and lists are plain paper.
+
+Details only this app has: numbered tiles (01–05) on the Today blocks; month progress as 30 small tiles ("kafelki"); a framed date tile on appointments; a round clay stamp ("Byliśmy", "Obejrzane" + date) on finished items.
+
+## Icons
+
+One hand-drawn set on a 24-unit grid: 1.75 stroke, round caps and joins, 2.5 corner radius; some icons carry a small filled tile-diamond. 22 px by default, 18 px inside chips and links. The active tab icon sits in a glazed `--cobalt-deep` tile. The app icon ([`draft/icon.svg`](draft/icon.svg)) is a glazed cobalt tile with corner rings, a whitewashed house in the same stroke, a clay door and an ochre diamond; step 3 exports it for the PWA manifest and the favicon. Lucide stays allowed only where the set has no icon, matched to the same stroke.
+
+## Navigation
+
+- **Phone (< 900 px):** bottom tabs **Dziś · Pieniądze · Zakupy · Kalendarz · Co robimy?**. A menu button at the top right of the header opens **Dokumenty, Zwierzęta, Ustawienia**. A round floating **"+"** at the bottom right (above the tabs) opens: Wydatek / Do listy zakupów / Zadanie / Pomysł, restauracja lub film.
+- **Computer (≥ 900 px):** a left side menu (220–260 px) with "+ Dodaj" at the top, then Dziś, Pieniądze, Zakupy, Kalendarz, Co robimy?, then a second group Dokumenty, Zwierzęta, Ustawienia. No "Więcej", no keyboard shortcuts.
+- **Inside sections:** Pieniądze = Budżet miesiąca | Rozliczenie; Kalendarz = Kalendarz | Zadania; Co robimy? = Pomysły | Restauracje | Filmy. Each uses the same segmented switch.
+- Breakpoints: 370 px (form pairs side by side), 600–899 px (two-column Today and ideas), 900 px (computer layout), 1220 px (three-column Today with the week block spanning two).
+
+## Screens
+
+| Screen | Phone | Computer |
+|---|---|---|
+| Dziś | Tile hero with the date, then the five blocks in the chosen order, each with up/down arrows | Same blocks in a 2-column grid, 3 columns from 1220 px |
+| Dodaj wydatek | Full-screen sheet: big amount, quick category chips + two-level picker, date, note, who paid; for Patryk or Marlena also "Wspólny wydatek" / "Dla drugiej osoby" | Panel sliding in from the right (≤ 520 px) |
+| Budżet miesiąca | "Zostało" as the hero figure, per-day amount, 30-tile month progress, categories that expand, recent expenses | Category table (plan / wydano / zostało) with a sticky summary column |
+| Rozliczenie | Balance as the hero ("Patryk oddaje Marlenie 38,11 € ≈ 162,73 zł"), split line, entries with their effect, NBP rate source | Balance left, entries and paybacks right |
+| Lista zakupów | Shop filter chips, tick → "Kupione dziś", usual items, "Zapisz te zakupy jako wydatek", things to buy with total | List centre, usual items and filters in a side column |
+| Kalendarz | Day-by-day agenda from today | Month grid; events coloured by kind (bills/Papers clay, cat green, others cobalt) |
+| Zadania | List with for/date/repeat, tick to finish, one-level checklist, done items folded | List left, selected to-do with checklist right |
+| Wizyta (Papers appointment) | Date tile, place (Google Maps link), link, reminder, tickable document checklist, tip, A4 printout | Details left, checklist right |
+| Co robimy? | Mural hero; Pomysły with type chips, "Zaplanuj" (day picker) and "Byliśmy"; Restauracje with price level and "Byliśmy"; Filmy with "Obejrzane"; finished items folded with a stamp | Ideas and restaurants as a card grid with a side column; films as a list with a side column |
+
+Planned ideas (after "Zaplanuj") show in Kalendarz and in Dziś "Najbliższe 7 dni" like any event; ideas without a date never show on Dziś.
+
+## Writing rules
+
+- Polish first, English second (i18n as today); money as `1 724 €` and `38,11 € ≈ 162,73 zł` (`Intl.NumberFormat('pl-PL')`), dates as "pt 27.11, 12:30".
+- Grammatical gender: **Patryk takes masculine forms, Marlena feminine** ("Patryk zwrócił", "Marlena zwróciła"). "Oboje" for both.
+- Buttons say what happens ("Zapisz wydatek", "Zaplanuj", "Byliśmy"); confirmations are short toasts ("Dodano zadanie.").
+
+## Quality check (ui-ux-pro-max, 2026-11-22)
+
+Run on the chosen draft, light, at 390 × 844 and 1440 × 900, every screen and dialog: text contrast ≥ 4.5:1 (≥ 3:1 for large text), tap targets ≥ 44 px, no horizontal scroll, no text below 12 px, every button and link named, every input labelled, no script errors, both fonts loaded with tabular figures. One finding fixed: stamp text was 10 px (now 12 px, stamp 96 px). Still to check in step 3 in the real app: screen-reader order, safe areas on a real iPhone, and English text lengths.

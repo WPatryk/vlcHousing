@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Casita</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&amp;family=Schibsted+Grotesk:wght@400;500;600;700&amp;subset=latin-ext&amp;display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="data.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Przejdź do treści</a>
+<div class="shell">
+  <aside class="sidebar" aria-label="Menu główne">
+    <div class="sidebar-top"><div class="tiles" aria-hidden="true"><i class="t-wash"></i><i class="t-ink"></i><i class="t-dot"></i></div><div class="brand plaque"><img src="icon.svg" alt="" width="44" height="44"><span>Casita</span></div></div>
+    <button class="button primary add-desktop" data-action="menu"></button>
+    <nav id="desktop-nav" aria-label="Sekcje"></nav>
+  </aside>
+  <div class="workspace">
+    <header class="phone-header">
+      <div class="brand"><img src="icon.svg" alt="" width="34" height="34"><span>Casita</span></div>
+      <button class="icon-button top-menu" data-action="top-menu" aria-label="Więcej: Dokumenty, Zwierzęta, Ustawienia"></button>
+    </header>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <nav id="phone-nav" aria-label="Menu główne"></nav>
+  <button class="fab primary" data-action="menu" aria-label="Dodaj"></button>
+</div>
+<dialog id="overlay" aria-labelledby="overlay-title"></dialog>
+<div class="toast" id="toast" role="status"></div>
+</body>
+</html>
