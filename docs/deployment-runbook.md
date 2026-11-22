@@ -117,7 +117,8 @@ webcal://<your-vercel-domain>/api/export/calendar?partner=Both&token=<YOUR_CALEN
 ## 🔄 Updating Data & Automated Daily Backups
 
 - Any property, viewing note, expense, cargo box, or milestone created by either Patryk or Marlena immediately writes to the Turso cloud database and syncs instantly across all devices.
-- **The GitHub Actions backup job does not back anything up (found 2026-11-22).** `.github/workflows/backup-cron.yml` crashes on every run and still shows green, uploads no file, and never connects to Turso. Until it is fixed, take backups by hand (next line).
+- **Daily backup job.** `.github/workflows/backup-cron.yml` runs every day at 03:00 UTC (and on a manual run from the Actions tab). `src/db/backup.ts` connects to Turso with the read-only repo secrets `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`, copies every table in the database (from its own table list, so new tables are included) and saves one JSON file in the same shape as the manual backup as a GitHub artifact kept 90 days. The log shows only table names and row counts.
+- The run turns red when a secret is missing, Turso cannot be reached, the database has no tables, the backup holds 0 rows, a table's copied rows differ from its `COUNT(*)`, or there is no file to upload. GitHub sends a failure email for a red scheduled run (to the person who last changed the schedule in the workflow file).
 - Instant manual snapshot download is available via `/api/export/backup?token=<CALENDAR_TOKEN>` or the **Backup copy** card at the bottom of Settings.
 
 ---
@@ -129,17 +130,12 @@ In the event of accidental data corruption, database loss, or provider outage, f
 ### Step 1: Obtain Latest Validated Backup Snapshot
 
 1. Navigate to **GitHub Actions** in `WPatryk/vlcHousing` ➔ **Scheduled Database Backup & Disaster Recovery**.
-2. Select the most recent successful run and download the `valencia-db-backup-<timestamp>` zip artifact.
+2. Select the most recent successful (green) run and download the `valencia-db-backup-<timestamp>` zip artifact (kept 90 days).
 3. Extract the `valencia-db-backup-<timestamp>.json` file.
 
-### Step 2: Validate Snapshot Integrity
+### Step 2: Check the Snapshot
 
-Verify that the snapshot is non-corrupt and contains all 9 core tables using the built-in validator:
-
-```bash
-# Run test suite to verify validator readiness
-pnpm test src/lib/diagnostics/backup_scheduler.test.ts
-```
+The file holds `version`, `exportedAt`, `engine`, `tables` (every table, as rows) and `recordCounts`. Check that `exportedAt` is the date you expect and that `recordCounts` look right (for example the number of expenses). The job already checked each table's rows against its `COUNT(*)` before saving the file.
 
 ### Step 3: Restore to Turso Cloud (Option A)
 

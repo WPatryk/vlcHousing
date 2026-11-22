@@ -41,7 +41,7 @@ Scripts are in `package.json` (`pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm
   - `calculators/warsaw_rental_yield.ts`, `calculators/solvency_dossier.ts`, `calculators/spanish_tax_simulator.ts`.
   - `calculators/pet_transit_compliance.ts`, `rivia_registry.ts`, `dossier_deadlines.ts`, `cita_previa_dossier.ts`, `sip_healthcare.ts`, `sepa_migration.ts`, `dgt_matriculation.ts`, `valencia_landing.ts`: Pets and Papers helpers.
   - `export/calendar_feed.ts`, `export/calendar.ts`, `export/qr.ts`, `export/todoist.ts`: calendar feed, QR code and Todoist CSV; `export/document_preview_helpers.ts`: A4 preview zoom and completeness checks.
-  - `diagnostics/health.ts` and `diagnostics/backup_scheduler.ts`: backup snapshot and the `/api/diagnostics/health` check (used by e2e contracts, the middleware allow-list and service-worker tests; there is no diagnostics window).
+  - `diagnostics/health.ts`: backup snapshot shape and the `/api/diagnostics/health` check (used by e2e contracts, the middleware allow-list and service-worker tests; there is no diagnostics window).
   - `pwa/service_worker_config.ts`, `ui/toast_store.ts`, `actions/safe_action.ts` (Zod server-action wrapper), `rate_limit.ts`, `auth.ts`.
 - **Authentication**: constant-time PIN check and an HMAC-signed `vlc_partner_session` cookie. Non-test environments need `SESSION_SECRET`, `APP_PIN_PATRYK` and `APP_PIN_MARLENA` (`.env.local.example`); the e2e server supplies test-only values. Ownership tags are `Patryk`, `Marlena` and `Both`.
 - **Security headers** live in `next.config.ts` and `src/middleware.ts`.
