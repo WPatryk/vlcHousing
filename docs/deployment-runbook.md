@@ -139,36 +139,49 @@ The file holds `version`, `exportedAt`, `engine`, `tables` (every table, as rows
 
 ### Step 3: Restore to Turso Cloud (Option A)
 
-If restoring to a new or existing Turso cloud database:
+`src/db/restore.ts` loads the backup file into an **empty** database that already has the app's tables. Before writing it checks that each table's rows match `recordCounts`, that every table and column in the file exists in the target and that every table the file covers is empty; if any check fails it stops and writes nothing. It inserts all rows in one transaction and checks each table's `COUNT(*)` against `recordCounts` before saving. The log shows only table names, row counts and, on failure, a short error code. Agents never run it against the production database; a person runs it, against a new database.
 
 ```bash
-# 1. Create a fresh database if previous was destroyed
+# 1. Create a new database and a token that can write to it
 turso db create vlc-housing-db-restored
+turso db show vlc-housing-db-restored --url
+turso db tokens create vlc-housing-db-restored
 
-# 2. Run schema initialization
-pnpm db:push
-
-# 3. Import data tables from snapshot via seed script or Turso CLI
-# Set environment variable pointing to restored DB URL and token
+# 2. Point this terminal at the new database (do this before any pnpm command)
 export TURSO_DATABASE_URL="libsql://vlc-housing-db-restored-xxx.turso.io"
 export TURSO_AUTH_TOKEN="<new-turso-token>"
 
-# 4. Verify deployment health endpoint
+# 3. Create the tables from src/db/schema.ts (no rows)
+pnpm db:push
+
+# 4. Load the backup
+pnpm tsx src/db/restore.ts valencia-db-backup-<timestamp>.json
+
+# 5. Compare the printed counts with recordCounts in the file, then point Vercel's
+#    TURSO_DATABASE_URL and TURSO_AUTH_TOKEN at the new database, redeploy and check health
 curl -s https://<your-vercel-domain>/api/diagnostics/health
 ```
 
+Run the restore before the app starts against the new database: on start the app adds a default `trip_plan` row, and the restore then refuses the database.
+
 ### Step 4: Emergency Local SQLite Offline Fallback (Option B)
 
-If internet or Turso cloud is unreachable during the Pyrenees transit:
+If Turso cloud is unreachable:
 
 ```bash
-# 1. Place database file locally
-cp data/properties.db data/properties.db.bak
+# 1. Move any old local database out of the way (the restore needs an empty one)
+mv data/properties.db data/properties.db.bak
 
-# 2. Seed database locally
-pnpm db:seed
+# 2. Point this terminal at the local file (the token is required but not checked for files)
+export TURSO_DATABASE_URL="file:data/properties.db"
+export TURSO_AUTH_TOKEN="local"
 
-# 3. Start local server with zero cloud dependencies
+# 3. Create the tables, load the backup and compare the printed counts with recordCounts
+pnpm db:push
+pnpm tsx src/db/restore.ts valencia-db-backup-<timestamp>.json
+
+# 4. Start the local server with zero cloud dependencies
+unset TURSO_DATABASE_URL TURSO_AUTH_TOKEN
 pnpm dev
 # App will run in local SQLite fallback mode on http://localhost:3000
 ```
