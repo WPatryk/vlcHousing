@@ -344,7 +344,7 @@ export function calculateRiviaStatutoryCountdown(params: {
   const arrDate = new Date(arrivalDate);
   const curDate = new Date(currentDate);
   const deadlineDateObj = new Date(arrDate);
-  deadlineDateObj.setDate(deadlineDateObj.getDate() + totalWindowDays);
+  deadlineDateObj.setUTCDate(deadlineDateObj.getUTCDate() + totalWindowDays);
   const deadlineDate = deadlineDateObj.toISOString().split("T")[0];
 
   if (registrationCompletedDate) {

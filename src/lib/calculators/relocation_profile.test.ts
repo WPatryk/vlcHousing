@@ -4,7 +4,6 @@ import {
   calculateProfileDerivedMetrics,
   validateRelocationProfileInput,
   normalizeRelocationProfile,
-  formatRelocationDate,
   RelocationProfileData,
 } from "./relocation_profile";
 
@@ -82,15 +81,6 @@ describe("relocation_profile calculator", () => {
       expect(Object.keys(result.errors)).toHaveLength(0);
     });
 
-    it("returns error for invalid move date format", () => {
-      const result = validateRelocationProfileInput({
-        ...DEFAULT_RELOCATION_PROFILE,
-        moveDate: "invalid-date",
-      });
-      expect(result.isValid).toBe(false);
-      expect(result.errors.moveDate).toBeDefined();
-    });
-
     it("returns error for negative numbers or unreasonable values", () => {
       const result = validateRelocationProfileInput({
         ...DEFAULT_RELOCATION_PROFILE,
@@ -102,17 +92,6 @@ describe("relocation_profile calculator", () => {
       expect(result.errors.patrykMonthlyIncomePln).toBeDefined();
       expect(result.errors.patrykDeductibleCostsPln).toBeDefined();
       expect(result.errors.petsCount).toBeDefined();
-    });
-
-    it("returns error when origin or destination city is blank", () => {
-      const result = validateRelocationProfileInput({
-        ...DEFAULT_RELOCATION_PROFILE,
-        originCity: "   ",
-        destinationCity: "",
-      });
-      expect(result.isValid).toBe(false);
-      expect(result.errors.originCity).toBeDefined();
-      expect(result.errors.destinationCity).toBeDefined();
     });
   });
 
@@ -129,20 +108,6 @@ describe("relocation_profile calculator", () => {
       expect(normalized.patrykZusType).toBe("maly_zus");
       expect(normalized.marlenaTaxForm).toBe("ryczalt");
       expect(normalized.marlenaZusType).toBe("standard");
-    });
-  });
-
-  describe("formatRelocationDate", () => {
-    it("formats ISO date string into readable date", () => {
-      const formatted = formatRelocationDate("2026-11-15", "en");
-      expect(formatted).toContain("15");
-      expect(formatted).toContain("Nov");
-      expect(formatted).toContain("2026");
-    });
-
-    it("handles fallback for invalid date strings", () => {
-      const formatted = formatRelocationDate("not-a-date");
-      expect(formatted).toBe("not-a-date");
     });
   });
 });

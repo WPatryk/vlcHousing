@@ -4,7 +4,6 @@ import { translations } from "@/lib/i18n/translations";
 import localFont from "next/font/local";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
-import "leaflet/dist/leaflet.css";
 import "./globals.css";
 
 export const viewport: Viewport = {

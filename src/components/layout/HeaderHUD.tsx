@@ -159,7 +159,6 @@ export function HeaderHUD({
             </div>
           )}
 
-          {/* Quick Action Exports */}
           <div className="hidden lg:flex items-center gap-1.5 border-l border-stone-200 pl-3">
             <button
               onClick={() => onOpenSettings ? onOpenSettings() : setIsSettingsOpen(true)}

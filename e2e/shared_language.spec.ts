@@ -80,7 +80,6 @@ for (const language of ["en", "pl"] as const) {
       const settings = page.getByRole("dialog", { name: inLanguage(language, "Move settings", "Ustawienia przeprowadzki"), exact: true });
       await expect(settings).toBeVisible();
       const settingsControls = await checkControls(settings);
-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-general.png`), animations: "disabled" });
       await settings.getByRole("button", { name: inLanguage(language, "Pets", "Zwierzęta"), exact: true }).click();
       await expect(settings.getByRole("option", { name: inLanguage(language, "Cats", "Koty"), exact: true })).toBeAttached();
       await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-pets.png`), animations: "disabled" });
@@ -96,7 +95,7 @@ for (const language of ["en", "pl"] as const) {
       expect(hasOverflow).toBe(false);
       await context.setOffline(true);
       await settings.getByRole("button", { name: /Save Changes|Zapisz Zmiany/i }).click();
-      await expect(settings.getByRole("alert")).toHaveText(inLanguage(language, "Trip changes need an internet connection. Nothing was saved or queued.", "Zmiany podróży wymagają internetu. Niczego nie zapisano ani nie dodano do kolejki."));
+      await expect(settings.getByRole("alert")).toHaveText(inLanguage(language, "Settings changes need an internet connection. Nothing was saved or queued.", "Zmiany ustawień wymagają internetu. Niczego nie zapisano ani nie dodano do kolejki."));
       await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-offline.png`), animations: "disabled" });
       await context.setOffline(false);
       await page.keyboard.press("Escape");

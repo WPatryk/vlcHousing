@@ -5,15 +5,14 @@
  * Implements:
  * - Pre-caching of core application shell
  * - Cache-First strategy for static assets, fonts, icons, stylesheets
- * - Stale-While-Revalidate for Route A map tiles, export APIs, and statutory dossiers
+ * - Network-First for pages and APIs, except export downloads, which always go to the network
  * - Offline fallback when crossing network dead zones in the Pyrenees
  */
 
 const STATIC_CACHE = "vlc-static-v1";
 const DOSSIERS_CACHE = "vlc-dossiers-v1";
-const TILES_CACHE = "vlc-tiles-v1";
 
-const ALL_CACHES = [STATIC_CACHE, DOSSIERS_CACHE, TILES_CACHE];
+const ALL_CACHES = [STATIC_CACHE, DOSSIERS_CACHE];
 
 const PRECACHE_ASSETS = [
   "/",
@@ -56,18 +55,8 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Helper: Check if URL is an OpenStreetMap or CartoDB map tile
-function isMapTile(url) {
-  return (
-    url.includes("tile.openstreetmap.org") ||
-    url.includes("basemaps.cartocdn.com") ||
-    url.includes("tile.osm.org")
-  );
-}
-
 // Helper: Check if URL is a static asset
 function isStaticAsset(url) {
-  if (isMapTile(url)) return false;
   if (
     url.includes("/_next/static/") ||
     url.includes("/icons/") ||
@@ -93,26 +82,7 @@ self.addEventListener("fetch", (event) => {
   // Ignore unsupported protocols (e.g. chrome-extension://)
   if (!url.startsWith("http://") && !url.startsWith("https://")) return;
 
-  // 1. Map Tiles -> Stale-While-Revalidate in TILES_CACHE
-  if (isMapTile(url)) {
-    event.respondWith(
-      caches.open(TILES_CACHE).then((cache) => {
-        return cache.match(request).then((cachedResponse) => {
-          const fetchPromise = fetch(request)
-            .then((networkResponse) => {
-              if (networkResponse && networkResponse.status === 200) {
-                cache.put(request, networkResponse.clone());
-              }
-              return networkResponse;
-            })
-            .catch(() => cachedResponse);
-
-          return cachedResponse || fetchPromise;
-        });
-      })
-    );
-    return;
-  }
+  if (new URL(url).pathname.startsWith("/api/export/")) return;
 
   // 2. Static Assets (fonts, scripts, icons, CSS) -> Cache-First in STATIC_CACHE
   if (isStaticAsset(url)) {

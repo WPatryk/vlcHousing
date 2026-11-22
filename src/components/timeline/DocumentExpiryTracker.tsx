@@ -26,7 +26,7 @@ interface DocumentExpiryTrackerProps {
   empadronamientoDate?: string;
   arrivalDate?: string;
   rabiesDate?: string;
-  targetMoveDate?: string;
+  targetTravelDate?: string;
 }
 
 const dayOf = (instant: string) => instant.slice(0, 10);
@@ -35,7 +35,7 @@ export function DocumentExpiryTracker({
   empadronamientoDate = "2026-11-20",
   arrivalDate,
   rabiesDate = "2026-06-10",
-  targetMoveDate,
+  targetTravelDate,
 }: DocumentExpiryTrackerProps) {
   const { t, language } = useLanguage();
   const dateLabel = (value: string | null) => value ? formatTripDate(value, language) : "—";
@@ -48,7 +48,7 @@ export function DocumentExpiryTracker({
     empadronamientoDate: empDate,
     arrivalDate: arrDate,
     rabiesVaccinationDate: rabiesDate,
-    targetTravelDate: targetMoveDate,
+    targetTravelDate,
   });
 
   const dgtNext = fillTemplate(t.deadlineUI.dgtAction, { days: dossier.dgtModelo06.daysRemaining.toLocaleString(language) });

@@ -201,18 +201,6 @@ export function validateRelocationProfileInput(input: Partial<RelocationProfileD
 } {
   const errors: Record<string, string> = {};
 
-  if (!input.moveDate || !/^\d{4}-\d{2}-\d{2}$/.test(input.moveDate)) {
-    errors.moveDate = "Valid move date is required (YYYY-MM-DD)";
-  }
-
-  if (!input.originCity || input.originCity.trim().length === 0) {
-    errors.originCity = "Origin city is required";
-  }
-
-  if (!input.destinationCity || input.destinationCity.trim().length === 0) {
-    errors.destinationCity = "Destination city is required";
-  }
-
   if (input.petsCount !== undefined && (input.petsCount < 0 || !Number.isInteger(input.petsCount))) {
     errors.petsCount = "Pets count must be a non-negative whole number";
   }
@@ -257,23 +245,6 @@ export function validateRelocationProfileInput(input: Partial<RelocationProfileD
     isValid: Object.keys(errors).length === 0,
     errors,
   };
-}
-
-export function formatRelocationDate(
-  dateStr: string,
-  locale: "en" | "pl" = "en"
-): string {
-  try {
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return dateStr;
-    return d.toLocaleDateString(locale === "pl" ? "pl-PL" : "en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  } catch {
-    return dateStr;
-  }
 }
 
 export function normalizeRelocationProfile(raw?: Partial<RelocationProfileData> | Record<string, any> | null): RelocationProfileData {

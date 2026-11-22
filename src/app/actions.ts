@@ -300,11 +300,33 @@ export async function getRelocationProfileAction() {
   return created;
 }
 
+const taxForm = z.enum(["ryczalt", "linear", "scale"]);
+const zusType = z.enum(["standard", "maly_zus", "ulga_na_start", "custom"]);
+const nonNegative = z.number().nonnegative();
+
+const settingsProfileSchema = z.object({
+  petsCount: z.number().int().nonnegative(),
+  petsType: z.string(),
+  petNames: z.string(),
+  patrykMonthlyIncomePln: nonNegative,
+  patrykTaxForm: taxForm,
+  patrykZusType: zusType,
+  patrykZusSocialPln: z.number(),
+  marlenaMonthlyIncomePln: nonNegative,
+  marlenaTaxForm: taxForm,
+  marlenaZusType: zusType,
+  marlenaZusSocialPln: z.number(),
+  warsawApartmentRentPln: nonNegative,
+  warsawApartmentAdminFeePln: nonNegative,
+  liquidReservesEur: nonNegative,
+  exchangeRateEurPln: z.number().positive(),
+  splitRatioPatrykPercent: z.number().min(0).max(100),
+}).partial();
+
 export async function updateRelocationProfileAction(formData: Partial<RelocationProfileData> | Partial<NewRelocationProfile>) {
-  return createSafeAction(z.looseObject({}), async () => {
+  return createSafeAction(settingsProfileSchema, async (profileInput) => {
   const partner = await verifyCookie((await cookies()).get(AUTH_COOKIE_NAME)?.value);
   if (!partner) throw new Error("Authentication required to update shared setup.");
-  const { moveDate: _moveDate, ...profileInput } = formData as Partial<RelocationProfileData>;
   const result = await db.transaction(async tx => {
     const existing = await tx.query.relocationProfile.findFirst();
     const now = new Date().toISOString();
@@ -318,16 +340,4 @@ export async function updateRelocationProfileAction(formData: Partial<Relocation
   revalidatePath("/");
   return result;
   })(formData);
-}
-
-export async function saveRelocationProfileAction(formData: RelocationProfileData | NewRelocationProfile) {
-  return updateRelocationProfileAction(formData);
-}
-
-export async function completeOnboardingAction(formData?: Partial<RelocationProfileData> | Partial<NewRelocationProfile>) {
-  const payload = {
-    ...(formData || {}),
-    hasCompletedOnboarding: true,
-  };
-  return updateRelocationProfileAction(payload);
 }

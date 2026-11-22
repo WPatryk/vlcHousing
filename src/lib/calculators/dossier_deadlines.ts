@@ -40,7 +40,7 @@ export interface FullDossierStatus {
 
 function addDaysToDate(dateStr: string, days: number): string {
   const date = new Date(dateStr);
-  date.setDate(date.getDate() + days);
+  date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().split("T")[0];
 }
 
@@ -141,7 +141,7 @@ export function calculateRiviaRegistrationCountdown(params: {
   }
 
   const deadlineDate = addDaysToDate(arrivalDate, totalWindowDays);
-  const daysElapsed = getDayDifference(arrivalDate, currentDate);
+  const daysElapsed = Math.max(0, getDayDifference(arrivalDate, currentDate));
   const daysRemaining = totalWindowDays - daysElapsed;
   const percentageElapsed = Math.min(100, Math.max(0, Math.round((daysElapsed / totalWindowDays) * 100)));
 

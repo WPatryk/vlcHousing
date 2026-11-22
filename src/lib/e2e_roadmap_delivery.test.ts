@@ -61,7 +61,6 @@ import {
   calculateProfileDerivedMetrics,
   validateRelocationProfileInput,
   normalizeRelocationProfile,
-  formatRelocationDate,
   RelocationProfileData,
 } from "./calculators/relocation_profile";
 
@@ -1362,19 +1361,13 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(metrics.maxRecommendedRent35Eur).toBe(3251.34);
     });
 
-    it("Tier 2.1: Input validation rejects invalid dates, blank cities, and negative numbers", () => {
+    it("Tier 2.1: Input validation rejects negative numbers and a zero exchange rate", () => {
       const invalid = validateRelocationProfileInput({
-        moveDate: "bad-date",
-        originCity: "",
-        destinationCity: "  ",
         patrykMonthlyIncomePln: -500,
         petsCount: -2,
         exchangeRateEurPln: 0,
       });
       expect(invalid.isValid).toBe(false);
-      expect(invalid.errors.moveDate).toBeDefined();
-      expect(invalid.errors.originCity).toBeDefined();
-      expect(invalid.errors.destinationCity).toBeDefined();
       expect(invalid.errors.patrykMonthlyIncomePln).toBeDefined();
       expect(invalid.errors.petsCount).toBeDefined();
       expect(invalid.errors.exchangeRateEurPln).toBeDefined();

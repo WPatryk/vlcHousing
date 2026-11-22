@@ -102,7 +102,7 @@ export function calculateRabiesValidity(
 
   const vDate = new Date(vaccineDate);
   const validDate = new Date(vDate);
-  validDate.setDate(validDate.getDate() + 21);
+  validDate.setUTCDate(validDate.getUTCDate() + 21);
 
   const tDate = new Date(travelDate);
   const diffDays = Math.round((validDate.getTime() - tDate.getTime()) / (1000 * 60 * 60 * 24));
