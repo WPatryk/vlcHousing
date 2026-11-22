@@ -183,3 +183,69 @@ body {
   .trip-document-dialog { position: static !important; display: block !important; overflow: visible !important; max-height: none !important; }
   .trip-document-dialog .a4-sheet { transform: none !important; }
 }
+
+:root {
+  --grain: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32 0 0 0 0 .27 0 0 0 0 .18 0 0 0 .12 0'/></filter><rect width='240' height='240' filter='url(%23g)'/></svg>");
+  --wash: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='700' height='700'><filter id='w'><feTurbulence type='fractalNoise' baseFrequency='.005' numOctaves='3' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.55'/></filter><rect width='700' height='700' filter='url(%23w)'/></svg>");
+  --m-wash: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M55 32 44 37l4.3 11.3L37 44l-5 11-5-11-11.3 4.3L20 37 9 32l11-5-4.3-11.3L27 20l5-11 5 11 11.3-4.3L44 27Z'/><circle r='11'/><circle cx='64' r='11'/><circle cy='64' r='11'/><circle cx='64' cy='64' r='11'/></svg>");
+  --m-ink: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g fill='none' stroke='black'><circle r='14.5' stroke-width='2.6'/><circle cx='64' r='14.5' stroke-width='2.6'/><circle cy='64' r='14.5' stroke-width='2.6'/><circle cx='64' cy='64' r='14.5' stroke-width='2.6'/><rect width='64' height='64' stroke-width='1.4'/></g><path d='M32 11c5.5 7 5.5 13.5 0 19-5.5-5.5-5.5-12 0-19ZM53 32c-7 5.5-13.5 5.5-19 0 5.5-5.5 12-5.5 19 0ZM32 53c-5.5-7-5.5-13.5 0-19 5.5 5.5 5.5 12 0 19ZM11 32c7-5.5 13.5-5.5 19 0-5.5 5.5-12 5.5-19 0Z'/><path d='M44 20c-.5 5-3 8-8.5 8.5.5-5.5 3.5-8 8.5-8.5ZM44 44c-5-.5-8-3-8.5-8.5 5.5.5 8 3.5 8.5 8.5ZM20 44c.5-5 3-8 8.5-8.5-.5 5.5-3.5 8-8.5 8.5ZM20 20c5 .5 8 3 8.5 8.5-5.5-.5-8-3.5-8.5-8.5Z'/><path d='M32-3.5 35.5 0 32 3.5 28.5 0ZM32 60.5l3.5 3.5-3.5 3.5-3.5-3.5ZM0 28.5 3.5 32 0 35.5-3.5 32ZM64 28.5l3.5 3.5-3.5 3.5-3.5-3.5Z'/></svg>");
+  --m-dot: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='4.2'/><circle r='5.5'/><circle cx='64' r='5.5'/><circle cy='64' r='5.5'/><circle cx='64' cy='64' r='5.5'/></svg>");
+  --m-frieze: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 14'><path d='M0 .8h32M0 13.2h32' stroke='black' stroke-width='1.6'/><path d='M0 3.5a3.5 3.5 0 0 1 0 7ZM32 3.5a3.5 3.5 0 0 0 0 7Z'/></svg>");
+}
+
+.plaster {
+  background-color: var(--page);
+  background-image: var(--grain), var(--wash);
+  background-attachment: fixed;
+}
+
+.plaster :focus-visible {
+  outline: 3px solid var(--clay);
+  outline-offset: 3px;
+}
+
+.azulejo {
+  --tile-size: 56px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--tile-ground);
+}
+
+.azulejo i {
+  position: absolute;
+  inset: 0;
+  mask-size: var(--tile-size);
+  mask-repeat: repeat;
+  mask-position: center;
+}
+
+.azulejo .azulejo-wash { background: var(--tile-wash); mask-image: var(--m-wash); }
+.azulejo .azulejo-ink { background: var(--tile-ink); mask-image: var(--m-ink); }
+.azulejo .azulejo-dot { background: var(--tile-dot); mask-image: var(--m-dot); }
+
+.azulejo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, var(--glaze-hi) 0%, transparent 28%, transparent 62%, var(--glaze-lo) 100%);
+}
+
+@media (min-width: 900px) {
+  .azulejo { --tile-size: 72px; }
+}
+
+.cenefa {
+  height: 12px;
+  background: var(--tile-ink);
+  mask: var(--m-frieze) 0 0 / 24px 12px repeat-x;
+}
+
+.plaque {
+  position: relative;
+  z-index: 1;
+  padding: 12px 20px 13px;
+  background: var(--paper);
+  border-radius: 10px;
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--tile-ink), 0 0 0 8px var(--paper), 0 10px 24px var(--shadow-strong);
+}

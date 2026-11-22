@@ -231,8 +231,8 @@ export const translations = {
     },
     shared: {
       "language": "Language",
-      "pageTitle": "Valencia Atelier · Our move",
-      "pageDescription": "Plan your move from Warsaw to Valencia: housing, travel, packing, documents and budget.",
+      "pageTitle": "Casita",
+      "pageDescription": "Our shared life in Valencia: the move, documents, to-dos and budget.",
       "brandSubtitle": "Warsaw ➔ Valencia · Our move",
       "loginHelp": "Choose your name and enter your 4-digit PIN.",
       "choosePartner": "Who is signing in?",
@@ -2203,8 +2203,8 @@ export const translations = {
     },
     shared: {
       "language": "Język",
-      "pageTitle": "Valencia Atelier · Nasza przeprowadzka",
-      "pageDescription": "Zaplanuj przeprowadzkę z Warszawy do Walencji: mieszkanie, podróż, pakowanie, dokumenty i budżet.",
+      "pageTitle": "Casita",
+      "pageDescription": "Nasze wspólne sprawy w Walencji: przeprowadzka, dokumenty, zadania i budżet.",
       "brandSubtitle": "Warszawa ➔ Walencja · Nasza przeprowadzka",
       "loginHelp": "Wybierz swoje imię i wpisz 4-cyfrowy PIN.",
       "choosePartner": "Kto się loguje?",

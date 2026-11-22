@@ -67,7 +67,7 @@ test.describe("Authentication & Session Lifecycle (E2E)", () => {
     await unlockBtn.click();
 
     // Assert error message shown
-    const errorMsg = page.locator("p.text-rose-700");
+    const errorMsg = page.locator("p[role=alert]");
     await expect(errorMsg).toBeVisible();
     await expect(errorMsg).toContainText(/Incorrect PIN|Niepoprawny/i);
 
@@ -95,7 +95,7 @@ test.describe("Authentication & Session Lifecycle (E2E)", () => {
       await unlockBtn.click();
     }
 
-    const errorMsg = page.locator("p.text-rose-700");
+    const errorMsg = page.locator("p[role=alert]");
     await expect(errorMsg).toBeVisible();
     await expect(errorMsg).toContainText(/Too many attempts|Za dużo prób/i);
   });

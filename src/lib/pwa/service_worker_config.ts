@@ -7,7 +7,7 @@
  * Export downloads always go to the network.
  */
 
-export const STATIC_CACHE_NAME = "vlc-static-v1";
+export const STATIC_CACHE_NAME = "vlc-static-v2";
 export const DOSSIERS_CACHE_NAME = "vlc-dossiers-v1";
 
 export const ALL_CACHES = [
@@ -34,8 +34,11 @@ export function getPrecacheUrls(): string[] {
   return [
     "/",
     "/manifest.json",
-    "/icons/icon-192.svg",
-    "/icons/icon-512.svg",
+    "/icons/icon.svg",
+    "/icons/icon-192.png",
+    "/icons/icon-512.png",
+    "/icons/icon-maskable-512.png",
+    "/icons/apple-touch-icon.png",
   ];
 }
 
