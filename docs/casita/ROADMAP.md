@@ -13,7 +13,7 @@
 | 0 | Remove relocation sections | – | done | – | #98 |
 | 1 | Foundation clean-up | 0 | done | #99–#104 | #105 |
 | 2 | Design draft (huashu-design) | 0 | done | – | #106 |
-| 3 | Design system + new app shell | 1, 2 | in review | #107–#111 | #112 |
+| 3 | Design system + new app shell | 1, 2 | done | #107–#111 | #112 |
 | 4 | Money A: categories, expenses, monthly plan | 3 | planned | | |
 | 5 | Money B: income, tax setup, joint contributions | 4 | planned | | |
 | 6 | Money C: settle-up, NBP rate, opening balance | 4, 5 | planned | | |
@@ -168,3 +168,4 @@ Short entries, newest last: what was finished, numbers that matter, deviations f
 - **2026-11-22 · Step 2 merged** (PR #106, 4f62cb4).
 - **2026-11-22 · Step 3** questions settled (Q1–Q17) and split into #107–#111. Pieniądze keeps the existing money screen until step 4 so settlement data is not lost; the CSP map hosts are removed here, not in step 12.
 - **2026-11-22 · Step 3** built as #107–#111 (branch `casita/step-3-design-system-shell`), checked by four reviews (`/code-review`, cyclomatic complexity, GPT-6.2 Sol, Gemini 4 Neon) and their fixes: Azulejo tokens and fonts, the name Casita with new app icons, Ustawienia as its own section, a new app frame (phone tabs + menu, computer side menu, "+"), the old header, menus and €/zł switch removed (59 files, about 1,700 lines removed and 1,400 added). Unit tests 502, e2e 37 pass. Change to Q10: partner chips only on Zadania and Dokumenty (Pets never used the filter), and Pieniądze always shows the whole household. Offline caches renamed to `v2`, so pages must be opened online once more to work offline. Helpers hit the usage limit once and were rerun.
+- **2026-11-22 · Step 3 merged** (PR #112) after CI passed; pre-merge production backup checked (23 expenses, split 72 %, same as 2026-11-21). Found: the GitHub backup job has never saved a file (see deployment runbook); backups are manual until it is fixed.
