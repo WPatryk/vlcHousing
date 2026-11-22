@@ -39,37 +39,6 @@ describe("relocation_profile calculator", () => {
   });
 
   describe("calculateProfileDerivedMetrics", () => {
-    it("computes countdown days accurately for future move dates", () => {
-      const metrics = calculateProfileDerivedMetrics(
-        { ...DEFAULT_RELOCATION_PROFILE, moveDate: "2026-11-15" },
-        new Date("2026-10-15T12:00:00Z")
-      );
-      expect(metrics.daysRemaining).toBe(19);
-      expect(metrics.isMovingDay).toBe(false);
-      expect(metrics.isPostArrival).toBe(false);
-    });
-
-    it("identifies moving day when target date matches reference date", () => {
-      const metrics = calculateProfileDerivedMetrics(
-        { ...DEFAULT_RELOCATION_PROFILE, moveDate: "2026-11-15" },
-        new Date("2026-11-06T08:00:00Z")
-      );
-      expect(metrics.daysRemaining).toBe(0);
-      expect(metrics.isMovingDay).toBe(true);
-      expect(metrics.isPostArrival).toBe(false);
-    });
-
-    it("computes post-arrival days when target date is in the past", () => {
-      const metrics = calculateProfileDerivedMetrics(
-        { ...DEFAULT_RELOCATION_PROFILE, moveDate: "2026-11-15" },
-        new Date("2026-11-20T12:00:00Z")
-      );
-      expect(metrics.daysRemaining).toBe(-14);
-      expect(metrics.isMovingDay).toBe(false);
-      expect(metrics.isPostArrival).toBe(true);
-      expect(metrics.daysSinceArrival).toBe(14);
-    });
-
     it("calculates Warsaw net rental surplus in PLN and EUR", () => {
       const metrics = calculateProfileDerivedMetrics(DEFAULT_RELOCATION_PROFILE);
       expect(metrics.warsawNetSurplusPln).toBe(1945);

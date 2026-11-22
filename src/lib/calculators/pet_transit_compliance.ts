@@ -1,5 +1,6 @@
-import { computeSavedTrip, DEFAULT_TRIP_SETTINGS, getTripDeparture } from "./trip_settings";
 import type { Language } from "@/lib/i18n/translations";
+
+export const CAT_FLIGHT_DATE = "2026-12-30";
 /**
  * Pet Transit Compliance, Veterinary Regulations & EU Passport Validator
  * Implements Regulation (EU) No 576/2013, Spanish Ley 7/2023, and Valencian RIVIA rules.
@@ -139,7 +140,7 @@ export function evaluateCarrierEligibility(
  */
 export function validatePetTransitCompliance(
   pet: PetProfile,
-  targetTravelDate: string = getTripDeparture(computeSavedTrip(DEFAULT_TRIP_SETTINGS, [])).slice(0, 10)
+  targetTravelDate: string = CAT_FLIGHT_DATE
 ): PetComplianceResult {
   const alerts: string[] = [];
 

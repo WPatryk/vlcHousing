@@ -3,15 +3,12 @@
 import { TripVersionContext } from "./transit/TripWriteFeedback";
 import { TripCostContext, type TripCostSettings } from "@/lib/TripCostContext";
 
-import { TripAnchorContext } from "@/lib/TripAnchorContext";
 import { OfflineStatusBar } from "./pwa/OfflineStatusBar";
 import React, { useState, useEffect, useMemo } from "react";
 import { Milestone, PetTransitStep, RelocationExpense } from "@/db/schema";
 import { HeaderHUD } from "./layout/HeaderHUD";
-import { SetupWizardModal } from "./wizard/SetupWizardModal";
 import { SettingsModal } from "./wizard/SettingsModal";
-import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
-import { useSyncedProfileDates } from "./useSyncedProfileDates";
+import { RelocationProfileData, DEFAULT_RELOCATION_PROFILE } from "@/lib/calculators/relocation_profile";
 import { MobileNav } from "./layout/MobileNav";
 import { ToastContainer } from "./ui/ToastContainer";
 import { TimelineWorkspace } from "./workspaces/TimelineWorkspace";
@@ -33,8 +30,7 @@ interface CommandCenterAppProps {
 
 export function CommandCenterApp(props: CommandCenterAppProps) {
   const { milestones, petSteps, expenses, initialProfile, tripCostSettings } = props;
-  const [profile, setProfile] = useSyncedProfileDates(initialProfile);
-  const [isWizardOpen, setIsWizardOpen] = useState<boolean>(Boolean(initialProfile && !initialProfile.hasCompletedOnboarding));
+  const [profile, setProfile] = useState<RelocationProfileData>(initialProfile ?? DEFAULT_RELOCATION_PROFILE);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const { t, language } = useLanguage();
   const [activeTab, setActiveTab] = useState<string>("timeline");
@@ -79,7 +75,6 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
   return (
     <TripVersionContext.Provider value={props.planVersion}>
     <TripCostContext.Provider value={{ ...tripCostSettings, consumptionLPer100Km: profile.loadedConsumptionLPer100Km, heightM: profile.vehicleHeightWithBoxM, fxPlnEur: profile.housingExchangeRate }}>
-    <TripAnchorContext.Provider value={{ departureAt: profile.departureAt, arrivalAt: profile.arrivalAt }}>
     <OfflineStatusBar />
     <div className="min-h-screen bg-[#FAF8F5] text-stone-900 font-sans selection:bg-amber-200 selection:text-stone-900">
       {/* Master Top Command HUD */}
@@ -95,16 +90,6 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
 
       {/* Main Command Center Container */}
       <main className="max-w-[1680px] mx-auto px-3 sm:px-8 py-4 sm:py-6 pb-24 lg:pb-12 space-y-5 sm:space-y-6">
-        {!profile.setupCoreCompleted && (
-          <section className="bg-amber-50 border border-amber-200 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h1 className="font-serif font-bold text-stone-900">{t.shared.setup}</h1>
-              <p className="text-sm text-stone-700">{t.shared.setupHint}</p>
-            </div>
-            <button onClick={() => setIsWizardOpen(true)} className="min-h-[44px] px-4 rounded-xl bg-terracotta-600 text-white text-sm font-semibold cursor-pointer hover:bg-terracotta-700 transition-colors">{t.shared.setup}</button>
-          </section>
-        )}
-
         {/* Dual-Group Consolidated Horizontal Workspace Navigation Bar */}
         <nav
           role="tablist"
@@ -237,17 +222,6 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
         onClose={() => setIsSettingsOpen(false)}
       />
 
-      {/* Onboarding Setup Wizard Modal (First-Run) */}
-      <SetupWizardModal
-        isOpen={isWizardOpen}
-        initialProfile={profile}
-        onProfileSaved={(updated) => {
-          setProfile(updated);
-          setIsWizardOpen(false);
-        }}
-        onClose={() => setIsWizardOpen(false)}
-      />
-
       {/* Toast Notification Container */}
       <ToastContainer />
 
@@ -263,7 +237,6 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
         onOpenSettings={() => setIsSettingsOpen(true)}
       />
     </div>
-    </TripAnchorContext.Provider>
     </TripCostContext.Provider>
     </TripVersionContext.Provider>
   );

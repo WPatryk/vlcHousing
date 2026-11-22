@@ -5,6 +5,7 @@
  */
 
 import type { Language } from "@/lib/i18n/translations";
+import { CAT_FLIGHT_DATE } from "./pet_transit_compliance";
 
 export interface RiviaPetProfile {
   name: string;
@@ -570,7 +571,7 @@ export function getDefaultRiviaDossier(
   return {
     referenceCode: `RIVIA-TRA-${printDate.replace(/-/g, "")}-MILO`,
     generatedDate: printDate,
-    arrivalDate: "2026-11-19",
+    arrivalDate: CAT_FLIGHT_DATE,
     pet: { ...CANONICAL_RIVIA_PET },
     owner: {
       fullName: isMarlena ? "Marlena" : "Patryk Wieczorek",

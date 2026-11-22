@@ -1,6 +1,5 @@
-import { computeSavedTrip, DEFAULT_TRIP_SETTINGS, getNextTripAnchor } from "./trip_settings";
+import { computeSavedTrip, DEFAULT_TRIP_SETTINGS } from "./trip_settings";
 const DEFAULT_TRIP = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
-const MS_PER_DAY = 86_400_000;
 /**
  * Relocation Profile & Dynamic Configuration Engine
  * Pure domain calculations for dynamic relocation parameters, countdowns,
@@ -172,11 +171,6 @@ export const DEFAULT_RELOCATION_PROFILE: RelocationProfileData = {
 };
 
 export interface ProfileDerivedMetrics {
-  daysRemaining: number;
-  isMovingDay: boolean;
-  isPostArrival: boolean;
-  daysSinceArrival: number;
-  countdownDisplay: string;
   patrykIncomeEur: number;
   marlenaIncomeEur: number;
   totalBaseIncomePln: number;
@@ -194,29 +188,7 @@ export interface ProfileDerivedMetrics {
   isPayloadOverloaded: boolean;
 }
 
-export function calculateProfileDerivedMetrics(
-  profile: RelocationProfileData,
-  referenceDate?: Date
-): ProfileDerivedMetrics {
-  const refDate = referenceDate || new Date("2026-10-15T00:00:00Z");
-  const moveDate = new Date(getNextTripAnchor(profile, refDate));
-
-  const utcRef = Date.UTC(refDate.getUTCFullYear(), refDate.getUTCMonth(), refDate.getUTCDate());
-  const utcMove = Date.UTC(moveDate.getUTCFullYear(), moveDate.getUTCMonth(), moveDate.getUTCDate());
-
-  const diffTime = utcMove - utcRef;
-  const daysRemaining = Math.round(diffTime / MS_PER_DAY);
-  const isMovingDay = daysRemaining === 0;
-  const isPostArrival = daysRemaining < 0;
-  const daysSinceArrival = isPostArrival ? Math.abs(daysRemaining) : 0;
-
-  let countdownDisplay = `T-${daysRemaining} Days`;
-  if (isMovingDay) {
-    countdownDisplay = "T-0 Moving Day!";
-  } else if (isPostArrival) {
-    countdownDisplay = `T+${daysSinceArrival} Days (Arrived)`;
-  }
-
+export function calculateProfileDerivedMetrics(profile: RelocationProfileData): ProfileDerivedMetrics {
   const rate = profile.exchangeRateEurPln > 0 ? profile.exchangeRateEurPln : 4.30;
   const patrykPln = Math.max(0, profile.patrykMonthlyIncomePln || 0);
   const marlenaPln = Math.max(0, profile.marlenaMonthlyIncomePln || 0);
@@ -250,11 +222,6 @@ export function calculateProfileDerivedMetrics(
     : 100;
 
   return {
-    daysRemaining,
-    isMovingDay,
-    isPostArrival,
-    daysSinceArrival,
-    countdownDisplay,
     patrykIncomeEur,
     marlenaIncomeEur,
     totalBaseIncomePln,

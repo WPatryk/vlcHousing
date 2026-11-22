@@ -41,15 +41,12 @@ it("preserves real receipts and logs when purging exact historical sample signat
   expect((await c.execute("SELECT notes FROM transit_logs")).rows).toEqual([expect.objectContaining({ notes: "Real driving log" })]);
 });
 
-it("keeps both profile writers and the saved trip arrival in sync without losing household data", async () => {
+it("keeps household data when a profile save changes one field", async () => {
   const actions = await import("@/app/actions");
   const { signCookie } = await import("@/lib/auth");
   session.value = await signCookie("Patryk");
-  await actions.updateRelocationProfileAction({ expectedPlanVersion: await currentVersion(), moveDate: "2026-11-07" });
-  expect(await actions.getTripStateAction()).toMatchObject({ success: true, data: { plan: { arrivalAt: "2026-11-07T15:00:00+01:00", pinnedAnchors: "arrival,days" } } });
-  await actions.saveSetupCoreAction({ expectedPlanVersion: await currentVersion(), moveDate: "2026-11-08", originCity: "Warsaw", destinationCity: "Valencia" });
-  expect((await actions.getRelocationProfileAction())).toMatchObject({ moveDate: "2026-11-08", petsCount: 2, petNames: "Mimi & Gucio", patrykMonthlyIncomePln: 26000 });
-  expect(await actions.updateRelocationProfileAction({ expectedPlanVersion: await currentVersion(), moveDate: "0001-01-01" })).toMatchObject({ success: false });
+  expect(await actions.updateRelocationProfileAction({ loadedConsumptionLPer100Km: 9.5 })).toMatchObject({ success: true });
+  expect(await actions.getRelocationProfileAction()).toMatchObject({ loadedConsumptionLPer100Km: 9.5, petsCount: 2, petNames: "Mimi & Gucio", patrykMonthlyIncomePln: 26000 });
 });
 
 it("seeds one road-trip milestone per planned day with real node names and replaces only legacy sample legs", async () => {
@@ -67,9 +64,3 @@ it("seeds one road-trip milestone per planned day with real node names and repla
   expect(titles.filter(title => title.startsWith("Trip day "))).toHaveLength(Number(trip.days));
   expect(titles.some(title => title.startsWith("Route A Leg"))).toBe(false);
 });
-
-async function currentVersion() {
-  const state = await (await import("@/app/actions")).getTripStateAction();
-  if (!state.success) throw new Error(state.error);
-  return state.data.plan.planVersion;
-}

@@ -1,9 +1,5 @@
 "use client";
 
-import { useNow } from "../transit/useNow";
-import { useTripAnchors } from "@/lib/TripAnchorContext";
-import { formatWallClock } from "@/lib/i18n/trip_format";
-import { getNextTripAnchor } from "@/lib/calculators/trip_settings";
 import React, { useState } from "react";
 import { BrandLogo } from "../brand/BrandLogo";
 import { Calendar, FileSpreadsheet, User, Users, Database, Settings } from "lucide-react";
@@ -11,22 +7,16 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { DiagnosticsModal } from "./DiagnosticsModal";
 import { CalendarSubscriptionModal } from "../timeline/CalendarSubscriptionModal";
 import { SettingsModal } from "../wizard/SettingsModal";
-import { RelocationProfileData, formatRelocationDate } from "@/lib/calculators/relocation_profile";
+import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 
 interface HeaderHUDProps {
   selectedPartner: string;
   onSelectPartner: (partner: string) => void;
   currency?: "EUR" | "PLN";
   onCurrencyChange?: (curr: "EUR" | "PLN") => void;
-  targetMoveDateStr?: string;
   profile?: RelocationProfileData;
   onProfileSaved?: (profile: RelocationProfileData) => void;
   onOpenSettings?: () => void;
-}
-
-function describeCountdown(common: { daysLeft: string; movingDay: string; postArrival: string }, diffDays: number): string {
-  if (diffDays > 0) return common.daysLeft.replace("{days}", diffDays.toString());
-  return diffDays === 0 ? common.movingDay : common.postArrival;
 }
 
 export function HeaderHUD({
@@ -34,7 +24,6 @@ export function HeaderHUD({
   onSelectPartner,
   currency = "EUR",
   onCurrencyChange,
-  targetMoveDateStr,
   profile,
   onProfileSaved,
   onOpenSettings,
@@ -43,19 +32,6 @@ export function HeaderHUD({
   const [isDiagnosticsOpen, setIsDiagnosticsOpen] = useState(false);
   const [isCalendarHubOpen, setIsCalendarHubOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-
-  const anchors = useTripAnchors();
-  const now = useNow();
-  const today = new Date(now ?? 0);
-  const activeMoveDate = getNextTripAnchor(anchors, today);
-  const targetDate = new Date(activeMoveDate);
-  const targetUtc = Date.UTC(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
-  const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-  const diffDays = Math.round((targetUtc - todayUtc) / (1000 * 60 * 60 * 24));
-
-  const countdownText = now === undefined ? "" : describeCountdown(t.common, diffDays);
-
-  const formattedTargetDate = formatWallClock(activeMoveDate, language);
 
   const icsExportUrl = `/api/export/calendar?partner=${selectedPartner}`;
   const todoistExportUrl = `/api/export/todoist?partner=${selectedPartner}`;
@@ -224,28 +200,6 @@ export function HeaderHUD({
               <FileSpreadsheet className="w-3.5 h-3.5 text-sage-600" />
               <span>Todoist</span>
             </a>
-          </div>
-
-          {/* Target Move Date & Dynamic Countdown */}
-          <div className="flex items-center gap-3 border-l border-stone-200 pl-3">
-            <div className="hidden sm:block text-right">
-              <div className="text-[9px] font-bold text-stone-400 uppercase tracking-wider font-mono">
-                {activeMoveDate === anchors.departureAt ? t.tripAnchors.departure : t.tripAnchors.arrival}
-              </div>
-              <div className="text-xs font-semibold text-stone-700 font-serif italic">
-                {formattedTargetDate}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 bg-amber-100/70 border border-amber-200/80 rounded-2xl px-3.5 py-1.5 shadow-xs min-h-[44px]">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-terracotta-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-terracotta-600"></span>
-              </span>
-              <span className="text-xs sm:text-sm font-bold text-terracotta-700 font-mono tracking-tight tabular-nums">
-                {countdownText}
-              </span>
-            </div>
           </div>
         </div>
       </div>

@@ -5,13 +5,11 @@ import { TripVersionContext, TripWriteFeedback, assertTripOnline, tripWriteError
 
 import { fillTemplate } from "@/lib/i18n/trip_format";
 import { FIELD_ERRORS_SAVE_REFUSAL, profileFieldErrors } from "@/lib/i18n/shared_feedback";
-import { useTripDistanceLabel } from "@/lib/TripCostContext";
 
 
 import React, { useState, useEffect } from "react";
 import {
   Settings,
-  Calendar,
   HeartHandshake,
   Car,
   Coins,
@@ -20,7 +18,6 @@ import {
   Check,
   X,
   AlertCircle,
-  MapPin,
   Loader2,
 } from "lucide-react";
 import { showToast } from "@/lib/ui/toast_store";
@@ -30,7 +27,6 @@ import {
   DEFAULT_RELOCATION_PROFILE,
   calculateProfileDerivedMetrics,
   validateRelocationProfileInput,
-  formatRelocationDate,
   normalizeRelocationProfile,
 } from "@/lib/calculators/relocation_profile";
 import { updateRelocationProfileAction } from "@/app/actions";
@@ -49,11 +45,10 @@ export function SettingsModal({
   onProfileSaved,
 }: SettingsModalProps) {
   const { t, language } = useLanguage();
-  const routeDistanceLabel = useTripDistanceLabel();
   const version = useContext(TripVersionContext);
   const [expectedPlanVersion, setExpectedPlanVersion] = useState(version);
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"general" | "pets" | "vehicle" | "financial">("general");
+  const [activeTab, setActiveTab] = useState<"pets" | "vehicle" | "financial">("pets");
   const [formData, setFormData] = useState<RelocationProfileData>(profile);
   const [errors, setErrors] = useState<Record<string, unknown>>({});
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -170,17 +165,6 @@ export function SettingsModal({
         {/* Tab Navigation */}
         <div className="px-6 pt-3 bg-stone-100/70 border-b border-stone-200 shrink-0 flex items-center gap-2 overflow-x-auto no-scrollbar">
           <button
-            onClick={() => setActiveTab("general")}
-            className={`flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs font-semibold shrink-0 border-b-2 transition-all cursor-pointer ${
-              activeTab === "general"
-                ? "bg-white text-terracotta-700 border-terracotta-600 shadow-sm"
-                : "text-stone-600 hover:text-stone-900 border-transparent"
-            }`}
-          >
-            <Calendar className="w-3.5 h-3.5" />
-            <span>{t.settings.tabGeneral}</span>
-          </button>
-          <button
             onClick={() => setActiveTab("pets")}
             className={`flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs font-semibold shrink-0 border-b-2 transition-all cursor-pointer ${
               activeTab === "pets"
@@ -222,70 +206,6 @@ export function SettingsModal({
             <div className="bg-emerald-50 border border-emerald-300 text-emerald-900 px-4 py-3 rounded-2xl text-xs flex items-center gap-2 animate-in fade-in">
               <Check className="w-4 h-4 text-emerald-600 shrink-0" />
               <span className="font-semibold">{toastMessage}</span>
-            </div>
-          )}
-
-          {/* TAB 1: General Move Date & Corridor */}
-          {activeTab === "general" && (
-            <div className="space-y-4 animate-in fade-in duration-200">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="trip-arrival-date" className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard.moveDateLabel} *
-                  </label>
-                  <input
-                    id="trip-arrival-date"
-                    type="date"
-                    value={formData.moveDate}
-                    onChange={(e) => setFormData({ ...formData, moveDate: e.target.value })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                  />
-
-                </div>
-                <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.shared.countdown}
-                  </label>
-                  <div className="min-h-[44px] px-3.5 py-2.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 font-mono text-sm font-bold flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-amber-700" />
-                    <span>{metrics.daysRemaining > 0 ? t.common.daysLeft.replace("{days}", String(metrics.daysRemaining)) : metrics.daysRemaining === 0 ? t.common.movingDay : t.common.postArrival}</span>
-                    <span className="text-xs font-sans text-amber-800 ml-auto">({formatRelocationDate(formData.moveDate, language === "pl" ? "pl" : "en")})</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard.originCityLabel}
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.originCity}
-                    onChange={(e) => setFormData({ ...formData, originCity: e.target.value })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
-                    {t.wizard.destinationCityLabel}
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.destinationCity}
-                    onChange={(e) => setFormData({ ...formData, destinationCity: e.target.value })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
-                  />
-                </div>
-              </div>
-
-              <div className="bg-stone-100 rounded-2xl p-4 border border-stone-200 text-xs text-stone-700 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-terracotta-600" />
-                  <span>{t.shared.selectedRoute}: {formData.originCity} ➔ {formData.destinationCity}</span>
-                </div>
-                <span className="font-mono font-bold text-amber-800">{routeDistanceLabel}</span>
-              </div>
             </div>
           )}
 

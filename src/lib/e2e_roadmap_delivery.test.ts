@@ -1349,13 +1349,8 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(DEFAULT_RELOCATION_PROFILE.exchangeRateEurPln).toBe(4.30);
     });
 
-    it("Tier 1.2: Profile derived metrics compute accurate countdown, Warsaw rental surplus, and household solvency", () => {
-      const metrics = calculateProfileDerivedMetrics(DEFAULT_RELOCATION_PROFILE, new Date("2026-10-15T00:00:00Z"));
-      expect(metrics.daysRemaining).toBe(19);
-      expect(metrics.isMovingDay).toBe(false);
-      expect(metrics.isPostArrival).toBe(false);
-      expect(metrics.countdownDisplay).toBe("T-19 Days");
-
+    it("Tier 1.2: Profile derived metrics compute accurate Warsaw rental surplus and household solvency", () => {
+      const metrics = calculateProfileDerivedMetrics(DEFAULT_RELOCATION_PROFILE);
       expect(metrics.patrykIncomeEur).toBe(6046.51);
       expect(metrics.marlenaIncomeEur).toBe(2790.7);
       expect(metrics.totalBaseIncomePln).toBe(38000);
@@ -1454,11 +1449,8 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
         exchangeRateEurPln: 4.25,
       };
 
-      const refDate = new Date("2026-11-01T00:00:00Z");
-      const metrics = calculateProfileDerivedMetrics(customProfile, refDate);
+      const metrics = calculateProfileDerivedMetrics(customProfile);
 
-      expect(metrics.daysRemaining).toBe(19);
-      expect(metrics.countdownDisplay).toBe("T-19 Days");
       expect(metrics.totalBaseIncomePln).toBe(45000);
       expect(metrics.totalBaseIncomeEur).toBe(10588.24);
 

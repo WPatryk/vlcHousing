@@ -64,6 +64,11 @@ describe("pet_transit_compliance calculator", () => {
     expect(compliance.alerts.length).toBe(0);
   });
 
+  it("checks rabies validity on the cat's booked flight day by default", () => {
+    const vaccinatedDecember10: PetProfile = { ...CANONICAL_PET_PROFILE, microchipImplantDate: "2026-12-01", rabiesVaccinationDate: "2026-12-10", isBooster: false };
+    expect(validatePetTransitCompliance(vaccinatedDecember10).daysUntilValid).toBe(1);
+  });
+
   it("flags non-compliant pet with illegal microchip sequence", () => {
     const invalidPet: PetProfile = {
       ...CANONICAL_PET_PROFILE,
