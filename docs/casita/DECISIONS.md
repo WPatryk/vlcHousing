@@ -31,6 +31,11 @@ Short reasons, so later steps can tell a firm rule from a guess. Q-numbers refer
 | **Phone first** (Q70) | Logging, shopping and ticking off happen on the phone; only budget planning benefits from a big screen. |
 | **No bank connection** (Q16) | Spanish/Polish bank APIs are costly and risky for a two-person app; a monthly typed balance catches mistakes. |
 | **Every step updates every document** (2026-11-21) | Steps run in separate conversations; the documents are the only memory they share, so stale docs would send the next step in the wrong direction. |
+| **No stored arrival date; cat checks count from the cat flight 2026-12-30** (step 1, 2026-11-22) | The people have already arrived, so a move date and countdown only show stale numbers; the cat's flight is the one date still ahead and it is booked. |
+| **Pocket card deleted, nothing moved to Pets** (step 1) | Its pet panel held made-up sample data; Pets already has the pet pass and the 24-hour vets. |
+| **Diagnostics window removed, backup kept in Settings** (step 1) | Only the backup download was still useful; the status check was move-era tooling. |
+| **Settings Car tab removed** (step 1) | Car model, payload and roof box only fed the road trip, which no longer exists. |
+| **Merge on green CI; Money steps wait for Patryk** (step 1) | Most steps are checked by tests and CI; money mistakes hit real budgets, so steps 4–7 wait until Patryk has tried them with real numbers on the Vercel preview. |
 
 ## Name and look
 
@@ -91,7 +96,7 @@ Next 7 days (events, bills, deadlines), budget left this month and month progres
 - Appointments have address (opens Google Maps), link, who it is for, editable document checklist; ready-made lists for padrón, NIE, SIP and the other known procedures. Suggest asking whether Marlena can be registered at the same padrón appointment. A4 printouts stay.
 
 ### Pets
-- Unchanged for now. Checklist deadlines count back from Marlena's return flight with the cat (end of December 2026; dates added when booked). The pet panel from the old pocket card moves here. After the cat arrives: general cat care (vet, vaccines, food).
+- Unchanged for now. Checklist deadlines count back from Marlena's return flight with the cat, booked for **2026-12-30**. After the cat arrives: general cat care (vet, vaccines, food).
 
 ## Order of work
 
@@ -104,7 +109,7 @@ Next 7 days (events, bills, deadlines), budget left this month and month progres
 
 ## Can be added later
 
-Marlena's ZUS details; cat flight dates; category edits.
+Marlena's ZUS details; category edits.
 
 ## Architecture notes
 

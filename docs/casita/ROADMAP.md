@@ -10,9 +10,9 @@
 
 | Step | Name | Depends on | Status | Issue | PR |
 |---|---|---|---|---|---|
-| 0 | Remove relocation sections | – | in review | – | #98 |
-| 1 | Foundation clean-up | 0 | planned | | |
-| 2 | Design draft (huashu-design) | 0 | planned | | |
+| 0 | Remove relocation sections | – | done | – | #98 |
+| 1 | Foundation clean-up | 0 | in progress | #99–#104 | |
+| 2 | Design draft (huashu-design) | 0 | in progress | | |
 | 3 | Design system + new app shell | 1, 2 | planned | | |
 | 4 | Money A: categories, expenses, monthly plan | 3 | planned | | |
 | 5 | Money B: income, tax setup, joint contributions | 4 | planned | | |
@@ -24,7 +24,7 @@
 | 11 | Papers per person + Pets rework | 3, 9 | planned | | |
 | 12 | Retire old tables and leftovers | 11 + fresh backup | planned | | |
 
-Statuses: `planned` → `in progress` → `in review` → `done`. Steps 8, 9 and 11 can run alongside Money once step 3 is merged, but only one step is in review at a time so Patryk can test each properly.
+Statuses: `planned` → `in progress` → `in review` → `done`. Steps 8, 9 and 11 can run alongside Money once step 3 is merged, but only one step is in review at a time so each PR is reviewed on its own.
 
 ## Steps
 
@@ -32,13 +32,15 @@ Statuses: `planned` → `in progress` → `in review` → `done`. Steps 8, 9 and
 Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command palette and the master dossier binder, with every trip write action (settings, stays, check-ins, catalog upgrade); data tables kept. Document expiry dates moved to Papers; phones reach Settings from the menu. **Done when:** PR merged, live app opens on tasks/money/pets/papers.
 
 ### 1 · Foundation clean-up
-- Replace the trip anchors (`trip_settings`, `TripAnchorContext`, `trip_persistence`) with one stored **arrival date**; delete the remaining route/trip code (`routes/`, `trip_planner*`, `route_costs`, `route_comparison`, `daylight`, `driving_transit_costs`, `TripCostContext`, trip settings action and UI).
-- Move the backup download into Settings; remove the diagnostics window.
-- Move the pet panel from the transit pocket card into Pets; delete the pocket card and `useSavedTripDocuments`.
-- Stop the language E2E specs (`finance_language`, `tasks_language`, `shared_language`, `valencia_pets_language`) writing screenshots into tracked `.scratch/plain-language-en-pl/evidence/` folders on every run (write to an ignored folder instead); restore any such files before committing.
-- Delete the remaining trip tests (`trip_persistence.test.ts`, `trip_planner*`, `trip_allowance`, `route_a72_consumers`, …) together with the code.
-- Rewrite `AGENTS.md`, `CONTEXT.md` and `README.md` for Casita (step 0 only added a transition banner and dropped notes for deleted modules); remove the root `ROADMAP.md` trip content and the legacy Python app (`app.py`, `backend/`, `templates/`, `test_db.py`, `requirements.txt`) after confirming it is unused.
-- **Done when:** no file imports route/trip code; `pnpm verify` and `pnpm test:e2e` pass; Pets/Papers deadlines still count from the arrival date.
+- The people's arrival date is removed completely (no stored date): countdown, move date, setup wizard and trip anchors are gone. Both cat checks count from the booked cat flight **2026-12-30** (`CAT_FLIGHT_DATE`); DGT still counts from the padrón.
+- Deleted the remaining route and trip code (route catalog, trip planner, re-plan, daylight, route costs, trip settings, `TripCostContext`) with its tests; a guard test stops it coming back.
+- Deleted the transit pocket card with its made-up pet panel; nothing moved to Pets.
+- Removed the diagnostics window; the backup download is now a card in Settings.
+- Removed the Settings Car tab and the payload and roof-box maths.
+- Language E2E screenshots go to the ignored `test-results/language-evidence/` folder.
+- Deleted the legacy Python app, `plans/`, the root `ROADMAP.md` and `QUICK_START.md`; rewrote `README.md`, `AGENTS.md` and `CONTEXT.md` for the current app.
+- Trip tables are still created at startup until step 12; unused translation keys also wait for step 12.
+- **Done when:** no file imports route/trip code (guard test); `pnpm verify` and `pnpm test:e2e` pass; the cat checks count from the cat flight date.
 
 ### 2 · Design draft
 - Use **huashu-design** (installed, pinned `e1d3a59`) for 3 style directions, checked with **ui-ux-pro-max**.
@@ -95,7 +97,7 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 
 ### 11 · Papers per person + Pets rework
 - Papers tracked per person (Patryk: NIE number ✓, bank ✓, padrón 2026-11-27 12:30 Junta Marítim, C/ Barraca 53; Marlena: all open); appointments with address, link, for-whom and an editable document checklist from templates; A4 printouts kept.
-- Pets: fill the empty live checklist; deadlines counted back from Marlena's flight with the cat (dates added when booked); later switch to cat care.
+- Pets: fill the empty live checklist; deadlines counted back from Marlena's flight with the cat; the cat flight date becomes editable here; later switch to cat care.
 - **Done when:** Marlena's padrón can be planned with a pre-filled checklist; pet deadlines move when the flight date changes.
 
 ### 12 · Retire old tables and leftovers
@@ -104,7 +106,7 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 
 ## Workflow for each step
 
-Each step runs in its own conversation (thread). The coordinating conversation starts it; Patryk answers the questions and tests the result.
+Each step runs in its own conversation (thread). The coordinating conversation starts it; Patryk answers the questions. Steps merge once CI passes, except Money steps 4–7, which Patryk tests first.
 
 1. **Kick-off message** for the new conversation:
    > `/grill-me` Step N of `docs/casita/ROADMAP.md`. Read `docs/casita/ROADMAP.md` and `docs/casita/DECISIONS.md` first.
@@ -113,10 +115,10 @@ Each step runs in its own conversation (thread). The coordinating conversation s
 4. **Isolated branch.** Start from an up-to-date `origin/master` (`git fetch` first; the local checkout was once 77 commits behind) in a git worktree, branch `casita/step-N-<name>`.
 5. **Tests first** for every calculation (money, tax, split, settle-up, import totals) with `/tdd`. UI follows `docs/casita/DESIGN.md` once step 2 is done.
 6. **Verify.** `pnpm verify`, `pnpm test:e2e`, then a browser check on phone (390 px) and desktop (1440 px), in Polish and English, light and dark.
-7. **Review** with `/code-review` against the issue; fix the findings.
+7. **Review** with `/code-review` against the issue, plus the `cyclomatic-complexity` skill and two outside reviews (GPT-6.2 Sol, Gemini 4 Neon); fix the findings. Steps 5–7 follow Patryk's `wpatryk-delivery` skill: one helper agent per ticket, using `ponytail`.
 8. **Update every document** (list below) in the same PR.
 9. **PR** with `/pr`: plain-language summary, evidence, merge danger. CI and the Vercel preview must pass.
-10. **Patryk tests and merges.** For Money steps, with real numbers on the Vercel preview first.
+10. **Merge when every CI check passes** (GitHub does not block a red merge here, so read the checks). Money steps 4–7 wait for Patryk to try them with real numbers on the Vercel preview and say merge.
 11. **Close-out:** Status table → `done`, Ledger entry, close the issues, republish the roadmap page, delete the worktree, update the coordinating conversation.
 
 ### Documents every step updates
@@ -151,3 +153,5 @@ Short entries, newest last: what was finished, numbers that matter, deviations f
 - **2026-11-21 · Step 0** first built on a stale local `master` (`0b53209`, 77 commits behind GitHub); rebuilt on `origin/master` `96f5b40` (branch `feat/casita-cleanup`, PR #98). Git tag `relocation-final` moved to `96f5b40`. Phones lost their only route to Settings with the command palette, so the menu got a Settings button.
 - **2026-11-21 · Roadmap page** published (private): https://claude.ai/artifact/FjR8q3HgcHxAiynPSgtNga — source `docs/casita/roadmap.html`; republish to the same link with the `url` parameter from other conversations.
 - **2026-11-21 · Opening settle-up balance** fixed at Marlena owes Patryk 9,000 PLN (10,610 PLN − 1,610 PLN payback on 2026-11-14), from the household's notes.
+- **2026-11-21 · Step 0 merged** (PR #98, a088ea7) after CI passed; steps 1 and 2 started in their own conversations.
+- **2026-11-22 · Step 1** built as #99–#104 (one PR): trip code removed (~8,800 lines), cat checks from the 2026-12-30 flight, backup in Settings; default delivery workflow now lives in Patryk's `wpatryk-delivery` skill.

@@ -173,17 +173,17 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
 <script>
 /* ===== DATA: the only part to edit when a step changes. Keep it in sync with docs/casita/ROADMAP.md. ===== */
 const DATA = {
-  asOf: "2026-11-21",
+  asOf: "2026-11-22",
   moneyDeadline: "2027-01-01",
   repo: "https://github.com/WPatryk/vlcHousing",
   steps: [
-    { n: 0, name: "Remove relocation sections", status: "in review", deps: [], pr: 98, issue: null,
+    { n: 0, name: "Remove relocation sections", status: "done", deps: [], pr: 98, issue: null,
       scope: ["Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, command palette and master dossier binder removed", "All trip write actions removed; data tables kept", "Document expiry dates moved to Papers; phones reach Settings from the menu"],
       doneWhen: "PR merged; the live app opens on tasks, money, pets and papers." },
-    { n: 1, name: "Foundation clean-up", status: "planned", deps: [0],
-      scope: ["Replace trip anchors with one stored arrival date; delete the remaining route/trip code and tests", "Backup download into Settings; diagnostics window removed", "Pet panel from the pocket card into Pets", "Language browser tests stop overwriting tracked evidence screenshots", "Rewrite AGENTS.md, CONTEXT.md, README.md; remove the legacy Python app"],
-      doneWhen: "No file imports route/trip code; all checks pass; Pets and Papers still count from the arrival date." },
-    { n: 2, name: "Design draft", status: "planned", deps: [0],
+    { n: 1, name: "Foundation clean-up", status: "in progress", deps: [0], issue: 99,
+      scope: ["Issues #99–#104, one pull request", "No stored arrival date any more; both cat checks count from the booked cat flight on 30 Dec 2026", "Remaining route and trip code deleted (about 8,800 lines); a guard test stops it coming back", "Pocket card deleted with its made-up pet panel; nothing moved to Pets", "Diagnostics window removed; backup download now in Settings; Car tab and payload maths removed", "Language test screenshots go to an ignored folder; legacy Python app and old docs removed; README, AGENTS and CONTEXT rewritten", "Trip tables still created at startup and unused translation keys kept until step 12"],
+      doneWhen: "No file imports route/trip code (guard test); pnpm verify and pnpm test:e2e pass; the cat checks count from the cat flight date." },
+    { n: 2, name: "Design draft", status: "in progress", deps: [0],
       scope: ["huashu-design: 3 style directions, checked with ui-ux-pro-max", "Screens: Today, add expense, monthly budget, settle-up, shopping, calendar, to-dos, padrón appointment", "Light + dark, two tab layouts, Polish text, made-up amounts; private page for both phones"],
       doneWhen: "Style, tab layout and Today order chosen; written to docs/casita/DESIGN.md." },
     { n: 3, name: "Design system + new app shell", status: "planned", deps: [1, 2],
@@ -211,7 +211,7 @@ const DATA = {
       scope: ["Next 7 days, budget left, settle-up, shopping, next pet and Papers step"],
       doneWhen: "Every number on Today matches its section." },
     { n: 11, name: "Papers per person + Pets", status: "planned", deps: [3, 9],
-      scope: ["Papers per person; appointments with address, link and a document checklist", "Pets checklist filled; deadlines counted back from Marlena's flight with the cat"],
+      scope: ["Papers per person; appointments with address, link and a document checklist", "Pets checklist filled; deadlines counted back from Marlena's flight with the cat; the cat flight date becomes editable"],
       doneWhen: "Marlena's padrón can be planned with a pre-filled checklist; pet deadlines follow the flight date." },
     { n: 12, name: "Retire old tables and leftovers", status: "planned", deps: [11],
       scope: ["Fresh backup, then a reviewed one-off drop of the 11 relocation tables and unused profile columns", "Remove unused translation keys"],
@@ -224,10 +224,10 @@ const DATA = {
     ["Own branch", "a git worktree from an up-to-date origin/master, branch casita/step-N-name."],
     ["Tests first", "every money, tax, split and import calculation with /tdd."],
     ["Check everything", "pnpm verify, pnpm test:e2e, then phone and desktop, Polish and English, light and dark."],
-    ["Review", "/code-review against the issue, findings fixed."],
+    ["Review", "/code-review against the issue, the cyclomatic-complexity check and two outside reviews (GPT-6.2 Sol, Gemini 4 Neon); findings fixed. Tickets are built by one helper agent each, using ponytail (the wpatryk-delivery skill)."],
     ["Update every document", "the list below, in the same pull request."],
     ["Pull request", "/pr with a plain-language summary and evidence; CI and the Vercel preview pass."],
-    ["Patryk tests and merges", "money steps are tried with real numbers on the preview first."],
+    ["Merge on green CI", "merge when every CI check passes (GitHub does not block a red merge here, so read the checks); Money steps 4–7 wait for Patryk to try them with real numbers on the preview and say merge."],
     ["Close-out", "status to done, ledger entry, issues closed, this page republished, worktree removed."]
   ],
   docs: [
@@ -259,7 +259,9 @@ const DATA = {
     ["2026-11-21", "Production backup taken: 15 tables, counts verified. Live pet checklist is empty; live EUR→PLN rate is 4.40."],
     ["2026-11-21", "huashu-design reviewed and installed at e1d3a59."],
     ["2026-11-21", "Step 0 rebuilt on the current GitHub version (the local copy was 77 changes behind); PR #98. Phones got a Settings button in the menu."],
-    ["2026-11-21", "Opening settle-up balance fixed: Marlena owes Patryk 9,000 PLN (10,610 − 1,610 paid back on 14 Nov)."]
+    ["2026-11-21", "Opening settle-up balance fixed: Marlena owes Patryk 9,000 PLN (10,610 − 1,610 paid back on 14 Nov)."],
+    ["2026-11-21", "Step 0 merged (PR #98, a088ea7) after CI passed; steps 1 and 2 started in their own conversations."],
+    ["2026-11-22", "Step 1 built as #99–#104 (one PR): trip code removed (about 8,800 lines), cat checks from the 30 Dec flight, backup in Settings; the default delivery workflow now lives in Patryk's wpatryk-delivery skill."]
   ]
 };
 /* ===== end of DATA ===== */
