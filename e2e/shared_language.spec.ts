@@ -77,8 +77,9 @@ for (const language of ["en", "pl"] as const) {
       } else {
         await page.locator("header").getByRole("button", { name: inLanguage(language, /^Settings$/, /^Ustawienia$/) }).click();
       }
-      const settings = page.getByRole("dialog", { name: inLanguage(language, "Move settings", "Ustawienia przeprowadzki"), exact: true });
+      const settings = page.getByRole("region", { name: inLanguage(language, "Settings", "Ustawienia"), exact: true });
       await expect(settings).toBeVisible();
+      await expect(page).toHaveURL(/[?&]tab=settings$/);
       const settingsControls = await checkControls(settings);
       await settings.getByRole("button", { name: inLanguage(language, "Pets", "Zwierzęta"), exact: true }).click();
       await expect(settings.getByRole("option", { name: inLanguage(language, "Cats", "Koty"), exact: true })).toBeAttached();
@@ -98,7 +99,14 @@ for (const language of ["en", "pl"] as const) {
       await expect(settings.getByRole("alert")).toHaveText(inLanguage(language, "Settings changes need an internet connection. Nothing was saved or queued.", "Zmiany ustawień wymagają internetu. Niczego nie zapisano ani nie dodano do kolejki."));
       await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-offline.png`), animations: "disabled" });
       await context.setOffline(false);
-      await page.keyboard.press("Escape");
+      const otherLanguage = language === "pl" ? "en" : "pl";
+      await settings.getByRole("button", { name: inLanguage(language, "Polski", "English"), exact: true }).click();
+      await expect(page.locator("html")).toHaveAttribute("lang", otherLanguage);
+      await page.reload();
+      await expect(page.locator("html")).toHaveAttribute("lang", otherLanguage);
+      await expect(page.getByRole("region", { name: inLanguage(language, "Ustawienia", "Settings"), exact: true })).toBeVisible();
+      await page.getByRole("button", { name: inLanguage(language, "English", "Polski"), exact: true }).click();
+      await expect(page.locator("html")).toHaveAttribute("lang", language);
 
       if (viewport.width < DESKTOP_NAV_BREAKPOINT_PX) {
         await page.getByRole("button", { name: inLanguage(language, "Open all sections", "Otwórz wszystkie sekcje") }).click();

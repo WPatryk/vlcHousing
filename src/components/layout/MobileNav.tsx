@@ -32,10 +32,9 @@ interface MobileNavProps {
     timeline?: number;
     runway?: string;
   };
-  onOpenSettings: () => void;
 }
 
-export function MobileNav({ activeTab, onSelectTab, partner, counts, onOpenSettings }: MobileNavProps) {
+export function MobileNav({ activeTab, onSelectTab, partner, counts }: MobileNavProps) {
   const { t } = useLanguage();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isCalendarHubOpen, setIsCalendarHubOpen] = useState(false);
@@ -241,10 +240,7 @@ export function MobileNav({ activeTab, onSelectTab, partner, counts, onOpenSetti
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <button
-                  onClick={() => {
-                    setDrawerOpen(false);
-                    onOpenSettings();
-                  }}
+                  onClick={() => handleTabClick("settings")}
                   className="flex items-center justify-center gap-1.5 py-3 px-2 min-h-[44px] rounded-2xl bg-white border border-stone-200 text-[11px] font-medium text-stone-700 hover:text-stone-900 shadow-sm transition-colors cursor-pointer"
                 >
                   <Settings className="w-4 h-4 text-stone-700" />

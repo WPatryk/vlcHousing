@@ -1,22 +1,23 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { TripWriteFeedback, assertTripOnline, tripWriteError } from "../transit/TripWriteFeedback";
+import { CalendarSubscriptionModal } from "../timeline/CalendarSubscriptionModal";
 
 import { FIELD_ERRORS_SAVE_REFUSAL, profileFieldErrors } from "@/lib/i18n/shared_feedback";
 
 
 import React, { useState, useEffect } from "react";
 import {
-  Settings,
   HeartHandshake,
   Coins,
   Save,
   RotateCcw,
   Check,
-  X,
   Loader2,
   Download,
   HardDrive,
+  Calendar,
+  FileSpreadsheet,
 } from "lucide-react";
 import { showToast } from "@/lib/ui/toast_store";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -31,49 +32,40 @@ import { updateRelocationProfileAction } from "@/app/actions";
 
 const BACKUP_URL_RELEASE_DELAY_MS = 1000;
 
-interface SettingsModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+const FOCUS = "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-clay";
+const FIELD = `w-full min-h-[44px] px-3.5 py-2.5 bg-paper border border-control rounded-control text-text text-fs-sm ${FOCUS}`;
+const NUMBER_FIELD = `${FIELD} tabular-nums`;
+const SELECT_FIELD = `${FIELD} cursor-pointer`;
+const LABEL = "block text-fs-xs font-bold uppercase tracking-[.09em] text-muted mb-1";
+const CARD = "bg-paper border border-line rounded-card p-4 lg:p-5 shadow-[0_1px_2px_var(--shadow)]";
+const CARD_TITLE = "font-serif text-fs-md text-cobalt";
+const CHOICE = `inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3 rounded-control border border-line bg-paper text-fs-sm font-semibold text-text cursor-pointer transition-colors aria-pressed:bg-cobalt-deep aria-pressed:border-cobalt-deep aria-pressed:text-on-cobalt ${FOCUS}`;
+const SECONDARY_BUTTON = `inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-control border border-line bg-paper text-fs-sm font-semibold text-text hover:bg-raised transition-colors cursor-pointer ${FOCUS}`;
+const PRIMARY_BUTTON = `inline-flex items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-control text-fs-sm font-semibold text-on-cobalt bg-cobalt-deep hover:bg-cobalt transition-colors cursor-pointer disabled:opacity-50 ${FOCUS}`;
+
+interface SettingsSectionProps {
+  partner: string;
   profile?: RelocationProfileData;
   onProfileSaved?: (profile: RelocationProfileData) => void;
 }
 
-export function SettingsModal({
-  isOpen,
-  onClose,
+export function SettingsSection({
+  partner,
   profile = DEFAULT_RELOCATION_PROFILE,
   onProfileSaved,
-}: SettingsModalProps) {
-  const { t, language } = useLanguage();
+}: SettingsSectionProps) {
+  const { t, language, setLanguage } = useLanguage();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"pets" | "financial">("pets");
   const [formData, setFormData] = useState<RelocationProfileData>(profile);
   const [errors, setErrors] = useState<Record<string, unknown>>({});
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [isCalendarHubOpen, setIsCalendarHubOpen] = useState(false);
 
   useEffect(() => {
-    if (profile) {
-      setFormData(profile);
-    }
-  }, [profile, isOpen]);
-
-  useEffect(() => {
-    if (isOpen) setErrors({});
-  }, [isOpen]);
-
-  // Keyboard Escape dismissal
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
+    setFormData(profile);
+  }, [profile]);
 
   const metrics = calculateProfileDerivedMetrics(formData);
 
@@ -122,84 +114,38 @@ export function SettingsModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-900/60 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="settings-title"
-        className="bg-[#FAF8F5] border border-stone-300 w-full max-w-3xl rounded-3xl shadow-2xl overflow-hidden my-auto flex flex-col max-h-[92vh]"
-      >
-        {/* Header */}
-        <div className="bg-white border-b border-stone-200 px-6 py-4 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-800 border border-amber-200 shadow-sm">
-              <Settings className="w-5 h-5 text-terracotta-600" />
-            </div>
-            <div>
-              <h2 id="settings-title" className="text-lg font-serif font-bold text-stone-900">
-                {t.settings.modalTitle}
-              </h2>
-              <p className="text-xs text-stone-500">
-                {t.settings.modalSubtitle}
-              </p>
-            </div>
+    <section aria-labelledby="settings-title" className="text-text space-y-4">
+      <div>
+        <h2 id="settings-title" className="font-serif text-fs-xl text-cobalt leading-[1.12]">{t.settings.openSettings}</h2>
+        <p className="text-fs-sm text-muted">{t.settings.modalSubtitle}</p>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] items-start">
+        <section aria-label={t.settings.modalTitle} className={`${CARD} min-w-0 space-y-5`}>
+          <div role="group" aria-label={t.settings.modalTitle} className="flex flex-wrap gap-2">
+            <button type="button" aria-pressed={activeTab === "pets"} onClick={() => setActiveTab("pets")} className={CHOICE}>
+              <HeartHandshake className="w-[18px] h-[18px]" />
+              <span>{t.settings.tabPets}</span>
+            </button>
+            <button type="button" aria-pressed={activeTab === "financial"} onClick={() => setActiveTab("financial")} className={CHOICE}>
+              <Coins className="w-[18px] h-[18px]" />
+              <span>{t.settings.tabFinancial}</span>
+            </button>
           </div>
-          <button
-            onClick={onClose}
-            aria-label={t.settings.close}
-            className="w-10 h-10 min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
 
-        {/* Tab Navigation */}
-        <div className="px-6 pt-3 bg-stone-100/70 border-b border-stone-200 shrink-0 flex items-center gap-2 overflow-x-auto no-scrollbar">
-          <button
-            onClick={() => setActiveTab("pets")}
-            className={`flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs font-semibold shrink-0 border-b-2 transition-all cursor-pointer ${
-              activeTab === "pets"
-                ? "bg-white text-terracotta-700 border-terracotta-600 shadow-sm"
-                : "text-stone-600 hover:text-stone-900 border-transparent"
-            }`}
-          >
-            <HeartHandshake className="w-3.5 h-3.5" />
-            <span>{t.settings.tabPets}</span>
-          </button>
-          <button
-            onClick={() => setActiveTab("financial")}
-            className={`flex items-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-t-xl text-xs font-semibold shrink-0 border-b-2 transition-all cursor-pointer ${
-              activeTab === "financial"
-                ? "bg-white text-terracotta-700 border-terracotta-600 shadow-sm"
-                : "text-stone-600 hover:text-stone-900 border-transparent"
-            }`}
-          >
-            <Coins className="w-3.5 h-3.5" />
-            <span>{t.settings.tabFinancial}</span>
-          </button>
-        </div>
-
-        {/* Tab Body */}
-        <div className="p-6 overflow-y-auto space-y-5 flex-1">
           {Object.entries(profileFieldErrors(errors, t)).map(([field, message]) => <TripWriteFeedback key={field} message={message} />)}
           {toastMessage && (
-            <div className="bg-emerald-50 border border-emerald-300 text-emerald-900 px-4 py-3 rounded-2xl text-xs flex items-center gap-2 animate-in fade-in">
-              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+            <div className="bg-soft-good border border-good text-good px-4 py-3 rounded-control text-fs-sm flex items-center gap-2">
+              <Check className="w-4 h-4 shrink-0" />
               <span className="font-semibold">{toastMessage}</span>
             </div>
           )}
 
-          {/* TAB 2: Pets */}
           {activeTab === "pets" && (
-            <div className="space-y-4 animate-in fade-in duration-200">
+            <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
+                  <label className={LABEL}>
                     {t.wizard.petsCountLabel}
                   </label>
                   <input
@@ -207,17 +153,17 @@ export function SettingsModal({
                     min="0"
                     value={formData.petsCount}
                     onChange={(e) => setFormData({ ...formData, petsCount: parseInt(e.target.value, 10) || 0 })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                    className={NUMBER_FIELD}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
+                  <label className={LABEL}>
                     {t.wizard.petsTypeLabel}
                   </label>
                   <select
                     value={formData.petsType}
                     onChange={(e) => setFormData({ ...formData, petsType: e.target.value })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer"
+                    className={SELECT_FIELD}
                   >
                     <option value="cats">{t.shared.cats}</option>
                     <option value="dogs">{t.shared.dogs}</option>
@@ -228,7 +174,7 @@ export function SettingsModal({
               </div>
 
               <div>
-                <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
+                <label className={LABEL}>
                   {t.wizard.petNamesLabel}
                 </label>
                 <input
@@ -236,39 +182,38 @@ export function SettingsModal({
                   value={formData.petNames || ""}
                   onChange={(e) => setFormData({ ...formData, petNames: e.target.value })}
                   placeholder={t.shared.petNamesPlaceholder}
-                  className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                  className={FIELD}
                 />
               </div>
 
-              <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 leading-relaxed">
+              <div className="bg-soft-cobalt rounded-control p-4 text-fs-sm text-text leading-relaxed">
                 <strong>{t.shared.petRequirements}:</strong> {t.shared.petHelp}
               </div>
             </div>
           )}
 
-          {/* TAB 4: Incomes & Warsaw Rental */}
           {activeTab === "financial" && (
-            <div className="space-y-4 animate-in fade-in duration-200">
-              <div className="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-3">
-                <span className="text-xs font-bold text-stone-800 font-mono uppercase">{t.shared.patrykIncome}</span>
+            <div className="space-y-4">
+              <div className="border border-line rounded-control p-4 space-y-3">
+                <span className="text-fs-sm font-bold text-text">{t.shared.patrykIncome}</span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
+                    <label className={LABEL}>
                       {t.wizard.patrykIncomeLabel}
                     </label>
                     <input
                       type="number"
                       value={formData.patrykMonthlyIncomePln}
                       onChange={(e) => setFormData({ ...formData, patrykMonthlyIncomePln: parseFloat(e.target.value) || 0 })}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                      className={NUMBER_FIELD}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">{t.shared.taxForm}</label>
+                    <label className={LABEL}>{t.shared.taxForm}</label>
                     <select
                       value={formData.patrykTaxForm}
                       onChange={(e) => setFormData({ ...formData, patrykTaxForm: e.target.value as "ryczalt" | "linear" | "scale" })}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer"
+                      className={SELECT_FIELD}
                     >
                       <option value="ryczalt">{t.shared.ryczalt}</option>
                       <option value="linear">{t.shared.linear}</option>
@@ -276,7 +221,7 @@ export function SettingsModal({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">{t.shared.zusType}</label>
+                    <label className={LABEL}>{t.shared.zusType}</label>
                     <select
                       value={formData.patrykZusType}
                       onChange={(e) => {
@@ -287,7 +232,7 @@ export function SettingsModal({
                           patrykZusSocialPln: zType === "standard" ? 1600 : zType === "maly_zus" ? 430 : zType === "ulga_na_start" ? 0 : formData.patrykZusSocialPln,
                         });
                       }}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer"
+                      className={SELECT_FIELD}
                     >
                       <option value="standard">{t.shared.zusFull}</option>
                       <option value="maly_zus">{t.shared.zusSmall}</option>
@@ -298,26 +243,26 @@ export function SettingsModal({
                 </div>
               </div>
 
-              <div className="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-3">
-                <span className="text-xs font-bold text-stone-800 font-mono uppercase">{t.shared.marlenaIncome}</span>
+              <div className="border border-line rounded-control p-4 space-y-3">
+                <span className="text-fs-sm font-bold text-text">{t.shared.marlenaIncome}</span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
+                    <label className={LABEL}>
                       {t.wizard.marlenaIncomeLabel}
                     </label>
                     <input
                       type="number"
                       value={formData.marlenaMonthlyIncomePln}
                       onChange={(e) => setFormData({ ...formData, marlenaMonthlyIncomePln: parseFloat(e.target.value) || 0 })}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                      className={NUMBER_FIELD}
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">{t.shared.taxForm}</label>
+                    <label className={LABEL}>{t.shared.taxForm}</label>
                     <select
                       value={formData.marlenaTaxForm}
                       onChange={(e) => setFormData({ ...formData, marlenaTaxForm: e.target.value as "ryczalt" | "linear" | "scale" })}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer"
+                      className={SELECT_FIELD}
                     >
                       <option value="ryczalt">{t.shared.ryczalt}</option>
                       <option value="linear">{t.shared.linear}</option>
@@ -325,7 +270,7 @@ export function SettingsModal({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">{t.shared.zusType}</label>
+                    <label className={LABEL}>{t.shared.zusType}</label>
                     <select
                       value={formData.marlenaZusType}
                       onChange={(e) => {
@@ -336,7 +281,7 @@ export function SettingsModal({
                           marlenaZusSocialPln: zType === "standard" ? 1600 : zType === "maly_zus" ? 430 : zType === "ulga_na_start" ? 0 : formData.marlenaZusSocialPln,
                         });
                       }}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm cursor-pointer"
+                      className={SELECT_FIELD}
                     >
                       <option value="standard">{t.shared.zusFull}</option>
                       <option value="maly_zus">{t.shared.zusSmall}</option>
@@ -349,43 +294,43 @@ export function SettingsModal({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
+                  <label className={LABEL}>
                     {t.wizard.warsawRentLabel}
                   </label>
                   <input
                     type="number"
                     value={formData.warsawApartmentRentPln}
                     onChange={(e) => setFormData({ ...formData, warsawApartmentRentPln: parseFloat(e.target.value) || 0 })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                    className={NUMBER_FIELD}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
+                  <label className={LABEL}>
                     {t.wizard.warsawAdminFeeLabel}
                   </label>
                   <input
                     type="number"
                     value={formData.warsawApartmentAdminFeePln}
                     onChange={(e) => setFormData({ ...formData, warsawApartmentAdminFeePln: parseFloat(e.target.value) || 0 })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                    className={NUMBER_FIELD}
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
+                  <label className={LABEL}>
                     {t.wizard.liquidReservesLabel}
                   </label>
                   <input
                     type="number"
                     value={formData.liquidReservesEur}
                     onChange={(e) => setFormData({ ...formData, liquidReservesEur: parseFloat(e.target.value) || 0 })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                    className={NUMBER_FIELD}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold font-mono text-stone-700 uppercase tracking-wider mb-1">
+                  <label className={LABEL}>
                     {t.wizard.exchangeRateLabel}
                   </label>
                   <input
@@ -393,17 +338,17 @@ export function SettingsModal({
                     step="0.01"
                     value={formData.exchangeRateEurPln}
                     onChange={(e) => setFormData({ ...formData, exchangeRateEurPln: parseFloat(e.target.value) || 4.30 })}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 bg-white border border-stone-300 rounded-xl text-stone-900 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                    className={NUMBER_FIELD}
                   />
                 </div>
               </div>
 
-              <div className="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs font-bold text-stone-800 font-mono uppercase">
+              <div className="border border-line rounded-control p-4 space-y-2">
+                <div className="flex flex-wrap justify-between items-center gap-2">
+                  <span className="text-fs-sm font-bold text-text">
                     {t.shared.expenseSplit}
                   </span>
-                  <span className="text-xs font-mono font-bold text-stone-900 bg-white px-2.5 py-1 rounded-lg border border-stone-200">
+                  <span className="text-fs-sm font-semibold tabular-nums text-text bg-raised px-2.5 py-1 rounded-tile">
                     {formData.splitRatioPatrykPercent.toLocaleString(language)}% Patryk / {(100 - formData.splitRatioPatrykPercent).toFixed(0)}% Marlena
                   </span>
                 </div>
@@ -414,71 +359,81 @@ export function SettingsModal({
                   step={1}
                   value={formData.splitRatioPatrykPercent}
                   onChange={(e) => setFormData({ ...formData, splitRatioPatrykPercent: parseFloat(e.target.value) || 50 })}
-                  className="w-full h-2 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-amber-600 min-h-[44px]"
+                  className={`w-full min-h-[44px] cursor-pointer accent-cobalt-deep ${FOCUS}`}
                 />
               </div>
 
-              <div className="bg-stone-100 rounded-2xl p-4 border border-stone-200 text-xs space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-stone-700">
+              <div className="bg-raised rounded-control p-4 text-fs-sm space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-muted">
                   <span>{t.shared.baseIncome}</span>
-                  <strong className="font-mono font-bold text-stone-900">
+                  <strong className="tabular-nums font-bold text-text">
                     €{metrics.totalBaseIncomeEur.toLocaleString(language)} {t.shared.perMonth} ({metrics.totalBaseIncomePln.toLocaleString(language)} PLN)
                   </strong>
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-stone-700">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-muted">
                   <span>{t.shared.rentalSurplus}</span>
-                  <strong className="font-mono font-bold text-emerald-700">
+                  <strong className="tabular-nums font-bold text-good">
                     +€{metrics.warsawNetSurplusEur.toLocaleString(language)} {t.shared.perMonth} ({metrics.warsawNetSurplusPln.toLocaleString(language)} PLN)
                   </strong>
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-stone-700 pt-1.5 border-t border-stone-200">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-muted pt-1.5 border-t border-line">
                   <span>{t.shared.effectiveIncome}</span>
-                  <strong className="font-mono font-bold text-terracotta-700">
+                  <strong className="tabular-nums font-bold text-cobalt">
                     €{metrics.totalEffectiveIncomeEur.toLocaleString(language)} {t.shared.perMonth}
                   </strong>
                 </div>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-stone-600 text-[11px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-muted text-fs-xs">
                   <span>{t.shared.maxRent30}: €{metrics.maxRecommendedRent30Eur.toLocaleString(language)} {t.shared.perMonth}</span>
                   <span>{t.shared.maxRent35}: €{metrics.maxRecommendedRent35Eur.toLocaleString(language)} {t.shared.perMonth}</span>
                 </div>
               </div>
             </div>
           )}
-          <BackupCard />
-        </div>
 
-        {/* Footer */}
-        <div className="bg-white border-t border-stone-200 px-6 py-4 flex items-center justify-between shrink-0 gap-3">
-          <button
-            onClick={handleReset}
-            disabled={isSaving}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold text-stone-600 bg-stone-100 hover:bg-stone-200 transition-colors cursor-pointer"
-          >
-            <RotateCcw className="w-4 h-4" />
-            <span>{t.settings.resetDefaults}</span>
-          </button>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={onClose}
-              disabled={isSaving}
-              className="inline-flex items-center justify-center px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold text-stone-700 hover:bg-stone-100 transition-colors cursor-pointer"
-            >
-              <span>{t.settings.close}</span>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-line">
+            <button onClick={handleReset} disabled={isSaving} className={SECONDARY_BUTTON}>
+              <RotateCcw className="w-4 h-4" />
+              <span>{t.settings.resetDefaults}</span>
             </button>
-            <button
-              onClick={handleSave}
-              disabled={isSaving}
-              className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold text-white bg-terracotta-600 hover:bg-terracotta-700 shadow-md transition-all cursor-pointer disabled:opacity-50"
-            >
-              <Save className="w-4 h-4" />
-              {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
+            <button onClick={handleSave} disabled={isSaving} className={PRIMARY_BUTTON}>
+              {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               <span>{isSaving ? t.shared.saving : t.settings.saveChanges}</span>
             </button>
           </div>
+        </section>
+
+        <div className="space-y-4 min-w-0">
+          <section aria-labelledby="settings-language-title" className={`${CARD} space-y-3`}>
+            <h3 id="settings-language-title" className={CARD_TITLE}>{t.shared.language}</h3>
+            <div role="group" aria-label={t.shared.language} className="flex flex-wrap gap-2">
+              <button type="button" aria-pressed={language === "pl"} onClick={() => setLanguage("pl")} className={CHOICE}>Polski</button>
+              <button type="button" aria-pressed={language === "en"} onClick={() => setLanguage("en")} className={CHOICE}>English</button>
+            </div>
+          </section>
+
+          <section aria-labelledby="settings-exports-title" className={`${CARD} space-y-3`}>
+            <h3 id="settings-exports-title" className={CARD_TITLE}>{t.settings.exportsTitle}</h3>
+            <div className="flex flex-col gap-2">
+              <button type="button" onClick={() => setIsCalendarHubOpen(true)} className={SECONDARY_BUTTON}>
+                <Calendar className="w-[18px] h-[18px] shrink-0 text-cobalt" />
+                <span>{t.shared.calendarExport}</span>
+              </button>
+              <a href={`/api/export/todoist?partner=${partner}`} download="valencia_todoist.csv" className={SECONDARY_BUTTON}>
+                <FileSpreadsheet className="w-[18px] h-[18px] shrink-0 text-cobalt" />
+                <span>{t.shared.todoistExport}</span>
+              </a>
+            </div>
+            <BackupCard />
+          </section>
         </div>
       </div>
-    </div>
+
+      <CalendarSubscriptionModal
+        isOpen={isCalendarHubOpen}
+        onClose={() => setIsCalendarHubOpen(false)}
+        defaultPartner={partner}
+      />
+    </section>
   );
 }
 
@@ -512,28 +467,26 @@ function BackupCard() {
   };
 
   return (
-    <div className="space-y-2">
-      {hasBackupFailed && <p role="alert" className="text-xs text-rose-700">{t.shared.backupFailed}</p>}
-      <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-0.5">
-          <div className="text-xs font-bold text-stone-900 font-serif flex items-center gap-1.5">
-            <HardDrive className="w-3.5 h-3.5 text-amber-700" />
-            {t.diagnostics.backupTitle}
-          </div>
-          <p className="text-[11px] text-stone-600">
-            {t.diagnostics.backupDescription}
-          </p>
+    <div className="space-y-2 pt-3 border-t border-line">
+      {hasBackupFailed && <p role="alert" className="text-fs-sm text-bad">{t.shared.backupFailed}</p>}
+      <div className="space-y-0.5">
+        <div className="text-fs-sm font-bold text-text flex items-center gap-1.5">
+          <HardDrive className="w-[18px] h-[18px] text-cobalt" />
+          {t.diagnostics.backupTitle}
         </div>
-        <button
-          type="button"
-          onClick={downloadBackup}
-          disabled={isDownloading}
-          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-semibold bg-stone-900 text-white hover:bg-stone-800 shadow-sm transition-colors cursor-pointer shrink-0"
-        >
-          <Download className="w-3.5 h-3.5 text-amber-400" />
-          <span>{isDownloading ? t.shared.backupSaving : t.diagnostics.downloadBackup}</span>
-        </button>
+        <p className="text-fs-xs text-muted">
+          {t.diagnostics.backupDescription}
+        </p>
       </div>
+      <button
+        type="button"
+        onClick={downloadBackup}
+        disabled={isDownloading}
+        className={PRIMARY_BUTTON}
+      >
+        <Download className="w-4 h-4" />
+        <span>{isDownloading ? t.shared.backupSaving : t.diagnostics.downloadBackup}</span>
+      </button>
     </div>
   );
 }

@@ -1796,6 +1796,7 @@ export const translations = {
       "resetSuccess": "Default values loaded. Save to keep them.",
       "saveChanges": "Save changes",
       "resetDefaults": "Use default values",
+      "exportsTitle": "Exports and backup",
       "close": "Close"
     },
     "sipHealthcare": {
@@ -3768,6 +3769,7 @@ export const translations = {
       "resetSuccess": "Wczytano wartości domyślne. Zapisz, aby je zachować.",
       "saveChanges": "Zapisz zmiany",
       "resetDefaults": "Wczytaj wartości domyślne",
+      "exportsTitle": "Eksport i kopia zapasowa",
       "close": "Zamknij"
     },
     "sipHealthcare": {

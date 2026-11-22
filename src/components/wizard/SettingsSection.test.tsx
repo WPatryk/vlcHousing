@@ -3,7 +3,7 @@ import React from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
-import { SettingsModal } from "./SettingsModal";
+import { SettingsSection } from "./SettingsSection";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/app/actions", () => ({ updateRelocationProfileAction: vi.fn() }));
@@ -23,11 +23,11 @@ it("starts a backup from an attached link and releases its URL after the downloa
     isAttached = this.isConnected;
     filename = this.download;
   });
-  render(<LanguageProvider><SettingsModal isOpen onClose={() => {}} /></LanguageProvider>);
+  render(<LanguageProvider><SettingsSection partner="all" /></LanguageProvider>);
   fireEvent.click(screen.getByRole("button", { name: /Download.*backup/i }));
   await vi.waitFor(() => expect(filename).toBe("saved-backup.json"));
   expect(isAttached).toBe(true);
   expect(revoke).not.toHaveBeenCalled();
-  expect(document.querySelector('a[download]')).toBeNull();
+  expect(document.querySelector('a[href="blob:backup"]')).toBeNull();
   await vi.waitFor(() => expect(revoke).toHaveBeenCalledWith("blob:backup"), { timeout: 2000 });
 });

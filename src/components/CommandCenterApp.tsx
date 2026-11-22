@@ -4,7 +4,7 @@ import { OfflineStatusBar } from "./pwa/OfflineStatusBar";
 import React, { useState, useEffect, useMemo } from "react";
 import { Milestone, PetTransitStep, RelocationExpense } from "@/db/schema";
 import { HeaderHUD } from "./layout/HeaderHUD";
-import { SettingsModal } from "./wizard/SettingsModal";
+import { SettingsSection } from "./wizard/SettingsSection";
 import { RelocationProfileData, DEFAULT_RELOCATION_PROFILE } from "@/lib/calculators/relocation_profile";
 import { MobileNav } from "./layout/MobileNav";
 import { ToastContainer } from "./ui/ToastContainer";
@@ -26,7 +26,6 @@ interface CommandCenterAppProps {
 export function CommandCenterApp(props: CommandCenterAppProps) {
   const { milestones, petSteps, expenses, initialProfile } = props;
   const [profile, setProfile] = useState<RelocationProfileData>(initialProfile ?? DEFAULT_RELOCATION_PROFILE);
-  const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const { t, language } = useLanguage();
   const [activeTab, setActiveTab] = useState<string>("timeline");
   const [selectedPartner, setSelectedPartner] = useState<string>("all");
@@ -62,7 +61,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
     const tabParam = url.searchParams.get("tab");
-    if (tabParam && navTabs.some((tab) => tab.id === tabParam)) {
+    if (tabParam && (tabParam === "settings" || navTabs.some((tab) => tab.id === tabParam))) {
       setActiveTab(tabParam);
     }
   }, [navTabs]);
@@ -77,9 +76,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
         onSelectPartner={setSelectedPartner}
         currency={currency}
         onCurrencyChange={setCurrency}
-        profile={profile}
-        onProfileSaved={(updated) => setProfile(updated)}
-        onOpenSettings={() => setIsSettingsOpen(true)}
+        onOpenSettings={() => handleSelectTab("settings")}
       />
 
       {/* Main Command Center Container */}
@@ -205,16 +202,16 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
               selectedPartner={selectedPartner}
             />
           )}
+
+          {activeTab === "settings" && (
+            <SettingsSection
+              partner={selectedPartner}
+              profile={profile}
+              onProfileSaved={(updated) => setProfile(updated)}
+            />
+          )}
         </section>
       </main>
-
-      {/* Persistent Relocation Profile Settings Modal */}
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        profile={profile}
-        onProfileSaved={(updated) => setProfile(updated)}
-        onClose={() => setIsSettingsOpen(false)}
-      />
 
       {/* Toast Notification Container */}
       <ToastContainer />
@@ -228,7 +225,6 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
           timeline: pendingTasks.length,
           runway: expenseBadge,
         }}
-        onOpenSettings={() => setIsSettingsOpen(true)}
       />
     </div>
     </>

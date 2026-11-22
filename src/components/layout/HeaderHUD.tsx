@@ -1,21 +1,16 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { BrandLogo } from "../brand/BrandLogo";
-import { Calendar, FileSpreadsheet, User, Users, Settings } from "lucide-react";
+import { User, Users, Settings } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { CalendarSubscriptionModal } from "../timeline/CalendarSubscriptionModal";
-import { SettingsModal } from "../wizard/SettingsModal";
-import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 
 interface HeaderHUDProps {
   selectedPartner: string;
   onSelectPartner: (partner: string) => void;
   currency?: "EUR" | "PLN";
   onCurrencyChange?: (curr: "EUR" | "PLN") => void;
-  profile?: RelocationProfileData;
-  onProfileSaved?: (profile: RelocationProfileData) => void;
-  onOpenSettings?: () => void;
+  onOpenSettings: () => void;
 }
 
 export function HeaderHUD({
@@ -23,16 +18,9 @@ export function HeaderHUD({
   onSelectPartner,
   currency = "EUR",
   onCurrencyChange,
-  profile,
-  onProfileSaved,
   onOpenSettings,
 }: HeaderHUDProps) {
-  const { t, language, setLanguage } = useLanguage();
-  const [isCalendarHubOpen, setIsCalendarHubOpen] = useState(false);
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-
-  const icsExportUrl = `/api/export/calendar?partner=${selectedPartner}`;
-  const todoistExportUrl = `/api/export/todoist?partner=${selectedPartner}`;
+  const { t } = useLanguage();
 
   return (
     <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 border-b border-stone-200/80 backdrop-blur-md px-3 sm:px-8 py-3.5 shadow-xs">
@@ -40,7 +28,7 @@ export function HeaderHUD({
         {/* Brand Logo & Editorial Title */}
         <div><BrandLogo /></div>
 
-        {/* Global HUD Controls, Partner Filter, Language, Currency & Telemetry */}
+        {/* Global HUD Controls, Partner Filter & Currency */}
         <div className="flex flex-wrap items-center justify-between w-full md:w-auto gap-2 sm:gap-3.5">
           {/* Partner Selector */}
           <div
@@ -97,36 +85,6 @@ export function HeaderHUD({
             </button>
           </div>
 
-          {/* Language Selector (PL / EN) */}
-          <div
-            role="group"
-            aria-label={t.shared.language}
-            className="flex items-center min-h-[42px] bg-stone-200/70 border border-stone-300/60 rounded-full p-1 shadow-inner"
-          >
-            <button
-              onClick={() => setLanguage("pl")}
-              aria-pressed={language === "pl"}
-              className={`inline-flex items-center justify-center px-3 py-2 min-h-[44px] min-w-[44px] rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
-                language === "pl"
-                  ? "bg-amber-600 text-white shadow-xs"
-                  : "text-stone-600 hover:text-stone-900"
-              }`}
-            >
-              🇵🇱 PL
-            </button>
-            <button
-              onClick={() => setLanguage("en")}
-              aria-pressed={language === "en"}
-              className={`inline-flex items-center justify-center px-3 py-2 min-h-[44px] min-w-[44px] rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
-                language === "en"
-                  ? "bg-amber-600 text-white shadow-xs"
-                  : "text-stone-600 hover:text-stone-900"
-              }`}
-            >
-              🇬🇧 EN
-            </button>
-          </div>
-
           {/* Currency Toggle */}
           {onCurrencyChange && (
             <div
@@ -161,47 +119,16 @@ export function HeaderHUD({
 
           <div className="hidden lg:flex items-center gap-1.5 border-l border-stone-200 pl-3">
             <button
-              onClick={() => onOpenSettings ? onOpenSettings() : setIsSettingsOpen(true)}
+              onClick={onOpenSettings}
               title={t.settings.modalTitle}
               className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-amber-400 shadow-xs transition-colors cursor-pointer"
             >
               <Settings className="w-3.5 h-3.5 text-stone-700" />
               <span>{t.settings.openSettings}</span>
             </button>
-            <button
-              onClick={() => setIsCalendarHubOpen(true)}
-              title={t.shared.calendarExport}
-              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-xs transition-colors cursor-pointer"
-            >
-              <Calendar className="w-3.5 h-3.5 text-amber-600" />
-              <span>.ICS</span>
-            </button>
-            <a
-              href={todoistExportUrl}
-              download="valencia_todoist.csv"
-              title={t.shared.todoistExport}
-              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:text-stone-900 hover:border-stone-400 shadow-xs transition-colors"
-            >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-sage-600" />
-              <span>Todoist</span>
-            </a>
           </div>
         </div>
       </div>
-
-      <CalendarSubscriptionModal
-        isOpen={isCalendarHubOpen}
-        onClose={() => setIsCalendarHubOpen(false)}
-        defaultPartner={selectedPartner}
-      />
-
-
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        profile={profile}
-        onProfileSaved={onProfileSaved}
-      />
     </header>
   );
 }
