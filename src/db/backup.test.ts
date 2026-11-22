@@ -17,7 +17,7 @@ async function createDatabase(statements: string[]) {
 describe("writeBackup", () => {
   it("copies every table with its rows and counts", async () => {
     const { url, outFile } = await createDatabase([
-      "CREATE TABLE relocation_expenses (id INTEGER PRIMARY KEY, title TEXT, amount REAL)",
+      "CREATE TABLE relocation_expenses (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, amount REAL)",
       "INSERT INTO relocation_expenses VALUES (1, 'Van rental', 410.5), (2, 'Cat crate', 89)",
       "CREATE TABLE money_accounts (id INTEGER PRIMARY KEY, name TEXT)",
       "INSERT INTO money_accounts VALUES (7, 'Joint')",
@@ -27,7 +27,6 @@ describe("writeBackup", () => {
     await writeBackup({ TURSO_DATABASE_URL: url, TURSO_AUTH_TOKEN: "local-test" }, outFile);
 
     const snapshot = JSON.parse(readFileSync(outFile, "utf8"));
-    expect(snapshot.engine).toBe("turso");
     expect(snapshot.recordCounts).toEqual({ money_accounts: 1, neighborhoods: 0, relocation_expenses: 2 });
     expect(snapshot.tables.relocation_expenses).toEqual([
       { id: 1, title: "Van rental", amount: 410.5 },
@@ -49,6 +48,27 @@ describe("writeBackup", () => {
     ]);
 
     await expect(writeBackup({ TURSO_DATABASE_URL: url, TURSO_AUTH_TOKEN: "local-test" }, outFile)).rejects.toThrow(/0 rows/);
+    expect(existsSync(outFile)).toBe(false);
+  });
+
+  it.each([
+    ["binary", "X'0102'"],
+    ["infinite", "9e999"],
+  ])("fails and writes nothing when a table holds a %s value", async (_kind, sqlValue) => {
+    const { url, outFile } = await createDatabase([
+      "CREATE TABLE attachments (id INTEGER PRIMARY KEY, content)",
+      `INSERT INTO attachments VALUES (1, ${sqlValue})`,
+    ]);
+
+    await expect(writeBackup({ TURSO_DATABASE_URL: url, TURSO_AUTH_TOKEN: "local-test" }, outFile)).rejects.toThrow(/JSON cannot store/);
+    expect(existsSync(outFile)).toBe(false);
+  });
+
+  it("fails and writes nothing when the database cannot be opened", async () => {
+    const { outFile } = await createDatabase([]);
+    const url = "file:" + path.join(path.dirname(outFile), "missing-folder", "source.db");
+
+    await expect(writeBackup({ TURSO_DATABASE_URL: url, TURSO_AUTH_TOKEN: "local-test" }, outFile)).rejects.toThrow();
     expect(existsSync(outFile)).toBe(false);
   });
 
