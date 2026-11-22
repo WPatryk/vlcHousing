@@ -2,12 +2,9 @@
 
 import { z } from "zod";
 import { createSafeAction } from "@/lib/actions/safe_action";
-import { planVersionSchema, TRIP_AUTH_ERROR } from "@/lib/actions/trip_validation";
-import { getSavedTrip } from "@/db/trip_persistence";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import {
-  tripPlan, tripOvernightStays, tripCheckins,
   milestones,
   petTransitSteps,
   relocationExpenses,
@@ -282,7 +279,6 @@ export async function getRelocationProfileAction() {
   const [created] = await db
     .insert(relocationProfile)
     .values({
-      moveDate: (await getSavedTrip()).arrivalAt.slice(0, 10),
       originCity: "Warsaw",
       originCountry: "Poland",
       destinationCity: "Valencia",
@@ -308,25 +304,23 @@ export async function getRelocationProfileAction() {
   return created;
 }
 
-export async function updateRelocationProfileAction(formData: (Partial<RelocationProfileData> | Partial<NewRelocationProfile>) & { expectedPlanVersion?: number }) {
-  return createSafeAction(z.looseObject({ expectedPlanVersion: planVersionSchema.optional(), roofBoxFitted: z.boolean().optional(),
+export async function updateRelocationProfileAction(formData: Partial<RelocationProfileData> | Partial<NewRelocationProfile>) {
+  return createSafeAction(z.looseObject({ roofBoxFitted: z.boolean().optional(),
     vehicleHeightWithBoxM: z.number().positive().nullable().optional(), roofLoadLimitKg: z.number().positive().optional(),
     roofBarsKg: z.number().nonnegative().optional(), roofBoxEmptyKg: z.number().nonnegative().optional(),
     roofBoxSpeedCapKmh: z.number().positive().optional(), loadedConsumptionLPer100Km: z.number().positive().optional(),
   }), async () => {
   const partner = await verifyCookie((await cookies()).get(AUTH_COOKIE_NAME)?.value);
   if (!partner) throw new Error("Authentication required to update shared setup.");
-  const { departureAt: _departure, arrivalAt: _arrival, moveDate: _moveDate, expectedPlanVersion: _version, ...profileInput } = formData as Partial<RelocationProfileData> & { expectedPlanVersion?: number };
+  const { moveDate: _moveDate, ...profileInput } = formData as Partial<RelocationProfileData>;
   const result = await db.transaction(async tx => {
     const existing = await tx.query.relocationProfile.findFirst();
-    const trip = await tx.query.tripPlan.findFirst();
-    if (!trip) throw new Error("Household trip is missing");
     const now = new Date().toISOString();
     const updateData = { ...pruneUndefined(profileInput), updatedAt: now, setupLastUpdatedBy: partner, setupLastUpdatedAt: now };
     const [profile] = existing
       ? await tx.update(relocationProfile).set(updateData).where(eq(relocationProfile.id, existing.id)).returning()
       : await tx.insert(relocationProfile).values(updateData).returning();
-    return { ...profile, departureAt: trip.departureAt, arrivalAt: trip.arrivalAt, planVersion: trip.planVersion };
+    return profile;
   });
 
   revalidatePath("/");
@@ -334,32 +328,14 @@ export async function updateRelocationProfileAction(formData: (Partial<Relocatio
   })(formData);
 }
 
-export async function saveRelocationProfileAction(formData: (RelocationProfileData | NewRelocationProfile) & { expectedPlanVersion?: number }) {
+export async function saveRelocationProfileAction(formData: RelocationProfileData | NewRelocationProfile) {
   return updateRelocationProfileAction(formData);
 }
 
-export async function completeOnboardingAction(formData?: (Partial<RelocationProfileData> | Partial<NewRelocationProfile>) & { expectedPlanVersion?: number }) {
+export async function completeOnboardingAction(formData?: Partial<RelocationProfileData> | Partial<NewRelocationProfile>) {
   const payload = {
     ...(formData || {}),
     hasCompletedOnboarding: true,
   };
   return updateRelocationProfileAction(payload);
 }
-
-async function requireTripPartner() {
-  const partner = await verifyCookie((await cookies()).get(AUTH_COOKIE_NAME)?.value);
-  if (!partner) throw new Error(TRIP_AUTH_ERROR);
-  return partner;
-}
-
-export async function getTripStateAction() {
-  return createSafeAction(z.object({}).strict(), async () => {
-    await requireTripPartner();
-    const [[plan], stays, checkins] = await db.batch([
-      db.select().from(tripPlan), db.select().from(tripOvernightStays), db.select().from(tripCheckins).orderBy(tripCheckins.id),
-    ]);
-    if (!plan) throw new Error("Household trip is missing");
-    return { plan, stays, checkins };
-  })({});
-}
-

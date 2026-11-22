@@ -1,5 +1,3 @@
-import { computeSavedTrip, DEFAULT_TRIP_SETTINGS } from "./trip_settings";
-const DEFAULT_TRIP = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
 /**
  * Relocation Profile & Dynamic Configuration Engine
  * Pure domain calculations for dynamic relocation parameters, countdowns,
@@ -8,10 +6,7 @@ const DEFAULT_TRIP = computeSavedTrip(DEFAULT_TRIP_SETTINGS, []);
 
 export interface RelocationProfileData {
   id?: number;
-  /** @deprecated Arrival-date mirror. Use trip anchor helpers for travel and deadline calculations. */
   moveDate: string;
-  departureAt: string;
-  arrivalAt: string;
   originCity: string;
   originCountry: string;
   destinationCity: string;
@@ -97,8 +92,6 @@ export interface RelocationProfileData {
 
 export const DEFAULT_RELOCATION_PROFILE: RelocationProfileData = {
   moveDate: "2026-11-06",
-  departureAt: DEFAULT_TRIP.departureAt,
-  arrivalAt: DEFAULT_TRIP.arrivalAt,
   originCity: "Warsaw",
   originCountry: "Poland",
   destinationCity: "Valencia",
@@ -341,10 +334,6 @@ export function formatRelocationDate(
   }
 }
 
-function normalizeTripAnchors(raw: Partial<RelocationProfileData>) {
-  return { departureAt: raw.departureAt || DEFAULT_TRIP.departureAt, arrivalAt: raw.arrivalAt || DEFAULT_TRIP.arrivalAt };
-}
-
 function normalizeRoofBoxEquipment(raw: Partial<RelocationProfileData>) {
   return {
     roofBoxFitted: raw.roofBoxFitted ?? true,
@@ -362,7 +351,6 @@ export function normalizeRelocationProfile(raw?: Partial<RelocationProfileData> 
   return {
     id: raw.id ?? undefined,
     moveDate: raw.moveDate || DEFAULT_RELOCATION_PROFILE.moveDate,
-    ...normalizeTripAnchors(raw),
     originCity: raw.originCity || DEFAULT_RELOCATION_PROFILE.originCity,
     originCountry: raw.originCountry || DEFAULT_RELOCATION_PROFILE.originCountry,
     destinationCity: raw.destinationCity || DEFAULT_RELOCATION_PROFILE.destinationCity,

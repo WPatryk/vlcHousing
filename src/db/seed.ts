@@ -5,7 +5,6 @@ import {
   relocationExpenses,
   relocationProfile,
 } from "./schema";
-import { bootstrapTripPersistence, generateTripMilestones } from "./trip_persistence";
 
 export async function seedDatabase() {
   console.log("Ensuring database schema tables exist...");
@@ -13,7 +12,6 @@ export async function seedDatabase() {
 
   console.log("Checking if data already exists...");
   await seedRelocationProfileIfEmpty();
-  await bootstrapTripPersistence();
 
   const existingMilestones = await db.select().from(milestones);
   if (existingMilestones.length > 0) {
@@ -117,8 +115,6 @@ export async function seedDatabase() {
       assignedTo: "Patryk",
       isPriorityT30: true,
     },
-
-    ...(await generateTripMilestones()),
 
     // Phase 4: Valencia Landing (Day 1–30)
     {

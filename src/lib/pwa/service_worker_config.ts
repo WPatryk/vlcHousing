@@ -147,14 +147,6 @@ export function getOfflineDossierManifest(): OfflineDossierManifestItem[] {
       refPrefix: "PET-PASS",
     },
     {
-      id: "road_emergency_dossier",
-      nameEn: "Road Trip & Emergency Dossier",
-      namePl: "Karta Drogowa & Procedury Awaryjne",
-      category: "transit",
-      offlineReady: true,
-      refPrefix: "ROAD-EMERG",
-    },
-    {
       id: "dgt_matriculation",
       nameEn: "DGT Vehicle Matriculation & Modelo 06 Dossier",
       namePl: "Legalizacja Samochodu DGT & Zwolnienie Podatkowe Modelo 06",
@@ -169,14 +161,6 @@ export function getOfflineDossierManifest(): OfflineDossierManifestItem[] {
       category: "housing",
       offlineReady: true,
       refPrefix: "LAU-AUDIT",
-    },
-    {
-      id: "transit_pocket_card",
-      nameEn: "Mobile Offline Transit Pocket Card & Road Dossier",
-      namePl: "Kieszonkowa Karta Tranzytowa Offline & Dossier Drogowe",
-      category: "transit",
-      offlineReady: true,
-      refPrefix: "ROAD-POCKET",
     },
   ];
 }

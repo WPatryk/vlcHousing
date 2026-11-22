@@ -1,7 +1,6 @@
 "use client";
-import { useContext } from "react";
 import { useRouter } from "next/navigation";
-import { TripVersionContext, TripWriteFeedback, assertTripOnline, tripWriteError } from "../transit/TripWriteFeedback";
+import { TripWriteFeedback, assertTripOnline, tripWriteError } from "../transit/TripWriteFeedback";
 
 import { fillTemplate } from "@/lib/i18n/trip_format";
 import { FIELD_ERRORS_SAVE_REFUSAL, profileFieldErrors } from "@/lib/i18n/shared_feedback";
@@ -49,8 +48,6 @@ export function SettingsModal({
   onProfileSaved,
 }: SettingsModalProps) {
   const { t, language } = useLanguage();
-  const version = useContext(TripVersionContext);
-  const [expectedPlanVersion, setExpectedPlanVersion] = useState(version);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"pets" | "vehicle" | "financial">("pets");
   const [formData, setFormData] = useState<RelocationProfileData>(profile);
@@ -61,9 +58,8 @@ export function SettingsModal({
   useEffect(() => {
     if (profile) {
       setFormData(profile);
-      setExpectedPlanVersion(version);
     }
-  }, [profile, isOpen, version]);
+  }, [profile, isOpen]);
 
   useEffect(() => {
     if (isOpen) setErrors({});
@@ -97,12 +93,11 @@ export function SettingsModal({
     setIsSaving(true);
     try {
       assertTripOnline();
-      const result = await updateRelocationProfileAction({ ...formData, expectedPlanVersion });
+      const result = await updateRelocationProfileAction(formData);
       if (!result.success) {
         setErrors(result.fieldErrors ? { _save: FIELD_ERRORS_SAVE_REFUSAL, ...result.fieldErrors } : { _save: result.error });
         return;
       }
-      setExpectedPlanVersion(result.data.planVersion);
       router.refresh();
       if (onProfileSaved) {
         onProfileSaved(normalizeRelocationProfile(result.data));

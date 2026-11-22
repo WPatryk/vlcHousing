@@ -1440,8 +1440,6 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       const customProfile: RelocationProfileData = {
         ...DEFAULT_RELOCATION_PROFILE,
         moveDate: "2026-11-20",
-        departureAt: "2026-11-20T07:00:00+01:00",
-        arrivalAt: "2026-11-23T15:00:00+01:00",
         patrykMonthlyIncomePln: 30000,
         marlenaMonthlyIncomePln: 15000,
         warsawApartmentRentPln: 3500,

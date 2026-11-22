@@ -103,18 +103,16 @@ describe("PWA Service Worker & Pyrenees Offline Cache Configuration", () => {
   });
 
   describe("Pyrenees Offline Dossier Manifest", () => {
-    it("manifests all 6 statutory dossiers and transit pocket card with offline ready guarantee", () => {
+    it("manifests all 5 statutory dossiers with offline ready guarantee", () => {
       const manifest = getOfflineDossierManifest();
-      expect(manifest.length).toBe(7);
+      expect(manifest.length).toBe(5);
 
       const requiredDossiers = [
         "solvency_dossier",
         "warsaw_handover",
         "pet_transit_pass",
-        "road_emergency_dossier",
         "dgt_matriculation",
         "lau_contract_audit",
-        "transit_pocket_card",
       ];
 
       for (const reqId of requiredDossiers) {
@@ -128,7 +126,6 @@ describe("PWA Service Worker & Pyrenees Offline Cache Configuration", () => {
 
     it("validates Pyrenees offline dossier ID recognition", () => {
       expect(isPyreneesDossier("solvency_dossier")).toBe(true);
-      expect(isPyreneesDossier("transit_pocket_card")).toBe(true);
       expect(isPyreneesDossier("unknown_doc")).toBe(false);
     });
   });

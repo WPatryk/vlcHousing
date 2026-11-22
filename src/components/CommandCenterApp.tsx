@@ -1,8 +1,5 @@
 "use client";
 
-import { TripVersionContext } from "./transit/TripWriteFeedback";
-import { TripCostContext, type TripCostSettings } from "@/lib/TripCostContext";
-
 import { OfflineStatusBar } from "./pwa/OfflineStatusBar";
 import React, { useState, useEffect, useMemo } from "react";
 import { Milestone, PetTransitStep, RelocationExpense } from "@/db/schema";
@@ -24,12 +21,10 @@ interface CommandCenterAppProps {
   petSteps: PetTransitStep[];
   expenses: RelocationExpense[];
   initialProfile?: RelocationProfileData;
-  tripCostSettings: TripCostSettings;
-  planVersion: number;
 }
 
 export function CommandCenterApp(props: CommandCenterAppProps) {
-  const { milestones, petSteps, expenses, initialProfile, tripCostSettings } = props;
+  const { milestones, petSteps, expenses, initialProfile } = props;
   const [profile, setProfile] = useState<RelocationProfileData>(initialProfile ?? DEFAULT_RELOCATION_PROFILE);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const { t, language } = useLanguage();
@@ -73,8 +68,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
   }, [navTabs]);
 
   return (
-    <TripVersionContext.Provider value={props.planVersion}>
-    <TripCostContext.Provider value={{ ...tripCostSettings, consumptionLPer100Km: profile.loadedConsumptionLPer100Km, heightM: profile.vehicleHeightWithBoxM, fxPlnEur: profile.housingExchangeRate }}>
+    <>
     <OfflineStatusBar />
     <div className="min-h-screen bg-[#FAF8F5] text-stone-900 font-sans selection:bg-amber-200 selection:text-stone-900">
       {/* Master Top Command HUD */}
@@ -237,7 +231,6 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
         onOpenSettings={() => setIsSettingsOpen(true)}
       />
     </div>
-    </TripCostContext.Provider>
-    </TripVersionContext.Provider>
+    </>
   );
 }

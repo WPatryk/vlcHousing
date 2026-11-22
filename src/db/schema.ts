@@ -332,9 +332,9 @@ export type NewTransitReceipt = typeof transitReceipts.$inferInsert;
 
 
 export const tripPlan = sqliteTable("trip_plan", {
-  previousPlan: text("previous_plan", { mode: "json" }).$type<import("@/lib/calculators/previous_plan").PreviousPlan>(),
-  dayDrivingAllowances: text("day_driving_allowances", { mode: "json" }).$type<import("@/lib/calculators/day_driving_allowance").DayDrivingAllowance[]>(),
-  dayDepartureTimes: text("day_departure_times", { mode: "json" }).$type<import("@/lib/calculators/day_driving_allowance").DayDepartureTime[]>(),
+  previousPlan: text("previous_plan", { mode: "json" }),
+  dayDrivingAllowances: text("day_driving_allowances", { mode: "json" }),
+  dayDepartureTimes: text("day_departure_times", { mode: "json" }),
   planVersion: integer("plan_version").notNull().default(0),
   hotelNightRateEur: real("hotel_night_rate_eur").notNull().default(100),
   id: integer("id").primaryKey().$type<1>(),
@@ -367,6 +367,3 @@ export const tripCheckins = sqliteTable("trip_checkins", {
   createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(), routeId: text("route_id"),
   germanConnection: text("german_connection", { enum: ["a72", "hermsdorf"] }).notNull().default("hermsdorf"),
 });
-export type SavedTripPlan = typeof tripPlan.$inferSelect;
-export type TripOvernightStay = typeof tripOvernightStays.$inferSelect;
-export type TripCheckin = typeof tripCheckins.$inferSelect;
