@@ -172,6 +172,7 @@ async function setUpDatabase() {
     await addMissingLocalColumns(table, columns);
   }
   await db.insert(schema.tripPlan).values(DEFAULT_TRIP_PLAN_ROW).onConflictDoNothing();
+  await seedMoneyCategoriesIfNeeded();
   if (!shouldRunDestructiveMigrations()) return;
   await purgeLegacyTransitFixtures(client);
 }
@@ -184,6 +185,36 @@ const DEFAULT_TRIP_PLAN_ROW = {
   earliestStartLocalTime: "07:00", darkness: "warn", paceKmh: 105, speedCapKmh: 130, equipment3pmsf: "unknown",
   carriesSocksOrChains: false, updatedAt: new Date().toISOString(),
 } satisfies typeof schema.tripPlan.$inferInsert;
+
+const STARTING_MONEY_CATEGORIES: [string, string[]][] = [
+  ["Jedzenie", ["Zakupy spożywcze", "Restauracje i dostawa", "Piekarnia", "Kawa i herbata", "Napoje i alkohol"]],
+  ["Dom", ["Czynsz", "Prąd", "Woda i gaz", "Internet i telefony", "Środki czystości", "Artykuły papierowe", "Meble i AGD", "Naprawy", "Ubezpieczenie mieszkania"]],
+  ["Koty", ["Karma", "Żwirek", "Weterynarz i leki", "Akcesoria", "Transport i opieka"]],
+  ["Transport", ["Paliwo", "Parkingi", "Serwis i ubezpieczenie auta", "Taxi/Uber/Cabify", "Komunikacja miejska"]],
+  ["Zdrowie i uroda", ["Kosmetyki", "Dentysta", "Apteka", "Lekarze"]],
+  ["Subskrypcje", ["Netflix", "Spotify", "YouTube", "Inne subskrypcje"]],
+  ["Rozrywka", ["Imprezy", "Koncerty i festiwale", "Kino, teatr, muzeum", "Sport i atrakcje"]],
+  ["Podróże", ["Noclegi", "Bilety", "Wynajem auta", "Atrakcje", "Jedzenie w podróży"]],
+  ["Prezenty i okazje", ["Prezenty i okazje"]],
+  ["Urzędy i opłaty", ["Tasas, gestoría, tłumaczenia"]],
+  ["Inne", ["Inne"]],
+];
+
+// One statement with fixed ids, so two app instances starting together cannot seed the tree twice.
+async function seedMoneyCategoriesIfNeeded() {
+  const rows: [number, number | null, string, number][] = [];
+  STARTING_MONEY_CATEGORIES.forEach(([group, names], groupOrder) => {
+    const groupId = rows.length + 1;
+    rows.push([groupId, null, group, groupOrder]);
+    names.forEach((name, order) => rows.push([rows.length + 1, groupId, name, order]));
+  });
+  await client.execute({
+    sql: `INSERT INTO money_categories (id, parent_id, name, sort_order)
+      SELECT * FROM (VALUES ${rows.map(() => "(?, ?, ?, ?)").join(", ")})
+      WHERE NOT EXISTS (SELECT 1 FROM money_categories)`,
+    args: rows.flat(),
+  });
+}
 
 /**
  * Ensures all required tables and indices are created.
@@ -563,4 +594,41 @@ export async function createAllTables(c = client) {
       created_at TEXT DEFAULT CURRENT_TIMESTAMP
     );
   `);
+
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_categories (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    parent_id INTEGER REFERENCES money_categories(id),
+    name TEXT NOT NULL,
+    sort_order INTEGER NOT NULL,
+    is_hidden INTEGER NOT NULL DEFAULT 0
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_expenses (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    amount_cents INTEGER NOT NULL,
+    category_id INTEGER NOT NULL REFERENCES money_categories(id),
+    spent_on TEXT NOT NULL,
+    note TEXT,
+    paid_by TEXT NOT NULL CHECK (paid_by IN ('joint', 'Patryk', 'Marlena')),
+    entered_by TEXT NOT NULL,
+    is_deleted INTEGER NOT NULL DEFAULT 0,
+    deleted_at TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_expense_changes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    expense_id INTEGER NOT NULL REFERENCES money_expenses(id),
+    changed_by TEXT NOT NULL,
+    changed_at TEXT NOT NULL,
+    action TEXT NOT NULL CHECK (action IN ('add', 'edit', 'delete', 'restore')),
+    old_values TEXT,
+    new_values TEXT
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_plan (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    month TEXT NOT NULL,
+    category_id INTEGER NOT NULL REFERENCES money_categories(id),
+    amount_cents INTEGER NOT NULL,
+    UNIQUE (month, category_id)
+  )`);
 }

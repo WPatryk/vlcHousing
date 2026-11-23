@@ -56,7 +56,7 @@ test.describe("Authenticated export and diagnostics contracts", () => {
     expect(todoist).toMatchObject({ status: 200, contentType: expect.stringContaining("text/csv"), disposition: expect.stringContaining(".csv") });
     expect(todoist.body).toContain("TYPE,CONTENT,DESCRIPTION");
     expect(backup).toMatchObject({ status: 200, contentType: expect.stringContaining("application/json"), disposition: expect.stringContaining(".json") });
-    expect(JSON.parse(backup.body)).toMatchObject({ engine: "sqlite", tables: { properties: expect.any(Array), trip_plan: [expect.objectContaining({ pinnedAnchors: "arrival,days" })], trip_overnight_stays: [], trip_checkins: [] } });
+    expect(JSON.parse(backup.body)).toMatchObject({ engine: "sqlite", tables: { properties: expect.any(Array), trip_plan: [expect.objectContaining({ pinned_anchors: "arrival,days" })], trip_overnight_stays: [], trip_checkins: [] } });
     expect(diagnostics).toMatchObject({ status: 200, contentType: expect.stringContaining("application/json") });
     expect(JSON.parse(diagnostics.body)).toMatchObject({ status: "healthy", storage: { engine: "sqlite" }, session: { isAuthenticated: true, partner: "Patryk" } });
   });

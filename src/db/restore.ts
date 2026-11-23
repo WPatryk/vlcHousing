@@ -24,7 +24,7 @@ export async function restoreBackup(env: Record<string, string | undefined>, bac
     throw error;
   }
   const { schema, tables, recordCounts } = backup;
-  if (!schema?.length) throw new Error("Backup file has no table definitions; only the daily backup job's file can be restored");
+  if (!schema?.length) throw new Error("Backup file has no table definitions; it was made by an older version of the app");
   if (Object.keys(tables).length === 0) throw new Error("Backup file has no tables");
   if (Object.keys(tables).length !== Object.keys(recordCounts).length) throw new Error("tables and recordCounts list different tables");
   for (const [table, rows] of Object.entries(tables)) {
