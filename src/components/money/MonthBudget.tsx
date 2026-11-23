@@ -108,7 +108,12 @@ export function MonthBudget({ money, onEdit, onOpenCategories }: { money: MoneyD
         <form className="panel" aria-labelledby="budget-categories-title" onSubmit={(event) => void savePlan(event)}>
           <div className="panel-head">
             <h2 id="budget-categories-title">{t.money.categories}</h2>
-            {!isEditing && <button type="button" className="button-quiet" onClick={() => setIsEditing(true)}>{t.money.editPlan}</button>}
+            {isEditing ? (
+              <div className="row-wrap">
+                <button type="submit" className="button-primary" disabled={isSaving}>{t.money.savePlan}</button>
+                <button type="button" className="button-quiet" disabled={isSaving} onClick={() => setIsEditing(false)}>{t.money.cancel}</button>
+              </div>
+            ) : <button type="button" className="button-quiet" onClick={() => setIsEditing(true)}>{t.money.editPlan}</button>}
           </div>
           <table className="budget-table">
             <thead>
@@ -126,12 +131,6 @@ export function MonthBudget({ money, onEdit, onOpenCategories }: { money: MoneyD
               })}
             </tbody>
           </table>
-          {isEditing && (
-            <div className="row-wrap plan-actions">
-              <button type="submit" className="button-primary" disabled={isSaving}>{t.money.savePlan}</button>
-              <button type="button" className="button-quiet" disabled={isSaving} onClick={() => setIsEditing(false)}>{t.money.cancel}</button>
-            </div>
-          )}
         </form>
         <MonthExpenses money={money} onEdit={onEdit} onOpenCategories={onOpenCategories} />
       </div>
