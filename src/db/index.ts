@@ -175,6 +175,9 @@ async function setUpDatabase() {
   await client.execute("CREATE UNIQUE INDEX IF NOT EXISTS money_expenses_client_request_id ON money_expenses (client_request_id)");
   await db.insert(schema.tripPlan).values(DEFAULT_TRIP_PLAN_ROW).onConflictDoNothing();
   await seedMoneyCategoriesIfNeeded();
+  await client.execute(`INSERT INTO money_income_setups (person, valid_from, tax_form, currency, ryczalt_rate_percent, social_zus_cents, health_cents)
+    SELECT * FROM (VALUES ('Patryk', '2026-01', 'ryczalt', 'EUR', 12, 192676, 83058), ('Marlena', '2026-01', 'skala', 'PLN', NULL, 0, 32441))
+    WHERE NOT EXISTS (SELECT 1 FROM money_income_setups)`);
   if (!shouldRunDestructiveMigrations()) return;
   await purgeLegacyTransitFixtures(client);
 }
@@ -633,5 +636,26 @@ export async function createAllTables(c = client) {
     category_id INTEGER NOT NULL REFERENCES money_categories(id),
     amount_cents INTEGER NOT NULL,
     UNIQUE (month, category_id)
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_income_setups (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    person TEXT NOT NULL CHECK (person IN ('Patryk', 'Marlena')),
+    valid_from TEXT NOT NULL,
+    tax_form TEXT NOT NULL CHECK (tax_form IN ('ryczalt', 'skala')),
+    currency TEXT NOT NULL CHECK (currency IN ('EUR', 'PLN')),
+    ryczalt_rate_percent REAL,
+    social_zus_cents INTEGER NOT NULL,
+    health_cents INTEGER NOT NULL,
+    UNIQUE (person, valid_from)
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_income_entries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    month TEXT NOT NULL,
+    person TEXT NOT NULL CHECK (person IN ('Patryk', 'Marlena')),
+    gross_cents INTEGER NOT NULL,
+    exchange_rate REAL,
+    costs_cents INTEGER NOT NULL DEFAULT 0,
+    social_zus_cents INTEGER NOT NULL DEFAULT 0,
+    UNIQUE (month, person)
   )`);
 }

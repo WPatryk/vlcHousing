@@ -6,11 +6,12 @@ import { revalidatePath } from "next/cache";
 import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
-import { moneyCategories, moneyExpenseChanges, moneyExpenses, moneyPlan } from "@/db/schema";
+import { moneyCategories, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyPlan } from "@/db/schema";
 import { createSafeAction } from "@/lib/actions/safe_action";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 import { serverNow } from "@/lib/server_clock";
 import { CATEGORY_NAME_MAX_LENGTH, CATEGORY_NAME_TAKEN, changedFields, EXPENSE_CHANGED, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, PAYERS } from "@/lib/money/expense_rules";
+import { INCOME_CURRENCIES, INCOME_SETUP_MISSING, PERSONS, setupForMonth, TAX_FORMS } from "@/lib/money/income";
 import { lastDayOfNextMonth, MONTH_PATTERN } from "@/lib/money/month_budget";
 
 const expenseSchema = z.object({
@@ -153,6 +154,55 @@ export async function setCategoryHiddenAction(input: unknown) {
     const updated = await db.update(moneyCategories).set({ isHidden })
       .where(and(eq(moneyCategories.id, id), isNotNull(moneyCategories.parentId))).returning({ id: moneyCategories.id });
     if (!updated.length) throw new Error("Unknown category.");
+    revalidatePath("/");
+  })(input);
+}
+
+const incomeCents = z.number().int().min(0).max(MAX_EXPENSE_CENTS);
+const MAX_PERCENT = 100;
+
+const incomeSchema = z.object({
+  month: z.string().regex(MONTH_PATTERN),
+  person: z.enum(PERSONS),
+  grossCents: incomeCents,
+  exchangeRate: z.number().positive().optional(),
+  costsCents: incomeCents.default(0),
+  socialZusCents: incomeCents.default(0),
+});
+
+export async function saveIncomeAction(input: unknown) {
+  return createSafeAction(incomeSchema, async ({ month, person, grossCents, exchangeRate, costsCents, socialZusCents }) => {
+    await signedInPartner();
+    const setup = setupForMonth(await db.select().from(moneyIncomeSetups), person, month);
+    if (!setup) throw new Error(INCOME_SETUP_MISSING);
+    if (setup.currency === "EUR" && !exchangeRate) throw new Error("Exchange rate required.");
+    const isSkala = setup.taxForm === "skala";
+    const values = {
+      grossCents, exchangeRate: setup.currency === "EUR" ? exchangeRate! : null,
+      costsCents: isSkala ? costsCents : 0, socialZusCents: isSkala ? socialZusCents : 0,
+    };
+    await db.insert(moneyIncomeEntries).values({ month, person, ...values })
+      .onConflictDoUpdate({ target: [moneyIncomeEntries.month, moneyIncomeEntries.person], set: values });
+    revalidatePath("/");
+  })(input);
+}
+
+const incomeSetupSchema = z.object({
+  person: z.enum(PERSONS),
+  validFrom: z.string().regex(MONTH_PATTERN),
+  taxForm: z.enum(TAX_FORMS),
+  currency: z.enum(INCOME_CURRENCIES),
+  ryczaltRatePercent: z.number().positive().max(MAX_PERCENT).nullable(),
+  socialZusCents: incomeCents,
+  healthCents: incomeCents,
+}).refine((setup) => setup.taxForm === "skala" || setup.ryczaltRatePercent !== null);
+
+export async function saveIncomeSetupAction(input: unknown) {
+  return createSafeAction(incomeSetupSchema, async ({ person, validFrom, ...values }) => {
+    await signedInPartner();
+    const row = { ...values, ryczaltRatePercent: values.taxForm === "ryczalt" ? values.ryczaltRatePercent : null };
+    await db.insert(moneyIncomeSetups).values({ person, validFrom, ...row })
+      .onConflictDoUpdate({ target: [moneyIncomeSetups.person, moneyIncomeSetups.validFrom], set: row });
     revalidatePath("/");
   })(input);
 }

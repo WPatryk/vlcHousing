@@ -17,6 +17,7 @@ function renderApp() {
     milestones={[]} petSteps={[]} expenses={[]}
     initialProfile={DEFAULT_RELOCATION_PROFILE}
     money={{ today: "2026-11-01", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [] }}
+    income={{ month: "2026-11", setups: [], entries: [], fixedRate: 4.4 }}
   /></LanguageProvider>);
 }
 

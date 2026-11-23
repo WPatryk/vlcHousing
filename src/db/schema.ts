@@ -407,3 +407,24 @@ export const moneyPlan = sqliteTable("money_plan", {
   categoryId: integer("category_id").notNull().references(() => moneyCategories.id),
   amountCents: integer("amount_cents").notNull(),
 }, (table) => [unique().on(table.month, table.categoryId)]);
+
+export const moneyIncomeSetups = sqliteTable("money_income_setups", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  person: text("person", { enum: ["Patryk", "Marlena"] }).notNull(),
+  validFrom: text("valid_from").notNull(),
+  taxForm: text("tax_form", { enum: ["ryczalt", "skala"] }).notNull(),
+  currency: text("currency", { enum: ["EUR", "PLN"] }).notNull(),
+  ryczaltRatePercent: real("ryczalt_rate_percent"),
+  socialZusCents: integer("social_zus_cents").notNull(),
+  healthCents: integer("health_cents").notNull(),
+}, (table) => [unique().on(table.person, table.validFrom)]);
+
+export const moneyIncomeEntries = sqliteTable("money_income_entries", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  month: text("month").notNull(),
+  person: text("person", { enum: ["Patryk", "Marlena"] }).notNull(),
+  grossCents: integer("gross_cents").notNull(),
+  exchangeRate: real("exchange_rate"),
+  costsCents: integer("costs_cents").notNull().default(0),
+  socialZusCents: integer("social_zus_cents").notNull().default(0),
+}, (table) => [unique().on(table.month, table.person)]);

@@ -4,7 +4,7 @@ interface Expense { categoryId: number; amountCents: number; isDeleted: boolean 
 
 export const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-function addMonths(month: string, count: number): string {
+export function addMonths(month: string, count: number): string {
   const [year, monthNumber] = month.split("-").map(Number);
   return new Date(Date.UTC(year, monthNumber - 1 + count, 1)).toISOString().slice(0, 7);
 }

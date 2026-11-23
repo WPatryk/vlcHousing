@@ -5,6 +5,7 @@ import React from "react";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { generateSignedSessionCookie } from "../../e2e/helpers/auth";
 import { EXPENSE_CHANGED } from "@/lib/money/expense_rules";
+import { INCOME_SETUP_MISSING } from "@/lib/money/income";
 
 const directory = mkdtempSync(path.join(tmpdir(), "vlc-money-actions-"));
 vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "money.db"));
@@ -193,4 +194,77 @@ it("still opens a month whose only expense was deleted, so it can be restored", 
   const page = await HomePage({ searchParams: Promise.resolve({ tab: "money", month: "2026-08" }) });
 
   expect(page.props.money.month).toBe("2026-08");
+});
+
+const incomeRows = async () => (await readRows("money_income_entries")).map(({ id: _rowId, ...row }) => row);
+const setupRows = async () => (await readRows("money_income_setups")).map(({ id: _rowId, ...row }) => row);
+
+it("saves each person's monthly income once per month, keeping a rate only for EUR and costs only for skala", async () => {
+  partner = "Marlena";
+  await actions.saveIncomeAction({ month: "2026-10", person: "Patryk", grossCents: 500_000, exchangeRate: 4.25, costsCents: 1_000, socialZusCents: 2_000 });
+  await actions.saveIncomeAction({ month: "2026-10", person: "Marlena", grossCents: 900_000, exchangeRate: 4.4, costsCents: 30_000, socialZusCents: 40_000 });
+  partner = "Patryk";
+  expect((await actions.saveIncomeAction({ month: "2026-10", person: "Patryk", grossCents: 520_000, exchangeRate: 4.2611 })).success).toBe(true);
+
+  expect(await incomeRows()).toEqual([
+    { month: "2026-10", person: "Patryk", gross_cents: 520_000, exchange_rate: 4.2611, costs_cents: 0, social_zus_cents: 0 },
+    { month: "2026-10", person: "Marlena", gross_cents: 900_000, exchange_rate: null, costs_cents: 30_000, social_zus_cents: 40_000 },
+  ]);
+});
+
+const VALID_INCOME = { month: "2026-09", person: "Patryk", grossCents: 100_000, exchangeRate: 4.3 };
+
+it.each([
+  ["a negative amount", { grossCents: -1 }],
+  ["a rate of 0", { exchangeRate: 0 }],
+  ["an EUR entry without a rate", { exchangeRate: undefined }],
+  ["an impossible month", { month: "2026-13" }],
+  ["an unknown person", { person: "Both" }],
+  ["negative business costs", { person: "Marlena", costsCents: -100 }],
+])("refuses an income entry with %s and writes nothing", async (_name, change) => {
+  const before = await incomeRows();
+
+  expect((await actions.saveIncomeAction({ ...VALID_INCOME, ...change })).success).toBe(false);
+  expect(await incomeRows()).toEqual(before);
+});
+
+it("refuses income for a month before the first tax setup", async () => {
+  expect(await actions.saveIncomeAction({ ...VALID_INCOME, month: "2025-12" })).toEqual({ success: false, error: INCOME_SETUP_MISSING });
+});
+
+it("refuses income without a login", async () => {
+  partner = undefined;
+  const before = await incomeRows();
+
+  expect((await actions.saveIncomeAction(VALID_INCOME)).success).toBe(false);
+  expect(await incomeRows()).toEqual(before);
+});
+
+const VALID_SETUP = { person: "Patryk", validFrom: "2027-01", taxForm: "ryczalt", currency: "EUR", ryczaltRatePercent: 12, socialZusCents: 200_000, healthCents: 90_000 };
+
+it("adds a tax setup row from a month on, and saving the same month again replaces it", async () => {
+  const seeded = [
+    { person: "Patryk", valid_from: "2026-01", tax_form: "ryczalt", currency: "EUR", ryczalt_rate_percent: 12, social_zus_cents: 192_676, health_cents: 83_058 },
+    { person: "Marlena", valid_from: "2026-01", tax_form: "skala", currency: "PLN", ryczalt_rate_percent: null, social_zus_cents: 0, health_cents: 32_441 },
+  ];
+  expect(await setupRows()).toEqual(seeded);
+
+  await actions.saveIncomeSetupAction(VALID_SETUP);
+  expect((await actions.saveIncomeSetupAction({ ...VALID_SETUP, healthCents: 95_000 })).success).toBe(true);
+
+  expect(await setupRows()).toEqual([...seeded,
+    { person: "Patryk", valid_from: "2027-01", tax_form: "ryczalt", currency: "EUR", ryczalt_rate_percent: 12, social_zus_cents: 200_000, health_cents: 95_000 }]);
+});
+
+it.each([
+  ["a ryczałt without a rate", { ryczaltRatePercent: null }],
+  ["a ryczałt rate above 100 %", { ryczaltRatePercent: 101 }],
+  ["a negative health amount", { healthCents: -1 }],
+  ["an impossible month", { validFrom: "2027-00" }],
+  ["an unknown tax form", { taxForm: "liniowy" }],
+])("refuses a tax setup with %s and writes nothing", async (_name, change) => {
+  const before = await setupRows();
+
+  expect((await actions.saveIncomeSetupAction({ ...VALID_SETUP, validFrom: "2027-02", ...change })).success).toBe(false);
+  expect(await setupRows()).toEqual(before);
 });

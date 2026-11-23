@@ -31,6 +31,7 @@ it("restores the Settings download into an empty database with every row equal",
     "INSERT INTO money_expenses (id, amount_cents, category_id, spent_on, note, paid_by, entered_by, is_deleted, deleted_at, created_at, updated_at) VALUES (1, 4235, 2, '2027-01-03', 'Mercadona', 'joint', 'Patryk', 0, NULL, '2027-01-03T10:00:00Z', '2027-01-03T10:00:00Z'), (2, 1999, 3, '2027-01-04', NULL, 'Marlena', 'Marlena', 1, '2027-01-05T08:00:00Z', '2027-01-04T09:00:00Z', '2027-01-05T08:00:00Z')",
     `INSERT INTO money_expense_changes (expense_id, changed_by, changed_at, action, old_values, new_values) VALUES (1, 'Patryk', '2027-01-03T10:00:00Z', 'add', NULL, '{"amountCents":4235}'), (2, 'Marlena', '2027-01-05T08:00:00Z', 'delete', '{"isDeleted":false}', '{"isDeleted":true}')`,
     "INSERT INTO money_plan (month, category_id, amount_cents) VALUES ('2027-01', 2, 60000)",
+    "INSERT INTO money_income_entries (month, person, gross_cents, exchange_rate, costs_cents, social_zus_cents) VALUES ('2027-01', 'Patryk', 500000, 4.2611, 0, 0)",
   ], "write");
   const { GET } = await import("./route");
 
@@ -44,6 +45,7 @@ it("restores the Settings download into an empty database with every row equal",
   try {
     const source = await readEveryTable(database.client);
     expect(source.tables.money_expenses).toHaveLength(2);
+    expect([source.tables.money_income_entries, source.tables.money_income_setups].map((rows) => rows.length)).toEqual([1, 2]);
     expect(await readEveryTable(target)).toEqual(source);
   } finally {
     target.close();
