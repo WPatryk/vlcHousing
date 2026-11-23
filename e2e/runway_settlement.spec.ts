@@ -13,7 +13,9 @@ test.describe("Relocation Runway & Dual-Currency Split Settlement (E2E)", () => 
     const addExpenseBtn = page.getByRole("button", { name: /Dodaj wydatek|Add an expense/i }).first();
     await addExpenseBtn.click();
 
-    await expect(page.locator("[data-testid='runway-expense-modal']")).toBeVisible();
+    const expenseModal = page.locator("[data-testid='runway-expense-modal']");
+    await expect(expenseModal).toBeVisible();
+    expect((await expenseModal.boundingBox())?.y).toBe(0);
 
     const testExpenseName = "E2E Tłumaczenie EX-18 " + Date.now();
     await page.locator("input[name='name']").fill(testExpenseName);

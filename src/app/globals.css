@@ -342,6 +342,8 @@ button.expense-row:hover { background: var(--raised); }
 
 .expense-sheet { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; color: var(--text); background: var(--paper); }
 .expense-sheet::backdrop { background: var(--shade); }
+/* space-y-* gives later siblings a margin-top, which would push full-screen overlays down */
+.fixed.inset-0 { margin: 0 !important; }
 .expense-form { display: grid; gap: 14px; max-width: 610px; margin: auto; padding: calc(14px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
 .expense-form h2 { font: 400 var(--fs-lg)/1.12 var(--font-serif), Georgia, serif; color: var(--cobalt); }
 .expense-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
