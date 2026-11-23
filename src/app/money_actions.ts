@@ -3,13 +3,13 @@
 import { z } from "zod";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { moneyCategories, moneyExpenseChanges, moneyExpenses, moneyPlan } from "@/db/schema";
 import { createSafeAction } from "@/lib/actions/safe_action";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 import { serverNow } from "@/lib/server_clock";
-import { changedFields, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, PAYERS } from "@/lib/money/expense_rules";
+import { CATEGORY_NAME_MAX_LENGTH, CATEGORY_NAME_TAKEN, changedFields, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, PAYERS } from "@/lib/money/expense_rules";
 import { MONTH_PATTERN } from "@/lib/money/month_budget";
 
 const expenseSchema = z.object({
@@ -102,6 +102,50 @@ export async function savePlanAction(input: unknown) {
     if (subcategories.length !== ids.length) throw new Error("Unknown category.");
     await db.insert(moneyPlan).values(amounts.map((amount) => ({ month, ...amount })))
       .onConflictDoUpdate({ target: [moneyPlan.month, moneyPlan.categoryId], set: { amountCents: sql`excluded.amount_cents` } });
+    revalidatePath("/");
+  })(input);
+}
+
+const categoryName = z.string().trim().min(1).max(CATEGORY_NAME_MAX_LENGTH);
+const findCategory = (id: number) => db.query.moneyCategories.findFirst({ where: eq(moneyCategories.id, id) });
+
+/** Categories under the same parent (groups for a group), refusing a name one of them already has. */
+async function siblingsWithoutName(parentId: number | null, name: string, renamedId?: number) {
+  const siblings = await db.select().from(moneyCategories)
+    .where(parentId === null ? isNull(moneyCategories.parentId) : eq(moneyCategories.parentId, parentId));
+  const key = name.toLocaleLowerCase("pl");
+  if (siblings.some((sibling) => sibling.id !== renamedId && sibling.name.toLocaleLowerCase("pl") === key)) throw new Error(CATEGORY_NAME_TAKEN);
+  return siblings;
+}
+
+export async function addCategoryAction(input: unknown) {
+  return createSafeAction(z.object({ parentId: z.number().int(), name: categoryName }), async ({ parentId, name }) => {
+    await signedInPartner();
+    const group = await findCategory(parentId);
+    if (!group || group.parentId) throw new Error("Unknown category.");
+    const siblings = await siblingsWithoutName(parentId, name);
+    await db.insert(moneyCategories).values({ parentId, name, sortOrder: Math.max(-1, ...siblings.map((sibling) => sibling.sortOrder)) + 1 });
+    revalidatePath("/");
+  })(input);
+}
+
+export async function renameCategoryAction(input: unknown) {
+  return createSafeAction(z.object({ id: z.number().int(), name: categoryName }), async ({ id, name }) => {
+    await signedInPartner();
+    const category = await findCategory(id);
+    if (!category) throw new Error("Unknown category.");
+    await siblingsWithoutName(category.parentId, name, id);
+    await db.update(moneyCategories).set({ name }).where(eq(moneyCategories.id, id));
+    revalidatePath("/");
+  })(input);
+}
+
+export async function setCategoryHiddenAction(input: unknown) {
+  return createSafeAction(z.object({ id: z.number().int(), isHidden: z.boolean() }), async ({ id, isHidden }) => {
+    await signedInPartner();
+    const updated = await db.update(moneyCategories).set({ isHidden })
+      .where(and(eq(moneyCategories.id, id), isNotNull(moneyCategories.parentId))).returning({ id: moneyCategories.id });
+    if (!updated.length) throw new Error("Unknown category.");
     revalidatePath("/");
   })(input);
 }

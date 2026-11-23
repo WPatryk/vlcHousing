@@ -5,6 +5,8 @@ export const QUICK_CHIP_WINDOW_DAYS = 60;
 const MS_PER_DAY = 86_400_000;
 export const MAX_EXPENSE_CENTS = 10_000_000;
 export const NOTE_MAX_LENGTH = 500;
+export const CATEGORY_NAME_MAX_LENGTH = 40;
+export const CATEGORY_NAME_TAKEN = "category-name-taken";
 export const PAYERS = ["joint", "Patryk", "Marlena"] as const;
 
 export const EXPENSE_FIELDS = ["amountCents", "categoryId", "spentOn", "note", "paidBy"] as const;
@@ -54,3 +56,6 @@ const LOCALES: Record<Language, string> = { en: "en-GB", pl: "pl-PL" };
 /** "1 724,00 €": pl-PL leaves four-digit amounts ungrouped unless told "always". */
 export const formatCents = (cents: number, language: Language) =>
   new Intl.NumberFormat(LOCALES[language], { style: "currency", currency: "EUR", minimumFractionDigits: 2, useGrouping: "always" }).format(cents / 100);
+
+/** "Inne", "Inne subskrypcje": the catch-all subcategories the monthly review goes through. */
+export const isOtherCategory = (name: string) => name.toLocaleLowerCase("pl").startsWith("inne");

@@ -15,7 +15,7 @@ import { MonthExpenses } from "./MonthExpenses";
 /** 0 is a valid plan, which parseAmountCents refuses. */
 const parsePlanCents = (text: string) => parseAmountCents(text) ?? (Number(text.replace(/\s/g, "").replace(",", ".")) === 0 ? 0 : undefined);
 
-export function MonthBudget({ money, onEdit }: { money: MoneyData; onEdit: (expense: MoneyExpense) => void }) {
+export function MonthBudget({ money, onEdit, onOpenCategories }: { money: MoneyData; onEdit: (expense: MoneyExpense) => void; onOpenCategories: () => void }) {
   const { t, language } = useLanguage();
   const [openGroups, setOpenGroups] = useState<Set<number>>(new Set());
   const [isEditing, setIsEditing] = useState(false);
@@ -136,7 +136,7 @@ export function MonthBudget({ money, onEdit }: { money: MoneyData; onEdit: (expe
             </div>
           )}
         </form>
-        <MonthExpenses money={money} onEdit={onEdit} />
+        <MonthExpenses money={money} onEdit={onEdit} onOpenCategories={onOpenCategories} />
       </div>
     </div>
   );

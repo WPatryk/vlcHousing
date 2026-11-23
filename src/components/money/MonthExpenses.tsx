@@ -6,10 +6,10 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate } from "@/lib/i18n/trip_format";
 import { translations } from "@/lib/i18n/translations";
 import { showToast } from "@/lib/ui/toast_store";
-import { formatCents } from "@/lib/money/expense_rules";
+import { formatCents, isOtherCategory } from "@/lib/money/expense_rules";
 import { type MoneyData, type MoneyExpense, usePayerLabel } from "./ExpenseSheet";
 
-export function MonthExpenses({ money, onEdit }: { money: MoneyData; onEdit: (expense: MoneyExpense) => void }) {
+export function MonthExpenses({ money, onEdit, onOpenCategories }: { money: MoneyData; onEdit: (expense: MoneyExpense) => void; onOpenCategories: () => void }) {
   const { t, language } = useLanguage();
   const payerLabel = usePayerLabel();
   const nameOf = (id: number) => money.categories.find((category) => category.id === id)?.name ?? "";
@@ -26,6 +26,7 @@ export function MonthExpenses({ money, onEdit }: { money: MoneyData; onEdit: (ex
   );
   const shown = money.expenses.filter((expense) => !expense.isDeleted);
   const deleted = money.expenses.filter((expense) => expense.isDeleted);
+  const other = shown.filter((expense) => isOtherCategory(nameOf(expense.categoryId)));
 
   const restore = async (expense: MoneyExpense) => {
     const result = await restoreExpenseAction({ id: expense.id }).catch(() => ({ success: false }));
@@ -44,6 +45,18 @@ export function MonthExpenses({ money, onEdit }: { money: MoneyData; onEdit: (ex
           ))}
         </ul>
       ) : <p className="text-muted">{t.money.noExpenses}</p>}
+      {other.length > 0 && (
+        <details>
+          <summary>{fillTemplate(t.money.otherThisMonth, { count: other.length })}</summary>
+          <p className="text-muted">{t.money.otherHint}</p>
+          <ul className="expense-list">
+            {other.map((expense) => (
+              <li key={expense.id}><button type="button" className="expense-row" aria-haspopup="dialog" onClick={() => onEdit(expense)}>{details(expense)}</button></li>
+            ))}
+          </ul>
+          <button type="button" className="button-quiet" onClick={onOpenCategories}>{t.money.manageCategories}</button>
+        </details>
+      )}
       {deleted.length > 0 && (
         <details>
           <summary>{fillTemplate(t.money.deletedThisMonth, { count: deleted.length })}</summary>

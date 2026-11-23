@@ -31,9 +31,13 @@ function screenFromTab(tab: string | null): ScreenId | undefined {
   return tab ? OLD_TAB_IDS.get(tab) ?? SCREEN_IDS.find((id) => id === tab) : undefined;
 }
 
-function writeTabToUrl(screen: ScreenId) {
+const SETTLE_VIEW = "settle";
+
+function writeTabToUrl(screen: ScreenId, { isSettleView = false } = {}) {
   const url = new URL(window.location.href);
   url.searchParams.set("tab", screen);
+  if (isSettleView) url.searchParams.set("view", SETTLE_VIEW);
+  else url.searchParams.delete("view");
   window.history.replaceState({}, "", url.toString());
 }
 
@@ -55,9 +59,11 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
   const [activePhaseId] = useState<number>(2);
   const [expenseSheet, setExpenseSheet] = useState<{ expense?: MoneyExpense }>();
   const [isSettleView, setIsSettleView] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<"categories">();
 
   const navigate = (next: ScreenId) => {
     setScreen(next);
+    setSettingsTab(undefined);
     setAddTaskRequest(0);
     writeTabToUrl(next);
   };
@@ -68,12 +74,25 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     writeTabToUrl("tasks");
   };
 
+  const showSettleView = (isSettle: boolean) => {
+    setIsSettleView(isSettle);
+    writeTabToUrl("money", { isSettleView: isSettle });
+  };
+
+  const openCategories = () => {
+    navigate("settings");
+    setSettingsTab("categories");
+  };
+
   useEffect(() => {
-    const tab = new URL(window.location.href).searchParams.get("tab");
+    const params = new URL(window.location.href).searchParams;
+    const tab = params.get("tab");
     if (!tab) return;
     const fromUrl = screenFromTab(tab) ?? "tasks";
+    const isSettle = tab === "runway" || (fromUrl === "money" && params.get("view") === SETTLE_VIEW);
     setScreen(fromUrl);
-    if (fromUrl !== tab) writeTabToUrl(fromUrl);
+    setIsSettleView(isSettle);
+    if (fromUrl !== tab) writeTabToUrl(fromUrl, { isSettleView: isSettle });
   }, []);
 
   const comingSoon = <p className="text-fs-base text-muted">{t.shell.comingSoon}</p>;
@@ -103,17 +122,17 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
       <>
         <SectionHeading title={isSettleView ? t.money.settleView : t.money.budgetView} />
         <div role="group" aria-label={t.money.moneyViews} className="switch">
-          <button type="button" aria-current={isSettleView ? undefined : "page"} onClick={() => setIsSettleView(false)}>{t.money.budgetView}</button>
-          <button type="button" aria-current={isSettleView ? "page" : undefined} onClick={() => setIsSettleView(true)}>{t.money.settleView}</button>
+          <button type="button" aria-current={isSettleView ? undefined : "page"} onClick={() => showSettleView(false)}>{t.money.budgetView}</button>
+          <button type="button" aria-current={isSettleView ? "page" : undefined} onClick={() => showSettleView(true)}>{t.money.settleView}</button>
         </div>
         {isSettleView
-          ? <RunwayWorkspace expenses={expenses} selectedPartner="all" profile={profile} />
-          : <MonthBudget key={money.month} money={money} onEdit={(expense) => setExpenseSheet({ expense })} />}
+          ? <><p className="settle-note">{t.money.settleNote}</p><RunwayWorkspace expenses={expenses} selectedPartner="all" profile={profile} /></>
+          : <MonthBudget key={money.month} money={money} onEdit={(expense) => setExpenseSheet({ expense })} onOpenCategories={openCategories} />}
       </>
     ),
     papers: () => <><HiddenHeading title={t.shell.papers} />{partnerChips}<ValenciaLandingWorkspace selectedPartner={selectedPartner} /></>,
     pets: () => <><HiddenHeading title={t.shell.pets} /><PetTransitWorkspace petSteps={petSteps} selectedPartner={selectedPartner} profile={profile} /></>,
-    settings: () => <SettingsSection profile={profile} onProfileSaved={setProfile} />,
+    settings: () => <SettingsSection key={settingsTab} profile={profile} onProfileSaved={setProfile} categories={money.categories} initialTab={settingsTab} />,
   };
 
   return (

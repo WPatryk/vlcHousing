@@ -396,6 +396,11 @@ button.expense-row:hover { background: var(--raised); }
 .meter > .is-over { background: var(--bad); }
 .plan-input { width: 100%; min-height: 44px; padding: 6px 8px; text-align: right; background: var(--paper); border: 1.5px solid var(--control); border-radius: 10px; }
 .plan-actions { margin-top: 12px; }
+.category-group { border-top: 1px solid var(--line); }
+.category-group summary { min-height: 44px; padding: 12px 0; font-weight: 700; color: var(--cobalt); cursor: pointer; }
+.category-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; overflow-wrap: anywhere; }
+.category-form { display: grid; gap: 8px; padding: 10px 0; }
+.settle-note { padding: 10px 14px; border-radius: var(--r-control); background: var(--soft-cobalt); }
 
 @media (max-width: 599px) {
   .budget-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -405,6 +410,11 @@ button.expense-row:hover { background: var(--raised); }
   .budget-table th[scope="row"] { grid-column: 1 / -1; padding-bottom: 6px; }
   .budget-table .sub-row th[scope="row"] { min-height: 44px; display: flex; flex-direction: column; justify-content: center; }
   .budget-table td::before { content: attr(data-label); display: block; color: var(--muted); font-size: var(--fs-xs); }
+  .ledger-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ledger-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; padding: 14px 0; }
+  .ledger-table td { padding: 0; white-space: normal; overflow-wrap: anywhere; }
+  .ledger-table td:first-child, .ledger-table td:last-child { grid-column: 1 / -1; }
+  .ledger-table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 2px; color: var(--muted); font-size: var(--fs-xs); }
 }
 
 @media (min-width: 900px) {

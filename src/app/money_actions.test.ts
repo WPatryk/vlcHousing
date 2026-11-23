@@ -115,3 +115,37 @@ it("copies the latest earlier plan into a new month once, and later plan edits c
   expect(await plannedIn("2026-10")).toEqual([{ ...COFFEE_PLAN, amount_cents: 1_000 }]);
   expect(await plannedIn("2026-11")).toEqual([{ ...COFFEE_PLAN, amount_cents: 6_000 }]);
 });
+
+it("adds a subcategory at the end of its group; once hidden it takes no new expenses but its past ones still count", async () => {
+  const { monthBudget } = await import("@/lib/money/month_budget");
+  const subcategoriesOfFood = async () => (await database.client.execute({
+    sql: "SELECT id, name FROM money_categories WHERE parent_id = ? ORDER BY sort_order", args: [foodGroupId],
+  })).rows.map((row) => ({ id: Number(row.id), name: row.name }));
+
+  expect((await actions.addCategoryAction({ parentId: foodGroupId, name: "  Lody " })).success).toBe(true);
+  const iceCream = (await subcategoriesOfFood()).at(-1)!;
+  expect(iceCream.name).toBe("Lody");
+  await actions.addExpenseAction({ ...VALID, categoryId: iceCream.id, amountCents: 900, spentOn: "2026-11-20" });
+  expect((await actions.setCategoryHiddenAction({ id: iceCream.id, isHidden: true })).success).toBe(true);
+
+  expect((await actions.addExpenseAction({ ...VALID, categoryId: iceCream.id })).success).toBe(false);
+  const categories = await database.db.query.moneyCategories.findMany();
+  const expenses = await database.db.query.moneyExpenses.findMany();
+  const november = monthBudget({ month: "2026-11", today: "2026-11-23", categories, plan: [], expenses });
+  const food = november.groups.find((group) => group.id === foodGroupId)!;
+  expect(food.subcategories.find((sub) => sub.id === iceCream.id)?.spentCents).toBe(900);
+});
+
+it.each([
+  ["an empty name", () => actions.addCategoryAction({ parentId: foodGroupId, name: "   " })],
+  ["a name longer than 40 characters", () => actions.addCategoryAction({ parentId: foodGroupId, name: "x".repeat(41) })],
+  ["a name already in the group", () => actions.addCategoryAction({ parentId: foodGroupId, name: "kawa i HERBATA" })],
+  ["a subcategory as the group", () => actions.addCategoryAction({ parentId: coffeeId, name: "Espresso" })],
+  ["renaming to another subcategory's name in the group", () => actions.renameCategoryAction({ id: coffeeId, name: "Piekarnia" })],
+  ["renaming to an empty name", () => actions.renameCategoryAction({ id: coffeeId, name: " " })],
+])("refuses %s and changes no category", async (_name, change) => {
+  const before = await readRows("money_categories");
+
+  expect((await change()).success).toBe(false);
+  expect(await readRows("money_categories")).toEqual(before);
+});
