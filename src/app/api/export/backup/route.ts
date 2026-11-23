@@ -8,16 +8,7 @@ async function isAuthorized(request: NextRequest): Promise<boolean> {
   const partner = await verifyCookie(sessionCookie);
   if (partner) return true;
 
-  if (process.env.NODE_ENV === "development" && !process.env.SESSION_SECRET) {
-    return true;
-  }
-
-  const token = request.nextUrl.searchParams.get("token");
-  if (token && process.env.CALENDAR_TOKEN && token === process.env.CALENDAR_TOKEN) {
-    return true;
-  }
-
-  return false;
+  return process.env.NODE_ENV === "development" && !process.env.SESSION_SECRET;
 }
 
 export async function GET(request: NextRequest) {

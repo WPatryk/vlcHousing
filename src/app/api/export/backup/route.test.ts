@@ -5,11 +5,13 @@ import { createClient } from "@libsql/client";
 import { NextRequest } from "next/server";
 import { afterAll, expect, it, vi } from "vitest";
 import { restoreBackup } from "@/db/restore";
+import { AUTH_COOKIE_NAME, signCookie } from "@/lib/auth";
 
 const directory = mkdtempSync(path.join(tmpdir(), "vlc-settings-backup-"));
 vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "source.db"));
 vi.stubEnv("TURSO_DATABASE_URL", "");
 vi.stubEnv("CALENDAR_TOKEN", "test-token");
+vi.stubEnv("SESSION_SECRET", "test-session-secret-at-least-32-characters");
 let database: typeof import("@/db");
 afterAll(() => { database?.client.close(); vi.unstubAllEnvs(); });
 
@@ -32,7 +34,7 @@ it("restores the Settings download into an empty database with every row equal",
   ], "write");
   const { GET } = await import("./route");
 
-  const response = await GET(new NextRequest("http://localhost/api/export/backup?token=test-token"));
+  const response = await GET(new NextRequest("http://localhost/api/export/backup", { headers: { cookie: `${AUTH_COOKIE_NAME}=${await signCookie("Patryk")}` } }));
   const backupFile = path.join(directory, "download.json");
   writeFileSync(backupFile, await response.text());
   const targetUrl = "file:" + path.join(directory, "target.db");
@@ -46,4 +48,12 @@ it("restores the Settings download into an empty database with every row equal",
   } finally {
     target.close();
   }
+});
+
+it("refuses the calendar key, so only a signed-in partner can download the backup", async () => {
+  const { GET } = await import("./route");
+
+  const response = await GET(new NextRequest("http://localhost/api/export/backup?token=test-token"));
+
+  expect(response.status).toBe(401);
 });
