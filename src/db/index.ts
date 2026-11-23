@@ -178,6 +178,10 @@ async function setUpDatabase() {
   await client.execute(`INSERT INTO money_income_setups (person, valid_from, tax_form, currency, ryczalt_rate_percent, social_zus_cents, health_cents)
     SELECT * FROM (VALUES ('Patryk', '2026-01', 'ryczalt', 'EUR', 12, 192676, 83058), ('Marlena', '2026-01', 'skala', 'PLN', NULL, 0, 32441))
     WHERE NOT EXISTS (SELECT 1 FROM money_income_setups)`);
+  await client.execute(`INSERT INTO money_warsaw_rent (valid_from, rent_cents, admin_fee_cents, tax_rate_percent)
+    SELECT * FROM (SELECT '2026-01', CAST(ROUND(COALESCE(MAX(warsaw_apartment_rent_pln), 3000) * 100) AS INTEGER), CAST(ROUND(COALESCE(MAX(warsaw_apartment_admin_fee_pln), 800) * 100) AS INTEGER), 8.5
+      FROM (SELECT warsaw_apartment_rent_pln, warsaw_apartment_admin_fee_pln FROM relocation_profile ORDER BY id LIMIT 1))
+    WHERE NOT EXISTS (SELECT 1 FROM money_warsaw_rent)`);
   if (!shouldRunDestructiveMigrations()) return;
   await purgeLegacyTransitFixtures(client);
 }
@@ -657,5 +661,16 @@ export async function createAllTables(c = client) {
     costs_cents INTEGER NOT NULL DEFAULT 0,
     social_zus_cents INTEGER NOT NULL DEFAULT 0,
     UNIQUE (month, person)
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_income_split (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    basis TEXT NOT NULL CHECK (basis IN ('average12', 'lastMonth'))
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_warsaw_rent (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    valid_from TEXT NOT NULL UNIQUE,
+    rent_cents INTEGER NOT NULL,
+    admin_fee_cents INTEGER NOT NULL,
+    tax_rate_percent REAL NOT NULL
   )`);
 }

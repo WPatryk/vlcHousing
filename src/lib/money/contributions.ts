@@ -1,0 +1,42 @@
+import { PERSONS, type Person } from "./income";
+import { addMonths } from "./month_budget";
+
+export const SPLIT_BASES = ["average12", "lastMonth"] as const;
+export type SplitBasis = (typeof SPLIT_BASES)[number];
+export interface WarsawRent { validFrom: string; rentCents: number; adminFeeCents: number; taxRatePercent: number }
+interface MonthNet { month: string; person: Person; netCents: number }
+
+const AVERAGE_MONTHS = 12;
+
+/** Each person's share of the joint costs for a month, from net income of the months before it where both people have a net. */
+export function incomeSplit({ month, basis, nets }: { month: string; basis: SplitBasis; nets: MonthNet[] }) {
+  const first = addMonths(month, basis === "average12" ? -AVERAGE_MONTHS : -1);
+  const inRange = nets.filter((row) => row.month >= first && row.month < month);
+  const months = [...new Set(inRange.map((row) => row.month))]
+    .filter((candidate) => PERSONS.every((person) => inRange.some((row) => row.month === candidate && row.person === person)));
+  const total = (person: Person) => Math.max(0, inRange.filter((row) => row.person === person && months.includes(row.month)).reduce((sum, row) => sum + row.netCents, 0));
+  const [patryk, marlena] = PERSONS.map(total);
+  if (patryk + marlena === 0) return undefined;
+  return {
+    monthCount: months.length,
+    averageNetCents: { Patryk: Math.round(patryk / months.length), Marlena: Math.round(marlena / months.length) },
+    shares: { Patryk: patryk / (patryk + marlena), Marlena: marlena / (patryk + marlena) },
+  };
+}
+
+/** Rent minus the building fee and the ryczałt tax on the rent, from the latest row valid that month; 0 before the first row. */
+export function warsawNetRentCents(rows: WarsawRent[], month: string) {
+  const row = rows.filter((candidate) => candidate.validFrom <= month).sort((a, b) => a.validFrom.localeCompare(b.validFrom)).at(-1);
+  return row ? row.rentCents - row.adminFeeCents - Math.round((row.rentCents * row.taxRatePercent) / 100) : 0;
+}
+
+/** What each person should pay into the joint account: the month's plan less the Warsaw net rent in €, by share. */
+export function suggestedContributions({ planCents, netRentPlnCents, rate, shares }: { planCents: number; netRentPlnCents: number; rate: number; shares: Record<Person, number> }) {
+  const rentEurCents = Math.round(netRentPlnCents / rate);
+  const neededCents = Math.max(0, planCents - rentEurCents);
+  const person = (share: number) => {
+    const eurCents = Math.round(neededCents * share);
+    return { eurCents, plnCents: Math.round(eurCents * rate) };
+  };
+  return { rentEurCents, neededCents, Patryk: person(shares.Patryk), Marlena: person(shares.Marlena) };
+}

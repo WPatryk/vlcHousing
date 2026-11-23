@@ -5,12 +5,14 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
+import { getRelocationProfileAction } from "@/app/actions";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
-import { moneyCategories, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyPlan } from "@/db/schema";
+import { moneyCategories, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyPlan, moneyWarsawRent, relocationProfile } from "@/db/schema";
 import { createSafeAction } from "@/lib/actions/safe_action";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 import { serverNow } from "@/lib/server_clock";
 import { CATEGORY_NAME_MAX_LENGTH, CATEGORY_NAME_TAKEN, changedFields, EXPENSE_CHANGED, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, PAYERS } from "@/lib/money/expense_rules";
+import { SPLIT_BASES } from "@/lib/money/contributions";
 import { INCOME_CURRENCIES, INCOME_SETUP_MISSING, PERSONS, setupForMonth, TAX_FORMS } from "@/lib/money/income";
 import { lastDayOfNextMonth, MONTH_PATTERN } from "@/lib/money/month_budget";
 
@@ -203,6 +205,37 @@ export async function saveIncomeSetupAction(input: unknown) {
     const row = { ...values, ryczaltRatePercent: values.taxForm === "ryczalt" ? values.ryczaltRatePercent : null };
     await db.insert(moneyIncomeSetups).values({ person, validFrom, ...row })
       .onConflictDoUpdate({ target: [moneyIncomeSetups.person, moneyIncomeSetups.validFrom], set: row });
+    revalidatePath("/");
+  })(input);
+}
+
+const MAX_EXCHANGE_RATE = 100;
+
+const contributionSettingsSchema = z.object({ basis: z.enum(SPLIT_BASES), fixedRate: z.number().positive().max(MAX_EXCHANGE_RATE) });
+
+export async function saveContributionSettingsAction(input: unknown) {
+  return createSafeAction(contributionSettingsSchema, async ({ basis, fixedRate }) => {
+    await signedInPartner();
+    const profile = await getRelocationProfileAction();
+    await db.transaction(async (tx) => {
+      await tx.insert(moneyIncomeSplit).values({ id: 1, basis }).onConflictDoUpdate({ target: moneyIncomeSplit.id, set: { basis } });
+      await tx.update(relocationProfile).set({ exchangeRateEurPln: fixedRate }).where(eq(relocationProfile.id, profile.id));
+    });
+    revalidatePath("/");
+  })(input);
+}
+
+const warsawRentSchema = z.object({
+  validFrom: z.string().regex(MONTH_PATTERN),
+  rentCents: incomeCents,
+  adminFeeCents: incomeCents,
+  taxRatePercent: z.number().min(0).max(MAX_PERCENT),
+});
+
+export async function saveWarsawRentAction(input: unknown) {
+  return createSafeAction(warsawRentSchema, async ({ validFrom, ...values }) => {
+    await signedInPartner();
+    await db.insert(moneyWarsawRent).values({ validFrom, ...values }).onConflictDoUpdate({ target: moneyWarsawRent.validFrom, set: values });
     revalidatePath("/");
   })(input);
 }

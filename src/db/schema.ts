@@ -428,3 +428,16 @@ export const moneyIncomeEntries = sqliteTable("money_income_entries", {
   costsCents: integer("costs_cents").notNull().default(0),
   socialZusCents: integer("social_zus_cents").notNull().default(0),
 }, (table) => [unique().on(table.month, table.person)]);
+
+export const moneyIncomeSplit = sqliteTable("money_income_split", {
+  id: integer("id").primaryKey(),
+  basis: text("basis", { enum: ["average12", "lastMonth"] }).notNull(),
+});
+
+export const moneyWarsawRent = sqliteTable("money_warsaw_rent", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  validFrom: text("valid_from").notNull().unique(),
+  rentCents: integer("rent_cents").notNull(),
+  adminFeeCents: integer("admin_fee_cents").notNull(),
+  taxRatePercent: real("tax_rate_percent").notNull(),
+});

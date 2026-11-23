@@ -1,6 +1,6 @@
 import { db, initializeDatabase } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
-import { milestones, moneyCategories, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyPlan, petTransitSteps, relocationExpenses } from "@/db/schema";
+import { milestones, moneyCategories, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyPlan, moneyWarsawRent, petTransitSteps, relocationExpenses } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { normalizeRelocationProfile } from "@/lib/calculators/relocation_profile";
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
@@ -25,7 +25,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   if (tab === "money") await copyPlanForwardIfNeeded(months.month);
   const planRows = await db.select().from(moneyPlan).orderBy(asc(moneyPlan.month));
 
-  const [allMilestones, allPetSteps, allExpenses, dbProfile, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries] = await Promise.all([
+  const [allMilestones, allPetSteps, allExpenses, dbProfile, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent] = await Promise.all([
     db.select().from(milestones).orderBy(asc(milestones.targetDate)),
     db.select().from(petTransitSteps).orderBy(asc(petTransitSteps.sortOrder)),
     db.select().from(relocationExpenses).orderBy(asc(relocationExpenses.id)),
@@ -37,8 +37,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       .orderBy(desc(moneyExpenses.spentOn), desc(moneyExpenses.id)),
     db.select().from(moneyIncomeSetups).orderBy(asc(moneyIncomeSetups.person), asc(moneyIncomeSetups.validFrom)),
     db.select().from(moneyIncomeEntries).orderBy(asc(moneyIncomeEntries.month)),
+    db.select().from(moneyIncomeSplit),
+    db.select().from(moneyWarsawRent).orderBy(asc(moneyWarsawRent.validFrom)),
   ]);
   const profile = normalizeRelocationProfile(dbProfile);
+  const incomeMonths = chooseMonth(requestedMonth, today, addMonths(today.slice(0, 7), -INCOME_MONTHS_BACK));
   const changes = monthExpenses.length
     ? await db.select().from(moneyExpenseChanges).where(inArray(moneyExpenseChanges.expenseId, monthExpenses.map((expense) => expense.id))).orderBy(asc(moneyExpenseChanges.id))
     : [];
@@ -59,8 +62,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         quickCategoryIds: quickCategoryIds(recentExpenses, visibleSubcategoryIds, today),
       }}
       income={{
-        ...chooseMonth(requestedMonth, today, addMonths(today.slice(0, 7), -INCOME_MONTHS_BACK)),
-        setups: incomeSetups, entries: incomeEntries, fixedRate: profile.exchangeRateEurPln,
+        ...incomeMonths, setups: incomeSetups, entries: incomeEntries, fixedRate: profile.exchangeRateEurPln,
+        splitBasis: split?.basis ?? "average12", warsawRent,
+        planCents: inheritedPlan(incomeMonths.month, planRows).reduce((sum, row) => sum + row.amountCents, 0),
       }}
     />
   );

@@ -268,3 +268,49 @@ it.each([
   expect((await actions.saveIncomeSetupAction({ ...VALID_SETUP, validFrom: "2027-02", ...change })).success).toBe(false);
   expect(await setupRows()).toEqual(before);
 });
+
+it("saves the split basis and the fixed rate, replacing the earlier choice", async () => {
+  await actions.saveContributionSettingsAction({ basis: "lastMonth", fixedRate: 4.35 });
+  expect((await actions.saveContributionSettingsAction({ basis: "average12", fixedRate: 4.41 })).success).toBe(true);
+
+  expect(await readRows("money_income_split")).toEqual([{ id: 1, basis: "average12" }]);
+  expect((await readRows("relocation_profile")).map((row) => row.exchange_rate_eur_pln)).toEqual([4.41]);
+});
+
+it.each([
+  ["an unknown basis", { basis: "median" }],
+  ["a rate of 0", { fixedRate: 0 }],
+  ["no login", {}, true],
+])("refuses split settings with %s and writes nothing", async (_name, change, isSignedOut = false) => {
+  if (isSignedOut) partner = undefined;
+  const before = [await readRows("money_income_split"), await readRows("relocation_profile")];
+
+  expect((await actions.saveContributionSettingsAction({ basis: "lastMonth", fixedRate: 4.2, ...change })).success).toBe(false);
+  expect([await readRows("money_income_split"), await readRows("relocation_profile")]).toEqual(before);
+});
+
+const rentRows = async () => (await readRows("money_warsaw_rent")).map(({ id: _rowId, ...row }) => row);
+const VALID_RENT = { validFrom: "2027-01", rentCents: 0, adminFeeCents: 85_000, taxRatePercent: 8.5 };
+
+it("starts the Warsaw rent from the Move settings and replaces a row saved for the same month", async () => {
+  const seeded = { valid_from: "2026-01", rent_cents: 300_000, admin_fee_cents: 80_000, tax_rate_percent: 8.5 };
+  expect(await rentRows()).toEqual([seeded]);
+
+  await actions.saveWarsawRentAction(VALID_RENT);
+  expect((await actions.saveWarsawRentAction({ ...VALID_RENT, adminFeeCents: 90_000 })).success).toBe(true);
+
+  expect(await rentRows()).toEqual([seeded, { valid_from: "2027-01", rent_cents: 0, admin_fee_cents: 90_000, tax_rate_percent: 8.5 }]);
+});
+
+it.each([
+  ["a negative rent", { rentCents: -1 }],
+  ["a tax rate above 100 %", { taxRatePercent: 101 }],
+  ["an impossible month", { validFrom: "2027-13" }],
+  ["no login", {}, true],
+])("refuses a Warsaw rent row with %s and writes nothing", async (_name, change, isSignedOut = false) => {
+  if (isSignedOut) partner = undefined;
+  const before = await rentRows();
+
+  expect((await actions.saveWarsawRentAction({ ...VALID_RENT, validFrom: "2027-02", ...change })).success).toBe(false);
+  expect(await rentRows()).toEqual(before);
+});

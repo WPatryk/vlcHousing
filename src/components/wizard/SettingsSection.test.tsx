@@ -32,12 +32,3 @@ it("starts a backup from an attached link and releases its URL after the downloa
   expect(document.querySelector('a[href="blob:backup"]')).toBeNull();
   await vi.waitFor(() => expect(revoke).toHaveBeenCalledWith("blob:backup"), { timeout: 2000 });
 });
-
-it("saves a 0 % split for Patryk instead of resetting it to half", async () => {
-  vi.mocked(updateRelocationProfileAction).mockResolvedValue({ success: false, error: "stop" });
-  render(<LanguageProvider><SettingsSection /></LanguageProvider>);
-  fireEvent.click(screen.getByRole("button", { name: "Income and rent" }));
-  fireEvent.change(screen.getByRole("slider"), { target: { value: "0" } });
-  fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-  await vi.waitFor(() => expect(updateRelocationProfileAction).toHaveBeenCalledWith(expect.objectContaining({ splitRatioPatrykPercent: 0 })));
-});

@@ -12,11 +12,21 @@ const COPY = {
     language: "Polski", view: "Dochody i wpłaty", previous: "Poprzedni miesiąc", gross: /^Przychód brutto/, rate: "Kurs EUR/PLN", social: "Zapłacony ZUS społeczny (PLN)",
     save: "Zapisz dochód", saved: "Zapisano dochód.", setup: "Ustawienia dochodów", notifications: "Powiadomienia",
     rateValue: "4,2537", patrykNet: ["16 240,16 zł", "12 496,46 zł"], marlenaNet: "6 370,00 zł", setupRow: "Od 2026-01: Ryczałt 12 % · EUR",
+    next: "Następny miesiąc", contributions: "Wpłaty na wspólne konto", shares: ["Patryk (66 %)", "Marlena (34 %)"],
+    contribution: /^[\d\s]+,\d{2}\s€ ≈ [\d\s]+,\d{2}\szł$/, rentAt: ["− 452,33 € (1 945,00 zł)", "− 432,22 € (1 945,00 zł)"],
+    rentRow: "Od 2026-01: najem 3 000,00 zł · czynsz 800,00 zł · ryczałt 8,5 % · netto 1 945,00 zł",
+    basis: "Jak dzielić wpłaty", lastMonth: "Tylko poprzedni miesiąc", average12: "Średnia z 12 miesięcy", fixedRate: "Stały kurs EUR/PLN",
+    rates: ["4,5", "4,3"], saveSplit: "Zapisz podział i kurs", splitSaved: "Zapisano podział i kurs.", noSplit: /^Brak dochodów obojga/,
   },
   en: {
     language: "English", view: "Income and contributions", previous: "Previous month", gross: /^Gross income/, rate: "EUR/PLN rate", social: "Social ZUS paid (PLN)",
     save: "Save income", saved: "Income saved.", setup: "Income setup", notifications: "Notifications",
     rateValue: "4.2537", patrykNet: ["PLN 16,240.16", "PLN 12,496.46"], marlenaNet: "PLN 6,370.00", setupRow: "From 2026-01: Lump-sum tax (ryczałt) 12 % · EUR",
+    next: "Next month", contributions: "Joint account contributions", shares: ["Patryk (66 %)", "Marlena (34 %)"],
+    contribution: /^€[\d,]+\.\d{2}\s≈\sPLN\s[\d,]+\.\d{2}$/, rentAt: ["− €452.33 (PLN 1,945.00)", "− €432.22 (PLN 1,945.00)"],
+    rentRow: "From 2026-01: rent PLN 3,000.00 · building fee PLN 800.00 · tax 8.5 % · net PLN 1,945.00",
+    basis: "How to split contributions", lastMonth: "Last month only", average12: "12-month average", fixedRate: "Fixed EUR/PLN rate",
+    rates: ["4.5", "4.3"], saveSplit: "Save split and rate", splitSaved: "Split and rate saved.", noSplit: /^No income for both of you/,
   },
 };
 const RUNS = [["pl", 390], ["pl", 1440], ["en", 390], ["en", 1440]] as const;
@@ -34,7 +44,7 @@ test.describe("monthly income on Pieniądze", () => {
       await loginViaKeypad(page);
       await page.goto("/?tab=money");
       await page.getByRole("button", { name: copy.view, exact: true }).click();
-      for (let step = 0; step <= index; step++) {
+      for (let step = 0; step <= 2 * index; step++) {
         const shown = page.url();
         await page.getByRole("link", { name: copy.previous }).click();
         await expect(page).not.toHaveURL(shown);
@@ -64,6 +74,31 @@ test.describe("monthly income on Pieniądze", () => {
 
       await page.getByText(copy.setup, { exact: true }).click();
       await expect(page.getByText(copy.setupRow)).toBeVisible();
+
+      for (const _step of [1, 2]) {
+        const shown = page.url();
+        await page.getByRole("link", { name: copy.next }).click();
+        await expect(page).not.toHaveURL(shown);
+      }
+      const contributions = page.getByRole("region", { name: copy.contributions });
+      const row = (label: string) => contributions.locator(".summary-list div").filter({ hasText: label }).locator("dd");
+      const saveSplit = async (basis: string, rate: string) => {
+        await page.getByRole("combobox", { name: copy.basis }).selectOption({ label: basis });
+        await page.getByRole("textbox", { name: copy.fixedRate }).fill(rate);
+        await page.getByRole("button", { name: copy.saveSplit }).click();
+        await expect(toasts).toContainText(copy.splitSaved);
+      };
+      for (const share of copy.shares) await expect(row(share)).toHaveText(copy.contribution);
+      await expect(contributions.getByText(copy.rentAt[0])).toBeVisible();
+
+      await page.getByText(copy.setup, { exact: true }).click();
+      await expect(page.getByText(copy.rentRow)).toBeVisible();
+      await saveSplit(copy.lastMonth, copy.rates[0]);
+      await expect(contributions.getByText(copy.noSplit)).toBeVisible();
+      await saveSplit(copy.average12, copy.rates[0]);
+      await expect(contributions.getByText(copy.rentAt[1])).toBeVisible();
+      await saveSplit(copy.average12, copy.rates[1]);
+      await expect(contributions.getByText(copy.rentAt[0])).toBeVisible();
 
       const sizes = await page.locator("main").locator("a, button").evaluateAll((elements) =>
         elements.filter((element) => element.getBoundingClientRect().height > 0)
