@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changedFields, formatCents, parseAmountCents, parsePlanCents, quickCategoryIds, trimToCents } from "./expense_rules";
+import { changedFields, formatCents, parseAmountCents, parsePlanCents, isAmountDraft, quickCategoryIds } from "./expense_rules";
 
 describe("parseAmountCents", () => {
   it.each([
@@ -74,18 +74,12 @@ describe("formatCents", () => {
   });
 });
 
-describe("trimToCents", () => {
-  it.each([
-    ["4,4444", "4,44"],
-    ["4.4444", "4.44"],
-    ["4,4", "4,4"],
-    ["1 724,005", "1 724,00"],
-    ["12", "12"],
-    ["aaa", ""],
-    ["12a,5b0", "12,50"],
-    ["1,2,3", "1,23"],
-    ["-5", "5"],
-  ])("keeps %s as %s while typing", (typed, kept) => {
-    expect(trimToCents(typed)).toBe(kept);
+describe("isAmountDraft", () => {
+  it.each(["", "4", "4,", "4,4", "4.44", "1 724,00", " 12 "])("lets %s be typed", (typed) => {
+    expect(isAmountDraft(typed)).toBe(true);
+  });
+
+  it.each(["4,444", "1,234.56", "1.234,50", "1,234", "-50", "12a", "1,2,3"])("refuses %s instead of guessing", (typed) => {
+    expect(isAmountDraft(typed)).toBe(false);
   });
 });

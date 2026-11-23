@@ -46,7 +46,9 @@ it("leaves a new EUR rate empty to type and shows amounts without conversions wh
   const [patryk, marlena] = INCOME.setups;
   renderIncome({ ...INCOME, latestRate: undefined, month: "2026-12", splitBasis: "average12", setups: [{ ...patryk, currency: "EUR" }, marlena] }, "pl");
 
-  expect(within(screen.getAllByRole("region", { name: "Patryk" })[0]).getByRole<HTMLInputElement>("textbox", { name: "Kurs EUR/PLN" }).value).toBe("");
+  const rate = within(screen.getAllByRole("region", { name: "Patryk" })[0]).getByRole<HTMLInputElement>("textbox", { name: "Kurs EUR/PLN" });
+  expect(rate.value).toBe("");
+  expect(rate.placeholder).toBe("kurs NBP niedostępny");
   expect(screen.getByText("kurs NBP niedostępny")).toBeTruthy();
   expect(screen.queryByText(/≈/)).toBeNull();
 });

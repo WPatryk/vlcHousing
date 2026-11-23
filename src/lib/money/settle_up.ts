@@ -18,13 +18,20 @@ export function monthSplit({ month, closed, basis, setups, entries }: {
   return live && { shares: live.shares, isClosed: false };
 }
 
+const FLOAT_NOISE_DIGITS = 6;
+
 /** Each personal expense makes the other partner owe their share of it, in whole cents; cents stay undefined while its month has no split. */
 export function expenseDebts<E extends PersonalExpense>(expenses: E[], splitOf: (month: string) => { shares: Shares } | undefined) {
+  const splits = new Map<string, Shares | undefined>();
+  const sharesOf = (month: string) => {
+    if (!splits.has(month)) splits.set(month, splitOf(month)?.shares);
+    return splits.get(month);
+  };
   return expenses.flatMap((expense) => {
     if (expense.isDeleted || expense.paidBy === "joint") return [];
     const owedBy = otherPerson(expense.paidBy);
-    const shares = splitOf(expense.spentOn.slice(0, 7))?.shares;
-    return [{ expense, owedBy, currency: "EUR" as const, cents: shares && Math.round(expense.amountCents * shares[owedBy]) }];
+    const shares = sharesOf(expense.spentOn.slice(0, 7));
+    return [{ expense, owedBy, currency: "EUR" as const, cents: shares && Math.round(Number((expense.amountCents * shares[owedBy]).toFixed(FLOAT_NOISE_DIGITS))) }];
   });
 }
 
@@ -41,10 +48,10 @@ export function settleBalance(debts: (Omit<Debt, "cents"> & { cents?: number })[
   return balance;
 }
 
-/** The whole balance in € and in zł at one rate, and who owes it (undefined when settled). */
+/** The whole balance in € and in zł at one rate, and who owes it, decided in grosze (undefined when settled). */
 export function settleTotal(balance: Record<IncomeCurrency, number>, rate: number) {
   const eurCents = balance.EUR + Math.round(balance.PLN / rate);
   const plnCents = Math.round(balance.EUR * rate) + balance.PLN;
-  const owedBy: Person | undefined = eurCents > 0 ? "Marlena" : eurCents < 0 ? "Patryk" : undefined;
-  return { owedBy, eurCents: Math.abs(eurCents), plnCents: owedBy ? Math.abs(plnCents) : 0 };
+  const owedBy: Person | undefined = plnCents > 0 ? "Marlena" : plnCents < 0 ? "Patryk" : undefined;
+  return { owedBy, eurCents: owedBy ? Math.abs(eurCents) : 0, plnCents: Math.abs(plnCents) };
 }

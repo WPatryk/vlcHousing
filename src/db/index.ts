@@ -219,8 +219,7 @@ async function seedIncomeSetupsIfNeeded() {
 
 async function seedOpeningBalanceIfNeeded() {
   await client.execute({
-    sql: `INSERT INTO money_opening_balance (owed_on, owed_by, amount_cents, currency)
-    SELECT ?1, 'Marlena', ?2, 'PLN' WHERE NOT EXISTS (SELECT 1 FROM money_opening_balance)`,
+    sql: "INSERT OR IGNORE INTO money_opening_balance (id, owed_on, owed_by, amount_cents, currency) VALUES (1, ?1, 'Marlena', ?2, 'PLN')",
     args: [OPENING_BALANCE_DATE, OPENING_BALANCE_PLN_CENTS],
   });
 }
@@ -729,7 +728,7 @@ export async function createAllTables(c = client) {
     amount_cents INTEGER NOT NULL,
     currency TEXT NOT NULL CHECK (currency IN ('EUR', 'PLN')),
     note TEXT,
-    entered_by TEXT NOT NULL,
+    entered_by TEXT NOT NULL CHECK (entered_by IN ('Patryk', 'Marlena')),
     is_deleted INTEGER NOT NULL DEFAULT 0,
     deleted_at TEXT,
     created_at TEXT NOT NULL,

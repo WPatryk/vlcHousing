@@ -7,7 +7,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput, formatShortDate, formatShortDateTime } from "@/lib/i18n/trip_format";
 import { translations, type Language } from "@/lib/i18n/translations";
 import {
-  CENTS_PER_EURO, EXPENSE_CHANGED, EXPENSE_FIELDS, formatCents, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, parseAmountCents, PAYERS, trimToCents, type ExpenseField,
+  CENTS_PER_EURO, EXPENSE_CHANGED, EXPENSE_FIELDS, formatCents, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, isAmountDraft, parseAmountCents, PAYERS, type ExpenseField,
 } from "@/lib/money/expense_rules";
 import { lastDayOfNextMonth } from "@/lib/money/month_budget";
 import { showToast } from "@/lib/ui/toast_store";
@@ -73,7 +73,7 @@ export function ExpenseSheet({ money, expense, onClose }: ExpenseSheetProps) {
     const amountInput = form.elements.namedItem("amount") as HTMLInputElement;
     const amountCents = parseAmountCents(amount);
     amountInput.setCustomValidity(!amountCents ? t.money.amountInvalid : amountCents > MAX_EXPENSE_CENTS ? fillTemplate(t.money.amountTooLarge, { max: formatCents(MAX_EXPENSE_CENTS, language) }) : "");
-    if (!amountCents || !form.reportValidity()) return;
+    if (!form.reportValidity() || !amountCents) return;
     const fields = new FormData(form);
     const values = { amountCents, categoryId, spentOn: String(fields.get("spentOn")), note: String(fields.get("note")), paidBy: String(fields.get("paidBy")) };
     void (expense
@@ -101,7 +101,7 @@ export function ExpenseSheet({ money, expense, onClose }: ExpenseSheetProps) {
           {t.money.amount}
           <span className="amount-input">
             <input name="amount" inputMode="decimal" placeholder={language === "pl" ? "0,00" : "0.00"} autoComplete="off" required autoFocus value={amount}
-              onChange={(event) => { setAmount(trimToCents(event.target.value)); event.target.setCustomValidity(""); }} />
+              onChange={(event) => { if (!isAmountDraft(event.target.value)) return; setAmount(event.target.value); event.target.setCustomValidity(""); }} />
             <span aria-hidden="true">€</span>
           </span>
         </label>

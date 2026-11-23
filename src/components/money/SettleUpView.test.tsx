@@ -1,17 +1,20 @@
 // @vitest-environment jsdom
 import React from "react";
-import { afterEach, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import { SettleUpView } from "./SettleUpView";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 it("shows each currency's part without conversions when NBP cannot be reached", () => {
   render(<LanguageProvider initialLanguage="pl"><SettleUpView
     money={{ today: "2026-11-23", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [] }}
     income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0 }}
-    settle={{
+    settle={{ month: "2026-11",
       expenses: [{ id: 1, spentOn: "2026-11-20", paidBy: "Marlena", amountCents: 10_000, categoryId: 1, note: "Weterynarz", isDeleted: false }],
       closed: [{ month: "2026-11", shares: { Patryk: 0.68, Marlena: 0.32 } }],
       openingBalance: [{ owedOn: "2026-11-14", owedBy: "Marlena", amountCents: 900_000, currency: "PLN" }],
@@ -23,4 +26,19 @@ it("shows each currency's part without conversions when NBP cannot be reached", 
   expect(screen.getByText("Patryk oddaje Marlenie 68,00 €")).toBeTruthy();
   expect(screen.getByText("kurs NBP niedostępny")).toBeTruthy();
   expect(screen.queryByText(/≈/)).toBeNull();
+});
+
+it("tells why a payback of 0 cannot be saved instead of doing nothing", () => {
+  const reportValidity = vi.spyOn(HTMLFormElement.prototype, "reportValidity");
+  render(<LanguageProvider initialLanguage="pl"><SettleUpView
+    money={{ today: "2026-11-23", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [] }}
+    income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0 }}
+    settle={{ month: "2026-11", expenses: [], closed: [], openingBalance: [], paybacks: [] }}
+  /></LanguageProvider>);
+  const form = screen.getByRole("form", { name: "Dodaj zwrot" });
+
+  fireEvent.change(screen.getByRole("textbox", { name: "Kwota" }), { target: { value: "0" } });
+  fireEvent.submit(form);
+
+  expect(reportValidity.mock.contexts).toEqual([form]);
 });

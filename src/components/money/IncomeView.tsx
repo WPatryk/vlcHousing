@@ -4,10 +4,10 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { closeMonthAction, reopenMonthAction, saveContributionSettingsAction, saveIncomeAction, saveIncomeSetupAction, saveWarsawRentAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { fillTemplate, formatAmountInput, formatMoney, formatMonthName, formatShortDate, formatShortDateTime } from "@/lib/i18n/trip_format";
+import { fillTemplate, formatAmountInput, formatMonthName, formatShortDateTime } from "@/lib/i18n/trip_format";
 import { translations, type Language } from "@/lib/i18n/translations";
 import { convertPlnToEur } from "@/lib/calculators/currency_converter";
-import { CENTS_PER_EURO, formatCents, MAX_EXPENSE_CENTS, parsePlanCents } from "@/lib/money/expense_rules";
+import { CENTS_PER_EURO, formatCents, formatPln, MAX_EXPENSE_CENTS, nbpRateText, parsePlanCents, rateText } from "@/lib/money/expense_rules";
 import {
   DEFAULT_RYCZALT_RATE_PERCENT, INCOME_CURRENCIES, INCOME_SETUP_MISSING, MAX_EXCHANGE_RATE, MAX_PERCENT, MIN_EXCHANGE_RATE, monthIncome, PERSONS, RATE_ONLY_FOR_EUR,
   TAX_FORM_CHANGE_NOT_JANUARY, TAX_FORMS, type IncomeEntry, type IncomeSetup, type Person,
@@ -37,12 +37,6 @@ const REFUSAL_TEXT = new Map<string | undefined, keyof typeof translations.en.mo
 ]);
 const RATE_PATTERN = /^\d+([.,]\d{1,4})?$/;
 
-export const formatPln = (cents: number, language: Language) => formatMoney(cents / CENTS_PER_EURO, language, { currency: "PLN", fractionDigits: 2, isAlwaysGrouped: true });
-const rateText = (rate: number, language: Language) => String(rate).replace(".", language === "pl" ? "," : ".");
-export const nbpRateText = (rate: NbpRate | undefined, language: Language) => {
-  const { money } = translations[language];
-  return rate ? fillTemplate(money.nbpRate, { rate: rateText(rate.rate, language), date: formatShortDate(rate.date, language) }) : money.nbpUnavailable;
-};
 const amountText = (cents: number, language: Language) => formatAmountInput(cents / CENTS_PER_EURO, language);
 const parseNumber = (text: string) => (/^\d+([.,]\d+)?$/.test(text.trim()) ? Number(text.trim().replace(",", ".")) : undefined);
 
@@ -114,7 +108,7 @@ function ExchangeRateField({ entry, prefillRate }: { entry?: IncomeEntry; prefil
   const rate = entry?.exchangeRate ?? prefillRate?.rate;
   return (
     <label className="field">{t.money.exchangeRate}
-      <input name="rate" required {...amountProps} defaultValue={rate === undefined ? "" : rateText(rate, language)} />
+      <input name="rate" required {...amountProps} defaultValue={rate === undefined ? "" : rateText(rate, language)} placeholder={rate === undefined ? t.money.nbpUnavailable : undefined} />
     </label>
   );
 }

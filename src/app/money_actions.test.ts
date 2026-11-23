@@ -213,6 +213,31 @@ it("still opens a month whose only expense was deleted, so it can be restored", 
   expect(page.props.money.month).toBe("2026-08");
 });
 
+it("refuses a retried payback whose details changed, but keeps the same retry a success", async () => {
+  partner = "Patryk";
+  const payback = { paidOn: "2026-11-20", paidBy: "Patryk", amountCents: 5_000, currency: "EUR", note: "", clientRequestId: "5d1c7f3a-8b2e-4f6d-9a0c-1e2f3a4b5c6d" };
+  expect((await actions.addPaybackAction(payback)).success).toBe(true);
+  const before = await readRows("money_paybacks");
+
+  expect((await actions.addPaybackAction(payback)).success).toBe(true);
+  expect((await actions.addPaybackAction({ ...payback, amountCents: 6_000 })).success).toBe(false);
+  expect(await readRows("money_paybacks")).toEqual(before);
+});
+
+it("opens Rozliczenie on a month whose only entry is a deleted payback, before any budget month", async () => {
+  partner = "Patryk";
+  await actions.addPaybackAction({ paidOn: "2026-03-02", paidBy: "Patryk", amountCents: 1_000, currency: "EUR", note: "Marzec" });
+  const id = Number((await readRows("money_paybacks")).at(-1)!.id);
+  await actions.deletePaybackAction({ id });
+  const { default: HomePage } = await import("./page");
+
+  const page = await HomePage({ searchParams: Promise.resolve({ tab: "money", month: "2026-03" }) });
+
+  expect(page.props.money.month).not.toBe("2026-03");
+  expect(page.props.settle).toEqual(expect.objectContaining({ month: "2026-03", next: "2026-04" }));
+  expect(page.props.settle.previous).toBeUndefined();
+});
+
 const incomeRows = async () => (await readRows("money_income_entries")).map(({ id: _rowId, ...row }) => row);
 const setupRows = async () => (await readRows("money_income_setups")).map(({ id: _rowId, ...row }) => row);
 

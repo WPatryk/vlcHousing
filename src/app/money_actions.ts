@@ -109,10 +109,17 @@ const paybackSchema = z.object({
   clientRequestId: z.uuid().optional(),
 });
 
+const PAYBACK_FIELDS = ["paidOn", "paidBy", "amountCents", "currency", "note"] as const;
+
 export async function addPaybackAction(input: unknown) {
   return createSafeAction(paybackSchema, async (values) => {
     const enteredBy = await signedInPartner();
-    await db.insert(moneyPaybacks).values({ ...values, enteredBy, createdAt: serverNow() }).onConflictDoNothing({ target: moneyPaybacks.clientRequestId });
+    const [added] = await db.insert(moneyPaybacks).values({ ...values, enteredBy, createdAt: serverNow() })
+      .onConflictDoNothing({ target: moneyPaybacks.clientRequestId }).returning({ id: moneyPaybacks.id });
+    if (!added) {
+      const saved = await db.query.moneyPaybacks.findFirst({ where: eq(moneyPaybacks.clientRequestId, values.clientRequestId!) });
+      if (PAYBACK_FIELDS.some((field) => saved?.[field] !== values[field])) throw new Error("Payback retried with other details.");
+    }
     revalidatePath("/");
   })(input);
 }

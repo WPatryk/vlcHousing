@@ -46,6 +46,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     db.select().from(moneyWarsawRent).orderBy(asc(moneyWarsawRent.validFrom)),
   ]);
   const profile = normalizeRelocationProfile(dbProfile);
+  const firstSettleMonth = [...openingBalance.map((row) => row.owedOn), ...paybacks.map((row) => row.paidOn), ...personalExpenses.map((row) => row.spentOn)]
+    .map((date) => date.slice(0, 7)).sort()[0];
   const incomeMonths = chooseMonth(requestedMonth, today, addMonths(today.slice(0, 7), -INCOME_MONTHS_BACK));
   const [closed, latestRate, prefillRate] = await Promise.all([
     db.query.moneyClosedMonths.findFirst({ where: eq(moneyClosedMonths.month, incomeMonths.month) }),
@@ -81,7 +83,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         planCents: inheritedPlan(incomeMonths.month, planRows).reduce((sum, row) => sum + row.amountCents, 0),
       }}
       settle={{
-        expenses: personalExpenses, openingBalance, paybacks,
+        ...chooseMonth(requestedMonth, today, firstSettleMonth), expenses: personalExpenses, openingBalance, paybacks,
         closed: closedMonths.map((row) => ({ month: row.month, shares: { Patryk: row.patrykShare, Marlena: row.marlenaShare } })),
       }}
     />

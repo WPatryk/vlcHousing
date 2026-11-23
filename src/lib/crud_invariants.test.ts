@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import {
-  calculateDualCurrencyRunway,
   convertEurToPln,
   convertPlnToEur,
 } from "./calculators/currency_converter";

@@ -6,15 +6,16 @@ import { addPaybackAction, deletePaybackAction, restorePaybackAction } from "@/a
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput, formatMonthName, formatShortDate } from "@/lib/i18n/trip_format";
 import { translations, type Language } from "@/lib/i18n/translations";
-import { CENTS_PER_EURO, formatCents, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, parseAmountCents, trimToCents } from "@/lib/money/expense_rules";
+import { CENTS_PER_EURO, formatCents, formatPln, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, isAmountDraft, nbpRateText, parseAmountCents } from "@/lib/money/expense_rules";
 import { INCOME_CURRENCIES, MAX_PERCENT, PERSONS, type IncomeCurrency, type Person } from "@/lib/money/income";
 import type { NbpRate } from "@/lib/money/nbp_rate";
 import { expenseDebts, monthSplit, otherPerson, paybackDebts, settleBalance, settleTotal } from "@/lib/money/settle_up";
 import { showToast } from "@/lib/ui/toast_store";
 import type { MoneyData, MoneyExpense } from "./ExpenseSheet";
-import { formatPln, nbpRateText, type IncomeData } from "./IncomeView";
+import type { IncomeData } from "./IncomeView";
 
 export interface SettleData {
+  month: string; previous?: string; next?: string;
   expenses: Pick<MoneyExpense, "id" | "spentOn" | "paidBy" | "amountCents" | "categoryId" | "note" | "isDeleted">[];
   closed: { month: string; shares: Record<Person, number> }[];
   openingBalance: { owedOn: string; owedBy: Person; amountCents: number; currency: IncomeCurrency }[];
@@ -72,7 +73,7 @@ function PaybackForm({ today, balance, rate }: { today: string; balance: Record<
     const amountInput = form.elements.namedItem("amount") as HTMLInputElement;
     const amountCents = parseAmountCents(amountText);
     amountInput.setCustomValidity(!amountCents ? t.money.amountInvalid : amountCents > MAX_EXPENSE_CENTS ? fillTemplate(t.money.amountTooLarge, { max: amount(MAX_EXPENSE_CENTS, currency, language) }) : "");
-    if (!amountCents || !form.reportValidity()) return;
+    if (!form.reportValidity() || !amountCents) return;
     const fields = new FormData(form);
     setIsSaving(true);
     const isSaved = await runPayback(() => addPaybackAction({ paidOn: String(fields.get("paidOn")), paidBy, amountCents, currency, note: String(fields.get("note")), clientRequestId }), "paybackAdded");
@@ -87,11 +88,14 @@ function PaybackForm({ today, balance, rate }: { today: string; balance: Record<
     <form className="panel income-form" aria-labelledby="add-payback" onSubmit={(event) => void submit(event)}>
       <h2 id="add-payback">{t.money.addPayback}</h2>
       {settleAll && (
-        <button type="button" className="button-quiet" onClick={() => {
-          setPaidBy(settleAll.paidBy);
-          setCurrency("PLN");
-          setAmountText(formatAmountInput(settleAll.cents / CENTS_PER_EURO, language));
-        }}>{t.money.settleAll}</button>
+        <>
+          <button type="button" className="button-quiet" onClick={() => {
+            setPaidBy(settleAll.paidBy);
+            setCurrency("PLN");
+            setAmountText(formatAmountInput(settleAll.cents / CENTS_PER_EURO, language));
+          }}>{t.money.settleAll}</button>
+          <p className="meter-note">{t.money.settleAllNote}</p>
+        </>
       )}
       <fieldset>
         <legend>{t.money.whoPaidBack}</legend>
@@ -107,7 +111,7 @@ function PaybackForm({ today, balance, rate }: { today: string; balance: Record<
       <div className="form-pair">
         <label className="field">{t.money.amount}
           <input name="amount" inputMode="decimal" autoComplete="off" required value={amountText}
-            onChange={(event) => { setAmountText(trimToCents(event.target.value)); event.target.setCustomValidity(""); }} />
+            onChange={(event) => { if (!isAmountDraft(event.target.value)) return; setAmountText(event.target.value); event.target.setCustomValidity(""); }} />
         </label>
         <label className="field">{t.money.currency}
           <select name="currency" value={currency} onChange={(event) => setCurrency(event.target.value as IncomeCurrency)}>
@@ -124,7 +128,7 @@ function PaybackForm({ today, balance, rate }: { today: string; balance: Record<
 
 export function SettleUpView({ money, income, settle }: { money: MoneyData; income: IncomeData; settle: SettleData }) {
   const { t, language } = useLanguage();
-  const { month } = money;
+  const { month } = settle;
   const splitOf = (candidate: string) => monthSplit({ month: candidate, closed: settle.closed, basis: income.splitBasis, setups: income.setups, entries: income.entries });
   const debts = expenseDebts(settle.expenses, splitOf);
   const opening = settle.openingBalance.map(({ owedOn, owedBy, amountCents, currency }) => ({ owedOn, owedBy, cents: amountCents, currency }));
@@ -156,9 +160,9 @@ export function SettleUpView({ money, income, settle }: { money: MoneyData; inco
       <BalanceHero balance={balance} rate={income.latestRate} />
       <section className="settle-month" aria-labelledby="settle-entries">
         <nav className="month-nav" aria-label={t.money.monthNav}>
-          {monthLink(money.previous, t.money.previousMonth, "‹")}
+          {monthLink(settle.previous, t.money.previousMonth, "‹")}
           <p aria-live="polite">{formatMonthName(month, language)}</p>
-          {monthLink(money.next, t.money.nextMonth, "›")}
+          {monthLink(settle.next, t.money.nextMonth, "›")}
         </nav>
         <div className="panel">
           <h2 id="settle-entries">{t.money.settleEntries}</h2>

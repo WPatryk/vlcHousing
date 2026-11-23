@@ -96,12 +96,12 @@ export function SpanishTaxSimulatorCard({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const handleNavigateRunway = () => {
+  const handleNavigateMoney = () => {
     if (onNavigateTab) {
-      onNavigateTab("runway");
+      onNavigateTab("money");
     } else if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
-      url.searchParams.set("tab", "runway");
+      url.searchParams.set("tab", "money");
       window.location.href = url.toString();
     }
   };
@@ -134,7 +134,7 @@ export function SpanishTaxSimulatorCard({
         <div className="flex items-center gap-2 flex-wrap self-start sm:self-auto">
           <button
             type="button"
-            onClick={handleNavigateRunway}
+            onClick={handleNavigateMoney}
             className="min-h-[44px] bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold px-3.5 py-2 rounded-full flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
           >
             <CreditCard className="w-3.5 h-3.5 text-amber-700" />

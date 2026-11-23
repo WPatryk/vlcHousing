@@ -12,8 +12,10 @@ const COPY = {
     language: "Polski", add: "Dodaj", expense: "Wydatek", addTitle: "Dodaj wydatek", amount: "Kwota", note: "Notatka", save: "Zapisz wydatek",
     added: "Dodano wydatek.", notifications: "Powiadomienia", view: "Rozliczenie", balance: "Saldo", entries: "Wpisy w tym miesiącu",
     hero: /^Marlena oddaje Patrykowi [\d\s]+,\d{2}\s€ ≈ [\d\s]+,\d{2}\szł$/, nbpRate: "kurs NBP 4,3 z 01.11",
-    opening: ["Saldo początkowe", "14.11", "Marlena +9 000,00 zł"], paidBy: "zapłacił Patryk · 40,00 €", effect: /^(Marlena \+\d+,\d{2}\s€|czeka na podział)$/,
-    split: /^(Patryk \d+ % · Marlena \d+ % · (zamknięty|na żywo)|czeka na podział\. .+)$/, next: "Następny miesiąc", december: "grudzień 2026",
+    opening: ["Saldo początkowe", "14.11", "Marlena +9 000,00 zł"], paidBy: "zapłacił Patryk · 40,00 €", effect: "Marlena +12,27 €",
+    split: "Patryk 69 % · Marlena 31 % · na żywo", date: "Data", income: "Dochody i wpłaty", gross: /^Przychód brutto/, social: "Zapłacony ZUS społeczny (PLN)",
+    saveIncome: "Zapisz dochód", incomeSaved: "Zapisano dochód.", setup: "Ustawienia dochodów", basis: "Jak dzielić wpłaty", lastMonth: "Tylko poprzedni miesiąc",
+    saveSplit: "Zapisz podział", splitSaved: "Zapisano podział.", next: "Następny miesiąc", december: "grudzień 2026",
     addPayback: "Dodaj zwrot", settleAll: "Wyrównaj", note: "Notatka", savePayback: "Zapisz zwrot", paybackAdded: "Dodano zwrot.", settled: "Jesteście rozliczeni.",
     paidBack: "Marlena zwróciła", deletePayback: "Usuń zwrot", deleted: "Usunięte zwroty w tym miesiącu", restore: "Przywróć", paybackEffect: /^Patryk \+[\d\s]+,\d{2}\szł$/,
   },
@@ -21,8 +23,10 @@ const COPY = {
     language: "English", add: "Add", expense: "Expense", addTitle: "Add an expense", amount: "Amount", note: "Note", save: "Save expense",
     added: "Expense added.", notifications: "Notifications", view: "Settling up", balance: "Balance", entries: "Entries this month",
     hero: /^Marlena owes Patryk €[\d,]+\.\d{2} ≈ PLN\s[\d,]+\.\d{2}$/, nbpRate: "NBP rate 4.3 of 01/11",
-    opening: ["Opening balance", "14/11", "Marlena +PLN 9,000.00"], paidBy: "paid by Patryk · €40.00", effect: /^(Marlena \+€\d+\.\d{2}|waiting for the split)$/,
-    split: /^(Patryk \d+ % · Marlena \d+ % · (closed|live)|waiting for the split\. .+)$/, next: "Next month", december: "December 2026",
+    opening: ["Opening balance", "14/11", "Marlena +PLN 9,000.00"], paidBy: "paid by Patryk · €40.00", effect: "Marlena +€12.27",
+    split: "Patryk 69 % · Marlena 31 % · live", date: "Date", income: "Income and contributions", gross: /^Gross income/, social: "Social ZUS paid (PLN)",
+    saveIncome: "Save income", incomeSaved: "Income saved.", setup: "Income setup", basis: "How to split contributions", lastMonth: "Last month only",
+    saveSplit: "Save split", splitSaved: "Split saved.", next: "Next month", december: "December 2026",
     addPayback: "Add a payback", settleAll: "Settle the whole balance", note: "Note", savePayback: "Save payback", paybackAdded: "Payback added.", settled: "You are settled up.",
     paidBack: "Marlena paid back", deletePayback: "Delete payback", deleted: "Deleted paybacks this month", restore: "Restore", paybackEffect: /^Patryk \+PLN\s[\d,]+\.\d{2}$/,
   },
@@ -41,34 +45,46 @@ test.describe("settling up on Pieniądze", () => {
       await page.goto("/login");
       await page.getByRole("button", { name: copy.language, exact: true }).click();
       await loginViaKeypad(page, "Patryk");
-      await page.goto("/?tab=money");
+      const toasts = page.getByRole("region", { name: copy.notifications });
+      await page.goto("/?tab=money&view=income&month=2026-01");
+      for (const [person, gross] of [["Patryk", "5000"], ["Marlena", "8000"]]) {
+        const region = page.getByRole("region", { name: person, exact: true });
+        await region.getByRole("textbox", { name: copy.gross }).fill(gross);
+        await region.getByRole("button", { name: copy.saveIncome }).click();
+        await expect(toasts).toContainText(copy.incomeSaved);
+      }
+      await page.getByText(copy.setup, { exact: true }).click();
+      await page.getByRole("combobox", { name: copy.basis }).selectOption({ label: copy.lastMonth });
+      await page.getByRole("button", { name: copy.saveSplit }).click();
+      await expect(toasts).toContainText(copy.splitSaved);
 
       await page.getByRole("button", { name: copy.add, exact: true }).click();
       await page.getByRole("button", { name: copy.expense, exact: true }).click();
       const addSheet = page.getByRole("dialog", { name: copy.addTitle });
       await addSheet.getByRole("textbox", { name: copy.amount }).fill("40");
       await addSheet.getByRole("button", { name: "Kawa i herbata", exact: true }).click();
+      await addSheet.getByLabel(copy.date).fill("2026-02-10");
       await addSheet.getByRole("textbox", { name: copy.note }).fill(note);
       await addSheet.getByRole("radio", { name: "Patryk" }).check();
       await addSheet.getByRole("button", { name: copy.save, exact: true }).click();
-      await expect(page.getByRole("region", { name: copy.notifications })).toContainText(copy.added);
+      await expect(toasts).toContainText(copy.added);
 
-      await page.getByRole("button", { name: copy.view, exact: true }).click();
-      await page.reload();
+      await page.goto("/?tab=money&view=settle&month=2026-02");
+      const entries = page.getByRole("region", { name: copy.entries });
+      await expect(entries.locator("p.meter-note").first()).toHaveText(copy.split);
+      const added = entries.getByRole("listitem").filter({ hasText: note });
+      await expect(added.locator(".meter-note")).toContainText(copy.paidBy);
+      await expect(added.locator(".settle-effect")).toHaveText(copy.effect);
+
+      await page.goto("/?tab=money&view=settle");
       const hero = page.getByRole("region", { name: copy.balance });
       await expect(hero.locator(".settle-total")).toHaveText(copy.hero);
       await expect(hero.getByText(copy.nbpRate)).toBeVisible();
-
-      const entries = page.getByRole("region", { name: copy.entries });
-      await expect(entries.locator("p.meter-note").first()).toHaveText(copy.split);
       const [openingName, openingDate, openingEffect] = copy.opening;
       const opening = entries.getByRole("listitem").first();
       await expect(opening.locator(".settle-entry-name")).toHaveText(openingName);
       await expect(opening.locator(".meter-note")).toHaveText(openingDate);
       await expect(opening.locator(".settle-effect")).toHaveText(openingEffect);
-      const added = entries.getByRole("listitem").filter({ hasText: note });
-      await expect(added.locator(".meter-note")).toContainText(copy.paidBy);
-      await expect(added.locator(".settle-effect")).toHaveText(copy.effect);
 
       const paybackNote = `Zwrot ${language} ${width}`;
       const plnDigits = (text: string) => text.split("≈")[1].replace(/\D/g, "");
@@ -81,7 +97,7 @@ test.describe("settling up on Pieniądze", () => {
       expect((await paybackForm.getByRole("textbox", { name: copy.amount }).inputValue()).replace(/\D/g, "")).toBe(owedPln);
       await paybackForm.getByRole("textbox", { name: copy.note }).fill(paybackNote);
       await paybackForm.getByRole("button", { name: copy.savePayback }).click();
-      await expect(page.getByRole("region", { name: copy.notifications })).toContainText(copy.paybackAdded);
+      await expect(toasts).toContainText(copy.paybackAdded);
       await expect(hero.locator(".settle-total")).toHaveText(copy.settled);
       await expect(paybackForm.getByRole("button", { name: copy.settleAll })).toHaveCount(0);
       const payback = entries.getByRole("listitem").filter({ hasText: paybackNote });
