@@ -15,7 +15,7 @@
 | 2 | Design draft (huashu-design) | 0 | done | – | #106 |
 | 3 | Design system + new app shell | 1, 2 | done | #107–#111 | #112 |
 | 4 | Money A: categories, expenses, monthly plan | 3 | done | #118–#122 | #123 |
-| 5 | Money B: income, tax setup, joint contributions | 4 | planned | | |
+| 5 | Money B: income, tax setup, joint contributions | 4 | in review | #125–#127 | |
 | 6 | Money C: settle-up, NBP rate, opening balance | 4, 5 | planned | | |
 | 7 | Money D: Excel history import, export, bills, balance check | 4, 5, 14 | planned | | |
 | 8 | Shopping: groceries and things to buy | 3 (4 for "log this shop") | planned | | |
@@ -66,9 +66,10 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - **Done when:** expenses can be added, edited and deleted from the phone by both partners; month totals are right (unit tests); the plan copies forward.
 
 ### 5 · Money B: income, tax setup, joint contributions
-- Per-person tax setup with *valid from* (Patryk: ryczałt 12 %, fixed ZUS 2,757.34 PLN; Marlena: skala with year-to-date tax, optional costs, editable "ZUS paid"). Reuse and test `currency_converter.ts`.
-- Monthly gross income per person → net; Warsaw rent as joint income.
-- Contribution split setting (12-month average default / this month), frozen when the month closes; suggested contributions = plan × share.
+- All in Pieniądze › **Dochody i wpłaty**, the setup folded at the bottom ("Ustawienia dochodów"); the old Settings income tab is removed.
+- Per-person tax setup with *valid from* (Patryk: ryczałt 12 %, paid in EUR, social ZUS 1,926.76 + health 830.58 PLN; Marlena: skala with year-to-date tax, optional costs, social ZUS paid typed monthly). New exact maths in `src/lib/money/income.ts`; the old `currency_converter.ts` engine is left for the old screens.
+- Monthly gross income per person (in its own currency, EUR with a rate) → net; past months typed by hand; Warsaw net rent as joint income.
+- Split setting (12-month average default / last month), from months before the month; "Zamknij miesiąc" freezes the split; suggested contributions = (plan − Warsaw net rent) × share, € ≈ PLN at the fixed rate until step 6.
 - **Done when:** the net income for a sample month matches a hand calculation Patryk confirms; closing a month freezes its split.
 
 ### 6 · Money C: settle-up, NBP rate, opening balance
@@ -78,7 +79,7 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - **Done when:** the worked examples in DECISIONS (IKEA €100 / vet €50 → Patryk owes €2; re-check them first now that every personal payment is shared) pass as tests; the opening balance shows 9,000 PLN.
 
 ### 7 · Money D: Excel import, export, bills, balance check
-- Import the monthly totals from 2024 up to the month before go-live per subcategory (PLN) from `D:\OneDrive\Finanse i praca\budżet domowy\Budżet domowy {year} - PLN - wspólny.xlsx` through an old→new category mapping that Patryk approves; import the contributions history for the 12-month split.
+- Import the monthly totals from 2024 up to the month before go-live per subcategory (PLN) from `D:\OneDrive\Finanse i praca\budżet domowy\Budżet domowy {year} - PLN - wspólny.xlsx` through an old→new category mapping that Patryk approves. (The contributions history is no longer imported: step 5 lets Patryk type the last 12 months of income.)
 - Excel/CSV export.
 - Regular bills: fixed ones auto-added, variable ones create an "enter amount" reminder.
 - Manual joint account balance with a difference check.
@@ -182,3 +183,4 @@ Short entries, newest last: what was finished, numbers that matter, deviations f
 - **2026-11-23 · Step 14** built as #114–#115 (PR #116, after `/code-review`, GPT-6.2 Sol and Gemini 4 Neon reviews, twice): daily backup of every Turso table with a read-only token, a restore script that rebuilds the tables from the file, CI screenshots kept 7 days. Branch runs read production correctly (15 tables, 23 expenses); a wrong token turned the run red. Uploads still blocked by GitHub's storage quota, so the first uploaded file is checked after it clears. Merged after CI passed (Patryk agreed to merge before the first upload).
 - **2026-11-23 · Step 4** questions settled (Q1–Q18) and built as #118, #120, #121, #122 and #119 (branch `casita/step-4-money-a`), checked by `/code-review`, cyclomatic complexity, GPT-6.2 Sol and Gemini 4 Neon, with their fixes (stale edits refused, no duplicate expense on a retry, plan copied for the opened month, shared formatting). Change to DECISIONS: "Dla drugiej osoby" dropped; every personal payment is shared. Unit tests 578, e2e 49 pass. Vercel previews now use their own Turso copy `vlc-housing-preview`, so test data never reaches the live database. The Settings backup download copies every table with its definitions (database column names), can be restored with `restore.ts`, and needs a signed-in partner (the calendar key no longer opens it).
 - **2026-11-23 · Step 4 merged** (PR #123, bf17c09) after Patryk tested it with real numbers on the preview. Fixes from his test: "Zapisz plan" and "Anuluj" sit next to the Categories heading while editing, and the amount and plan fields accept only digits, spaces and one comma or dot with at most two decimals. Patryk confirmed that expenses paid personally count against the budget; step 6 settles them.
+- **2026-11-23 · Step 5** questions settled (Q1–Q16) and built as #125, #126 and #127 (branch `casita/step-5-money-b`), checked by `/code-review`, cyclomatic complexity, GPT-6.2 Sol and Gemini 4 Neon, with their fixes (pet settings no longer overwrite the exchange rate, a saved income keeps its currency, tax form changes only from January, exact cents). Changes to DECISIONS: Patryk is paid in EUR; his 2,757.34 PLN ZUS is stored as social 1,926.76 + health 830.58; contributions = (plan − Warsaw net rent) × share at the fixed rate until step 6; step 7 no longer imports contributions (past income typed by hand). Unit tests 647, e2e 53 pass.

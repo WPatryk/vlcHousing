@@ -25,7 +25,7 @@ The section for the household profile, the app language, the calendar/Todoist ex
 _Avoid_: Settings window, wizard
 
 **Household profile**:
-The one saved record of pets, incomes, Warsaw rent and savings that Ustawienia edits.
+The one saved record behind the old move screens. Ustawienia edits only its pets now; the old Rozliczenie still reads its incomes, Warsaw rent and savings until step 6, and its euro rate is the fixed rate of Dochody i wpłaty.
 _Avoid_: Move settings, config
 
 **Backup copy / Kopia zapasowa**:
@@ -88,17 +88,37 @@ _Avoid_: Daily limit
 A folded list of the month's expenses in subcategories whose name starts with "Inne" (any case), read to find missing categories. Renaming such a subcategory takes it out of the review.
 _Avoid_: Uncategorised
 
-**Take-home income / Dochód na rękę**:
-A partner's monthly income after Polish tax, health contribution and ZUS, under one of: ryczałt, 19% flat tax, the tax scale (skala), or a flat net salary.
-_Avoid_: Salary, net pay
+**Tax setup / Ustawienia podatkowe**:
+How one partner is taxed from a *valid from* month on: ryczałt or skala, the currency they are paid in, and the ZUS and health amounts. The month uses the latest setup that started on or before it; the tax form can change only from January.
+_Avoid_: Tax profile, regime
 
-**Warsaw rent income**:
-What the Warsaw flat earns each month after Polish ryczałt tax; counts as household income.
-_Avoid_: Passive income
+**Income entry / Dochód miesiąca**:
+One partner's gross income for one month, in the currency it was typed in (EUR with its exchange rate, or PLN), plus business costs and social ZUS paid under skala.
+_Avoid_: Salary, invoice
+
+**Net income / Dochód netto**:
+An income entry after social ZUS, health contribution, tax and costs, in PLN (≈ € at the fixed rate). Skala tax counts from January of the same year.
+_Avoid_: Take-home pay, salary
+
+**Warsaw net rent / Najem w Warszawie netto**:
+Rent minus the building fee and 8.5 % ryczałt tax, from the latest rent row valid that month. It is joint income: it lowers what both partners pay in. Below zero (empty flat) it raises it.
+_Avoid_: Passive income, Warsaw rent income
+
+**Split / Podział**:
+Each partner's share of net income for a month, from the months before it where both have income: the 12-month average (default) or only the last month (the *split basis*).
+_Avoid_: Ratio, Expense split
+
+**Suggested contribution / Sugerowana wpłata**:
+What each partner should pay into the joint account for a month: (plan − Warsaw net rent) × their share, shown as "€X ≈ Y PLN".
+_Avoid_: Transfer, deposit
+
+**Closed month / Zamknięty miesiąc**:
+A month whose split was frozen with "Zamknij miesiąc"; later income or setting changes do not move it. "Otwórz ponownie" unfreezes it. Plan, rent and rate still follow their current values.
+_Avoid_: Locked, archived
 
 **Expense split**:
-How a shared expense is divided between the partners, by a chosen ratio or by income share, giving who owes whom.
-_Avoid_: Settle-up (the new Money rule from step 6)
+On the old Rozliczenie screen only: how a move cost is divided between the partners, giving who owes whom.
+_Avoid_: Settle-up (the new Money rule from step 6), Split (the step 5 income share)
 
 **Documents for the landlord / Dokumenty dla wynajmującego**:
 A Spanish solvency printout of household income and savings for a landlord or *Seguro de Impago* insurer. Rent as a share of income is an estimate, not an insurer decision.
