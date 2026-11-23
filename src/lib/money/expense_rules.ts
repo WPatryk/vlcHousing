@@ -23,7 +23,12 @@ export function parsePlanCents(text: string): number | undefined {
   return Number(match[1]) * CENTS_PER_EURO + Number((match[2] ?? "").padEnd(2, "0"));
 }
 
-export const trimToCents = (text: string) => text.replace(/([.,]\d{2})\d+/, "$1");
+export function trimToCents(text: string): string {
+  const kept = text.replace(/[^\d\s.,]/g, "");
+  const separatorAt = kept.search(/[.,]/);
+  if (separatorAt < 0) return kept;
+  return kept.slice(0, separatorAt + 1) + kept.slice(separatorAt + 1).replace(/\D/g, "").slice(0, 2);
+}
 
 export function parseAmountCents(text: string): number | undefined {
   const cents = parsePlanCents(text);

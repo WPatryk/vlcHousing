@@ -81,6 +81,10 @@ describe("trimToCents", () => {
     ["4,4", "4,4"],
     ["1 724,005", "1 724,00"],
     ["12", "12"],
+    ["aaa", ""],
+    ["12a,5b0", "12,50"],
+    ["1,2,3", "1,23"],
+    ["-5", "5"],
   ])("keeps %s as %s while typing", (typed, kept) => {
     expect(trimToCents(typed)).toBe(kept);
   });
