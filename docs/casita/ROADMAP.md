@@ -16,7 +16,7 @@
 | 3 | Design system + new app shell | 1, 2 | done | #107–#111 | #112 |
 | 4 | Money A: categories, expenses, monthly plan | 3 | done | #118–#122 | #123 |
 | 5 | Money B: income, tax setup, joint contributions | 4 | done | #125–#127 | #128 |
-| 6 | Money C: settle-up, NBP rate, opening balance | 4, 5 | in review | #129–#131 | |
+| 6 | Money C: settle-up, NBP rate, opening balance | 4, 5 | in review | #129–#131 | #133 |
 | 7 | Money D: Excel history import, export, bills, balance check | 4, 5, 14 | planned | | |
 | 8 | Shopping: groceries and things to buy | 3 (4 for "log this shop") | planned | | |
 | 9 | Calendar and shared to-dos | 3 | planned | | |
