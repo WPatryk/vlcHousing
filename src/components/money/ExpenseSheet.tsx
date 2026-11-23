@@ -4,8 +4,12 @@ import React, { useState } from "react";
 import type { moneyCategories, moneyExpenseChanges, moneyExpenses } from "@/db/schema";
 import { addExpenseAction, deleteExpenseAction, editExpenseAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { fillTemplate, formatAmountInput, formatShortDate, formatShortDateTime } from "@/lib/i18n/trip_format";
 import { translations, type Language } from "@/lib/i18n/translations";
-import { EXPENSE_FIELDS, formatCents, NOTE_MAX_LENGTH, parseAmountCents, PAYERS, type ExpenseField } from "@/lib/money/expense_rules";
+import {
+  CENTS_PER_EURO, EXPENSE_CHANGED, EXPENSE_FIELDS, formatCents, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, parseAmountCents, PAYERS, type ExpenseField,
+} from "@/lib/money/expense_rules";
+import { lastDayOfNextMonth } from "@/lib/money/month_budget";
 import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
 
@@ -24,7 +28,6 @@ export interface MoneyData {
   quickCategoryIds: number[];
 }
 
-const LOCALES: Record<Language, string> = { en: "en-GB", pl: "pl-PL" };
 const toast = (key: "added" | "saved" | "deleted", type: "success" | "error" = "success") =>
   showToast({ type, message: (language) => translations[language].money[key] });
 
@@ -43,23 +46,23 @@ export function ExpenseSheet({ money, expense, onClose }: ExpenseSheetProps) {
   const { t, language } = useLanguage();
   const payerLabel = usePayerLabel();
   const { categories } = money;
-  const [amount, setAmount] = useState(() => expense
-    ? new Intl.NumberFormat(LOCALES[language], { minimumFractionDigits: 2, useGrouping: false }).format(expense.amountCents / 100)
-    : "");
+  const [amount, setAmount] = useState(() => expense ? formatAmountInput(expense.amountCents / CENTS_PER_EURO, language) : "");
   const [categoryId, setCategoryId] = useState(expense?.categoryId ?? money.quickCategoryIds[0]);
-  const [hasFailed, setHasFailed] = useState(false);
+  const [today] = useState(() => madridDate(new Date().toISOString()));
+  const [clientRequestId] = useState(() => crypto.randomUUID());
+  const [failure, setFailure] = useState<string>();
   const [isSaving, setIsSaving] = useState(false);
   const choosable = categories.filter((category) => category.parentId && (!category.isHidden || category.id === expense?.categoryId));
   const groupId = categories.find((category) => category.id === categoryId)?.parentId;
   const groups = categories.filter((category) => !category.parentId && choosable.some((sub) => sub.parentId === category.id));
   const nameOf = (id: number) => categories.find((category) => category.id === id)?.name ?? "";
 
-  const run = async (save: () => Promise<{ success: boolean }>, done: "added" | "saved" | "deleted") => {
+  const run = async (save: () => Promise<{ success: boolean; error?: string }>, done: "added" | "saved" | "deleted") => {
     setIsSaving(true);
-    setHasFailed(false);
-    const result = await save().catch(() => ({ success: false }));
+    setFailure(undefined);
+    const result = await save().catch(() => ({ success: false, error: undefined }));
     setIsSaving(false);
-    if (!result.success) return setHasFailed(true);
+    if (!result.success) return setFailure(result.error ?? "");
     toast(done);
     onClose();
   };
@@ -69,13 +72,13 @@ export function ExpenseSheet({ money, expense, onClose }: ExpenseSheetProps) {
     const form = event.currentTarget;
     const amountInput = form.elements.namedItem("amount") as HTMLInputElement;
     const amountCents = parseAmountCents(amount);
-    amountInput.setCustomValidity(amountCents ? "" : t.money.amountInvalid);
+    amountInput.setCustomValidity(!amountCents ? t.money.amountInvalid : amountCents > MAX_EXPENSE_CENTS ? fillTemplate(t.money.amountTooLarge, { max: formatCents(MAX_EXPENSE_CENTS, language) }) : "");
     if (!amountCents || !form.reportValidity()) return;
     const fields = new FormData(form);
     const values = { amountCents, categoryId, spentOn: String(fields.get("spentOn")), note: String(fields.get("note")), paidBy: String(fields.get("paidBy")) };
     void (expense
-      ? run(() => editExpenseAction({ id: expense.id, ...values }), "saved")
-      : run(() => addExpenseAction(values), "added"));
+      ? run(() => editExpenseAction({ id: expense.id, updatedAt: expense.updatedAt, ...values }), "saved")
+      : run(() => addExpenseAction({ ...values, clientRequestId }), "added"));
   };
 
   const remove = () => {
@@ -109,7 +112,7 @@ export function ExpenseSheet({ money, expense, onClose }: ExpenseSheetProps) {
         </div>
         <fieldset>
           <legend>{t.money.category}</legend>
-          <div className="form-pair">
+          <div className="form-pair category-pair">
             <label className="field">
               {t.money.group}
               <select value={groupId ?? ""} onChange={(event) => setCategoryId(choosable.find((sub) => sub.parentId === Number(event.target.value))!.id)}>
@@ -125,7 +128,7 @@ export function ExpenseSheet({ money, expense, onClose }: ExpenseSheetProps) {
           </div>
         </fieldset>
         <div className="form-pair">
-          <label className="field">{t.money.date}<input type="date" name="spentOn" required defaultValue={expense?.spentOn ?? money.today} /></label>
+          <label className="field">{t.money.date}<input type="date" name="spentOn" required max={lastDayOfNextMonth(today)} defaultValue={expense?.spentOn ?? today} /></label>
           <label className="field">{t.money.note}<textarea name="note" rows={1} maxLength={NOTE_MAX_LENGTH} defaultValue={expense?.note ?? ""} /></label>
         </div>
         <fieldset>
@@ -139,10 +142,14 @@ export function ExpenseSheet({ money, expense, onClose }: ExpenseSheetProps) {
             ))}
           </div>
         </fieldset>
-        {hasFailed && <p role="alert" className="text-bad">{t.money.saveFailed}</p>}
+        {failure !== undefined && <p role="alert" className="text-bad">{failure === EXPENSE_CHANGED ? t.money.expenseChanged : t.money.saveFailed}</p>}
         <button type="submit" className="button-primary" disabled={isSaving}>{expense ? t.money.saveChanges : t.money.save}</button>
-        {expense && <button type="button" className="button-quiet" disabled={isSaving} onClick={remove}>{t.money.delete}</button>}
-        {expense && <ExpenseHistory changes={money.changes.filter((change) => change.expenseId === expense.id)} nameOf={nameOf} language={language} />}
+        {expense && (
+          <>
+            <button type="button" className="button-quiet" disabled={isSaving} onClick={remove}>{t.money.delete}</button>
+            <ExpenseHistory changes={money.changes.filter((change) => change.expenseId === expense.id)} nameOf={nameOf} language={language} />
+          </>
+        )}
       </form>
     </dialog>
   );
@@ -156,13 +163,11 @@ function ExpenseHistory({ changes, nameOf, language }: { changes: MoneyExpenseCh
   const { t } = useLanguage();
   const payerLabel = usePayerLabel();
   if (!changes.length) return null;
-  const when = new Intl.DateTimeFormat(LOCALES[language], { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" });
-  const shortDate = new Intl.DateTimeFormat(LOCALES[language], { day: "2-digit", month: "2-digit", timeZone: "UTC" });
   const show = (field: ExpenseField, value: unknown): string => {
     if (value === null || value === undefined || value === "") return t.money.emptyNote;
     if (field === "amountCents") return formatCents(Number(value), language);
     if (field === "categoryId") return nameOf(Number(value));
-    if (field === "spentOn") return shortDate.format(new Date(`${value}T00:00:00Z`));
+    if (field === "spentOn") return formatShortDate(String(value), language);
     if (field === "paidBy") return payerLabel(String(value));
     return String(value);
   };
@@ -178,7 +183,7 @@ function ExpenseHistory({ changes, nameOf, language }: { changes: MoneyExpenseCh
     <section className="expense-history">
       <h3>{t.money.history}</h3>
       <ul>
-        {changes.map((change) => <li key={change.id}>{`${change.changedBy}, ${when.format(new Date(change.changedAt))}: ${describe(change)}`}</li>)}
+        {changes.map((change) => <li key={change.id}>{`${change.changedBy}, ${formatShortDateTime(change.changedAt, language)}: ${describe(change)}`}</li>)}
       </ul>
     </section>
   );

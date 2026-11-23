@@ -1,8 +1,10 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import React from "react";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { generateSignedSessionCookie } from "../../e2e/helpers/auth";
+import { EXPENSE_CHANGED } from "@/lib/money/expense_rules";
 
 const directory = mkdtempSync(path.join(tmpdir(), "vlc-money-actions-"));
 vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "money.db"));
@@ -14,6 +16,8 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => (partner ? { value: generateSignedSessionCookie(partner) } : undefined) }),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/components/CommandCenterApp", () => ({ CommandCenterApp: () => null }));
+vi.stubGlobal("React", React);
 
 let database: typeof import("@/db");
 let actions: typeof import("./money_actions");
@@ -48,7 +52,7 @@ it("writes one change-log row per add, edit, delete and restore with who did it 
   const id = Number(expense.id);
 
   partner = "Patryk";
-  await actions.editExpenseAction({ id, ...VALID, amountCents: 2100, categoryId: coffeeId });
+  await actions.editExpenseAction({ id, ...VALID, amountCents: 2100, categoryId: coffeeId, updatedAt: expense.updated_at });
   partner = "Marlena";
   await actions.deleteExpenseAction({ id });
   partner = "Patryk";
@@ -61,8 +65,8 @@ it("writes one change-log row per add, edit, delete and restore with who did it 
     { expense_id: id, changed_by: "Patryk", changed_at: AT, action: "edit",
       old_values: JSON.stringify({ amountCents: 1200, categoryId: otherId }),
       new_values: JSON.stringify({ amountCents: 2100, categoryId: coffeeId }) },
-    { expense_id: id, changed_by: "Marlena", changed_at: AT, action: "delete", old_values: null, new_values: null },
-    { expense_id: id, changed_by: "Patryk", changed_at: AT, action: "restore", old_values: null, new_values: null },
+    { expense_id: id, changed_by: "Marlena", changed_at: AT, action: "delete", old_values: JSON.stringify({ isDeleted: false }), new_values: JSON.stringify({ isDeleted: true }) },
+    { expense_id: id, changed_by: "Patryk", changed_at: AT, action: "restore", old_values: JSON.stringify({ isDeleted: true }), new_values: JSON.stringify({ isDeleted: false }) },
   ]);
   expect(await readRows("money_expenses")).toEqual([expect.objectContaining({ amount_cents: 2100, category_id: coffeeId, entered_by: "Marlena", is_deleted: 0, deleted_at: null })]);
 });
@@ -74,6 +78,7 @@ it.each([
   ["a hidden subcategory", { categoryId: "hidden" }],
   ["a missing category", { categoryId: 9999 }],
   ["an impossible date", { spentOn: "2026-02-30" }],
+  ["a date after the end of next month", { spentOn: "2027-01-01" }],
   ["an unknown payer", { paidBy: "Both" }],
   ["a note that is too long", { note: "x".repeat(501) }],
 ])("refuses %s and writes nothing", async (_name, change) => {
@@ -85,6 +90,25 @@ it.each([
 
   expect(result.success).toBe(false);
   expect([await readRows("money_expenses"), await readRows("money_expense_changes")]).toEqual(before);
+});
+
+it("refuses an edit when someone changed the expense after the sheet loaded it", async () => {
+  await actions.addExpenseAction({ ...VALID, categoryId: coffeeId });
+  const expense = (await readRows("money_expenses")).at(-1)!;
+  const before = [await readRows("money_expenses"), await readRows("money_expense_changes")];
+
+  const result = await actions.editExpenseAction({ id: Number(expense.id), ...VALID, categoryId: coffeeId, amountCents: 999, updatedAt: "2026-11-23T08:00:00.000Z" });
+
+  expect(result).toEqual({ success: false, error: EXPENSE_CHANGED });
+  expect([await readRows("money_expenses"), await readRows("money_expense_changes")]).toEqual(before);
+});
+
+it("treats a repeated add with the same request id as saved and writes it once", async () => {
+  const before = [(await readRows("money_expenses")).length, (await readRows("money_expense_changes")).length];
+  const add = { ...VALID, categoryId: coffeeId, clientRequestId: "8f14e45f-ceea-467a-9f3e-2b9b1c4d5e6f" };
+
+  expect([(await actions.addExpenseAction(add)).success, (await actions.addExpenseAction(add)).success]).toEqual([true, true]);
+  expect([(await readRows("money_expenses")).length, (await readRows("money_expense_changes")).length]).toEqual([before[0] + 1, before[1] + 1]);
 });
 
 it("refuses changes without a login", async () => {
@@ -148,4 +172,25 @@ it.each([
 
   expect((await change()).success).toBe(false);
   expect(await readRows("money_categories")).toEqual(before);
+});
+
+it("copies the plan into the month Money shows, and only when Money is shown", async () => {
+  const { default: HomePage } = await import("./page");
+  const planRowsIn = async (month: string) => Number((await database.client.execute({ sql: "SELECT count(*) AS count FROM money_plan WHERE month = ?", args: [month] })).rows[0].count);
+
+  await HomePage({ searchParams: Promise.resolve({ month: "2026-12" }) });
+  expect(await planRowsIn("2026-12")).toBe(0);
+  await HomePage({ searchParams: Promise.resolve({ tab: "money", month: "2026-12" }) });
+  expect(await planRowsIn("2026-12")).toBeGreaterThan(0);
+});
+
+it("still opens a month whose only expense was deleted, so it can be restored", async () => {
+  const { default: HomePage } = await import("./page");
+  await actions.addExpenseAction({ ...VALID, categoryId: coffeeId, spentOn: "2026-08-10" });
+  const expense = (await readRows("money_expenses")).at(-1)!;
+  await actions.deleteExpenseAction({ id: Number(expense.id) });
+
+  const page = await HomePage({ searchParams: Promise.resolve({ tab: "money", month: "2026-08" }) });
+
+  expect(page.props.money.month).toBe("2026-08");
 });

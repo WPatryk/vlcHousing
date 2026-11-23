@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changedFields, formatCents, parseAmountCents, quickCategoryIds } from "./expense_rules";
+import { changedFields, formatCents, parseAmountCents, parsePlanCents, quickCategoryIds } from "./expense_rules";
 
 describe("parseAmountCents", () => {
   it.each([
@@ -17,6 +17,16 @@ describe("parseAmountCents", () => {
   });
 });
 
+describe("parsePlanCents", () => {
+  it.each([["0", 0], ["0,00", 0], ["12,50", 1250], [" 1 724 ", 172400]])("reads %s as %i cents", (text, cents) => {
+    expect(parsePlanCents(text)).toBe(cents);
+  });
+
+  it.each(["", "  ", "-5", "abc", "12,505", "0x10"])("refuses %s", (text) => {
+    expect(parsePlanCents(text)).toBeUndefined();
+  });
+});
+
 describe("quickCategoryIds", () => {
   const TREE_ORDER = [11, 12, 13, 14, 15, 16, 17, 18];
   const TODAY = "2026-11-23";
@@ -30,6 +40,10 @@ describe("quickCategoryIds", () => {
     const expenses = [spent(18, "2026-11-20"), spent(18, "2026-10-01"), spent(17, "2026-09-24"), spent(17, "2026-09-23"), spent(17, "2026-09-22")];
 
     expect(quickCategoryIds(expenses, TREE_ORDER, TODAY)).toEqual([18, 17, 11, 12, 13, 14]);
+  });
+
+  it("ignores expenses dated after today", () => {
+    expect(quickCategoryIds([spent(18, "2026-12-05")], TREE_ORDER, TODAY)).toEqual([11, 12, 13, 14, 15, 16]);
   });
 
   it("ignores deleted expenses and subcategories that are no longer visible", () => {

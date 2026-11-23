@@ -49,6 +49,11 @@ export function inheritedPlan(month: string, rows: (PlanAmount & { month: string
   return rows.filter((row) => row.month === source).map(({ categoryId, amountCents }) => ({ categoryId, amountCents }));
 }
 
+export function lastDayOfNextMonth(today: string): string {
+  const next = addMonths(today.slice(0, 7), 1);
+  return `${next}-${daysInMonth(next)}`;
+}
+
 /** The month a link asks for, kept between the first month with data and one month past the current one. */
 export function chooseMonth(requested: string | undefined, today: string, firstDataMonth: string | undefined) {
   const current = today.slice(0, 7);

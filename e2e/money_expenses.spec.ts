@@ -10,14 +10,14 @@ const COPY = {
     amount: "Kwota", group: "Główna", paidBy: "Patryk", save: "Zapisz wydatek", saveChanges: "Zapisz zmiany", delete: "Usuń wydatek",
     added: "Dodano wydatek.", saved: "Zapisano zmiany.", deleted: "Usunięto wydatek.", restored: "Przywrócono wydatek.",
     typedAmount: "12,50", shownAmount: "21,00 €", notifications: "Powiadomienia", deletedList: "Usunięte w tym miesiącu: 1", restore: "Przywróć",
-    history: ["Marlena, 01.11, 10:00: dodała wydatek", "Marlena, 01.11, 10:00: kwota 12,50 € → 21,00 €; kategoria Kawa i herbata → Inne"],
+    history: ["Marlena, 01.11 10:00: dodała wydatek", "Marlena, 01.11 10:00: kwota 12,50 € → 21,00 €; kategoria Kawa i herbata → Inne"],
   },
   en: {
     language: "English", partner: "Patryk" as const, add: "Add", expense: "Expense", addTitle: "Add an expense", editTitle: "Edit expense",
     amount: "Amount", group: "Group", paidBy: "Marlena", save: "Save expense", saveChanges: "Save changes", delete: "Delete expense",
     added: "Expense added.", saved: "Changes saved.", deleted: "Expense deleted.", restored: "Expense restored.",
     typedAmount: "12.50", shownAmount: "€21.00", notifications: "Notifications", deletedList: "Deleted this month: 1", restore: "Restore",
-    history: ["Patryk, 01/11, 10:00: added the expense", "Patryk, 01/11, 10:00: amount €12.50 → €21.00; category Kawa i herbata → Inne"],
+    history: ["Patryk, 01/11 10:00: added the expense", "Patryk, 01/11 10:00: amount €12.50 → €21.00; category Kawa i herbata → Inne"],
   },
 };
 

@@ -388,6 +388,7 @@ export const moneyExpenses = sqliteTable("money_expenses", {
   deletedAt: text("deleted_at"),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
+  clientRequestId: text("client_request_id").unique(),
 });
 
 export const moneyExpenseChanges = sqliteTable("money_expense_changes", {

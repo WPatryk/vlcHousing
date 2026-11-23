@@ -122,6 +122,7 @@ const localSchemaAdditions = [
       { name: "setup_last_updated_at", definition: "setup_last_updated_at TEXT" },
     ],
   ],
+  ["money_expenses", [{ name: "client_request_id", definition: "client_request_id TEXT" }]],
 ] as const;
 
 async function addMissingLocalColumns(table: string, columns: readonly { name: string; definition: string }[]) {
@@ -171,6 +172,7 @@ async function setUpDatabase() {
   for (const [table, columns] of localSchemaAdditions) {
     await addMissingLocalColumns(table, columns);
   }
+  await client.execute("CREATE UNIQUE INDEX IF NOT EXISTS money_expenses_client_request_id ON money_expenses (client_request_id)");
   await db.insert(schema.tripPlan).values(DEFAULT_TRIP_PLAN_ROW).onConflictDoNothing();
   await seedMoneyCategoriesIfNeeded();
   if (!shouldRunDestructiveMigrations()) return;
@@ -613,7 +615,8 @@ export async function createAllTables(c = client) {
     is_deleted INTEGER NOT NULL DEFAULT 0,
     deleted_at TEXT,
     created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL
+    updated_at TEXT NOT NULL,
+    client_request_id TEXT
   )`);
   await c.execute(`CREATE TABLE IF NOT EXISTS money_expense_changes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { restoreExpenseAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { fillTemplate } from "@/lib/i18n/trip_format";
+import { fillTemplate, formatShortDate } from "@/lib/i18n/trip_format";
 import { translations } from "@/lib/i18n/translations";
 import { showToast } from "@/lib/ui/toast_store";
 import { formatCents, isOtherCategory } from "@/lib/money/expense_rules";
@@ -13,13 +13,13 @@ export function MonthExpenses({ money, onEdit, onOpenCategories }: { money: Mone
   const { t, language } = useLanguage();
   const payerLabel = usePayerLabel();
   const nameOf = (id: number) => money.categories.find((category) => category.id === id)?.name ?? "";
-  const shortDate = new Intl.DateTimeFormat(language === "pl" ? "pl-PL" : "en-GB", { day: "2-digit", month: "2-digit", timeZone: "UTC" });
+  const [isRestoring, setIsRestoring] = useState(false);
   const title = (expense: MoneyExpense) => expense.note || nameOf(expense.categoryId);
   const details = (expense: MoneyExpense) => (
     <>
       <span className="expense-row-text">
         <strong>{title(expense)}</strong>
-        <small>{`${shortDate.format(new Date(`${expense.spentOn}T00:00:00Z`))} · ${nameOf(expense.categoryId)} · ${payerLabel(expense.paidBy)}`}</small>
+        <small>{`${formatShortDate(expense.spentOn, language)} · ${nameOf(expense.categoryId)} · ${payerLabel(expense.paidBy)}`}</small>
       </span>
       <span className="amount">{formatCents(expense.amountCents, language)}</span>
     </>
@@ -29,7 +29,9 @@ export function MonthExpenses({ money, onEdit, onOpenCategories }: { money: Mone
   const other = shown.filter((expense) => isOtherCategory(nameOf(expense.categoryId)));
 
   const restore = async (expense: MoneyExpense) => {
+    setIsRestoring(true);
     const result = await restoreExpenseAction({ id: expense.id }).catch(() => ({ success: false }));
+    setIsRestoring(false);
     showToast(result.success
       ? { type: "success", message: (lang) => translations[lang].money.restored }
       : { type: "error", message: (lang) => translations[lang].money.saveFailed });
@@ -64,7 +66,8 @@ export function MonthExpenses({ money, onEdit, onOpenCategories }: { money: Mone
             {deleted.map((expense) => (
               <li key={expense.id} className="expense-row">
                 {details(expense)}
-                <button type="button" className="button-quiet" aria-label={fillTemplate(t.money.restoreLabel, { name: title(expense) })} onClick={() => void restore(expense)}>
+                <button type="button" className="button-quiet" aria-label={fillTemplate(t.money.restoreLabel, { name: title(expense) })}
+                  disabled={isRestoring} onClick={() => void restore(expense)}>
                   {t.money.restore}
                 </button>
               </li>

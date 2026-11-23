@@ -6,19 +6,22 @@ import { normalizeRelocationProfile } from "@/lib/calculators/relocation_profile
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
 import { chooseMonth, inheritedPlan } from "@/lib/money/month_budget";
 import { serverNow } from "@/lib/server_clock";
-import { and, asc, desc, eq, gte, inArray, lte, min } from "drizzle-orm";
+import { and, asc, desc, gte, inArray, lte, min } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ month?: string; tab?: string }> }) {
   await initializeDatabase();
+  const { month: requestedMonth, tab } = await searchParams;
   const today = madridDate(serverNow());
   await copyPlanForwardIfNeeded(today.slice(0, 7));
-  const [[{ firstExpenseOn }], planRows] = await Promise.all([
-    db.select({ firstExpenseOn: min(moneyExpenses.spentOn) }).from(moneyExpenses).where(eq(moneyExpenses.isDeleted, false)),
-    db.select().from(moneyPlan).orderBy(asc(moneyPlan.month)),
+  const [[{ firstExpenseOn }], [{ firstPlanMonth }]] = await Promise.all([
+    db.select({ firstExpenseOn: min(moneyExpenses.spentOn) }).from(moneyExpenses),
+    db.select({ firstPlanMonth: min(moneyPlan.month) }).from(moneyPlan),
   ]);
-  const months = chooseMonth((await searchParams).month, today, [planRows[0]?.month, firstExpenseOn?.slice(0, 7)].filter(Boolean).sort()[0]);
+  const months = chooseMonth(requestedMonth, today, [firstPlanMonth ?? undefined, firstExpenseOn?.slice(0, 7)].filter(Boolean).sort()[0]);
+  if (tab === "money") await copyPlanForwardIfNeeded(months.month);
+  const planRows = await db.select().from(moneyPlan).orderBy(asc(moneyPlan.month));
 
   const [allMilestones, allPetSteps, allExpenses, dbProfile, categories, recentExpenses, monthExpenses] = await Promise.all([
     db.select().from(milestones).orderBy(asc(milestones.targetDate)),

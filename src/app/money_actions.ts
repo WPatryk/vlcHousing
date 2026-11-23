@@ -5,17 +5,18 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
+import { copyPlanForwardIfNeeded } from "@/db/money_plan";
 import { moneyCategories, moneyExpenseChanges, moneyExpenses, moneyPlan } from "@/db/schema";
 import { createSafeAction } from "@/lib/actions/safe_action";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 import { serverNow } from "@/lib/server_clock";
-import { CATEGORY_NAME_MAX_LENGTH, CATEGORY_NAME_TAKEN, changedFields, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, PAYERS } from "@/lib/money/expense_rules";
-import { MONTH_PATTERN } from "@/lib/money/month_budget";
+import { CATEGORY_NAME_MAX_LENGTH, CATEGORY_NAME_TAKEN, changedFields, EXPENSE_CHANGED, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, PAYERS } from "@/lib/money/expense_rules";
+import { lastDayOfNextMonth, MONTH_PATTERN } from "@/lib/money/month_budget";
 
 const expenseSchema = z.object({
   amountCents: z.number().int().positive().max(MAX_EXPENSE_CENTS),
   categoryId: z.number().int(),
-  spentOn: z.iso.date(),
+  spentOn: z.iso.date().refine((date) => date <= lastDayOfNextMonth(madridDate(serverNow()))),
   note: z.string().trim().max(NOTE_MAX_LENGTH).transform((note) => note || null),
   paidBy: z.enum(PAYERS),
 });
@@ -32,25 +33,28 @@ function assertUsableCategory(category: typeof moneyCategories.$inferSelect | un
 }
 
 export async function addExpenseAction(input: unknown) {
-  return createSafeAction(expenseSchema, async (values) => {
+  return createSafeAction(expenseSchema.extend({ clientRequestId: z.uuid().optional() }), async ({ clientRequestId, ...values }) => {
     const partner = await signedInPartner();
     assertUsableCategory(await db.query.moneyCategories.findFirst({ where: eq(moneyCategories.id, values.categoryId) }));
     const now = serverNow();
     await db.transaction(async (tx) => {
-      const [{ id }] = await tx.insert(moneyExpenses).values({ ...values, enteredBy: partner, createdAt: now, updatedAt: now }).returning({ id: moneyExpenses.id });
-      await tx.insert(moneyExpenseChanges).values({ expenseId: id, changedBy: partner, changedAt: now, action: "add", newValues: JSON.stringify(values) });
+      const [added] = await tx.insert(moneyExpenses).values({ ...values, clientRequestId, enteredBy: partner, createdAt: now, updatedAt: now })
+        .onConflictDoNothing({ target: moneyExpenses.clientRequestId }).returning({ id: moneyExpenses.id });
+      if (!added) return;
+      await tx.insert(moneyExpenseChanges).values({ expenseId: added.id, changedBy: partner, changedAt: now, action: "add", newValues: JSON.stringify(values) });
     });
     revalidatePath("/");
   })(input);
 }
 
 export async function editExpenseAction(input: unknown) {
-  return createSafeAction(expenseSchema.extend({ id: z.number().int() }), async ({ id, ...values }) => {
+  return createSafeAction(expenseSchema.extend({ id: z.number().int(), updatedAt: z.string() }), async ({ id, updatedAt, ...values }) => {
     const partner = await signedInPartner();
     const now = serverNow();
     await db.transaction(async (tx) => {
       const expense = await tx.query.moneyExpenses.findFirst({ where: eq(moneyExpenses.id, id) });
       if (!expense || expense.isDeleted) throw new Error("Expense not found.");
+      if (expense.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
       assertUsableCategory(await tx.query.moneyCategories.findFirst({ where: eq(moneyCategories.id, values.categoryId) }), expense.categoryId);
       const change = changedFields(expense, values);
       if (!change) return;
@@ -74,7 +78,10 @@ function setDeleted(isDeleted: boolean) {
         .where(and(eq(moneyExpenses.id, id), eq(moneyExpenses.isDeleted, !isDeleted)))
         .returning({ id: moneyExpenses.id });
       if (!updated.length) throw new Error("Expense not found.");
-      await tx.insert(moneyExpenseChanges).values({ expenseId: id, changedBy: partner, changedAt: now, action: isDeleted ? "delete" : "restore" });
+      await tx.insert(moneyExpenseChanges).values({
+        expenseId: id, changedBy: partner, changedAt: now, action: isDeleted ? "delete" : "restore",
+        oldValues: JSON.stringify({ isDeleted: !isDeleted }), newValues: JSON.stringify({ isDeleted }),
+      });
     });
     revalidatePath("/");
   });
@@ -100,6 +107,7 @@ export async function savePlanAction(input: unknown) {
     const subcategories = await db.select({ id: moneyCategories.id }).from(moneyCategories)
       .where(and(inArray(moneyCategories.id, ids), isNotNull(moneyCategories.parentId)));
     if (subcategories.length !== ids.length) throw new Error("Unknown category.");
+    await copyPlanForwardIfNeeded(month);
     await db.insert(moneyPlan).values(amounts.map((amount) => ({ month, ...amount })))
       .onConflictDoUpdate({ target: [moneyPlan.month, moneyPlan.categoryId], set: { amountCents: sql`excluded.amount_cents` } });
     revalidatePath("/");
@@ -109,8 +117,7 @@ export async function savePlanAction(input: unknown) {
 const categoryName = z.string().trim().min(1).max(CATEGORY_NAME_MAX_LENGTH);
 const findCategory = (id: number) => db.query.moneyCategories.findFirst({ where: eq(moneyCategories.id, id) });
 
-/** Categories under the same parent (groups for a group), refusing a name one of them already has. */
-async function siblingsWithoutName(parentId: number | null, name: string, renamedId?: number) {
+async function siblingsUnlessNameTaken(parentId: number | null, name: string, renamedId?: number) {
   const siblings = await db.select().from(moneyCategories)
     .where(parentId === null ? isNull(moneyCategories.parentId) : eq(moneyCategories.parentId, parentId));
   const key = name.toLocaleLowerCase("pl");
@@ -123,7 +130,7 @@ export async function addCategoryAction(input: unknown) {
     await signedInPartner();
     const group = await findCategory(parentId);
     if (!group || group.parentId) throw new Error("Unknown category.");
-    const siblings = await siblingsWithoutName(parentId, name);
+    const siblings = await siblingsUnlessNameTaken(parentId, name);
     await db.insert(moneyCategories).values({ parentId, name, sortOrder: Math.max(-1, ...siblings.map((sibling) => sibling.sortOrder)) + 1 });
     revalidatePath("/");
   })(input);
@@ -134,7 +141,7 @@ export async function renameCategoryAction(input: unknown) {
     await signedInPartner();
     const category = await findCategory(id);
     if (!category) throw new Error("Unknown category.");
-    await siblingsWithoutName(category.parentId, name, id);
+    await siblingsUnlessNameTaken(category.parentId, name, id);
     await db.update(moneyCategories).set({ name }).where(eq(moneyCategories.id, id));
     revalidatePath("/");
   })(input);

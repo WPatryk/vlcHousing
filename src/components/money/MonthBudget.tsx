@@ -4,16 +4,13 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { savePlanAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { fillTemplate } from "@/lib/i18n/trip_format";
+import { fillTemplate, formatAmountInput, formatMonthName } from "@/lib/i18n/trip_format";
 import { translations } from "@/lib/i18n/translations";
-import { formatCents, parseAmountCents } from "@/lib/money/expense_rules";
+import { CENTS_PER_EURO, formatCents, MAX_EXPENSE_CENTS, parsePlanCents } from "@/lib/money/expense_rules";
 import { monthBudget } from "@/lib/money/month_budget";
 import { showToast } from "@/lib/ui/toast_store";
 import type { MoneyData, MoneyExpense } from "./ExpenseSheet";
 import { MonthExpenses } from "./MonthExpenses";
-
-/** 0 is a valid plan, which parseAmountCents refuses. */
-const parsePlanCents = (text: string) => parseAmountCents(text) ?? (Number(text.replace(/\s/g, "").replace(",", ".")) === 0 ? 0 : undefined);
 
 export function MonthBudget({ money, onEdit, onOpenCategories }: { money: MoneyData; onEdit: (expense: MoneyExpense) => void; onOpenCategories: () => void }) {
   const { t, language } = useLanguage();
@@ -24,8 +21,7 @@ export function MonthBudget({ money, onEdit, onOpenCategories }: { money: MoneyD
   const euro = (cents: number) => formatCents(cents, language);
   const isCurrent = money.month === money.today.slice(0, 7);
   const daysPassed = budget.daysInMonth - budget.daysLeft;
-  const monthName = new Intl.DateTimeFormat(language === "pl" ? "pl-PL" : "en-GB", { month: "long", year: "numeric", timeZone: "UTC" })
-    .format(new Date(`${money.month}-01T00:00:00Z`));
+  const monthName = formatMonthName(money.month, language);
   const note = isCurrent
     ? fillTemplate(t.money.dayNote, { day: daysPassed + 1, days: budget.daysInMonth, left: budget.daysLeft })
     : budget.daysLeft ? fillTemplate(t.money.futureNote, { days: budget.daysInMonth }) : t.money.pastNote;
@@ -46,12 +42,13 @@ export function MonthBudget({ money, onEdit, onOpenCategories }: { money: MoneyD
     const inputs = [...form.querySelectorAll<HTMLInputElement>("input[data-category-id]")];
     const amounts = inputs.map((input) => {
       const amountCents = parsePlanCents(input.value);
-      input.setCustomValidity(amountCents === undefined ? t.money.planInvalid : "");
-      return { categoryId: Number(input.dataset.categoryId), amountCents: amountCents ?? 0 };
+      input.setCustomValidity(amountCents === undefined || amountCents > MAX_EXPENSE_CENTS ? t.money.planInvalid : "");
+      return { categoryId: Number(input.dataset.categoryId), amountCents: amountCents ?? 0, plannedCents: Number(input.dataset.plannedCents) };
     });
     if (!form.reportValidity()) return;
+    const changed = amounts.filter((amount) => amount.amountCents !== amount.plannedCents).map(({ categoryId, amountCents }) => ({ categoryId, amountCents }));
     setIsSaving(true);
-    const result = await savePlanAction({ month: money.month, amounts }).catch(() => ({ success: false }));
+    const result = changed.length ? await savePlanAction({ month: money.month, amounts: changed }).catch(() => ({ success: false })) : { success: true };
     setIsSaving(false);
     showToast(result.success
       ? { type: "success", message: (lang) => translations[lang].money.planSaved }
@@ -73,8 +70,8 @@ export function MonthBudget({ money, onEdit, onOpenCategories }: { money: MoneyD
       </th>
       <td data-label={t.money.colPlan}>
         {isEditing && !group
-          ? <input className="plan-input" inputMode="decimal" autoComplete="off" data-category-id={line.id} aria-label={fillTemplate(t.money.planLabel, { name: line.name })}
-              defaultValue={new Intl.NumberFormat(language === "pl" ? "pl-PL" : "en-GB", { minimumFractionDigits: 2, useGrouping: false }).format(line.planCents / 100)}
+          ? <input className="plan-input" inputMode="decimal" autoComplete="off" data-category-id={line.id} data-planned-cents={line.planCents} aria-label={fillTemplate(t.money.planLabel, { name: line.name })}
+              defaultValue={formatAmountInput(line.planCents / CENTS_PER_EURO, language)}
               onChange={(event) => event.target.setCustomValidity("")} />
           : euro(line.planCents)}
       </td>
