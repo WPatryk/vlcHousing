@@ -15,7 +15,6 @@ export const PAYERS = ["joint", "Patryk", "Marlena"] as const;
 
 export const EXPENSE_FIELDS = ["amountCents", "categoryId", "spentOn", "note", "paidBy"] as const;
 export type ExpenseField = (typeof EXPENSE_FIELDS)[number];
-export type ExpenseValues = Record<ExpenseField, string | number | null>;
 
 /** Euro text as typed on a Polish or English keyboard ("12,50", "12.50", "1 724") to whole cents; undefined when not a number. */
 export function parsePlanCents(text: string): number | undefined {
@@ -47,10 +46,10 @@ export function quickCategoryIds(
   return [...used, ...visibleSubcategoryIds.filter((id) => !uses.has(id))].slice(0, QUICK_CHIP_COUNT);
 }
 
-export function changedFields(before: ExpenseValues, after: ExpenseValues) {
-  const changed = EXPENSE_FIELDS.filter((field) => before[field] !== after[field]);
+export function changedFields<Field extends string>(before: Record<Field, unknown>, after: Record<Field, unknown>, fields: readonly Field[]) {
+  const changed = fields.filter((field) => before[field] !== after[field]);
   if (!changed.length) return undefined;
-  const pick = (values: ExpenseValues) => Object.fromEntries(changed.map((field) => [field, values[field]]));
+  const pick = (values: Record<Field, unknown>) => Object.fromEntries(changed.map((field) => [field, values[field]]));
   return { oldValues: pick(before), newValues: pick(after) };
 }
 

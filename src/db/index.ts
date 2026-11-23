@@ -125,6 +125,8 @@ const localSchemaAdditions = [
     ],
   ],
   ["money_expenses", [{ name: "client_request_id", definition: "client_request_id TEXT" }]],
+  ["money_opening_balance", [{ name: "updated_at", definition: "updated_at TEXT NOT NULL DEFAULT ''" }]],
+  ["money_paybacks", [{ name: "updated_at", definition: "updated_at TEXT NOT NULL DEFAULT ''" }]],
 ] as const;
 
 async function addMissingLocalColumns(table: string, columns: readonly { name: string; definition: string }[]) {
@@ -719,7 +721,8 @@ export async function createAllTables(c = client) {
     owed_on TEXT NOT NULL,
     owed_by TEXT NOT NULL CHECK (owed_by IN ('Patryk', 'Marlena')),
     amount_cents INTEGER NOT NULL,
-    currency TEXT NOT NULL CHECK (currency IN ('EUR', 'PLN'))
+    currency TEXT NOT NULL CHECK (currency IN ('EUR', 'PLN')),
+    updated_at TEXT NOT NULL DEFAULT ''
   )`);
   await c.execute(`CREATE TABLE IF NOT EXISTS money_paybacks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -732,6 +735,17 @@ export async function createAllTables(c = client) {
     is_deleted INTEGER NOT NULL DEFAULT 0,
     deleted_at TEXT,
     created_at TEXT NOT NULL,
-    client_request_id TEXT UNIQUE
+    client_request_id TEXT UNIQUE,
+    updated_at TEXT NOT NULL DEFAULT ''
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_settle_changes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL CHECK (kind IN ('payback', 'opening')),
+    row_id INTEGER NOT NULL,
+    changed_by TEXT NOT NULL CHECK (changed_by IN ('Patryk', 'Marlena')),
+    changed_at TEXT NOT NULL,
+    action TEXT NOT NULL CHECK (action IN ('add', 'edit', 'delete', 'restore')),
+    old_values TEXT,
+    new_values TEXT
   )`);
 }

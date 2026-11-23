@@ -461,6 +461,7 @@ export const moneyOpeningBalance = sqliteTable("money_opening_balance", {
   owedBy: text("owed_by", { enum: ["Patryk", "Marlena"] }).notNull(),
   amountCents: integer("amount_cents").notNull(),
   currency: text("currency", { enum: ["EUR", "PLN"] }).notNull(),
+  updatedAt: text("updated_at").notNull().default(""),
 });
 
 export const moneyPaybacks = sqliteTable("money_paybacks", {
@@ -475,4 +476,16 @@ export const moneyPaybacks = sqliteTable("money_paybacks", {
   deletedAt: text("deleted_at"),
   createdAt: text("created_at").notNull(),
   clientRequestId: text("client_request_id").unique(),
+  updatedAt: text("updated_at").notNull().default(""),
+});
+
+export const moneySettleChanges = sqliteTable("money_settle_changes", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  kind: text("kind", { enum: ["payback", "opening"] }).notNull(),
+  rowId: integer("row_id").notNull(),
+  changedBy: text("changed_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  changedAt: text("changed_at").notNull(),
+  action: text("action", { enum: ["add", "edit", "delete", "restore"] }).notNull(),
+  oldValues: text("old_values"),
+  newValues: text("new_values"),
 });

@@ -11,15 +11,18 @@ import { INCOME_CURRENCIES, MAX_PERCENT, PERSONS, type IncomeCurrency, type Pers
 import type { NbpRate } from "@/lib/money/nbp_rate";
 import { expenseDebts, monthSplit, otherPerson, paybackDebts, settleBalance, settleTotal } from "@/lib/money/settle_up";
 import { showToast } from "@/lib/ui/toast_store";
+import type { moneySettleChanges } from "@/db/schema";
 import type { MoneyData, MoneyExpense } from "./ExpenseSheet";
+import { SettleSheet, type SettleEntry } from "./SettleSheet";
 import type { IncomeData } from "./IncomeView";
 
 export interface SettleData {
   month: string; previous?: string; next?: string;
   expenses: Pick<MoneyExpense, "id" | "spentOn" | "paidBy" | "amountCents" | "categoryId" | "note" | "isDeleted">[];
   closed: { month: string; shares: Record<Person, number> }[];
-  openingBalance: { owedOn: string; owedBy: Person; amountCents: number; currency: IncomeCurrency }[];
-  paybacks: { id: number; paidOn: string; paidBy: Person; amountCents: number; currency: IncomeCurrency; note: string | null; isDeleted: boolean }[];
+  openingBalance: { id: number; owedOn: string; owedBy: Person; amountCents: number; currency: IncomeCurrency; updatedAt: string }[];
+  paybacks: { id: number; paidOn: string; paidBy: Person; amountCents: number; currency: IncomeCurrency; note: string | null; isDeleted: boolean; updatedAt: string }[];
+  changes: (typeof moneySettleChanges.$inferSelect)[];
 }
 type Payback = SettleData["paybacks"][number];
 type Done = "paybackAdded" | "paybackDeleted" | "paybackRestored";
@@ -30,7 +33,7 @@ async function runPayback(action: () => Promise<{ success: boolean }>, done: Don
   return result.success;
 }
 
-const amount = (cents: number, currency: IncomeCurrency, language: Language) => (currency === "EUR" ? formatCents(cents, language) : formatPln(cents, language));
+export const amount = (cents: number, currency: IncomeCurrency, language: Language) => (currency === "EUR" ? formatCents(cents, language) : formatPln(cents, language));
 
 function BalanceHero({ balance, rate }: { balance: Record<IncomeCurrency, number>; rate?: NbpRate }) {
   const { t, language } = useLanguage();
@@ -48,10 +51,11 @@ function BalanceHero({ balance, rate }: { balance: Record<IncomeCurrency, number
   );
 }
 
-function Entry({ name, meta, effect, children }: { name: string; meta: string; effect: string; children?: React.ReactNode }) {
+function Entry({ name, meta, effect, onEdit, children }: { name: string; meta: string; effect: string; onEdit?: () => void; children?: React.ReactNode }) {
+  const text = <><span className="settle-entry-name">{name}</span><span className="meter-note">{meta}</span></>;
   return (
     <li className="settle-entry">
-      <div><p className="settle-entry-name">{name}</p><p className="meter-note">{meta}</p>{children}</div>
+      <div>{onEdit ? <button type="button" className="settle-entry-open" aria-haspopup="dialog" onClick={onEdit}>{text}</button> : text}{children}</div>
       <p className="settle-effect">{effect}</p>
     </li>
   );
@@ -131,10 +135,11 @@ export function SettleUpView({ money, income, settle }: { money: MoneyData; inco
   const { month } = settle;
   const splitOf = (candidate: string) => monthSplit({ month: candidate, closed: settle.closed, basis: income.splitBasis, setups: income.setups, entries: income.entries });
   const debts = expenseDebts(settle.expenses, splitOf);
-  const opening = settle.openingBalance.map(({ owedOn, owedBy, amountCents, currency }) => ({ owedOn, owedBy, cents: amountCents, currency }));
+  const opening = settle.openingBalance.map((row) => ({ row, owedOn: row.owedOn, owedBy: row.owedBy, cents: row.amountCents, currency: row.currency }));
   const paybacks = paybackDebts(settle.paybacks);
   const balance = settleBalance([...opening, ...debts, ...paybacks]);
   const [isChanging, setIsChanging] = useState(false);
+  const [editing, setEditing] = useState<SettleEntry>();
   const change = async (action: () => Promise<{ success: boolean }>, done: Done) => {
     setIsChanging(true);
     await runPayback(action, done);
@@ -172,8 +177,8 @@ export function SettleUpView({ money, income, settle }: { money: MoneyData; inco
           {monthOpening.length + monthDebts.length + monthPaybacks.length ? (
             <ul className="settle-entries">
               {monthOpening.map((row) => (
-                <Entry key={`opening-${row.owedOn}`} name={t.money.openingBalance} meta={formatShortDate(row.owedOn, language)}
-                  effect={effect(row.owedBy, amount(row.cents, row.currency, language))} />
+                <Entry key={`opening-${row.row.id}`} name={t.money.openingBalance} meta={formatShortDate(row.owedOn, language)}
+                  effect={effect(row.owedBy, amount(row.cents, row.currency, language))} onEdit={() => setEditing({ kind: "opening", row: row.row })} />
               ))}
               {monthDebts.map(({ expense, owedBy, cents }) => (
                 <Entry key={expense.id} name={expense.note || categoryName.get(expense.categoryId) || ""}
@@ -181,7 +186,8 @@ export function SettleUpView({ money, income, settle }: { money: MoneyData; inco
                   effect={cents === undefined ? t.money.waitingForSplit : effect(owedBy, formatCents(cents, language))} />
               ))}
               {monthPaybacks.map(({ payback, owedBy, cents, currency }) => (
-                <Entry key={`payback-${payback.id}`} name={paybackName(payback)} meta={paybackMeta(payback)} effect={effect(owedBy, amount(cents, currency, language))}>
+                <Entry key={`payback-${payback.id}`} name={paybackName(payback)} meta={paybackMeta(payback)} effect={effect(owedBy, amount(cents, currency, language))}
+                  onEdit={() => setEditing({ kind: "payback", row: payback })}>
                   <button type="button" className="button-quiet" aria-label={fillTemplate(t.money.deletePaybackLabel, { name: paybackName(payback) })} disabled={isChanging}
                     onClick={() => void change(() => deletePaybackAction({ id: payback.id }), "paybackDeleted")}>{t.money.deletePayback}</button>
                 </Entry>
@@ -204,6 +210,7 @@ export function SettleUpView({ money, income, settle }: { money: MoneyData; inco
         </div>
         <PaybackForm today={money.today} balance={balance} rate={income.latestRate} />
       </section>
+      {editing && <SettleSheet key={`${editing.kind}-${editing.row.id}`} entry={editing} changes={settle.changes} today={money.today} onClose={() => setEditing(undefined)} />}
     </div>
   );
 }

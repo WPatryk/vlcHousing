@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changedFields, formatCents, parseAmountCents, parsePlanCents, isAmountDraft, quickCategoryIds } from "./expense_rules";
+import { changedFields, EXPENSE_FIELDS, formatCents, parseAmountCents, parsePlanCents, isAmountDraft, quickCategoryIds } from "./expense_rules";
 
 describe("parseAmountCents", () => {
   it.each([
@@ -57,14 +57,14 @@ describe("changedFields", () => {
   const before = { amountCents: 1200, categoryId: 5, spentOn: "2026-11-23", note: null, paidBy: "joint" };
 
   it("keeps only the fields that changed, old and new", () => {
-    expect(changedFields(before, { ...before, amountCents: 2100, note: "Kawa" })).toEqual({
+    expect(changedFields(before, { ...before, amountCents: 2100, note: "Kawa" }, EXPENSE_FIELDS)).toEqual({
       oldValues: { amountCents: 1200, note: null },
       newValues: { amountCents: 2100, note: "Kawa" },
     });
   });
 
   it("finds nothing when nothing changed", () => {
-    expect(changedFields(before, { ...before })).toBeUndefined();
+    expect(changedFields(before, { ...before }, EXPENSE_FIELDS)).toBeUndefined();
   });
 });
 

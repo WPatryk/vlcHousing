@@ -455,7 +455,9 @@ button.expense-row:hover { background: var(--raised); }
 .settle-total { margin: 6px 0; font: 400 var(--fs-xl)/1.15 var(--font-serif), Georgia, serif; color: var(--clay); overflow-wrap: anywhere; font-variant-numeric: lining-nums tabular-nums; }
 .settle-entry { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
 .settle-entry > div { min-width: 0; overflow-wrap: anywhere; }
-.settle-entry-name { font-weight: 700; }
+.settle-entry-name { display: block; font-weight: 700; }
+.settle-entry-open { display: block; width: 100%; min-height: 44px; text-align: left; }
+button.settle-entry-open:hover { background: var(--raised); }
 .settle-effect { flex: none; font-weight: 700; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
 .settle-entries { margin-top: 10px; }
 @media (min-width: 900px) {

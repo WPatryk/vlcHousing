@@ -5,7 +5,7 @@ import type { moneyCategories, moneyExpenseChanges, moneyExpenses } from "@/db/s
 import { addExpenseAction, deleteExpenseAction, editExpenseAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput, formatShortDate, formatShortDateTime } from "@/lib/i18n/trip_format";
-import { translations, type Language } from "@/lib/i18n/translations";
+import { translations } from "@/lib/i18n/translations";
 import {
   CENTS_PER_EURO, EXPENSE_CHANGED, EXPENSE_FIELDS, formatCents, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, isAmountDraft, parseAmountCents, PAYERS, type ExpenseField,
 } from "@/lib/money/expense_rules";
@@ -147,7 +147,7 @@ export function ExpenseSheet({ money, expense, onClose }: ExpenseSheetProps) {
         {expense && (
           <>
             <button type="button" className="button-quiet" disabled={isSaving} onClick={remove}>{t.money.delete}</button>
-            <ExpenseHistory changes={money.changes.filter((change) => change.expenseId === expense.id)} nameOf={nameOf} language={language} />
+            <ExpenseHistory changes={money.changes.filter((change) => change.expenseId === expense.id)} nameOf={nameOf} />
           </>
         )}
       </form>
@@ -159,24 +159,40 @@ const FIELD_LABEL_KEYS = {
   amountCents: "fieldAmountCents", categoryId: "fieldCategoryId", spentOn: "fieldSpentOn", note: "fieldNote", paidBy: "fieldPaidBy",
 } as const satisfies Record<ExpenseField, string>;
 
-function ExpenseHistory({ changes, nameOf, language }: { changes: MoneyExpenseChange[]; nameOf: (id: number) => string; language: Language }) {
-  const { t } = useLanguage();
+export const ACTION_KEY = { add: "Add", delete: "Delete", restore: "Restore" } as const;
+
+function ExpenseHistory({ changes, nameOf }: { changes: MoneyExpenseChange[]; nameOf: (id: number) => string }) {
+  const { t, language } = useLanguage();
   const payerLabel = usePayerLabel();
-  if (!changes.length) return null;
-  const show = (field: ExpenseField, value: unknown): string => {
-    if (value === null || value === undefined || value === "") return t.money.emptyNote;
+  const show = (field: ExpenseField, value: unknown) => {
     if (field === "amountCents") return formatCents(Number(value), language);
     if (field === "categoryId") return nameOf(Number(value));
     if (field === "spentOn") return formatShortDate(String(value), language);
     if (field === "paidBy") return payerLabel(String(value));
     return String(value);
   };
-  const describe = (change: MoneyExpenseChange) => {
-    if (change.action !== "edit") return t.money[`history${change.action === "add" ? "Add" : change.action === "delete" ? "Delete" : "Restore"}${change.changedBy}`];
+  return <ChangeHistory changes={changes} fields={EXPENSE_FIELDS} fieldLabel={(field) => t.money[FIELD_LABEL_KEYS[field]]} show={show}
+    actionText={(change) => t.money[`history${ACTION_KEY[change.action as keyof typeof ACTION_KEY]}${change.changedBy}`]} />;
+}
+
+type Change = Pick<MoneyExpenseChange, "id" | "changedBy" | "changedAt" | "action" | "oldValues" | "newValues">;
+
+export function ChangeHistory<Field extends string>({ changes, fields, fieldLabel, show, actionText }: {
+  changes: Change[];
+  fields: readonly Field[];
+  fieldLabel: (field: Field) => string;
+  show: (field: Field, value: unknown, values: Partial<Record<Field, unknown>>) => string;
+  actionText: (change: Change) => string;
+}) {
+  const { t, language } = useLanguage();
+  if (!changes.length) return null;
+  const describe = (change: Change) => {
+    if (change.action !== "edit") return actionText(change);
     const before = JSON.parse(change.oldValues ?? "{}");
     const after = JSON.parse(change.newValues ?? "{}");
-    return EXPENSE_FIELDS.filter((field) => field in after)
-      .map((field) => `${t.money[FIELD_LABEL_KEYS[field]]} ${show(field, before[field])} → ${show(field, after[field])}`).join("; ");
+    const text = (field: Field, values: Partial<Record<Field, unknown>>) =>
+      values[field] === null || values[field] === undefined || values[field] === "" ? t.money.emptyNote : show(field, values[field], values);
+    return fields.filter((field) => field in after).map((field) => `${fieldLabel(field)} ${text(field, before)} → ${text(field, after)}`).join("; ");
   };
 
   return (

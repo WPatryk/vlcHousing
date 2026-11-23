@@ -238,6 +238,65 @@ it("opens Rozliczenie on a month whose only entry is a deleted payback, before a
   expect(page.props.settle.previous).toBeUndefined();
 });
 
+const settleChanges = async (kind: string, rowId: number) =>
+  (await readRows("money_settle_changes")).filter((change) => change.kind === kind && change.row_id === rowId).map(({ id: _id, kind: _kind, row_id: _rowId, ...change }) => change);
+
+it("edits a payback and keeps who added, changed, deleted and restored it, with only the changed fields", async () => {
+  partner = "Marlena";
+  await actions.addPaybackAction({ paidOn: "2026-11-21", paidBy: "Marlena", amountCents: 160_000, currency: "PLN", note: "BLIK" });
+  const payback = (await readRows("money_paybacks")).at(-1)!;
+  const id = Number(payback.id);
+  const values = { id, paidOn: "2026-11-21", paidBy: "Marlena", amountCents: 160_000, currency: "PLN", note: "BLIK" };
+
+  partner = "Patryk";
+  expect((await actions.editPaybackAction({ ...values, updatedAt: payback.updated_at })).success).toBe(true);
+  const unchanged = await readRows("money_paybacks");
+  const edited = await actions.editPaybackAction({ ...values, amountCents: 170_000, note: "BLIK 2", updatedAt: payback.updated_at });
+  await actions.deletePaybackAction({ id });
+  partner = "Marlena";
+  await actions.restorePaybackAction({ id });
+
+  expect(edited.success).toBe(true);
+  expect(unchanged.find((row) => row.id === id)).toEqual(payback);
+  expect((await readRows("money_paybacks")).find((row) => row.id === id)).toEqual(expect.objectContaining({ amount_cents: 170_000, note: "BLIK 2", is_deleted: 0 }));
+  const AT = "2026-11-23T17:02:00.000Z";
+  expect(await settleChanges("payback", id)).toEqual([
+    { changed_by: "Marlena", changed_at: AT, action: "add", old_values: null,
+      new_values: JSON.stringify({ paidOn: "2026-11-21", paidBy: "Marlena", amountCents: 160_000, currency: "PLN", note: "BLIK" }) },
+    { changed_by: "Patryk", changed_at: AT, action: "edit", old_values: JSON.stringify({ amountCents: 160_000, note: "BLIK", amountCurrency: "PLN" }), new_values: JSON.stringify({ amountCents: 170_000, note: "BLIK 2", amountCurrency: "PLN" }) },
+    { changed_by: "Patryk", changed_at: AT, action: "delete", old_values: JSON.stringify({ isDeleted: false }), new_values: JSON.stringify({ isDeleted: true }) },
+    { changed_by: "Marlena", changed_at: AT, action: "restore", old_values: JSON.stringify({ isDeleted: true }), new_values: JSON.stringify({ isDeleted: false }) },
+  ]);
+});
+
+it("refuses a payback edit when the payback changed after the sheet loaded it", async () => {
+  await actions.addPaybackAction({ paidOn: "2026-11-21", paidBy: "Patryk", amountCents: 2_000, currency: "EUR", note: "" });
+  const id = Number((await readRows("money_paybacks")).at(-1)!.id);
+  const before = [await readRows("money_paybacks"), await readRows("money_settle_changes")];
+
+  const result = await actions.editPaybackAction({ id, paidOn: "2026-11-21", paidBy: "Patryk", amountCents: 3_000, currency: "EUR", note: "", updatedAt: "2026-11-23T08:00:00.000Z" });
+
+  expect(result).toEqual({ success: false, error: EXPENSE_CHANGED });
+  expect([await readRows("money_paybacks"), await readRows("money_settle_changes")]).toEqual(before);
+});
+
+it("edits the opening balance's date, who owes, amount and currency, keeps the change, and refuses a stale edit", async () => {
+  partner = "Marlena";
+  const [opening] = await readRows("money_opening_balance");
+  const edit = { id: 1, owedOn: "2026-11-15", owedBy: "Patryk", amountCents: 50_000, currency: "EUR" };
+
+  expect((await actions.editOpeningBalanceAction({ ...edit, updatedAt: opening.updated_at })).success).toBe(true);
+  const stale = await actions.editOpeningBalanceAction({ ...edit, amountCents: 1, updatedAt: opening.updated_at });
+
+  expect(stale).toEqual({ success: false, error: EXPENSE_CHANGED });
+  expect(await readRows("money_opening_balance")).toEqual([{ id: 1, owed_on: "2026-11-15", owed_by: "Patryk", amount_cents: 50_000, currency: "EUR", updated_at: "2026-11-23T17:02:00.000Z" }]);
+  expect(await settleChanges("opening", 1)).toEqual([{
+    changed_by: "Marlena", changed_at: "2026-11-23T17:02:00.000Z", action: "edit",
+    old_values: JSON.stringify({ owedOn: "2026-11-14", owedBy: "Marlena", amountCents: 900_000, currency: "PLN", amountCurrency: "PLN" }),
+    new_values: JSON.stringify({ owedOn: "2026-11-15", owedBy: "Patryk", amountCents: 50_000, currency: "EUR", amountCurrency: "EUR" }),
+  }]);
+});
+
 const incomeRows = async () => (await readRows("money_income_entries")).map(({ id: _rowId, ...row }) => row);
 const setupRows = async () => (await readRows("money_income_setups")).map(({ id: _rowId, ...row }) => row);
 

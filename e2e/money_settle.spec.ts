@@ -31,6 +31,22 @@ const COPY = {
     paidBack: "Marlena paid back", deletePayback: "Delete payback", deleted: "Deleted paybacks this month", restore: "Restore", paybackEffect: /^Patryk \+PLN\s[\d,]+\.\d{2}$/,
   },
 };
+const EDIT_COPY = {
+  pl: {
+    language: "Polski", notifications: "Powiadomienia", entries: "Wpisy w tym miesiącu", balance: "Saldo", addPayback: "Dodaj zwrot", amount: "Kwota", note: "Notatka",
+    savePayback: "Zapisz zwrot", paybackAdded: "Dodano zwrot.", editPayback: "Edytuj zwrot", editOpening: "Edytuj saldo początkowe", openingName: "Saldo początkowe",
+    saveChanges: "Zapisz zmiany", saved: "Zapisano zmiany.", delete: "Usuń", paybackDeleted: "Usunięto zwrot.",
+    paybackEffect: /^Patryk \+150,00\szł$/, paybackAddRecord: "Patryk, ", paybackAddText: "dodał zwrot", paybackEditText: /kwota 100,00\szł → 150,00\szł/,
+    openingEffect: /^Marlena \+9\s100,00\szł$/, openingBackEffect: /^Marlena \+9\s000,00\szł$/, openingEditText: /kwota 9\s000,00\szł → 9\s100,00\szł/,
+  },
+  en: {
+    language: "English", notifications: "Notifications", entries: "Entries this month", balance: "Balance", addPayback: "Add a payback", amount: "Amount", note: "Note",
+    savePayback: "Save payback", paybackAdded: "Payback added.", editPayback: "Edit payback", editOpening: "Edit opening balance", openingName: "Opening balance",
+    saveChanges: "Save changes", saved: "Changes saved.", delete: "Delete", paybackDeleted: "Payback deleted.",
+    paybackEffect: /^Patryk \+PLN\s150\.00$/, paybackAddRecord: "Patryk, ", paybackAddText: "added the payback", paybackEditText: /amount PLN\s100\.00 → PLN\s150\.00/,
+    openingEffect: /^Marlena \+PLN\s9,100\.00$/, openingBackEffect: /^Marlena \+PLN\s9,000\.00$/, openingEditText: /amount PLN\s9,000\.00 → PLN\s9,100\.00/,
+  },
+};
 const RUNS = [["pl", 390], ["pl", 1440], ["en", 390], ["en", 1440]] as const;
 
 test.describe("settling up on Pieniądze", () => {
@@ -131,6 +147,74 @@ test.describe("settling up on Pieniądze", () => {
       await expect(page).not.toHaveURL(shown);
       await expect(page.getByRole("navigation", { name: language === "pl" ? "Miesiąc" : "Month" })).toContainText(new RegExp(copy.december, "i"));
       await expect(entries.getByText(openingName)).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  for (const [language, width] of RUNS) {
+    test(`edit a payback and the opening balance, with their change history, in ${language} at ${width}px`, async ({ page }) => {
+      const copy = EDIT_COPY[language];
+      const note = `Edycja ${language} ${width}`;
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      await page.clock.install({ time: new Date("2026-11-01T10:00:00+01:00") });
+      await page.goto("/login");
+      await page.getByRole("button", { name: copy.language, exact: true }).click();
+      await loginViaKeypad(page, "Patryk");
+      const toasts = page.getByRole("region", { name: copy.notifications });
+      await page.goto("/?tab=money&view=settle");
+      const entries = page.getByRole("region", { name: copy.entries });
+      const heroTotal = page.getByRole("region", { name: copy.balance }).locator(".settle-total");
+
+      const paybackForm = page.getByRole("form", { name: copy.addPayback });
+      await paybackForm.getByRole("radio", { name: "Marlena" }).check();
+      await paybackForm.getByRole("textbox", { name: copy.amount }).fill("100");
+      await paybackForm.getByRole("textbox", { name: copy.note }).fill(note);
+      await paybackForm.getByRole("button", { name: copy.savePayback }).click();
+      await expect(toasts).toContainText(copy.paybackAdded);
+      const payback = entries.getByRole("listitem").filter({ hasText: note });
+      const balanceBefore = await heroTotal.allInnerTexts();
+
+      await payback.getByRole("button", { name: new RegExp(`^${note}`) }).click();
+      const paybackSheet = page.getByRole("dialog", { name: copy.editPayback });
+      await expect(paybackSheet.getByRole("radio", { name: "Marlena" })).toBeChecked();
+      await paybackSheet.getByRole("textbox", { name: copy.amount }).fill("150");
+      await paybackSheet.getByRole("button", { name: copy.saveChanges }).click();
+      await expect(toasts).toContainText(copy.saved);
+      await expect(paybackSheet).toHaveCount(0);
+      await expect(payback.locator(".settle-effect")).toHaveText(copy.paybackEffect);
+      await expect(heroTotal).not.toHaveText(balanceBefore);
+
+      await payback.getByRole("button", { name: new RegExp(`^${note}`) }).click();
+      const history = paybackSheet.locator(".expense-history li");
+      await expect(history.nth(0)).toContainText(copy.paybackAddText);
+      await expect(history.nth(1)).toContainText(copy.paybackAddRecord);
+      await expect(history.nth(1)).toContainText(copy.paybackEditText);
+      if (width === 1440) expect((await paybackSheet.boundingBox())!.width).toBeLessThan(width);
+      else expect((await paybackSheet.boundingBox())!.width).toBe(width);
+      fs.mkdirSync(EVIDENCE, { recursive: true });
+      await page.screenshot({ path: path.join(EVIDENCE, `edit-${language}-${width}.png`), animations: "disabled" });
+      await paybackSheet.getByRole("button", { name: copy.delete, exact: true }).click();
+      await expect(toasts).toContainText(copy.paybackDeleted);
+      await expect(payback).toHaveCount(0);
+
+      const opening = entries.getByRole("listitem").filter({ hasText: copy.openingName });
+      await opening.getByRole("button").click();
+      const openingSheet = page.getByRole("dialog", { name: copy.editOpening });
+      await expect(openingSheet.getByRole("radio", { name: "Marlena" })).toBeChecked();
+      await openingSheet.getByRole("textbox", { name: copy.amount }).fill("9100");
+      await openingSheet.getByRole("button", { name: copy.saveChanges }).click();
+      await expect(toasts).toContainText(copy.saved);
+      await expect(opening.locator(".settle-effect")).toHaveText(copy.openingEffect);
+
+      await opening.getByRole("button").click();
+      await expect(openingSheet.locator(".expense-history li").last()).toContainText(copy.openingEditText);
+      await openingSheet.getByRole("textbox", { name: copy.amount }).fill("9000");
+      await openingSheet.getByRole("button", { name: copy.saveChanges }).click();
+      await expect(openingSheet).toHaveCount(0);
+      await expect(opening.locator(".settle-effect")).toHaveText(copy.openingBackEffect);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
       expect(errors).toEqual([]);
     });
   }
