@@ -722,4 +722,17 @@ export async function createAllTables(c = client) {
     amount_cents INTEGER NOT NULL,
     currency TEXT NOT NULL CHECK (currency IN ('EUR', 'PLN'))
   )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_paybacks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    paid_on TEXT NOT NULL,
+    paid_by TEXT NOT NULL CHECK (paid_by IN ('Patryk', 'Marlena')),
+    amount_cents INTEGER NOT NULL,
+    currency TEXT NOT NULL CHECK (currency IN ('EUR', 'PLN')),
+    note TEXT,
+    entered_by TEXT NOT NULL,
+    is_deleted INTEGER NOT NULL DEFAULT 0,
+    deleted_at TEXT,
+    created_at TEXT NOT NULL,
+    client_request_id TEXT UNIQUE
+  )`);
 }

@@ -18,7 +18,7 @@ function renderApp() {
     initialProfile={DEFAULT_RELOCATION_PROFILE}
     money={{ today: "2026-11-01", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [] }}
     income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0 }}
-    settle={{ expenses: [], closed: [], openingBalance: [] }}
+    settle={{ expenses: [], closed: [], openingBalance: [], paybacks: [] }}
   /></LanguageProvider>);
 }
 
@@ -47,7 +47,7 @@ it("shows the saved profile again after the server sends a newer one", () => {
     initialProfile={{ ...DEFAULT_RELOCATION_PROFILE, petNames }}
     money={{ today: "2026-11-01", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [] }}
     income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0 }}
-    settle={{ expenses: [], closed: [], openingBalance: [] }}
+    settle={{ expenses: [], closed: [], openingBalance: [], paybacks: [] }}
   /></LanguageProvider>;
   window.history.replaceState({}, "", "/?tab=settings");
   const { rerender } = render(app("Luna"));

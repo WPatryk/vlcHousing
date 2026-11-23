@@ -462,3 +462,17 @@ export const moneyOpeningBalance = sqliteTable("money_opening_balance", {
   amountCents: integer("amount_cents").notNull(),
   currency: text("currency", { enum: ["EUR", "PLN"] }).notNull(),
 });
+
+export const moneyPaybacks = sqliteTable("money_paybacks", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  paidOn: text("paid_on").notNull(),
+  paidBy: text("paid_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  amountCents: integer("amount_cents").notNull(),
+  currency: text("currency", { enum: ["EUR", "PLN"] }).notNull(),
+  note: text("note"),
+  enteredBy: text("entered_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  isDeleted: integer("is_deleted", { mode: "boolean" }).notNull().default(false),
+  deletedAt: text("deleted_at"),
+  createdAt: text("created_at").notNull(),
+  clientRequestId: text("client_request_id").unique(),
+});

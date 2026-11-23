@@ -462,3 +462,4 @@ button.expense-row:hover { background: var(--raised); }
   .settle-view { grid-template-columns: minmax(270px, .46fr) minmax(0, 1fr); align-items: start; gap: 22px; }
   .settle-hero { position: sticky; top: 24px; }
 }
+.settle-entry .button-quiet { margin-top: 6px; }

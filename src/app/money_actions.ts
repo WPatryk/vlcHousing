@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
-import { moneyCategories, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyClosedMonths, moneyIncomeSplit, moneyPlan, moneyWarsawRent } from "@/db/schema";
+import { moneyCategories, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyClosedMonths, moneyIncomeSplit, moneyPaybacks, moneyPlan, moneyWarsawRent } from "@/db/schema";
 import { createSafeAction } from "@/lib/actions/safe_action";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 import { serverNow } from "@/lib/server_clock";
@@ -98,6 +98,41 @@ export async function deleteExpenseAction(input: unknown) {
 
 export async function restoreExpenseAction(input: unknown) {
   return setDeleted(false)(input);
+}
+
+const paybackSchema = z.object({
+  paidOn: z.iso.date().refine((date) => date <= madridDate(serverNow())),
+  paidBy: z.enum(PERSONS),
+  amountCents: z.number().int().positive().max(MAX_EXPENSE_CENTS),
+  currency: z.enum(INCOME_CURRENCIES),
+  note: z.string().trim().max(NOTE_MAX_LENGTH).transform((note) => note || null),
+  clientRequestId: z.uuid().optional(),
+});
+
+export async function addPaybackAction(input: unknown) {
+  return createSafeAction(paybackSchema, async (values) => {
+    const enteredBy = await signedInPartner();
+    await db.insert(moneyPaybacks).values({ ...values, enteredBy, createdAt: serverNow() }).onConflictDoNothing({ target: moneyPaybacks.clientRequestId });
+    revalidatePath("/");
+  })(input);
+}
+
+function setPaybackDeleted(isDeleted: boolean) {
+  return createSafeAction(z.object({ id: z.number().int() }), async ({ id }) => {
+    await signedInPartner();
+    const updated = await db.update(moneyPaybacks).set({ isDeleted, deletedAt: isDeleted ? serverNow() : null })
+      .where(and(eq(moneyPaybacks.id, id), eq(moneyPaybacks.isDeleted, !isDeleted))).returning({ id: moneyPaybacks.id });
+    if (!updated.length) throw new Error("Payback not found.");
+    revalidatePath("/");
+  });
+}
+
+export async function deletePaybackAction(input: unknown) {
+  return setPaybackDeleted(true)(input);
+}
+
+export async function restorePaybackAction(input: unknown) {
+  return setPaybackDeleted(false)(input);
 }
 
 const planSchema = z.object({

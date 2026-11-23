@@ -28,6 +28,12 @@ export function expenseDebts<E extends PersonalExpense>(expenses: E[], splitOf: 
   });
 }
 
+/** A payback lowers the payer's debt in the currency sent, so it counts as a debt of the partner who received it. */
+export function paybackDebts<P extends { paidBy: Person; amountCents: number; currency: IncomeCurrency; isDeleted: boolean }>(paybacks: P[]) {
+  return paybacks.filter((payback) => !payback.isDeleted)
+    .map((payback) => ({ payback, owedBy: otherPerson(payback.paidBy), cents: payback.amountCents, currency: payback.currency }));
+}
+
 /** The balance per currency; positive when Marlena owes Patryk. Debts still waiting for a split do not count. */
 export function settleBalance(debts: (Omit<Debt, "cents"> & { cents?: number })[]) {
   const balance: Record<IncomeCurrency, number> = { EUR: 0, PLN: 0 };

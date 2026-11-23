@@ -14,6 +14,8 @@ const COPY = {
     hero: /^Marlena oddaje Patrykowi [\d\s]+,\d{2}\s€ ≈ [\d\s]+,\d{2}\szł$/, nbpRate: "kurs NBP 4,3 z 01.11",
     opening: ["Saldo początkowe", "14.11", "Marlena +9 000,00 zł"], paidBy: "zapłacił Patryk · 40,00 €", effect: /^(Marlena \+\d+,\d{2}\s€|czeka na podział)$/,
     split: /^(Patryk \d+ % · Marlena \d+ % · (zamknięty|na żywo)|czeka na podział\. .+)$/, next: "Następny miesiąc", december: "grudzień 2026",
+    addPayback: "Dodaj zwrot", settleAll: "Wyrównaj", note: "Notatka", savePayback: "Zapisz zwrot", paybackAdded: "Dodano zwrot.", settled: "Jesteście rozliczeni.",
+    paidBack: "Marlena zwróciła", deletePayback: "Usuń zwrot", deleted: "Usunięte zwroty w tym miesiącu", restore: "Przywróć", paybackEffect: /^Patryk \+[\d\s]+,\d{2}\szł$/,
   },
   en: {
     language: "English", add: "Add", expense: "Expense", addTitle: "Add an expense", amount: "Amount", note: "Note", save: "Save expense",
@@ -21,13 +23,15 @@ const COPY = {
     hero: /^Marlena owes Patryk €[\d,]+\.\d{2} ≈ PLN\s[\d,]+\.\d{2}$/, nbpRate: "NBP rate 4.3 of 01/11",
     opening: ["Opening balance", "14/11", "Marlena +PLN 9,000.00"], paidBy: "paid by Patryk · €40.00", effect: /^(Marlena \+€\d+\.\d{2}|waiting for the split)$/,
     split: /^(Patryk \d+ % · Marlena \d+ % · (closed|live)|waiting for the split\. .+)$/, next: "Next month", december: "December 2026",
+    addPayback: "Add a payback", settleAll: "Settle the whole balance", note: "Note", savePayback: "Save payback", paybackAdded: "Payback added.", settled: "You are settled up.",
+    paidBack: "Marlena paid back", deletePayback: "Delete payback", deleted: "Deleted paybacks this month", restore: "Restore", paybackEffect: /^Patryk \+PLN\s[\d,]+\.\d{2}$/,
   },
 };
 const RUNS = [["pl", 390], ["pl", 1440], ["en", 390], ["en", 1440]] as const;
 
 test.describe("settling up on Pieniądze", () => {
   for (const [language, width] of RUNS) {
-    test(`see the balance, the opening balance and a personal expense's effect in ${language} at ${width}px`, async ({ page }) => {
+    test(`see the balance, the opening balance and a personal expense's effect, then pay back, delete and restore in ${language} at ${width}px`, async ({ page }) => {
       const copy = COPY[language];
       const note = `Rozliczenie ${language} ${width}`;
       const errors: string[] = [];
@@ -66,6 +70,32 @@ test.describe("settling up on Pieniądze", () => {
       await expect(added.locator(".meter-note")).toContainText(copy.paidBy);
       await expect(added.locator(".settle-effect")).toHaveText(copy.effect);
 
+      const paybackNote = `Zwrot ${language} ${width}`;
+      const plnDigits = (text: string) => text.split("≈")[1].replace(/\D/g, "");
+      const owedPln = plnDigits(await hero.locator(".settle-total").innerText());
+      const paybackForm = page.getByRole("form", { name: copy.addPayback });
+      await expect(paybackForm.getByRole("radio", { name: "Patryk" })).toBeChecked();
+      await paybackForm.getByRole("button", { name: copy.settleAll }).click();
+      await expect(paybackForm.getByRole("radio", { name: "Marlena" })).toBeChecked();
+      await expect(paybackForm.getByRole("combobox")).toHaveValue("PLN");
+      expect((await paybackForm.getByRole("textbox", { name: copy.amount }).inputValue()).replace(/\D/g, "")).toBe(owedPln);
+      await paybackForm.getByRole("textbox", { name: copy.note }).fill(paybackNote);
+      await paybackForm.getByRole("button", { name: copy.savePayback }).click();
+      await expect(page.getByRole("region", { name: copy.notifications })).toContainText(copy.paybackAdded);
+      await expect(hero.locator(".settle-total")).toHaveText(copy.settled);
+      await expect(paybackForm.getByRole("button", { name: copy.settleAll })).toHaveCount(0);
+      const payback = entries.getByRole("listitem").filter({ hasText: paybackNote });
+      await expect(payback.locator(".meter-note")).toContainText(copy.paidBack);
+      await expect(payback.locator(".settle-effect")).toHaveText(copy.paybackEffect);
+
+      await payback.getByRole("button", { name: `${copy.deletePayback}: ${paybackNote}` }).click();
+      await expect(hero.locator(".settle-total")).toHaveText(copy.hero);
+      await expect(payback).toHaveCount(0);
+      await entries.getByText(copy.deleted).click();
+      await entries.getByRole("button", { name: `${copy.restore}: ${paybackNote}` }).click();
+      await expect(hero.locator(".settle-total")).toHaveText(copy.settled);
+      await expect(payback.locator(".settle-effect")).toHaveText(copy.paybackEffect);
+
       const [heroBox, entriesBox] = [await hero.boundingBox(), await entries.boundingBox()];
       if (width === 1440) expect(heroBox!.x + heroBox!.width).toBeLessThanOrEqual(entriesBox!.x);
       else expect(heroBox!.y + heroBox!.height).toBeLessThanOrEqual(entriesBox!.y);
@@ -76,6 +106,9 @@ test.describe("settling up on Pieniądze", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
       fs.mkdirSync(EVIDENCE, { recursive: true });
       await page.screenshot({ path: path.join(EVIDENCE, `${language}-${width}.png`), fullPage: true, animations: "disabled" });
+
+      await payback.getByRole("button", { name: `${copy.deletePayback}: ${paybackNote}` }).click();
+      await expect(hero.locator(".settle-total")).toHaveText(copy.hero);
 
       const shown = page.url();
       await page.getByRole("link", { name: copy.next }).click();

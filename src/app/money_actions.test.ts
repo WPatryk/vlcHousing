@@ -121,6 +121,22 @@ it("refuses changes without a login", async () => {
   expect(await readRows("money_expense_changes")).toEqual(before);
 });
 
+it("keeps a deleted payback as a row and brings it back on restore, entered by the signed-in partner", async () => {
+  partner = "Marlena";
+  const payback = { paidOn: "2026-11-23", paidBy: "Marlena", amountCents: 900_000, currency: "PLN", note: " BLIK ", clientRequestId: "0b6f4c1e-2f6a-4c3e-9d1a-7e8f9a0b1c2d" };
+  expect([(await actions.addPaybackAction(payback)).success, (await actions.addPaybackAction(payback)).success]).toEqual([true, true]);
+  const [row] = await readRows("money_paybacks");
+  const id = Number(row.id);
+  expect(row).toEqual(expect.objectContaining({ paid_on: "2026-11-23", paid_by: "Marlena", amount_cents: 900_000, currency: "PLN", note: "BLIK", entered_by: "Marlena", is_deleted: 0 }));
+
+  partner = "Patryk";
+  await actions.deletePaybackAction({ id });
+  expect(await readRows("money_paybacks")).toEqual([expect.objectContaining({ id, is_deleted: 1, deleted_at: "2026-11-23T17:02:00.000Z" })]);
+
+  await actions.restorePaybackAction({ id });
+  expect(await readRows("money_paybacks")).toEqual([expect.objectContaining({ id, is_deleted: 0, deleted_at: null })]);
+});
+
 
 it("copies the latest earlier plan into a new month once, and later plan edits change only their own month", async () => {
   const { copyPlanForwardIfNeeded } = await import("@/db/money_plan");

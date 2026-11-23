@@ -15,6 +15,7 @@ it("shows each currency's part without conversions when NBP cannot be reached", 
       expenses: [{ id: 1, spentOn: "2026-11-20", paidBy: "Marlena", amountCents: 10_000, categoryId: 1, note: "Weterynarz", isDeleted: false }],
       closed: [{ month: "2026-11", shares: { Patryk: 0.68, Marlena: 0.32 } }],
       openingBalance: [{ owedOn: "2026-11-14", owedBy: "Marlena", amountCents: 900_000, currency: "PLN" }],
+      paybacks: [],
     }}
   /></LanguageProvider>);
 
