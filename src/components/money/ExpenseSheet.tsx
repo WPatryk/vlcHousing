@@ -7,7 +7,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput, formatShortDate, formatShortDateTime } from "@/lib/i18n/trip_format";
 import { translations, type Language } from "@/lib/i18n/translations";
 import {
-  CENTS_PER_EURO, EXPENSE_CHANGED, EXPENSE_FIELDS, formatCents, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, parseAmountCents, PAYERS, type ExpenseField,
+  CENTS_PER_EURO, EXPENSE_CHANGED, EXPENSE_FIELDS, formatCents, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, parseAmountCents, PAYERS, trimToCents, type ExpenseField,
 } from "@/lib/money/expense_rules";
 import { lastDayOfNextMonth } from "@/lib/money/month_budget";
 import { showToast } from "@/lib/ui/toast_store";
@@ -101,7 +101,7 @@ export function ExpenseSheet({ money, expense, onClose }: ExpenseSheetProps) {
           {t.money.amount}
           <span className="amount-input">
             <input name="amount" inputMode="decimal" placeholder={language === "pl" ? "0,00" : "0.00"} autoComplete="off" required autoFocus value={amount}
-              onChange={(event) => { setAmount(event.target.value); event.target.setCustomValidity(""); }} />
+              onChange={(event) => { setAmount(trimToCents(event.target.value)); event.target.setCustomValidity(""); }} />
             <span aria-hidden="true">€</span>
           </span>
         </label>

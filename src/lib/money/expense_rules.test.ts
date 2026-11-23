@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changedFields, formatCents, parseAmountCents, parsePlanCents, quickCategoryIds } from "./expense_rules";
+import { changedFields, formatCents, parseAmountCents, parsePlanCents, quickCategoryIds, trimToCents } from "./expense_rules";
 
 describe("parseAmountCents", () => {
   it.each([
@@ -71,5 +71,17 @@ describe("changedFields", () => {
 describe("formatCents", () => {
   it("separates thousands in Polish even for four-digit amounts", () => {
     expect([formatCents(172_400, "pl"), formatCents(1_200, "pl"), formatCents(172_400, "en")]).toEqual(["1 724,00 €", "12,00 €", "€1,724.00"]);
+  });
+});
+
+describe("trimToCents", () => {
+  it.each([
+    ["4,4444", "4,44"],
+    ["4.4444", "4.44"],
+    ["4,4", "4,4"],
+    ["1 724,005", "1 724,00"],
+    ["12", "12"],
+  ])("keeps %s as %s while typing", (typed, kept) => {
+    expect(trimToCents(typed)).toBe(kept);
   });
 });

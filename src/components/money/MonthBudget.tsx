@@ -6,7 +6,7 @@ import { savePlanAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput, formatMonthName } from "@/lib/i18n/trip_format";
 import { translations } from "@/lib/i18n/translations";
-import { CENTS_PER_EURO, formatCents, MAX_EXPENSE_CENTS, parsePlanCents } from "@/lib/money/expense_rules";
+import { CENTS_PER_EURO, formatCents, MAX_EXPENSE_CENTS, parsePlanCents, trimToCents } from "@/lib/money/expense_rules";
 import { monthBudget } from "@/lib/money/month_budget";
 import { showToast } from "@/lib/ui/toast_store";
 import type { MoneyData, MoneyExpense } from "./ExpenseSheet";
@@ -72,7 +72,7 @@ export function MonthBudget({ money, onEdit, onOpenCategories }: { money: MoneyD
         {isEditing && !group
           ? <input className="plan-input" inputMode="decimal" autoComplete="off" data-category-id={line.id} data-planned-cents={line.planCents} aria-label={fillTemplate(t.money.planLabel, { name: line.name })}
               defaultValue={formatAmountInput(line.planCents / CENTS_PER_EURO, language)}
-              onChange={(event) => event.target.setCustomValidity("")} />
+              onChange={(event) => { event.target.value = trimToCents(event.target.value); event.target.setCustomValidity(""); }} />
           : euro(line.planCents)}
       </td>
       <td data-label={t.money.colSpent}>{euro(line.spentCents)}</td>
