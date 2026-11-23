@@ -121,11 +121,11 @@ Who owes whom: every expense one partner paid personally makes the other owe the
 _Avoid_: Expense split, debt list
 
 **Opening balance / Saldo początkowe**:
-The move debt agreed before Casita: Marlena owes Patryk 9,000 zł (2026-11-14). Stored once, kept in złoty.
+The move debt agreed before Casita: Marlena owes Patryk 9,000 zł (2026-11-14). Kept in its own currency; editable on Rozliczenie (set again at go-live), with its changes in the history.
 _Avoid_: Move costs, starting debt
 
 **Payback / Zwrot**:
-Money one partner sends the other to lower the balance, recorded in the currency sent with no rate of its own. "Wyrównaj" fills the whole balance in złoty at today's rate.
+Money one partner sends the other to lower the balance, recorded in the currency sent with no rate of its own. Editable, deletable and restorable, with a change history. "Wyrównaj" fills the whole balance in złoty at today's rate.
 _Avoid_: Transfer, repayment
 
 **NBP rate / Kurs NBP**:
