@@ -13,14 +13,14 @@ const COPY = {
     group: "Główna", subcategory: "Podkategoria", note: "Notatka", save: "Zapisz wydatek", saveChanges: "Zapisz zmiany", saved: "Zapisano zmiany.", hide: "Ukryj", show: "Pokaż",
     other: /^Inne w tym miesiącu: \d+$/, manage: "Ustawienia › Kategorie", categoriesTab: "Kategorie",
     newSubcategory: "Nowa podkategoria w grupie Rozrywka", addSubcategory: "Dodaj podkategorię", categorySaved: "Zapisano kategorię.",
-    settle: "Rozliczenie", settleNote: "Stare rozliczenie przeprowadzki.", notifications: "Powiadomienia",
+    settle: "Rozliczenie", balance: "Saldo", notifications: "Powiadomienia",
   },
   en: {
     language: "English", add: "Add", expense: "Expense", addTitle: "Add an expense", editTitle: "Edit expense", amount: "Amount",
     group: "Group", subcategory: "Subcategory", note: "Note", save: "Save expense", saveChanges: "Save changes", saved: "Changes saved.", hide: "Hide", show: "Show",
     other: /^Other this month: \d+$/, manage: "Settings › Categories", categoriesTab: "Categories",
     newSubcategory: "New subcategory in Rozrywka", addSubcategory: "Add subcategory", categorySaved: "Category saved.",
-    settle: "Settling up", settleNote: "The old move settlement.", notifications: "Notifications",
+    settle: "Settling up", balance: "Balance", notifications: "Notifications",
   },
 };
 
@@ -95,7 +95,7 @@ test.describe("Other review and categories on Pieniądze", () => {
 
         await page.getByRole("button", { name: copy.settle, exact: true }).click();
         await page.reload();
-        await expect(page.getByText(copy.settleNote)).toBeVisible();
+        await expect(page.getByRole("heading", { name: copy.balance })).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
         await page.screenshot({ path: path.join(EVIDENCE, `${language}-${width}-settle.png`), fullPage: true, animations: "disabled" });
         expect(errors).toEqual([]);

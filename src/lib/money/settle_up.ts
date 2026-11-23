@@ -1,0 +1,44 @@
+import { currentSplit, type SplitBasis } from "./contributions";
+import type { IncomeCurrency, IncomeEntry, IncomeSetup, Person } from "./income";
+
+/** What one partner owes the other, in cents of its own currency. */
+export interface Debt { owedBy: Person; cents: number; currency: IncomeCurrency }
+type Shares = Record<Person, number>;
+interface PersonalExpense { spentOn: string; paidBy: "joint" | Person; amountCents: number; isDeleted: boolean }
+
+export const otherPerson = (person: Person): Person => (person === "Patryk" ? "Marlena" : "Patryk");
+
+/** The split a month settles at: frozen shares when it is closed, else the live split; undefined while there is none. */
+export function monthSplit({ month, closed, basis, setups, entries }: {
+  month: string; closed: { month: string; shares: Shares }[]; basis: SplitBasis; setups: IncomeSetup[]; entries: IncomeEntry[];
+}) {
+  const frozen = closed.find((row) => row.month === month);
+  if (frozen) return { shares: frozen.shares, isClosed: true };
+  const live = currentSplit({ month, basis, setups, entries });
+  return live && { shares: live.shares, isClosed: false };
+}
+
+/** Each personal expense makes the other partner owe their share of it, in whole cents; cents stay undefined while its month has no split. */
+export function expenseDebts<E extends PersonalExpense>(expenses: E[], splitOf: (month: string) => { shares: Shares } | undefined) {
+  return expenses.flatMap((expense) => {
+    if (expense.isDeleted || expense.paidBy === "joint") return [];
+    const owedBy = otherPerson(expense.paidBy);
+    const shares = splitOf(expense.spentOn.slice(0, 7))?.shares;
+    return [{ expense, owedBy, currency: "EUR" as const, cents: shares && Math.round(expense.amountCents * shares[owedBy]) }];
+  });
+}
+
+/** The balance per currency; positive when Marlena owes Patryk. Debts still waiting for a split do not count. */
+export function settleBalance(debts: (Omit<Debt, "cents"> & { cents?: number })[]) {
+  const balance: Record<IncomeCurrency, number> = { EUR: 0, PLN: 0 };
+  for (const { owedBy, cents = 0, currency } of debts) balance[currency] += owedBy === "Marlena" ? cents : -cents;
+  return balance;
+}
+
+/** The whole balance in € and in zł at one rate, and who owes it (undefined when settled). */
+export function settleTotal(balance: Record<IncomeCurrency, number>, rate: number) {
+  const eurCents = balance.EUR + Math.round(balance.PLN / rate);
+  const plnCents = Math.round(balance.EUR * rate) + balance.PLN;
+  const owedBy: Person | undefined = eurCents > 0 ? "Marlena" : eurCents < 0 ? "Patryk" : undefined;
+  return { owedBy, eurCents: Math.abs(eurCents), plnCents: owedBy ? Math.abs(plnCents) : 0 };
+}

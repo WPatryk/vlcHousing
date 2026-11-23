@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { LanguageProvider, useLanguage } from "@/lib/i18n/LanguageContext";
 import { ValenciaLandingWorkspace } from "@/components/workspaces/ValenciaLandingWorkspace";
+import { SpanishTaxSimulatorCard } from "./SpanishTaxSimulatorCard";
 
 afterEach(() => { cleanup(); localStorage.clear(); vi.useRealTimers(); });
 
@@ -112,4 +113,9 @@ it("explains the car registration steps and the 60-day Modelo 06 deadline in Pol
   fireEvent.change(within(dialog).getByRole("slider", { name: "Dni od zameldowania (padrón)" }), { target: { value: "75" } });
   expect(within(dialog).getByText("Termin minął: obowiązuje podatek rejestracyjny (IEDMT) w wysokości 2730,00 €")).toBeTruthy();
   expect(within(dialog).queryByText(/100%|Days Left|Statutory|Exempt|Step \d/)).toBeNull();
+});
+
+it("uses a Polish decimal mark in the displayed tax percentage", () => {
+  render(<LanguageProvider initialLanguage="pl"><SpanishTaxSimulatorCard initialGrossMonthly={3500} /></LanguageProvider>);
+  expect(screen.getByText("27,1%")).toBeTruthy();
 });

@@ -1,8 +1,5 @@
 import { describe, it, expect } from "vitest";
 import {
-  calculateWarsawRentalYield,
-} from "./calculators/warsaw_rental_yield";
-import {
   calculateDualCurrencyRunway,
   convertEurToPln,
   convertPlnToEur,

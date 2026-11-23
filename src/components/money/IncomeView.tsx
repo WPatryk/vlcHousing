@@ -37,9 +37,9 @@ const REFUSAL_TEXT = new Map<string | undefined, keyof typeof translations.en.mo
 ]);
 const RATE_PATTERN = /^\d+([.,]\d{1,4})?$/;
 
-const formatPln = (cents: number, language: Language) => formatMoney(cents / CENTS_PER_EURO, language, { currency: "PLN", fractionDigits: 2, isAlwaysGrouped: true });
+export const formatPln = (cents: number, language: Language) => formatMoney(cents / CENTS_PER_EURO, language, { currency: "PLN", fractionDigits: 2, isAlwaysGrouped: true });
 const rateText = (rate: number, language: Language) => String(rate).replace(".", language === "pl" ? "," : ".");
-const nbpRateText = (rate: NbpRate | undefined, language: Language) => {
+export const nbpRateText = (rate: NbpRate | undefined, language: Language) => {
   const { money } = translations[language];
   return rate ? fillTemplate(money.nbpRate, { rate: rateText(rate.rate, language), date: formatShortDate(rate.date, language) }) : money.nbpUnavailable;
 };

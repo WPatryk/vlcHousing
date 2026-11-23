@@ -454,3 +454,11 @@ export const moneyWarsawRent = sqliteTable("money_warsaw_rent", {
   adminFeeCents: integer("admin_fee_cents").notNull(),
   taxRatePercent: real("tax_rate_percent").notNull(),
 });
+
+export const moneyOpeningBalance = sqliteTable("money_opening_balance", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  owedOn: text("owed_on").notNull(),
+  owedBy: text("owed_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  amountCents: integer("amount_cents").notNull(),
+  currency: text("currency", { enum: ["EUR", "PLN"] }).notNull(),
+});

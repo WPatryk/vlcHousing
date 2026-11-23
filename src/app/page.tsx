@@ -1,6 +1,6 @@
 import { db, initializeDatabase } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
-import { milestones, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyPlan, moneyWarsawRent, petTransitSteps, relocationExpenses } from "@/db/schema";
+import { milestones, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPlan, moneyWarsawRent, petTransitSteps } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { normalizeRelocationProfile } from "@/lib/calculators/relocation_profile";
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
@@ -8,7 +8,7 @@ import { addMonths, chooseMonth, inheritedPlan } from "@/lib/money/month_budget"
 import { DEFAULT_SPLIT_BASIS } from "@/lib/money/contributions";
 import { incomeRateDate, nbpRate } from "@/lib/money/nbp_rate";
 import { serverNow } from "@/lib/server_clock";
-import { and, asc, desc, eq, gte, inArray, lte, min } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lte, min, ne } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
@@ -27,10 +27,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   if (tab === "money") await copyPlanForwardIfNeeded(months.month);
   const planRows = await db.select().from(moneyPlan).orderBy(asc(moneyPlan.month));
 
-  const [allMilestones, allPetSteps, allExpenses, dbProfile, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent] = await Promise.all([
+  const [allMilestones, allPetSteps, personalExpenses, closedMonths, openingBalance, dbProfile, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent] = await Promise.all([
     db.select().from(milestones).orderBy(asc(milestones.targetDate)),
     db.select().from(petTransitSteps).orderBy(asc(petTransitSteps.sortOrder)),
-    db.select().from(relocationExpenses).orderBy(asc(relocationExpenses.id)),
+    db.select().from(moneyExpenses).where(and(ne(moneyExpenses.paidBy, "joint"), eq(moneyExpenses.isDeleted, false))),
+    db.select().from(moneyClosedMonths),
+    db.select().from(moneyOpeningBalance).orderBy(asc(moneyOpeningBalance.owedOn)),
     db.query.relocationProfile.findFirst(),
     db.select().from(moneyCategories).orderBy(asc(moneyCategories.sortOrder)),
     db.select().from(moneyExpenses).where(gte(moneyExpenses.spentOn, daysBefore(today, QUICK_CHIP_WINDOW_DAYS)))
@@ -62,7 +64,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <CommandCenterApp
       milestones={allMilestones}
       petSteps={allPetSteps}
-      expenses={allExpenses}
       initialProfile={profile}
       money={{
         today, ...months, plan: inheritedPlan(months.month, planRows), categories, expenses: monthExpenses, changes,
@@ -77,6 +78,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           shares: { Patryk: closed.patrykShare, Marlena: closed.marlenaShare },
         },
         planCents: inheritedPlan(incomeMonths.month, planRows).reduce((sum, row) => sum + row.amountCents, 0),
+      }}
+      settle={{
+        expenses: personalExpenses, openingBalance,
+        closed: closedMonths.map((row) => ({ month: row.month, shares: { Patryk: row.patrykShare, Marlena: row.marlenaShare } })),
       }}
     />
   );
