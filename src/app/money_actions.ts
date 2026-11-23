@@ -180,7 +180,7 @@ const OPENING_FIELDS = ["owedOn", "owedBy", "amountCents", "currency"] as const;
 
 export async function editOpeningBalanceAction(input: unknown) {
   const openingSchema = editedRow.extend({
-    owedOn: z.iso.date(),
+    owedOn: z.iso.date().refine((date) => date <= lastDayOfNextMonth(madridDate(serverNow()))),
     owedBy: z.enum(PERSONS),
     amountCents: z.number().int().positive().max(MAX_EXPENSE_CENTS),
     currency: z.enum(INCOME_CURRENCIES),

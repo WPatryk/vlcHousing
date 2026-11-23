@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { deletePaybackAction, editOpeningBalanceAction, editPaybackAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput, formatShortDate } from "@/lib/i18n/trip_format";
@@ -24,6 +25,7 @@ type Field = keyof typeof FIELD_LABEL_KEYS;
 
 export function SettleSheet({ entry, changes, today, onClose }: { entry: SettleEntry; changes: SettleData["changes"]; today: string; onClose: () => void }) {
   const { t, language } = useLanguage();
+  const router = useRouter();
   const { kind, row } = entry;
   const isPayback = kind === "payback";
   const [amountText, setAmountText] = useState(() => formatAmountInput(row.amountCents / CENTS_PER_EURO, language));
@@ -37,7 +39,10 @@ export function SettleSheet({ entry, changes, today, onClose }: { entry: SettleE
     setFailure(undefined);
     const result = await save().catch(() => ({ success: false, error: undefined }));
     setIsSaving(false);
-    if (!result.success) return setFailure(result.error ?? "");
+    if (!result.success) {
+      if (result.error === EXPENSE_CHANGED) router.refresh();
+      return setFailure(result.error ?? "");
+    }
     showToast({ type: "success", message: (lang) => translations[lang].money[done] });
     onClose();
   };

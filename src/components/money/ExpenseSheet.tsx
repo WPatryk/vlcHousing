@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import type { moneyCategories, moneyExpenseChanges, moneyExpenses } from "@/db/schema";
 import { addExpenseAction, deleteExpenseAction, editExpenseAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -44,6 +45,7 @@ interface ExpenseSheetProps {
 
 export function ExpenseSheet({ money, expense, onClose }: ExpenseSheetProps) {
   const { t, language } = useLanguage();
+  const router = useRouter();
   const payerLabel = usePayerLabel();
   const { categories } = money;
   const [amount, setAmount] = useState(() => expense ? formatAmountInput(expense.amountCents / CENTS_PER_EURO, language) : "");
@@ -62,7 +64,10 @@ export function ExpenseSheet({ money, expense, onClose }: ExpenseSheetProps) {
     setFailure(undefined);
     const result = await save().catch(() => ({ success: false, error: undefined }));
     setIsSaving(false);
-    if (!result.success) return setFailure(result.error ?? "");
+    if (!result.success) {
+      if (result.error === EXPENSE_CHANGED) router.refresh();
+      return setFailure(result.error ?? "");
+    }
     toast(done);
     onClose();
   };
