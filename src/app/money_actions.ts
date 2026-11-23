@@ -5,9 +5,8 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { getRelocationProfileAction } from "@/app/actions";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
-import { moneyCategories, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyClosedMonths, moneyIncomeSplit, moneyPlan, moneyWarsawRent, relocationProfile } from "@/db/schema";
+import { moneyCategories, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyClosedMonths, moneyIncomeSplit, moneyPlan, moneyWarsawRent } from "@/db/schema";
 import { createSafeAction } from "@/lib/actions/safe_action";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 import { serverNow } from "@/lib/server_clock";
@@ -224,16 +223,12 @@ export async function saveIncomeSetupAction(input: unknown) {
   })(input);
 }
 
-const contributionSettingsSchema = z.object({ basis: z.enum(SPLIT_BASES), fixedRate: exchangeRate });
+const contributionSettingsSchema = z.object({ basis: z.enum(SPLIT_BASES) });
 
 export async function saveContributionSettingsAction(input: unknown) {
-  return createSafeAction(contributionSettingsSchema, async ({ basis, fixedRate }) => {
+  return createSafeAction(contributionSettingsSchema, async ({ basis }) => {
     await signedInPartner();
-    const profile = await getRelocationProfileAction();
-    await db.transaction(async (tx) => {
-      await tx.insert(moneyIncomeSplit).values({ id: 1, basis }).onConflictDoUpdate({ target: moneyIncomeSplit.id, set: { basis } });
-      await tx.update(relocationProfile).set({ exchangeRateEurPln: fixedRate }).where(eq(relocationProfile.id, profile.id));
-    });
+    await db.insert(moneyIncomeSplit).values({ id: 1, basis }).onConflictDoUpdate({ target: moneyIncomeSplit.id, set: { basis } });
     revalidatePath("/");
   })(input);
 }

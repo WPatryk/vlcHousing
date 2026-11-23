@@ -11,6 +11,7 @@ const directory = mkdtempSync(path.join(tmpdir(), "vlc-money-actions-"));
 vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "money.db"));
 vi.stubEnv("TURSO_DATABASE_URL", "");
 vi.stubEnv("E2E_NOW", "2026-11-23T17:02:00Z");
+vi.stubEnv("E2E_NBP_RATE", "4.3");
 
 let partner: "Patryk" | "Marlena" | undefined;
 vi.mock("next/headers", () => ({
@@ -284,24 +285,24 @@ it.each([
   expect(await setupRows()).toEqual(before);
 });
 
-it("saves the split basis and the fixed rate, replacing the earlier choice", async () => {
-  await actions.saveContributionSettingsAction({ basis: "lastMonth", fixedRate: 4.35 });
+it("saves the split basis, replacing the earlier choice, and leaves the old fixed rate alone", async () => {
+  await (await import("./actions")).getRelocationProfileAction();
+  const before = await readRows("relocation_profile");
+  await actions.saveContributionSettingsAction({ basis: "lastMonth" });
   expect((await actions.saveContributionSettingsAction({ basis: "average12", fixedRate: 4.41 })).success).toBe(true);
 
   expect(await readRows("money_income_split")).toEqual([{ id: 1, basis: "average12" }]);
-  expect((await readRows("relocation_profile")).map((row) => row.exchange_rate_eur_pln)).toEqual([4.41]);
+  expect(await readRows("relocation_profile")).toEqual(before);
 });
 
 it.each([
   ["an unknown basis", { basis: "median" }],
-  ["a rate of 0", { fixedRate: 0 }],
-  ["a rate below 0.01", { fixedRate: 0.005 }],
   ["no login", {}, true],
 ])("refuses split settings with %s and writes nothing", async (_name, change, isSignedOut = false) => {
   if (isSignedOut) partner = undefined;
   const before = [await readRows("money_income_split"), await readRows("relocation_profile")];
 
-  expect((await actions.saveContributionSettingsAction({ basis: "lastMonth", fixedRate: 4.2, ...change })).success).toBe(false);
+  expect((await actions.saveContributionSettingsAction({ basis: "lastMonth", ...change })).success).toBe(false);
   expect([await readRows("money_income_split"), await readRows("relocation_profile")]).toEqual(before);
 });
 
@@ -348,7 +349,7 @@ const NOVEMBER_AFTER_RAISE = {
 };
 
 it("freezes a closed month's split against later income and split-setting changes until it is reopened", async () => {
-  await actions.saveContributionSettingsAction({ basis: "average12", fixedRate: 4.4 });
+  await actions.saveContributionSettingsAction({ basis: "average12" });
   await actions.saveIncomeAction({ month: "2026-11", person: "Patryk", grossCents: 400_000, currency: "EUR", exchangeRate: 4.3 });
   await actions.saveIncomeAction({ month: "2026-11", person: "Marlena", grossCents: 900_000, currency: "PLN" });
 
@@ -356,7 +357,7 @@ it("freezes a closed month's split against later income and split-setting change
   expect((await actions.closeMonthAction({ month: "2026-12" })).success).toBe(true);
   partner = "Patryk";
   await actions.saveIncomeAction({ month: "2026-11", person: "Patryk", grossCents: 1_500_000, currency: "EUR", exchangeRate: 4.3 });
-  await actions.saveContributionSettingsAction({ basis: "lastMonth", fixedRate: 4.4 });
+  await actions.saveContributionSettingsAction({ basis: "lastMonth" });
   expect((await actions.closeMonthAction({ month: "2026-12" })).success).toBe(true);
   expect(await closedSplitShownFor("2026-12")).toEqual({ ...AVERAGE_OF_OCTOBER_AND_NOVEMBER, closedBy: "Marlena", closedAt: CLOSED_AT });
 
@@ -368,9 +369,9 @@ it("freezes a closed month's split against later income and split-setting change
 });
 
 it("keeps a closed month closed when it is closed again after its split is gone", async () => {
-  await actions.saveContributionSettingsAction({ basis: "average12", fixedRate: 4.4 });
+  await actions.saveContributionSettingsAction({ basis: "average12" });
   expect((await actions.closeMonthAction({ month: "2027-03" })).success).toBe(true);
-  await actions.saveContributionSettingsAction({ basis: "lastMonth", fixedRate: 4.4 });
+  await actions.saveContributionSettingsAction({ basis: "lastMonth" });
 
   expect(await actions.closeMonthAction({ month: "2027-03" })).toEqual({ success: true, data: undefined });
   expect((await database.client.execute("SELECT basis FROM money_closed_months WHERE month = '2027-03'")).rows.map((row) => row.basis)).toEqual(["average12"]);
@@ -396,8 +397,9 @@ it("refuses to reopen a month without a login", async () => {
 });
 
 it("a pets save from Settings leaves the fixed exchange rate alone", async () => {
-  await actions.saveContributionSettingsAction({ basis: "average12", fixedRate: 4.41 });
-  const { updateRelocationProfileAction } = await import("./actions");
+  const { getRelocationProfileAction, updateRelocationProfileAction } = await import("./actions");
+  await getRelocationProfileAction();
+  await database.client.execute("UPDATE relocation_profile SET exchange_rate_eur_pln = 4.41");
 
   expect((await updateRelocationProfileAction({ petsCount: 3, exchangeRateEurPln: 4.3 })).success).toBe(true);
   expect((await readRows("relocation_profile")).map((row) => [row.pets_count, row.exchange_rate_eur_pln])).toEqual([[3, 4.41]]);

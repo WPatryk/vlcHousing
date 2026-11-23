@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { closeMonthAction, reopenMonthAction, saveContributionSettingsAction, saveIncomeAction, saveIncomeSetupAction, saveWarsawRentAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { fillTemplate, formatAmountInput, formatMoney, formatMonthName, formatShortDateTime } from "@/lib/i18n/trip_format";
+import { fillTemplate, formatAmountInput, formatMoney, formatMonthName, formatShortDate, formatShortDateTime } from "@/lib/i18n/trip_format";
 import { translations, type Language } from "@/lib/i18n/translations";
 import { convertPlnToEur } from "@/lib/calculators/currency_converter";
 import { CENTS_PER_EURO, formatCents, MAX_EXPENSE_CENTS, parsePlanCents } from "@/lib/money/expense_rules";
@@ -13,6 +13,7 @@ import {
   TAX_FORM_CHANGE_NOT_JANUARY, TAX_FORMS, type IncomeEntry, type IncomeSetup, type Person,
 } from "@/lib/money/income";
 import { MONTH_PATTERN } from "@/lib/money/month_budget";
+import type { NbpRate } from "@/lib/money/nbp_rate";
 import {
   currentSplit, NO_SPLIT, SPLIT_BASES, suggestedContributions, WARSAW_RENT_TAX_RATE_PERCENT, warsawNetRentCents, type SplitBasis, type WarsawRent,
 } from "@/lib/money/contributions";
@@ -20,7 +21,7 @@ import { showToast } from "@/lib/ui/toast_store";
 
 type Split = NonNullable<ReturnType<typeof currentSplit>>;
 export interface IncomeData {
-  month: string; previous?: string; next?: string; setups: IncomeSetup[]; entries: IncomeEntry[]; fixedRate: number;
+  month: string; previous?: string; next?: string; setups: IncomeSetup[]; entries: IncomeEntry[]; latestRate?: NbpRate; prefillRate?: NbpRate;
   splitBasis: SplitBasis; warsawRent: WarsawRent[]; planCents: number;
   closed?: Split & { basis: SplitBasis; closedBy: Person; closedAt: string };
 }
@@ -38,6 +39,10 @@ const RATE_PATTERN = /^\d+([.,]\d{1,4})?$/;
 
 const formatPln = (cents: number, language: Language) => formatMoney(cents / CENTS_PER_EURO, language, { currency: "PLN", fractionDigits: 2, isAlwaysGrouped: true });
 const rateText = (rate: number, language: Language) => String(rate).replace(".", language === "pl" ? "," : ".");
+const nbpRateText = (rate: NbpRate | undefined, language: Language) => {
+  const { money } = translations[language];
+  return rate ? fillTemplate(money.nbpRate, { rate: rateText(rate.rate, language), date: formatShortDate(rate.date, language) }) : money.nbpUnavailable;
+};
 const amountText = (cents: number, language: Language) => formatAmountInput(cents / CENTS_PER_EURO, language);
 const parseNumber = (text: string) => (/^\d+([.,]\d+)?$/.test(text.trim()) ? Number(text.trim().replace(",", ".")) : undefined);
 
@@ -104,11 +109,12 @@ function SkalaFields({ income, person, entry }: { income: IncomeData; person: Pe
   );
 }
 
-function ExchangeRateField({ entry, fixedRate }: { entry?: IncomeEntry; fixedRate: number }) {
+function ExchangeRateField({ entry, prefillRate }: { entry?: IncomeEntry; prefillRate?: NbpRate }) {
   const { t, language } = useLanguage();
+  const rate = entry?.exchangeRate ?? prefillRate?.rate;
   return (
     <label className="field">{t.money.exchangeRate}
-      <input name="rate" required {...amountProps} defaultValue={rateText(entry?.exchangeRate ?? fixedRate, language)} />
+      <input name="rate" required {...amountProps} defaultValue={rate === undefined ? "" : rateText(rate, language)} />
     </label>
   );
 }
@@ -139,7 +145,7 @@ function IncomeForm({ income, person, setup, entry }: { income: IncomeData; pers
         <label className="field">{fillTemplate(t.money.grossIn, { currency })}
           <input name="gross" required {...amountProps} defaultValue={entry ? amountText(entry.grossCents, language) : ""} />
         </label>
-        {isEur && <ExchangeRateField entry={entry} fixedRate={income.fixedRate} />}
+        {isEur && <ExchangeRateField entry={entry} prefillRate={income.prefillRate} />}
       </div>
       {isSkala && <SkalaFields income={income} person={person} entry={entry} />}
       <button type="submit" className="button-primary" disabled={isSaving}>{t.money.saveIncome}</button>
@@ -147,10 +153,10 @@ function IncomeForm({ income, person, setup, entry }: { income: IncomeData; pers
   );
 }
 
-function NetSummary({ person, result, isSkala, fixedRate }: { person: Person; result: IncomeResult; isSkala: boolean; fixedRate: number }) {
+function NetSummary({ person, result, isSkala, rate }: { person: Person; result: IncomeResult; isSkala: boolean; rate?: NbpRate }) {
   const { t, language } = useLanguage();
   const pln = (cents: number) => formatPln(cents, language);
-  const netEurCents = Math.round(convertPlnToEur(result.netCents / CENTS_PER_EURO, fixedRate) * CENTS_PER_EURO);
+  const netEur = rate && formatCents(Math.round(convertPlnToEur(result.netCents / CENTS_PER_EURO, rate.rate) * CENTS_PER_EURO), language);
   return (
     <dl className="summary-list" aria-label={`${person}: ${t.money.netIncome}`}>
       <div><dt>{t.money.grossPln}</dt><dd>{pln(result.grossPlnCents)}</dd></div>
@@ -160,7 +166,7 @@ function NetSummary({ person, result, isSkala, fixedRate }: { person: Person; re
       <div><dt>{t.money.incomeTax}</dt><dd>− {pln(result.taxCents)}</dd></div>
       <div className="income-net">
         <dt>{t.money.netIncome}</dt>
-        <dd>{pln(result.netCents)}<small>{fillTemplate(t.money.fixedRateNote, { eur: formatCents(netEurCents, language), rate: rateText(fixedRate, language) })}</small></dd>
+        <dd>{pln(result.netCents)}<small>{netEur && `≈ ${netEur} · `}{nbpRateText(rate, language)}</small></dd>
       </div>
     </dl>
   );
@@ -179,7 +185,7 @@ function PersonIncome({ income, person }: { income: IncomeData; person: Person }
       <SetupNote setup={setup} entry={entry} />
       <IncomeForm income={income} person={person} setup={setup} entry={entry} />
       {result
-        ? <NetSummary person={person} result={result} isSkala={setup.taxForm === "skala"} fixedRate={income.fixedRate} />
+        ? <NetSummary person={person} result={result} isSkala={setup.taxForm === "skala"} rate={income.latestRate} />
         : <p className="meter-note">{t.money.noIncomeYet}</p>}
     </section>
   );
@@ -209,11 +215,20 @@ function ContributionSummary({ income, split }: { income: IncomeData; split: Spl
   const pln = (cents: number) => formatPln(cents, language);
   const eur = (cents: number) => formatCents(cents, language);
   const netRentPlnCents = warsawNetRentCents(income.warsawRent, income.month);
-  const suggestion = suggestedContributions({ planCents: income.planCents, netRentPlnCents, rate: income.fixedRate, shares: split.shares });
   const rentSign = netRentPlnCents < 0 ? "+" : "−";
+  const planRow = <div><dt>{t.money.planTotal}</dt><dd>{eur(income.planCents)}</dd></div>;
+  if (!income.latestRate) {
+    return (
+      <dl className="summary-list" aria-label={t.money.contributions}>
+        {planRow}
+        <div><dt>{t.money.warsawNet}</dt><dd>{rentSign} {pln(Math.abs(netRentPlnCents))}</dd></div>
+      </dl>
+    );
+  }
+  const suggestion = suggestedContributions({ planCents: income.planCents, netRentPlnCents, rate: income.latestRate.rate, shares: split.shares });
   return (
     <dl className="summary-list" aria-label={t.money.contributions}>
-      <div><dt>{t.money.planTotal}</dt><dd>{eur(income.planCents)}</dd></div>
+      {planRow}
       <div><dt>{t.money.warsawNet}</dt><dd>{rentSign} {eur(Math.abs(suggestion.rentEurCents))} ({pln(Math.abs(netRentPlnCents))})</dd></div>
       <div><dt>{t.money.toCover}</dt><dd>{eur(suggestion.neededCents)}</dd></div>
       {PERSONS.map((person) => (
@@ -240,6 +255,7 @@ function Contributions({ income }: { income: IncomeData }) {
       <ul className="income-averages">
         {PERSONS.map((person) => <li key={person}>{fillTemplate(t.money.averageNet, { name: person, amount: formatPln(split.averageNetCents[person], language) })}</li>)}
       </ul>
+      <p className="meter-note">{nbpRateText(income.latestRate, language)}</p>
       <ContributionSummary income={income} split={split} />
       <CloseMonth income={income} />
     </section>
@@ -247,15 +263,12 @@ function Contributions({ income }: { income: IncomeData }) {
 }
 
 function SplitSettingsForm({ income }: { income: IncomeData }) {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const { isSaving, save } = useSaving();
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const form = event.currentTarget;
-    const field = formField(form);
-    const fixedRate = exchangeRateInput(field("fixedRate"), t.money.exchangeRateInvalid);
-    if (!form.reportValidity()) return;
-    await save(() => saveContributionSettingsAction({ basis: field("basis").value, fixedRate }), (lang) => translations[lang].money.splitSaved);
+    const basis = formField(event.currentTarget)("basis").value;
+    await save(() => saveContributionSettingsAction({ basis }), (lang) => translations[lang].money.splitSaved);
   };
   return (
     <form className="income-form income-setup" aria-labelledby="split-settings" onSubmit={(event) => void submit(event)}>
@@ -265,9 +278,6 @@ function SplitSettingsForm({ income }: { income: IncomeData }) {
           <select name="basis" defaultValue={income.splitBasis}>
             {SPLIT_BASES.map((basis) => <option key={basis} value={basis}>{t.money[basis]}</option>)}
           </select>
-        </label>
-        <label className="field">{t.money.fixedRate}
-          <input name="fixedRate" required {...amountProps} defaultValue={rateText(income.fixedRate, language)} />
         </label>
       </div>
       <button type="submit" className="button-quiet" disabled={isSaving}>{t.money.saveSplitSettings}</button>

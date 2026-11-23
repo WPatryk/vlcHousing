@@ -6,6 +6,7 @@ import { normalizeRelocationProfile } from "@/lib/calculators/relocation_profile
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
 import { addMonths, chooseMonth, inheritedPlan } from "@/lib/money/month_budget";
 import { DEFAULT_SPLIT_BASIS } from "@/lib/money/contributions";
+import { incomeRateDate, nbpRate } from "@/lib/money/nbp_rate";
 import { serverNow } from "@/lib/server_clock";
 import { and, asc, desc, eq, gte, inArray, lte, min } from "drizzle-orm";
 
@@ -43,7 +44,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   ]);
   const profile = normalizeRelocationProfile(dbProfile);
   const incomeMonths = chooseMonth(requestedMonth, today, addMonths(today.slice(0, 7), -INCOME_MONTHS_BACK));
-  const closed = await db.query.moneyClosedMonths.findFirst({ where: eq(moneyClosedMonths.month, incomeMonths.month) });
+  const [closed, latestRate, prefillRate] = await Promise.all([
+    db.query.moneyClosedMonths.findFirst({ where: eq(moneyClosedMonths.month, incomeMonths.month) }),
+    nbpRate(today),
+    nbpRate(incomeRateDate(incomeMonths.month, today)),
+  ]);
   const changes = monthExpenses.length
     ? await db.select().from(moneyExpenseChanges).where(inArray(moneyExpenseChanges.expenseId, monthExpenses.map((expense) => expense.id))).orderBy(asc(moneyExpenseChanges.id))
     : [];
@@ -64,7 +69,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         quickCategoryIds: quickCategoryIds(recentExpenses, visibleSubcategoryIds, today),
       }}
       income={{
-        ...incomeMonths, setups: incomeSetups, entries: incomeEntries, fixedRate: profile.exchangeRateEurPln,
+        ...incomeMonths, setups: incomeSetups, entries: incomeEntries, latestRate, prefillRate,
         splitBasis: split?.basis ?? DEFAULT_SPLIT_BASIS, warsawRent,
         closed: closed && {
           basis: closed.basis, monthCount: closed.monthCount, closedBy: closed.closedBy, closedAt: closed.closedAt,
