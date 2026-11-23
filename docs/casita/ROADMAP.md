@@ -14,7 +14,7 @@
 | 1 | Foundation clean-up | 0 | done | #99–#104 | #105 |
 | 2 | Design draft (huashu-design) | 0 | done | – | #106 |
 | 3 | Design system + new app shell | 1, 2 | done | #107–#111 | #112 |
-| 4 | Money A: categories, expenses, monthly plan | 3 | in review | #118–#122 | #123 |
+| 4 | Money A: categories, expenses, monthly plan | 3 | done | #118–#122 | #123 |
 | 5 | Money B: income, tax setup, joint contributions | 4 | planned | | |
 | 6 | Money C: settle-up, NBP rate, opening balance | 4, 5 | planned | | |
 | 7 | Money D: Excel history import, export, bills, balance check | 4, 5, 14 | planned | | |
@@ -181,3 +181,4 @@ Short entries, newest last: what was finished, numbers that matter, deviations f
 - **2026-11-22 · Plan change** (Patryk): Money has no fixed 2027-01-01 date any more; it goes live as soon as steps 4–7 are tested, from the 1st of that month. New step 14 fixes the automatic backups and comes next, before Money goes live and before step 12.
 - **2026-11-23 · Step 14** built as #114–#115 (PR #116, after `/code-review`, GPT-6.2 Sol and Gemini 4 Neon reviews, twice): daily backup of every Turso table with a read-only token, a restore script that rebuilds the tables from the file, CI screenshots kept 7 days. Branch runs read production correctly (15 tables, 23 expenses); a wrong token turned the run red. Uploads still blocked by GitHub's storage quota, so the first uploaded file is checked after it clears. Merged after CI passed (Patryk agreed to merge before the first upload).
 - **2026-11-23 · Step 4** questions settled (Q1–Q18) and built as #118, #120, #121, #122 and #119 (branch `casita/step-4-money-a`), checked by `/code-review`, cyclomatic complexity, GPT-6.2 Sol and Gemini 4 Neon, with their fixes (stale edits refused, no duplicate expense on a retry, plan copied for the opened month, shared formatting). Change to DECISIONS: "Dla drugiej osoby" dropped; every personal payment is shared. Unit tests 578, e2e 49 pass. Vercel previews now use their own Turso copy `vlc-housing-preview`, so test data never reaches the live database. The Settings backup download copies every table with its definitions (database column names), can be restored with `restore.ts`, and needs a signed-in partner (the calendar key no longer opens it).
+- **2026-11-23 · Step 4 merged** (PR #123, bf17c09) after Patryk tested it with real numbers on the preview. Fixes from his test: "Zapisz plan" and "Anuluj" sit next to the Categories heading while editing, and the amount and plan fields accept only digits, spaces and one comma or dot with at most two decimals. Patryk confirmed that expenses paid personally count against the budget; step 6 settles them.
