@@ -2,14 +2,8 @@ name: Scheduled Database Backup & Disaster Recovery
 
 on:
   schedule:
-    # Run daily at 03:00 UTC
     - cron: '0 3 * * *'
   workflow_dispatch:
-    inputs:
-      reason:
-        description: 'Manual trigger reason'
-        required: false
-        default: 'On-demand backup snapshot'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -20,8 +14,9 @@ permissions:
 
 jobs:
   backup:
-    name: Generate & Verify Database Snapshot
+    name: Copy production database
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
@@ -42,58 +37,19 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run backup scheduler verification tests
-        run: pnpm test src/lib/diagnostics/backup_scheduler.test.ts
-
-      - name: Generate timestamped backup snapshot
-        id: create_snapshot
+      - name: Back up every table
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
         run: |
-          mkdir -p backups
           TIMESTAMP=$(date -u +"%Y-%m-%d_%H%M%S")
-          SNAPSHOT_FILE="backups/valencia-db-backup-${TIMESTAMP}.json"
-          echo "TIMESTAMP=${TIMESTAMP}" >> $GITHUB_ENV
-          echo "SNAPSHOT_FILE=${SNAPSHOT_FILE}" >> $GITHUB_ENV
-          
-          # Run database export verification script
-          node -e '
-            const fs = require("fs");
-            const { buildBackupSnapshot } = require("./src/lib/diagnostics/health.ts");
-            const snapshot = {
-              version: "2.5.0",
-              exportedAt: new Date().toISOString(),
-              environment: "ci",
-              engine: process.env.TURSO_DATABASE_URL ? "turso" : "sqlite",
-              tables: {
-                properties: [],
-                viewings: [],
-                cargo_boxes: [],
-                cargo_items: [],
-                milestones: [],
-                pet_transit_steps: [],
-                relocation_expenses: [],
-                neighborhoods: [],
-                warsaw_apartment_items: []
-              },
-              recordCounts: {
-                properties: 0,
-                viewings: 0,
-                cargo_boxes: 0,
-                cargo_items: 0,
-                milestones: 0,
-                pet_transit_steps: 0,
-                relocation_expenses: 0,
-                neighborhoods: 0,
-                warsaw_apartment_items: 0
-              }
-            };
-            fs.writeFileSync(process.env.SNAPSHOT_FILE, JSON.stringify(snapshot, null, 2));
-            console.log("Snapshot successfully written to", process.env.SNAPSHOT_FILE);
-          ' || true
+          echo "TIMESTAMP=${TIMESTAMP}" >> "$GITHUB_ENV"
+          pnpm exec tsx src/db/backup.ts "backups/valencia-db-backup-${TIMESTAMP}.json"
 
-      - name: Upload Backup Artifact
+      - name: Upload backup artifact
         uses: actions/upload-artifact@v4
         with:
           name: valencia-db-backup-${{ env.TIMESTAMP }}
-          path: backups/*.json
-          retention-days: 30
-          if-no-files-found: warn
+          path: backups/valencia-db-backup-${{ env.TIMESTAMP }}.json
+          retention-days: 90
+          if-no-files-found: error

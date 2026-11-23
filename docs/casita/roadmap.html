@@ -132,7 +132,7 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
 
   <section aria-labelledby="h-steps">
     <h2 id="h-steps">Steps</h2>
-    <p class="lede">Money goes live as soon as steps 4–7 are done and Patryk has tested them, starting on the 1st of that month (expenses since the 1st are typed in once), so a month is never split between Excel and Casita. There is no fixed date; sooner is better. Step 14 (automatic backups) comes next and must be done first.</p>
+    <p class="lede">Money goes live as soon as steps 4–7 are done and Patryk has tested them, starting on the 1st of that month (expenses since the 1st are typed in once), so a month is never split between Excel and Casita. There is no fixed date; sooner is better. Step 14 (automatic backups) had to be done first; it is done.</p>
     <ol class="steps" id="steps"></ol>
   </section>
 
@@ -218,8 +218,8 @@ const DATA = {
     { n: 13, name: "Co robimy? · ideas, restaurants, films", status: "planned", deps: [3, 9],
       scope: ["Pomysły with type, when, place and “Zaplanuj” onto a calendar day; “Byliśmy” marks them done", "Restauracje with price level and who wants to go; Filmy with cinema or VOD and “Obejrzane”", "Planned ideas show in the calendar and on Today"],
       doneWhen: "Both partners add, plan and tick off items on the phone; a planned idea appears in the calendar and on Today." },
-    { n: 14, name: "Automatic backups (do next)", status: "planned", deps: [3],
-      scope: ["Found in step 3: the GitHub backup job has never saved a file, yet shows green", "A real scheduled export of the production database, kept as a downloadable file; the job fails loudly when it breaks", "Deployment runbook updated; full GitHub artifact storage cleared so CI screenshots upload again"],
+    { n: 14, name: "Automatic backups", status: "done", deps: [3], issue: 114, pr: 116,
+      scope: ["Issues #114–#115, one pull request", "Daily 03:00 UTC copy of every production table with a read-only token, kept 90 days as a GitHub file; the run turns red when the copy fails, is empty or cannot be uploaded", "Restore script rebuilds the tables from the file into an empty database (run by a person)", "Runbook updated; CI screenshots kept 7 days; old 918 MB of files deleted", "Open: GitHub still refused uploads at merge (storage quota), so the first uploaded file is checked once that clears"],
       doneWhen: "A scheduled run produces a backup whose table counts match production; a broken export turns the run red." }
   ],
   flow: [
@@ -276,7 +276,8 @@ const DATA = {
     ["2026-11-22", "Step 3 questions settled (Q1–Q17) and split into issues #107–#111; the money screen stays as it is until step 4 so no settlement data is lost."],
     ["2026-11-22", "Step 3 built as #107–#111, checked by four reviews: Azulejo colours and fonts, the name Casita with new app icons, Ustawienia as its own section, a new app frame; old header, menus and €/zł switch removed (59 files). 502 unit tests and 37 browser tests pass. Partner chips only on Zadania and Dokumenty, Pieniądze always the whole household (a change to Q10). Offline copies must be opened online once more after the update. Helpers hit the usage limit once and were rerun."],
     ["2026-11-22", "Step 3 merged (PR #112) after CI passed; backup checked before merge. Found: the GitHub backup job has never saved a file; backups are manual until it is fixed."],
-    ["2026-11-22", "Plan change: Money has no fixed 1 January date; it goes live as soon as steps 4–7 are tested, from the 1st of that month. New step 14 fixes the automatic backups and comes next."]
+    ["2026-11-22", "Plan change: Money has no fixed 1 January date; it goes live as soon as steps 4–7 are tested, from the 1st of that month. New step 14 fixes the automatic backups and comes next."],
+    ["2026-11-23", "Step 14 merged (PR #116): the daily backup really copies production (15 tables, 23 expenses) and turns red when it fails; a restore script can load the file back. GitHub still refuses uploads because of its storage quota; the first uploaded file is checked once that clears."]
   ]
 };
 /* ===== end of DATA ===== */
