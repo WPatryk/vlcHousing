@@ -266,7 +266,7 @@ body {
 .chip[aria-pressed="true"] { background: var(--cobalt-deep); border-color: var(--cobalt-deep); color: var(--on-cobalt); }
 
 .switch { display: flex; gap: 4px; width: fit-content; max-width: 100%; padding: 4px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: inset 0 1px 0 var(--glaze-hi); }
-.switch button { min-height: 44px; padding: 7px 14px; border-radius: 10px; font-weight: 600; color: var(--cobalt); overflow-wrap: anywhere; }
+.switch button { min-height: 44px; padding: 7px 14px; border-radius: 10px; font-weight: 600; color: var(--cobalt); overflow-wrap: break-word; }
 .switch button:hover:not([aria-current]) { background: var(--soft-cobalt); }
 .switch button[aria-current] { background: var(--cobalt-deep); color: var(--on-cobalt); }
 

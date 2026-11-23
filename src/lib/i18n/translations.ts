@@ -568,7 +568,7 @@ export const translations = {
       "saveSetup": "Save setup row",
       "setupSaved": "Income setup saved.",
       "contributions": "Joint account contributions",
-      "splitAverage": "Split from the average net income of {count} months before this one (only months with both people's income)",
+      "splitAverage": "Split from the average net income of earlier months with both people's income (months: {count})",
       "splitLastMonth": "Split from the net income of the previous month",
       "noSplit": "No income for both of you in the months before this one. Type earlier months' income to see the suggested contributions.",
       "planTotal": "This month's plan",
