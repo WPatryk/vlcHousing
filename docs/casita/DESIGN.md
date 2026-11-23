@@ -94,9 +94,10 @@ In the app the set is `CasitaIcon` (`src/components/casita/CasitaIcon.tsx`): `to
 | Screen | Phone | Computer |
 |---|---|---|
 | Dziś | Tile hero with the date, then the five blocks in the chosen order, each with up/down arrows | Same blocks in a 2-column grid, 3 columns from 1220 px |
-| Dodaj wydatek | Full-screen sheet: big amount, quick category chips + two-level picker, date, note, who paid; for Patryk or Marlena also "Wspólny wydatek" / "Dla drugiej osoby" | Panel sliding in from the right (≤ 520 px) |
-| Budżet miesiąca | "Zostało" as the hero figure, per-day amount, 30-tile month progress, categories that expand, recent expenses | Category table (plan / wydano / zostało) with a sticky summary column |
-| Rozliczenie | Balance as the hero ("Patryk oddaje Marlenie 38,11 € ≈ 162,73 zł"), split line, entries with their effect, NBP rate source | Balance left, entries and paybacks right |
+| Dodaj wydatek | Full-screen sheet: big amount, quick category chips + two-level picker (each select on its own row), date, note, who paid (Konto wspólne / Patryk / Marlena); editing adds "Usuń" and the change log at the bottom. Built in step 4 | Panel sliding in from the right (≤ 520 px) |
+| Budżet miesiąca | "Zostało" as the hero figure, per-day amount, month progress tiles, categories that expand, recent expenses, folded "Inne w tym miesiącu" and "Usunięte w tym miesiącu"; table rows stack below 600 px. Built in step 4 | Category table (plan / wydano / zostało) with a sticky summary column |
+| Ustawienia › Kategorie | Groups with their subcategories: add at the end of a group, rename, hide/show. Built in step 4 | Same |
+| Rozliczenie | Until step 6: the old move screen, with each cost as a card below 600 px. Planned: balance as the hero ("Patryk oddaje Marlenie 38,11 € ≈ 162,73 zł"), split line, entries with their effect, NBP rate source | Balance left, entries and paybacks right |
 | Lista zakupów | Shop filter chips, tick → "Kupione dziś", usual items, "Zapisz te zakupy jako wydatek", things to buy with total | List centre, usual items and filters in a side column |
 | Kalendarz | Day-by-day agenda from today | Month grid; events coloured by kind (bills/Papers clay, cat green, others cobalt) |
 | Zadania | List with for/date/repeat, tick to finish, one-level checklist, done items folded | List left, selected to-do with checklist right |
@@ -107,10 +108,10 @@ Planned ideas (after "Zaplanuj") show in Kalendarz and in Dziś "Najbliższe 7 d
 
 ## Writing rules
 
-- Polish first, English second (i18n as today); money as `1 724 €` and `38,11 € ≈ 162,73 zł` (`Intl.NumberFormat('pl-PL')`), dates as "pt 27.11, 12:30".
+- Polish first, English second (i18n as today); money always with two decimals and grouping, as `1 724,00 €` and `38,11 € ≈ 162,73 zł` (`formatMoney` with `isAlwaysGrouped`, since `pl-PL` leaves four-digit amounts ungrouped), dates as "pt 27.11, 12:30".
 - Grammatical gender: **Patryk takes masculine forms, Marlena feminine** ("Patryk zwrócił", "Marlena zwróciła"). "Oboje" for both.
 - Buttons say what happens ("Zapisz wydatek", "Zaplanuj", "Byliśmy"); confirmations are short toasts ("Dodano zadanie.").
 
 ## Quality check (ui-ux-pro-max, 2026-11-22)
 
-Run on the chosen draft, light, at 390 × 844 and 1440 × 900, every screen and dialog: text contrast ≥ 4.5:1 (≥ 3:1 for large text), tap targets ≥ 44 px, no horizontal scroll, no text below 12 px, every button and link named, every input labelled, no script errors, both fonts loaded with tabular figures. One finding fixed: stamp text was 10 px (now 12 px, stamp 96 px). Step 3 browser check in the real app (2026-11-22, 390 × 844 and 1440 × 900, PL and EN): screen-reader order is sensible (skip link, menu, "+", then the section), English text fits, tap targets ≥ 44 px, focus ring visible, no CSP or script errors. Still open: safe areas on a real iPhone (the app uses `viewportFit: cover`; Patryk checks it on the preview). Wide old tables on Pieniądze and Zadania scroll sideways inside their own box on the phone until steps 4 and 9 rebuild them.
+Run on the chosen draft, light, at 390 × 844 and 1440 × 900, every screen and dialog: text contrast ≥ 4.5:1 (≥ 3:1 for large text), tap targets ≥ 44 px, no horizontal scroll, no text below 12 px, every button and link named, every input labelled, no script errors, both fonts loaded with tabular figures. One finding fixed: stamp text was 10 px (now 12 px, stamp 96 px). Step 3 browser check in the real app (2026-11-22, 390 × 844 and 1440 × 900, PL and EN): screen-reader order is sensible (skip link, menu, "+", then the section), English text fits, tap targets ≥ 44 px, focus ring visible, no CSP or script errors. Still open: safe areas on a real iPhone (the app uses `viewportFit: cover`; Patryk checks it on the preview). Pieniądze was fixed in step 4 (the old move-cost table shows as cards below 600 px); wide old tables on Zadania still scroll sideways inside their own box on the phone until step 9 rebuilds them.

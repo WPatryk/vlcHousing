@@ -49,6 +49,13 @@ Short reasons, so later steps can tell a firm rule from a guess. Q-numbers refer
 | **Step 14 counted done before the first upload** (step 14, 2026-11-23) | GitHub's free Actions storage for November was used up; waiting for the reset would hold every step. Money go-live and step 12 still need one checked backup file (first green daily run or a Settings download). |
 | **"+" shows only actions that work** (step 3, Q4) | A button that leads nowhere confuses; each later step adds its own action (expense, shopping item, idea). |
 | **Old palettes point at the new colours; old screens not rewritten** (step 3, Q12) | Old screens get the Azulejo colours for free and are redrawn properly when their own step rebuilds them (4, 9, 11); grey Tailwind colours stay until then. |
+| **"Dla drugiej osoby" dropped; every personal payment is shared** (step 4, Q6) | Patryk: buying something only for the other partner is rare; if it ever happens it is settled separately. |
+| **Expense change log, soft delete with Przywróć** (step 4, Q17, Q18) | Both partners edit the same list, so each can see who changed what and undo a mistaken delete; deleted expenses never count in any total. |
+| **Category names stored in Polish, not translated** (step 4, Q3) | They are household data the partners type and rename themselves, like notes, not app text. |
+| **Category editing limited to add, rename and hide** (step 4, Q4) | Enough to fix the tree after the "Other" review; moving and reordering can come later. Hidden subcategories leave the picker, but past expenses still show and count. |
+| **Plan copied when a month is first opened** (step 4, Q10) | The month gets its own copy of the latest earlier plan, so later edits to an earlier month never change it. |
+| **Settings backup copies every table with its definitions, sign-in only** (step 4, Q13 and review) | One shared code path with the daily job, so the download can also be restored with `restore.ts`; the calendar key could leak expense notes, so it no longer opens the backup. |
+| **Vercel previews use their own database copy `vlc-housing-preview`** (step 4, 2026-11-23) | Patryk tests Money with real numbers on the preview; test data never reaches the live database, so nothing needs cleaning before go-live. |
 
 ## Name and look
 
@@ -72,22 +79,22 @@ Next 7 days (events, bills, deadlines, planned ideas), budget left this month an
 
 ### Money
 - **Scope:** shared spending only. Personal spending is not logged.
-- **Entry:** one entry per expense: amount, subcategory, date, note, paid by (joint account / Patryk / Marlena); for personal payers also *shared* or *for the other person*.
-- **Categories:** two levels, editable (rename, move, reorder, hide). Starting tree (ordered by spend):
-  - Food: Groceries, Restaurants & delivery, Bakery, Coffee & tea, Drinks/alcohol
-  - Home: Rent, Electricity, Water & gas, Internet & phones, Cleaning supplies, Paper goods, Furniture & appliances, Repairs, Home insurance
-  - Cats: Food, Litter, Vet & medicine, Accessories, Transport & care
-  - Transport: Fuel, Parking, Car service & insurance, Taxi/Uber/Cabify, Public transport
-  - Health & body: Cosmetics, Dental, Pharmacy, Doctors
-  - Subscriptions: Netflix, Spotify, YouTube, Other
-  - Going out: Parties, Concerts & festivals, Cinema/theatre/museum, Sport & attractions
-  - Travel: Accommodation, Tickets, Car rental, Attractions, Food while travelling
-  - Gifts & occasions; Paperwork & fees (tasas, gestoría, translations); Other
-  - Monthly review of "Other" notes to discover missing categories.
-- **Monthly plan:** per subcategory; a new month starts as a copy of the previous plan.
+- **Entry:** one entry per expense: amount in EUR, subcategory, date, note, paid by (Konto wspólne / Patryk / Marlena), and who entered it. A personal payment is always shared. Every add, edit, delete and restore is kept in a change log; deleted expenses can be restored and never count.
+- **Categories:** two levels, names stored in Polish. Ustawienia › Kategorie adds a subcategory (at the end of its group), renames and hides/shows. Starting tree (ordered by spend; groups with one subcategory got a same-name subcategory):
+  - Jedzenie: Zakupy spożywcze, Restauracje i dostawa, Piekarnia, Kawa i herbata, Napoje i alkohol
+  - Dom: Czynsz, Prąd, Woda i gaz, Internet i telefony, Środki czystości, Artykuły papierowe, Meble i AGD, Naprawy, Ubezpieczenie mieszkania
+  - Koty: Karma, Żwirek, Weterynarz i leki, Akcesoria, Transport i opieka
+  - Transport: Paliwo, Parkingi, Serwis i ubezpieczenie auta, Taxi/Uber/Cabify, Komunikacja miejska
+  - Zdrowie i uroda: Kosmetyki, Dentysta, Apteka, Lekarze
+  - Subskrypcje: Netflix, Spotify, YouTube, Inne subskrypcje
+  - Rozrywka: Imprezy, Koncerty i festiwale, Kino, teatr, muzeum, Sport i atrakcje
+  - Podróże: Noclegi, Bilety, Wynajem auta, Atrakcje, Jedzenie w podróży
+  - Prezenty i okazje; Urzędy i opłaty (Tasas, gestoría, tłumaczenia); Inne
+  - Monthly review of "Other" notes (subcategories whose name starts with "Inne") to discover missing categories.
+- **Monthly plan:** per subcategory; the first time a month is opened it gets a copy of the latest earlier plan (0 when there is none).
 - **Income:** per-person tax setup entered once, with a *valid from* date. Patryk: B2B ryczałt 12%, fixed ZUS 2,757.34 PLN/month. Marlena: B2B skala podatkowa (tax from year-to-date income, optional monthly business costs, "ZUS paid this month" field pre-filled with an estimate; details to be added later). Each month: one gross income number per person.
 - **Joint account:** suggested contribution = monthly plan x income share of net income. Split basis is a setting: *12-month average* (default) or *this month only*. Each month's split is frozen when the month closes; changing the setting affects only future months. Warsaw flat rent counts as joint income.
-- **Settle-up:** joint-account spending creates no debt. A shared purchase paid personally makes the other owe their share at that month's split; *for the other person* makes them owe 100 %. Directions net into one balance, kept in EUR, always shown as "€X ≈ Y PLN" (NBP rate fetched daily, editable per payment). Paybacks go person to person, recorded in the currency sent (usually PLN). The joint account never reimburses.
+- **Settle-up:** joint-account spending creates no debt. A shared purchase paid personally makes the other owe their share at that month's split (there is no "for the other person" option). Directions net into one balance, kept in EUR, always shown as "€X ≈ Y PLN" (NBP rate fetched daily, editable per payment). Paybacks go person to person, recorded in the currency sent (usually PLN). The joint account never reimburses.
 - **Starting balance:** fixed from the household's own notes (2026-11-21): Marlena owed Patryk **10,610 PLN** for move costs; after her 1,610 PLN payback on 2026-11-14 the opening balance is **Marlena owes Patryk 9,000 PLN**. The app's move-expense list is incomplete (an app recalculation gave 9,457.99 PLN before the payback at the stored 4.40 rate), so it is not used to derive the balance. The opening balance is entered as one PLN amount and shown as "€X ≈ 9,000 PLN".
 - **Bills:** fixed bills (rent, subscriptions) auto-added on their due date; variable bills (electricity, water) create a reminder to enter the amount.
 - **Joint balance:** no bank connection; occasional manual balance entry with a difference check.
@@ -127,7 +134,7 @@ Next 7 days (events, bills, deadlines, planned ideas), budget left this month an
 
 ## Can be added later
 
-Marlena's ZUS details; category edits.
+Marlena's ZUS details; moving and reordering categories; renaming groups in the app (the server already allows it).
 
 ## Architecture notes
 

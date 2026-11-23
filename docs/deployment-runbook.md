@@ -117,9 +117,9 @@ webcal://<your-vercel-domain>/api/export/calendar?partner=Both&token=<YOUR_CALEN
 ## 🔄 Updating Data & Automated Daily Backups
 
 - Any property, viewing note, expense, cargo box, or milestone created by either Patryk or Marlena immediately writes to the Turso cloud database and syncs instantly across all devices.
-- **Daily backup job.** `.github/workflows/backup-cron.yml` runs every day at 03:00 UTC (and on a manual run from the Actions tab). `src/db/backup.ts` connects to Turso with the read-only repo secrets `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`, copies every table in the database (from its own table list, so new tables are included) and saves one JSON file as a GitHub artifact kept 90 days. The file has the same top-level fields as the manual backup plus `schema`, the database's own `CREATE TABLE` and `CREATE INDEX` statements, so a restore rebuilds the exact tables production has; its rows keep the database's own column names and values (`created_at`, `0`/`1`), while the manual download uses the app's names (`createdAt`, `true`/`false`). The log shows only table names, row counts and, on failure, a short error code.
+- **Daily backup job.** `.github/workflows/backup-cron.yml` runs every day at 03:00 UTC (and on a manual run from the Actions tab). `src/db/backup.ts` connects to Turso with the read-only repo secrets `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`, copies every table in the database (from its own table list, so new tables are included) and saves one JSON file as a GitHub artifact kept 90 days. The file holds `schema`, the database's own `CREATE TABLE` and `CREATE INDEX` statements, so a restore rebuilds the exact tables production has; its rows keep the database's own column names and values (`created_at`, `0`/`1`). Since step 4 the manual download is made by the same code (`readFullSnapshot()`), so it has the same shape and can be restored the same way. The log shows only table names, row counts and, on failure, a short error code.
 - The run turns red when a secret is missing, Turso cannot be reached, the database has no tables, the backup holds 0 rows, a table's copied rows differ from its `COUNT(*)`, a table holds binary or infinite values that JSON cannot store, the run takes longer than 10 minutes, or there is no file to upload. GitHub emails a red scheduled run to the person who last changed the schedule in the workflow file, if that person has **Actions** notifications turned on (GitHub → Settings → Notifications → Actions: *Only notify for failed workflows*).
-- Instant manual snapshot download: the **Backup copy** card in Settings (`/api/export/backup`, signed-in partners only; the calendar key no longer opens it since step 4).
+- Instant manual snapshot download: the **Backup copy** card in Settings (`/api/export/backup`, signed-in partners only; the calendar key no longer opens it since step 4). It reads the database the app is connected to and can be restored with `src/db/restore.ts` like the daily file.
 
 ---
 
@@ -135,7 +135,7 @@ In the event of accidental data corruption, database loss, or provider outage, f
 
 ### Step 2: Check the Snapshot
 
-The file holds `version`, `exportedAt`, `engine`, `tables` (every table, as rows), `recordCounts` and `schema` (the table definitions). Only the daily job's file has `schema`; the restore refuses the Settings download. Check that `exportedAt` is the date you expect and that `recordCounts` look right (for example the number of expenses). The job already checked each table's rows against its `COUNT(*)` before saving the file.
+The file holds `version`, `exportedAt`, `engine`, `tables` (every table, as rows), `recordCounts` and `schema` (the table definitions). The daily job's file and a Settings download made since step 4 both have `schema`; the restore refuses an older Settings download without it. Check that `exportedAt` is the date you expect and that `recordCounts` look right (for example the number of expenses). The job already checked each table's rows against its `COUNT(*)` before saving the file.
 
 ### Step 3: Restore to Turso Cloud (Option A)
 
@@ -189,6 +189,24 @@ pnpm dev
 # App runs on the local file at http://localhost:3000
 ```
 
+
+---
+
+## 🧪 Preview Database
+
+Since 2026-11-23 Vercel **Preview** deployments (pull requests and branches) use their own Turso database `vlc-housing-preview`, a copy of `vlc-housing-db` made that day (table counts checked equal). In Vercel → Settings → Environment Variables, `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` have one value for **Production** (`vlc-housing-db`) and another for **Preview** (`vlc-housing-preview`). Anything typed on a preview never reaches the live database, so nothing needs cleaning up before Money goes live.
+
+The copy was made with the Turso Platform API (`POST /v1/organizations/wpatryk/databases` with `"seed": {"type": "database", "name": "vlc-housing-db"}`), which is what `--from-db` does below. Refresh the copy with today's live data (this deletes everything typed on previews):
+
+```bash
+turso db destroy vlc-housing-preview
+turso db create vlc-housing-preview --from-db vlc-housing-db
+turso db tokens create vlc-housing-preview
+# Put the new token in Vercel as the Preview value of TURSO_AUTH_TOKEN
+# (check that the Preview TURSO_DATABASE_URL still matches `turso db show vlc-housing-preview --url`), then redeploy the preview.
+```
+
+Undo the split: in Vercel set the Preview values of `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` back to the production ones, redeploy the preview, then delete the copy with `turso db destroy vlc-housing-preview`.
 
 ---
 
