@@ -21,6 +21,8 @@ async function waitForServer() {
 }
 
 export default async function startE2eServer() {
+  const isPortTaken = await fetch(SERVER_URL).then(() => true, () => false);
+  if (isPortTaken) throw new Error(`Port ${SERVER_PORT} is already in use by another program. Run with a free port, e.g. E2E_PORT=3117 pnpm test:e2e.`);
   const server = spawn(process.execPath, [path.join(process.cwd(), "node_modules/next/dist/bin/next"), "dev", "-p", String(SERVER_PORT)], {
     detached: process.platform !== "win32",
     env: {
