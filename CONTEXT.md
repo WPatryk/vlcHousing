@@ -25,7 +25,7 @@ The section for the household profile, the app language, the calendar/Todoist ex
 _Avoid_: Settings window, wizard
 
 **Household profile**:
-The one saved record behind the old move screens. Ustawienia edits only its pets now; the old Rozliczenie still reads its incomes, Warsaw rent and savings until step 6, and its euro rate is the fixed rate of Dochody i wpłaty.
+The one saved record behind the old move screens. Ustawienia edits only its pets now; only the old tax simulators in Dokumenty still read its euro rate.
 _Avoid_: Move settings, config
 
 **Backup copy / Kopia zapasowa**:
@@ -97,7 +97,7 @@ One partner's gross income for one month, in the currency it was typed in (EUR w
 _Avoid_: Salary, invoice
 
 **Net income / Dochód netto**:
-An income entry after social ZUS, health contribution, tax and costs, in PLN (≈ € at the fixed rate). Skala tax counts from January of the same year.
+An income entry after social ZUS, health contribution, tax and costs, in PLN (≈ € at the latest NBP rate). Skala tax counts from January of the same year.
 _Avoid_: Take-home pay, salary
 
 **Warsaw net rent / Najem w Warszawie netto**:
@@ -116,13 +116,21 @@ _Avoid_: Transfer, deposit
 A month whose split was frozen with "Zamknij miesiąc"; later income or setting changes do not move it. "Otwórz ponownie" unfreezes it. Plan, rent and rate still follow their current values.
 _Avoid_: Locked, archived
 
-**Expense split**:
-On the old Rozliczenie screen only: how a move cost is divided between the partners, giving who owes whom.
-_Avoid_: Settle-up (the new Money rule from step 6), Split (the step 5 income share)
+**Settle-up / Rozliczenie**:
+Who owes whom: every expense one partner paid personally makes the other owe their share at that month's split, plus the opening balance, minus paybacks. Each amount stays in its own currency; the total is shown as "€X ≈ Y zł" at today's NBP rate.
+_Avoid_: Expense split, debt list
 
-**Documents for the landlord / Dokumenty dla wynajmującego**:
-A Spanish solvency printout of household income and savings for a landlord or *Seguro de Impago* insurer. Rent as a share of income is an estimate, not an insurer decision.
-_Avoid_: Approval, verified income
+**Opening balance / Saldo początkowe**:
+The move debt agreed before Casita: Marlena owes Patryk 9,000 zł (2026-11-14). Stored once, kept in złoty.
+_Avoid_: Move costs, starting debt
+
+**Payback / Zwrot**:
+Money one partner sends the other to lower the balance, recorded in the currency sent with no rate of its own. "Wyrównaj" fills the whole balance in złoty at today's rate.
+_Avoid_: Transfer, repayment
+
+**NBP rate / Kurs NBP**:
+The National Bank of Poland's daily EUR mid rate (table A), the last one published on or before a day. Replaced the fixed rate ("stały kurs") in step 6.
+_Avoid_: Fixed rate, stały kurs, exchange rate setting
 
 ### Pets
 

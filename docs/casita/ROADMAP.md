@@ -16,7 +16,7 @@
 | 3 | Design system + new app shell | 1, 2 | done | #107–#111 | #112 |
 | 4 | Money A: categories, expenses, monthly plan | 3 | done | #118–#122 | #123 |
 | 5 | Money B: income, tax setup, joint contributions | 4 | done | #125–#127 | #128 |
-| 6 | Money C: settle-up, NBP rate, opening balance | 4, 5 | planned | | |
+| 6 | Money C: settle-up, NBP rate, opening balance | 4, 5 | in review | #129–#131 | |
 | 7 | Money D: Excel history import, export, bills, balance check | 4, 5, 14 | planned | | |
 | 8 | Shopping: groceries and things to buy | 3 (4 for "log this shop") | planned | | |
 | 9 | Calendar and shared to-dos | 3 | planned | | |
@@ -73,10 +73,10 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - **Done when:** the net income for a sample month matches a hand calculation Patryk confirms; closing a month freezes its split.
 
 ### 6 · Money C: settle-up, NBP rate, opening balance
-- Settle-up from shared expenses paid by Patryk or Marlena personally, at the month's split ("Dla drugiej osoby" was dropped in step 4), netted into one balance, shown as € and PLN.
-- Daily NBP mid rate (public API, no personal data sent), editable per payment; paybacks recorded in the currency sent.
-- Opening balance **Marlena owes Patryk 9,000 PLN**. *Open question for this step:* keep this move debt in PLN, or convert once to EUR on entry (DECISIONS says balances are kept in EUR).
-- **Done when:** the worked examples in DECISIONS (IKEA €100 / vet €50 → Patryk owes €2; re-check them first now that every personal payment is shared) pass as tests; the opening balance shows 9,000 PLN.
+- Pieniądze › **Rozliczenie** rebuilt: every expense paid personally by Patryk or Marlena makes the other owe their share at the month's split (frozen when closed, live when open; a month without a split waits), netted into one balance; the old move screen and the code only it used are deleted.
+- Daily NBP mid rate (public API, only dates sent, cached an hour) replaces the fixed rate in Dochody i wpłaty and Rozliczenie; "Stały kurs" removed; EUR income pre-filled with the rate of the working day before the month's last day.
+- Amounts keep their own currency: the opening balance **Marlena owes Patryk 9,000 PLN** stays in PLN, paybacks ("Dodaj zwrot", "Wyrównaj", delete and Przywróć) are kept in the currency sent; the total converts at today's NBP rate.
+- **Done when:** the worked example (68 % / 32 %, IKEA €100 by Patryk, vet €50 by Marlena → Patryk owes Marlena €2) passes as a test; the opening balance shows 9,000 PLN; a 9,000 zł payback brings it to exactly 0.
 
 ### 7 · Money D: Excel import, export, bills, balance check
 - Import the monthly totals from 2024 up to the month before go-live per subcategory (PLN) from `D:\OneDrive\Finanse i praca\budżet domowy\Budżet domowy {year} - PLN - wspólny.xlsx` through an old→new category mapping that Patryk approves. (The contributions history is no longer imported: step 5 lets Patryk type the last 12 months of income.)
@@ -185,3 +185,4 @@ Short entries, newest last: what was finished, numbers that matter, deviations f
 - **2026-11-23 · Step 4 merged** (PR #123, bf17c09) after Patryk tested it with real numbers on the preview. Fixes from his test: "Zapisz plan" and "Anuluj" sit next to the Categories heading while editing, and the amount and plan fields accept only digits, spaces and one comma or dot with at most two decimals. Patryk confirmed that expenses paid personally count against the budget; step 6 settles them.
 - **2026-11-23 · Step 5** questions settled (Q1–Q16) and built as #125, #126 and #127 (branch `casita/step-5-money-b`), checked by `/code-review`, cyclomatic complexity, GPT-6.2 Sol and Gemini 4 Neon, with their fixes (pet settings no longer overwrite the exchange rate, a saved income keeps its currency, tax form changes only from January, exact cents). Changes to DECISIONS: Patryk is paid in EUR; his 2,757.34 PLN ZUS is stored as social 1,926.76 + health 830.58; contributions = (plan − Warsaw net rent) × share at the fixed rate until step 6; step 7 no longer imports contributions (past income typed by hand). Unit tests 647, e2e 53 pass.
 - **2026-11-23 · Step 5 merged** (PR #128) after Patryk tried it on the preview. Fix from his test: the "Ważne od" fields of tax setups and the Warsaw rent use a month picker instead of typed text. Marlena's skala tax of 0 in the first months is correct: the 3,600 zł reduction makes the first 30,000 zł of yearly income tax-free, counted from January, so every month from January must be typed. A report of the month arrows jumping one month the wrong way could not be reproduced locally; it will be fixed as a bug if it shows up in production.
+- **2026-11-23 · Step 6** questions settled (Q1–Q11) and built as #129, #130 and #131 (branch `casita/step-6-money-c`), checked by `/code-review`, cyclomatic complexity, GPT-6.2 Sol and Gemini 4 Neon, with their fixes. Changes to DECISIONS: settle-up keeps each amount in its own currency (the 9,000 zł opening balance stays in złoty; paybacks have no rate of their own); the worked example is now 68 % / 32 % → Patryk owes €2; the old move Rozliczenie and the landlord solvency printout are deleted (move costs stay in the database until step 12).
