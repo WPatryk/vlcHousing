@@ -2,13 +2,12 @@
 
 import { OfflineStatusBar } from "./pwa/OfflineStatusBar";
 import React, { useState, useEffect } from "react";
-import { Milestone, PetTransitStep, RelocationExpense } from "@/db/schema";
+import { Milestone, PetTransitStep } from "@/db/schema";
 import { SettingsSection } from "./wizard/SettingsSection";
 import { RelocationProfileData, DEFAULT_RELOCATION_PROFILE } from "@/lib/calculators/relocation_profile";
 import { ToastContainer } from "./ui/ToastContainer";
 import { TimelineWorkspace } from "./workspaces/TimelineWorkspace";
 import { PetTransitWorkspace } from "./workspaces/PetTransitWorkspace";
-import { RunwayWorkspace } from "./workspaces/RunwayWorkspace";
 import { ValenciaLandingWorkspace } from "./workspaces/ValenciaLandingWorkspace";
 import { AppNav, ScreenId } from "./casita/AppNav";
 import { PartnerChips } from "./casita/PartnerChips";
@@ -16,14 +15,15 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { ExpenseSheet, type MoneyData, type MoneyExpense } from "./money/ExpenseSheet";
 import { MonthBudget } from "./money/MonthBudget";
 import { IncomeView, type IncomeData } from "./money/IncomeView";
+import { SettleUpView, type SettleData } from "./money/SettleUpView";
 
 interface CommandCenterAppProps {
   milestones: Milestone[];
   petSteps: PetTransitStep[];
-  expenses: RelocationExpense[];
   initialProfile?: RelocationProfileData;
   money: MoneyData;
   income: IncomeData;
+  settle: SettleData;
 }
 
 const SCREEN_IDS: ScreenId[] = ["today", "money", "shopping", "calendar", "tasks", "ideas", "papers", "pets", "settings"];
@@ -53,7 +53,7 @@ function HiddenHeading({ title }: { title: string }) {
 }
 
 export function CommandCenterApp(props: CommandCenterAppProps) {
-  const { milestones, petSteps, expenses, initialProfile, money, income } = props;
+  const { milestones, petSteps, initialProfile, money, income, settle } = props;
   const profile = initialProfile ?? DEFAULT_RELOCATION_PROFILE;
   const { t } = useLanguage();
   const [screen, setScreen] = useState<ScreenId>("tasks");
@@ -130,7 +130,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
             <button key={view} type="button" aria-current={moneyView === view ? "page" : undefined} onClick={() => showMoneyView(view)}>{moneyViewTitles[view]}</button>
           ))}
         </div>
-        {moneyView === "settle" && <><p className="settle-note">{t.money.settleNote}</p><RunwayWorkspace expenses={expenses} selectedPartner="all" profile={profile} /></>}
+        {moneyView === "settle" && <SettleUpView money={money} income={income} settle={settle} />}
         {moneyView === "income" && <IncomeView income={income} />}
         {moneyView === "budget" && <MonthBudget key={money.month} money={money} onEdit={(expense) => setExpenseSheet({ expense })} onOpenCategories={openCategories} />}
       </>

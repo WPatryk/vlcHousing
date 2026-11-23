@@ -5,13 +5,12 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { getRelocationProfileAction } from "@/app/actions";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
-import { moneyCategories, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyClosedMonths, moneyIncomeSplit, moneyPlan, moneyWarsawRent, relocationProfile } from "@/db/schema";
+import { moneyCategories, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyClosedMonths, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent } from "@/db/schema";
 import { createSafeAction } from "@/lib/actions/safe_action";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 import { serverNow } from "@/lib/server_clock";
-import { CATEGORY_NAME_MAX_LENGTH, CATEGORY_NAME_TAKEN, changedFields, EXPENSE_CHANGED, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, PAYERS } from "@/lib/money/expense_rules";
+import { CATEGORY_NAME_MAX_LENGTH, CATEGORY_NAME_TAKEN, changedFields, EXPENSE_CHANGED, EXPENSE_FIELDS, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, PAYERS } from "@/lib/money/expense_rules";
 import { currentSplit, DEFAULT_SPLIT_BASIS, NO_SPLIT, SPLIT_BASES } from "@/lib/money/contributions";
 import {
   INCOME_CURRENCIES, INCOME_SETUP_MISSING, MAX_EXCHANGE_RATE, MAX_PERCENT, MIN_EXCHANGE_RATE, PERSONS, RATE_ONLY_FOR_EUR, RATE_STEP, setupForMonth,
@@ -62,7 +61,7 @@ export async function editExpenseAction(input: unknown) {
       if (!expense || expense.isDeleted) throw new Error("Expense not found.");
       if (expense.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
       assertUsableCategory(await tx.query.moneyCategories.findFirst({ where: eq(moneyCategories.id, values.categoryId) }), expense.categoryId);
-      const change = changedFields(expense, values);
+      const change = changedFields(expense, values, EXPENSE_FIELDS);
       if (!change) return;
       await tx.update(moneyExpenses).set({ ...values, updatedAt: now }).where(eq(moneyExpenses.id, id));
       await tx.insert(moneyExpenseChanges).values({
@@ -99,6 +98,111 @@ export async function deleteExpenseAction(input: unknown) {
 
 export async function restoreExpenseAction(input: unknown) {
   return setDeleted(false)(input);
+}
+
+const paybackSchema = z.object({
+  paidOn: z.iso.date().refine((date) => date <= madridDate(serverNow())),
+  paidBy: z.enum(PERSONS),
+  amountCents: z.number().int().positive().max(MAX_EXPENSE_CENTS),
+  currency: z.enum(INCOME_CURRENCIES),
+  note: z.string().trim().max(NOTE_MAX_LENGTH).transform((note) => note || null),
+});
+
+const PAYBACK_FIELDS = ["paidOn", "paidBy", "amountCents", "currency", "note"] as const;
+const editedRow = z.object({ id: z.number().int(), updatedAt: z.string() });
+
+export async function addPaybackAction(input: unknown) {
+  return createSafeAction(paybackSchema.extend({ clientRequestId: z.uuid().optional() }), async (values) => {
+    const enteredBy = await signedInPartner();
+    const now = serverNow();
+    await db.transaction(async (tx) => {
+      const [added] = await tx.insert(moneyPaybacks).values({ ...values, enteredBy, createdAt: now, updatedAt: now })
+        .onConflictDoNothing({ target: moneyPaybacks.clientRequestId }).returning({ id: moneyPaybacks.id });
+      if (added) {
+        const newValues = Object.fromEntries(PAYBACK_FIELDS.map((field) => [field, values[field]]));
+        await tx.insert(moneySettleChanges).values({ kind: "payback", rowId: added.id, changedBy: enteredBy, changedAt: now, action: "add", newValues: JSON.stringify(newValues) });
+        return;
+      }
+      const saved = await tx.query.moneyPaybacks.findFirst({ where: eq(moneyPaybacks.clientRequestId, values.clientRequestId!) });
+      if (PAYBACK_FIELDS.some((field) => saved?.[field] !== values[field])) throw new Error("Payback retried with other details.");
+    });
+    revalidatePath("/");
+  })(input);
+}
+
+export async function editPaybackAction(input: unknown) {
+  return createSafeAction(paybackSchema.extend(editedRow.shape), async ({ id, updatedAt, ...values }) => {
+    const partner = await signedInPartner();
+    const now = serverNow();
+    await db.transaction(async (tx) => {
+      const payback = await tx.query.moneyPaybacks.findFirst({ where: eq(moneyPaybacks.id, id) });
+      if (!payback || payback.isDeleted) throw new Error("Payback not found.");
+      if (payback.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
+      const change = changedFields(payback, values, PAYBACK_FIELDS);
+      if (!change) return;
+      if ("amountCents" in change.newValues) Object.assign(change, { oldValues: { ...change.oldValues, amountCurrency: payback.currency }, newValues: { ...change.newValues, amountCurrency: values.currency } });
+      await tx.update(moneyPaybacks).set({ ...values, updatedAt: now }).where(eq(moneyPaybacks.id, id));
+      await tx.insert(moneySettleChanges).values({
+        kind: "payback", rowId: id, changedBy: partner, changedAt: now, action: "edit",
+        oldValues: JSON.stringify(change.oldValues), newValues: JSON.stringify(change.newValues),
+      });
+    });
+    revalidatePath("/");
+  })(input);
+}
+
+function setPaybackDeleted(isDeleted: boolean) {
+  return createSafeAction(z.object({ id: z.number().int() }), async ({ id }) => {
+    const partner = await signedInPartner();
+    const now = serverNow();
+    await db.transaction(async (tx) => {
+      const updated = await tx.update(moneyPaybacks).set({ isDeleted, deletedAt: isDeleted ? now : null, updatedAt: now })
+        .where(and(eq(moneyPaybacks.id, id), eq(moneyPaybacks.isDeleted, !isDeleted))).returning({ id: moneyPaybacks.id });
+      if (!updated.length) throw new Error("Payback not found.");
+      await tx.insert(moneySettleChanges).values({
+        kind: "payback", rowId: id, changedBy: partner, changedAt: now, action: isDeleted ? "delete" : "restore",
+        oldValues: JSON.stringify({ isDeleted: !isDeleted }), newValues: JSON.stringify({ isDeleted }),
+      });
+    });
+    revalidatePath("/");
+  });
+}
+
+export async function deletePaybackAction(input: unknown) {
+  return setPaybackDeleted(true)(input);
+}
+
+export async function restorePaybackAction(input: unknown) {
+  return setPaybackDeleted(false)(input);
+}
+
+const OPENING_FIELDS = ["owedOn", "owedBy", "amountCents", "currency"] as const;
+
+export async function editOpeningBalanceAction(input: unknown) {
+  const openingSchema = editedRow.extend({
+    owedOn: z.iso.date().refine((date) => date <= lastDayOfNextMonth(madridDate(serverNow()))),
+    owedBy: z.enum(PERSONS),
+    amountCents: z.number().int().positive().max(MAX_EXPENSE_CENTS),
+    currency: z.enum(INCOME_CURRENCIES),
+  });
+  return createSafeAction(openingSchema, async ({ id, updatedAt, ...values }) => {
+    const partner = await signedInPartner();
+    const now = serverNow();
+    await db.transaction(async (tx) => {
+      const opening = await tx.query.moneyOpeningBalance.findFirst({ where: eq(moneyOpeningBalance.id, id) });
+      if (!opening) throw new Error("Opening balance not found.");
+      if (opening.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
+      const change = changedFields(opening, values, OPENING_FIELDS);
+      if (!change) return;
+      if ("amountCents" in change.newValues) Object.assign(change, { oldValues: { ...change.oldValues, amountCurrency: opening.currency }, newValues: { ...change.newValues, amountCurrency: values.currency } });
+      await tx.update(moneyOpeningBalance).set({ ...values, updatedAt: now }).where(eq(moneyOpeningBalance.id, id));
+      await tx.insert(moneySettleChanges).values({
+        kind: "opening", rowId: id, changedBy: partner, changedAt: now, action: "edit",
+        oldValues: JSON.stringify(change.oldValues), newValues: JSON.stringify(change.newValues),
+      });
+    });
+    revalidatePath("/");
+  })(input);
 }
 
 const planSchema = z.object({
@@ -224,16 +328,12 @@ export async function saveIncomeSetupAction(input: unknown) {
   })(input);
 }
 
-const contributionSettingsSchema = z.object({ basis: z.enum(SPLIT_BASES), fixedRate: exchangeRate });
+const contributionSettingsSchema = z.object({ basis: z.enum(SPLIT_BASES) });
 
 export async function saveContributionSettingsAction(input: unknown) {
-  return createSafeAction(contributionSettingsSchema, async ({ basis, fixedRate }) => {
+  return createSafeAction(contributionSettingsSchema, async ({ basis }) => {
     await signedInPartner();
-    const profile = await getRelocationProfileAction();
-    await db.transaction(async (tx) => {
-      await tx.insert(moneyIncomeSplit).values({ id: 1, basis }).onConflictDoUpdate({ target: moneyIncomeSplit.id, set: { basis } });
-      await tx.update(relocationProfile).set({ exchangeRateEurPln: fixedRate }).where(eq(relocationProfile.id, profile.id));
-    });
+    await db.insert(moneyIncomeSplit).values({ id: 1, basis }).onConflictDoUpdate({ target: moneyIncomeSplit.id, set: { basis } });
     revalidatePath("/");
   })(input);
 }

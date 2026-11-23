@@ -1,20 +1,27 @@
 import { db, initializeDatabase } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
-import { milestones, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyPlan, moneyWarsawRent, petTransitSteps, relocationExpenses } from "@/db/schema";
+import { milestones, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, petTransitSteps } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { normalizeRelocationProfile } from "@/lib/calculators/relocation_profile";
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
 import { addMonths, chooseMonth, inheritedPlan } from "@/lib/money/month_budget";
 import { DEFAULT_SPLIT_BASIS } from "@/lib/money/contributions";
+import { incomeRateDate, nbpRate } from "@/lib/money/nbp_rate";
 import { serverNow } from "@/lib/server_clock";
-import { and, asc, desc, eq, gte, inArray, lte, min } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lte, min, ne } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
 const INCOME_MONTHS_BACK = 12;
 
+// Each setup step is a round trip to the remote database, so a server instance runs it once, not on every page load.
+let databaseReady: Promise<void> | undefined;
+
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ month?: string; tab?: string }> }) {
-  await initializeDatabase();
+  await (databaseReady ??= initializeDatabase().catch((error) => {
+    databaseReady = undefined;
+    throw error;
+  }));
   const { month: requestedMonth, tab } = await searchParams;
   const today = madridDate(serverNow());
   await copyPlanForwardIfNeeded(today.slice(0, 7));
@@ -26,10 +33,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   if (tab === "money") await copyPlanForwardIfNeeded(months.month);
   const planRows = await db.select().from(moneyPlan).orderBy(asc(moneyPlan.month));
 
-  const [allMilestones, allPetSteps, allExpenses, dbProfile, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent] = await Promise.all([
+  const [allMilestones, allPetSteps, personalExpenses, closedMonths, openingBalance, paybacks, dbProfile, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent, settleChanges] = await Promise.all([
     db.select().from(milestones).orderBy(asc(milestones.targetDate)),
     db.select().from(petTransitSteps).orderBy(asc(petTransitSteps.sortOrder)),
-    db.select().from(relocationExpenses).orderBy(asc(relocationExpenses.id)),
+    db.select().from(moneyExpenses).where(and(ne(moneyExpenses.paidBy, "joint"), eq(moneyExpenses.isDeleted, false))),
+    db.select().from(moneyClosedMonths),
+    db.select().from(moneyOpeningBalance).orderBy(asc(moneyOpeningBalance.owedOn)),
+    db.select().from(moneyPaybacks).orderBy(asc(moneyPaybacks.paidOn), asc(moneyPaybacks.id)),
     db.query.relocationProfile.findFirst(),
     db.select().from(moneyCategories).orderBy(asc(moneyCategories.sortOrder)),
     db.select().from(moneyExpenses).where(gte(moneyExpenses.spentOn, daysBefore(today, QUICK_CHIP_WINDOW_DAYS)))
@@ -40,10 +50,17 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     db.select().from(moneyIncomeEntries).orderBy(asc(moneyIncomeEntries.month)),
     db.select().from(moneyIncomeSplit),
     db.select().from(moneyWarsawRent).orderBy(asc(moneyWarsawRent.validFrom)),
+    db.select().from(moneySettleChanges).orderBy(asc(moneySettleChanges.id)),
   ]);
   const profile = normalizeRelocationProfile(dbProfile);
+  const firstSettleMonth = [...openingBalance.map((row) => row.owedOn), ...paybacks.map((row) => row.paidOn), ...personalExpenses.map((row) => row.spentOn)]
+    .map((date) => date.slice(0, 7)).sort()[0];
   const incomeMonths = chooseMonth(requestedMonth, today, addMonths(today.slice(0, 7), -INCOME_MONTHS_BACK));
-  const closed = await db.query.moneyClosedMonths.findFirst({ where: eq(moneyClosedMonths.month, incomeMonths.month) });
+  const [closed, latestRate, prefillRate] = await Promise.all([
+    db.query.moneyClosedMonths.findFirst({ where: eq(moneyClosedMonths.month, incomeMonths.month) }),
+    nbpRate(today),
+    nbpRate(incomeRateDate(incomeMonths.month, today)),
+  ]);
   const changes = monthExpenses.length
     ? await db.select().from(moneyExpenseChanges).where(inArray(moneyExpenseChanges.expenseId, monthExpenses.map((expense) => expense.id))).orderBy(asc(moneyExpenseChanges.id))
     : [];
@@ -57,14 +74,13 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <CommandCenterApp
       milestones={allMilestones}
       petSteps={allPetSteps}
-      expenses={allExpenses}
       initialProfile={profile}
       money={{
         today, ...months, plan: inheritedPlan(months.month, planRows), categories, expenses: monthExpenses, changes,
         quickCategoryIds: quickCategoryIds(recentExpenses, visibleSubcategoryIds, today),
       }}
       income={{
-        ...incomeMonths, setups: incomeSetups, entries: incomeEntries, fixedRate: profile.exchangeRateEurPln,
+        ...incomeMonths, setups: incomeSetups, entries: incomeEntries, latestRate, prefillRate,
         splitBasis: split?.basis ?? DEFAULT_SPLIT_BASIS, warsawRent,
         closed: closed && {
           basis: closed.basis, monthCount: closed.monthCount, closedBy: closed.closedBy, closedAt: closed.closedAt,
@@ -72,6 +88,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           shares: { Patryk: closed.patrykShare, Marlena: closed.marlenaShare },
         },
         planCents: inheritedPlan(incomeMonths.month, planRows).reduce((sum, row) => sum + row.amountCents, 0),
+      }}
+      settle={{
+        ...chooseMonth(requestedMonth, today, firstSettleMonth), expenses: personalExpenses, openingBalance, paybacks, changes: settleChanges,
+        closed: closedMonths.map((row) => ({ month: row.month, shares: { Patryk: row.patrykShare, Marlena: row.marlenaShare } })),
       }}
     />
   );

@@ -29,6 +29,7 @@ export default async function startE2eServer() {
       ...process.env,
       E2E_DATABASE_PATH: path.join(process.cwd(), ".e2e/properties.db"),
       E2E_NOW: SERVER_NOW,
+      E2E_NBP_RATE: "4.3",
       APP_PIN_MARLENA: "7496",
       APP_PIN_PATRYK: "0070",
       SESSION_SECRET: "vlc_housing_default_session_secret_2026",

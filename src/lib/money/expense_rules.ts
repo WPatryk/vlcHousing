@@ -1,5 +1,6 @@
-import { formatMoney } from "@/lib/i18n/trip_format";
-import type { Language } from "@/lib/i18n/translations";
+import { fillTemplate, formatMoney, formatShortDate } from "@/lib/i18n/trip_format";
+import { translations, type Language } from "@/lib/i18n/translations";
+import type { NbpRate } from "./nbp_rate";
 
 const QUICK_CHIP_COUNT = 6;
 export const QUICK_CHIP_WINDOW_DAYS = 60;
@@ -14,7 +15,6 @@ export const PAYERS = ["joint", "Patryk", "Marlena"] as const;
 
 export const EXPENSE_FIELDS = ["amountCents", "categoryId", "spentOn", "note", "paidBy"] as const;
 export type ExpenseField = (typeof EXPENSE_FIELDS)[number];
-export type ExpenseValues = Record<ExpenseField, string | number | null>;
 
 /** Euro text as typed on a Polish or English keyboard ("12,50", "12.50", "1 724") to whole cents; undefined when not a number. */
 export function parsePlanCents(text: string): number | undefined {
@@ -23,12 +23,8 @@ export function parsePlanCents(text: string): number | undefined {
   return Number(match[1]) * CENTS_PER_EURO + Number((match[2] ?? "").padEnd(2, "0"));
 }
 
-export function trimToCents(text: string): string {
-  const kept = text.replace(/[^\d\s.,]/g, "");
-  const separatorAt = kept.search(/[.,]/);
-  if (separatorAt < 0) return kept;
-  return kept.slice(0, separatorAt + 1) + kept.slice(separatorAt + 1).replace(/\D/g, "").slice(0, 2);
-}
+/** Whether a keystroke or paste leaves the amount field on its way to a valid amount; anything else is refused, never rewritten. */
+export const isAmountDraft = (text: string) => /^[\d\s]*(?:[.,]\d{0,2})?\s*$/.test(text);
 
 export function parseAmountCents(text: string): number | undefined {
   const cents = parsePlanCents(text);
@@ -50,10 +46,10 @@ export function quickCategoryIds(
   return [...used, ...visibleSubcategoryIds.filter((id) => !uses.has(id))].slice(0, QUICK_CHIP_COUNT);
 }
 
-export function changedFields(before: ExpenseValues, after: ExpenseValues) {
-  const changed = EXPENSE_FIELDS.filter((field) => before[field] !== after[field]);
+export function changedFields<Field extends string>(before: Record<Field, unknown>, after: Record<Field, unknown>, fields: readonly Field[]) {
+  const changed = fields.filter((field) => before[field] !== after[field]);
   if (!changed.length) return undefined;
-  const pick = (values: ExpenseValues) => Object.fromEntries(changed.map((field) => [field, values[field]]));
+  const pick = (values: Record<Field, unknown>) => Object.fromEntries(changed.map((field) => [field, values[field]]));
   return { oldValues: pick(before), newValues: pick(after) };
 }
 
@@ -67,6 +63,16 @@ export function daysBefore(date: string, days: number): string {
 
 export const formatCents = (cents: number, language: Language) =>
   formatMoney(cents / CENTS_PER_EURO, language, { fractionDigits: 2, isAlwaysGrouped: true });
+
+export const formatPln = (cents: number, language: Language) =>
+  formatMoney(cents / CENTS_PER_EURO, language, { currency: "PLN", fractionDigits: 2, isAlwaysGrouped: true });
+
+export const rateText = (rate: number, language: Language) => String(rate).replace(".", language === "pl" ? "," : ".");
+
+export const nbpRateText = (rate: NbpRate | undefined, language: Language) => {
+  const { money } = translations[language];
+  return rate ? fillTemplate(money.nbpRate, { rate: rateText(rate.rate, language), date: formatShortDate(rate.date, language) }) : money.nbpUnavailable;
+};
 
 /** "Inne", "Inne subskrypcje": the catch-all subcategories the monthly review goes through. */
 export const isOtherCategory = (name: string) => name.toLocaleLowerCase("pl").startsWith("inne");

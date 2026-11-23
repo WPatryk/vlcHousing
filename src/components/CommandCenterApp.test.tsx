@@ -14,10 +14,11 @@ afterEach(() => { cleanup(); resetToastStore(); localStorage.clear(); });
 
 function renderApp() {
   return render(<LanguageProvider initialLanguage="en"><CommandCenterApp
-    milestones={[]} petSteps={[]} expenses={[]}
+    milestones={[]} petSteps={[]}
     initialProfile={DEFAULT_RELOCATION_PROFILE}
     money={{ today: "2026-11-01", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [] }}
-    income={{ month: "2026-11", setups: [], entries: [], fixedRate: 4.4, splitBasis: "average12", warsawRent: [], planCents: 0 }}
+    income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0 }}
+    settle={{ month: "2026-11", expenses: [], closed: [], openingBalance: [], paybacks: [], changes: [] }}
   /></LanguageProvider>);
 }
 
@@ -42,10 +43,11 @@ it("falls back to Calendar › Tasks when an old link names a built-in object pr
 
 it("shows the saved profile again after the server sends a newer one", () => {
   const app = (petNames: string) => <LanguageProvider initialLanguage="en"><CommandCenterApp
-    milestones={[]} petSteps={[]} expenses={[]}
+    milestones={[]} petSteps={[]}
     initialProfile={{ ...DEFAULT_RELOCATION_PROFILE, petNames }}
     money={{ today: "2026-11-01", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [] }}
-    income={{ month: "2026-11", setups: [], entries: [], fixedRate: 4.4, splitBasis: "average12", warsawRent: [], planCents: 0 }}
+    income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0 }}
+    settle={{ month: "2026-11", expenses: [], closed: [], openingBalance: [], paybacks: [], changes: [] }}
   /></LanguageProvider>;
   window.history.replaceState({}, "", "/?tab=settings");
   const { rerender } = render(app("Luna"));

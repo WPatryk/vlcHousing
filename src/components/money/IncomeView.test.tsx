@@ -10,7 +10,7 @@ vi.mock("@/app/money_actions", () => ({ saveIncomeAction: vi.fn() }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 const INCOME: IncomeData = {
-  month: "2026-11", fixedRate: 4.4, splitBasis: "lastMonth", planCents: 300_000,
+  month: "2026-11", latestRate: { rate: 4.4, date: "2026-11-23" }, splitBasis: "lastMonth", planCents: 300_000,
   setups: [
     { person: "Patryk", validFrom: "2026-01", taxForm: "ryczalt", currency: "PLN", ryczaltRatePercent: 12, socialZusCents: 192_676, healthCents: 83_058 },
     { person: "Marlena", validFrom: "2026-01", taxForm: "skala", currency: "PLN", ryczaltRatePercent: null, socialZusCents: 0, healthCents: 32_441 },
@@ -22,7 +22,7 @@ const INCOME: IncomeData = {
   ],
   warsawRent: [{ validFrom: "2026-01", rentCents: 0, adminFeeCents: 80_000, taxRatePercent: 8.5 }],
 };
-const renderIncome = () => render(<LanguageProvider initialLanguage="en"><IncomeView income={INCOME} /></LanguageProvider>);
+const renderIncome = (income = INCOME, language: "en" | "pl" = "en") => render(<LanguageProvider initialLanguage={language}><IncomeView income={income} /></LanguageProvider>);
 
 it("edits a saved EUR entry in EUR after the setup moved to PLN, and says so", async () => {
   vi.mocked(saveIncomeAction).mockResolvedValue({ success: true, data: undefined });
@@ -40,4 +40,15 @@ it("shows an empty flat's building fee as an addition, without a double minus", 
   renderIncome();
 
   expect(screen.getByText("+ €181.82 (PLN 800.00)")).toBeTruthy();
+});
+
+it("leaves a new EUR rate empty to type and shows amounts without conversions when NBP cannot be reached", () => {
+  const [patryk, marlena] = INCOME.setups;
+  renderIncome({ ...INCOME, latestRate: undefined, month: "2026-12", splitBasis: "average12", setups: [{ ...patryk, currency: "EUR" }, marlena] }, "pl");
+
+  const rate = within(screen.getAllByRole("region", { name: "Patryk" })[0]).getByRole<HTMLInputElement>("textbox", { name: "Kurs EUR/PLN" });
+  expect(rate.value).toBe("");
+  expect(rate.placeholder).toBe("kurs NBP niedostępny");
+  expect(screen.getByText("kurs NBP niedostępny")).toBeTruthy();
+  expect(screen.queryByText(/≈/)).toBeNull();
 });

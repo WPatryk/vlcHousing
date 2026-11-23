@@ -125,6 +125,8 @@ const localSchemaAdditions = [
     ],
   ],
   ["money_expenses", [{ name: "client_request_id", definition: "client_request_id TEXT" }]],
+  ["money_opening_balance", [{ name: "updated_at", definition: "updated_at TEXT NOT NULL DEFAULT ''" }]],
+  ["money_paybacks", [{ name: "updated_at", definition: "updated_at TEXT NOT NULL DEFAULT ''" }]],
 ] as const;
 
 async function addMissingLocalColumns(table: string, columns: readonly { name: string; definition: string }[]) {
@@ -178,6 +180,7 @@ async function setUpDatabase() {
   await db.insert(schema.tripPlan).values(DEFAULT_TRIP_PLAN_ROW).onConflictDoNothing();
   await seedMoneyCategoriesIfNeeded();
   await seedIncomeSetupsIfNeeded();
+  await seedOpeningBalanceIfNeeded();
   if (!shouldRunDestructiveMigrations()) return;
   await purgeLegacyTransitFixtures(client);
 }
@@ -197,6 +200,8 @@ const PATRYK_HEALTH_2026_CENTS = 83_058;
 const MARLENA_HEALTH_MINIMUM_2026_CENTS = 32_441;
 const DEFAULT_WARSAW_RENT_PLN = 3000;
 const DEFAULT_WARSAW_ADMIN_FEE_PLN = 800;
+const OPENING_BALANCE_DATE = "2026-11-14";
+const OPENING_BALANCE_PLN_CENTS = 900_000;
 
 async function seedIncomeSetupsIfNeeded() {
   await client.execute({
@@ -211,6 +216,13 @@ async function seedIncomeSetupsIfNeeded() {
       FROM (SELECT warsaw_apartment_rent_pln, warsaw_apartment_admin_fee_pln FROM relocation_profile ORDER BY id LIMIT 1))
     WHERE NOT EXISTS (SELECT 1 FROM money_warsaw_rent)`,
     args: [FIRST_INCOME_MONTH, DEFAULT_WARSAW_RENT_PLN, DEFAULT_WARSAW_ADMIN_FEE_PLN, CENTS_PER_PLN, WARSAW_RENT_TAX_RATE_PERCENT],
+  });
+}
+
+async function seedOpeningBalanceIfNeeded() {
+  await client.execute({
+    sql: "INSERT OR IGNORE INTO money_opening_balance (id, owed_on, owed_by, amount_cents, currency) VALUES (1, ?1, 'Marlena', ?2, 'PLN')",
+    args: [OPENING_BALANCE_DATE, OPENING_BALANCE_PLN_CENTS],
   });
 }
 
@@ -703,5 +715,37 @@ export async function createAllTables(c = client) {
     rent_cents INTEGER NOT NULL,
     admin_fee_cents INTEGER NOT NULL,
     tax_rate_percent REAL NOT NULL
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_opening_balance (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    owed_on TEXT NOT NULL,
+    owed_by TEXT NOT NULL CHECK (owed_by IN ('Patryk', 'Marlena')),
+    amount_cents INTEGER NOT NULL,
+    currency TEXT NOT NULL CHECK (currency IN ('EUR', 'PLN')),
+    updated_at TEXT NOT NULL DEFAULT ''
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_paybacks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    paid_on TEXT NOT NULL,
+    paid_by TEXT NOT NULL CHECK (paid_by IN ('Patryk', 'Marlena')),
+    amount_cents INTEGER NOT NULL,
+    currency TEXT NOT NULL CHECK (currency IN ('EUR', 'PLN')),
+    note TEXT,
+    entered_by TEXT NOT NULL CHECK (entered_by IN ('Patryk', 'Marlena')),
+    is_deleted INTEGER NOT NULL DEFAULT 0,
+    deleted_at TEXT,
+    created_at TEXT NOT NULL,
+    client_request_id TEXT UNIQUE,
+    updated_at TEXT NOT NULL DEFAULT ''
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_settle_changes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL CHECK (kind IN ('payback', 'opening')),
+    row_id INTEGER NOT NULL,
+    changed_by TEXT NOT NULL CHECK (changed_by IN ('Patryk', 'Marlena')),
+    changed_at TEXT NOT NULL,
+    action TEXT NOT NULL CHECK (action IN ('add', 'edit', 'delete', 'restore')),
+    old_values TEXT,
+    new_values TEXT
   )`);
 }

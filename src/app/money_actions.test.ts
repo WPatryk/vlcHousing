@@ -11,6 +11,7 @@ const directory = mkdtempSync(path.join(tmpdir(), "vlc-money-actions-"));
 vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "money.db"));
 vi.stubEnv("TURSO_DATABASE_URL", "");
 vi.stubEnv("E2E_NOW", "2026-11-23T17:02:00Z");
+vi.stubEnv("E2E_NBP_RATE", "4.3");
 
 let partner: "Patryk" | "Marlena" | undefined;
 vi.mock("next/headers", () => ({
@@ -120,6 +121,22 @@ it("refuses changes without a login", async () => {
   expect(await readRows("money_expense_changes")).toEqual(before);
 });
 
+it("keeps a deleted payback as a row and brings it back on restore, entered by the signed-in partner", async () => {
+  partner = "Marlena";
+  const payback = { paidOn: "2026-11-23", paidBy: "Marlena", amountCents: 900_000, currency: "PLN", note: " BLIK ", clientRequestId: "0b6f4c1e-2f6a-4c3e-9d1a-7e8f9a0b1c2d" };
+  expect([(await actions.addPaybackAction(payback)).success, (await actions.addPaybackAction(payback)).success]).toEqual([true, true]);
+  const [row] = await readRows("money_paybacks");
+  const id = Number(row.id);
+  expect(row).toEqual(expect.objectContaining({ paid_on: "2026-11-23", paid_by: "Marlena", amount_cents: 900_000, currency: "PLN", note: "BLIK", entered_by: "Marlena", is_deleted: 0 }));
+
+  partner = "Patryk";
+  await actions.deletePaybackAction({ id });
+  expect(await readRows("money_paybacks")).toEqual([expect.objectContaining({ id, is_deleted: 1, deleted_at: "2026-11-23T17:02:00.000Z" })]);
+
+  await actions.restorePaybackAction({ id });
+  expect(await readRows("money_paybacks")).toEqual([expect.objectContaining({ id, is_deleted: 0, deleted_at: null })]);
+});
+
 
 it("copies the latest earlier plan into a new month once, and later plan edits change only their own month", async () => {
   const { copyPlanForwardIfNeeded } = await import("@/db/money_plan");
@@ -194,6 +211,90 @@ it("still opens a month whose only expense was deleted, so it can be restored", 
   const page = await HomePage({ searchParams: Promise.resolve({ tab: "money", month: "2026-08" }) });
 
   expect(page.props.money.month).toBe("2026-08");
+});
+
+it("refuses a retried payback whose details changed, but keeps the same retry a success", async () => {
+  partner = "Patryk";
+  const payback = { paidOn: "2026-11-20", paidBy: "Patryk", amountCents: 5_000, currency: "EUR", note: "", clientRequestId: "5d1c7f3a-8b2e-4f6d-9a0c-1e2f3a4b5c6d" };
+  expect((await actions.addPaybackAction(payback)).success).toBe(true);
+  const before = await readRows("money_paybacks");
+
+  expect((await actions.addPaybackAction(payback)).success).toBe(true);
+  expect((await actions.addPaybackAction({ ...payback, amountCents: 6_000 })).success).toBe(false);
+  expect(await readRows("money_paybacks")).toEqual(before);
+});
+
+it("opens Rozliczenie on a month whose only entry is a deleted payback, before any budget month", async () => {
+  partner = "Patryk";
+  await actions.addPaybackAction({ paidOn: "2026-03-02", paidBy: "Patryk", amountCents: 1_000, currency: "EUR", note: "Marzec" });
+  const id = Number((await readRows("money_paybacks")).at(-1)!.id);
+  await actions.deletePaybackAction({ id });
+  const { default: HomePage } = await import("./page");
+
+  const page = await HomePage({ searchParams: Promise.resolve({ tab: "money", month: "2026-03" }) });
+
+  expect(page.props.money.month).not.toBe("2026-03");
+  expect(page.props.settle).toEqual(expect.objectContaining({ month: "2026-03", next: "2026-04" }));
+  expect(page.props.settle.previous).toBeUndefined();
+});
+
+const settleChanges = async (kind: string, rowId: number) =>
+  (await readRows("money_settle_changes")).filter((change) => change.kind === kind && change.row_id === rowId).map(({ id: _id, kind: _kind, row_id: _rowId, ...change }) => change);
+
+it("edits a payback and keeps who added, changed, deleted and restored it, with only the changed fields", async () => {
+  partner = "Marlena";
+  await actions.addPaybackAction({ paidOn: "2026-11-21", paidBy: "Marlena", amountCents: 160_000, currency: "PLN", note: "BLIK" });
+  const payback = (await readRows("money_paybacks")).at(-1)!;
+  const id = Number(payback.id);
+  const values = { id, paidOn: "2026-11-21", paidBy: "Marlena", amountCents: 160_000, currency: "PLN", note: "BLIK" };
+
+  partner = "Patryk";
+  expect((await actions.editPaybackAction({ ...values, updatedAt: payback.updated_at })).success).toBe(true);
+  const unchanged = await readRows("money_paybacks");
+  const edited = await actions.editPaybackAction({ ...values, amountCents: 170_000, note: "BLIK 2", updatedAt: payback.updated_at });
+  await actions.deletePaybackAction({ id });
+  partner = "Marlena";
+  await actions.restorePaybackAction({ id });
+
+  expect(edited.success).toBe(true);
+  expect(unchanged.find((row) => row.id === id)).toEqual(payback);
+  expect((await readRows("money_paybacks")).find((row) => row.id === id)).toEqual(expect.objectContaining({ amount_cents: 170_000, note: "BLIK 2", is_deleted: 0 }));
+  const AT = "2026-11-23T17:02:00.000Z";
+  expect(await settleChanges("payback", id)).toEqual([
+    { changed_by: "Marlena", changed_at: AT, action: "add", old_values: null,
+      new_values: JSON.stringify({ paidOn: "2026-11-21", paidBy: "Marlena", amountCents: 160_000, currency: "PLN", note: "BLIK" }) },
+    { changed_by: "Patryk", changed_at: AT, action: "edit", old_values: JSON.stringify({ amountCents: 160_000, note: "BLIK", amountCurrency: "PLN" }), new_values: JSON.stringify({ amountCents: 170_000, note: "BLIK 2", amountCurrency: "PLN" }) },
+    { changed_by: "Patryk", changed_at: AT, action: "delete", old_values: JSON.stringify({ isDeleted: false }), new_values: JSON.stringify({ isDeleted: true }) },
+    { changed_by: "Marlena", changed_at: AT, action: "restore", old_values: JSON.stringify({ isDeleted: true }), new_values: JSON.stringify({ isDeleted: false }) },
+  ]);
+});
+
+it("refuses a payback edit when the payback changed after the sheet loaded it", async () => {
+  await actions.addPaybackAction({ paidOn: "2026-11-21", paidBy: "Patryk", amountCents: 2_000, currency: "EUR", note: "" });
+  const id = Number((await readRows("money_paybacks")).at(-1)!.id);
+  const before = [await readRows("money_paybacks"), await readRows("money_settle_changes")];
+
+  const result = await actions.editPaybackAction({ id, paidOn: "2026-11-21", paidBy: "Patryk", amountCents: 3_000, currency: "EUR", note: "", updatedAt: "2026-11-23T08:00:00.000Z" });
+
+  expect(result).toEqual({ success: false, error: EXPENSE_CHANGED });
+  expect([await readRows("money_paybacks"), await readRows("money_settle_changes")]).toEqual(before);
+});
+
+it("edits the opening balance's date, who owes, amount and currency, keeps the change, and refuses a stale edit", async () => {
+  partner = "Marlena";
+  const [opening] = await readRows("money_opening_balance");
+  const edit = { id: 1, owedOn: "2026-11-15", owedBy: "Patryk", amountCents: 50_000, currency: "EUR" };
+
+  expect((await actions.editOpeningBalanceAction({ ...edit, updatedAt: opening.updated_at })).success).toBe(true);
+  const stale = await actions.editOpeningBalanceAction({ ...edit, amountCents: 1, updatedAt: opening.updated_at });
+
+  expect(stale).toEqual({ success: false, error: EXPENSE_CHANGED });
+  expect(await readRows("money_opening_balance")).toEqual([{ id: 1, owed_on: "2026-11-15", owed_by: "Patryk", amount_cents: 50_000, currency: "EUR", updated_at: "2026-11-23T17:02:00.000Z" }]);
+  expect(await settleChanges("opening", 1)).toEqual([{
+    changed_by: "Marlena", changed_at: "2026-11-23T17:02:00.000Z", action: "edit",
+    old_values: JSON.stringify({ owedOn: "2026-11-14", owedBy: "Marlena", amountCents: 900_000, currency: "PLN", amountCurrency: "PLN" }),
+    new_values: JSON.stringify({ owedOn: "2026-11-15", owedBy: "Patryk", amountCents: 50_000, currency: "EUR", amountCurrency: "EUR" }),
+  }]);
 });
 
 const incomeRows = async () => (await readRows("money_income_entries")).map(({ id: _rowId, ...row }) => row);
@@ -284,24 +385,24 @@ it.each([
   expect(await setupRows()).toEqual(before);
 });
 
-it("saves the split basis and the fixed rate, replacing the earlier choice", async () => {
-  await actions.saveContributionSettingsAction({ basis: "lastMonth", fixedRate: 4.35 });
+it("saves the split basis, replacing the earlier choice, and leaves the old fixed rate alone", async () => {
+  await (await import("./actions")).getRelocationProfileAction();
+  const before = await readRows("relocation_profile");
+  await actions.saveContributionSettingsAction({ basis: "lastMonth" });
   expect((await actions.saveContributionSettingsAction({ basis: "average12", fixedRate: 4.41 })).success).toBe(true);
 
   expect(await readRows("money_income_split")).toEqual([{ id: 1, basis: "average12" }]);
-  expect((await readRows("relocation_profile")).map((row) => row.exchange_rate_eur_pln)).toEqual([4.41]);
+  expect(await readRows("relocation_profile")).toEqual(before);
 });
 
 it.each([
   ["an unknown basis", { basis: "median" }],
-  ["a rate of 0", { fixedRate: 0 }],
-  ["a rate below 0.01", { fixedRate: 0.005 }],
   ["no login", {}, true],
 ])("refuses split settings with %s and writes nothing", async (_name, change, isSignedOut = false) => {
   if (isSignedOut) partner = undefined;
   const before = [await readRows("money_income_split"), await readRows("relocation_profile")];
 
-  expect((await actions.saveContributionSettingsAction({ basis: "lastMonth", fixedRate: 4.2, ...change })).success).toBe(false);
+  expect((await actions.saveContributionSettingsAction({ basis: "lastMonth", ...change })).success).toBe(false);
   expect([await readRows("money_income_split"), await readRows("relocation_profile")]).toEqual(before);
 });
 
@@ -348,7 +449,7 @@ const NOVEMBER_AFTER_RAISE = {
 };
 
 it("freezes a closed month's split against later income and split-setting changes until it is reopened", async () => {
-  await actions.saveContributionSettingsAction({ basis: "average12", fixedRate: 4.4 });
+  await actions.saveContributionSettingsAction({ basis: "average12" });
   await actions.saveIncomeAction({ month: "2026-11", person: "Patryk", grossCents: 400_000, currency: "EUR", exchangeRate: 4.3 });
   await actions.saveIncomeAction({ month: "2026-11", person: "Marlena", grossCents: 900_000, currency: "PLN" });
 
@@ -356,7 +457,7 @@ it("freezes a closed month's split against later income and split-setting change
   expect((await actions.closeMonthAction({ month: "2026-12" })).success).toBe(true);
   partner = "Patryk";
   await actions.saveIncomeAction({ month: "2026-11", person: "Patryk", grossCents: 1_500_000, currency: "EUR", exchangeRate: 4.3 });
-  await actions.saveContributionSettingsAction({ basis: "lastMonth", fixedRate: 4.4 });
+  await actions.saveContributionSettingsAction({ basis: "lastMonth" });
   expect((await actions.closeMonthAction({ month: "2026-12" })).success).toBe(true);
   expect(await closedSplitShownFor("2026-12")).toEqual({ ...AVERAGE_OF_OCTOBER_AND_NOVEMBER, closedBy: "Marlena", closedAt: CLOSED_AT });
 
@@ -368,9 +469,9 @@ it("freezes a closed month's split against later income and split-setting change
 });
 
 it("keeps a closed month closed when it is closed again after its split is gone", async () => {
-  await actions.saveContributionSettingsAction({ basis: "average12", fixedRate: 4.4 });
+  await actions.saveContributionSettingsAction({ basis: "average12" });
   expect((await actions.closeMonthAction({ month: "2027-03" })).success).toBe(true);
-  await actions.saveContributionSettingsAction({ basis: "lastMonth", fixedRate: 4.4 });
+  await actions.saveContributionSettingsAction({ basis: "lastMonth" });
 
   expect(await actions.closeMonthAction({ month: "2027-03" })).toEqual({ success: true, data: undefined });
   expect((await database.client.execute("SELECT basis FROM money_closed_months WHERE month = '2027-03'")).rows.map((row) => row.basis)).toEqual(["average12"]);
@@ -396,8 +497,9 @@ it("refuses to reopen a month without a login", async () => {
 });
 
 it("a pets save from Settings leaves the fixed exchange rate alone", async () => {
-  await actions.saveContributionSettingsAction({ basis: "average12", fixedRate: 4.41 });
-  const { updateRelocationProfileAction } = await import("./actions");
+  const { getRelocationProfileAction, updateRelocationProfileAction } = await import("./actions");
+  await getRelocationProfileAction();
+  await database.client.execute("UPDATE relocation_profile SET exchange_rate_eur_pln = 4.41");
 
   expect((await updateRelocationProfileAction({ petsCount: 3, exchangeRateEurPln: 4.3 })).success).toBe(true);
   expect((await readRows("relocation_profile")).map((row) => [row.pets_count, row.exchange_rate_eur_pln])).toEqual([[3, 4.41]]);

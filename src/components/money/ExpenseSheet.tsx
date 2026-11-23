@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import type { moneyCategories, moneyExpenseChanges, moneyExpenses } from "@/db/schema";
 import { addExpenseAction, deleteExpenseAction, editExpenseAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput, formatShortDate, formatShortDateTime } from "@/lib/i18n/trip_format";
-import { translations, type Language } from "@/lib/i18n/translations";
+import { translations } from "@/lib/i18n/translations";
 import {
-  CENTS_PER_EURO, EXPENSE_CHANGED, EXPENSE_FIELDS, formatCents, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, parseAmountCents, PAYERS, trimToCents, type ExpenseField,
+  CENTS_PER_EURO, EXPENSE_CHANGED, EXPENSE_FIELDS, formatCents, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, isAmountDraft, parseAmountCents, PAYERS, type ExpenseField,
 } from "@/lib/money/expense_rules";
 import { lastDayOfNextMonth } from "@/lib/money/month_budget";
 import { showToast } from "@/lib/ui/toast_store";
@@ -44,6 +45,7 @@ interface ExpenseSheetProps {
 
 export function ExpenseSheet({ money, expense, onClose }: ExpenseSheetProps) {
   const { t, language } = useLanguage();
+  const router = useRouter();
   const payerLabel = usePayerLabel();
   const { categories } = money;
   const [amount, setAmount] = useState(() => expense ? formatAmountInput(expense.amountCents / CENTS_PER_EURO, language) : "");
@@ -62,7 +64,10 @@ export function ExpenseSheet({ money, expense, onClose }: ExpenseSheetProps) {
     setFailure(undefined);
     const result = await save().catch(() => ({ success: false, error: undefined }));
     setIsSaving(false);
-    if (!result.success) return setFailure(result.error ?? "");
+    if (!result.success) {
+      if (result.error === EXPENSE_CHANGED) router.refresh();
+      return setFailure(result.error ?? "");
+    }
     toast(done);
     onClose();
   };
@@ -73,7 +78,7 @@ export function ExpenseSheet({ money, expense, onClose }: ExpenseSheetProps) {
     const amountInput = form.elements.namedItem("amount") as HTMLInputElement;
     const amountCents = parseAmountCents(amount);
     amountInput.setCustomValidity(!amountCents ? t.money.amountInvalid : amountCents > MAX_EXPENSE_CENTS ? fillTemplate(t.money.amountTooLarge, { max: formatCents(MAX_EXPENSE_CENTS, language) }) : "");
-    if (!amountCents || !form.reportValidity()) return;
+    if (!form.reportValidity() || !amountCents) return;
     const fields = new FormData(form);
     const values = { amountCents, categoryId, spentOn: String(fields.get("spentOn")), note: String(fields.get("note")), paidBy: String(fields.get("paidBy")) };
     void (expense
@@ -101,7 +106,7 @@ export function ExpenseSheet({ money, expense, onClose }: ExpenseSheetProps) {
           {t.money.amount}
           <span className="amount-input">
             <input name="amount" inputMode="decimal" placeholder={language === "pl" ? "0,00" : "0.00"} autoComplete="off" required autoFocus value={amount}
-              onChange={(event) => { setAmount(trimToCents(event.target.value)); event.target.setCustomValidity(""); }} />
+              onChange={(event) => { if (!isAmountDraft(event.target.value)) return; setAmount(event.target.value); event.target.setCustomValidity(""); }} />
             <span aria-hidden="true">€</span>
           </span>
         </label>
@@ -147,7 +152,7 @@ export function ExpenseSheet({ money, expense, onClose }: ExpenseSheetProps) {
         {expense && (
           <>
             <button type="button" className="button-quiet" disabled={isSaving} onClick={remove}>{t.money.delete}</button>
-            <ExpenseHistory changes={money.changes.filter((change) => change.expenseId === expense.id)} nameOf={nameOf} language={language} />
+            <ExpenseHistory changes={money.changes.filter((change) => change.expenseId === expense.id)} nameOf={nameOf} />
           </>
         )}
       </form>
@@ -159,24 +164,40 @@ const FIELD_LABEL_KEYS = {
   amountCents: "fieldAmountCents", categoryId: "fieldCategoryId", spentOn: "fieldSpentOn", note: "fieldNote", paidBy: "fieldPaidBy",
 } as const satisfies Record<ExpenseField, string>;
 
-function ExpenseHistory({ changes, nameOf, language }: { changes: MoneyExpenseChange[]; nameOf: (id: number) => string; language: Language }) {
-  const { t } = useLanguage();
+export const ACTION_KEY = { add: "Add", delete: "Delete", restore: "Restore" } as const;
+
+function ExpenseHistory({ changes, nameOf }: { changes: MoneyExpenseChange[]; nameOf: (id: number) => string }) {
+  const { t, language } = useLanguage();
   const payerLabel = usePayerLabel();
-  if (!changes.length) return null;
-  const show = (field: ExpenseField, value: unknown): string => {
-    if (value === null || value === undefined || value === "") return t.money.emptyNote;
+  const show = (field: ExpenseField, value: unknown) => {
     if (field === "amountCents") return formatCents(Number(value), language);
     if (field === "categoryId") return nameOf(Number(value));
     if (field === "spentOn") return formatShortDate(String(value), language);
     if (field === "paidBy") return payerLabel(String(value));
     return String(value);
   };
-  const describe = (change: MoneyExpenseChange) => {
-    if (change.action !== "edit") return t.money[`history${change.action === "add" ? "Add" : change.action === "delete" ? "Delete" : "Restore"}${change.changedBy}`];
+  return <ChangeHistory changes={changes} fields={EXPENSE_FIELDS} fieldLabel={(field) => t.money[FIELD_LABEL_KEYS[field]]} show={show}
+    actionText={(change) => t.money[`history${ACTION_KEY[change.action as keyof typeof ACTION_KEY]}${change.changedBy}`]} />;
+}
+
+type Change = Pick<MoneyExpenseChange, "id" | "changedBy" | "changedAt" | "action" | "oldValues" | "newValues">;
+
+export function ChangeHistory<Field extends string>({ changes, fields, fieldLabel, show, actionText }: {
+  changes: Change[];
+  fields: readonly Field[];
+  fieldLabel: (field: Field) => string;
+  show: (field: Field, value: unknown, values: Partial<Record<Field, unknown>>) => string;
+  actionText: (change: Change) => string;
+}) {
+  const { t, language } = useLanguage();
+  if (!changes.length) return null;
+  const describe = (change: Change) => {
+    if (change.action !== "edit") return actionText(change);
     const before = JSON.parse(change.oldValues ?? "{}");
     const after = JSON.parse(change.newValues ?? "{}");
-    return EXPENSE_FIELDS.filter((field) => field in after)
-      .map((field) => `${t.money[FIELD_LABEL_KEYS[field]]} ${show(field, before[field])} → ${show(field, after[field])}`).join("; ");
+    const text = (field: Field, values: Partial<Record<Field, unknown>>) =>
+      values[field] === null || values[field] === undefined || values[field] === "" ? t.money.emptyNote : show(field, values[field], values);
+    return fields.filter((field) => field in after).map((field) => `${fieldLabel(field)} ${text(field, before)} → ${text(field, after)}`).join("; ");
   };
 
   return (

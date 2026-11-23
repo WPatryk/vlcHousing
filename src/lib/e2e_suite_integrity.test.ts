@@ -56,7 +56,7 @@ describe("Playwright E2E Test Suite Integrity & Invariants", () => {
   it("should verify the required E2E user journey spec files exist", () => {
     const expectedSpecs = [
       "e2e/auth_session.spec.ts",
-      "e2e/runway_settlement.spec.ts",
+      "e2e/money_settle.spec.ts",
       "e2e/statutory_dossiers.spec.ts",
     ];
 
