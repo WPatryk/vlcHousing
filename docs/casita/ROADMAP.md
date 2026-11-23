@@ -24,7 +24,7 @@
 | 11 | Papers per person + Pets rework | 3, 9 | planned | | |
 | 12 | Retire old tables and leftovers | 11, 14 + fresh backup | planned | | |
 | 13 | Co robimy?: ideas, restaurants, films | 3, 9 | planned | | |
-| 14 | Automatic backups (do next) | 3 | planned | | |
+| 14 | Automatic backups | 3 | done | #114–#115 | #116 |
 
 Statuses: `planned` → `in progress` → `in review` → `done`. Steps 8, 9 and 11 can run alongside Money once step 3 is merged, but only one step is in review at a time so each PR is reviewed on its own.
 
@@ -113,10 +113,11 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - Planned ideas show in Kalendarz and in Today's next 7 days; undated ideas never on Today.
 - **Done when:** both partners add, plan and tick off items from the phone; a planned idea appears in the calendar and on Today.
 
-### 14 · Automatic backups (do next)
-- Found in step 3: `.github/workflows/backup-cron.yml` has never saved a backup. It crashes on every run ("Unexpected token 'export'"), uploads nothing and still shows green; even when it runs it writes empty tables and never reads Turso.
-- Replace it with a real scheduled export of the production database (Turso, or `/api/export/backup`), kept as a downloadable file; the job fails loudly when the export fails or is empty.
-- Update `docs/deployment-runbook.md`. Also clear the full GitHub Actions artifact storage so CI failure screenshots upload again.
+### 14 · Automatic backups
+- Replaced the broken `.github/workflows/backup-cron.yml` (it crashed on every run, uploaded nothing and still showed green). Every day at 03:00 UTC `src/db/backup.ts` reads Turso with a read-only token (repo secrets `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`), copies every table with its exact table definitions, and saves one JSON file as a GitHub artifact kept 90 days. The run turns red when the copy fails, is empty, or cannot be uploaded.
+- New `src/db/restore.ts` loads that file into a database with no tables, for a person to run (never an agent against production). The manual Settings download cannot be restored with it (no table definitions).
+- `docs/deployment-runbook.md` backup and restore steps rewritten. CI failure screenshots kept 7 days; the 6 old ones (918 MB) deleted.
+- Still open at merge: GitHub kept refusing uploads ("artifact storage quota has been hit") although no private repo held artifacts any more, so no file had been uploaded yet; each daily run turns red until that clears.
 - **Done when:** a scheduled run produces a backup file whose table counts match production, and a broken export turns the run red.
 
 ## Workflow for each step
@@ -177,3 +178,4 @@ Short entries, newest last: what was finished, numbers that matter, deviations f
 - **2026-11-22 · Step 3** built as #107–#111 (branch `casita/step-3-design-system-shell`), checked by four reviews (`/code-review`, cyclomatic complexity, GPT-6.2 Sol, Gemini 4 Neon) and their fixes: Azulejo tokens and fonts, the name Casita with new app icons, Ustawienia as its own section, a new app frame (phone tabs + menu, computer side menu, "+"), the old header, menus and €/zł switch removed (59 files, about 1,700 lines removed and 1,400 added). Unit tests 502, e2e 37 pass. Change to Q10: partner chips only on Zadania and Dokumenty (Pets never used the filter), and Pieniądze always shows the whole household. Offline caches renamed to `v2`, so pages must be opened online once more to work offline. Helpers hit the usage limit once and were rerun.
 - **2026-11-22 · Step 3 merged** (PR #112) after CI passed; pre-merge production backup checked (23 expenses, split 72 %, same as 2026-11-21). Found: the GitHub backup job has never saved a file (see deployment runbook); backups are manual until it is fixed.
 - **2026-11-22 · Plan change** (Patryk): Money has no fixed 2027-01-01 date any more; it goes live as soon as steps 4–7 are tested, from the 1st of that month. New step 14 fixes the automatic backups and comes next, before Money goes live and before step 12.
+- **2026-11-23 · Step 14** built as #114–#115 (PR #116, after `/code-review`, GPT-6.2 Sol and Gemini 4 Neon reviews, twice): daily backup of every Turso table with a read-only token, a restore script that rebuilds the tables from the file, CI screenshots kept 7 days. Branch runs read production correctly (15 tables, 23 expenses); a wrong token turned the run red. Uploads still blocked by GitHub's storage quota, so the first uploaded file is checked after it clears. Merged after CI passed (Patryk agreed to merge before the first upload).
