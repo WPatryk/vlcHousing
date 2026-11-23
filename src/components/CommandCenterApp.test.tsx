@@ -9,12 +9,14 @@ import { CommandCenterApp } from "./CommandCenterApp";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/app/actions", () => ({}));
+vi.mock("@/app/money_actions", () => ({}));
 afterEach(() => { cleanup(); resetToastStore(); localStorage.clear(); });
 
 function renderApp() {
   return render(<LanguageProvider initialLanguage="en"><CommandCenterApp
     milestones={[]} petSteps={[]} expenses={[]}
     initialProfile={DEFAULT_RELOCATION_PROFILE}
+    money={{ today: "2026-11-01", categories: [], expenses: [], changes: [], quickCategoryIds: [] }}
   /></LanguageProvider>);
 }
 

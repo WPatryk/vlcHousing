@@ -1,0 +1,97 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
+import { generateSignedSessionCookie } from "../../e2e/helpers/auth";
+
+const directory = mkdtempSync(path.join(tmpdir(), "vlc-money-actions-"));
+vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "money.db"));
+vi.stubEnv("TURSO_DATABASE_URL", "");
+vi.stubEnv("E2E_NOW", "2026-11-23T17:02:00Z");
+
+let partner: "Patryk" | "Marlena" | undefined;
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: () => (partner ? { value: generateSignedSessionCookie(partner) } : undefined) }),
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+
+let database: typeof import("@/db");
+let actions: typeof import("./money_actions");
+let coffeeId: number;
+let otherId: number;
+let foodGroupId: number;
+let hiddenId: number;
+
+const readRows = async (table: string) => (await database.client.execute(`SELECT * FROM ${table} ORDER BY id`)).rows.map((row) => ({ ...row }));
+const categoryId = async (name: string) => Number((await database.client.execute({ sql: "SELECT id FROM money_categories WHERE name = ? ORDER BY parent_id IS NOT NULL DESC", args: [name] })).rows[0].id);
+
+beforeAll(async () => {
+  database = await import("@/db");
+  await database.initializeDatabase();
+  actions = await import("./money_actions");
+  coffeeId = await categoryId("Kawa i herbata");
+  otherId = await categoryId("Inne");
+  foodGroupId = Number((await database.client.execute("SELECT id FROM money_categories WHERE name = 'Jedzenie'")).rows[0].id);
+  hiddenId = await categoryId("Netflix");
+  await database.client.execute({ sql: "UPDATE money_categories SET is_hidden = 1 WHERE id = ?", args: [hiddenId] });
+});
+afterAll(() => { database?.client.close(); vi.unstubAllEnvs(); });
+beforeEach(() => { partner = "Patryk"; });
+
+const VALID = { amountCents: 1200, categoryId: 0, spentOn: "2026-11-23", note: "", paidBy: "joint" };
+
+it("writes one change-log row per add, edit, delete and restore with who did it and what changed", async () => {
+  partner = "Marlena";
+  const added = await actions.addExpenseAction({ ...VALID, categoryId: otherId });
+  expect(added.success).toBe(true);
+  const [expense] = await readRows("money_expenses");
+  const id = Number(expense.id);
+
+  partner = "Patryk";
+  await actions.editExpenseAction({ id, ...VALID, amountCents: 2100, categoryId: coffeeId });
+  partner = "Marlena";
+  await actions.deleteExpenseAction({ id });
+  partner = "Patryk";
+  await actions.restoreExpenseAction({ id });
+
+  const AT = "2026-11-23T17:02:00.000Z";
+  expect((await readRows("money_expense_changes")).map(({ id: _rowId, ...change }) => change)).toEqual([
+    { expense_id: id, changed_by: "Marlena", changed_at: AT, action: "add", old_values: null,
+      new_values: JSON.stringify({ amountCents: 1200, categoryId: otherId, spentOn: "2026-11-23", note: null, paidBy: "joint" }) },
+    { expense_id: id, changed_by: "Patryk", changed_at: AT, action: "edit",
+      old_values: JSON.stringify({ amountCents: 1200, categoryId: otherId }),
+      new_values: JSON.stringify({ amountCents: 2100, categoryId: coffeeId }) },
+    { expense_id: id, changed_by: "Marlena", changed_at: AT, action: "delete", old_values: null, new_values: null },
+    { expense_id: id, changed_by: "Patryk", changed_at: AT, action: "restore", old_values: null, new_values: null },
+  ]);
+  expect(await readRows("money_expenses")).toEqual([expect.objectContaining({ amount_cents: 2100, category_id: coffeeId, entered_by: "Marlena", is_deleted: 0, deleted_at: null })]);
+});
+
+it.each([
+  ["a zero amount", { amountCents: 0 }],
+  ["an amount above the limit", { amountCents: 10_000_001 }],
+  ["a category group", { categoryId: "group" }],
+  ["a hidden subcategory", { categoryId: "hidden" }],
+  ["a missing category", { categoryId: 9999 }],
+  ["an impossible date", { spentOn: "2026-02-30" }],
+  ["an unknown payer", { paidBy: "Both" }],
+  ["a note that is too long", { note: "x".repeat(501) }],
+])("refuses %s and writes nothing", async (_name, change) => {
+  const ids: Record<string, number> = { group: foodGroupId, hidden: hiddenId };
+  const before = [await readRows("money_expenses"), await readRows("money_expense_changes")];
+  const categoryChange = "categoryId" in change ? { categoryId: ids[change.categoryId as string] ?? change.categoryId } : {};
+
+  const result = await actions.addExpenseAction({ ...VALID, categoryId: coffeeId, ...change, ...categoryChange });
+
+  expect(result.success).toBe(false);
+  expect([await readRows("money_expenses"), await readRows("money_expense_changes")]).toEqual(before);
+});
+
+it("refuses changes without a login", async () => {
+  partner = undefined;
+  const before = await readRows("money_expense_changes");
+
+  expect((await actions.addExpenseAction({ ...VALID, categoryId: coffeeId })).success).toBe(false);
+  expect(await readRows("money_expense_changes")).toEqual(before);
+});
+
