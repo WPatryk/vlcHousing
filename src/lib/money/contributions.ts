@@ -1,8 +1,10 @@
-import { monthIncome, PERSONS, type IncomeEntry, type IncomeSetup, type Person } from "./income";
+import { monthIncome, percent, PERSONS, type IncomeEntry, type IncomeSetup, type Person } from "./income";
 import { addMonths } from "./month_budget";
 
 export const SPLIT_BASES = ["average12", "lastMonth"] as const;
 export type SplitBasis = (typeof SPLIT_BASES)[number];
+export const DEFAULT_SPLIT_BASIS: SplitBasis = "average12";
+export const WARSAW_RENT_TAX_RATE_PERCENT = 8.5;
 export interface WarsawRent { validFrom: string; rentCents: number; adminFeeCents: number; taxRatePercent: number }
 interface MonthNet { month: string; person: Person; netCents: number }
 
@@ -15,12 +17,13 @@ export function incomeSplit({ month, basis, nets }: { month: string; basis: Spli
   const inRange = nets.filter((row) => row.month >= first && row.month < month);
   const months = [...new Set(inRange.map((row) => row.month))]
     .filter((candidate) => PERSONS.every((person) => inRange.some((row) => row.month === candidate && row.person === person)));
-  const total = (person: Person) => Math.max(0, inRange.filter((row) => row.person === person && months.includes(row.month)).reduce((sum, row) => sum + row.netCents, 0));
-  const [patryk, marlena] = PERSONS.map(total);
+  const total = (person: Person) => inRange.filter((row) => row.person === person && months.includes(row.month)).reduce((sum, row) => sum + row.netCents, 0);
+  const [patrykTotal, marlenaTotal] = PERSONS.map(total);
+  const [patryk, marlena] = [patrykTotal, marlenaTotal].map((cents) => Math.max(0, cents));
   if (patryk + marlena === 0) return undefined;
   return {
     monthCount: months.length,
-    averageNetCents: { Patryk: Math.round(patryk / months.length), Marlena: Math.round(marlena / months.length) },
+    averageNetCents: { Patryk: Math.round(patrykTotal / months.length), Marlena: Math.round(marlenaTotal / months.length) },
     shares: { Patryk: patryk / (patryk + marlena), Marlena: marlena / (patryk + marlena) },
   };
 }
@@ -37,16 +40,14 @@ export function currentSplit({ month, basis, setups, entries }: { month: string;
 /** Rent minus the building fee and the ryczałt tax on the rent, from the latest row valid that month; 0 before the first row. */
 export function warsawNetRentCents(rows: WarsawRent[], month: string) {
   const row = rows.filter((candidate) => candidate.validFrom <= month).sort((a, b) => a.validFrom.localeCompare(b.validFrom)).at(-1);
-  return row ? row.rentCents - row.adminFeeCents - Math.round((row.rentCents * row.taxRatePercent) / 100) : 0;
+  return row ? row.rentCents - row.adminFeeCents - Math.round(percent(row.rentCents, row.taxRatePercent)) : 0;
 }
 
 /** What each person should pay into the joint account: the month's plan less the Warsaw net rent in €, by share. */
 export function suggestedContributions({ planCents, netRentPlnCents, rate, shares }: { planCents: number; netRentPlnCents: number; rate: number; shares: Record<Person, number> }) {
   const rentEurCents = Math.round(netRentPlnCents / rate);
   const neededCents = Math.max(0, planCents - rentEurCents);
-  const person = (share: number) => {
-    const eurCents = Math.round(neededCents * share);
-    return { eurCents, plnCents: Math.round(eurCents * rate) };
-  };
-  return { rentEurCents, neededCents, Patryk: person(shares.Patryk), Marlena: person(shares.Marlena) };
+  const contribution = (eurCents: number) => ({ eurCents, plnCents: Math.round(eurCents * rate) });
+  const patrykCents = Math.round(neededCents * shares.Patryk);
+  return { rentEurCents, neededCents, Patryk: contribution(patrykCents), Marlena: contribution(neededCents - patrykCents) };
 }

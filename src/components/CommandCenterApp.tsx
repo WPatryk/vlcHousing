@@ -54,7 +54,7 @@ function HiddenHeading({ title }: { title: string }) {
 
 export function CommandCenterApp(props: CommandCenterAppProps) {
   const { milestones, petSteps, expenses, initialProfile, money, income } = props;
-  const [profile, setProfile] = useState<RelocationProfileData>(initialProfile ?? DEFAULT_RELOCATION_PROFILE);
+  const profile = initialProfile ?? DEFAULT_RELOCATION_PROFILE;
   const { t } = useLanguage();
   const [screen, setScreen] = useState<ScreenId>("tasks");
   const [addTaskRequest, setAddTaskRequest] = useState(0);
@@ -137,7 +137,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     ),
     papers: () => <><HiddenHeading title={t.shell.papers} />{partnerChips}<ValenciaLandingWorkspace selectedPartner={selectedPartner} /></>,
     pets: () => <><HiddenHeading title={t.shell.pets} /><PetTransitWorkspace petSteps={petSteps} selectedPartner={selectedPartner} profile={profile} /></>,
-    settings: () => <SettingsSection key={settingsTab} profile={profile} onProfileSaved={setProfile} categories={money.categories} initialTab={settingsTab} />,
+    settings: () => <SettingsSection key={settingsTab} profile={profile} categories={money.categories} initialTab={settingsTab} />,
   };
 
   return (

@@ -5,8 +5,7 @@ import React from "react";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { generateSignedSessionCookie } from "../../e2e/helpers/auth";
 import { EXPENSE_CHANGED } from "@/lib/money/expense_rules";
-import { INCOME_SETUP_MISSING } from "@/lib/money/income";
-import { currentSplit } from "@/lib/money/contributions";
+import { INCOME_SETUP_MISSING, RATE_ONLY_FOR_EUR, TAX_FORM_CHANGE_NOT_JANUARY } from "@/lib/money/income";
 
 const directory = mkdtempSync(path.join(tmpdir(), "vlc-money-actions-"));
 vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "money.db"));
@@ -200,25 +199,38 @@ it("still opens a month whose only expense was deleted, so it can be restored", 
 const incomeRows = async () => (await readRows("money_income_entries")).map(({ id: _rowId, ...row }) => row);
 const setupRows = async () => (await readRows("money_income_setups")).map(({ id: _rowId, ...row }) => row);
 
-it("saves each person's monthly income once per month, keeping a rate only for EUR and costs only for skala", async () => {
+it("saves each person's monthly income once per month in the currency it was typed in, keeping costs only for skala", async () => {
   partner = "Marlena";
-  await actions.saveIncomeAction({ month: "2026-10", person: "Patryk", grossCents: 500_000, exchangeRate: 4.25, costsCents: 1_000, socialZusCents: 2_000 });
-  await actions.saveIncomeAction({ month: "2026-10", person: "Marlena", grossCents: 900_000, exchangeRate: 4.4, costsCents: 30_000, socialZusCents: 40_000 });
+  await actions.saveIncomeAction({ month: "2026-10", person: "Patryk", grossCents: 500_000, currency: "EUR", exchangeRate: 4.25, costsCents: 1_000, socialZusCents: 2_000 });
+  await actions.saveIncomeAction({ month: "2026-10", person: "Marlena", grossCents: 900_000, currency: "PLN", costsCents: 30_000, socialZusCents: 40_000 });
   partner = "Patryk";
-  expect((await actions.saveIncomeAction({ month: "2026-10", person: "Patryk", grossCents: 520_000, exchangeRate: 4.2611 })).success).toBe(true);
+  expect((await actions.saveIncomeAction({ month: "2026-10", person: "Patryk", grossCents: 520_000, currency: "EUR", exchangeRate: 4.2611 })).success).toBe(true);
 
   expect(await incomeRows()).toEqual([
-    { month: "2026-10", person: "Patryk", gross_cents: 520_000, exchange_rate: 4.2611, costs_cents: 0, social_zus_cents: 0 },
-    { month: "2026-10", person: "Marlena", gross_cents: 900_000, exchange_rate: null, costs_cents: 30_000, social_zus_cents: 40_000 },
+    { month: "2026-10", person: "Patryk", gross_cents: 520_000, exchange_rate: 4.2611, costs_cents: 0, social_zus_cents: 0, currency: "EUR" },
+    { month: "2026-10", person: "Marlena", gross_cents: 900_000, exchange_rate: null, costs_cents: 30_000, social_zus_cents: 40_000, currency: "PLN" },
   ]);
 });
 
-const VALID_INCOME = { month: "2026-09", person: "Patryk", grossCents: 100_000, exchangeRate: 4.3 };
+const VALID_INCOME = { month: "2026-09", person: "Patryk", grossCents: 100_000, currency: "EUR", exchangeRate: 4.3 };
+
+it.each([
+  ["an EUR entry without a rate", { exchangeRate: undefined }],
+  ["a PLN entry with a rate", { currency: "PLN" }],
+])("refuses %s with a message the screen can translate", async (_name, change) => {
+  const before = await incomeRows();
+
+  expect(await actions.saveIncomeAction({ ...VALID_INCOME, ...change })).toEqual({ success: false, error: RATE_ONLY_FOR_EUR });
+  expect(await incomeRows()).toEqual(before);
+});
 
 it.each([
   ["a negative amount", { grossCents: -1 }],
   ["a rate of 0", { exchangeRate: 0 }],
-  ["an EUR entry without a rate", { exchangeRate: undefined }],
+  ["a rate below 0.01", { exchangeRate: 0.009 }],
+  ["a rate above 100", { exchangeRate: 1e308 }],
+  ["a rate with more than 4 decimals", { exchangeRate: 4.12345 }],
+  ["an unknown currency", { currency: "USD" }],
   ["an impossible month", { month: "2026-13" }],
   ["an unknown person", { person: "Both" }],
   ["negative business costs", { person: "Marlena", costsCents: -100 }],
@@ -263,7 +275,9 @@ it.each([
   ["a negative health amount", { healthCents: -1 }],
   ["an impossible month", { validFrom: "2027-00" }],
   ["an unknown tax form", { taxForm: "liniowy" }],
-])("refuses a tax setup with %s and writes nothing", async (_name, change) => {
+  ["no login", {}, true],
+])("refuses a tax setup with %s and writes nothing", async (_name, change, isSignedOut = false) => {
+  if (isSignedOut) partner = undefined;
   const before = await setupRows();
 
   expect((await actions.saveIncomeSetupAction({ ...VALID_SETUP, validFrom: "2027-02", ...change })).success).toBe(false);
@@ -281,6 +295,7 @@ it("saves the split basis and the fixed rate, replacing the earlier choice", asy
 it.each([
   ["an unknown basis", { basis: "median" }],
   ["a rate of 0", { fixedRate: 0 }],
+  ["a rate below 0.01", { fixedRate: 0.005 }],
   ["no login", {}, true],
 ])("refuses split settings with %s and writes nothing", async (_name, change, isSignedOut = false) => {
   if (isSignedOut) partner = undefined;
@@ -316,35 +331,49 @@ it.each([
   expect(await rentRows()).toEqual(before);
 });
 
-const splitShownFor = async (month: string) => {
+const closedSplitShownFor = async (month: string) => {
   const { default: HomePage } = await import("./page");
-  const { income } = (await HomePage({ searchParams: Promise.resolve({ tab: "money", month }) })).props;
-  return { closed: income.closed, current: currentSplit({ month, basis: income.splitBasis, setups: income.setups, entries: income.entries }) };
+  return (await HomePage({ searchParams: Promise.resolve({ tab: "money", month }) })).props.income.closed;
+};
+const CLOSED_AT = "2026-11-23T17:02:00.000Z";
+// Nets by hand: Patryk Oct 17,022.38 and Nov 12,659.66 (ryczałt, EUR); Marlena Oct 7,553.00 and Nov 8,190.00 (skala, PLN)
+const AVERAGE_OF_OCTOBER_AND_NOVEMBER = {
+  basis: "average12", monthCount: 2, averageNetCents: { Patryk: 1_484_102, Marlena: 787_150 },
+  shares: { Patryk: 2_968_204 / 4_542_504, Marlena: 1_574_300 / 4_542_504 },
+};
+// Patryk's November raised to €15,000: net 54,283.66
+const NOVEMBER_AFTER_RAISE = {
+  basis: "lastMonth", monthCount: 1, averageNetCents: { Patryk: 5_428_366, Marlena: 819_000 },
+  shares: { Patryk: 5_428_366 / 6_247_366, Marlena: 819_000 / 6_247_366 },
 };
 
 it("freezes a closed month's split against later income and split-setting changes until it is reopened", async () => {
   await actions.saveContributionSettingsAction({ basis: "average12", fixedRate: 4.4 });
-  await actions.saveIncomeAction({ month: "2026-11", person: "Patryk", grossCents: 400_000, exchangeRate: 4.3 });
-  await actions.saveIncomeAction({ month: "2026-11", person: "Marlena", grossCents: 900_000 });
-  const before = (await splitShownFor("2026-12")).current!;
+  await actions.saveIncomeAction({ month: "2026-11", person: "Patryk", grossCents: 400_000, currency: "EUR", exchangeRate: 4.3 });
+  await actions.saveIncomeAction({ month: "2026-11", person: "Marlena", grossCents: 900_000, currency: "PLN" });
 
   partner = "Marlena";
   expect((await actions.closeMonthAction({ month: "2026-12" })).success).toBe(true);
-  const frozen = { basis: "average12", ...before, closedBy: "Marlena", closedAt: "2026-11-23T17:02:00.000Z" };
   partner = "Patryk";
-  await actions.saveIncomeAction({ month: "2026-11", person: "Patryk", grossCents: 1_500_000, exchangeRate: 4.3 });
+  await actions.saveIncomeAction({ month: "2026-11", person: "Patryk", grossCents: 1_500_000, currency: "EUR", exchangeRate: 4.3 });
   await actions.saveContributionSettingsAction({ basis: "lastMonth", fixedRate: 4.4 });
   expect((await actions.closeMonthAction({ month: "2026-12" })).success).toBe(true);
-
-  const afterChanges = await splitShownFor("2026-12");
-  expect(afterChanges.current).not.toEqual(before);
-  expect(afterChanges.closed).toEqual(frozen);
+  expect(await closedSplitShownFor("2026-12")).toEqual({ ...AVERAGE_OF_OCTOBER_AND_NOVEMBER, closedBy: "Marlena", closedAt: CLOSED_AT });
 
   expect((await actions.reopenMonthAction({ month: "2026-12" })).success).toBe(true);
-  expect((await splitShownFor("2026-12")).closed).toBeUndefined();
+  expect(await closedSplitShownFor("2026-12")).toBeUndefined();
 
   await actions.closeMonthAction({ month: "2026-12" });
-  expect((await splitShownFor("2026-12")).closed).toEqual({ basis: "lastMonth", ...afterChanges.current, closedBy: "Patryk", closedAt: "2026-11-23T17:02:00.000Z" });
+  expect(await closedSplitShownFor("2026-12")).toEqual({ ...NOVEMBER_AFTER_RAISE, closedBy: "Patryk", closedAt: CLOSED_AT });
+});
+
+it("keeps a closed month closed when it is closed again after its split is gone", async () => {
+  await actions.saveContributionSettingsAction({ basis: "average12", fixedRate: 4.4 });
+  expect((await actions.closeMonthAction({ month: "2027-03" })).success).toBe(true);
+  await actions.saveContributionSettingsAction({ basis: "lastMonth", fixedRate: 4.4 });
+
+  expect(await actions.closeMonthAction({ month: "2027-03" })).toEqual({ success: true, data: undefined });
+  expect((await database.client.execute("SELECT basis FROM money_closed_months WHERE month = '2027-03'")).rows.map((row) => row.basis)).toEqual(["average12"]);
 });
 
 it.each([
@@ -364,4 +393,22 @@ it("refuses to reopen a month without a login", async () => {
 
   expect((await actions.reopenMonthAction({ month: "2026-12" })).success).toBe(false);
   expect((await database.client.execute("SELECT month FROM money_closed_months WHERE month = '2026-12'")).rows).toHaveLength(1);
+});
+
+it("a pets save from Settings leaves the fixed exchange rate alone", async () => {
+  await actions.saveContributionSettingsAction({ basis: "average12", fixedRate: 4.41 });
+  const { updateRelocationProfileAction } = await import("./actions");
+
+  expect((await updateRelocationProfileAction({ petsCount: 3, exchangeRateEurPln: 4.3 })).success).toBe(true);
+  expect((await readRows("relocation_profile")).map((row) => [row.pets_count, row.exchange_rate_eur_pln])).toEqual([[3, 4.41]]);
+});
+
+it("refuses a change of tax form that does not start in January, before or after the new row", async () => {
+  const MARLENA_RYCZALT = { ...VALID_SETUP, person: "Marlena", currency: "PLN", ryczaltRatePercent: 8.5, socialZusCents: 0, healthCents: 32_441 };
+
+  expect(await actions.saveIncomeSetupAction({ ...MARLENA_RYCZALT, validFrom: "2027-03" })).toEqual({ success: false, error: TAX_FORM_CHANGE_NOT_JANUARY });
+  expect((await actions.saveIncomeSetupAction({ ...MARLENA_RYCZALT, validFrom: "2027-01" })).success).toBe(true);
+  expect((await actions.saveIncomeSetupAction({ ...MARLENA_RYCZALT, validFrom: "2027-04" })).success).toBe(true);
+  expect(await actions.saveIncomeSetupAction({ ...MARLENA_RYCZALT, validFrom: "2027-01", taxForm: "skala" })).toEqual({ success: false, error: TAX_FORM_CHANGE_NOT_JANUARY });
+  expect((await setupRows()).filter((row) => row.person === "Marlena").map((row) => [row.valid_from, row.tax_form])).toEqual([["2026-01", "skala"], ["2027-01", "ryczalt"], ["2027-04", "ryczalt"]]);
 });

@@ -5,6 +5,7 @@ import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { normalizeRelocationProfile } from "@/lib/calculators/relocation_profile";
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
 import { addMonths, chooseMonth, inheritedPlan } from "@/lib/money/month_budget";
+import { DEFAULT_SPLIT_BASIS } from "@/lib/money/contributions";
 import { serverNow } from "@/lib/server_clock";
 import { and, asc, desc, eq, gte, inArray, lte, min } from "drizzle-orm";
 
@@ -64,7 +65,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       }}
       income={{
         ...incomeMonths, setups: incomeSetups, entries: incomeEntries, fixedRate: profile.exchangeRateEurPln,
-        splitBasis: split?.basis ?? "average12", warsawRent,
+        splitBasis: split?.basis ?? DEFAULT_SPLIT_BASIS, warsawRent,
         closed: closed && {
           basis: closed.basis, monthCount: closed.monthCount, closedBy: closed.closedBy, closedAt: closed.closedAt,
           averageNetCents: { Patryk: closed.patrykAverageNetCents, Marlena: closed.marlenaAverageNetCents },

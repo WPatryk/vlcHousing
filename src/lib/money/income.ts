@@ -1,26 +1,33 @@
-import { convertEurToPln } from "@/lib/calculators/currency_converter";
-
 export const PERSONS = ["Patryk", "Marlena"] as const;
 export type Person = (typeof PERSONS)[number];
 export const TAX_FORMS = ["ryczalt", "skala"] as const;
 export const INCOME_CURRENCIES = ["EUR", "PLN"] as const;
+export type IncomeCurrency = (typeof INCOME_CURRENCIES)[number];
 export const INCOME_SETUP_MISSING = "income-setup-missing";
+export const RATE_ONLY_FOR_EUR = "rate-only-for-eur";
+export const TAX_FORM_CHANGE_NOT_JANUARY = "tax-form-change-not-january";
+export const MIN_EXCHANGE_RATE = 0.01;
+export const MAX_EXCHANGE_RATE = 100;
+export const RATE_STEP = 0.0001;
+export const MAX_PERCENT = 100;
+export const DEFAULT_RYCZALT_RATE_PERCENT = 12;
 
 export interface IncomeSetup {
-  person: Person; validFrom: string; taxForm: (typeof TAX_FORMS)[number]; currency: (typeof INCOME_CURRENCIES)[number];
+  person: Person; validFrom: string; taxForm: (typeof TAX_FORMS)[number]; currency: IncomeCurrency;
   ryczaltRatePercent: number | null; socialZusCents: number; healthCents: number;
 }
-export interface IncomeEntry { month: string; person: Person; grossCents: number; exchangeRate: number | null; costsCents: number; socialZusCents: number }
+export interface IncomeEntry { month: string; person: Person; grossCents: number; currency: IncomeCurrency; exchangeRate: number | null; costsCents: number; socialZusCents: number }
 
 const SKALA_THRESHOLD_CENTS = 12_000_000;
 const SKALA_LOW_RATE_PERCENT = 12;
 const SKALA_HIGH_RATE_PERCENT = 32;
 const SKALA_TAX_REDUCTION_CENTS = 360_000;
 const SKALA_HEALTH_RATE_PERCENT = 9;
-const CENTS_PER_PLN = 100;
+export const CENTS_PER_PLN = 100;
+const RATE_SCALE = 1 / RATE_STEP;
 
 const wholePln = (cents: number) => Math.round(cents / CENTS_PER_PLN) * CENTS_PER_PLN;
-const percent = (cents: number, rate: number) => (cents * rate) / 100;
+export const percent = (cents: number, rate: number) => (cents * rate) / MAX_PERCENT;
 
 /** The latest setup row of that person valid from this month or earlier. */
 export function setupForMonth(setups: IncomeSetup[], person: Person, month: string): IncomeSetup | undefined {
@@ -29,7 +36,7 @@ export function setupForMonth(setups: IncomeSetup[], person: Person, month: stri
 }
 
 const grossPlnCents = (entry: IncomeEntry) =>
-  entry.exchangeRate ? Math.round(convertEurToPln(entry.grossCents / CENTS_PER_PLN, entry.exchangeRate) * CENTS_PER_PLN) : entry.grossCents;
+  entry.currency === "EUR" ? Math.round((entry.grossCents * Math.round((entry.exchangeRate ?? 0) * RATE_SCALE)) / RATE_SCALE) : entry.grossCents;
 
 const skalaIncomeCents = (entry: IncomeEntry | undefined) => (entry ? grossPlnCents(entry) - entry.costsCents - entry.socialZusCents : 0);
 

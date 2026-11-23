@@ -15,7 +15,6 @@ import {
   RelocationProfileData,
   DEFAULT_RELOCATION_PROFILE,
   validateRelocationProfileInput,
-  normalizeRelocationProfile,
 } from "@/lib/calculators/relocation_profile";
 import { updateRelocationProfileAction } from "@/app/actions";
 import { CategorySettings } from "../money/CategorySettings";
@@ -37,7 +36,6 @@ const PRIMARY_BUTTON = `inline-flex items-center justify-center gap-1.5 px-5 py-
 
 interface SettingsSectionProps {
   profile?: RelocationProfileData;
-  onProfileSaved?: (profile: RelocationProfileData) => void;
   categories?: MoneyCategory[];
   initialTab?: SettingsTab;
 }
@@ -46,7 +44,6 @@ type SettingsTab = "pets" | "categories";
 
 export function SettingsSection({
   profile = DEFAULT_RELOCATION_PROFILE,
-  onProfileSaved,
   categories = [],
   initialTab = "pets",
 }: SettingsSectionProps) {
@@ -76,15 +73,13 @@ export function SettingsSection({
     setIsSaving(true);
     try {
       assertTripOnline();
-      const result = await updateRelocationProfileAction(formData);
+      const { petsCount, petsType, petNames } = formData;
+      const result = await updateRelocationProfileAction({ petsCount, petsType, petNames });
       if (!result.success) {
         setErrors(result.fieldErrors ? { _save: FIELD_ERRORS_SAVE_REFUSAL, ...result.fieldErrors } : { _save: result.error });
         return;
       }
       router.refresh();
-      if (onProfileSaved) {
-        onProfileSaved(normalizeRelocationProfile(result.data));
-      }
       showToast({ type: "success", message: savedMessage });
       setToastMessage(savedMessage);
       setTimeout(() => {
@@ -99,7 +94,8 @@ export function SettingsSection({
   };
 
   const handleReset = () => {
-    setFormData(DEFAULT_RELOCATION_PROFILE);
+    const { petsCount, petsType, petNames } = DEFAULT_RELOCATION_PROFILE;
+    setFormData({ ...formData, petsCount, petsType, petNames });
     setErrors({});
     setToastMessage(t.settings.resetSuccess);
     setTimeout(() => {

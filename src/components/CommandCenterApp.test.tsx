@@ -39,3 +39,17 @@ it("falls back to Calendar › Tasks when an old link names a built-in object pr
   renderApp();
   expect(screen.getByTestId("timeline-workspace")).toBeTruthy();
 });
+
+it("shows the saved profile again after the server sends a newer one", () => {
+  const app = (petNames: string) => <LanguageProvider initialLanguage="en"><CommandCenterApp
+    milestones={[]} petSteps={[]} expenses={[]}
+    initialProfile={{ ...DEFAULT_RELOCATION_PROFILE, petNames }}
+    money={{ today: "2026-11-01", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [] }}
+    income={{ month: "2026-11", setups: [], entries: [], fixedRate: 4.4, splitBasis: "average12", warsawRent: [], planCents: 0 }}
+  /></LanguageProvider>;
+  window.history.replaceState({}, "", "/?tab=settings");
+  const { rerender } = render(app("Luna"));
+  rerender(app("Mia"));
+
+  expect(screen.getByLabelText<HTMLInputElement>(/Pet names/i).value).toBe("Mia");
+});

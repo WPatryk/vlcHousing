@@ -4,9 +4,10 @@ import { monthIncome, setupForMonth, type IncomeEntry, type IncomeSetup } from "
 const PATRYK_SETUP: IncomeSetup = { person: "Patryk", validFrom: "2026-01", taxForm: "ryczalt", currency: "EUR", ryczaltRatePercent: 12, socialZusCents: 192_676, healthCents: 83_058 };
 const MARLENA_SETUP: IncomeSetup = { person: "Marlena", validFrom: "2026-01", taxForm: "skala", currency: "PLN", ryczaltRatePercent: null, socialZusCents: 0, healthCents: 32_441 };
 
-const patryk = (month: string, grossCents: number, exchangeRate: number | null): IncomeEntry => ({ month, person: "Patryk", grossCents, exchangeRate, costsCents: 0, socialZusCents: 0 });
+const patryk = (month: string, grossCents: number, exchangeRate: number | null): IncomeEntry =>
+  ({ month, person: "Patryk", grossCents, currency: exchangeRate ? "EUR" : "PLN", exchangeRate, costsCents: 0, socialZusCents: 0 });
 const marlena = (month: string, grossPln: number, { costs = 0, social = 0 } = {}): IncomeEntry =>
-  ({ month, person: "Marlena", grossCents: grossPln * 100, exchangeRate: null, costsCents: costs * 100, socialZusCents: social * 100 });
+  ({ month, person: "Marlena", grossCents: grossPln * 100, currency: "PLN", exchangeRate: null, costsCents: costs * 100, socialZusCents: social * 100 });
 
 describe("ryczałt", () => {
   it("matches Patryk's hand check: 20,000 PLN gross leaves 15,123.66 PLN net", () => {
@@ -19,6 +20,18 @@ describe("ryczałt", () => {
     const { result } = monthIncome({ month: "2026-11", person: "Patryk", setups: [PATRYK_SETUP], entries: [patryk("2026-11", 500_000, 4.2537)] });
 
     expect(result).toMatchObject({ grossPlnCents: 2_126_850, taxCents: 227_100, netCents: 1_624_016 });
+  });
+
+  it("keeps converting an EUR entry after the setup moves to PLN", () => {
+    const { result } = monthIncome({ month: "2026-11", person: "Patryk", setups: [{ ...PATRYK_SETUP, currency: "PLN" }], entries: [patryk("2026-11", 500_000, 4.2537)] });
+
+    expect(result?.grossPlnCents).toBe(2_126_850);
+  });
+
+  it("converts to the exact cent: €1,000.18 at 4.25 is 4,250.77 PLN", () => {
+    const { result } = monthIncome({ month: "2026-11", person: "Patryk", setups: [PATRYK_SETUP], entries: [patryk("2026-11", 100_018, 4.25)] });
+
+    expect(result?.grossPlnCents).toBe(425_077);
   });
 });
 

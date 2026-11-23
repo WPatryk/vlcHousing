@@ -30,6 +30,14 @@ describe("incomeSplit", () => {
     expect(incomeSplit({ month: "2026-09", basis: "lastMonth", nets: NETS })).toBeUndefined();
   });
 
+  it("shows a negative average net as it is, while the shares count it as 0", () => {
+    const nets = [net("2026-10", "Patryk", -50_000), net("2026-10", "Marlena", 300_000)];
+
+    expect(incomeSplit({ month: "2026-11", basis: "lastMonth", nets })).toEqual({
+      monthCount: 1, averageNetCents: { Patryk: -50_000, Marlena: 300_000 }, shares: { Patryk: 0, Marlena: 1 },
+    });
+  });
+
   it("gives no split without any earlier income", () => {
     expect(incomeSplit({ month: "2026-11", basis: "average12", nets: [] })).toBeUndefined();
     expect(incomeSplit({ month: "2026-11", basis: "average12", nets: [net("2026-10", "Patryk", 0), net("2026-10", "Marlena", 0)] })).toBeUndefined();
@@ -62,5 +70,11 @@ describe("suggestedContributions", () => {
 
     expect(suggestedContributions({ planCents: 40_000, netRentPlnCents: 194_500, rate: 4.4, shares }).Patryk.eurCents).toBe(0);
     expect(suggestedContributions({ planCents: 300_000, netRentPlnCents: -80_000, rate: 4.4, shares }).Patryk.eurCents).toBe(159_091);
+  });
+
+  it("splits an odd cent so the two contributions add up to what is needed", () => {
+    const { Patryk, Marlena } = suggestedContributions({ planCents: 101, netRentPlnCents: 0, rate: 4.4, shares: { Patryk: 0.5, Marlena: 0.5 } });
+
+    expect([Patryk.eurCents, Marlena.eurCents]).toEqual([51, 50]);
   });
 });

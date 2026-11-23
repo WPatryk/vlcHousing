@@ -12,8 +12,11 @@ import { createSafeAction } from "@/lib/actions/safe_action";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 import { serverNow } from "@/lib/server_clock";
 import { CATEGORY_NAME_MAX_LENGTH, CATEGORY_NAME_TAKEN, changedFields, EXPENSE_CHANGED, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, PAYERS } from "@/lib/money/expense_rules";
-import { currentSplit, NO_SPLIT, SPLIT_BASES } from "@/lib/money/contributions";
-import { INCOME_CURRENCIES, INCOME_SETUP_MISSING, PERSONS, setupForMonth, TAX_FORMS } from "@/lib/money/income";
+import { currentSplit, DEFAULT_SPLIT_BASIS, NO_SPLIT, SPLIT_BASES } from "@/lib/money/contributions";
+import {
+  INCOME_CURRENCIES, INCOME_SETUP_MISSING, MAX_EXCHANGE_RATE, MAX_PERCENT, MIN_EXCHANGE_RATE, PERSONS, RATE_ONLY_FOR_EUR, RATE_STEP, setupForMonth,
+  TAX_FORM_CHANGE_NOT_JANUARY, TAX_FORMS,
+} from "@/lib/money/income";
 import { lastDayOfNextMonth, MONTH_PATTERN } from "@/lib/money/month_budget";
 
 const expenseSchema = z.object({
@@ -161,26 +164,27 @@ export async function setCategoryHiddenAction(input: unknown) {
 }
 
 const incomeCents = z.number().int().min(0).max(MAX_EXPENSE_CENTS);
-const MAX_PERCENT = 100;
+const exchangeRate = z.number().min(MIN_EXCHANGE_RATE).max(MAX_EXCHANGE_RATE).multipleOf(RATE_STEP);
 
 const incomeSchema = z.object({
   month: z.string().regex(MONTH_PATTERN),
   person: z.enum(PERSONS),
   grossCents: incomeCents,
-  exchangeRate: z.number().positive().optional(),
+  currency: z.enum(INCOME_CURRENCIES),
+  exchangeRate: exchangeRate.optional(),
   costsCents: incomeCents.default(0),
   socialZusCents: incomeCents.default(0),
 });
 
 export async function saveIncomeAction(input: unknown) {
-  return createSafeAction(incomeSchema, async ({ month, person, grossCents, exchangeRate, costsCents, socialZusCents }) => {
+  return createSafeAction(incomeSchema, async ({ month, person, grossCents, currency, exchangeRate, costsCents, socialZusCents }) => {
     await signedInPartner();
+    if ((currency === "EUR") !== (exchangeRate !== undefined)) throw new Error(RATE_ONLY_FOR_EUR);
     const setup = setupForMonth(await db.select().from(moneyIncomeSetups), person, month);
     if (!setup) throw new Error(INCOME_SETUP_MISSING);
-    if (setup.currency === "EUR" && !exchangeRate) throw new Error("Exchange rate required.");
     const isSkala = setup.taxForm === "skala";
     const values = {
-      grossCents, exchangeRate: setup.currency === "EUR" ? exchangeRate! : null,
+      grossCents, currency, exchangeRate: exchangeRate ?? null,
       costsCents: isSkala ? costsCents : 0, socialZusCents: isSkala ? socialZusCents : 0,
     };
     await db.insert(moneyIncomeEntries).values({ month, person, ...values })
@@ -199,9 +203,20 @@ const incomeSetupSchema = z.object({
   healthCents: incomeCents,
 }).refine((setup) => setup.taxForm === "skala" || setup.ryczaltRatePercent !== null);
 
+const isJanuary = (month: string) => month.endsWith("-01");
+
+/** Polish tax form changes only from January: after this row is saved, no row may change the form in another month. */
+async function assertTaxFormChangesOnlyInJanuary(person: (typeof PERSONS)[number], validFrom: string, taxForm: (typeof TAX_FORMS)[number]) {
+  const others = await db.select().from(moneyIncomeSetups).where(eq(moneyIncomeSetups.person, person));
+  const rows = [...others.filter((row) => row.validFrom !== validFrom), { validFrom, taxForm }].sort((a, b) => a.validFrom.localeCompare(b.validFrom));
+  const isMidYearChange = rows.some((row, index) => index > 0 && row.taxForm !== rows[index - 1].taxForm && !isJanuary(row.validFrom));
+  if (isMidYearChange) throw new Error(TAX_FORM_CHANGE_NOT_JANUARY);
+}
+
 export async function saveIncomeSetupAction(input: unknown) {
   return createSafeAction(incomeSetupSchema, async ({ person, validFrom, ...values }) => {
     await signedInPartner();
+    await assertTaxFormChangesOnlyInJanuary(person, validFrom, values.taxForm);
     const row = { ...values, ryczaltRatePercent: values.taxForm === "ryczalt" ? values.ryczaltRatePercent : null };
     await db.insert(moneyIncomeSetups).values({ person, validFrom, ...row })
       .onConflictDoUpdate({ target: [moneyIncomeSetups.person, moneyIncomeSetups.validFrom], set: row });
@@ -209,9 +224,7 @@ export async function saveIncomeSetupAction(input: unknown) {
   })(input);
 }
 
-const MAX_EXCHANGE_RATE = 100;
-
-const contributionSettingsSchema = z.object({ basis: z.enum(SPLIT_BASES), fixedRate: z.number().positive().max(MAX_EXCHANGE_RATE) });
+const contributionSettingsSchema = z.object({ basis: z.enum(SPLIT_BASES), fixedRate: exchangeRate });
 
 export async function saveContributionSettingsAction(input: unknown) {
   return createSafeAction(contributionSettingsSchema, async ({ basis, fixedRate }) => {
@@ -245,10 +258,11 @@ const monthSchema = z.object({ month: z.string().regex(MONTH_PATTERN) });
 export async function closeMonthAction(input: unknown) {
   return createSafeAction(monthSchema, async ({ month }) => {
     const partner = await signedInPartner();
+    if (await db.query.moneyClosedMonths.findFirst({ where: eq(moneyClosedMonths.month, month) })) return;
     const [[setting], setups, entries] = await Promise.all([
       db.select().from(moneyIncomeSplit), db.select().from(moneyIncomeSetups), db.select().from(moneyIncomeEntries),
     ]);
-    const basis = setting?.basis ?? "average12";
+    const basis = setting?.basis ?? DEFAULT_SPLIT_BASIS;
     const split = currentSplit({ month, basis, setups, entries });
     if (!split) throw new Error(NO_SPLIT);
     await db.insert(moneyClosedMonths).values({
