@@ -17,6 +17,8 @@ const COPY = {
     rentRow: "Od 2026-01: najem 3 000,00 zł · czynsz 800,00 zł · ryczałt 8,5 % · netto 1 945,00 zł",
     basis: "Jak dzielić wpłaty", lastMonth: "Tylko poprzedni miesiąc", average12: "Średnia z 12 miesięcy", fixedRate: "Stały kurs EUR/PLN",
     rates: ["4,5", "4,3"], saveSplit: "Zapisz podział i kurs", splitSaved: "Zapisano podział i kurs.", noSplit: /^Brak dochodów obojga/,
+    close: "Zamknij miesiąc", reopen: "Otwórz ponownie", closed: "Zamknięto miesiąc.", reopened: "Otwarto miesiąc ponownie.",
+    closedBy: { Patryk: /^Zamknął Patryk \d{2}\.\d{2} \d{2}:\d{2}\. Podział jest zamrożony/, Marlena: /^Zamknęła Marlena \d{2}\.\d{2} \d{2}:\d{2}\. Podział jest zamrożony/ },
   },
   en: {
     language: "English", view: "Income and contributions", previous: "Previous month", gross: /^Gross income/, rate: "EUR/PLN rate", social: "Social ZUS paid (PLN)",
@@ -27,6 +29,8 @@ const COPY = {
     rentRow: "From 2026-01: rent PLN 3,000.00 · building fee PLN 800.00 · tax 8.5 % · net PLN 1,945.00",
     basis: "How to split contributions", lastMonth: "Last month only", average12: "12-month average", fixedRate: "Fixed EUR/PLN rate",
     rates: ["4.5", "4.3"], saveSplit: "Save split and rate", splitSaved: "Split and rate saved.", noSplit: /^No income for both of you/,
+    close: "Close month", reopen: "Reopen month", closed: "Month closed.", reopened: "Month reopened.",
+    closedBy: { Patryk: /^Closed by Patryk \d{2}\/\d{2} \d{2}:\d{2}\. The split is frozen/, Marlena: /^Closed by Marlena \d{2}\/\d{2} \d{2}:\d{2}\. The split is frozen/ },
   },
 };
 const RUNS = [["pl", 390], ["pl", 1440], ["en", 390], ["en", 1440]] as const;
@@ -41,7 +45,8 @@ test.describe("monthly income on Pieniądze", () => {
       await page.clock.install({ time: new Date("2026-11-01T10:00:00+01:00") });
       await page.goto("/login");
       await page.getByRole("button", { name: copy.language, exact: true }).click();
-      await loginViaKeypad(page);
+      const partner = width === 390 ? "Patryk" : "Marlena";
+      await loginViaKeypad(page, partner);
       await page.goto("/?tab=money");
       await page.getByRole("button", { name: copy.view, exact: true }).click();
       for (let step = 0; step <= 2 * index; step++) {
@@ -99,6 +104,19 @@ test.describe("monthly income on Pieniądze", () => {
       await expect(contributions.getByText(copy.rentAt[1])).toBeVisible();
       await saveSplit(copy.average12, copy.rates[1]);
       await expect(contributions.getByText(copy.rentAt[0])).toBeVisible();
+
+      await contributions.getByRole("button", { name: copy.close }).click();
+      await expect(toasts).toContainText(copy.closed);
+      await expect(contributions.getByText(copy.closedBy[partner])).toBeVisible();
+      await saveSplit(copy.lastMonth, copy.rates[1]);
+      for (const share of copy.shares) await expect(row(share)).toHaveText(copy.contribution);
+      await contributions.getByRole("button", { name: copy.reopen }).click();
+      await expect(toasts).toContainText(copy.reopened);
+      await expect(contributions.getByText(copy.noSplit)).toBeVisible();
+      await expect(contributions.getByRole("button", { name: copy.close })).toHaveCount(0);
+      await saveSplit(copy.average12, copy.rates[1]);
+      await contributions.getByRole("button", { name: copy.close }).click();
+      await expect(contributions.getByText(copy.closedBy[partner])).toBeVisible();
 
       const sizes = await page.locator("main").locator("a, button").evaluateAll((elements) =>
         elements.filter((element) => element.getBoundingClientRect().height > 0)

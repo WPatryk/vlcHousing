@@ -1,12 +1,12 @@
 import { db, initializeDatabase } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
-import { milestones, moneyCategories, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyPlan, moneyWarsawRent, petTransitSteps, relocationExpenses } from "@/db/schema";
+import { milestones, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyPlan, moneyWarsawRent, petTransitSteps, relocationExpenses } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { normalizeRelocationProfile } from "@/lib/calculators/relocation_profile";
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
 import { addMonths, chooseMonth, inheritedPlan } from "@/lib/money/month_budget";
 import { serverNow } from "@/lib/server_clock";
-import { and, asc, desc, gte, inArray, lte, min } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lte, min } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +42,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   ]);
   const profile = normalizeRelocationProfile(dbProfile);
   const incomeMonths = chooseMonth(requestedMonth, today, addMonths(today.slice(0, 7), -INCOME_MONTHS_BACK));
+  const closed = await db.query.moneyClosedMonths.findFirst({ where: eq(moneyClosedMonths.month, incomeMonths.month) });
   const changes = monthExpenses.length
     ? await db.select().from(moneyExpenseChanges).where(inArray(moneyExpenseChanges.expenseId, monthExpenses.map((expense) => expense.id))).orderBy(asc(moneyExpenseChanges.id))
     : [];
@@ -64,6 +65,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       income={{
         ...incomeMonths, setups: incomeSetups, entries: incomeEntries, fixedRate: profile.exchangeRateEurPln,
         splitBasis: split?.basis ?? "average12", warsawRent,
+        closed: closed && {
+          basis: closed.basis, monthCount: closed.monthCount, closedBy: closed.closedBy, closedAt: closed.closedAt,
+          averageNetCents: { Patryk: closed.patrykAverageNetCents, Marlena: closed.marlenaAverageNetCents },
+          shares: { Patryk: closed.patrykShare, Marlena: closed.marlenaShare },
+        },
         planCents: inheritedPlan(incomeMonths.month, planRows).reduce((sum, row) => sum + row.amountCents, 0),
       }}
     />

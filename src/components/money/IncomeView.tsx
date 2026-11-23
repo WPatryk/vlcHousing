@@ -2,20 +2,21 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { saveContributionSettingsAction, saveIncomeAction, saveIncomeSetupAction, saveWarsawRentAction } from "@/app/money_actions";
+import { closeMonthAction, reopenMonthAction, saveContributionSettingsAction, saveIncomeAction, saveIncomeSetupAction, saveWarsawRentAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { fillTemplate, formatAmountInput, formatMoney, formatMonthName } from "@/lib/i18n/trip_format";
+import { fillTemplate, formatAmountInput, formatMoney, formatMonthName, formatShortDateTime } from "@/lib/i18n/trip_format";
 import { translations, type Language } from "@/lib/i18n/translations";
 import { convertPlnToEur } from "@/lib/calculators/currency_converter";
 import { CENTS_PER_EURO, formatCents, MAX_EXPENSE_CENTS, parsePlanCents, trimToCents } from "@/lib/money/expense_rules";
 import { INCOME_CURRENCIES, monthIncome, PERSONS, TAX_FORMS, type IncomeEntry, type IncomeSetup, type Person } from "@/lib/money/income";
 import { MONTH_PATTERN } from "@/lib/money/month_budget";
-import { incomeSplit, SPLIT_BASES, suggestedContributions, warsawNetRentCents, type SplitBasis, type WarsawRent } from "@/lib/money/contributions";
+import { currentSplit, SPLIT_BASES, suggestedContributions, warsawNetRentCents, type SplitBasis, type WarsawRent } from "@/lib/money/contributions";
 import { showToast } from "@/lib/ui/toast_store";
 
 export interface IncomeData {
   month: string; previous?: string; next?: string; setups: IncomeSetup[]; entries: IncomeEntry[]; fixedRate: number;
   splitBasis: SplitBasis; warsawRent: WarsawRent[]; planCents: number;
+  closed?: NonNullable<ReturnType<typeof currentSplit>> & { basis: SplitBasis; closedBy: Person; closedAt: string };
 }
 
 const formatPln = (cents: number, language: Language) => formatMoney(cents / CENTS_PER_EURO, language, { currency: "PLN", fractionDigits: 2, isAlwaysGrouped: true });
@@ -124,11 +125,10 @@ function PersonIncome({ income, person }: { income: IncomeData; person: Person }
 
 function Contributions({ income }: { income: IncomeData }) {
   const { t, language } = useLanguage();
-  const nets = income.entries.flatMap(({ month, person }) => {
-    const netCents = monthIncome({ month, person, setups: income.setups, entries: income.entries }).result?.netCents;
-    return netCents === undefined ? [] : [{ month, person, netCents }];
-  });
-  const split = incomeSplit({ month: income.month, basis: income.splitBasis, nets });
+  const { isSaving, save } = useSaving();
+  const { closed } = income;
+  const basis = closed?.basis ?? income.splitBasis;
+  const split = closed ?? currentSplit({ month: income.month, basis, setups: income.setups, entries: income.entries });
   const netRentPlnCents = warsawNetRentCents(income.warsawRent, income.month);
   const pln = (cents: number) => formatPln(cents, language);
   const eur = (cents: number) => formatCents(cents, language);
@@ -138,7 +138,7 @@ function Contributions({ income }: { income: IncomeData }) {
       <h2 id="contributions">{t.money.contributions}</h2>
       {!split || !suggestion ? <p className="meter-note">{t.money.noSplit}</p> : (
         <>
-          <p className="meter-note">{income.splitBasis === "average12" ? fillTemplate(t.money.splitAverage, { count: String(split.monthCount) }) : t.money.splitLastMonth}</p>
+          <p className="meter-note">{basis === "average12" ? fillTemplate(t.money.splitAverage, { count: String(split.monthCount) }) : t.money.splitLastMonth}</p>
           <ul className="income-averages">
             {PERSONS.map((person) => <li key={person}>{fillTemplate(t.money.averageNet, { name: person, amount: pln(split.averageNetCents[person]) })}</li>)}
           </ul>
@@ -153,6 +153,16 @@ function Contributions({ income }: { income: IncomeData }) {
               </div>
             ))}
           </dl>
+          {closed ? (
+            <div>
+              <p className="meter-note">{fillTemplate(t.money[`closedBy${closed.closedBy}`], { when: formatShortDateTime(closed.closedAt, language) })}. {t.money.frozenNote}</p>
+              <button type="button" className="button-quiet" disabled={isSaving}
+                onClick={() => void save(() => reopenMonthAction({ month: income.month }), (lang) => translations[lang].money.monthReopened)}>{t.money.reopenMonth}</button>
+            </div>
+          ) : (
+            <button type="button" className="button-quiet" disabled={isSaving}
+              onClick={() => void save(() => closeMonthAction({ month: income.month }), (lang) => translations[lang].money.monthClosed)}>{t.money.closeMonth}</button>
+          )}
         </>
       )}
     </section>

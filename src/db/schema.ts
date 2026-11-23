@@ -434,6 +434,18 @@ export const moneyIncomeSplit = sqliteTable("money_income_split", {
   basis: text("basis", { enum: ["average12", "lastMonth"] }).notNull(),
 });
 
+export const moneyClosedMonths = sqliteTable("money_closed_months", {
+  month: text("month").primaryKey(),
+  basis: text("basis", { enum: ["average12", "lastMonth"] }).notNull(),
+  monthCount: integer("month_count").notNull(),
+  patrykAverageNetCents: integer("patryk_average_net_cents").notNull(),
+  marlenaAverageNetCents: integer("marlena_average_net_cents").notNull(),
+  patrykShare: real("patryk_share").notNull(),
+  marlenaShare: real("marlena_share").notNull(),
+  closedBy: text("closed_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  closedAt: text("closed_at").notNull(),
+});
+
 export const moneyWarsawRent = sqliteTable("money_warsaw_rent", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   validFrom: text("valid_from").notNull().unique(),

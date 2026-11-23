@@ -7,12 +7,12 @@ import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { getRelocationProfileAction } from "@/app/actions";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
-import { moneyCategories, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyPlan, moneyWarsawRent, relocationProfile } from "@/db/schema";
+import { moneyCategories, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyClosedMonths, moneyIncomeSplit, moneyPlan, moneyWarsawRent, relocationProfile } from "@/db/schema";
 import { createSafeAction } from "@/lib/actions/safe_action";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 import { serverNow } from "@/lib/server_clock";
 import { CATEGORY_NAME_MAX_LENGTH, CATEGORY_NAME_TAKEN, changedFields, EXPENSE_CHANGED, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, PAYERS } from "@/lib/money/expense_rules";
-import { SPLIT_BASES } from "@/lib/money/contributions";
+import { currentSplit, NO_SPLIT, SPLIT_BASES } from "@/lib/money/contributions";
 import { INCOME_CURRENCIES, INCOME_SETUP_MISSING, PERSONS, setupForMonth, TAX_FORMS } from "@/lib/money/income";
 import { lastDayOfNextMonth, MONTH_PATTERN } from "@/lib/money/month_budget";
 
@@ -236,6 +236,34 @@ export async function saveWarsawRentAction(input: unknown) {
   return createSafeAction(warsawRentSchema, async ({ validFrom, ...values }) => {
     await signedInPartner();
     await db.insert(moneyWarsawRent).values({ validFrom, ...values }).onConflictDoUpdate({ target: moneyWarsawRent.validFrom, set: values });
+    revalidatePath("/");
+  })(input);
+}
+
+const monthSchema = z.object({ month: z.string().regex(MONTH_PATTERN) });
+
+export async function closeMonthAction(input: unknown) {
+  return createSafeAction(monthSchema, async ({ month }) => {
+    const partner = await signedInPartner();
+    const [[setting], setups, entries] = await Promise.all([
+      db.select().from(moneyIncomeSplit), db.select().from(moneyIncomeSetups), db.select().from(moneyIncomeEntries),
+    ]);
+    const basis = setting?.basis ?? "average12";
+    const split = currentSplit({ month, basis, setups, entries });
+    if (!split) throw new Error(NO_SPLIT);
+    await db.insert(moneyClosedMonths).values({
+      month, basis, monthCount: split.monthCount,
+      patrykAverageNetCents: split.averageNetCents.Patryk, marlenaAverageNetCents: split.averageNetCents.Marlena,
+      patrykShare: split.shares.Patryk, marlenaShare: split.shares.Marlena, closedBy: partner, closedAt: serverNow(),
+    }).onConflictDoNothing();
+    revalidatePath("/");
+  })(input);
+}
+
+export async function reopenMonthAction(input: unknown) {
+  return createSafeAction(monthSchema, async ({ month }) => {
+    await signedInPartner();
+    await db.delete(moneyClosedMonths).where(eq(moneyClosedMonths.month, month));
     revalidatePath("/");
   })(input);
 }

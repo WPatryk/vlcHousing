@@ -666,6 +666,17 @@ export async function createAllTables(c = client) {
     id INTEGER PRIMARY KEY CHECK (id = 1),
     basis TEXT NOT NULL CHECK (basis IN ('average12', 'lastMonth'))
   )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_closed_months (
+    month TEXT PRIMARY KEY,
+    basis TEXT NOT NULL CHECK (basis IN ('average12', 'lastMonth')),
+    month_count INTEGER NOT NULL,
+    patryk_average_net_cents INTEGER NOT NULL,
+    marlena_average_net_cents INTEGER NOT NULL,
+    patryk_share REAL NOT NULL,
+    marlena_share REAL NOT NULL,
+    closed_by TEXT NOT NULL CHECK (closed_by IN ('Patryk', 'Marlena')),
+    closed_at TEXT NOT NULL
+  )`);
   await c.execute(`CREATE TABLE IF NOT EXISTS money_warsaw_rent (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     valid_from TEXT NOT NULL UNIQUE,

@@ -6,6 +6,7 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { generateSignedSessionCookie } from "../../e2e/helpers/auth";
 import { EXPENSE_CHANGED } from "@/lib/money/expense_rules";
 import { INCOME_SETUP_MISSING } from "@/lib/money/income";
+import { currentSplit } from "@/lib/money/contributions";
 
 const directory = mkdtempSync(path.join(tmpdir(), "vlc-money-actions-"));
 vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "money.db"));
@@ -313,4 +314,54 @@ it.each([
 
   expect((await actions.saveWarsawRentAction({ ...VALID_RENT, validFrom: "2027-02", ...change })).success).toBe(false);
   expect(await rentRows()).toEqual(before);
+});
+
+const splitShownFor = async (month: string) => {
+  const { default: HomePage } = await import("./page");
+  const { income } = (await HomePage({ searchParams: Promise.resolve({ tab: "money", month }) })).props;
+  return { closed: income.closed, current: currentSplit({ month, basis: income.splitBasis, setups: income.setups, entries: income.entries }) };
+};
+
+it("freezes a closed month's split against later income and split-setting changes until it is reopened", async () => {
+  await actions.saveContributionSettingsAction({ basis: "average12", fixedRate: 4.4 });
+  await actions.saveIncomeAction({ month: "2026-11", person: "Patryk", grossCents: 400_000, exchangeRate: 4.3 });
+  await actions.saveIncomeAction({ month: "2026-11", person: "Marlena", grossCents: 900_000 });
+  const before = (await splitShownFor("2026-12")).current!;
+
+  partner = "Marlena";
+  expect((await actions.closeMonthAction({ month: "2026-12" })).success).toBe(true);
+  const frozen = { basis: "average12", ...before, closedBy: "Marlena", closedAt: "2026-11-23T17:02:00.000Z" };
+  partner = "Patryk";
+  await actions.saveIncomeAction({ month: "2026-11", person: "Patryk", grossCents: 1_500_000, exchangeRate: 4.3 });
+  await actions.saveContributionSettingsAction({ basis: "lastMonth", fixedRate: 4.4 });
+  expect((await actions.closeMonthAction({ month: "2026-12" })).success).toBe(true);
+
+  const afterChanges = await splitShownFor("2026-12");
+  expect(afterChanges.current).not.toEqual(before);
+  expect(afterChanges.closed).toEqual(frozen);
+
+  expect((await actions.reopenMonthAction({ month: "2026-12" })).success).toBe(true);
+  expect((await splitShownFor("2026-12")).closed).toBeUndefined();
+
+  await actions.closeMonthAction({ month: "2026-12" });
+  expect((await splitShownFor("2026-12")).closed).toEqual({ basis: "lastMonth", ...afterChanges.current, closedBy: "Patryk", closedAt: "2026-11-23T17:02:00.000Z" });
+});
+
+it.each([
+  ["a month with no income split", { month: "2020-01" }],
+  ["an impossible month", { month: "2027-13" }],
+  ["no login", { month: "2026-09" }, true],
+])("refuses to close %s and writes nothing", async (_name, input, isSignedOut = false) => {
+  if (isSignedOut) partner = undefined;
+  const before = await database.client.execute("SELECT * FROM money_closed_months ORDER BY month");
+
+  expect((await actions.closeMonthAction(input)).success).toBe(false);
+  expect((await database.client.execute("SELECT * FROM money_closed_months ORDER BY month")).rows).toEqual(before.rows);
+});
+
+it("refuses to reopen a month without a login", async () => {
+  partner = undefined;
+
+  expect((await actions.reopenMonthAction({ month: "2026-12" })).success).toBe(false);
+  expect((await database.client.execute("SELECT month FROM money_closed_months WHERE month = '2026-12'")).rows).toHaveLength(1);
 });

@@ -1,4 +1,4 @@
-import { PERSONS, type Person } from "./income";
+import { monthIncome, PERSONS, type IncomeEntry, type IncomeSetup, type Person } from "./income";
 import { addMonths } from "./month_budget";
 
 export const SPLIT_BASES = ["average12", "lastMonth"] as const;
@@ -7,6 +7,7 @@ export interface WarsawRent { validFrom: string; rentCents: number; adminFeeCent
 interface MonthNet { month: string; person: Person; netCents: number }
 
 const AVERAGE_MONTHS = 12;
+export const NO_SPLIT = "no-split";
 
 /** Each person's share of the joint costs for a month, from net income of the months before it where both people have a net. */
 export function incomeSplit({ month, basis, nets }: { month: string; basis: SplitBasis; nets: MonthNet[] }) {
@@ -22,6 +23,15 @@ export function incomeSplit({ month, basis, nets }: { month: string; basis: Spli
     averageNetCents: { Patryk: Math.round(patryk / months.length), Marlena: Math.round(marlena / months.length) },
     shares: { Patryk: patryk / (patryk + marlena), Marlena: marlena / (patryk + marlena) },
   };
+}
+
+/** The split of a month that is not closed, from the current income, tax setup and split basis. */
+export function currentSplit({ month, basis, setups, entries }: { month: string; basis: SplitBasis; setups: IncomeSetup[]; entries: IncomeEntry[] }) {
+  const nets = entries.flatMap(({ month: entryMonth, person }) => {
+    const netCents = monthIncome({ month: entryMonth, person, setups, entries }).result?.netCents;
+    return netCents === undefined ? [] : [{ month: entryMonth, person, netCents }];
+  });
+  return incomeSplit({ month, basis, nets });
 }
 
 /** Rent minus the building fee and the ryczałt tax on the rent, from the latest row valid that month; 0 before the first row. */
