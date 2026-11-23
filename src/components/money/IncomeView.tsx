@@ -308,7 +308,7 @@ function WarsawRentSettings({ income }: { income: IncomeData }) {
       <form className="income-form" aria-labelledby="new-warsaw-rent" onSubmit={(event) => void submit(event)}>
         <h4 id="new-warsaw-rent">{t.money.newWarsawRent}</h4>
         <div className="form-pair">
-          <label className="field">{t.money.validFrom}<input name="validFrom" required {...textProps} defaultValue={income.month} /></label>
+          <label className="field">{t.money.validFrom}<input type="month" name="validFrom" required {...textProps} defaultValue={income.month} /></label>
           <label className="field">{t.money.rent}<input name="rent" required {...amountProps} defaultValue={amountText(latest.rentCents, language)} /></label>
           <label className="field">{t.money.adminFee}<input name="adminFee" required {...amountProps} defaultValue={amountText(latest.adminFeeCents, language)} /></label>
           <label className="field">{t.money.rentTaxRate}<input name="taxRate" required {...amountProps} defaultValue={rateText(latest.taxRatePercent, language)} /></label>
@@ -352,7 +352,7 @@ function SetupForm({ person, month, latest }: { person: Person; month: string; l
     <form className="income-form" aria-labelledby={`new-setup-${person}`} onSubmit={(event) => void submit(event)}>
       <h4 id={`new-setup-${person}`}>{fillTemplate(t.money.newSetupFor, { name: person })}</h4>
       <div className="form-pair">
-        <label className="field">{t.money.validFrom}<input name="validFrom" required {...textProps} defaultValue={month} /></label>
+        <label className="field">{t.money.validFrom}<input type="month" name="validFrom" required {...textProps} defaultValue={month} /></label>
         <label className="field">{t.money.taxForm}
           <select name="taxForm" value={taxForm} onChange={(event) => setTaxForm(event.target.value as typeof taxForm)}>
             {TAX_FORMS.map((form) => <option key={form} value={form}>{form === "ryczalt" ? t.money.ryczaltName : t.money.skalaForm}</option>)}
