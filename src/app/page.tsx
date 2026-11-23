@@ -14,8 +14,14 @@ export const dynamic = "force-dynamic";
 
 const INCOME_MONTHS_BACK = 12;
 
+// Each setup step is a round trip to the remote database, so a server instance runs it once, not on every page load.
+let databaseReady: Promise<void> | undefined;
+
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ month?: string; tab?: string }> }) {
-  await initializeDatabase();
+  await (databaseReady ??= initializeDatabase().catch((error) => {
+    databaseReady = undefined;
+    throw error;
+  }));
   const { month: requestedMonth, tab } = await searchParams;
   const today = madridDate(serverNow());
   await copyPlanForwardIfNeeded(today.slice(0, 7));
