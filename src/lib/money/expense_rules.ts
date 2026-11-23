@@ -1,0 +1,72 @@
+import { formatMoney } from "@/lib/i18n/trip_format";
+import type { Language } from "@/lib/i18n/translations";
+
+const QUICK_CHIP_COUNT = 6;
+export const QUICK_CHIP_WINDOW_DAYS = 60;
+const MS_PER_DAY = 86_400_000;
+export const MAX_EXPENSE_CENTS = 10_000_000;
+export const NOTE_MAX_LENGTH = 500;
+export const CATEGORY_NAME_MAX_LENGTH = 40;
+export const CATEGORY_NAME_TAKEN = "category-name-taken";
+export const EXPENSE_CHANGED = "expense-changed";
+export const CENTS_PER_EURO = 100;
+export const PAYERS = ["joint", "Patryk", "Marlena"] as const;
+
+export const EXPENSE_FIELDS = ["amountCents", "categoryId", "spentOn", "note", "paidBy"] as const;
+export type ExpenseField = (typeof EXPENSE_FIELDS)[number];
+export type ExpenseValues = Record<ExpenseField, string | number | null>;
+
+/** Euro text as typed on a Polish or English keyboard ("12,50", "12.50", "1 724") to whole cents; undefined when not a number. */
+export function parsePlanCents(text: string): number | undefined {
+  const match = /^(\d+)(?:[.,](\d{1,2}))?$/.exec(text.replace(/\s/g, ""));
+  if (!match) return undefined;
+  return Number(match[1]) * CENTS_PER_EURO + Number((match[2] ?? "").padEnd(2, "0"));
+}
+
+export function trimToCents(text: string): string {
+  const kept = text.replace(/[^\d\s.,]/g, "");
+  const separatorAt = kept.search(/[.,]/);
+  if (separatorAt < 0) return kept;
+  return kept.slice(0, separatorAt + 1) + kept.slice(separatorAt + 1).replace(/\D/g, "").slice(0, 2);
+}
+
+export function parseAmountCents(text: string): number | undefined {
+  const cents = parsePlanCents(text);
+  return cents ? cents : undefined;
+}
+
+/** The six visible subcategories used most in the 60 days up to today, then the first unused ones of the tree. */
+export function quickCategoryIds(
+  expenses: { categoryId: number; spentOn: string; isDeleted: boolean }[],
+  visibleSubcategoryIds: number[],
+  today: string,
+): number[] {
+  const cutoff = daysBefore(today, QUICK_CHIP_WINDOW_DAYS);
+  const uses = new Map<number, number>();
+  for (const expense of expenses) {
+    if (!expense.isDeleted && expense.spentOn >= cutoff && expense.spentOn <= today) uses.set(expense.categoryId, (uses.get(expense.categoryId) ?? 0) + 1);
+  }
+  const used = visibleSubcategoryIds.filter((id) => uses.has(id)).sort((a, b) => uses.get(b)! - uses.get(a)!);
+  return [...used, ...visibleSubcategoryIds.filter((id) => !uses.has(id))].slice(0, QUICK_CHIP_COUNT);
+}
+
+export function changedFields(before: ExpenseValues, after: ExpenseValues) {
+  const changed = EXPENSE_FIELDS.filter((field) => before[field] !== after[field]);
+  if (!changed.length) return undefined;
+  const pick = (values: ExpenseValues) => Object.fromEntries(changed.map((field) => [field, values[field]]));
+  return { oldValues: pick(before), newValues: pick(after) };
+}
+
+export function madridDate(iso: string): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date(iso));
+}
+
+export function daysBefore(date: string, days: number): string {
+  return new Date(Date.parse(date) - days * MS_PER_DAY).toISOString().slice(0, 10);
+}
+
+export const formatCents = (cents: number, language: Language) =>
+  formatMoney(cents / CENTS_PER_EURO, language, { fractionDigits: 2, isAlwaysGrouped: true });
+
+/** "Inne", "Inne subskrypcje": the catch-all subcategories the monthly review goes through. */
+export const isOtherCategory = (name: string) => name.toLocaleLowerCase("pl").startsWith("inne");

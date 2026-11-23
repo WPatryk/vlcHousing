@@ -18,9 +18,10 @@ interface AppNavProps {
   section: SectionId;
   onNavigate: (screen: ScreenId) => void;
   onAddTask: () => void;
+  onAddExpense: () => void;
 }
 
-export function AppNav({ section, onNavigate, onAddTask }: AppNavProps) {
+export function AppNav({ section, onNavigate, onAddTask, onAddExpense }: AppNavProps) {
   const { t } = useLanguage();
   const [openMenu, setOpenMenu] = useState<"add" | "more" | null>(null);
   const closeMenu = () => setOpenMenu(null);
@@ -70,6 +71,7 @@ export function AppNav({ section, onNavigate, onAddTask }: AppNavProps) {
 
       {openMenu === "add" && (
         <ShellMenu title={t.shell.add} className="add-menu" onClose={closeMenu}>
+          <MenuButton type="submit" className="menu-choice" icon="money" label={t.shell.expense} onClick={(event) => { event.currentTarget.closest("dialog")?.close(); onAddExpense(); }} />
           <MenuButton type="submit" className="menu-choice" icon="tasks" label={t.shell.task} onClick={(event) => { event.currentTarget.closest("dialog")?.close(); onAddTask(); }} />
         </ShellMenu>
       )}

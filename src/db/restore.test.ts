@@ -99,7 +99,7 @@ describe("restoreBackup", () => {
     expect(await readRows(targetEnv, USER_TABLES_SQL)).toEqual([]);
   });
 
-  it("refuses a file without table definitions, such as the Settings download", async () => {
+  it("refuses a file without table definitions, such as an older Settings download", async () => {
     const { directory, backupFile } = await createBackup();
     editBackup(backupFile, (snapshot) => delete snapshot.schema);
     const targetEnv = await createDatabase(directory, "target.db", []);

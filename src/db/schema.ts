@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, real } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real, unique, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 
 export const properties = sqliteTable("properties", {
@@ -367,3 +367,43 @@ export const tripCheckins = sqliteTable("trip_checkins", {
   createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(), routeId: text("route_id"),
   germanConnection: text("german_connection", { enum: ["a72", "hermsdorf"] }).notNull().default("hermsdorf"),
 });
+
+export const moneyCategories = sqliteTable("money_categories", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  parentId: integer("parent_id").references((): AnySQLiteColumn => moneyCategories.id),
+  name: text("name").notNull(),
+  sortOrder: integer("sort_order").notNull(),
+  isHidden: integer("is_hidden", { mode: "boolean" }).notNull().default(false),
+});
+
+export const moneyExpenses = sqliteTable("money_expenses", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  amountCents: integer("amount_cents").notNull(),
+  categoryId: integer("category_id").notNull().references(() => moneyCategories.id),
+  spentOn: text("spent_on").notNull(),
+  note: text("note"),
+  paidBy: text("paid_by", { enum: ["joint", "Patryk", "Marlena"] }).notNull(),
+  enteredBy: text("entered_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  isDeleted: integer("is_deleted", { mode: "boolean" }).notNull().default(false),
+  deletedAt: text("deleted_at"),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+  clientRequestId: text("client_request_id").unique(),
+});
+
+export const moneyExpenseChanges = sqliteTable("money_expense_changes", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  expenseId: integer("expense_id").notNull().references(() => moneyExpenses.id),
+  changedBy: text("changed_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  changedAt: text("changed_at").notNull(),
+  action: text("action", { enum: ["add", "edit", "delete", "restore"] }).notNull(),
+  oldValues: text("old_values"),
+  newValues: text("new_values"),
+});
+
+export const moneyPlan = sqliteTable("money_plan", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  month: text("month").notNull(),
+  categoryId: integer("category_id").notNull().references(() => moneyCategories.id),
+  amountCents: integer("amount_cents").notNull(),
+}, (table) => [unique().on(table.month, table.categoryId)]);

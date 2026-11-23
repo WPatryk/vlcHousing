@@ -14,7 +14,7 @@
 | 1 | Foundation clean-up | 0 | done | #99–#104 | #105 |
 | 2 | Design draft (huashu-design) | 0 | done | – | #106 |
 | 3 | Design system + new app shell | 1, 2 | done | #107–#111 | #112 |
-| 4 | Money A: categories, expenses, monthly plan | 3 | planned | | |
+| 4 | Money A: categories, expenses, monthly plan | 3 | in review | #118–#122 | #123 |
 | 5 | Money B: income, tax setup, joint contributions | 4 | planned | | |
 | 6 | Money C: settle-up, NBP rate, opening balance | 4, 5 | planned | | |
 | 7 | Money D: Excel history import, export, bills, balance check | 4, 5, 14 | planned | | |
@@ -59,8 +59,9 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - **Done when:** the app runs in the new look on phone and desktop in PL/EN; e2e journeys updated; no old HUD code left.
 
 ### 4 · Money A: categories, expenses, monthly plan
-- New tables: two-level categories (editable, ordered, hideable), expense entries (amount EUR, subcategory, date, note, paid by joint/Patryk/Marlena, shared / for the other), monthly plan per subcategory (copied from the previous month).
-- Quick add from "+", month view (planned vs spent, "can still spend per day"), monthly "Other" notes review.
+- New tables: two-level categories with Polish names (ordered, hideable), expenses (amount in EUR, subcategory, date, note, paid by Konto wspólne/Patryk/Marlena, who entered it) with a change log and soft delete (Przywróć brings them back; deleted ones never count), and a monthly plan per subcategory, copied from the latest earlier month when a month is first opened.
+- "+" › Wydatek adds an expense (quick chips, two-level picker); tapping an expense edits or deletes it. Pieniądze = **Budżet miesiąca** (plan vs spent, Zostało, "can still spend per day", tile month progress, "Edytuj plan", months back to the first with data and one ahead) | **Rozliczenie** (the old move screen, unchanged until step 6, with cards on phones).
+- Monthly "Other" review: a folded "Inne w tym miesiącu" list of expenses in subcategories whose name starts with "Inne". Ustawienia › Kategorie adds, renames and hides subcategories.
 - Starting category tree from DECISIONS.md.
 - **Done when:** expenses can be added, edited and deleted from the phone by both partners; month totals are right (unit tests); the plan copies forward.
 
@@ -71,10 +72,10 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - **Done when:** the net income for a sample month matches a hand calculation Patryk confirms; closing a month freezes its split.
 
 ### 6 · Money C: settle-up, NBP rate, opening balance
-- Settle-up from personal-card entries at the month's split ("for the other" = 100 %), netted into one balance, shown as € and PLN.
+- Settle-up from shared expenses paid by Patryk or Marlena personally, at the month's split ("Dla drugiej osoby" was dropped in step 4), netted into one balance, shown as € and PLN.
 - Daily NBP mid rate (public API, no personal data sent), editable per payment; paybacks recorded in the currency sent.
 - Opening balance **Marlena owes Patryk 9,000 PLN**. *Open question for this step:* keep this move debt in PLN, or convert once to EUR on entry (DECISIONS says balances are kept in EUR).
-- **Done when:** the worked examples in DECISIONS (IKEA €100 / vet €50 → Patryk owes €2) pass as tests; the opening balance shows 9,000 PLN.
+- **Done when:** the worked examples in DECISIONS (IKEA €100 / vet €50 → Patryk owes €2; re-check them first now that every personal payment is shared) pass as tests; the opening balance shows 9,000 PLN.
 
 ### 7 · Money D: Excel import, export, bills, balance check
 - Import the monthly totals from 2024 up to the month before go-live per subcategory (PLN) from `D:\OneDrive\Finanse i praca\budżet domowy\Budżet domowy {year} - PLN - wspólny.xlsx` through an old→new category mapping that Patryk approves; import the contributions history for the 12-month split.
@@ -115,7 +116,7 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 
 ### 14 · Automatic backups
 - Replaced the broken `.github/workflows/backup-cron.yml` (it crashed on every run, uploaded nothing and still showed green). Every day at 03:00 UTC `src/db/backup.ts` reads Turso with a read-only token (repo secrets `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`), copies every table with its exact table definitions, and saves one JSON file as a GitHub artifact kept 90 days. The run turns red when the copy fails, is empty, or cannot be uploaded.
-- New `src/db/restore.ts` loads that file into a database with no tables, for a person to run (never an agent against production). The manual Settings download cannot be restored with it (no table definitions).
+- New `src/db/restore.ts` loads that file into a database with no tables, for a person to run (never an agent against production). The manual Settings download could not be restored with it until step 4 made it the same file.
 - `docs/deployment-runbook.md` backup and restore steps rewritten. CI failure screenshots kept 7 days; the 6 old ones (918 MB) deleted.
 - Still open at merge: GitHub kept refusing uploads ("artifact storage quota has been hit") although no private repo held artifacts any more, so no file had been uploaded yet; each daily run turns red until that clears.
 - **Done when:** a scheduled run produces a backup file whose table counts match production, and a broken export turns the run red.
@@ -179,3 +180,4 @@ Short entries, newest last: what was finished, numbers that matter, deviations f
 - **2026-11-22 · Step 3 merged** (PR #112) after CI passed; pre-merge production backup checked (23 expenses, split 72 %, same as 2026-11-21). Found: the GitHub backup job has never saved a file (see deployment runbook); backups are manual until it is fixed.
 - **2026-11-22 · Plan change** (Patryk): Money has no fixed 2027-01-01 date any more; it goes live as soon as steps 4–7 are tested, from the 1st of that month. New step 14 fixes the automatic backups and comes next, before Money goes live and before step 12.
 - **2026-11-23 · Step 14** built as #114–#115 (PR #116, after `/code-review`, GPT-6.2 Sol and Gemini 4 Neon reviews, twice): daily backup of every Turso table with a read-only token, a restore script that rebuilds the tables from the file, CI screenshots kept 7 days. Branch runs read production correctly (15 tables, 23 expenses); a wrong token turned the run red. Uploads still blocked by GitHub's storage quota, so the first uploaded file is checked after it clears. Merged after CI passed (Patryk agreed to merge before the first upload).
+- **2026-11-23 · Step 4** questions settled (Q1–Q18) and built as #118, #120, #121, #122 and #119 (branch `casita/step-4-money-a`), checked by `/code-review`, cyclomatic complexity, GPT-6.2 Sol and Gemini 4 Neon, with their fixes (stale edits refused, no duplicate expense on a retry, plan copied for the opened month, shared formatting). Change to DECISIONS: "Dla drugiej osoby" dropped; every personal payment is shared. Unit tests 578, e2e 49 pass. Vercel previews now use their own Turso copy `vlc-housing-preview`, so test data never reaches the live database. The Settings backup download copies every table with its definitions (database column names), can be restored with `restore.ts`, and needs a signed-in partner (the calendar key no longer opens it).

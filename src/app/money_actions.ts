@@ -1,0 +1,158 @@
+"use server";
+
+import { z } from "zod";
+import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
+import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { db } from "@/db";
+import { copyPlanForwardIfNeeded } from "@/db/money_plan";
+import { moneyCategories, moneyExpenseChanges, moneyExpenses, moneyPlan } from "@/db/schema";
+import { createSafeAction } from "@/lib/actions/safe_action";
+import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
+import { serverNow } from "@/lib/server_clock";
+import { CATEGORY_NAME_MAX_LENGTH, CATEGORY_NAME_TAKEN, changedFields, EXPENSE_CHANGED, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, PAYERS } from "@/lib/money/expense_rules";
+import { lastDayOfNextMonth, MONTH_PATTERN } from "@/lib/money/month_budget";
+
+const expenseSchema = z.object({
+  amountCents: z.number().int().positive().max(MAX_EXPENSE_CENTS),
+  categoryId: z.number().int(),
+  spentOn: z.iso.date().refine((date) => date <= lastDayOfNextMonth(madridDate(serverNow()))),
+  note: z.string().trim().max(NOTE_MAX_LENGTH).transform((note) => note || null),
+  paidBy: z.enum(PAYERS),
+});
+
+async function signedInPartner() {
+  const partner = await verifyCookie((await cookies()).get(AUTH_COOKIE_NAME)?.value);
+  if (!partner) throw new Error("Authentication required to change expenses.");
+  return partner;
+}
+
+/** A subcategory (not a group) that is visible, or the one this expense already has. */
+function assertUsableCategory(category: typeof moneyCategories.$inferSelect | undefined, currentCategoryId?: number) {
+  if (!category?.parentId || (category.isHidden && category.id !== currentCategoryId)) throw new Error("Unknown category.");
+}
+
+export async function addExpenseAction(input: unknown) {
+  return createSafeAction(expenseSchema.extend({ clientRequestId: z.uuid().optional() }), async ({ clientRequestId, ...values }) => {
+    const partner = await signedInPartner();
+    assertUsableCategory(await db.query.moneyCategories.findFirst({ where: eq(moneyCategories.id, values.categoryId) }));
+    const now = serverNow();
+    await db.transaction(async (tx) => {
+      const [added] = await tx.insert(moneyExpenses).values({ ...values, clientRequestId, enteredBy: partner, createdAt: now, updatedAt: now })
+        .onConflictDoNothing({ target: moneyExpenses.clientRequestId }).returning({ id: moneyExpenses.id });
+      if (!added) return;
+      await tx.insert(moneyExpenseChanges).values({ expenseId: added.id, changedBy: partner, changedAt: now, action: "add", newValues: JSON.stringify(values) });
+    });
+    revalidatePath("/");
+  })(input);
+}
+
+export async function editExpenseAction(input: unknown) {
+  return createSafeAction(expenseSchema.extend({ id: z.number().int(), updatedAt: z.string() }), async ({ id, updatedAt, ...values }) => {
+    const partner = await signedInPartner();
+    const now = serverNow();
+    await db.transaction(async (tx) => {
+      const expense = await tx.query.moneyExpenses.findFirst({ where: eq(moneyExpenses.id, id) });
+      if (!expense || expense.isDeleted) throw new Error("Expense not found.");
+      if (expense.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
+      assertUsableCategory(await tx.query.moneyCategories.findFirst({ where: eq(moneyCategories.id, values.categoryId) }), expense.categoryId);
+      const change = changedFields(expense, values);
+      if (!change) return;
+      await tx.update(moneyExpenses).set({ ...values, updatedAt: now }).where(eq(moneyExpenses.id, id));
+      await tx.insert(moneyExpenseChanges).values({
+        expenseId: id, changedBy: partner, changedAt: now, action: "edit",
+        oldValues: JSON.stringify(change.oldValues), newValues: JSON.stringify(change.newValues),
+      });
+    });
+    revalidatePath("/");
+  })(input);
+}
+
+function setDeleted(isDeleted: boolean) {
+  return createSafeAction(z.object({ id: z.number().int() }), async ({ id }) => {
+    const partner = await signedInPartner();
+    const now = serverNow();
+    await db.transaction(async (tx) => {
+      const updated = await tx.update(moneyExpenses)
+        .set({ isDeleted, deletedAt: isDeleted ? now : null, updatedAt: now })
+        .where(and(eq(moneyExpenses.id, id), eq(moneyExpenses.isDeleted, !isDeleted)))
+        .returning({ id: moneyExpenses.id });
+      if (!updated.length) throw new Error("Expense not found.");
+      await tx.insert(moneyExpenseChanges).values({
+        expenseId: id, changedBy: partner, changedAt: now, action: isDeleted ? "delete" : "restore",
+        oldValues: JSON.stringify({ isDeleted: !isDeleted }), newValues: JSON.stringify({ isDeleted }),
+      });
+    });
+    revalidatePath("/");
+  });
+}
+
+export async function deleteExpenseAction(input: unknown) {
+  return setDeleted(true)(input);
+}
+
+export async function restoreExpenseAction(input: unknown) {
+  return setDeleted(false)(input);
+}
+
+const planSchema = z.object({
+  month: z.string().regex(MONTH_PATTERN),
+  amounts: z.array(z.object({ categoryId: z.number().int(), amountCents: z.number().int().min(0).max(MAX_EXPENSE_CENTS) })).min(1),
+});
+
+export async function savePlanAction(input: unknown) {
+  return createSafeAction(planSchema, async ({ month, amounts }) => {
+    await signedInPartner();
+    const ids = [...new Set(amounts.map((amount) => amount.categoryId))];
+    const subcategories = await db.select({ id: moneyCategories.id }).from(moneyCategories)
+      .where(and(inArray(moneyCategories.id, ids), isNotNull(moneyCategories.parentId)));
+    if (subcategories.length !== ids.length) throw new Error("Unknown category.");
+    await copyPlanForwardIfNeeded(month);
+    await db.insert(moneyPlan).values(amounts.map((amount) => ({ month, ...amount })))
+      .onConflictDoUpdate({ target: [moneyPlan.month, moneyPlan.categoryId], set: { amountCents: sql`excluded.amount_cents` } });
+    revalidatePath("/");
+  })(input);
+}
+
+const categoryName = z.string().trim().min(1).max(CATEGORY_NAME_MAX_LENGTH);
+const findCategory = (id: number) => db.query.moneyCategories.findFirst({ where: eq(moneyCategories.id, id) });
+
+async function siblingsUnlessNameTaken(parentId: number | null, name: string, renamedId?: number) {
+  const siblings = await db.select().from(moneyCategories)
+    .where(parentId === null ? isNull(moneyCategories.parentId) : eq(moneyCategories.parentId, parentId));
+  const key = name.toLocaleLowerCase("pl");
+  if (siblings.some((sibling) => sibling.id !== renamedId && sibling.name.toLocaleLowerCase("pl") === key)) throw new Error(CATEGORY_NAME_TAKEN);
+  return siblings;
+}
+
+export async function addCategoryAction(input: unknown) {
+  return createSafeAction(z.object({ parentId: z.number().int(), name: categoryName }), async ({ parentId, name }) => {
+    await signedInPartner();
+    const group = await findCategory(parentId);
+    if (!group || group.parentId) throw new Error("Unknown category.");
+    const siblings = await siblingsUnlessNameTaken(parentId, name);
+    await db.insert(moneyCategories).values({ parentId, name, sortOrder: Math.max(-1, ...siblings.map((sibling) => sibling.sortOrder)) + 1 });
+    revalidatePath("/");
+  })(input);
+}
+
+export async function renameCategoryAction(input: unknown) {
+  return createSafeAction(z.object({ id: z.number().int(), name: categoryName }), async ({ id, name }) => {
+    await signedInPartner();
+    const category = await findCategory(id);
+    if (!category) throw new Error("Unknown category.");
+    await siblingsUnlessNameTaken(category.parentId, name, id);
+    await db.update(moneyCategories).set({ name }).where(eq(moneyCategories.id, id));
+    revalidatePath("/");
+  })(input);
+}
+
+export async function setCategoryHiddenAction(input: unknown) {
+  return createSafeAction(z.object({ id: z.number().int(), isHidden: z.boolean() }), async ({ id, isHidden }) => {
+    await signedInPartner();
+    const updated = await db.update(moneyCategories).set({ isHidden })
+      .where(and(eq(moneyCategories.id, id), isNotNull(moneyCategories.parentId))).returning({ id: moneyCategories.id });
+    if (!updated.length) throw new Error("Unknown category.");
+    revalidatePath("/");
+  })(input);
+}

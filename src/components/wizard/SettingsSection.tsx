@@ -20,6 +20,8 @@ import {
   normalizeRelocationProfile,
 } from "@/lib/calculators/relocation_profile";
 import { updateRelocationProfileAction } from "@/app/actions";
+import { CategorySettings } from "../money/CategorySettings";
+import type { MoneyCategory } from "../money/ExpenseSheet";
 
 const BACKUP_URL_RELEASE_DELAY_MS = 1000;
 const INLINE_MESSAGE_DURATION_MS = 3000;
@@ -39,15 +41,21 @@ const PRIMARY_BUTTON = `inline-flex items-center justify-center gap-1.5 px-5 py-
 interface SettingsSectionProps {
   profile?: RelocationProfileData;
   onProfileSaved?: (profile: RelocationProfileData) => void;
+  categories?: MoneyCategory[];
+  initialTab?: SettingsTab;
 }
+
+type SettingsTab = "pets" | "financial" | "categories";
 
 export function SettingsSection({
   profile = DEFAULT_RELOCATION_PROFILE,
   onProfileSaved,
+  categories = [],
+  initialTab = "pets",
 }: SettingsSectionProps) {
   const { t, language, setLanguage } = useLanguage();
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"pets" | "financial">("pets");
+  const [activeTab, setActiveTab] = useState<SettingsTab>(initialTab);
   const [formData, setFormData] = useState<RelocationProfileData>(profile);
   const [errors, setErrors] = useState<Record<string, unknown>>({});
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -121,6 +129,10 @@ export function SettingsSection({
             <button type="button" aria-pressed={activeTab === "financial"} onClick={() => setActiveTab("financial")} className={CHOICE}>
               <Coins className="w-[18px] h-[18px]" />
               <span>{t.settings.tabFinancial}</span>
+            </button>
+            <button type="button" aria-pressed={activeTab === "categories"} onClick={() => setActiveTab("categories")} className={CHOICE}>
+              <CasitaIcon name="money" className="!w-[18px] !h-[18px]" />
+              <span>{t.settings.tabCategories}</span>
             </button>
           </div>
 
@@ -385,16 +397,18 @@ export function SettingsSection({
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-line">
-            <button onClick={handleReset} disabled={isSaving} className={SECONDARY_BUTTON}>
-              <RotateCcw className="w-4 h-4" />
-              <span>{t.settings.resetDefaults}</span>
-            </button>
-            <button onClick={handleSave} disabled={isSaving} className={PRIMARY_BUTTON}>
-              {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-              <span>{isSaving ? t.shared.saving : t.settings.saveChanges}</span>
-            </button>
-          </div>
+          {activeTab === "categories" ? <CategorySettings categories={categories} /> : (
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-line">
+              <button onClick={handleReset} disabled={isSaving} className={SECONDARY_BUTTON}>
+                <RotateCcw className="w-4 h-4" />
+                <span>{t.settings.resetDefaults}</span>
+              </button>
+              <button onClick={handleSave} disabled={isSaving} className={PRIMARY_BUTTON}>
+                {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                <span>{isSaving ? t.shared.saving : t.settings.saveChanges}</span>
+              </button>
+            </div>
+          )}
         </section>
 
         <div className="space-y-4 min-w-0">

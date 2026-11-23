@@ -1,0 +1,59 @@
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { createClient } from "@libsql/client";
+import { NextRequest } from "next/server";
+import { afterAll, expect, it, vi } from "vitest";
+import { restoreBackup } from "@/db/restore";
+import { AUTH_COOKIE_NAME, signCookie } from "@/lib/auth";
+
+const directory = mkdtempSync(path.join(tmpdir(), "vlc-settings-backup-"));
+vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "source.db"));
+vi.stubEnv("TURSO_DATABASE_URL", "");
+vi.stubEnv("CALENDAR_TOKEN", "test-token");
+vi.stubEnv("SESSION_SECRET", "test-session-secret-at-least-32-characters");
+let database: typeof import("@/db");
+afterAll(() => { database?.client.close(); vi.unstubAllEnvs(); });
+
+async function readEveryTable(client: { execute: typeof database.client.execute }) {
+  const master = (await client.execute("SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name")).rows;
+  const tables: Record<string, unknown[]> = {};
+  for (const { type, name } of master) {
+    if (type === "table") tables[String(name)] = (await client.execute(`SELECT * FROM "${name}" ORDER BY rowid`)).rows.map((row) => ({ ...row }));
+  }
+  return { master: master.map((row) => ({ ...row })), tables };
+}
+
+it("restores the Settings download into an empty database with every row equal", async () => {
+  database = await import("@/db");
+  await database.initializeDatabase();
+  await database.client.batch([
+    "INSERT INTO money_expenses (id, amount_cents, category_id, spent_on, note, paid_by, entered_by, is_deleted, deleted_at, created_at, updated_at) VALUES (1, 4235, 2, '2027-01-03', 'Mercadona', 'joint', 'Patryk', 0, NULL, '2027-01-03T10:00:00Z', '2027-01-03T10:00:00Z'), (2, 1999, 3, '2027-01-04', NULL, 'Marlena', 'Marlena', 1, '2027-01-05T08:00:00Z', '2027-01-04T09:00:00Z', '2027-01-05T08:00:00Z')",
+    `INSERT INTO money_expense_changes (expense_id, changed_by, changed_at, action, old_values, new_values) VALUES (1, 'Patryk', '2027-01-03T10:00:00Z', 'add', NULL, '{"amountCents":4235}'), (2, 'Marlena', '2027-01-05T08:00:00Z', 'delete', '{"isDeleted":false}', '{"isDeleted":true}')`,
+    "INSERT INTO money_plan (month, category_id, amount_cents) VALUES ('2027-01', 2, 60000)",
+  ], "write");
+  const { GET } = await import("./route");
+
+  const response = await GET(new NextRequest("http://localhost/api/export/backup", { headers: { cookie: `${AUTH_COOKIE_NAME}=${await signCookie("Patryk")}` } }));
+  const backupFile = path.join(directory, "download.json");
+  writeFileSync(backupFile, await response.text());
+  const targetUrl = "file:" + path.join(directory, "target.db");
+  await restoreBackup({ TURSO_DATABASE_URL: targetUrl, TURSO_AUTH_TOKEN: "local-test" }, backupFile);
+
+  const target = createClient({ url: targetUrl });
+  try {
+    const source = await readEveryTable(database.client);
+    expect(source.tables.money_expenses).toHaveLength(2);
+    expect(await readEveryTable(target)).toEqual(source);
+  } finally {
+    target.close();
+  }
+});
+
+it("refuses the calendar key, so only a signed-in partner can download the backup", async () => {
+  const { GET } = await import("./route");
+
+  const response = await GET(new NextRequest("http://localhost/api/export/backup?token=test-token"));
+
+  expect(response.status).toBe(401);
+});

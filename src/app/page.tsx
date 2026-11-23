@@ -1,20 +1,47 @@
 import { db, initializeDatabase } from "@/db";
-import { milestones, petTransitSteps, relocationExpenses } from "@/db/schema";
+import { copyPlanForwardIfNeeded } from "@/db/money_plan";
+import { milestones, moneyCategories, moneyExpenseChanges, moneyExpenses, moneyPlan, petTransitSteps, relocationExpenses } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { normalizeRelocationProfile } from "@/lib/calculators/relocation_profile";
-import { asc } from "drizzle-orm";
+import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
+import { chooseMonth, inheritedPlan } from "@/lib/money/month_budget";
+import { serverNow } from "@/lib/server_clock";
+import { and, asc, desc, gte, inArray, lte, min } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ month?: string; tab?: string }> }) {
   await initializeDatabase();
+  const { month: requestedMonth, tab } = await searchParams;
+  const today = madridDate(serverNow());
+  await copyPlanForwardIfNeeded(today.slice(0, 7));
+  const [[{ firstExpenseOn }], [{ firstPlanMonth }]] = await Promise.all([
+    db.select({ firstExpenseOn: min(moneyExpenses.spentOn) }).from(moneyExpenses),
+    db.select({ firstPlanMonth: min(moneyPlan.month) }).from(moneyPlan),
+  ]);
+  const months = chooseMonth(requestedMonth, today, [firstPlanMonth ?? undefined, firstExpenseOn?.slice(0, 7)].filter(Boolean).sort()[0]);
+  if (tab === "money") await copyPlanForwardIfNeeded(months.month);
+  const planRows = await db.select().from(moneyPlan).orderBy(asc(moneyPlan.month));
 
-  const [allMilestones, allPetSteps, allExpenses, dbProfile] = await Promise.all([
+  const [allMilestones, allPetSteps, allExpenses, dbProfile, categories, recentExpenses, monthExpenses] = await Promise.all([
     db.select().from(milestones).orderBy(asc(milestones.targetDate)),
     db.select().from(petTransitSteps).orderBy(asc(petTransitSteps.sortOrder)),
     db.select().from(relocationExpenses).orderBy(asc(relocationExpenses.id)),
     db.query.relocationProfile.findFirst(),
+    db.select().from(moneyCategories).orderBy(asc(moneyCategories.sortOrder)),
+    db.select().from(moneyExpenses).where(gte(moneyExpenses.spentOn, daysBefore(today, QUICK_CHIP_WINDOW_DAYS)))
+      .orderBy(desc(moneyExpenses.spentOn), desc(moneyExpenses.id)),
+    db.select().from(moneyExpenses).where(and(gte(moneyExpenses.spentOn, `${months.month}-01`), lte(moneyExpenses.spentOn, `${months.month}-31`)))
+      .orderBy(desc(moneyExpenses.spentOn), desc(moneyExpenses.id)),
   ]);
+  const changes = monthExpenses.length
+    ? await db.select().from(moneyExpenseChanges).where(inArray(moneyExpenseChanges.expenseId, monthExpenses.map((expense) => expense.id))).orderBy(asc(moneyExpenseChanges.id))
+    : [];
+  const groupOrder = new Map(categories.filter((category) => !category.parentId).map((group) => [group.id, group.sortOrder]));
+  const visibleSubcategoryIds = categories
+    .filter((category) => category.parentId && !category.isHidden)
+    .sort((a, b) => groupOrder.get(a.parentId!)! - groupOrder.get(b.parentId!)! || a.sortOrder - b.sortOrder)
+    .map((category) => category.id);
 
   return (
     <CommandCenterApp
@@ -22,6 +49,10 @@ export default async function HomePage() {
       petSteps={allPetSteps}
       expenses={allExpenses}
       initialProfile={normalizeRelocationProfile(dbProfile)}
+      money={{
+        today, ...months, plan: inheritedPlan(months.month, planRows), categories, expenses: monthExpenses, changes,
+        quickCategoryIds: quickCategoryIds(recentExpenses, visibleSubcategoryIds, today),
+      }}
     />
   );
 }

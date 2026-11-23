@@ -24,7 +24,7 @@ Use short, direct sentences and sentence case for labels and headings in both la
 | Rent-to-income comparison | Rent as a share of income | Czynsz jako część dochodu |
 | Recipient documents | Documents for the landlord | Dokumenty dla wynajmującego |
 
-Show dates with `formatTripDate`, money with `formatMoney` and weights with `formatKg` (all in `trip_format.ts`) and the selected language. Do not use `toFixed` or raw ISO text on screen. Do not put CSS `capitalize` on translated text: it turns Polish sentence case into Title Case. On phones, give a select with long options its own row so the closed field shows the whole choice.
+Show dates with `formatTripDate`, money with `formatMoney` and weights with `formatKg` (all in `trip_format.ts`) and the selected language. The same file has `formatShortDate` ("27.11"), `formatShortDateTime` ("24.11 18:02", Madrid time), `formatMonthName` ("listopad 2026") and `formatAmountInput` (two decimals, no grouping, for an editable amount); Money amounts use `formatMoney` with `isAlwaysGrouped` so `pl-PL` writes "1 724,00 €". Do not use `toFixed` or raw ISO text on screen. Do not put CSS `capitalize` on translated text: it turns Polish sentence case into Title Case. On phones, give a select with long options its own row so the closed field shows the whole choice.
 
 Settings saves translate the offline refusal in `TripWriteFeedback`: callers store the code returned by `tripWriteError(error)` and pass their own unknown-error text as `fallback`. Show a success message only after the server confirms the save.
 

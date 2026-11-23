@@ -29,7 +29,7 @@ The one saved record of pets, incomes, Warsaw rent and savings that Ustawienia e
 _Avoid_: Move settings, config
 
 **Backup copy / Kopia zapasowa**:
-A download of every saved table as one JSON file, from the card at the bottom of Ustawienia.
+A download of every saved table with its table definitions as one JSON file, from the card at the bottom of Ustawienia, for signed-in partners only. It can be restored like the daily backup file.
 _Avoid_: Diagnostics, app status
 
 **Offline / Brak połączenia z internetem**:
@@ -47,6 +47,46 @@ A `webcal://` subscription the partner's calendar app refreshes on its own sched
 _Avoid_: Calendar sync
 
 ### Money
+
+**Category / Kategoria**:
+A two-level spending category: a group (Jedzenie, Dom, …) holding subcategories (Zakupy spożywcze, Czynsz, …). Expenses and the plan use subcategories. Names are stored in Polish as the partners typed them, never translated.
+_Avoid_: Tag, type
+
+**Hidden category / Ukryta kategoria**:
+A subcategory taken out of the picker and the quick chips; its past expenses still show and count.
+_Avoid_: Deleted category, archived
+
+**Expense / Wydatek**:
+One shared payment: amount in EUR, subcategory, date, note, who paid (Konto wspólne, Patryk or Marlena) and who entered it. A payment by Patryk or Marlena is always shared; there is no "for the other person".
+_Avoid_: Transaction, cost (move costs are the old `relocation_expenses`)
+
+**Change log / Historia zmian**:
+One row per add, edit, delete or restore of an expense: who, when, and the old and new values. An edit keeps only the fields that changed; an edit that changes nothing writes no row. Shown at the bottom of the expense sheet.
+_Avoid_: Audit trail, history (alone)
+
+**Deleted expense / Usunięty wydatek**:
+An expense that was deleted but kept; "Przywróć" brings it back. It never counts in any total.
+_Avoid_: Removed, archived
+
+**Monthly plan / Plan**:
+The amount planned per subcategory for one month; group and month totals are sums.
+_Avoid_: Budget (the whole month view), limit
+
+**Plan copy-forward**:
+The first time a month is opened it gets its own copy of the latest earlier month's plan (0 when there is none); later edits to an earlier month do not change it.
+_Avoid_: Rollover (money left over is not carried)
+
+**Left / Zostało**:
+Plan minus spent, for the month, a group or a subcategory. Below zero the month shows "Przekroczono o X €".
+_Avoid_: Balance, remaining budget
+
+**Per-day amount / Możesz jeszcze wydać dziennie**:
+What is left divided by the days left in the month, today included; only for the current month (a future month uses all its days).
+_Avoid_: Daily limit
+
+**"Other" review / Inne w tym miesiącu**:
+A folded list of the month's expenses in subcategories whose name starts with "Inne" (any case), read to find missing categories. Renaming such a subcategory takes it out of the review.
+_Avoid_: Uncategorised
 
 **Take-home income / Dochód na rękę**:
 A partner's monthly income after Polish tax, health contribution and ZUS, under one of: ryczałt, 19% flat tax, the tax scale (skala), or a flat net salary.

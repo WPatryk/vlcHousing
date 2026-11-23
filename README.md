@@ -7,10 +7,12 @@ A private household app for Patryk and Marlena in Valencia. It started as a Wars
 The app is called **Casita** and uses the Azulejo look (light only). Phones get bottom tabs (Dziś, Pieniądze, Zakupy, Kalendarz, Co robimy?) and a top-right menu (Dokumenty, Zwierzęta, Ustawienia); computers get a side menu. Dziś, Zakupy, the calendar view and Co robimy? are placeholders until their steps; the app opens on Kalendarz › Zadania.
 
 - **Zadania (Tasks)** – the household task list with owners (Patryk, Marlena, Both), add/edit/done with undo, and a calendar feed subscription.
-- **Pieniądze (Money)** – each partner's income after Polish tax and ZUS (ryczałt, 19% flat, tax scale or a flat net salary), Warsaw rent income, savings pots, logged expenses with the partners' split, and the "Documents for the landlord" solvency printout. It always shows the whole household.
+- **Pieniądze (Money)** – two views, always for the whole household:
+  - *Budżet miesiąca*: shared expenses added from "+" › Wydatek (amount in €, category, date, note, who paid), edited, deleted and restored, each change kept in a change log; a monthly plan per category, copied forward to each new month; plan vs spent, what is left and how much can still be spent per day; a folded list of "Inne" expenses to review each month.
+  - *Rozliczenie*: the old move screen (each partner's income after Polish tax and ZUS, Warsaw rent income, savings pots, move costs with the partners' split, and the "Documents for the landlord" printout) until step 6 rebuilds it.
 - **Zwierzęta (Pets)** – the cats' vet and document steps, the pet pass printout and 24-hour vets. The rabies check counts to the cat flight on **2026-12-30** and the RIVIA registration to 30 days after it.
 - **Dokumenty (Papers)** – padrón and NIE appointments, SIP healthcare, a Spanish bank account and direct debits, RIVIA pet registration, document expiry dates, the Spanish tax simulator and the DGT car registration (counted from the padrón). Each helper has an A4 printout.
-- **Ustawienia (Settings)** – *Pets* and *Income and rent* tabs, the app language, calendar and Todoist exports, and a *Backup copy* card that downloads all saved data.
+- **Ustawienia (Settings)** – *Pets*, *Income and rent* and *Kategorie* (add, rename and hide spending categories) tabs, the app language, calendar and Todoist exports, and a *Backup copy* card that downloads all saved data in a file that can be restored.
 - **Everywhere** – Polish and English, sign-in with a PIN per partner, an offline banner when the phone loses connection, and a calendar feed (`webcal://`) for Google or Apple Calendar.
 
 ## Run it locally

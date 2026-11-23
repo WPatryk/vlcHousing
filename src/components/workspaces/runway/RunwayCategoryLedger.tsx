@@ -129,7 +129,7 @@ export function RunwayCategoryLedger({
       {/* Itemized Expenses Table */}
       <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-stone-700">
+          <table className="ledger-table w-full text-left text-xs text-stone-700">
             <thead className="bg-stone-50 text-[11px] text-stone-500 uppercase tracking-wider font-mono border-b border-stone-200">
               <tr>
                 <th className="py-2.5 px-3">{t.runway.colItem}</th>
@@ -150,21 +150,21 @@ export function RunwayCategoryLedger({
                       <p className="text-[11px] text-stone-500 font-normal mt-0.5">{exp.notes}</p>
                     )}
                   </td>
-                  <td className="py-3 px-3 whitespace-nowrap text-stone-600">
+                  <td data-label={t.runway.colCategory} className="py-3 px-3 whitespace-nowrap text-stone-600">
                     {getCategoryName(exp.category)}
                   </td>
-                  <td className="py-3 px-3 whitespace-nowrap font-mono font-bold text-sm text-stone-900">
+                  <td data-label={t.runway.colAmount} className="py-3 px-3 whitespace-nowrap font-mono font-bold text-sm text-stone-900">
                     {euros(exp.amountEur)}
                   </td>
                   {showPlnValues && (
-                    <td className="py-3 px-3 whitespace-nowrap font-mono text-stone-500 text-xs">
+                    <td data-label={t.runway.colAmountPln} className="py-3 px-3 whitespace-nowrap font-mono text-stone-500 text-xs">
                       {zloty(exp.amountEur)}
                     </td>
                   )}
-                  <td className="py-3 px-3 whitespace-nowrap">
+                  <td data-label={t.runway.colPayer} className="py-3 px-3 whitespace-nowrap">
                     {getPartnerBadge(exp.payer)}
                   </td>
-                  <td className="py-3 px-3 whitespace-nowrap">
+                  <td data-label={t.runway.colStatus} className="py-3 px-3 whitespace-nowrap">
                     <select
                       aria-label={t.runway.paymentFor.replace("{name}", () => exp.name)}
                       value={exp.paymentStatus || "estimated"}
