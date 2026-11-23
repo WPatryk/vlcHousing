@@ -14,7 +14,7 @@
 | 1 | Foundation clean-up | 0 | done | #99–#104 | #105 |
 | 2 | Design draft (huashu-design) | 0 | done | – | #106 |
 | 3 | Design system + new app shell | 1, 2 | done | #107–#111 | #112 |
-| 4 | Money A: categories, expenses, monthly plan | 3 | in review | #118–#122 | |
+| 4 | Money A: categories, expenses, monthly plan | 3 | in review | #118–#122 | #123 |
 | 5 | Money B: income, tax setup, joint contributions | 4 | planned | | |
 | 6 | Money C: settle-up, NBP rate, opening balance | 4, 5 | planned | | |
 | 7 | Money D: Excel history import, export, bills, balance check | 4, 5, 14 | planned | | |
