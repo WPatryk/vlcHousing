@@ -6,6 +6,7 @@ test.describe("Relocation Runway & Dual-Currency Split Settlement (E2E)", () => 
   test.beforeEach(async ({ page }) => {
     await loginViaKeypad(page, "Patryk");
     await switchWorkspace(page, "money");
+    await page.getByRole("button", { name: /^(Rozliczenie|Settling up)$/ }).click();
   });
 
   test("should add relocation expense across categories with partner assignment", async ({ page }) => {

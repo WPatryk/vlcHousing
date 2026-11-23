@@ -3,13 +3,14 @@
 import { z } from "zod";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { moneyCategories, moneyExpenseChanges, moneyExpenses } from "@/db/schema";
+import { moneyCategories, moneyExpenseChanges, moneyExpenses, moneyPlan } from "@/db/schema";
 import { createSafeAction } from "@/lib/actions/safe_action";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 import { serverNow } from "@/lib/server_clock";
 import { changedFields, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, PAYERS } from "@/lib/money/expense_rules";
+import { MONTH_PATTERN } from "@/lib/money/month_budget";
 
 const expenseSchema = z.object({
   amountCents: z.number().int().positive().max(MAX_EXPENSE_CENTS),
@@ -85,4 +86,22 @@ export async function deleteExpenseAction(input: unknown) {
 
 export async function restoreExpenseAction(input: unknown) {
   return setDeleted(false)(input);
+}
+
+const planSchema = z.object({
+  month: z.string().regex(MONTH_PATTERN),
+  amounts: z.array(z.object({ categoryId: z.number().int(), amountCents: z.number().int().min(0).max(MAX_EXPENSE_CENTS) })).min(1),
+});
+
+export async function savePlanAction(input: unknown) {
+  return createSafeAction(planSchema, async ({ month, amounts }) => {
+    await signedInPartner();
+    const ids = [...new Set(amounts.map((amount) => amount.categoryId))];
+    const subcategories = await db.select({ id: moneyCategories.id }).from(moneyCategories)
+      .where(and(inArray(moneyCategories.id, ids), isNotNull(moneyCategories.parentId)));
+    if (subcategories.length !== ids.length) throw new Error("Unknown category.");
+    await db.insert(moneyPlan).values(amounts.map((amount) => ({ month, ...amount })))
+      .onConflictDoUpdate({ target: [moneyPlan.month, moneyPlan.categoryId], set: { amountCents: sql`excluded.amount_cents` } });
+    revalidatePath("/");
+  })(input);
 }

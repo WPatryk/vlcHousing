@@ -16,7 +16,7 @@ function renderApp() {
   return render(<LanguageProvider initialLanguage="en"><CommandCenterApp
     milestones={[]} petSteps={[]} expenses={[]}
     initialProfile={DEFAULT_RELOCATION_PROFILE}
-    money={{ today: "2026-11-01", categories: [], expenses: [], changes: [], quickCategoryIds: [] }}
+    money={{ today: "2026-11-01", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [] }}
   /></LanguageProvider>);
 }
 

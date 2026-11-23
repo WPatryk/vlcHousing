@@ -6,7 +6,8 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate } from "@/lib/i18n/trip_format";
 import { translations } from "@/lib/i18n/translations";
 import { showToast } from "@/lib/ui/toast_store";
-import { formatCents, type MoneyData, type MoneyExpense, usePayerLabel } from "./ExpenseSheet";
+import { formatCents } from "@/lib/money/expense_rules";
+import { type MoneyData, type MoneyExpense, usePayerLabel } from "./ExpenseSheet";
 
 export function MonthExpenses({ money, onEdit }: { money: MoneyData; onEdit: (expense: MoneyExpense) => void }) {
   const { t, language } = useLanguage();

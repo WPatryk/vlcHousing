@@ -40,6 +40,7 @@ for (const language of ["en", "pl"] as const) for (const width of [1440, 390]) {
       await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-${name}.png`), fullPage: false, animations: "disabled" });
     };
     await page.goto("/?tab=runway");
+    await page.getByRole("button", { name: word("Settling up", "Rozliczenie"), exact: true }).click();
     await page.getByRole("button", { name: word("Tax and ZUS details", "Szczegóły podatku i ZUS"), exact: true }).first().click();
     await capture("finance", page.locator("main"));
     await page.getByTestId("runway-settlement-card").scrollIntoViewIfNeeded();

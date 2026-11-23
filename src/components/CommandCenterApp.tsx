@@ -14,7 +14,7 @@ import { AppNav, ScreenId } from "./casita/AppNav";
 import { PartnerChips } from "./casita/PartnerChips";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { ExpenseSheet, type MoneyData, type MoneyExpense } from "./money/ExpenseSheet";
-import { MonthExpenses } from "./money/MonthExpenses";
+import { MonthBudget } from "./money/MonthBudget";
 
 interface CommandCenterAppProps {
   milestones: Milestone[];
@@ -54,6 +54,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
   const [selectedPartner, setSelectedPartner] = useState<string>("all");
   const [activePhaseId] = useState<number>(2);
   const [expenseSheet, setExpenseSheet] = useState<{ expense?: MoneyExpense }>();
+  const [isSettleView, setIsSettleView] = useState(false);
 
   const navigate = (next: ScreenId) => {
     setScreen(next);
@@ -98,7 +99,18 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
       {partnerChips}
       <TimelineWorkspace milestones={milestones} selectedPartner={selectedPartner} activePhaseId={activePhaseId} addTaskRequest={addTaskRequest} />
     </>),
-    money: () => <><HiddenHeading title={t.shell.money} /><MonthExpenses money={money} onEdit={(expense) => setExpenseSheet({ expense })} /><RunwayWorkspace expenses={expenses} selectedPartner="all" profile={profile} /></>,
+    money: () => (
+      <>
+        <SectionHeading title={isSettleView ? t.money.settleView : t.money.budgetView} />
+        <div role="group" aria-label={t.money.moneyViews} className="switch">
+          <button type="button" aria-current={isSettleView ? undefined : "page"} onClick={() => setIsSettleView(false)}>{t.money.budgetView}</button>
+          <button type="button" aria-current={isSettleView ? "page" : undefined} onClick={() => setIsSettleView(true)}>{t.money.settleView}</button>
+        </div>
+        {isSettleView
+          ? <RunwayWorkspace expenses={expenses} selectedPartner="all" profile={profile} />
+          : <MonthBudget key={money.month} money={money} onEdit={(expense) => setExpenseSheet({ expense })} />}
+      </>
+    ),
     papers: () => <><HiddenHeading title={t.shell.papers} />{partnerChips}<ValenciaLandingWorkspace selectedPartner={selectedPartner} /></>,
     pets: () => <><HiddenHeading title={t.shell.pets} /><PetTransitWorkspace petSteps={petSteps} selectedPartner={selectedPartner} profile={profile} /></>,
     settings: () => <SettingsSection profile={profile} onProfileSaved={setProfile} />,

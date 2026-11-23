@@ -95,3 +95,23 @@ it("refuses changes without a login", async () => {
   expect(await readRows("money_expense_changes")).toEqual(before);
 });
 
+
+it("copies the latest earlier plan into a new month once, and later plan edits change only their own month", async () => {
+  const { copyPlanForwardIfNeeded } = await import("@/db/money_plan");
+  const plannedIn = async (month: string) => (await database.client.execute({
+    sql: "SELECT category_id, amount_cents FROM money_plan WHERE month = ? AND amount_cents > 0", args: [month],
+  })).rows.map((row) => ({ ...row }));
+  const COFFEE_PLAN = { category_id: coffeeId, amount_cents: 4_000 };
+
+  expect((await actions.savePlanAction({ month: "2026-10", amounts: [{ categoryId: coffeeId, amountCents: 4_000 }] })).success).toBe(true);
+  await copyPlanForwardIfNeeded("2026-11");
+  expect(await plannedIn("2026-11")).toEqual([COFFEE_PLAN]);
+
+  await actions.savePlanAction({ month: "2026-11", amounts: [{ categoryId: coffeeId, amountCents: 6_000 }] });
+  await copyPlanForwardIfNeeded("2026-11");
+  await actions.savePlanAction({ month: "2026-10", amounts: [{ categoryId: coffeeId, amountCents: 1_000 }] });
+  await copyPlanForwardIfNeeded("2026-11");
+
+  expect(await plannedIn("2026-10")).toEqual([{ ...COFFEE_PLAN, amount_cents: 1_000 }]);
+  expect(await plannedIn("2026-11")).toEqual([{ ...COFFEE_PLAN, amount_cents: 6_000 }]);
+});

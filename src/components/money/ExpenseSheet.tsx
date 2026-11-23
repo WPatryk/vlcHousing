@@ -4,9 +4,8 @@ import React, { useState } from "react";
 import type { moneyCategories, moneyExpenseChanges, moneyExpenses } from "@/db/schema";
 import { addExpenseAction, deleteExpenseAction, editExpenseAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { formatMoney } from "@/lib/i18n/trip_format";
 import { translations, type Language } from "@/lib/i18n/translations";
-import { EXPENSE_FIELDS, NOTE_MAX_LENGTH, parseAmountCents, PAYERS, type ExpenseField } from "@/lib/money/expense_rules";
+import { EXPENSE_FIELDS, formatCents, NOTE_MAX_LENGTH, parseAmountCents, PAYERS, type ExpenseField } from "@/lib/money/expense_rules";
 import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
 
@@ -15,6 +14,10 @@ export type MoneyExpense = typeof moneyExpenses.$inferSelect;
 export type MoneyExpenseChange = typeof moneyExpenseChanges.$inferSelect;
 export interface MoneyData {
   today: string;
+  month: string;
+  previous?: string;
+  next?: string;
+  plan: { categoryId: number; amountCents: number }[];
   categories: MoneyCategory[];
   expenses: MoneyExpense[];
   changes: MoneyExpenseChange[];
@@ -24,8 +27,6 @@ export interface MoneyData {
 const LOCALES: Record<Language, string> = { en: "en-GB", pl: "pl-PL" };
 const toast = (key: "added" | "saved" | "deleted", type: "success" | "error" = "success") =>
   showToast({ type, message: (language) => translations[language].money[key] });
-
-export const formatCents = (cents: number, language: Language) => formatMoney(cents / 100, language, { fractionDigits: 2 });
 
 export function usePayerLabel() {
   const { t } = useLanguage();

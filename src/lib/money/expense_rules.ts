@@ -1,3 +1,5 @@
+import type { Language } from "@/lib/i18n/translations";
+
 const QUICK_CHIP_COUNT = 6;
 export const QUICK_CHIP_WINDOW_DAYS = 60;
 const MS_PER_DAY = 86_400_000;
@@ -46,3 +48,9 @@ export function madridDate(iso: string): string {
 export function daysBefore(date: string, days: number): string {
   return new Date(Date.parse(date) - days * MS_PER_DAY).toISOString().slice(0, 10);
 }
+
+const LOCALES: Record<Language, string> = { en: "en-GB", pl: "pl-PL" };
+
+/** "1 724,00 €": pl-PL leaves four-digit amounts ungrouped unless told "always". */
+export const formatCents = (cents: number, language: Language) =>
+  new Intl.NumberFormat(LOCALES[language], { style: "currency", currency: "EUR", minimumFractionDigits: 2, useGrouping: "always" }).format(cents / 100);
