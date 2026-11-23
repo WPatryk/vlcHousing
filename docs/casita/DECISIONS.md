@@ -44,6 +44,9 @@ Short reasons, so later steps can tell a firm rule from a guess. Q-numbers refer
 | **Pieniądze always shows the whole household** (step 3 review, changes Q10) | Money is shared by both partners, so a per-person filter would show only part of the shared numbers; the calendar/Todoist exports also always cover the whole household. |
 | **Partner chips only where they filter** (step 3 review, changes Q10) | Chips sit on Zadania and Dokumenty; Pets ignored the filter, so its chips were removed rather than showing a choice that does nothing. |
 | **Start screen Kalendarz › Zadania until step 10** (step 3, Q6) | Dziś is only a placeholder until step 10 fills it; tasks are the screen used most today. |
+| **Daily backup reads Turso directly with a read-only token** (step 14, Q1–Q2) | It copies every table from the database's own list, so new Money tables are included without code changes; a read-only token cannot change production data. |
+| **Backup keeps the exact table definitions; restore needs a database with no tables** (step 14 review) | Production tables come from the app's startup code and differ from `schema.ts`, so only the live definitions rebuild an exact copy; refusing a database with tables means a restore never mixes old and new data. |
+| **Step 14 counted done before the first upload** (step 14, 2026-11-23) | GitHub's free Actions storage for November was used up; waiting for the reset would hold every step. Money go-live and step 12 still need one checked backup file (first green daily run or a Settings download). |
 | **"+" shows only actions that work** (step 3, Q4) | A button that leads nowhere confuses; each later step adds its own action (expense, shopping item, idea). |
 | **Old palettes point at the new colours; old screens not rewritten** (step 3, Q12) | Old screens get the Azulejo colours for free and are redrawn properly when their own step rebuilds them (4, 9, 11); grey Tailwind colours stay until then. |
 
