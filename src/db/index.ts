@@ -4,6 +4,8 @@ import { drizzle } from "drizzle-orm/libsql";
 import * as schema from "./schema";
 import path from "path";
 import fs from "fs";
+import { CENTS_PER_PLN, DEFAULT_RYCZALT_RATE_PERCENT } from "@/lib/money/income";
+import { WARSAW_RENT_TAX_RATE_PERCENT } from "@/lib/money/contributions";
 
 const BUSY_TIMEOUT_MS = 5000;
 const e2eDatabasePath = process.env.E2E_DATABASE_PATH;
@@ -175,6 +177,7 @@ async function setUpDatabase() {
   await client.execute("CREATE UNIQUE INDEX IF NOT EXISTS money_expenses_client_request_id ON money_expenses (client_request_id)");
   await db.insert(schema.tripPlan).values(DEFAULT_TRIP_PLAN_ROW).onConflictDoNothing();
   await seedMoneyCategoriesIfNeeded();
+  await seedIncomeSetupsIfNeeded();
   if (!shouldRunDestructiveMigrations()) return;
   await purgeLegacyTransitFixtures(client);
 }
@@ -187,6 +190,29 @@ const DEFAULT_TRIP_PLAN_ROW = {
   earliestStartLocalTime: "07:00", darkness: "warn", paceKmh: 105, speedCapKmh: 130, equipment3pmsf: "unknown",
   carriesSocksOrChains: false, updatedAt: new Date().toISOString(),
 } satisfies typeof schema.tripPlan.$inferInsert;
+
+const FIRST_INCOME_MONTH = "2026-01";
+const PATRYK_SOCIAL_ZUS_2026_CENTS = 192_676;
+const PATRYK_HEALTH_2026_CENTS = 83_058;
+const MARLENA_HEALTH_MINIMUM_2026_CENTS = 32_441;
+const DEFAULT_WARSAW_RENT_PLN = 3000;
+const DEFAULT_WARSAW_ADMIN_FEE_PLN = 800;
+
+async function seedIncomeSetupsIfNeeded() {
+  await client.execute({
+    sql: `INSERT INTO money_income_setups (person, valid_from, tax_form, currency, ryczalt_rate_percent, social_zus_cents, health_cents)
+    SELECT * FROM (VALUES ('Patryk', ?1, 'ryczalt', 'EUR', ?2, ?3, ?4), ('Marlena', ?1, 'skala', 'PLN', NULL, 0, ?5))
+    WHERE NOT EXISTS (SELECT 1 FROM money_income_setups)`,
+    args: [FIRST_INCOME_MONTH, DEFAULT_RYCZALT_RATE_PERCENT, PATRYK_SOCIAL_ZUS_2026_CENTS, PATRYK_HEALTH_2026_CENTS, MARLENA_HEALTH_MINIMUM_2026_CENTS],
+  });
+  await client.execute({
+    sql: `INSERT INTO money_warsaw_rent (valid_from, rent_cents, admin_fee_cents, tax_rate_percent)
+    SELECT * FROM (SELECT ?1, CAST(ROUND(COALESCE(MAX(warsaw_apartment_rent_pln), ?2) * ?4) AS INTEGER), CAST(ROUND(COALESCE(MAX(warsaw_apartment_admin_fee_pln), ?3) * ?4) AS INTEGER), ?5
+      FROM (SELECT warsaw_apartment_rent_pln, warsaw_apartment_admin_fee_pln FROM relocation_profile ORDER BY id LIMIT 1))
+    WHERE NOT EXISTS (SELECT 1 FROM money_warsaw_rent)`,
+    args: [FIRST_INCOME_MONTH, DEFAULT_WARSAW_RENT_PLN, DEFAULT_WARSAW_ADMIN_FEE_PLN, CENTS_PER_PLN, WARSAW_RENT_TAX_RATE_PERCENT],
+  });
+}
 
 const STARTING_MONEY_CATEGORIES: [string, string[]][] = [
   ["Jedzenie", ["Zakupy spożywcze", "Restauracje i dostawa", "Piekarnia", "Kawa i herbata", "Napoje i alkohol"]],
@@ -633,5 +659,49 @@ export async function createAllTables(c = client) {
     category_id INTEGER NOT NULL REFERENCES money_categories(id),
     amount_cents INTEGER NOT NULL,
     UNIQUE (month, category_id)
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_income_setups (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    person TEXT NOT NULL CHECK (person IN ('Patryk', 'Marlena')),
+    valid_from TEXT NOT NULL,
+    tax_form TEXT NOT NULL CHECK (tax_form IN ('ryczalt', 'skala')),
+    currency TEXT NOT NULL CHECK (currency IN ('EUR', 'PLN')),
+    ryczalt_rate_percent REAL,
+    social_zus_cents INTEGER NOT NULL,
+    health_cents INTEGER NOT NULL,
+    UNIQUE (person, valid_from)
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_income_entries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    month TEXT NOT NULL,
+    person TEXT NOT NULL CHECK (person IN ('Patryk', 'Marlena')),
+    gross_cents INTEGER NOT NULL,
+    exchange_rate REAL,
+    costs_cents INTEGER NOT NULL DEFAULT 0,
+    social_zus_cents INTEGER NOT NULL DEFAULT 0,
+    currency TEXT NOT NULL DEFAULT 'PLN' CHECK (currency IN ('EUR', 'PLN')),
+    UNIQUE (month, person)
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_income_split (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    basis TEXT NOT NULL CHECK (basis IN ('average12', 'lastMonth'))
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_closed_months (
+    month TEXT PRIMARY KEY,
+    basis TEXT NOT NULL CHECK (basis IN ('average12', 'lastMonth')),
+    month_count INTEGER NOT NULL,
+    patryk_average_net_cents INTEGER NOT NULL,
+    marlena_average_net_cents INTEGER NOT NULL,
+    patryk_share REAL NOT NULL,
+    marlena_share REAL NOT NULL,
+    closed_by TEXT NOT NULL CHECK (closed_by IN ('Patryk', 'Marlena')),
+    closed_at TEXT NOT NULL
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_warsaw_rent (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    valid_from TEXT NOT NULL UNIQUE,
+    rent_cents INTEGER NOT NULL,
+    admin_fee_cents INTEGER NOT NULL,
+    tax_rate_percent REAL NOT NULL
   )`);
 }

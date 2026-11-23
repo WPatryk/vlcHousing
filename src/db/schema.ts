@@ -407,3 +407,50 @@ export const moneyPlan = sqliteTable("money_plan", {
   categoryId: integer("category_id").notNull().references(() => moneyCategories.id),
   amountCents: integer("amount_cents").notNull(),
 }, (table) => [unique().on(table.month, table.categoryId)]);
+
+export const moneyIncomeSetups = sqliteTable("money_income_setups", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  person: text("person", { enum: ["Patryk", "Marlena"] }).notNull(),
+  validFrom: text("valid_from").notNull(),
+  taxForm: text("tax_form", { enum: ["ryczalt", "skala"] }).notNull(),
+  currency: text("currency", { enum: ["EUR", "PLN"] }).notNull(),
+  ryczaltRatePercent: real("ryczalt_rate_percent"),
+  socialZusCents: integer("social_zus_cents").notNull(),
+  healthCents: integer("health_cents").notNull(),
+}, (table) => [unique().on(table.person, table.validFrom)]);
+
+export const moneyIncomeEntries = sqliteTable("money_income_entries", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  month: text("month").notNull(),
+  person: text("person", { enum: ["Patryk", "Marlena"] }).notNull(),
+  grossCents: integer("gross_cents").notNull(),
+  exchangeRate: real("exchange_rate"),
+  costsCents: integer("costs_cents").notNull().default(0),
+  socialZusCents: integer("social_zus_cents").notNull().default(0),
+  currency: text("currency", { enum: ["EUR", "PLN"] }).notNull(),
+}, (table) => [unique().on(table.month, table.person)]);
+
+export const moneyIncomeSplit = sqliteTable("money_income_split", {
+  id: integer("id").primaryKey(),
+  basis: text("basis", { enum: ["average12", "lastMonth"] }).notNull(),
+});
+
+export const moneyClosedMonths = sqliteTable("money_closed_months", {
+  month: text("month").primaryKey(),
+  basis: text("basis", { enum: ["average12", "lastMonth"] }).notNull(),
+  monthCount: integer("month_count").notNull(),
+  patrykAverageNetCents: integer("patryk_average_net_cents").notNull(),
+  marlenaAverageNetCents: integer("marlena_average_net_cents").notNull(),
+  patrykShare: real("patryk_share").notNull(),
+  marlenaShare: real("marlena_share").notNull(),
+  closedBy: text("closed_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  closedAt: text("closed_at").notNull(),
+});
+
+export const moneyWarsawRent = sqliteTable("money_warsaw_rent", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  validFrom: text("valid_from").notNull().unique(),
+  rentCents: integer("rent_cents").notNull(),
+  adminFeeCents: integer("admin_fee_cents").notNull(),
+  taxRatePercent: real("tax_rate_percent").notNull(),
+});

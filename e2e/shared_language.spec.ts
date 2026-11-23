@@ -83,9 +83,6 @@ for (const language of ["en", "pl"] as const) {
       await settings.getByRole("button", { name: inLanguage(language, "Pets", "Zwierzęta"), exact: true }).click();
       await expect(settings.getByRole("option", { name: inLanguage(language, "Cats", "Koty"), exact: true })).toBeAttached();
       await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-pets.png`), animations: "disabled" });
-      await settings.getByRole("button", { name: inLanguage(language, "Income and rent", "Dochody i najem"), exact: true }).click();
-      await expect(settings.getByText(inLanguage(language, "How we split expenses", "Podział wydatków"))).toBeVisible();
-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-money.png`), animations: "disabled" });
       const downloadPromise = page.waitForEvent("download");
       await settings.getByRole("button", { name: inLanguage(language, "Download backup", "Pobierz kopię"), exact: true }).click();
       const download = await downloadPromise;

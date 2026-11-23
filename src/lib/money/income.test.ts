@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import { monthIncome, setupForMonth, type IncomeEntry, type IncomeSetup } from "./income";
+
+const PATRYK_SETUP: IncomeSetup = { person: "Patryk", validFrom: "2026-01", taxForm: "ryczalt", currency: "EUR", ryczaltRatePercent: 12, socialZusCents: 192_676, healthCents: 83_058 };
+const MARLENA_SETUP: IncomeSetup = { person: "Marlena", validFrom: "2026-01", taxForm: "skala", currency: "PLN", ryczaltRatePercent: null, socialZusCents: 0, healthCents: 32_441 };
+
+const patryk = (month: string, grossCents: number, exchangeRate: number | null): IncomeEntry =>
+  ({ month, person: "Patryk", grossCents, currency: exchangeRate ? "EUR" : "PLN", exchangeRate, costsCents: 0, socialZusCents: 0 });
+const marlena = (month: string, grossPln: number, { costs = 0, social = 0 } = {}): IncomeEntry =>
+  ({ month, person: "Marlena", grossCents: grossPln * 100, currency: "PLN", exchangeRate: null, costsCents: costs * 100, socialZusCents: social * 100 });
+
+describe("ryczałt", () => {
+  it("matches Patryk's hand check: 20,000 PLN gross leaves 15,123.66 PLN net", () => {
+    const { result } = monthIncome({ month: "2026-11", person: "Patryk", setups: [{ ...PATRYK_SETUP, currency: "PLN" }], entries: [patryk("2026-11", 2_000_000, null)] });
+
+    expect(result).toEqual({ grossPlnCents: 2_000_000, costsCents: 0, socialZusCents: 192_676, healthCents: 83_058, taxCents: 211_900, netCents: 1_512_366 });
+  });
+
+  it("turns an EUR entry into PLN with the entry's own rate before the tax", () => {
+    const { result } = monthIncome({ month: "2026-11", person: "Patryk", setups: [PATRYK_SETUP], entries: [patryk("2026-11", 500_000, 4.2537)] });
+
+    expect(result).toMatchObject({ grossPlnCents: 2_126_850, taxCents: 227_100, netCents: 1_624_016 });
+  });
+
+  it("keeps converting an EUR entry after the setup moves to PLN", () => {
+    const { result } = monthIncome({ month: "2026-11", person: "Patryk", setups: [{ ...PATRYK_SETUP, currency: "PLN" }], entries: [patryk("2026-11", 500_000, 4.2537)] });
+
+    expect(result?.grossPlnCents).toBe(2_126_850);
+  });
+
+  it("converts to the exact cent: €1,000.18 at 4.25 is 4,250.77 PLN", () => {
+    const { result } = monthIncome({ month: "2026-11", person: "Patryk", setups: [PATRYK_SETUP], entries: [patryk("2026-11", 100_018, 4.25)] });
+
+    expect(result?.grossPlnCents).toBe(425_077);
+  });
+});
+
+describe("skala year to date", () => {
+  const advances = (entries: IncomeEntry[], months: string[]) =>
+    months.map((month) => monthIncome({ month, person: "Marlena", setups: [MARLENA_SETUP], entries }).result?.taxCents);
+
+  it("pays each month the year's tax so far minus earlier advances, with health 9 % of the month's income", () => {
+    const entries = [marlena("2026-01", 10_000, { costs: 1_000, social: 500 }), marlena("2026-02", 30_000, { social: 500 }), marlena("2026-03", 5_000, { social: 500 })];
+
+    expect(advances(entries, ["2026-01", "2026-02", "2026-03"])).toEqual([0, 96_000, 54_000]);
+    expect(monthIncome({ month: "2026-03", person: "Marlena", setups: [MARLENA_SETUP], entries }).result)
+      .toEqual({ grossPlnCents: 500_000, costsCents: 0, socialZusCents: 50_000, healthCents: 40_500, taxCents: 54_000, netCents: 355_500 });
+  });
+
+  it("taxes income above 120,000 PLN at 32 %, counts a month without an entry as 0 and starts again in January", () => {
+    const entries = [marlena("2026-01", 100_000), marlena("2026-02", 50_000), marlena("2026-04", 10_000), marlena("2027-01", 10_000)];
+
+    expect(advances(entries, ["2026-01", "2026-02", "2026-04", "2027-01"])).toEqual([840_000, 1_200_000, 320_000, 0]);
+  });
+
+  it("charges at least the setup's health minimum", () => {
+    const { result } = monthIncome({ month: "2026-05", person: "Marlena", setups: [MARLENA_SETUP], entries: [marlena("2026-05", 2_000)] });
+
+    expect(result?.healthCents).toBe(32_441);
+  });
+});
+
+describe("setupForMonth", () => {
+  const setups = [PATRYK_SETUP, { ...PATRYK_SETUP, validFrom: "2026-07", socialZusCents: 200_000 }, { ...MARLENA_SETUP, validFrom: "2026-03" }];
+
+  it("uses the latest row valid from that month or earlier, and none before the first row", () => {
+    expect(setupForMonth(setups, "Patryk", "2026-06")?.socialZusCents).toBe(192_676);
+    expect(setupForMonth(setups, "Patryk", "2026-07")?.socialZusCents).toBe(200_000);
+    expect(setupForMonth(setups, "Marlena", "2026-02")).toBeUndefined();
+  });
+
+  it("gives no result for a month without a setup, even with an entry", () => {
+    expect(monthIncome({ month: "2026-02", person: "Marlena", setups, entries: [marlena("2026-02", 5_000)] }).result).toBeUndefined();
+  });
+});

@@ -56,6 +56,17 @@ Short reasons, so later steps can tell a firm rule from a guess. Q-numbers refer
 | **Plan copied when a month is first opened** (step 4, Q10) | The month gets its own copy of the latest earlier plan, so later edits to an earlier month never change it. |
 | **Settings backup copies every table with its definitions, sign-in only** (step 4, Q13 and review) | One shared code path with the daily job, so the download can also be restored with `restore.ts`; the calendar key could leak expense notes, so it no longer opens the backup. |
 | **Vercel previews use their own database copy `vlc-housing-preview`** (step 4, 2026-11-23) | Patryk tests Money with real numbers on the preview; test data never reaches the live database, so nothing needs cleaning before go-live. |
+| **New income maths, old tax engine left alone** (step 5, Q1) | The old engine misses the half-health deduction for ryczałt, uses 2024 health amounts and works out skala per month; fixing it in place would change the old simulators and Rozliczenie. |
+| **Patryk's ZUS stored as social 1,926.76 + health 830.58 PLN** (step 5, Q2) | The 2,757.34 PLN total is the 2026 full ZUS plus the middle ryczałt health tier; they are taxed differently (half the health is deducted from the ryczałt base), and new amounts come each January as a new setup row. |
+| **Marlena's social ZUS typed as paid each month** (step 5, Q3) | She is probably on Mały ZUS Plus, whose amount depends on income; the paid number is always right, a guessed type is not. |
+| **Income typed in the currency it is paid in** (step 5, Q5/Q15) | Patryk is paid in euros (0 % VAT, Canadian client), Marlena in złoty; Polish tax counts euros at the NBP rate the accountant used, so the rate is typed per entry. A saved entry keeps its own currency even if the setup changes, so nothing is silently converted. |
+| **Split from the months before the month** (step 5, Q6) | Contributions are paid at the start of a month, before its income is known; only months where both have income count, so the shares compare like with like. |
+| **Past income typed by hand, no contributions import** (step 5, Q7) | Twelve months × two people is quick to type, gives Marlena's year-to-date tax and the 12-month average at once, so step 7 no longer imports contributions for the split. |
+| **Warsaw net rent lowers what both pay in** (step 5, Q8) | It is joint income; rent, fee and tax are fixed by contract, so they are rows with *valid from* dates, not monthly entries. An empty flat still costs the fee, which raises the contributions. |
+| **Fixed exchange rate until step 6** (step 5, Q9) | The stored 4.40 rate ("stały kurs", shared with the old Rozliczenie) keeps step 5 small; step 6 brings the daily NBP rate for both. |
+| **"Zamknij miesiąc" freezes only the split; "Otwórz ponownie" undoes it** (step 5, Q10) | The split is what settle-up relies on; plan, rent and rate stay live so a later correction still shows. Reopening fixes mistakes; closing twice keeps the first freeze. |
+| **Everything about income in Pieniądze › Dochody i wpłaty** (step 5, Q11/Q16) | One place, not two: the monthly numbers on top, the setup folded at the bottom. The old Settings income tab is gone; Patryk approves the layout on the preview. |
+| **Tax form changes only from January** (step 5 review) | Polish rules allow a change of tax form only from the start of a year; refusing other months keeps skala's year-to-date tax from mixing in ryczałt months. |
 
 ## Name and look
 
@@ -92,8 +103,8 @@ Next 7 days (events, bills, deadlines, planned ideas), budget left this month an
   - Prezenty i okazje; Urzędy i opłaty (Tasas, gestoría, tłumaczenia); Inne
   - Monthly review of "Other" notes (subcategories whose name starts with "Inne") to discover missing categories.
 - **Monthly plan:** per subcategory; the first time a month is opened it gets a copy of the latest earlier plan (0 when there is none).
-- **Income:** per-person tax setup entered once, with a *valid from* date. Patryk: B2B ryczałt 12%, fixed ZUS 2,757.34 PLN/month. Marlena: B2B skala podatkowa (tax from year-to-date income, optional monthly business costs, "ZUS paid this month" field pre-filled with an estimate; details to be added later). Each month: one gross income number per person.
-- **Joint account:** suggested contribution = monthly plan x income share of net income. Split basis is a setting: *12-month average* (default) or *this month only*. Each month's split is frozen when the month closes; changing the setting affects only future months. Warsaw flat rent counts as joint income.
+- **Income:** per-person tax setup with a *valid from* month (tax form changes only from January). Patryk: B2B ryczałt 12 %, paid in **EUR**, social ZUS 1,926.76 + health 830.58 PLN/month (2026). Marlena: B2B skala podatkowa, paid in PLN (tax from year-to-date income; 9 % health, at least 324.41 PLN in 2026). Each month per person: gross income in their currency (EUR with the exchange rate used for tax), and for Marlena optional business costs and the social ZUS actually paid (pre-filled from her previous entry). Net = gross − costs − social ZUS − health − tax. Past months are typed by hand.
+- **Joint account:** suggested contribution = (monthly plan − Warsaw net rent) × income share of net income, shown as € ≈ PLN at the fixed rate (NBP from step 6). Split basis is a setting: *12-month average* (default) or *last month only*, always from months before the month where both have income. "Zamknij miesiąc" freezes the month's split; "Otwórz ponownie" undoes it; an open month follows the current setting and incomes. Warsaw net rent = rent − fee − 8.5 % ryczałt tax.
 - **Settle-up:** joint-account spending creates no debt. A shared purchase paid personally makes the other owe their share at that month's split (there is no "for the other person" option). Directions net into one balance, kept in EUR, always shown as "€X ≈ Y PLN" (NBP rate fetched daily, editable per payment). Paybacks go person to person, recorded in the currency sent (usually PLN). The joint account never reimburses.
 - **Starting balance:** fixed from the household's own notes (2026-11-21): Marlena owed Patryk **10,610 PLN** for move costs; after her 1,610 PLN payback on 2026-11-14 the opening balance is **Marlena owes Patryk 9,000 PLN**. The app's move-expense list is incomplete (an app recalculation gave 9,457.99 PLN before the payback at the stored 4.40 rate), so it is not used to derive the balance. The opening balance is entered as one PLN amount and shown as "€X ≈ 9,000 PLN".
 - **Bills:** fixed bills (rent, subscriptions) auto-added on their due date; variable bills (electricity, water) create a reminder to enter the amount.
@@ -134,7 +145,7 @@ Next 7 days (events, bills, deadlines, planned ideas), budget left this month an
 
 ## Can be added later
 
-Marlena's ZUS details; moving and reordering categories; renaming groups in the app (the server already allows it).
+Moving and reordering categories; renaming groups in the app (the server already allows it).
 
 ## Architecture notes
 

@@ -1,14 +1,17 @@
 import { db, initializeDatabase } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
-import { milestones, moneyCategories, moneyExpenseChanges, moneyExpenses, moneyPlan, petTransitSteps, relocationExpenses } from "@/db/schema";
+import { milestones, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyPlan, moneyWarsawRent, petTransitSteps, relocationExpenses } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { normalizeRelocationProfile } from "@/lib/calculators/relocation_profile";
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
-import { chooseMonth, inheritedPlan } from "@/lib/money/month_budget";
+import { addMonths, chooseMonth, inheritedPlan } from "@/lib/money/month_budget";
+import { DEFAULT_SPLIT_BASIS } from "@/lib/money/contributions";
 import { serverNow } from "@/lib/server_clock";
-import { and, asc, desc, gte, inArray, lte, min } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lte, min } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
+
+const INCOME_MONTHS_BACK = 12;
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ month?: string; tab?: string }> }) {
   await initializeDatabase();
@@ -23,7 +26,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   if (tab === "money") await copyPlanForwardIfNeeded(months.month);
   const planRows = await db.select().from(moneyPlan).orderBy(asc(moneyPlan.month));
 
-  const [allMilestones, allPetSteps, allExpenses, dbProfile, categories, recentExpenses, monthExpenses] = await Promise.all([
+  const [allMilestones, allPetSteps, allExpenses, dbProfile, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent] = await Promise.all([
     db.select().from(milestones).orderBy(asc(milestones.targetDate)),
     db.select().from(petTransitSteps).orderBy(asc(petTransitSteps.sortOrder)),
     db.select().from(relocationExpenses).orderBy(asc(relocationExpenses.id)),
@@ -33,7 +36,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       .orderBy(desc(moneyExpenses.spentOn), desc(moneyExpenses.id)),
     db.select().from(moneyExpenses).where(and(gte(moneyExpenses.spentOn, `${months.month}-01`), lte(moneyExpenses.spentOn, `${months.month}-31`)))
       .orderBy(desc(moneyExpenses.spentOn), desc(moneyExpenses.id)),
+    db.select().from(moneyIncomeSetups).orderBy(asc(moneyIncomeSetups.person), asc(moneyIncomeSetups.validFrom)),
+    db.select().from(moneyIncomeEntries).orderBy(asc(moneyIncomeEntries.month)),
+    db.select().from(moneyIncomeSplit),
+    db.select().from(moneyWarsawRent).orderBy(asc(moneyWarsawRent.validFrom)),
   ]);
+  const profile = normalizeRelocationProfile(dbProfile);
+  const incomeMonths = chooseMonth(requestedMonth, today, addMonths(today.slice(0, 7), -INCOME_MONTHS_BACK));
+  const closed = await db.query.moneyClosedMonths.findFirst({ where: eq(moneyClosedMonths.month, incomeMonths.month) });
   const changes = monthExpenses.length
     ? await db.select().from(moneyExpenseChanges).where(inArray(moneyExpenseChanges.expenseId, monthExpenses.map((expense) => expense.id))).orderBy(asc(moneyExpenseChanges.id))
     : [];
@@ -48,10 +58,20 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       milestones={allMilestones}
       petSteps={allPetSteps}
       expenses={allExpenses}
-      initialProfile={normalizeRelocationProfile(dbProfile)}
+      initialProfile={profile}
       money={{
         today, ...months, plan: inheritedPlan(months.month, planRows), categories, expenses: monthExpenses, changes,
         quickCategoryIds: quickCategoryIds(recentExpenses, visibleSubcategoryIds, today),
+      }}
+      income={{
+        ...incomeMonths, setups: incomeSetups, entries: incomeEntries, fixedRate: profile.exchangeRateEurPln,
+        splitBasis: split?.basis ?? DEFAULT_SPLIT_BASIS, warsawRent,
+        closed: closed && {
+          basis: closed.basis, monthCount: closed.monthCount, closedBy: closed.closedBy, closedAt: closed.closedAt,
+          averageNetCents: { Patryk: closed.patrykAverageNetCents, Marlena: closed.marlenaAverageNetCents },
+          shares: { Patryk: closed.patrykShare, Marlena: closed.marlenaShare },
+        },
+        planCents: inheritedPlan(incomeMonths.month, planRows).reduce((sum, row) => sum + row.amountCents, 0),
       }}
     />
   );

@@ -5,12 +5,18 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
+import { getRelocationProfileAction } from "@/app/actions";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
-import { moneyCategories, moneyExpenseChanges, moneyExpenses, moneyPlan } from "@/db/schema";
+import { moneyCategories, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyClosedMonths, moneyIncomeSplit, moneyPlan, moneyWarsawRent, relocationProfile } from "@/db/schema";
 import { createSafeAction } from "@/lib/actions/safe_action";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 import { serverNow } from "@/lib/server_clock";
 import { CATEGORY_NAME_MAX_LENGTH, CATEGORY_NAME_TAKEN, changedFields, EXPENSE_CHANGED, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, PAYERS } from "@/lib/money/expense_rules";
+import { currentSplit, DEFAULT_SPLIT_BASIS, NO_SPLIT, SPLIT_BASES } from "@/lib/money/contributions";
+import {
+  INCOME_CURRENCIES, INCOME_SETUP_MISSING, MAX_EXCHANGE_RATE, MAX_PERCENT, MIN_EXCHANGE_RATE, PERSONS, RATE_ONLY_FOR_EUR, RATE_STEP, setupForMonth,
+  TAX_FORM_CHANGE_NOT_JANUARY, TAX_FORMS,
+} from "@/lib/money/income";
 import { lastDayOfNextMonth, MONTH_PATTERN } from "@/lib/money/month_budget";
 
 const expenseSchema = z.object({
@@ -153,6 +159,125 @@ export async function setCategoryHiddenAction(input: unknown) {
     const updated = await db.update(moneyCategories).set({ isHidden })
       .where(and(eq(moneyCategories.id, id), isNotNull(moneyCategories.parentId))).returning({ id: moneyCategories.id });
     if (!updated.length) throw new Error("Unknown category.");
+    revalidatePath("/");
+  })(input);
+}
+
+const incomeCents = z.number().int().min(0).max(MAX_EXPENSE_CENTS);
+const exchangeRate = z.number().min(MIN_EXCHANGE_RATE).max(MAX_EXCHANGE_RATE).multipleOf(RATE_STEP);
+
+const incomeSchema = z.object({
+  month: z.string().regex(MONTH_PATTERN),
+  person: z.enum(PERSONS),
+  grossCents: incomeCents,
+  currency: z.enum(INCOME_CURRENCIES),
+  exchangeRate: exchangeRate.optional(),
+  costsCents: incomeCents.default(0),
+  socialZusCents: incomeCents.default(0),
+});
+
+export async function saveIncomeAction(input: unknown) {
+  return createSafeAction(incomeSchema, async ({ month, person, grossCents, currency, exchangeRate, costsCents, socialZusCents }) => {
+    await signedInPartner();
+    if ((currency === "EUR") !== (exchangeRate !== undefined)) throw new Error(RATE_ONLY_FOR_EUR);
+    const setup = setupForMonth(await db.select().from(moneyIncomeSetups), person, month);
+    if (!setup) throw new Error(INCOME_SETUP_MISSING);
+    const isSkala = setup.taxForm === "skala";
+    const values = {
+      grossCents, currency, exchangeRate: exchangeRate ?? null,
+      costsCents: isSkala ? costsCents : 0, socialZusCents: isSkala ? socialZusCents : 0,
+    };
+    await db.insert(moneyIncomeEntries).values({ month, person, ...values })
+      .onConflictDoUpdate({ target: [moneyIncomeEntries.month, moneyIncomeEntries.person], set: values });
+    revalidatePath("/");
+  })(input);
+}
+
+const incomeSetupSchema = z.object({
+  person: z.enum(PERSONS),
+  validFrom: z.string().regex(MONTH_PATTERN),
+  taxForm: z.enum(TAX_FORMS),
+  currency: z.enum(INCOME_CURRENCIES),
+  ryczaltRatePercent: z.number().positive().max(MAX_PERCENT).nullable(),
+  socialZusCents: incomeCents,
+  healthCents: incomeCents,
+}).refine((setup) => setup.taxForm === "skala" || setup.ryczaltRatePercent !== null);
+
+const isJanuary = (month: string) => month.endsWith("-01");
+
+/** Polish tax form changes only from January: after this row is saved, no row may change the form in another month. */
+async function assertTaxFormChangesOnlyInJanuary(person: (typeof PERSONS)[number], validFrom: string, taxForm: (typeof TAX_FORMS)[number]) {
+  const others = await db.select().from(moneyIncomeSetups).where(eq(moneyIncomeSetups.person, person));
+  const rows = [...others.filter((row) => row.validFrom !== validFrom), { validFrom, taxForm }].sort((a, b) => a.validFrom.localeCompare(b.validFrom));
+  const isMidYearChange = rows.some((row, index) => index > 0 && row.taxForm !== rows[index - 1].taxForm && !isJanuary(row.validFrom));
+  if (isMidYearChange) throw new Error(TAX_FORM_CHANGE_NOT_JANUARY);
+}
+
+export async function saveIncomeSetupAction(input: unknown) {
+  return createSafeAction(incomeSetupSchema, async ({ person, validFrom, ...values }) => {
+    await signedInPartner();
+    await assertTaxFormChangesOnlyInJanuary(person, validFrom, values.taxForm);
+    const row = { ...values, ryczaltRatePercent: values.taxForm === "ryczalt" ? values.ryczaltRatePercent : null };
+    await db.insert(moneyIncomeSetups).values({ person, validFrom, ...row })
+      .onConflictDoUpdate({ target: [moneyIncomeSetups.person, moneyIncomeSetups.validFrom], set: row });
+    revalidatePath("/");
+  })(input);
+}
+
+const contributionSettingsSchema = z.object({ basis: z.enum(SPLIT_BASES), fixedRate: exchangeRate });
+
+export async function saveContributionSettingsAction(input: unknown) {
+  return createSafeAction(contributionSettingsSchema, async ({ basis, fixedRate }) => {
+    await signedInPartner();
+    const profile = await getRelocationProfileAction();
+    await db.transaction(async (tx) => {
+      await tx.insert(moneyIncomeSplit).values({ id: 1, basis }).onConflictDoUpdate({ target: moneyIncomeSplit.id, set: { basis } });
+      await tx.update(relocationProfile).set({ exchangeRateEurPln: fixedRate }).where(eq(relocationProfile.id, profile.id));
+    });
+    revalidatePath("/");
+  })(input);
+}
+
+const warsawRentSchema = z.object({
+  validFrom: z.string().regex(MONTH_PATTERN),
+  rentCents: incomeCents,
+  adminFeeCents: incomeCents,
+  taxRatePercent: z.number().min(0).max(MAX_PERCENT),
+});
+
+export async function saveWarsawRentAction(input: unknown) {
+  return createSafeAction(warsawRentSchema, async ({ validFrom, ...values }) => {
+    await signedInPartner();
+    await db.insert(moneyWarsawRent).values({ validFrom, ...values }).onConflictDoUpdate({ target: moneyWarsawRent.validFrom, set: values });
+    revalidatePath("/");
+  })(input);
+}
+
+const monthSchema = z.object({ month: z.string().regex(MONTH_PATTERN) });
+
+export async function closeMonthAction(input: unknown) {
+  return createSafeAction(monthSchema, async ({ month }) => {
+    const partner = await signedInPartner();
+    if (await db.query.moneyClosedMonths.findFirst({ where: eq(moneyClosedMonths.month, month) })) return;
+    const [[setting], setups, entries] = await Promise.all([
+      db.select().from(moneyIncomeSplit), db.select().from(moneyIncomeSetups), db.select().from(moneyIncomeEntries),
+    ]);
+    const basis = setting?.basis ?? DEFAULT_SPLIT_BASIS;
+    const split = currentSplit({ month, basis, setups, entries });
+    if (!split) throw new Error(NO_SPLIT);
+    await db.insert(moneyClosedMonths).values({
+      month, basis, monthCount: split.monthCount,
+      patrykAverageNetCents: split.averageNetCents.Patryk, marlenaAverageNetCents: split.averageNetCents.Marlena,
+      patrykShare: split.shares.Patryk, marlenaShare: split.shares.Marlena, closedBy: partner, closedAt: serverNow(),
+    }).onConflictDoNothing();
+    revalidatePath("/");
+  })(input);
+}
+
+export async function reopenMonthAction(input: unknown) {
+  return createSafeAction(monthSchema, async ({ month }) => {
+    await signedInPartner();
+    await db.delete(moneyClosedMonths).where(eq(moneyClosedMonths.month, month));
     revalidatePath("/");
   })(input);
 }

@@ -1,0 +1,43 @@
+// @vitest-environment jsdom
+import React from "react";
+import { afterEach, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { saveIncomeAction } from "@/app/money_actions";
+import { LanguageProvider } from "@/lib/i18n/LanguageContext";
+import { IncomeView, type IncomeData } from "./IncomeView";
+
+vi.mock("@/app/money_actions", () => ({ saveIncomeAction: vi.fn() }));
+afterEach(() => { cleanup(); vi.clearAllMocks(); });
+
+const INCOME: IncomeData = {
+  month: "2026-11", fixedRate: 4.4, splitBasis: "lastMonth", planCents: 300_000,
+  setups: [
+    { person: "Patryk", validFrom: "2026-01", taxForm: "ryczalt", currency: "PLN", ryczaltRatePercent: 12, socialZusCents: 192_676, healthCents: 83_058 },
+    { person: "Marlena", validFrom: "2026-01", taxForm: "skala", currency: "PLN", ryczaltRatePercent: null, socialZusCents: 0, healthCents: 32_441 },
+  ],
+  entries: [
+    { month: "2026-10", person: "Patryk", grossCents: 1_000_000, currency: "PLN", exchangeRate: null, costsCents: 0, socialZusCents: 0 },
+    { month: "2026-10", person: "Marlena", grossCents: 1_000_000, currency: "PLN", exchangeRate: null, costsCents: 0, socialZusCents: 0 },
+    { month: "2026-11", person: "Patryk", grossCents: 500_000, currency: "EUR", exchangeRate: 4.25, costsCents: 0, socialZusCents: 0 },
+  ],
+  warsawRent: [{ validFrom: "2026-01", rentCents: 0, adminFeeCents: 80_000, taxRatePercent: 8.5 }],
+};
+const renderIncome = () => render(<LanguageProvider initialLanguage="en"><IncomeView income={INCOME} /></LanguageProvider>);
+
+it("edits a saved EUR entry in EUR after the setup moved to PLN, and says so", async () => {
+  vi.mocked(saveIncomeAction).mockResolvedValue({ success: true, data: undefined });
+  renderIncome();
+  const [patryk] = screen.getAllByRole("region", { name: "Patryk" });
+
+  expect(within(patryk).getByText("Saved in EUR")).toBeTruthy();
+  expect(within(patryk).getByRole<HTMLInputElement>("textbox", { name: "Gross income (EUR)" }).value).toBe("5000.00");
+  fireEvent.click(within(patryk).getByRole("button", { name: "Save income" }));
+
+  await vi.waitFor(() => expect(saveIncomeAction).toHaveBeenCalledWith({ month: "2026-11", person: "Patryk", grossCents: 500_000, currency: "EUR", exchangeRate: 4.25 }));
+});
+
+it("shows an empty flat's building fee as an addition, without a double minus", () => {
+  renderIncome();
+
+  expect(screen.getByText("+ €181.82 (PLN 800.00)")).toBeTruthy();
+});

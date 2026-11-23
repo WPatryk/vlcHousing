@@ -1,0 +1,131 @@
+import fs from "node:fs";
+import path from "node:path";
+import { test, expect } from "@playwright/test";
+import { loginViaKeypad } from "./helpers/auth";
+
+test.use({ serviceWorkers: "block" });
+const EVIDENCE = path.resolve("test-results/language-evidence/money_income");
+const MIN_TOUCH_PX = 44;
+
+const COPY = {
+  pl: {
+    language: "Polski", view: "Dochody i wpłaty", previous: "Poprzedni miesiąc", gross: /^Przychód brutto/, rate: "Kurs EUR/PLN", social: "Zapłacony ZUS społeczny (PLN)",
+    save: "Zapisz dochód", saved: "Zapisano dochód.", setup: "Ustawienia dochodów", notifications: "Powiadomienia",
+    rateValue: "4,2537", patrykNet: ["16 240,16 zł", "12 496,46 zł"], marlenaNet: "6 370,00 zł", setupRow: "Od 2026-01: Ryczałt 12 % · EUR",
+    next: "Następny miesiąc", contributions: "Wpłaty na wspólne konto", shares: ["Patryk (66 %)", "Marlena (34 %)"],
+    contribution: /^[\d\s]+,\d{2}\s€ ≈ [\d\s]+,\d{2}\szł$/, rentAt: ["− 452,33 € (1 945,00 zł)", "− 432,22 € (1 945,00 zł)"],
+    rentRow: "Od 2026-01: najem 3 000,00 zł · czynsz 800,00 zł · ryczałt 8,5 % · netto 1 945,00 zł",
+    basis: "Jak dzielić wpłaty", lastMonth: "Tylko poprzedni miesiąc", average12: "Średnia z 12 miesięcy", fixedRate: "Stały kurs EUR/PLN",
+    rates: ["4,5", "4,3"], saveSplit: "Zapisz podział i kurs", splitSaved: "Zapisano podział i kurs.", noSplit: /^Brak dochodów obojga/,
+    close: "Zamknij miesiąc", reopen: "Otwórz ponownie", closed: "Zamknięto miesiąc.", reopened: "Otwarto miesiąc ponownie.",
+    closedBy: { Patryk: /^Zamknął Patryk \d{2}\.\d{2} \d{2}:\d{2}\. Podział jest zamrożony/, Marlena: /^Zamknęła Marlena \d{2}\.\d{2} \d{2}:\d{2}\. Podział jest zamrożony/ },
+  },
+  en: {
+    language: "English", view: "Income and contributions", previous: "Previous month", gross: /^Gross income/, rate: "EUR/PLN rate", social: "Social ZUS paid (PLN)",
+    save: "Save income", saved: "Income saved.", setup: "Income setup", notifications: "Notifications",
+    rateValue: "4.2537", patrykNet: ["PLN 16,240.16", "PLN 12,496.46"], marlenaNet: "PLN 6,370.00", setupRow: "From 2026-01: Lump-sum tax (ryczałt) 12 % · EUR",
+    next: "Next month", contributions: "Joint account contributions", shares: ["Patryk (66 %)", "Marlena (34 %)"],
+    contribution: /^€[\d,]+\.\d{2}\s≈\sPLN\s[\d,]+\.\d{2}$/, rentAt: ["− €452.33 (PLN 1,945.00)", "− €432.22 (PLN 1,945.00)"],
+    rentRow: "From 2026-01: rent PLN 3,000.00 · building fee PLN 800.00 · tax 8.5 % · net PLN 1,945.00",
+    basis: "How to split contributions", lastMonth: "Last month only", average12: "12-month average", fixedRate: "Fixed EUR/PLN rate",
+    rates: ["4.5", "4.3"], saveSplit: "Save split and rate", splitSaved: "Split and rate saved.", noSplit: /^No income for both of you/,
+    close: "Close month", reopen: "Reopen month", closed: "Month closed.", reopened: "Month reopened.",
+    closedBy: { Patryk: /^Closed by Patryk \d{2}\/\d{2} \d{2}:\d{2}\. The split is frozen/, Marlena: /^Closed by Marlena \d{2}\/\d{2} \d{2}:\d{2}\. The split is frozen/ },
+  },
+};
+const RUNS = [["pl", 390], ["pl", 1440], ["en", 390], ["en", 1440]] as const;
+
+test.describe("monthly income on Pieniądze", () => {
+  RUNS.forEach(([language, width], index) => {
+    test(`type and edit both partners' income for a past month in ${language} at ${width}px`, async ({ page }) => {
+      const copy = COPY[language];
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      await page.clock.install({ time: new Date("2026-11-01T10:00:00+01:00") });
+      await page.goto("/login");
+      await page.getByRole("button", { name: copy.language, exact: true }).click();
+      const partner = width === 390 ? "Patryk" : "Marlena";
+      await loginViaKeypad(page, partner);
+      await page.goto("/?tab=money");
+      await page.getByRole("button", { name: copy.view, exact: true }).click();
+      for (let step = 0; step <= 2 * index; step++) {
+        const shown = page.url();
+        await page.getByRole("link", { name: copy.previous }).click();
+        await expect(page).not.toHaveURL(shown);
+      }
+      const toasts = page.getByRole("region", { name: copy.notifications });
+      const patryk = page.getByRole("region", { name: "Patryk", exact: true });
+      const marlena = page.getByRole("region", { name: "Marlena", exact: true });
+      const save = async (person: typeof patryk) => {
+        await person.getByRole("button", { name: copy.save }).click();
+        await expect(toasts).toContainText(copy.saved);
+      };
+
+      await expect(patryk.getByRole("textbox", { name: copy.rate })).toHaveValue(language === "pl" ? "4,3" : "4.3");
+      await patryk.getByRole("textbox", { name: copy.gross }).fill("5000");
+      await patryk.getByRole("textbox", { name: copy.rate }).fill(copy.rateValue);
+      await save(patryk);
+      await expect(patryk.locator(".income-net dd")).toContainText(copy.patrykNet[0]);
+      await patryk.getByRole("textbox", { name: copy.gross }).fill("4000");
+      await save(patryk);
+      await expect(patryk.locator(".income-net dd")).toContainText(copy.patrykNet[1]);
+
+      await expect(marlena.getByRole("textbox", { name: copy.social })).toHaveValue(language === "pl" ? "0,00" : "0.00");
+      await marlena.getByRole("textbox", { name: copy.gross }).fill("8000");
+      await marlena.getByRole("textbox", { name: copy.social }).fill("1000");
+      await save(marlena);
+      await expect(marlena.locator(".income-net dd")).toContainText(copy.marlenaNet);
+
+      await page.getByText(copy.setup, { exact: true }).click();
+      await expect(page.getByText(copy.setupRow)).toBeVisible();
+
+      for (const _step of [1, 2]) {
+        const shown = page.url();
+        await page.getByRole("link", { name: copy.next }).click();
+        await expect(page).not.toHaveURL(shown);
+      }
+      const contributions = page.getByRole("region", { name: copy.contributions });
+      const row = (label: string) => contributions.locator(".summary-list div").filter({ hasText: label }).locator("dd");
+      const saveSplit = async (basis: string, rate: string) => {
+        await page.getByRole("combobox", { name: copy.basis }).selectOption({ label: basis });
+        await page.getByRole("textbox", { name: copy.fixedRate }).fill(rate);
+        await page.getByRole("button", { name: copy.saveSplit }).click();
+        await expect(toasts).toContainText(copy.splitSaved);
+      };
+      for (const share of copy.shares) await expect(row(share)).toHaveText(copy.contribution);
+      await expect(contributions.getByText(copy.rentAt[0])).toBeVisible();
+
+      await page.getByText(copy.setup, { exact: true }).click();
+      await expect(page.getByText(copy.rentRow)).toBeVisible();
+      await saveSplit(copy.lastMonth, copy.rates[0]);
+      await expect(contributions.getByText(copy.noSplit)).toBeVisible();
+      await saveSplit(copy.average12, copy.rates[0]);
+      await expect(contributions.getByText(copy.rentAt[1])).toBeVisible();
+      await saveSplit(copy.average12, copy.rates[1]);
+      await expect(contributions.getByText(copy.rentAt[0])).toBeVisible();
+
+      await contributions.getByRole("button", { name: copy.close }).click();
+      await expect(toasts).toContainText(copy.closed);
+      await expect(contributions.getByText(copy.closedBy[partner])).toBeVisible();
+      await saveSplit(copy.lastMonth, copy.rates[1]);
+      for (const share of copy.shares) await expect(row(share)).toHaveText(copy.contribution);
+      await contributions.getByRole("button", { name: copy.reopen }).click();
+      await expect(toasts).toContainText(copy.reopened);
+      await expect(contributions.getByText(copy.noSplit)).toBeVisible();
+      await expect(contributions.getByRole("button", { name: copy.close })).toHaveCount(0);
+      await saveSplit(copy.average12, copy.rates[1]);
+      await contributions.getByRole("button", { name: copy.close }).click();
+      await expect(contributions.getByText(copy.closedBy[partner])).toBeVisible();
+
+      const sizes = await page.locator("main").locator("a, button").evaluateAll((elements) =>
+        elements.filter((element) => element.getBoundingClientRect().height > 0)
+          .map((element) => ({ label: element.getAttribute("aria-label") ?? element.textContent, height: element.getBoundingClientRect().height })));
+      for (const size of sizes) expect(size.height, size.label ?? "").toBeGreaterThanOrEqual(MIN_TOUCH_PX);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+      fs.mkdirSync(EVIDENCE, { recursive: true });
+      await page.screenshot({ path: path.join(EVIDENCE, `${language}-${width}.png`), fullPage: true, animations: "disabled" });
+      expect(errors).toEqual([]);
+    });
+  });
+});
