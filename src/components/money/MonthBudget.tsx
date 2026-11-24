@@ -163,7 +163,7 @@ function HistoryBudget({ monthNav, budget }: { monthNav: React.ReactNode; budget
   const { t, language } = useLanguage();
   const zloty = (cents: number) => formatPln(cents, language);
   return (
-    <div className="budget-split">
+    <div className="budget-details">
       {monthNav}
       <section className="panel" aria-labelledby="budget-spent-title">
         <h2 id="budget-spent-title">{t.money.spent}</h2>
@@ -177,7 +177,7 @@ function HistoryBudget({ monthNav, budget }: { monthNav: React.ReactNode; budget
             <tr><th scope="col">{t.money.colCategory}</th><th scope="col">{t.money.colSpent}</th></tr>
           </thead>
           <tbody>
-            {budget.groups.flatMap((group) => [group, ...group.subcategories].map((line) => (
+            {budget.groups.flatMap((group) => [group, ...group.subcategories].filter((line) => line.spentCents !== 0).map((line) => (
               <tr key={line.id} className={line === group ? "group-row" : "sub-row"}>
                 <th scope="row">{line.name}</th>
                 <td data-label={t.money.colSpent}>{zloty(line.spentCents)}</td>
