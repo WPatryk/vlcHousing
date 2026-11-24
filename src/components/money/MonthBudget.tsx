@@ -6,7 +6,7 @@ import { savePlanAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput, formatMonthName, formatShortDate } from "@/lib/i18n/trip_format";
 import { translations } from "@/lib/i18n/translations";
-import { CENTS_PER_EURO, formatCents, formatPln,MAX_EXPENSE_CENTS, isAmountDraft, parsePlanCents } from "@/lib/money/expense_rules";
+import { CENTS_PER_EURO, formatCents, formatPln, MAX_EXPENSE_CENTS, isAmountDraft, parsePlanCents } from "@/lib/money/expense_rules";
 import { monthBudget } from "@/lib/money/month_budget";
 import { showToast } from "@/lib/ui/toast_store";
 import type { BillReminder, MoneyData, MoneyExpense } from "./ExpenseSheet";

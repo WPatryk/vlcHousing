@@ -1,7 +1,7 @@
 import { db, initializeDatabase } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
-import { addDueFixedBillsIfNeeded, variableBillReminders } from "@/db/money_bills";
-import { milestones, moneyBalanceChecks, moneyBills, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, petTransitSteps } from "@/db/schema";
+import { addDueBillsAndListReminders } from "@/db/money_bills";
+import { milestones, moneyBalanceChecks, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, petTransitSteps } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { normalizeRelocationProfile } from "@/lib/calculators/relocation_profile";
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
@@ -10,7 +10,7 @@ import { DEFAULT_SPLIT_BASIS, monthContributionCents } from "@/lib/money/contrib
 import { balanceCheckRows } from "@/lib/money/balance_checks";
 import { incomeRateDate, nbpRate } from "@/lib/money/nbp_rate";
 import { serverNow } from "@/lib/server_clock";
-import { and, asc, desc, eq, gte, inArray, lte, min, ne } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lte, max, min, ne } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
@@ -27,20 +27,21 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const { month: requestedMonth, tab } = await searchParams;
   const today = madridDate(serverNow());
   await copyPlanForwardIfNeeded(today.slice(0, 7));
-  const [[{ firstExpenseOn }], [{ firstPlanMonth }], [{ firstHistoryMonth }]] = await Promise.all([
+  const { bills, billReminders } = await addDueBillsAndListReminders(today);
+  const [[{ firstExpenseOn }], [{ firstPlanMonth }], [{ firstHistoryMonth, lastHistoryMonth }]] = await Promise.all([
     db.select({ firstExpenseOn: min(moneyExpenses.spentOn) }).from(moneyExpenses),
     db.select({ firstPlanMonth: min(moneyPlan.month) }).from(moneyPlan),
-    db.select({ firstHistoryMonth: min(moneyHistory.month) }).from(moneyHistory),
+    db.select({ firstHistoryMonth: min(moneyHistory.month), lastHistoryMonth: max(moneyHistory.month) }).from(moneyHistory),
   ]);
   const months = chooseMonth(requestedMonth, today, [firstPlanMonth, firstExpenseOn?.slice(0, 7), firstHistoryMonth].filter(Boolean).sort()[0] ?? undefined);
-  const history = firstExpenseOn && months.month >= firstExpenseOn.slice(0, 7)
-    ? []
-    : await db.select({ categoryId: moneyHistory.categoryId, amountCents: moneyHistory.amountCents }).from(moneyHistory).where(eq(moneyHistory.month, months.month));
-  if (tab === "money" && !history.length) await copyPlanForwardIfNeeded(months.month);
-  await addDueFixedBillsIfNeeded(today);
+  const isHistoryMonth = !!firstHistoryMonth && !!lastHistoryMonth && months.month >= firstHistoryMonth && months.month <= lastHistoryMonth;
+  const history = isHistoryMonth
+    ? await db.select({ categoryId: moneyHistory.categoryId, amountCents: moneyHistory.amountCents }).from(moneyHistory).where(eq(moneyHistory.month, months.month))
+    : [];
+  if (tab === "money" && !isHistoryMonth) await copyPlanForwardIfNeeded(months.month);
   const planRows = await db.select().from(moneyPlan).orderBy(asc(moneyPlan.month));
 
-  const [allMilestones, allPetSteps, personalExpenses, closedMonths, openingBalance, paybacks, dbProfile, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent, settleChanges, bills, billReminders, balanceChecks, jointExpenses] = await Promise.all([
+  const [allMilestones, allPetSteps, personalExpenses, closedMonths, openingBalance, paybacks, dbProfile, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent, settleChanges, balanceChecks, jointExpenses] = await Promise.all([
     db.select().from(milestones).orderBy(asc(milestones.targetDate)),
     db.select().from(petTransitSteps).orderBy(asc(petTransitSteps.sortOrder)),
     db.select().from(moneyExpenses).where(and(ne(moneyExpenses.paidBy, "joint"), eq(moneyExpenses.isDeleted, false))),
@@ -58,8 +59,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     db.select().from(moneyIncomeSplit),
     db.select().from(moneyWarsawRent).orderBy(asc(moneyWarsawRent.validFrom)),
     db.select().from(moneySettleChanges).orderBy(asc(moneySettleChanges.id)),
-    db.select().from(moneyBills).orderBy(asc(moneyBills.name)),
-    variableBillReminders(today),
     db.select().from(moneyBalanceChecks),
     db.select({ spentOn: moneyExpenses.spentOn, amountCents: moneyExpenses.amountCents, paidBy: moneyExpenses.paidBy, isDeleted: moneyExpenses.isDeleted })
       .from(moneyExpenses).where(and(eq(moneyExpenses.paidBy, "joint"), eq(moneyExpenses.isDeleted, false))),
@@ -102,7 +101,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       money={{
         today, ...months, plan: inheritedPlan(months.month, planRows), categories, expenses: monthExpenses, changes,
         quickCategoryIds: quickCategoryIds(recentExpenses, visibleSubcategoryIds, today),
-        history: history.length ? history : undefined, bills, billReminders,
+        history: isHistoryMonth ? history : undefined, bills, billReminders,
       }}
       income={{
         ...incomeMonths, setups: incomeSetups, entries: incomeEntries, latestRate, prefillRate,

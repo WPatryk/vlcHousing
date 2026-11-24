@@ -21,7 +21,8 @@ it("exports every kept expense and every history row in the Polish Excel format"
     "INSERT INTO money_categories (id, parent_id, name, sort_order, is_hidden) VALUES (900, NULL, 'Testowa grupa', 900, 0), (901, 900, 'Test; podkategoria', 1, 0)",
     `INSERT INTO money_expenses (amount_cents, category_id, spent_on, note, paid_by, entered_by, is_deleted, created_at, updated_at) VALUES
       (172450, 901, '2027-01-03', 'Sklep "Pod Lipą"', 'joint', 'Marlena', 0, '2027-01-03T10:00:00Z', '2027-01-03T10:00:00Z'),
-      (999, 901, '2027-01-04', 'usunięty', 'Patryk', 'Patryk', 1, '2027-01-04T10:00:00Z', '2027-01-04T10:00:00Z')`,
+      (999, 901, '2027-01-04', 'usunięty', 'Patryk', 'Patryk', 1, '2027-01-04T10:00:00Z', '2027-01-04T10:00:00Z'),
+      (10, 901, '2027-01-05', '=SUMA(1)', 'Patryk', 'Patryk', 0, '2027-01-05T10:00:00Z', '2027-01-05T10:00:00Z')`,
     "INSERT INTO money_history (month, category_id, amount_cents) VALUES ('2024-05', 901, 5)",
   ], "write");
   const { GET } = await import("./route");
@@ -34,6 +35,7 @@ it("exports every kept expense and every history row in the Polish Excel format"
   expect(new TextDecoder().decode(bytes.slice(3)).split("\r\n")).toEqual([
     "Data;Grupa;Podkategoria;Kwota;Waluta;Kto zapłacił;Notatka;Wpisane przez;Źródło",
     `2027-01-03;Testowa grupa;"Test; podkategoria";1724,50;EUR;Konto wspólne;"Sklep ""Pod Lipą""";Marlena;Casita`,
+    `2027-01-05;Testowa grupa;"Test; podkategoria";0,10;EUR;Patryk;'=SUMA(1);Patryk;Casita`,
     `2024-05;Testowa grupa;"Test; podkategoria";0,05;PLN;;;;Excel`,
     "",
   ]);

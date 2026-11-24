@@ -66,8 +66,10 @@ const ADDS: [group: string, name: string, isHidden: boolean][] = [
 ];
 
 const clean = (cell: Cell) => (typeof cell === "string" ? cell.replace(/\s+/g, " ").trim() : "");
-const toCents = (value: number) => Math.round(Number((value * 100).toPrecision(12)));
-const formatZloty = (cents: number) => `${(cents / 100).toFixed(2).replace(".", ",")} zł`;
+const GROSZE_PER_ZLOTY = 100;
+const EXCEL_DIGITS = 12;
+const toCents = (value: number) => Math.round(Number((value * GROSZE_PER_ZLOTY).toPrecision(EXCEL_DIGITS)));
+const formatZloty = (cents: number) => `${(cents / GROSZE_PER_ZLOTY).toFixed(2).replace(".", ",")} zł`;
 
 function findTarget(group: string, name: string, month: string): Target | undefined {
   const isRentMonth = month >= RENT_INSTEAD_OF_LODGING.from && month <= RENT_INSTEAD_OF_LODGING.to;
@@ -183,7 +185,7 @@ export async function runHistoryImport(client: Client, history: History, { isWri
   const tx = await client.transaction("write");
   try {
     const changes = await applyCategoryChanges(tx);
-    const problems = [...history.problems];
+    const problems = [...history.problems, ...(history.months.length ? [] : ["No Excel month was read, so the saved history is kept."])];
     const inserts = [];
     for (const { month, group, name, amountCents } of history.rows) {
       const category = await findChild(tx, group, name);
@@ -226,7 +228,7 @@ async function main(args: string[]) {
       return;
     }
     const lastMonth = args.find((arg) => /^\d{4}-(0[1-9]|1[0-2])$/.test(arg));
-    if (!lastMonth) throw new Error("Usage: tsx src/db/history_import.ts <last month YYYY-MM> [--write] | --remove");
+    if (!lastMonth || lastMonth < `${FIRST_YEAR}-01`) throw new Error("Usage: tsx src/db/history_import.ts <last month YYYY-MM> [--write] | --remove");
     const history = await readExcelHistory(lastMonth);
     const report = await runHistoryImport(client, history, { isWrite: args.includes("--write") });
 

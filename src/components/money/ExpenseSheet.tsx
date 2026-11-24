@@ -60,7 +60,7 @@ export function ExpenseSheet({ money, expense, bill, onClose }: ExpenseSheetProp
   const [clientRequestId] = useState(() => crypto.randomUUID());
   const [failure, setFailure] = useState<string>();
   const [isSaving, setIsSaving] = useState(false);
-  const choosable = categories.filter((category) => category.parentId && (!category.isHidden || category.id === expense?.categoryId));
+  const choosable = categories.filter((category) => category.parentId && (!category.isHidden || category.id === (expense?.categoryId ?? bill?.categoryId)));
   const groupId = categories.find((category) => category.id === categoryId)?.parentId;
   const groups = categories.filter((category) => !category.parentId && choosable.some((sub) => sub.parentId === category.id));
   const nameOf = (id: number) => categories.find((category) => category.id === id)?.name ?? "";

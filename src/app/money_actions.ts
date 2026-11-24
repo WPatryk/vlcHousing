@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { and, eq, gt, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
-import { moneyBalanceChecks, moneyBills, moneyCategories, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyClosedMonths, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent } from "@/db/schema";
+import { moneyBalanceChecks, moneyBills, moneyCategories, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyClosedMonths, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent } from "@/db/schema";
 import { createSafeAction } from "@/lib/actions/safe_action";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 import { serverNow } from "@/lib/server_clock";
@@ -39,9 +39,17 @@ function assertUsableCategory(category: typeof moneyCategories.$inferSelect | un
 }
 
 /** The amount typed for a variable bill must belong to one of its real due dates up to today. */
-async function assertVariableBillDueOn(billId: number, billDueOn: string) {
+async function getVariableBill(billId: number, billDueOn: string) {
   const bill = await db.query.moneyBills.findFirst({ where: eq(moneyBills.id, billId) });
   if (!bill || bill.amountCents !== null || !billDueDates(bill, madridDate(serverNow())).includes(billDueOn)) throw new Error("Unknown bill.");
+  return bill;
+}
+
+/** Months imported from Excel stay as Excel has them, so no Casita spending may land in them. */
+async function assertOutsideHistory(date: string) {
+  const [{ first, last }] = await db.select({ first: sql<string | null>`min(${moneyHistory.month})`, last: sql<string | null>`max(${moneyHistory.month})` }).from(moneyHistory);
+  const month = date.slice(0, 7);
+  if (first && last && month >= first && month <= last) throw new Error("Month imported from Excel.");
 }
 
 const addedExpenseSchema = expenseSchema.extend({ clientRequestId: z.uuid().optional(), billId: z.number().int().optional(), billDueOn: z.iso.date().optional() })
@@ -50,8 +58,9 @@ const addedExpenseSchema = expenseSchema.extend({ clientRequestId: z.uuid().opti
 export async function addExpenseAction(input: unknown) {
   return createSafeAction(addedExpenseSchema, async ({ clientRequestId, billId, billDueOn, ...values }) => {
     const partner = await signedInPartner();
-    assertUsableCategory(await db.query.moneyCategories.findFirst({ where: eq(moneyCategories.id, values.categoryId) }));
-    if (billId !== undefined) await assertVariableBillDueOn(billId, billDueOn!);
+    const bill = billId === undefined ? undefined : await getVariableBill(billId, billDueOn!);
+    assertUsableCategory(await db.query.moneyCategories.findFirst({ where: eq(moneyCategories.id, values.categoryId) }), bill?.categoryId);
+    await assertOutsideHistory(values.spentOn);
     const now = serverNow();
     await db.transaction(async (tx) => {
       const [added] = await tx.insert(moneyExpenses).values({ ...values, billId, billDueOn, clientRequestId, enteredBy: partner, createdAt: now, updatedAt: now })
@@ -71,6 +80,7 @@ export async function addExpenseAction(input: unknown) {
 export async function editExpenseAction(input: unknown) {
   return createSafeAction(expenseSchema.extend({ id: z.number().int(), updatedAt: z.string() }), async ({ id, updatedAt, ...values }) => {
     const partner = await signedInPartner();
+    await assertOutsideHistory(values.spentOn);
     const now = serverNow();
     await db.transaction(async (tx) => {
       const expense = await tx.query.moneyExpenses.findFirst({ where: eq(moneyExpenses.id, id) });
@@ -299,6 +309,7 @@ export async function addBillAction(input: unknown) {
   return createSafeAction(billSchema, async (values) => {
     const createdBy = await signedInPartner();
     assertUsableCategory(await findCategory(values.categoryId));
+    await assertOutsideHistory(values.startsOn);
     const now = serverNow();
     await db.insert(moneyBills).values({ ...values, createdBy, createdAt: now, updatedAt: now });
     revalidatePath("/");
@@ -312,7 +323,12 @@ export async function editBillAction(input: unknown) {
     if (!bill) throw new Error("Unknown bill.");
     if (bill.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
     assertUsableCategory(await findCategory(values.categoryId), bill.categoryId);
-    await db.update(moneyBills).set({ ...values, updatedAt: serverNow() }).where(eq(moneyBills.id, id));
+    await assertOutsideHistory(values.startsOn);
+    const now = serverNow();
+    const today = madridDate(now);
+    // A variable bill turned fixed starts now, so its new amount is never added for past unpaid dates.
+    const startsOn = bill.amountCents === null && values.amountCents !== null && values.startsOn < today ? today : values.startsOn;
+    await db.update(moneyBills).set({ ...values, startsOn, updatedAt: now }).where(eq(moneyBills.id, id));
     revalidatePath("/");
   })(input);
 }
@@ -322,7 +338,7 @@ export async function endBillAction(input: unknown) {
     await signedInPartner();
     const now = serverNow();
     const today = madridDate(now);
-    const updated = await db.update(moneyBills).set({ endsOn: today, updatedAt: now })
+    const updated = await db.update(moneyBills).set({ endsOn: sql`max(${today}, ${moneyBills.startsOn})`, updatedAt: now })
       .where(and(eq(moneyBills.id, id), or(isNull(moneyBills.endsOn), gt(moneyBills.endsOn, today)))).returning({ id: moneyBills.id });
     if (!updated.length) throw new Error("Unknown bill.");
     revalidatePath("/");
@@ -449,6 +465,8 @@ const balanceCents = z.number().int().min(0).max(MAX_EXPENSE_CENTS);
 export async function addBalanceCheckAction(input: unknown) {
   return createSafeAction(z.object({ checkedOn: z.iso.date().refine((date) => date <= madridDate(serverNow())), balanceCents, paidInCents: balanceCents }), async (values) => {
     const enteredBy = await signedInPartner();
+    const [{ latest }] = await db.select({ latest: sql<string | null>`max(${moneyBalanceChecks.checkedOn})` }).from(moneyBalanceChecks);
+    if (latest && values.checkedOn <= latest) throw new Error("A balance check must be after the latest one.");
     await db.insert(moneyBalanceChecks).values({ ...values, enteredBy, createdAt: serverNow() });
     revalidatePath("/");
   })(input);
@@ -457,7 +475,14 @@ export async function addBalanceCheckAction(input: unknown) {
 export async function deleteBalanceCheckAction(input: unknown) {
   return createSafeAction(z.object({ id: z.number().int() }), async ({ id }) => {
     await signedInPartner();
-    await db.delete(moneyBalanceChecks).where(eq(moneyBalanceChecks.id, id));
+    await db.transaction(async (tx) => {
+      const check = await tx.query.moneyBalanceChecks.findFirst({ where: eq(moneyBalanceChecks.id, id) });
+      if (!check) return;
+      // The money paid in before a deleted check still reached the account, so the next check carries it.
+      const next = await tx.query.moneyBalanceChecks.findFirst({ where: gt(moneyBalanceChecks.checkedOn, check.checkedOn), orderBy: moneyBalanceChecks.checkedOn });
+      if (next) await tx.update(moneyBalanceChecks).set({ paidInCents: next.paidInCents + check.paidInCents }).where(eq(moneyBalanceChecks.id, next.id));
+      await tx.delete(moneyBalanceChecks).where(eq(moneyBalanceChecks.id, id));
+    });
     revalidatePath("/");
   })(input);
 }

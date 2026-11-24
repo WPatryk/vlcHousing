@@ -2,6 +2,7 @@
 
 import { OfflineStatusBar } from "./pwa/OfflineStatusBar";
 import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Milestone, PetTransitStep } from "@/db/schema";
 import { SettingsSection } from "./wizard/SettingsSection";
 import { RelocationProfileData, DEFAULT_RELOCATION_PROFILE } from "@/lib/calculators/relocation_profile";
@@ -56,6 +57,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
   const { milestones, petSteps, initialProfile, money, income, settle } = props;
   const profile = initialProfile ?? DEFAULT_RELOCATION_PROFILE;
   const { t } = useLanguage();
+  const router = useRouter();
   const [screen, setScreen] = useState<ScreenId>("tasks");
   const [addTaskRequest, setAddTaskRequest] = useState(0);
   const [selectedPartner, setSelectedPartner] = useState<string>("all");
@@ -69,6 +71,8 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     setSettingsTab(undefined);
     setAddTaskRequest(0);
     writeTabToUrl(next);
+    // The page may have been open since yesterday; Money needs today's bills and reminders from the server.
+    if (next === "money") router.refresh();
   };
 
   const addTask = () => {

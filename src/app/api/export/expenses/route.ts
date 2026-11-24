@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { client } from "@/db";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
+import { CENTS_PER_EURO } from "@/lib/money/expense_rules";
 
 const HEADER = ["Data", "Grupa", "Podkategoria", "Kwota", "Waluta", "Kto zapłacił", "Notatka", "Wpisane przez", "Źródło"];
 const PAID_BY: Record<string, string> = { joint: "Konto wspólne", Patryk: "Patryk", Marlena: "Marlena" };
-const CENTS_PER_UNIT = 100;
 
 async function isAuthorized(request: NextRequest): Promise<boolean> {
   if (await verifyCookie(request.cookies.get(AUTH_COOKIE_NAME)?.value)) return true;
@@ -12,10 +12,12 @@ async function isAuthorized(request: NextRequest): Promise<boolean> {
 }
 
 const cell = (value: unknown) => {
-  const text = value == null ? "" : String(value);
+  const raw = value == null ? "" : String(value);
+  // Excel would run typed text starting like a formula, so it is kept as text.
+  const text = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
   return /[;"\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 };
-const amount = (cents: number) => (cents / CENTS_PER_UNIT).toFixed(2).replace(".", ",");
+const amount = (cents: number) => (cents / CENTS_PER_EURO).toFixed(2).replace(".", ",");
 
 export async function GET(request: NextRequest) {
   if (!(await isAuthorized(request))) {

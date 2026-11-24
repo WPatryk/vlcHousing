@@ -122,6 +122,16 @@ it("refuses a retried expense whose details changed", async () => {
   expect(await readRows("money_expenses")).toEqual(before);
 });
 
+it("refuses an expense or a bill start inside the imported Excel months", async () => {
+  await database.client.execute({ sql: "INSERT INTO money_history (month, category_id, amount_cents) VALUES ('2025-03', ?, 5000)", args: [coffeeId] });
+  const before = [await readRows("money_expenses"), await readRows("money_bills")];
+
+  expect((await actions.addExpenseAction({ ...VALID, categoryId: coffeeId, spentOn: "2025-03-10" })).success).toBe(false);
+  expect((await actions.addBillAction({ name: "Woda", categoryId: coffeeId, paidBy: "joint", frequency: "monthly", dayOfMonth: 5, month: null, amountCents: 3000, startsOn: "2025-03-01", endsOn: null })).success).toBe(false);
+  expect([await readRows("money_expenses"), await readRows("money_bills")]).toEqual(before);
+  await database.client.execute("DELETE FROM money_history");
+});
+
 it("refuses changes without a login", async () => {
   partner = undefined;
   const before = await readRows("money_expense_changes");

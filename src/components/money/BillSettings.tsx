@@ -14,7 +14,7 @@ const NEXT_DUE_SEARCH_YEARS = 2;
 const LEAP_YEAR = 2000;
 
 const monthName = (month: number, language: string, day?: number) =>
-  new Date(Date.UTC(LEAP_YEAR, month - 1, day ?? 1)).toLocaleString(language, { timeZone: "UTC", month: "long", ...(day && { day: "numeric" }) });
+  new Date(Date.UTC(LEAP_YEAR, month - 1, Math.min(day ?? 1, new Date(Date.UTC(LEAP_YEAR, month, 0)).getUTCDate()))).toLocaleString(language, { timeZone: "UTC", month: "long", ...(day && { day: "numeric" }) });
 
 export function BillSettings({ bills, categories, today }: { bills: MoneyBill[]; categories: MoneyCategory[]; today: string }) {
   const { t, language } = useLanguage();
