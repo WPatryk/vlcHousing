@@ -465,3 +465,6 @@ button.settle-entry-open:hover { background: var(--raised); }
   .settle-hero { position: sticky; top: 24px; }
 }
 .settle-entry .button-quiet { margin-top: 6px; }
+.balance-checks li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.balance-checks .is-good { color: var(--good); font-weight: 700; }
+.balance-checks .is-bad { color: var(--bad); font-weight: 700; }

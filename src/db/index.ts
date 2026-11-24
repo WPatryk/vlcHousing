@@ -778,4 +778,12 @@ export async function createAllTables(c = client) {
     old_values TEXT,
     new_values TEXT
   )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_balance_checks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    checked_on TEXT NOT NULL,
+    balance_cents INTEGER NOT NULL,
+    paid_in_cents INTEGER NOT NULL,
+    entered_by TEXT NOT NULL CHECK (entered_by IN ('Patryk', 'Marlena')),
+    created_at TEXT NOT NULL
+  )`);
 }

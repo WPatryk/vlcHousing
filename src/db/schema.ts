@@ -514,3 +514,12 @@ export const moneySettleChanges = sqliteTable("money_settle_changes", {
   oldValues: text("old_values"),
   newValues: text("new_values"),
 });
+
+export const moneyBalanceChecks = sqliteTable("money_balance_checks", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  checkedOn: text("checked_on").notNull(),
+  balanceCents: integer("balance_cents").notNull(),
+  paidInCents: integer("paid_in_cents").notNull(),
+  enteredBy: text("entered_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  createdAt: text("created_at").notNull(),
+});

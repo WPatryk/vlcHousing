@@ -13,7 +13,7 @@ afterEach(() => {
 it("shows each currency's part without conversions when NBP cannot be reached", () => {
   render(<LanguageProvider initialLanguage="pl"><SettleUpView
     money={{ today: "2026-11-23", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [], bills: [], billReminders: [] }}
-    income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0 }}
+    income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0, balance: { today: "2026-11-14", checks: [] } }}
     settle={{ month: "2026-11",
       expenses: [{ id: 1, spentOn: "2026-11-20", paidBy: "Marlena", amountCents: 10_000, categoryId: 1, note: "Weterynarz", isDeleted: false }],
       closed: [{ month: "2026-11", shares: { Patryk: 0.68, Marlena: 0.32 } }],
@@ -32,7 +32,7 @@ it("tells why a payback of 0 cannot be saved instead of doing nothing", () => {
   const reportValidity = vi.spyOn(HTMLFormElement.prototype, "reportValidity");
   render(<LanguageProvider initialLanguage="pl"><SettleUpView
     money={{ today: "2026-11-23", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [], bills: [], billReminders: [] }}
-    income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0 }}
+    income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0, balance: { today: "2026-11-14", checks: [] } }}
     settle={{ month: "2026-11", expenses: [], closed: [], openingBalance: [], paybacks: [], changes: [] }}
   /></LanguageProvider>);
   const form = screen.getByRole("form", { name: "Dodaj zwrot" });

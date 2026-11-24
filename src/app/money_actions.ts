@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { and, eq, gt, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
-import { moneyBills, moneyCategories, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyClosedMonths, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent } from "@/db/schema";
+import { moneyBalanceChecks, moneyBills, moneyCategories, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyClosedMonths, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent } from "@/db/schema";
 import { createSafeAction } from "@/lib/actions/safe_action";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 import { serverNow } from "@/lib/server_clock";
@@ -435,6 +435,24 @@ export async function reopenMonthAction(input: unknown) {
   return createSafeAction(monthSchema, async ({ month }) => {
     await signedInPartner();
     await db.delete(moneyClosedMonths).where(eq(moneyClosedMonths.month, month));
+    revalidatePath("/");
+  })(input);
+}
+
+const balanceCents = z.number().int().min(0).max(MAX_EXPENSE_CENTS);
+
+export async function addBalanceCheckAction(input: unknown) {
+  return createSafeAction(z.object({ checkedOn: z.iso.date().refine((date) => date <= madridDate(serverNow())), balanceCents, paidInCents: balanceCents }), async (values) => {
+    const enteredBy = await signedInPartner();
+    await db.insert(moneyBalanceChecks).values({ ...values, enteredBy, createdAt: serverNow() });
+    revalidatePath("/");
+  })(input);
+}
+
+export async function deleteBalanceCheckAction(input: unknown) {
+  return createSafeAction(z.object({ id: z.number().int() }), async ({ id }) => {
+    await signedInPartner();
+    await db.delete(moneyBalanceChecks).where(eq(moneyBalanceChecks.id, id));
     revalidatePath("/");
   })(input);
 }

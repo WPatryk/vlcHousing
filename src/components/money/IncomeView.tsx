@@ -18,11 +18,12 @@ import {
   currentSplit, NO_SPLIT, SPLIT_BASES, suggestedContributions, WARSAW_RENT_TAX_RATE_PERCENT, warsawNetRentCents, type SplitBasis, type WarsawRent,
 } from "@/lib/money/contributions";
 import { showToast } from "@/lib/ui/toast_store";
+import { BalanceChecks, type BalanceData } from "./BalanceChecks";
 
 type Split = NonNullable<ReturnType<typeof currentSplit>>;
 export interface IncomeData {
   month: string; previous?: string; next?: string; setups: IncomeSetup[]; entries: IncomeEntry[]; latestRate?: NbpRate; prefillRate?: NbpRate;
-  splitBasis: SplitBasis; warsawRent: WarsawRent[]; planCents: number;
+  splitBasis: SplitBasis; warsawRent: WarsawRent[]; planCents: number; balance: BalanceData;
   closed?: Split & { basis: SplitBasis; closedBy: Person; closedAt: string };
 }
 type IncomeResult = NonNullable<ReturnType<typeof monthIncome>["result"]>;
@@ -421,6 +422,7 @@ export function IncomeView({ income }: { income: IncomeData }) {
       </div>
       <Contributions income={income} />
       <IncomeSettings key={income.month} income={income} />
+      <BalanceChecks balance={income.balance} />
     </div>
   );
 }
