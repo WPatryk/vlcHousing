@@ -12,6 +12,14 @@ import { showToast } from "@/lib/ui/toast_store";
 import type { BillReminder, MoneyData, MoneyExpense } from "./ExpenseSheet";
 import { MonthExpenses } from "./MonthExpenses";
 
+/** An Excel history month has no plan; its rows stand in for the month's expenses. */
+function budgetOf(money: MoneyData) {
+  return monthBudget({
+    month: money.month, today: money.today, categories: money.categories, plan: money.history ? [] : money.plan,
+    expenses: money.history?.map((row) => ({ ...row, isDeleted: false })) ?? money.expenses,
+  });
+}
+
 export function MonthBudget({ money, onEdit, onEnterBill, onOpenCategories }: {
   money: MoneyData; onEdit: (expense: MoneyExpense) => void; onEnterBill: (bill: BillReminder) => void; onOpenCategories: () => void;
 }) {
@@ -19,10 +27,7 @@ export function MonthBudget({ money, onEdit, onEnterBill, onOpenCategories }: {
   const [openGroups, setOpenGroups] = useState<Set<number>>(new Set());
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const budget = monthBudget({
-    month: money.month, today: money.today, categories: money.categories, plan: money.history ? [] : money.plan,
-    expenses: money.history?.map((row) => ({ ...row, isDeleted: false })) ?? money.expenses,
-  });
+  const budget = budgetOf(money);
   const euro = (cents: number) => formatCents(cents, language);
   const isCurrent = money.month === money.today.slice(0, 7);
   const daysPassed = budget.daysInMonth - budget.daysLeft;
@@ -97,53 +102,12 @@ export function MonthBudget({ money, onEdit, onEnterBill, onOpenCategories }: {
     </nav>
   );
 
-  if (money.history) {
-    const zloty = (cents: number) => formatPln(cents, language);
-    return (
-      <div className="budget-split">
-        {monthNav}
-        <section className="panel" aria-labelledby="budget-spent-title">
-          <h2 id="budget-spent-title">{t.money.spent}</h2>
-          <p className="figure">{zloty(budget.spentCents)}</p>
-          <small className="meter-note">{t.money.historyNote}</small>
-        </section>
-        <section className="panel" aria-labelledby="budget-categories-title">
-          <h2 id="budget-categories-title">{t.money.categories}</h2>
-          <table className="budget-table">
-            <thead>
-              <tr><th scope="col">{t.money.colCategory}</th><th scope="col">{t.money.colSpent}</th></tr>
-            </thead>
-            <tbody>
-              {budget.groups.flatMap((group) => [group, ...group.subcategories].map((line) => (
-                <tr key={line.id} className={line === group ? "group-row" : "sub-row"}>
-                  <th scope="row">{line.name}</th>
-                  <td data-label={t.money.colSpent}>{zloty(line.spentCents)}</td>
-                </tr>
-              )))}
-            </tbody>
-          </table>
-        </section>
-      </div>
-    );
-  }
+  if (money.history) return <HistoryBudget monthNav={monthNav} budget={budget} />;
 
   return (
     <div className="budget-split">
       {monthNav}
-      {isCurrent && money.billReminders.length > 0 && (
-        <section className="panel bills-due" aria-labelledby="bills-due-title">
-          <h2 id="bills-due-title">{t.money.billsDue}</h2>
-          <ul className="expense-list">
-            {money.billReminders.map((bill) => (
-              <li key={`${bill.billId}-${bill.dueOn}`} className="category-row">
-                <span>{bill.name} · {formatShortDate(bill.dueOn, language)}</span>
-                <button type="button" className="button-quiet" aria-label={fillTemplate(t.money.enterAmountLabel, { name: bill.name, date: formatShortDate(bill.dueOn, language) })}
-                  onClick={() => onEnterBill(bill)}>{t.money.enterAmount}</button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {isCurrent && <BillReminders reminders={money.billReminders} onEnterBill={onEnterBill} />}
       <section className="panel budget-summary" aria-labelledby="budget-left-title">
         <h2 id="budget-left-title" className={isOver ? "is-over" : undefined}>{isOver ? t.money.overBy : t.money.leftTitle}</h2>
         <p className={`figure${isOver ? " is-over" : ""}`}>{euro(Math.abs(budget.leftCents))}</p>
@@ -192,5 +156,55 @@ export function MonthBudget({ money, onEdit, onEnterBill, onOpenCategories }: {
         <MonthExpenses money={money} onEdit={onEdit} onOpenCategories={onOpenCategories} />
       </div>
     </div>
+  );
+}
+
+function HistoryBudget({ monthNav, budget }: { monthNav: React.ReactNode; budget: ReturnType<typeof monthBudget> }) {
+  const { t, language } = useLanguage();
+  const zloty = (cents: number) => formatPln(cents, language);
+  return (
+    <div className="budget-split">
+      {monthNav}
+      <section className="panel" aria-labelledby="budget-spent-title">
+        <h2 id="budget-spent-title">{t.money.spent}</h2>
+        <p className="figure">{zloty(budget.spentCents)}</p>
+        <small className="meter-note">{t.money.historyNote}</small>
+      </section>
+      <section className="panel" aria-labelledby="budget-categories-title">
+        <h2 id="budget-categories-title">{t.money.categories}</h2>
+        <table className="budget-table">
+          <thead>
+            <tr><th scope="col">{t.money.colCategory}</th><th scope="col">{t.money.colSpent}</th></tr>
+          </thead>
+          <tbody>
+            {budget.groups.flatMap((group) => [group, ...group.subcategories].map((line) => (
+              <tr key={line.id} className={line === group ? "group-row" : "sub-row"}>
+                <th scope="row">{line.name}</th>
+                <td data-label={t.money.colSpent}>{zloty(line.spentCents)}</td>
+              </tr>
+            )))}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  );
+}
+
+function BillReminders({ reminders, onEnterBill }: { reminders: BillReminder[]; onEnterBill: (bill: BillReminder) => void }) {
+  const { t, language } = useLanguage();
+  if (!reminders.length) return null;
+  return (
+    <section className="panel bills-due" aria-labelledby="bills-due-title">
+      <h2 id="bills-due-title">{t.money.billsDue}</h2>
+      <ul className="expense-list">
+        {reminders.map((bill) => (
+          <li key={`${bill.billId}-${bill.dueOn}`} className="category-row">
+            <span>{bill.name} · {formatShortDate(bill.dueOn, language)}</span>
+            <button type="button" className="button-quiet" aria-label={fillTemplate(t.money.enterAmountLabel, { name: bill.name, date: formatShortDate(bill.dueOn, language) })}
+              onClick={() => onEnterBill(bill)}>{t.money.enterAmount}</button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

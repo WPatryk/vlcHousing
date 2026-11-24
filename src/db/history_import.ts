@@ -86,6 +86,14 @@ export function readMonthSum(rows: Cell[][]): Cell {
   return rows[sum][rows[header].findIndex((cell) => clean(cell) === "Rzeczywiste wydatki")];
 }
 
+/** The header row and January column of a CAŁY ROK sheet's expense block. */
+function findExpenseColumns(year: number, rows: Cell[][]) {
+  const start = rows.findIndex((row) => clean(row[1]) === "Wydatki");
+  const header = rows.findIndex((row, index) => index > start && row.some((cell) => clean(cell) === MONTH_SHEETS[0]));
+  if (start < 0 || header < 0) throw new Error(`${year}: the ${YEAR_SHEET} expense block was not found`);
+  return { header, januaryColumn: rows[header].findIndex((cell) => clean(cell) === MONTH_SHEETS[0]) };
+}
+
 /** Turns the CAŁY ROK sheets into monthly totals per new subcategory, checked against each month's SUMA. */
 export function buildHistory(years: { year: number; rows: Cell[][]; monthSums: Cell[] }[], lastMonth: string): History {
   const totals = new Map<string, HistoryRow>();
@@ -95,10 +103,7 @@ export function buildHistory(years: { year: number; rows: Cell[][]; monthSums: C
   const casitaCents = new Map<string, number>();
 
   for (const { year, rows, monthSums } of years) {
-    const start = rows.findIndex((row) => clean(row[1]) === "Wydatki");
-    const header = rows.findIndex((row, index) => index > start && row.some((cell) => clean(cell) === MONTH_SHEETS[0]));
-    if (start < 0 || header < 0) throw new Error(`${year}: the ${YEAR_SHEET} expense block was not found`);
-    const januaryColumn = rows[header].findIndex((cell) => clean(cell) === MONTH_SHEETS[0]);
+    const { header, januaryColumn } = findExpenseColumns(year, rows);
     const yearMonths = MONTH_SHEETS.map((_, index) => `${year}-${String(index + 1).padStart(2, "0")}`).filter((month) => month <= lastMonth);
 
     let group: string | undefined;
@@ -147,6 +152,10 @@ async function findChild(tx: Transaction, group: string, name: string) {
 }
 
 async function applyCategoryChanges(tx: Transaction) {
+  return [...await renameCategories(tx), ...await hideCategories(tx), ...await addCategories(tx)];
+}
+
+async function renameCategories(tx: Transaction) {
   const changes: string[] = [];
   for (const [group, from, to] of RENAMES) {
     const label = `${group} › ${from} → ${to}`;
@@ -158,6 +167,11 @@ async function applyCategoryChanges(tx: Transaction) {
       changes.push(`${label}: renamed`);
     }
   }
+  return changes;
+}
+
+async function hideCategories(tx: Transaction) {
+  const changes: string[] = [];
   for (const [group, name] of HIDES) {
     const category = await findChild(tx, group, name);
     if (!category) changes.push(`${group} › ${name}: skipped, not found (renamed by hand?)`);
@@ -167,6 +181,11 @@ async function applyCategoryChanges(tx: Transaction) {
       changes.push(`${group} › ${name}: hidden`);
     }
   }
+  return changes;
+}
+
+async function addCategories(tx: Transaction) {
+  const changes: string[] = [];
   for (const [group, name, isHidden] of ADDS) {
     if (await findChild(tx, group, name)) { changes.push(`${group} › ${name}: skipped, already there`); continue; }
     const { rowsAffected } = await tx.execute({
@@ -220,6 +239,24 @@ async function readExcelHistory(lastMonth: string) {
   return buildHistory(years, lastMonth);
 }
 
+function printReport(history: History, report: Awaited<ReturnType<typeof runHistoryImport>>) {
+  for (const { month, casitaCents, excelCents } of history.months) {
+    console.log(`${month}  Casita ${formatZloty(casitaCents)}  Excel SUMA ${formatZloty(excelCents)}  difference ${formatZloty(casitaCents - excelCents)}`);
+  }
+  const byYear = new Map<string, number>();
+  for (const { month, casitaCents } of history.months) byYear.set(month.slice(0, 4), (byYear.get(month.slice(0, 4)) ?? 0) + casitaCents);
+  for (const [year, cents] of byYear) console.log(`${year} total: ${formatZloty(cents)}`);
+  console.log(`\nOld rows without a new subcategory: ${history.unmapped.join("; ") || "none"}`);
+  console.log("\nCategory changes:");
+  for (const change of report.changes) console.log(`  ${change}`);
+  if (report.problems.length) {
+    console.log("\nProblems (nothing written):");
+    for (const problem of report.problems) console.log(`  ${problem}`);
+    process.exitCode = 1;
+  }
+  console.log(report.isWritten ? `\nWritten ${history.rows.length} history rows.` : "\nNothing written.");
+}
+
 async function main(args: string[]) {
   const { client } = await import("./index");
   try {
@@ -231,22 +268,7 @@ async function main(args: string[]) {
     if (!lastMonth || lastMonth < `${FIRST_YEAR}-01`) throw new Error("Usage: tsx src/db/history_import.ts <last month YYYY-MM> [--write] | --remove");
     const history = await readExcelHistory(lastMonth);
     const report = await runHistoryImport(client, history, { isWrite: args.includes("--write") });
-
-    for (const { month, casitaCents, excelCents } of history.months) {
-      console.log(`${month}  Casita ${formatZloty(casitaCents)}  Excel SUMA ${formatZloty(excelCents)}  difference ${formatZloty(casitaCents - excelCents)}`);
-    }
-    const byYear = new Map<string, number>();
-    for (const { month, casitaCents } of history.months) byYear.set(month.slice(0, 4), (byYear.get(month.slice(0, 4)) ?? 0) + casitaCents);
-    for (const [year, cents] of byYear) console.log(`${year} total: ${formatZloty(cents)}`);
-    console.log(`\nOld rows without a new subcategory: ${history.unmapped.join("; ") || "none"}`);
-    console.log("\nCategory changes:");
-    for (const change of report.changes) console.log(`  ${change}`);
-    if (report.problems.length) {
-      console.log("\nProblems (nothing written):");
-      for (const problem of report.problems) console.log(`  ${problem}`);
-      process.exitCode = 1;
-    }
-    console.log(report.isWritten ? `\nWritten ${history.rows.length} history rows.` : "\nNothing written.");
+    printReport(history, report);
   } finally {
     client.close();
   }

@@ -17,7 +17,7 @@
 | 4 | Money A: categories, expenses, monthly plan | 3 | done | #118–#122 | #123 |
 | 5 | Money B: income, tax setup, joint contributions | 4 | done | #125–#127 | #128 |
 | 6 | Money C: settle-up, NBP rate, opening balance | 4, 5 | done | #129–#131, #134 | #133 |
-| 7 | Money D: Excel history import, export, bills, balance check | 4, 5, 14 | planned | | |
+| 7 | Money D: Excel history import, export, bills, balance check | 4, 5, 14 | in review | #136–#140 | PRNUM |
 | 8 | Shopping: groceries and things to buy | 3 (4 for "log this shop") | planned | | |
 | 9 | Calendar and shared to-dos | 3 | planned | | |
 | 10 | Today screen | 6, 8, 9 | planned | | |
@@ -80,11 +80,12 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - **Done when:** the worked example (68 % / 32 %, IKEA €100 by Patryk, vet €50 by Marlena → Patryk owes Marlena €2) passes as a test; the opening balance shows 9,000 PLN; a 9,000 zł payback brings it to exactly 0.
 
 ### 7 · Money D: Excel import, export, bills, balance check
-- Import the monthly totals from 2024 up to the month before go-live per subcategory (PLN) from `D:\OneDrive\Finanse i praca\budżet domowy\Budżet domowy {year} - PLN - wspólny.xlsx` through an old→new category mapping that Patryk approves. (The contributions history is no longer imported: step 5 lets Patryk type the last 12 months of income.)
-- Excel/CSV export.
-- Regular bills: fixed ones auto-added, variable ones create an "enter amount" reminder.
-- Manual joint account balance with a difference check.
-- **Done when:** the imported totals per month equal the Excel sheet totals; a dry run of one month works; Money is ready to go live.
+- The joint Excel budgets from 2024 up to the month before go-live are imported once by a script Patryk runs (`src/db/history_import.ts`, dry run by default) as monthly totals per subcategory in PLN, through the old→new mapping Patryk approved (#136); each month equals its Excel month sheet's SUMA to the grosz. The script also applies the agreed category changes (merges, Suplementy, hidden "– ogólnie" history subcategories). (The contributions history is no longer imported: step 5 lets Patryk type the last 12 months of income.)
+- History months show read-only in zł on Budżet miesiąca and accept no Casita spending; a CSV of all spending (expenses and history) for Excel in Ustawienia.
+- Regular bills in Ustawienia › Rachunki: fixed ones become expenses by themselves (once per month), variable ones show "Wpisz kwotę".
+- Joint account balance typed by hand with the money paid in, showing the expected balance and the difference.
+- Go-live target **2026-12-01** if Patryk's preview test passes in time, otherwise 2027-01-01.
+- **Done when:** the imported totals per month equal the Excel sheet totals; a dry run of one month works on the preview; Money is ready to go live.
 
 ### 8 · Shopping
 - Shared grocery list (amount, shop tag, filter), bought section cleared the next day, "usual items", offline outbox and a refresh every few seconds.

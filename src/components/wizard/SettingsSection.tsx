@@ -140,71 +140,9 @@ export function SettingsSection({
             </div>
           )}
 
-          {activeTab === "pets" && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="settings-petsCount" className={LABEL}>
-                    {t.wizard.petsCountLabel}
-                  </label>
-                  <input id="settings-petsCount"
-                    type="number"
-                    min="0"
-                    value={formData.petsCount}
-                    onChange={(e) => setFormData({ ...formData, petsCount: parseInt(e.target.value, 10) || 0 })}
-                    className={NUMBER_FIELD}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="settings-petsType" className={LABEL}>
-                    {t.wizard.petsTypeLabel}
-                  </label>
-                  <select id="settings-petsType"
-                    value={formData.petsType}
-                    onChange={(e) => setFormData({ ...formData, petsType: e.target.value })}
-                    className={SELECT_FIELD}
-                  >
-                    <option value="cats">{t.shared.cats}</option>
-                    <option value="dogs">{t.shared.dogs}</option>
-                    <option value="mixed">{t.shared.mixed}</option>
-                    <option value="other">{t.shared.other}</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="settings-petNames" className={LABEL}>
-                  {t.wizard.petNamesLabel}
-                </label>
-                <input id="settings-petNames"
-                  type="text"
-                  value={formData.petNames || ""}
-                  onChange={(e) => setFormData({ ...formData, petNames: e.target.value })}
-                  placeholder={t.shared.petNamesPlaceholder}
-                  className={FIELD}
-                />
-              </div>
-
-              <div className="bg-soft-cobalt rounded-control p-4 text-fs-sm text-text leading-relaxed">
-                <strong>{t.shared.petRequirements}:</strong> {t.shared.petHelp}
-              </div>
-            </div>
-          )}
-
+          {activeTab === "pets" && <PetsTab formData={formData} setFormData={setFormData} isSaving={isSaving} onReset={handleReset} onSave={handleSave} />}
           {activeTab === "categories" && <CategorySettings categories={categories} />}
           {activeTab === "bills" && <BillSettings bills={bills} categories={categories} today={today} />}
-          {activeTab === "pets" && (
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-line">
-              <button onClick={handleReset} disabled={isSaving} className={SECONDARY_BUTTON}>
-                <RotateCcw className="w-4 h-4" />
-                <span>{t.settings.resetDefaults}</span>
-              </button>
-              <button onClick={handleSave} disabled={isSaving} className={PRIMARY_BUTTON}>
-                {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                <span>{isSaving ? t.shared.saving : t.settings.saveChanges}</span>
-              </button>
-            </div>
-          )}
         </section>
 
         <div className="space-y-4 min-w-0">
@@ -238,6 +176,75 @@ export function SettingsSection({
         onClose={() => setIsCalendarHubOpen(false)}
       />
     </section>
+  );
+}
+
+function PetsTab({ formData, setFormData, isSaving, onReset, onSave }: {
+  formData: RelocationProfileData; setFormData: (data: RelocationProfileData) => void; isSaving: boolean; onReset: () => void; onSave: () => void;
+}) {
+  const { t } = useLanguage();
+  return (
+    <>
+      <div className="space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="settings-petsCount" className={LABEL}>
+              {t.wizard.petsCountLabel}
+            </label>
+            <input id="settings-petsCount"
+              type="number"
+              min="0"
+              value={formData.petsCount}
+              onChange={(e) => setFormData({ ...formData, petsCount: parseInt(e.target.value, 10) || 0 })}
+              className={NUMBER_FIELD}
+            />
+          </div>
+          <div>
+            <label htmlFor="settings-petsType" className={LABEL}>
+              {t.wizard.petsTypeLabel}
+            </label>
+            <select id="settings-petsType"
+              value={formData.petsType}
+              onChange={(e) => setFormData({ ...formData, petsType: e.target.value })}
+              className={SELECT_FIELD}
+            >
+              <option value="cats">{t.shared.cats}</option>
+              <option value="dogs">{t.shared.dogs}</option>
+              <option value="mixed">{t.shared.mixed}</option>
+              <option value="other">{t.shared.other}</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="settings-petNames" className={LABEL}>
+            {t.wizard.petNamesLabel}
+          </label>
+          <input id="settings-petNames"
+            type="text"
+            value={formData.petNames || ""}
+            onChange={(e) => setFormData({ ...formData, petNames: e.target.value })}
+            placeholder={t.shared.petNamesPlaceholder}
+            className={FIELD}
+          />
+        </div>
+
+        <div className="bg-soft-cobalt rounded-control p-4 text-fs-sm text-text leading-relaxed">
+          <strong>{t.shared.petRequirements}:</strong> {t.shared.petHelp}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-line">
+        <button onClick={onReset} disabled={isSaving} className={SECONDARY_BUTTON}>
+          <RotateCcw className="w-4 h-4" />
+          <span>{t.settings.resetDefaults}</span>
+        </button>
+        <button onClick={onSave} disabled={isSaving} className={PRIMARY_BUTTON}>
+          {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+          <span>{isSaving ? t.shared.saving : t.settings.saveChanges}</span>
+        </button>
+      </div>
+    </>
   );
 }
 

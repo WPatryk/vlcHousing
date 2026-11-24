@@ -85,13 +85,31 @@ export function BillSettings({ bills, categories, today }: { bills: MoneyBill[];
   );
 }
 
+/** Starting field values: the bill's own, or a new monthly joint bill starting today. */
+function billDraft(bill: MoneyBill | undefined, today: string): Pick<MoneyBill, "frequency" | "dayOfMonth" | "startsOn" | "paidBy"> & {
+  name?: string; categoryId?: number; month: number; endsOn: string;
+} {
+  if (!bill) return { frequency: "monthly", dayOfMonth: 1, month: 1, startsOn: today, endsOn: "", paidBy: "joint" };
+  return { ...bill, month: bill.month ?? 1, endsOn: bill.endsOn ?? "" };
+}
+
+function readBillValues(form: HTMLFormElement, frequency: MoneyBill["frequency"], amountCents: ReturnType<typeof parseAmountCents> | null) {
+  const fields = new FormData(form);
+  return {
+    name: String(fields.get("name")), categoryId: Number(fields.get("categoryId")), paidBy: String(fields.get("paidBy")), frequency,
+    dayOfMonth: Number(fields.get("dayOfMonth")), month: frequency === "yearly" ? Number(fields.get("month")) : null, amountCents,
+    startsOn: String(fields.get("startsOn")), endsOn: String(fields.get("endsOn")) || null,
+  };
+}
+
 function BillForm({ bill, categories, today, isSaving, run, onClose }: {
   bill?: MoneyBill; categories: MoneyCategory[]; today: string; isSaving: boolean;
   run: (save: () => Promise<{ success: boolean; error?: string }>) => Promise<boolean>; onClose?: () => void;
 }) {
   const { t, language } = useLanguage();
   const payerLabel = usePayerLabel();
-  const [frequency, setFrequency] = useState(bill?.frequency ?? "monthly");
+  const draft = billDraft(bill, today);
+  const [frequency, setFrequency] = useState(draft.frequency);
   const [amount, setAmount] = useState(bill?.amountCents ? formatAmountInput(bill.amountCents / CENTS_PER_EURO, language) : "");
   const groups = categories.filter((category) => !category.parentId);
   const choosable = (groupId: number) => categories.filter((sub) => sub.parentId === groupId && (!sub.isHidden || sub.id === bill?.categoryId));
@@ -103,12 +121,7 @@ function BillForm({ bill, categories, today, isSaving, run, onClose }: {
     const amountCents = amount.trim() ? parseAmountCents(amount) : null;
     amountInput.setCustomValidity(amountCents === undefined || (amountCents ?? 0) > MAX_EXPENSE_CENTS ? t.money.amountInvalid : "");
     if (!form.reportValidity()) return;
-    const fields = new FormData(form);
-    const values = {
-      name: String(fields.get("name")), categoryId: Number(fields.get("categoryId")), paidBy: String(fields.get("paidBy")), frequency,
-      dayOfMonth: Number(fields.get("dayOfMonth")), month: frequency === "yearly" ? Number(fields.get("month")) : null, amountCents,
-      startsOn: String(fields.get("startsOn")), endsOn: String(fields.get("endsOn")) || null,
-    };
+    const values = readBillValues(form, frequency, amountCents);
     void run(() => bill ? editBillAction({ ...values, id: bill.id, updatedAt: bill.updatedAt }) : addBillAction(values)).then((isSaved) => {
       if (!isSaved) return;
       onClose?.();
@@ -119,10 +132,10 @@ function BillForm({ bill, categories, today, isSaving, run, onClose }: {
   return (
     <form className="category-form" aria-label={bill ? fillTemplate(t.money.editBillLabel, { name: bill.name }) : t.money.newBill} onSubmit={submit}>
       <div className="form-pair">
-        <label className="field">{t.money.billName}<input name="name" required maxLength={BILL_NAME_MAX_LENGTH} autoComplete="off" defaultValue={bill?.name} /></label>
+        <label className="field">{t.money.billName}<input name="name" required maxLength={BILL_NAME_MAX_LENGTH} autoComplete="off" defaultValue={draft.name} /></label>
         <label className="field">
           {t.money.subcategory}
-          <select name="categoryId" required defaultValue={bill?.categoryId}>
+          <select name="categoryId" required defaultValue={draft.categoryId}>
             {groups.map((group) => (
               <optgroup key={group.id} label={group.name}>
                 {choosable(group.id).map((sub) => <option key={sub.id} value={sub.id}>{sub.name}</option>)}
@@ -151,26 +164,26 @@ function BillForm({ bill, categories, today, isSaving, run, onClose }: {
         </div>
       </fieldset>
       <div className="form-pair">
-        <label className="field">{t.money.billDay}<input type="number" name="dayOfMonth" required min={1} max={MAX_BILL_DAY} defaultValue={bill?.dayOfMonth ?? 1} /></label>
+        <label className="field">{t.money.billDay}<input type="number" name="dayOfMonth" required min={1} max={MAX_BILL_DAY} defaultValue={draft.dayOfMonth} /></label>
         {frequency === "yearly" && (
           <label className="field">
             {t.money.billMonth}
-            <select name="month" defaultValue={bill?.month ?? 1}>
+            <select name="month" defaultValue={draft.month}>
               {Array.from({ length: MONTHS_PER_YEAR }, (_, index) => <option key={index} value={index + 1}>{monthName(index + 1, language)}</option>)}
             </select>
           </label>
         )}
       </div>
       <div className="form-pair">
-        <label className="field">{t.money.billStartsOn}<input type="date" name="startsOn" required defaultValue={bill?.startsOn ?? today} /></label>
-        <label className="field">{t.money.billEndsOn}<input type="date" name="endsOn" defaultValue={bill?.endsOn ?? ""} /></label>
+        <label className="field">{t.money.billStartsOn}<input type="date" name="startsOn" required defaultValue={draft.startsOn} /></label>
+        <label className="field">{t.money.billEndsOn}<input type="date" name="endsOn" defaultValue={draft.endsOn} /></label>
       </div>
       <fieldset>
         <legend>{t.money.paidBy}</legend>
         <div className="row-wrap">
           {PAYERS.map((payer) => (
             <label key={payer} className="choice">
-              <input type="radio" name="paidBy" value={payer} defaultChecked={payer === (bill?.paidBy ?? "joint")} />
+              <input type="radio" name="paidBy" value={payer} defaultChecked={payer === draft.paidBy} />
               <span>{payerLabel(payer)}</span>
             </label>
           ))}

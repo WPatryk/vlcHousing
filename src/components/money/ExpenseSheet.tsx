@@ -49,18 +49,26 @@ interface ExpenseSheetProps {
   onClose: () => void;
 }
 
+/** Starting field values: the expense being edited, else the bill being entered, else a new joint expense today. */
+function expenseDefaults(expense: MoneyExpense | undefined, bill: BillReminder | undefined, today: string) {
+  if (expense) return { categoryId: expense.categoryId, spentOn: expense.spentOn, note: expense.note ?? "", paidBy: expense.paidBy };
+  if (bill) return { categoryId: bill.categoryId, spentOn: bill.dueOn, note: bill.name, paidBy: bill.paidBy };
+  return { categoryId: undefined, spentOn: today, note: "", paidBy: "joint" };
+}
+
 export function ExpenseSheet({ money, expense, bill, onClose }: ExpenseSheetProps) {
   const { t, language } = useLanguage();
   const router = useRouter();
   const payerLabel = usePayerLabel();
   const { categories } = money;
   const [amount, setAmount] = useState(() => expense ? formatAmountInput(expense.amountCents / CENTS_PER_EURO, language) : "");
-  const [categoryId, setCategoryId] = useState(expense?.categoryId ?? bill?.categoryId ?? money.quickCategoryIds[0]);
   const [today] = useState(() => madridDate(new Date().toISOString()));
+  const defaults = expenseDefaults(expense, bill, today);
+  const [categoryId, setCategoryId] = useState(defaults.categoryId ?? money.quickCategoryIds[0]);
   const [clientRequestId] = useState(() => crypto.randomUUID());
   const [failure, setFailure] = useState<string>();
   const [isSaving, setIsSaving] = useState(false);
-  const choosable = categories.filter((category) => category.parentId && (!category.isHidden || category.id === (expense?.categoryId ?? bill?.categoryId)));
+  const choosable = categories.filter((category) => category.parentId && (!category.isHidden || category.id === defaults.categoryId));
   const groupId = categories.find((category) => category.id === categoryId)?.parentId;
   const groups = categories.filter((category) => !category.parentId && choosable.some((sub) => sub.parentId === category.id));
   const nameOf = (id: number) => categories.find((category) => category.id === id)?.name ?? "";
@@ -139,15 +147,15 @@ export function ExpenseSheet({ money, expense, bill, onClose }: ExpenseSheetProp
           </div>
         </fieldset>
         <div className="form-pair">
-          <label className="field">{t.money.date}<input type="date" name="spentOn" required max={lastDayOfNextMonth(today)} defaultValue={expense?.spentOn ?? bill?.dueOn ?? today} /></label>
-          <label className="field">{t.money.note}<textarea name="note" rows={1} maxLength={NOTE_MAX_LENGTH} defaultValue={expense?.note ?? bill?.name ?? ""} /></label>
+          <label className="field">{t.money.date}<input type="date" name="spentOn" required max={lastDayOfNextMonth(today)} defaultValue={defaults.spentOn} /></label>
+          <label className="field">{t.money.note}<textarea name="note" rows={1} maxLength={NOTE_MAX_LENGTH} defaultValue={defaults.note} /></label>
         </div>
         <fieldset>
           <legend>{t.money.paidBy}</legend>
           <div className="row-wrap">
             {PAYERS.map((payer) => (
               <label key={payer} className="choice">
-                <input type="radio" name="paidBy" value={payer} defaultChecked={payer === (expense?.paidBy ?? bill?.paidBy ?? "joint")} />
+                <input type="radio" name="paidBy" value={payer} defaultChecked={payer === defaults.paidBy} />
                 <span>{payerLabel(payer)}</span>
               </label>
             ))}
