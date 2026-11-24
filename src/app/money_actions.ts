@@ -56,7 +56,12 @@ export async function addExpenseAction(input: unknown) {
     await db.transaction(async (tx) => {
       const [added] = await tx.insert(moneyExpenses).values({ ...values, billId, billDueOn, clientRequestId, enteredBy: partner, createdAt: now, updatedAt: now })
         .onConflictDoNothing({ target: moneyExpenses.clientRequestId }).returning({ id: moneyExpenses.id });
-      if (!added) return;
+      if (!added) {
+        const saved = await tx.query.moneyExpenses.findFirst({ where: eq(moneyExpenses.clientRequestId, clientRequestId!) });
+        const retried = { ...values, billId: billId ?? null, billDueOn: billDueOn ?? null };
+        if ((["billId", "billDueOn", ...EXPENSE_FIELDS] as const).some((field) => saved?.[field] !== retried[field])) throw new Error("Expense retried with other details.");
+        return;
+      }
       await tx.insert(moneyExpenseChanges).values({ expenseId: added.id, changedBy: partner, changedAt: now, action: "add", newValues: JSON.stringify(values) });
     });
     revalidatePath("/");

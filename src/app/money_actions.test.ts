@@ -113,6 +113,15 @@ it("treats a repeated add with the same request id as saved and writes it once",
   expect([(await readRows("money_expenses")).length, (await readRows("money_expense_changes")).length]).toEqual([before[0] + 1, before[1] + 1]);
 });
 
+it("refuses a retried expense whose details changed", async () => {
+  const add = { ...VALID, categoryId: coffeeId, clientRequestId: "3c9e2a7b-6d4f-4b1a-8e5c-0f1a2b3c4d5e" };
+  expect((await actions.addExpenseAction(add)).success).toBe(true);
+  const before = await readRows("money_expenses");
+
+  expect((await actions.addExpenseAction({ ...add, amountCents: add.amountCents + 100 })).success).toBe(false);
+  expect(await readRows("money_expenses")).toEqual(before);
+});
+
 it("refuses changes without a login", async () => {
   partner = undefined;
   const before = await readRows("money_expense_changes");
