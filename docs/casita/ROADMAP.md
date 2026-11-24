@@ -17,7 +17,7 @@
 | 4 | Money A: categories, expenses, monthly plan | 3 | done | #118–#122 | #123 |
 | 5 | Money B: income, tax setup, joint contributions | 4 | done | #125–#127 | #128 |
 | 6 | Money C: settle-up, NBP rate, opening balance | 4, 5 | done | #129–#131, #134 | #133 |
-| 7 | Money D: Excel history import, export, bills, balance check | 4, 5, 14 | in review | #136–#140 | PRNUM |
+| 7 | Money D: Excel history import, export, bills, balance check | 4, 5, 14 | in review | #136–#140 | #141 |
 | 8 | Shopping: groceries and things to buy | 3 (4 for "log this shop") | planned | | |
 | 9 | Calendar and shared to-dos | 3 | planned | | |
 | 10 | Today screen | 6, 8, 9 | planned | | |
