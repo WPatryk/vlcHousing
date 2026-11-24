@@ -173,7 +173,7 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
 <script>
 /* ===== DATA: the only part to edit when a step changes. Keep it in sync with docs/casita/ROADMAP.md. ===== */
 const DATA = {
-  asOf: "2026-11-23",
+  asOf: "2026-11-24",
   repo: "https://github.com/WPatryk/vlcHousing",
   steps: [
     { n: 0, name: "Remove relocation sections", status: "done", deps: [], pr: 98, issue: null,
@@ -197,8 +197,8 @@ const DATA = {
     { n: 6, name: "Money C · settle-up and opening balance", status: "done", deps: [4, 5], money: true, issue: 129, pr: 133,
       scope: ["Issues #129–#131 and #134", "Rozliczenie rebuilt: shared purchases paid personally settle at the month's split (frozen when closed, live when open), netted into one balance; the old move screen is deleted", "Daily NBP rate replaces the fixed rate in Dochody i wpłaty and Rozliczenie; EUR income pre-filled with the rate of the working day before the month's last day", "Amounts keep their own currency: the opening balance Marlena owes Patryk 9,000 PLN stays in PLN; paybacks (Dodaj zwrot, Wyrównaj, delete, Przywróć) in the currency sent", "Paybacks and the opening balance editable with a change history (#134, from Patryk's preview test)"],
       doneWhen: "68 % / 32 %, IKEA €100 by Patryk and vet €50 by Marlena nets to “Patryk owes Marlena €2”; the opening balance shows 9,000 PLN and a 9,000 zł payback brings it to 0." },
-    { n: 7, name: "Money D · history, export, bills", status: "planned", deps: [4, 5, 14], money: true,
-      scope: ["Import monthly totals from 2024 up to the month before go-live from Excel through an approved category mapping (contributions are no longer imported: step 5 types past income by hand)", "Excel/CSV export; fixed bills auto-added, variable bills remind", "Manual joint-account balance with a difference check"],
+    { n: 7, name: "Money D · history, export, bills", status: "done", deps: [4, 5, 14], money: true, issue: 136, pr: 141,
+      scope: ["Issues #136–#140", "Excel monthly totals 2024 up to the month before go-live imported once through an approved category mapping, shown read-only in zł; Casita spending refused in those months", "CSV export of all spending for Excel (sign-in only)", "Ustawienia › Rachunki: fixed bills added on their day once a month, variable bills remind under “Rachunki do wpisania”", "Joint-account balance check with expected balance and difference", "A retried expense with changed details is refused"],
       doneWhen: "Imported month totals equal the Excel sheets; a one-month dry run works; Money is ready to go live." },
     { n: 8, name: "Shopping", status: "planned", deps: [3],
       scope: ["Shared grocery list with shop tags, usual items, offline adds, refresh every few seconds", "“Log this shop” → expense (needs step 4)", "Things to buy with price, link, priority; “Bought” → expense"],
@@ -283,7 +283,9 @@ const DATA = {
     ["2026-11-23", "Step 5 questions settled (Q1–Q16) and built as #125–#127, checked by four reviews with their fixes (pet settings no longer overwrite the exchange rate; a saved income keeps its currency; tax form changes only from January). Patryk is paid in euros; contributions = (plan − Warsaw net rent) × share at the fixed rate until step 6; step 7 no longer imports contributions. 647 unit tests and 53 browser tests pass."],
     ["2026-11-23", "Step 5 merged (PR #128) after Patryk tried it on the preview. From his test: the “Ważne od” months are chosen with a month picker. Marlena’s skala tax stays 0 until her income since January passes 30,000 zł, which is correct. A report of the month arrows jumping the wrong way could not be reproduced; it will be fixed as a bug if it shows up in production."],
     ["2026-11-23", "Step 6 questions settled (Q1–Q11, Q12–Q15 after Patryk's preview test) and built as #129–#131 and #134, checked by four reviews with their fixes. The daily NBP rate replaces the fixed rate; Rozliczenie is rebuilt and the old move screen deleted. Amounts keep their own currency, so the 9,000 zł opening balance stays in złoty and a 9,000 zł payback closes it exactly. The worked example is now 68 % / 32 % → Patryk owes €2. Paybacks and the opening balance can be edited, with a history of who changed what and when."],
-    ["2026-11-23", "Step 6 merged (PR #133) after Patryk tested it with real numbers on the preview. From his test: paybacks and the opening balance became editable with a history; the opening balance is set again on Rozliczenie when Money goes live."]
+    ["2026-11-23", "Step 6 merged (PR #133) after Patryk tested it with real numbers on the preview. From his test: paybacks and the opening balance became editable with a history; the opening balance is set again on Rozliczenie when Money goes live."],
+    ["2026-11-24", "Step 7 built as #136–#140, checked by four reviews with their fixes. The Excel history 2024 to October 2026 matched every month sheet to the grosz (395 rows) and was loaded into the preview; 4 categories renamed, 4 hidden, 3 added. 639 unit tests and 57 browser tests pass."],
+    ["2026-11-24", "Step 7 merged (PR #141) after Patryk tested it on the preview. Money is ready to go live from the 1st of a month: backup, import on production, then the opening balance, plan and bills."]
   ]
 };
 /* ===== end of DATA ===== */
