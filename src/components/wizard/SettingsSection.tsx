@@ -271,15 +271,21 @@ function BackupCard() {
           {t.diagnostics.backupDescription}
         </p>
       </div>
-      <button
-        type="button"
-        onClick={downloadBackup}
-        disabled={isDownloading}
-        className={PRIMARY_BUTTON}
-      >
-        <Download className="w-4 h-4" />
-        <span>{isDownloading ? t.shared.backupSaving : t.diagnostics.downloadBackup}</span>
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={downloadBackup}
+          disabled={isDownloading}
+          className={PRIMARY_BUTTON}
+        >
+          <Download className="w-4 h-4" />
+          <span>{isDownloading ? t.shared.backupSaving : t.diagnostics.downloadBackup}</span>
+        </button>
+        <a href="/api/export/expenses" download className={SECONDARY_BUTTON}>
+          <FileSpreadsheet className="w-4 h-4" />
+          <span>{t.diagnostics.exportExpenses}</span>
+        </a>
+      </div>
     </div>
   );
 }

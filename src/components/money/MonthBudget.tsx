@@ -6,7 +6,7 @@ import { savePlanAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput, formatMonthName } from "@/lib/i18n/trip_format";
 import { translations } from "@/lib/i18n/translations";
-import { CENTS_PER_EURO, formatCents, MAX_EXPENSE_CENTS, isAmountDraft, parsePlanCents } from "@/lib/money/expense_rules";
+import { CENTS_PER_EURO, formatCents, formatPln,MAX_EXPENSE_CENTS, isAmountDraft, parsePlanCents } from "@/lib/money/expense_rules";
 import { monthBudget } from "@/lib/money/month_budget";
 import { showToast } from "@/lib/ui/toast_store";
 import type { MoneyData, MoneyExpense } from "./ExpenseSheet";
@@ -17,7 +17,10 @@ export function MonthBudget({ money, onEdit, onOpenCategories }: { money: MoneyD
   const [openGroups, setOpenGroups] = useState<Set<number>>(new Set());
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const budget = monthBudget({ month: money.month, today: money.today, categories: money.categories, plan: money.plan, expenses: money.expenses });
+  const budget = monthBudget({
+    month: money.month, today: money.today, categories: money.categories, plan: money.history ? [] : money.plan,
+    expenses: money.history?.map((row) => ({ ...row, isDeleted: false })) ?? money.expenses,
+  });
   const euro = (cents: number) => formatCents(cents, language);
   const isCurrent = money.month === money.today.slice(0, 7);
   const daysPassed = budget.daysInMonth - budget.daysLeft;
@@ -84,13 +87,47 @@ export function MonthBudget({ money, onEdit, onOpenCategories }: { money: MoneyD
     </tr>
   );
 
+  const monthNav = (
+    <nav className="month-nav" aria-label={t.money.monthNav}>
+      {monthLink(money.previous, t.money.previousMonth, "‹")}
+      <p aria-live="polite">{monthName}</p>
+      {monthLink(money.next, t.money.nextMonth, "›")}
+    </nav>
+  );
+
+  if (money.history) {
+    const zloty = (cents: number) => formatPln(cents, language);
+    return (
+      <div className="budget-split">
+        {monthNav}
+        <section className="panel" aria-labelledby="budget-spent-title">
+          <h2 id="budget-spent-title">{t.money.spent}</h2>
+          <p className="figure">{zloty(budget.spentCents)}</p>
+          <small className="meter-note">{t.money.historyNote}</small>
+        </section>
+        <section className="panel" aria-labelledby="budget-categories-title">
+          <h2 id="budget-categories-title">{t.money.categories}</h2>
+          <table className="budget-table">
+            <thead>
+              <tr><th scope="col">{t.money.colCategory}</th><th scope="col">{t.money.colSpent}</th></tr>
+            </thead>
+            <tbody>
+              {budget.groups.flatMap((group) => [group, ...group.subcategories].map((line) => (
+                <tr key={line.id} className={line === group ? "group-row" : "sub-row"}>
+                  <th scope="row">{line.name}</th>
+                  <td data-label={t.money.colSpent}>{zloty(line.spentCents)}</td>
+                </tr>
+              )))}
+            </tbody>
+          </table>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className="budget-split">
-      <nav className="month-nav" aria-label={t.money.monthNav}>
-        {monthLink(money.previous, t.money.previousMonth, "‹")}
-        <p aria-live="polite">{monthName}</p>
-        {monthLink(money.next, t.money.nextMonth, "›")}
-      </nav>
+      {monthNav}
       <section className="panel budget-summary" aria-labelledby="budget-left-title">
         <h2 id="budget-left-title" className={isOver ? "is-over" : undefined}>{isOver ? t.money.overBy : t.money.leftTitle}</h2>
         <p className={`figure${isOver ? " is-over" : ""}`}>{euro(Math.abs(budget.leftCents))}</p>

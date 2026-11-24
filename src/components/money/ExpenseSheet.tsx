@@ -27,6 +27,7 @@ export interface MoneyData {
   expenses: MoneyExpense[];
   changes: MoneyExpenseChange[];
   quickCategoryIds: number[];
+  history?: { categoryId: number; amountCents: number }[];
 }
 
 const toast = (key: "added" | "saved" | "deleted", type: "success" | "error" = "success") =>

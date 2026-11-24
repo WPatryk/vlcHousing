@@ -1,6 +1,6 @@
 import { db, initializeDatabase } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
-import { milestones, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, petTransitSteps } from "@/db/schema";
+import { milestones, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, petTransitSteps } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { normalizeRelocationProfile } from "@/lib/calculators/relocation_profile";
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
@@ -25,12 +25,16 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const { month: requestedMonth, tab } = await searchParams;
   const today = madridDate(serverNow());
   await copyPlanForwardIfNeeded(today.slice(0, 7));
-  const [[{ firstExpenseOn }], [{ firstPlanMonth }]] = await Promise.all([
+  const [[{ firstExpenseOn }], [{ firstPlanMonth }], [{ firstHistoryMonth }]] = await Promise.all([
     db.select({ firstExpenseOn: min(moneyExpenses.spentOn) }).from(moneyExpenses),
     db.select({ firstPlanMonth: min(moneyPlan.month) }).from(moneyPlan),
+    db.select({ firstHistoryMonth: min(moneyHistory.month) }).from(moneyHistory),
   ]);
-  const months = chooseMonth(requestedMonth, today, [firstPlanMonth ?? undefined, firstExpenseOn?.slice(0, 7)].filter(Boolean).sort()[0]);
-  if (tab === "money") await copyPlanForwardIfNeeded(months.month);
+  const months = chooseMonth(requestedMonth, today, [firstPlanMonth, firstExpenseOn?.slice(0, 7), firstHistoryMonth].filter(Boolean).sort()[0] ?? undefined);
+  const history = firstExpenseOn && months.month >= firstExpenseOn.slice(0, 7)
+    ? []
+    : await db.select({ categoryId: moneyHistory.categoryId, amountCents: moneyHistory.amountCents }).from(moneyHistory).where(eq(moneyHistory.month, months.month));
+  if (tab === "money" && !history.length) await copyPlanForwardIfNeeded(months.month);
   const planRows = await db.select().from(moneyPlan).orderBy(asc(moneyPlan.month));
 
   const [allMilestones, allPetSteps, personalExpenses, closedMonths, openingBalance, paybacks, dbProfile, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent, settleChanges] = await Promise.all([
@@ -78,6 +82,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       money={{
         today, ...months, plan: inheritedPlan(months.month, planRows), categories, expenses: monthExpenses, changes,
         quickCategoryIds: quickCategoryIds(recentExpenses, visibleSubcategoryIds, today),
+        history: history.length ? history : undefined,
       }}
       income={{
         ...incomeMonths, setups: incomeSetups, entries: incomeEntries, latestRate, prefillRate,
