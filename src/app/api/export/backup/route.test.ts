@@ -35,6 +35,7 @@ it("restores the Settings download into an empty database with every row equal",
     "INSERT INTO money_income_split (id, basis) VALUES (1, 'lastMonth')",
     "INSERT INTO money_paybacks (paid_on, paid_by, amount_cents, currency, note, entered_by, is_deleted, deleted_at, created_at, client_request_id) VALUES ('2027-01-10', 'Marlena', 900000, 'PLN', 'BLIK', 'Marlena', 0, NULL, '2027-01-10T10:00:00Z', NULL)",
     `INSERT INTO money_settle_changes (kind, row_id, changed_by, changed_at, action, old_values, new_values) VALUES ('payback', 1, 'Patryk', '2027-01-11T09:00:00Z', 'edit', '{"amountCents":900000}', '{"amountCents":950000}')`,
+    "INSERT INTO money_history (month, category_id, amount_cents) VALUES ('2024-05', 2, 123456)",
     "INSERT INTO money_closed_months (month, basis, month_count, patryk_average_net_cents, marlena_average_net_cents, patryk_share, marlena_share, closed_by, closed_at) VALUES ('2027-02', 'lastMonth', 1, 1500000, 500000, 0.75, 0.25, 'Marlena', '2027-02-01T09:00:00Z')",
   ], "write");
   const { GET } = await import("./route");

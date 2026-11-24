@@ -210,6 +210,39 @@ Undo the split: in Vercel set the Preview values of `TURSO_DATABASE_URL` and `TU
 
 ---
 
+## 📒 Excel History Import (Casita step 7)
+
+`src/db/history_import.ts` reads the joint budget files `D:\OneDrive\Finanse i praca\budżet domowy\Budżet domowy {2024,2025,2026} - PLN - wspólny.xlsx` (sheet `CAŁY ROK` for the amounts, each month sheet's expense `SUMA:` row for the check) and saves monthly PLN totals per subcategory in `money_history`. It runs only on Patryk's PC (`read-excel-file` is a dev dependency). It connects like the app: `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` from the terminal (`.env.local` is not read), or `data/properties.db` when they are not set. The app must have started once on that database after the deploy, so `money_history` exists.
+
+- The argument is the last month to import: the month before Money goes live (`2026-11` for a 1 December start).
+- **Dry run (default):** prints every month's Casita total, Excel SUMA and difference, the totals per year, old rows with no new subcategory and every category change. It runs everything in one transaction and rolls it back, so it needs the same write token but saves nothing.
+- `--write` does the same and saves only when every month's difference is 0,00 zł and nothing is listed under "Problems": it applies the category changes (renames, hides and adds; ones already done or renamed by hand are skipped) and replaces the whole `money_history` table. Running it again gives the same rows.
+- `--remove` empties only `money_history`. Expenses, plans, income and settle-up are never touched.
+
+```bash
+# Preview first (agents only run it here, with a one-day write token for vlc-housing-preview)
+export TURSO_DATABASE_URL="$(turso db show vlc-housing-preview --url)"
+export TURSO_AUTH_TOKEN="$(turso db tokens create vlc-housing-preview --expiration 1d)"
+pnpm tsx src/db/history_import.ts 2026-11            # dry run: every difference must be 0,00 zł
+pnpm tsx src/db/history_import.ts 2026-11 --write    # ends with "Written N history rows."
+pnpm tsx src/db/history_import.ts --remove           # only if the preview check shows it is wrong
+
+# Production (Patryk only, after the preview check passed)
+# 1. Ustawienia › Backup copy: download the file, then prove it restores into a database with no tables
+turso db create vlc-housing-restore-check
+export TURSO_DATABASE_URL="$(turso db show vlc-housing-restore-check --url)"
+export TURSO_AUTH_TOKEN="$(turso db tokens create vlc-housing-restore-check --expiration 1d)"
+pnpm tsx src/db/restore.ts "valencia-db-backup-YYYY-MM-DD.json"   # must print the counts and no "Restore failed"
+turso db destroy vlc-housing-restore-check
+# 2. Dry run, then write, on production
+export TURSO_DATABASE_URL="$(turso db show vlc-housing-db --url)"
+export TURSO_AUTH_TOKEN="$(turso db tokens create vlc-housing-db --expiration 1d)"
+pnpm tsx src/db/history_import.ts 2026-11
+pnpm tsx src/db/history_import.ts 2026-11 --write
+```
+
+---
+
 ## 🧭 Trip Plan Persistence Migration (#41.3) — additive part automatic, destructive part manual
 
 ### #41.5 check-in delivery (2026-10-25)

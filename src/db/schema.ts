@@ -479,6 +479,13 @@ export const moneyPaybacks = sqliteTable("money_paybacks", {
   updatedAt: text("updated_at").notNull().default(""),
 });
 
+export const moneyHistory = sqliteTable("money_history", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  month: text("month").notNull(),
+  categoryId: integer("category_id").notNull().references(() => moneyCategories.id),
+  amountCents: integer("amount_cents").notNull(),
+}, (table) => [unique().on(table.month, table.categoryId)]);
+
 export const moneySettleChanges = sqliteTable("money_settle_changes", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   kind: text("kind", { enum: ["payback", "opening"] }).notNull(),

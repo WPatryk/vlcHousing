@@ -228,29 +228,30 @@ async function seedOpeningBalanceIfNeeded() {
 
 const STARTING_MONEY_CATEGORIES: [string, string[]][] = [
   ["Jedzenie", ["Zakupy spożywcze", "Restauracje i dostawa", "Piekarnia", "Kawa i herbata", "Napoje i alkohol"]],
-  ["Dom", ["Czynsz", "Prąd", "Woda i gaz", "Internet i telefony", "Środki czystości", "Artykuły papierowe", "Meble i AGD", "Naprawy", "Ubezpieczenie mieszkania"]],
-  ["Koty", ["Karma", "Żwirek", "Weterynarz i leki", "Akcesoria", "Transport i opieka"]],
+  ["Dom", ["Czynsz", "Prąd", "Woda i gaz", "Internet i telefony", "Środki czystości", "Artykuły papierowe", "Meble i AGD", "Naprawy i usługi", "Ubezpieczenie mieszkania"]],
+  ["Koty", ["Karma i żwirek", "Żwirek", "Weterynarz i leki", "Akcesoria", "Transport i opieka", "Koty – ogólnie"]],
   ["Transport", ["Paliwo", "Parkingi", "Serwis i ubezpieczenie auta", "Taxi/Uber/Cabify", "Komunikacja miejska"]],
-  ["Zdrowie i uroda", ["Kosmetyki", "Dentysta", "Apteka", "Lekarze"]],
+  ["Zdrowie i uroda", ["Kosmetyki", "Dentysta", "Apteka", "Lekarze", "Suplementy"]],
   ["Subskrypcje", ["Netflix", "Spotify", "YouTube", "Inne subskrypcje"]],
-  ["Rozrywka", ["Imprezy", "Koncerty i festiwale", "Kino, teatr, muzeum", "Sport i atrakcje"]],
-  ["Podróże", ["Noclegi", "Bilety", "Wynajem auta", "Atrakcje", "Jedzenie w podróży"]],
+  ["Rozrywka", ["Imprezy i alkohol", "Koncerty i festiwale", "Kino, teatr, koncerty, muzea", "Sport i atrakcje"]],
+  ["Podróże", ["Noclegi", "Bilety", "Wynajem auta", "Atrakcje", "Jedzenie w podróży", "Podróże – ogólnie"]],
   ["Prezenty i okazje", ["Prezenty i okazje"]],
   ["Urzędy i opłaty", ["Tasas, gestoría, tłumaczenia"]],
   ["Inne", ["Inne"]],
 ];
+const HIDDEN_STARTING_CATEGORIES = new Set(["Napoje i alkohol", "Artykuły papierowe", "Żwirek", "Koty – ogólnie", "Koncerty i festiwale", "Podróże – ogólnie"]);
 
 // One statement with fixed ids, so two app instances starting together cannot seed the tree twice.
 async function seedMoneyCategoriesIfNeeded() {
-  const rows: [number, number | null, string, number][] = [];
+  const rows: [number, number | null, string, number, number][] = [];
   STARTING_MONEY_CATEGORIES.forEach(([group, names], groupOrder) => {
     const groupId = rows.length + 1;
-    rows.push([groupId, null, group, groupOrder]);
-    names.forEach((name, order) => rows.push([rows.length + 1, groupId, name, order]));
+    rows.push([groupId, null, group, groupOrder, 0]);
+    names.forEach((name, order) => rows.push([rows.length + 1, groupId, name, order, HIDDEN_STARTING_CATEGORIES.has(name) ? 1 : 0]));
   });
   await client.execute({
-    sql: `INSERT INTO money_categories (id, parent_id, name, sort_order)
-      SELECT * FROM (VALUES ${rows.map(() => "(?, ?, ?, ?)").join(", ")})
+    sql: `INSERT INTO money_categories (id, parent_id, name, sort_order, is_hidden)
+      SELECT * FROM (VALUES ${rows.map(() => "(?, ?, ?, ?, ?)").join(", ")})
       WHERE NOT EXISTS (SELECT 1 FROM money_categories)`,
     args: rows.flat(),
   });
@@ -737,6 +738,13 @@ export async function createAllTables(c = client) {
     created_at TEXT NOT NULL,
     client_request_id TEXT UNIQUE,
     updated_at TEXT NOT NULL DEFAULT ''
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    month TEXT NOT NULL,
+    category_id INTEGER NOT NULL REFERENCES money_categories(id),
+    amount_cents INTEGER NOT NULL,
+    UNIQUE (month, category_id)
   )`);
   await c.execute(`CREATE TABLE IF NOT EXISTS money_settle_changes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
