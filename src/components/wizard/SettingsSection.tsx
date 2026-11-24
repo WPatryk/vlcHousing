@@ -17,8 +17,9 @@ import {
   validateRelocationProfileInput,
 } from "@/lib/calculators/relocation_profile";
 import { updateRelocationProfileAction } from "@/app/actions";
+import { BillSettings } from "../money/BillSettings";
 import { CategorySettings } from "../money/CategorySettings";
-import type { MoneyCategory } from "../money/ExpenseSheet";
+import type { MoneyBill, MoneyCategory } from "../money/ExpenseSheet";
 
 const BACKUP_URL_RELEASE_DELAY_MS = 1000;
 const INLINE_MESSAGE_DURATION_MS = 3000;
@@ -37,14 +38,18 @@ const PRIMARY_BUTTON = `inline-flex items-center justify-center gap-1.5 px-5 py-
 interface SettingsSectionProps {
   profile?: RelocationProfileData;
   categories?: MoneyCategory[];
+  bills?: MoneyBill[];
+  today?: string;
   initialTab?: SettingsTab;
 }
 
-type SettingsTab = "pets" | "categories";
+type SettingsTab = "pets" | "categories" | "bills";
 
 export function SettingsSection({
   profile = DEFAULT_RELOCATION_PROFILE,
   categories = [],
+  bills = [],
+  today = "",
   initialTab = "pets",
 }: SettingsSectionProps) {
   const { t, language, setLanguage } = useLanguage();
@@ -121,6 +126,10 @@ export function SettingsSection({
               <CasitaIcon name="money" className="!w-[18px] !h-[18px]" />
               <span>{t.settings.tabCategories}</span>
             </button>
+            <button type="button" aria-pressed={activeTab === "bills"} onClick={() => setActiveTab("bills")} className={CHOICE}>
+              <CasitaIcon name="calendar" className="!w-[18px] !h-[18px]" />
+              <span>{t.settings.tabBills}</span>
+            </button>
           </div>
 
           {Object.entries(profileFieldErrors(errors, t)).map(([field, message]) => <TripWriteFeedback key={field} message={message} />)}
@@ -182,7 +191,9 @@ export function SettingsSection({
             </div>
           )}
 
-          {activeTab === "categories" ? <CategorySettings categories={categories} /> : (
+          {activeTab === "categories" && <CategorySettings categories={categories} />}
+          {activeTab === "bills" && <BillSettings bills={bills} categories={categories} today={today} />}
+          {activeTab === "pets" && (
             <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-line">
               <button onClick={handleReset} disabled={isSaving} className={SECONDARY_BUTTON}>
                 <RotateCcw className="w-4 h-4" />

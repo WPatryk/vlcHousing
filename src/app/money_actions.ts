@@ -3,10 +3,10 @@
 import { z } from "zod";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
-import { moneyCategories, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyClosedMonths, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent } from "@/db/schema";
+import { moneyBills, moneyCategories, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyClosedMonths, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent } from "@/db/schema";
 import { createSafeAction } from "@/lib/actions/safe_action";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 import { serverNow } from "@/lib/server_clock";
@@ -17,6 +17,7 @@ import {
   TAX_FORM_CHANGE_NOT_JANUARY, TAX_FORMS,
 } from "@/lib/money/income";
 import { lastDayOfNextMonth, MONTH_PATTERN } from "@/lib/money/month_budget";
+import { BILL_FREQUENCIES, BILL_NAME_MAX_LENGTH, billDueDates, MAX_BILL_DAY, MONTHS_PER_YEAR } from "@/lib/money/bills";
 
 const expenseSchema = z.object({
   amountCents: z.number().int().positive().max(MAX_EXPENSE_CENTS),
@@ -37,13 +38,23 @@ function assertUsableCategory(category: typeof moneyCategories.$inferSelect | un
   if (!category?.parentId || (category.isHidden && category.id !== currentCategoryId)) throw new Error("Unknown category.");
 }
 
+/** The amount typed for a variable bill must belong to one of its real due dates up to today. */
+async function assertVariableBillDueOn(billId: number, billDueOn: string) {
+  const bill = await db.query.moneyBills.findFirst({ where: eq(moneyBills.id, billId) });
+  if (!bill || bill.amountCents !== null || !billDueDates(bill, madridDate(serverNow())).includes(billDueOn)) throw new Error("Unknown bill.");
+}
+
+const addedExpenseSchema = expenseSchema.extend({ clientRequestId: z.uuid().optional(), billId: z.number().int().optional(), billDueOn: z.iso.date().optional() })
+  .refine((expense) => (expense.billId === undefined) === (expense.billDueOn === undefined));
+
 export async function addExpenseAction(input: unknown) {
-  return createSafeAction(expenseSchema.extend({ clientRequestId: z.uuid().optional() }), async ({ clientRequestId, ...values }) => {
+  return createSafeAction(addedExpenseSchema, async ({ clientRequestId, billId, billDueOn, ...values }) => {
     const partner = await signedInPartner();
     assertUsableCategory(await db.query.moneyCategories.findFirst({ where: eq(moneyCategories.id, values.categoryId) }));
+    if (billId !== undefined) await assertVariableBillDueOn(billId, billDueOn!);
     const now = serverNow();
     await db.transaction(async (tx) => {
-      const [added] = await tx.insert(moneyExpenses).values({ ...values, clientRequestId, enteredBy: partner, createdAt: now, updatedAt: now })
+      const [added] = await tx.insert(moneyExpenses).values({ ...values, billId, billDueOn, clientRequestId, enteredBy: partner, createdAt: now, updatedAt: now })
         .onConflictDoNothing({ target: moneyExpenses.clientRequestId }).returning({ id: moneyExpenses.id });
       if (!added) return;
       await tx.insert(moneyExpenseChanges).values({ expenseId: added.id, changedBy: partner, changedAt: now, action: "add", newValues: JSON.stringify(values) });
@@ -263,6 +274,52 @@ export async function setCategoryHiddenAction(input: unknown) {
     const updated = await db.update(moneyCategories).set({ isHidden })
       .where(and(eq(moneyCategories.id, id), isNotNull(moneyCategories.parentId))).returning({ id: moneyCategories.id });
     if (!updated.length) throw new Error("Unknown category.");
+    revalidatePath("/");
+  })(input);
+}
+
+const billSchema = z.object({
+  name: z.string().trim().min(1).max(BILL_NAME_MAX_LENGTH),
+  categoryId: z.number().int(),
+  paidBy: z.enum(PAYERS),
+  frequency: z.enum(BILL_FREQUENCIES),
+  dayOfMonth: z.number().int().min(1).max(MAX_BILL_DAY),
+  month: z.number().int().min(1).max(MONTHS_PER_YEAR).nullable(),
+  amountCents: z.number().int().positive().max(MAX_EXPENSE_CENTS).nullable(),
+  startsOn: z.iso.date(),
+  endsOn: z.iso.date().nullable(),
+}).refine((bill) => (bill.frequency === "yearly") === (bill.month !== null) && (!bill.endsOn || bill.endsOn >= bill.startsOn));
+
+export async function addBillAction(input: unknown) {
+  return createSafeAction(billSchema, async (values) => {
+    const createdBy = await signedInPartner();
+    assertUsableCategory(await findCategory(values.categoryId));
+    const now = serverNow();
+    await db.insert(moneyBills).values({ ...values, createdBy, createdAt: now, updatedAt: now });
+    revalidatePath("/");
+  })(input);
+}
+
+export async function editBillAction(input: unknown) {
+  return createSafeAction(billSchema.and(editedRow), async ({ id, updatedAt, ...values }) => {
+    await signedInPartner();
+    const bill = await db.query.moneyBills.findFirst({ where: eq(moneyBills.id, id) });
+    if (!bill) throw new Error("Unknown bill.");
+    if (bill.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
+    assertUsableCategory(await findCategory(values.categoryId), bill.categoryId);
+    await db.update(moneyBills).set({ ...values, updatedAt: serverNow() }).where(eq(moneyBills.id, id));
+    revalidatePath("/");
+  })(input);
+}
+
+export async function endBillAction(input: unknown) {
+  return createSafeAction(z.object({ id: z.number().int() }), async ({ id }) => {
+    await signedInPartner();
+    const now = serverNow();
+    const today = madridDate(now);
+    const updated = await db.update(moneyBills).set({ endsOn: today, updatedAt: now })
+      .where(and(eq(moneyBills.id, id), or(isNull(moneyBills.endsOn), gt(moneyBills.endsOn, today)))).returning({ id: moneyBills.id });
+    if (!updated.length) throw new Error("Unknown bill.");
     revalidatePath("/");
   })(input);
 }

@@ -11,13 +11,13 @@ afterEach(cleanup);
 
 const category = (id: number, name: string, parentId: number | null) => ({ id, name, parentId, sortOrder: id, isHidden: false });
 const HISTORY_MONTH: MoneyData = {
-  today: "2026-12-05", month: "2024-05", next: "2024-06", plan: [], expenses: [], changes: [], quickCategoryIds: [],
+  today: "2026-12-05", month: "2024-05", next: "2024-06", plan: [], expenses: [], changes: [], quickCategoryIds: [], bills: [], billReminders: [],
   categories: [category(1, "Jedzenie", null), category(11, "Zakupy spożywcze", 1), category(12, "Piekarnia", 1), category(2, "Dom", null), category(21, "Czynsz", 2)],
   history: [{ categoryId: 11, amountCents: 123_450 }, { categoryId: 12, amountCents: 4_005 }, { categoryId: 21, amountCents: 250_000 }],
 };
 
 it("shows a history month as read-only zł totals per subcategory, group and month", () => {
-  render(<LanguageProvider initialLanguage="pl"><MonthBudget money={HISTORY_MONTH} onEdit={vi.fn()} onOpenCategories={vi.fn()} /></LanguageProvider>);
+  render(<LanguageProvider initialLanguage="pl"><MonthBudget money={HISTORY_MONTH} onEdit={vi.fn()} onEnterBill={vi.fn()} onOpenCategories={vi.fn()} /></LanguageProvider>);
 
   expect(screen.getByRole("region", { name: "Wydano" }).textContent).toBe("Wydano3\u00a0774,55\u00a0złDane z Excela, w złotych");
   const rows = screen.getAllByRole("row").slice(1).map((row) => row.textContent);

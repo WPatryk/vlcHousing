@@ -4,15 +4,17 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { savePlanAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { fillTemplate, formatAmountInput, formatMonthName } from "@/lib/i18n/trip_format";
+import { fillTemplate, formatAmountInput, formatMonthName, formatShortDate } from "@/lib/i18n/trip_format";
 import { translations } from "@/lib/i18n/translations";
 import { CENTS_PER_EURO, formatCents, formatPln,MAX_EXPENSE_CENTS, isAmountDraft, parsePlanCents } from "@/lib/money/expense_rules";
 import { monthBudget } from "@/lib/money/month_budget";
 import { showToast } from "@/lib/ui/toast_store";
-import type { MoneyData, MoneyExpense } from "./ExpenseSheet";
+import type { BillReminder, MoneyData, MoneyExpense } from "./ExpenseSheet";
 import { MonthExpenses } from "./MonthExpenses";
 
-export function MonthBudget({ money, onEdit, onOpenCategories }: { money: MoneyData; onEdit: (expense: MoneyExpense) => void; onOpenCategories: () => void }) {
+export function MonthBudget({ money, onEdit, onEnterBill, onOpenCategories }: {
+  money: MoneyData; onEdit: (expense: MoneyExpense) => void; onEnterBill: (bill: BillReminder) => void; onOpenCategories: () => void;
+}) {
   const { t, language } = useLanguage();
   const [openGroups, setOpenGroups] = useState<Set<number>>(new Set());
   const [isEditing, setIsEditing] = useState(false);
@@ -128,6 +130,20 @@ export function MonthBudget({ money, onEdit, onOpenCategories }: { money: MoneyD
   return (
     <div className="budget-split">
       {monthNav}
+      {isCurrent && money.billReminders.length > 0 && (
+        <section className="panel bills-due" aria-labelledby="bills-due-title">
+          <h2 id="bills-due-title">{t.money.billsDue}</h2>
+          <ul className="expense-list">
+            {money.billReminders.map((bill) => (
+              <li key={`${bill.billId}-${bill.dueOn}`} className="category-row">
+                <span>{bill.name} · {formatShortDate(bill.dueOn, language)}</span>
+                <button type="button" className="button-quiet" aria-label={fillTemplate(t.money.enterAmountLabel, { name: bill.name, date: formatShortDate(bill.dueOn, language) })}
+                  onClick={() => onEnterBill(bill)}>{t.money.enterAmount}</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className="panel budget-summary" aria-labelledby="budget-left-title">
         <h2 id="budget-left-title" className={isOver ? "is-over" : undefined}>{isOver ? t.money.overBy : t.money.leftTitle}</h2>
         <p className={`figure${isOver ? " is-over" : ""}`}>{euro(Math.abs(budget.leftCents))}</p>

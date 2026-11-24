@@ -124,7 +124,11 @@ const localSchemaAdditions = [
       { name: "setup_last_updated_at", definition: "setup_last_updated_at TEXT" },
     ],
   ],
-  ["money_expenses", [{ name: "client_request_id", definition: "client_request_id TEXT" }]],
+  ["money_expenses", [
+    { name: "client_request_id", definition: "client_request_id TEXT" },
+    { name: "bill_id", definition: "bill_id INTEGER REFERENCES money_bills(id)" },
+    { name: "bill_due_on", definition: "bill_due_on TEXT" },
+  ]],
   ["money_opening_balance", [{ name: "updated_at", definition: "updated_at TEXT NOT NULL DEFAULT ''" }]],
   ["money_paybacks", [{ name: "updated_at", definition: "updated_at TEXT NOT NULL DEFAULT ''" }]],
 ] as const;
@@ -177,6 +181,7 @@ async function setUpDatabase() {
     await addMissingLocalColumns(table, columns);
   }
   await client.execute("CREATE UNIQUE INDEX IF NOT EXISTS money_expenses_client_request_id ON money_expenses (client_request_id)");
+  await client.execute("CREATE UNIQUE INDEX IF NOT EXISTS money_expenses_bill_due ON money_expenses (bill_id, bill_due_on)");
   await db.insert(schema.tripPlan).values(DEFAULT_TRIP_PLAN_ROW).onConflictDoNothing();
   await seedMoneyCategoriesIfNeeded();
   await seedIncomeSetupsIfNeeded();
@@ -655,7 +660,24 @@ export async function createAllTables(c = client) {
     deleted_at TEXT,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
-    client_request_id TEXT
+    client_request_id TEXT,
+    bill_id INTEGER REFERENCES money_bills(id),
+    bill_due_on TEXT
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_bills (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    category_id INTEGER NOT NULL REFERENCES money_categories(id),
+    paid_by TEXT NOT NULL DEFAULT 'joint' CHECK (paid_by IN ('joint', 'Patryk', 'Marlena')),
+    frequency TEXT NOT NULL CHECK (frequency IN ('monthly', 'yearly')),
+    day_of_month INTEGER NOT NULL CHECK (day_of_month BETWEEN 1 AND 31),
+    month INTEGER CHECK (month BETWEEN 1 AND 12),
+    amount_cents INTEGER,
+    starts_on TEXT NOT NULL,
+    ends_on TEXT,
+    created_by TEXT NOT NULL CHECK (created_by IN ('Patryk', 'Marlena')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
   )`);
   await c.execute(`CREATE TABLE IF NOT EXISTS money_expense_changes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -514,3 +514,45 @@ it("refuses a change of tax form that does not start in January, before or after
   expect(await actions.saveIncomeSetupAction({ ...MARLENA_RYCZALT, validFrom: "2027-01", taxForm: "skala" })).toEqual({ success: false, error: TAX_FORM_CHANGE_NOT_JANUARY });
   expect((await setupRows()).filter((row) => row.person === "Marlena").map((row) => [row.valid_from, row.tax_form])).toEqual([["2026-01", "skala"], ["2027-01", "ryczalt"], ["2027-04", "ryczalt"]]);
 });
+
+const BILL = { name: "Rachunek testowy", paidBy: "joint", frequency: "monthly", month: null, startsOn: "2026-09-15", endsOn: null };
+const latestBillId = async () => Number((await readRows("money_bills")).at(-1)!.id);
+
+it("adds each fixed bill once per due date when Pieniądze opens, entered by its creator, and never brings back a deleted one", async () => {
+  const { default: HomePage } = await import("./page");
+  partner = "Marlena";
+  expect((await actions.addBillAction({ ...BILL, categoryId: coffeeId, dayOfMonth: 31, amountCents: 3000 })).success).toBe(true);
+  const billId = await latestBillId();
+  partner = "Patryk";
+  const billRows = async () => (await readRows("money_expenses")).filter((row) => row.bill_id === billId)
+    .map(({ spent_on, bill_due_on, amount_cents, paid_by, entered_by, note, is_deleted }) => ({ spent_on, bill_due_on, amount_cents, paid_by, entered_by, note, is_deleted }));
+  const added = { amount_cents: 3000, paid_by: "joint", entered_by: "Marlena", note: "Rachunek testowy" };
+
+  await HomePage({ searchParams: Promise.resolve({ tab: "money" }) });
+  await HomePage({ searchParams: Promise.resolve({ tab: "money" }) });
+  const rows = await billRows();
+  expect(rows).toEqual([
+    { ...added, spent_on: "2026-09-30", bill_due_on: "2026-09-30", is_deleted: 0 },
+    { ...added, spent_on: "2026-10-31", bill_due_on: "2026-10-31", is_deleted: 0 },
+  ]);
+  const ids = (await readRows("money_expenses")).filter((row) => row.bill_id === billId).map((row) => row.id);
+  expect((await readRows("money_expense_changes")).filter((change) => ids.includes(change.expense_id)).map((change) => [change.action, change.changed_by, JSON.parse(String(change.new_values)).isAutomatic]))
+    .toEqual([["add", "Marlena", true], ["add", "Marlena", true]]);
+
+  await actions.deleteExpenseAction({ id: Number(ids[1]) });
+  await HomePage({ searchParams: Promise.resolve({ tab: "money" }) });
+  expect(await billRows()).toEqual([rows[0], { ...rows[1], is_deleted: 1 }]);
+});
+
+it("shows a variable bill with Wpisz kwotę until its expense is saved", async () => {
+  const { default: HomePage } = await import("./page");
+  await actions.addBillAction({ ...BILL, categoryId: coffeeId, dayOfMonth: 5, amountCents: null, startsOn: "2026-11-01" });
+  const billId = await latestBillId();
+  const reminders = async () => (await HomePage({ searchParams: Promise.resolve({ tab: "money" }) })).props.money.billReminders;
+
+  expect(await reminders()).toEqual([{ billId, dueOn: "2026-11-05", name: "Rachunek testowy", categoryId: coffeeId, paidBy: "joint" }]);
+  expect((await readRows("money_expenses")).filter((row) => row.bill_id === billId)).toEqual([]);
+
+  expect((await actions.addExpenseAction({ ...VALID, categoryId: coffeeId, spentOn: "2026-11-05", billId, billDueOn: "2026-11-05" })).success).toBe(true);
+  expect(await reminders()).toEqual([]);
+});

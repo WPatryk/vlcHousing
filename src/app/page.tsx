@@ -1,6 +1,7 @@
 import { db, initializeDatabase } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
-import { milestones, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, petTransitSteps } from "@/db/schema";
+import { addDueFixedBillsIfNeeded, variableBillReminders } from "@/db/money_bills";
+import { milestones, moneyBills, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, petTransitSteps } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { normalizeRelocationProfile } from "@/lib/calculators/relocation_profile";
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
@@ -35,9 +36,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     ? []
     : await db.select({ categoryId: moneyHistory.categoryId, amountCents: moneyHistory.amountCents }).from(moneyHistory).where(eq(moneyHistory.month, months.month));
   if (tab === "money" && !history.length) await copyPlanForwardIfNeeded(months.month);
+  await addDueFixedBillsIfNeeded(today);
   const planRows = await db.select().from(moneyPlan).orderBy(asc(moneyPlan.month));
 
-  const [allMilestones, allPetSteps, personalExpenses, closedMonths, openingBalance, paybacks, dbProfile, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent, settleChanges] = await Promise.all([
+  const [allMilestones, allPetSteps, personalExpenses, closedMonths, openingBalance, paybacks, dbProfile, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent, settleChanges, bills, billReminders] = await Promise.all([
     db.select().from(milestones).orderBy(asc(milestones.targetDate)),
     db.select().from(petTransitSteps).orderBy(asc(petTransitSteps.sortOrder)),
     db.select().from(moneyExpenses).where(and(ne(moneyExpenses.paidBy, "joint"), eq(moneyExpenses.isDeleted, false))),
@@ -55,6 +57,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     db.select().from(moneyIncomeSplit),
     db.select().from(moneyWarsawRent).orderBy(asc(moneyWarsawRent.validFrom)),
     db.select().from(moneySettleChanges).orderBy(asc(moneySettleChanges.id)),
+    db.select().from(moneyBills).orderBy(asc(moneyBills.name)),
+    variableBillReminders(today),
   ]);
   const profile = normalizeRelocationProfile(dbProfile);
   const firstSettleMonth = [...openingBalance.map((row) => row.owedOn), ...paybacks.map((row) => row.paidOn), ...personalExpenses.map((row) => row.spentOn)]
@@ -82,7 +86,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       money={{
         today, ...months, plan: inheritedPlan(months.month, planRows), categories, expenses: monthExpenses, changes,
         quickCategoryIds: quickCategoryIds(recentExpenses, visibleSubcategoryIds, today),
-        history: history.length ? history : undefined,
+        history: history.length ? history : undefined, bills, billReminders,
       }}
       income={{
         ...incomeMonths, setups: incomeSetups, entries: incomeEntries, latestRate, prefillRate,

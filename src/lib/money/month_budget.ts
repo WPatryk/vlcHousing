@@ -9,7 +9,7 @@ export function addMonths(month: string, count: number): string {
   return new Date(Date.UTC(year, monthNumber - 1 + count, 1)).toISOString().slice(0, 7);
 }
 
-function daysInMonth(month: string): number {
+export function daysInMonth(month: string): number {
   const [year, monthNumber] = month.split("-").map(Number);
   return new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
 }
