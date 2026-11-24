@@ -1,85 +1,61 @@
-import { describe, it, expect } from "vitest";
-import { generateIcsCalendar } from "./calendar";
-import { Milestone } from "@/db/schema";
+import { describe, expect, it } from "vitest";
+import { billEntries, generateIcsCalendar } from "./calendar";
 
-describe("RFC 5545 iCalendar Generator", () => {
-  const sampleMilestones: Milestone[] = [
-    {
-      id: 1,
-      phase: "Phase 2: Cargo & Rentals",
-      phaseId: 2,
-      track: "pet_transit",
-      title: "Pre-Flight Polish Vet Clinical Check",
-      description: "Vet stamps Section X in EU Pet Passport.",
-      targetDate: "2026-11-10",
-      completedDate: null,
-      priority: "high",
-      status: "in_progress",
-      assignedTo: "Marlena",
-      isPriorityT30: true,
-      icsUid: "pet-check-20261110@vlchousing.app",
-      location: "Warsaw, Poland",
-      createdAt: "2026-08-27 12:00:00",
-    },
-    {
-      id: 2,
-      phase: "Phase 2: Cargo & Rentals",
-      phaseId: 2,
-      track: "road_trip",
-      title: "Order Bip&Go Electronic Toll Transponder",
-      description: "For French and Spanish highways.",
-      targetDate: "2026-11-01",
-      completedDate: null,
-      priority: "high",
-      status: "pending",
-      assignedTo: "Patryk",
-      isPriorityT30: true,
-      icsUid: "toll-badge-20261101@vlchousing.app",
-      location: null,
-      createdAt: "2026-08-27 12:00:00",
-    },
-    {
-      id: 3,
-      phase: "Phase 4: Valencia Landing",
-      phaseId: 4,
-      track: "admin_legal",
-      title: "Empadronamiento Appointment",
-      description: "Register at Ayuntamiento de Valencia.",
-      targetDate: "2026-11-20",
-      completedDate: null,
-      priority: "high",
-      status: "pending",
-      assignedTo: "Both",
-      isPriorityT30: true,
-      icsUid: "padron-20261120@vlchousing.app",
-      location: "Ajuntament de València",
-      createdAt: "2026-08-27 12:00:00",
-    },
-  ];
+const TODAY = "2026-11-24";
+const NOW = "2026-11-24T08:00:00.000Z";
+const bill = (overrides: Partial<Parameters<typeof billEntries>[0][number]>) => ({
+  id: 1, name: "Internet", paidBy: "joint" as const, frequency: "monthly" as const, dayOfMonth: 5, month: null, startsOn: "2026-01-01", endsOn: null, amountCents: 4599, ...overrides,
+});
+const dates = (ics: string) => [...ics.matchAll(/DTSTART;VALUE=DATE:(\d{8})/g)].map((match) => match[1]);
 
-  it("generates a valid RFC 5545 iCalendar stream with VALARM and metadata", () => {
-    const ics = generateIcsCalendar(sampleMilestones);
+describe("billEntries", () => {
+  it("lists due dates from one month back to thirteen months ahead, both ends included", () => {
+    const ics = generateIcsCalendar(billEntries([bill({ dayOfMonth: 24 })], TODAY, "pl"), NOW);
 
-    expect(ics).toContain("BEGIN:VCALENDAR");
-    expect(ics).toContain("VERSION:2.0");
-    expect(ics).toContain("PRODID:-//Warsaw Valencia Relocation//Housing Command Center//EN");
-    expect(ics).toContain("BEGIN:VEVENT");
-    expect(ics).toContain("SUMMARY:[Marlena] Pre-Flight Polish Vet Clinical Check");
-    expect(ics).toContain("DTSTART;VALUE=DATE:20261110");
-    expect(ics).toContain("LOCATION:Warsaw\\, Poland");
-    expect(ics).toContain("BEGIN:VALARM");
-    expect(ics).toContain("TRIGGER:-P1D"); // 24h prior alarm
-    expect(ics).toContain("END:VALARM");
-    expect(ics).toContain("END:VEVENT");
-    expect(ics).toContain("END:VCALENDAR");
+    expect(dates(ics)[0]).toBe("20261024");
+    expect(dates(ics).at(-1)).toBe("20271224");
+    expect(dates(ics)).toHaveLength(15);
   });
 
-  it("filters milestones by assigned partner", () => {
-    const patrykIcs = generateIcsCalendar(sampleMilestones, { partner: "Patryk" });
+  it("respects the start and end dates and yearly bills", () => {
+    const ics = generateIcsCalendar(billEntries([
+      bill({ id: 1, dayOfMonth: 15, startsOn: "2026-12-15", endsOn: "2027-02-10" }),
+      bill({ id: 2, frequency: "yearly", dayOfMonth: 31, month: 2 }),
+    ], TODAY, "pl"), NOW);
 
-    // Should contain Patryk task and Both task, but NOT Marlena-only task
-    expect(patrykIcs).toContain("Order Bip&Go");
-    expect(patrykIcs).toContain("Empadronamiento");
-    expect(patrykIcs).not.toContain("Pre-Flight Polish Vet Clinical Check");
+    expect(dates(ics)).toEqual(["20261215", "20270115", "20270228"]);
+  });
+
+  it("names the bill and who it is for, never the amount, with an alarm at 09:00 the day before", () => {
+    const ics = generateIcsCalendar(billEntries([bill({ id: 7, startsOn: "2026-12-01", endsOn: "2026-12-31" })], TODAY, "pl"), NOW);
+
+    expect(ics.split("\r\n")).toEqual([
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Casita//Casita//EN",
+      "CALSCALE:GREGORIAN",
+      "METHOD:PUBLISH",
+      "X-WR-CALNAME:Casita",
+      "X-WR-TIMEZONE:Europe/Madrid",
+      "BEGIN:VEVENT",
+      "UID:bill-7-2026-12-05@casita",
+      "DTSTAMP:20261124T080000Z",
+      "DTSTART;VALUE=DATE:20261205",
+      "SUMMARY:[Oboje] Internet",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:[Oboje] Internet",
+      "TRIGGER:-PT15H",
+      "END:VALARM",
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ]);
+  });
+
+  it("starts with the payer's name, and Both in English for the joint account", () => {
+    const entries = [bill({ id: 1, paidBy: "Marlena" }), bill({ id: 2, paidBy: "joint", name: "Prąd, woda" })];
+
+    expect(new Set(billEntries(entries, TODAY, "en").map((entry) => entry.summary))).toEqual(new Set(["[Marlena] Internet", "[Both] Prąd, woda"]));
+    expect(generateIcsCalendar(billEntries(entries, TODAY, "en"), NOW)).toContain("SUMMARY:[Both] Prąd\\, woda");
   });
 });

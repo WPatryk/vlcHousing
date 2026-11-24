@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
-import { milestones } from "@/db/schema";
-import { generateIcsCalendar } from "@/lib/export/calendar";
+import { moneyBills } from "@/db/schema";
+import { billEntries, generateIcsCalendar } from "@/lib/export/calendar";
+import { madridDate } from "@/lib/money/expense_rules";
+import { serverNow } from "@/lib/server_clock";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 
 function checkTokenAuth(searchParams: URLSearchParams): boolean {
@@ -42,19 +44,15 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const { searchParams } = new URL(request.url);
-    const partner = searchParams.get("partner") || "all";
-
-    const allMilestones = await db.select().from(milestones);
-    const icsContent = generateIcsCalendar(allMilestones, { partner });
-
-    const filename = `valencia-relocation-${partner}.ics`;
+    const language = new URL(request.url).searchParams.get("lang") === "en" ? "en" : "pl";
+    const now = serverNow();
+    const icsContent = generateIcsCalendar(billEntries(await db.select().from(moneyBills), madridDate(now), language), now);
 
     return new NextResponse(icsContent, {
       status: 200,
       headers: {
         "Content-Type": "text/calendar; charset=utf-8",
-        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Content-Disposition": 'attachment; filename="casita.ics"',
         "Cache-Control": "no-cache, no-store, must-revalidate",
       },
     });

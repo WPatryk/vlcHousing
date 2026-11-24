@@ -404,7 +404,6 @@ export function TimelineWorkspace({
       <CalendarSubscriptionModal
         isOpen={isCalendarHubOpen}
         onClose={() => setIsCalendarHubOpen(false)}
-        defaultPartner={selectedPartner}
       />
     </div>
   );

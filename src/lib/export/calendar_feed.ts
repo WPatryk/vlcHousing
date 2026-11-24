@@ -1,6 +1,8 @@
+import type { Language } from "@/lib/i18n/translations";
+
 export interface CalendarFeedUrlOptions {
   baseUrl?: string;
-  partner?: string;
+  language?: Language;
   token?: string;
 }
 
@@ -14,14 +16,14 @@ export interface CalendarFeedUrls {
 export function buildCalendarFeedUrls(
   options: CalendarFeedUrlOptions = {}
 ): CalendarFeedUrls {
-  const { baseUrl = "https://we-go-valencia.vercel.app", partner = "all", token } = options;
+  const { baseUrl = "https://we-go-valencia.vercel.app", language = "pl", token } = options;
 
   // Sanitize base URL
   const cleanBase = baseUrl.replace(/\/+$/, "");
   const searchParams = new URLSearchParams();
 
-  if (partner && partner !== "all") {
-    searchParams.set("partner", partner);
+  if (language === "en") {
+    searchParams.set("lang", language);
   }
 
   if (token && token.trim().length > 0) {
