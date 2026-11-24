@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { billEntries, generateIcsCalendar } from "./calendar";
+import { billEntries, generateIcsCalendar, todoEntries } from "./calendar";
 
 const TODAY = "2026-11-24";
 const NOW = "2026-11-24T08:00:00.000Z";
@@ -57,5 +57,39 @@ describe("billEntries", () => {
 
     expect(new Set(billEntries(entries, TODAY, "en").map((entry) => entry.summary))).toEqual(new Set(["[Marlena] Internet", "[Both] Prąd, woda"]));
     expect(generateIcsCalendar(billEntries(entries, TODAY, "en"), NOW)).toContain("SUMMARY:[Both] Prąd\\, woda");
+  });
+});
+
+describe("todoEntries", () => {
+  const todo = (overrides: Partial<Parameters<typeof todoEntries>[0][number]>) => ({
+    id: 3, title: "Odebrać paczkę", assignedTo: "Marlena" as const, dueOn: "2026-12-02", repeat: null, repeatAnchorOn: null, doneAt: null, ...overrides,
+  });
+
+  it("shows a dated to-do as an all-day entry with an alarm at 09:00 that day", () => {
+    const ics = generateIcsCalendar(todoEntries([todo({})], TODAY, "pl"), NOW);
+
+    expect(ics).toContain([
+      "BEGIN:VEVENT",
+      "UID:todo-3-2026-12-02@casita",
+      "DTSTAMP:20261124T080000Z",
+      "DTSTART;VALUE=DATE:20261202",
+      "SUMMARY:[Marlena] Odebrać paczkę",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:[Marlena] Odebrać paczkę",
+      "TRIGGER:PT9H",
+    ].join("\r\n"));
+  });
+
+  it("leaves out done and undated to-dos, and names Both in the feed's language", () => {
+    const entries = todoEntries([todo({ id: 1, doneAt: "2026-11-20T10:00:00Z" }), todo({ id: 2, dueOn: null }), todo({ id: 4, assignedTo: "Both" })], TODAY, "en");
+
+    expect(entries.map((entry) => entry.summary)).toEqual(["[Both] Odebrać paczkę"]);
+  });
+
+  it("puts a repeating to-do on each of its dates from its current one to the end of the feed window", () => {
+    const ics = generateIcsCalendar(todoEntries([todo({ dueOn: "2027-10-31", repeat: "monthly", repeatAnchorOn: "2027-08-31" })], TODAY, "pl"), NOW);
+
+    expect(dates(ics)).toEqual(["20271031", "20271130"]);
   });
 });

@@ -1,11 +1,13 @@
-import type { moneyBills } from "@/db/schema";
+import type { moneyBills, todos } from "@/db/schema";
 import { translations, type Language } from "@/lib/i18n/translations";
 import { billDueDates } from "@/lib/money/bills";
-import { addMonths, daysInMonth } from "@/lib/money/month_budget";
+import { shiftMonths } from "@/lib/money/month_budget";
+import { repeatDates } from "@/lib/todos";
 
 const MONTHS_BACK = 1;
 const MONTHS_AHEAD = 13;
 const ALARM_09_00_DAY_BEFORE = "-PT15H";
+const ALARM_09_00_SAME_DAY = "PT9H";
 
 export interface CalendarEntry {
   uid: string;
@@ -22,21 +24,30 @@ function escapeIcsText(text: string): string {
     .replace(/\n/g, "\\n");
 }
 
-function shiftMonths(date: string, count: number): string {
-  const month = addMonths(date.slice(0, 7), count);
-  return `${month}-${String(Math.min(Number(date.slice(8)), daysInMonth(month))).padStart(2, "0")}`;
-}
-
 type FeedBill = Pick<typeof moneyBills.$inferSelect, "id" | "name" | "paidBy" | "frequency" | "dayOfMonth" | "month" | "startsOn" | "endsOn">;
 
+const feedWindow = (today: string) => ({ from: shiftMonths(today, -MONTHS_BACK), until: shiftMonths(today, MONTHS_AHEAD) });
+const bothLabel = (language: Language) => translations[language].transitExpense.payerBoth;
+
 export function billEntries(bills: FeedBill[], today: string, language: Language): CalendarEntry[] {
-  const from = shiftMonths(today, -MONTHS_BACK);
-  const until = shiftMonths(today, MONTHS_AHEAD);
+  const { from, until } = feedWindow(today);
   return bills.flatMap((bill) => {
-    const who = bill.paidBy === "joint" ? translations[language].transitExpense.payerBoth : bill.paidBy;
+    const who = bill.paidBy === "joint" ? bothLabel(language) : bill.paidBy;
     return billDueDates(bill, until)
       .filter((date) => date >= from)
       .map((date) => ({ uid: `bill-${bill.id}-${date}@casita`, date, summary: `[${who}] ${bill.name}`, alarmTrigger: ALARM_09_00_DAY_BEFORE }));
+  });
+}
+
+type FeedTodo = Pick<typeof todos.$inferSelect, "id" | "title" | "assignedTo" | "dueOn" | "repeat" | "repeatAnchorOn" | "doneAt">;
+
+export function todoEntries(list: FeedTodo[], today: string, language: Language): CalendarEntry[] {
+  const { from, until } = feedWindow(today);
+  return list.flatMap(({ id, title, assignedTo, dueOn, repeat, repeatAnchorOn, doneAt }) => {
+    if (!dueOn || doneAt) return [];
+    const who = assignedTo === "Both" ? bothLabel(language) : assignedTo;
+    const dates = repeat && repeatAnchorOn ? repeatDates({ dueOn, repeat, repeatAnchorOn }, from, until) : [dueOn].filter((date) => date >= from && date <= until);
+    return dates.map((date) => ({ uid: `todo-${id}-${date}@casita`, date, summary: `[${who}] ${title}`, alarmTrigger: ALARM_09_00_SAME_DAY }));
   });
 }
 

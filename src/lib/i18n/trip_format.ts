@@ -3,7 +3,7 @@ import type { Language } from "./translations";
 const LOCALES: Record<Language, string> = { en: "en-GB", pl: "pl-PL" };
 
 export function fillTemplate(template: string, values: Record<string, string | number>): string {
-  return Object.entries(values).reduce((text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), template);
+  return Object.entries(values).reduce((text, [key, value]) => text.replaceAll(`{${key}}`, () => String(value)), template);
 }
 
 /** A trip calendar date (YYYY-MM-DD) shown in the selected language without moving it to another day. */

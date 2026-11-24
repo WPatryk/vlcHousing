@@ -1,7 +1,7 @@
 import { db, initializeDatabase } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
 import { addDueBillsAndListReminders } from "@/db/money_bills";
-import { milestones, moneyBalanceChecks, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, petTransitSteps } from "@/db/schema";
+import { moneyBalanceChecks, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, petTransitSteps, todoItems, todos } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { normalizeRelocationProfile } from "@/lib/calculators/relocation_profile";
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
@@ -64,8 +64,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const { months, history } = await selectMoneyMonth(requestedMonth, today, tab);
   const planRows = await db.select().from(moneyPlan).orderBy(asc(moneyPlan.month));
 
-  const [allMilestones, allPetSteps, personalExpenses, closedMonths, openingBalance, paybacks, dbProfile, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent, settleChanges, balanceChecks, jointExpenses] = await Promise.all([
-    db.select().from(milestones).orderBy(asc(milestones.targetDate)),
+  const [allTodos, allTodoItems, allPetSteps, personalExpenses, closedMonths, openingBalance, paybacks, dbProfile, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent, settleChanges, balanceChecks, jointExpenses] = await Promise.all([
+    db.select().from(todos),
+    db.select().from(todoItems).orderBy(asc(todoItems.id)),
     db.select().from(petTransitSteps).orderBy(asc(petTransitSteps.sortOrder)),
     db.select().from(moneyExpenses).where(and(ne(moneyExpenses.paidBy, "joint"), eq(moneyExpenses.isDeleted, false))),
     db.select().from(moneyClosedMonths),
@@ -108,7 +109,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   return (
     <CommandCenterApp
-      milestones={allMilestones}
+      todos={{ today, todos: allTodos, items: allTodoItems }}
       petSteps={allPetSteps}
       initialProfile={profile}
       money={{

@@ -14,6 +14,12 @@ export function daysInMonth(month: string): number {
   return new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
 }
 
+/** The same day `count` months later; a day past that month's end falls on its last day. */
+export function shiftMonths(date: string, count: number): string {
+  const month = addMonths(date.slice(0, 7), count);
+  return `${month}-${String(Math.min(Number(date.slice(8)), daysInMonth(month))).padStart(2, "0")}`;
+}
+
 /** Plan against spending for one month; deleted expenses never count. Hidden subcategories show only with a plan or spending. */
 export function monthBudget({ month, today, categories, plan, expenses }: {
   month: string; today: string; categories: Category[]; plan: PlanAmount[]; expenses: Expense[];

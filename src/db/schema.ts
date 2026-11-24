@@ -523,3 +523,26 @@ export const moneyBalanceChecks = sqliteTable("money_balance_checks", {
   enteredBy: text("entered_by", { enum: ["Patryk", "Marlena"] }).notNull(),
   createdAt: text("created_at").notNull(),
 });
+
+export const todos = sqliteTable("todos", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  title: text("title").notNull(),
+  assignedTo: text("assigned_to", { enum: ["Patryk", "Marlena", "Both"] }).notNull(),
+  dueOn: text("due_on"),
+  repeat: text("repeat", { enum: ["weekly", "monthly", "yearly"] }),
+  repeatAnchorOn: text("repeat_anchor_on"),
+  note: text("note"),
+  doneAt: text("done_at"),
+  createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});
+
+export const todoItems = sqliteTable("todo_items", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  todoId: integer("todo_id").notNull().references(() => todos.id),
+  title: text("title").notNull(),
+  isDone: integer("is_done", { mode: "boolean" }).notNull().default(false),
+  createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  createdAt: text("created_at").notNull(),
+});

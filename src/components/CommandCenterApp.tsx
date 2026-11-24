@@ -3,11 +3,10 @@
 import { OfflineStatusBar } from "./pwa/OfflineStatusBar";
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Milestone, PetTransitStep } from "@/db/schema";
+import { PetTransitStep } from "@/db/schema";
 import { SettingsSection } from "./wizard/SettingsSection";
 import { RelocationProfileData, DEFAULT_RELOCATION_PROFILE } from "@/lib/calculators/relocation_profile";
 import { ToastContainer } from "./ui/ToastContainer";
-import { TimelineWorkspace } from "./workspaces/TimelineWorkspace";
 import { PetTransitWorkspace } from "./workspaces/PetTransitWorkspace";
 import { ValenciaLandingWorkspace } from "./workspaces/ValenciaLandingWorkspace";
 import { AppNav, ScreenId } from "./casita/AppNav";
@@ -17,9 +16,10 @@ import { ExpenseSheet, type BillReminder, type MoneyData, type MoneyExpense } fr
 import { MonthBudget } from "./money/MonthBudget";
 import { IncomeView, type IncomeData } from "./money/IncomeView";
 import { SettleUpView, type SettleData } from "./money/SettleUpView";
+import { TodoList, TodoSheet, type TodoData } from "./todos/Todos";
 
 interface CommandCenterAppProps {
-  milestones: Milestone[];
+  todos: TodoData;
   petSteps: PetTransitStep[];
   initialProfile?: RelocationProfileData;
   money: MoneyData;
@@ -54,14 +54,13 @@ function HiddenHeading({ title }: { title: string }) {
 }
 
 export function CommandCenterApp(props: CommandCenterAppProps) {
-  const { milestones, petSteps, initialProfile, money, income, settle } = props;
+  const { todos, petSteps, initialProfile, money, income, settle } = props;
   const profile = initialProfile ?? DEFAULT_RELOCATION_PROFILE;
   const { t } = useLanguage();
   const router = useRouter();
   const [screen, setScreen] = useState<ScreenId>("tasks");
-  const [addTaskRequest, setAddTaskRequest] = useState(0);
   const [selectedPartner, setSelectedPartner] = useState<string>("all");
-  const [activePhaseId] = useState<number>(2);
+  const [todoSheet, setTodoSheet] = useState<{ id?: number }>();
   const [expenseSheet, setExpenseSheet] = useState<{ expense?: MoneyExpense; bill?: BillReminder }>();
   const [moneyView, setMoneyView] = useState<MoneyView>("budget");
   const [settingsTab, setSettingsTab] = useState<"categories" | "bills">();
@@ -69,7 +68,6 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
   const navigate = (next: ScreenId) => {
     setScreen(next);
     setSettingsTab(undefined);
-    setAddTaskRequest(0);
     writeTabToUrl(next);
     // The page may have been open since yesterday; Money needs today's bills and reminders from the server.
     if (next === "money") router.refresh();
@@ -77,7 +75,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
 
   const addTask = () => {
     setScreen("tasks");
-    setAddTaskRequest((count) => count + 1);
+    setTodoSheet({});
     writeTabToUrl("tasks");
   };
 
@@ -124,7 +122,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     calendar: () => calendar(comingSoon),
     tasks: () => calendar(<>
       {partnerChips}
-      <TimelineWorkspace milestones={milestones} selectedPartner={selectedPartner} activePhaseId={activePhaseId} addTaskRequest={addTaskRequest} />
+      <TodoList data={todos} partner={selectedPartner} onOpen={(id) => setTodoSheet({ id })} />
     </>),
     money: () => (
       <>
@@ -155,6 +153,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
         <main id="main" tabIndex={-1} className="casita-main space-y-5">
           {screens[screen]()}
         </main>
+        {todoSheet && <TodoSheet key={todoSheet.id ?? "new"} data={todos} todoId={todoSheet.id} onClose={() => setTodoSheet(undefined)} />}
         {expenseSheet && <ExpenseSheet money={money} expense={expenseSheet.expense} bill={expenseSheet.bill} onClose={() => setExpenseSheet(undefined)} />}
         <ToastContainer />
       </div>

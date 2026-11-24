@@ -161,10 +161,6 @@ export function SettingsSection({
                 <CasitaIcon name="calendar" className="!w-[18px] !h-[18px] text-cobalt" />
                 <span>{t.shared.calendarExport}</span>
               </button>
-              <a href="/api/export/todoist?partner=all" download="valencia_todoist.csv" className={SECONDARY_BUTTON}>
-                <FileSpreadsheet className="w-[18px] h-[18px] shrink-0 text-cobalt" />
-                <span>{t.shared.todoistExport}</span>
-              </a>
             </div>
             <BackupCard />
           </section>

@@ -56,7 +56,7 @@ describe("PWA Service Worker & Pyrenees Offline Cache Configuration", () => {
       expect(getCacheStrategy("http://localhost:3000/api/login", "POST")).toBe("network-only");
       expect(getCacheStrategy("http://localhost:3000/api/export/backup")).toBe("network-only");
       expect(getCacheStrategy("http://localhost:3000/api/export/calendar")).toBe("network-only");
-      expect(getCacheStrategy("http://localhost:3000/api/export/todoist")).toBe("network-only");
+      expect(getCacheStrategy("http://localhost:3000/api/export/expenses")).toBe("network-only");
     });
   });
 

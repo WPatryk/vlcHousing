@@ -22,11 +22,12 @@ beforeAll(async () => {
     `INSERT INTO money_bills (name, category_id, paid_by, frequency, day_of_month, month, amount_cents, starts_on, ends_on, created_by, created_at, updated_at) VALUES
       ('SiÅ‚ownia', 901, 'Patryk', 'monthly', 3, NULL, 3000, '2026-12-01', '2027-01-31', 'Patryk', '2026-11-01', '2026-11-01'),
       ('Joga', 901, 'Marlena', 'yearly', 10, 3, NULL, '2026-01-01', NULL, 'Marlena', '2026-11-01', '2026-11-01')`,
+    "INSERT INTO todos (title, assigned_to, due_on, created_by, created_at, updated_at) VALUES ('Odebraæ paczkê', 'Both', '2026-12-02', 'Patryk', '2026-11-01', '2026-11-01')",
   ], "write");
 });
 afterAll(() => { database?.client.close(); vi.unstubAllEnvs(); });
 
-it("shows the whole household's bills to an old link that still names one partner", async () => {
+it("shows the whole household's bills and to-dos to an old link that still names one partner", async () => {
   const everything = await (await feed("?token=test-token")).text();
   const oldLink = await (await feed("?token=test-token&partner=Patryk")).text();
 

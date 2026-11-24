@@ -10,11 +10,14 @@ import { CommandCenterApp } from "./CommandCenterApp";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/app/actions", () => ({}));
 vi.mock("@/app/money_actions", () => ({}));
+vi.mock("@/app/todo_actions", () => ({}));
 afterEach(() => { cleanup(); resetToastStore(); localStorage.clear(); });
+
+const tasksView = () => within(screen.getByRole("group", { name: "Calendar view" })).getByRole("button", { name: "Tasks" }).getAttribute("aria-current");
 
 function renderApp() {
   return render(<LanguageProvider initialLanguage="en"><CommandCenterApp
-    milestones={[]} petSteps={[]}
+    todos={{ today: "2026-11-24", todos: [], items: [] }} petSteps={[]}
     initialProfile={DEFAULT_RELOCATION_PROFILE}
     money={{ today: "2026-11-01", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [], bills: [], billReminders: [] }}
     income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0, balance: { today: "2026-11-14", checks: [] } }}
@@ -32,18 +35,18 @@ it("opens on Calendar › Tasks and offers only the Casita sections after the re
   expect(items.map((item) => item.getAttribute("aria-current"))).toEqual(
     [null, null, null, "page", null, null, null, null],
   );
-  expect(screen.getByTestId("timeline-workspace")).toBeTruthy();
+  expect(tasksView()).toBe("page");
 });
 
 it("falls back to Calendar › Tasks when an old link names a built-in object property as its tab", () => {
   window.history.replaceState({}, "", "/?tab=constructor");
   renderApp();
-  expect(screen.getByTestId("timeline-workspace")).toBeTruthy();
+  expect(tasksView()).toBe("page");
 });
 
 it("shows the saved profile again after the server sends a newer one", () => {
   const app = (petNames: string) => <LanguageProvider initialLanguage="en"><CommandCenterApp
-    milestones={[]} petSteps={[]}
+    todos={{ today: "2026-11-24", todos: [], items: [] }} petSteps={[]}
     initialProfile={{ ...DEFAULT_RELOCATION_PROFILE, petNames }}
     money={{ today: "2026-11-01", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [], bills: [], billReminders: [] }}
     income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0, balance: { today: "2026-11-14", checks: [] } }}

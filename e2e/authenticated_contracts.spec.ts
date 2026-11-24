@@ -3,7 +3,6 @@ import { loginViaKeypad } from "./helpers/auth";
 
 const PROTECTED_ENDPOINTS = [
   "/api/export/calendar",
-  "/api/export/todoist",
   "/api/export/backup",
   "/api/diagnostics/health",
 ] as const;
@@ -30,12 +29,6 @@ test.describe("Authenticated export and diagnostics contracts", () => {
           disposition: response.headers.get("content-disposition"),
           body: await response.text(),
         })),
-        fetch("/api/export/todoist?partner=Patryk").then(async (response) => ({
-          status: response.status,
-          contentType: response.headers.get("content-type"),
-          disposition: response.headers.get("content-disposition"),
-          body: await response.text(),
-        })),
         fetch("/api/export/backup").then(async (response) => ({
           status: response.status,
           contentType: response.headers.get("content-type"),
@@ -50,11 +43,9 @@ test.describe("Authenticated export and diagnostics contracts", () => {
       ])
     );
 
-    const [calendar, todoist, backup, diagnostics] = responses;
+    const [calendar, backup, diagnostics] = responses;
     expect(calendar).toMatchObject({ status: 200, contentType: expect.stringContaining("text/calendar"), disposition: expect.stringContaining(".ics") });
     expect(calendar.body).toContain("BEGIN:VCALENDAR");
-    expect(todoist).toMatchObject({ status: 200, contentType: expect.stringContaining("text/csv"), disposition: expect.stringContaining(".csv") });
-    expect(todoist.body).toContain("TYPE,CONTENT,DESCRIPTION");
     expect(backup).toMatchObject({ status: 200, contentType: expect.stringContaining("application/json"), disposition: expect.stringContaining(".json") });
     expect(JSON.parse(backup.body)).toMatchObject({ engine: "sqlite", tables: { properties: expect.any(Array), trip_plan: [expect.objectContaining({ pinned_anchors: "arrival,days" })], trip_overnight_stays: [], trip_checkins: [] } });
     expect(diagnostics).toMatchObject({ status: 200, contentType: expect.stringContaining("application/json") });

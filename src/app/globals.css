@@ -468,3 +468,16 @@ button.settle-entry-open:hover { background: var(--raised); }
 .balance-checks li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .balance-checks .is-good { color: var(--good); font-weight: 700; }
 .balance-checks .is-bad { color: var(--bad); font-weight: 700; }
+.todo-list { display: grid; gap: 10px; }
+.todo-card { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 4px 12px 4px 4px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: 0 1px 2px var(--shadow); }
+.todo-tick { display: grid; place-items: center; flex: none; width: 44px; height: 44px; cursor: pointer; }
+.todo-tick input { width: 22px; height: 22px; margin: 0; accent-color: var(--cobalt-deep); }
+.todo-open { flex: 1; min-width: 0; min-height: 52px; padding: 6px 0; text-align: left; }
+.todo-open strong, .todo-open small { display: block; overflow-wrap: anywhere; }
+.todo-open strong { font-weight: 600; }
+.todo-open small { color: var(--muted); font-size: var(--fs-sm); }
+.todo-open .is-overdue { color: var(--bad); font-weight: 700; }
+.todo-item { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 0; }
+.todo-item input:not([type="checkbox"]) { flex: 1; min-width: 0; min-height: 44px; padding: 6px 10px; background: var(--paper); border: 1.5px solid var(--control); border-radius: var(--r-control); }
+.todo-checklist { padding-top: 12px; border-top: 1px solid var(--line); }
+.todo-checklist h3 { margin-bottom: 6px; font-weight: 700; color: var(--cobalt); }
