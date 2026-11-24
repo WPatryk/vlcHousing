@@ -2,6 +2,7 @@
 
 import { OfflineStatusBar } from "./pwa/OfflineStatusBar";
 import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Milestone, PetTransitStep } from "@/db/schema";
 import { SettingsSection } from "./wizard/SettingsSection";
 import { RelocationProfileData, DEFAULT_RELOCATION_PROFILE } from "@/lib/calculators/relocation_profile";
@@ -12,7 +13,7 @@ import { ValenciaLandingWorkspace } from "./workspaces/ValenciaLandingWorkspace"
 import { AppNav, ScreenId } from "./casita/AppNav";
 import { PartnerChips } from "./casita/PartnerChips";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { ExpenseSheet, type MoneyData, type MoneyExpense } from "./money/ExpenseSheet";
+import { ExpenseSheet, type BillReminder, type MoneyData, type MoneyExpense } from "./money/ExpenseSheet";
 import { MonthBudget } from "./money/MonthBudget";
 import { IncomeView, type IncomeData } from "./money/IncomeView";
 import { SettleUpView, type SettleData } from "./money/SettleUpView";
@@ -56,19 +57,22 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
   const { milestones, petSteps, initialProfile, money, income, settle } = props;
   const profile = initialProfile ?? DEFAULT_RELOCATION_PROFILE;
   const { t } = useLanguage();
+  const router = useRouter();
   const [screen, setScreen] = useState<ScreenId>("tasks");
   const [addTaskRequest, setAddTaskRequest] = useState(0);
   const [selectedPartner, setSelectedPartner] = useState<string>("all");
   const [activePhaseId] = useState<number>(2);
-  const [expenseSheet, setExpenseSheet] = useState<{ expense?: MoneyExpense }>();
+  const [expenseSheet, setExpenseSheet] = useState<{ expense?: MoneyExpense; bill?: BillReminder }>();
   const [moneyView, setMoneyView] = useState<MoneyView>("budget");
-  const [settingsTab, setSettingsTab] = useState<"categories">();
+  const [settingsTab, setSettingsTab] = useState<"categories" | "bills">();
 
   const navigate = (next: ScreenId) => {
     setScreen(next);
     setSettingsTab(undefined);
     setAddTaskRequest(0);
     writeTabToUrl(next);
+    // The page may have been open since yesterday; Money needs today's bills and reminders from the server.
+    if (next === "money") router.refresh();
   };
 
   const addTask = () => {
@@ -132,12 +136,12 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
         </div>
         {moneyView === "settle" && <SettleUpView money={money} income={income} settle={settle} />}
         {moneyView === "income" && <IncomeView income={income} />}
-        {moneyView === "budget" && <MonthBudget key={money.month} money={money} onEdit={(expense) => setExpenseSheet({ expense })} onOpenCategories={openCategories} />}
+        {moneyView === "budget" && <MonthBudget key={money.month} money={money} onEdit={(expense) => setExpenseSheet({ expense })} onEnterBill={(bill) => setExpenseSheet({ bill })} onOpenCategories={openCategories} />}
       </>
     ),
     papers: () => <><HiddenHeading title={t.shell.papers} />{partnerChips}<ValenciaLandingWorkspace selectedPartner={selectedPartner} /></>,
     pets: () => <><HiddenHeading title={t.shell.pets} /><PetTransitWorkspace petSteps={petSteps} selectedPartner={selectedPartner} profile={profile} /></>,
-    settings: () => <SettingsSection key={settingsTab} profile={profile} categories={money.categories} initialTab={settingsTab} />,
+    settings: () => <SettingsSection key={settingsTab} profile={profile} categories={money.categories} bills={money.bills} today={money.today} initialTab={settingsTab} />,
   };
 
   return (
@@ -151,7 +155,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
         <main id="main" tabIndex={-1} className="casita-main space-y-5">
           {screens[screen]()}
         </main>
-        {expenseSheet && <ExpenseSheet money={money} expense={expenseSheet.expense} onClose={() => setExpenseSheet(undefined)} />}
+        {expenseSheet && <ExpenseSheet money={money} expense={expenseSheet.expense} bill={expenseSheet.bill} onClose={() => setExpenseSheet(undefined)} />}
         <ToastContainer />
       </div>
     </>

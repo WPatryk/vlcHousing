@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import type { moneyCategories, moneyExpenseChanges, moneyExpenses } from "@/db/schema";
+import type { moneyBills, moneyCategories, moneyExpenseChanges, moneyExpenses } from "@/db/schema";
 import { addExpenseAction, deleteExpenseAction, editExpenseAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput, formatShortDate, formatShortDateTime } from "@/lib/i18n/trip_format";
@@ -17,6 +17,8 @@ import { CasitaIcon } from "../casita/CasitaIcon";
 export type MoneyCategory = typeof moneyCategories.$inferSelect;
 export type MoneyExpense = typeof moneyExpenses.$inferSelect;
 export type MoneyExpenseChange = typeof moneyExpenseChanges.$inferSelect;
+export type MoneyBill = typeof moneyBills.$inferSelect;
+export interface BillReminder { billId: number; dueOn: string; name: string; categoryId: number; paidBy: MoneyBill["paidBy"] }
 export interface MoneyData {
   today: string;
   month: string;
@@ -27,6 +29,9 @@ export interface MoneyData {
   expenses: MoneyExpense[];
   changes: MoneyExpenseChange[];
   quickCategoryIds: number[];
+  history?: { categoryId: number; amountCents: number }[];
+  bills: MoneyBill[];
+  billReminders: BillReminder[];
 }
 
 const toast = (key: "added" | "saved" | "deleted", type: "success" | "error" = "success") =>
@@ -40,21 +45,30 @@ export function usePayerLabel() {
 interface ExpenseSheetProps {
   money: MoneyData;
   expense?: MoneyExpense;
+  bill?: BillReminder;
   onClose: () => void;
 }
 
-export function ExpenseSheet({ money, expense, onClose }: ExpenseSheetProps) {
+/** Starting field values: the expense being edited, else the bill being entered, else a new joint expense today. */
+function expenseDefaults(expense: MoneyExpense | undefined, bill: BillReminder | undefined, today: string) {
+  if (expense) return { categoryId: expense.categoryId, spentOn: expense.spentOn, note: expense.note ?? "", paidBy: expense.paidBy };
+  if (bill) return { categoryId: bill.categoryId, spentOn: bill.dueOn, note: bill.name, paidBy: bill.paidBy };
+  return { categoryId: undefined, spentOn: today, note: "", paidBy: "joint" };
+}
+
+export function ExpenseSheet({ money, expense, bill, onClose }: ExpenseSheetProps) {
   const { t, language } = useLanguage();
   const router = useRouter();
   const payerLabel = usePayerLabel();
   const { categories } = money;
   const [amount, setAmount] = useState(() => expense ? formatAmountInput(expense.amountCents / CENTS_PER_EURO, language) : "");
-  const [categoryId, setCategoryId] = useState(expense?.categoryId ?? money.quickCategoryIds[0]);
   const [today] = useState(() => madridDate(new Date().toISOString()));
+  const defaults = expenseDefaults(expense, bill, today);
+  const [categoryId, setCategoryId] = useState(defaults.categoryId ?? money.quickCategoryIds[0]);
   const [clientRequestId] = useState(() => crypto.randomUUID());
   const [failure, setFailure] = useState<string>();
   const [isSaving, setIsSaving] = useState(false);
-  const choosable = categories.filter((category) => category.parentId && (!category.isHidden || category.id === expense?.categoryId));
+  const choosable = categories.filter((category) => category.parentId && (!category.isHidden || category.id === defaults.categoryId));
   const groupId = categories.find((category) => category.id === categoryId)?.parentId;
   const groups = categories.filter((category) => !category.parentId && choosable.some((sub) => sub.parentId === category.id));
   const nameOf = (id: number) => categories.find((category) => category.id === id)?.name ?? "";
@@ -83,7 +97,7 @@ export function ExpenseSheet({ money, expense, onClose }: ExpenseSheetProps) {
     const values = { amountCents, categoryId, spentOn: String(fields.get("spentOn")), note: String(fields.get("note")), paidBy: String(fields.get("paidBy")) };
     void (expense
       ? run(() => editExpenseAction({ id: expense.id, updatedAt: expense.updatedAt, ...values }), "saved")
-      : run(() => addExpenseAction({ ...values, clientRequestId }), "added"));
+      : run(() => addExpenseAction({ ...values, clientRequestId, billId: bill?.billId, billDueOn: bill?.dueOn }), "added"));
   };
 
   const remove = () => {
@@ -133,15 +147,15 @@ export function ExpenseSheet({ money, expense, onClose }: ExpenseSheetProps) {
           </div>
         </fieldset>
         <div className="form-pair">
-          <label className="field">{t.money.date}<input type="date" name="spentOn" required max={lastDayOfNextMonth(today)} defaultValue={expense?.spentOn ?? today} /></label>
-          <label className="field">{t.money.note}<textarea name="note" rows={1} maxLength={NOTE_MAX_LENGTH} defaultValue={expense?.note ?? ""} /></label>
+          <label className="field">{t.money.date}<input type="date" name="spentOn" required max={lastDayOfNextMonth(today)} defaultValue={defaults.spentOn} /></label>
+          <label className="field">{t.money.note}<textarea name="note" rows={1} maxLength={NOTE_MAX_LENGTH} defaultValue={defaults.note} /></label>
         </div>
         <fieldset>
           <legend>{t.money.paidBy}</legend>
           <div className="row-wrap">
             {PAYERS.map((payer) => (
               <label key={payer} className="choice">
-                <input type="radio" name="paidBy" value={payer} defaultChecked={payer === (expense?.paidBy ?? "joint")} />
+                <input type="radio" name="paidBy" value={payer} defaultChecked={payer === defaults.paidBy} />
                 <span>{payerLabel(payer)}</span>
               </label>
             ))}
@@ -177,7 +191,8 @@ function ExpenseHistory({ changes, nameOf }: { changes: MoneyExpenseChange[]; na
     return String(value);
   };
   return <ChangeHistory changes={changes} fields={EXPENSE_FIELDS} fieldLabel={(field) => t.money[FIELD_LABEL_KEYS[field]]} show={show}
-    actionText={(change) => t.money[`history${ACTION_KEY[change.action as keyof typeof ACTION_KEY]}${change.changedBy}`]} />;
+    actionText={(change) => JSON.parse(change.newValues ?? "{}").isAutomatic ? t.money.historyAddAutomatic
+      : t.money[`history${ACTION_KEY[change.action as keyof typeof ACTION_KEY]}${change.changedBy}`]} />;
 }
 
 type Change = Pick<MoneyExpenseChange, "id" | "changedBy" | "changedAt" | "action" | "oldValues" | "newValues">;

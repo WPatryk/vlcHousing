@@ -9,7 +9,7 @@ export function addMonths(month: string, count: number): string {
   return new Date(Date.UTC(year, monthNumber - 1 + count, 1)).toISOString().slice(0, 7);
 }
 
-function daysInMonth(month: string): number {
+export function daysInMonth(month: string): number {
   const [year, monthNumber] = month.split("-").map(Number);
   return new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
 }
@@ -65,4 +65,19 @@ export function chooseMonth(requested: string | undefined, today: string, firstD
     ...(month > first && { previous: addMonths(month, -1) }),
     ...(month < last && { next: addMonths(month, 1) }),
   };
+}
+
+export function planTotalCents(month: string, rows: (PlanAmount & { month: string })[]): number {
+  return inheritedPlan(month, rows).reduce((sum, row) => sum + row.amountCents, 0);
+}
+
+export function isMonthBetween(month: string, first: string | null, last: string | null): boolean {
+  return !!first && !!last && month >= first && month <= last;
+}
+
+/** Every month after `lastMonth` up to and including `until`; none without a `lastMonth`. */
+export function monthsAfter(lastMonth: string | undefined, until: string): string[] {
+  const months: string[] = [];
+  for (let month = lastMonth && addMonths(lastMonth, 1); month && month <= until; month = addMonths(month, 1)) months.push(month);
+  return months;
 }

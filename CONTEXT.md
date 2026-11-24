@@ -128,6 +128,18 @@ _Avoid_: Move costs, starting debt
 Money one partner sends the other to lower the balance, recorded in the currency sent with no rate of its own. Editable, deletable and restorable, with a change history. "Wyrównaj" fills the whole balance in złoty at today's rate.
 _Avoid_: Transfer, repayment
 
+**Excel history / Historia z Excela**:
+Monthly spending totals per subcategory, in złoty, from the household's joint Excel budgets (2024 up to the month before Money went live), mapped from the old categories to the new tree. Read-only; never counts in the plan, Zostało, settle-up or contributions. A month in that range is a **history month** and accepts no Casita expenses.
+_Avoid_: Imported expenses, archive
+
+**Bill / Rachunek**:
+A regular payment set up in Ustawienia › Rachunki, monthly or yearly on a day. A **fixed bill** has an amount in € and becomes an expense by itself on its due date; a **variable bill** has no amount and shows "Wpisz kwotę" in "Rachunki do wpisania" until its expense is saved. One expense per bill per month (per year for yearly bills).
+_Avoid_: Subscription (a subcategory), standing order, recurring expense
+
+**Balance check / Sprawdzenie salda**:
+The joint account balance typed by hand on a date, with the money paid in since the previous check. Casita shows the expected balance (previous balance + paid in − logged joint-account spending in between) and the difference, so a forgotten expense stands out. The first check is only a starting point.
+_Avoid_: Bank sync, reconciliation
+
 **NBP rate / Kurs NBP**:
 The National Bank of Poland's daily EUR mid rate (table A), the last one published on or before a day. Replaced the fixed rate ("stały kurs") in step 6.
 _Avoid_: Fixed rate, stały kurs, exchange rate setting

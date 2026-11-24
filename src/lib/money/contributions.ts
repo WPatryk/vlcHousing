@@ -51,3 +51,13 @@ export function suggestedContributions({ planCents, netRentPlnCents, rate, share
   const patrykCents = Math.round(neededCents * shares.Patryk);
   return { rentEurCents, neededCents, Patryk: contribution(patrykCents), Marlena: contribution(neededCents - patrykCents) };
 }
+
+/** Both suggested contributions of a month together in €: the closed month's shares or the current split; 0 when there is no split. */
+export function monthContributionCents({ month, closedShares, basis, setups, entries, planCents, warsawRent, rate }: {
+  month: string; closedShares?: Record<Person, number>; basis: SplitBasis; setups: IncomeSetup[]; entries: IncomeEntry[]; planCents: number; warsawRent: WarsawRent[]; rate: number;
+}) {
+  const shares = closedShares ?? currentSplit({ month, basis, setups, entries })?.shares;
+  if (!shares) return 0;
+  const suggestion = suggestedContributions({ planCents, netRentPlnCents: warsawNetRentCents(warsawRent, month), rate, shares });
+  return suggestion.Patryk.eurCents + suggestion.Marlena.eurCents;
+}

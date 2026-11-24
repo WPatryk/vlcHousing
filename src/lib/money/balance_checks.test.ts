@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+import { balanceCheckRows, paidInPrefillCents } from "./balance_checks";
+
+const check = (id: number, checkedOn: string, balanceCents: number, paidInCents = 0) => ({ id, checkedOn, balanceCents, paidInCents });
+const spent = (spentOn: string, amountCents: number, paidBy: "joint" | "Patryk" | "Marlena" = "joint", isDeleted = false) => ({ spentOn, amountCents, paidBy, isDeleted });
+
+describe("balanceCheckRows", () => {
+  it("leaves the first check as a starting point and expects the next from the previous balance, money paid in and joint spending", () => {
+    const rows = balanceCheckRows([check(2, "2026-12-01", 150_000, 200_000), check(1, "2026-11-01", 100_000)], [spent("2026-11-15", 120_000)]);
+
+    expect(rows).toEqual([
+      check(1, "2026-11-01", 100_000),
+      { ...check(2, "2026-12-01", 150_000, 200_000), expectedCents: 180_000, differenceCents: -30_000 },
+    ]);
+  });
+
+  it("counts spending after the previous check's date up to and including the check's date", () => {
+    const expenses = [spent("2026-11-01", 1), spent("2026-11-02", 10), spent("2026-11-30", 100), spent("2026-12-01", 1_000)];
+
+    const [, second] = balanceCheckRows([check(1, "2026-11-01", 10_000), check(2, "2026-11-30", 9_890)], expenses);
+
+    expect(second).toMatchObject({ expectedCents: 9_890, differenceCents: 0 });
+  });
+
+  it("ignores deleted expenses and expenses paid by one partner", () => {
+    const expenses = [spent("2026-11-10", 500, "joint", true), spent("2026-11-10", 700, "Patryk"), spent("2026-11-10", 900, "Marlena")];
+
+    const [, second] = balanceCheckRows([check(1, "2026-11-01", 10_000), check(2, "2026-11-30", 10_000)], expenses);
+
+    expect(second).toMatchObject({ expectedCents: 10_000, differenceCents: 0 });
+  });
+});
+
+describe("paidInPrefillCents", () => {
+  const suggestions = [{ month: "2026-11", cents: 1 }, { month: "2026-12", cents: 10 }, { month: "2027-01", cents: 100 }, { month: "2027-02", cents: 1_000 }];
+
+  it("adds the months whose 1st day is after the previous check and on or before the new check", () => {
+    expect(paidInPrefillCents("2026-11-01", "2027-01-01", suggestions)).toBe(110);
+    expect(paidInPrefillCents("2026-10-31", "2026-12-31", suggestions)).toBe(11);
+  });
+
+  it("adds nothing when no month started in between", () => {
+    expect(paidInPrefillCents("2026-12-01", "2026-12-31", suggestions)).toBe(0);
+  });
+});

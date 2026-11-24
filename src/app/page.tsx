@@ -1,14 +1,16 @@
 import { db, initializeDatabase } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
-import { milestones, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, petTransitSteps } from "@/db/schema";
+import { addDueBillsAndListReminders } from "@/db/money_bills";
+import { milestones, moneyBalanceChecks, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, petTransitSteps } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { normalizeRelocationProfile } from "@/lib/calculators/relocation_profile";
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
-import { addMonths, chooseMonth, inheritedPlan } from "@/lib/money/month_budget";
-import { DEFAULT_SPLIT_BASIS } from "@/lib/money/contributions";
+import { addMonths, chooseMonth, inheritedPlan, isMonthBetween, monthsAfter, planTotalCents } from "@/lib/money/month_budget";
+import { DEFAULT_SPLIT_BASIS, monthContributionCents } from "@/lib/money/contributions";
+import { balanceCheckRows } from "@/lib/money/balance_checks";
 import { incomeRateDate, nbpRate } from "@/lib/money/nbp_rate";
 import { serverNow } from "@/lib/server_clock";
-import { and, asc, desc, eq, gte, inArray, lte, min, ne } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lte, max, min, ne } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
@@ -17,23 +19,52 @@ const INCOME_MONTHS_BACK = 12;
 // Each setup step is a round trip to the remote database, so a server instance runs it once, not on every page load.
 let databaseReady: Promise<void> | undefined;
 
-export default async function HomePage({ searchParams }: { searchParams: Promise<{ month?: string; tab?: string }> }) {
-  await (databaseReady ??= initializeDatabase().catch((error) => {
+function ensureDatabaseReady() {
+  return (databaseReady ??= initializeDatabase().catch((error) => {
     databaseReady = undefined;
     throw error;
   }));
+}
+
+/** The Money month to show, and its Excel history rows when it is a history month. */
+async function selectMoneyMonth(requestedMonth: string | undefined, today: string, tab: string | undefined) {
+  const [[{ firstExpenseOn }], [{ firstPlanMonth }], [{ firstHistoryMonth, lastHistoryMonth }]] = await Promise.all([
+    db.select({ firstExpenseOn: min(moneyExpenses.spentOn) }).from(moneyExpenses),
+    db.select({ firstPlanMonth: min(moneyPlan.month) }).from(moneyPlan),
+    db.select({ firstHistoryMonth: min(moneyHistory.month), lastHistoryMonth: max(moneyHistory.month) }).from(moneyHistory),
+  ]);
+  const months = chooseMonth(requestedMonth, today, [firstPlanMonth, firstExpenseOn?.slice(0, 7), firstHistoryMonth].filter(Boolean).sort()[0] ?? undefined);
+  const isHistoryMonth = isMonthBetween(months.month, firstHistoryMonth, lastHistoryMonth);
+  const history = isHistoryMonth
+    ? await db.select({ categoryId: moneyHistory.categoryId, amountCents: moneyHistory.amountCents }).from(moneyHistory).where(eq(moneyHistory.month, months.month))
+    : undefined;
+  if (tab === "money" && !isHistoryMonth) await copyPlanForwardIfNeeded(months.month);
+  return { months, history };
+}
+
+function paidInSuggestions({ months, closedMonths, planRows, ...contribution }: Omit<Parameters<typeof monthContributionCents>[0], "month" | "closedShares" | "planCents"> & {
+  months: string[]; closedMonths: (typeof moneyClosedMonths.$inferSelect)[]; planRows: (typeof moneyPlan.$inferSelect)[];
+}) {
+  return months.map((month) => {
+    const closedMonth = closedMonths.find((row) => row.month === month);
+    return { month, cents: monthContributionCents({
+      ...contribution, month,
+      closedShares: closedMonth && { Patryk: closedMonth.patrykShare, Marlena: closedMonth.marlenaShare },
+      planCents: planTotalCents(month, planRows),
+    }) };
+  });
+}
+
+export default async function HomePage({ searchParams }: { searchParams: Promise<{ month?: string; tab?: string }> }) {
+  await ensureDatabaseReady();
   const { month: requestedMonth, tab } = await searchParams;
   const today = madridDate(serverNow());
   await copyPlanForwardIfNeeded(today.slice(0, 7));
-  const [[{ firstExpenseOn }], [{ firstPlanMonth }]] = await Promise.all([
-    db.select({ firstExpenseOn: min(moneyExpenses.spentOn) }).from(moneyExpenses),
-    db.select({ firstPlanMonth: min(moneyPlan.month) }).from(moneyPlan),
-  ]);
-  const months = chooseMonth(requestedMonth, today, [firstPlanMonth ?? undefined, firstExpenseOn?.slice(0, 7)].filter(Boolean).sort()[0]);
-  if (tab === "money") await copyPlanForwardIfNeeded(months.month);
+  const { bills, billReminders } = await addDueBillsAndListReminders(today);
+  const { months, history } = await selectMoneyMonth(requestedMonth, today, tab);
   const planRows = await db.select().from(moneyPlan).orderBy(asc(moneyPlan.month));
 
-  const [allMilestones, allPetSteps, personalExpenses, closedMonths, openingBalance, paybacks, dbProfile, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent, settleChanges] = await Promise.all([
+  const [allMilestones, allPetSteps, personalExpenses, closedMonths, openingBalance, paybacks, dbProfile, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent, settleChanges, balanceChecks, jointExpenses] = await Promise.all([
     db.select().from(milestones).orderBy(asc(milestones.targetDate)),
     db.select().from(petTransitSteps).orderBy(asc(petTransitSteps.sortOrder)),
     db.select().from(moneyExpenses).where(and(ne(moneyExpenses.paidBy, "joint"), eq(moneyExpenses.isDeleted, false))),
@@ -51,6 +82,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     db.select().from(moneyIncomeSplit),
     db.select().from(moneyWarsawRent).orderBy(asc(moneyWarsawRent.validFrom)),
     db.select().from(moneySettleChanges).orderBy(asc(moneySettleChanges.id)),
+    db.select().from(moneyBalanceChecks),
+    db.select({ spentOn: moneyExpenses.spentOn, amountCents: moneyExpenses.amountCents, paidBy: moneyExpenses.paidBy, isDeleted: moneyExpenses.isDeleted })
+      .from(moneyExpenses).where(and(eq(moneyExpenses.paidBy, "joint"), eq(moneyExpenses.isDeleted, false))),
   ]);
   const profile = normalizeRelocationProfile(dbProfile);
   const firstSettleMonth = [...openingBalance.map((row) => row.owedOn), ...paybacks.map((row) => row.paidOn), ...personalExpenses.map((row) => row.spentOn)]
@@ -64,6 +98,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const changes = monthExpenses.length
     ? await db.select().from(moneyExpenseChanges).where(inArray(moneyExpenseChanges.expenseId, monthExpenses.map((expense) => expense.id))).orderBy(asc(moneyExpenseChanges.id))
     : [];
+  const splitBasis = split?.basis ?? DEFAULT_SPLIT_BASIS;
+  const balanceRows = balanceCheckRows(balanceChecks, jointExpenses);
   const groupOrder = new Map(categories.filter((category) => !category.parentId).map((group) => [group.id, group.sortOrder]));
   const visibleSubcategoryIds = categories
     .filter((category) => category.parentId && !category.isHidden)
@@ -78,16 +114,24 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       money={{
         today, ...months, plan: inheritedPlan(months.month, planRows), categories, expenses: monthExpenses, changes,
         quickCategoryIds: quickCategoryIds(recentExpenses, visibleSubcategoryIds, today),
+        history, bills, billReminders,
       }}
       income={{
         ...incomeMonths, setups: incomeSetups, entries: incomeEntries, latestRate, prefillRate,
-        splitBasis: split?.basis ?? DEFAULT_SPLIT_BASIS, warsawRent,
+        splitBasis, warsawRent,
         closed: closed && {
           basis: closed.basis, monthCount: closed.monthCount, closedBy: closed.closedBy, closedAt: closed.closedAt,
           averageNetCents: { Patryk: closed.patrykAverageNetCents, Marlena: closed.marlenaAverageNetCents },
           shares: { Patryk: closed.patrykShare, Marlena: closed.marlenaShare },
         },
-        planCents: inheritedPlan(incomeMonths.month, planRows).reduce((sum, row) => sum + row.amountCents, 0),
+        planCents: planTotalCents(incomeMonths.month, planRows),
+        balance: {
+          today, checks: balanceRows,
+          paidInSuggestions: latestRate && paidInSuggestions({
+            months: monthsAfter(balanceRows.at(-1)?.checkedOn.slice(0, 7), today.slice(0, 7)), closedMonths, planRows,
+            basis: splitBasis, setups: incomeSetups, entries: incomeEntries, warsawRent, rate: latestRate.rate,
+          }),
+        },
       }}
       settle={{
         ...chooseMonth(requestedMonth, today, firstSettleMonth), expenses: personalExpenses, openingBalance, paybacks, changes: settleChanges,

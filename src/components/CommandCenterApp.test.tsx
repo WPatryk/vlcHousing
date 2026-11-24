@@ -16,8 +16,8 @@ function renderApp() {
   return render(<LanguageProvider initialLanguage="en"><CommandCenterApp
     milestones={[]} petSteps={[]}
     initialProfile={DEFAULT_RELOCATION_PROFILE}
-    money={{ today: "2026-11-01", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [] }}
-    income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0 }}
+    money={{ today: "2026-11-01", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [], bills: [], billReminders: [] }}
+    income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0, balance: { today: "2026-11-14", checks: [] } }}
     settle={{ month: "2026-11", expenses: [], closed: [], openingBalance: [], paybacks: [], changes: [] }}
   /></LanguageProvider>);
 }
@@ -45,8 +45,8 @@ it("shows the saved profile again after the server sends a newer one", () => {
   const app = (petNames: string) => <LanguageProvider initialLanguage="en"><CommandCenterApp
     milestones={[]} petSteps={[]}
     initialProfile={{ ...DEFAULT_RELOCATION_PROFILE, petNames }}
-    money={{ today: "2026-11-01", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [] }}
-    income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0 }}
+    money={{ today: "2026-11-01", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [], bills: [], billReminders: [] }}
+    income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0, balance: { today: "2026-11-14", checks: [] } }}
     settle={{ month: "2026-11", expenses: [], closed: [], openingBalance: [], paybacks: [], changes: [] }}
   /></LanguageProvider>;
   window.history.replaceState({}, "", "/?tab=settings");

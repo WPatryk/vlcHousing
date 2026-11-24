@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, real, unique, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real, unique, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 
 export const properties = sqliteTable("properties", {
@@ -389,6 +389,24 @@ export const moneyExpenses = sqliteTable("money_expenses", {
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
   clientRequestId: text("client_request_id").unique(),
+  billId: integer("bill_id").references((): AnySQLiteColumn => moneyBills.id),
+  billDueOn: text("bill_due_on"),
+}, (table) => [uniqueIndex("money_expenses_bill_due").on(table.billId, table.billDueOn)]);
+
+export const moneyBills = sqliteTable("money_bills", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  categoryId: integer("category_id").notNull().references(() => moneyCategories.id),
+  paidBy: text("paid_by", { enum: ["joint", "Patryk", "Marlena"] }).notNull().default("joint"),
+  frequency: text("frequency", { enum: ["monthly", "yearly"] }).notNull(),
+  dayOfMonth: integer("day_of_month").notNull(),
+  month: integer("month"),
+  amountCents: integer("amount_cents"),
+  startsOn: text("starts_on").notNull(),
+  endsOn: text("ends_on"),
+  createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
 });
 
 export const moneyExpenseChanges = sqliteTable("money_expense_changes", {
@@ -479,6 +497,13 @@ export const moneyPaybacks = sqliteTable("money_paybacks", {
   updatedAt: text("updated_at").notNull().default(""),
 });
 
+export const moneyHistory = sqliteTable("money_history", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  month: text("month").notNull(),
+  categoryId: integer("category_id").notNull().references(() => moneyCategories.id),
+  amountCents: integer("amount_cents").notNull(),
+}, (table) => [unique().on(table.month, table.categoryId)]);
+
 export const moneySettleChanges = sqliteTable("money_settle_changes", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   kind: text("kind", { enum: ["payback", "opening"] }).notNull(),
@@ -488,4 +513,13 @@ export const moneySettleChanges = sqliteTable("money_settle_changes", {
   action: text("action", { enum: ["add", "edit", "delete", "restore"] }).notNull(),
   oldValues: text("old_values"),
   newValues: text("new_values"),
+});
+
+export const moneyBalanceChecks = sqliteTable("money_balance_checks", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  checkedOn: text("checked_on").notNull(),
+  balanceCents: integer("balance_cents").notNull(),
+  paidInCents: integer("paid_in_cents").notNull(),
+  enteredBy: text("entered_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  createdAt: text("created_at").notNull(),
 });

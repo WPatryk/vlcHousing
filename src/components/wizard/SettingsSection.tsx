@@ -17,8 +17,9 @@ import {
   validateRelocationProfileInput,
 } from "@/lib/calculators/relocation_profile";
 import { updateRelocationProfileAction } from "@/app/actions";
+import { BillSettings } from "../money/BillSettings";
 import { CategorySettings } from "../money/CategorySettings";
-import type { MoneyCategory } from "../money/ExpenseSheet";
+import type { MoneyBill, MoneyCategory } from "../money/ExpenseSheet";
 
 const BACKUP_URL_RELEASE_DELAY_MS = 1000;
 const INLINE_MESSAGE_DURATION_MS = 3000;
@@ -37,14 +38,18 @@ const PRIMARY_BUTTON = `inline-flex items-center justify-center gap-1.5 px-5 py-
 interface SettingsSectionProps {
   profile?: RelocationProfileData;
   categories?: MoneyCategory[];
+  bills?: MoneyBill[];
+  today?: string;
   initialTab?: SettingsTab;
 }
 
-type SettingsTab = "pets" | "categories";
+type SettingsTab = "pets" | "categories" | "bills";
 
 export function SettingsSection({
   profile = DEFAULT_RELOCATION_PROFILE,
   categories = [],
+  bills = [],
+  today = "",
   initialTab = "pets",
 }: SettingsSectionProps) {
   const { t, language, setLanguage } = useLanguage();
@@ -121,6 +126,10 @@ export function SettingsSection({
               <CasitaIcon name="money" className="!w-[18px] !h-[18px]" />
               <span>{t.settings.tabCategories}</span>
             </button>
+            <button type="button" aria-pressed={activeTab === "bills"} onClick={() => setActiveTab("bills")} className={CHOICE}>
+              <CasitaIcon name="calendar" className="!w-[18px] !h-[18px]" />
+              <span>{t.settings.tabBills}</span>
+            </button>
           </div>
 
           {Object.entries(profileFieldErrors(errors, t)).map(([field, message]) => <TripWriteFeedback key={field} message={message} />)}
@@ -131,69 +140,9 @@ export function SettingsSection({
             </div>
           )}
 
-          {activeTab === "pets" && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="settings-petsCount" className={LABEL}>
-                    {t.wizard.petsCountLabel}
-                  </label>
-                  <input id="settings-petsCount"
-                    type="number"
-                    min="0"
-                    value={formData.petsCount}
-                    onChange={(e) => setFormData({ ...formData, petsCount: parseInt(e.target.value, 10) || 0 })}
-                    className={NUMBER_FIELD}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="settings-petsType" className={LABEL}>
-                    {t.wizard.petsTypeLabel}
-                  </label>
-                  <select id="settings-petsType"
-                    value={formData.petsType}
-                    onChange={(e) => setFormData({ ...formData, petsType: e.target.value })}
-                    className={SELECT_FIELD}
-                  >
-                    <option value="cats">{t.shared.cats}</option>
-                    <option value="dogs">{t.shared.dogs}</option>
-                    <option value="mixed">{t.shared.mixed}</option>
-                    <option value="other">{t.shared.other}</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="settings-petNames" className={LABEL}>
-                  {t.wizard.petNamesLabel}
-                </label>
-                <input id="settings-petNames"
-                  type="text"
-                  value={formData.petNames || ""}
-                  onChange={(e) => setFormData({ ...formData, petNames: e.target.value })}
-                  placeholder={t.shared.petNamesPlaceholder}
-                  className={FIELD}
-                />
-              </div>
-
-              <div className="bg-soft-cobalt rounded-control p-4 text-fs-sm text-text leading-relaxed">
-                <strong>{t.shared.petRequirements}:</strong> {t.shared.petHelp}
-              </div>
-            </div>
-          )}
-
-          {activeTab === "categories" ? <CategorySettings categories={categories} /> : (
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-line">
-              <button onClick={handleReset} disabled={isSaving} className={SECONDARY_BUTTON}>
-                <RotateCcw className="w-4 h-4" />
-                <span>{t.settings.resetDefaults}</span>
-              </button>
-              <button onClick={handleSave} disabled={isSaving} className={PRIMARY_BUTTON}>
-                {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                <span>{isSaving ? t.shared.saving : t.settings.saveChanges}</span>
-              </button>
-            </div>
-          )}
+          {activeTab === "pets" && <PetsTab formData={formData} setFormData={setFormData} isSaving={isSaving} onReset={handleReset} onSave={handleSave} />}
+          {activeTab === "categories" && <CategorySettings categories={categories} />}
+          {activeTab === "bills" && <BillSettings bills={bills} categories={categories} today={today} />}
         </section>
 
         <div className="space-y-4 min-w-0">
@@ -227,6 +176,75 @@ export function SettingsSection({
         onClose={() => setIsCalendarHubOpen(false)}
       />
     </section>
+  );
+}
+
+function PetsTab({ formData, setFormData, isSaving, onReset, onSave }: {
+  formData: RelocationProfileData; setFormData: (data: RelocationProfileData) => void; isSaving: boolean; onReset: () => void; onSave: () => void;
+}) {
+  const { t } = useLanguage();
+  return (
+    <>
+      <div className="space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label htmlFor="settings-petsCount" className={LABEL}>
+              {t.wizard.petsCountLabel}
+            </label>
+            <input id="settings-petsCount"
+              type="number"
+              min="0"
+              value={formData.petsCount}
+              onChange={(e) => setFormData({ ...formData, petsCount: parseInt(e.target.value, 10) || 0 })}
+              className={NUMBER_FIELD}
+            />
+          </div>
+          <div>
+            <label htmlFor="settings-petsType" className={LABEL}>
+              {t.wizard.petsTypeLabel}
+            </label>
+            <select id="settings-petsType"
+              value={formData.petsType}
+              onChange={(e) => setFormData({ ...formData, petsType: e.target.value })}
+              className={SELECT_FIELD}
+            >
+              <option value="cats">{t.shared.cats}</option>
+              <option value="dogs">{t.shared.dogs}</option>
+              <option value="mixed">{t.shared.mixed}</option>
+              <option value="other">{t.shared.other}</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="settings-petNames" className={LABEL}>
+            {t.wizard.petNamesLabel}
+          </label>
+          <input id="settings-petNames"
+            type="text"
+            value={formData.petNames || ""}
+            onChange={(e) => setFormData({ ...formData, petNames: e.target.value })}
+            placeholder={t.shared.petNamesPlaceholder}
+            className={FIELD}
+          />
+        </div>
+
+        <div className="bg-soft-cobalt rounded-control p-4 text-fs-sm text-text leading-relaxed">
+          <strong>{t.shared.petRequirements}:</strong> {t.shared.petHelp}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-line">
+        <button onClick={onReset} disabled={isSaving} className={SECONDARY_BUTTON}>
+          <RotateCcw className="w-4 h-4" />
+          <span>{t.settings.resetDefaults}</span>
+        </button>
+        <button onClick={onSave} disabled={isSaving} className={PRIMARY_BUTTON}>
+          {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+          <span>{isSaving ? t.shared.saving : t.settings.saveChanges}</span>
+        </button>
+      </div>
+    </>
   );
 }
 
@@ -271,15 +289,21 @@ function BackupCard() {
           {t.diagnostics.backupDescription}
         </p>
       </div>
-      <button
-        type="button"
-        onClick={downloadBackup}
-        disabled={isDownloading}
-        className={PRIMARY_BUTTON}
-      >
-        <Download className="w-4 h-4" />
-        <span>{isDownloading ? t.shared.backupSaving : t.diagnostics.downloadBackup}</span>
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={downloadBackup}
+          disabled={isDownloading}
+          className={PRIMARY_BUTTON}
+        >
+          <Download className="w-4 h-4" />
+          <span>{isDownloading ? t.shared.backupSaving : t.diagnostics.downloadBackup}</span>
+        </button>
+        <a href="/api/export/expenses" download className={SECONDARY_BUTTON}>
+          <FileSpreadsheet className="w-4 h-4" />
+          <span>{t.diagnostics.exportExpenses}</span>
+        </a>
+      </div>
     </div>
   );
 }

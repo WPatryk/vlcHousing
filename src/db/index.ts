@@ -124,7 +124,11 @@ const localSchemaAdditions = [
       { name: "setup_last_updated_at", definition: "setup_last_updated_at TEXT" },
     ],
   ],
-  ["money_expenses", [{ name: "client_request_id", definition: "client_request_id TEXT" }]],
+  ["money_expenses", [
+    { name: "client_request_id", definition: "client_request_id TEXT" },
+    { name: "bill_id", definition: "bill_id INTEGER REFERENCES money_bills(id)" },
+    { name: "bill_due_on", definition: "bill_due_on TEXT" },
+  ]],
   ["money_opening_balance", [{ name: "updated_at", definition: "updated_at TEXT NOT NULL DEFAULT ''" }]],
   ["money_paybacks", [{ name: "updated_at", definition: "updated_at TEXT NOT NULL DEFAULT ''" }]],
 ] as const;
@@ -177,6 +181,7 @@ async function setUpDatabase() {
     await addMissingLocalColumns(table, columns);
   }
   await client.execute("CREATE UNIQUE INDEX IF NOT EXISTS money_expenses_client_request_id ON money_expenses (client_request_id)");
+  await client.execute("CREATE UNIQUE INDEX IF NOT EXISTS money_expenses_bill_due ON money_expenses (bill_id, bill_due_on)");
   await db.insert(schema.tripPlan).values(DEFAULT_TRIP_PLAN_ROW).onConflictDoNothing();
   await seedMoneyCategoriesIfNeeded();
   await seedIncomeSetupsIfNeeded();
@@ -228,29 +233,30 @@ async function seedOpeningBalanceIfNeeded() {
 
 const STARTING_MONEY_CATEGORIES: [string, string[]][] = [
   ["Jedzenie", ["Zakupy spożywcze", "Restauracje i dostawa", "Piekarnia", "Kawa i herbata", "Napoje i alkohol"]],
-  ["Dom", ["Czynsz", "Prąd", "Woda i gaz", "Internet i telefony", "Środki czystości", "Artykuły papierowe", "Meble i AGD", "Naprawy", "Ubezpieczenie mieszkania"]],
-  ["Koty", ["Karma", "Żwirek", "Weterynarz i leki", "Akcesoria", "Transport i opieka"]],
+  ["Dom", ["Czynsz", "Prąd", "Woda i gaz", "Internet i telefony", "Środki czystości", "Artykuły papierowe", "Meble i AGD", "Naprawy i usługi", "Ubezpieczenie mieszkania"]],
+  ["Koty", ["Karma i żwirek", "Żwirek", "Weterynarz i leki", "Akcesoria", "Transport i opieka", "Koty – ogólnie"]],
   ["Transport", ["Paliwo", "Parkingi", "Serwis i ubezpieczenie auta", "Taxi/Uber/Cabify", "Komunikacja miejska"]],
-  ["Zdrowie i uroda", ["Kosmetyki", "Dentysta", "Apteka", "Lekarze"]],
+  ["Zdrowie i uroda", ["Kosmetyki", "Dentysta", "Apteka", "Lekarze", "Suplementy"]],
   ["Subskrypcje", ["Netflix", "Spotify", "YouTube", "Inne subskrypcje"]],
-  ["Rozrywka", ["Imprezy", "Koncerty i festiwale", "Kino, teatr, muzeum", "Sport i atrakcje"]],
-  ["Podróże", ["Noclegi", "Bilety", "Wynajem auta", "Atrakcje", "Jedzenie w podróży"]],
+  ["Rozrywka", ["Imprezy i alkohol", "Koncerty i festiwale", "Kino, teatr, koncerty, muzea", "Sport i atrakcje"]],
+  ["Podróże", ["Noclegi", "Bilety", "Wynajem auta", "Atrakcje", "Jedzenie w podróży", "Podróże – ogólnie"]],
   ["Prezenty i okazje", ["Prezenty i okazje"]],
   ["Urzędy i opłaty", ["Tasas, gestoría, tłumaczenia"]],
   ["Inne", ["Inne"]],
 ];
+const HIDDEN_STARTING_CATEGORIES = new Set(["Napoje i alkohol", "Artykuły papierowe", "Żwirek", "Koty – ogólnie", "Koncerty i festiwale", "Podróże – ogólnie"]);
 
 // One statement with fixed ids, so two app instances starting together cannot seed the tree twice.
 async function seedMoneyCategoriesIfNeeded() {
-  const rows: [number, number | null, string, number][] = [];
+  const rows: [number, number | null, string, number, number][] = [];
   STARTING_MONEY_CATEGORIES.forEach(([group, names], groupOrder) => {
     const groupId = rows.length + 1;
-    rows.push([groupId, null, group, groupOrder]);
-    names.forEach((name, order) => rows.push([rows.length + 1, groupId, name, order]));
+    rows.push([groupId, null, group, groupOrder, 0]);
+    names.forEach((name, order) => rows.push([rows.length + 1, groupId, name, order, HIDDEN_STARTING_CATEGORIES.has(name) ? 1 : 0]));
   });
   await client.execute({
-    sql: `INSERT INTO money_categories (id, parent_id, name, sort_order)
-      SELECT * FROM (VALUES ${rows.map(() => "(?, ?, ?, ?)").join(", ")})
+    sql: `INSERT INTO money_categories (id, parent_id, name, sort_order, is_hidden)
+      SELECT * FROM (VALUES ${rows.map(() => "(?, ?, ?, ?, ?)").join(", ")})
       WHERE NOT EXISTS (SELECT 1 FROM money_categories)`,
     args: rows.flat(),
   });
@@ -654,7 +660,24 @@ export async function createAllTables(c = client) {
     deleted_at TEXT,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL,
-    client_request_id TEXT
+    client_request_id TEXT,
+    bill_id INTEGER REFERENCES money_bills(id),
+    bill_due_on TEXT
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_bills (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    category_id INTEGER NOT NULL REFERENCES money_categories(id),
+    paid_by TEXT NOT NULL DEFAULT 'joint' CHECK (paid_by IN ('joint', 'Patryk', 'Marlena')),
+    frequency TEXT NOT NULL CHECK (frequency IN ('monthly', 'yearly')),
+    day_of_month INTEGER NOT NULL CHECK (day_of_month BETWEEN 1 AND 31),
+    month INTEGER CHECK (month BETWEEN 1 AND 12),
+    amount_cents INTEGER,
+    starts_on TEXT NOT NULL,
+    ends_on TEXT,
+    created_by TEXT NOT NULL CHECK (created_by IN ('Patryk', 'Marlena')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
   )`);
   await c.execute(`CREATE TABLE IF NOT EXISTS money_expense_changes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -738,6 +761,13 @@ export async function createAllTables(c = client) {
     client_request_id TEXT UNIQUE,
     updated_at TEXT NOT NULL DEFAULT ''
   )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    month TEXT NOT NULL,
+    category_id INTEGER NOT NULL REFERENCES money_categories(id),
+    amount_cents INTEGER NOT NULL,
+    UNIQUE (month, category_id)
+  )`);
   await c.execute(`CREATE TABLE IF NOT EXISTS money_settle_changes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     kind TEXT NOT NULL CHECK (kind IN ('payback', 'opening')),
@@ -747,5 +777,13 @@ export async function createAllTables(c = client) {
     action TEXT NOT NULL CHECK (action IN ('add', 'edit', 'delete', 'restore')),
     old_values TEXT,
     new_values TEXT
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_balance_checks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    checked_on TEXT NOT NULL,
+    balance_cents INTEGER NOT NULL,
+    paid_in_cents INTEGER NOT NULL,
+    entered_by TEXT NOT NULL CHECK (entered_by IN ('Patryk', 'Marlena')),
+    created_at TEXT NOT NULL
   )`);
 }

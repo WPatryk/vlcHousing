@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { incomeSplit, suggestedContributions, warsawNetRentCents, type WarsawRent } from "./contributions";
+import { incomeSplit, monthContributionCents, suggestedContributions, warsawNetRentCents, type WarsawRent } from "./contributions";
 import type { Person } from "./income";
 
 const net = (month: string, person: Person, netCents: number) => ({ month, person, netCents });
@@ -70,6 +70,14 @@ describe("suggestedContributions", () => {
 
     expect(suggestedContributions({ planCents: 40_000, netRentPlnCents: 194_500, rate: 4.4, shares }).Patryk.eurCents).toBe(0);
     expect(suggestedContributions({ planCents: 300_000, netRentPlnCents: -80_000, rate: 4.4, shares }).Patryk.eurCents).toBe(159_091);
+  });
+
+  it("gives the month's total of both contributions in €, or 0 before there is a split", () => {
+    const month = { month: "2026-11", basis: "lastMonth" as const, setups: [], entries: [], planCents: 300_000, rate: 4.4 };
+    const warsawRent = [{ validFrom: "2026-01", rentCents: 194_500, adminFeeCents: 0, taxRatePercent: 0 }];
+
+    expect(monthContributionCents({ ...month, warsawRent, closedShares: { Patryk: 0.75, Marlena: 0.25 } })).toBe(255_795);
+    expect(monthContributionCents({ ...month, warsawRent })).toBe(0);
   });
 
   it("splits an odd cent so the two contributions add up to what is needed", () => {
