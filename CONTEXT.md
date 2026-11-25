@@ -17,7 +17,7 @@ The app's name (Spanish for "little house"), shown in the title, on the login pa
 _Avoid_: vlcHousing (repository name only), Valencia Atelier, Relocation Command Center
 
 **Section / Sekcja**:
-One area of the app: Dziś (Today), Pieniądze (Money), Zakupy (Shopping), Kalendarz (Calendar, with Zadania inside), Co robimy? (What's on?), Dokumenty (Documents), Zwierzęta (Pets), Ustawienia (Settings). Called a workspace or screen in code; Dziś, Zakupy and Co robimy? are placeholders until their steps.
+One area of the app: Dziś (Today), Pieniądze (Money), Zakupy (Shopping), Kalendarz (Calendar, with Zadania inside), Co robimy? (What's on?), Dokumenty (Documents), Zwierzęta (Pets), Ustawienia (Settings). Called a workspace or screen in code; Dziś and Co robimy? are placeholders until their steps.
 _Avoid_: Tab, page, Runway, Dates and tasks, Life in Valencia
 
 **Settings / Ustawienia**:
@@ -151,6 +151,32 @@ _Avoid_: Bank sync, reconciliation
 **NBP rate / Kurs NBP**:
 The National Bank of Poland's daily EUR mid rate (table A), the last one published on or before a day. Replaced the fixed rate ("stały kurs") in step 6.
 _Avoid_: Fixed rate, stały kurs, exchange rate setting
+
+### Shopping
+
+**Grocery item / Produkt**:
+One line on the shared grocery list: a name, an optional amount as free text ("2 szt.", "1 kg") and an optional shop. A name already open on the list cannot be added twice.
+_Avoid_: Product, entry
+
+**Shop / Sklep**:
+Free text on a grocery item (Mercadona, Lidl, …), suggested from shops used before; the list can be filtered by the shops on it. Not a managed list.
+_Avoid_: Store, vendor
+
+**Bought today / Kupione dziś**:
+Ticked grocery items, shown until midnight Valencia time, then gone from the list. They stay in the database and feed the usual items.
+_Avoid_: Done, archive
+
+**Usual items / Zwykłe produkty**:
+Names bought at least 3 times in the last 90 days (top 12), worked out from history; one tap puts one back on the list.
+_Avoid_: Favourites, templates
+
+**Outbox / Kolejka**:
+The grocery-list changes waiting on the phone while it is offline; they are sent in order when the connection comes back.
+_Avoid_: Sync, cache
+
+**Thing to buy / Rzecz do kupienia**:
+A bigger planned purchase with an estimated price in €, optional link, priority (wysoki / średni / niski) and note. "Kupione" saves it as an expense; the open ones add up to the planned total shown on Budżet miesiąca (information only, not taken off Zostało).
+_Avoid_: Wishlist, grocery item
 
 ### Pets
 

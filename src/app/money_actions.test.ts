@@ -4,7 +4,7 @@ import path from "node:path";
 import React from "react";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { generateSignedSessionCookie } from "../../e2e/helpers/auth";
-import { EXPENSE_CHANGED } from "@/lib/money/expense_rules";
+import { EXPENSE_CHANGED, IMPORTED_MONTH } from "@/lib/money/expense_rules";
 import { INCOME_SETUP_MISSING, RATE_ONLY_FOR_EUR, TAX_FORM_CHANGE_NOT_JANUARY } from "@/lib/money/income";
 
 const directory = mkdtempSync(path.join(tmpdir(), "vlc-money-actions-"));
@@ -109,7 +109,10 @@ it("treats a repeated add with the same request id as saved and writes it once",
   const before = [(await readRows("money_expenses")).length, (await readRows("money_expense_changes")).length];
   const add = { ...VALID, categoryId: coffeeId, clientRequestId: "8f14e45f-ceea-467a-9f3e-2b9b1c4d5e6f" };
 
-  expect([(await actions.addExpenseAction(add)).success, (await actions.addExpenseAction(add)).success]).toEqual([true, true]);
+  const [first, retried] = [await actions.addExpenseAction(add), await actions.addExpenseAction(add)];
+  expect([first.success, retried.success]).toEqual([true, true]);
+  expect(retried).toEqual(first);
+  expect(first).toEqual({ success: true, data: expect.any(Number) });
   expect([(await readRows("money_expenses")).length, (await readRows("money_expense_changes")).length]).toEqual([before[0] + 1, before[1] + 1]);
 });
 
@@ -126,7 +129,7 @@ it("refuses an expense or a bill start inside the imported Excel months", async 
   await database.client.execute({ sql: "INSERT INTO money_history (month, category_id, amount_cents) VALUES ('2025-03', ?, 5000)", args: [coffeeId] });
   const before = [await readRows("money_expenses"), await readRows("money_bills")];
 
-  expect((await actions.addExpenseAction({ ...VALID, categoryId: coffeeId, spentOn: "2025-03-10" })).success).toBe(false);
+  expect(await actions.addExpenseAction({ ...VALID, categoryId: coffeeId, spentOn: "2025-03-10" })).toEqual({ success: false, error: IMPORTED_MONTH });
   expect((await actions.addBillAction({ name: "Woda", categoryId: coffeeId, paidBy: "joint", frequency: "monthly", dayOfMonth: 5, month: null, amountCents: 3000, startsOn: "2025-03-01", endsOn: null })).success).toBe(false);
   expect([await readRows("money_expenses"), await readRows("money_bills")]).toEqual(before);
   await database.client.execute("DELETE FROM money_history");

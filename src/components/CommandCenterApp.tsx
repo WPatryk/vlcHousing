@@ -12,12 +12,13 @@ import { ValenciaLandingWorkspace } from "./workspaces/ValenciaLandingWorkspace"
 import { AppNav, ScreenId } from "./casita/AppNav";
 import { PartnerChips } from "./casita/PartnerChips";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { ExpenseSheet, type BillReminder, type MoneyData, type MoneyExpense } from "./money/ExpenseSheet";
+import { ExpenseSheet, type BillReminder, type ExpenseDraft, type MoneyData, type MoneyExpense } from "./money/ExpenseSheet";
 import { MonthBudget } from "./money/MonthBudget";
 import { IncomeView, type IncomeData } from "./money/IncomeView";
 import { SettleUpView, type SettleData } from "./money/SettleUpView";
 import { TodoList, TodoSheet, type TodoData } from "./todos/Todos";
 import { CalendarView, EventSheet, type CalendarEvent } from "./calendar/Calendar";
+import { AddShoppingItemDialog, ShoppingList } from "./shopping/ShoppingList";
 
 interface CommandCenterAppProps {
   todos: TodoData;
@@ -65,9 +66,10 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
   const [selectedPartner, setSelectedPartner] = useState<string>("all");
   const [todoSheet, setTodoSheet] = useState<{ id?: number }>();
   const [eventSheet, setEventSheet] = useState<{ id?: number }>();
-  const [expenseSheet, setExpenseSheet] = useState<{ expense?: MoneyExpense; bill?: BillReminder }>();
+  const [expenseSheet, setExpenseSheet] = useState<{ expense?: MoneyExpense; bill?: BillReminder; draft?: ExpenseDraft; onSaved?: (expenseId: number) => Promise<{ success: boolean }> }>();
   const [moneyView, setMoneyView] = useState<MoneyView>("budget");
   const [settingsTab, setSettingsTab] = useState<"categories" | "bills">();
+  const [isAddingShoppingItem, setIsAddingShoppingItem] = useState(false);
 
   const navigate = (next: ScreenId) => {
     setScreen(next);
@@ -97,6 +99,12 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
   const showMoneyView = (view: MoneyView) => {
     setMoneyView(view);
     writeTabToUrl("money", view);
+  };
+
+  const logShopping = (note: string) => {
+    const food = money.categories.find((category) => !category.parentId && category.name === "Jedzenie");
+    const groceries = money.categories.find((category) => category.parentId === food?.id && category.name === "Zakupy spożywcze");
+    setExpenseSheet({ draft: { categoryId: groceries?.id ?? money.quickCategoryIds[0], note } });
   };
 
   const openCategories = () => {
@@ -132,7 +140,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
 
   const screens: Record<ScreenId, () => React.ReactNode> = {
     today: () => placeholder(t.shell.today),
-    shopping: () => placeholder(t.shell.shopping),
+    shopping: () => <><SectionHeading title={t.shopping.title} /><ShoppingList onLogExpense={logShopping} onBuyThing={(draft, onSaved) => setExpenseSheet({ draft, onSaved })} /></>,
     ideas: () => placeholder(t.shell.ideas),
     calendar: () => calendar(<>
       {partnerChips}
@@ -168,13 +176,14 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-paper focus:px-4 focus:py-3 focus:rounded-control">
           {t.shell.skipToContent}
         </a>
-        <AppNav section={screen === "tasks" ? "calendar" : screen} onNavigate={navigate} onAddTask={addTask} onAddExpense={() => setExpenseSheet({})} onAddEvent={addEvent} />
+        <AppNav section={screen === "tasks" ? "calendar" : screen} onNavigate={navigate} onAddTask={addTask} onAddExpense={() => setExpenseSheet({})} onAddShoppingItem={() => setIsAddingShoppingItem(true)} onAddEvent={addEvent} />
         <main id="main" tabIndex={-1} className="casita-main space-y-5">
           {screens[screen]()}
         </main>
         {todoSheet && <TodoSheet key={todoSheet.id ?? "new"} data={todos} todoId={todoSheet.id} onClose={() => setTodoSheet(undefined)} />}
         {eventSheet && <EventSheet key={eventSheet.id ?? "new"} event={events.find((event) => event.id === eventSheet.id)} onClose={() => setEventSheet(undefined)} />}
-        {expenseSheet && <ExpenseSheet money={money} expense={expenseSheet.expense} bill={expenseSheet.bill} onClose={() => setExpenseSheet(undefined)} />}
+        {expenseSheet && <ExpenseSheet money={money} expense={expenseSheet.expense} bill={expenseSheet.bill} draft={expenseSheet.draft} onSaved={expenseSheet.onSaved} onClose={() => setExpenseSheet(undefined)} />}
+        {isAddingShoppingItem && <AddShoppingItemDialog onClose={() => setIsAddingShoppingItem(false)} onAdded={() => { setIsAddingShoppingItem(false); navigate("shopping"); }} />}
         <ToastContainer />
       </div>
     </>

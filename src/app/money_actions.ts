@@ -9,7 +9,7 @@ import { moneyBalanceChecks, moneyBills, moneyCategories, moneyExpenseChanges, m
 import { createSafeAction } from "@/lib/actions/safe_action";
 import { signedInPartner } from "@/lib/signed_in_partner";
 import { serverNow } from "@/lib/server_clock";
-import { CATEGORY_NAME_MAX_LENGTH, CATEGORY_NAME_TAKEN, changedFields, EXPENSE_CHANGED, EXPENSE_FIELDS, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, PAYERS } from "@/lib/money/expense_rules";
+import { CATEGORY_NAME_MAX_LENGTH, CATEGORY_NAME_TAKEN, changedFields, EXPENSE_ALREADY_SAVED, EXPENSE_CHANGED, EXPENSE_FIELDS, IMPORTED_MONTH, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, PAYERS } from "@/lib/money/expense_rules";
 import { currentSplit, DEFAULT_SPLIT_BASIS, NO_SPLIT, SPLIT_BASES } from "@/lib/money/contributions";
 import {
   INCOME_CURRENCIES, INCOME_SETUP_MISSING, MAX_EXCHANGE_RATE, MAX_PERCENT, MIN_EXCHANGE_RATE, PERSONS, RATE_ONLY_FOR_EUR, RATE_STEP, setupForMonth,
@@ -42,7 +42,7 @@ async function getVariableBill(billId: number, billDueOn: string) {
 async function assertOutsideHistory(date: string) {
   const [{ first, last }] = await db.select({ first: sql<string | null>`min(${moneyHistory.month})`, last: sql<string | null>`max(${moneyHistory.month})` }).from(moneyHistory);
   const month = date.slice(0, 7);
-  if (first && last && month >= first && month <= last) throw new Error("Month imported from Excel.");
+  if (first && last && month >= first && month <= last) throw new Error(IMPORTED_MONTH);
 }
 
 const addedExpenseSchema = expenseSchema.extend({ clientRequestId: z.uuid().optional(), billId: z.number().int().optional(), billDueOn: z.iso.date().optional() })
@@ -55,18 +55,20 @@ export async function addExpenseAction(input: unknown) {
     assertUsableCategory(await db.query.moneyCategories.findFirst({ where: eq(moneyCategories.id, values.categoryId) }), bill?.categoryId);
     await assertOutsideHistory(values.spentOn);
     const now = serverNow();
-    await db.transaction(async (tx) => {
+    const id = await db.transaction(async (tx) => {
       const [added] = await tx.insert(moneyExpenses).values({ ...values, billId, billDueOn, clientRequestId, enteredBy: partner, createdAt: now, updatedAt: now })
         .onConflictDoNothing({ target: moneyExpenses.clientRequestId }).returning({ id: moneyExpenses.id });
       if (!added) {
         const saved = await tx.query.moneyExpenses.findFirst({ where: eq(moneyExpenses.clientRequestId, clientRequestId!) });
         const retried = { ...values, billId: billId ?? null, billDueOn: billDueOn ?? null };
-        if ((["billId", "billDueOn", ...EXPENSE_FIELDS] as const).some((field) => saved?.[field] !== retried[field])) throw new Error("Expense retried with other details.");
-        return;
+        if ((["billId", "billDueOn", ...EXPENSE_FIELDS] as const).some((field) => saved?.[field] !== retried[field])) throw new Error(EXPENSE_ALREADY_SAVED);
+        return saved!.id;
       }
       await tx.insert(moneyExpenseChanges).values({ expenseId: added.id, changedBy: partner, changedAt: now, action: "add", newValues: JSON.stringify(values) });
+      return added.id;
     });
     revalidatePath("/");
+    return id;
   })(input);
 }
 

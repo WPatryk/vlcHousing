@@ -11,7 +11,7 @@ afterEach(cleanup);
 
 const category = (id: number, name: string, parentId: number | null) => ({ id, name, parentId, sortOrder: id, isHidden: false });
 const HISTORY_MONTH: MoneyData = {
-  today: "2026-12-05", month: "2024-05", next: "2024-06", plan: [], expenses: [], changes: [], quickCategoryIds: [], bills: [], billReminders: [],
+  today: "2026-12-05", month: "2024-05", next: "2024-06", plan: [], expenses: [], changes: [], quickCategoryIds: [], bills: [], billReminders: [], plannedThingsCents: 0,
   categories: [category(1, "Jedzenie", null), category(11, "Zakupy spożywcze", 1), category(12, "Piekarnia", 1), category(2, "Dom", null), category(21, "Czynsz", 2)],
   history: [{ categoryId: 11, amountCents: 123_450 }, { categoryId: 12, amountCents: 4_005 }, { categoryId: 21, amountCents: 250_000 }],
 };

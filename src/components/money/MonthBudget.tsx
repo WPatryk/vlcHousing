@@ -20,6 +20,11 @@ function budgetOf(money: MoneyData) {
   });
 }
 
+function meterPercent({ spentCents, planCents }: { spentCents: number; planCents: number }) {
+  if (planCents) return Math.min(spentCents / planCents, 1) * 100;
+  return spentCents ? 100 : 0;
+}
+
 export function MonthBudget({ money, onEdit, onEnterBill, onOpenCategories }: {
   money: MoneyData; onEdit: (expense: MoneyExpense) => void; onEnterBill: (bill: BillReminder) => void; onOpenCategories: () => void;
 }) {
@@ -30,12 +35,7 @@ export function MonthBudget({ money, onEdit, onEnterBill, onOpenCategories }: {
   const budget = budgetOf(money);
   const euro = (cents: number) => formatCents(cents, language);
   const isCurrent = money.month === money.today.slice(0, 7);
-  const daysPassed = budget.daysInMonth - budget.daysLeft;
   const monthName = formatMonthName(money.month, language);
-  const note = isCurrent
-    ? fillTemplate(t.money.dayNote, { day: daysPassed + 1, days: budget.daysInMonth, left: budget.daysLeft })
-    : budget.daysLeft ? fillTemplate(t.money.futureNote, { days: budget.daysInMonth }) : t.money.pastNote;
-  const isOver = budget.leftCents < 0;
   const monthLink = (month: string | undefined, label: string, arrow: string) => month
     ? <Link className="icon-button" href={`?tab=money&month=${month}`} scroll={false} aria-label={label}>{arrow}</Link>
     : <span className="icon-button" aria-hidden="true" />;
@@ -75,7 +75,7 @@ export function MonthBudget({ money, onEdit, onEnterBill, onOpenCategories }: {
             </button>
           : line.name}
         <span className="meter" aria-hidden="true">
-          <span className={line.spentCents > line.planCents ? "is-over" : undefined} style={{ width: `${line.planCents ? Math.min(line.spentCents / line.planCents, 1) * 100 : line.spentCents ? 100 : 0}%` }} />
+          <span className={line.spentCents > line.planCents ? "is-over" : undefined} style={{ width: `${meterPercent(line)}%` }} />
         </span>
       </th>
       <td data-label={t.money.colPlan}>
@@ -108,23 +108,7 @@ export function MonthBudget({ money, onEdit, onEnterBill, onOpenCategories }: {
     <div className="budget-split">
       {monthNav}
       {isCurrent && <BillReminders reminders={money.billReminders} onEnterBill={onEnterBill} />}
-      <section className="panel budget-summary" aria-labelledby="budget-left-title">
-        <h2 id="budget-left-title" className={isOver ? "is-over" : undefined}>{isOver ? t.money.overBy : t.money.leftTitle}</h2>
-        <p className={`figure${isOver ? " is-over" : ""}`}>{euro(Math.abs(budget.leftCents))}</p>
-        {budget.perDayCents !== undefined && (
-          <p className="per-day"><span>{t.money.perDay}</span><strong className="amount">{euro(budget.perDayCents)}</strong></p>
-        )}
-        <div className="day-tiles" aria-hidden="true">
-          {Array.from({ length: budget.daysInMonth }, (_, index) => (
-            <i key={index} className={index < daysPassed ? "past" : index === daysPassed && isCurrent ? "now" : undefined} />
-          ))}
-        </div>
-        <small className="meter-note">{note}</small>
-        <dl className="summary-list">
-          <div><dt>{t.money.planned}</dt><dd>{euro(budget.planCents)}</dd></div>
-          <div><dt>{t.money.spent}</dt><dd>{euro(budget.spentCents)}</dd></div>
-        </dl>
-      </section>
+      <BudgetSummary budget={budget} isCurrent={isCurrent} plannedThingsCents={money.plannedThingsCents} />
       <div className="budget-details">
         <form className="panel" aria-labelledby="budget-categories-title" onSubmit={(event) => void savePlan(event)}>
           <div className="panel-head">
@@ -156,6 +140,38 @@ export function MonthBudget({ money, onEdit, onEnterBill, onOpenCategories }: {
         <MonthExpenses money={money} onEdit={onEdit} onOpenCategories={onOpenCategories} />
       </div>
     </div>
+  );
+}
+
+function BudgetSummary({ budget, isCurrent, plannedThingsCents }: { budget: ReturnType<typeof monthBudget>; isCurrent: boolean; plannedThingsCents: number }) {
+  const { t, language } = useLanguage();
+  const euro = (cents: number) => formatCents(cents, language);
+  const daysPassed = budget.daysInMonth - budget.daysLeft;
+  const note = isCurrent
+    ? fillTemplate(t.money.dayNote, { day: daysPassed + 1, days: budget.daysInMonth, left: budget.daysLeft })
+    : budget.daysLeft ? fillTemplate(t.money.futureNote, { days: budget.daysInMonth }) : t.money.pastNote;
+  const isOver = budget.leftCents < 0;
+  return (
+    <section className="panel budget-summary" aria-labelledby="budget-left-title">
+      <h2 id="budget-left-title" className={isOver ? "is-over" : undefined}>{isOver ? t.money.overBy : t.money.leftTitle}</h2>
+      <p className={`figure${isOver ? " is-over" : ""}`}>{euro(Math.abs(budget.leftCents))}</p>
+      {budget.perDayCents !== undefined && (
+        <p className="per-day"><span>{t.money.perDay}</span><strong className="amount">{euro(budget.perDayCents)}</strong></p>
+      )}
+      <div className="day-tiles" aria-hidden="true">
+        {Array.from({ length: budget.daysInMonth }, (_, index) => (
+          <i key={index} className={index < daysPassed ? "past" : index === daysPassed && isCurrent ? "now" : undefined} />
+        ))}
+      </div>
+      <small className="meter-note">{note}</small>
+      <dl className="summary-list">
+        <div><dt>{t.money.planned}</dt><dd>{euro(budget.planCents)}</dd></div>
+        <div><dt>{t.money.spent}</dt><dd>{euro(budget.spentCents)}</dd></div>
+      </dl>
+      {isCurrent && plannedThingsCents > 0 && (
+        <a className="inline-link" href="?tab=shopping">{fillTemplate(t.money.plannedThings, { amount: euro(plannedThingsCents) })}</a>
+      )}
+    </section>
   );
 }
 

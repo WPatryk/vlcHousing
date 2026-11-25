@@ -1,13 +1,14 @@
 import { db, ensureDatabaseReady } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
 import { addDueBillsAndListReminders } from "@/db/money_bills";
-import { moneyBalanceChecks, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, petTransitSteps, todoItems, todos, events } from "@/db/schema";
+import { moneyBalanceChecks, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, petTransitSteps, shoppingThings, todoItems, todos, events } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { normalizeRelocationProfile } from "@/lib/calculators/relocation_profile";
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
 import { addMonths, chooseMonth, inheritedPlan, isMonthBetween, monthsAfter, planTotalCents } from "@/lib/money/month_budget";
 import { DEFAULT_SPLIT_BASIS, monthContributionCents } from "@/lib/money/contributions";
 import { balanceCheckRows } from "@/lib/money/balance_checks";
+import { openThingsTotalCents } from "@/lib/shopping/things";
 import { incomeRateDate, nbpRate } from "@/lib/money/nbp_rate";
 import { serverNow } from "@/lib/server_clock";
 import { and, asc, desc, eq, gte, inArray, lte, max, min, ne } from "drizzle-orm";
@@ -108,7 +109,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       money={{
         today, ...months, plan: inheritedPlan(months.month, planRows), categories, expenses: monthExpenses, changes,
         quickCategoryIds: quickCategoryIds(recentExpenses, visibleSubcategoryIds, today),
-        history, bills, billReminders,
+        history, bills, billReminders, plannedThingsCents: openThingsTotalCents(await db.select().from(shoppingThings)),
       }}
       income={{
         ...incomeMonths, setups: incomeSetups, entries: incomeEntries, latestRate, prefillRate,
