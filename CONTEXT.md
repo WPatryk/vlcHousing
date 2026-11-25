@@ -21,11 +21,11 @@ One area of the app: Dziś (Today), Pieniądze (Money), Zakupy (Shopping), Kalen
 _Avoid_: Tab, page, Runway, Dates and tasks, Life in Valencia
 
 **Settings / Ustawienia**:
-The section for the household profile, categories, bills, the app language, the calendar feed and the backup copy.
+The section for categories, bills, the app language, the calendar feed and the backup copy. Pets are edited on Zwierzęta.
 _Avoid_: Settings window, wizard
 
 **Household profile**:
-The one saved record behind the old move screens. Ustawienia edits only its pets now; only the old tax simulators in Dokumenty still read its euro rate.
+The one saved record behind the old move screens. No screen reads or edits it since step 11; it stays in the database until step 12.
 _Avoid_: Move settings, config
 
 **Backup copy / Kopia zapasowa**:
@@ -51,7 +51,7 @@ Weekly, monthly or yearly, always counted from the date first picked, so the 31s
 _Avoid_: Recurrence, cycle
 
 **Calendar feed**:
-One `webcal://` subscription called "Casita" for the whole household, which the partner's calendar app refreshes on its own schedule: events, dated open to-dos, bill due dates (name only) and planned ideas, each starting with who it is for, with alarms. One-way: the app never reads the calendar back. The Todoist export was retired in step 9.
+One `webcal://` subscription called "Casita" for the whole household, which the partner's calendar app refreshes on its own schedule: events, dated open to-dos, bill due dates (name only), planned ideas, open Papers appointments and deadlines, open dated pet steps and the cat flight day, each starting with who it is for, with one or two alarms. One-way: the app never reads the calendar back. The Todoist export was retired in step 9.
 _Avoid_: Calendar sync, per-partner feed
 
 ### Money
@@ -216,24 +216,52 @@ _Avoid_: Undo
 
 ### Pets
 
-**Cat flight date**:
-The booked day the cat flies to Valencia with Marlena, 2026-12-30. The rabies check counts to it and RIVIA registration is due 30 days after it.
+**Cat flight / Lot z kotem**:
+The day the cat flies to Valencia with Marlena, first booked for 2026-12-30 and edited on Zwierzęta. Seeded pet steps, the rabies validity and the RIVIA arrival date count from it; it shows in Kalendarz and the calendar feed for both partners.
 _Avoid_: Move date, arrival date, countdown
 
+**Pet / Zwierzę**:
+A household animal with its name, microchip number and date, rabies vaccine date, the date the vaccine is valid until, and whether that vaccine was a booster.
+_Avoid_: Pet profile, Milo (old sample data)
+
 **Pet step / Krok dla zwierząt**:
-The household's own vet, document or travel step for a pet; names, notes and rules stay as saved.
+The household's own vet, document or travel step for a pet; names, notes and rules stay as saved. Open dated steps show in Kalendarz and the calendar feed.
+
+**Step counted from the flight / Termin liczony od lotu**:
+A pet step whose date is a fixed number of days before or after the cat flight (microchip, rabies vaccine, passport, carrier, vet check, RIVIA), so it moves when the flight moves. Typing a different date makes it a step with its own date, which stays put.
+_Avoid_: Deadline (Papers), due date
+
+**Rabies validity / Ważność szczepienia**:
+Whether the rabies vaccine is valid on the flight day: the chip went in on or before the vaccine, the vaccine is on or before the flight, 21 days have passed since a first vaccine (a booster needs no wait) and the vaccine is still valid on the flight day. Otherwise the screen says why; missing dates show "Brak danych".
+_Avoid_: Compliance, ready to travel
 
 **RIVIA registration**:
-Entering a pet in the Valencian animal register through a vet, due within 30 days of the pet's arrival.
+Entering a pet in the Valencian animal register through a vet, due within 30 days of the pet's arrival. For a cat it is the only registration; the city register is for dogs.
 
 ### Papers
 
-**Papers**:
-The Spanish paperwork helpers in Dokumenty: padrón, NIE (EX-18), SIP healthcare, bank and direct debits, RIVIA, DGT car registration, document expiry dates and the Spanish tax simulator. Each gives an A4 printout.
-_Avoid_: Bureaucracy, landing
+**Papers / Dokumenty**:
+The section that tracks Spanish paperwork as procedures per person, with A4 printouts for padrón, NIE, SIP and DGT, and a folded Narzędzia (tools: SEPA direct debits and the Spanish tax simulator).
+_Avoid_: Bureaucracy, landing, stream
+
+**Procedure / Sprawa**:
+One piece of paperwork for Patryk, Marlena or Both: a name, open or done (with the done date), an optional deadline, an optional appointment, a note and a document list. Starts from a template (padrón, NIE Verde, SIP, bank, DGT) or "Inna" (empty list).
+_Avoid_: Stream, task, ticket
+
+**Deadline / Termin**:
+The last day a procedure must be done by; shown all day in Kalendarz with alarms a week and a day before, and marked "Po terminie" once passed.
+_Avoid_: Appointment, due date (pets)
+
+**Appointment / Wizyta**:
+The one visit booked for a procedure: date, optional time, address (opens Google Maps) and link. A second visit is a new procedure. Shown in Kalendarz with alarms a week and a day before.
+_Avoid_: Cita (Spanish only when quoting), event (calendar entries added by hand)
+
+**Document list / Dokumenty do zabrania**:
+The procedure's one-level checklist of what to bring, copied from its template and then edited freely.
+_Avoid_: Requirements, checklist template
 
 **Padrón**:
-Registration at the Valencia town hall address; other papers (SIP, DGT) count from it.
+Registration at the Valencia town hall address; other papers (SIP, DGT) count from it. A partner without their own padrón appointment can ask to join the other's.
 _Avoid_: Empadronamiento in labels (use it only to explain once)
 
 **Modelo 06 exemption**:

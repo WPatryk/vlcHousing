@@ -271,7 +271,7 @@ const RIVIA_VALIDATION_TEXT: Record<Language, Record<"microchip" | "petPassport"
     ownerDocument: "Owner's ID document (passport or NIE)",
     phone: "Spanish contact phone for RIVIA emergencies",
     address: "Home address in the Valencian Community",
-    padronPending: "Padrón certificate (Certificado de Empadronamiento) still missing: you will need it later for the city dog register.",
+    padronPending: "Padrón certificate (Certificado de Empadronamiento) still missing.",
     blocker: "Some required details are missing for the RIVIA request with the vet.",
   },
   pl: {
@@ -280,7 +280,7 @@ const RIVIA_VALIDATION_TEXT: Record<Language, Record<"microchip" | "petPassport"
     ownerDocument: "Dokument tożsamości osoby zgłaszającej (paszport lub NIE)",
     phone: "Hiszpański numer telefonu do kontaktu w sprawach RIVIA",
     address: "Adres zamieszkania we Wspólnocie Walenckiej",
-    padronPending: "Brak zaświadczenia o zameldowaniu (Certificado de Empadronamiento): będzie potrzebne później do miejskiego rejestru psów.",
+    padronPending: "Brak zaświadczenia o zameldowaniu (Certificado de Empadronamiento).",
     blocker: "Brakuje danych potrzebnych do wniosku RIVIA u weterynarza.",
   },
 };

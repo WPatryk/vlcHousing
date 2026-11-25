@@ -209,8 +209,8 @@ const DATA = {
     { n: 10, name: "Today screen", status: "planned", deps: [6, 8, 9],
       scope: ["Next 7 days (with planned ideas once step 13 exists), budget left, settle-up, shopping, next pet and Papers step, in that order (reorderable)", "Planned ideas come from the same calendar list as Kalendarz; the page already loads them"],
       doneWhen: "Every number on Today matches its section." },
-    { n: 11, name: "Papers per person + Pets", status: "planned", deps: [3, 9],
-      scope: ["Papers per person; appointments with address, link and a document checklist", "Pets checklist filled; deadlines counted back from Marlena's flight with the cat; the cat flight date becomes editable", "Papers deadlines (alarms 7 days and 1 day before) and pet deadlines in the calendar and the feed (moved from step 9)"],
+    { n: 11, name: "Papers per person + Pets", status: "in review", deps: [3, 9], issue: 158, pr: 163,
+      scope: ["Issues #158–#160, PR #163", "Papers per person as stored procedures: for whom, deadline, one appointment (date, time, address, link), note and an editable document checklist from templates (padrón, NIE Verde, SIP, bank, DGT); 8 starting rows; hint for Marlena to join Patryk's padrón; old stream cards and expiry tracker removed, “Wydruk A4” and “Narzędzia” kept", "Pets: real cat data edited on Zwierzęta (Ustawienia › Pets removed); one editable flight date; 6 steps counted from the flight; rabies status says why it is not valid; RIVIA moved to Zwierzęta; cat care after the flight left for later", "Papers appointments and deadlines (clay) and pet steps (green) in Kalendarz and the feed with alarms 7 days and 1 day before; the flight day with an alarm the day before"],
       doneWhen: "Marlena's padrón can be planned with a pre-filled checklist; pet deadlines follow the flight date." },
     { n: 12, name: "Retire old tables and leftovers", status: "planned", deps: [11, 14],
       scope: ["Fresh backup, then a reviewed one-off drop of the 11 relocation tables, the old move tasks (milestones) and unused profile columns", "Remove unused translation keys (including the old menu keys left by step 3)"],
@@ -291,7 +291,8 @@ const DATA = {
     ["2026-11-25", "Step 8 (Shopping) built as #143–#147, checked by four reviews with their fixes: one expense per thing to buy, offline changes never lost on a server error, category picked by hand. 705 unit tests and 64 browser tests pass."],
     ["2026-11-25", "Step 8 merged (PR #153) after CI passed. Today's shopping block comes with step 10."],
     ["2026-11-25", "Step 13 (Co robimy?) questions settled (Q1–Q19, all as recommended) and built as #155–#157, checked by five reviews with their fixes: shared edit, done and delete steps for the three lists; a done idea can no longer be planned; the idea sheet keeps the version it opened with, so a refresh cannot overwrite the other partner's change; only real http(s) links are shown. Planned ideas are in Kalendarz and the feed, ready for Today in step 10. 738 unit tests and 72 browser tests pass. The session paused once on the usage limit."],
-    ["2026-11-25", "Step 13 merged (PR #161) after CI passed. Today's planned-ideas block comes with step 10."]
+    ["2026-11-25", "Step 13 merged (PR #161) after CI passed. Today's planned-ideas block comes with step 10."],
+    ["2026-11-25", "Step 11 (Papers per person + Pets) questions settled (Q1–Q16, all as recommended) and built as #158–#160, PR #163 in review. Review round 1 fixes: Papers and pet sheets keep the version they opened with; a pet step saved from a screen loaded before the flight moved is refused; a vaccine after the flight is never valid; the RIVIA printout takes the arrival date and the real pet; no dog register step for a cat. 765 unit tests and 73 browser tests pass. Still open: review round 2, the browser check and the Preview seed check."]
   ]
 };
 /* ===== end of DATA ===== */
