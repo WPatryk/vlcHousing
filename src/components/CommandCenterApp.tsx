@@ -27,6 +27,7 @@ interface CommandCenterAppProps {
   money: MoneyData;
   income: IncomeData;
   settle: SettleData;
+  calendarToken?: string;
 }
 
 const SCREEN_IDS: ScreenId[] = ["today", "money", "shopping", "calendar", "tasks", "ideas", "papers", "pets", "settings"];
@@ -56,7 +57,7 @@ function HiddenHeading({ title }: { title: string }) {
 }
 
 export function CommandCenterApp(props: CommandCenterAppProps) {
-  const { todos, events, petSteps, initialProfile, money, income, settle } = props;
+  const { todos, events, petSteps, initialProfile, money, income, settle, calendarToken } = props;
   const profile = initialProfile ?? DEFAULT_RELOCATION_PROFILE;
   const { t } = useLanguage();
   const router = useRouter();
@@ -157,7 +158,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     ),
     papers: () => <><HiddenHeading title={t.shell.papers} />{partnerChips}<ValenciaLandingWorkspace selectedPartner={selectedPartner} /></>,
     pets: () => <><HiddenHeading title={t.shell.pets} /><PetTransitWorkspace petSteps={petSteps} selectedPartner={selectedPartner} profile={profile} /></>,
-    settings: () => <SettingsSection key={settingsTab} profile={profile} categories={money.categories} bills={money.bills} today={money.today} initialTab={settingsTab} />,
+    settings: () => <SettingsSection key={settingsTab} profile={profile} categories={money.categories} bills={money.bills} today={money.today} initialTab={settingsTab} calendarToken={calendarToken} />,
   };
 
   return (

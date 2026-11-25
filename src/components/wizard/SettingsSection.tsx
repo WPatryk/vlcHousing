@@ -41,6 +41,7 @@ interface SettingsSectionProps {
   bills?: MoneyBill[];
   today?: string;
   initialTab?: SettingsTab;
+  calendarToken?: string;
 }
 
 type SettingsTab = "pets" | "categories" | "bills";
@@ -51,6 +52,7 @@ export function SettingsSection({
   bills = [],
   today = "",
   initialTab = "pets",
+  calendarToken,
 }: SettingsSectionProps) {
   const { t, language, setLanguage } = useLanguage();
   const router = useRouter();
@@ -170,6 +172,7 @@ export function SettingsSection({
       <CalendarSubscriptionModal
         isOpen={isCalendarHubOpen}
         onClose={() => setIsCalendarHubOpen(false)}
+        token={calendarToken}
       />
     </section>
   );

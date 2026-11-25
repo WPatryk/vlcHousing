@@ -27,3 +27,8 @@ it("explains how to copy the calendar link when clipboard access is refused", as
   expect(screen.getByRole("alert").textContent).toBe("Could not copy. Select the link and copy it yourself.");
   expect(screen.getByRole("alert").hidden).toBe(false);
 });
+
+it("puts the calendar key into the link Google Calendar subscribes to", () => {
+  render(<LanguageProvider initialLanguage="pl"><CalendarSubscriptionModal isOpen onClose={vi.fn()} token="feed-key-123" /></LanguageProvider>);
+  expect((screen.getByRole("textbox") as HTMLInputElement).value).toContain("token=feed-key-123");
+});

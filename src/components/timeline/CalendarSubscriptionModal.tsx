@@ -18,11 +18,13 @@ import { generateQrMatrix, generateQrSvgPath } from "@/lib/export/qr";
 interface CalendarSubscriptionModalProps {
   isOpen: boolean;
   onClose: () => void;
+  token?: string;
 }
 
 export function CalendarSubscriptionModal({
   isOpen,
   onClose,
+  token,
 }: CalendarSubscriptionModalProps) {
   const { t, language } = useLanguage();
   const [hasCopyError, setHasCopyError] = useState(false);
@@ -35,8 +37,9 @@ export function CalendarSubscriptionModal({
     return buildCalendarFeedUrls({
       baseUrl: origin,
       language,
+      token,
     });
-  }, [origin, language]);
+  }, [origin, language, token]);
 
   // Generate QR Code SVG Path
   const qrSvgPath = useMemo(() => {

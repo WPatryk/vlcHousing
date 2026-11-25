@@ -102,6 +102,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <CommandCenterApp
       todos={{ today, todos: allTodos, items: allTodoItems }}
       events={allEvents}
+      calendarToken={process.env.CALENDAR_TOKEN}
       petSteps={allPetSteps}
       initialProfile={profile}
       money={{
