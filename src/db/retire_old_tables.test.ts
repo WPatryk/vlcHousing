@@ -14,11 +14,14 @@ afterAll(() => { database?.client.close(); vi.unstubAllEnvs(); });
 const ALREADY_GONE = "neighborhoods";
 const PRESENT = OLD_TABLES.filter((table) => table !== ALREADY_GONE);
 
+const PINNED_WARSAW_RENT = { valid_from: "2026-01", rent_cents: 300_000, admin_fee_cents: 80_000, tax_rate_percent: 8.5 };
+
 const definitionsAndCounts = async () => {
   const definitions = (await database.client.execute("SELECT type, name, sql FROM sqlite_master ORDER BY name")).rows.map((row) => ({ ...row }));
   const counts = await Promise.all(definitions.filter(({ type }) => type === "table").map(async ({ name }) =>
     [name, Number((await database.client.execute(`SELECT COUNT(*) AS n FROM "${name}"`)).rows[0].n)]));
-  return { definitions, counts };
+  const warsawRent = (await database.client.execute("SELECT valid_from, rent_cents, admin_fee_cents, tax_rate_percent FROM money_warsaw_rent")).rows.map((row) => ({ ...row }));
+  return { definitions, counts, warsawRent };
 };
 
 async function writeBackupFile(name: string, edit: (snapshot: Record<string, any>) => void = () => {}) {
@@ -105,6 +108,7 @@ describe("retireOldTables", () => {
     expect(after.definitions).toEqual(before.definitions.filter(({ name }) => !isOld(name)));
     expect(after.counts).toEqual(before.counts.filter(([name]) => !isOld(name)));
     expect(after.counts).toContainEqual(["papers", 8]);
+    expect(after.warsawRent).toEqual([PINNED_WARSAW_RENT]);
 
     const secondRun = await retireOldTables(database.client, { isWrite: true, backupFile });
 

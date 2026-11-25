@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { getDefaultEx18Data, getDefaultPadronData } from "@/lib/calculators/cita_previa_dossier";
 import { getDefaultSipDossier } from "@/lib/calculators/sip_healthcare";
 import { buildMatriculationPackage } from "@/lib/calculators/dgt_matriculation";
-import { generateSepaMandate } from "@/lib/calculators/sepa_migration";
+import { generateSepaMandate, validateSpanishIban } from "@/lib/calculators/sepa_migration";
 import { PadronDossierPrintView } from "./PadronDossierPrintView";
 import { Ex18NieVerdeDossierPrintView } from "./Ex18NieVerdeDossierPrintView";
 import { SipHealthcareDossierPrintView } from "./SipHealthcareDossierPrintView";
@@ -40,7 +40,8 @@ const sepaForIban = (iban: string) =>
     signCity: "València",
     signDate: "2026-11-25",
   });
-const unlistedBankSepa = sepaForIban("ES9398760001850000000001");
+const UNLISTED_BANK_IBAN = "ES9398760001850000000001";
+const unlistedBankSepa = sepaForIban(UNLISTED_BANK_IBAN);
 const patryk = printoutsOf("Patryk");
 const everyPrintout = [
   ...Object.values(patryk),
@@ -51,6 +52,7 @@ const everyPrintout = [
 ];
 
 it("prints no made-up personal data on the padrón, NIE, SIP, DGT and SEPA printouts", () => {
+  expect(validateSpanishIban(UNLISTED_BANK_IBAN).isValid).toBe(true);
   expect(unlistedBankSepa.bankName).toBe("");
   expect(unlistedBankSepa.bic).toBe("");
   for (const html of everyPrintout) {
