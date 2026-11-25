@@ -568,7 +568,7 @@ export function SipHealthcareModal({
         {/* Footer */}
         <div className="bg-stone-100 p-3.5 sm:p-4 border-t border-stone-200 flex justify-between items-center text-xs">
           <span className="text-stone-500 font-mono text-[11px]">
-            {copy.applicantLabel} <strong>{dossierData.applicant.fullName}</strong> • {copy.centerLabel}{" "}
+            {copy.applicantLabel} <strong>{dossierData.applicant.partnerKey}</strong> • {copy.centerLabel}{" "}
             <strong>{dossierData.assignedHealthCenter.name}</strong> ({dossierData.assignedDoctor.fullName})
           </span>
           <button

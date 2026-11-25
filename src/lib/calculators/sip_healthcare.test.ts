@@ -97,7 +97,8 @@ describe("Prerequisite Gating Validator (validateSipPrerequisites)", () => {
     const dossier: SipDossierData = getDefaultSipDossier("Patryk", "alta_autonomo");
     dossier.isPadronCompleted = true;
     dossier.padronIssuedDate = "2026-11-21";
-    dossier.socialSecurityNumber = "461234567890";
+    dossier.applicant.docNumber = "AA0000000";
+    dossier.socialSecurityNumber = "460000000000";
     dossier.hasInssEntitlementCert = true;
 
     const result = validateSipPrerequisites(dossier, "2026-12-01");
@@ -110,7 +111,8 @@ describe("Prerequisite Gating Validator (validateSipPrerequisites)", () => {
     const dossier: SipDossierData = getDefaultSipDossier("Marlena", "s1_polish_nfz");
     dossier.isPadronCompleted = true;
     dossier.padronIssuedDate = "2026-11-21";
-    dossier.s1FormCertificateNumber = "PL/S1/2026/099482";
+    dossier.applicant.docNumber = "AA0000000";
+    dossier.s1FormCertificateNumber = "S1-TEST-0001";
     dossier.isS1ValidatedByInss = true;
 
     const result = validateSipPrerequisites(dossier, "2026-12-01");
@@ -179,7 +181,7 @@ describe("Prerequisite Gating Validator (validateSipPrerequisites)", () => {
 describe("Default SIP Dossier Builder & Reference Generator", () => {
   it("should generate default dossier for Patryk with proper defaults", () => {
     const dossier = getDefaultSipDossier("Patryk", "alta_autonomo");
-    expect(dossier.applicant.fullName).toBe("Patryk Wieczorek");
+    expect(dossier.applicant.fullName).toBe("");
     expect(dossier.applicant.partnerKey).toBe("Patryk");
     expect(dossier.coveragePathway).toBe("alta_autonomo");
     expect(dossier.assignedHealthCenter.id).toBe("cs-ruzafa");

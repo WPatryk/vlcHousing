@@ -17,40 +17,47 @@ describe("Cita Previa Assistant & Padrón / EX-18 Dossier Generator", () => {
     it("returns default applicant profiles for Patryk and Marlena", () => {
       const applicants = getDefaultApplicants();
       expect(applicants).toHaveLength(2);
-      expect(applicants[0].fullName).toBe("Patryk Wieczorek");
+      expect(applicants[0].partnerKey).toBe("Patryk");
+      expect(applicants[0].fullName).toBe("");
       expect(applicants[0].nationality).toBe("Polaca (UE)");
       expect(applicants[0].economicActivity).toBe("remote_b2b");
-      expect(applicants[0].liquidFundsEur).toBeGreaterThanOrEqual(7200);
+      expect(applicants[0].healthInsuranceProvider).toBe("NFZ (Polonia)");
 
-      expect(applicants[1].fullName).toBe("Marlena");
+      expect(applicants[1].partnerKey).toBe("Marlena");
       expect(applicants[1].nationality).toBe("Polaca (UE)");
       expect(applicants[1].docType).toBe("PASSPORT");
     });
 
     it("returns pre-configured Padron dossier data", () => {
       const padron = getDefaultPadronData();
-      expect(padron.dwellingAddress).toMatch(/Val[eè]ncia/);
-      expect(padron.cadastralReference).toBeDefined();
-      expect(padron.landlordName).toBeDefined();
-      expect(padron.leaseDurationMonths).toBeGreaterThanOrEqual(6);
+      expect(padron.dwellingAddress).toBe("");
+      expect(padron.landlordName).toBe("");
+      expect(padron.submissionOffice).toContain("València");
       expect(padron.applicants).toHaveLength(2);
     });
 
     it("returns pre-configured EX-18 dossier for each partner", () => {
       const ex18Patryk = getDefaultEx18Data("Patryk");
-      expect(ex18Patryk.applicant.fullName).toBe("Patryk Wieczorek");
+      expect(ex18Patryk.applicant.partnerKey).toBe("Patryk");
       expect(ex18Patryk.submissionOffice).toContain("Valencia");
       expect(ex18Patryk.tasa790FeeEur).toBe(TASA_790_012_FEE_EUR);
 
       const ex18Marlena = getDefaultEx18Data("Marlena");
-      expect(ex18Marlena.applicant.fullName).toBe("Marlena");
+      expect(ex18Marlena.applicant.partnerKey).toBe("Marlena");
       expect(ex18Marlena.submissionOffice).toContain("Valencia");
     });
   });
 
   describe("Padrón Prerequisite Validation", () => {
     it("passes prerequisite check when all required data is provided", () => {
-      const padron = getDefaultPadronData();
+      const padron = {
+        ...getDefaultPadronData(),
+        dwellingAddress: "Carrer de Prova 1, 46001 València",
+        landlordName: "Arrendador de Prova",
+        leaseStartDate: "2026-12-01",
+        leaseDurationMonths: 12,
+        applicants: getDefaultApplicants().map((applicant) => ({ ...applicant, docNumber: "AA0000000" })),
+      };
       const result = validatePadronPrerequisites(padron);
       expect(result.canProceed).toBe(true);
       expect(result.missingPrerequisites).toHaveLength(0);

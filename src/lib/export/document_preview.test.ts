@@ -127,8 +127,10 @@ describe('Document Pre-flight Validation Hub', () => {
 
   describe('SIP Public Healthcare Pre-flight', () => {
     it('validates a complete SIP healthcare dossier', () => {
+      const dossier = getDefaultSipDossier('Patryk', 'alta_autonomo');
       const sipData = {
-        ...getDefaultSipDossier('Patryk', 'alta_autonomo'),
+        ...dossier,
+        applicant: { ...dossier.applicant, fullName: 'Nombre de Prueba', docNumber: 'AA0000000' },
         isPadronCompleted: true,
       };
 
@@ -139,8 +141,10 @@ describe('Document Pre-flight Validation Hub', () => {
     });
 
     it('issues a warning when Empadronamiento is not yet completed', () => {
+      const dossier = getDefaultSipDossier('Patryk', 'alta_autonomo');
       const sipData = {
-        ...getDefaultSipDossier('Patryk', 'alta_autonomo'),
+        ...dossier,
+        applicant: { ...dossier.applicant, fullName: 'Nombre de Prueba', docNumber: 'AA0000000' },
         isPadronCompleted: false,
       };
 

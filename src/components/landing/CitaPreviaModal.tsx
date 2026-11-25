@@ -240,7 +240,7 @@ export function CitaPreviaModal({
                           : "bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100"
                       }`}
                     >
-                      👤 Patryk Wieczorek
+                      👤 Patryk
                     </button>
                     <button
                       onClick={() => setSelectedPartner("Marlena")}
