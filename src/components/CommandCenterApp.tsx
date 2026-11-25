@@ -141,12 +141,12 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
   useEffect(() => {
     const params = new URL(window.location.href).searchParams;
     const tab = params.get("tab");
-    if (!tab) return;
     const fromUrl = screenFromTab(tab) ?? "today";
     const view = tab === "runway" ? "settle" : fromUrl === "money" ? MONEY_VIEWS.find((id) => id === params.get("view")) ?? "budget" : "budget";
     setScreen(fromUrl);
     setMoneyView(view);
-    if (fromUrl !== tab) writeTabToUrl(fromUrl, view);
+    // A month left in the URL would follow Today's "open" links into Money and show another month there.
+    if ((tab && fromUrl !== tab) || (fromUrl === "today" && params.has("month"))) writeTabToUrl(fromUrl, view);
   }, []);
 
   const moneyViewTitles: Record<MoneyView, string> = { budget: t.money.budgetView, income: t.money.incomeView, settle: t.money.settleView };

@@ -50,7 +50,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   await ensureDatabaseReady();
   const { month, tab } = await searchParams;
   // Today always shows the current month, even from a bookmarked `?tab=today&month=…`.
-  const requestedMonth = !tab || tab === "today" ? undefined : month;
+  const requestedMonth = tab === "money" || tab === "runway" ? month : undefined;
   const today = madridDate(serverNow());
   await copyPlanForwardIfNeeded(today.slice(0, 7));
   const { bills, billReminders } = await addDueBillsAndListReminders(today);

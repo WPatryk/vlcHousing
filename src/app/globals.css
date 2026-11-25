@@ -495,9 +495,9 @@ button.settle-entry-open:hover { background: var(--raised); }
   .paper-sheet .paper-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
   .paper-sheet .todo-checklist { padding-top: 0; border-top: 0; }
 }
-.calendar-day h2 { margin-bottom: 6px; font-weight: 700; color: var(--cobalt); }
-.calendar-day h2::first-letter { text-transform: uppercase; }
-.calendar-day h2.is-overdue { color: var(--bad); }
+.calendar-day :is(h2, h3) { margin-bottom: 6px; font-weight: 700; color: var(--cobalt); }
+.calendar-day :is(h2, h3)::first-letter { text-transform: uppercase; }
+.calendar-day :is(h2, h3).is-overdue { color: var(--bad); }
 .calendar-day ul { display: grid; gap: 6px; }
 .calendar-entry { display: block; width: 100%; min-height: 44px; padding: 8px 12px; border-radius: var(--r-control); background: var(--soft-cobalt); color: var(--cobalt); font-weight: 600; text-align: left; overflow-wrap: anywhere; }
 .calendar-entry.is-clay { background: var(--soft-clay); color: var(--clay); }

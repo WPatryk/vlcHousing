@@ -15,7 +15,8 @@ vi.mock("@/app/shopping_actions", () => ({ listShoppingAction: vi.fn() }));
 afterEach(() => { cleanup(); localStorage.clear(); });
 
 const LEFT = "376,55 €";
-const SETTLE_LINES = ["Patryk oddaje Marlenie 68,00 €", "Marlena oddaje Patrykowi 9 000,00 zł", "kurs NBP niedostępny"];
+const HISTORY_SPENT = "1 234,56 zł";
+const SETTLE_LINES =["Patryk oddaje Marlenie 68,00 €", "Marlena oddaje Patrykowi 9 000,00 zł", "kurs NBP niedostępny"];
 const SHOPPING_TEXT = "Do kupienia: 6 · Kupione dziś: 0Mleko · Chleb · Jajka · Masło · Ser +1 więcejOtwórz listę zakupów";
 
 const category = (id: number, name: string, parentId: number | null) => ({ id, name, parentId, sortOrder: id, isHidden: false });
@@ -41,10 +42,10 @@ const ITEMS = ["Mleko", "Chleb", "Jajka", "Masło", "Ser", "Pomidory"].map((name
 const settleLines = (scope: HTMLElement) => [...scope.querySelectorAll(".settle-total, .meter-note")].map((line) => line.textContent);
 const leftAmount = () => screen.getByRole("region", { name: "Zostało w budżecie" }).querySelector(".figure")?.textContent;
 
-async function renderToday({ onEnterBill = vi.fn() } = {}) {
+async function renderToday({ onEnterBill = vi.fn(), money = MONEY } = {}) {
   vi.mocked(listShoppingAction).mockResolvedValue({ success: true, data: { items: ITEMS, shops: [], usual: [], things: [] } });
   render(<LanguageProvider initialLanguage="pl"><Today today="2026-11-23" sources={{ events: [], todos: [], bills: [], ideas: [], papers: [], petSteps: [], flightOn: "2026-12-30" }}
-    money={MONEY} income={INCOME} settle={SETTLE} onOpen={vi.fn()} onEnterBill={onEnterBill} onOpenMoney={vi.fn()} onNavigate={vi.fn()} /></LanguageProvider>);
+    money={money} income={INCOME} settle={SETTLE} onOpen={vi.fn()} onEnterBill={onEnterBill} onOpenMoney={vi.fn()} onNavigate={vi.fn()} /></LanguageProvider>);
   await screen.findByText(/Mleko/);
 }
 
@@ -55,6 +56,17 @@ it("shows the same amount left as Budżet miesiąca", async () => {
 
   render(<LanguageProvider initialLanguage="pl"><MonthBudget money={MONEY} onEdit={vi.fn()} onEnterBill={vi.fn()} onOpenCategories={vi.fn()} /></LanguageProvider>);
   expect(leftAmount()).toBe(LEFT);
+});
+
+it("shows an Excel month's spending in zł like Budżet miesiąca", async () => {
+  const historyMoney = { ...MONEY, history: [{ categoryId: 11, amountCents: 123_456 }] };
+  const spent = () => screen.getByRole("region", { name: "Wydano" }).querySelector(".figure")?.textContent;
+  await renderToday({ money: historyMoney });
+  expect(spent()).toBe(HISTORY_SPENT);
+  cleanup();
+
+  render(<LanguageProvider initialLanguage="pl"><MonthBudget money={historyMoney} onEdit={vi.fn()} onEnterBill={vi.fn()} onOpenCategories={vi.fn()} /></LanguageProvider>);
+  expect(spent()).toBe(HISTORY_SPENT);
 });
 
 it("opens the bill the reminder names", async () => {

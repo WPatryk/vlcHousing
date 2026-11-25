@@ -34,19 +34,20 @@ export function EntryButton({ item, onOpen, isDateShown = false }: { item: Calen
 }
 
 /** Overdue to-dos on top, then one section per day that has entries. */
-export function AgendaDays({ today, overdue, days, onOpen }: { today: string; overdue: CalendarItem[]; days: Map<string, CalendarItem[]>; onOpen: Open }) {
+export function AgendaDays({ today, overdue, days, onOpen, isInCard = false }: { today: string; overdue: CalendarItem[]; days: Map<string, CalendarItem[]>; onOpen: Open; isInCard?: boolean }) {
   const { t, language } = useLanguage();
+  const Heading = isInCard ? "h3" : "h2";
   return (
     <>
       {overdue.length > 0 && (
         <section className="calendar-day" aria-label={t.calendar.overdue}>
-          <h2 className="is-overdue">{t.calendar.overdue}</h2>
+          <Heading className="is-overdue">{t.calendar.overdue}</Heading>
           <ul>{overdue.map((item) => <li key={item.id}><EntryButton item={item} onOpen={onOpen} isDateShown /></li>)}</ul>
         </section>
       )}
       {[...days].map(([date, items]) => (
         <section key={date} className="calendar-day" aria-label={dayTitle(date, language)}>
-          <h2 aria-current={date === today ? "date" : undefined}>{dayTitle(date, language)}</h2>
+          <Heading aria-current={date === today ? "date" : undefined}>{dayTitle(date, language)}</Heading>
           <ul>{items.map((item) => <li key={`${item.kind}-${item.id}`}><EntryButton item={item} onOpen={onOpen} /></li>)}</ul>
         </section>
       ))}

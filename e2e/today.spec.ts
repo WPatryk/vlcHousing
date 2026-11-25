@@ -5,8 +5,10 @@ test.use({ serviceWorkers: "block" });
 const JOURNEY_TIMEOUT_MS = 180_000;
 /** Same as e2e/server.ts, so the browser and the server agree on which day is "today". */
 const SERVER_NOW = new Date("2026-11-01T10:00:00+01:00");
-const EVENT = "Dentysta Dziś e2e";
-const GROCERY = "Chleb Dziś e2e";
+/** A retry runs against the same database, so each attempt adds its own names. */
+const ATTEMPT = Date.now().toString(36);
+const EVENT = `Dentysta Dziś e2e ${ATTEMPT}`;
+const GROCERY = `Chleb Dziś e2e ${ATTEMPT}`;
 
 const COPY = {
   pl: {
@@ -21,7 +23,7 @@ const COPY = {
     balance: "Balance", openBudget: "Open the monthly budget", openSettle: "Open settling up", openShopping: "Open the shopping list",
     moveDown: "Move down: ",
     dayNote: "Day 1 of 30 · Days left, including today: 30", settleText: "Marlena owes Patryk €23.26 ≈ PLN 100.00", shoppingText: /^To buy: \d+ · Bought today: \d+$/,
-    orderAfterMove: ["budget", "settle", "week", "shopping", "next"],
+    orderAfterMove: ["budget", "week", "settle", "shopping", "next"],
   },
 };
 
@@ -42,8 +44,11 @@ async function setKnownBalance(page: Page) {
   await page.goto("/?tab=money&view=settle");
   const form = page.getByRole("form", { name: "Dodaj zwrot" });
   const total = page.getByRole("region", { name: "Saldo" }).locator(".settle-total");
-  await form.getByRole("button", { name: "Wyrównaj" }).click();
-  await form.getByRole("button", { name: "Zapisz zwrot" }).click();
+  const settleAll = form.getByRole("button", { name: "Wyrównaj" });
+  if (await settleAll.isVisible()) {
+    await settleAll.click();
+    await form.getByRole("button", { name: "Zapisz zwrot" }).click();
+  }
   await expect(total).toHaveText("Jesteście rozliczeni.");
   await form.getByRole("radio", { name: "Patryk" }).check();
   await form.getByRole("combobox", { name: "Waluta" }).selectOption("PLN");
@@ -102,10 +107,10 @@ test("Today shows the same budget, settle-up and shopping figures as their secti
     await expect(block(copy.settle).locator(".settle-total")).toHaveText([copy.settleText]);
     // shopping_list.spec leaves items behind in a full run, so the counts are pinned by shape and the item by name.
     await expect(block(copy.shopping).locator(".meter-note")).toHaveText(copy.shoppingText);
-    await expect(block(copy.shopping).locator(".today-items")).toContainText(GROCERY);
     const todayBudget = await block(copy.budget).locator(".figure").innerText();
     const todaySettle = await block(copy.settle).locator(".settle-total").allInnerTexts();
     const todayShopping = await block(copy.shopping).locator(".meter-note").innerText();
+    const todayItems = await block(copy.shopping).locator(".today-items").innerText();
 
     await block(copy.budget).getByRole("button", { name: copy.openBudget }).click();
     await expect(page.locator("main .budget-summary .figure")).toHaveText(todayBudget);
@@ -115,7 +120,11 @@ test("Today shows the same budget, settle-up and shopping figures as their secti
     await page.goto("/");
     await block(copy.shopping).getByRole("button", { name: copy.openShopping }).click();
     await expect(page.locator("main p.meter-note").filter({ hasText: /^(Do kupienia|To buy): / })).toHaveText(todayShopping);
+    const openNames = await page.locator("#shopping-to-buy-title + ul .shopping-name").evaluateAll((buttons) => buttons.map((button) => button.firstChild?.textContent ?? ""));
+    expect(openNames).toContain(GROCERY);
+    expect(todayItems.startsWith(openNames.slice(0, 5).join(" · "))).toBe(true);
 
+    await page.evaluate(() => localStorage.removeItem("casita.today.order"));
     await page.goto("/");
     const blockIds = page.locator("article.today-card");
     await page.getByRole("button", { name: `${copy.moveDown}${copy.week}` }).click();

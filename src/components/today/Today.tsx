@@ -9,10 +9,11 @@ import { daysBefore } from "@/lib/money/expense_rules";
 import { nextPaper, nextPetStep, repairOrder, TODAY_BLOCKS, type TodayBlock } from "@/lib/today";
 import { AgendaDays, byDate } from "../calendar/Calendar";
 import { AzulejoTiles } from "../casita/AzulejoTiles";
+import { openPaperDates } from "../papers/Papers";
 import { CasitaIcon } from "../casita/CasitaIcon";
 import type { BillReminder, MoneyData } from "../money/ExpenseSheet";
 import type { IncomeData } from "../money/IncomeView";
-import { BillReminders, BudgetSummary, budgetOf } from "../money/MonthBudget";
+import { BillReminders, BudgetSummary, budgetOf, HistorySpent } from "../money/MonthBudget";
 import { BalanceText, settleUpOf, type SettleData } from "../money/SettleUpView";
 import { splitByBought, useShoppingList } from "../shopping/ShoppingList";
 
@@ -71,13 +72,10 @@ export function Today({ today, sources, money, income, settle, onOpen, onEnterBi
   const pet = nextPetStep(sources.petSteps, sources.flightOn);
   const petDueOn = pet && petStepDueOn(pet, sources.flightOn);
   const paper = nextPaper(sources.papers);
-  const paperDate = paper && (paper.appointmentOn
-    ? fillTemplate(t.papers.appointmentOn, { date: [day(paper.appointmentOn), paper.appointmentTime].filter(Boolean).join(" ") })
-    : paper.deadlineOn && fillTemplate(t.papers.deadlineOn, { date: day(paper.deadlineOn) }));
   const nextRow = (icon: "pets" | "papers", step: { title: string; detail: React.ReactNode } | undefined) => (
     <button type="button" className="next-step" onClick={() => onNavigate(icon)}>
       <CasitaIcon name={icon} />
-      {step ? <span><strong>{step.title}</strong><small>{step.detail}</small></span> : <span>{t.today.nothingOpen}</span>}
+      {step ? <span><strong>{step.title}</strong><small>{step.detail}</small></span> : <span><strong>{t.shell[icon]}</strong><small>{t.today.nothingOpen}</small></span>}
     </button>
   );
   const openLink = (label: string, onClick: () => void) => <button type="button" className="inline-link" onClick={onClick}>{label}</button>;
@@ -90,7 +88,7 @@ export function Today({ today, sources, money, income, settle, onOpen, onEnterBi
     week: (
       <div className="today-week">
         {overdue.length + week.size === 0 && <p className="text-fs-base text-muted">{t.today.weekEmpty}</p>}
-        <AgendaDays today={today} overdue={overdue} days={week} onOpen={onOpen} />
+        <AgendaDays today={today} overdue={overdue} days={week} onOpen={onOpen} isInCard />
         {undatedCount > 0 && (
           <button type="button" className="inline-link" onClick={() => onNavigate("tasks")}>{fillTemplate(t.today.undated, { count: undatedCount })}</button>
         )}
@@ -98,8 +96,12 @@ export function Today({ today, sources, money, income, settle, onOpen, onEnterBi
     ),
     budget: (
       <div className="today-block">
-        <BudgetSummary budget={budgetOf(money)} isCurrent={isCurrentMonth} plannedThingsCents={money.plannedThingsCents} isInCard />
-        {isCurrentMonth && <BillReminders reminders={money.billReminders} onEnterBill={onEnterBill} isInCard />}
+        {isCurrentMonth && (money.history ? <HistorySpent budget={budgetOf(money)} isInCard /> : (
+          <>
+            <BudgetSummary budget={budgetOf(money)} isCurrent plannedThingsCents={money.plannedThingsCents} isInCard />
+            <BillReminders reminders={money.billReminders} onEnterBill={onEnterBill} isInCard />
+          </>
+        ))}
         {openLink(t.today.openBudget, () => onOpenMoney("budget"))}
       </div>
     ),
@@ -128,7 +130,7 @@ export function Today({ today, sources, money, income, settle, onOpen, onEnterBi
     next: (
       <div className="today-next">
         {nextRow("pets", pet && { title: pet.title, detail: [petDueOn && day(petDueOn), owner(pet.assignedTo)].filter(Boolean).join(" · ") })}
-        {nextRow("papers", paper && { title: paper.title, detail: [paperDate, owner(paper.assignedTo)].filter(Boolean).join(" · ") })}
+        {nextRow("papers", paper && { title: paper.title, detail: [...openPaperDates(paper, language), owner(paper.assignedTo)].filter(Boolean).join(" · ") })}
       </div>
     ),
   };

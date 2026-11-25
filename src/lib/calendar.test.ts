@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { calendarEntries, nextDueOn, repeatDates } from "./calendar";
+import { calendarEntries, nextDueOn, overdueTodos, repeatDates } from "./calendar";
+
+describe("overdueTodos", () => {
+  it("lists only open dated to-dos before today, oldest first", () => {
+    const todo = (id: number, dueOn: string | null, doneAt: string | null = null) => ({ id, title: `T${id}`, assignedTo: "Both" as const, dueOn, repeat: null, repeatAnchorOn: null, doneAt });
+    expect(overdueTodos([todo(1, "2026-11-20"), todo(2, "2026-11-25"), todo(3, null), todo(4, "2026-11-10", "2026-11-11"), todo(5, "2026-11-02")], "2026-11-25")).toEqual([
+      { kind: "todo", id: 5, date: "2026-11-02", time: null, title: "T5", who: "Both" },
+      { kind: "todo", id: 1, date: "2026-11-20", time: null, title: "T1", who: "Both" },
+    ]);
+  });
+});
 
 describe("nextDueOn", () => {
   it("moves a weekly to-do by seven days, across a month end", () => {

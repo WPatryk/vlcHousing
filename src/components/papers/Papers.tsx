@@ -46,13 +46,19 @@ const asPartner = (owner: Owner) => owner === "Marlena" ? "Marlena" : "Patryk";
 const isFor = (paper: Paper, owner: string) => paper.assignedTo === owner || paper.assignedTo === "Both";
 const isPadronDone = (all: Paper[], owner: Owner) => all.some((paper) => paper.kind === "padron" && paper.doneAt !== null && isFor(paper, owner));
 
-function paperDetails(paper: Paper, items: PaperItem[], owner: string, language: Language) {
+/** An open row's appointment and deadline, as Dokumenty and Dziś show them. */
+export function openPaperDates(paper: Pick<Paper, "appointmentOn" | "appointmentTime" | "deadlineOn">, language: Language) {
   const copy = translations[language].papers;
   const day = (date: string) => formatShortDate(date, language);
-  const dates = paper.doneAt ? [fillTemplate(copy.doneOn, { date: day(madridDate(paper.doneAt)) })] : [
+  return [
     paper.appointmentOn && fillTemplate(copy.appointmentOn, { date: [day(paper.appointmentOn), paper.appointmentTime].filter(Boolean).join(" ") }),
     paper.deadlineOn && fillTemplate(copy.deadlineOn, { date: day(paper.deadlineOn) }),
   ];
+}
+
+function paperDetails(paper: Paper, items: PaperItem[], owner: string, language: Language) {
+  const copy = translations[language].papers;
+  const dates = paper.doneAt ? [fillTemplate(copy.doneOn, { date: formatShortDate(madridDate(paper.doneAt), language) })] : openPaperDates(paper, language);
   const progress = items.length > 0 && fillTemplate(copy.progress, { done: items.filter((item) => item.isDone).length, total: items.length });
   return [owner, ...dates, progress].filter(Boolean).join(" · ");
 }

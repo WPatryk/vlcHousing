@@ -179,17 +179,26 @@ export function BudgetSummary({ budget, isCurrent, plannedThingsCents, isInCard 
   );
 }
 
+/** An Excel month's total in zł; on Today it sits inside the block's card like `BudgetSummary`. */
+export function HistorySpent({ budget, isInCard = false }: { budget: ReturnType<typeof monthBudget>; isInCard?: boolean }) {
+  const { t, language } = useLanguage();
+  const Heading = isInCard ? "h3" : "h2";
+  return (
+    <section className={isInCard ? "today-budget" : "panel"} aria-labelledby="budget-spent-title">
+      <Heading id="budget-spent-title">{t.money.spent}</Heading>
+      <p className="figure">{formatPln(budget.spentCents, language)}</p>
+      <small className="meter-note">{t.money.historyNote}</small>
+    </section>
+  );
+}
+
 function HistoryBudget({ monthNav, budget }: { monthNav: React.ReactNode; budget: ReturnType<typeof monthBudget> }) {
   const { t, language } = useLanguage();
   const zloty = (cents: number) => formatPln(cents, language);
   return (
     <div className="budget-details">
       {monthNav}
-      <section className="panel" aria-labelledby="budget-spent-title">
-        <h2 id="budget-spent-title">{t.money.spent}</h2>
-        <p className="figure">{zloty(budget.spentCents)}</p>
-        <small className="meter-note">{t.money.historyNote}</small>
-      </section>
+      <HistorySpent budget={budget} />
       <section className="panel" aria-labelledby="budget-categories-title">
         <h2 id="budget-categories-title">{t.money.categories}</h2>
         <table className="budget-table">

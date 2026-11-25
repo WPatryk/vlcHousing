@@ -143,7 +143,7 @@ Short reasons, so later steps can tell a firm rule from a guess. Q-numbers refer
 | **Today's block order is kept per device** (step 10, Q1) | Each partner can order Dziś for themselves without a new table; a broken or missing saved order falls back to the default. |
 | **Today's blocks reuse their sections' code** (step 10, Q3–Q5) | The budget card, the settle-up text and the shopping counts come from the same code as Budżet miesiąca, Rozliczenie and Zakupy, so the numbers cannot drift apart. Today always shows the current month. |
 | **Today shows overdue and undated to-dos** (step 10, Q2) | Kalendarz puts overdue to-dos on top and undated to-dos have no other place outside Zadania; Today shows the first like Kalendarz and counts the second ("Bez daty: N"). |
-| **Next step = first open cat step and first open Papers row** (step 10, Q6) | Ordered the way Zwierzęta (by due date, undated last) and Dokumenty (earliest appointment or deadline) order them, so Today never disagrees with its section. |
+| **Next step = first open cat step and first open Papers row** (step 10, Q6) | The cat step is the open step with the earliest due date (undated last; Zwierzęta lists steps in their own order); the Papers row is the first open row in Dokumenty's order (earliest appointment or deadline), shown with both its dates as on Dokumenty. |
 
 ## Name and look
 
