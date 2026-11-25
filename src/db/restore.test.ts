@@ -107,7 +107,7 @@ describe("restoreBackup", () => {
       .toEqual(await readRows(sourceEnv, "SELECT sql FROM sqlite_master WHERE name = 'shopping_things'"));
   });
 
-  it("restores ideas with the table startup creates", async () => {
+  it("restores ideas, restaurants and films with the tables startup creates", async () => {
     const directory = mkdtempSync(path.join(tmpdir(), "vlc-restore-ideas-"));
     vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "unused.db"));
     vi.stubEnv("TURSO_DATABASE_URL", "");
@@ -118,6 +118,12 @@ describe("restoreBackup", () => {
     await source.execute(`INSERT INTO ideas (id, title, type, timing, place, note, link, done_on, planned_on, planned_time, created_by, created_at, updated_at) VALUES
       (2, 'Targ w Ruzafie', 'targ', 'co sobotę', 'Mercado de Ruzafa', NULL, NULL, NULL, '2026-11-28', '10:30', 'Marlena', '2026-11-24T08:00:00.000Z', '2026-11-24T08:00:00.000Z'),
       (5, 'Albufera o zachodzie', 'wycieczka', NULL, 'https://maps.app.goo.gl/AbC123', 'weź kurtkę', 'https://albufera.example/rejs', '2026-11-22', NULL, NULL, 'Patryk', '2026-11-20T08:00:00.000Z', '2026-11-22T18:00:00.000Z')`);
+    await source.execute(`INSERT INTO restaurants (id, name, cuisine, area, price, wanted_by, note, done_on, created_by, created_at, updated_at) VALUES
+      (3, 'Casa Carmela', 'paella', 'Malvarrosa', 2, 'Both', 'rezerwacja', '2026-11-21', 'Patryk', '2026-11-20T08:00:00.000Z', '2026-11-21T20:00:00.000Z'),
+      (4, 'Bar Ricardo', NULL, NULL, NULL, 'Marlena', NULL, NULL, 'Marlena', '2026-11-23T08:00:00.000Z', '2026-11-23T08:00:00.000Z')`);
+    await source.execute(`INSERT INTO films (id, title, venue, service, wanted_by, note, done_on, created_by, created_at, updated_at) VALUES
+      (6, 'Dune', 'vod', 'Max', 'Patryk', 'z napisami', NULL, 'Marlena', '2026-11-23T08:00:00.000Z', '2026-11-23T08:00:00.000Z'),
+      (7, 'Paddington', 'cinema', NULL, 'Both', NULL, '2026-11-22', 'Patryk', '2026-11-20T08:00:00.000Z', '2026-11-22T21:00:00.000Z')`);
     source.close();
     vi.unstubAllEnvs();
     const backupFile = path.join(directory, "backup.json");
@@ -132,8 +138,20 @@ describe("restoreBackup", () => {
       { id: 5, title: "Albufera o zachodzie", type: "wycieczka", timing: null, place: "https://maps.app.goo.gl/AbC123", note: "weź kurtkę", link: "https://albufera.example/rejs",
         done_on: "2026-11-22", planned_on: null, planned_time: null, created_by: "Patryk", created_at: "2026-11-20T08:00:00.000Z", updated_at: "2026-11-22T18:00:00.000Z" },
     ]);
-    expect(await readRows(targetEnv, "SELECT sql FROM sqlite_master WHERE name = 'ideas'"))
-      .toEqual(await readRows(sourceEnv, "SELECT sql FROM sqlite_master WHERE name = 'ideas'"));
+    expect(await readRows(targetEnv, "SELECT * FROM restaurants ORDER BY id")).toEqual([
+      { id: 3, name: "Casa Carmela", cuisine: "paella", area: "Malvarrosa", price: 2, wanted_by: "Both", note: "rezerwacja", done_on: "2026-11-21",
+        created_by: "Patryk", created_at: "2026-11-20T08:00:00.000Z", updated_at: "2026-11-21T20:00:00.000Z" },
+      { id: 4, name: "Bar Ricardo", cuisine: null, area: null, price: null, wanted_by: "Marlena", note: null, done_on: null,
+        created_by: "Marlena", created_at: "2026-11-23T08:00:00.000Z", updated_at: "2026-11-23T08:00:00.000Z" },
+    ]);
+    expect(await readRows(targetEnv, "SELECT * FROM films ORDER BY id")).toEqual([
+      { id: 6, title: "Dune", venue: "vod", service: "Max", wanted_by: "Patryk", note: "z napisami", done_on: null,
+        created_by: "Marlena", created_at: "2026-11-23T08:00:00.000Z", updated_at: "2026-11-23T08:00:00.000Z" },
+      { id: 7, title: "Paddington", venue: "cinema", service: null, wanted_by: "Both", note: null, done_on: "2026-11-22",
+        created_by: "Patryk", created_at: "2026-11-20T08:00:00.000Z", updated_at: "2026-11-22T21:00:00.000Z" },
+    ]);
+    const tableSql = "SELECT name, sql FROM sqlite_master WHERE name IN ('ideas', 'restaurants', 'films') ORDER BY name";
+    expect(await readRows(targetEnv, tableSql)).toEqual(await readRows(sourceEnv, tableSql));
   });
 
   it("refuses a database that already has any table and leaves it unchanged", async () => {

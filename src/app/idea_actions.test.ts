@@ -114,3 +114,91 @@ it("deletes an idea for good", async () => {
 
   expect(await readRows("SELECT id FROM ideas WHERE title = 'Paella'")).toEqual([]);
 });
+
+const blankRestaurant = { cuisine: "", area: "", price: "", wantedBy: "Both", note: "" };
+const blankFilm = { venue: "cinema", service: "", wantedBy: "Both", note: "" };
+const loadedRow = async (table: "restaurants" | "films", column: "name" | "title", value: string) => {
+  const [row] = await readRows(`SELECT id, updated_at FROM ${table} WHERE ${column} = '${value}'`);
+  return { id: Number(row.id), updatedAt: String(row.updated_at) };
+};
+
+it("saves a restaurant with its price and who wants to go, empty fields as nothing", async () => {
+  expect(await actions.addRestaurantAction({ ...blankRestaurant, name: " Casa Carmela ", area: "Malvarrosa", price: "3", wantedBy: "Patryk" })).toMatchObject({ success: true });
+  expect(await actions.addRestaurantAction({ ...blankRestaurant, name: "Bar Ricardo" })).toMatchObject({ success: true });
+
+  expect(await readRows("SELECT name, cuisine, area, price, wanted_by, note, done_on, created_by FROM restaurants ORDER BY id")).toEqual([
+    { name: "Casa Carmela", cuisine: null, area: "Malvarrosa", price: 3, wanted_by: "Patryk", note: null, done_on: null, created_by: "Marlena" },
+    { name: "Bar Ricardo", cuisine: null, area: null, price: null, wanted_by: "Both", note: null, done_on: null, created_by: "Marlena" },
+  ]);
+});
+
+it("refuses a restaurant price outside €–€€€ and a film that is neither cinema nor VOD", async () => {
+  const restaurant = await actions.addRestaurantAction({ ...blankRestaurant, name: "Za drogo", price: "4" });
+  const film = await actions.addFilmAction({ ...blankFilm, title: "Nigdzie", venue: "tv" });
+
+  expect([restaurant, film]).toMatchObject([{ success: false, fieldErrors: { price: expect.any(Array) } }, { success: false, fieldErrors: { venue: expect.any(Array) } }]);
+  expect(await readRows("SELECT id FROM restaurants WHERE name = 'Za drogo' UNION SELECT id FROM films WHERE title = 'Nigdzie'")).toEqual([]);
+});
+
+it("saves a film with its VOD service and who wants to see it", async () => {
+  expect(await actions.addFilmAction({ ...blankFilm, title: "Dune", venue: "vod", service: " Max ", wantedBy: "Marlena", note: "z napisami" })).toMatchObject({ success: true });
+
+  expect(await readRows("SELECT title, venue, service, wanted_by, note, done_on, created_by FROM films WHERE title = 'Dune'")).toEqual([
+    { title: "Dune", venue: "vod", service: "Max", wanted_by: "Marlena", note: "z napisami", done_on: null, created_by: "Marlena" },
+  ]);
+});
+
+it("stores the Madrid date on Byliśmy and Obejrzane and clears it on Przywróć", async () => {
+  await actions.addRestaurantAction({ ...blankRestaurant, name: "La Pepica" });
+  await actions.addFilmAction({ ...blankFilm, title: "Paddington" });
+  await actions.setRestaurantDoneAction({ ...(await loadedRow("restaurants", "name", "La Pepica")), isDone: true });
+  await actions.setFilmDoneAction({ ...(await loadedRow("films", "title", "Paddington")), isDone: true });
+  const done = await readRows("SELECT done_on FROM restaurants WHERE name = 'La Pepica' UNION ALL SELECT done_on FROM films WHERE title = 'Paddington'");
+
+  await actions.setRestaurantDoneAction({ ...(await loadedRow("restaurants", "name", "La Pepica")), isDone: false });
+  await actions.setFilmDoneAction({ ...(await loadedRow("films", "title", "Paddington")), isDone: false });
+
+  expect(done).toEqual([{ done_on: "2026-11-25" }, { done_on: "2026-11-25" }]);
+  expect(await readRows("SELECT done_on FROM restaurants WHERE name = 'La Pepica' UNION ALL SELECT done_on FROM films WHERE title = 'Paddington'")).toEqual([{ done_on: null }, { done_on: null }]);
+});
+
+it("refuses a restaurant or film edit and Byliśmy from a screen loaded before the other partner changed it", async () => {
+  await actions.addRestaurantAction({ ...blankRestaurant, name: "Navarro" });
+  await actions.addFilmAction({ ...blankFilm, title: "Amélie" });
+  const restaurant = await loadedRow("restaurants", "name", "Navarro");
+  const film = await loadedRow("films", "title", "Amélie");
+  await database.client.execute(`UPDATE restaurants SET updated_at = '2026-11-25T08:00:00Z' WHERE id = ${restaurant.id}`);
+  await database.client.execute(`UPDATE films SET updated_at = '2026-11-25T08:00:00Z' WHERE id = ${film.id}`);
+
+  const results = [
+    await actions.editRestaurantAction({ ...blankRestaurant, ...restaurant, name: "Navarro nowe" }),
+    await actions.setRestaurantDoneAction({ ...restaurant, isDone: true }),
+    await actions.editFilmAction({ ...blankFilm, ...film, title: "Amélie nowe" }),
+    await actions.setFilmDoneAction({ ...film, isDone: true }),
+  ];
+
+  expect(results).toEqual(Array(4).fill({ success: false, error: EXPENSE_CHANGED }));
+  expect(await readRows(`SELECT name AS title, done_on FROM restaurants WHERE id = ${restaurant.id} UNION ALL SELECT title, done_on FROM films WHERE id = ${film.id}`))
+    .toEqual([{ title: "Navarro", done_on: null }, { title: "Amélie", done_on: null }]);
+});
+
+it("edits a restaurant and a film loaded with the current version", async () => {
+  await actions.addRestaurantAction({ ...blankRestaurant, name: "Ricard Camarena" });
+  await actions.addFilmAction({ ...blankFilm, title: "Gladiator" });
+
+  await actions.editRestaurantAction({ ...blankRestaurant, ...(await loadedRow("restaurants", "name", "Ricard Camarena")), name: "Ricard Camarena", cuisine: "fine dining", price: "3" });
+  await actions.editFilmAction({ ...blankFilm, ...(await loadedRow("films", "title", "Gladiator")), title: "Gladiator II", venue: "vod", service: "SkyShowtime" });
+
+  expect(await readRows("SELECT cuisine, price FROM restaurants WHERE name = 'Ricard Camarena'")).toEqual([{ cuisine: "fine dining", price: 3 }]);
+  expect(await readRows("SELECT title, venue, service FROM films WHERE title LIKE 'Gladiator%'")).toEqual([{ title: "Gladiator II", venue: "vod", service: "SkyShowtime" }]);
+});
+
+it("deletes a restaurant and a film for good", async () => {
+  await actions.addRestaurantAction({ ...blankRestaurant, name: "Do usunięcia" });
+  await actions.addFilmAction({ ...blankFilm, title: "Do usunięcia" });
+
+  await actions.deleteRestaurantAction({ id: (await loadedRow("restaurants", "name", "Do usunięcia")).id });
+  await actions.deleteFilmAction({ id: (await loadedRow("films", "title", "Do usunięcia")).id });
+
+  expect(await readRows("SELECT id FROM restaurants WHERE name = 'Do usunięcia' UNION ALL SELECT id FROM films WHERE title = 'Do usunięcia'")).toEqual([]);
+});

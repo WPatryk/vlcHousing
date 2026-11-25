@@ -554,6 +554,7 @@ button.settle-entry-open:hover { background: var(--raised); }
 .ideas-filter { order: -1; }
 .ideas-done { order: 1; }
 .idea-grid { display: grid; gap: 14px; }
+.film-list { display: grid; gap: 10px; }
 .idea-card { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 16px; overflow-wrap: anywhere; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: 0 1px 2px var(--shadow); }
 .idea-card::before { content: ""; position: absolute; left: 16px; right: 16px; top: -1px; height: 4px; border-radius: 0 0 4px 4px; background: var(--tile-ink); }
 .eyebrow { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }

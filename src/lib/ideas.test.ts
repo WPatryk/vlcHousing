@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { listIdeas, placeUrl } from "./ideas";
+import { listIdeas, listNewestFirst, placeUrl, restaurantMapUrl } from "./ideas";
 
 describe("placeUrl", () => {
   it("opens a Google Maps search for a plain place name", () => {
@@ -37,5 +37,24 @@ describe("listIdeas", () => {
     ];
 
     expect(listIdeas(ideas).open.map(({ id }) => id)).toEqual([5, 4, 6, 2, 3, 1]);
+  });
+});
+
+describe("restaurantMapUrl", () => {
+  it("searches Google Maps for the name and the area", () => {
+    expect(restaurantMapUrl({ name: "Casa Carmela", area: "Malvarrosa" })).toBe("https://www.google.com/maps/search/?api=1&query=Casa%20Carmela%2C%20Malvarrosa");
+  });
+
+  it("searches for the name alone when there is no area, even when it looks like a link", () => {
+    expect(restaurantMapUrl({ name: "https://evil.example", area: null })).toBe("https://www.google.com/maps/search/?api=1&query=https%3A%2F%2Fevil.example");
+  });
+});
+
+describe("listNewestFirst", () => {
+  it("lists open entries newest first and done ones by latest done date", () => {
+    const entry = (id: number, doneOn: string | null = null) => ({ id, doneOn });
+
+    expect(listNewestFirst([entry(1), entry(4, "2026-11-10"), entry(3), entry(2, "2026-11-20"), entry(5, "2026-11-20")]))
+      .toEqual({ open: [entry(3), entry(1)], done: [entry(5, "2026-11-20"), entry(2, "2026-11-20"), entry(4, "2026-11-10")] });
   });
 });

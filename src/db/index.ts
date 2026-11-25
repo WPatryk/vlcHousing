@@ -868,4 +868,29 @@ export async function createAllTables(c = client) {
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS restaurants (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    cuisine TEXT,
+    area TEXT,
+    price INTEGER CHECK (price IN (1, 2, 3)),
+    wanted_by TEXT NOT NULL CHECK (wanted_by IN ('Patryk', 'Marlena', 'Both')),
+    note TEXT,
+    done_on TEXT,
+    created_by TEXT NOT NULL CHECK (created_by IN ('Patryk', 'Marlena')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS films (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    venue TEXT NOT NULL CHECK (venue IN ('cinema', 'vod')),
+    service TEXT,
+    wanted_by TEXT NOT NULL CHECK (wanted_by IN ('Patryk', 'Marlena', 'Both')),
+    note TEXT,
+    done_on TEXT,
+    created_by TEXT NOT NULL CHECK (created_by IN ('Patryk', 'Marlena')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`);
 }
