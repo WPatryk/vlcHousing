@@ -17,7 +17,7 @@ The app's name (Spanish for "little house"), shown in the title, on the login pa
 _Avoid_: vlcHousing (repository name only), Valencia Atelier, Relocation Command Center
 
 **Section / Sekcja**:
-One area of the app: Dziś (Today), Pieniądze (Money), Zakupy (Shopping), Kalendarz (Calendar, with Zadania inside), Co robimy? (What's on?), Dokumenty (Documents), Zwierzęta (Pets), Ustawienia (Settings). Called a workspace or screen in code; Dziś and Co robimy? are placeholders until their steps.
+One area of the app: Dziś (Today), Pieniądze (Money), Zakupy (Shopping), Kalendarz (Calendar, with Zadania inside), Co robimy? (What's on?), Dokumenty (Documents), Zwierzęta (Pets), Ustawienia (Settings). Called a workspace or screen in code; Dziś is a placeholder until step 10.
 _Avoid_: Tab, page, Runway, Dates and tasks, Life in Valencia
 
 **Settings / Ustawienia**:
@@ -51,7 +51,7 @@ Weekly, monthly or yearly, always counted from the date first picked, so the 31s
 _Avoid_: Recurrence, cycle
 
 **Calendar feed**:
-One `webcal://` subscription called "Casita" for the whole household, which the partner's calendar app refreshes on its own schedule: events, dated open to-dos and bill due dates (name only), each starting with who it is for, with alarms. One-way: the app never reads the calendar back. The Todoist export was retired in step 9.
+One `webcal://` subscription called "Casita" for the whole household, which the partner's calendar app refreshes on its own schedule: events, dated open to-dos, bill due dates (name only) and planned ideas, each starting with who it is for, with alarms. One-way: the app never reads the calendar back. The Todoist export was retired in step 9.
 _Avoid_: Calendar sync, per-partner feed
 
 ### Money
@@ -177,6 +177,42 @@ _Avoid_: Sync, cache
 **Thing to buy / Rzecz do kupienia**:
 A bigger planned purchase with an estimated price in €, optional link, priority (wysoki / średni / niski) and note. "Kupione" saves it as an expense; the open ones add up to the planned total shown on Budżet miesiąca (information only, not taken off Zostało).
 _Avoid_: Wishlist, grocery item
+
+### Co robimy?
+
+**Idea / Pomysł**:
+Something to do together: a title, a type (jedzenie, targ, wycieczka, kultura, ruch), "when or how often" as free text, a place (opens Google Maps, or the pasted link), a note and an optional link. The card shows who added it. Only ideas can be planned.
+_Avoid_: Activity, event (an event is a calendar entry)
+
+**Restaurant / Restauracja**:
+A place to try: name, cuisine, area, price € to €€€ (optional), who wants to go (Patryk, Marlena or Both) and a note. The map link searches the name and area.
+_Avoid_: Venue, booking
+
+**Film**:
+A film to watch: title, cinema or VOD, an optional VOD service, who wants to see it and a note.
+_Avoid_: Movie, show
+
+**Plan an idea / Zaplanuj**:
+Puts an idea on a day, with an optional start time. A planned idea shows in Kalendarz and the calendar feed as "[Razem]" with a reminder the day before, and comes first on Pomysły. A date that has passed stays until Byliśmy or Odplanuj.
+_Avoid_: Schedule, event, Monthly plan (Money)
+
+**Move / Przesuń**:
+Changes the day or time of a planned idea.
+
+**Unplan / Odplanuj**:
+Takes an idea off the calendar; it stays on Pomysły.
+
+**Been / Byliśmy, Watched / Obejrzane**:
+Marks an idea or restaurant (Byliśmy) or a film (Obejrzane) as done with today's date. A planned idea loses its date.
+_Avoid_: Done, archive
+
+**Done list / Zrobione, Odwiedzone, Obejrzane**:
+The folded list of done ideas (Zrobione), restaurants (Odwiedzone) or films (Obejrzane), newest done first, each with a round clay stamp and the date. The type chips do not filter it.
+_Avoid_: History, archive
+
+**Restore / Przywróć** (Co robimy?):
+Moves a done entry back to its open list; it can then be edited, planned or deleted. Deleting an entry is permanent.
+_Avoid_: Undo
 
 ### Pets
 

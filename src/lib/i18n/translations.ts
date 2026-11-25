@@ -1798,7 +1798,7 @@ export const translations = {
     },
     "calendarHub": {
       "modalTitle": "Add dates to your calendar",
-      "subtitle": "One shared Casita calendar for both of you, with events, bill due dates (never the amounts) and dated tasks. Subscribe in your calendar app. Downloading a file gives you a one-time copy.",
+      "subtitle": "One shared Casita calendar for both of you, with events, bill due dates (never the amounts), dated tasks and planned ideas. Subscribe in your calendar app. Downloading a file gives you a one-time copy.",
       "filterPartner": "Whose tasks?",
       "appleCalendar": "Subscribe in Apple Calendar",
       "appleDesc": "Open the subscription link in Apple Calendar",
@@ -4253,7 +4253,7 @@ export const translations = {
     },
     "calendarHub": {
       "modalTitle": "Dodaj terminy do kalendarza",
-      "subtitle": "Jeden wspólny kalendarz Casita dla was obojga, z wydarzeniami, terminami rachunków (bez kwot) i zadaniami z datą. Subskrybuj go w aplikacji kalendarza. Pobrany plik jest jednorazową kopią.",
+      "subtitle": "Jeden wspólny kalendarz Casita dla was obojga, z wydarzeniami, terminami rachunków (bez kwot), zadaniami z datą i zaplanowanymi pomysłami. Subskrybuj go w aplikacji kalendarza. Pobrany plik jest jednorazową kopią.",
       "filterPartner": "Czyje zadania?",
       "appleCalendar": "Subskrybuj w Apple Calendar",
       "appleDesc": "Otwórz link subskrypcji w Apple Calendar",
