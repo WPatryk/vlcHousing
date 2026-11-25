@@ -18,6 +18,7 @@ import { IncomeView, type IncomeData } from "./money/IncomeView";
 import { SettleUpView, type SettleData } from "./money/SettleUpView";
 import { TodoList, TodoSheet, type TodoData } from "./todos/Todos";
 import { CalendarView, EventSheet, type CalendarEvent } from "./calendar/Calendar";
+import type { CalendarItem } from "@/lib/calendar";
 import { AddShoppingItemDialog, ShoppingList } from "./shopping/ShoppingList";
 import { IdeaSheet, IdeasScreen } from "./ideas/Ideas";
 import type { Idea } from "@/db/schema";
@@ -83,10 +84,11 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     if (next === "money" || next === "ideas") router.refresh();
   };
 
-  const addIdea = () => {
+  const openIdea = (id?: number) => {
     navigate("ideas");
-    setIdeaSheet({});
+    setIdeaSheet({ id });
   };
+  const openCalendarItem = ({ kind, id }: CalendarItem) => ({ bill: openBills, todo: () => setTodoSheet({ id }), event: () => setEventSheet({ id }), idea: () => openIdea(id) })[kind]();
 
   const addTask = () => {
     setScreen("tasks");
@@ -153,8 +155,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     ideas: () => <IdeasScreen ideas={ideas} onOpen={(id) => setIdeaSheet({ id })} />,
     calendar: () => calendar(<>
       {partnerChips}
-      <CalendarView today={todos.today} sources={{ events, todos: todos.todos, bills: money.bills }} partner={selectedPartner}
-        onOpen={({ kind, id }) => kind === "bill" ? openBills() : kind === "todo" ? setTodoSheet({ id }) : setEventSheet({ id })} />
+      <CalendarView today={todos.today} sources={{ events, todos: todos.todos, bills: money.bills, ideas }} partner={selectedPartner} onOpen={openCalendarItem} />
     </>),
     tasks: () => calendar(<>
       {partnerChips}
@@ -185,7 +186,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-paper focus:px-4 focus:py-3 focus:rounded-control">
           {t.shell.skipToContent}
         </a>
-        <AppNav section={screen === "tasks" ? "calendar" : screen} onNavigate={navigate} onAddTask={addTask} onAddExpense={() => setExpenseSheet({})} onAddShoppingItem={() => setIsAddingShoppingItem(true)} onAddEvent={addEvent} onAddIdea={addIdea} />
+        <AppNav section={screen === "tasks" ? "calendar" : screen} onNavigate={navigate} onAddTask={addTask} onAddExpense={() => setExpenseSheet({})} onAddShoppingItem={() => setIsAddingShoppingItem(true)} onAddEvent={addEvent} onAddIdea={() => openIdea()} />
         <main id="main" tabIndex={-1} className="casita-main space-y-5">
           {screens[screen]()}
         </main>

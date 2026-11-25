@@ -615,7 +615,16 @@ export const translations = {
       "beenOn": "We went {date}",
       "done": "Done ({count})",
       "doneEmpty": "Nothing yet. Your first outing will show here.",
-      "empty": "No ideas here. Add one with +."
+      "empty": "No ideas here. Add one with +.",
+      "plan": "Plan",
+      "planLabel": "Plan: {title}",
+      "plannedOn": "Planned for {date}",
+      "planDay": "Day",
+      "planTime": "Start time (optional)",
+      "move": "Move",
+      "unplan": "Unplan",
+      "planned": "Planned.",
+      "unplanned": "Taken off the calendar."
     },
     "money": {
       "addTitle": "Add an expense",
@@ -2996,7 +3005,16 @@ export const translations = {
       "beenOn": "Byliśmy {date}",
       "done": "Zrobione ({count})",
       "doneEmpty": "Jeszcze nic. Pierwsze wyjście trafi tutaj.",
-      "empty": "Brak pomysłów. Dodaj pierwszy przyciskiem +."
+      "empty": "Brak pomysłów. Dodaj pierwszy przyciskiem +.",
+      "plan": "Zaplanuj",
+      "planLabel": "Zaplanuj: {title}",
+      "plannedOn": "Zaplanowane na {date}",
+      "planDay": "Dzień",
+      "planTime": "Godzina (opcjonalnie)",
+      "move": "Przesuń",
+      "unplan": "Odplanuj",
+      "planned": "Zaplanowano.",
+      "unplanned": "Zdjęto z kalendarza."
     },
     "money": {
       "addTitle": "Dodaj wydatek",

@@ -599,6 +599,8 @@ export const ideas = sqliteTable("ideas", {
   note: text("note"),
   link: text("link"),
   doneOn: text("done_on"),
+  plannedOn: text("planned_on"),
+  plannedTime: text("planned_time"),
   createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),

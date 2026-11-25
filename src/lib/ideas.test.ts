@@ -15,7 +15,7 @@ describe("placeUrl", () => {
   });
 });
 
-const idea = (id: number, type: "jedzenie" | "targ", doneOn: string | null = null) => ({ id, type, doneOn });
+const idea = (id: number, type: "jedzenie" | "targ", doneOn: string | null = null, plannedOn: string | null = null, plannedTime: string | null = null) => ({ id, type, doneOn, plannedOn, plannedTime });
 
 describe("listIdeas", () => {
   it("lists open ideas newest first and done ones by latest done date", () => {
@@ -28,5 +28,14 @@ describe("listIdeas", () => {
     const ideas = [idea(1, "jedzenie"), idea(3, "targ"), idea(2, "targ", "2026-11-10"), idea(4, "jedzenie", "2026-11-20")];
 
     expect(listIdeas(ideas, "targ")).toEqual({ open: [idea(3, "targ")], done: [idea(4, "jedzenie", "2026-11-20"), idea(2, "targ", "2026-11-10")] });
+  });
+
+  it("lists planned ideas first, soonest date then all-day before timed, past dates included, then the rest newest first", () => {
+    const ideas = [
+      idea(1, "targ"), idea(2, "targ", null, "2026-12-05", "18:00"), idea(3, "targ"), idea(4, "targ", null, "2026-12-05"),
+      idea(5, "targ", null, "2026-11-01"), idea(6, "targ", null, "2026-12-05", "10:30"),
+    ];
+
+    expect(listIdeas(ideas).open.map(({ id }) => id)).toEqual([5, 4, 6, 2, 3, 1]);
   });
 });

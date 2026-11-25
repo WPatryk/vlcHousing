@@ -862,6 +862,8 @@ export async function createAllTables(c = client) {
     note TEXT,
     link TEXT,
     done_on TEXT,
+    planned_on TEXT,
+    planned_time TEXT,
     created_by TEXT NOT NULL CHECK (created_by IN ('Patryk', 'Marlena')),
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL

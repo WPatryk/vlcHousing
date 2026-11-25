@@ -2,9 +2,9 @@
 
 import React, { useState } from "react";
 import type { Idea } from "@/db/schema";
-import { addIdeaAction, deleteIdeaAction, editIdeaAction, setIdeaDoneAction } from "@/app/idea_actions";
+import { addIdeaAction, deleteIdeaAction, editIdeaAction, planIdeaAction, setIdeaDoneAction } from "@/app/idea_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { fillTemplate, formatShortDate } from "@/lib/i18n/trip_format";
+import { fillTemplate, formatShortDate, formatTripDate } from "@/lib/i18n/trip_format";
 import { translations } from "@/lib/i18n/translations";
 import { IDEA_LINK_MAX_LENGTH, IDEA_TEXT_MAX_LENGTH, IDEA_TYPES, listIdeas, placeUrl, type IdeaType } from "@/lib/ideas";
 import { EXPENSE_CHANGED, NOTE_MAX_LENGTH } from "@/lib/money/expense_rules";
@@ -12,7 +12,7 @@ import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
 
 type Result = { success: boolean; error?: string; fieldErrors?: Record<string, string[]> };
-type ToastKey = "added" | "saved" | "deleted" | "movedToDone" | "restored";
+type ToastKey = "added" | "saved" | "deleted" | "movedToDone" | "restored" | "planned" | "unplanned";
 const VIEWS = ["ideas", "restaurants", "films"] as const;
 
 async function save(action: () => Promise<Result>, done: ToastKey) {
@@ -100,11 +100,12 @@ export function IdeasScreen({ ideas, onOpen }: { ideas: Idea[]; onOpen: (id: num
 }
 
 function IdeaCard({ idea, onOpen }: { idea: Idea; onOpen: (id: number) => void }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   return (
     <li className="idea-card">
       <span className="eyebrow">{t.ideas[idea.type]}</span>
       <h3><button type="button" className="idea-open" aria-label={fillTemplate(t.ideas.open, { title: idea.title })} onClick={() => onOpen(idea.id)}>{idea.title}</button></h3>
+      {idea.plannedOn && <p className="idea-planned">{fillTemplate(t.ideas.plannedOn, { date: [formatTripDate(idea.plannedOn, language), idea.plannedTime].filter(Boolean).join(" ") })}</p>}
       {idea.timing && <p>{idea.timing}</p>}
       {idea.place && <a className="inline-link" href={placeUrl(idea.place)} target="_blank" rel="noopener noreferrer">{idea.place}</a>}
       {idea.link && <a className="inline-link" href={idea.link} target="_blank" rel="noopener noreferrer">{t.ideas.openLink}</a>}
@@ -114,6 +115,9 @@ function IdeaCard({ idea, onOpen }: { idea: Idea; onOpen: (id: number) => void }
         <button type="button" className="button-primary" aria-label={fillTemplate(t.ideas.beenLabel, { title: idea.title })}
           onClick={() => void save(() => setIdeaDoneAction({ id: idea.id, updatedAt: idea.updatedAt, isDone: true }), "movedToDone")}>
           <CasitaIcon name="check" />{t.ideas.been}
+        </button>
+        <button type="button" className="button-quiet" aria-label={fillTemplate(t.ideas.planLabel, { title: idea.title })} onClick={() => onOpen(idea.id)}>
+          {t.ideas.plan}
         </button>
       </div>
     </li>
@@ -145,6 +149,18 @@ export function IdeaSheet({ idea, onClose }: { idea?: Idea; onClose: () => void 
     });
   };
 
+  const plan = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    void run(() => planIdeaAction({ id: idea!.id, updatedAt: idea!.updatedAt, plannedOn: String(fields.get("plannedOn")), plannedTime: String(fields.get("plannedTime")) }), "planned")
+      .then((result) => { if (result.success) onClose(); });
+  };
+
+  const unplan = () => {
+    void run(() => planIdeaAction({ id: idea!.id, updatedAt: idea!.updatedAt, plannedOn: null, plannedTime: "" }), "unplanned")
+      .then((result) => { if (result.success) onClose(); });
+  };
+
   const remove = () => {
     if (idea && window.confirm(fillTemplate(t.ideas.deleteConfirm, { title: idea.title }))) {
       void run(() => deleteIdeaAction({ id: idea.id }), "deleted").then((result) => { if (result.success) onClose(); });
@@ -158,6 +174,18 @@ export function IdeaSheet({ idea, onClose }: { idea?: Idea; onClose: () => void 
           <h2 id="idea-sheet-title">{idea ? t.ideas.edit : t.ideas.add}</h2>
           <button type="button" className="icon-button" aria-label={t.shell.close} onClick={onClose}><CasitaIcon name="close" /></button>
         </div>
+        {idea && !idea.doneOn && (
+          <form className="category-form" aria-label={t.ideas.plan} onSubmit={plan}>
+            <div className="form-pair">
+              <label className="field">{t.ideas.planDay}<input type="date" name="plannedOn" required defaultValue={idea.plannedOn ?? ""} /></label>
+              <label className="field">{t.ideas.planTime}<input type="time" name="plannedTime" defaultValue={idea.plannedTime ?? ""} /></label>
+            </div>
+            <div className="row-wrap">
+              <button type="submit" className="button-primary" disabled={isSaving}>{idea.plannedOn ? t.ideas.move : t.ideas.plan}</button>
+              {idea.plannedOn && <button type="button" className="button-quiet" disabled={isSaving} onClick={unplan}>{t.ideas.unplan}</button>}
+            </div>
+          </form>
+        )}
         <form className="category-form" onSubmit={submit}>
           <label className="field">{t.ideas.name}<input name="title" required maxLength={IDEA_TEXT_MAX_LENGTH} autoComplete="off" autoFocus={!idea} defaultValue={idea?.title} /></label>
           <label className="field">

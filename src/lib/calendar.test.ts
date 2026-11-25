@@ -40,6 +40,7 @@ describe("calendarEntries", () => {
       events: [{ ...event, id: 1, date: "2026-11-10", repeat: "weekly" }, { ...event, id: 2, date: "2026-12-01", startTime: "18:30", reminder: "1h" }],
       todos: [{ ...todo, id: 3, dueOn: "2026-12-01" }, { ...todo, id: 4, dueOn: "2026-12-02", doneAt: "2026-11-30T10:00:00Z" }, { ...todo, id: 5, dueOn: null }],
       bills: [{ ...bill, id: 6, dayOfMonth: 5 }, { ...bill, id: 7, dayOfMonth: 20 }],
+      ideas: [],
     }, "2026-11-30", "2026-12-06");
 
     expect(entries).toEqual([
@@ -47,6 +48,23 @@ describe("calendarEntries", () => {
       { kind: "todo", id: 3, date: "2026-12-01", time: null, title: "Paczka", who: "Patryk" },
       { kind: "event", id: 2, date: "2026-12-01", time: "18:30", title: "Weterynarz", who: "Marlena", reminder: "1h" },
       { kind: "bill", id: 6, date: "2026-12-05", time: null, title: "Internet", who: "Both", amountCents: null },
+    ]);
+  });
+
+  it("lists planned, not-done ideas in the range for both partners with a reminder a day before", () => {
+    const idea = { title: "Albufera", plannedTime: null, doneOn: null };
+
+    const entries = calendarEntries({ events: [], todos: [], bills: [], ideas: [
+      { ...idea, id: 1, plannedOn: "2026-12-02", plannedTime: "17:00" },
+      { ...idea, id: 2, plannedOn: null },
+      { ...idea, id: 3, plannedOn: "2026-12-03", doneOn: "2026-11-29" },
+      { ...idea, id: 4, plannedOn: "2026-12-07" },
+      { ...idea, id: 5, plannedOn: "2026-12-01" },
+    ] }, "2026-11-30", "2026-12-06");
+
+    expect(entries).toEqual([
+      { kind: "idea", id: 5, date: "2026-12-01", time: null, title: "Albufera", who: "Both", reminder: "1d" },
+      { kind: "idea", id: 1, date: "2026-12-02", time: "17:00", title: "Albufera", who: "Both", reminder: "1d" },
     ]);
   });
 });

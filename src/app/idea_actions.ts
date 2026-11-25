@@ -48,13 +48,29 @@ export async function editIdeaAction(input: unknown) {
   })(input);
 }
 
-/** "Byliśmy" stores today's Madrid date; "Przywróć" clears it. */
+/** "Byliśmy" stores today's Madrid date and clears the plan; "Przywróć" clears the date. */
 export async function setIdeaDoneAction(input: unknown) {
   return createSafeAction(loadedIdea.extend({ isDone: z.boolean() }), async ({ id, updatedAt, isDone }) => {
     await signedInPartner();
     await checkUnchanged({ id, updatedAt });
     const now = serverNow();
-    await db.update(ideas).set({ doneOn: isDone ? madridDate(now) : null, updatedAt: now }).where(eq(ideas.id, id));
+    const done = isDone ? { doneOn: madridDate(now), plannedOn: null, plannedTime: null } : { doneOn: null };
+    await db.update(ideas).set({ ...done, updatedAt: now }).where(eq(ideas.id, id));
+    revalidatePath("/");
+  })(input);
+}
+
+const planSchema = loadedIdea.extend({
+  plannedOn: z.iso.date().nullable(),
+  plannedTime: z.union([z.iso.time({ precision: -1 }), z.literal("").transform(() => null)]),
+}).refine(({ plannedOn, plannedTime }) => plannedOn || !plannedTime, { path: ["plannedTime"] });
+
+/** "Zaplanuj" and moving set the date and optional start time; "Odplanuj" sends no date and clears both. */
+export async function planIdeaAction(input: unknown) {
+  return createSafeAction(planSchema, async ({ id, updatedAt, plannedOn, plannedTime }) => {
+    await signedInPartner();
+    await checkUnchanged({ id, updatedAt });
+    await db.update(ideas).set({ plannedOn, plannedTime, updatedAt: serverNow() }).where(eq(ideas.id, id));
     revalidatePath("/");
   })(input);
 }

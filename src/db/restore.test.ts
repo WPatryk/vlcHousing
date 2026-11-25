@@ -115,9 +115,9 @@ describe("restoreBackup", () => {
     const sourceEnv = await createDatabase(directory, "source.db", []);
     const source = createClient({ url: sourceEnv.TURSO_DATABASE_URL });
     await createAllTables(source);
-    await source.execute(`INSERT INTO ideas (id, title, type, timing, place, note, link, done_on, created_by, created_at, updated_at) VALUES
-      (2, 'Targ w Ruzafie', 'targ', 'co sobotę', 'Mercado de Ruzafa', NULL, NULL, NULL, 'Marlena', '2026-11-24T08:00:00.000Z', '2026-11-24T08:00:00.000Z'),
-      (5, 'Albufera o zachodzie', 'wycieczka', NULL, 'https://maps.app.goo.gl/AbC123', 'weź kurtkę', 'https://albufera.example/rejs', '2026-11-22', 'Patryk', '2026-11-20T08:00:00.000Z', '2026-11-22T18:00:00.000Z')`);
+    await source.execute(`INSERT INTO ideas (id, title, type, timing, place, note, link, done_on, planned_on, planned_time, created_by, created_at, updated_at) VALUES
+      (2, 'Targ w Ruzafie', 'targ', 'co sobotę', 'Mercado de Ruzafa', NULL, NULL, NULL, '2026-11-28', '10:30', 'Marlena', '2026-11-24T08:00:00.000Z', '2026-11-24T08:00:00.000Z'),
+      (5, 'Albufera o zachodzie', 'wycieczka', NULL, 'https://maps.app.goo.gl/AbC123', 'weź kurtkę', 'https://albufera.example/rejs', '2026-11-22', NULL, NULL, 'Patryk', '2026-11-20T08:00:00.000Z', '2026-11-22T18:00:00.000Z')`);
     source.close();
     vi.unstubAllEnvs();
     const backupFile = path.join(directory, "backup.json");
@@ -128,9 +128,9 @@ describe("restoreBackup", () => {
 
     expect(await readRows(targetEnv, "SELECT * FROM ideas ORDER BY id")).toEqual([
       { id: 2, title: "Targ w Ruzafie", type: "targ", timing: "co sobotę", place: "Mercado de Ruzafa", note: null, link: null, done_on: null,
-        created_by: "Marlena", created_at: "2026-11-24T08:00:00.000Z", updated_at: "2026-11-24T08:00:00.000Z" },
+        planned_on: "2026-11-28", planned_time: "10:30", created_by: "Marlena", created_at: "2026-11-24T08:00:00.000Z", updated_at: "2026-11-24T08:00:00.000Z" },
       { id: 5, title: "Albufera o zachodzie", type: "wycieczka", timing: null, place: "https://maps.app.goo.gl/AbC123", note: "weź kurtkę", link: "https://albufera.example/rejs",
-        done_on: "2026-11-22", created_by: "Patryk", created_at: "2026-11-20T08:00:00.000Z", updated_at: "2026-11-22T18:00:00.000Z" },
+        done_on: "2026-11-22", planned_on: null, planned_time: null, created_by: "Patryk", created_at: "2026-11-20T08:00:00.000Z", updated_at: "2026-11-22T18:00:00.000Z" },
     ]);
     expect(await readRows(targetEnv, "SELECT sql FROM sqlite_master WHERE name = 'ideas'"))
       .toEqual(await readRows(sourceEnv, "SELECT sql FROM sqlite_master WHERE name = 'ideas'"));

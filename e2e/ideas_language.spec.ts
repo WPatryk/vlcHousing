@@ -24,6 +24,19 @@ const COPY = {
   },
 };
 
+const PLAN_COPY = {
+  en: {
+    language: "English", add: "Add", idea: "Idea, restaurant or film", addTitle: "New idea", editTitle: "Edit idea", name: "Idea", addButton: "Add idea", added: "Idea added.",
+    notifications: "Notifications", plan: "Plan: ", planForm: "Plan", day: "Day", time: "Start time (optional)", planButton: "Plan", planned: "Planned.", move: "Move",
+    unplan: "Unplan", unplanned: "Taken off the calendar.", plannedOn: "Planned for Fri 27 Nov 18:00", calendarDay: "Fri 27/11", delete: "Delete idea",
+  },
+  pl: {
+    language: "Polski", add: "Dodaj", idea: "Pomysł, restauracja lub film", addTitle: "Nowy pomysł", editTitle: "Edytuj pomysł", name: "Pomysł", addButton: "Dodaj pomysł", added: "Dodano pomysł.",
+    notifications: "Powiadomienia", plan: "Zaplanuj: ", planForm: "Zaplanuj", day: "Dzień", time: "Godzina (opcjonalnie)", planButton: "Zaplanuj", planned: "Zaplanowano.", move: "Przesuń",
+    unplan: "Odplanuj", unplanned: "Zdjęto z kalendarza.", plannedOn: "Zaplanowane na pt., 27 lis 18:00", calendarDay: "pt. 27.11", delete: "Usuń pomysł",
+  },
+};
+
 async function expectTouchTargets(container: Locator) {
   const sizes = await container.locator("button, input, select, textarea, a").evaluateAll(elements => elements.map(element => {
     const box = element.getBoundingClientRect();
@@ -104,6 +117,82 @@ test.describe("shared ideas on Co robimy?", () => {
       page.once("dialog", dialog => dialog.accept());
       await editSheet.getByRole("button", { name: copy.delete, exact: true }).click();
       await expect(toasts).toContainText(copy.deleted);
+      await expect(card).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  for (const language of ["en", "pl"] as const) {
+    test(`plan an idea, find it in Kalendarz and the feed, open it from there and unplan it in ${language}`, async ({ page }) => {
+      test.setTimeout(JOURNEY_TIMEOUT_MS);
+      fs.mkdirSync(EVIDENCE, { recursive: true });
+      const copy = PLAN_COPY[language];
+      const title = `Oceanogràfic ${language}`;
+      const errors: string[] = [];
+      page.on("pageerror", error => errors.push(error.message));
+      page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.clock.install({ time: new Date("2026-11-24T10:00:00+01:00") });
+      await page.goto("/login");
+      await page.getByRole("button", { name: copy.language, exact: true }).click();
+      await loginViaKeypad(page, "Patryk");
+      await page.goto("/?tab=ideas");
+      const toasts = page.getByRole("region", { name: copy.notifications });
+      const main = page.locator("main");
+      const feed = async () => (await page.request.get("/api/export/calendar")).text();
+
+      await page.getByRole("button", { name: copy.add, exact: true }).click();
+      await page.getByRole("button", { name: copy.idea, exact: true }).click();
+      const addSheet = page.getByRole("dialog", { name: copy.addTitle });
+      await addSheet.getByRole("textbox", { name: copy.name }).fill(title);
+      await addSheet.getByRole("button", { name: copy.addButton, exact: true }).click();
+      await expect(toasts).toContainText(copy.added);
+
+      const card = main.getByRole("listitem").filter({ has: page.getByRole("button", { name: copy.plan + title }) });
+      await card.getByRole("button", { name: copy.plan + title }).click();
+      const sheet = page.getByRole("dialog", { name: copy.editTitle });
+      const planForm = sheet.getByRole("form", { name: copy.planForm });
+      await expectTouchTargets(planForm);
+      await page.screenshot({ path: path.join(EVIDENCE, `${language}-390-idea-plan-sheet.png`), animations: "disabled" });
+      await planForm.getByLabel(copy.day).fill("2026-11-26");
+      await planForm.getByRole("button", { name: copy.planButton, exact: true }).click();
+      await expect(toasts).toContainText(copy.planned);
+      await expect(sheet).toBeHidden();
+
+      await card.getByRole("button", { name: copy.plan + title }).click();
+      await planForm.getByLabel(copy.day).fill("2026-11-27");
+      await planForm.getByLabel(copy.time).fill("18:00");
+      await planForm.getByRole("button", { name: copy.move, exact: true }).click();
+      await expect(sheet).toBeHidden();
+      await expect(card).toContainText(copy.plannedOn);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+      await page.screenshot({ path: path.join(EVIDENCE, `${language}-390-ideas-planned.png`), animations: "disabled", fullPage: true });
+
+      const ics = await feed();
+      expect(ics).toMatch(/UID:idea-\d+-2026-11-27@casita\r\nDTSTAMP:\d{8}T\d{6}Z\r\nDTSTART;TZID=Europe\/Madrid:20261127T180000\r\nDURATION:PT1H\r\nSUMMARY:\[Razem\] Oceanogràfic/);
+      expect(ics).not.toMatch(/UID:idea-\d+-2026-11-26@casita/);
+
+      await page.goto("/?tab=calendar");
+      const day = main.locator(".calendar-agenda").getByRole("region", { name: copy.calendarDay });
+      await expect(day.getByRole("button", { name: title })).toHaveText(`18:00 ${title}`);
+      await main.getByRole("button", { name: "Marlena", exact: true }).click();
+      await expect(day.getByRole("button", { name: title })).toBeVisible();
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await expect(main.locator(".calendar-grid").getByRole("region", { name: copy.calendarDay }).getByRole("button", { name: title })).toBeVisible();
+      await page.screenshot({ path: path.join(EVIDENCE, `${language}-1440-calendar-idea.png`), animations: "disabled" });
+      await page.setViewportSize({ width: 390, height: 844 });
+
+      await day.getByRole("button", { name: title }).click();
+      await expect(page).toHaveURL(/tab=ideas/);
+      await expect(sheet.getByRole("textbox", { name: copy.name })).toHaveValue(title);
+      await planForm.getByRole("button", { name: copy.unplan, exact: true }).click();
+      await expect(toasts).toContainText(copy.unplanned);
+      await expect(card).not.toContainText(copy.plannedOn);
+      expect(await feed()).not.toContain(`] ${title}`);
+
+      await card.getByRole("button", { name: copy.plan + title }).click();
+      page.once("dialog", dialog => dialog.accept());
+      await sheet.getByRole("button", { name: copy.delete, exact: true }).click();
       await expect(card).toHaveCount(0);
       expect(errors).toEqual([]);
     });

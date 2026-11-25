@@ -66,6 +66,46 @@ it("refuses an edit or Byliśmy from a screen loaded before the other partner ch
   expect(await readRows(`SELECT title, done_on FROM ideas WHERE id = ${loaded.id}`)).toEqual([{ title: "Kino plenerowe", done_on: null }]);
 });
 
+it("plans an idea, moves it and clears both date and time on Odplanuj", async () => {
+  await actions.addIdeaAction({ title: "Oceanogràfic", type: "kultura", ...blank });
+  const plan = async (plannedOn: string | null, plannedTime: string) => {
+    const loaded = await ideaRow("Oceanogràfic");
+    return actions.planIdeaAction({ id: Number(loaded.id), updatedAt: loaded.updated_at, plannedOn, plannedTime });
+  };
+  const planned = async () => readRows("SELECT planned_on, planned_time FROM ideas WHERE title = 'Oceanogràfic'");
+
+  expect(await plan("2026-12-05", "17:30")).toMatchObject({ success: true });
+  expect(await planned()).toEqual([{ planned_on: "2026-12-05", planned_time: "17:30" }]);
+  await plan("2026-12-06", "");
+  expect(await planned()).toEqual([{ planned_on: "2026-12-06", planned_time: null }]);
+  await plan(null, "");
+  expect(await planned()).toEqual([{ planned_on: null, planned_time: null }]);
+});
+
+it("refuses a time without a date and a plan from a screen loaded before the other partner changed the idea", async () => {
+  await actions.addIdeaAction({ title: "Bioparc", type: "wycieczka", ...blank });
+  const loaded = await ideaRow("Bioparc");
+  const noDate = await actions.planIdeaAction({ id: Number(loaded.id), updatedAt: loaded.updated_at, plannedOn: null, plannedTime: "10:00" });
+  await database.client.execute(`UPDATE ideas SET updated_at = '2026-11-25T08:00:00Z' WHERE id = ${loaded.id}`);
+
+  const stale = await actions.planIdeaAction({ id: Number(loaded.id), updatedAt: loaded.updated_at, plannedOn: "2026-12-05", plannedTime: "" });
+
+  expect(noDate).toMatchObject({ success: false });
+  expect(stale).toEqual({ success: false, error: EXPENSE_CHANGED });
+  expect(await readRows(`SELECT planned_on, planned_time FROM ideas WHERE id = ${loaded.id}`)).toEqual([{ planned_on: null, planned_time: null }]);
+});
+
+it("clears the planned date and time on Byliśmy", async () => {
+  await actions.addIdeaAction({ title: "Playa", type: "ruch", ...blank });
+  const added = await ideaRow("Playa");
+  await actions.planIdeaAction({ id: Number(added.id), updatedAt: added.updated_at, plannedOn: "2026-11-24", plannedTime: "09:00" });
+  const planned = await ideaRow("Playa");
+
+  await actions.setIdeaDoneAction({ id: Number(added.id), updatedAt: planned.updated_at, isDone: true });
+
+  expect(await readRows(`SELECT done_on, planned_on, planned_time FROM ideas WHERE id = ${added.id}`)).toEqual([{ done_on: "2026-11-25", planned_on: null, planned_time: null }]);
+});
+
 it("deletes an idea for good", async () => {
   await actions.addIdeaAction({ title: "Paella", type: "jedzenie", ...blank });
   const added = await ideaRow("Paella");
