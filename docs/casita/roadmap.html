@@ -200,7 +200,7 @@ const DATA = {
     { n: 7, name: "Money D · history, export, bills", status: "done", deps: [4, 5, 14], money: true, issue: 136, pr: 141,
       scope: ["Issues #136–#140", "Excel monthly totals 2024 up to the month before go-live imported once through an approved category mapping, shown read-only in zł; Casita spending refused in those months", "CSV export of all spending for Excel (sign-in only)", "Ustawienia › Rachunki: fixed bills added on their day once a month, variable bills remind under “Rachunki do wpisania”", "Joint-account balance check with expected balance and difference", "A retried expense with changed details is refused"],
       doneWhen: "Imported month totals equal the Excel sheets; a one-month dry run works; Money is ready to go live." },
-    { n: 8, name: "Shopping", status: "in review", deps: [3], issue: 143,
+    { n: 8, name: "Shopping", status: "done", deps: [3], issue: 143, pr: 153,
       scope: ["Issues #143–#147", "Shared grocery list with shop filter, “Kupione dziś” until midnight, usual items, every change works offline, refresh every 5 s; “+” › Do listy zakupów", "“Zapisz te zakupy jako wydatek” → groceries expense with today's shops", "Rzeczy do kupienia with price, link and priority; “Kupione” → one expense; the open total shows on Budżet miesiąca"],
       doneWhen: "Two phones see each other's changes within seconds; offline items arrive after reconnecting." },
     { n: 9, name: "Calendar and shared to-dos", status: "done", deps: [3], issue: 148, pr: 151,
@@ -288,7 +288,8 @@ const DATA = {
     ["2026-11-24", "Step 7 merged (PR #141) after Patryk tested it on the preview. Money is ready to go live from the 1st of a month: backup, import on production, then the opening balance, plan and bills."],
     ["2026-11-25", "Step 9 questions settled (Q1–Q13) and built as #148–#150, checked by four reviews with their fixes (a repeating to-do keeps its repeat date when edited, stale to-do and event edits are refused, the feed works before the app is first opened, calendar-file lines follow the standard). Weekly repeat added; bills in the feed by name only; Todoist export removed; no move-task migration; Papers and pet alarms moved to step 11. 653 unit tests and 59 browser tests pass. Previews sit behind the Vercel login, so Google cannot subscribe to one; the Google reminder test runs on production after merge. One helper hit the usage limit and was rerun; work paused once at Patryk's request."],
     ["2026-11-25", "Step 9 merged (PR #151) after CI passed. Last fix before merge: the calendar link in Ustawienia now carries the calendar key, so Google Calendar can subscribe straight from it. Still open: Patryk's Google reminder test on production; if Google ignores the feed's reminders, each phone sets the Casita calendar's default notifications once (runbook)."],
-    ["2026-11-25", "Step 8 (Shopping) built as #143–#147, checked by four reviews with their fixes: one expense per thing to buy, offline changes never lost on a server error, category picked by hand. 705 unit tests and 64 browser tests pass."]
+    ["2026-11-25", "Step 8 (Shopping) built as #143–#147, checked by four reviews with their fixes: one expense per thing to buy, offline changes never lost on a server error, category picked by hand. 705 unit tests and 64 browser tests pass."],
+    ["2026-11-25", "Step 8 merged (PR #153) after CI passed. Today's shopping block comes with step 10."]
   ]
 };
 /* ===== end of DATA ===== */
