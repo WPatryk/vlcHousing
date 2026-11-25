@@ -36,6 +36,15 @@ describe("pet_transit_compliance calculator", () => {
       expect(rabiesStatus({ ...cat, rabiesValidUntil: "2026-12-29" }, FLIGHT_ON)).toEqual({ code: "expiresBeforeFlight" });
       expect(rabiesStatus({ ...cat, rabiesValidUntil: FLIGHT_ON }, FLIGHT_ON)).toEqual({ code: "valid" });
     });
+
+    it("refuses a vaccine, booster included, given after the flight", () => {
+      expect(rabiesStatus({ ...cat, rabiesOn: "2026-12-31", isRabiesBooster: true }, FLIGHT_ON)).toEqual({ code: "vaccineAfterFlight" });
+      expect(rabiesStatus({ ...cat, rabiesOn: "2026-12-31", rabiesValidUntil: "2026-12-30", isRabiesBooster: true }, FLIGHT_ON)).toEqual({ code: "vaccineAfterFlight" });
+    });
+
+    it("refuses a valid-until date before the vaccine date", () => {
+      expect(rabiesStatus({ ...cat, rabiesValidUntil: "2026-10-31", isRabiesBooster: true }, FLIGHT_ON)).toEqual({ code: "expiresBeforeFlight" });
+    });
   });
 
   it("moves a seeded step's date with the flight and keeps a typed date", () => {

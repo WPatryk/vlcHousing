@@ -10,11 +10,11 @@ interface PetTransitPassPrintViewProps {
   pet: Pet;
   flightOn: string;
   vetClinics: EmergencyVetClinic[];
-  ownerName?: string;
-  destinationAddress?: string;
 }
 
 const NOT_ENTERED = "Not entered";
+const OWNERS = "Marlena & Patryk";
+const DESTINATION = "Valencia, Comunitat Valenciana, Spain";
 
 /** The pass is always printed in English for vets and airline staff. */
 function rabiesStatusEnglish(status: RabiesStatus) {
@@ -22,6 +22,7 @@ function rabiesStatusEnglish(status: RabiesStatus) {
     case "valid": return "VALID FOR TRAVEL";
     case "noData": return "NO DATA";
     case "chipAfterVaccine": return "NOT VALID: MICROCHIP AFTER VACCINE";
+    case "vaccineAfterFlight": return "NOT VALID: VACCINE AFTER FLIGHT";
     case "expiresBeforeFlight": return "NOT VALID: EXPIRES BEFORE FLIGHT";
     case "tooSoon": return `NOT VALID UNTIL ${status.validFrom}`;
   }
@@ -31,8 +32,6 @@ export function PetTransitPassPrintView({
   pet,
   flightOn,
   vetClinics,
-  ownerName = "Marlena & Patryk",
-  destinationAddress = "Valencia, Comunitat Valenciana, Spain",
 }: PetTransitPassPrintViewProps) {
   const printDate = new Date().toISOString().split("T")[0];
   const status = rabiesStatus(pet, flightOn);
@@ -90,8 +89,8 @@ export function PetTransitPassPrintView({
           </div>
           <div className="p-3 bg-white border border-slate-200 rounded space-y-1">
             <strong className="text-slate-950 text-xs block border-b border-slate-100 pb-1">Registered Owner(s)</strong>
-            <p className="text-slate-600 text-[10px]"><strong>Owners:</strong> {ownerName}</p>
-            <p className="text-slate-600 text-[10px]"><strong>Destination:</strong> {destinationAddress}</p>
+            <p className="text-slate-600 text-[10px]"><strong>Owners:</strong> {OWNERS}</p>
+            <p className="text-slate-600 text-[10px]"><strong>Destination:</strong> {DESTINATION}</p>
           </div>
         </div>
       </div>
@@ -151,7 +150,7 @@ export function PetTransitPassPrintView({
 
       <div className="pt-3 grid grid-cols-2 gap-10 text-center text-[10.5px] print-avoid-break">
         <div className="space-y-1">
-          <div className="border-b border-slate-400 pb-7 mb-1 font-semibold text-slate-800">{ownerName}</div>
+          <div className="border-b border-slate-400 pb-7 mb-1 font-semibold text-slate-800">{OWNERS}</div>
           <span className="text-slate-500 text-[9.5px] block uppercase tracking-wider font-mono">PET OWNER / PERSON RESPONSIBLE</span>
         </div>
         <div className="space-y-1">

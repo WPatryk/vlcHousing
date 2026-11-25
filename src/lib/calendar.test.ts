@@ -35,7 +35,7 @@ describe("calendarEntries", () => {
   const todo = { title: "Paczka", assignedTo: "Patryk" as const, repeat: null, repeatAnchorOn: null, doneAt: null };
   const bill = { name: "Internet", paidBy: "joint" as const, frequency: "monthly" as const, month: null, startsOn: "2026-01-01", endsOn: null, amountCents: null };
   const paper = { title: "Padrón", assignedTo: "Patryk" as const, doneAt: null, deadlineOn: null, appointmentOn: null, appointmentTime: null };
-  const petStep = { title: "Transporter", status: "pending", daysFromFlight: null, targetDate: null };
+  const petStep = { title: "Transporter", status: "pending", assignedTo: "Both", daysFromFlight: null, targetDate: null };
   const nothingElse = { events: [], todos: [], bills: [], papers: [], petSteps: [], flightOn: "2030-01-01" };
 
   it("lists repeating events, dated open to-dos and bill due dates in the range, all-day before timed on each day", () => {
@@ -64,7 +64,7 @@ describe("calendarEntries", () => {
         { ...paper, id: 4, deadlineOn: "2027-01-15" },
       ],
       petSteps: [
-        { ...petStep, id: 5, daysFromFlight: -2, targetDate: "2026-11-01" },
+        { ...petStep, id: 5, assignedTo: "Marlena", daysFromFlight: -2, targetDate: "2026-11-01" },
         { ...petStep, id: 6, targetDate: "2026-12-01" },
         { ...petStep, id: 7, targetDate: "2026-12-01", status: "completed" },
         { ...petStep, id: 8 },
@@ -77,7 +77,7 @@ describe("calendarEntries", () => {
       { kind: "appointment", id: 1, date: "2026-12-02", time: "09:30", title: "Padrón", who: "Patryk" },
       { kind: "appointment", id: 2, date: "2026-12-03", time: null, title: "Padrón", who: "Both" },
       { kind: "deadline", id: 1, date: "2026-12-04", time: null, title: "Padrón", who: "Patryk" },
-      { kind: "petStep", id: 5, date: "2026-12-04", time: null, title: "Transporter", who: "Both" },
+      { kind: "petStep", id: 5, date: "2026-12-04", time: null, title: "Transporter", who: "Marlena" },
       { kind: "flight", id: 1, date: "2026-12-06", time: null, title: "", who: "Both" },
     ]);
   });

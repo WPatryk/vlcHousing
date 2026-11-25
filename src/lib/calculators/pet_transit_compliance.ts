@@ -33,13 +33,17 @@ export interface PetRabiesDates {
 }
 
 export type RabiesStatus =
-  | { code: "valid" | "noData" | "chipAfterVaccine" | "expiresBeforeFlight" }
+  | { code: "valid" | "noData" | "chipAfterVaccine" | "vaccineAfterFlight" | "expiresBeforeFlight" }
   | { code: "tooSoon"; validFrom: string };
 
-/** EU 576/2013: chip on or before the vaccine, 21 days after a first vaccine (not a booster), still valid on the flight day. */
+/**
+ * EU 576/2013: chip on or before the vaccine, vaccine on or before the flight, 21 days after a first vaccine (not a booster), still valid on the flight day.
+ * A valid-until date before the vaccine date then always falls before the flight too.
+ */
 export function rabiesStatus({ chipOn, rabiesOn, rabiesValidUntil, isRabiesBooster }: PetRabiesDates, flightOn: string): RabiesStatus {
   if (!chipOn || !rabiesOn || !rabiesValidUntil) return { code: "noData" };
   if (chipOn > rabiesOn) return { code: "chipAfterVaccine" };
+  if (rabiesOn > flightOn) return { code: "vaccineAfterFlight" };
   if (rabiesValidUntil < flightOn) return { code: "expiresBeforeFlight" };
   const validFrom = addDays(rabiesOn, RABIES_WAIT_DAYS);
   if (!isRabiesBooster && validFrom > flightOn) return { code: "tooSoon", validFrom };

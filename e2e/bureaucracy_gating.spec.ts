@@ -122,10 +122,9 @@ test.describe("Valencia paperwork printouts and tools on Documents (E2E)", () =>
     // Verify countdown deadline date
     await expect(dialog.getByText(/Deadline: |Termin: /).first()).toBeVisible();
 
-    // Verify statutory fee breakdown: €25.00 vet, €14.43 municipal, €39.43 total
-    await expect(dialog.getByText(/€25\.00/)).toBeVisible();
-    await expect(dialog.getByText(/€14\.43/)).toBeVisible();
-    await expect(dialog.getByText(/€39\.43/)).toBeVisible();
+    // A cat pays only the vet registration (€25.00, shown as the fee and the total); the city dog register fee is gone.
+    await expect(dialog.getByText(/€25\.00/)).toHaveCount(2);
+    await expect(dialog.getByText(/€14\.43|€39\.43/)).toHaveCount(0);
 
     // Verify tab navigation exists (checklist, clinics tabs)
     const checklistTab = dialog.getByRole("button", { name: /Steps at the vet|Kroki u weterynarza/i }).first();

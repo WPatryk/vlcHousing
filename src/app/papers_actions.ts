@@ -23,7 +23,7 @@ const paperFields = z.object({
   deadlineOn: orNull(z.iso.date()),
   appointmentOn: orNull(z.iso.date()),
   appointmentTime: orNull(z.iso.time({ precision: -1 })),
-  appointmentAddress: orNull(z.string().trim().max(ADDRESS_MAX_LENGTH)),
+  appointmentAddress: z.string().trim().max(ADDRESS_MAX_LENGTH).transform((address) => address || null),
   appointmentLink: orNull(z.httpUrl().max(LINK_MAX_LENGTH)),
   note: z.string().trim().max(NOTE_MAX_LENGTH).transform((note) => note || null),
 });
@@ -47,9 +47,11 @@ export async function addPaperAction(input: unknown) {
   return createSafeAction(newPaper, async ({ language, ...values }) => {
     const createdBy = await signedInPartner();
     const now = serverNow();
-    const [{ id }] = await db.insert(papers).values({ ...values, createdBy, createdAt: now, updatedAt: now }).returning({ id: papers.id });
     const checklist = values.kind ? templateChecklist(values.kind, language) : [];
-    if (checklist.length) await db.insert(paperItems).values(checklist.map((title) => ({ paperId: id, title, createdBy, createdAt: now })));
+    await db.transaction(async (tx) => {
+      const [{ id }] = await tx.insert(papers).values({ ...values, createdBy, createdAt: now, updatedAt: now }).returning({ id: papers.id });
+      if (checklist.length) await tx.insert(paperItems).values(checklist.map((title) => ({ paperId: id, title, createdBy, createdAt: now })));
+    });
     revalidatePath("/");
   })(input);
 }

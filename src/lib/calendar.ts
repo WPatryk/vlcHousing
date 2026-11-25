@@ -46,7 +46,7 @@ type CalendarEvent = Pick<typeof events.$inferSelect, "id" | "title" | "date" | 
 type CalendarTodo = Pick<typeof todos.$inferSelect, "id" | "title" | "assignedTo" | "dueOn" | "repeat" | "repeatAnchorOn" | "doneAt">;
 type CalendarBill = Pick<typeof moneyBills.$inferSelect, "id" | "name" | "paidBy" | "frequency" | "dayOfMonth" | "month" | "startsOn" | "endsOn" | "amountCents">;
 type CalendarPaper = Pick<typeof papers.$inferSelect, "id" | "title" | "assignedTo" | "doneAt" | "deadlineOn" | "appointmentOn" | "appointmentTime">;
-type CalendarPetStep = Pick<typeof petTransitSteps.$inferSelect, "id" | "title" | "status" | "daysFromFlight" | "targetDate">;
+type CalendarPetStep = Pick<typeof petTransitSteps.$inferSelect, "id" | "title" | "status" | "assignedTo" | "daysFromFlight" | "targetDate">;
 export interface CalendarSources { events: CalendarEvent[]; todos: CalendarTodo[]; bills: CalendarBill[]; papers: CalendarPaper[]; petSteps: CalendarPetStep[]; flightOn: string }
 
 /** `pet_travel` holds one row, id 1. */
@@ -64,6 +64,8 @@ export interface CalendarItem {
 }
 
 const inRange = (dates: string[], from: string, until: string) => dates.filter((date) => date >= from && date <= until);
+/** `pet_transit_steps.assigned_to` is free text in the database; anything else than a partner counts as both. */
+const ownerOf = (assignedTo: string | null) => OWNERS.find((owner) => owner === assignedTo) ?? "Both";
 
 /**
  * Every event (repeats included), dated open to-do, bill due date, open Papers appointment and deadline, open dated pet step and the flight day
@@ -88,7 +90,7 @@ export function calendarEntries(sources: CalendarSources, from: string, until: s
     ...sources.petSteps.flatMap((step) => {
       const dueOn = petStepDueOn(step, sources.flightOn);
       if (!dueOn || step.status === "completed") return [];
-      return inRange([dueOn], from, until).map((day) => ({ kind: "petStep" as const, id: step.id, date: day, time: null, title: step.title, who: "Both" as const }));
+      return inRange([dueOn], from, until).map((day) => ({ kind: "petStep" as const, id: step.id, date: day, time: null, title: step.title, who: ownerOf(step.assignedTo) }));
     }),
     ...inRange([sources.flightOn], from, until).map((day) => ({ kind: "flight" as const, id: FLIGHT_ID, date: day, time: null, title: "", who: "Both" as const })),
   ];

@@ -7,7 +7,7 @@ import {
 } from "@/app/papers_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatShortDate } from "@/lib/i18n/trip_format";
-import { translations } from "@/lib/i18n/translations";
+import { translations, type Language } from "@/lib/i18n/translations";
 import { NOTE_MAX_LENGTH, OWNERS, TITLE_MAX_LENGTH } from "@/lib/calendar";
 import { EXPENSE_CHANGED, madridDate } from "@/lib/money/expense_rules";
 import { ADDRESS_MAX_LENGTH, LINK_MAX_LENGTH, PAPER_ITEM_MAX_LENGTH, PAPER_KINDS, PRINTOUT_KINDS, padronJoinAppointment, type PaperKind } from "@/lib/papers/templates";
@@ -25,6 +25,7 @@ export interface PaperData { today: string; papers: Paper[]; items: PaperItem[] 
 type Result = { success: boolean; error?: string };
 type ToastKey = "added" | "saved" | "deleted";
 type Owner = Paper["assignedTo"];
+type Run = (action: () => Promise<Result>, done?: ToastKey) => Promise<boolean>;
 
 async function save(action: () => Promise<Result>, done?: ToastKey) {
   const result: Result = await action().catch(() => ({ success: false }));
@@ -40,24 +41,33 @@ function useOwnerLabel() {
 
 const firstDate = (paper: Paper) => [paper.appointmentOn, paper.deadlineOn].filter((date) => date !== null).sort()[0];
 const byDate = (a: Paper, b: Paper) => Number(!firstDate(a)) - Number(!firstDate(b)) || (firstDate(a) ?? "").localeCompare(firstDate(b) ?? "") || a.id - b.id;
+const byDoneAt = (a: Paper, b: Paper) => (b.doneAt ?? "").localeCompare(a.doneAt ?? "");
 const mapsUrl = (address: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 const asPartner = (owner: Owner) => owner === "Marlena" ? "Marlena" : "Patryk";
+const isFor = (paper: Paper, owner: string) => paper.assignedTo === owner || paper.assignedTo === "Both";
+const isPadronDone = (all: Paper[], owner: Owner) => all.some((paper) => paper.kind === "padron" && paper.doneAt !== null && isFor(paper, owner));
+
+function paperDetails(paper: Paper, items: PaperItem[], owner: string, language: Language) {
+  const copy = translations[language].papers;
+  const day = (date: string) => formatShortDate(date, language);
+  const dates = paper.doneAt ? [fillTemplate(copy.doneOn, { date: day(madridDate(paper.doneAt)) })] : [
+    paper.appointmentOn && fillTemplate(copy.appointmentOn, { date: [day(paper.appointmentOn), paper.appointmentTime].filter(Boolean).join(" ") }),
+    paper.deadlineOn && fillTemplate(copy.deadlineOn, { date: day(paper.deadlineOn) }),
+  ];
+  const progress = items.length > 0 && fillTemplate(copy.progress, { done: items.filter((item) => item.isDone).length, total: items.length });
+  return [owner, ...dates, progress].filter(Boolean).join(" · ");
+}
 
 export function PapersView({ data, partner }: { data: PaperData; partner: string }) {
   const { t } = useLanguage();
   const [sheet, setSheet] = useState<{ id?: number }>();
   const [printout, setPrintout] = useState<Paper>();
-  const [isSepaOpen, setIsSepaOpen] = useState(false);
-  const shown = data.papers.filter((paper) => partner === "all" || paper.assignedTo === partner || paper.assignedTo === "Both");
+  const shown = data.papers.filter((paper) => partner === "all" || isFor(paper, partner));
   const open = shown.filter((paper) => !paper.doneAt).sort(byDate);
-  const done = shown.filter((paper) => paper.doneAt).sort((a, b) => b.doneAt!.localeCompare(a.doneAt!));
+  const done = shown.filter((paper) => paper.doneAt).sort(byDoneAt);
   const card = (paper: Paper) => (
     <PaperCard key={paper.id} paper={paper} data={data} onOpen={() => setSheet({ id: paper.id })} onPrint={() => setPrintout(paper)} />
   );
-  const isPadronDone = (owner: Owner) => data.papers.some((paper) => paper.kind === "padron" && paper.doneAt && (paper.assignedTo === owner || paper.assignedTo === "Both"));
-  const padronStatus = printout && isPadronDone(printout.assignedTo) ? "completed" : "pending";
-  const toolPartner = partner === "Marlena" ? "Marlena" : "Patryk";
-  const closePrintout = () => setPrintout(undefined);
 
   return (
     <div className="space-y-3">
@@ -69,6 +79,19 @@ export function PapersView({ data, partner }: { data: PaperData; partner: string
           <ul className="todo-list">{done.map(card)}</ul>
         </details>
       )}
+      <PaperTools partner={partner} />
+      {sheet && <PaperSheet key={sheet.id ?? "new"} data={data} paperId={sheet.id} onClose={() => setSheet(undefined)} />}
+      <Printouts printout={printout} papers={data.papers} onClose={() => setPrintout(undefined)} />
+    </div>
+  );
+}
+
+function PaperTools({ partner }: { partner: string }) {
+  const { t } = useLanguage();
+  const [isSepaOpen, setIsSepaOpen] = useState(false);
+
+  return (
+    <>
       <details className="category-group">
         <summary>{t.papers.tools}</summary>
         <div className="space-y-3">
@@ -78,13 +101,24 @@ export function PapersView({ data, partner }: { data: PaperData; partner: string
           <SpanishTaxSimulatorCard />
         </div>
       </details>
-      {sheet && <PaperSheet key={sheet.id ?? "new"} data={data} paperId={sheet.id} onClose={() => setSheet(undefined)} />}
-      <CitaPreviaModal isOpen={printout?.kind === "padron" || printout?.kind === "nie"} onClose={closePrintout}
-        initialTab={printout?.kind === "nie" ? "nie-verde" : "padron"} padronStatus={padronStatus} />
-      <SipHealthcareModal isOpen={printout?.kind === "sip"} onClose={closePrintout} partner={printout && asPartner(printout.assignedTo)} padronStatus={padronStatus} />
-      <DgtMatriculationModal isOpen={printout?.kind === "dgt"} onClose={closePrintout} />
-      <SepaMigrationModal isOpen={isSepaOpen} onClose={() => setIsSepaOpen(false)} partner={toolPartner} />
-    </div>
+      <SepaMigrationModal isOpen={isSepaOpen} onClose={() => setIsSepaOpen(false)} partner={partner === "Marlena" ? "Marlena" : "Patryk"} />
+    </>
+  );
+}
+
+/** The padrón/NIE window mounts only while open, so it starts on the tab of the row it was opened from. */
+function Printouts({ printout, papers: all, onClose }: { printout?: Paper; papers: Paper[]; onClose: () => void }) {
+  const kind = printout?.kind;
+  const padronStatus = printout && isPadronDone(all, printout.assignedTo) ? "completed" : "pending";
+
+  return (
+    <>
+      {(kind === "padron" || kind === "nie") && (
+        <CitaPreviaModal isOpen onClose={onClose} initialTab={kind === "nie" ? "nie-verde" : "padron"} padronStatus={padronStatus} />
+      )}
+      <SipHealthcareModal isOpen={kind === "sip"} onClose={onClose} partner={printout && asPartner(printout.assignedTo)} padronStatus={padronStatus} />
+      <DgtMatriculationModal isOpen={kind === "dgt"} onClose={onClose} />
+    </>
   );
 }
 
@@ -93,15 +127,6 @@ function PaperCard({ paper, data, onOpen, onPrint }: { paper: Paper; data: Paper
   const ownerLabel = useOwnerLabel();
   const items = data.items.filter((item) => item.paperId === paper.id);
   const isOverdue = !paper.doneAt && paper.deadlineOn !== null && paper.deadlineOn < data.today;
-  const join = padronJoinAppointment(paper, data.papers, data.today);
-  const details = [
-    ownerLabel(paper.assignedTo),
-    paper.doneAt && fillTemplate(t.papers.doneOn, { date: formatShortDate(madridDate(paper.doneAt), language) }),
-    !paper.doneAt && paper.appointmentOn && fillTemplate(t.papers.appointmentOn, { date: [formatShortDate(paper.appointmentOn, language), paper.appointmentTime].filter(Boolean).join(" ") }),
-    !paper.doneAt && paper.deadlineOn && fillTemplate(t.papers.deadlineOn, { date: formatShortDate(paper.deadlineOn, language) }),
-    items.length > 0 && fillTemplate(t.papers.progress, { done: items.filter((item) => item.isDone).length, total: items.length }),
-  ].filter(Boolean).join(" · ");
-  const isPrintable = paper.kind !== null && PRINTOUT_KINDS.includes(paper.kind);
 
   return (
     <li className="todo-card paper-card">
@@ -111,29 +136,39 @@ function PaperCard({ paper, data, onOpen, onPrint }: { paper: Paper; data: Paper
       </label>
       <button type="button" className="todo-open" aria-label={fillTemplate(t.papers.open, { title: paper.title })} onClick={onOpen}>
         <strong className={paper.doneAt ? "line-through text-muted" : undefined}>{paper.title}</strong>
-        <small>{isOverdue && <span className="is-overdue">{t.papers.overdue} · </span>}{details}</small>
+        <small>{isOverdue && <span className="is-overdue">{t.papers.overdue} · </span>}{paperDetails(paper, items, ownerLabel(paper.assignedTo), language)}</small>
       </button>
-      {(join || isPrintable) && (
-        <div className="paper-extra">
-          {join && <p className="paper-hint">{fillTemplate(join.partner === "Patryk" ? t.papers.padronHintPatryk : t.papers.padronHintMarlena, {
-            date: [formatShortDate(join.on, language), join.time].filter(Boolean).join(" "),
-          })}</p>}
-          {isPrintable && <button type="button" className="button-quiet" aria-label={fillTemplate(t.papers.printoutFor, { title: paper.title })} onClick={onPrint}>{t.papers.printout}</button>}
-        </div>
-      )}
+      <PaperExtra paper={paper} data={data} onPrint={onPrint} />
     </li>
   );
 }
 
+function PaperExtra({ paper, data, onPrint }: { paper: Paper; data: PaperData; onPrint: () => void }) {
+  const { t, language } = useLanguage();
+  const join = padronJoinAppointment(paper, data.papers, data.today);
+  const isPrintable = paper.kind !== null && PRINTOUT_KINDS.includes(paper.kind);
+  if (!join && !isPrintable) return null;
+
+  return (
+    <div className="paper-extra">
+      {join && <p className="paper-hint">{fillTemplate(join.partner === "Patryk" ? t.papers.padronHintPatryk : t.papers.padronHintMarlena, {
+        date: [formatShortDate(join.on, language), join.time].filter(Boolean).join(" "),
+      })}</p>}
+      {isPrintable && <button type="button" className="button-quiet" aria-label={fillTemplate(t.papers.printoutFor, { title: paper.title })} onClick={onPrint}>{t.papers.printout}</button>}
+    </div>
+  );
+}
+
+/** The version is kept from when the sheet opened, so a change made meanwhile by the other partner is refused, not overwritten. */
 function PaperSheet({ data, paperId, onClose }: { data: PaperData; paperId?: number; onClose: () => void }) {
   const { t, language } = useLanguage();
-  const ownerLabel = useOwnerLabel();
   const paper = data.papers.find((candidate) => candidate.id === paperId);
+  const [loadedAt] = useState(paper?.updatedAt);
   const [kind, setKind] = useState<PaperKind | "">("");
   const [title, setTitle] = useState(paper?.title ?? "");
   const [isSaving, setIsSaving] = useState(false);
 
-  const run = async (action: () => Promise<Result>, done?: ToastKey) => {
+  const run: Run = async (action, done) => {
     setIsSaving(true);
     const isSaved = await save(action, done);
     setIsSaving(false);
@@ -153,8 +188,8 @@ function PaperSheet({ data, paperId, onClose }: { data: PaperData; paperId?: num
       title, assignedTo: field("assignedTo"), deadlineOn: field("deadlineOn"), appointmentOn: field("appointmentOn"), appointmentTime: field("appointmentTime"),
       appointmentAddress: field("appointmentAddress"), appointmentLink: field("appointmentLink"), note: field("note"),
     };
-    void run(() => paper ? editPaperAction({ ...values, id: paper.id, updatedAt: paper.updatedAt }) : addPaperAction({ ...values, kind, language }), paper ? "saved" : "added")
-      .then((isSaved) => { if (isSaved) onClose(); });
+    const action = paper ? () => editPaperAction({ ...values, id: paper.id, updatedAt: loadedAt }) : () => addPaperAction({ ...values, kind, language });
+    void run(action, paper ? "saved" : "added").then((isSaved) => { if (isSaved) onClose(); });
   };
 
   const remove = () => {
@@ -172,50 +207,9 @@ function PaperSheet({ data, paperId, onClose }: { data: PaperData; paperId?: num
         </div>
         <div className="paper-columns">
           <form className="category-form" onSubmit={submit}>
-            {!paper && (
-              <label className="field">
-                {t.papers.template}
-                <select value={kind} onChange={(event) => chooseKind(event.target.value as PaperKind | "")}>
-                  <option value="">{t.papers.other}</option>
-                  {PAPER_KINDS.map((option) => <option key={option} value={option}>{t.papers[option]}</option>)}
-                </select>
-              </label>
-            )}
-            {kind && <p className="text-fs-sm text-muted">{t.papers.templateHint}</p>}
-            <label className="field">{t.papers.name}<input name="title" required maxLength={TITLE_MAX_LENGTH} autoComplete="off" value={title} onChange={(event) => setTitle(event.target.value)} /></label>
-            <fieldset>
-              <legend>{t.papers.for}</legend>
-              <div className="row-wrap">
-                {OWNERS.map((owner) => (
-                  <label key={owner} className="choice">
-                    <input type="radio" name="assignedTo" value={owner} defaultChecked={owner === (paper?.assignedTo ?? "Both")} />
-                    <span>{ownerLabel(owner)}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <label className="field">{t.papers.deadline}<input type="date" name="deadlineOn" defaultValue={paper?.deadlineOn ?? ""} /></label>
-            <fieldset className="paper-appointment">
-              <legend>{t.papers.appointment}</legend>
-              <div className="form-pair">
-                <label className="field">{t.papers.appointmentDate}<input type="date" name="appointmentOn" defaultValue={paper?.appointmentOn ?? ""} /></label>
-                <label className="field">{t.papers.appointmentTime}<input type="time" name="appointmentTime" defaultValue={paper?.appointmentTime ?? ""} /></label>
-              </div>
-              <label className="field">{t.papers.address}<input name="appointmentAddress" maxLength={ADDRESS_MAX_LENGTH} autoComplete="off" defaultValue={paper?.appointmentAddress ?? ""} /></label>
-              <label className="field">{t.papers.link}<input type="url" name="appointmentLink" maxLength={LINK_MAX_LENGTH} autoComplete="off" defaultValue={paper?.appointmentLink ?? ""} /></label>
-              {(paper?.appointmentAddress || paper?.appointmentLink) && (
-                <div className="paper-links">
-                  {paper.appointmentAddress && <a className="button-quiet" href={mapsUrl(paper.appointmentAddress)} target="_blank" rel="noopener noreferrer">{t.papers.openMap}</a>}
-                  {paper.appointmentLink && <a className="button-quiet" href={paper.appointmentLink} target="_blank" rel="noopener noreferrer">{t.papers.openLink}</a>}
-                </div>
-              )}
-            </fieldset>
-            <label className="field">{t.papers.note}<textarea name="note" maxLength={NOTE_MAX_LENGTH} defaultValue={paper?.note ?? ""} /></label>
-            <div className="row-wrap">
-              <button type="submit" className="button-primary" disabled={isSaving}>{paper ? t.papers.save : t.papers.addButton}</button>
-              <button type="button" className="button-quiet" onClick={onClose}>{t.papers.cancel}</button>
-            </div>
-            {paper && <div><button type="button" className="button-quiet" disabled={isSaving} onClick={remove}>{t.papers.delete}</button></div>}
+            {!paper && <TemplatePicker kind={kind} onChoose={chooseKind} />}
+            <PaperFields paper={paper} title={title} onTitle={setTitle} />
+            <SheetButtons isEdit={Boolean(paper)} isSaving={isSaving} onCancel={onClose} onDelete={remove} />
           </form>
           {paper && <Checklist paperId={paper.id} items={data.items.filter((item) => item.paperId === paper.id)} run={run} />}
         </div>
@@ -224,7 +218,93 @@ function PaperSheet({ data, paperId, onClose }: { data: PaperData; paperId?: num
   );
 }
 
-function Checklist({ paperId, items, run }: { paperId: number; items: PaperItem[]; run: (action: () => Promise<Result>) => Promise<boolean> }) {
+function TemplatePicker({ kind, onChoose }: { kind: PaperKind | ""; onChoose: (kind: PaperKind | "") => void }) {
+  const { t } = useLanguage();
+  return (
+    <>
+      <label className="field">
+        {t.papers.template}
+        <select value={kind} onChange={(event) => onChoose(event.target.value as PaperKind | "")}>
+          <option value="">{t.papers.other}</option>
+          {PAPER_KINDS.map((option) => <option key={option} value={option}>{t.papers[option]}</option>)}
+        </select>
+      </label>
+      {kind && <p className="text-fs-sm text-muted">{t.papers.templateHint}</p>}
+    </>
+  );
+}
+
+function PaperFields({ paper, title, onTitle }: { paper?: Paper; title: string; onTitle: (title: string) => void }) {
+  const { t } = useLanguage();
+  const ownerLabel = useOwnerLabel();
+  const assignedTo = paper?.assignedTo ?? "Both";
+
+  return (
+    <>
+      <label className="field">{t.papers.name}<input name="title" required maxLength={TITLE_MAX_LENGTH} autoComplete="off" value={title} onChange={(event) => onTitle(event.target.value)} /></label>
+      <fieldset>
+        <legend>{t.papers.for}</legend>
+        <div className="row-wrap">
+          {OWNERS.map((owner) => (
+            <label key={owner} className="choice">
+              <input type="radio" name="assignedTo" value={owner} defaultChecked={owner === assignedTo} />
+              <span>{ownerLabel(owner)}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <label className="field">{t.papers.deadline}<input type="date" name="deadlineOn" defaultValue={paper?.deadlineOn ?? ""} /></label>
+      <AppointmentFields paper={paper} />
+      <label className="field">{t.papers.note}<textarea name="note" maxLength={NOTE_MAX_LENGTH} defaultValue={paper?.note ?? ""} /></label>
+    </>
+  );
+}
+
+/** A time needs its date, like the server refusal, so the form asks before sending. */
+function AppointmentFields({ paper }: { paper?: Paper }) {
+  const { t } = useLanguage();
+  const [time, setTime] = useState(paper?.appointmentTime ?? "");
+
+  return (
+    <fieldset className="paper-appointment">
+      <legend>{t.papers.appointment}</legend>
+      <div className="form-pair">
+        <label className="field">{t.papers.appointmentDate}<input type="date" name="appointmentOn" required={time !== ""} defaultValue={paper?.appointmentOn ?? ""} /></label>
+        <label className="field">{t.papers.appointmentTime}<input type="time" name="appointmentTime" value={time} onChange={(event) => setTime(event.target.value)} /></label>
+      </div>
+      <label className="field">{t.papers.address}<input name="appointmentAddress" maxLength={ADDRESS_MAX_LENGTH} autoComplete="off" defaultValue={paper?.appointmentAddress ?? ""} /></label>
+      <label className="field">{t.papers.link}<input type="url" name="appointmentLink" maxLength={LINK_MAX_LENGTH} autoComplete="off" defaultValue={paper?.appointmentLink ?? ""} /></label>
+      {paper && <AppointmentLinks address={paper.appointmentAddress} link={paper.appointmentLink} />}
+    </fieldset>
+  );
+}
+
+function AppointmentLinks({ address, link }: { address: string | null; link: string | null }) {
+  const { t } = useLanguage();
+  if (!address && !link) return null;
+
+  return (
+    <div className="paper-links">
+      {address && <a className="button-quiet" href={mapsUrl(address)} target="_blank" rel="noopener noreferrer">{t.papers.openMap}</a>}
+      {link && <a className="button-quiet" href={link} target="_blank" rel="noopener noreferrer">{t.papers.openLink}</a>}
+    </div>
+  );
+}
+
+function SheetButtons({ isEdit, isSaving, onCancel, onDelete }: { isEdit: boolean; isSaving: boolean; onCancel: () => void; onDelete: () => void }) {
+  const { t } = useLanguage();
+  return (
+    <>
+      <div className="row-wrap">
+        <button type="submit" className="button-primary" disabled={isSaving}>{isEdit ? t.papers.save : t.papers.addButton}</button>
+        <button type="button" className="button-quiet" onClick={onCancel}>{t.papers.cancel}</button>
+      </div>
+      {isEdit && <div><button type="button" className="button-quiet" disabled={isSaving} onClick={onDelete}>{t.papers.delete}</button></div>}
+    </>
+  );
+}
+
+function Checklist({ paperId, items, run }: { paperId: number; items: PaperItem[]; run: Run }) {
   const { t } = useLanguage();
 
   const add = (event: React.FormEvent<HTMLFormElement>) => {

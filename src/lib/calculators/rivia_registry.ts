@@ -1,7 +1,7 @@
 /**
- * RIVIA Pet Register & Municipal Dog License Domain Calculator
+ * RIVIA Pet Register Domain Calculator
  * Evaluates Valencian Ley 2/2023 30-day statutory countdown, microchip validation,
- * fee estimations, 7-step registration checklist, and Valencia vet directory.
+ * fee estimations, 6-step registration checklist, and Valencia vet directory.
  */
 
 import type { Language } from "@/lib/i18n/translations";
@@ -91,7 +91,6 @@ export interface RiviaChecklistStep {
 
 export interface RiviaFeeBreakdown {
   veterinaryRiviaFeeEur: number;
-  municipalCensoFeeEur: number;
   totalEstimatedFeeEur: number;
 }
 
@@ -245,7 +244,6 @@ export const CENTRAL_VALENCIA_VET_CLINICS: RiviaVetClinic[] = [
 
 export const RIVIA_STATUTORY_WINDOW_DAYS = 30;
 export const RIVIA_VET_FEE_ESTIMATE_EUR = 25.0;
-export const VALENCIA_CENSO_CANINO_FEE_EUR = 14.43;
 
 const RIVIA_STEP_TEXT: Record<Language, { title: string; description: string }[]> = {
   en: [
@@ -255,7 +253,6 @@ const RIVIA_STEP_TEXT: Record<Language, { title: string; description: string }[]
     { title: "Sign the RIVIA request (Solicitud de Alta / Transferencia)", description: "The owner and the vet sign the official request form, and the vet adds the clinic stamp." },
     { title: "Vet enters the details in RIVIA", description: "The vet enters the pet and owner details in the regional RIVIA system within 2 working days." },
     { title: "You receive the DIRA certificate", description: "The owner receives the DIRA (Documento de Identificación y Registro Animal), which confirms the registration in Valencia." },
-    { title: "Register the dog with the city (Censo canino)", description: "Apply online for 'Inscripción de perros en el Censo canino municipal' to get the official city collar tag." },
   ],
   pl: [
     { title: "Weterynarz odczytuje mikroczip", description: "Uprawniony weterynarz skanuje 15-cyfrowy mikroczip ISO 11784/11785 na szyi zwierzęcia i sprawdza, czy numer się zgadza." },
@@ -264,7 +261,6 @@ const RIVIA_STEP_TEXT: Record<Language, { title: string; description: string }[]
     { title: "Podpisz wniosek RIVIA (Solicitud de Alta / Transferencia)", description: "Osoba zgłaszająca i weterynarz podpisują oficjalny wniosek, a weterynarz przybija pieczątkę kliniki." },
     { title: "Weterynarz wpisuje dane do RIVIA", description: "Weterynarz wpisuje dane zwierzęcia i osoby zgłaszającej do regionalnego systemu RIVIA w ciągu 2 dni roboczych." },
     { title: "Otrzymujesz zaświadczenie DIRA", description: "Osoba zgłaszająca otrzymuje DIRA (Documento de Identificación y Registro Animal), które potwierdza rejestrację w Walencji." },
-    { title: "Zarejestruj psa w mieście (Censo canino)", description: "Złóż online wniosek 'Inscripción de perros en el Censo canino municipal', aby dostać oficjalny miejski identyfikator na obrożę." },
   ],
 };
 
@@ -407,22 +403,12 @@ export function calculateRiviaStatutoryCountdown(params: {
 }
 
 /**
- * Calculates estimated veterinary registration and municipal census fees.
+ * Estimated vet registration fee; a cat has no city register fee (the Censo canino is for dogs).
  */
-export function calculateRiviaRegistrationFees(
-  includeMunicipalCensus: boolean = true
-): RiviaFeeBreakdown {
-  const veterinaryRiviaFeeEur = RIVIA_VET_FEE_ESTIMATE_EUR;
-  const municipalCensoFeeEur = includeMunicipalCensus
-    ? VALENCIA_CENSO_CANINO_FEE_EUR
-    : 0.0;
-  const totalEstimatedFeeEur =
-    Math.round((veterinaryRiviaFeeEur + municipalCensoFeeEur) * 100) / 100;
-
+export function calculateRiviaRegistrationFees(): RiviaFeeBreakdown {
   return {
-    veterinaryRiviaFeeEur,
-    municipalCensoFeeEur,
-    totalEstimatedFeeEur,
+    veterinaryRiviaFeeEur: RIVIA_VET_FEE_ESTIMATE_EUR,
+    totalEstimatedFeeEur: RIVIA_VET_FEE_ESTIMATE_EUR,
   };
 }
 
@@ -468,7 +454,7 @@ export function validateRiviaPrerequisites(
 }
 
 /**
- * Generates the full 7-step RIVIA microchip transfer and municipal license checklist.
+ * Generates the full 6-step RIVIA microchip transfer checklist.
  */
 export function getRiviaTransferChecklist(
   dossier?: Partial<RiviaDossierData>,
@@ -533,16 +519,6 @@ export function getRiviaTransferChecklist(
       isRequired: true,
       estimatedFeeEur: 0.0,
     },
-    {
-      stepNumber: 7,
-      id: "step-municipal-censo",
-      ...text[6],
-      authority: "Ajuntament de València (Sede Electrónica)",
-      isCompleted: false,
-      isRequired: true,
-      officialUrl: "https://sede.valencia.es",
-      estimatedFeeEur: VALENCIA_CENSO_CANINO_FEE_EUR,
-    },
   ];
 }
 
@@ -606,14 +582,12 @@ export function calculateRiviaCountdown(
 /**
  * Interface contract alias for RIVIA fee breakdown.
  */
-export function calculateRiviaFees(
-  includeMunicipalLicense: boolean = true
-): RiviaFeeBreakdown {
-  return calculateRiviaRegistrationFees(includeMunicipalLicense);
+export function calculateRiviaFees(): RiviaFeeBreakdown {
+  return calculateRiviaRegistrationFees();
 }
 
 /**
- * Interface contract alias for RIVIA 7-step checklist.
+ * Interface contract alias for RIVIA 6-step checklist.
  */
 export function getRiviaChecklist(
   currentStatus?: RiviaRegistrationStatus | Partial<RiviaDossierData>

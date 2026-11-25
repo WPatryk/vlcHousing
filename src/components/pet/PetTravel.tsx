@@ -26,7 +26,7 @@ export async function savePet(action: () => Promise<Result>) {
 export function rabiesStatusText(status: RabiesStatus, language: Language) {
   const copy = translations[language].petTransit;
   if (status.code === "tooSoon") return fillTemplate(copy.rabiesTooSoon, { date: formatTripDate(status.validFrom, language) });
-  return copy[({ valid: "rabiesValid", noData: "rabiesNoData", chipAfterVaccine: "rabiesChipAfterVaccine", expiresBeforeFlight: "rabiesExpiresBeforeFlight" } as const)[status.code]];
+  return copy[({ valid: "rabiesValid", noData: "rabiesNoData", chipAfterVaccine: "rabiesChipAfterVaccine", vaccineAfterFlight: "rabiesVaccineAfterFlight", expiresBeforeFlight: "rabiesExpiresBeforeFlight" } as const)[status.code]];
 }
 
 export function FlightCard({ travel }: { travel: PetTravelData }) {
@@ -90,6 +90,7 @@ function PetSheet({ pet, onClose }: { pet?: Pet; onClose: () => void }) {
   const { t } = useLanguage();
   const copy = t.petTransit;
   const [isSaving, setIsSaving] = useState(false);
+  const [loadedAt] = useState(pet?.updatedAt);
 
   const run = async (action: () => Promise<Result>) => {
     setIsSaving(true);
@@ -106,7 +107,7 @@ function PetSheet({ pet, onClose }: { pet?: Pet; onClose: () => void }) {
       name: field("name"), chipNumber: field("chipNumber"), chipOn: field("chipOn"), rabiesOn: field("rabiesOn"), rabiesValidUntil: field("rabiesValidUntil"),
       isRabiesBooster: fields.get("isRabiesBooster") === "on",
     };
-    void run(() => pet ? editPetAction({ ...values, id: pet.id, updatedAt: pet.updatedAt }) : addPetAction(values));
+    void run(() => pet ? editPetAction({ ...values, id: pet.id, updatedAt: loadedAt }) : addPetAction(values));
   };
 
   const remove = () => {

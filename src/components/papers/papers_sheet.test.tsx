@@ -1,0 +1,53 @@
+// @vitest-environment jsdom
+import React from "react";
+import { afterEach, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { LanguageProvider } from "@/lib/i18n/LanguageContext";
+import { editPaperAction } from "@/app/papers_actions";
+import { PapersView, type Paper, type PaperData } from "./Papers";
+
+HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) { this.open = true; };
+vi.mock("@/app/papers_actions", () => ({ editPaperAction: vi.fn().mockResolvedValue({ success: true }) }));
+afterEach(() => { cleanup(); vi.clearAllMocks(); });
+
+const LOADED_AT = "2026-11-25T10:00:00Z";
+const PADRON: Paper = {
+  id: 1, kind: "padron", title: "Padrón", assignedTo: "Patryk", doneAt: null, deadlineOn: null, appointmentOn: null, appointmentTime: null, appointmentAddress: null,
+  appointmentLink: null, note: null, createdBy: "Patryk", createdAt: LOADED_AT, updatedAt: LOADED_AT,
+};
+const data = (paper: Paper): PaperData => ({ today: "2026-11-25", papers: [paper], items: [] });
+const view = (paper: Paper) => <LanguageProvider initialLanguage="pl"><PapersView data={data(paper)} partner="all" /></LanguageProvider>;
+
+it("saves with the version the sheet opened with, so a change made meanwhile by the other partner is refused", () => {
+  const { rerender } = render(view(PADRON));
+  fireEvent.click(screen.getByRole("button", { name: "Otwórz: Padrón" }));
+  rerender(view({ ...PADRON, note: "Marlena's note", updatedAt: "2026-11-25T11:00:00Z" }));
+
+  fireEvent.click(within(screen.getByRole("dialog", { name: "Edytuj sprawę" })).getByRole("button", { name: "Zapisz" }));
+
+  expect(editPaperAction).toHaveBeenCalledWith(expect.objectContaining({ id: 1, updatedAt: LOADED_AT }));
+});
+
+it("asks for the appointment date once a time is typed", () => {
+  render(view(PADRON));
+  fireEvent.click(screen.getByRole("button", { name: "Otwórz: Padrón" }));
+  const dialog = screen.getByRole("dialog", { name: "Edytuj sprawę" });
+  const date = within(dialog).getByLabelText("Data") as HTMLInputElement;
+  expect(date.required).toBe(false);
+
+  fireEvent.change(within(dialog).getByLabelText("Godzina (opcjonalnie)"), { target: { value: "10:30" } });
+
+  expect(date.required).toBe(true);
+});
+
+it("opens a padrón printout on the padrón tab even after another tab was picked last time", () => {
+  render(view(PADRON));
+  fireEvent.click(screen.getByRole("button", { name: "Wydruk A4: Padrón" }));
+  fireEvent.click(screen.getByRole("button", { name: "3. Opłata Tasa 790-012" }));
+  expect(screen.getByText("Opłata: 12,00 € za osobę, razem 24,00 € (osoby: 2)")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Zamknij" }));
+
+  fireEvent.click(screen.getByRole("button", { name: "Wydruk A4: Padrón" }));
+
+  expect(screen.queryByText("Opłata: 12,00 € za osobę, razem 24,00 € (osoby: 2)")).toBeNull();
+});

@@ -237,7 +237,7 @@ describe("Papers and pet entries", () => {
 
   it("puts an open pet step on its date from the flight with alarms at 09:00 7 days and 1 day before, and the flight with an alarm the day before", () => {
     const ics = feed({
-      petSteps: [{ id: 6, title: "Kontrola u weterynarza", status: "pending", daysFromFlight: -2, targetDate: null }, { id: 7, title: "Paszport", status: "completed", daysFromFlight: -21, targetDate: null }],
+      petSteps: [{ id: 6, title: "Kontrola u weterynarza", status: "pending", assignedTo: "Marlena", daysFromFlight: -2, targetDate: null }, { id: 7, title: "Paszport", status: "completed", assignedTo: "Both", daysFromFlight: -21, targetDate: null }],
       flightOn: "2026-12-30",
     }, "pl");
 
@@ -246,15 +246,15 @@ describe("Papers and pet entries", () => {
       "UID:petStep-6-2026-12-28@casita",
       "DTSTAMP:20261124T080000Z",
       "DTSTART;VALUE=DATE:20261228",
-      "SUMMARY:[Razem] Kontrola u weterynarza",
+      "SUMMARY:[Marlena] Kontrola u weterynarza",
       "BEGIN:VALARM",
       "ACTION:DISPLAY",
-      "DESCRIPTION:[Razem] Kontrola u weterynarza",
+      "DESCRIPTION:[Marlena] Kontrola u weterynarza",
       "TRIGGER:-P6DT15H",
       "END:VALARM",
       "BEGIN:VALARM",
       "ACTION:DISPLAY",
-      "DESCRIPTION:[Razem] Kontrola u weterynarza",
+      "DESCRIPTION:[Marlena] Kontrola u weterynarza",
       "TRIGGER:-PT15H",
       "END:VALARM",
       "END:VEVENT",

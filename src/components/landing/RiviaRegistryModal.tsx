@@ -67,12 +67,14 @@ export function RiviaRegistryModal({
     getDefaultRiviaDossier(partner, flightOn, pet)
   );
   const [districtFilter, setDistrictFilter] = useState<string>("all");
-  const [selectedArrivalDate, setSelectedArrivalDate] = useState(flightOn);
-
-  useEffect(() => {
+  // `pet` is a new object on every refresh, so the window starts over only when the saved values change.
+  const sourceKey = [partner, flightOn, pet?.id, pet?.updatedAt].join("|");
+  const [loadedKey, setLoadedKey] = useState(sourceKey);
+  if (loadedKey !== sourceKey) {
+    setLoadedKey(sourceKey);
     setDossierData(getDefaultRiviaDossier(partner, flightOn, pet));
-    setSelectedArrivalDate(flightOn);
-  }, [partner, flightOn, pet]);
+  }
+  const selectedArrivalDate = dossierData.arrivalDate;
 
   // Modal Escape key listener
   useEffect(() => {
@@ -88,7 +90,7 @@ export function RiviaRegistryModal({
   if (!isOpen) return null;
 
   const countdown = selectedArrivalDate ? calculateRiviaStatutoryCountdown({ arrivalDate: selectedArrivalDate }) : undefined;
-  const fees = calculateRiviaRegistrationFees(true);
+  const fees = calculateRiviaRegistrationFees();
   const validation = validateRiviaPrerequisites(dossierData, language);
   const checklist = getRiviaTransferChecklist(dossierData, language);
   const clinics = getCentralValenciaVetClinics(districtFilter);
@@ -253,7 +255,7 @@ export function RiviaRegistryModal({
                       <input
                         type="date"
                         value={selectedArrivalDate}
-                        onChange={(e) => setSelectedArrivalDate(e.target.value)}
+                        onChange={(e) => setDossierData((prev) => ({ ...prev, arrivalDate: e.target.value }))}
                         className="bg-stone-50 border border-stone-300 rounded px-2 py-1 text-xs font-mono font-medium min-h-[44px]"
                       />
                     </label>
@@ -291,7 +293,7 @@ export function RiviaRegistryModal({
                   <ShieldCheck className="w-4 h-4 text-emerald-600" />
                   {t.riviaRegistry.feeSummaryTitle}
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div className="p-3 bg-stone-50 rounded-xl border border-stone-200">
                     <span className="text-stone-500 block text-[11px]">
                       {t.riviaRegistry.vetFeeLabel}
@@ -300,15 +302,6 @@ export function RiviaRegistryModal({
                       {formatMoney(fees.veterinaryRiviaFeeEur, language)}
                     </strong>
                     <span className="text-[10px] text-stone-400">{copy.vetFeeNote}</span>
-                  </div>
-                  <div className="p-3 bg-stone-50 rounded-xl border border-stone-200">
-                    <span className="text-stone-500 block text-[11px]">
-                      {t.riviaRegistry.municipalFeeLabel}
-                    </span>
-                    <strong className="text-sm font-bold text-stone-900 font-mono mt-0.5 block">
-                      {formatMoney(fees.municipalCensoFeeEur, language)}
-                    </strong>
-                    <span className="text-[10px] text-stone-400">{copy.municipalFeeNote}</span>
                   </div>
                   <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
                     <span className="text-emerald-800 block text-[11px] font-semibold">

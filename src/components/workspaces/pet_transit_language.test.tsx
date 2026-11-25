@@ -4,24 +4,25 @@ import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { Pet, PetTransitStep } from "@/db/schema";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
-import { deletePetTransitStepAction } from "@/app/actions";
+import { deletePetTransitStepAction, editPetAction } from "@/app/actions";
 import { getDefaultRiviaDossier } from "@/lib/calculators/rivia_registry";
 import { RiviaTransferRequestPrintView } from "../landing/RiviaTransferRequestPrintView";
 import { PetTransitWorkspace } from "./PetTransitWorkspace";
 
+HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) { this.open = true; };
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/app/actions", () => ({
   togglePetStepStatusAction: vi.fn(), updatePetTransitStepAction: vi.fn(), addPetTransitStepAction: vi.fn(), deletePetTransitStepAction: vi.fn(),
-  savePetTravelAction: vi.fn(), addPetAction: vi.fn(), editPetAction: vi.fn(), deletePetAction: vi.fn(),
+  savePetTravelAction: vi.fn(), addPetAction: vi.fn(), editPetAction: vi.fn().mockResolvedValue({ success: true }), deletePetAction: vi.fn(),
 }));
-afterEach(() => { cleanup(); localStorage.clear(); vi.restoreAllMocks(); vi.useRealTimers(); });
+afterEach(() => { cleanup(); localStorage.clear(); vi.restoreAllMocks(); vi.clearAllMocks(); vi.useRealTimers(); });
 
 const STEP: PetTransitStep = { id: 7, stepCode: "rabies", title: "Rabies booster / Szczepienie", description: null, targetDate: "2026-11-20", completedDate: null, status: "in_progress", assignedTo: "Both", complianceRule: null, notes: null, sortOrder: 0, daysFromFlight: null, updatedAt: "" };
 const TRAVEL = { flightOn: "2026-12-30", updatedAt: "2026-11-25T10:00:00.000Z" };
 const CAT: Pet = { id: 1, name: "Kot", chipNumber: "616093900000001", chipOn: "2026-10-01", rabiesOn: "2026-12-10", rabiesValidUntil: "2027-12-10", isRabiesBooster: false, createdBy: "Marlena", createdAt: "", updatedAt: "" };
 
 function renderPets(petSteps: PetTransitStep[], pets: Pet[] = []) {
-  render(<LanguageProvider initialLanguage="pl"><PetTransitWorkspace petSteps={petSteps} pets={pets} travel={TRAVEL} /></LanguageProvider>);
+  return render(<LanguageProvider initialLanguage="pl"><PetTransitWorkspace petSteps={petSteps} pets={pets} travel={TRAVEL} /></LanguageProvider>);
 }
 
 it("shows a pet step, its status and the travel rules in Polish and asks before deleting it", () => {
@@ -52,7 +53,7 @@ it("dates a seeded step from the flight and says why the cat's rabies vaccine is
   renderPets([{ ...STEP, targetDate: null, daysFromFlight: -2 }], [CAT]);
 
   expect(screen.getByText("Termin: pon., 28 gru")).toBeTruthy();
-  expect(screen.getByText("Ważna dopiero od czw., 31 gru (21 dni po pierwszym szczepieniu)")).toBeTruthy();
+  expect(screen.getByText("ważne dopiero od czw., 31 gru (21 dni po pierwszym szczepieniu)")).toBeTruthy();
 });
 
 it("explains the RIVIA deadline, fees and vet steps in Polish, counted from the flight", () => {
@@ -63,8 +64,8 @@ it("explains the RIVIA deadline, fees and vet steps in Polish, counted from the 
   const dialog = screen.getByRole("dialog", { name: "Rejestr zwierząt RIVIA" });
 
   expect(within(dialog).getByText("Zostało bardzo mało czasu: zarejestruj zwierzę u uprawnionego weterynarza. Pozostało dni: 5.")).toBeTruthy();
-  expect(within(dialog).getByText("25,00 €")).toBeTruthy();
-  expect(within(dialog).getByText("39,43 €")).toBeTruthy();
+  expect(within(dialog).getAllByText("25,00 €")).toHaveLength(2);
+  expect(within(dialog).queryByText(/14,43|39,43|Censo|psa/)).toBeNull();
   expect(within(dialog).queryByText(/Días|Plazo|Llegada|Progreso|Trámite|Chapa|€25|Critical/)).toBeNull();
 
   fireEvent.click(within(dialog).getByRole("button", { name: "Kroki u weterynarza" }));
@@ -94,4 +95,41 @@ it("leaves unknown pet fields blank on the RIVIA printout instead of stating the
   render(<RiviaTransferRequestPrintView data={getDefaultRiviaDossier("Marlena", "2026-12-30")} />);
 
   expect(screen.queryByText(/Sin esterilizar|Esterilizado|\(\)/)).toBeNull();
+});
+
+it("saves a pet with the version its sheet opened with, so a change made meanwhile is refused", () => {
+  const { rerender } = renderPets([], [CAT]);
+  fireEvent.click(screen.getByRole("button", { name: "Dane zwierzęcia: Kot" }));
+  rerender(<LanguageProvider initialLanguage="pl"><PetTransitWorkspace petSteps={[]} pets={[{ ...CAT, updatedAt: "2026-11-25T11:00:00Z" }]} travel={TRAVEL} /></LanguageProvider>);
+
+  fireEvent.click(within(screen.getByRole("dialog", { name: "Edytuj: Kot" })).getByRole("button", { name: "Zapisz zmiany" }));
+
+  expect(editPetAction).toHaveBeenCalledWith(expect.objectContaining({ id: 1, updatedAt: "" }));
+});
+
+it("prints the arrival date picked in the RIVIA window, and a blank line once it is cleared", () => {
+  renderPets([]);
+  fireEvent.click(screen.getByRole("button", { name: "Rejestr zwierząt RIVIA" }));
+  const dialog = screen.getByRole("dialog", { name: "Rejestr zwierząt RIVIA" });
+  fireEvent.change(within(dialog).getByLabelText(/Przyjazd do Walencji/), { target: { value: "2027-01-10" } });
+
+  fireEvent.click(within(dialog).getByRole("button", { name: "Wniosek RIVIA (A4)" }));
+  expect(within(dialog).getByText("Llegada: 2027-01-10")).toBeTruthy();
+
+  fireEvent.click(within(dialog).getByRole("button", { name: "Termin 30 dni" }));
+  fireEvent.change(within(dialog).getByLabelText(/Przyjazd do Walencji/), { target: { value: "" } });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Wniosek RIVIA (A4)" }));
+  expect(within(dialog).getByText("Llegada: __________")).toBeTruthy();
+
+  fireEvent.click(within(dialog).getByRole("button", { name: "Podgląd A4" }));
+  expect(screen.getAllByText("Llegada: __________")).toHaveLength(2);
+});
+
+it("states the chip order and booster on the RIVIA printout only when the cat's dates show them", () => {
+  const { rerender } = render(<RiviaTransferRequestPrintView data={getDefaultRiviaDossier("Marlena", "2026-12-30")} />);
+  expect(screen.queryByText(/Conforme|Booster Activo/)).toBeNull();
+
+  rerender(<RiviaTransferRequestPrintView data={getDefaultRiviaDossier("Marlena", "2026-12-30", { ...CAT, isRabiesBooster: true })} />);
+  expect(screen.getByText("Posterior a Microchip (Conforme)")).toBeTruthy();
+  expect(screen.getByText("Booster Activo en Vigor")).toBeTruthy();
 });

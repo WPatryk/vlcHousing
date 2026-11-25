@@ -52,7 +52,6 @@ import {
   CENTRAL_VALENCIA_VET_CLINICS,
   RIVIA_STATUTORY_WINDOW_DAYS,
   RIVIA_VET_FEE_ESTIMATE_EUR,
-  VALENCIA_CENSO_CANINO_FEE_EUR,
   RiviaDossierData,
 } from "./calculators/rivia_registry";
 const TEST_CAT = { name: "Kot", chipNumber: "616093900123456", chipOn: "2026-06-10", rabiesOn: "2026-06-10", rabiesValidUntil: "2027-06-10", isRabiesBooster: true };
@@ -418,25 +417,17 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       });
     });
 
-    describe("F7: RIVIA Fees Breakdown & 7-Step Transfer Checklist", () => {
-      it("T1.F7.1: calculates total fee with municipal census (€25 vet + €14.43 censo = €39.43)", () => {
-        const fees = calculateRiviaRegistrationFees(true);
+    describe("F7: RIVIA Fees Breakdown & 6-Step Transfer Checklist", () => {
+      it("T1.F7.1: charges only the vet registration for a cat (€25.00)", () => {
+        const fees = calculateRiviaRegistrationFees();
         expect(fees.veterinaryRiviaFeeEur).toBe(25.0);
-        expect(fees.municipalCensoFeeEur).toBe(14.43);
-        expect(fees.totalEstimatedFeeEur).toBe(39.43);
-      });
-
-      it("T1.F7.2: calculates vet-only fee when municipal census is excluded (€25.00)", () => {
-        const fees = calculateRiviaRegistrationFees(false);
-        expect(fees.veterinaryRiviaFeeEur).toBe(25.0);
-        expect(fees.municipalCensoFeeEur).toBe(0.0);
         expect(fees.totalEstimatedFeeEur).toBe(25.0);
       });
 
-      it("T1.F7.3: generates exactly 7 sequential statutory steps in transfer checklist", () => {
+      it("T1.F7.3: generates exactly 6 sequential statutory steps in transfer checklist", () => {
         const checklist = getRiviaTransferChecklist();
-        expect(checklist.length).toBe(7);
-        for (let i = 0; i < 7; i++) {
+        expect(checklist.length).toBe(6);
+        for (let i = 0; i < 6; i++) {
           expect(checklist[i].stepNumber).toBe(i + 1);
         }
       });
@@ -446,14 +437,6 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
         expect(checklist[0].id).toBe("step-chip-scan");
         expect(checklist[0].title).toBe("Vet reads the microchip");
         expect(checklist[0].isRequired).toBe(true);
-      });
-
-      it("T1.F7.5: step 7 mandates Ajuntament de València municipal dog license registration", () => {
-        const checklist = getRiviaTransferChecklist();
-        expect(checklist[6].id).toBe("step-municipal-censo");
-        expect(checklist[6].authority).toContain("Ajuntament de València");
-        expect(checklist[6].estimatedFeeEur).toBe(14.43);
-        expect(checklist[6].officialUrl).toBe("https://sede.valencia.es");
       });
 
       it("T1.F7.6: validateMicrochipFormat accepts valid 15-digit ISO 11784/11785 numbers", () => {
@@ -1048,12 +1031,12 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
         arrivalDate: "2026-11-19",
         currentDate: "2026-11-25",
       });
-      const fees = calculateRiviaRegistrationFees(true);
+      const fees = calculateRiviaRegistrationFees();
       const dossier = completeDossier("Marlena");
 
       // Integrate into printable dossier
       dossier.arrivalDate = countdown.arrivalDate;
-      expect(fees.totalEstimatedFeeEur).toBe(39.43);
+      expect(fees.totalEstimatedFeeEur).toBe(25.0);
       expect(countdown.deadlineDate).toBe("2026-12-19");
       expect(dossier.pet.microchipNumber).toBe("616093900123456");
 
@@ -1062,9 +1045,9 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(validation.canProceed).toBe(true);
     });
 
-    it("T3.5: RIVIA 7-Step Checklist & Fee Calculations verified across Universal Bilingual Dictionary", () => {
+    it("T3.5: RIVIA 6-Step Checklist & Fee Calculations verified across Universal Bilingual Dictionary", () => {
       const checklist = getRiviaTransferChecklist();
-      expect(checklist.length).toBe(7);
+      expect(checklist.length).toBe(6);
 
       // Verify translations parity
       const enRivia = translations.en.riviaRegistry;
@@ -1284,8 +1267,8 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(val.canProceed).toBe(true);
 
       // 8. Calculate fees
-      const fees = calculateRiviaRegistrationFees(true);
-      expect(fees.totalEstimatedFeeEur).toBe(39.43);
+      const fees = calculateRiviaRegistrationFees();
+      expect(fees.totalEstimatedFeeEur).toBe(25.0);
 
       // 9. Vet completes telematic submission on 2026-12-17
       const completedCountdown = calculateRiviaStatutoryCountdown({

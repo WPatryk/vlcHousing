@@ -62,12 +62,13 @@ export async function togglePetStepStatusAction(input: unknown) {
   })(input);
 }
 
-/** A seeded step stays counted from the flight until someone types a different date. */
+/** A seeded step stays counted from the flight until someone types a different date; a screen loaded before the flight moved is refused. */
 export async function updatePetTransitStepAction(input: unknown) {
-  return createSafeAction(z.intersection(stepFields, loaded), async ({ id, updatedAt, targetDate, ...values }) => {
+  return createSafeAction(z.intersection(stepFields, loaded.extend({ flightOn: z.iso.date() })), async ({ id, updatedAt, flightOn, targetDate, ...values }) => {
     await signedInPartner();
     const step = await getUnchangedStep({ id, updatedAt });
-    const keepsFlightDate = step.daysFromFlight !== null && targetDate === petStepDueOn(step, await getFlightOn());
+    if (flightOn !== await getFlightOn()) throw new Error(EXPENSE_CHANGED);
+    const keepsFlightDate = step.daysFromFlight !== null && targetDate === petStepDueOn(step, flightOn);
     const now = serverNow();
     const completedDate = values.status === step.status ? step.completedDate : completedDateFor(values.status, now);
     await db.update(petTransitSteps)

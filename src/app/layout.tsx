@@ -67,6 +67,8 @@ const jetbrainsMono = localFont({
   ],
   variable: "--font-mono",
   display: "swap",
+  // Printouts only, so the four files are not fetched on every page.
+  preload: false,
 });
 
 export default async function RootLayout({

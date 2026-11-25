@@ -16,7 +16,6 @@ import {
   CENTRAL_VALENCIA_VET_CLINICS,
   RIVIA_STATUTORY_WINDOW_DAYS,
   RIVIA_VET_FEE_ESTIMATE_EUR,
-  VALENCIA_CENSO_CANINO_FEE_EUR,
 } from "./rivia_registry";
 
 const TEST_CAT = { name: "Kot", chipNumber: "616093900123456", chipOn: "2026-06-10", rabiesOn: "2026-06-10", rabiesValidUntil: "2027-06-10", isRabiesBooster: true };
@@ -145,26 +144,10 @@ describe("RIVIA Registry Domain Calculator", () => {
   });
 
   describe("Fee Breakdown", () => {
-    it("calculates combined fee with municipal census", () => {
-      const fees = calculateRiviaFees(true);
-      expect(fees.veterinaryRiviaFeeEur).toBe(RIVIA_VET_FEE_ESTIMATE_EUR);
-      expect(fees.municipalCensoFeeEur).toBe(VALENCIA_CENSO_CANINO_FEE_EUR);
-      expect(fees.totalEstimatedFeeEur).toBe(39.43);
-
-      const feesAlias = calculateRiviaRegistrationFees(true);
-      expect(feesAlias).toEqual(fees);
-    });
-
-    it("calculates vet-only fee when municipal census is excluded", () => {
-      const fees = calculateRiviaFees(false);
-      expect(fees.veterinaryRiviaFeeEur).toBe(25.0);
-      expect(fees.municipalCensoFeeEur).toBe(0);
-      expect(fees.totalEstimatedFeeEur).toBe(25.0);
-    });
-
-    it("defaults to including municipal census if parameter is omitted", () => {
+    it("charges only the vet registration for a cat, with no city dog register fee", () => {
       const fees = calculateRiviaFees();
-      expect(fees.totalEstimatedFeeEur).toBe(39.43);
+      expect(fees).toEqual({ veterinaryRiviaFeeEur: RIVIA_VET_FEE_ESTIMATE_EUR, totalEstimatedFeeEur: 25.0 });
+      expect(calculateRiviaRegistrationFees()).toEqual(fees);
     });
   });
 
@@ -204,11 +187,11 @@ describe("RIVIA Registry Domain Calculator", () => {
   });
 
   describe("Checklist & Clinic Directory", () => {
-    it("generates 7 sequential administrative steps via getRiviaChecklist and getRiviaTransferChecklist", () => {
+    it("generates 6 sequential administrative steps via getRiviaChecklist and getRiviaTransferChecklist, ending with the DIRA", () => {
       const steps = getRiviaChecklist();
-      expect(steps.length).toBe(7);
+      expect(steps.length).toBe(6);
       expect(steps[0].id).toBe("step-chip-scan");
-      expect(steps[6].id).toBe("step-municipal-censo");
+      expect(steps[5].id).toBe("step-receive-dira");
 
       const transferSteps = getRiviaTransferChecklist();
       expect(transferSteps).toEqual(steps);
