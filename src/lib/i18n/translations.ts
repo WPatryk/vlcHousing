@@ -635,7 +635,11 @@ export const translations = {
       "moveDown": "Move down: {block}",
       "weekEmpty": "Nothing planned for the next 7 days.",
       "undated": "No date: {count}",
-      "nothingOpen": "Nothing open"
+      "nothingOpen": "Nothing open",
+      "openBudget": "Open the monthly budget",
+      "openSettle": "Open settling up",
+      "openShopping": "Open the shopping list",
+      "moreItems": "+{count} more"
     },
     "ideas": {
       "subtitle": "Ideas for free time in Valencia",
@@ -3183,7 +3187,11 @@ export const translations = {
       "moveDown": "Przesuń w dół: {block}",
       "weekEmpty": "Nic nie zaplanowano na najbliższe 7 dni.",
       "undated": "Bez daty: {count}",
-      "nothingOpen": "Nic otwartego"
+      "nothingOpen": "Nic otwartego",
+      "openBudget": "Otwórz budżet miesiąca",
+      "openSettle": "Otwórz rozliczenie",
+      "openShopping": "Otwórz listę zakupów",
+      "moreItems": "+{count} więcej"
     },
     "ideas": {
       "subtitle": "Pomysły na wolny czas w Walencji",

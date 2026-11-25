@@ -122,6 +122,11 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     writeTabToUrl("money", view);
   };
 
+  const openMoney = (view: MoneyView) => {
+    navigate("money");
+    showMoneyView(view);
+  };
+
   const logShopping = (note: string) => {
     const food = money.categories.find((category) => !category.parentId && category.name === "Jedzenie");
     const groceries = money.categories.find((category) => category.parentId === food?.id && category.name === "Zakupy spożywcze");
@@ -159,7 +164,8 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
   );
 
   const screens: Record<ScreenId, () => React.ReactNode> = {
-    today: () => <Today today={todos.today} sources={calendarSources} onOpen={openCalendarItem} onNavigate={navigate} />,
+    today: () => <Today today={todos.today} sources={calendarSources} money={money} income={income} settle={settle} onOpen={openCalendarItem}
+      onEnterBill={(bill) => setExpenseSheet({ bill })} onOpenMoney={openMoney} onNavigate={navigate} />,
     shopping: () => <><SectionHeading title={t.shopping.title} /><ShoppingList onLogExpense={logShopping} onBuyThing={(draft, onSaved) => setExpenseSheet({ draft, onSaved })} /></>,
     ideas: () => <IdeasScreen ideas={ideas} restaurants={restaurants} films={films} view={ideasView} onView={setIdeasView} onOpen={(view, id) => setIdeaSheet({ view, id })} />,
     calendar: () => calendar(<>

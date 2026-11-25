@@ -13,7 +13,7 @@ import type { BillReminder, MoneyData, MoneyExpense } from "./ExpenseSheet";
 import { MonthExpenses } from "./MonthExpenses";
 
 /** An Excel history month has no plan; its rows stand in for the month's expenses. */
-function budgetOf(money: MoneyData) {
+export function budgetOf(money: MoneyData) {
   return monthBudget({
     month: money.month, today: money.today, categories: money.categories, plan: money.history ? [] : money.plan,
     expenses: money.history?.map((row) => ({ ...row, isDeleted: false })) ?? money.expenses,
@@ -143,7 +143,10 @@ export function MonthBudget({ money, onEdit, onEnterBill, onOpenCategories }: {
   );
 }
 
-function BudgetSummary({ budget, isCurrent, plannedThingsCents }: { budget: ReturnType<typeof monthBudget>; isCurrent: boolean; plannedThingsCents: number }) {
+/** On Today it sits inside the block's card, so it drops the panel look and its heading goes one level down. */
+export function BudgetSummary({ budget, isCurrent, plannedThingsCents, isInCard = false }: {
+  budget: ReturnType<typeof monthBudget>; isCurrent: boolean; plannedThingsCents: number; isInCard?: boolean;
+}) {
   const { t, language } = useLanguage();
   const euro = (cents: number) => formatCents(cents, language);
   const daysPassed = budget.daysInMonth - budget.daysLeft;
@@ -151,9 +154,10 @@ function BudgetSummary({ budget, isCurrent, plannedThingsCents }: { budget: Retu
     ? fillTemplate(t.money.dayNote, { day: daysPassed + 1, days: budget.daysInMonth, left: budget.daysLeft })
     : budget.daysLeft ? fillTemplate(t.money.futureNote, { days: budget.daysInMonth }) : t.money.pastNote;
   const isOver = budget.leftCents < 0;
+  const Heading = isInCard ? "h3" : "h2";
   return (
-    <section className="panel budget-summary" aria-labelledby="budget-left-title">
-      <h2 id="budget-left-title" className={isOver ? "is-over" : undefined}>{isOver ? t.money.overBy : t.money.leftTitle}</h2>
+    <section className={isInCard ? "today-budget" : "panel budget-summary"} aria-labelledby="budget-left-title">
+      <Heading id="budget-left-title" className={isOver ? "is-over" : undefined}>{isOver ? t.money.overBy : t.money.leftTitle}</Heading>
       <p className={`figure${isOver ? " is-over" : ""}`}>{euro(Math.abs(budget.leftCents))}</p>
       {budget.perDayCents !== undefined && (
         <p className="per-day"><span>{t.money.perDay}</span><strong className="amount">{euro(budget.perDayCents)}</strong></p>
@@ -206,12 +210,13 @@ function HistoryBudget({ monthNav, budget }: { monthNav: React.ReactNode; budget
   );
 }
 
-function BillReminders({ reminders, onEnterBill }: { reminders: BillReminder[]; onEnterBill: (bill: BillReminder) => void }) {
+export function BillReminders({ reminders, onEnterBill, isInCard = false }: { reminders: BillReminder[]; onEnterBill: (bill: BillReminder) => void; isInCard?: boolean }) {
   const { t, language } = useLanguage();
   if (!reminders.length) return null;
+  const Heading = isInCard ? "h3" : "h2";
   return (
-    <section className="panel bills-due" aria-labelledby="bills-due-title">
-      <h2 id="bills-due-title">{t.money.billsDue}</h2>
+    <section className={isInCard ? "today-bills" : "panel bills-due"} aria-labelledby="bills-due-title">
+      <Heading id="bills-due-title">{t.money.billsDue}</Heading>
       <ul className="expense-list">
         {reminders.map((bill) => (
           <li key={`${bill.billId}-${bill.dueOn}`} className="category-row">

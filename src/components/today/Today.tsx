@@ -10,15 +10,26 @@ import { nextPaper, nextPetStep, repairOrder, TODAY_BLOCKS, type TodayBlock } fr
 import { AgendaDays, byDate } from "../calendar/Calendar";
 import { AzulejoTiles } from "../casita/AzulejoTiles";
 import { CasitaIcon } from "../casita/CasitaIcon";
+import type { BillReminder, MoneyData } from "../money/ExpenseSheet";
+import type { IncomeData } from "../money/IncomeView";
+import { BillReminders, BudgetSummary, budgetOf } from "../money/MonthBudget";
+import { BalanceText, settleUpOf, type SettleData } from "../money/SettleUpView";
+import { splitByBought, useShoppingList } from "../shopping/ShoppingList";
 
 const ORDER_KEY = "casita.today.order";
 const WEEK_LAST_DAY_OFFSET = 6;
+const SHOPPING_PREVIEW_COUNT = 5;
 
 interface TodayProps {
   today: string;
   sources: CalendarSources;
+  money: MoneyData;
+  income: IncomeData;
+  settle: SettleData;
   onOpen: (item: CalendarItem) => void;
-  onNavigate: (screen: "tasks" | "pets" | "papers") => void;
+  onEnterBill: (bill: BillReminder) => void;
+  onOpenMoney: (view: "budget" | "settle") => void;
+  onNavigate: (screen: "tasks" | "pets" | "papers" | "shopping") => void;
 }
 
 function readOrder() {
@@ -37,10 +48,11 @@ function saveOrder(order: TodayBlock[]) {
   }
 }
 
-export function Today({ today, sources, onOpen, onNavigate }: TodayProps) {
+export function Today({ today, sources, money, income, settle, onOpen, onEnterBill, onOpenMoney, onNavigate }: TodayProps) {
   const { t, language } = useLanguage();
   const [order, setOrder] = useState<TodayBlock[]>([...TODAY_BLOCKS]);
   useEffect(() => setOrder(readOrder()), []);
+  const { list: shoppingList } = useShoppingList();
 
   const move = (index: number, step: -1 | 1) => {
     const next = [...order];
@@ -68,6 +80,11 @@ export function Today({ today, sources, onOpen, onNavigate }: TodayProps) {
       {step ? <span><strong>{step.title}</strong><small>{step.detail}</small></span> : <span>{t.today.nothingOpen}</span>}
     </button>
   );
+  const openLink = (label: string, onClick: () => void) => <button type="button" className="inline-link" onClick={onClick}>{label}</button>;
+
+  const isCurrentMonth = money.month === money.today.slice(0, 7);
+  const shopping = shoppingList && splitByBought(shoppingList.items);
+  const moreToBuy = shopping ? shopping.toBuy.length - SHOPPING_PREVIEW_COUNT : 0;
 
   const bodies: Record<TodayBlock, React.ReactNode> = {
     week: (
@@ -79,9 +96,35 @@ export function Today({ today, sources, onOpen, onNavigate }: TodayProps) {
         )}
       </div>
     ),
-    budget: <p className="text-fs-base text-muted">{t.shell.comingSoon}</p>,
-    settle: <p className="text-fs-base text-muted">{t.shell.comingSoon}</p>,
-    shopping: <p className="text-fs-base text-muted">{t.shell.comingSoon}</p>,
+    budget: (
+      <div className="today-block">
+        <BudgetSummary budget={budgetOf(money)} isCurrent={isCurrentMonth} plannedThingsCents={money.plannedThingsCents} isInCard />
+        {isCurrentMonth && <BillReminders reminders={money.billReminders} onEnterBill={onEnterBill} isInCard />}
+        {openLink(t.today.openBudget, () => onOpenMoney("budget"))}
+      </div>
+    ),
+    settle: (
+      <div className="today-block">
+        <BalanceText balance={settleUpOf({ settle, income }).balance} rate={income.latestRate} />
+        {openLink(t.today.openSettle, () => onOpenMoney("settle"))}
+      </div>
+    ),
+    shopping: (
+      <div className="today-block">
+        {shopping && (
+          <>
+            <p className="meter-note">{fillTemplate(t.shopping.summary, { open: shopping.toBuy.length, bought: shopping.bought.length })}</p>
+            {shopping.toBuy.length > 0 && (
+              <p className="today-items">
+                {shopping.toBuy.slice(0, SHOPPING_PREVIEW_COUNT).map((item) => item.name).join(" · ")}
+                {moreToBuy > 0 && ` ${fillTemplate(t.today.moreItems, { count: moreToBuy })}`}
+              </p>
+            )}
+          </>
+        )}
+        {openLink(t.today.openShopping, () => onNavigate("shopping"))}
+      </div>
+    ),
     next: (
       <div className="today-next">
         {nextRow("pets", pet && { title: pet.title, detail: [petDueOn && day(petDueOn), owner(pet.assignedTo)].filter(Boolean).join(" · ") })}
@@ -101,7 +144,7 @@ export function Today({ today, sources, onOpen, onNavigate }: TodayProps) {
       </header>
       <div className="today-grid">
         {order.map((block, index) => (
-          <article key={block} className="today-card" aria-labelledby={`today-${block}`}>
+          <article key={block} className="today-card" data-block={block} aria-labelledby={`today-${block}`}>
             <header className="today-header">
               <span className="tile-no" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
               <h2 id={`today-${block}`}>{t.today[block]}</h2>

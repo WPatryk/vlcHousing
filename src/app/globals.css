@@ -527,6 +527,13 @@ button.settle-entry-open:hover { background: var(--raised); }
 .reorder .icon-button:disabled { color: var(--control); background: none; cursor: default; }
 .today-week { display: grid; gap: 12px; }
 .today-next { display: grid; gap: 6px; }
+.today-block { display: grid; gap: 10px; justify-items: start; min-width: 0; }
+.today-block > * { max-width: 100%; }
+.today-budget, .today-bills { width: 100%; }
+.today-budget h3, .today-bills h3 { font-weight: 700; }
+.today-card .is-over { color: var(--bad); }
+.today-card[data-block="budget"] { background: var(--soft-cobalt); border-color: transparent; box-shadow: inset 0 0 0 1.5px var(--tile-ink), 0 8px 22px var(--shadow); }
+.today-items { overflow-wrap: anywhere; }
 .next-step { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 6px; border-radius: var(--r-control); text-align: left; overflow-wrap: anywhere; }
 .next-step:hover { background: var(--raised); }
 .next-step .casita-icon { width: 40px; height: 40px; padding: 9px; border-radius: var(--r-tile); background: var(--soft-clay); color: var(--clay); }

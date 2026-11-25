@@ -35,7 +35,17 @@ async function runPayback(action: () => Promise<{ success: boolean }>, done: Don
 
 export const amount = (cents: number, currency: IncomeCurrency, language: Language) => (currency === "EUR" ? formatCents(cents, language) : formatPln(cents, language));
 
-function BalanceHero({ balance, rate }: { balance: Record<IncomeCurrency, number>; rate?: NbpRate }) {
+/** Every debt the settle-up counts, and the balance they add up to; Rozliczenie and Today both read it from here. */
+export function settleUpOf({ settle, income }: { settle: SettleData; income: IncomeData }) {
+  const splitOf = (candidate: string) => monthSplit({ month: candidate, closed: settle.closed, basis: income.splitBasis, setups: income.setups, entries: income.entries });
+  const debts = expenseDebts(settle.expenses, splitOf);
+  const opening = settle.openingBalance.map((row) => ({ row, owedOn: row.owedOn, owedBy: row.owedBy, cents: row.amountCents, currency: row.currency }));
+  const paybacks = paybackDebts(settle.paybacks);
+  return { splitOf, debts, opening, paybacks, balance: settleBalance([...opening, ...debts, ...paybacks]) };
+}
+
+/** The balance as sentences, with the NBP rate line under them. */
+export function BalanceText({ balance, rate }: { balance: Record<IncomeCurrency, number>; rate?: NbpRate }) {
   const { t, language } = useLanguage();
   const owes = (owedBy: Person, text: string) => fillTemplate(t.money[`owes${owedBy}`], { amount: text });
   const total = rate && settleTotal(balance, rate.rate);
@@ -43,10 +53,19 @@ function BalanceHero({ balance, rate }: { balance: Record<IncomeCurrency, number
     ? total.owedBy ? [owes(total.owedBy, fillTemplate(t.money.contributionValue, { eur: formatCents(total.eurCents, language), pln: formatPln(total.plnCents, language) }))] : []
     : INCOME_CURRENCIES.filter((currency) => balance[currency]).map((currency) => owes(balance[currency] > 0 ? "Marlena" : "Patryk", amount(Math.abs(balance[currency]), currency, language)));
   return (
-    <section className="panel settle-hero" aria-labelledby="settle-balance">
-      <h2 id="settle-balance">{t.money.settleBalance}</h2>
+    <>
       {(lines.length ? lines : [t.money.settledUp]).map((line) => <p key={line} className="settle-total">{line}</p>)}
       <p className="meter-note">{nbpRateText(rate, language)}</p>
+    </>
+  );
+}
+
+function BalanceHero({ balance, rate }: { balance: Record<IncomeCurrency, number>; rate?: NbpRate }) {
+  const { t } = useLanguage();
+  return (
+    <section className="panel settle-hero" aria-labelledby="settle-balance">
+      <h2 id="settle-balance">{t.money.settleBalance}</h2>
+      <BalanceText balance={balance} rate={rate} />
     </section>
   );
 }
@@ -133,11 +152,7 @@ function PaybackForm({ today, balance, rate }: { today: string; balance: Record<
 export function SettleUpView({ money, income, settle }: { money: MoneyData; income: IncomeData; settle: SettleData }) {
   const { t, language } = useLanguage();
   const { month } = settle;
-  const splitOf = (candidate: string) => monthSplit({ month: candidate, closed: settle.closed, basis: income.splitBasis, setups: income.setups, entries: income.entries });
-  const debts = expenseDebts(settle.expenses, splitOf);
-  const opening = settle.openingBalance.map((row) => ({ row, owedOn: row.owedOn, owedBy: row.owedBy, cents: row.amountCents, currency: row.currency }));
-  const paybacks = paybackDebts(settle.paybacks);
-  const balance = settleBalance([...opening, ...debts, ...paybacks]);
+  const { splitOf, debts, opening, paybacks, balance } = settleUpOf({ settle, income });
   const [isChanging, setIsChanging] = useState(false);
   const [editing, setEditing] = useState<SettleEntry>();
   const change = async (action: () => Promise<{ success: boolean }>, done: Done) => {
