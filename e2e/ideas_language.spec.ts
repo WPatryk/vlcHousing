@@ -1,0 +1,111 @@
+import { test, expect, type Locator } from "@playwright/test";
+import { loginViaKeypad } from "./helpers/auth";
+import fs from "node:fs";
+import path from "node:path";
+
+test.use({ serviceWorkers: "block" });
+const EVIDENCE = path.resolve("test-results/language-evidence/ideas_language");
+const MIN_TOUCH_PX = 44;
+const JOURNEY_TIMEOUT_MS = 120_000;
+const PLACE_LINK = "https://maps.app.goo.gl/MercadoDeRuzafaValenciaPlazaDelBarondeCortes12345";
+
+const COPY = {
+  en: {
+    language: "English", add: "Add", idea: "Idea, restaurant or film", addTitle: "New idea", editTitle: "Edit idea", name: "Idea", type: "Type", market: "Market",
+    sport: "Sport", all: "All", timing: "When / how often", place: "Place or map link", addButton: "Add idea", added: "Idea added.", notifications: "Notifications",
+    open: "Edit: ", been: "We went: ", restore: "Restore: ", movedToDone: "Moved to Done.", restored: "Restored.", done: /^Done \(\d+\)$/, doneOn: "We went 01/11",
+    delete: "Delete idea", deleted: "Idea deleted.", heading: "What’s on?", from: "From: Marlena",
+  },
+  pl: {
+    language: "Polski", add: "Dodaj", idea: "Pomysł, restauracja lub film", addTitle: "Nowy pomysł", editTitle: "Edytuj pomysł", name: "Pomysł", type: "Rodzaj", market: "Targ",
+    sport: "Ruch", all: "Wszystkie", timing: "Kiedy / jak często", place: "Miejsce lub link do mapy", addButton: "Dodaj pomysł", added: "Dodano pomysł.", notifications: "Powiadomienia",
+    open: "Edytuj: ", been: "Byliśmy: ", restore: "Przywróć: ", movedToDone: "Przeniesiono do Zrobionych.", restored: "Przywrócono.", done: /^Zrobione \(\d+\)$/, doneOn: "Byliśmy 01.11",
+    delete: "Usuń pomysł", deleted: "Usunięto pomysł.", heading: "Co robimy?", from: "Od: Marlena",
+  },
+};
+
+async function expectTouchTargets(container: Locator) {
+  const sizes = await container.locator("button, input, select, textarea, a").evaluateAll(elements => elements.map(element => {
+    const box = element.getBoundingClientRect();
+    return { label: element.getAttribute("aria-label") ?? element.textContent?.trim(), width: box.width, height: box.height };
+  }).filter(box => box.width > 0 && box.height > 0));
+  for (const size of sizes) {
+    expect(size.width, size.label).toBeGreaterThanOrEqual(MIN_TOUCH_PX);
+    expect(size.height, size.label).toBeGreaterThanOrEqual(MIN_TOUCH_PX);
+  }
+}
+
+test.describe("shared ideas on Co robimy?", () => {
+  for (const language of ["en", "pl"] as const) {
+    test(`add an idea from another screen, filter it, mark it done and restore it in ${language}`, async ({ page }) => {
+      test.setTimeout(JOURNEY_TIMEOUT_MS);
+      fs.mkdirSync(EVIDENCE, { recursive: true });
+      const copy = COPY[language];
+      const title = `Targ w Ruzafie ${language} w sobotę rano po kawie i churros z czekoladą na Plaza del Barón de Cortés`;
+      const errors: string[] = [];
+      page.on("pageerror", error => errors.push(error.message));
+      page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.clock.install({ time: new Date("2026-11-24T10:00:00+01:00") });
+      await page.goto("/login");
+      await page.getByRole("button", { name: copy.language, exact: true }).click();
+      await loginViaKeypad(page, "Marlena");
+      await page.goto("/?tab=shopping");
+      const toasts = page.getByRole("region", { name: copy.notifications });
+      const main = page.locator("main");
+
+      await page.getByRole("button", { name: copy.add, exact: true }).click();
+      await page.getByRole("button", { name: copy.idea, exact: true }).click();
+      const addSheet = page.getByRole("dialog", { name: copy.addTitle });
+      await expectTouchTargets(addSheet);
+      await addSheet.getByRole("textbox", { name: copy.name }).fill(title);
+      await addSheet.getByRole("combobox", { name: copy.type }).selectOption({ label: copy.market });
+      await addSheet.getByRole("textbox", { name: copy.timing }).fill("co sobotę");
+      await addSheet.getByRole("textbox", { name: copy.place }).fill(PLACE_LINK);
+      await addSheet.getByRole("button", { name: copy.addButton, exact: true }).click();
+      await expect(toasts).toContainText(copy.added);
+      await expect(addSheet).toBeHidden();
+      await expect(page).toHaveURL(/tab=ideas/);
+      await expect(main.getByRole("heading", { level: 1 })).toHaveText(copy.heading);
+
+      const card = main.getByRole("listitem").filter({ has: page.getByRole("button", { name: copy.open + title }) });
+      await expect(card).toContainText(copy.from);
+      await expect(card.getByRole("link", { name: PLACE_LINK })).toHaveAttribute("href", PLACE_LINK);
+      const filter = main.getByRole("group", { name: copy.type });
+      await filter.getByRole("button", { name: copy.sport, exact: true }).click();
+      await expect(card).toHaveCount(0);
+      await filter.getByRole("button", { name: copy.market, exact: true }).click();
+      await expect(card).toBeVisible();
+      await filter.getByRole("button", { name: copy.all, exact: true }).click();
+      await expectTouchTargets(main);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+      await page.screenshot({ path: path.join(EVIDENCE, `${language}-390-ideas.png`), animations: "disabled", fullPage: true });
+
+      await card.getByRole("button", { name: copy.been + title }).click();
+      await expect(toasts).toContainText(copy.movedToDone);
+      await expect(card).toHaveCount(0);
+      const doneList = main.locator("details").filter({ has: page.locator("summary", { hasText: copy.done }) });
+      await doneList.locator("summary").click();
+      const doneRow = doneList.getByRole("listitem").filter({ hasText: title });
+      await expect(doneRow).toContainText(copy.doneOn);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+      await page.screenshot({ path: path.join(EVIDENCE, `${language}-390-ideas-done.png`), animations: "disabled", fullPage: true });
+      await page.setViewportSize({ width: 1440, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+      await page.screenshot({ path: path.join(EVIDENCE, `${language}-1440-ideas-done.png`), animations: "disabled", fullPage: true });
+      await page.setViewportSize({ width: 390, height: 844 });
+
+      await doneRow.getByRole("button", { name: copy.restore + title }).click();
+      await expect(toasts).toContainText(copy.restored);
+      await expect(card).toBeVisible();
+
+      await card.getByRole("button", { name: copy.open + title }).click();
+      const editSheet = page.getByRole("dialog", { name: copy.editTitle });
+      page.once("dialog", dialog => dialog.accept());
+      await editSheet.getByRole("button", { name: copy.delete, exact: true }).click();
+      await expect(toasts).toContainText(copy.deleted);
+      await expect(card).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+  }
+});

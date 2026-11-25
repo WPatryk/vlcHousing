@@ -853,4 +853,17 @@ export async function createAllTables(c = client) {
     updated_at TEXT NOT NULL,
     bought_expense_id INTEGER REFERENCES money_expenses(id)
   )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS ideas (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    type TEXT NOT NULL CHECK (type IN ('jedzenie', 'targ', 'wycieczka', 'kultura', 'ruch')),
+    timing TEXT,
+    place TEXT,
+    note TEXT,
+    link TEXT,
+    done_on TEXT,
+    created_by TEXT NOT NULL CHECK (created_by IN ('Patryk', 'Marlena')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`);
 }

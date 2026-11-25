@@ -107,6 +107,35 @@ describe("restoreBackup", () => {
       .toEqual(await readRows(sourceEnv, "SELECT sql FROM sqlite_master WHERE name = 'shopping_things'"));
   });
 
+  it("restores ideas with the table startup creates", async () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "vlc-restore-ideas-"));
+    vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "unused.db"));
+    vi.stubEnv("TURSO_DATABASE_URL", "");
+    const { createAllTables } = await import("./index");
+    const sourceEnv = await createDatabase(directory, "source.db", []);
+    const source = createClient({ url: sourceEnv.TURSO_DATABASE_URL });
+    await createAllTables(source);
+    await source.execute(`INSERT INTO ideas (id, title, type, timing, place, note, link, done_on, created_by, created_at, updated_at) VALUES
+      (2, 'Targ w Ruzafie', 'targ', 'co sobotę', 'Mercado de Ruzafa', NULL, NULL, NULL, 'Marlena', '2026-11-24T08:00:00.000Z', '2026-11-24T08:00:00.000Z'),
+      (5, 'Albufera o zachodzie', 'wycieczka', NULL, 'https://maps.app.goo.gl/AbC123', 'weź kurtkę', 'https://albufera.example/rejs', '2026-11-22', 'Patryk', '2026-11-20T08:00:00.000Z', '2026-11-22T18:00:00.000Z')`);
+    source.close();
+    vi.unstubAllEnvs();
+    const backupFile = path.join(directory, "backup.json");
+    await writeBackup(sourceEnv, backupFile);
+    const targetEnv = await createDatabase(directory, "target.db", []);
+
+    await restoreBackup(targetEnv, backupFile);
+
+    expect(await readRows(targetEnv, "SELECT * FROM ideas ORDER BY id")).toEqual([
+      { id: 2, title: "Targ w Ruzafie", type: "targ", timing: "co sobotę", place: "Mercado de Ruzafa", note: null, link: null, done_on: null,
+        created_by: "Marlena", created_at: "2026-11-24T08:00:00.000Z", updated_at: "2026-11-24T08:00:00.000Z" },
+      { id: 5, title: "Albufera o zachodzie", type: "wycieczka", timing: null, place: "https://maps.app.goo.gl/AbC123", note: "weź kurtkę", link: "https://albufera.example/rejs",
+        done_on: "2026-11-22", created_by: "Patryk", created_at: "2026-11-20T08:00:00.000Z", updated_at: "2026-11-22T18:00:00.000Z" },
+    ]);
+    expect(await readRows(targetEnv, "SELECT sql FROM sqlite_master WHERE name = 'ideas'"))
+      .toEqual(await readRows(sourceEnv, "SELECT sql FROM sqlite_master WHERE name = 'ideas'"));
+  });
+
   it("refuses a database that already has any table and leaves it unchanged", async () => {
     const { directory, backupFile } = await createBackup();
     const targetEnv = await createDatabase(directory, "target.db", ["CREATE TABLE notes (id INTEGER PRIMARY KEY)", "INSERT INTO notes VALUES (1)"]);
