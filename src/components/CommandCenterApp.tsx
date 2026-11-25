@@ -8,7 +8,7 @@ import { SettingsSection } from "./wizard/SettingsSection";
 import { RelocationProfileData, DEFAULT_RELOCATION_PROFILE } from "@/lib/calculators/relocation_profile";
 import { ToastContainer } from "./ui/ToastContainer";
 import { PetTransitWorkspace } from "./workspaces/PetTransitWorkspace";
-import { ValenciaLandingWorkspace } from "./workspaces/ValenciaLandingWorkspace";
+import { PapersView, type PaperData } from "./papers/Papers";
 import { AppNav, ScreenId } from "./casita/AppNav";
 import { PartnerChips } from "./casita/PartnerChips";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -22,6 +22,7 @@ import { AddShoppingItemDialog, ShoppingList } from "./shopping/ShoppingList";
 
 interface CommandCenterAppProps {
   todos: TodoData;
+  papers: PaperData;
   events: CalendarEvent[];
   petSteps: PetTransitStep[];
   initialProfile?: RelocationProfileData;
@@ -58,7 +59,7 @@ function HiddenHeading({ title }: { title: string }) {
 }
 
 export function CommandCenterApp(props: CommandCenterAppProps) {
-  const { todos, events, petSteps, initialProfile, money, income, settle, calendarToken } = props;
+  const { todos, papers, events, petSteps, initialProfile, money, income, settle, calendarToken } = props;
   const profile = initialProfile ?? DEFAULT_RELOCATION_PROFILE;
   const { t } = useLanguage();
   const router = useRouter();
@@ -164,7 +165,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
         {moneyView === "budget" && <MonthBudget key={money.month} money={money} onEdit={(expense) => setExpenseSheet({ expense })} onEnterBill={(bill) => setExpenseSheet({ bill })} onOpenCategories={openCategories} />}
       </>
     ),
-    papers: () => <><HiddenHeading title={t.shell.papers} />{partnerChips}<ValenciaLandingWorkspace selectedPartner={selectedPartner} /></>,
+    papers: () => <><SectionHeading title={t.shell.papers} />{partnerChips}<PapersView data={papers} partner={selectedPartner} /></>,
     pets: () => <><HiddenHeading title={t.shell.pets} /><PetTransitWorkspace petSteps={petSteps} selectedPartner={selectedPartner} profile={profile} /></>,
     settings: () => <SettingsSection key={settingsTab} profile={profile} categories={money.categories} bills={money.bills} today={money.today} initialTab={settingsTab} calendarToken={calendarToken} />,
   };

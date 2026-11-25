@@ -13,7 +13,7 @@ test.describe("Mobile offline household journey", () => {
     const papersButton = page.getByRole("dialog").getByRole("button", { name: /^(Documents|Dokumenty)$/ });
     await expect(papersButton).toBeVisible();
     await papersButton.tap();
-    await expect(page.getByRole("heading", { name: /Taxes in Spain or Poland|Podatki w Hiszpanii czy w Polsce/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^(Documents|Dokumenty)$/, level: 1 })).toBeVisible();
 
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;

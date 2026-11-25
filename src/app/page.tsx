@@ -1,7 +1,7 @@
 import { db, ensureDatabaseReady } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
 import { addDueBillsAndListReminders } from "@/db/money_bills";
-import { moneyBalanceChecks, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, petTransitSteps, shoppingThings, todoItems, todos, events } from "@/db/schema";
+import { moneyBalanceChecks, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, paperItems, papers, petTransitSteps, shoppingThings, todoItems, todos, events } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { normalizeRelocationProfile } from "@/lib/calculators/relocation_profile";
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
@@ -55,6 +55,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const { months, history } = await selectMoneyMonth(requestedMonth, today, tab);
   const planRows = await db.select().from(moneyPlan).orderBy(asc(moneyPlan.month));
 
+  const [allPapers, allPaperItems] = await Promise.all([db.select().from(papers), db.select().from(paperItems).orderBy(asc(paperItems.id))]);
   const [allTodos, allTodoItems, allEvents, allPetSteps, personalExpenses, closedMonths, openingBalance, paybacks, dbProfile, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent, settleChanges, balanceChecks, jointExpenses] = await Promise.all([
     db.select().from(todos),
     db.select().from(todoItems).orderBy(asc(todoItems.id)),
@@ -102,6 +103,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   return (
     <CommandCenterApp
       todos={{ today, todos: allTodos, items: allTodoItems }}
+      papers={{ today, papers: allPapers, items: allPaperItems }}
       events={allEvents}
       calendarToken={process.env.CALENDAR_TOKEN}
       petSteps={allPetSteps}

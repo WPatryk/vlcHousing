@@ -1,6 +1,7 @@
 import { sqliteTable, text, integer, real, unique, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 import { THING_PRIORITIES } from "../lib/shopping/things";
+import { PAPER_KINDS } from "../lib/papers/kinds";
 
 export const properties = sqliteTable("properties", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -542,6 +543,32 @@ export const todos = sqliteTable("todos", {
 export const todoItems = sqliteTable("todo_items", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   todoId: integer("todo_id").notNull().references(() => todos.id),
+  title: text("title").notNull(),
+  isDone: integer("is_done", { mode: "boolean" }).notNull().default(false),
+  createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  createdAt: text("created_at").notNull(),
+});
+
+export const papers = sqliteTable("papers", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  title: text("title").notNull(),
+  kind: text("kind", { enum: PAPER_KINDS }),
+  assignedTo: text("assigned_to", { enum: ["Patryk", "Marlena", "Both"] }).notNull(),
+  doneAt: text("done_at"),
+  deadlineOn: text("deadline_on"),
+  appointmentOn: text("appointment_on"),
+  appointmentTime: text("appointment_time"),
+  appointmentAddress: text("appointment_address"),
+  appointmentLink: text("appointment_link"),
+  note: text("note"),
+  createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});
+
+export const paperItems = sqliteTable("paper_items", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  paperId: integer("paper_id").notNull().references(() => papers.id),
   title: text("title").notNull(),
   isDone: integer("is_done", { mode: "boolean" }).notNull().default(false),
   createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),

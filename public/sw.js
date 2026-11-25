@@ -10,7 +10,7 @@
  */
 
 // One version for both caches: cached pages name script files that only the matching static cache holds.
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const STATIC_CACHE = `vlc-static-${CACHE_VERSION}`;
 const DOSSIERS_CACHE = `vlc-dossiers-${CACHE_VERSION}`;
 

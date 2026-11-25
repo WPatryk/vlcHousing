@@ -45,7 +45,7 @@ for (const language of ["en", "pl"] as const) {
         await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-${name}.png`), fullPage: isFullPage, animations: "disabled" });
       };
       const openDialog = async (button: string, title: string) => {
-        await page.getByRole("button", { name: button, exact: true }).click();
+        await page.getByRole("button", { name: button, exact: true }).first().click();
         const dialog = page.getByRole("dialog", { name: title, exact: true });
         await expect(dialog).toBeVisible();
         return dialog;
@@ -62,20 +62,22 @@ for (const language of ["en", "pl"] as const) {
       await loginViaKeypad(page);
 
       await page.goto("/?tab=valencia-landing");
-      await expect(page.getByText(inLanguage("Start with your address registration", "Zacznij od zameldowania"), { exact: true })).toBeVisible();
+      await expect(page.getByRole("heading", { name: inLanguage("Documents", "Dokumenty"), exact: true })).toBeVisible();
       await capture("landing", page.locator("main"), true);
+      const printout = inLanguage("A4 printout: ", "Wydruk A4: ");
 
-      const cita = await openDialog(inLanguage("Appointments and forms", "Wizyty i formularze"), inLanguage("Appointments and forms: padrón and NIE Verde", "Wizyty i formularze: zameldowanie i NIE Verde"));
+      const cita = await openDialog(printout + "Padrón (zameldowanie)", inLanguage("Appointments and forms: padrón and NIE Verde", "Wizyty i formularze: zameldowanie i NIE Verde"));
       await cita.getByRole("button", { name: inLanguage("3. Fee Tasa 790-012", "3. Opłata Tasa 790-012"), exact: true }).click();
       await capture("cita-tasa", cita);
       await closeDialog(cita);
 
-      const sip = await openDialog(inLanguage("SIP health card", "Karta zdrowia SIP"), inLanguage("SIP health card: health centre and family doctor", "Karta zdrowia SIP: przychodnia i lekarz rodzinny"));
+      const sip = await openDialog(printout + "Karta zdrowia SIP", inLanguage("SIP health card: health centre and family doctor", "Karta zdrowia SIP: przychodnia i lekarz rodzinny"));
       await capture("sip-steps", sip);
       await sip.getByRole("button", { name: inLanguage("Next: health centre and doctor", "Dalej: przychodnia i lekarz"), exact: true }).click();
       await capture("sip-centre", sip);
       await closeDialog(sip);
 
+      await page.locator("main summary").filter({ hasText: inLanguage("Tools", "Narzędzia") }).click();
       const rivia = await openDialog(inLanguage("RIVIA pet register", "Rejestr zwierząt RIVIA"), inLanguage("RIVIA pet register (2 cats)", "Rejestr zwierząt RIVIA (2 koty)"));
       await capture("rivia-deadline", rivia);
       await rivia.getByRole("button", { name: inLanguage("Steps at the vet", "Kroki u weterynarza"), exact: true }).click();
@@ -90,7 +92,13 @@ for (const language of ["en", "pl"] as const) {
       await capture("sepa-bills", sepa);
       await closeDialog(sepa);
 
-      const dgt = await openDialog(inLanguage("Car registration (DGT)", "Rejestracja auta (DGT)"), inLanguage("Registering the car in Spain (DGT)", "Rejestracja auta w Hiszpanii (DGT)"));
+      const carRegistration = inLanguage("Car registration (DGT)", "Rejestracja auta (DGT)");
+      await page.getByRole("button", { name: inLanguage("Add a procedure", "Dodaj sprawę"), exact: true }).click();
+      const addProcedure = page.getByRole("dialog", { name: inLanguage("Add a procedure", "Dodaj sprawę"), exact: true });
+      await addProcedure.getByRole("combobox", { name: inLanguage("Procedure", "Sprawa") }).selectOption({ label: carRegistration });
+      await addProcedure.getByRole("button", { name: inLanguage("Add procedure", "Dodaj sprawę"), exact: true }).click();
+      await expect(addProcedure).toBeHidden();
+      const dgt = await openDialog(printout + carRegistration, inLanguage("Registering the car in Spain (DGT)", "Rejestracja auta w Hiszpanii (DGT)"));
       const firstStep = dgt.getByRole("button", { name: inLanguage("Step 1: mark as done", "Krok 1: oznacz jako zrobiony"), exact: true });
       await firstStep.click();
       await expect(firstStep).toHaveAttribute("aria-pressed", "true");

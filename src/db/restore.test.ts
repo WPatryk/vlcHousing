@@ -107,6 +107,39 @@ describe("restoreBackup", () => {
       .toEqual(await readRows(sourceEnv, "SELECT sql FROM sqlite_master WHERE name = 'shopping_things'"));
   });
 
+  it("restores the procedures and their documents lists with the tables startup creates", async () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "vlc-restore-papers-"));
+    vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "unused.db"));
+    vi.stubEnv("TURSO_DATABASE_URL", "");
+    const { createAllTables, client: unusedClient } = await import("./index");
+    const sourceEnv = await createDatabase(directory, "source.db", []);
+    const source = createClient({ url: sourceEnv.TURSO_DATABASE_URL });
+    await createAllTables(source);
+    await source.execute(`INSERT INTO papers (id, title, kind, assigned_to, done_at, deadline_on, appointment_on, appointment_time, appointment_address, appointment_link, note, created_by, created_at, updated_at) VALUES
+      (3, 'Padrón (zameldowanie)', 'padron', 'Patryk', NULL, '2026-12-19', '2026-11-27', '12:30', 'Junta Marítim, C/ Barraca 53, València', 'https://sede.valencia.es', 'kopie!', 'Patryk', '2026-11-25T08:00:00.000Z', '2026-11-25T09:00:00.000Z')`);
+    await source.execute("INSERT INTO paper_items (id, paper_id, title, is_done, created_by, created_at) VALUES (9, 3, 'Kopia DNI/NIE wynajmującego', 1, 'Marlena', '2026-11-25T08:30:00.000Z')");
+    source.close();
+    unusedClient.close();
+    vi.unstubAllEnvs();
+    const backupFile = path.join(directory, "backup.json");
+    await writeBackup(sourceEnv, backupFile);
+    const targetEnv = await createDatabase(directory, "target.db", []);
+
+    await restoreBackup(targetEnv, backupFile);
+
+    expect(await readRows(targetEnv, "SELECT * FROM papers")).toEqual([{
+      id: 3, title: "Padrón (zameldowanie)", kind: "padron", assigned_to: "Patryk", done_at: null, deadline_on: "2026-12-19", appointment_on: "2026-11-27", appointment_time: "12:30",
+      appointment_address: "Junta Marítim, C/ Barraca 53, València", appointment_link: "https://sede.valencia.es", note: "kopie!", created_by: "Patryk",
+      created_at: "2026-11-25T08:00:00.000Z", updated_at: "2026-11-25T09:00:00.000Z",
+    }]);
+    expect(await readRows(targetEnv, "SELECT * FROM paper_items")).toEqual([
+      { id: 9, paper_id: 3, title: "Kopia DNI/NIE wynajmującego", is_done: 1, created_by: "Marlena", created_at: "2026-11-25T08:30:00.000Z" },
+    ]);
+    for (const table of ["papers", "paper_items"]) {
+      expect(await readRows(targetEnv, `SELECT sql FROM sqlite_master WHERE name = '${table}'`)).toEqual(await readRows(sourceEnv, `SELECT sql FROM sqlite_master WHERE name = '${table}'`));
+    }
+  });
+
   it("refuses a database that already has any table and leaves it unchanged", async () => {
     const { directory, backupFile } = await createBackup();
     const targetEnv = await createDatabase(directory, "target.db", ["CREATE TABLE notes (id INTEGER PRIMARY KEY)", "INSERT INTO notes VALUES (1)"]);

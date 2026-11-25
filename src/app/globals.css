@@ -481,6 +481,17 @@ button.settle-entry-open:hover { background: var(--raised); }
 .todo-item input:not([type="checkbox"]) { flex: 1; min-width: 0; min-height: 44px; padding: 6px 10px; background: var(--paper); border: 1.5px solid var(--control); border-radius: var(--r-control); }
 .todo-checklist { padding-top: 12px; border-top: 1px solid var(--line); }
 .todo-checklist h3 { margin-bottom: 6px; font-weight: 700; color: var(--cobalt); }
+.paper-card { flex-wrap: wrap; }
+.paper-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; padding: 0 0 8px 48px; }
+.paper-hint { padding: 6px 10px; border-radius: var(--r-control); background: var(--soft-clay); color: var(--clay); font-size: var(--fs-sm); font-weight: 600; }
+.paper-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.paper-appointment { display: grid; gap: 10px; }
+@media (min-width: 900px) {
+  .expense-sheet.paper-sheet { width: min(980px, 100%); }
+  .paper-sheet .expense-form { max-width: none; }
+  .paper-sheet .paper-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .paper-sheet .todo-checklist { padding-top: 0; border-top: 0; }
+}
 .calendar-day h2 { margin-bottom: 6px; font-weight: 700; color: var(--cobalt); }
 .calendar-day h2::first-letter { text-transform: uppercase; }
 .calendar-day h2.is-overdue { color: var(--bad); }
