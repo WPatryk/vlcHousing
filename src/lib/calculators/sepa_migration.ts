@@ -317,7 +317,7 @@ export function lookupSpanishBank(bankCode: string): SpanishBankInfo {
 
   return {
     code: cleanCode,
-    name: "Entidad Bancaria Española (" + cleanCode + ")",
+    name: "",
     commercialName: "Banco " + cleanCode,
     bic: "",
     website: "https://www.bde.es",

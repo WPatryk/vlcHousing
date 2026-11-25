@@ -16,7 +16,7 @@ const INVENTED_VALUES = [
   "Russafa 24", "Germanies 15", "46004", "+48 500 000 070", "+48 600 000 567", "example.com", "9482103YJ2898B0006TR",
   "Carlos Vicente Navarro Gómez", "22849103D", "+34 612 345 678", "2026-11-20", "2026-11-21", "2026-12-04", "1450", "1 450",
   "NRC-PENDING-BANK", "NIE-PENDING", "461234567890", "46/1234567890", "PL/S1/2026/099482", "ESXXXXXX", "ES9121000418450200051332",
-  "Polska", "undefined",
+  "Entidad Bancaria Española", "Polska", "undefined",
 ];
 
 const printoutsOf = (partner: "Patryk" | "Marlena") => ({
@@ -25,29 +25,34 @@ const printoutsOf = (partner: "Patryk" | "Marlena") => ({
   sipAutonomo: renderToStaticMarkup(<SipHealthcareDossierPrintView data={getDefaultSipDossier(partner, "alta_autonomo")} />),
   sipS1: renderToStaticMarkup(<SipHealthcareDossierPrintView data={getDefaultSipDossier(partner, "s1_polish_nfz")} />),
 });
-const blankSepa = generateSepaMandate({
-  mandateReference: "VLC-SEPA-ELECTRIC-001",
-  schemeType: "CORE",
-  paymentType: "RCUR",
-  creditorName: "Iberdrola Clientes, S.A.U.",
-  creditorId: "ES08000A95748375",
-  creditorAddress: "València, España",
-  debtorName: "",
-  debtorDocNumber: "",
-  debtorAddress: "",
-  iban: "",
-  signCity: "València",
-  signDate: "2026-11-25",
-});
+const sepaForIban = (iban: string) =>
+  generateSepaMandate({
+    mandateReference: "VLC-SEPA-ELECTRIC-001",
+    schemeType: "CORE",
+    paymentType: "RCUR",
+    creditorName: "Iberdrola Clientes, S.A.U.",
+    creditorId: "ES08000A95748375",
+    creditorAddress: "València, España",
+    debtorName: "",
+    debtorDocNumber: "",
+    debtorAddress: "",
+    iban,
+    signCity: "València",
+    signDate: "2026-11-25",
+  });
+const unlistedBankSepa = sepaForIban("ES9398760001850000000001");
 const patryk = printoutsOf("Patryk");
 const everyPrintout = [
   ...Object.values(patryk),
   ...Object.values(printoutsOf("Marlena")),
   renderToStaticMarkup(<DgtMatriculationDossierPrintView pkg={buildMatriculationPackage()} />),
-  renderToStaticMarkup(<SepaDirectDebitPrintView mandate={blankSepa} />),
+  renderToStaticMarkup(<SepaDirectDebitPrintView mandate={sepaForIban("")} />),
+  renderToStaticMarkup(<SepaDirectDebitPrintView mandate={unlistedBankSepa} />),
 ];
 
 it("prints no made-up personal data on the padrón, NIE, SIP, DGT and SEPA printouts", () => {
+  expect(unlistedBankSepa.bankName).toBe("");
+  expect(unlistedBankSepa.bic).toBe("");
   for (const html of everyPrintout) {
     for (const value of INVENTED_VALUES) expect(html).not.toContain(value);
     expect(html).not.toMatch(/18\D?500|12\D?000/); // invented savings, in any locale's thousands separator

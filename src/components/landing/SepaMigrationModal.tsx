@@ -281,12 +281,12 @@ export function SepaMigrationModal({
                     <div className="p-3 bg-stone-50 rounded-xl border border-stone-200">
                       <span className="text-[10px] uppercase font-mono text-stone-500 block">{copy.bankEntityLabel}</span>
                       <strong className="text-stone-950 text-sm">{ibanValidation.commercialBankName}</strong>
-                      <span className="text-[10px] text-stone-500 block truncate">{ibanValidation.bankName}</span>
+                      <span className="text-[10px] text-stone-500 block truncate">{ibanValidation.bankName || "—"}</span>
                     </div>
 
                     <div className="p-3 bg-stone-50 rounded-xl border border-stone-200">
                       <span className="text-[10px] uppercase font-mono text-stone-500 block">{t.sepaMigration.bicLabel}</span>
-                      <strong className="text-stone-950 font-mono text-sm">{ibanValidation.bic}</strong>
+                      <strong className="text-stone-950 font-mono text-sm">{ibanValidation.bic || "—"}</strong>
                       <span className="text-[10px] text-stone-500 block">{copy.swiftNote}</span>
                     </div>
 

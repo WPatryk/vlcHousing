@@ -88,9 +88,9 @@ describe("sepa_migration domain calculator", () => {
       expect(lookupSpanishBank("3159").name).toContain("Caixa Popular");
     });
 
-    it("returns safe fallback for unknown bank codes", () => {
+    it("returns blank bank name and BIC for unknown bank codes", () => {
       const unknown = lookupSpanishBank("9876");
-      expect(unknown.name).toContain("Entidad Bancaria");
+      expect(unknown.name).toBe("");
       expect(unknown.bic).toBe("");
     });
   });
