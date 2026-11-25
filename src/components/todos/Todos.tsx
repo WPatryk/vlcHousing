@@ -12,6 +12,7 @@ import { NOTE_MAX_LENGTH, OWNERS, REPEATS, TITLE_MAX_LENGTH, type Repeat } from 
 import { EXPENSE_CHANGED } from "@/lib/money/expense_rules";
 import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
+import { useOwnerLabel } from "../casita/PartnerChips";
 
 export type Todo = typeof todos.$inferSelect;
 export type TodoItem = typeof todoItems.$inferSelect;
@@ -24,11 +25,6 @@ async function save(action: () => Promise<Result>, done?: ToastKey) {
   if (!result.success) showToast({ type: "error", message: (language) => translations[language].todos[result.error === EXPENSE_CHANGED ? "changed" : "failed"] });
   else if (done) showToast({ type: "success", message: (language) => translations[language].todos[done] });
   return result.success;
-}
-
-function useOwnerLabel() {
-  const { t } = useLanguage();
-  return (owner: Todo["assignedTo"]) => ({ Patryk: t.common.patryk, Marlena: t.common.marlena, Both: t.common.both })[owner];
 }
 
 const byDate = (a: Todo, b: Todo) => Number(!a.dueOn) - Number(!b.dueOn) || (a.dueOn ?? "").localeCompare(b.dueOn ?? "") || a.id - b.id;
@@ -82,7 +78,8 @@ function TodoCard({ todo, items, today, onOpen }: { todo: Todo; items: TodoItem[
 export function TodoSheet({ data, todoId, onClose }: { data: TodoData; todoId?: number; onClose: () => void }) {
   const { t } = useLanguage();
   const ownerLabel = useOwnerLabel();
-  const todo = data.todos.find((candidate) => candidate.id === todoId);
+  // The inputs keep the values they opened with, so a refresh while the sheet is open must not move the loaded version.
+  const [todo] = useState(() => data.todos.find((candidate) => candidate.id === todoId));
   const [repeat, setRepeat] = useState<Repeat | "">(todo?.repeat ?? "");
   const [isSaving, setIsSaving] = useState(false);
 

@@ -67,7 +67,7 @@ for (const language of ["en", "pl"] as const) {
       await loginViaKeypad(page);
       await expect(page.locator("html")).toHaveAttribute("lang", language);
       const isPhone = viewport.width < DESKTOP_NAV_BREAKPOINT_PX;
-      await expect(page.getByRole("button", { name: inLanguage(language, "Tasks", "Zadania"), exact: true })).toHaveAttribute("aria-current", "page");
+      await expect(page.getByRole("button", { name: inLanguage(language, "Today", "Dziś"), exact: true })).toHaveAttribute("aria-current", "page");
       const mainNav = page.getByRole("navigation", { name: isPhone ? inLanguage(language, "Main menu", "Menu główne") : inLanguage(language, "Sections", "Sekcje"), exact: true });
       await expect(mainNav.getByRole("button")).toHaveCount(isPhone ? 5 : 8);
       const shellControls = await checkControls(page.locator(".side-menu, .phone-header, .phone-tabs"));

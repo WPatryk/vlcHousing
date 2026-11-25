@@ -169,7 +169,11 @@ export function AddShoppingItemDialog({ onClose, onAdded }: { onClose: () => voi
   );
 }
 
-function useShoppingList() {
+export function splitByBought(items: ListItem[]) {
+  return { toBuy: items.filter((item) => !item.boughtAt), bought: items.filter((item) => item.boughtAt) };
+}
+
+export function useShoppingList() {
   const [list, setList] = useState<ShoppingList>();
   const [pending, setPending] = useState<PendingAction[]>([]);
   const refresh = useCallback(async () => {
@@ -213,9 +217,7 @@ export function ShoppingList({ onLogExpense, onBuyThing }: { onLogExpense: (note
 
   const listShops = [...new Set(list.items.flatMap((item) => (item.shop ? [item.shop] : [])))].sort();
   const shop = listShops.includes(shopFilter) ? shopFilter : "";
-  const shown = list.items.filter((item) => !shop || item.shop === shop);
-  const toBuy = shown.filter((item) => !item.boughtAt);
-  const bought = shown.filter((item) => item.boughtAt);
+  const { toBuy, bought } = splitByBought(list.items.filter((item) => !shop || item.shop === shop));
   const closeEditor = () => { setEditingId(undefined); void refresh(); };
 
   const tick = (item: ListItem, { isBought }: { isBought: boolean }) => {

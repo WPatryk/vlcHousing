@@ -43,7 +43,7 @@ Short reasons, so later steps can tell a firm rule from a guess. Q-numbers refer
 | **€/zł switch dropped** (step 3, Q10) | It used a hand-typed 4.30 rate that had gone stale; Money shows € and PLN side by side with the NBP rate from step 6. |
 | **Pieniądze always shows the whole household** (step 3 review, changes Q10) | Money is shared by both partners, so a per-person filter would show only part of the shared numbers; the calendar feed also always covers the whole household. |
 | **Partner chips only where they filter** (step 3 review, changes Q10) | Chips sit on Kalendarz (from step 9), Zadania and Dokumenty; Pets ignored the filter, so its chips were removed rather than showing a choice that does nothing. |
-| **Start screen Kalendarz › Zadania until step 10** (step 3, Q6) | Dziś is only a placeholder until step 10 fills it; tasks are the screen used most today. |
+| **Dziś is the start screen** (step 10; replaces step 3 Q6 "Kalendarz › Zadania until step 10") | Dziś gathers the week, money, shopping and next steps in one place; an unknown `?tab=` opens it too. |
 | **Daily backup reads Turso directly with a read-only token** (step 14, Q1–Q2) | It copies every table from the database's own list, so new Money tables are included without code changes; a read-only token cannot change production data. |
 | **Backup keeps the exact table definitions; restore needs a database with no tables** (step 14 review) | Production tables come from the app's startup code and differ from `schema.ts`, so only the live definitions rebuild an exact copy; refusing a database with tables means a restore never mixes old and new data. |
 | **Step 14 counted done before the first upload** (step 14, 2026-11-23) | GitHub's free Actions storage for November was used up; waiting for the reset would hold every step. Money go-live and step 12 still need one checked backup file (first green daily run or a Settings download). |
@@ -140,6 +140,10 @@ Short reasons, so later steps can tell a firm rule from a guess. Q-numbers refer
 | **A pet step saved from a screen loaded before the flight moved is refused** (step 11 review) | Otherwise the step's counted date would be stored as a typed date and stop following the flight. |
 | **A vaccine dated after the flight is never valid, booster or not** (step 11 review) | Every rabies vaccine must be given before travel; a valid-until date before the vaccine also fails. |
 | **Polish rabies text has the vaccine as its subject** (step 11 review) | "Szczepienie na wściekliznę: nieważne: wygasa przed lotem" names what expires; the disease ("wścieklizna") does not expire. |
+| **Today's block order is kept per device** (step 10, Q1) | Each partner can order Dziś for themselves without a new table; a broken or missing saved order falls back to the default. |
+| **Today's blocks reuse their sections' code** (step 10, Q3–Q5) | The budget card, the settle-up text and the shopping counts come from the same code as Budżet miesiąca, Rozliczenie and Zakupy, so the numbers cannot drift apart. Today always shows the current month. |
+| **Today shows overdue and undated to-dos** (step 10, Q2) | Kalendarz puts overdue to-dos on top and undated to-dos have no other place outside Zadania; Today shows the first like Kalendarz and counts the second ("Bez daty: N"). |
+| **Next step = first open cat step and first open Papers row** (step 10, Q6) | The cat step is the open step with the earliest due date (undated last; Zwierzęta lists steps in their own order); the Papers row is the first open row in Dokumenty's order (earliest appointment or deadline), shown with both its dates as on Dokumenty. |
 
 ## Name and look
 
@@ -159,7 +163,7 @@ Short reasons, so later steps can tell a firm rule from a guess. Q-numbers refer
 ## Sections
 
 ### Today (home)
-Next 7 days (events, bills, deadlines, planned ideas), budget left this month and month progress ("can still spend per day"), settle-up balance in EUR and PLN, shopping list, next pet and Papers step, in that order (reorderable). A "+" (expense / shopping item / to-do / idea, restaurant or film) is reachable from every screen.
+Next 7 days (events, dated to-dos, bills, planned ideas, Papers appointments and deadlines, pet steps, the cat flight; overdue to-dos on top and a count of undated ones), budget left this month and month progress ("can still spend per day") with the bills still to enter, settle-up balance in EUR and PLN, shopping list (counts and the first 5 items), next pet and Papers step, in that order (reorderable with arrows, kept per device). The start screen since step 10. A "+" (expense / shopping item / to-do / idea, restaurant or film) is reachable from every screen.
 
 ### Money
 - **Scope:** shared spending only. Personal spending is not logged.

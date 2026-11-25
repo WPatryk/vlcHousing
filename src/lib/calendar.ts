@@ -70,6 +70,13 @@ const inRange = (dates: string[], from: string, until: string) => dates.filter((
 /** `pet_transit_steps.assigned_to` is free text in the database; anything else than a partner counts as both. */
 const ownerOf = (assignedTo: string | null) => OWNERS.find((owner) => owner === assignedTo) ?? "Both";
 
+/** Open to-dos dated before `today`, oldest first; Kalendarz and Dziś show them on top. */
+export function overdueTodos(todos: CalendarTodo[], today: string): CalendarItem[] {
+  return todos.filter((todo) => todo.dueOn && todo.dueOn < today && !todo.doneAt)
+    .map(({ id, title, assignedTo, dueOn }) => ({ kind: "todo" as const, id, date: dueOn!, time: null, title, who: assignedTo }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
 /**
  * Every event (repeats included), dated open to-do, bill due date, planned open idea, open Papers appointment and deadline, open dated pet step
  * and the flight day from `from` to `until`, by date, all-day ones before timed ones. The flight has no title: screens and the feed name it in their language.

@@ -495,9 +495,9 @@ button.settle-entry-open:hover { background: var(--raised); }
   .paper-sheet .paper-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
   .paper-sheet .todo-checklist { padding-top: 0; border-top: 0; }
 }
-.calendar-day h2 { margin-bottom: 6px; font-weight: 700; color: var(--cobalt); }
-.calendar-day h2::first-letter { text-transform: uppercase; }
-.calendar-day h2.is-overdue { color: var(--bad); }
+.calendar-day :is(h2, h3) { margin-bottom: 6px; font-weight: 700; color: var(--cobalt); }
+.calendar-day :is(h2, h3)::first-letter { text-transform: uppercase; }
+.calendar-day :is(h2, h3).is-overdue { color: var(--bad); }
 .calendar-day ul { display: grid; gap: 6px; }
 .calendar-entry { display: block; width: 100%; min-height: 44px; padding: 8px 12px; border-radius: var(--r-control); background: var(--soft-cobalt); color: var(--cobalt); font-weight: 600; text-align: left; overflow-wrap: anywhere; }
 .calendar-entry.is-clay { background: var(--soft-clay); color: var(--clay); }
@@ -513,6 +513,45 @@ button.settle-entry-open:hover { background: var(--raised); }
 @media (min-width: 900px) {
   .calendar-agenda { display: none; }
   .calendar-month { display: block; }
+}
+
+.hero { position: relative; isolation: isolate; display: flex; align-items: center; min-height: 148px; padding: 22px 16px; overflow: hidden; border-radius: var(--r-card); box-shadow: inset 0 1px 0 var(--glaze-hi), 0 6px 18px var(--shadow); }
+.hero .plaque h1 { font: 400 var(--fs-2xl)/1 var(--font-serif), Georgia, serif; color: var(--cobalt); }
+.hero .plaque p { margin-top: 6px; font-weight: 600; }
+.today-grid { display: grid; gap: 14px; }
+.today-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 12px 14px 16px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: 0 1px 2px var(--shadow); }
+.today-header { display: flex; align-items: center; gap: 8px; }
+.today-header h2 { flex: 1; min-width: 0; font: 400 var(--fs-md)/1.12 var(--font-serif), Georgia, serif; color: var(--cobalt); }
+.tile-no { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: var(--r-tile); font-size: var(--fs-xs); font-weight: 700; color: var(--on-cobalt); background: var(--cobalt-deep); box-shadow: inset 0 0 0 2px var(--cobalt-deep), inset 0 0 0 3px var(--glaze-on-cobalt); }
+.reorder { display: flex; flex: none; }
+.reorder .icon-button:disabled { color: var(--control); background: none; cursor: default; }
+.today-week { display: grid; gap: 12px; }
+.today-next { display: grid; gap: 6px; }
+.today-block { display: grid; gap: 10px; justify-items: start; min-width: 0; }
+.today-block > * { max-width: 100%; }
+.today-budget, .today-bills { width: 100%; }
+.today-budget h3, .today-bills h3 { font-weight: 700; }
+.today-card .is-over { color: var(--bad); }
+.today-card[data-block="budget"] { background: var(--soft-cobalt); border-color: transparent; box-shadow: inset 0 0 0 1.5px var(--tile-ink), 0 8px 22px var(--shadow); }
+.today-items { overflow-wrap: anywhere; }
+.next-step { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 6px; border-radius: var(--r-control); text-align: left; overflow-wrap: anywhere; }
+.next-step:hover { background: var(--raised); }
+.next-step .casita-icon { width: 40px; height: 40px; padding: 9px; border-radius: var(--r-tile); background: var(--soft-clay); color: var(--clay); }
+.next-step span { display: grid; gap: 2px; min-width: 0; }
+.next-step small { color: var(--muted); font-size: var(--fs-sm); }
+@media (min-width: 600px) {
+  .today-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  .hero { min-height: 200px; padding: 28px 36px; }
+  .hero .plaque h1 { font-size: var(--fs-3xl); }
+  .hero .plaque p { font-size: var(--fs-md); }
+  .today-grid { gap: 16px; }
+  .today-card { padding: 14px 18px 18px; }
+}
+@media (min-width: 1220px) {
+  .today-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .today-card:first-child { grid-column: span 2; }
 }
 
 .shopping-split, .shopping-main, .shopping-form { display: grid; gap: 14px; min-width: 0; }

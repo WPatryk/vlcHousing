@@ -3,10 +3,10 @@
 import React, { useState } from "react";
 import type { events } from "@/db/schema";
 import { addEventAction, deleteEventAction, editEventAction } from "@/app/event_actions";
-import { calendarEntries, NOTE_MAX_LENGTH, OWNERS, REMINDERS, REPEATS, TITLE_MAX_LENGTH, type CalendarItem, type CalendarSources } from "@/lib/calendar";
+import { calendarEntries, overdueTodos, NOTE_MAX_LENGTH, OWNERS, REMINDERS, REPEATS, TITLE_MAX_LENGTH, type CalendarItem, type CalendarSources } from "@/lib/calendar";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatMonthName, formatShortDate, formatWeekday } from "@/lib/i18n/trip_format";
-import { translations } from "@/lib/i18n/translations";
+import { translations, type Language } from "@/lib/i18n/translations";
 import { daysBefore, EXPENSE_CHANGED, formatCents } from "@/lib/money/expense_rules";
 import { addMonths, daysInMonth, shiftMonths } from "@/lib/money/month_budget";
 import { showToast } from "@/lib/ui/toast_store";
@@ -17,11 +17,12 @@ type Open = (item: CalendarItem) => void;
 
 const DAYS_PER_WEEK = 7;
 const FIRST_MONDAY = "2024-01-01";
-const byDate = (items: CalendarItem[]) => items.reduce((days, item) => days.set(item.date, [...(days.get(item.date) ?? []), item]), new Map<string, CalendarItem[]>());
+export const byDate = (items: CalendarItem[]) => items.reduce((days, item) => days.set(item.date, [...(days.get(item.date) ?? []), item]), new Map<string, CalendarItem[]>());
 const isForPartner = (who: CalendarItem["who"], partner: string) => partner === "all" || who === partner || who === "Both";
+const dayTitle = (date: string, language: Language) => `${formatWeekday(date, language)} ${formatShortDate(date, language)}`;
 const ENTRY_COLOURS: Partial<Record<CalendarItem["kind"], string>> = { bill: "is-clay", appointment: "is-clay", deadline: "is-clay", petStep: "is-green", flight: "is-green" };
 
-function EntryButton({ item, onOpen, isDateShown = false }: { item: CalendarItem; onOpen: Open; isDateShown?: boolean }) {
+export function EntryButton({ item, onOpen, isDateShown = false }: { item: CalendarItem; onOpen: Open; isDateShown?: boolean }) {
   const { t, language } = useLanguage();
   const time = isDateShown ? formatShortDate(item.date, language) : item.time;
   const detail = item.kind === "bill" ? (item.amountCents == null ? t.money.enterAmount : formatCents(item.amountCents, language)) : time;
@@ -32,17 +33,34 @@ function EntryButton({ item, onOpen, isDateShown = false }: { item: CalendarItem
   );
 }
 
+/** Overdue to-dos on top, then one section per day that has entries. */
+export function AgendaDays({ today, overdue, days, onOpen, isInCard = false }: { today: string; overdue: CalendarItem[]; days: Map<string, CalendarItem[]>; onOpen: Open; isInCard?: boolean }) {
+  const { t, language } = useLanguage();
+  const Heading = isInCard ? "h3" : "h2";
+  return (
+    <>
+      {overdue.length > 0 && (
+        <section className="calendar-day" aria-label={t.calendar.overdue}>
+          <Heading className="is-overdue">{t.calendar.overdue}</Heading>
+          <ul>{overdue.map((item) => <li key={item.id}><EntryButton item={item} onOpen={onOpen} isDateShown /></li>)}</ul>
+        </section>
+      )}
+      {[...days].map(([date, items]) => (
+        <section key={date} className="calendar-day" aria-label={dayTitle(date, language)}>
+          <Heading aria-current={date === today ? "date" : undefined}>{dayTitle(date, language)}</Heading>
+          <ul>{items.map((item) => <li key={`${item.kind}-${item.id}`}><EntryButton item={item} onOpen={onOpen} /></li>)}</ul>
+        </section>
+      ))}
+    </>
+  );
+}
+
 export function CalendarView({ today, sources, partner, onOpen }: { today: string; sources: CalendarSources; partner: string; onOpen: Open }) {
   const { t, language } = useLanguage();
   const [monthsShown, setMonthsShown] = useState(1);
   const [month, setMonth] = useState(today.slice(0, 7));
   const entries = (from: string, until: string) => calendarEntries(sources, from, until).filter((item) => isForPartner(item.who, partner));
-  const dayTitle = (date: string) => `${formatWeekday(date, language)} ${formatShortDate(date, language)}`;
-
-  const overdue = sources.todos
-    .filter((todo) => todo.dueOn && todo.dueOn < today && !todo.doneAt && isForPartner(todo.assignedTo, partner))
-    .map(({ id, title, assignedTo, dueOn }): CalendarItem => ({ kind: "todo", id, date: dueOn!, time: null, title, who: assignedTo }))
-    .sort((a, b) => a.date.localeCompare(b.date));
+  const overdue = overdueTodos(sources.todos, today).filter((item) => isForPartner(item.who, partner));
   const agenda = byDate(entries(today, daysBefore(shiftMonths(today, monthsShown), 1)));
 
   const monthStart = `${month}-01`;
@@ -53,19 +71,8 @@ export function CalendarView({ today, sources, partner, onOpen }: { today: strin
   return (
     <>
       <div className="calendar-agenda space-y-4">
-        {overdue.length > 0 && (
-          <section className="calendar-day" aria-label={t.calendar.overdue}>
-            <h2 className="is-overdue">{t.calendar.overdue}</h2>
-            <ul>{overdue.map((item) => <li key={item.id}><EntryButton item={item} onOpen={onOpen} isDateShown /></li>)}</ul>
-          </section>
-        )}
+        <AgendaDays today={today} overdue={overdue} days={agenda} onOpen={onOpen} />
         {agenda.size === 0 && <p className="text-fs-base text-muted">{t.calendar.empty}</p>}
-        {[...agenda].map(([date, items]) => (
-          <section key={date} className="calendar-day" aria-label={dayTitle(date)}>
-            <h2 aria-current={date === today ? "date" : undefined}>{dayTitle(date)}</h2>
-            <ul>{items.map((item) => <li key={`${item.kind}-${item.id}`}><EntryButton item={item} onOpen={onOpen} /></li>)}</ul>
-          </section>
-        ))}
         <button type="button" className="button-quiet" onClick={() => setMonthsShown(monthsShown + 1)}>{t.money.nextMonth}</button>
       </div>
 
@@ -79,7 +86,7 @@ export function CalendarView({ today, sources, partner, onOpen }: { today: strin
           {Array.from({ length: DAYS_PER_WEEK }, (_, index) => <b key={index} aria-hidden="true">{formatWeekday(daysBefore(FIRST_MONDAY, -index), language)}</b>)}
           {Array.from({ length: leadingBlanks }, (_, index) => <span key={`blank-${index}`} />)}
           {days.map((date) => (
-            <section key={date} className="calendar-cell" aria-label={dayTitle(date)} aria-current={date === today ? "date" : undefined}>
+            <section key={date} className="calendar-cell" aria-label={dayTitle(date, language)} aria-current={date === today ? "date" : undefined}>
               <span>{Number(date.slice(8))}</span>
               {inMonth.get(date)?.map((item) => <EntryButton key={`${item.kind}-${item.id}`} item={item} onOpen={onOpen} />)}
             </section>
