@@ -23,7 +23,7 @@
 | 10 | Today screen | 6, 8, 9 | planned | | |
 | 11 | Papers per person + Pets rework | 3, 9 | planned | | |
 | 12 | Retire old tables and leftovers | 11, 14 + fresh backup | planned | | |
-| 13 | Co robimy?: ideas, restaurants, films | 3, 9 | planned | | |
+| 13 | Co robimy?: ideas, restaurants, films | 3, 9 | done | #155–#157 | #161 |
 | 14 | Automatic backups | 3 | done | #114–#115 | #116 |
 
 Statuses: `planned` → `in progress` → `in review` → `done`. Steps 8, 9 and 11 can run alongside Money once step 3 is merged, but only one step is in review at a time so each PR is reviewed on its own.
@@ -102,6 +102,7 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 
 ### 10 · Today screen
 - The next 7 days (incl. planned ideas once step 13 exists), budget left, settle-up, shopping, next pet and Papers step, in the order chosen in step 2 (reorderable with arrows).
+- Planned ideas come from `calendarEntries(sources, today, today + 6 days)` (kind `idea`); `page.tsx` already loads the ideas.
 - **Done when:** every number on Today matches its section.
 
 ### 11 · Papers per person + Pets rework
@@ -115,8 +116,10 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - **Done when:** the backup is verified, production migrated, and the app runs without the old tables.
 
 ### 13 · Co robimy? (ideas, restaurants, films)
-- New tab with three shared lists: **Pomysły** (type, when/repeat, place → Google Maps, note, link, who added it; "Zaplanuj" puts it on a calendar day, "Byliśmy" marks it done), **Restauracje** (cuisine, area, price €–€€€, who wants to go; "Byliśmy") and **Filmy** (cinema or VOD, who wants to see it; "Obejrzane"). Own tables; "+" gets "Pomysł, restauracja lub film".
-- Planned ideas show in Kalendarz and in Today's next 7 days; undated ideas never on Today.
+- Co robimy? has three shared lists under a mural hero: **Pomysły** (type jedzenie / targ / wycieczka / kultura / ruch with filter chips, "when or how often" as free text, place → Google Maps search or the pasted link, note, link, who added it), **Restauracje** (cuisine, area, optional price €–€€€, who wants to go; map search of name and area) and **Filmy** (cinema or VOD with an optional service, who wants to see it). Own tables `ideas`, `restaurants`, `films`; a backup with them restores.
+- "Byliśmy" / "Obejrzane" store today's date and fold the entry into Zrobione / Odwiedzone / Obejrzane with a clay stamp; "Przywróć" brings it back. Both partners edit everything; a stale edit is refused; delete asks first and is permanent. Online only: the tab reloads when opened.
+- "Zaplanuj" puts an idea on a day with an optional time ("Przesuń", "Odplanuj"); a done idea cannot be planned; a passed date stays until Byliśmy or Odplanuj. Planned ideas come first on Pomysły and join `calendarEntries()`: Kalendarz (a tap opens the idea) and the Casita feed as "[Razem]" with a reminder the day before. Today's next 7 days gets them in step 10; undated ideas never show there.
+- "+" › "Pomysł, restauracja lub film" opens one sheet with a Pomysł / Restauracja / Film switch.
 - **Done when:** both partners add, plan and tick off items from the phone; a planned idea appears in the calendar and on Today.
 
 ### 14 · Automatic backups
@@ -197,3 +200,5 @@ Short entries, newest last: what was finished, numbers that matter, deviations f
 - **2026-11-25 · Step 9 merged** (PR #151, 98235dc) after CI passed. Last fix before merge: the calendar link in Ustawienia now carries the calendar key (it never did), so Google Calendar can subscribe straight from it. Still open: Patryk's Google reminder test on production; if Google ignores the feed's alarms, each phone sets the Casita calendar's default notifications once (runbook).
 - **2026-11-25 · Step 8** questions settled (Q1–Q15, all as recommended) and built as #143–#147 (branch `casita/step-8-shopping`), run alongside step 9; paused once on 2026-11-24 for usage limits. Checked by `/code-review`, cyclomatic complexity, GPT-6.2 Sol and Gemini 4 Neon, with their fixes (one expense per thing to buy even after a failed link or from both phones, queued offline changes kept on a server error and sent from any screen, category picked by hand for a thing, Polish count labels, yesterday's items never shown or unticked). New tables `shopping_items` and `shopping_things`; a backup with them restores with `restore.ts`. `addExpenseAction` returns the saved id; the expense sheet takes a pre-filled draft. Unit tests 705, e2e 64 pass (after rebasing on step 9).
 - **2026-11-25 · Step 8 merged** (PR #153, f866bf1) after CI passed. Rebased on step 9 first: the shopping actions now use the shared `signedInPartner()`. Today's shopping block comes with step 10.
+- **2026-11-25 · Step 13** questions settled (Q1–Q19, all as recommended) and built as #155–#157 (branch `casita/step-13-co-robimy`), checked by `/code-review`, thermo-nuclear, cyclomatic complexity, Codex (GPT) and Gemini 4 Neon, with their fixes (the edit, done and delete steps shared by the three lists; no type casts in the idea sheet; a done idea can no longer be planned; the idea sheet keeps the version it opened with, so a refresh while it is open cannot overwrite the other partner's change; a link is shown only when it is a real http(s) link; ideas planned at the same time keep a fixed order; Zaplanuj checks sign-in before it looks at the idea). New tables `ideas`, `restaurants` and `films`; a backup with them restores with `restore.ts`. Planned ideas join `calendarEntries()`, so step 10 gets them for Today. Unit tests 738, e2e 72 pass. E2E on this PC used `E2E_PORT=3119`. The session paused once on the usage limit.
+- **2026-11-25 · Step 13 merged** (PR #161, 8843024) after CI passed. Patryk merged it by hand: the global Claude settings deny `gh pr merge` for every repo, and T3's GitHub login cannot see this private repo. Today's planned-ideas block comes with step 10.

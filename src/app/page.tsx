@@ -1,7 +1,7 @@
 import { db, ensureDatabaseReady } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
 import { addDueBillsAndListReminders } from "@/db/money_bills";
-import { moneyBalanceChecks, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, paperItems, papers, pets, petTransitSteps, shoppingThings, todoItems, todos, events } from "@/db/schema";
+import { moneyBalanceChecks, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, paperItems, papers, pets, petTransitSteps, shoppingThings, todoItems, todos, events, ideas, restaurants, films } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
 import { addMonths, chooseMonth, inheritedPlan, isMonthBetween, monthsAfter, planTotalCents } from "@/lib/money/month_budget";
@@ -56,7 +56,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const planRows = await db.select().from(moneyPlan).orderBy(asc(moneyPlan.month));
 
   const [allPapers, allPaperItems, petTravel] = await Promise.all([db.select().from(papers), db.select().from(paperItems).orderBy(asc(paperItems.id)), db.query.petTravel.findFirst()]);
-  const [allTodos, allTodoItems, allEvents, allPetSteps, personalExpenses, closedMonths, openingBalance, paybacks, allPets, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent, settleChanges, balanceChecks, jointExpenses] = await Promise.all([
+  const [allIdeas, allRestaurants, allFilms, allTodos, allTodoItems, allEvents, allPetSteps, personalExpenses, closedMonths, openingBalance, paybacks, allPets, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent, settleChanges, balanceChecks, jointExpenses] = await Promise.all([
+    db.select().from(ideas),
+    db.select().from(restaurants),
+    db.select().from(films),
     db.select().from(todos),
     db.select().from(todoItems).orderBy(asc(todoItems.id)),
     db.select().from(events),
@@ -104,6 +107,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       todos={{ today, todos: allTodos, items: allTodoItems }}
       papers={{ today, papers: allPapers, items: allPaperItems }}
       events={allEvents}
+      ideas={allIdeas}
+      restaurants={allRestaurants}
+      films={allFilms}
       calendarToken={process.env.CALENDAR_TOKEN}
       petSteps={allPetSteps}
       pets={allPets}

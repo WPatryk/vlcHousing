@@ -548,3 +548,52 @@ button.settle-entry-open:hover { background: var(--raised); }
   .shopping-main { grid-column: 1; grid-row: 1; }
   .shopping-side { display: grid; gap: 14px; grid-column: 2; grid-row: 1; position: sticky; top: 24px; }
 }
+
+.co-hero { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 196px; padding: 16px 16px 28px; overflow: hidden; border-radius: var(--r-card); background: linear-gradient(var(--sky) 64%, var(--sea) 64%); box-shadow: inset 0 1px 0 var(--glaze-hi), 0 6px 18px var(--shadow); }
+.co-hero > .cenefa { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; }
+.co-hero .plaque h1 { font: 400 var(--fs-xl)/1.12 var(--font-serif), Georgia, serif; color: var(--cobalt); text-wrap: balance; }
+.co-hero .plaque p { color: var(--muted); }
+.mural { position: absolute; right: 0; top: 0; z-index: -1; height: 100%; width: auto; aspect-ratio: 360 / 150; }
+.m-sky { fill: var(--sky); }
+.m-sun { fill: var(--sun); }
+.m-ray { fill: none; stroke: var(--sun); stroke-width: 4; stroke-linecap: round; }
+.m-sea { fill: var(--sea); }
+.m-wave { fill: none; stroke: var(--sea-line); stroke-width: 2.2; stroke-linecap: round; }
+.m-roof { fill: var(--roof); }
+.m-line { fill: none; stroke: var(--tile-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.m-hull { fill: var(--clay); }
+.m-sail { fill: var(--paper); opacity: .9; }
+.m-grout { fill: none; stroke: var(--page); stroke-width: 1.4; opacity: .55; }
+.ideas-split { display: grid; gap: 14px; min-width: 0; }
+.ideas-side { display: contents; }
+.ideas-filter { order: -1; }
+.ideas-done { order: 1; }
+.idea-grid { display: grid; gap: 14px; }
+.film-list { display: grid; gap: 10px; }
+.idea-card { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 16px; overflow-wrap: anywhere; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: 0 1px 2px var(--shadow); }
+.idea-card::before { content: ""; position: absolute; left: 16px; right: 16px; top: -1px; height: 4px; border-radius: 0 0 4px 4px; background: var(--tile-ink); }
+.eyebrow { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+.idea-open { min-height: 44px; text-align: left; font: 400 var(--fs-lg)/1.15 var(--font-serif), Georgia, serif; color: var(--cobalt); overflow-wrap: anywhere; }
+.idea-note { padding-left: 10px; border-left: 2px solid var(--line); }
+.by { color: var(--muted); font-size: var(--fs-sm); }
+.idea-planned { color: var(--cobalt); font-weight: 700; }
+.idea-actions { margin-top: auto; padding-top: 6px; }
+.idea-actions .button-primary { gap: 6px; }
+.idea-done-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; overflow-wrap: anywhere; }
+.idea-done-row + .idea-done-row { border-top: 1px solid var(--line); }
+.idea-done-text { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.idea-done-text small { color: var(--muted); font-size: var(--fs-sm); }
+.stamp { display: grid; place-items: center; align-content: center; flex: none; width: 96px; height: 96px; border-radius: 50%; color: var(--clay); transform: rotate(-9deg); box-shadow: inset 0 0 0 2px currentColor, inset 0 0 0 4px var(--paper), inset 0 0 0 5px currentColor; text-align: center; line-height: 1.05; }
+.stamp b { font-size: var(--fs-xs); text-transform: uppercase; }
+.stamp small { font-size: var(--fs-sm); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+@media (min-width: 600px) {
+  .idea-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  .co-hero { min-height: 240px; padding: 28px 36px 40px; }
+  .co-hero .plaque h1 { font-size: var(--fs-2xl); }
+  .ideas-split { grid-template-columns: minmax(0, 1fr) minmax(240px, .4fr); align-items: start; gap: 22px; }
+  .ideas-split > :not(.ideas-side) { grid-column: 1; grid-row: 1; }
+  .ideas-side { display: grid; gap: 14px; grid-column: 2; grid-row: 1; position: sticky; top: 24px; align-content: start; }
+  .idea-grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+}

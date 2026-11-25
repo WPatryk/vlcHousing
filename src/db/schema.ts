@@ -2,6 +2,7 @@ import { sqliteTable, text, integer, real, unique, uniqueIndex, type AnySQLiteCo
 import { sql } from "drizzle-orm";
 import { THING_PRIORITIES } from "../lib/shopping/things";
 import { PAPER_KINDS } from "../lib/papers/kinds";
+import { FILM_VENUES, IDEA_TYPES } from "../lib/ideas";
 
 export const properties = sqliteTable("properties", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -637,3 +638,49 @@ export const shoppingThings = sqliteTable("shopping_things", {
   boughtExpenseId: integer("bought_expense_id").references(() => moneyExpenses.id),
 });
 export type ShoppingThing = typeof shoppingThings.$inferSelect;
+
+export const ideas = sqliteTable("ideas", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  title: text("title").notNull(),
+  type: text("type", { enum: IDEA_TYPES }).notNull(),
+  timing: text("timing"),
+  place: text("place"),
+  note: text("note"),
+  link: text("link"),
+  doneOn: text("done_on"),
+  plannedOn: text("planned_on"),
+  plannedTime: text("planned_time"),
+  createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});
+export type Idea = typeof ideas.$inferSelect;
+
+export const restaurants = sqliteTable("restaurants", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  cuisine: text("cuisine"),
+  area: text("area"),
+  price: integer("price"),
+  wantedBy: text("wanted_by", { enum: ["Patryk", "Marlena", "Both"] }).notNull(),
+  note: text("note"),
+  doneOn: text("done_on"),
+  createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});
+export type Restaurant = typeof restaurants.$inferSelect;
+
+export const films = sqliteTable("films", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  title: text("title").notNull(),
+  venue: text("venue", { enum: FILM_VENUES }).notNull(),
+  service: text("service"),
+  wantedBy: text("wanted_by", { enum: ["Patryk", "Marlena", "Both"] }).notNull(),
+  note: text("note"),
+  doneOn: text("done_on"),
+  createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});
+export type Film = typeof films.$inferSelect;

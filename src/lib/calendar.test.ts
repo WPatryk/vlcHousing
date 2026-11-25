@@ -36,7 +36,7 @@ describe("calendarEntries", () => {
   const bill = { name: "Internet", paidBy: "joint" as const, frequency: "monthly" as const, month: null, startsOn: "2026-01-01", endsOn: null, amountCents: null };
   const paper = { title: "Padrón", assignedTo: "Patryk" as const, doneAt: null, deadlineOn: null, appointmentOn: null, appointmentTime: null };
   const petStep = { title: "Transporter", status: "pending", assignedTo: "Both", daysFromFlight: null, targetDate: null };
-  const nothingElse = { events: [], todos: [], bills: [], papers: [], petSteps: [], flightOn: "2030-01-01" };
+  const nothingElse = { events: [], todos: [], bills: [], ideas: [], papers: [], petSteps: [], flightOn: "2030-01-01" };
 
   it("lists repeating events, dated open to-dos and bill due dates in the range, all-day before timed on each day", () => {
     const entries = calendarEntries({
@@ -79,6 +79,23 @@ describe("calendarEntries", () => {
       { kind: "deadline", id: 1, date: "2026-12-04", time: null, title: "Padrón", who: "Patryk" },
       { kind: "petStep", id: 5, date: "2026-12-04", time: null, title: "Transporter", who: "Marlena" },
       { kind: "flight", id: 1, date: "2026-12-06", time: null, title: "", who: "Both" },
+    ]);
+  });
+
+  it("lists planned, not-done ideas in the range for both partners with a reminder a day before", () => {
+    const idea = { title: "Albufera", plannedTime: null, doneOn: null };
+
+    const entries = calendarEntries({ ...nothingElse, ideas: [
+      { ...idea, id: 1, plannedOn: "2026-12-02", plannedTime: "17:00" },
+      { ...idea, id: 2, plannedOn: null },
+      { ...idea, id: 3, plannedOn: "2026-12-03", doneOn: "2026-11-29" },
+      { ...idea, id: 4, plannedOn: "2026-12-07" },
+      { ...idea, id: 5, plannedOn: "2026-12-01" },
+    ] }, "2026-11-30", "2026-12-06");
+
+    expect(entries).toEqual([
+      { kind: "idea", id: 5, date: "2026-12-01", time: null, title: "Albufera", who: "Both", reminder: "1d" },
+      { kind: "idea", id: 1, date: "2026-12-02", time: "17:00", title: "Albufera", who: "Both", reminder: "1d" },
     ]);
   });
 });

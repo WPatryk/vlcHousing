@@ -5,7 +5,7 @@ import { feedEntries, generateIcsCalendar } from "./calendar";
 
 const TODAY = "2026-11-24";
 const NOW = "2026-11-24T08:00:00.000Z";
-const NOTHING_ELSE: CalendarSources = { bills: [], todos: [], events: [], papers: [], petSteps: [], flightOn: "2030-01-01" };
+const NOTHING_ELSE: CalendarSources = { bills: [], todos: [], events: [], ideas: [], papers: [], petSteps: [], flightOn: "2030-01-01" };
 const billEntries = (bills: CalendarSources["bills"], today: string, language: Language) => feedEntries({ ...NOTHING_ELSE, bills }, today, language);
 const todoEntries = (todos: CalendarSources["todos"], today: string, language: Language) => feedEntries({ ...NOTHING_ELSE, todos }, today, language);
 const bill = (overrides: Partial<Parameters<typeof billEntries>[0][number]>) => ({
@@ -272,5 +272,44 @@ describe("Papers and pet entries", () => {
       "END:VCALENDAR",
       "",
     ]);
+  });
+});
+
+describe("planned idea entries", () => {
+  const idea = { id: 4, title: "Albufera o zachodzie", plannedOn: "2026-12-12", plannedTime: null, doneOn: null };
+  const feed = (ideas: CalendarSources["ideas"], language: Language = "pl") => generateIcsCalendar(feedEntries({ ...NOTHING_ELSE, ideas }, TODAY, language), NOW);
+
+  it("writes an all-day idea for both of us with an alarm at 09:00 the day before", () => {
+    expect(feed([idea])).toContain([
+      "BEGIN:VEVENT",
+      "UID:idea-4-2026-12-12@casita",
+      "DTSTAMP:20261124T080000Z",
+      "DTSTART;VALUE=DATE:20261212",
+      "SUMMARY:[Razem] Albufera o zachodzie",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:[Razem] Albufera o zachodzie",
+      "TRIGGER:-PT15H",
+      "END:VALARM",
+      "END:VEVENT",
+    ].join("\r\n"));
+  });
+
+  it("writes a timed idea as one hour in Madrid time with an alarm one day before, Both in English", () => {
+    expect(feed([{ ...idea, plannedTime: "17:30" }], "en")).toContain([
+      "UID:idea-4-2026-12-12@casita",
+      "DTSTAMP:20261124T080000Z",
+      "DTSTART;TZID=Europe/Madrid:20261212T173000",
+      "DURATION:PT1H",
+      "SUMMARY:[Both] Albufera o zachodzie",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:[Both] Albufera o zachodzie",
+      "TRIGGER:-P1D",
+    ].join("\r\n"));
+  });
+
+  it("leaves out an unplanned idea and one we already went to", () => {
+    expect(feed([{ ...idea, plannedOn: null }, { ...idea, doneOn: "2026-11-20" }])).not.toContain("BEGIN:VEVENT");
   });
 });

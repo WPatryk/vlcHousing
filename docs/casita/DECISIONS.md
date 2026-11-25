@@ -102,6 +102,24 @@ Short reasons, so later steps can tell a firm rule from a guess. Q-numbers refer
 | **Papers and pet alarms deferred to step 11** (step 9, Q8) | Step 11 rebuilds Papers per person and the pet checklist; alarms built on today's data would be thrown away with it. |
 | **Stale to-do and event edits refused** (step 9 review) | Both partners edit the same list; saving an old copy would quietly undo the other's tick or change, so the edit is refused like a stale expense edit. |
 | **All-day alarms follow the phone's time zone** (step 9 review, declined fixed Madrid time) | Both partners live in Madrid; a floating "09:00" alarm is the form every calendar app supports, and only the spring clock-change day can be one hour off. |
+| **Three tables: `ideas`, `restaurants`, `films`** (step 13, Q1) | Each list has its own fields; one shared table would be mostly empty columns and harder to check. |
+| **"When / how often" is free text, no real repeat** (step 13, Q2) | "Saturdays in spring" or "once a month" is how people remember an outing; a repeat engine would be work nobody asked for. |
+| **Zaplanuj stores a date and optional time on the idea** (step 13, Q3, Q4) | One planned day per idea is enough; Przesuń moves it and Odplanuj clears it. Only ideas get Zaplanuj, so there is one way to put free time on the calendar. |
+| **Planned ideas in the feed as "[Razem]"** (step 13, Q5, Q6) | A plan is for both of you, so it is always Both, with a reminder the day before (09:00 for all-day, 1 day before a set time). Who added it is filled in by itself and shown on the card. |
+| **Byliśmy / Obejrzane store the date and fold the entry away** (step 13, Q7) | The open list stays short, the done list remembers when; doing an idea clears its planned date, and Przywróć undoes a wrong tap. |
+| **Both edit everything; stale edits refused; delete is permanent** (step 13, Q8) | Same rules as to-dos: saving an old copy must not undo the other's change; the confirm and the backup are enough for a delete. |
+| **Online only** (step 13, Q9) | Free-time plans are not made in a shop without signal; the list reloads when the tab opens and after each save, so no queue or polling is needed. |
+| **Five fixed idea types with filter chips** (step 13, Q10) | Jedzenie, targ, wycieczka, kultura and ruch cover the ideas so far; a fixed list keeps the chips short and translatable. |
+| **Place text opens a Google Maps search; a pasted link opens as it is** (step 13, Q11) | Typing "Mercado Central" is faster than finding a map link; a restaurant searches its name and area. |
+| **Restaurant and film fields** (step 13, Q12, Q13) | Restaurant: name, cuisine, area, price € to €€€ (optional), who wants to go, note. Film: title, cinema or VOD, optional service, who wants to see it, note. Enough to choose one; no ratings, costs or photos. |
+| **A Kalendarz tap opens the idea sheet** (step 13, Q14) | The plan lives on the idea, so you change it where it is stored. |
+| **"+" › "Pomysł, restauracja lub film" opens one sheet with a switch** (step 13, Q15) | One "+" entry keeps the menu short; Pomysł is picked first because ideas are the main list. |
+| **Planned ideas join `calendarEntries()`** (step 13, Q16) | One list feeds Kalendarz, the feed and Today (step 10), so all three always agree. |
+| **Restore test for the new tables** (step 13, Q17) | A backup that cannot be restored is no backup; rows in the three tables go through a snapshot and `restore.ts` into an empty database and come back the same. |
+| **Pomysły: planned first, then newest; mural hero** (step 13, Q18) | The next plan is what you look for first; restaurants and films are newest first. The hero and cenefa come from the chosen design. |
+| **A passed planned date stays** (step 13, Q19) | Clearing it on its own could hide a plan you did not mark; Byliśmy or Odplanuj ends it. |
+| **No Zaplanuj on a done idea** (step 13 review) | A screen that missed the other's Byliśmy must not put a done idea back on the calendar; the server refuses it like a stale edit. |
+| **The idea sheet keeps the version it opened with** (step 13 review) | A refresh while the sheet is open would otherwise send the new version under old inputs and overwrite the partner's change without a refusal. |
 
 ## Name and look
 
@@ -154,15 +172,16 @@ Next 7 days (events, bills, deadlines, planned ideas), budget left this month an
 - Rzeczy do kupienia: bigger items with estimated price in €, optional http(s) link, priority (wysoki / średni / niski) and note, sorted by priority; delete asks first. "Kupione" opens an expense with the price and name (category chosen by hand); only a saved expense marks the thing bought. The open total shows on Budżet miesiąca for the current month, not taken off Zostało. Today's shopping block comes in step 10.
 
 ### Calendar and to-dos
-- Events: title, date, optional start time, for (Patryk / Marlena / Both), note, repeat (weekly / monthly / yearly), reminder (none / 1 hour / 1 day / 7 days before, default 1 day). Bills and dated open to-dos appear automatically; Papers deadlines and pet steps join in step 11.
+- Events: title, date, optional start time, for (Patryk / Marlena / Both), note, repeat (weekly / monthly / yearly), reminder (none / 1 hour / 1 day / 7 days before, default 1 day). Bills, dated open to-dos and planned ideas (step 13) appear automatically; Papers deadlines and pet steps join in step 11.
 - Repeats keep the date first picked: a monthly one on the 31st falls on the month's last day and comes back to the 31st; a yearly one on 29 February comes back in leap years.
-- One shared "Casita" webcal link for Google Calendar, one-way, for the whole household. Each entry starts with who it is for ("[Patryk]", "[Marlena]", "[Razem]", or "[Both]" in the English feed `lang=en`). Alarms: bills (name only, no amount) at 09:00 the day before; dated to-dos at 09:00 that day; events as chosen, where an all-day event's "1 hour" means 09:00 that day and "1 day" / "7 days" mean 09:00 that many days before. Times are Europe/Madrid; a timed event lasts 1 hour. Papers (7 days and 1 day before) and pet alarms come in step 11.
+- One shared "Casita" webcal link for Google Calendar, one-way, for the whole household. Each entry starts with who it is for ("[Patryk]", "[Marlena]", "[Razem]", or "[Both]" in the English feed `lang=en`). Alarms: bills (name only, no amount) at 09:00 the day before; dated to-dos at 09:00 that day; events as chosen, where an all-day event's "1 hour" means 09:00 that day and "1 day" / "7 days" mean 09:00 that many days before. Times are Europe/Madrid; a timed event lasts 1 hour. Planned ideas (step 13) are "[Razem]" with the 1-day reminder of an event. Papers (7 days and 1 day before) and pet alarms come in step 11.
 - Shared to-dos: for, optional date, optional repeat (needs a date), one-level checklist. Ticking a repeating to-do moves it to its next date and unticks its checklist. Dated to-dos show in the calendar; undated only in the list and on Today. No Todoist sync or export (Patryk's personal to-dos stay in Todoist).
 - Delete asks first and removes the entry for good; the backup is the undo.
 
 ### Co robimy? (free time)
-- Three lists: **Pomysły** (ideas: title, type — jedzenie, targ, wycieczka, kultura, ruch —, when or how often, place opening Google Maps, note, optional link, who added it), **Restauracje** (name, cuisine, area, price €–€€€, Google Maps, who wants to go, note) and **Filmy** (title, cinema or VOD service, who wants to see it, note).
-- "Zaplanuj" puts an idea on a calendar day (it then shows in Kalendarz and in Today's next 7 days); "Byliśmy" / "Obejrzane" mark an item done with the date. No ratings, costs or photos for now. Ideas without a date never show on Today.
+- Three lists, built in step 13: **Pomysły** (ideas: title, type — jedzenie, targ, wycieczka, kultura, ruch —, when or how often as free text, place opening Google Maps or a pasted link, note, optional link, who added it), **Restauracje** (name, cuisine, area, optional price €–€€€, Google Maps search of name and area, who wants to go, note) and **Filmy** (title, cinema or VOD with an optional service, who wants to see it, note). Pomysły: planned first by date, then newest; restaurants and films newest first.
+- "Zaplanuj" puts an idea on a day with an optional time (Przesuń moves it, Odplanuj clears it); it then shows in Kalendarz, in the feed as "[Razem]" with a reminder the day before, and in Today's next 7 days (step 10). A passed date stays until Byliśmy or Odplanuj. "Byliśmy" / "Obejrzane" mark an item done with today's date, clear an idea's plan and fold it into Zrobione / Odwiedzone / Obejrzane with a stamp; Przywróć brings it back. No ratings, costs or photos for now. Ideas without a date never show on Today.
+- Both partners edit everything; a stale edit is refused; delete asks first and is permanent. Online only.
 
 ### Papers
 - Tracked per person. Patryk: NIE number (white certificate) done, Spanish bank account done, padrón appointment 2026-11-27 12:30, Junta Marítim, C/ Barraca 53. Marlena: everything open.
