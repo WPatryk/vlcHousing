@@ -92,31 +92,42 @@ turso db tokens create vlc-housing-db
 
 ## 📅 Step 4: Subscribe to Live Calendar Feed
 
-Subscribe once to receive live milestones, viewing appointments, and T-30 countdown reminders directly in your native calendar app with alarms.
+Subscribe once per phone. The feed is one calendar called **Casita** for the whole household (since step 9):
+
+- Every entry starts with who it is for: `[Patryk]`, `[Marlena]` or `[Razem]` (`[Both]` in the English feed, `lang=en`, which the subscribe window in Ustawienia adds when the app is in English).
+- **Bills:** all-day on each due date, name only (no amount), alarm at 09:00 the day before.
+- **Dated to-dos** (not done): all-day, alarm at 09:00 that day.
+- **Events:** with a start time they last 1 hour (Madrid time) and alarm 1 hour, 1 day or 7 days before, as chosen; all-day events alarm at 09:00 that day ("1 hour"), the day before ("1 day") or 7 days before ("7 days").
+- Covers one month back to 13 months ahead. Papers and pet alarms come in step 11.
+- An old link with `partner=` still works; the filter is ignored.
 
 ### iOS Calendar Setup (iPhone / Mac):
 1. Go to iPhone **Settings** ➔ **Calendar** ➔ **Calendar Accounts** ➔ **Add Account** ➔ **Other** ➔ **Add Subscribed Calendar**.
-2. Paste your personalized Webcal URL:
+2. Copy the link from Ustawienia › calendar export (it already carries the `CALENDAR_TOKEN`), or build it by hand:
 
 ```text
-webcal://<your-vercel-domain>/api/export/calendar?partner=Both&token=<YOUR_CALENDAR_TOKEN>
+webcal://<your-vercel-domain>/api/export/calendar?token=<YOUR_CALENDAR_TOKEN>
 ```
-
-> **Tip**: Replace `partner=Both` with `partner=Patryk` or `partner=Marlena` to filter calendar events specifically for your tasks.
 
 3. Tap **Next**, leave auto-refresh set to *Every Hour* or *Every 15 min*, and tap **Save**.
 
 ### Google Calendar Setup:
 1. Open Google Calendar on desktop ➔ next to **Other calendars**, click **+** ➔ **From URL**.
 2. Paste the `https://` version of the feed:
-   `https://<your-vercel-domain>/api/export/calendar?partner=Both&token=<YOUR_CALENDAR_TOKEN>`
+   `https://<your-vercel-domain>/api/export/calendar?token=<YOUR_CALENDAR_TOKEN>`
 3. Click **Add calendar**.
+
+Vercel previews sit behind the Vercel login, so Google cannot subscribe to a preview feed; test the feed on production.
+
+### If Google Calendar shows no reminders
+
+Google may ignore the alarms inside a subscribed feed (to be confirmed by Patryk's test after the step 9 merge). Then set them once per phone: Google Calendar ➔ **Settings** ➔ the **Casita** calendar ➔ **Default notifications** (for example 1 day before at 09:00 for all-day entries).
 
 ---
 
 ## 🔄 Updating Data & Automated Daily Backups
 
-- Any property, viewing note, expense, cargo box, or milestone created by either Patryk or Marlena immediately writes to the Turso cloud database and syncs instantly across all devices.
+- Any expense, to-do, event or bill created by either Patryk or Marlena immediately writes to the Turso cloud database and syncs instantly across all devices.
 - **Daily backup job.** `.github/workflows/backup-cron.yml` runs every day at 03:00 UTC (and on a manual run from the Actions tab). `src/db/backup.ts` connects to Turso with the read-only repo secrets `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`, copies every table in the database (from its own table list, so new tables are included) and saves one JSON file as a GitHub artifact kept 90 days. The file holds `schema`, the database's own `CREATE TABLE` and `CREATE INDEX` statements, so a restore rebuilds the exact tables production has; its rows keep the database's own column names and values (`created_at`, `0`/`1`). Since step 4 the manual download is made by the same code (`readFullSnapshot()`), so it has the same shape and can be restored the same way. The log shows only table names, row counts and, on failure, a short error code.
 - The run turns red when a secret is missing, Turso cannot be reached, the database has no tables, the backup holds 0 rows, a table's copied rows differ from its `COUNT(*)`, a table holds binary or infinite values that JSON cannot store, the run takes longer than 10 minutes, or there is no file to upload. GitHub emails a red scheduled run to the person who last changed the schedule in the workflow file, if that person has **Actions** notifications turned on (GitHub → Settings → Notifications → Actions: *Only notify for failed workflows*).
 - Instant manual snapshot download: the **Backup copy** card in Settings (`/api/export/backup`, signed-in partners only; the calendar key no longer opens it since step 4). It reads the database the app is connected to and can be restored with `src/db/restore.ts` like the daily file.
