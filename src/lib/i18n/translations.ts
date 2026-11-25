@@ -452,6 +452,7 @@ export const translations = {
       "settings": "Settings",
       "add": "Add",
       "task": "Task",
+      "event": "Event",
       "expense": "Expense",
       "moreTitle": "More",
       "moreLabel": "More: Documents, Pets, Settings",
@@ -499,6 +500,26 @@ export const translations = {
       "deleteItem": "Delete item: {title}",
       "tickItem": "Done: {title}",
       "progress": "{done}/{total} done"
+    },
+    "events": {
+      "add": "New event",
+      "edit": "Edit event",
+      "name": "Event",
+      "time": "Time (optional)",
+      "reminder": "Reminder",
+      "none": "No reminder",
+      "1h": "1 hour before",
+      "1d": "1 day before",
+      "7d": "7 days before",
+      "addButton": "Add event",
+      "added": "Event added.",
+      "deleted": "Event deleted.",
+      "delete": "Delete event",
+      "deleteConfirm": "Delete “{title}” for good?"
+    },
+    "calendar": {
+      "overdue": "Overdue tasks",
+      "empty": "Nothing planned for these days."
     },
     "money": {
       "addTitle": "Add an expense",
@@ -2711,6 +2732,7 @@ export const translations = {
       "settings": "Ustawienia",
       "add": "Dodaj",
       "task": "Zadanie",
+      "event": "Wydarzenie",
       "expense": "Wydatek",
       "moreTitle": "Więcej",
       "moreLabel": "Więcej: Dokumenty, Zwierzęta, Ustawienia",
@@ -2758,6 +2780,26 @@ export const translations = {
       "deleteItem": "Usuń punkt: {title}",
       "tickItem": "Zrobione: {title}",
       "progress": "{done}/{total} zrobione"
+    },
+    "events": {
+      "add": "Nowe wydarzenie",
+      "edit": "Edytuj wydarzenie",
+      "name": "Wydarzenie",
+      "time": "Godzina (opcjonalnie)",
+      "reminder": "Przypomnienie",
+      "none": "Bez przypomnienia",
+      "1h": "1 godzinę przed",
+      "1d": "1 dzień przed",
+      "7d": "7 dni przed",
+      "addButton": "Dodaj wydarzenie",
+      "added": "Dodano wydarzenie.",
+      "deleted": "Usunięto wydarzenie.",
+      "delete": "Usuń wydarzenie",
+      "deleteConfirm": "Usunąć na zawsze „{title}”?"
+    },
+    "calendar": {
+      "overdue": "Zaległe zadania",
+      "empty": "Nic nie zaplanowano na te dni."
     },
     "money": {
       "addTitle": "Dodaj wydatek",

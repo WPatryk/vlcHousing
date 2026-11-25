@@ -27,6 +27,10 @@ export function formatShortDate(date: string, language: Language): string {
   return new Intl.DateTimeFormat(LOCALES[language], { day: "2-digit", month: "2-digit", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
 }
 
+export function formatWeekday(date: string, language: Language): string {
+  return new Intl.DateTimeFormat(LOCALES[language], { weekday: "short", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
+}
+
 export function formatShortDateTime(iso: string, language: Language): string {
   const part = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(LOCALES[language], { ...options, timeZone: "Europe/Madrid" }).format(new Date(iso));
   return `${part({ day: "2-digit", month: "2-digit" })} ${part({ hour: "2-digit", minute: "2-digit" })}`;

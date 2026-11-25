@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
-import { moneyBills, todos } from "@/db/schema";
-import { billEntries, generateIcsCalendar, todoEntries } from "@/lib/export/calendar";
+import { events, moneyBills, todos } from "@/db/schema";
+import { feedEntries, generateIcsCalendar } from "@/lib/export/calendar";
 import { madridDate } from "@/lib/money/expense_rules";
 import { serverNow } from "@/lib/server_clock";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
@@ -46,9 +46,8 @@ export async function GET(request: NextRequest) {
   try {
     const language = new URL(request.url).searchParams.get("lang") === "en" ? "en" : "pl";
     const now = serverNow();
-    const today = madridDate(now);
-    const [bills, todoList] = await Promise.all([db.select().from(moneyBills), db.select().from(todos)]);
-    const icsContent = generateIcsCalendar([...billEntries(bills, today, language), ...todoEntries(todoList, today, language)], now);
+    const [bills, todoList, eventList] = await Promise.all([db.select().from(moneyBills), db.select().from(todos), db.select().from(events)]);
+    const icsContent = generateIcsCalendar(feedEntries({ bills, todos: todoList, events: eventList }, madridDate(now), language), now);
 
     return new NextResponse(icsContent, {
       status: 200,

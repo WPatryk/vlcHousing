@@ -17,9 +17,11 @@ import { MonthBudget } from "./money/MonthBudget";
 import { IncomeView, type IncomeData } from "./money/IncomeView";
 import { SettleUpView, type SettleData } from "./money/SettleUpView";
 import { TodoList, TodoSheet, type TodoData } from "./todos/Todos";
+import { CalendarView, EventSheet, type CalendarEvent } from "./calendar/Calendar";
 
 interface CommandCenterAppProps {
   todos: TodoData;
+  events: CalendarEvent[];
   petSteps: PetTransitStep[];
   initialProfile?: RelocationProfileData;
   money: MoneyData;
@@ -54,13 +56,14 @@ function HiddenHeading({ title }: { title: string }) {
 }
 
 export function CommandCenterApp(props: CommandCenterAppProps) {
-  const { todos, petSteps, initialProfile, money, income, settle } = props;
+  const { todos, events, petSteps, initialProfile, money, income, settle } = props;
   const profile = initialProfile ?? DEFAULT_RELOCATION_PROFILE;
   const { t } = useLanguage();
   const router = useRouter();
   const [screen, setScreen] = useState<ScreenId>("tasks");
   const [selectedPartner, setSelectedPartner] = useState<string>("all");
   const [todoSheet, setTodoSheet] = useState<{ id?: number }>();
+  const [eventSheet, setEventSheet] = useState<{ id?: number }>();
   const [expenseSheet, setExpenseSheet] = useState<{ expense?: MoneyExpense; bill?: BillReminder }>();
   const [moneyView, setMoneyView] = useState<MoneyView>("budget");
   const [settingsTab, setSettingsTab] = useState<"categories" | "bills">();
@@ -77,6 +80,17 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     setScreen("tasks");
     setTodoSheet({});
     writeTabToUrl("tasks");
+  };
+
+  const addEvent = () => {
+    setScreen("calendar");
+    setEventSheet({});
+    writeTabToUrl("calendar");
+  };
+
+  const openBills = () => {
+    navigate("settings");
+    setSettingsTab("bills");
   };
 
   const showMoneyView = (view: MoneyView) => {
@@ -119,7 +133,11 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     today: () => placeholder(t.shell.today),
     shopping: () => placeholder(t.shell.shopping),
     ideas: () => placeholder(t.shell.ideas),
-    calendar: () => calendar(comingSoon),
+    calendar: () => calendar(<>
+      {partnerChips}
+      <CalendarView today={todos.today} sources={{ events, todos: todos.todos, bills: money.bills }} partner={selectedPartner}
+        onOpen={({ kind, id }) => kind === "bill" ? openBills() : kind === "todo" ? setTodoSheet({ id }) : setEventSheet({ id })} />
+    </>),
     tasks: () => calendar(<>
       {partnerChips}
       <TodoList data={todos} partner={selectedPartner} onOpen={(id) => setTodoSheet({ id })} />
@@ -149,11 +167,12 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-paper focus:px-4 focus:py-3 focus:rounded-control">
           {t.shell.skipToContent}
         </a>
-        <AppNav section={screen === "tasks" ? "calendar" : screen} onNavigate={navigate} onAddTask={addTask} onAddExpense={() => setExpenseSheet({})} />
+        <AppNav section={screen === "tasks" ? "calendar" : screen} onNavigate={navigate} onAddTask={addTask} onAddExpense={() => setExpenseSheet({})} onAddEvent={addEvent} />
         <main id="main" tabIndex={-1} className="casita-main space-y-5">
           {screens[screen]()}
         </main>
         {todoSheet && <TodoSheet key={todoSheet.id ?? "new"} data={todos} todoId={todoSheet.id} onClose={() => setTodoSheet(undefined)} />}
+        {eventSheet && <EventSheet key={eventSheet.id ?? "new"} event={events.find((event) => event.id === eventSheet.id)} onClose={() => setEventSheet(undefined)} />}
         {expenseSheet && <ExpenseSheet money={money} expense={expenseSheet.expense} bill={expenseSheet.bill} onClose={() => setExpenseSheet(undefined)} />}
         <ToastContainer />
       </div>

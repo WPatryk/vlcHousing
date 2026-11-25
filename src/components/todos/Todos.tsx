@@ -8,7 +8,7 @@ import {
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatShortDate } from "@/lib/i18n/trip_format";
 import { translations } from "@/lib/i18n/translations";
-import { TODO_NOTE_MAX_LENGTH, TODO_OWNERS, TODO_REPEATS, TODO_TITLE_MAX_LENGTH, type TodoRepeat } from "@/lib/todos";
+import { NOTE_MAX_LENGTH, OWNERS, REPEATS, TITLE_MAX_LENGTH, type Repeat } from "@/lib/calendar";
 import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
 
@@ -83,7 +83,7 @@ export function TodoSheet({ data, todoId, onClose }: { data: TodoData; todoId?: 
   const { t } = useLanguage();
   const ownerLabel = useOwnerLabel();
   const todo = data.todos.find((candidate) => candidate.id === todoId);
-  const [repeat, setRepeat] = useState<TodoRepeat | "">(todo?.repeat ?? "");
+  const [repeat, setRepeat] = useState<Repeat | "">(todo?.repeat ?? "");
   const [isSaving, setIsSaving] = useState(false);
 
   const run = async (action: () => Promise<Result>, done?: ToastKey) => {
@@ -116,11 +116,11 @@ export function TodoSheet({ data, todoId, onClose }: { data: TodoData; todoId?: 
           <button type="button" className="icon-button" aria-label={t.shell.close} onClick={onClose}><CasitaIcon name="close" /></button>
         </div>
         <form className="category-form" onSubmit={submit}>
-          <label className="field">{t.todos.name}<input name="title" required maxLength={TODO_TITLE_MAX_LENGTH} autoComplete="off" autoFocus={!todo} defaultValue={todo?.title} /></label>
+          <label className="field">{t.todos.name}<input name="title" required maxLength={TITLE_MAX_LENGTH} autoComplete="off" autoFocus={!todo} defaultValue={todo?.title} /></label>
           <fieldset>
             <legend>{t.todos.for}</legend>
             <div className="row-wrap">
-              {TODO_OWNERS.map((owner) => (
+              {OWNERS.map((owner) => (
                 <label key={owner} className="choice">
                   <input type="radio" name="assignedTo" value={owner} defaultChecked={owner === (todo?.assignedTo ?? "Both")} />
                   <span>{ownerLabel(owner)}</span>
@@ -132,14 +132,14 @@ export function TodoSheet({ data, todoId, onClose }: { data: TodoData; todoId?: 
             <label className="field">{t.todos.date}<input type="date" name="dueOn" required={repeat !== ""} defaultValue={todo?.dueOn ?? ""} /></label>
             <label className="field">
               {t.todos.repeat}
-              <select value={repeat} onChange={(event) => setRepeat(event.target.value as TodoRepeat | "")}>
+              <select value={repeat} onChange={(event) => setRepeat(event.target.value as Repeat | "")}>
                 <option value="">{t.todos.repeatNone}</option>
-                {TODO_REPEATS.map((option) => <option key={option} value={option}>{t.todos[option]}</option>)}
+                {REPEATS.map((option) => <option key={option} value={option}>{t.todos[option]}</option>)}
               </select>
             </label>
           </div>
           {repeat && <p className="text-fs-sm text-muted">{t.todos.repeatNeedsDate}</p>}
-          <label className="field">{t.todos.note}<textarea name="note" maxLength={TODO_NOTE_MAX_LENGTH} defaultValue={todo?.note ?? ""} /></label>
+          <label className="field">{t.todos.note}<textarea name="note" maxLength={NOTE_MAX_LENGTH} defaultValue={todo?.note ?? ""} /></label>
           <div className="row-wrap">
             <button type="submit" className="button-primary" disabled={isSaving}>{todo ? t.todos.save : t.todos.addButton}</button>
             <button type="button" className="button-quiet" onClick={onClose}>{t.todos.cancel}</button>
@@ -172,7 +172,7 @@ function Checklist({ todoId, items, run }: { todoId: number; items: TodoItem[]; 
               <input type="checkbox" checked={item.isDone} aria-label={fillTemplate(t.todos.tickItem, { title: item.title })}
                 onChange={() => void run(() => toggleTodoItemAction({ id: item.id }))} />
             </label>
-            <input aria-label={t.todos.itemName} maxLength={TODO_TITLE_MAX_LENGTH} defaultValue={item.title}
+            <input aria-label={t.todos.itemName} maxLength={TITLE_MAX_LENGTH} defaultValue={item.title}
               onBlur={(event) => { const title = event.target.value.trim(); if (title && title !== item.title) void run(() => renameTodoItemAction({ id: item.id, title })); }} />
             <button type="button" className="icon-button" aria-label={fillTemplate(t.todos.deleteItem, { title: item.title })} onClick={() => void run(() => deleteTodoItemAction({ id: item.id }))}>
               <CasitaIcon name="close" />
@@ -181,7 +181,7 @@ function Checklist({ todoId, items, run }: { todoId: number; items: TodoItem[]; 
         ))}
       </ul>
       <form className="todo-item" onSubmit={add}>
-        <input name="title" aria-label={t.todos.newItem} placeholder={t.todos.newItem} required maxLength={TODO_TITLE_MAX_LENGTH} autoComplete="off" />
+        <input name="title" aria-label={t.todos.newItem} placeholder={t.todos.newItem} required maxLength={TITLE_MAX_LENGTH} autoComplete="off" />
         <button type="submit" className="button-quiet">{t.todos.addItem}</button>
       </form>
     </section>

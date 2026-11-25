@@ -17,7 +17,7 @@ const tasksView = () => within(screen.getByRole("group", { name: "Calendar view"
 
 function renderApp() {
   return render(<LanguageProvider initialLanguage="en"><CommandCenterApp
-    todos={{ today: "2026-11-24", todos: [], items: [] }} petSteps={[]}
+    todos={{ today: "2026-11-24", todos: [], items: [] }} events={[]} petSteps={[]}
     initialProfile={DEFAULT_RELOCATION_PROFILE}
     money={{ today: "2026-11-01", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [], bills: [], billReminders: [] }}
     income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0, balance: { today: "2026-11-14", checks: [] } }}
@@ -46,7 +46,7 @@ it("falls back to Calendar › Tasks when an old link names a built-in object pr
 
 it("shows the saved profile again after the server sends a newer one", () => {
   const app = (petNames: string) => <LanguageProvider initialLanguage="en"><CommandCenterApp
-    todos={{ today: "2026-11-24", todos: [], items: [] }} petSteps={[]}
+    todos={{ today: "2026-11-24", todos: [], items: [] }} events={[]} petSteps={[]}
     initialProfile={{ ...DEFAULT_RELOCATION_PROFILE, petNames }}
     money={{ today: "2026-11-01", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [], bills: [], billReminders: [] }}
     income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0, balance: { today: "2026-11-14", checks: [] } }}

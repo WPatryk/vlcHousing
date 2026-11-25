@@ -9,17 +9,17 @@ import { todoItems, todos } from "@/db/schema";
 import { createSafeAction } from "@/lib/actions/safe_action";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 import { serverNow } from "@/lib/server_clock";
-import { nextDueOn, TODO_NOTE_MAX_LENGTH, TODO_OWNERS, TODO_REPEATS, TODO_TITLE_MAX_LENGTH } from "@/lib/todos";
+import { nextDueOn, NOTE_MAX_LENGTH, OWNERS, REPEATS, TITLE_MAX_LENGTH } from "@/lib/calendar";
 
-const title = z.string().trim().min(1).max(TODO_TITLE_MAX_LENGTH);
+const title = z.string().trim().min(1).max(TITLE_MAX_LENGTH);
 const byId = z.object({ id: z.number().int() });
 
 const todoSchema = z.object({
   title,
-  assignedTo: z.enum(TODO_OWNERS),
+  assignedTo: z.enum(OWNERS),
   dueOn: z.union([z.iso.date(), z.literal("").transform(() => null)]),
-  repeat: z.union([z.enum(TODO_REPEATS), z.literal("").transform(() => null)]),
-  note: z.string().trim().max(TODO_NOTE_MAX_LENGTH).transform((note) => note || null),
+  repeat: z.union([z.enum(REPEATS), z.literal("").transform(() => null)]),
+  note: z.string().trim().max(NOTE_MAX_LENGTH).transform((note) => note || null),
 }).refine((todo) => !todo.repeat || todo.dueOn, { path: ["repeat"] })
   .transform((todo) => ({ ...todo, repeatAnchorOn: todo.repeat ? todo.dueOn : null }));
 

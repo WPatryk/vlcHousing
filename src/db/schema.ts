@@ -546,3 +546,17 @@ export const todoItems = sqliteTable("todo_items", {
   createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),
   createdAt: text("created_at").notNull(),
 });
+
+export const events = sqliteTable("events", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  title: text("title").notNull(),
+  date: text("date").notNull(),
+  startTime: text("start_time"),
+  assignedTo: text("assigned_to", { enum: ["Patryk", "Marlena", "Both"] }).notNull(),
+  note: text("note"),
+  repeat: text("repeat", { enum: ["weekly", "monthly", "yearly"] }),
+  reminder: text("reminder", { enum: ["none", "1h", "1d", "7d"] }).notNull().default("1d"),
+  createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});

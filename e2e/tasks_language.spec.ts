@@ -139,3 +139,66 @@ test.describe("shared to-dos on Zadania", () => {
     }
   }
 });
+
+const EVENT_COPY = {
+  en: { language: "English", add: "Add", event: "Event", addTitle: "New event", editTitle: "Edit event", name: "Event", time: "Time (optional)", addButton: "Add event", save: "Save",
+    added: "Event added.", saved: "Saved.", deleted: "Event deleted.", notifications: "Notifications", delete: "Delete event", day: "Thu 26/11" },
+  pl: { language: "Polski", add: "Dodaj", event: "Wydarzenie", addTitle: "Nowe wydarzenie", editTitle: "Edytuj wydarzenie", name: "Wydarzenie", time: "Godzina (opcjonalnie)", addButton: "Dodaj wydarzenie", save: "Zapisz",
+    added: "Dodano wydarzenie.", saved: "Zapisano.", deleted: "Usunięto wydarzenie.", notifications: "Powiadomienia", delete: "Usuń wydarzenie", day: "czw. 26.11" },
+};
+
+test.describe("events on Kalendarz", () => {
+  for (const language of ["en", "pl"] as const) {
+    test(`add, edit and delete an event on the phone and see it in the month grid in ${language}`, async ({ page }) => {
+      test.setTimeout(JOURNEY_TIMEOUT_MS);
+      const copy = EVENT_COPY[language];
+      const title = `Weterynarz ${language}`;
+      const renamed = `Vet ${language}`;
+      const errors: string[] = [];
+      page.on("pageerror", error => errors.push(error.message));
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.clock.install({ time: new Date("2026-11-24T10:00:00+01:00") });
+      await page.goto("/login");
+      await page.getByRole("button", { name: copy.language, exact: true }).click();
+      await loginViaKeypad(page, "Patryk");
+      await page.goto("/?tab=tasks");
+      const toasts = page.getByRole("region", { name: copy.notifications });
+      const main = page.locator("main");
+
+      await page.getByRole("button", { name: copy.add, exact: true }).click();
+      await page.getByRole("button", { name: copy.event, exact: true }).click();
+      const addSheet = page.getByRole("dialog", { name: copy.addTitle });
+      await addSheet.getByRole("textbox", { name: copy.name }).fill(title);
+      await addSheet.getByLabel(copy.time).fill("18:30");
+      await addSheet.locator("input[name=date]").fill("2026-11-26");
+      await addSheet.getByRole("button", { name: copy.addButton, exact: true }).click();
+      await expect(toasts).toContainText(copy.added);
+      await expect(addSheet).toBeHidden();
+      await expect(page).toHaveURL(/tab=calendar/);
+      const day = main.getByRole("region", { name: copy.day });
+      await expect(day.getByRole("button", { name: title })).toHaveText(`18:30 ${title}`);
+
+      await day.getByRole("button", { name: title }).click();
+      const editSheet = page.getByRole("dialog", { name: copy.editTitle });
+      await editSheet.getByRole("textbox", { name: copy.name }).fill(renamed);
+      await editSheet.getByRole("button", { name: copy.save, exact: true }).click();
+      await expect(toasts).toContainText(copy.saved);
+      await expect(day.getByRole("button", { name: renamed })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+      fs.mkdirSync(EVIDENCE, { recursive: true });
+      await page.screenshot({ path: path.join(EVIDENCE, `${language}-390-calendar.png`), animations: "disabled" });
+
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await expect(main.locator(".calendar-grid").getByRole("region", { name: copy.day }).getByRole("button", { name: renamed })).toBeVisible();
+      await page.screenshot({ path: path.join(EVIDENCE, `${language}-1440-calendar.png`), animations: "disabled" });
+      await page.setViewportSize({ width: 390, height: 844 });
+
+      await day.getByRole("button", { name: renamed }).click();
+      page.once("dialog", dialog => dialog.accept());
+      await editSheet.getByRole("button", { name: copy.delete, exact: true }).click();
+      await expect(toasts).toContainText(copy.deleted);
+      await expect(main.getByRole("button", { name: renamed })).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+  }
+});
