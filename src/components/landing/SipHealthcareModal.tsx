@@ -236,11 +236,9 @@ export function SipHealthcareModal({
                       <li key={idx}>{m}</li>
                     ))}
                   </ul>
-                  {validation.blockerMessage && (
-                    <p className="text-[11px] text-amber-800 italic bg-white/70 p-2 rounded-xl border border-amber-200">
-                      💡 {validation.blockerMessage}
-                    </p>
-                  )}
+                  <p className="text-[11px] text-amber-800 italic bg-white/70 p-2 rounded-xl border border-amber-200">
+                    💡 {validation.blockerMessage}
+                  </p>
                 </div>
               ) : (
                 <div className="bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 shadow-2xs flex items-center gap-2 text-xs text-emerald-900 font-medium">
