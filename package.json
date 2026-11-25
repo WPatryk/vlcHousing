@@ -15,7 +15,6 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:seed": "tsx src/db/seed.ts",
     "verify": "pnpm lint && pnpm test && pnpm build",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",

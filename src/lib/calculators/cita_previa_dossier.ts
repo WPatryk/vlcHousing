@@ -147,46 +147,29 @@ export interface BureaucracyTimelineDeadlines {
   dgtStatus: "healthy" | "urgent" | "critical" | "expired" | "not_started";
 }
 
+const blankApplicant = (partnerKey: ApplicantData["partnerKey"], economicActivity: ApplicantData["economicActivity"]): ApplicantData => ({
+  id: `app-${partnerKey.toLowerCase()}`,
+  partnerKey,
+  fullName: "",
+  docType: "PASSPORT",
+  docNumber: "",
+  nationality: "Polaca (UE)",
+  birthDate: "",
+  birthPlace: "",
+  addressValencia: "",
+  postalCode: "",
+  phone: "",
+  email: "",
+  economicActivity,
+  healthInsuranceType: "ekuz_s1",
+  healthInsuranceProvider: "NFZ (Polonia)",
+});
+
 /**
  * Returns the applicants with every personal field empty: printouts show a line to fill in by hand.
  */
 export function getDefaultApplicants(): ApplicantData[] {
-  return [
-    {
-      id: "app-patryk",
-      partnerKey: "Patryk",
-      fullName: "",
-      docType: "PASSPORT",
-      docNumber: "",
-      nationality: "Polaca (UE)",
-      birthDate: "",
-      birthPlace: "",
-      addressValencia: "",
-      postalCode: "",
-      phone: "",
-      email: "",
-      economicActivity: "remote_b2b",
-      healthInsuranceType: "ekuz_s1",
-      healthInsuranceProvider: "NFZ (Polonia)",
-    },
-    {
-      id: "app-marlena",
-      partnerKey: "Marlena",
-      fullName: "",
-      docType: "PASSPORT",
-      docNumber: "",
-      nationality: "Polaca (UE)",
-      birthDate: "",
-      birthPlace: "",
-      addressValencia: "",
-      postalCode: "",
-      phone: "",
-      email: "",
-      economicActivity: "employee",
-      healthInsuranceType: "ekuz_s1",
-      healthInsuranceProvider: "NFZ (Polonia)",
-    },
-  ];
+  return [blankApplicant("Patryk", "remote_b2b"), blankApplicant("Marlena", "employee")];
 }
 
 /**
