@@ -17,7 +17,7 @@ The app's name (Spanish for "little house"), shown in the title, on the login pa
 _Avoid_: vlcHousing (repository name only), Valencia Atelier, Relocation Command Center
 
 **Section / Sekcja**:
-One area of the app: Dziś (Today), Pieniądze (Money), Zakupy (Shopping), Kalendarz (Calendar, with Zadania inside), Co robimy? (What's on?), Dokumenty (Documents), Zwierzęta (Pets), Ustawienia (Settings). Called a workspace or screen in code; Dziś is a placeholder until step 10.
+One area of the app: Dziś (Today), Pieniądze (Money), Zakupy (Shopping), Kalendarz (Calendar, with Zadania inside), Co robimy? (What's on?), Dokumenty (Documents), Zwierzęta (Pets), Ustawienia (Settings). Called a workspace or screen in code; Dziś is the start screen.
 _Avoid_: Tab, page, Runway, Dates and tasks, Life in Valencia
 
 **Settings / Ustawienia**:

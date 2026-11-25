@@ -4,7 +4,9 @@ A private household app for Patryk and Marlena in Valencia. It started as a Wars
 
 ## What the app does today
 
-The app is called **Casita** and uses the Azulejo look (light only). Phones get bottom tabs (Dziś, Pieniądze, Zakupy, Kalendarz, Co robimy?) and a top-right menu (Dokumenty, Zwierzęta, Ustawienia); computers get a side menu. Dziś is a placeholder until its step; the app opens on Kalendarz › Zadania.
+The app is called **Casita** and uses the Azulejo look (light only). Phones get bottom tabs (Dziś, Pieniądze, Zakupy, Kalendarz, Co robimy?) and a top-right menu (Dokumenty, Zwierzęta, Ustawienia); computers get a side menu. The app opens on Dziś.
+
+- **Dziś (Today)** – the start screen: the next 7 days (overdue and undated to-dos too), what is left of this month's budget, the settle-up balance, the shopping list and the next cat and Papers step. Each block shows the same numbers as its own section; arrows reorder the blocks, and each phone or computer keeps its own order.
 
 - **Kalendarz (Calendar)** – events added from "+" › Wydarzenie (date, optional time, for whom, note, weekly/monthly/yearly repeat, a reminder), dated to-dos, bill due dates, planned ideas, Papers appointments and deadlines, pet steps and the cat flight; a day-by-day list on the phone with overdue to-dos on top, a month grid on the computer; partner chips filter it.
 - **Zadania (To-dos)** – shared to-dos for Patryk, Marlena or both, with an optional date, a repeat and a checklist; ticking a repeating one moves it to its next date.
