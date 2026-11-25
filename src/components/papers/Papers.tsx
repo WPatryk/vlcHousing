@@ -11,7 +11,7 @@ import { fillTemplate, formatShortDate } from "@/lib/i18n/trip_format";
 import { translations, type Language } from "@/lib/i18n/translations";
 import { NOTE_MAX_LENGTH, OWNERS, TITLE_MAX_LENGTH } from "@/lib/calendar";
 import { EXPENSE_CHANGED, madridDate } from "@/lib/money/expense_rules";
-import { ADDRESS_MAX_LENGTH, LINK_MAX_LENGTH, PAPER_ITEM_MAX_LENGTH, PAPER_KINDS, PRINTOUT_KINDS, padronJoinAppointment, type PaperKind } from "@/lib/papers/templates";
+import { ADDRESS_MAX_LENGTH, LINK_MAX_LENGTH, PAPER_ITEM_MAX_LENGTH, PAPER_KINDS, PRINTOUT_KINDS, byPaperDate, padronJoinAppointment, type PaperKind } from "@/lib/papers/templates";
 import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
 import { CitaPreviaModal } from "../landing/CitaPreviaModal";
@@ -40,8 +40,6 @@ function useOwnerLabel() {
   return (owner: Owner) => ({ Patryk: t.common.patryk, Marlena: t.common.marlena, Both: t.common.both })[owner];
 }
 
-const firstDate = (paper: Paper) => [paper.appointmentOn, paper.deadlineOn].filter((date) => date !== null).sort()[0];
-const byDate = (a: Paper, b: Paper) => Number(!firstDate(a)) - Number(!firstDate(b)) || (firstDate(a) ?? "").localeCompare(firstDate(b) ?? "") || a.id - b.id;
 const byDoneAt = (a: Paper, b: Paper) => (b.doneAt ?? "").localeCompare(a.doneAt ?? "");
 const mapsUrl = (address: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 const asPartner = (owner: Owner) => owner === "Marlena" ? "Marlena" : "Patryk";
@@ -69,7 +67,7 @@ export function PapersView({ data, partner }: { data: PaperData; partner: string
     if (paper.kind === "sip") setSipPaper(paper);
   };
   const shown = data.papers.filter((paper) => partner === "all" || isFor(paper, partner));
-  const open = shown.filter((paper) => !paper.doneAt).sort(byDate);
+  const open = shown.filter((paper) => !paper.doneAt).sort(byPaperDate);
   const done = shown.filter((paper) => paper.doneAt).sort(byDoneAt);
   const card = (paper: Paper) => (
     <PaperCard key={paper.id} paper={paper} data={data} onOpen={() => setSheet({ id: paper.id })} onPrint={() => print(paper)} />

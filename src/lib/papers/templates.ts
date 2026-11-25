@@ -85,6 +85,12 @@ interface PaperAppointment {
   appointmentTime: string | null;
 }
 
+type DatedPaper = { id: number; appointmentOn: string | null; deadlineOn: string | null };
+const firstDate = (paper: DatedPaper) => [paper.appointmentOn, paper.deadlineOn].filter((date) => date !== null).sort()[0];
+/** Dokumenty's order: earliest of appointment and deadline first, undated last, then by id. */
+export const byPaperDate = (a: DatedPaper, b: DatedPaper) =>
+  Number(!firstDate(a)) - Number(!firstDate(b)) || (firstDate(a) ?? "").localeCompare(firstDate(b) ?? "") || a.id - b.id;
+
 /** The other partner's coming padrón appointment a person without their own could ask to join. */
 export function padronJoinAppointment(paper: PaperAppointment, papers: readonly PaperAppointment[], today: string) {
   if (paper.kind !== "padron" || paper.doneAt || paper.appointmentOn || paper.assignedTo === "Both") return undefined;

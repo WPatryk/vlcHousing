@@ -14,7 +14,7 @@ vi.mock("@/app/papers_actions", () => ({}));
 vi.mock("@/app/idea_actions", () => ({}));
 afterEach(() => { cleanup(); resetToastStore(); localStorage.clear(); });
 
-const tasksView = () => within(screen.getByRole("group", { name: "Calendar view" })).getByRole("button", { name: "Tasks" }).getAttribute("aria-current");
+const todayHeading = () => screen.getByRole("heading", { level: 1, name: "Today" });
 
 function renderApp() {
   return render(<LanguageProvider initialLanguage="en"><CommandCenterApp
@@ -26,7 +26,7 @@ function renderApp() {
   /></LanguageProvider>);
 }
 
-it("opens on Calendar › Tasks and offers only the Casita sections after the relocation sections were removed", () => {
+it("opens on Today and offers only the Casita sections after the relocation sections were removed", () => {
   renderApp();
   const sections = screen.getByRole("navigation", { name: "Sections" });
   const items = within(sections).getAllByRole("button");
@@ -34,15 +34,15 @@ it("opens on Calendar › Tasks and offers only the Casita sections after the re
     ["Today", "Money", "Shopping", "Calendar", "What’s on?", "Documents", "Pets", "Settings"],
   );
   expect(items.map((item) => item.getAttribute("aria-current"))).toEqual(
-    [null, null, null, "page", null, null, null, null],
+    ["page", null, null, null, null, null, null, null],
   );
-  expect(tasksView()).toBe("page");
+  expect(todayHeading()).toBeTruthy();
 });
 
-it("falls back to Calendar › Tasks when an old link names a built-in object property as its tab", () => {
+it("falls back to Today when an old link names a built-in object property as its tab", () => {
   window.history.replaceState({}, "", "/?tab=constructor");
   renderApp();
-  expect(tasksView()).toBe("page");
+  expect(todayHeading()).toBeTruthy();
 });
 
 it("shows the saved flight date again after the server sends a newer one", () => {

@@ -1,0 +1,119 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { calendarEntries, overdueTodos, type CalendarItem, type CalendarSources } from "@/lib/calendar";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { fillTemplate, formatLongDate, formatShortDate } from "@/lib/i18n/trip_format";
+import { petStepDueOn } from "@/lib/calculators/pet_transit_compliance";
+import { daysBefore } from "@/lib/money/expense_rules";
+import { nextPaper, nextPetStep, repairOrder, TODAY_BLOCKS, type TodayBlock } from "@/lib/today";
+import { AgendaDays, byDate } from "../calendar/Calendar";
+import { AzulejoTiles } from "../casita/AzulejoTiles";
+import { CasitaIcon } from "../casita/CasitaIcon";
+
+const ORDER_KEY = "casita.today.order";
+const WEEK_LAST_DAY_OFFSET = 6;
+
+interface TodayProps {
+  today: string;
+  sources: CalendarSources;
+  onOpen: (item: CalendarItem) => void;
+  onNavigate: (screen: "tasks" | "pets" | "papers") => void;
+}
+
+function readOrder() {
+  try {
+    return repairOrder(JSON.parse(localStorage.getItem(ORDER_KEY) ?? "null"));
+  } catch {
+    return [...TODAY_BLOCKS];
+  }
+}
+
+function saveOrder(order: TodayBlock[]) {
+  try {
+    localStorage.setItem(ORDER_KEY, JSON.stringify(order));
+  } catch {
+    // The order is a per-device convenience; without storage it lasts until reload.
+  }
+}
+
+export function Today({ today, sources, onOpen, onNavigate }: TodayProps) {
+  const { t, language } = useLanguage();
+  const [order, setOrder] = useState<TodayBlock[]>([...TODAY_BLOCKS]);
+  useEffect(() => setOrder(readOrder()), []);
+
+  const move = (index: number, step: -1 | 1) => {
+    const next = [...order];
+    [next[index], next[index + step]] = [next[index + step], next[index]];
+    setOrder(next);
+    saveOrder(next);
+  };
+
+  const owner = (who: string | null) => who === "Patryk" ? t.common.patryk : who === "Marlena" ? t.common.marlena : t.common.both;
+  const day = (date: string) => formatShortDate(date, language);
+
+  const overdue = overdueTodos(sources.todos, today);
+  const week = byDate(calendarEntries(sources, today, daysBefore(today, -WEEK_LAST_DAY_OFFSET)));
+  const undatedCount = sources.todos.filter((todo) => !todo.dueOn && !todo.doneAt).length;
+
+  const pet = nextPetStep(sources.petSteps, sources.flightOn);
+  const petDueOn = pet && petStepDueOn(pet, sources.flightOn);
+  const paper = nextPaper(sources.papers);
+  const paperDate = paper && (paper.appointmentOn
+    ? fillTemplate(t.papers.appointmentOn, { date: [day(paper.appointmentOn), paper.appointmentTime].filter(Boolean).join(" ") })
+    : paper.deadlineOn && fillTemplate(t.papers.deadlineOn, { date: day(paper.deadlineOn) }));
+  const nextRow = (icon: "pets" | "papers", step: { title: string; detail: React.ReactNode } | undefined) => (
+    <button type="button" className="next-step" onClick={() => onNavigate(icon)}>
+      <CasitaIcon name={icon} />
+      {step ? <span><strong>{step.title}</strong><small>{step.detail}</small></span> : <span>{t.today.nothingOpen}</span>}
+    </button>
+  );
+
+  const bodies: Record<TodayBlock, React.ReactNode> = {
+    week: (
+      <div className="today-week">
+        {overdue.length + week.size === 0 && <p className="text-fs-base text-muted">{t.today.weekEmpty}</p>}
+        <AgendaDays today={today} overdue={overdue} days={week} onOpen={onOpen} />
+        {undatedCount > 0 && (
+          <button type="button" className="inline-link" onClick={() => onNavigate("tasks")}>{fillTemplate(t.today.undated, { count: undatedCount })}</button>
+        )}
+      </div>
+    ),
+    budget: <p className="text-fs-base text-muted">{t.shell.comingSoon}</p>,
+    settle: <p className="text-fs-base text-muted">{t.shell.comingSoon}</p>,
+    shopping: <p className="text-fs-base text-muted">{t.shell.comingSoon}</p>,
+    next: (
+      <div className="today-next">
+        {nextRow("pets", pet && { title: pet.title, detail: [petDueOn && day(petDueOn), owner(pet.assignedTo)].filter(Boolean).join(" · ") })}
+        {nextRow("papers", paper && { title: paper.title, detail: [paperDate, owner(paper.assignedTo)].filter(Boolean).join(" · ") })}
+      </div>
+    ),
+  };
+
+  return (
+    <>
+      <header className="hero">
+        <AzulejoTiles />
+        <div className="plaque">
+          <h1>{t.shell.today}</h1>
+          <p>{formatLongDate(today, language)}</p>
+        </div>
+      </header>
+      <div className="today-grid">
+        {order.map((block, index) => (
+          <article key={block} className="today-card" aria-labelledby={`today-${block}`}>
+            <header className="today-header">
+              <span className="tile-no" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+              <h2 id={`today-${block}`}>{t.today[block]}</h2>
+              <div className="reorder">
+                <button type="button" className="icon-button" aria-label={fillTemplate(t.today.moveUp, { block: t.today[block] })} disabled={index === 0} onClick={() => move(index, -1)}>↑</button>
+                <button type="button" className="icon-button" aria-label={fillTemplate(t.today.moveDown, { block: t.today[block] })} disabled={index === order.length - 1} onClick={() => move(index, 1)}>↓</button>
+              </div>
+            </header>
+            {bodies[block]}
+          </article>
+        ))}
+      </div>
+    </>
+  );
+}

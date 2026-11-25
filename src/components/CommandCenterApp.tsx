@@ -21,6 +21,7 @@ import { CalendarView, EventSheet, type CalendarEvent } from "./calendar/Calenda
 import type { CalendarItem } from "@/lib/calendar";
 import { AddShoppingItemDialog, ShoppingList } from "./shopping/ShoppingList";
 import { IdeaSheet, IdeasScreen, type IdeasView } from "./ideas/Ideas";
+import { Today } from "./today/Today";
 
 interface CommandCenterAppProps {
   todos: TodoData;
@@ -51,6 +52,8 @@ type MoneyView = (typeof MONEY_VIEWS)[number];
 function writeTabToUrl(screen: ScreenId, view: MoneyView = "budget") {
   const url = new URL(window.location.href);
   url.searchParams.set("tab", screen);
+  // Today always shows the current month, so a month picked in Money does not follow it there.
+  if (screen === "today") url.searchParams.delete("month");
   if (view !== "budget") url.searchParams.set("view", view);
   else url.searchParams.delete("view");
   window.history.replaceState({}, "", url.toString());
@@ -68,7 +71,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
   const { todos, papers, events, ideas, restaurants, films, petSteps, pets, petTravel, money, income, settle, calendarToken } = props;
   const { t } = useLanguage();
   const router = useRouter();
-  const [screen, setScreen] = useState<ScreenId>("tasks");
+  const [screen, setScreen] = useState<ScreenId>("today");
   const [selectedPartner, setSelectedPartner] = useState<string>("all");
   const [todoSheet, setTodoSheet] = useState<{ id?: number }>();
   const [eventSheet, setEventSheet] = useState<{ id?: number }>();
@@ -83,8 +86,8 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     setScreen(next);
     setSettingsTab(undefined);
     writeTabToUrl(next);
-    // The page may have been open since yesterday; Money needs today's bills and reminders, and ideas have no polling, so both reload on entry.
-    if (next === "money" || next === "ideas") router.refresh();
+    // The page may have been open since yesterday; Money and Today need today's bills and reminders, and ideas have no polling, so all three reload on entry.
+    if (next === "money" || next === "ideas" || next === "today") router.refresh();
   };
 
   const openIdea = (id?: number) => {
@@ -134,7 +137,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     const params = new URL(window.location.href).searchParams;
     const tab = params.get("tab");
     if (!tab) return;
-    const fromUrl = screenFromTab(tab) ?? "tasks";
+    const fromUrl = screenFromTab(tab) ?? "today";
     const view = tab === "runway" ? "settle" : fromUrl === "money" ? MONEY_VIEWS.find((id) => id === params.get("view")) ?? "budget" : "budget";
     setScreen(fromUrl);
     setMoneyView(view);
@@ -142,9 +145,8 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
   }, []);
 
   const moneyViewTitles: Record<MoneyView, string> = { budget: t.money.budgetView, income: t.money.incomeView, settle: t.money.settleView };
-  const comingSoon = <p className="text-fs-base text-muted">{t.shell.comingSoon}</p>;
+  const calendarSources = { events, todos: todos.todos, bills: money.bills, ideas, papers: papers.papers, petSteps, flightOn: petTravel.flightOn };
   const partnerChips = <PartnerChips value={selectedPartner} onChange={setSelectedPartner} />;
-  const placeholder = (title: string) => <><SectionHeading title={title} />{comingSoon}</>;
   const calendar = (body: React.ReactNode) => (
     <>
       <SectionHeading title={t.shell.calendar} />
@@ -157,12 +159,12 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
   );
 
   const screens: Record<ScreenId, () => React.ReactNode> = {
-    today: () => placeholder(t.shell.today),
+    today: () => <Today today={todos.today} sources={calendarSources} onOpen={openCalendarItem} onNavigate={navigate} />,
     shopping: () => <><SectionHeading title={t.shopping.title} /><ShoppingList onLogExpense={logShopping} onBuyThing={(draft, onSaved) => setExpenseSheet({ draft, onSaved })} /></>,
     ideas: () => <IdeasScreen ideas={ideas} restaurants={restaurants} films={films} view={ideasView} onView={setIdeasView} onOpen={(view, id) => setIdeaSheet({ view, id })} />,
     calendar: () => calendar(<>
       {partnerChips}
-      <CalendarView today={todos.today} sources={{ events, todos: todos.todos, bills: money.bills, ideas, papers: papers.papers, petSteps, flightOn: petTravel.flightOn }}
+      <CalendarView today={todos.today} sources={calendarSources}
         partner={selectedPartner} onOpen={openCalendarItem} />
     </>),
     tasks: () => calendar(<>

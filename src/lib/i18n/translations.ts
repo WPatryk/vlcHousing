@@ -625,6 +625,18 @@ export const translations = {
       "overdue": "Overdue tasks",
       "empty": "Nothing planned for these days."
     },
+    "today": {
+      "week": "Next 7 days",
+      "budget": "Budget",
+      "settle": "Settling up",
+      "shopping": "Shopping list",
+      "next": "Next step",
+      "moveUp": "Move up: {block}",
+      "moveDown": "Move down: {block}",
+      "weekEmpty": "Nothing planned for the next 7 days.",
+      "undated": "No date: {count}",
+      "nothingOpen": "Nothing open"
+    },
     "ideas": {
       "subtitle": "Ideas for free time in Valencia",
       "views": "What’s on? view",
@@ -3160,6 +3172,18 @@ export const translations = {
     "calendar": {
       "overdue": "Zaległe zadania",
       "empty": "Nic nie zaplanowano na te dni."
+    },
+    "today": {
+      "week": "Najbliższe 7 dni",
+      "budget": "Budżet",
+      "settle": "Rozliczenie",
+      "shopping": "Lista zakupów",
+      "next": "Następny krok",
+      "moveUp": "Przesuń w górę: {block}",
+      "moveDown": "Przesuń w dół: {block}",
+      "weekEmpty": "Nic nie zaplanowano na najbliższe 7 dni.",
+      "undated": "Bez daty: {count}",
+      "nothingOpen": "Nic otwartego"
     },
     "ideas": {
       "subtitle": "Pomysły na wolny czas w Walencji",

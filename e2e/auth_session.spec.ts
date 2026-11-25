@@ -14,7 +14,7 @@ test.describe("Authentication & Session Lifecycle (E2E)", () => {
     await page.goto("/");
 
     await expect(page).toHaveURL("/");
-    await expect(page.getByRole("group", { name: /Show items for/i })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /^(Today|Dziś)$/ })).toBeVisible();
   });
 
   test("should authenticate Patryk via keypad PIN 0070 and set session cookie", async ({ page, context }) => {
@@ -103,6 +103,7 @@ test.describe("Authentication & Session Lifecycle (E2E)", () => {
   test("should support partner context filtering on the tasks screen after login", async ({ page }) => {
     await loginViaKeypad(page, "Patryk");
     await expect(page).toHaveURL("/");
+    await page.goto("/?tab=tasks");
 
     const partnerGroup = page.getByRole("group", { name: /Show items for/i });
     await expect(partnerGroup).toBeVisible();
