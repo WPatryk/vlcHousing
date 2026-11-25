@@ -2,38 +2,26 @@
 import React from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { LanguageProvider, useLanguage } from "@/lib/i18n/LanguageContext";
-import { ValenciaLandingWorkspace } from "@/components/workspaces/ValenciaLandingWorkspace";
+import { LanguageProvider } from "@/lib/i18n/LanguageContext";
+import { PapersView, type Paper } from "@/components/papers/Papers";
 import { SpanishTaxSimulatorCard } from "./SpanishTaxSimulatorCard";
 
+vi.mock("@/app/papers_actions", () => ({}));
 afterEach(() => { cleanup(); localStorage.clear(); vi.useRealTimers(); });
 
-function SwitchLanguage() {
-  const { setLanguage } = useLanguage();
-  return <><button onClick={() => setLanguage("pl")}>Polski</button><button onClick={() => setLanguage("en")}>English</button></>;
-}
+const paper = (id: number, kind: Paper["kind"], title: string): Paper => ({
+  id, kind, title, assignedTo: "Patryk", doneAt: null, deadlineOn: null, appointmentOn: null, appointmentTime: null, appointmentAddress: null, appointmentLink: null,
+  note: null, createdBy: "Patryk", createdAt: "2026-11-25T10:00:00Z", updatedAt: "2026-11-25T10:00:00Z",
+});
+const PAPERS = [paper(1, "padron", "Padrón (zameldowanie)"), paper(2, "sip", "Karta zdrowia SIP"), paper(3, "dgt", "Rejestracja auta (DGT)")];
 
 function renderLanding() {
-  render(<LanguageProvider initialLanguage="pl"><SwitchLanguage /><ValenciaLandingWorkspace selectedPartner="all" /></LanguageProvider>);
+  render(<LanguageProvider initialLanguage="pl"><PapersView data={{ today: "2026-11-25", papers: PAPERS, items: [] }} partner="all" /></LanguageProvider>);
 }
-
-it("shows the paperwork steps in Polish and keeps a chosen status after switching language", () => {
-  renderLanding();
-  const telecom = screen.getByRole("combobox", { name: "Status: Hiszpańska karta SIM i światłowód w domu" });
-  expect(screen.getByText("⏱️ Dni 1–3 po przyjeździe")).toBeTruthy();
-  expect(screen.queryByText(/Post-Arrival/)).toBeNull();
-
-  fireEvent.change(telecom, { target: { value: "completed" } });
-  fireEvent.click(screen.getByRole("button", { name: "English" }));
-
-  const english = screen.getByRole("combobox", { name: "Status: Spanish mobile SIM and home fibre internet" }) as HTMLSelectElement;
-  expect(english.value).toBe("completed");
-  expect(screen.getByText("1 of 7 (14%)")).toBeTruthy();
-});
 
 it("explains the Tasa 790 fee and the bank steps in Polish", () => {
   renderLanding();
-  fireEvent.click(screen.getByRole("button", { name: "Wizyty i formularze" }));
+  fireEvent.click(screen.getByRole("button", { name: "Wydruk A4: Padrón (zameldowanie)" }));
   const dialog = screen.getByRole("dialog", { name: "Wizyty i formularze: zameldowanie i NIE Verde" });
   fireEvent.click(within(dialog).getByRole("button", { name: "3. Opłata Tasa 790-012" }));
 
@@ -46,7 +34,7 @@ it("explains the Tasa 790 fee and the bank steps in Polish", () => {
 
 it("guides the SIP health card steps and health centre details in Polish", () => {
   renderLanding();
-  fireEvent.click(screen.getByRole("button", { name: "Karta zdrowia SIP" }));
+  fireEvent.click(screen.getByRole("button", { name: "Wydruk A4: Karta zdrowia SIP" }));
   const dialog = screen.getByRole("dialog", { name: "Karta zdrowia SIP: przychodnia i lekarz rodzinny" });
 
   expect(within(dialog).getByText("Zaświadczenie o zameldowaniu w Walencji (Certificado de Empadronamiento), wymagane")).toBeTruthy();
@@ -56,23 +44,6 @@ it("guides the SIP health card steps and health centre details in Polish", () =>
   expect(within(dialog).getByText("Od poniedziałku do piątku: 08:00–21:00")).toBeTruthy();
   expect(within(dialog).getAllByText("Rano").length).toBeGreaterThan(0);
   expect(within(dialog).queryByText(/Horario|Citas previas|Mañana|Proceed|Col:|Titular/)).toBeNull();
-});
-
-it("explains the RIVIA deadline, fees and vet steps in Polish", () => {
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date("2027-01-24T12:00:00Z"));
-  renderLanding();
-  fireEvent.click(screen.getByRole("button", { name: "Rejestr zwierząt RIVIA" }));
-  const dialog = screen.getByRole("dialog", { name: "Rejestr zwierząt RIVIA (2 koty)" });
-
-  expect(within(dialog).getByText("Zostało bardzo mało czasu: zarejestruj zwierzę u uprawnionego weterynarza. Pozostało dni: 5.")).toBeTruthy();
-  expect(within(dialog).getByText("25,00 €")).toBeTruthy();
-  expect(within(dialog).getByText("39,43 €")).toBeTruthy();
-  expect(within(dialog).queryByText(/Días|Plazo|Llegada|Progreso|Trámite|Chapa|€25|Critical/)).toBeNull();
-
-  fireEvent.click(within(dialog).getByRole("button", { name: "Kroki u weterynarza" }));
-  expect(within(dialog).getByText("Weterynarz odczytuje mikroczip")).toBeTruthy();
-  expect(within(dialog).getByText(/^Brak zaświadczenia o zameldowaniu/)).toBeTruthy();
 });
 
 it("explains IBAN mistakes and lists the bills to move in Polish", () => {
@@ -89,16 +60,9 @@ it("explains IBAN mistakes and lists the bills to move in Polish", () => {
   expect(within(dialog).queryByText(/migrated|Monthly|Pending routing|Secured|€\d/)).toBeNull();
 });
 
-it("shows official fees in the selected money format and says when there is no fee", () => {
-  renderLanding();
-  expect(screen.getByText("💶 Opłata: 12,00 €")).toBeTruthy();
-  expect(screen.getAllByText("💶 Opłata: brak").length).toBeGreaterThan(0);
-  expect(screen.queryByText(/€12/)).toBeNull();
-});
-
 it("explains the car registration steps and the 60-day Modelo 06 deadline in Polish", () => {
   renderLanding();
-  fireEvent.click(screen.getByRole("button", { name: "Rejestracja auta (DGT)" }));
+  fireEvent.click(screen.getByRole("button", { name: "Wydruk A4: Rejestracja auta (DGT)" }));
   const dialog = screen.getByRole("dialog", { name: "Rejestracja auta w Hiszpanii (DGT)" });
 
   expect(within(dialog).getByRole("button", { name: "Podgląd A4" })).toBeTruthy();

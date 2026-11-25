@@ -408,7 +408,7 @@ it.each([
 });
 
 it("saves the split basis, replacing the earlier choice, and leaves the old fixed rate alone", async () => {
-  await (await import("./actions")).getRelocationProfileAction();
+  await database.client.execute("INSERT INTO relocation_profile (id) VALUES (1)");
   const before = await readRows("relocation_profile");
   await actions.saveContributionSettingsAction({ basis: "lastMonth" });
   expect((await actions.saveContributionSettingsAction({ basis: "average12", fixedRate: 4.41 })).success).toBe(true);
@@ -516,15 +516,6 @@ it("refuses to reopen a month without a login", async () => {
 
   expect((await actions.reopenMonthAction({ month: "2026-12" })).success).toBe(false);
   expect((await database.client.execute("SELECT month FROM money_closed_months WHERE month = '2026-12'")).rows).toHaveLength(1);
-});
-
-it("a pets save from Settings leaves the fixed exchange rate alone", async () => {
-  const { getRelocationProfileAction, updateRelocationProfileAction } = await import("./actions");
-  await getRelocationProfileAction();
-  await database.client.execute("UPDATE relocation_profile SET exchange_rate_eur_pln = 4.41");
-
-  expect((await updateRelocationProfileAction({ petsCount: 3, exchangeRateEurPln: 4.3 })).success).toBe(true);
-  expect((await readRows("relocation_profile")).map((row) => [row.pets_count, row.exchange_rate_eur_pln])).toEqual([[3, 4.41]]);
 });
 
 it("refuses a change of tax form that does not start in January, before or after the new row", async () => {

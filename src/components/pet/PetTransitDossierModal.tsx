@@ -1,25 +1,21 @@
 "use client";
 
-import React, { useState } from "react";
-import {
-  CANONICAL_PET_PROFILE,
-  validatePetTransitCompliance,
-  getValenciaEmergencyVetClinics,
-  PetProfile,
-} from "@/lib/calculators/pet_transit_compliance";
+import React from "react";
+import type { Pet } from "@/db/schema";
+import { getValenciaEmergencyVetClinics } from "@/lib/calculators/pet_transit_compliance";
 import { PetTransitPassPrintView } from "./PetTransitPassPrintView";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { Printer, X, ShieldCheck, HeartHandshake, AlertTriangle } from "lucide-react";
+import { Printer, X, ShieldCheck } from "lucide-react";
 
 interface PetTransitDossierModalProps {
   isOpen: boolean;
   onClose: () => void;
+  pet: Pet;
+  flightOn: string;
 }
 
-export function PetTransitDossierModal({ isOpen, onClose }: PetTransitDossierModalProps) {
+export function PetTransitDossierModal({ isOpen, onClose, pet, flightOn }: PetTransitDossierModalProps) {
   const { t } = useLanguage();
-  const [pet, setPet] = useState<PetProfile>(CANONICAL_PET_PROFILE);
-  const compliance = validatePetTransitCompliance(pet);
   const vetClinics = getValenciaEmergencyVetClinics();
 
   React.useEffect(() => {
@@ -81,7 +77,7 @@ export function PetTransitDossierModal({ isOpen, onClose }: PetTransitDossierMod
         {/* Printable View */}
         <PetTransitPassPrintView
           pet={pet}
-          compliance={compliance}
+          flightOn={flightOn}
           vetClinics={vetClinics}
         />
       </div>

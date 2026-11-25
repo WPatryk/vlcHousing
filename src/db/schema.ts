@@ -1,6 +1,7 @@
 import { sqliteTable, text, integer, real, unique, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 import { THING_PRIORITIES } from "../lib/shopping/things";
+import { PAPER_KINDS } from "../lib/papers/kinds";
 import { FILM_VENUES, IDEA_TYPES } from "../lib/ideas";
 
 export const properties = sqliteTable("properties", {
@@ -153,6 +154,27 @@ export const petTransitSteps = sqliteTable("pet_transit_steps", {
   complianceRule: text("compliance_rule"),
   notes: text("notes"),
   sortOrder: integer("sort_order").default(0),
+  daysFromFlight: integer("days_from_flight"),
+  updatedAt: text("updated_at").notNull().default(""),
+});
+
+export const pets = sqliteTable("pets", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  chipNumber: text("chip_number"),
+  chipOn: text("chip_on"),
+  rabiesOn: text("rabies_on"),
+  rabiesValidUntil: text("rabies_valid_until"),
+  isRabiesBooster: integer("is_rabies_booster", { mode: "boolean" }).notNull().default(false),
+  createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});
+
+export const petTravel = sqliteTable("pet_travel", {
+  id: integer("id").primaryKey(),
+  flightOn: text("flight_on").notNull(),
+  updatedAt: text("updated_at").notNull().default(""),
 });
 
 export const relocationExpenses = sqliteTable("relocation_expenses", {
@@ -322,6 +344,7 @@ export type Milestone = typeof milestones.$inferSelect;
 export type NewMilestone = typeof milestones.$inferInsert;
 export type PetTransitStep = typeof petTransitSteps.$inferSelect;
 export type NewPetTransitStep = typeof petTransitSteps.$inferInsert;
+export type Pet = typeof pets.$inferSelect;
 export type RelocationExpense = typeof relocationExpenses.$inferSelect;
 export type NewRelocationExpense = typeof relocationExpenses.$inferInsert;
 export type Neighborhood = typeof neighborhoods.$inferSelect;
@@ -543,6 +566,32 @@ export const todos = sqliteTable("todos", {
 export const todoItems = sqliteTable("todo_items", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   todoId: integer("todo_id").notNull().references(() => todos.id),
+  title: text("title").notNull(),
+  isDone: integer("is_done", { mode: "boolean" }).notNull().default(false),
+  createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  createdAt: text("created_at").notNull(),
+});
+
+export const papers = sqliteTable("papers", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  title: text("title").notNull(),
+  kind: text("kind", { enum: PAPER_KINDS }),
+  assignedTo: text("assigned_to", { enum: ["Patryk", "Marlena", "Both"] }).notNull(),
+  doneAt: text("done_at"),
+  deadlineOn: text("deadline_on"),
+  appointmentOn: text("appointment_on"),
+  appointmentTime: text("appointment_time"),
+  appointmentAddress: text("appointment_address"),
+  appointmentLink: text("appointment_link"),
+  note: text("note"),
+  createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});
+
+export const paperItems = sqliteTable("paper_items", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  paperId: integer("paper_id").notNull().references(() => papers.id),
   title: text("title").notNull(),
   isDone: integer("is_done", { mode: "boolean" }).notNull().default(false),
   createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),

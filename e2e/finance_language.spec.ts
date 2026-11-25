@@ -40,6 +40,7 @@ for (const language of ["en", "pl"] as const) for (const width of [1440, 390]) {
       await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-${name}.png`), fullPage: false, animations: "disabled" });
     };
     await page.goto("/?tab=valencia-landing");
+    await page.locator("main summary").filter({ hasText: word("Tools", "Narzędzia") }).click();
     await expect(page.getByRole("heading", { name: word("Taxes in Spain or Poland", "Podatki w Hiszpanii czy w Polsce") })).toBeVisible();
     const tax = page.getByRole("heading", { name: word("Taxes in Spain or Poland", "Podatki w Hiszpanii czy w Polsce") }).locator("../../..");
     await page.getByRole("heading", { name: word("Taxes in Spain or Poland", "Podatki w Hiszpanii czy w Polsce") }).scrollIntoViewIfNeeded();

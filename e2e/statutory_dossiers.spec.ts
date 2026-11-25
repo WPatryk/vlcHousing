@@ -10,7 +10,7 @@ test.describe("Statutory A4 dossiers from Papers (E2E)", () => {
   });
 
   test("previews the SIP application with zoom controls and the pre-flight checklist", async ({ page }) => {
-    await page.getByRole("button", { name: /SIP health card|Karta zdrowia SIP/i }).first().click();
+    await page.getByRole("button", { name: /^(A4 printout|Wydruk A4): Karta zdrowia SIP/ }).first().click();
     const sipModal = page.getByRole("dialog").first();
     await sipModal.getByRole("button", { name: /3\. SIP application \(A4\)|3\. Wniosek o kartę SIP \(A4\)/i }).click();
     await sipModal.getByRole("button", { name: /Preview A4|Podgląd A4/i }).first().click();

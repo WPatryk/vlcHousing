@@ -120,6 +120,26 @@ Short reasons, so later steps can tell a firm rule from a guess. Q-numbers refer
 | **A passed planned date stays** (step 13, Q19) | Clearing it on its own could hide a plan you did not mark; Byliśmy or Odplanuj ends it. |
 | **No Zaplanuj on a done idea** (step 13 review) | A screen that missed the other's Byliśmy must not put a done idea back on the calendar; the server refuses it like a stale edit. |
 | **The idea sheet keeps the version it opened with** (step 13 review) | A refresh while the sheet is open would otherwise send the new version under old inputs and overwrite the partner's change without a refusal. |
+| **Papers stored as procedures per person: `papers` + `paper_items`** (step 11, Q1) | The partners are at different stages and the old stream cards were hard-coded, so they could not show who has done what. One appointment per row keeps Kalendarz simple; a second visit is a new row. |
+| **Eight starting rows, seeded only on an empty table** (step 11, Q2) | Patryk's NIE and bank are done and his padrón is booked for 27.11, 12:30; Marlena has NIE, bank, padrón and SIP open. FNMT, SIM/fibre and RIVIA were not carried over (RIVIA moved to Zwierzęta). Seeding only an empty table means a restart never adds rows twice. |
+| **Templates copy their document list in; "Inna" starts empty** (step 11, Q3) | The lists already in the code are a good start, but each office asks for slightly different papers, so the copy is editable. Templates: padrón, NIE Verde (EX-18), SIP, bank, DGT. |
+| **Hint on Marlena's open padrón** (step 11, Q4) | She may be able to register at Patryk's 27.11 appointment; the hint asks the question without assuming the answer. |
+| **Stream cards, readiness chip, deadlines banner and expiry tracker removed; printouts kept** (step 11, Q5) | They showed hard-coded data that no longer matched; the A4 printouts are still useful, so "Wydruk A4" opens them from the padrón, NIE, SIP and DGT rows. SEPA and the Spanish tax simulator fold under "Narzędzia". |
+| **Tax card's "Money and budget" button removed** (step 11, Q6) | The simulator is a side tool, separate from the household budget; the menu already opens Pieniądze. |
+| **Papers in Kalendarz and the feed, alarms 7 days and 1 day before** (step 11, Q7) | An appointment shows on its day (at its time when set), a deadline all day; a week gives time to gather documents, the day before is the last reminder. Clay like bills; done rows drop off. |
+| **Pets in their own table, edited on Zwierzęta** (step 11, Q8) | Pet data belongs where it is used. The Ustawienia › Pets tab and the made-up "Milo" profile are gone, and the pass prints the real cat. The old `relocation_profile` pet columns stay until step 12. |
+| **One editable flight date in `pet_travel`** (step 11, Q9; replaces step 1's fixed date) | The booking can change; one stored date that the rabies check, RIVIA and the pet steps all read keeps them in line. 2026-12-30 is only the starting value. |
+| **Six pet steps seeded, counted from the flight** (step 11, Q10) | The live checklist was empty. Microchip, rabies + 21 days, EU passport, carrier, vet check 24–48 h before and RIVIA within 30 days after follow the flight; a step added or re-dated by hand keeps its typed date. |
+| **Rabies valid only when every EU rule holds, with the reason when not** (step 11, Q11) | EU 576/2013: chip on or before the vaccine, vaccine before the flight, 21 days after a first vaccine (a booster skips the wait), still valid on the flight day. The reason tells Marlena what to fix; missing dates show "Brak danych" instead of a guess. The pass stays English for border and vet staff. |
+| **RIVIA moved to Zwierzęta; arrival starts at the flight** (step 11, Q12) | It is a pet registration. A cleared arrival date asks for one instead of crashing. Cats have no city register step or fee: the Valencia city register is for dogs. |
+| **Pet steps and the flight in Kalendarz and the feed** (step 11, Q13) | Open dated steps all day with alarms 7 days and 1 day before; the flight day with an alarm the day before. Green, the cat colour. |
+| **Cat care after the flight left out** (step 11, Q14) | The flight is the date that matters now; vet, vaccines and food after arrival come later (see *Can be added later*). |
+| **JetBrains Mono as complete files; every pet action needs sign-in** (step 11, Q15) | The split font files dropped Polish letters in printouts. The pet actions were the last ones without a sign-in check; they now use the shared `signedInPartner()`. |
+| **Additive only; seeds only on empty tables** (step 11, Q16) | Startup never changes saved data; a restore test covers the new tables, and `schema_drift` passes with no new differences. |
+| **Both edit everything; stale edits refused; delete asks first and is permanent** (step 11, same habits as to-dos) | Saving an old copy must not undo the other's change. Checklist lines have no version check, like to-do checklist items. |
+| **A pet step saved from a screen loaded before the flight moved is refused** (step 11 review) | Otherwise the step's counted date would be stored as a typed date and stop following the flight. |
+| **A vaccine dated after the flight is never valid, booster or not** (step 11 review) | Every rabies vaccine must be given before travel; a valid-until date before the vaccine also fails. |
+| **Polish rabies text has the vaccine as its subject** (step 11 review) | "Szczepienie na wściekliznę: nieważne: wygasa przed lotem" names what expires; the disease ("wścieklizna") does not expire. |
 
 ## Name and look
 
@@ -164,7 +184,7 @@ Next 7 days (events, bills, deadlines, planned ideas), budget left this month an
 - **Bills:** set up in Ustawienia › Rachunki (name, subcategory, who pays, monthly or yearly on a day, start and optional end). Fixed bills (an amount in €) become expenses by themselves on their due date, at most once per month (per year for yearly bills), even if deleted; variable bills (no amount) show "Wpisz kwotę" in "Rachunki do wpisania" on Budżet miesiąca until their expense is saved. Since step 9 every bill due date is in Kalendarz and in the calendar feed (name only, alarm at 09:00 the day before).
 - **Joint balance:** no bank connection; a balance in € typed by hand on a date, with the money paid in since the previous check (pre-filled with the suggested contributions). Casita shows the expected balance and the difference. Checks only move forward; deleting one moves its paid-in to the next.
 - **History:** Excel from 2024 up to the month before Money goes live (`D:\OneDrive\Finanse i praca\budżet domowy\Budżet domowy {year} - PLN - wspólny.xlsx`) imported once by a script Patryk runs (`src/db/history_import.ts`) as monthly totals per subcategory in PLN, via the old→new mapping Patryk approved in step 7 (issue #136). Each month must equal its Excel month sheet's SUMA to the grosz. Months in the imported range are read-only in zł and accept no Casita expenses. App logging starts on the 1st of the go-live month in EUR. A CSV of all spending (expenses and history) is in Ustawienia › Kopia zapasowa.
-- Tax simulators folded at the bottom of Money.
+- The Spanish tax simulator is not in Money: since step 11 it is folded under Dokumenty › Narzędzia.
 
 ### Shopping
 - One shared grocery list: name, optional free-text amount, optional shop (suggested from shops used before), filter by the shops on the list. A name already open is refused ("Już na liście"). Ticked items go to "Kupione dziś" until midnight Valencia time (untick the same day). Tapping a name edits or deletes it (no confirmation). "Zwykłe produkty": names bought at least 3 times in 90 days, top 12. Refreshes every 5 s while open; every grocery action works offline through a queue on the phone. "+" › Do listy zakupów adds an item from anywhere.
@@ -172,9 +192,9 @@ Next 7 days (events, bills, deadlines, planned ideas), budget left this month an
 - Rzeczy do kupienia: bigger items with estimated price in €, optional http(s) link, priority (wysoki / średni / niski) and note, sorted by priority; delete asks first. "Kupione" opens an expense with the price and name (category chosen by hand); only a saved expense marks the thing bought. The open total shows on Budżet miesiąca for the current month, not taken off Zostało. Today's shopping block comes in step 10.
 
 ### Calendar and to-dos
-- Events: title, date, optional start time, for (Patryk / Marlena / Both), note, repeat (weekly / monthly / yearly), reminder (none / 1 hour / 1 day / 7 days before, default 1 day). Bills, dated open to-dos and planned ideas (step 13) appear automatically; Papers deadlines and pet steps join in step 11.
+- Events: title, date, optional start time, for (Patryk / Marlena / Both), note, repeat (weekly / monthly / yearly), reminder (none / 1 hour / 1 day / 7 days before, default 1 day). Bills, dated open to-dos, planned ideas (step 13), open Papers appointments and deadlines, open dated pet steps and the cat flight (step 11) appear automatically.
 - Repeats keep the date first picked: a monthly one on the 31st falls on the month's last day and comes back to the 31st; a yearly one on 29 February comes back in leap years.
-- One shared "Casita" webcal link for Google Calendar, one-way, for the whole household. Each entry starts with who it is for ("[Patryk]", "[Marlena]", "[Razem]", or "[Both]" in the English feed `lang=en`). Alarms: bills (name only, no amount) at 09:00 the day before; dated to-dos at 09:00 that day; events as chosen, where an all-day event's "1 hour" means 09:00 that day and "1 day" / "7 days" mean 09:00 that many days before. Times are Europe/Madrid; a timed event lasts 1 hour. Planned ideas (step 13) are "[Razem]" with the 1-day reminder of an event. Papers (7 days and 1 day before) and pet alarms come in step 11.
+- One shared "Casita" webcal link for Google Calendar, one-way, for the whole household. Each entry starts with who it is for ("[Patryk]", "[Marlena]", "[Razem]", or "[Both]" in the English feed `lang=en`). Alarms: bills (name only, no amount) at 09:00 the day before; dated to-dos at 09:00 that day; events as chosen, where an all-day event's "1 hour" means 09:00 that day and "1 day" / "7 days" mean 09:00 that many days before. Times are Europe/Madrid; a timed event lasts 1 hour. Planned ideas (step 13) are "[Razem]" with the 1-day reminder of an event. Papers appointments get two alarms, 7 days and 1 day before (at the same time, or 09:00 when there is no time); Papers deadlines and pet steps are all-day with alarms at 09:00 7 days and 1 day before; the cat flight is "[Razem]" with an alarm at 09:00 the day before (step 11).
 - Shared to-dos: for, optional date, optional repeat (needs a date), one-level checklist. Ticking a repeating to-do moves it to its next date and unticks its checklist. Dated to-dos show in the calendar; undated only in the list and on Today. No Todoist sync or export (Patryk's personal to-dos stay in Todoist).
 - Delete asks first and removes the entry for good; the backup is the undo.
 
@@ -184,11 +204,11 @@ Next 7 days (events, bills, deadlines, planned ideas), budget left this month an
 - Both partners edit everything; a stale edit is refused; delete asks first and is permanent. Online only.
 
 ### Papers
-- Tracked per person. Patryk: NIE number (white certificate) done, Spanish bank account done, padrón appointment 2026-11-27 12:30, Junta Marítim, C/ Barraca 53. Marlena: everything open.
-- Appointments have address (opens Google Maps), link, who it is for, editable document checklist; ready-made lists for padrón, NIE, SIP and the other known procedures. Suggest asking whether Marlena can be registered at the same padrón appointment. A4 printouts stay.
+- Built in step 11. Tracked per person as procedures ("sprawy"): for Patryk, Marlena or Both, open or done, optional deadline, optional appointment (date, optional time, address opening Google Maps, link), note and an editable document checklist. Starting rows: Patryk NIE Verde and bank done, padrón 2026-11-27 12:30, Junta Marítim, C/ Barraca 53, SIP open; Marlena NIE Verde, bank, padrón and SIP open.
+- Templates for padrón, NIE Verde (EX-18), SIP, bank and DGT copy their document list in; "Inna" starts empty. Marlena's open padrón suggests asking to join Patryk's appointment. "Wydruk A4" on padrón, NIE, SIP and DGT; SEPA and the Spanish tax simulator under "Narzędzia". Both edit everything; delete asks first and is permanent.
 
 ### Pets
-- Unchanged for now. Checklist deadlines count back from Marlena's return flight with the cat, booked for **2026-12-30**. After the cat arrives: general cat care (vet, vaccines, food).
+- Built in step 11. One editable cat flight date (first 2026-12-30). Each pet: name, microchip number and date, rabies vaccine date, valid-until and booster; the rabies status says whether the vaccine is valid on the flight day and why not. Six seeded steps count from the flight (microchip, rabies, passport, carrier, vet check, RIVIA); steps with a typed date keep it. RIVIA (30 days from arrival) and the English pet pass live on Zwierzęta. Cats have no city register step.
 
 ## Order of work
 
@@ -202,7 +222,7 @@ Next 7 days (events, bills, deadlines, planned ideas), budget left this month an
 
 ## Can be added later
 
-Moving and reordering categories; renaming groups in the app (the server already allows it).
+Moving and reordering categories; renaming groups in the app (the server already allows it). Cat care after the flight: vet visits, vaccines and food (step 11, Q14).
 
 ## Architecture notes
 

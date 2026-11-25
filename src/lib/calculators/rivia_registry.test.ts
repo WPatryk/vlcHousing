@@ -12,12 +12,15 @@ import {
   getValenciaVeterinaryClinics,
   getCentralValenciaVetClinics,
   getDefaultRiviaDossier,
-  CANONICAL_RIVIA_PET,
+  riviaPetFrom,
   CENTRAL_VALENCIA_VET_CLINICS,
   RIVIA_STATUTORY_WINDOW_DAYS,
   RIVIA_VET_FEE_ESTIMATE_EUR,
-  VALENCIA_CENSO_CANINO_FEE_EUR,
 } from "./rivia_registry";
+
+const OWNER_CONTACT = { docNumber: "EA0000001", phone: "+34 600 000 001", addressValencia: "Carrer de Prova 1" };
+
+const TEST_CAT = { name: "Kot", chipNumber: "616093900123456", chipOn: "2026-06-10", rabiesOn: "2026-06-10", rabiesValidUntil: "2027-06-10", isRabiesBooster: true };
 
 describe("RIVIA Registry Domain Calculator", () => {
   describe("Microchip Validation", () => {
@@ -143,32 +146,18 @@ describe("RIVIA Registry Domain Calculator", () => {
   });
 
   describe("Fee Breakdown", () => {
-    it("calculates combined fee with municipal census", () => {
-      const fees = calculateRiviaFees(true);
-      expect(fees.veterinaryRiviaFeeEur).toBe(RIVIA_VET_FEE_ESTIMATE_EUR);
-      expect(fees.municipalCensoFeeEur).toBe(VALENCIA_CENSO_CANINO_FEE_EUR);
-      expect(fees.totalEstimatedFeeEur).toBe(39.43);
-
-      const feesAlias = calculateRiviaRegistrationFees(true);
-      expect(feesAlias).toEqual(fees);
-    });
-
-    it("calculates vet-only fee when municipal census is excluded", () => {
-      const fees = calculateRiviaFees(false);
-      expect(fees.veterinaryRiviaFeeEur).toBe(25.0);
-      expect(fees.municipalCensoFeeEur).toBe(0);
-      expect(fees.totalEstimatedFeeEur).toBe(25.0);
-    });
-
-    it("defaults to including municipal census if parameter is omitted", () => {
+    it("charges only the vet registration for a cat, with no city dog register fee", () => {
       const fees = calculateRiviaFees();
-      expect(fees.totalEstimatedFeeEur).toBe(39.43);
+      expect(fees).toEqual({ veterinaryRiviaFeeEur: RIVIA_VET_FEE_ESTIMATE_EUR, totalEstimatedFeeEur: 25.0 });
+      expect(calculateRiviaRegistrationFees()).toEqual(fees);
     });
   });
 
   describe("Prerequisite Validation", () => {
     it("validates fully compliant canonical dossier", () => {
-      const dossier = getDefaultRiviaDossier("Marlena");
+      const dossier = getDefaultRiviaDossier("2026-12-30", TEST_CAT);
+      dossier.pet.passportNumber = "PL-0192837";
+      Object.assign(dossier.owner, OWNER_CONTACT);
       const res = validateRiviaPrerequisites(dossier);
       expect(res.canProceed).toBe(true);
       expect(res.missingFields.length).toBe(0);
@@ -176,20 +165,18 @@ describe("RIVIA Registry Domain Calculator", () => {
       expect(res.blockerMessage).toBeUndefined();
     });
 
-    it("counts the 30-day register from the cat's arrival on its booked flight", () => {
-      expect(getDefaultRiviaDossier("Marlena").arrivalDate).toBe("2026-12-30");
-    });
-
     it("has 0 warnings when empadronamiento is already obtained", () => {
-      const dossier = getDefaultRiviaDossier("Marlena");
+      const dossier = getDefaultRiviaDossier("2026-12-30", TEST_CAT);
       dossier.hasEmpadronamiento = true;
+      dossier.pet.passportNumber = "PL-0192837";
+      Object.assign(dossier.owner, OWNER_CONTACT);
       const res = validateRiviaPrerequisites(dossier);
       expect(res.canProceed).toBe(true);
       expect(res.warnings.length).toBe(0);
     });
 
     it("flags missing microchip, passport, and owner contact as blockers", () => {
-      const dossier = getDefaultRiviaDossier("Patryk");
+      const dossier = getDefaultRiviaDossier("2026-12-30", TEST_CAT);
       dossier.pet.microchipNumber = "invalid";
       dossier.pet.passportNumber = "";
       dossier.owner.docNumber = "";
@@ -204,11 +191,11 @@ describe("RIVIA Registry Domain Calculator", () => {
   });
 
   describe("Checklist & Clinic Directory", () => {
-    it("generates 7 sequential administrative steps via getRiviaChecklist and getRiviaTransferChecklist", () => {
+    it("generates 6 sequential administrative steps via getRiviaChecklist and getRiviaTransferChecklist, ending with the DIRA", () => {
       const steps = getRiviaChecklist();
-      expect(steps.length).toBe(7);
+      expect(steps.length).toBe(6);
       expect(steps[0].id).toBe("step-chip-scan");
-      expect(steps[6].id).toBe("step-municipal-censo");
+      expect(steps[5].id).toBe("step-receive-dira");
 
       const transferSteps = getRiviaTransferChecklist();
       expect(transferSteps).toEqual(steps);
@@ -238,18 +225,13 @@ describe("RIVIA Registry Domain Calculator", () => {
       expect(emptyClinics.length).toBe(0);
     });
 
-    it("provides default dossiers for Patryk and Marlena and verifies canonical pet", () => {
-      const patrykDossier = getDefaultRiviaDossier("Patryk");
-      const marlenaDossier = getDefaultRiviaDossier("Marlena");
+    it("provides a default dossier with the saved cat and blanks for what Casita does not store", () => {
+      const dossier = getDefaultRiviaDossier("2026-12-30", TEST_CAT);
 
-      expect(patrykDossier.owner.fullName).toBe("Patryk Wieczorek");
-      expect(patrykDossier.owner.docNumber).toBe("EA7291048");
-      expect(marlenaDossier.owner.fullName).toBe("Marlena");
-      expect(marlenaDossier.owner.docNumber).toBe("EK4829104");
+      expect(dossier.owner).toMatchObject({ fullName: "", docNumber: "", nationality: "", phone: "", email: "", addressValencia: "", postalCode: "" });
 
-      expect(CANONICAL_RIVIA_PET.name).toBe("Milo");
-      expect(CANONICAL_RIVIA_PET.microchipNumber).toBe("616093900123456");
-      expect(CANONICAL_RIVIA_PET.passportNumber).toBe("PL-0192837");
+      expect(dossier.pet).toMatchObject({ name: "Kot", species: "Felina", microchipNumber: "616093900123456", microchipImplantDate: "2026-06-10", passportNumber: "", breed: "" });
+      expect(riviaPetFrom()).toMatchObject({ name: "", microchipNumber: "", rabiesVaccinationDate: "" });
     });
   });
 });

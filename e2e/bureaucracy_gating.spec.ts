@@ -1,31 +1,18 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { loginViaKeypad } from "./helpers/auth";
 import { switchWorkspace, closeModal } from "./helpers/navigation";
 
-test.describe("Valencia Landing & Statutory Bureaucracy Gating (E2E)", () => {
+const openTools = async (page: Page) => page.locator("main summary").filter({ hasText: /^(Tools|Narzędzia)$/ }).click();
+
+test.describe("Valencia paperwork printouts and tools on Documents (E2E)", () => {
   test.beforeEach(async ({ page }) => {
     await loginViaKeypad(page, "Patryk");
     await switchWorkspace(page, "papers");
   });
 
-  test("should display Padrón prerequisite lockout warning on EX-18 and unlock after completion", async ({ page }) => {
-    // When Padrón is pending (default), the NIE Verde stream card shows a prerequisite warning badge
-    const padronWarning = page.getByText(/Needs the padrón first|Najpierw potrzebne zameldowanie/i).first();
-    await expect(padronWarning).toBeVisible();
-
-    // Now toggle Padrón stream to completed via select
-    const padronCard = page.locator("div").filter({ has: page.locator("h4").filter({ hasText: /Empadronamiento|Padrón/i }) }).first();
-    const padronSelect = padronCard.locator("select").first();
-    await padronSelect.selectOption("completed");
-
-    // After Padrón is completed, the prerequisite warning on NIE Verde should disappear
-    await expect(page.getByText(/Needs the padrón first|Najpierw potrzebne zameldowanie/i)).not.toBeVisible({ timeout: 5000 });
-  });
-
   test("should navigate Cita Previa modal tabs: Padrón, EX-18, and Tasa 790 Code 012", async ({ page }) => {
-    // Open Cita Previa modal from workspace header button
-    const citaPreviaBtn = page.getByRole("button", { name: /Appointments and forms|Wizyty i formularze/i }).first();
-    await citaPreviaBtn.click();
+    // Open the padrón printout from its row
+    await page.getByRole("button", { name: /^(A4 printout|Wydruk A4): Padrón/ }).first().click();
 
     const dialog = page.locator("div[role='dialog']").first();
     await expect(dialog).toBeVisible();
@@ -55,9 +42,8 @@ test.describe("Valencia Landing & Statutory Bureaucracy Gating (E2E)", () => {
   });
 
   test("should open SIP Healthcare modal, select neighborhood, and switch entitlement pathways", async ({ page }) => {
-    // Open SIP Healthcare modal
-    const sipBtn = page.getByRole("button", { name: /SIP Health|Karta Zdrowia SIP/i }).first();
-    await sipBtn.click();
+    // Open the SIP printout from its row
+    await page.getByRole("button", { name: /^(A4 printout|Wydruk A4): Karta zdrowia SIP/ }).first().click();
 
     const dialog = page.locator("div[role='dialog']").first();
     await expect(dialog).toBeVisible();
@@ -87,7 +73,8 @@ test.describe("Valencia Landing & Statutory Bureaucracy Gating (E2E)", () => {
   });
 
   test("should validate SEPA IBAN in modal with valid and invalid inputs", async ({ page }) => {
-    // Open SEPA modal
+    // Open SEPA modal from Tools
+    await openTools(page);
     const sepaBtn = page.getByRole("button", { name: /Bank and direct debits|Bank i polecenia zapłaty/i }).first();
     await sepaBtn.click();
 
@@ -118,8 +105,8 @@ test.describe("Valencia Landing & Statutory Bureaucracy Gating (E2E)", () => {
     await closeModal(page);
   });
 
-  test("should open RIVIA modal with 30-day countdown and verify statutory fee breakdown", async ({ page }) => {
-    // Open RIVIA modal
+  test("should open RIVIA modal on Pets with 30-day countdown and verify statutory fee breakdown", async ({ page }) => {
+    await switchWorkspace(page, "pets");
     const riviaBtn = page.getByRole("button", { name: /RIVIA pet register|Rejestr zwierząt RIVIA/i }).first();
     await riviaBtn.click();
 
@@ -135,10 +122,9 @@ test.describe("Valencia Landing & Statutory Bureaucracy Gating (E2E)", () => {
     // Verify countdown deadline date
     await expect(dialog.getByText(/Deadline: |Termin: /).first()).toBeVisible();
 
-    // Verify statutory fee breakdown: €25.00 vet, €14.43 municipal, €39.43 total
-    await expect(dialog.getByText(/€25\.00/)).toBeVisible();
-    await expect(dialog.getByText(/€14\.43/)).toBeVisible();
-    await expect(dialog.getByText(/€39\.43/)).toBeVisible();
+    // A cat pays only the vet registration (€25.00, shown as the fee and the total); the city dog register fee is gone.
+    await expect(dialog.getByText(/€25\.00/)).toHaveCount(2);
+    await expect(dialog.getByText(/€14\.43|€39\.43/)).toHaveCount(0);
 
     // Verify tab navigation exists (checklist, clinics tabs)
     const checklistTab = dialog.getByRole("button", { name: /Steps at the vet|Kroki u weterynarza/i }).first();

@@ -16,7 +16,7 @@ Step-by-step checklist to deploy the **Valencia MoveOS Relocation Command Center
 
 ## Self-hosted fonts (#41.6c, 2026-10-25)
 
-The app bundles Schibsted Grotesk (400–700), Young Serif (400) and JetBrains Mono (400–700) through `next/font/local` (Casita step 3). The WOFF2 files and their SIL Open Font Licences live in `src/app/fonts/`. Schibsted Grotesk and Young Serif are complete files; JetBrains Mono still uses Latin and Latin Extended split files, which drop some Polish letters in printouts. Font builds do not require access to Google Fonts. Keep the three existing CSS variables when updating fonts. Source URLs and the blocked-host build proof are in [#41.6c evidence](../.scratch/roadmap-trip-planner/evidence/41-6c/real-run.md).
+The app bundles Schibsted Grotesk (400–700), Young Serif (400) and JetBrains Mono (400–700) through `next/font/local` (Casita step 3). The WOFF2 files and their SIL Open Font Licences live in `src/app/fonts/`. All three are complete files, so Polish letters print; JetBrains Mono (printouts only) is one complete file per weight (400, 500, 600, 700) since Casita step 11 and is not preloaded. Font builds do not require access to Google Fonts. Keep the three existing CSS variables when updating fonts. Source URLs and the blocked-host build proof are in [#41.6c evidence](../.scratch/roadmap-trip-planner/evidence/41-6c/real-run.md).
 
 For isolated parallel checks, `E2E_PORT` selects the browser and test-server port (default 3000). #41.6c uses 3003.
 
@@ -98,7 +98,10 @@ Subscribe once per phone. The feed is one calendar called **Casita** for the who
 - **Bills:** all-day on each due date, name only (no amount), alarm at 09:00 the day before.
 - **Dated to-dos** (not done): all-day, alarm at 09:00 that day.
 - **Events:** with a start time they last 1 hour (Madrid time) and alarm 1 hour, 1 day or 7 days before, as chosen; all-day events alarm at 09:00 that day ("1 hour"), the day before ("1 day") or 7 days before ("7 days").
-- Covers one month back to 13 months ahead. Papers and pet alarms come in step 11.
+- **Planned ideas:** `[Razem]`, like an event with the "1 day" reminder.
+- **Papers** (open rows): an appointment at its time (or all-day) and a deadline all-day, each with two alarms, 7 days and 1 day before (09:00 when all-day).
+- **Pets:** open dated pet steps all-day with alarms at 09:00 7 days and 1 day before; the cat flight day all-day, `[Razem]`, alarm at 09:00 the day before.
+- Covers one month back to 13 months ahead.
 - An old link with `partner=` still works; the filter is ignored.
 
 ### iOS Calendar Setup (iPhone / Mac):
@@ -218,6 +221,16 @@ turso db tokens create vlc-housing-preview
 ```
 
 Undo the split: in Vercel set the Preview values of `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` back to the production ones, redeploy the preview, then delete the copy with `turso db destroy vlc-housing-preview`.
+
+### Starting rows check (Casita step 11)
+
+Startup seeds Papers and pet steps only into empty tables. Before merging step 11, or any later change to those seeds, open the preview signed in and check:
+
+1. Dokumenty shows 8 rows when `papers` was empty before the deploy (Patryk: NIE Verde and bank under "Załatwione", padrón on 27.11 12:30, SIP; Marlena: NIE Verde, bank, padrón, SIP).
+2. A reload, and a second deploy, add no rows.
+3. Zwierzęta shows the 6 seeded steps only if `pet_transit_steps` was empty; a table that already had rows gets none. Check the count first with `turso db shell vlc-housing-preview "SELECT COUNT(*) FROM pet_transit_steps"`.
+
+Deleting every Papers row makes the next server start seed the 8 rows again.
 
 ---
 

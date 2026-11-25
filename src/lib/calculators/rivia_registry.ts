@@ -1,18 +1,17 @@
 /**
- * RIVIA Pet Register & Municipal Dog License Domain Calculator
+ * RIVIA Pet Register Domain Calculator
  * Evaluates Valencian Ley 2/2023 30-day statutory countdown, microchip validation,
- * fee estimations, 7-step registration checklist, and Valencia vet directory.
+ * fee estimations, 6-step registration checklist, and Valencia vet directory.
  */
 
 import type { Language } from "@/lib/i18n/translations";
-import { CAT_FLIGHT_DATE } from "./pet_transit_compliance";
 
 export interface RiviaPetProfile {
   name: string;
-  species: "Canina";
+  species: "Felina";
   breed: string;
-  sex: "Macho" | "Hembra";
-  neutered: boolean;
+  sex: "Macho" | "Hembra" | "";
+  neutered?: boolean;
   dateOfBirth: string;
   color: string;
   microchipNumber: string;
@@ -92,7 +91,6 @@ export interface RiviaChecklistStep {
 
 export interface RiviaFeeBreakdown {
   veterinaryRiviaFeeEur: number;
-  municipalCensoFeeEur: number;
   totalEstimatedFeeEur: number;
 }
 
@@ -113,23 +111,25 @@ export interface MicrochipValidationResult {
   error?: string;
 }
 
-export const CANONICAL_RIVIA_PET: RiviaPetProfile = {
-  name: "Milo",
-  species: "Canina",
-  breed: "Teckel Miniatura (Miniature Dachshund)",
-  sex: "Macho",
-  neutered: false,
-  dateOfBirth: "2022-04-15",
-  color: "Negro y Fuego (Black and Tan)",
-  microchipNumber: "616093900123456",
-  microchipImplantDate: "2022-06-10",
-  microchipLocation: "Lateral izquierdo del cuello (Left cervical side)",
-  passportNumber: "PL-0192837",
-  rabiesVaccineName: "Nobivac Rabies",
-  rabiesVaccinationDate: "2026-06-10",
-  rabiesValidUntilDate: "2027-06-10",
-  isBooster: true,
-};
+/** The RIVIA request prints what Casita knows about the cat; the vet fills in the rest by hand. */
+export function riviaPetFrom(pet?: { name: string; chipNumber: string | null; chipOn: string | null; rabiesOn: string | null; rabiesValidUntil: string | null; isRabiesBooster: boolean }): RiviaPetProfile {
+  return {
+    name: pet?.name ?? "",
+    species: "Felina",
+    breed: "",
+    sex: "",
+    dateOfBirth: "",
+    color: "",
+    microchipNumber: pet?.chipNumber ?? "",
+    microchipImplantDate: pet?.chipOn ?? "",
+    microchipLocation: "",
+    passportNumber: "",
+    rabiesVaccineName: "",
+    rabiesVaccinationDate: pet?.rabiesOn ?? "",
+    rabiesValidUntilDate: pet?.rabiesValidUntil ?? "",
+    isBooster: pet?.isRabiesBooster ?? false,
+  };
+}
 
 export const CENTRAL_VALENCIA_VET_CLINICS: RiviaVetClinic[] = [
   {
@@ -244,26 +244,23 @@ export const CENTRAL_VALENCIA_VET_CLINICS: RiviaVetClinic[] = [
 
 export const RIVIA_STATUTORY_WINDOW_DAYS = 30;
 export const RIVIA_VET_FEE_ESTIMATE_EUR = 25.0;
-export const VALENCIA_CENSO_CANINO_FEE_EUR = 14.43;
 
 const RIVIA_STEP_TEXT: Record<Language, { title: string; description: string }[]> = {
   en: [
-    { title: "Vet reads the microchip", description: "An authorised vet scans the 15-digit ISO 11784/11785 microchip in Milo's neck to check that the number matches." },
-    { title: "Vet checks the EU pet passport and rabies vaccine", description: "The vet checks the Polish EU pet passport (PL-0192837) and the date of the last Nobivac rabies booster." },
+    { title: "Vet reads the microchip", description: "An authorised vet scans the 15-digit ISO 11784/11785 microchip in the pet's neck to check that the number matches." },
+    { title: "Vet checks the EU pet passport and rabies vaccine", description: "The vet checks the Polish EU pet passport and the date of the last rabies vaccine." },
     { title: "Owner shows ID and address", description: "The owner shows an EU passport or NIE, the Spanish home address and a +34 phone number for the lost-pet search network." },
     { title: "Sign the RIVIA request (Solicitud de Alta / Transferencia)", description: "The owner and the vet sign the official request form, and the vet adds the clinic stamp." },
     { title: "Vet enters the details in RIVIA", description: "The vet enters the pet and owner details in the regional RIVIA system within 2 working days." },
     { title: "You receive the DIRA certificate", description: "The owner receives the DIRA (Documento de Identificación y Registro Animal), which confirms the registration in Valencia." },
-    { title: "Register the dog with the city (Censo canino)", description: "Apply online for 'Inscripción de perros en el Censo canino municipal' to get the official city collar tag." },
   ],
   pl: [
-    { title: "Weterynarz odczytuje mikroczip", description: "Uprawniony weterynarz skanuje 15-cyfrowy mikroczip ISO 11784/11785 na szyi Milo i sprawdza, czy numer się zgadza." },
-    { title: "Weterynarz sprawdza paszport UE i szczepienie na wściekliznę", description: "Weterynarz sprawdza polski paszport UE zwierzęcia (PL-0192837) i datę ostatniej dawki przypominającej szczepionki Nobivac Rabies." },
+    { title: "Weterynarz odczytuje mikroczip", description: "Uprawniony weterynarz skanuje 15-cyfrowy mikroczip ISO 11784/11785 na szyi zwierzęcia i sprawdza, czy numer się zgadza." },
+    { title: "Weterynarz sprawdza paszport UE i szczepienie na wściekliznę", description: "Weterynarz sprawdza polski paszport UE zwierzęcia i datę ostatniego szczepienia na wściekliznę." },
     { title: "Pokaż dokument tożsamości i adres", description: "Osoba zgłaszająca pokazuje paszport UE lub NIE, adres zamieszkania w Hiszpanii i numer telefonu +34 dla sieci poszukiwania zaginionych zwierząt." },
     { title: "Podpisz wniosek RIVIA (Solicitud de Alta / Transferencia)", description: "Osoba zgłaszająca i weterynarz podpisują oficjalny wniosek, a weterynarz przybija pieczątkę kliniki." },
     { title: "Weterynarz wpisuje dane do RIVIA", description: "Weterynarz wpisuje dane zwierzęcia i osoby zgłaszającej do regionalnego systemu RIVIA w ciągu 2 dni roboczych." },
     { title: "Otrzymujesz zaświadczenie DIRA", description: "Osoba zgłaszająca otrzymuje DIRA (Documento de Identificación y Registro Animal), które potwierdza rejestrację w Walencji." },
-    { title: "Zarejestruj psa w mieście (Censo canino)", description: "Złóż online wniosek 'Inscripción de perros en el Censo canino municipal', aby dostać oficjalny miejski identyfikator na obrożę." },
   ],
 };
 
@@ -274,7 +271,7 @@ const RIVIA_VALIDATION_TEXT: Record<Language, Record<"microchip" | "petPassport"
     ownerDocument: "Owner's ID document (passport or NIE)",
     phone: "Spanish contact phone for RIVIA emergencies",
     address: "Home address in the Valencian Community",
-    padronPending: "Padrón certificate (Certificado de Empadronamiento) still missing: you will need it later for the city dog register.",
+    padronPending: "Bring the padrón certificate (Certificado de Empadronamiento) to the vet.",
     blocker: "Some required details are missing for the RIVIA request with the vet.",
   },
   pl: {
@@ -283,7 +280,7 @@ const RIVIA_VALIDATION_TEXT: Record<Language, Record<"microchip" | "petPassport"
     ownerDocument: "Dokument tożsamości osoby zgłaszającej (paszport lub NIE)",
     phone: "Hiszpański numer telefonu do kontaktu w sprawach RIVIA",
     address: "Adres zamieszkania we Wspólnocie Walenckiej",
-    padronPending: "Brak zaświadczenia o zameldowaniu (Certificado de Empadronamiento): będzie potrzebne później do miejskiego rejestru psów.",
+    padronPending: "Zabierz do weterynarza zaświadczenie o zameldowaniu (Certificado de Empadronamiento).",
     blocker: "Brakuje danych potrzebnych do wniosku RIVIA u weterynarza.",
   },
 };
@@ -406,22 +403,12 @@ export function calculateRiviaStatutoryCountdown(params: {
 }
 
 /**
- * Calculates estimated veterinary registration and municipal census fees.
+ * Estimated vet registration fee; a cat has no city register fee (the Censo canino is for dogs).
  */
-export function calculateRiviaRegistrationFees(
-  includeMunicipalCensus: boolean = true
-): RiviaFeeBreakdown {
-  const veterinaryRiviaFeeEur = RIVIA_VET_FEE_ESTIMATE_EUR;
-  const municipalCensoFeeEur = includeMunicipalCensus
-    ? VALENCIA_CENSO_CANINO_FEE_EUR
-    : 0.0;
-  const totalEstimatedFeeEur =
-    Math.round((veterinaryRiviaFeeEur + municipalCensoFeeEur) * 100) / 100;
-
+export function calculateRiviaRegistrationFees(): RiviaFeeBreakdown {
   return {
-    veterinaryRiviaFeeEur,
-    municipalCensoFeeEur,
-    totalEstimatedFeeEur,
+    veterinaryRiviaFeeEur: RIVIA_VET_FEE_ESTIMATE_EUR,
+    totalEstimatedFeeEur: RIVIA_VET_FEE_ESTIMATE_EUR,
   };
 }
 
@@ -467,7 +454,7 @@ export function validateRiviaPrerequisites(
 }
 
 /**
- * Generates the full 7-step RIVIA microchip transfer and municipal license checklist.
+ * Generates the full 6-step RIVIA microchip transfer checklist.
  */
 export function getRiviaTransferChecklist(
   dossier?: Partial<RiviaDossierData>,
@@ -532,16 +519,6 @@ export function getRiviaTransferChecklist(
       isRequired: true,
       estimatedFeeEur: 0.0,
     },
-    {
-      stepNumber: 7,
-      id: "step-municipal-censo",
-      ...text[6],
-      authority: "Ajuntament de València (Sede Electrónica)",
-      isCompleted: false,
-      isRequired: true,
-      officialUrl: "https://sede.valencia.es",
-      estimatedFeeEur: VALENCIA_CENSO_CANINO_FEE_EUR,
-    },
   ];
 }
 
@@ -560,30 +537,30 @@ export function getCentralValenciaVetClinics(
 }
 
 /**
- * Builds default canonical RIVIA dossier data.
+ * Builds default canonical RIVIA dossier data. Casita stores no owner details, so every owner field starts blank.
  */
 export function getDefaultRiviaDossier(
-  partnerKey: "Patryk" | "Marlena" = "Marlena"
+  arrivalDate: string,
+  pet?: Parameters<typeof riviaPetFrom>[0]
 ): RiviaDossierData {
-  const isMarlena = partnerKey === "Marlena";
   const printDate = new Date().toISOString().split("T")[0];
 
   return {
-    referenceCode: `RIVIA-TRA-${printDate.replace(/-/g, "")}-MILO`,
+    referenceCode: `RIVIA-TRA-${printDate.replace(/-/g, "")}`,
     generatedDate: printDate,
-    arrivalDate: CAT_FLIGHT_DATE,
-    pet: { ...CANONICAL_RIVIA_PET },
+    arrivalDate,
+    pet: riviaPetFrom(pet),
     owner: {
-      fullName: isMarlena ? "Marlena" : "Patryk Wieczorek",
+      fullName: "",
       docType: "PASSPORT",
-      docNumber: isMarlena ? "EK4829104" : "EA7291048",
-      nationality: "Polaca (UE)",
-      phone: "+34 611 234 567",
-      email: isMarlena ? "marlena@example.com" : "patryk@example.com",
-      addressValencia: "Carrer del Pintor Salvador Abril 24, pta 4",
-      postalCode: "46005",
-      neighborhood: "Ruzafa",
-      district: "L'Eixample",
+      docNumber: "",
+      nationality: "",
+      phone: "",
+      email: "",
+      addressValencia: "",
+      postalCode: "",
+      neighborhood: "",
+      district: "",
     },
     selectedClinic: CENTRAL_VALENCIA_VET_CLINICS[0], // Clinica Veterinaria Ruzafa
     hasEmpadronamiento: false,
@@ -603,14 +580,12 @@ export function calculateRiviaCountdown(
 /**
  * Interface contract alias for RIVIA fee breakdown.
  */
-export function calculateRiviaFees(
-  includeMunicipalLicense: boolean = true
-): RiviaFeeBreakdown {
-  return calculateRiviaRegistrationFees(includeMunicipalLicense);
+export function calculateRiviaFees(): RiviaFeeBreakdown {
+  return calculateRiviaRegistrationFees();
 }
 
 /**
- * Interface contract alias for RIVIA 7-step checklist.
+ * Interface contract alias for RIVIA 6-step checklist.
  */
 export function getRiviaChecklist(
   currentStatus?: RiviaRegistrationStatus | Partial<RiviaDossierData>

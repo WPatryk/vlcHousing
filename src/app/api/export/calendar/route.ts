@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, ensureDatabaseReady } from "@/db";
-import { events, ideas, moneyBills, todos } from "@/db/schema";
+import { events, ideas, moneyBills, papers, petTransitSteps, todos } from "@/db/schema";
+import { CAT_FLIGHT_DATE } from "@/lib/calculators/pet_transit_compliance";
 import { feedEntries, generateIcsCalendar } from "@/lib/export/calendar";
 import { madridDate } from "@/lib/money/expense_rules";
 import { serverNow } from "@/lib/server_clock";
@@ -47,8 +48,11 @@ export async function GET(request: NextRequest) {
     const language = new URL(request.url).searchParams.get("lang") === "en" ? "en" : "pl";
     const now = serverNow();
     await ensureDatabaseReady();
-    const [bills, todoList, eventList, ideaList] = await Promise.all([db.select().from(moneyBills), db.select().from(todos), db.select().from(events), db.select().from(ideas)]);
-    const icsContent = generateIcsCalendar(feedEntries({ bills, todos: todoList, events: eventList, ideas: ideaList }, madridDate(now), language), now);
+    const [bills, todoList, eventList, ideaList, paperList, petSteps, travel] = await Promise.all([
+      db.select().from(moneyBills), db.select().from(todos), db.select().from(events), db.select().from(ideas), db.select().from(papers), db.select().from(petTransitSteps), db.query.petTravel.findFirst(),
+    ]);
+    const sources = { bills, todos: todoList, events: eventList, ideas: ideaList, papers: paperList, petSteps, flightOn: travel?.flightOn ?? CAT_FLIGHT_DATE };
+    const icsContent = generateIcsCalendar(feedEntries(sources, madridDate(now), language), now);
 
     return new NextResponse(icsContent, {
       status: 200,

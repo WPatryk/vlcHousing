@@ -19,14 +19,15 @@ const DAYS_PER_WEEK = 7;
 const FIRST_MONDAY = "2024-01-01";
 const byDate = (items: CalendarItem[]) => items.reduce((days, item) => days.set(item.date, [...(days.get(item.date) ?? []), item]), new Map<string, CalendarItem[]>());
 const isForPartner = (who: CalendarItem["who"], partner: string) => partner === "all" || who === partner || who === "Both";
+const ENTRY_COLOURS: Partial<Record<CalendarItem["kind"], string>> = { bill: "is-clay", appointment: "is-clay", deadline: "is-clay", petStep: "is-green", flight: "is-green" };
 
 function EntryButton({ item, onOpen, isDateShown = false }: { item: CalendarItem; onOpen: Open; isDateShown?: boolean }) {
   const { t, language } = useLanguage();
   const time = isDateShown ? formatShortDate(item.date, language) : item.time;
   const detail = item.kind === "bill" ? (item.amountCents == null ? t.money.enterAmount : formatCents(item.amountCents, language)) : time;
   return (
-    <button type="button" className={`calendar-entry ${item.kind === "bill" ? "is-bill" : ""}`} onClick={() => onOpen(item)}>
-      {detail && <span>{detail}</span>} {item.title}
+    <button type="button" className={`calendar-entry ${ENTRY_COLOURS[item.kind] ?? ""}`} onClick={() => onOpen(item)}>
+      {detail && <span>{detail}</span>} {item.kind === "flight" ? t.petTransit.flightTitle : item.title}
     </button>
   );
 }

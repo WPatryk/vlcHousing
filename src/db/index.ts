@@ -1,5 +1,9 @@
 import { purgeLegacyTransitFixtures } from "./trip_migration";
-import { createClient } from "@libsql/client";
+import { createClient, type InArgs } from "@libsql/client";
+import { translations } from "@/lib/i18n/translations";
+import { PAPER_KINDS, type PaperKind } from "@/lib/papers/kinds";
+import { templateChecklist } from "@/lib/papers/templates";
+import { CAT_FLIGHT_DATE } from "@/lib/calculators/pet_transit_compliance";
 import { drizzle } from "drizzle-orm/libsql";
 import * as schema from "./schema";
 import path from "path";
@@ -131,6 +135,10 @@ const localSchemaAdditions = [
   ]],
   ["money_opening_balance", [{ name: "updated_at", definition: "updated_at TEXT NOT NULL DEFAULT ''" }]],
   ["money_paybacks", [{ name: "updated_at", definition: "updated_at TEXT NOT NULL DEFAULT ''" }]],
+  ["pet_transit_steps", [
+    { name: "days_from_flight", definition: "days_from_flight INTEGER" },
+    { name: "updated_at", definition: "updated_at TEXT NOT NULL DEFAULT ''" },
+  ]],
 ] as const;
 
 async function addMissingLocalColumns(table: string, columns: readonly { name: string; definition: string }[]) {
@@ -196,6 +204,8 @@ async function setUpDatabase() {
   await seedMoneyCategoriesIfNeeded();
   await seedIncomeSetupsIfNeeded();
   await seedOpeningBalanceIfNeeded();
+  await seedPapersIfNeeded();
+  await seedPetTravelIfNeeded();
   if (!shouldRunDestructiveMigrations()) return;
   await purgeLegacyTransitFixtures(client);
 }
@@ -270,6 +280,61 @@ async function seedMoneyCategoriesIfNeeded() {
       WHERE NOT EXISTS (SELECT 1 FROM money_categories)`,
     args: rows.flat(),
   });
+}
+
+const STARTING_PAPERS: { assignedTo: "Patryk" | "Marlena"; kind: PaperKind; isDone?: boolean; appointment?: [on: string, time: string, address: string] }[] = [
+  { assignedTo: "Patryk", kind: "nie", isDone: true },
+  { assignedTo: "Patryk", kind: "bank", isDone: true },
+  { assignedTo: "Patryk", kind: "padron", appointment: ["2026-11-27", "12:30", "Junta Marítim, C/ Barraca 53, València"] },
+  { assignedTo: "Patryk", kind: "sip" },
+  { assignedTo: "Marlena", kind: "nie" },
+  { assignedTo: "Marlena", kind: "bank" },
+  { assignedTo: "Marlena", kind: "padron" },
+  { assignedTo: "Marlena", kind: "sip" },
+];
+
+// Items go in only when this run's papers did (their created_at is this run's `now`), so a deleted checklist line never comes back.
+async function seedPapersIfNeeded() {
+  const now = new Date().toISOString();
+  const papers = STARTING_PAPERS.map(({ assignedTo, kind, isDone, appointment }, index) =>
+    [index + 1, translations.pl.papers[kind], kind, assignedTo, isDone ? now : null, ...(appointment ?? [null, null, null]), "Patryk", now, now]);
+  const items = STARTING_PAPERS.flatMap(({ kind, isDone }, index) => isDone ? [] : templateChecklist(kind, "pl").map((title) => [index + 1, title, "Patryk", now]))
+    .map((item, index) => [index + 1, ...item]);
+  const values = (rows: unknown[][]) => rows.map((row) => `(${row.map(() => "?").join(", ")})`).join(", ");
+  await client.batch([
+    {
+      sql: `INSERT INTO papers (id, title, kind, assigned_to, done_at, appointment_on, appointment_time, appointment_address, created_by, created_at, updated_at)
+        SELECT * FROM (VALUES ${values(papers)}) WHERE NOT EXISTS (SELECT 1 FROM papers)`,
+      args: papers.flat() as InArgs,
+    },
+    {
+      sql: `INSERT INTO paper_items (id, paper_id, title, created_by, created_at) SELECT * FROM (VALUES ${values(items)})
+        WHERE NOT EXISTS (SELECT 1 FROM paper_items) AND EXISTS (SELECT 1 FROM papers WHERE id = 1 AND created_at = ?)`,
+      args: [...items.flat(), now] as InArgs,
+    },
+  ], "write");
+}
+
+const STARTING_PET_STEPS: [code: string, title: string, daysFromFlight: number, assignedTo: "Marlena" | "Both"][] = [
+  ["pet_microchip", "Mikroczip (ISO 11784/11785)", -35, "Marlena"],
+  ["pet_rabies", "Szczepienie na wściekliznę + 21 dni", -30, "Marlena"],
+  ["pet_passport", "Paszport UE dla zwierzęcia", -21, "Marlena"],
+  ["pet_carrier", "Transporter na lot", -14, "Marlena"],
+  ["pet_vet_check", "Kontrola u weterynarza 24–48 h przed lotem", -2, "Marlena"],
+  ["pet_rivia", "Rejestracja w RIVIA (do 30 dni po przylocie)", 30, "Both"],
+];
+
+async function seedPetTravelIfNeeded() {
+  const now = new Date().toISOString();
+  const steps = STARTING_PET_STEPS.map(([code, title, daysFromFlight, assignedTo], index) => [code, title, daysFromFlight, assignedTo, index + 1, now]);
+  await client.batch([
+    { sql: "INSERT OR IGNORE INTO pet_travel (id, flight_on, updated_at) VALUES (1, ?, ?)", args: [CAT_FLIGHT_DATE, now] },
+    {
+      sql: `INSERT INTO pet_transit_steps (step_code, title, days_from_flight, assigned_to, sort_order, updated_at)
+        SELECT * FROM (VALUES ${steps.map(() => "(?, ?, ?, ?, ?, ?)").join(", ")}) WHERE NOT EXISTS (SELECT 1 FROM pet_transit_steps)`,
+      args: steps.flat() as InArgs,
+    },
+  ], "write");
 }
 
 /**
@@ -480,9 +545,28 @@ export async function createAllTables(c = client) {
       assigned_to TEXT DEFAULT 'Marlena',
       compliance_rule TEXT,
       notes TEXT,
-      sort_order INTEGER DEFAULT 0
+      sort_order INTEGER DEFAULT 0,
+      days_from_flight INTEGER,
+      updated_at TEXT NOT NULL DEFAULT ''
     );
   `);
+  await c.execute(`CREATE TABLE IF NOT EXISTS pets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    chip_number TEXT,
+    chip_on TEXT,
+    rabies_on TEXT,
+    rabies_valid_until TEXT,
+    is_rabies_booster INTEGER NOT NULL DEFAULT 0,
+    created_by TEXT NOT NULL CHECK (created_by IN ('Patryk', 'Marlena')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS pet_travel (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    flight_on TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT ''
+  )`);
 
   await c.execute(`
     CREATE TABLE IF NOT EXISTS relocation_expenses (
@@ -812,6 +896,30 @@ export async function createAllTables(c = client) {
   await c.execute(`CREATE TABLE IF NOT EXISTS todo_items (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     todo_id INTEGER NOT NULL REFERENCES todos(id),
+    title TEXT NOT NULL,
+    is_done INTEGER NOT NULL DEFAULT 0,
+    created_by TEXT NOT NULL CHECK (created_by IN ('Patryk', 'Marlena')),
+    created_at TEXT NOT NULL
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS papers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    kind TEXT CHECK (kind IN (${PAPER_KINDS.map((kind) => `'${kind}'`).join(", ")})),
+    assigned_to TEXT NOT NULL CHECK (assigned_to IN ('Patryk', 'Marlena', 'Both')),
+    done_at TEXT,
+    deadline_on TEXT,
+    appointment_on TEXT,
+    appointment_time TEXT,
+    appointment_address TEXT,
+    appointment_link TEXT,
+    note TEXT,
+    created_by TEXT NOT NULL CHECK (created_by IN ('Patryk', 'Marlena')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS paper_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    paper_id INTEGER NOT NULL REFERENCES papers(id),
     title TEXT NOT NULL,
     is_done INTEGER NOT NULL DEFAULT 0,
     created_by TEXT NOT NULL CHECK (created_by IN ('Patryk', 'Marlena')),

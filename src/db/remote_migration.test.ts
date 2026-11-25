@@ -8,6 +8,9 @@ const CARGO_ROOF_COLUMNS = ["roof_bars_kg", "roof_box_empty_kg"];
 const SAMPLE_TITLES = ["Route A Leg 1: Warsaw ➔ Nuremberg (780 km, secure garage)", "Route A Leg 2: Nuremberg ➔ Valence (730 km, gated hotel)",
   "Route A Leg 3: Valence ➔ Girona (620 km, CCTV monitored garage)", "Route A Leg 4: Girona ➔ Valencia (450 km toll-free AP-7)"];
 
+const STEP_11_TABLES = ["papers", "paper_items", "pets", "pet_travel"];
+const STEP_11_STEP_COLUMNS = ["days_from_flight", "updated_at"];
+
 let database: typeof import("./index");
 
 /** Loads ./index against an isolated local file; `remote` sets the flag only for this process, never a network URL. */
@@ -20,11 +23,12 @@ async function openDatabase(remote: boolean) {
   return database.client;
 }
 
-/** Rebuilds a pre-ticket production shape: no trip tables, no roof-box columns, legacy fixtures and a user profile. */
+/** Rebuilds a pre-ticket production shape: no trip or step 11 tables, no roof-box or pet step offset columns, legacy fixtures and a user profile. */
 async function seedOldProductionShape() {
   const c = database.client;
   await database.createAllTables(c);
-  for (const table of ["trip_plan", "trip_overnight_stays", "trip_checkins"]) await c.execute(`DROP TABLE ${table}`);
+  for (const table of ["trip_plan", "trip_overnight_stays", "trip_checkins", "paper_items", "papers", "pets", "pet_travel"]) await c.execute(`DROP TABLE ${table}`);
+  for (const column of STEP_11_STEP_COLUMNS) await c.execute(`ALTER TABLE pet_transit_steps DROP COLUMN ${column}`);
   for (const column of ROOF_COLUMNS) await c.execute(`ALTER TABLE relocation_profile DROP COLUMN ${column}`);
   for (const column of CARGO_ROOF_COLUMNS) await c.execute(`ALTER TABLE relocation_profile DROP COLUMN ${column}`);
   await c.execute("ALTER TABLE cargo_boxes DROP COLUMN placement");
@@ -68,6 +72,27 @@ describe("additive startup migrations on a remote-mode database (simulated with 
     expect((await c.execute("SELECT * FROM transit_receipts")).rows).toHaveLength(1);
     expect((await c.execute("SELECT * FROM transit_logs")).rows).toHaveLength(1);
     expect((await c.execute("SELECT title FROM milestones WHERE track = 'road_trip'")).rows.map(row => String(row.title)).sort()).toEqual([...SAMPLE_TITLES].sort());
+  });
+
+  it("adds and seeds the Papers and Pets tables and pet step columns, and a second startup changes nothing", async () => {
+    const c = database.client;
+    const tableNames = async () => (await c.execute("SELECT name FROM sqlite_master WHERE type='table'")).rows.map(row => String(row.name));
+    const snapshot = async () => Promise.all(["papers", "paper_items", "pets", "pet_travel", "pet_transit_steps"].map(async table => (await c.execute(`SELECT * FROM ${table} ORDER BY id`)).rows));
+    const tablesBefore = await tableNames();
+    for (const table of STEP_11_TABLES) expect(tablesBefore).not.toContain(table);
+    const stepColumnsBefore = await columnNames("pet_transit_steps");
+    for (const column of STEP_11_STEP_COLUMNS) expect(stepColumnsBefore).not.toContain(column);
+
+    await database.initializeDatabase();
+    const afterFirst = await snapshot();
+    await database.initializeDatabase();
+
+    expect(await tableNames()).toEqual(expect.arrayContaining(STEP_11_TABLES));
+    expect(await columnNames("pet_transit_steps")).toEqual(expect.arrayContaining(STEP_11_STEP_COLUMNS));
+    expect((await c.execute("SELECT COUNT(*) AS n FROM papers")).rows[0].n).toBe(8);
+    expect((await c.execute("SELECT id, flight_on FROM pet_travel")).rows).toEqual([expect.objectContaining({ id: 1, flight_on: "2026-12-30" })]);
+    expect((await c.execute("SELECT days_from_flight FROM pet_transit_steps ORDER BY sort_order")).rows.map(row => row.days_from_flight)).toEqual([-35, -30, -21, -14, -2, 30]);
+    expect(await snapshot()).toEqual(afterFirst);
   });
 
   it("adds the hotel default to an existing trip row without rewriting choices, twice", async () => {

@@ -1,10 +1,11 @@
 import { expect, Page } from "@playwright/test";
 
-export type WorkspaceTab = "money" | "papers";
+export type WorkspaceTab = "money" | "papers" | "pets";
 
 const SECTION_NAMES: Record<WorkspaceTab, RegExp> = {
   money: /^(Money|Pieniądze)$/,
   papers: /^(Documents|Dokumenty)$/,
+  pets: /^(Pets|Zwierzęta)$/,
 };
 
 export async function switchWorkspace(page: Page, tab: WorkspaceTab): Promise<void> {
@@ -13,7 +14,7 @@ export async function switchWorkspace(page: Page, tab: WorkspaceTab): Promise<vo
   const phoneTabs = page.getByRole("navigation", { name: /^(Main menu|Menu główne)$/ });
   await expect(sideMenu.or(phoneTabs).filter({ visible: true })).toBeVisible();
   const isPhone = !(await sideMenu.isVisible());
-  if (isPhone && tab === "papers") {
+  if (isPhone && tab !== "money") {
     await page.getByRole("button", { name: /^(More|Więcej): / }).click();
     await page.getByRole("dialog").getByRole("button", { name }).click();
   } else {

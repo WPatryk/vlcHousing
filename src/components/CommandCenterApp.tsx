@@ -3,12 +3,12 @@
 import { OfflineStatusBar } from "./pwa/OfflineStatusBar";
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { PetTransitStep } from "@/db/schema";
+import type { Film, Idea, Pet, PetTransitStep, Restaurant } from "@/db/schema";
 import { SettingsSection } from "./wizard/SettingsSection";
-import { RelocationProfileData, DEFAULT_RELOCATION_PROFILE } from "@/lib/calculators/relocation_profile";
+import type { PetTravelData } from "./pet/PetTravel";
 import { ToastContainer } from "./ui/ToastContainer";
 import { PetTransitWorkspace } from "./workspaces/PetTransitWorkspace";
-import { ValenciaLandingWorkspace } from "./workspaces/ValenciaLandingWorkspace";
+import { PapersView, type PaperData } from "./papers/Papers";
 import { AppNav, ScreenId } from "./casita/AppNav";
 import { PartnerChips } from "./casita/PartnerChips";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -21,16 +21,17 @@ import { CalendarView, EventSheet, type CalendarEvent } from "./calendar/Calenda
 import type { CalendarItem } from "@/lib/calendar";
 import { AddShoppingItemDialog, ShoppingList } from "./shopping/ShoppingList";
 import { IdeaSheet, IdeasScreen, type IdeasView } from "./ideas/Ideas";
-import type { Film, Idea, Restaurant } from "@/db/schema";
 
 interface CommandCenterAppProps {
   todos: TodoData;
+  papers: PaperData;
   events: CalendarEvent[];
   ideas: Idea[];
   restaurants: Restaurant[];
   films: Film[];
   petSteps: PetTransitStep[];
-  initialProfile?: RelocationProfileData;
+  pets: Pet[];
+  petTravel: PetTravelData;
   money: MoneyData;
   income: IncomeData;
   settle: SettleData;
@@ -64,8 +65,7 @@ function HiddenHeading({ title }: { title: string }) {
 }
 
 export function CommandCenterApp(props: CommandCenterAppProps) {
-  const { todos, events, ideas, restaurants, films, petSteps, initialProfile, money, income, settle, calendarToken } = props;
-  const profile = initialProfile ?? DEFAULT_RELOCATION_PROFILE;
+  const { todos, papers, events, ideas, restaurants, films, petSteps, pets, petTravel, money, income, settle, calendarToken } = props;
   const { t } = useLanguage();
   const router = useRouter();
   const [screen, setScreen] = useState<ScreenId>("tasks");
@@ -92,7 +92,10 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     setIdeasView("ideas");
     setIdeaSheet({ view: "ideas", id });
   };
-  const openCalendarItem = ({ kind, id }: CalendarItem) => ({ bill: openBills, todo: () => setTodoSheet({ id }), event: () => setEventSheet({ id }), idea: () => openIdea(id) })[kind]();
+  const openCalendarItem = ({ kind, id }: CalendarItem) => ({
+    bill: openBills, todo: () => setTodoSheet({ id }), event: () => setEventSheet({ id }), idea: () => openIdea(id),
+    appointment: () => navigate("papers"), deadline: () => navigate("papers"), petStep: () => navigate("pets"), flight: () => navigate("pets"),
+  })[kind]();
 
   const addTask = () => {
     setScreen("tasks");
@@ -159,7 +162,8 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     ideas: () => <IdeasScreen ideas={ideas} restaurants={restaurants} films={films} view={ideasView} onView={setIdeasView} onOpen={(view, id) => setIdeaSheet({ view, id })} />,
     calendar: () => calendar(<>
       {partnerChips}
-      <CalendarView today={todos.today} sources={{ events, todos: todos.todos, bills: money.bills, ideas }} partner={selectedPartner} onOpen={openCalendarItem} />
+      <CalendarView today={todos.today} sources={{ events, todos: todos.todos, bills: money.bills, ideas, papers: papers.papers, petSteps, flightOn: petTravel.flightOn }}
+        partner={selectedPartner} onOpen={openCalendarItem} />
     </>),
     tasks: () => calendar(<>
       {partnerChips}
@@ -178,9 +182,9 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
         {moneyView === "budget" && <MonthBudget key={money.month} money={money} onEdit={(expense) => setExpenseSheet({ expense })} onEnterBill={(bill) => setExpenseSheet({ bill })} onOpenCategories={openCategories} />}
       </>
     ),
-    papers: () => <><HiddenHeading title={t.shell.papers} />{partnerChips}<ValenciaLandingWorkspace selectedPartner={selectedPartner} /></>,
-    pets: () => <><HiddenHeading title={t.shell.pets} /><PetTransitWorkspace petSteps={petSteps} selectedPartner={selectedPartner} profile={profile} /></>,
-    settings: () => <SettingsSection key={settingsTab} profile={profile} categories={money.categories} bills={money.bills} today={money.today} initialTab={settingsTab} calendarToken={calendarToken} />,
+    papers: () => <><SectionHeading title={t.shell.papers} />{partnerChips}<PapersView data={papers} partner={selectedPartner} /></>,
+    pets: () => <><HiddenHeading title={t.shell.pets} /><PetTransitWorkspace petSteps={petSteps} pets={pets} travel={petTravel} /></>,
+    settings: () => <SettingsSection key={settingsTab} categories={money.categories} bills={money.bills} today={money.today} initialTab={settingsTab} calendarToken={calendarToken} />,
   };
 
   return (

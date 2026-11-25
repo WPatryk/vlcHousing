@@ -48,13 +48,20 @@ import {
   getRiviaTransferChecklist,
   getCentralValenciaVetClinics,
   getDefaultRiviaDossier,
-  CANONICAL_RIVIA_PET,
+  riviaPetFrom,
   CENTRAL_VALENCIA_VET_CLINICS,
   RIVIA_STATUTORY_WINDOW_DAYS,
   RIVIA_VET_FEE_ESTIMATE_EUR,
-  VALENCIA_CENSO_CANINO_FEE_EUR,
   RiviaDossierData,
 } from "./calculators/rivia_registry";
+const TEST_CAT = { name: "Kot", chipNumber: "616093900123456", chipOn: "2026-06-10", rabiesOn: "2026-06-10", rabiesValidUntil: "2027-06-10", isRabiesBooster: true };
+const completeDossier = () => {
+  const dossier = getDefaultRiviaDossier("2026-12-30", TEST_CAT);
+  dossier.pet.passportNumber = "PL-0192837";
+  Object.assign(dossier.owner, { docNumber: "EA0000001", phone: "+34 600 000 001", addressValencia: "Carrer de Prova 1" });
+  return dossier;
+};
+
 import { translations } from "./i18n/translations";
 import {
   DEFAULT_RELOCATION_PROFILE,
@@ -411,25 +418,17 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       });
     });
 
-    describe("F7: RIVIA Fees Breakdown & 7-Step Transfer Checklist", () => {
-      it("T1.F7.1: calculates total fee with municipal census (€25 vet + €14.43 censo = €39.43)", () => {
-        const fees = calculateRiviaRegistrationFees(true);
+    describe("F7: RIVIA Fees Breakdown & 6-Step Transfer Checklist", () => {
+      it("T1.F7.1: charges only the vet registration for a cat (€25.00)", () => {
+        const fees = calculateRiviaRegistrationFees();
         expect(fees.veterinaryRiviaFeeEur).toBe(25.0);
-        expect(fees.municipalCensoFeeEur).toBe(14.43);
-        expect(fees.totalEstimatedFeeEur).toBe(39.43);
-      });
-
-      it("T1.F7.2: calculates vet-only fee when municipal census is excluded (€25.00)", () => {
-        const fees = calculateRiviaRegistrationFees(false);
-        expect(fees.veterinaryRiviaFeeEur).toBe(25.0);
-        expect(fees.municipalCensoFeeEur).toBe(0.0);
         expect(fees.totalEstimatedFeeEur).toBe(25.0);
       });
 
-      it("T1.F7.3: generates exactly 7 sequential statutory steps in transfer checklist", () => {
+      it("T1.F7.3: generates exactly 6 sequential statutory steps in transfer checklist", () => {
         const checklist = getRiviaTransferChecklist();
-        expect(checklist.length).toBe(7);
-        for (let i = 0; i < 7; i++) {
+        expect(checklist.length).toBe(6);
+        for (let i = 0; i < 6; i++) {
           expect(checklist[i].stepNumber).toBe(i + 1);
         }
       });
@@ -439,14 +438,6 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
         expect(checklist[0].id).toBe("step-chip-scan");
         expect(checklist[0].title).toBe("Vet reads the microchip");
         expect(checklist[0].isRequired).toBe(true);
-      });
-
-      it("T1.F7.5: step 7 mandates Ajuntament de València municipal dog license registration", () => {
-        const checklist = getRiviaTransferChecklist();
-        expect(checklist[6].id).toBe("step-municipal-censo");
-        expect(checklist[6].authority).toContain("Ajuntament de València");
-        expect(checklist[6].estimatedFeeEur).toBe(14.43);
-        expect(checklist[6].officialUrl).toBe("https://sede.valencia.es");
       });
 
       it("T1.F7.6: validateMicrochipFormat accepts valid 15-digit ISO 11784/11785 numbers", () => {
@@ -486,13 +477,11 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       });
 
       it("T1.F8.4: default canonical dossier provides complete pet and owner structures", () => {
-        const patryk = getDefaultRiviaDossier("Patryk");
-        const marlena = getDefaultRiviaDossier("Marlena");
+        const dossier = completeDossier();
 
-        expect(patryk.pet.name).toBe("Milo");
-        expect(patryk.pet.microchipNumber).toBe("616093900123456");
-        expect(patryk.owner.fullName).toBe("Patryk Wieczorek");
-        expect(marlena.owner.fullName).toBe("Marlena");
+        expect(dossier.pet.name).toBe("Kot");
+        expect(dossier.pet.microchipNumber).toBe("616093900123456");
+        expect(dossier.owner.fullName).toBe("");
       });
 
       it("T1.F8.5: print view component incorporates dedicated @media print CSS rules", () => {
@@ -899,7 +888,7 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
           referenceCode: "REF-TEST",
           generatedDate: "2026-11-19",
           arrivalDate: "2026-11-19",
-          pet: { ...CANONICAL_RIVIA_PET, microchipNumber: "", passportNumber: "" },
+          pet: riviaPetFrom(),
           owner: {
             fullName: "Patryk",
             docType: "PASSPORT",
@@ -923,7 +912,7 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       });
 
       it("T2.BC7.6: issues warning for pending empadronamiento without blocking vet transfer", () => {
-        const validDossier = getDefaultRiviaDossier("Marlena");
+        const validDossier = completeDossier();
         validDossier.hasEmpadronamiento = false;
 
         const result = validateRiviaPrerequisites(validDossier);
@@ -963,8 +952,8 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       });
 
       it("T2.BC8.5: default dossier reference code follows standardized RIVIA format", () => {
-        const dossier = getDefaultRiviaDossier("Marlena");
-        expect(dossier.referenceCode).toMatch(/^RIVIA-TRA-\d{8}-MILO$/);
+        const dossier = completeDossier();
+        expect(dossier.referenceCode).toMatch(/^RIVIA-TRA-\d{8}$/);
       });
     });
   });
@@ -1029,10 +1018,8 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       const verifiedPartner = await verifyCookie(sessionCookie);
       expect(verifiedPartner).toBe("Patryk");
 
-      // Generate personalized RIVIA dossier
-      const dossier = getDefaultRiviaDossier(verifiedPartner!);
-      expect(dossier.owner.fullName).toBe("Patryk Wieczorek");
-      expect(dossier.pet.name).toBe("Milo");
+      const dossier = completeDossier();
+      expect(dossier.pet.name).toBe("Kot");
     });
 
     it("T3.4: RIVIA Domain Calculations integrated with A4 Printable Document Generation", () => {
@@ -1041,12 +1028,12 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
         arrivalDate: "2026-11-19",
         currentDate: "2026-11-25",
       });
-      const fees = calculateRiviaRegistrationFees(true);
-      const dossier = getDefaultRiviaDossier("Marlena");
+      const fees = calculateRiviaRegistrationFees();
+      const dossier = completeDossier();
 
       // Integrate into printable dossier
       dossier.arrivalDate = countdown.arrivalDate;
-      expect(fees.totalEstimatedFeeEur).toBe(39.43);
+      expect(fees.totalEstimatedFeeEur).toBe(25.0);
       expect(countdown.deadlineDate).toBe("2026-12-19");
       expect(dossier.pet.microchipNumber).toBe("616093900123456");
 
@@ -1055,9 +1042,9 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(validation.canProceed).toBe(true);
     });
 
-    it("T3.5: RIVIA 7-Step Checklist & Fee Calculations verified across Universal Bilingual Dictionary", () => {
+    it("T3.5: RIVIA 6-Step Checklist & Fee Calculations verified across Universal Bilingual Dictionary", () => {
       const checklist = getRiviaTransferChecklist();
-      expect(checklist.length).toBe(7);
+      expect(checklist.length).toBe(6);
 
       // Verify translations parity
       const enRivia = translations.en.riviaRegistry;
@@ -1228,7 +1215,7 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
     });
 
     it("Scenario 4.4: Pet relocation arrival countdown from Poland to Valencia with clinic selection and A4 request print", () => {
-      // 1. Milo arrives in Valencia on 2026-11-19
+      // 1. The cat arrives in Valencia on 2026-11-19
       const arrival = "2026-11-19";
       let countdown = calculateRiviaStatutoryCountdown({
         arrivalDate: arrival,
@@ -1268,7 +1255,7 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(chosenClinic.name).toBe("Clínica Veterinaria Ruzafa");
 
       // 6. Assemble dossier data
-      const dossier = getDefaultRiviaDossier("Marlena");
+      const dossier = completeDossier();
       dossier.selectedClinic = chosenClinic;
       dossier.arrivalDate = arrival;
 
@@ -1277,8 +1264,8 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(val.canProceed).toBe(true);
 
       // 8. Calculate fees
-      const fees = calculateRiviaRegistrationFees(true);
-      expect(fees.totalEstimatedFeeEur).toBe(39.43);
+      const fees = calculateRiviaRegistrationFees();
+      expect(fees.totalEstimatedFeeEur).toBe(25.0);
 
       // 9. Vet completes telematic submission on 2026-12-17
       const completedCountdown = calculateRiviaStatutoryCountdown({

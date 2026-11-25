@@ -60,11 +60,15 @@ const youngSerif = localFont({
 
 const jetbrainsMono = localFont({
   src: [
-    { path: "./fonts/JetBrainsMono-normal-latin-ext.woff2", weight: "400 700", style: "normal" },
-    { path: "./fonts/JetBrainsMono-normal-latin.woff2", weight: "400 700", style: "normal" },
+    { path: "./fonts/JetBrainsMono-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/JetBrainsMono-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/JetBrainsMono-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/JetBrainsMono-700.woff2", weight: "700", style: "normal" },
   ],
   variable: "--font-mono",
   display: "swap",
+  // Printouts only, so the four files are not fetched on every page.
+  preload: false,
 });
 
 export default async function RootLayout({

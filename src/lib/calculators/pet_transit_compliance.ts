@@ -1,43 +1,11 @@
 import type { Language } from "@/lib/i18n/translations";
 
+/** First value of `pet_travel.flight_on`; the screens read the saved date. */
 export const CAT_FLIGHT_DATE = "2026-12-30";
 /**
- * Pet Transit Compliance, Veterinary Regulations & EU Passport Validator
+ * Pet travel rules: rabies validity on the flight day, step dates counted from the flight, Valencia vets.
  * Implements Regulation (EU) No 576/2013, Spanish Ley 7/2023, and Valencian RIVIA rules.
  */
-
-export interface PetProfile {
-  name: string;
-  species: "Dog" | "Cat" | "Ferret";
-  breed: string;
-  dateOfBirth: string;
-  microchipNumber: string;
-  microchipImplantDate: string;
-  passportNumber: string;
-  rabiesVaccineName: string;
-  rabiesVaccinationDate: string;
-  rabiesValidUntilDate: string;
-  isBooster: boolean;
-  carrierWeightKg: number;
-  petWeightKg: number;
-  carrierDimensionsCm: { length: number; width: number; height: number };
-}
-
-export interface PetComplianceResult {
-  isFullyCompliant: boolean;
-  microchipValid: boolean;
-  microchipMessage: string;
-  rabiesSequenceValid: boolean;
-  rabiesSequenceMessage: string;
-  quarantineElapsed: boolean;
-  daysUntilValid: number;
-  validFromDate: string;
-  airlineCabinEligible: boolean;
-  airlineHoldEligible: boolean;
-  trainEligible: boolean;
-  weightTotalKg: number;
-  alerts: string[];
-}
 
 export interface EmergencyVetClinic {
   name: string;
@@ -49,155 +17,45 @@ export interface EmergencyVetClinic {
   notes: string;
 }
 
-export const CANONICAL_PET_PROFILE: PetProfile = {
-  name: "Milo",
-  species: "Dog",
-  breed: "Miniature Dachshund",
-  dateOfBirth: "2022-04-15",
-  microchipNumber: "616093900123456",
-  microchipImplantDate: "2022-06-10",
-  passportNumber: "PL-0192837",
-  rabiesVaccineName: "Nobivac Rabies",
-  rabiesVaccinationDate: "2026-06-10",
-  rabiesValidUntilDate: "2027-06-10",
-  isBooster: true,
-  carrierWeightKg: 1.2,
-  petWeightKg: 5.5,
-  carrierDimensionsCm: { length: 48, width: 28, height: 22 },
-};
+export const RABIES_WAIT_DAYS = 21;
 
-/**
- * Validates ISO 11784/11785 15-digit microchip transponder format.
- */
-export function validateMicrochipFormat(microchip: string): boolean {
-  return /^\d{15}$/.test(microchip.trim());
+export function addDays(date: string, days: number): string {
+  const moved = new Date(`${date}T00:00:00Z`);
+  moved.setUTCDate(moved.getUTCDate() + days);
+  return moved.toISOString().slice(0, 10);
 }
 
-/**
- * Checks if microchip was implanted on or prior to the rabies vaccination date.
- */
-export function validateMicrochipVaccineSequence(
-  microchipDate: string,
-  vaccineDate: string
-): boolean {
-  if (!microchipDate || !vaccineDate) return false;
-  return new Date(microchipDate) <= new Date(vaccineDate);
+export interface PetRabiesDates {
+  chipOn: string | null;
+  rabiesOn: string | null;
+  rabiesValidUntil: string | null;
+  isRabiesBooster: boolean;
 }
 
+export type RabiesStatus =
+  | { code: "valid" | "noData" | "chipAfterVaccine" | "vaccineAfterFlight" | "expiresBeforeFlight" }
+  | { code: "tooSoon"; validFrom: string };
+
 /**
- * Calculates rabies 21-day quarantine status for intra-EU travel.
+ * EU 576/2013: chip on or before the vaccine, vaccine on or before the flight, 21 days after a first vaccine (not a booster), still valid on the flight day.
+ * A valid-until date before the vaccine date then always falls before the flight too.
  */
-export function calculateRabiesValidity(
-  vaccineDate: string,
-  travelDate: string,
-  isBooster: boolean
-): { quarantineElapsed: boolean; daysUntilValid: number; validFromDate: string } {
-  if (isBooster) {
-    return {
-      quarantineElapsed: true,
-      daysUntilValid: 0,
-      validFromDate: vaccineDate,
-    };
-  }
-
-  const vDate = new Date(vaccineDate);
-  const validDate = new Date(vDate);
-  validDate.setUTCDate(validDate.getUTCDate() + 21);
-
-  const tDate = new Date(travelDate);
-  const diffDays = Math.round((validDate.getTime() - tDate.getTime()) / (1000 * 60 * 60 * 24));
-  const daysUntilValid = Math.max(0, diffDays);
-  const quarantineElapsed = daysUntilValid === 0;
-
-  return {
-    quarantineElapsed,
-    daysUntilValid,
-    validFromDate: validDate.toISOString().split("T")[0],
-  };
+export function rabiesStatus({ chipOn, rabiesOn, rabiesValidUntil, isRabiesBooster }: PetRabiesDates, flightOn: string): RabiesStatus {
+  if (!chipOn || !rabiesOn || !rabiesValidUntil) return { code: "noData" };
+  if (chipOn > rabiesOn) return { code: "chipAfterVaccine" };
+  if (rabiesOn > flightOn) return { code: "vaccineAfterFlight" };
+  if (rabiesValidUntil < flightOn) return { code: "expiresBeforeFlight" };
+  const validFrom = addDays(rabiesOn, RABIES_WAIT_DAYS);
+  if (!isRabiesBooster && validFrom > flightOn) return { code: "tooSoon", validFrom };
+  return { code: "valid" };
 }
 
-/**
- * Evaluates in-cabin and cargo hold airline compatibility.
- */
-export function evaluateCarrierEligibility(
-  totalWeightKg: number,
-  dimensions: { length: number; width: number; height: number }
-): { airlineCabinEligible: boolean; airlineHoldEligible: boolean; trainEligible: boolean } {
-  const airlineCabinEligible =
-    totalWeightKg <= 8.0 &&
-    dimensions.length <= 55 &&
-    dimensions.width <= 40 &&
-    dimensions.height <= 23;
+export const PET_STEP_STATUSES = ["pending", "in_progress", "completed"] as const;
+export const CHIP_NUMBER_MAX_LENGTH = 30;
 
-  const airlineHoldEligible = totalWeightKg <= 75.0;
-  const trainEligible = totalWeightKg <= 40.0;
-
-  return { airlineCabinEligible, airlineHoldEligible, trainEligible };
-}
-
-/**
- * Comprehensive compliance validation for European pet transit to Spain.
- */
-export function validatePetTransitCompliance(
-  pet: PetProfile,
-  targetTravelDate: string = CAT_FLIGHT_DATE
-): PetComplianceResult {
-  const alerts: string[] = [];
-
-  const microchipValid = validateMicrochipFormat(pet.microchipNumber);
-  const microchipMessage = microchipValid
-    ? "ISO 11784/11785 15-digit microchip verified."
-    : "Invalid microchip format! Must be exactly 15 numeric digits.";
-
-  if (!microchipValid) alerts.push(microchipMessage);
-
-  const rabiesSequenceValid = validateMicrochipVaccineSequence(
-    pet.microchipImplantDate,
-    pet.rabiesVaccinationDate
-  );
-  const rabiesSequenceMessage = rabiesSequenceValid
-    ? "Microchip implanted on/before rabies vaccination date."
-    : "Violation! Microchip must be implanted before or on the exact day of rabies vaccination.";
-
-  if (!rabiesSequenceValid) alerts.push(rabiesSequenceMessage);
-
-  const { quarantineElapsed, daysUntilValid, validFromDate } = calculateRabiesValidity(
-    pet.rabiesVaccinationDate,
-    targetTravelDate,
-    pet.isBooster
-  );
-
-  if (!quarantineElapsed) {
-    alerts.push(`Primary rabies vaccination in 21-day quarantine. Valid from ${validFromDate} (${daysUntilValid} days remaining).`);
-  }
-
-  const weightTotalKg = Math.round((pet.petWeightKg + pet.carrierWeightKg) * 10) / 10;
-  const { airlineCabinEligible, airlineHoldEligible, trainEligible } = evaluateCarrierEligibility(
-    weightTotalKg,
-    pet.carrierDimensionsCm
-  );
-
-  if (!airlineCabinEligible && weightTotalKg > 8.0) {
-    alerts.push(`Total weight ${weightTotalKg}kg exceeds 8.0kg in-cabin limit. AVIH hold or Renfe AVE required.`);
-  }
-
-  const isFullyCompliant = microchipValid && rabiesSequenceValid && quarantineElapsed;
-
-  return {
-    isFullyCompliant,
-    microchipValid,
-    microchipMessage,
-    rabiesSequenceValid,
-    rabiesSequenceMessage,
-    quarantineElapsed,
-    daysUntilValid,
-    validFromDate,
-    airlineCabinEligible,
-    airlineHoldEligible,
-    trainEligible,
-    weightTotalKg,
-    alerts,
-  };
+/** A seeded step is counted from the flight; a step added by hand keeps the date typed in. */
+export function petStepDueOn(step: { daysFromFlight: number | null; targetDate: string | null }, flightOn: string): string | null {
+  return step.daysFromFlight === null ? step.targetDate : addDays(flightOn, step.daysFromFlight);
 }
 
 /**

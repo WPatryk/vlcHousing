@@ -1,4 +1,5 @@
-import type { events, ideas, moneyBills, todos } from "@/db/schema";
+import type { events, ideas, moneyBills, papers, petTransitSteps, todos } from "@/db/schema";
+import { petStepDueOn } from "./calculators/pet_transit_compliance";
 import { billDueDates } from "./money/bills";
 import { daysBefore } from "./money/expense_rules";
 import { shiftMonths } from "./money/month_budget";
@@ -45,10 +46,15 @@ type CalendarEvent = Pick<typeof events.$inferSelect, "id" | "title" | "date" | 
 type CalendarTodo = Pick<typeof todos.$inferSelect, "id" | "title" | "assignedTo" | "dueOn" | "repeat" | "repeatAnchorOn" | "doneAt">;
 type CalendarBill = Pick<typeof moneyBills.$inferSelect, "id" | "name" | "paidBy" | "frequency" | "dayOfMonth" | "month" | "startsOn" | "endsOn" | "amountCents">;
 type CalendarIdea = Pick<typeof ideas.$inferSelect, "id" | "title" | "plannedOn" | "plannedTime" | "doneOn">;
-export interface CalendarSources { events: CalendarEvent[]; todos: CalendarTodo[]; bills: CalendarBill[]; ideas: CalendarIdea[] }
+type CalendarPaper = Pick<typeof papers.$inferSelect, "id" | "title" | "assignedTo" | "doneAt" | "deadlineOn" | "appointmentOn" | "appointmentTime">;
+type CalendarPetStep = Pick<typeof petTransitSteps.$inferSelect, "id" | "title" | "status" | "assignedTo" | "daysFromFlight" | "targetDate">;
+export interface CalendarSources { events: CalendarEvent[]; todos: CalendarTodo[]; bills: CalendarBill[]; ideas: CalendarIdea[]; papers: CalendarPaper[]; petSteps: CalendarPetStep[]; flightOn: string }
+
+/** `pet_travel` holds one row, id 1. */
+const FLIGHT_ID = 1;
 
 export interface CalendarItem {
-  kind: "event" | "todo" | "bill" | "idea";
+  kind: "event" | "todo" | "bill" | "idea" | "appointment" | "deadline" | "petStep" | "flight";
   id: number;
   date: string;
   time: string | null;
@@ -61,8 +67,13 @@ export interface CalendarItem {
 /** A planned idea is always for both of us and always reminds a day before. */
 const IDEA_REMINDER: Reminder = "1d";
 const inRange = (dates: string[], from: string, until: string) => dates.filter((date) => date >= from && date <= until);
+/** `pet_transit_steps.assigned_to` is free text in the database; anything else than a partner counts as both. */
+const ownerOf = (assignedTo: string | null) => OWNERS.find((owner) => owner === assignedTo) ?? "Both";
 
-/** Every event (repeats included), dated open to-do, bill due date and planned open idea from `from` to `until`, by date, all-day ones before timed ones. */
+/**
+ * Every event (repeats included), dated open to-do, bill due date, planned open idea, open Papers appointment and deadline, open dated pet step
+ * and the flight day from `from` to `until`, by date, all-day ones before timed ones. The flight has no title: screens and the feed name it in their language.
+ */
 export function calendarEntries(sources: CalendarSources, from: string, until: string): CalendarItem[] {
   const items: CalendarItem[] = [
     ...sources.events.flatMap(({ id, title, date, startTime, assignedTo, repeat, reminder }) =>
@@ -77,6 +88,16 @@ export function calendarEntries(sources: CalendarSources, from: string, until: s
       .map((day) => ({ kind: "bill" as const, id: bill.id, date: day, time: null, title: bill.name, who: bill.paidBy === "joint" ? "Both" as const : bill.paidBy, amountCents: bill.amountCents }))),
     ...sources.ideas.flatMap(({ id, title, plannedOn, plannedTime, doneOn }) => plannedOn && !doneOn ? inRange([plannedOn], from, until)
       .map((day) => ({ kind: "idea" as const, id, date: day, time: plannedTime, title, who: "Both" as const, reminder: IDEA_REMINDER })) : []),
+    ...sources.papers.flatMap(({ id, title, assignedTo, doneAt, deadlineOn, appointmentOn, appointmentTime }) => doneAt ? [] : [
+      ...inRange(appointmentOn ? [appointmentOn] : [], from, until).map((day) => ({ kind: "appointment" as const, id, date: day, time: appointmentTime, title, who: assignedTo })),
+      ...inRange(deadlineOn ? [deadlineOn] : [], from, until).map((day) => ({ kind: "deadline" as const, id, date: day, time: null, title, who: assignedTo })),
+    ]),
+    ...sources.petSteps.flatMap((step) => {
+      const dueOn = petStepDueOn(step, sources.flightOn);
+      if (!dueOn || step.status === "completed") return [];
+      return inRange([dueOn], from, until).map((day) => ({ kind: "petStep" as const, id: step.id, date: day, time: null, title: step.title, who: ownerOf(step.assignedTo) }));
+    }),
+    ...inRange([sources.flightOn], from, until).map((day) => ({ kind: "flight" as const, id: FLIGHT_ID, date: day, time: null, title: "", who: "Both" as const })),
   ];
   return items.sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? "").localeCompare(b.time ?? ""));
 }

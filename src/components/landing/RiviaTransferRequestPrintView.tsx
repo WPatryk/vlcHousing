@@ -11,7 +11,12 @@ interface RiviaTransferRequestPrintViewProps {
 export function RiviaTransferRequestPrintView({
   data,
 }: RiviaTransferRequestPrintViewProps) {
-  const { pet, owner, selectedClinic, referenceCode, generatedDate } = data;
+  const { pet, owner, selectedClinic, referenceCode, generatedDate, arrivalDate } = data;
+  const orBlank = (value: string) => value || "__________";
+  const neutered = pet.neutered === undefined ? "" : pet.neutered ? "(Esterilizado)" : "(Sin esterilizar)";
+  const isChipBeforeVaccine = Boolean(pet.microchipImplantDate && pet.rabiesVaccinationDate) && pet.microchipImplantDate <= pet.rabiesVaccinationDate;
+  const isBoosterValidOnArrival = pet.isBooster && Boolean(pet.rabiesVaccinationDate && arrivalDate && pet.rabiesValidUntilDate)
+    && pet.rabiesVaccinationDate <= arrivalDate && arrivalDate <= pet.rabiesValidUntilDate;
 
   return (
     <div className="bg-white text-slate-900 font-sans p-6 sm:p-8 rounded-xl shadow border border-slate-300 text-xs space-y-4 print:border-none print:shadow-none print:p-0 print:m-0 print:space-y-3 print:text-black">
@@ -42,7 +47,7 @@ export function RiviaTransferRequestPrintView({
             Animal Registrado
           </span>
           <div className="text-xs font-bold text-emerald-900 print:text-black font-mono mt-0.5">
-            {pet.name} ({pet.breed})
+            {orBlank(pet.name)}{pet.breed && ` (${pet.breed})`}
           </div>
           <span className="text-[9px] text-emerald-800 print:text-black block">
             Especie {pet.species}
@@ -54,7 +59,7 @@ export function RiviaTransferRequestPrintView({
             Microchip ISO 11784/85
           </span>
           <div className="text-xs font-bold text-slate-950 font-mono mt-0.5">
-            {pet.microchipNumber}
+            {orBlank(pet.microchipNumber)}
           </div>
           <span className="text-[9px] text-slate-500 block">
             15 Dígitos FDX-B
@@ -66,7 +71,7 @@ export function RiviaTransferRequestPrintView({
             Pasaporte Comunitario
           </span>
           <div className="text-xs font-bold text-slate-950 font-mono mt-0.5">
-            {pet.passportNumber}
+            {orBlank(pet.passportNumber)}
           </div>
           <span className="text-[9px] text-slate-500 block">
             EU Pet Passport (PL)
@@ -83,6 +88,7 @@ export function RiviaTransferRequestPrintView({
           <span className="text-[9px] text-slate-500 block">
             Desde Llegada Física
           </span>
+          <span className="text-[9px] text-slate-700 block font-mono">Llegada: {orBlank(arrivalDate)}</span>
         </div>
       </div>
 
@@ -95,38 +101,38 @@ export function RiviaTransferRequestPrintView({
           <div className="p-3 bg-white border border-slate-200 rounded space-y-1">
             <div className="flex justify-between">
               <span className="text-slate-600">Nombre del Animal:</span>
-              <strong className="text-slate-950">{pet.name}</strong>
+              <strong className="text-slate-950">{orBlank(pet.name)}</strong>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-600">Especie y Sexo:</span>
-              <span className="text-slate-900 font-medium">{pet.species} • {pet.sex} {pet.neutered ? "(Esterilizado)" : "(Sin esterilizar)"}</span>
+              <span className="text-slate-900 font-medium">{pet.species} • {orBlank(pet.sex)} {neutered}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-600">Raza y Capa:</span>
-              <span className="text-slate-900 font-medium">{pet.breed} • {pet.color}</span>
+              <span className="text-slate-900 font-medium">{orBlank(pet.breed)} • {orBlank(pet.color)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-600">Fecha de Nacimiento:</span>
-              <span className="text-slate-900 font-mono">{pet.dateOfBirth}</span>
+              <span className="text-slate-900 font-mono">{orBlank(pet.dateOfBirth)}</span>
             </div>
           </div>
 
           <div className="p-3 bg-white border border-slate-200 rounded space-y-1">
             <div className="flex justify-between">
               <span className="text-slate-600">Código de Microchip:</span>
-              <strong className="text-slate-950 font-mono">{pet.microchipNumber}</strong>
+              <strong className="text-slate-950 font-mono">{orBlank(pet.microchipNumber)}</strong>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-600">Fecha de Implantación:</span>
-              <span className="text-slate-900 font-mono">{pet.microchipImplantDate}</span>
+              <span className="text-slate-900 font-mono">{orBlank(pet.microchipImplantDate)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-600">Ubicación del Transpondedor:</span>
-              <span className="text-slate-900">{pet.microchipLocation}</span>
+              <span className="text-slate-900">{orBlank(pet.microchipLocation)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-600">Pasaporte UE:</span>
-              <strong className="text-slate-950 font-mono">{pet.passportNumber}</strong>
+              <strong className="text-slate-950 font-mono">{orBlank(pet.passportNumber)}</strong>
             </div>
           </div>
         </div>
@@ -140,16 +146,16 @@ export function RiviaTransferRequestPrintView({
         <div className="p-3 bg-white border border-slate-200 rounded grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
           <div>
             <div className="text-slate-600">Nombre Completo:</div>
-            <div className="font-bold text-slate-950 text-xs mt-0.5">{owner.fullName}</div>
+            <div className="font-bold text-slate-950 text-xs mt-0.5">{orBlank(owner.fullName)}</div>
             <div className="text-slate-600 mt-1">Documento de Identidad ({owner.docType}):</div>
-            <div className="font-mono font-bold text-slate-900">{owner.docNumber} ({owner.nationality})</div>
+            <div className="font-mono font-bold text-slate-900">{orBlank(owner.docNumber)} ({orBlank(owner.nationality)})</div>
           </div>
           <div>
             <div className="text-slate-600">Domicilio en Valencia:</div>
-            <div className="font-medium text-slate-950 mt-0.5">{owner.addressValencia}</div>
-            <div className="text-slate-600 text-[10px]">{owner.postalCode} València ({owner.neighborhood} - {owner.district})</div>
+            <div className="font-medium text-slate-950 mt-0.5">{orBlank(owner.addressValencia)}</div>
+            <div className="text-slate-600 text-[10px]">{orBlank(owner.postalCode)} València ({orBlank(owner.neighborhood)} - {orBlank(owner.district)})</div>
             <div className="text-slate-600 mt-1">Teléfono de Contacto (Red Alerta RIVIA):</div>
-            <div className="font-mono font-bold text-slate-900">{owner.phone} • {owner.email}</div>
+            <div className="font-mono font-bold text-slate-900">{orBlank(owner.phone)} • {orBlank(owner.email)}</div>
           </div>
         </div>
       </div>
@@ -162,18 +168,18 @@ export function RiviaTransferRequestPrintView({
         <div className="p-3 bg-white border border-slate-200 rounded grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
           <div>
             <div className="text-slate-600">Vacuna Inoculada:</div>
-            <div className="font-bold text-slate-900">{pet.rabiesVaccineName}</div>
+            <div className="font-bold text-slate-900">{orBlank(pet.rabiesVaccineName)}</div>
             <div className="text-[10px] text-slate-500">Vacuna Inactivada Autorizada UE</div>
           </div>
           <div>
             <div className="text-slate-600">Fecha de Vacunación:</div>
-            <div className="font-mono font-semibold text-slate-900">{pet.rabiesVaccinationDate}</div>
-            <div className="text-[10px] text-slate-500">Posterior a Microchip (Conforme)</div>
+            <div className="font-mono font-semibold text-slate-900">{orBlank(pet.rabiesVaccinationDate)}</div>
+            {isChipBeforeVaccine && <div className="text-[10px] text-slate-500">Posterior a Microchip (Conforme)</div>}
           </div>
           <div>
             <div className="text-slate-600">Inmunidad Válida Hasta:</div>
-            <div className="font-mono font-bold text-emerald-800 print:text-black">{pet.rabiesValidUntilDate}</div>
-            <div className="text-[10px] text-emerald-700 print:text-black font-medium">Booster Activo en Vigor</div>
+            <div className="font-mono font-bold text-emerald-800 print:text-black">{orBlank(pet.rabiesValidUntilDate)}</div>
+            {isBoosterValidOnArrival && <div className="text-[10px] text-emerald-700 print:text-black font-medium">Booster Activo en Vigor</div>}
           </div>
         </div>
       </div>
@@ -215,7 +221,7 @@ export function RiviaTransferRequestPrintView({
               Firma de la Persona Titular
             </span>
             <div className="text-[9px] text-slate-400 italic">
-              Fdo.: {owner.fullName}
+              Fdo.: {orBlank(owner.fullName)}
             </div>
           </div>
 

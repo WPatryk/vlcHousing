@@ -10,6 +10,8 @@ const ALARM_09_00_SAME_DAY = "PT9H";
 const ALARM_09_00_WEEK_BEFORE = "-P6DT15H";
 const ALL_DAY_EVENT_ALARMS: Record<Reminder, string | null> = { none: null, "1h": ALARM_09_00_SAME_DAY, "1d": ALARM_09_00_DAY_BEFORE, "7d": ALARM_09_00_WEEK_BEFORE };
 const TIMED_EVENT_ALARMS: Record<Reminder, string | null> = { none: null, "1h": "-PT1H", "1d": "-P1D", "7d": "-P7D" };
+const ALL_DAY_WEEK_AND_DAY_BEFORE = [ALARM_09_00_WEEK_BEFORE, ALARM_09_00_DAY_BEFORE];
+const TIMED_WEEK_AND_DAY_BEFORE = ["-P7D", "-P1D"];
 const MADRID_TIME_ZONE = [
   "BEGIN:VTIMEZONE",
   "TZID:Europe/Madrid",
@@ -35,7 +37,7 @@ export interface CalendarEntry {
   date: string;
   time: string | null;
   summary: string;
-  alarmTrigger: string | null;
+  alarmTriggers: string[];
 }
 
 function escapeIcsText(text: string): string {
@@ -47,21 +49,24 @@ function escapeIcsText(text: string): string {
     .replace(/\n/g, "\\n");
 }
 
-function alarmTrigger({ kind, time, reminder }: CalendarItem): string | null {
-  if (kind === "bill") return ALARM_09_00_DAY_BEFORE;
-  if (kind === "todo") return ALARM_09_00_SAME_DAY;
-  return (time ? TIMED_EVENT_ALARMS : ALL_DAY_EVENT_ALARMS)[reminder ?? "none"];
+function alarmTriggers({ kind, time, reminder }: CalendarItem): string[] {
+  if (kind === "bill" || kind === "flight") return [ALARM_09_00_DAY_BEFORE];
+  if (kind === "todo") return [ALARM_09_00_SAME_DAY];
+  if (kind === "appointment") return time ? TIMED_WEEK_AND_DAY_BEFORE : ALL_DAY_WEEK_AND_DAY_BEFORE;
+  if (kind === "deadline" || kind === "petStep") return ALL_DAY_WEEK_AND_DAY_BEFORE;
+  const trigger = (time ? TIMED_EVENT_ALARMS : ALL_DAY_EVENT_ALARMS)[reminder ?? "none"];
+  return trigger ? [trigger] : [];
 }
 
 /** Calendar entries from one month back to thirteen months ahead, each named with who it is for. */
 export function feedEntries(sources: CalendarSources, today: string, language: Language): CalendarEntry[] {
-  const both = translations[language].common.both;
+  const t = translations[language];
   return calendarEntries(sources, shiftMonths(today, -MONTHS_BACK), shiftMonths(today, MONTHS_AHEAD)).map((item) => ({
     uid: `${item.kind}-${item.id}-${item.date}@casita`,
     date: item.date,
     time: item.time,
-    summary: `[${item.who === "Both" ? both : item.who}] ${item.title}`,
-    alarmTrigger: alarmTrigger(item),
+    summary: `[${item.who === "Both" ? t.common.both : item.who}] ${item.kind === "flight" ? t.petTransit.flightTitle : item.title}`,
+    alarmTriggers: alarmTriggers(item),
   }));
 }
 
@@ -104,7 +109,7 @@ export function generateIcsCalendar(entries: CalendarEntry[], now: string): stri
   for (const entry of entries) {
     const summary = escapeIcsText(entry.summary);
     lines.push("BEGIN:VEVENT", `UID:${entry.uid}`, `DTSTAMP:${dtstamp}`, ...eventTimes(entry), `SUMMARY:${summary}`);
-    if (entry.alarmTrigger) lines.push("BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${summary}`, `TRIGGER:${entry.alarmTrigger}`, "END:VALARM");
+    for (const trigger of entry.alarmTriggers) lines.push("BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${summary}`, `TRIGGER:${trigger}`, "END:VALARM");
     lines.push("END:VEVENT");
   }
   lines.push("END:VCALENDAR");

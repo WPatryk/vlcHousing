@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { verifyPartnerPin, signCookie, verifyCookie } from '@/lib/auth';
 import { authRateLimiter } from '@/lib/rate_limit';
 import { validateMicrochipFormat } from '@/lib/calculators/rivia_registry';
-import { calculateRabiesQuarantineStatus } from '@/lib/calculators/dossier_deadlines';
 import { validateSpanishIban, calculateUtilityMigrationSummary, type UtilityItem } from '@/lib/calculators/sepa_migration';
 
 describe('Ticket #36.1: Full-App Interactive Browser Smoke & Form Mutation Audit Suite', () => {
@@ -48,16 +47,6 @@ describe('Ticket #36.1: Full-App Interactive Browser Smoke & Form Mutation Audit
       expect(validateMicrochipFormat('616093900012345')).toBe(true);
       expect(validateMicrochipFormat('12345')).toBe(false);
       expect(validateMicrochipFormat('61609390001234A')).toBe(false);
-    });
-
-    it('calculates strict 21-day statutory rabies quarantine validity date', () => {
-      const status = calculateRabiesQuarantineStatus({
-        vaccinationDate: '2026-10-01',
-        targetTravelDate: '2026-10-25',
-      });
-      expect(status.validFromDate).toBe('2026-10-22');
-      expect(status.isValidForTravel).toBe(true);
-      expect(status.status).toBe('valid');
     });
   });
 

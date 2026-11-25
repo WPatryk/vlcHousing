@@ -2,7 +2,6 @@
 import React from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { DEFAULT_RELOCATION_PROFILE } from "@/lib/calculators/relocation_profile";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import { resetToastStore } from "@/lib/ui/toast_store";
 import { CommandCenterApp } from "./CommandCenterApp";
@@ -11,6 +10,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/app/actions", () => ({}));
 vi.mock("@/app/money_actions", () => ({}));
 vi.mock("@/app/todo_actions", () => ({}));
+vi.mock("@/app/papers_actions", () => ({}));
 vi.mock("@/app/idea_actions", () => ({}));
 afterEach(() => { cleanup(); resetToastStore(); localStorage.clear(); });
 
@@ -18,8 +18,8 @@ const tasksView = () => within(screen.getByRole("group", { name: "Calendar view"
 
 function renderApp() {
   return render(<LanguageProvider initialLanguage="en"><CommandCenterApp
-    todos={{ today: "2026-11-24", todos: [], items: [] }} events={[]} ideas={[]} restaurants={[]} films={[]} petSteps={[]}
-    initialProfile={DEFAULT_RELOCATION_PROFILE}
+    todos={{ today: "2026-11-24", todos: [], items: [] }} papers={{ today: "2026-11-24", papers: [], items: [] }} events={[]} petSteps={[]}
+    ideas={[]} restaurants={[]} films={[]} pets={[]} petTravel={{ flightOn: "2026-12-30", updatedAt: "" }}
     money={{ today: "2026-11-01", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [], bills: [], billReminders: [], plannedThingsCents: 0 }}
     income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0, balance: { today: "2026-11-14", checks: [] } }}
     settle={{ month: "2026-11", expenses: [], closed: [], openingBalance: [], paybacks: [], changes: [] }}
@@ -45,17 +45,17 @@ it("falls back to Calendar › Tasks when an old link names a built-in object pr
   expect(tasksView()).toBe("page");
 });
 
-it("shows the saved profile again after the server sends a newer one", () => {
-  const app = (petNames: string) => <LanguageProvider initialLanguage="en"><CommandCenterApp
-    todos={{ today: "2026-11-24", todos: [], items: [] }} events={[]} ideas={[]} restaurants={[]} films={[]} petSteps={[]}
-    initialProfile={{ ...DEFAULT_RELOCATION_PROFILE, petNames }}
+it("shows the saved flight date again after the server sends a newer one", () => {
+  const app = (flightOn: string) => <LanguageProvider initialLanguage="en"><CommandCenterApp
+    todos={{ today: "2026-11-24", todos: [], items: [] }} papers={{ today: "2026-11-24", papers: [], items: [] }} events={[]} petSteps={[]}
+    ideas={[]} restaurants={[]} films={[]} pets={[]} petTravel={{ flightOn, updatedAt: "" }}
     money={{ today: "2026-11-01", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [], bills: [], billReminders: [], plannedThingsCents: 0 }}
     income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0, balance: { today: "2026-11-14", checks: [] } }}
     settle={{ month: "2026-11", expenses: [], closed: [], openingBalance: [], paybacks: [], changes: [] }}
   /></LanguageProvider>;
-  window.history.replaceState({}, "", "/?tab=settings");
-  const { rerender } = render(app("Luna"));
-  rerender(app("Mia"));
+  window.history.replaceState({}, "", "/?tab=pets");
+  const { rerender } = render(app("2026-12-30"));
+  rerender(app("2027-01-04"));
 
-  expect(screen.getByLabelText<HTMLInputElement>(/Pet names/i).value).toBe("Mia");
+  expect(screen.getByLabelText<HTMLInputElement>("Flight date").value).toBe("2027-01-04");
 });

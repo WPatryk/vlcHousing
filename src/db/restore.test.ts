@@ -107,6 +107,73 @@ describe("restoreBackup", () => {
       .toEqual(await readRows(sourceEnv, "SELECT sql FROM sqlite_master WHERE name = 'shopping_things'"));
   });
 
+  it("restores the procedures and their documents lists with the tables startup creates", async () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "vlc-restore-papers-"));
+    vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "unused.db"));
+    vi.stubEnv("TURSO_DATABASE_URL", "");
+    const { createAllTables, client: unusedClient } = await import("./index");
+    const sourceEnv = await createDatabase(directory, "source.db", []);
+    const source = createClient({ url: sourceEnv.TURSO_DATABASE_URL });
+    await createAllTables(source);
+    await source.execute(`INSERT INTO papers (id, title, kind, assigned_to, done_at, deadline_on, appointment_on, appointment_time, appointment_address, appointment_link, note, created_by, created_at, updated_at) VALUES
+      (3, 'Padrón (zameldowanie)', 'padron', 'Patryk', NULL, '2026-12-19', '2026-11-27', '12:30', 'Junta Marítim, C/ Barraca 53, València', 'https://sede.valencia.es', 'kopie!', 'Patryk', '2026-11-25T08:00:00.000Z', '2026-11-25T09:00:00.000Z')`);
+    await source.execute("INSERT INTO paper_items (id, paper_id, title, is_done, created_by, created_at) VALUES (9, 3, 'Kopia DNI/NIE wynajmującego', 1, 'Marlena', '2026-11-25T08:30:00.000Z')");
+    source.close();
+    unusedClient.close();
+    vi.unstubAllEnvs();
+    const backupFile = path.join(directory, "backup.json");
+    await writeBackup(sourceEnv, backupFile);
+    const targetEnv = await createDatabase(directory, "target.db", []);
+
+    await restoreBackup(targetEnv, backupFile);
+
+    expect(await readRows(targetEnv, "SELECT * FROM papers")).toEqual([{
+      id: 3, title: "Padrón (zameldowanie)", kind: "padron", assigned_to: "Patryk", done_at: null, deadline_on: "2026-12-19", appointment_on: "2026-11-27", appointment_time: "12:30",
+      appointment_address: "Junta Marítim, C/ Barraca 53, València", appointment_link: "https://sede.valencia.es", note: "kopie!", created_by: "Patryk",
+      created_at: "2026-11-25T08:00:00.000Z", updated_at: "2026-11-25T09:00:00.000Z",
+    }]);
+    expect(await readRows(targetEnv, "SELECT * FROM paper_items")).toEqual([
+      { id: 9, paper_id: 3, title: "Kopia DNI/NIE wynajmującego", is_done: 1, created_by: "Marlena", created_at: "2026-11-25T08:30:00.000Z" },
+    ]);
+    for (const table of ["papers", "paper_items"]) {
+      expect(await readRows(targetEnv, `SELECT sql FROM sqlite_master WHERE name = '${table}'`)).toEqual(await readRows(sourceEnv, `SELECT sql FROM sqlite_master WHERE name = '${table}'`));
+    }
+  });
+
+  it("restores the cat, the flight date and the steps counted from it with the tables startup creates", async () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "vlc-restore-pets-"));
+    vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "unused.db"));
+    vi.stubEnv("TURSO_DATABASE_URL", "");
+    const { createAllTables, client: unusedClient } = await import("./index");
+    const sourceEnv = await createDatabase(directory, "source.db", []);
+    const source = createClient({ url: sourceEnv.TURSO_DATABASE_URL });
+    await createAllTables(source);
+    await source.execute(`INSERT INTO pets (id, name, chip_number, chip_on, rabies_on, rabies_valid_until, is_rabies_booster, created_by, created_at, updated_at) VALUES
+      (2, 'Kot', '616093900000001', '2026-09-01', '2026-10-01', '2027-10-01', 1, 'Marlena', '2026-11-25T08:00:00.000Z', '2026-11-25T09:00:00.000Z')`);
+    await source.execute("INSERT INTO pet_travel (id, flight_on, updated_at) VALUES (1, '2027-01-04', '2026-11-25T09:30:00.000Z')");
+    await source.execute("INSERT INTO pet_transit_steps (id, step_code, title, days_from_flight, sort_order, updated_at) VALUES (5, 'pet_vet_check', 'Kontrola u weterynarza', -2, 5, '2026-11-25T10:00:00.000Z')");
+    source.close();
+    unusedClient.close();
+    vi.unstubAllEnvs();
+    const backupFile = path.join(directory, "backup.json");
+    await writeBackup(sourceEnv, backupFile);
+    const targetEnv = await createDatabase(directory, "target.db", []);
+
+    await restoreBackup(targetEnv, backupFile);
+
+    expect(await readRows(targetEnv, "SELECT * FROM pets")).toEqual([{
+      id: 2, name: "Kot", chip_number: "616093900000001", chip_on: "2026-09-01", rabies_on: "2026-10-01", rabies_valid_until: "2027-10-01", is_rabies_booster: 1,
+      created_by: "Marlena", created_at: "2026-11-25T08:00:00.000Z", updated_at: "2026-11-25T09:00:00.000Z",
+    }]);
+    expect(await readRows(targetEnv, "SELECT * FROM pet_travel")).toEqual([{ id: 1, flight_on: "2027-01-04", updated_at: "2026-11-25T09:30:00.000Z" }]);
+    expect(await readRows(targetEnv, "SELECT id, step_code, days_from_flight, target_date, updated_at FROM pet_transit_steps")).toEqual([
+      { id: 5, step_code: "pet_vet_check", days_from_flight: -2, target_date: null, updated_at: "2026-11-25T10:00:00.000Z" },
+    ]);
+    for (const table of ["pets", "pet_travel", "pet_transit_steps"]) {
+      expect(await readRows(targetEnv, `SELECT sql FROM sqlite_master WHERE name = '${table}'`)).toEqual(await readRows(sourceEnv, `SELECT sql FROM sqlite_master WHERE name = '${table}'`));
+    }
+  });
+
   it("restores ideas, restaurants and films with the tables startup creates", async () => {
     const directory = mkdtempSync(path.join(tmpdir(), "vlc-restore-ideas-"));
     vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "unused.db"));
