@@ -6,12 +6,13 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput, formatShortDate } from "@/lib/i18n/trip_format";
 import { translations } from "@/lib/i18n/translations";
 import { BILL_FREQUENCIES, BILL_NAME_MAX_LENGTH, billDueDates, MAX_BILL_DAY, MONTHS_PER_YEAR } from "@/lib/money/bills";
-import { CENTS_PER_EURO, EXPENSE_CHANGED, formatCents, isAmountDraft, MAX_EXPENSE_CENTS, parseAmountCents, PAYERS } from "@/lib/money/expense_rules";
+import { CENTS_PER_EURO, EXPENSE_CHANGED, formatCents, IMPORTED_MONTH, isAmountDraft, MAX_EXPENSE_CENTS, parseAmountCents, PAYERS } from "@/lib/money/expense_rules";
 import { showToast } from "@/lib/ui/toast_store";
 import { usePayerLabel, type MoneyBill, type MoneyCategory } from "./ExpenseSheet";
 
 const NEXT_DUE_SEARCH_YEARS = 2;
 const LEAP_YEAR = 2000;
+const FAILURE_KEYS = { [EXPENSE_CHANGED]: "billChanged", [IMPORTED_MONTH]: "importedMonth" } as const;
 
 const monthName = (month: number, language: string, day?: number) =>
   new Date(Date.UTC(LEAP_YEAR, month - 1, Math.min(day ?? 1, new Date(Date.UTC(LEAP_YEAR, month, 0)).getUTCDate()))).toLocaleString(language, { timeZone: "UTC", month: "long", ...(day && { day: "numeric" }) });
@@ -31,7 +32,7 @@ export function BillSettings({ bills, categories, today }: { bills: MoneyBill[];
     const error = result.success ? undefined : result.error;
     showToast(result.success
       ? { type: "success", message: (lang) => translations[lang].money.billSaved }
-      : { type: "error", message: (lang) => translations[lang].money[error === EXPENSE_CHANGED ? "billChanged" : "saveFailed"] });
+      : { type: "error", message: (lang) => translations[lang].money[FAILURE_KEYS[error as keyof typeof FAILURE_KEYS] ?? "saveFailed"] });
     return result.success;
   };
 

@@ -82,7 +82,8 @@ function TodoCard({ todo, items, today, onOpen }: { todo: Todo; items: TodoItem[
 export function TodoSheet({ data, todoId, onClose }: { data: TodoData; todoId?: number; onClose: () => void }) {
   const { t } = useLanguage();
   const ownerLabel = useOwnerLabel();
-  const todo = data.todos.find((candidate) => candidate.id === todoId);
+  // The inputs keep the values they opened with, so a refresh while the sheet is open must not move the loaded version.
+  const [todo] = useState(() => data.todos.find((candidate) => candidate.id === todoId));
   const [repeat, setRepeat] = useState<Repeat | "">(todo?.repeat ?? "");
   const [isSaving, setIsSaving] = useState(false);
 
