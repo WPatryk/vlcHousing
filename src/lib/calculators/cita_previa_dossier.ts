@@ -211,6 +211,9 @@ export function getDefaultEx18Data(partner: "Patryk" | "Marlena"): Ex18DossierDa
   };
 }
 
+const MIN_LEASE_MONTHS = 6;
+const isBlank = (value?: string) => !value?.trim();
+
 /**
  * Validates prerequisite conditions for submitting Empadronamiento.
  */
@@ -218,26 +221,23 @@ export function validatePadronPrerequisites(data: PadronDossierData): Prerequisi
   const missing: string[] = [];
   const warnings: string[] = [];
 
-  if (!data.dwellingAddress || data.dwellingAddress.trim() === "") {
+  if (isBlank(data.dwellingAddress)) {
     missing.push("Domicilio / Dirección del Contrato de Arrendamiento");
   }
-  if (!data.landlordName || data.landlordName.trim() === "") {
+  if (isBlank(data.landlordName)) {
     missing.push("Datos del Propietario / Arrendador (Nombre e IBI)");
   }
   if (!data.leaseStartDate) {
     missing.push("Fecha de inicio del Contrato de Arrendamiento");
   }
-  if (!data.applicants || data.applicants.length === 0) {
+  if (!data.applicants?.length) {
     missing.push("Al menos un solicitante empadronado con pasaporte en vigor");
-  } else {
-    data.applicants.forEach((app) => {
-      if (!app.docNumber || app.docNumber.trim() === "") {
-        missing.push(`Número de Pasaporte en vigor de ${app.fullName || "solicitante"}`);
-      }
-    });
+  }
+  for (const app of data.applicants ?? []) {
+    if (isBlank(app.docNumber)) missing.push(`Número de Pasaporte en vigor de ${app.fullName || "solicitante"}`);
   }
 
-  if (data.leaseDurationMonths !== undefined && data.leaseDurationMonths < 6) {
+  if ((data.leaseDurationMonths ?? MIN_LEASE_MONTHS) < MIN_LEASE_MONTHS) {
     warnings.push("Los contratos de duración inferior a 6 meses pueden requerir autorización especial del arrendador.");
   }
 

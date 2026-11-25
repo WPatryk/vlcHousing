@@ -1,4 +1,4 @@
-import type { Client } from "@libsql/client";
+import type { Client, Transaction } from "@libsql/client";
 import { readCheckedBackup } from "./restore";
 
 // Children before the tables they reference, so a database that enforces foreign keys drops them cleanly.
@@ -18,20 +18,29 @@ export async function retireOldTables(client: Client, { isWrite, backupFile }: {
   const transaction = await client.transaction(isWrite ? "write" : "read");
   try {
     const existing = new Set((await transaction.execute("SELECT name FROM sqlite_master WHERE type = 'table'")).rows.map(({ name }) => String(name)));
-    const counts: Record<string, number> = {};
-    for (const table of OLD_TABLES.filter((name) => existing.has(name))) {
-      counts[table] = Number((await transaction.execute(`SELECT COUNT(*) AS row_count FROM "${table}"`)).rows[0].row_count);
-      if (backup && !(table in backup.tables)) throw new Error(`${table}: backup has no rows for this table`);
-      if (backup && backup.recordCounts[table] !== counts[table]) {
-        throw new Error(`${table}: backup has ${backup.recordCounts[table]} rows but the database has ${counts[table]}`);
-      }
-    }
+    const counts = await countRows(transaction, OLD_TABLES.filter((name) => existing.has(name)));
+    if (backup) assertBackupHolds(backup, counts);
     const isDropped = isWrite && Object.keys(counts).length > 0;
     for (const table of isDropped ? Object.keys(counts) : []) await transaction.execute(`DROP TABLE "${table}"`);
     await transaction.commit();
     return { counts, alreadyGone: OLD_TABLES.filter((name) => !existing.has(name)), isDropped };
   } finally {
     transaction.close();
+  }
+}
+
+async function countRows(transaction: Transaction, tables: string[]) {
+  const counts: Record<string, number> = {};
+  for (const table of tables) {
+    counts[table] = Number((await transaction.execute(`SELECT COUNT(*) AS row_count FROM "${table}"`)).rows[0].row_count);
+  }
+  return counts;
+}
+
+function assertBackupHolds(backup: ReturnType<typeof readCheckedBackup>, counts: Record<string, number>) {
+  for (const [table, count] of Object.entries(counts)) {
+    if (!(table in backup.tables)) throw new Error(`${table}: backup has no rows for this table`);
+    if (backup.recordCounts[table] !== count) throw new Error(`${table}: backup has ${backup.recordCounts[table]} rows but the database has ${count}`);
   }
 }
 
