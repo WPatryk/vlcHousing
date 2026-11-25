@@ -3,6 +3,7 @@
 import React from "react";
 import { SepaMandateData } from "@/lib/calculators/sepa_migration";
 import { Landmark, CreditCard, ShieldCheck, FileCheck2, User, Building, MapPin } from "lucide-react";
+import { FillIn } from "./FillIn";
 
 interface SepaDirectDebitPrintViewProps {
   mandate: SepaMandateData;
@@ -113,15 +114,15 @@ export function SepaDirectDebitPrintView({ mandate }: SepaDirectDebitPrintViewPr
         <div className="p-3 bg-white border border-slate-200 rounded grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10.5px]">
           <div>
             <span className="text-slate-500 block text-[9.5px]">Nombre y Apellidos del Deudor:</span>
-            <strong className="text-slate-950 text-xs">{mandate.debtorName}</strong>
+            <strong className="text-slate-950 text-xs"><FillIn value={mandate.debtorName} width="w-40" /></strong>
           </div>
           <div>
             <span className="text-slate-500 block text-[9.5px]">NIF / NIE / Nº Pasaporte:</span>
-            <strong className="text-slate-950 font-mono text-xs">{mandate.debtorDocNumber}</strong>
+            <strong className="text-slate-950 font-mono text-xs"><FillIn value={mandate.debtorDocNumber} /></strong>
           </div>
           <div className="sm:col-span-2">
             <span className="text-slate-500 block text-[9.5px]">Dirección de Residencia en España:</span>
-            <span className="text-slate-800">{mandate.debtorAddress}</span>
+            <span className="text-slate-800"><FillIn value={mandate.debtorAddress} width="w-56" /></span>
           </div>
         </div>
       </div>
@@ -179,7 +180,7 @@ export function SepaDirectDebitPrintView({ mandate }: SepaDirectDebitPrintViewPr
             </span>
             <div className="border border-dashed border-slate-400 h-16 rounded bg-slate-50/50 flex flex-col justify-end p-1.5">
               <span className="text-[8.5px] text-slate-400 italic">
-                [Firma manuscrita o digital del deudor: {mandate.debtorName}]
+                [Firma manuscrita o digital del deudor{mandate.debtorName ? `: ${mandate.debtorName}` : ""}]
               </span>
             </div>
           </div>

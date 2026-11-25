@@ -6,6 +6,8 @@ import { getDefaultSipDossier } from "@/lib/calculators/sip_healthcare";
 import { PadronDossierPrintView } from "./PadronDossierPrintView";
 import { Ex18NieVerdeDossierPrintView } from "./Ex18NieVerdeDossierPrintView";
 import { SipHealthcareDossierPrintView } from "./SipHealthcareDossierPrintView";
+import { buildMatriculationPackage } from "@/lib/calculators/dgt_matriculation";
+import { DgtMatriculationDossierPrintView } from "../transit/DgtMatriculationDossierPrintView";
 
 const INVENTED_VALUES = [
   "Wieczorek", "EA7291048", "EB8392019", "1992-04-15", "1994-08-22", "Warszawa", "Kraków", "Russafa 24", "46004",
@@ -20,9 +22,10 @@ const printouts = (["Patryk", "Marlena"] as const).flatMap((partner) => [
   renderToStaticMarkup(<SipHealthcareDossierPrintView data={getDefaultSipDossier(partner, "alta_autonomo")} />),
   renderToStaticMarkup(<SipHealthcareDossierPrintView data={getDefaultSipDossier(partner, "s1_polish_nfz")} />),
 ]);
+const dgtPrintout = renderToStaticMarkup(<DgtMatriculationDossierPrintView pkg={buildMatriculationPackage()} />);
 
-it("prints no made-up personal data on the padrón, NIE and SIP printouts", () => {
-  for (const html of printouts) {
+it("prints no made-up personal data on the padrón, NIE, SIP and DGT printouts", () => {
+  for (const html of [...printouts, dgtPrintout]) {
     for (const value of INVENTED_VALUES) expect(html).not.toContain(value);
     expect(html).not.toMatch(/18\D?500|12\D?000/); // invented savings, in any locale's thousands separator
   }

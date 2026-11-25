@@ -107,7 +107,7 @@ function PaperTools({ partner }: { partner: string }) {
           <SpanishTaxSimulatorCard />
         </div>
       </details>
-      <SepaMigrationModal isOpen={isSepaOpen} onClose={() => setIsSepaOpen(false)} partner={partner === "Marlena" ? "Marlena" : "Patryk"} />
+      <SepaMigrationModal isOpen={isSepaOpen} onClose={() => setIsSepaOpen(false)} />
     </>
   );
 }

@@ -40,13 +40,11 @@ import {
 interface SepaMigrationModalProps {
   isOpen: boolean;
   onClose: () => void;
-  partner?: "Patryk" | "Marlena";
 }
 
 export function SepaMigrationModal({
   isOpen,
   onClose,
-  partner = "Patryk",
 }: SepaMigrationModalProps) {
   const { t, language } = useLanguage();
   const copy = t.sepaMigration;
@@ -58,15 +56,9 @@ export function SepaMigrationModal({
   const ibanValidation = validateSpanishIban(ibanInput, language);
 
   // Debtor Profile
-  const [debtorName, setDebtorName] = useState(
-    partner === "Patryk" ? "Patryk Wieczorek" : "Marlena Kowalska"
-  );
-  const [debtorDocNumber, setDebtorDocNumber] = useState(
-    partner === "Patryk" ? "DL8392019" : "FP4928104"
-  );
-  const [debtorAddress, setDebtorAddress] = useState(
-    "Gran Vía de les Germanies 15, pta 4, 46006 València, España"
-  );
+  const [debtorName, setDebtorName] = useState("");
+  const [debtorDocNumber, setDebtorDocNumber] = useState("");
+  const [debtorAddress, setDebtorAddress] = useState("");
 
   // Utilities state
   const [utilities, setUtilities] = useState<UtilityItem[]>(getDefaultUtilityItems());
