@@ -37,6 +37,9 @@ it("restores the Settings download into an empty database with every row equal",
     `INSERT INTO money_settle_changes (kind, row_id, changed_by, changed_at, action, old_values, new_values) VALUES ('payback', 1, 'Patryk', '2027-01-11T09:00:00Z', 'edit', '{"amountCents":900000}', '{"amountCents":950000}')`,
     "INSERT INTO money_history (month, category_id, amount_cents) VALUES ('2024-05', 2, 123456)",
     "INSERT INTO money_closed_months (month, basis, month_count, patryk_average_net_cents, marlena_average_net_cents, patryk_share, marlena_share, closed_by, closed_at) VALUES ('2027-02', 'lastMonth', 1, 1500000, 500000, 0.75, 0.25, 'Marlena', '2027-02-01T09:00:00Z')",
+    "INSERT INTO todos (id, title, assigned_to, due_on, repeat, repeat_anchor_on, note, done_at, created_by, created_at, updated_at) VALUES (1, 'Czynsz', 'Both', '2027-02-28', 'monthly', '2027-01-31', 'Przelew', NULL, 'Patryk', '2027-01-01T10:00:00Z', '2027-02-01T10:00:00Z')",
+    "INSERT INTO todo_items (todo_id, title, is_done, created_by, created_at) VALUES (1, 'Sprawdzić kwotę', 1, 'Marlena', '2027-01-02T10:00:00Z')",
+    "INSERT INTO events (title, date, start_time, assigned_to, note, repeat, reminder, created_by, created_at, updated_at) VALUES ('Weterynarz', '2027-01-15', '18:30', 'Marlena', NULL, 'yearly', '7d', 'Marlena', '2027-01-01T10:00:00Z', '2027-01-01T10:00:00Z')",
   ], "write");
   const { GET } = await import("./route");
 
@@ -54,6 +57,9 @@ it("restores the Settings download into an empty database with every row equal",
     expect(incomeTables.map((table) => source.tables[table].length)).toEqual([2, 1, 1, 1, 1]);
     expect(source.tables.money_paybacks).toEqual([expect.objectContaining({ paid_by: "Marlena", amount_cents: 900000, currency: "PLN", note: "BLIK" })]);
     expect(source.tables.money_settle_changes).toEqual([expect.objectContaining({ kind: "payback", row_id: 1, action: "edit" })]);
+    expect(source.tables.todos).toEqual([expect.objectContaining({ title: "Czynsz", repeat_anchor_on: "2027-01-31" })]);
+    expect(source.tables.todo_items).toEqual([expect.objectContaining({ todo_id: 1, title: "Sprawdzić kwotę", is_done: 1 })]);
+    expect(source.tables.events).toEqual([expect.objectContaining({ title: "Weterynarz", start_time: "18:30", reminder: "7d" })]);
     expect(await readEveryTable(target)).toEqual(source);
   } finally {
     target.close();

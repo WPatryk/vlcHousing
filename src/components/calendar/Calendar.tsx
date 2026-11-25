@@ -7,7 +7,7 @@ import { calendarEntries, NOTE_MAX_LENGTH, OWNERS, REMINDERS, REPEATS, TITLE_MAX
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatMonthName, formatShortDate, formatWeekday } from "@/lib/i18n/trip_format";
 import { translations } from "@/lib/i18n/translations";
-import { daysBefore, formatCents } from "@/lib/money/expense_rules";
+import { daysBefore, EXPENSE_CHANGED, formatCents } from "@/lib/money/expense_rules";
 import { addMonths, daysInMonth, shiftMonths } from "@/lib/money/month_budget";
 import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
@@ -20,9 +20,10 @@ const FIRST_MONDAY = "2024-01-01";
 const byDate = (items: CalendarItem[]) => items.reduce((days, item) => days.set(item.date, [...(days.get(item.date) ?? []), item]), new Map<string, CalendarItem[]>());
 const isForPartner = (who: CalendarItem["who"], partner: string) => partner === "all" || who === partner || who === "Both";
 
-function EntryButton({ item, onOpen }: { item: CalendarItem; onOpen: Open }) {
+function EntryButton({ item, onOpen, isDateShown = false }: { item: CalendarItem; onOpen: Open; isDateShown?: boolean }) {
   const { t, language } = useLanguage();
-  const detail = item.kind === "bill" ? (item.amountCents == null ? t.money.enterAmount : formatCents(item.amountCents, language)) : item.time;
+  const time = isDateShown ? formatShortDate(item.date, language) : item.time;
+  const detail = item.kind === "bill" ? (item.amountCents == null ? t.money.enterAmount : formatCents(item.amountCents, language)) : time;
   return (
     <button type="button" className={`calendar-entry ${item.kind === "bill" ? "is-bill" : ""}`} onClick={() => onOpen(item)}>
       {detail && <span>{detail}</span>} {item.title}
@@ -39,7 +40,8 @@ export function CalendarView({ today, sources, partner, onOpen }: { today: strin
 
   const overdue = sources.todos
     .filter((todo) => todo.dueOn && todo.dueOn < today && !todo.doneAt && isForPartner(todo.assignedTo, partner))
-    .map(({ id, title, assignedTo, dueOn }): CalendarItem => ({ kind: "todo", id, date: dueOn!, time: formatShortDate(dueOn!, language), title, who: assignedTo }));
+    .map(({ id, title, assignedTo, dueOn }): CalendarItem => ({ kind: "todo", id, date: dueOn!, time: null, title, who: assignedTo }))
+    .sort((a, b) => a.date.localeCompare(b.date));
   const agenda = byDate(entries(today, daysBefore(shiftMonths(today, monthsShown), 1)));
 
   const monthStart = `${month}-01`;
@@ -53,7 +55,7 @@ export function CalendarView({ today, sources, partner, onOpen }: { today: strin
         {overdue.length > 0 && (
           <section className="calendar-day" aria-label={t.calendar.overdue}>
             <h2 className="is-overdue">{t.calendar.overdue}</h2>
-            <ul>{overdue.map((item) => <li key={item.id}><EntryButton item={item} onOpen={onOpen} /></li>)}</ul>
+            <ul>{overdue.map((item) => <li key={item.id}><EntryButton item={item} onOpen={onOpen} isDateShown /></li>)}</ul>
           </section>
         )}
         {agenda.size === 0 && <p className="text-fs-base text-muted">{t.calendar.empty}</p>}
@@ -92,11 +94,11 @@ export function EventSheet({ event, onClose }: { event?: CalendarEvent; onClose:
   const [isSaving, setIsSaving] = useState(false);
   const ownerLabel = (owner: CalendarEvent["assignedTo"]) => ({ Patryk: t.common.patryk, Marlena: t.common.marlena, Both: t.common.both })[owner];
 
-  const run = async (action: () => Promise<{ success: boolean }>, done: (language: keyof typeof translations) => string) => {
+  const run = async (action: () => Promise<{ success: boolean; error?: string }>, done: (language: keyof typeof translations) => string) => {
     setIsSaving(true);
-    const result = await action().catch(() => ({ success: false }));
+    const result: { success: boolean; error?: string } = await action().catch(() => ({ success: false }));
     setIsSaving(false);
-    if (!result.success) return showToast({ type: "error", message: (language) => translations[language].todos.failed });
+    if (!result.success) return showToast({ type: "error", message: (language) => translations[language].events[result.error === EXPENSE_CHANGED ? "changed" : "failed"] });
     showToast({ type: "success", message: done });
     onClose();
   };
@@ -104,7 +106,7 @@ export function EventSheet({ event, onClose }: { event?: CalendarEvent; onClose:
   const submit = (formEvent: React.FormEvent<HTMLFormElement>) => {
     formEvent.preventDefault();
     const values = Object.fromEntries(new FormData(formEvent.currentTarget));
-    void run(() => event ? editEventAction({ ...values, id: event.id }) : addEventAction(values),
+    void run(() => event ? editEventAction({ ...values, id: event.id, updatedAt: event.updatedAt }) : addEventAction(values),
       (language) => event ? translations[language].todos.saved : translations[language].events.added);
   };
 

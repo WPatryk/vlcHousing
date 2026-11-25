@@ -1,6 +1,5 @@
 import { initializeDatabase, createAllTables, client, db } from "./index";
 import {
-  milestones,
   petTransitSteps,
   relocationExpenses,
   relocationProfile,
@@ -13,148 +12,13 @@ export async function seedDatabase() {
   console.log("Checking if data already exists...");
   await seedRelocationProfileIfEmpty();
 
-  const existingMilestones = await db.select().from(milestones);
-  if (existingMilestones.length > 0) {
-    console.log(`Database already seeded with ${existingMilestones.length} milestones. Skipping full overwrite.`);
+  const existingPetSteps = await db.select().from(petTransitSteps);
+  if (existingPetSteps.length > 0) {
+    console.log(`Database already seeded with ${existingPetSteps.length} pet steps. Skipping full overwrite.`);
     return;
   }
 
   console.log("Seeding canonical relocation domain data...");
-
-  // 4. Milestones (Relocation Pipeline)
-  await db.insert(milestones).values([
-    // Phase 1: Warsaw Exit (T-90)
-    {
-      phase: "Phase 1: Warsaw Exit",
-      phaseId: 1,
-      track: "housing",
-      title: "Gather 3 last Polish payslips + sworn Spanish translation for Seguro de Impago",
-      description: "Required by Spanish landlords & default insurers (ARAG/Caser) to prove solvency under 35% DTI ratio.",
-      targetDate: "2026-10-25",
-      completedDate: "2026-10-24",
-      priority: "high",
-      status: "completed",
-      assignedTo: "Patryk",
-      isPriorityT30: true,
-      location: "Warsaw, Poland",
-    },
-    {
-      phase: "Phase 1: Warsaw Exit",
-      phaseId: 1,
-      track: "admin_legal",
-      title: "Formal notice to Warsaw landlord (1-month lease termination window)",
-      description: "Send written contract termination notice to current Polish landlord in accordance with Polish lease.",
-      targetDate: "2026-10-15",
-      completedDate: "2026-10-14",
-      priority: "high",
-      status: "completed",
-      assignedTo: "Both",
-      location: "Warsaw, Poland",
-    },
-    {
-      phase: "Phase 1: Warsaw Exit",
-      phaseId: 1,
-      track: "finance",
-      title: "Review Polish B2B / tax standing with accountant for cross-border move",
-      description: "Ensure Polish tax compliance and evaluate Certificate of Fiscal Residence / A1 posting options.",
-      targetDate: "2026-10-20",
-      completedDate: "2026-10-20",
-      priority: "medium",
-      status: "completed",
-      assignedTo: "Patryk",
-    },
-
-    // Phase 2: Cargo & Rentals (T-30 - Active)
-    {
-      phase: "Phase 2: Cargo & Rentals",
-      phaseId: 2,
-      track: "pet_transit",
-      title: "Book pre-flight Polish vet clinical check & EU Pet Passport stamp",
-      description: "Mandatory clinical examination stamped in Section X of EU Pet Passport within 24-48h of departure.",
-      targetDate: "2026-11-10",
-      priority: "high",
-      status: "in_progress",
-      assignedTo: "Marlena",
-      isPriorityT30: true,
-      location: "Klinika Weterynaryjna Warszawa",
-    },
-    {
-      phase: "Phase 2: Cargo & Rentals",
-      phaseId: 2,
-      track: "road_trip",
-      title: "Order Bip&Go / Fulli electronic toll transponder for French/Spanish highways",
-      description: "Transponder mounted on windshield for 30 km/h non-stop Liber-t lanes in France & Via-T in Spain.",
-      targetDate: "2026-11-01",
-      priority: "high",
-      status: "pending",
-      assignedTo: "Patryk",
-      isPriorityT30: true,
-    },
-    {
-      phase: "Phase 2: Cargo & Rentals",
-      phaseId: 2,
-      track: "housing",
-      title: "Schedule and confirm Valencia apartment viewing appointments",
-      description: "Coordinate with estate agents in Ruzafa, Benimaclet, and El Botànic for arrival viewing week.",
-      targetDate: "2026-11-05",
-      priority: "high",
-      status: "in_progress",
-      assignedTo: "Both",
-      isPriorityT30: true,
-      location: "Valencia, Spain",
-    },
-    {
-      phase: "Phase 2: Cargo & Rentals",
-      phaseId: 2,
-      track: "cargo",
-      title: "Finalize DPD Courier freight collection date in Warsaw",
-      description: "Dispatch heavy clothing & kitchen boxes ahead of road trip departure.",
-      targetDate: "2026-11-08",
-      priority: "medium",
-      status: "pending",
-      assignedTo: "Patryk",
-      isPriorityT30: true,
-    },
-
-    // Phase 4: Valencia Landing (Day 1–30)
-    {
-      phase: "Phase 4: Valencia Landing",
-      phaseId: 4,
-      track: "admin_legal",
-      title: "Book appointment for Empadronamiento at Ayuntamiento de Valencia",
-      description: "Register municipal residency to unlock Spanish healthcare (SIP), public transit passes, and DGT matriculation.",
-      targetDate: "2026-11-20",
-      priority: "high",
-      status: "pending",
-      assignedTo: "Both",
-      isPriorityT30: true,
-      location: "Ajuntament de València",
-    },
-    {
-      phase: "Phase 4: Valencia Landing",
-      phaseId: 4,
-      track: "pet_transit",
-      title: "Register pet in RIVIA database at local Valencia veterinary clinic",
-      description: "Mandatory registration under Valencian Law 2/2023 within 30 days of arrival.",
-      targetDate: "2026-11-22",
-      priority: "high",
-      status: "pending",
-      assignedTo: "Marlena",
-      location: "Valencia, Spain",
-    },
-    {
-      phase: "Phase 4: Valencia Landing",
-      phaseId: 4,
-      track: "admin_legal",
-      title: "Submit DGT Modelo 06 for 100% vehicle matriculation tax exemption",
-      description: "File tax exemption with Agencia Tributaria within 60 days of Empadronamiento.",
-      targetDate: "2026-11-25",
-      priority: "high",
-      status: "pending",
-      assignedTo: "Patryk",
-      location: "Agencia Tributaria Valencia",
-    },
-  ]);
 
   // 5. Pet Transit Dossier Steps
   await db.insert(petTransitSteps).values([

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/db";
+import { db, ensureDatabaseReady } from "@/db";
 import { events, moneyBills, todos } from "@/db/schema";
 import { feedEntries, generateIcsCalendar } from "@/lib/export/calendar";
 import { madridDate } from "@/lib/money/expense_rules";
@@ -46,6 +46,7 @@ export async function GET(request: NextRequest) {
   try {
     const language = new URL(request.url).searchParams.get("lang") === "en" ? "en" : "pl";
     const now = serverNow();
+    await ensureDatabaseReady();
     const [bills, todoList, eventList] = await Promise.all([db.select().from(moneyBills), db.select().from(todos), db.select().from(events)]);
     const icsContent = generateIcsCalendar(feedEntries({ bills, todos: todoList, events: eventList }, madridDate(now), language), now);
 

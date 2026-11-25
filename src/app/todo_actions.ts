@@ -1,18 +1,19 @@
 "use server";
 
 import { z } from "zod";
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { eq, not } from "drizzle-orm";
 import { db } from "@/db";
 import { todoItems, todos } from "@/db/schema";
 import { createSafeAction } from "@/lib/actions/safe_action";
-import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
+import { signedInPartner } from "@/lib/signed_in_partner";
 import { serverNow } from "@/lib/server_clock";
+import { EXPENSE_CHANGED } from "@/lib/money/expense_rules";
 import { nextDueOn, NOTE_MAX_LENGTH, OWNERS, REPEATS, TITLE_MAX_LENGTH } from "@/lib/calendar";
 
 const title = z.string().trim().min(1).max(TITLE_MAX_LENGTH);
 const byId = z.object({ id: z.number().int() });
+const loadedTodo = byId.extend({ updatedAt: z.string() });
 
 const todoSchema = z.object({
   title,
@@ -23,15 +24,15 @@ const todoSchema = z.object({
 }).refine((todo) => !todo.repeat || todo.dueOn, { path: ["repeat"] })
   .transform((todo) => ({ ...todo, repeatAnchorOn: todo.repeat ? todo.dueOn : null }));
 
-async function signedInPartner() {
-  const partner = await verifyCookie((await cookies()).get(AUTH_COOKIE_NAME)?.value);
-  if (!partner) throw new Error("Authentication required to change to-dos.");
-  return partner;
-}
-
 async function getTodo(id: number) {
   const todo = await db.query.todos.findFirst({ where: eq(todos.id, id) });
   if (!todo) throw new Error("Unknown to-do.");
+  return todo;
+}
+
+async function getUnchangedTodo({ id, updatedAt }: z.infer<typeof loadedTodo>) {
+  const todo = await getTodo(id);
+  if (todo.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
   return todo;
 }
 
@@ -45,19 +46,21 @@ export async function addTodoAction(input: unknown) {
 }
 
 export async function editTodoAction(input: unknown) {
-  return createSafeAction(z.intersection(todoSchema, byId), async ({ id, ...values }) => {
+  return createSafeAction(z.intersection(todoSchema, loadedTodo), async ({ id, updatedAt, ...values }) => {
     await signedInPartner();
-    await getTodo(id);
-    await db.update(todos).set({ ...values, updatedAt: serverNow() }).where(eq(todos.id, id));
+    const todo = await getUnchangedTodo({ id, updatedAt });
+    const isSameRepeat = values.dueOn === todo.dueOn && values.repeat === todo.repeat;
+    const repeatAnchorOn = isSameRepeat ? todo.repeatAnchorOn : values.repeatAnchorOn;
+    await db.update(todos).set({ ...values, repeatAnchorOn, updatedAt: serverNow() }).where(eq(todos.id, id));
     revalidatePath("/");
   })(input);
 }
 
 /** A repeating to-do moves to its next date with its checklist unticked; any other one is done, or undone when already done. */
 export async function toggleTodoAction(input: unknown) {
-  return createSafeAction(byId, async ({ id }) => {
+  return createSafeAction(loadedTodo, async ({ id, updatedAt }) => {
     await signedInPartner();
-    const todo = await getTodo(id);
+    const todo = await getUnchangedTodo({ id, updatedAt });
     const now = serverNow();
     if (todo.doneAt || !todo.repeat || !todo.dueOn || !todo.repeatAnchorOn) {
       await db.update(todos).set({ doneAt: todo.doneAt ? null : now, updatedAt: now }).where(eq(todos.id, id));

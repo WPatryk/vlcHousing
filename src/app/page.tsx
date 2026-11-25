@@ -1,4 +1,4 @@
-import { db, initializeDatabase } from "@/db";
+import { db, ensureDatabaseReady } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
 import { addDueBillsAndListReminders } from "@/db/money_bills";
 import { moneyBalanceChecks, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, petTransitSteps, todoItems, todos, events } from "@/db/schema";
@@ -15,16 +15,6 @@ import { and, asc, desc, eq, gte, inArray, lte, max, min, ne } from "drizzle-orm
 export const dynamic = "force-dynamic";
 
 const INCOME_MONTHS_BACK = 12;
-
-// Each setup step is a round trip to the remote database, so a server instance runs it once, not on every page load.
-let databaseReady: Promise<void> | undefined;
-
-function ensureDatabaseReady() {
-  return (databaseReady ??= initializeDatabase().catch((error) => {
-    databaseReady = undefined;
-    throw error;
-  }));
-}
 
 /** The Money month to show, and its Excel history rows when it is a history month. */
 async function selectMoneyMonth(requestedMonth: string | undefined, today: string, tab: string | undefined) {

@@ -1,14 +1,14 @@
 "use server";
 
 import { z } from "zod";
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { events } from "@/db/schema";
 import { createSafeAction } from "@/lib/actions/safe_action";
-import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
+import { signedInPartner } from "@/lib/signed_in_partner";
 import { serverNow } from "@/lib/server_clock";
+import { EXPENSE_CHANGED } from "@/lib/money/expense_rules";
 import { NOTE_MAX_LENGTH, OWNERS, REMINDERS, REPEATS, TITLE_MAX_LENGTH } from "@/lib/calendar";
 
 const byId = z.object({ id: z.number().int() });
@@ -23,12 +23,6 @@ const eventSchema = z.object({
   note: z.string().trim().max(NOTE_MAX_LENGTH).transform((note) => note || null),
 });
 
-async function signedInPartner() {
-  const partner = await verifyCookie((await cookies()).get(AUTH_COOKIE_NAME)?.value);
-  if (!partner) throw new Error("Authentication required to change events.");
-  return partner;
-}
-
 export async function addEventAction(input: unknown) {
   return createSafeAction(eventSchema, async (values) => {
     const createdBy = await signedInPartner();
@@ -39,9 +33,11 @@ export async function addEventAction(input: unknown) {
 }
 
 export async function editEventAction(input: unknown) {
-  return createSafeAction(z.intersection(eventSchema, byId), async ({ id, ...values }) => {
+  return createSafeAction(z.intersection(eventSchema, byId.extend({ updatedAt: z.string() })), async ({ id, updatedAt, ...values }) => {
     await signedInPartner();
-    if (!(await db.query.events.findFirst({ where: eq(events.id, id) }))) throw new Error("Unknown event.");
+    const event = await db.query.events.findFirst({ where: eq(events.id, id) });
+    if (!event) throw new Error("Unknown event.");
+    if (event.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
     await db.update(events).set({ ...values, updatedAt: serverNow() }).where(eq(events.id, id));
     revalidatePath("/");
   })(input);

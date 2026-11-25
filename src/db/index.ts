@@ -174,6 +174,16 @@ export function initializeDatabase(): Promise<void> {
   return setup;
 }
 
+// Each setup step is a round trip to the remote database, so a server instance runs it once, not on every request.
+let databaseReady: Promise<void> | undefined;
+
+export function ensureDatabaseReady(): Promise<void> {
+  return (databaseReady ??= initializeDatabase().catch((error) => {
+    databaseReady = undefined;
+    throw error;
+  }));
+}
+
 async function setUpDatabase() {
   await createAllTables(client);
 

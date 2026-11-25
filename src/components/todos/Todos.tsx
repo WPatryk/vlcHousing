@@ -9,19 +9,19 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatShortDate } from "@/lib/i18n/trip_format";
 import { translations } from "@/lib/i18n/translations";
 import { NOTE_MAX_LENGTH, OWNERS, REPEATS, TITLE_MAX_LENGTH, type Repeat } from "@/lib/calendar";
+import { EXPENSE_CHANGED } from "@/lib/money/expense_rules";
 import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
 
 export type Todo = typeof todos.$inferSelect;
 export type TodoItem = typeof todoItems.$inferSelect;
 export interface TodoData { today: string; todos: Todo[]; items: TodoItem[] }
-type Result = { success: boolean };
+type Result = { success: boolean; error?: string };
 type ToastKey = "added" | "saved" | "deleted";
 
-/** Runs a to-do action; a failure shows the error toast, a success the given one. */
 async function save(action: () => Promise<Result>, done?: ToastKey) {
-  const result = await action().catch(() => ({ success: false }));
-  if (!result.success) showToast({ type: "error", message: (language) => translations[language].todos.failed });
+  const result: Result = await action().catch(() => ({ success: false }));
+  if (!result.success) showToast({ type: "error", message: (language) => translations[language].todos[result.error === EXPENSE_CHANGED ? "changed" : "failed"] });
   else if (done) showToast({ type: "success", message: (language) => translations[language].todos[done] });
   return result.success;
 }
@@ -69,7 +69,7 @@ function TodoCard({ todo, items, today, onOpen }: { todo: Todo; items: TodoItem[
     <li className="todo-card">
       <label className="todo-tick">
         <input type="checkbox" checked={isDone} aria-label={fillTemplate(isDone ? t.todos.markNotDone : t.todos.markDone, { title: todo.title })}
-          onChange={() => void save(() => toggleTodoAction({ id: todo.id }))} />
+          onChange={() => void save(() => toggleTodoAction({ id: todo.id, updatedAt: todo.updatedAt }))} />
       </label>
       <button type="button" className="todo-open" aria-label={fillTemplate(t.todos.open, { title: todo.title })} onClick={() => onOpen(todo.id)}>
         <strong className={isDone ? "line-through text-muted" : undefined}>{todo.title}</strong>
@@ -99,7 +99,7 @@ export function TodoSheet({ data, todoId, onClose }: { data: TodoData; todoId?: 
     const values = {
       title: String(fields.get("title")), assignedTo: String(fields.get("assignedTo")), dueOn: String(fields.get("dueOn")), repeat, note: String(fields.get("note")),
     };
-    void run(() => todo ? editTodoAction({ ...values, id: todo.id }) : addTodoAction(values), todo ? "saved" : "added").then((isSaved) => { if (isSaved) onClose(); });
+    void run(() => todo ? editTodoAction({ ...values, id: todo.id, updatedAt: todo.updatedAt }) : addTodoAction(values), todo ? "saved" : "added").then((isSaved) => { if (isSaved) onClose(); });
   };
 
   const remove = () => {
@@ -172,7 +172,7 @@ function Checklist({ todoId, items, run }: { todoId: number; items: TodoItem[]; 
               <input type="checkbox" checked={item.isDone} aria-label={fillTemplate(t.todos.tickItem, { title: item.title })}
                 onChange={() => void run(() => toggleTodoItemAction({ id: item.id }))} />
             </label>
-            <input aria-label={t.todos.itemName} maxLength={TITLE_MAX_LENGTH} defaultValue={item.title}
+            <input aria-label={fillTemplate(t.todos.itemName, { title: item.title })} maxLength={TITLE_MAX_LENGTH} defaultValue={item.title}
               onBlur={(event) => { const title = event.target.value.trim(); if (title && title !== item.title) void run(() => renameTodoItemAction({ id: item.id, title })); }} />
             <button type="button" className="icon-button" aria-label={fillTemplate(t.todos.deleteItem, { title: item.title })} onClick={() => void run(() => deleteTodoItemAction({ id: item.id }))}>
               <CasitaIcon name="close" />

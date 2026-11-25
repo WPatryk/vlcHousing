@@ -1,14 +1,14 @@
 import { calendarEntries, type CalendarItem, type CalendarSources, type Reminder } from "@/lib/calendar";
 import { translations, type Language } from "@/lib/i18n/translations";
-import { daysBefore } from "@/lib/money/expense_rules";
 import { shiftMonths } from "@/lib/money/month_budget";
 
 const MONTHS_BACK = 1;
 const MONTHS_AHEAD = 13;
-const HOURS_PER_DAY = 24;
+const MAX_LINE_OCTETS = 75;
 const ALARM_09_00_DAY_BEFORE = "-PT15H";
 const ALARM_09_00_SAME_DAY = "PT9H";
-const ALL_DAY_EVENT_ALARMS: Record<Reminder, string | null> = { none: null, "1h": ALARM_09_00_SAME_DAY, "1d": ALARM_09_00_DAY_BEFORE, "7d": "-P6DT15H" };
+const ALARM_09_00_WEEK_BEFORE = "-P6DT15H";
+const ALL_DAY_EVENT_ALARMS: Record<Reminder, string | null> = { none: null, "1h": ALARM_09_00_SAME_DAY, "1d": ALARM_09_00_DAY_BEFORE, "7d": ALARM_09_00_WEEK_BEFORE };
 const TIMED_EVENT_ALARMS: Record<Reminder, string | null> = { none: null, "1h": "-PT1H", "1d": "-P1D", "7d": "-P7D" };
 const MADRID_TIME_ZONE = [
   "BEGIN:VTIMEZONE",
@@ -40,6 +40,7 @@ export interface CalendarEntry {
 
 function escapeIcsText(text: string): string {
   return text
+    .replace(/\r\n?/g, "\n")
     .replace(/\\/g, "\\\\")
     .replace(/;/g, "\\;")
     .replace(/,/g, "\\,")
@@ -54,7 +55,7 @@ function alarmTrigger({ kind, time, reminder }: CalendarItem): string | null {
 
 /** Calendar entries from one month back to thirteen months ahead, each named with who it is for. */
 export function feedEntries(sources: CalendarSources, today: string, language: Language): CalendarEntry[] {
-  const both = translations[language].transitExpense.payerBoth;
+  const both = translations[language].common.both;
   return calendarEntries(sources, shiftMonths(today, -MONTHS_BACK), shiftMonths(today, MONTHS_AHEAD)).map((item) => ({
     uid: `${item.kind}-${item.id}-${item.date}@casita`,
     date: item.date,
@@ -66,16 +67,27 @@ export function feedEntries(sources: CalendarSources, today: string, language: L
 
 const icsDate = (date: string) => date.replace(/-/g, "");
 
-/** DTSTART and DTEND lines: a whole day, or one hour from the start time in Madrid time. */
+/** A whole day, or one hour from the start time in Madrid time. */
 function eventTimes({ date, time }: CalendarEntry): string[] {
   if (!time) return [`DTSTART;VALUE=DATE:${icsDate(date)}`];
-  const [hours, minutes] = time.split(":");
-  const endHour = Number(hours) + 1;
-  const endDate = endHour === HOURS_PER_DAY ? daysBefore(date, -1) : date;
-  return [
-    `DTSTART;TZID=Europe/Madrid:${icsDate(date)}T${hours}${minutes}00`,
-    `DTEND;TZID=Europe/Madrid:${icsDate(endDate)}T${String(endHour % HOURS_PER_DAY).padStart(2, "0")}${minutes}00`,
-  ];
+  return [`DTSTART;TZID=Europe/Madrid:${icsDate(date)}T${time.replace(":", "")}00`, "DURATION:PT1H"];
+}
+
+/** Splits a line longer than 75 bytes into continuation lines that start with a space, never inside a letter. */
+function foldLine(line: string): string {
+  const encoder = new TextEncoder();
+  const parts = [""];
+  let octets = 0;
+  for (const character of line) {
+    const size = encoder.encode(character).length;
+    if (octets + size > MAX_LINE_OCTETS) {
+      parts.push("");
+      octets = " ".length;
+    }
+    parts[parts.length - 1] += character;
+    octets += size;
+  }
+  return parts.join("\r\n ");
 }
 
 export function generateIcsCalendar(entries: CalendarEntry[], now: string): string {
@@ -85,7 +97,6 @@ export function generateIcsCalendar(entries: CalendarEntry[], now: string): stri
     "VERSION:2.0",
     "PRODID:-//Casita//Casita//EN",
     "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH",
     "X-WR-CALNAME:Casita",
     "X-WR-TIMEZONE:Europe/Madrid",
     ...(entries.some((entry) => entry.time) ? MADRID_TIME_ZONE : []),
@@ -97,5 +108,5 @@ export function generateIcsCalendar(entries: CalendarEntry[], now: string): stri
     lines.push("END:VEVENT");
   }
   lines.push("END:VCALENDAR");
-  return lines.join("\r\n");
+  return lines.map(foldLine).join("\r\n") + "\r\n";
 }

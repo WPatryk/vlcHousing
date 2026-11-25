@@ -483,7 +483,8 @@ export const translations = {
       "added": "Task added.",
       "saved": "Saved.",
       "deleted": "Task deleted.",
-      "failed": "Could not save. Check your connection and try again.",
+      "failed": "Could not confirm the change. Reload and check the task before trying again.",
+      "changed": "Someone just changed this task. Reload the page and try again.",
       "delete": "Delete task",
       "deleteConfirm": "Delete “{title}” and its checklist for good?",
       "markDone": "Mark as done: {title}",
@@ -494,7 +495,7 @@ export const translations = {
       "done": "Done ({count})",
       "empty": "No tasks here. Add one with +.",
       "checklist": "Checklist",
-      "itemName": "Checklist item",
+      "itemName": "Checklist item: {title}",
       "newItem": "New checklist item",
       "addItem": "Add item",
       "deleteItem": "Delete item: {title}",
@@ -515,7 +516,9 @@ export const translations = {
       "added": "Event added.",
       "deleted": "Event deleted.",
       "delete": "Delete event",
-      "deleteConfirm": "Delete “{title}” for good?"
+      "deleteConfirm": "Delete “{title}” for good?",
+      "failed": "Could not confirm the change. Reload and check the calendar before trying again.",
+      "changed": "Someone just changed this event. Reload the page and try again."
     },
     "calendar": {
       "overdue": "Overdue tasks",
@@ -1623,7 +1626,7 @@ export const translations = {
     },
     "calendarHub": {
       "modalTitle": "Add dates to your calendar",
-      "subtitle": "One shared Casita calendar for both of you, with bill due dates (never the amounts) and dated tasks. Subscribe in your calendar app. Downloading a file gives you a one-time copy.",
+      "subtitle": "One shared Casita calendar for both of you, with events, bill due dates (never the amounts) and dated tasks. Subscribe in your calendar app. Downloading a file gives you a one-time copy.",
       "filterPartner": "Whose tasks?",
       "appleCalendar": "Subscribe in Apple Calendar",
       "appleDesc": "Open the subscription link in Apple Calendar",
@@ -2763,7 +2766,8 @@ export const translations = {
       "added": "Dodano zadanie.",
       "saved": "Zapisano.",
       "deleted": "Usunięto zadanie.",
-      "failed": "Nie udało się zapisać. Sprawdź internet i spróbuj ponownie.",
+      "failed": "Nie udało się potwierdzić zmiany. Odśwież stronę i sprawdź zadanie przed ponowną próbą.",
+      "changed": "Ktoś właśnie zmienił to zadanie. Odśwież stronę i spróbuj ponownie.",
       "delete": "Usuń zadanie",
       "deleteConfirm": "Usunąć na zawsze „{title}” razem z listą?",
       "markDone": "Oznacz jako zrobione: {title}",
@@ -2774,7 +2778,7 @@ export const translations = {
       "done": "Zrobione ({count})",
       "empty": "Nie ma tu zadań. Dodaj je przyciskiem +.",
       "checklist": "Lista",
-      "itemName": "Punkt listy",
+      "itemName": "Punkt listy: {title}",
       "newItem": "Nowy punkt listy",
       "addItem": "Dodaj punkt",
       "deleteItem": "Usuń punkt: {title}",
@@ -2795,7 +2799,9 @@ export const translations = {
       "added": "Dodano wydarzenie.",
       "deleted": "Usunięto wydarzenie.",
       "delete": "Usuń wydarzenie",
-      "deleteConfirm": "Usunąć na zawsze „{title}”?"
+      "deleteConfirm": "Usunąć na zawsze „{title}”?",
+      "failed": "Nie udało się potwierdzić zmiany. Odśwież stronę i sprawdź kalendarz przed ponowną próbą.",
+      "changed": "Ktoś właśnie zmienił to wydarzenie. Odśwież stronę i spróbuj ponownie."
     },
     "calendar": {
       "overdue": "Zaległe zadania",
@@ -3903,7 +3909,7 @@ export const translations = {
     },
     "calendarHub": {
       "modalTitle": "Dodaj terminy do kalendarza",
-      "subtitle": "Jeden wspólny kalendarz Casita dla was obojga, z terminami rachunków (bez kwot) i zadaniami z datą. Subskrybuj go w aplikacji kalendarza. Pobrany plik jest jednorazową kopią.",
+      "subtitle": "Jeden wspólny kalendarz Casita dla was obojga, z wydarzeniami, terminami rachunków (bez kwot) i zadaniami z datą. Subskrybuj go w aplikacji kalendarza. Pobrany plik jest jednorazową kopią.",
       "filterPartner": "Czyje zadania?",
       "appleCalendar": "Subskrybuj w Apple Calendar",
       "appleDesc": "Otwórz link subskrypcji w Apple Calendar",

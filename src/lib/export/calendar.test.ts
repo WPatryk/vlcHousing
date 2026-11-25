@@ -38,21 +38,21 @@ describe("billEntries", () => {
       "VERSION:2.0",
       "PRODID:-//Casita//Casita//EN",
       "CALSCALE:GREGORIAN",
-      "METHOD:PUBLISH",
       "X-WR-CALNAME:Casita",
       "X-WR-TIMEZONE:Europe/Madrid",
       "BEGIN:VEVENT",
       "UID:bill-7-2026-12-05@casita",
       "DTSTAMP:20261124T080000Z",
       "DTSTART;VALUE=DATE:20261205",
-      "SUMMARY:[Oboje] Internet",
+      "SUMMARY:[Razem] Internet",
       "BEGIN:VALARM",
       "ACTION:DISPLAY",
-      "DESCRIPTION:[Oboje] Internet",
+      "DESCRIPTION:[Razem] Internet",
       "TRIGGER:-PT15H",
       "END:VALARM",
       "END:VEVENT",
       "END:VCALENDAR",
+      "",
     ]);
   });
 
@@ -98,6 +98,27 @@ describe("todoEntries", () => {
   });
 });
 
+describe("ICS lines", () => {
+  const unfold = (ics: string) => ics.replace(/\r\n /g, "");
+  const octets = (line: string) => new TextEncoder().encode(line).length;
+  const MAX_LINE_OCTETS = 75;
+
+  it("folds a long Polish title into lines of at most 75 bytes without splitting a letter", () => {
+    const title = "Złożyć wniosek o zwrot nadpłaty podatku żółć gęślą jaźń ąę za zeszły rok w urzędzie skarbowym";
+    const ics = generateIcsCalendar(todoEntries([{ id: 3, title, assignedTo: "Marlena", dueOn: "2026-12-02", repeat: null, repeatAnchorOn: null, doneAt: null }], TODAY, "pl"), NOW);
+
+    expect(ics.split("\r\n").map(octets).filter((length) => length > MAX_LINE_OCTETS)).toEqual([]);
+    expect(unfold(ics)).toContain(`SUMMARY:[Marlena] ${title}\r\n`);
+    expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
+  });
+
+  it("writes Windows and old Mac line breaks in a title as one escaped line break", () => {
+    const entries = feedEntries({ bills: [], todos: [], events: [{ id: 1, title: "A\r\nB\rC", date: "2026-12-10", startTime: null, assignedTo: "Patryk", repeat: null, reminder: "none" }] }, TODAY, "pl");
+
+    expect(generateIcsCalendar(entries, NOW)).toContain("SUMMARY:[Patryk] A\\nB\\nC\r\n");
+  });
+});
+
 describe("event entries", () => {
   const event = (overrides: Partial<CalendarSources["events"][number]>) => ({
     id: 5, title: "Weterynarz", date: "2026-12-10", startTime: null, assignedTo: "Both" as const, repeat: null, reminder: "1d" as const, ...overrides,
@@ -117,11 +138,11 @@ describe("event entries", () => {
   it("leaves out the alarm when the event has no reminder", () => {
     const ics = feed([event({ reminder: "none" })]);
 
-    expect(ics).toContain("SUMMARY:[Oboje] Weterynarz");
+    expect(ics).toContain("SUMMARY:[Razem] Weterynarz");
     expect(ics).not.toContain("BEGIN:VALARM");
   });
 
-  it("makes a timed event one hour long in Madrid time, into the next day after 23:00, with the Madrid time zone described", () => {
+  it("makes a timed event one hour long in Madrid time, with the Madrid time zone described", () => {
     const ics = feed([event({ id: 9, assignedTo: "Patryk", startTime: "23:30", reminder: "1h" })]);
 
     expect(ics).toContain([
@@ -129,7 +150,7 @@ describe("event entries", () => {
       "UID:event-9-2026-12-10@casita",
       "DTSTAMP:20261124T080000Z",
       "DTSTART;TZID=Europe/Madrid:20261210T233000",
-      "DTEND;TZID=Europe/Madrid:20261211T003000",
+      "DURATION:PT1H",
       "SUMMARY:[Patryk] Weterynarz",
     ].join("\r\n"));
     expect(ics).toContain("BEGIN:VTIMEZONE\r\nTZID:Europe/Madrid");

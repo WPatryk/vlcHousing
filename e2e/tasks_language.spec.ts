@@ -12,14 +12,14 @@ const COPY = {
   en: {
     language: "English", add: "Add", task: "Task", addTitle: "Add a task", editTitle: "Edit task", name: "Task", addButton: "Add task", save: "Save",
     added: "Task added.", saved: "Saved.", deleted: "Task deleted.", notifications: "Notifications", monthly: "Every month", date: "Date", repeat: "Repeat",
-    open: "Open: ", markDone: "Mark as done: ", markNotDone: "Mark as not done: ", newItem: "New checklist item", addItem: "Add item", itemName: "Checklist item",
+    open: "Open: ", markDone: "Mark as done: ", markNotDone: "Mark as not done: ", newItem: "New checklist item", addItem: "Add item", itemName: "Checklist item: ",
     tickItem: "Done: ", delete: "Delete task", close: "Close", done: /^Done \(\d+\)$/, firstDate: "30/11", nextDate: "30/12",
     settings: "Settings", calendarExport: "Subscribe to or export the calendar", copyLink: "Copy calendar link",
   },
   pl: {
     language: "Polski", add: "Dodaj", task: "Zadanie", addTitle: "Nowe zadanie", editTitle: "Edytuj zadanie", name: "Zadanie", addButton: "Dodaj zadanie", save: "Zapisz",
     added: "Dodano zadanie.", saved: "Zapisano.", deleted: "Usunięto zadanie.", notifications: "Powiadomienia", monthly: "Co miesiąc", date: "Data", repeat: "Powtarzanie",
-    open: "Otwórz: ", markDone: "Oznacz jako zrobione: ", markNotDone: "Oznacz jako niezrobione: ", newItem: "Nowy punkt listy", addItem: "Dodaj punkt", itemName: "Punkt listy",
+    open: "Otwórz: ", markDone: "Oznacz jako zrobione: ", markNotDone: "Oznacz jako niezrobione: ", newItem: "Nowy punkt listy", addItem: "Dodaj punkt", itemName: "Punkt listy: ",
     tickItem: "Zrobione: ", delete: "Usuń zadanie", close: "Zamknij", done: /^Zrobione \(\d+\)$/, firstDate: "30.11", nextDate: "30.12",
     settings: "Ustawienia", calendarExport: "Dodaj kalendarz lub pobierz go do pliku", copyLink: "Kopiuj link do kalendarza",
   },
@@ -53,7 +53,7 @@ test.describe("shared to-dos on Zadania", () => {
         const prefix = `${language}-${width}`;
         const title = `Czynsz ${prefix}`;
         const renamed = `Rent $& ${prefix}`;
-        const oneOff = `Paczka ${prefix}`;
+        const oneOff = `Paczka ${prefix} odebrać z paczkomatu przy Marszałkowskiej i zanieść sąsiadce na trzecie piętro`;
         const errors: string[] = [];
         page.on("pageerror", error => errors.push(error.message));
         page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
@@ -84,8 +84,9 @@ test.describe("shared to-dos on Zadania", () => {
         const editSheet = page.getByRole("dialog", { name: copy.editTitle });
         await editSheet.getByRole("textbox", { name: copy.newItem }).fill("Przelew");
         await editSheet.getByRole("button", { name: copy.addItem, exact: true }).click();
-        await editSheet.getByRole("textbox", { name: copy.itemName, exact: true }).fill("Przelew bankowy");
-        await editSheet.getByRole("textbox", { name: copy.itemName, exact: true }).press("Tab");
+        const itemName = editSheet.getByRole("textbox", { name: copy.itemName + "Przelew", exact: true });
+        await itemName.fill("Przelew bankowy");
+        await itemName.press("Tab");
         await editSheet.getByRole("checkbox", { name: copy.tickItem + "Przelew bankowy" }).click();
         await expect(editSheet.getByRole("checkbox", { name: copy.tickItem + "Przelew bankowy" })).toBeChecked();
         await editSheet.getByRole("textbox", { name: copy.name }).fill(renamed);
@@ -111,6 +112,8 @@ test.describe("shared to-dos on Zadania", () => {
         await expect(doneList.getByRole("checkbox", { name: copy.markNotDone + oneOff })).toHaveCount(0);
         await expect(main.getByRole("checkbox", { name: copy.markDone + oneOff })).toBeVisible();
         const listControls = await controls(main);
+        const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+        expect(hasOverflow).toBe(false);
         await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-tasks.png`), animations: "disabled" });
 
         for (const name of [renamed, oneOff]) {
@@ -120,9 +123,6 @@ test.describe("shared to-dos on Zadania", () => {
           await expect(toasts).toContainText(copy.deleted);
           await expect(main.getByRole("button", { name: copy.open + name })).toHaveCount(0);
         }
-
-        const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
-        expect(hasOverflow).toBe(false);
 
         await page.goto("/?tab=settings");
         await page.getByRole("button", { name: copy.calendarExport, exact: true }).click();
