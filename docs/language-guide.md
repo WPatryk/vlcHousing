@@ -26,7 +26,7 @@ Use short, direct sentences and sentence case for labels and headings in both la
 
 Show dates with `formatTripDate`, money with `formatMoney` and weights with `formatKg` (all in `trip_format.ts`) and the selected language. The same file has `formatShortDate` ("27.11"), `formatShortDateTime` ("24.11 18:02", Madrid time), `formatMonthName` ("listopad 2026") and `formatAmountInput` (two decimals, no grouping, for an editable amount); Money amounts use `formatMoney` with `isAlwaysGrouped` so `pl-PL` writes "1 724,00 €". Do not use `toFixed` or raw ISO text on screen. Do not put CSS `capitalize` on translated text: it turns Polish sentence case into Title Case. On phones, give a select with long options its own row so the closed field shows the whole choice.
 
-Settings saves translate the offline refusal in `TripWriteFeedback`: callers store the code returned by `tripWriteError(error)` and pass their own unknown-error text as `fallback`. Show a success message only after the server confirms the save.
+Show a success message only after the server confirms the save.
 
 Keep user-authored names, addresses, notes and saved document text as entered. Do not infer the original language or rewrite saved records. Preserve official names (NIE, EX-18, RIVIA, SIP, SEPA, ZUS, Ryczałt) and required recipient-language declarations. Explain an unfamiliar name in the interface language. The document ticket owns clear intended-language labels.
 

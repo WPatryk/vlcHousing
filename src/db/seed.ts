@@ -1,4 +1,4 @@
-import { initializeDatabase, createAllTables, client, db } from "./index";
+import { initializeDatabase, db } from "./index";
 import {
   relocationExpenses,
   relocationProfile,
