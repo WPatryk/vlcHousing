@@ -493,7 +493,7 @@ export function getSipEntitlementChecklist(pathway: SipCoveragePathway, language
     authority: "Narodowy Fundusz Zdrowia (NFZ) & CAISS / INSS Valencia",
     description: text.description,
     steps: [
-      { stepNumber: 1, ...text.steps[0], officialUrl: OFFICIAL_SIP_PORTALS.nfzPolandS1, authority: "NFZ Polska (Centrala)" },
+      { stepNumber: 1, ...text.steps[0], officialUrl: OFFICIAL_SIP_PORTALS.nfzPolandS1, authority: "NFZ (Polonia)" },
       { stepNumber: 2, ...text.steps[1], officialUrl: OFFICIAL_SIP_PORTALS.sedeSeguridadSocial, authority: "CAISS / INSS Valencia" },
       { stepNumber: 3, ...text.steps[2], officialUrl: OFFICIAL_SIP_PORTALS.inssAsistenciaSanitaria, authority: "INSS España" },
       { stepNumber: 4, ...text.steps[3], officialUrl: OFFICIAL_SIP_PORTALS.sanitatGva, authority: "Centro de Salud / Conselleria de Sanitat" },
@@ -522,10 +522,10 @@ export function validateSipPrerequisites(
   let blockerMessage: string | undefined;
 
   // Gate 1: Padrón Municipal verification
-  if (!data.isPadronCompleted || !data.padronIssuedDate) {
+  if (!data.isPadronCompleted) {
     missing.push(text.padronMissing);
     blockerMessage = text.padronMissingBlocker;
-  } else {
+  } else if (data.padronIssuedDate) {
     // Check 3 months validity (< 90 days)
     const pDate = new Date(data.padronIssuedDate);
     const cDate = new Date(currentDate);
@@ -563,7 +563,7 @@ export function validateSipPrerequisites(
 }
 
 /**
- * Returns canonical preconfigured SIP dossier for Patryk or Marlena.
+ * Returns the SIP dossier for Patryk or Marlena with every personal field empty (printed as a line to fill in).
  */
 export function getDefaultSipDossier(
   partner: "Patryk" | "Marlena" = "Patryk",
@@ -576,28 +576,25 @@ export function getDefaultSipDossier(
   const applicant: SipApplicant = {
     id: isPatryk ? "sip-patryk" : "sip-marlena",
     partnerKey: partner,
-    fullName: isPatryk ? "Patryk Wieczorek" : "Marlena",
+    fullName: "",
     docType: "PASSPORT",
-    docNumber: isPatryk ? "EA7291048" : "EB8392019",
+    docNumber: "",
     nationality: "Polaca (UE)",
-    birthDate: isPatryk ? "1992-04-15" : "1994-08-22",
-    birthPlace: isPatryk ? "Warszawa, Polska" : "Kraków, Polska",
+    birthDate: "",
+    birthPlace: "",
     gender: isPatryk ? "M" : "F",
-    addressValencia: "Carrer de Russafa 24, pta 6",
-    postalCode: "46004",
-    neighborhood: "Ruzafa (Russafa)",
-    phone: isPatryk ? "+48 500 000 070" : "+48 600 000 567",
-    email: isPatryk ? "patryk@example.com" : "marlena@example.com",
+    addressValencia: "",
+    postalCode: "",
+    neighborhood: "",
+    phone: "",
+    email: "",
   };
 
   return {
     applicant,
     coveragePathway: pathway,
     isPadronCompleted: false,
-    padronIssuedDate: "2026-11-21",
-    socialSecurityNumber: isPatryk ? "461234567890" : undefined,
     hasInssEntitlementCert: isPatryk,
-    s1FormCertificateNumber: !isPatryk ? "PL/S1/2026/099482" : undefined,
     isS1ValidatedByInss: !isPatryk,
     assignedHealthCenter: healthCenter,
     assignedDoctor: doctor,

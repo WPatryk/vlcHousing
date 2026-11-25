@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { FillIn } from "../landing/FillIn";
 import {
   FullMatriculationPackage,
 } from "@/lib/calculators/dgt_matriculation";
@@ -23,8 +24,8 @@ interface DgtMatriculationDossierPrintViewProps {
 
 export function DgtMatriculationDossierPrintView({
   pkg,
-  ownerName = "Patryk Wieczorek",
-  nieNumber = "NIE-PENDING (EX-18)",
+  ownerName,
+  nieNumber,
 }: DgtMatriculationDossierPrintViewProps) {
   const { vehicle, steps, taxExemption, ivtm, totalEstimatedLegalizationCostEur, totalExemptionSavingsEur } = pkg;
   const printDate = new Date().toISOString().split("T")[0];
@@ -135,10 +136,10 @@ export function DgtMatriculationDossierPrintView({
               </span>
             </div>
             <p className="text-slate-600 text-[10px]">
-              <strong>Nombre Completo:</strong> {ownerName}
+              <strong>Nombre Completo:</strong> <FillIn value={ownerName} width="w-40" />
             </p>
             <p className="text-slate-600 text-[10px]">
-              <strong>NIE / Pasaporte:</strong> {nieNumber}
+              <strong>NIE / Pasaporte:</strong> <FillIn value={nieNumber} />
             </p>
             <p className="text-slate-600 text-[10px]">
               <strong>Antigüedad de Titularidad en Origen:</strong> {vehicle.ownershipMonthsInPoland} meses (&ge; 6 meses requeridos)

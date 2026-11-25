@@ -3,6 +3,7 @@
 import React from "react";
 import { Ex18DossierData } from "@/lib/calculators/cita_previa_dossier";
 import { ShieldCheck, UserCheck, Euro, FileCheck2, Building2, BadgePercent } from "lucide-react";
+import { FillIn } from "./FillIn";
 
 interface Ex18NieVerdeDossierPrintViewProps {
   data: Ex18DossierData;
@@ -70,7 +71,7 @@ export function Ex18NieVerdeDossierPrintView({ data }: Ex18NieVerdeDossierPrintV
             Ajuntament de València
           </div>
           <span className="text-[9px] text-slate-500 block">
-            Fecha: {padronIssuedDate || "Vigente (< 3 meses)"}
+            Fecha: <FillIn value={padronIssuedDate} width="w-20" />
           </span>
         </div>
 
@@ -79,7 +80,7 @@ export function Ex18NieVerdeDossierPrintView({ data }: Ex18NieVerdeDossierPrintV
             Solvencia Declarada
           </span>
           <div className="text-base font-bold text-slate-950 font-mono mt-0.5">
-            €{applicant.liquidFundsEur.toLocaleString()}
+            € <FillIn value={applicant.liquidFundsEur?.toLocaleString()} width="w-20" />
           </div>
           <span className="text-[9px] text-emerald-700 print:text-black block font-semibold">
             &ge; €7.200 Mínimo Legal
@@ -107,16 +108,16 @@ export function Ex18NieVerdeDossierPrintView({ data }: Ex18NieVerdeDossierPrintV
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
           <div className="p-3 bg-white border border-slate-200 rounded space-y-1">
             <div className="flex justify-between items-center border-b border-slate-100 pb-1">
-              <strong className="text-slate-950 text-xs">{applicant.fullName}</strong>
+              <strong className="text-slate-950 text-xs">Nombre y Apellidos: <FillIn value={applicant.fullName} width="w-40" /></strong>
               <span className="text-[10px] font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 font-semibold">
                 {applicant.nationality}
               </span>
             </div>
             <p className="text-slate-700 text-[10.5px]">
-              <strong>Documento de Viaje:</strong> Pasaporte Nº {applicant.docNumber}
+              <strong>Documento de Viaje:</strong> Pasaporte Nº <FillIn value={applicant.docNumber} />
             </p>
             <p className="text-slate-600 text-[10px]">
-              <strong>Fecha y Lugar de Nacimiento:</strong> {applicant.birthDate} ({applicant.birthPlace})
+              <strong>Fecha y Lugar de Nacimiento:</strong> <FillIn value={applicant.birthDate} width="w-20" /> · <FillIn value={applicant.birthPlace} />
             </p>
             <p className="text-slate-600 text-[10px]">
               <strong>Estado de Residencia:</strong> Ciudadano de Estado Miembro de la Unión Europea
@@ -127,17 +128,17 @@ export function Ex18NieVerdeDossierPrintView({ data }: Ex18NieVerdeDossierPrintV
             <div className="flex justify-between items-center border-b border-slate-100 pb-1">
               <strong className="text-slate-950 text-xs">Domicilio en Valencia</strong>
               <span className="text-[10px] font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">
-                CP {applicant.postalCode}
+                CP <FillIn value={applicant.postalCode} width="w-12" />
               </span>
             </div>
             <p className="text-slate-700 text-[10.5px]">
-              <strong>Dirección:</strong> {applicant.addressValencia}
+              <strong>Dirección:</strong> <FillIn value={applicant.addressValencia} width="w-48" />
             </p>
             <p className="text-slate-600 text-[10px]">
-              <strong>Teléfono Móvil:</strong> {applicant.phone}
+              <strong>Teléfono Móvil:</strong> <FillIn value={applicant.phone} />
             </p>
             <p className="text-slate-600 text-[10px]">
-              <strong>Correo Electrónico:</strong> {applicant.email}
+              <strong>Correo Electrónico:</strong> <FillIn value={applicant.email} width="w-40" />
             </p>
           </div>
         </div>
@@ -154,7 +155,7 @@ export function Ex18NieVerdeDossierPrintView({ data }: Ex18NieVerdeDossierPrintV
             <span className="font-mono font-bold text-slate-900">{getEconomicTitle()}</span>
           </div>
           <p>
-            El solicitante declara disponer de <strong>recursos económicos suficientes</strong> (€{applicant.liquidFundsEur.toLocaleString()} en cuenta bancaria y facturación B2B transfronteriza) para sí y los miembros de su familia, de modo que no constituyen una carga para la asistencia social en España durante su período de residencia.
+            El solicitante declara disponer de <strong>recursos económicos suficientes</strong> (€ <FillIn value={applicant.liquidFundsEur?.toLocaleString()} width="w-20" /> en cuenta bancaria y facturación B2B transfronteriza) para sí y los miembros de su familia, de modo que no constituyen una carga para la asistencia social en España durante su período de residencia.
           </p>
           <p>
             Asimismo, acredita la disposición de <strong>cobertura sanitaria integral</strong> mediante {applicant.healthInsuranceProvider || "Formulario S1 / Tarjeta Sanitaria Europea EKUZ"}, que proporciona cobertura equivalente a la del Sistema Nacional de Salud español.
@@ -175,7 +176,7 @@ export function Ex18NieVerdeDossierPrintView({ data }: Ex18NieVerdeDossierPrintV
             <div><strong>Código de Tasa:</strong> 790 - Código 012</div>
             <div><strong>Trámite:</strong> Certificado de registro de residente comunitario</div>
             <div><strong>Importe Estatutario:</strong> €{tasa790FeeEur.toFixed(2)}</div>
-            <div><strong>Referencia NRC / Resguardo:</strong> <span className="font-mono font-bold">{tasa790Nrc || "NRC-PENDING-BANK"}</span></div>
+            <div><strong>Referencia NRC / Resguardo:</strong> <span className="font-mono font-bold"><FillIn value={tasa790Nrc} /></span></div>
           </div>
           <div className="p-2.5 bg-slate-50 border border-slate-300 rounded border-dashed flex flex-col justify-center items-center text-center text-slate-500">
             <span className="text-[9px] uppercase font-mono tracking-wider font-bold">
@@ -214,7 +215,7 @@ export function Ex18NieVerdeDossierPrintView({ data }: Ex18NieVerdeDossierPrintV
               {applicant.fullName}
             </div>
             <span className="text-slate-500 text-[9px] block uppercase tracking-wider font-mono">
-              FIRMA DEL SOLICITANTE ({applicant.docNumber})
+              FIRMA DEL SOLICITANTE{applicant.docNumber && ` (${applicant.docNumber})`}
             </span>
           </div>
 

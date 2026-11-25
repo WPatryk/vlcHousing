@@ -67,16 +67,16 @@ describe("Health & Diagnostics Utilities", () => {
   describe("buildBackupSnapshot", () => {
     it("builds structured snapshot with correct counts", () => {
       const mockData = {
-        properties: [{ id: 1, title: "Ruzafa Flat" }],
-        milestones: [{ id: 1, title: "NIE Appointment" }, { id: 2, title: "Padron" }],
+        restaurants: [{ id: 1, name: "Ruzafa Bar" }],
+        todos: [{ id: 1, title: "NIE Appointment" }, { id: 2, title: "Padron" }],
       };
 
       const snapshot = buildBackupSnapshot(mockData, "libsql://test.turso.io");
       expect(snapshot.version).toBe("2.5.0");
       expect(snapshot.engine).toBe("turso");
-      expect(snapshot.recordCounts.properties).toBe(1);
-      expect(snapshot.recordCounts.milestones).toBe(2);
-      expect(snapshot.tables.properties).toHaveLength(1);
+      expect(snapshot.recordCounts.restaurants).toBe(1);
+      expect(snapshot.recordCounts.todos).toBe(2);
+      expect(snapshot.tables.restaurants).toHaveLength(1);
       expect(snapshot.exportedAt).toBeDefined();
     });
   });

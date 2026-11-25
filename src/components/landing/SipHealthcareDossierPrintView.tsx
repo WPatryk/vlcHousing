@@ -10,6 +10,7 @@ import {
   Stethoscope,
   HeartPulse,
 } from "lucide-react";
+import { FillIn } from "./FillIn";
 
 interface SipHealthcareDossierPrintViewProps {
   data: SipDossierData;
@@ -108,13 +109,13 @@ export function SipHealthcareDossierPrintView({ data }: SipHealthcareDossierPrin
               </span>
             </div>
             <p className="text-slate-700 text-[10.5px]">
-              <strong>Nombre y Apellidos:</strong> {data.applicant.fullName}
+              <strong>Nombre y Apellidos:</strong> <FillIn value={data.applicant.fullName} width="w-44" />
             </p>
             <p className="text-slate-600 text-[10px]">
-              <strong>Documento ({data.applicant.docType}):</strong> {data.applicant.docNumber}
+              <strong>Documento ({data.applicant.docType}):</strong> <FillIn value={data.applicant.docNumber} />
             </p>
             <p className="text-slate-600 text-[10px]">
-              <strong>Fecha y Lugar de Nacimiento:</strong> {data.applicant.birthDate} ({data.applicant.birthPlace})
+              <strong>Fecha y Lugar de Nacimiento:</strong> <FillIn value={data.applicant.birthDate} width="w-20" /> · <FillIn value={data.applicant.birthPlace} />
             </p>
           </div>
 
@@ -126,13 +127,13 @@ export function SipHealthcareDossierPrintView({ data }: SipHealthcareDossierPrin
               </span>
             </div>
             <p className="text-slate-700 text-[10.5px]">
-              <strong>Dirección Habitual:</strong> {data.applicant.addressValencia}
+              <strong>Dirección Habitual:</strong> <FillIn value={data.applicant.addressValencia} width="w-44" />
             </p>
             <p className="text-slate-600 text-[10px]">
-              <strong>Código Postal / Barrio:</strong> {data.applicant.postalCode} • {data.applicant.neighborhood}
+              <strong>Código Postal / Barrio:</strong> <FillIn value={data.applicant.postalCode} width="w-12" /> • <FillIn value={data.applicant.neighborhood} width="w-24" />
             </p>
             <p className="text-slate-600 text-[10px]">
-              <strong>Contacto:</strong> {data.applicant.phone} • {data.applicant.email}
+              <strong>Contacto:</strong> <FillIn value={data.applicant.phone} width="w-24" /> • <FillIn value={data.applicant.email} width="w-32" />
             </p>
           </div>
         </div>
@@ -155,7 +156,7 @@ export function SipHealthcareDossierPrintView({ data }: SipHealthcareDossierPrin
               </div>
               <div>
                 <span className="text-slate-500 block text-[9.5px]">Nº Afiliación Seguridad Social (NAF):</span>
-                <strong className="text-slate-900 font-mono">{data.socialSecurityNumber || "46/1234567890"}</strong>
+                <strong className="text-slate-900 font-mono"><FillIn value={data.socialSecurityNumber} /></strong>
               </div>
               <div>
                 <span className="text-slate-500 block text-[9.5px]">Organismo Competente:</span>
@@ -174,11 +175,11 @@ export function SipHealthcareDossierPrintView({ data }: SipHealthcareDossierPrin
               </div>
               <div>
                 <span className="text-slate-500 block text-[9.5px]">Nº Certificado S1 / Referencia NFZ:</span>
-                <strong className="text-slate-900 font-mono">{data.s1FormCertificateNumber || "PL/S1/2026/099482"}</strong>
+                <strong className="text-slate-900 font-mono"><FillIn value={data.s1FormCertificateNumber} /></strong>
               </div>
               <div>
                 <span className="text-slate-500 block text-[9.5px]">Institución de Origen:</span>
-                <span className="text-slate-800 font-medium">Narodowy Fundusz Zdrowia (NFZ Warszawa, Polska)</span>
+                <span className="text-slate-800 font-medium">Narodowy Fundusz Zdrowia – NFZ (Polonia)</span>
               </div>
               <div>
                 <span className="text-slate-500 block text-[9.5px]">Validación en España:</span>
@@ -257,7 +258,7 @@ export function SipHealthcareDossierPrintView({ data }: SipHealthcareDossierPrin
               {data.applicant.fullName}
             </div>
             <span className="text-slate-500 text-[9px] block uppercase tracking-wider font-mono">
-              FIRMA DEL SOLICITANTE ({data.applicant.docNumber})
+              FIRMA DEL SOLICITANTE{data.applicant.docNumber && ` (${data.applicant.docNumber})`}
             </span>
           </div>
 

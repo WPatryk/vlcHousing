@@ -3,7 +3,6 @@ import {
   calculateSolvencyDossierMetrics,
   calculateSolvencyDTI,
   calculateLiquidReservesCoverage,
-  deriveSolvencyInputFromProfile,
   buildSolvencyDossierPackage,
   getSolvencyRatingConfig,
   DEFAULT_PATRYK_SOLVENCY_PROFILE,
@@ -12,7 +11,6 @@ import {
   DEFAULT_SOLVENCY_CHECKLIST,
   SolvencyDossierInput,
 } from "./solvency_dossier";
-import { DEFAULT_RELOCATION_PROFILE, RelocationProfileData } from "./relocation_profile";
 
 describe("Spanish Solvency Dossier & Seguro de Impago Calculator (Single Financial Source of Truth)", () => {
   const baseInput: SolvencyDossierInput = {
@@ -116,45 +114,6 @@ describe("Spanish Solvency Dossier & Seguro de Impago Calculator (Single Financi
 
     expect(calculateLiquidReservesCoverage(0, 1200)).toBe(0);
     expect(calculateLiquidReservesCoverage(15000, 0)).toBe(0);
-  });
-
-  it("derives unified solvency input from centralized relocation profile (Single Source of Truth)", () => {
-    const customProfile: RelocationProfileData = {
-      ...DEFAULT_RELOCATION_PROFILE,
-      patrykGrossIncome: 25000,
-      patrykIncomeCurrency: "PLN",
-      patrykIncomeRegime: "b2b_ryczalt",
-      patrykRyczaltRate: 0.12,
-      patrykZusSocialPln: 1600,
-      patrykHealthPln: 700,
-      marlenaGrossIncome: 1700,
-      marlenaNetIncome: 1700,
-      marlenaIncomeRegime: "flat_net",
-      marlenaIncomeCurrency: "EUR",
-      warsawApartmentRentPln: 3000,
-      warsawApartmentAdminFeePln: 800,
-      warsawRyczaltTaxRate: 0.085,
-      exchangeRateEurPln: 4.30,
-      liquidReservesEur: 18000,
-    };
-
-    const derivedInput = deriveSolvencyInputFromProfile(customProfile, {
-      targetMonthlyRentEur: 1300,
-      targetNeighborhood: "Botànic (Extramurs)",
-      targetPropertyTitle: "Ático reformado con terraza",
-    });
-
-    expect(derivedInput.targetMonthlyRentEur).toBe(1300);
-    expect(derivedInput.targetNeighborhood).toBe("Botànic (Extramurs)");
-    expect(derivedInput.targetPropertyTitle).toBe("Ático reformado con terraza");
-    expect(derivedInput.liquidReservesEur).toBe(18000);
-    expect(derivedInput.patryk.monthlyNetEur).toBeGreaterThan(4000);
-    expect(derivedInput.marlena.monthlyNetEur).toBe(1700);
-    expect(derivedInput.warsawYield.netMonthlySurplusEur).toBeCloseTo(452.33, 2);
-
-    const metrics = calculateSolvencyDossierMetrics(derivedInput);
-    expect(metrics.rating).toBe("approved");
-    expect(metrics.dtiPercentage).toBeLessThan(30);
   });
 
   it("handles zero income gracefully without crashing or returning NaN", () => {

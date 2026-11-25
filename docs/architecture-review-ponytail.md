@@ -61,7 +61,7 @@ Don't build offline-first. The app is useless offline anyway — the whole point
 
 ---
 
-> **Superseded (2026-10-25):** This section's advice to keep initializeDatabase() out of production is superseded by the #41.3 user decision and [docs/deployment-runbook.md](./deployment-runbook.md). Every environment, Turso included, now runs idempotent additive migrations at startup (CREATE TABLE IF NOT EXISTS, missing columns, default trip_plan row). Only destructive or data-rewriting steps are kept out of production until an approved runbook step.
+> **Superseded (2026-10-25):** This section's advice to keep initializeDatabase() out of production is superseded by the #41.3 user decision and [docs/deployment-runbook.md](./deployment-runbook.md). Every environment, Turso included, now runs idempotent additive migrations at startup (CREATE TABLE IF NOT EXISTS, missing columns, starting rows; Casita step 12's one-off script drops the trip tables). Only destructive or data-rewriting steps are kept out of production until an approved runbook step.
 
 ### 5. The `initializeDatabase()` Migration Pattern (not in doc, but relevant)
 

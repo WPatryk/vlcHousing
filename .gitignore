@@ -21,6 +21,7 @@ data/*.db-shm
 
 # Backups
 data/*_backup_*.db
+backups/
 
 # IDE
 .vscode/

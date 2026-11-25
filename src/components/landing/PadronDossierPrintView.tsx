@@ -3,6 +3,7 @@
 import React from "react";
 import { PadronDossierData } from "@/lib/calculators/cita_previa_dossier";
 import { Building, ShieldCheck, FileCheck2, UserCheck, Home, Calendar } from "lucide-react";
+import { FillIn } from "./FillIn";
 
 interface PadronDossierPrintViewProps {
   data: PadronDossierData;
@@ -41,10 +42,10 @@ export function PadronDossierPrintView({ data }: PadronDossierPrintViewProps) {
             Distrito / Barrio
           </span>
           <div className="text-xs font-bold text-amber-900 print:text-black font-mono mt-0.5">
-            {data.neighborhood}
+            <FillIn value={data.neighborhood} width="w-24" />
           </div>
           <span className="text-[9px] text-amber-800 print:text-black block">
-            {data.district}
+            <FillIn value={data.district} width="w-24" />
           </span>
         </div>
 
@@ -68,7 +69,7 @@ export function PadronDossierPrintView({ data }: PadronDossierPrintViewProps) {
             Arrendamiento Habitual
           </div>
           <span className="text-[9px] text-slate-500 block">
-            Duración: {data.leaseDurationMonths} Meses
+            Duración: <FillIn value={data.leaseDurationMonths} width="w-8" /> Meses
           </span>
         </div>
 
@@ -99,13 +100,13 @@ export function PadronDossierPrintView({ data }: PadronDossierPrintViewProps) {
               </span>
             </div>
             <p className="text-slate-700 text-[10.5px]">
-              <strong>Calle / Número:</strong> {data.dwellingAddress}
+              <strong>Calle / Número:</strong> <FillIn value={data.dwellingAddress} width="w-48" />
             </p>
             <p className="text-slate-600 text-[10px]">
-              <strong>Referencia Catastral:</strong> {data.cadastralReference}
+              <strong>Referencia Catastral:</strong> <FillIn value={data.cadastralReference} width="w-40" />
             </p>
             <p className="text-slate-600 text-[10px]">
-              <strong>Fecha Inicio Contrato:</strong> {data.leaseStartDate} ({data.leaseDurationMonths} meses)
+              <strong>Fecha Inicio Contrato:</strong> <FillIn value={data.leaseStartDate} width="w-24" /> (<FillIn value={data.leaseDurationMonths} width="w-8" /> meses)
             </p>
           </div>
 
@@ -117,13 +118,13 @@ export function PadronDossierPrintView({ data }: PadronDossierPrintViewProps) {
               </span>
             </div>
             <p className="text-slate-700 text-[10.5px]">
-              <strong>Nombre / Razón Social:</strong> {data.landlordName}
+              <strong>Nombre / Razón Social:</strong> <FillIn value={data.landlordName} width="w-44" />
             </p>
             <p className="text-slate-600 text-[10px]">
-              <strong>DNI / NIE Propietario:</strong> {data.landlordDocNumber}
+              <strong>DNI / NIE Propietario:</strong> <FillIn value={data.landlordDocNumber} width="w-32" />
             </p>
             <p className="text-slate-600 text-[10px]">
-              <strong>Teléfono Contacto:</strong> {data.landlordPhone}
+              <strong>Teléfono Contacto:</strong> <FillIn value={data.landlordPhone} width="w-32" />
             </p>
           </div>
         </div>
@@ -150,13 +151,13 @@ export function PadronDossierPrintView({ data }: PadronDossierPrintViewProps) {
           </thead>
           <tbody>
             {data.applicants.map((app, idx) => (
-              <tr key={app.id}>
+              <tr key={app.id} className="h-12">
                 <td className="border border-slate-300 p-1.5 text-center font-bold font-mono">
                   {idx + 1}
                 </td>
                 <td className="border border-slate-300 p-1.5 font-semibold text-slate-950">
-                  {app.fullName}
-                  <span className="text-[9px] text-slate-500 block font-normal font-mono">{app.email} • {app.phone}</span>
+                  <FillIn value={app.fullName} width="w-40" />
+                  <span className="text-[9px] text-slate-500 block font-normal font-mono">Email: <FillIn value={app.email} width="w-24" /> • Tel: <FillIn value={app.phone} width="w-20" /></span>
                 </td>
                 <td className="border border-slate-300 p-1.5 font-mono font-bold text-slate-900">
                   {app.docNumber}
@@ -203,7 +204,7 @@ export function PadronDossierPrintView({ data }: PadronDossierPrintViewProps) {
                 {app.fullName}
               </div>
               <span className="text-slate-500 text-[9px] block uppercase tracking-wider font-mono">
-                FIRMA SOLICITANTE ({app.docNumber})
+                FIRMA SOLICITANTE{app.docNumber && ` (${app.docNumber})`}
               </span>
             </div>
           ))}

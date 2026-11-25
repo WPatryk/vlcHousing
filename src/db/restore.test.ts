@@ -26,11 +26,11 @@ async function readRows(env: { TURSO_DATABASE_URL: string }, sql: string) {
 async function createBackup() {
   const directory = mkdtempSync(path.join(tmpdir(), "vlc-restore-"));
   const sourceEnv = await createDatabase(directory, "source.db", [
-    "CREATE TABLE relocation_expenses (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, amount REAL, note TEXT, is_paid INTEGER NOT NULL DEFAULT 0)",
+    "CREATE TABLE shopping_things (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, amount REAL, note TEXT, is_paid INTEGER NOT NULL DEFAULT 0)",
     "CREATE TABLE money_accounts (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE)",
     "CREATE TABLE budget_lines (id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL REFERENCES money_accounts(id))",
     "CREATE INDEX budget_lines_by_account ON budget_lines (account_id)",
-    "INSERT INTO relocation_expenses (id, title, amount, note) VALUES (1, 'Van rental', 410.5, NULL), (4, 'Cat crate', 89, 'it''s paid')",
+    "INSERT INTO shopping_things (id, title, amount, note) VALUES (1, 'Van rental', 410.5, NULL), (4, 'Cat crate', 89, 'it''s paid')",
     "INSERT INTO money_accounts VALUES (7, 'Joint')",
     "INSERT INTO budget_lines VALUES (2, 7)",
   ]);
@@ -57,13 +57,13 @@ describe("restoreBackup", () => {
     for (const sql of [
       "SELECT type, name, tbl_name, sql FROM sqlite_master ORDER BY type, name",
       "SELECT * FROM sqlite_sequence",
-      "SELECT * FROM relocation_expenses ORDER BY id",
+      "SELECT * FROM shopping_things ORDER BY id",
       "SELECT * FROM money_accounts ORDER BY id",
       "SELECT * FROM budget_lines ORDER BY id",
     ]) {
       expect(await readRows(targetEnv, sql)).toEqual(await readRows(sourceEnv, sql));
     }
-    expect(await readRows(targetEnv, "SELECT * FROM relocation_expenses ORDER BY id")).toEqual([
+    expect(await readRows(targetEnv, "SELECT * FROM shopping_things ORDER BY id")).toEqual([
       { id: 1, title: "Van rental", amount: 410.5, note: null, is_paid: 0 },
       { id: 4, title: "Cat crate", amount: 89, note: "it's paid", is_paid: 0 },
     ]);
@@ -236,16 +236,16 @@ describe("restoreBackup", () => {
     ["has an extra column", (row: Record<string, unknown>) => (row.category = "transport")],
   ])("refuses a row that %s and writes nothing", async (_kind, change) => {
     const { directory, backupFile } = await createBackup();
-    editBackup(backupFile, (snapshot) => change(snapshot.tables.relocation_expenses[1]));
+    editBackup(backupFile, (snapshot) => change(snapshot.tables.shopping_things[1]));
     const targetEnv = await createDatabase(directory, "target.db", []);
 
-    await expect(restoreBackup(targetEnv, backupFile)).rejects.toThrow(/relocation_expenses row 2 has columns that differ from the table/);
+    await expect(restoreBackup(targetEnv, backupFile)).rejects.toThrow(/shopping_things row 2 has columns that differ from the table/);
     expect(await readRows(targetEnv, USER_TABLES_SQL)).toEqual([]);
   });
 
   it("rolls back every table and row when an insert fails part way", async () => {
     const { directory, backupFile } = await createBackup();
-    editBackup(backupFile, (snapshot) => (snapshot.tables.relocation_expenses[1].id = 1));
+    editBackup(backupFile, (snapshot) => (snapshot.tables.shopping_things[1].id = 1));
     const targetEnv = await createDatabase(directory, "target.db", []);
 
     await expect(restoreBackup(targetEnv, backupFile)).rejects.toThrow();
@@ -271,10 +271,10 @@ describe("restoreBackup", () => {
 
   it("refuses a file whose record counts disagree with its rows", async () => {
     const { directory, backupFile } = await createBackup();
-    editBackup(backupFile, (snapshot) => (snapshot.recordCounts.relocation_expenses = 3));
+    editBackup(backupFile, (snapshot) => (snapshot.recordCounts.shopping_things = 3));
     const targetEnv = await createDatabase(directory, "target.db", []);
 
-    await expect(restoreBackup(targetEnv, backupFile)).rejects.toThrow(/relocation_expenses: file has 2 rows but recordCounts says 3/);
+    await expect(restoreBackup(targetEnv, backupFile)).rejects.toThrow(/shopping_things: file has 2 rows but recordCounts says 3/);
     expect(await readRows(targetEnv, USER_TABLES_SQL)).toEqual([]);
   });
 

@@ -407,14 +407,11 @@ it.each([
   expect(await setupRows()).toEqual(before);
 });
 
-it("saves the split basis, replacing the earlier choice, and leaves the old fixed rate alone", async () => {
-  await database.client.execute("INSERT INTO relocation_profile (id) VALUES (1)");
-  const before = await readRows("relocation_profile");
+it("saves the split basis, replacing the earlier choice", async () => {
   await actions.saveContributionSettingsAction({ basis: "lastMonth" });
   expect((await actions.saveContributionSettingsAction({ basis: "average12", fixedRate: 4.41 })).success).toBe(true);
 
   expect(await readRows("money_income_split")).toEqual([{ id: 1, basis: "average12" }]);
-  expect(await readRows("relocation_profile")).toEqual(before);
 });
 
 it.each([
@@ -422,16 +419,16 @@ it.each([
   ["no login", {}, true],
 ])("refuses split settings with %s and writes nothing", async (_name, change, isSignedOut = false) => {
   if (isSignedOut) partner = undefined;
-  const before = [await readRows("money_income_split"), await readRows("relocation_profile")];
+  const before = await readRows("money_income_split");
 
   expect((await actions.saveContributionSettingsAction({ basis: "lastMonth", ...change })).success).toBe(false);
-  expect([await readRows("money_income_split"), await readRows("relocation_profile")]).toEqual(before);
+  expect(await readRows("money_income_split")).toEqual(before);
 });
 
 const rentRows = async () => (await readRows("money_warsaw_rent")).map(({ id: _rowId, ...row }) => row);
 const VALID_RENT = { validFrom: "2027-01", rentCents: 0, adminFeeCents: 85_000, taxRatePercent: 8.5 };
 
-it("starts the Warsaw rent from the Move settings and replaces a row saved for the same month", async () => {
+it("starts the Warsaw rent from the fixed defaults and replaces a row saved for the same month", async () => {
   const seeded = { valid_from: "2026-01", rent_cents: 300_000, admin_fee_cents: 80_000, tax_rate_percent: 8.5 };
   expect(await rentRows()).toEqual([seeded]);
 

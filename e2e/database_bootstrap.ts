@@ -10,9 +10,8 @@ async function bootstrapE2eDatabase() {
   process.env.TURSO_DATABASE_URL = "";
   process.env.TURSO_AUTH_TOKEN = "";
 
-  const { client } = await import("../src/db");
-  const { seedDatabase } = await import("../src/db/seed");
-  await seedDatabase();
+  const { client, initializeDatabase } = await import("../src/db");
+  await initializeDatabase();
   client.close();
 }
 

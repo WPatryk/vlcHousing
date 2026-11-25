@@ -71,7 +71,7 @@ export interface ApplicantData {
   phone: string;
   email: string;
   economicActivity: "remote_b2b" | "employee" | "student" | "non_active";
-  liquidFundsEur: number;
+  liquidFundsEur?: number;
   healthInsuranceType: "ekuz_s1" | "private_no_copay";
   healthInsuranceProvider?: string;
 }
@@ -85,8 +85,8 @@ export interface PadronDossierData {
   landlordDocNumber: string;
   landlordPhone: string;
   leaseStartDate: string;
-  leaseDurationMonths: number;
-  monthlyRentEur: number;
+  leaseDurationMonths?: number;
+  monthlyRentEur?: number;
   applicants: ApplicantData[];
   submissionOffice: string;
   officialFormCode: string;
@@ -147,48 +147,29 @@ export interface BureaucracyTimelineDeadlines {
   dgtStatus: "healthy" | "urgent" | "critical" | "expired" | "not_started";
 }
 
+const blankApplicant = (partnerKey: ApplicantData["partnerKey"], economicActivity: ApplicantData["economicActivity"]): ApplicantData => ({
+  id: `app-${partnerKey.toLowerCase()}`,
+  partnerKey,
+  fullName: "",
+  docType: "PASSPORT",
+  docNumber: "",
+  nationality: "Polaca (UE)",
+  birthDate: "",
+  birthPlace: "",
+  addressValencia: "",
+  postalCode: "",
+  phone: "",
+  email: "",
+  economicActivity,
+  healthInsuranceType: "ekuz_s1",
+  healthInsuranceProvider: "NFZ (Polonia)",
+});
+
 /**
- * Returns canonical applicant profiles for Patryk and Marlena.
+ * Returns the applicants with every personal field empty: printouts show a line to fill in by hand.
  */
 export function getDefaultApplicants(): ApplicantData[] {
-  return [
-    {
-      id: "app-patryk",
-      partnerKey: "Patryk",
-      fullName: "Patryk Wieczorek",
-      docType: "PASSPORT",
-      docNumber: "EA7291048",
-      nationality: "Polaca (UE)",
-      birthDate: "1992-04-15",
-      birthPlace: "Warszawa, Polska",
-      addressValencia: "Carrer de Russafa 24, pta 6",
-      postalCode: "46004",
-      phone: "+48 500 000 070",
-      email: "patryk@example.com",
-      economicActivity: "remote_b2b",
-      liquidFundsEur: 18500,
-      healthInsuranceType: "ekuz_s1",
-      healthInsuranceProvider: "NFZ Polska (Form S1 / EKUZ)",
-    },
-    {
-      id: "app-marlena",
-      partnerKey: "Marlena",
-      fullName: "Marlena",
-      docType: "PASSPORT",
-      docNumber: "EB8392019",
-      nationality: "Polaca (UE)",
-      birthDate: "1994-08-22",
-      birthPlace: "Kraków, Polska",
-      addressValencia: "Carrer de Russafa 24, pta 6",
-      postalCode: "46004",
-      phone: "+48 600 000 567",
-      email: "marlena@example.com",
-      economicActivity: "employee",
-      liquidFundsEur: 12000,
-      healthInsuranceType: "ekuz_s1",
-      healthInsuranceProvider: "NFZ Polska (Form S1 / EKUZ)",
-    },
-  ];
+  return [blankApplicant("Patryk", "remote_b2b"), blankApplicant("Marlena", "employee")];
 }
 
 /**
@@ -196,16 +177,14 @@ export function getDefaultApplicants(): ApplicantData[] {
  */
 export function getDefaultPadronData(): PadronDossierData {
   return {
-    dwellingAddress: "Carrer de Russafa 24, pta 6, 46004 València",
-    neighborhood: "Ruzafa (Russafa)",
-    district: "L'Eixample",
-    cadastralReference: "9482103YJ2898B0006TR",
-    landlordName: "Carlos Vicente Navarro Gómez",
-    landlordDocNumber: "22849103D",
-    landlordPhone: "+34 612 345 678",
-    leaseStartDate: "2026-11-20",
-    leaseDurationMonths: 12,
-    monthlyRentEur: 1450,
+    dwellingAddress: "",
+    neighborhood: "",
+    district: "",
+    cadastralReference: "",
+    landlordName: "",
+    landlordDocNumber: "",
+    landlordPhone: "",
+    leaseStartDate: "",
     applicants: getDefaultApplicants(),
     submissionOffice: "Ajuntament de València - OAC Tabacalera (Carrer Amadeu de Savoia 11)",
     officialFormCode: "Solicitud de Alta / Modificación en el Padrón Municipal de Habitantes",
@@ -223,19 +202,17 @@ export function getDefaultEx18Data(partner: "Patryk" | "Marlena"): Ex18DossierDa
 
   return {
     applicant,
-    padronIssuedDate: "2026-11-21",
     isPadronCompleted: false,
     tasa790Status: "pending",
     tasa790FeeEur: TASA_790_012_FEE_EUR,
-    tasa790Nrc: "NRC-PENDING-BANK",
-    bankPaymentReceiptNumber: "",
     submissionOffice: "Comisaría de Policía Valencia - Patraix (Calle dels Gremis 6) / Bailén 9",
     officialFormCode: "Modelo EX-18 (Certificado de Registro de Ciudadano de la Unión)",
     portalUrl: OFFICIAL_CITA_PREVIA_PORTALS.policiaNacionalNieVerde,
-    appointmentDate: "2026-12-04",
-    appointmentTime: "09:30",
   };
 }
+
+const MIN_LEASE_MONTHS = 6;
+const isBlank = (value?: string) => !value?.trim();
 
 /**
  * Validates prerequisite conditions for submitting Empadronamiento.
@@ -244,26 +221,23 @@ export function validatePadronPrerequisites(data: PadronDossierData): Prerequisi
   const missing: string[] = [];
   const warnings: string[] = [];
 
-  if (!data.dwellingAddress || data.dwellingAddress.trim() === "") {
+  if (isBlank(data.dwellingAddress)) {
     missing.push("Domicilio / Dirección del Contrato de Arrendamiento");
   }
-  if (!data.landlordName || data.landlordName.trim() === "") {
+  if (isBlank(data.landlordName)) {
     missing.push("Datos del Propietario / Arrendador (Nombre e IBI)");
   }
   if (!data.leaseStartDate) {
     missing.push("Fecha de inicio del Contrato de Arrendamiento");
   }
-  if (!data.applicants || data.applicants.length === 0) {
+  if (!data.applicants?.length) {
     missing.push("Al menos un solicitante empadronado con pasaporte en vigor");
-  } else {
-    data.applicants.forEach((app) => {
-      if (!app.docNumber || app.docNumber.trim() === "") {
-        missing.push(`Número de Pasaporte en vigor de ${app.fullName || "solicitante"}`);
-      }
-    });
+  }
+  for (const app of data.applicants ?? []) {
+    if (isBlank(app.docNumber)) missing.push(`Número de Pasaporte en vigor de ${app.fullName || "solicitante"}`);
   }
 
-  if (data.leaseDurationMonths < 6) {
+  if ((data.leaseDurationMonths ?? MIN_LEASE_MONTHS) < MIN_LEASE_MONTHS) {
     warnings.push("Los contratos de duración inferior a 6 meses pueden requerir autorización especial del arrendador.");
   }
 
@@ -298,7 +272,7 @@ export function validateEx18Prerequisites(
   const isSolvent =
     data.applicant.economicActivity === "remote_b2b" ||
     data.applicant.economicActivity === "employee" ||
-    data.applicant.liquidFundsEur >= 7200;
+    (data.applicant.liquidFundsEur ?? 0) >= 7200;
 
   if (!isSolvent) {
     missing.push(

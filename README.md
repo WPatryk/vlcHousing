@@ -28,8 +28,7 @@ Needs Node.js 20.19+ / 22.13+ / 24+ and pnpm **9.15.5** (pinned in `package.json
 ```bash
 pnpm install
 cp .env.local.example .env.local   # then set SESSION_SECRET, APP_PIN_PATRYK, APP_PIN_MARLENA
-pnpm db:seed                       # sample data in data/properties.db
-pnpm dev                           # http://localhost:3000
+pnpm dev                           # http://localhost:3000; creates the tables and starting rows in data/properties.db
 ```
 
 Without `TURSO_DATABASE_URL` the app uses the local SQLite file `data/properties.db`.

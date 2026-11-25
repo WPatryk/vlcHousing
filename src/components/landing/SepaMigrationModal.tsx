@@ -40,13 +40,11 @@ import {
 interface SepaMigrationModalProps {
   isOpen: boolean;
   onClose: () => void;
-  partner?: "Patryk" | "Marlena";
 }
 
 export function SepaMigrationModal({
   isOpen,
   onClose,
-  partner = "Patryk",
 }: SepaMigrationModalProps) {
   const { t, language } = useLanguage();
   const copy = t.sepaMigration;
@@ -54,19 +52,13 @@ export function SepaMigrationModal({
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   // IBAN state
-  const [ibanInput, setIbanInput] = useState("ES9121000418450200051332");
+  const [ibanInput, setIbanInput] = useState("");
   const ibanValidation = validateSpanishIban(ibanInput, language);
 
   // Debtor Profile
-  const [debtorName, setDebtorName] = useState(
-    partner === "Patryk" ? "Patryk Wieczorek" : "Marlena Kowalska"
-  );
-  const [debtorDocNumber, setDebtorDocNumber] = useState(
-    partner === "Patryk" ? "DL8392019" : "FP4928104"
-  );
-  const [debtorAddress, setDebtorAddress] = useState(
-    "Gran Vía de les Germanies 15, pta 4, 46006 València, España"
-  );
+  const [debtorName, setDebtorName] = useState("");
+  const [debtorDocNumber, setDebtorDocNumber] = useState("");
+  const [debtorAddress, setDebtorAddress] = useState("");
 
   // Utilities state
   const [utilities, setUtilities] = useState<UtilityItem[]>(getDefaultUtilityItems());
@@ -121,7 +113,7 @@ export function SepaMigrationModal({
     debtorName,
     debtorDocNumber,
     debtorAddress,
-    iban: ibanValidation.isValid ? ibanValidation.normalizedIban : "ES9121000418450200051332",
+    iban: ibanValidation.isValid ? ibanValidation.normalizedIban : "",
     bic: ibanValidation.bic,
     bankName: ibanValidation.bankName,
     signCity: "València",
@@ -263,7 +255,7 @@ export function SepaMigrationModal({
                       </p>
                     </div>
                   </div>
-                ) : (
+                ) : ibanInput.trim() !== "" && (
                   <div className="p-3.5 bg-rose-50 border border-rose-300 rounded-xl flex items-center gap-3">
                     <AlertCircle className="w-5 h-5 text-rose-700 shrink-0" />
                     <div>
@@ -289,12 +281,12 @@ export function SepaMigrationModal({
                     <div className="p-3 bg-stone-50 rounded-xl border border-stone-200">
                       <span className="text-[10px] uppercase font-mono text-stone-500 block">{copy.bankEntityLabel}</span>
                       <strong className="text-stone-950 text-sm">{ibanValidation.commercialBankName}</strong>
-                      <span className="text-[10px] text-stone-500 block truncate">{ibanValidation.bankName}</span>
+                      <span className="text-[10px] text-stone-500 block truncate">{ibanValidation.bankName || "—"}</span>
                     </div>
 
                     <div className="p-3 bg-stone-50 rounded-xl border border-stone-200">
                       <span className="text-[10px] uppercase font-mono text-stone-500 block">{t.sepaMigration.bicLabel}</span>
-                      <strong className="text-stone-950 font-mono text-sm">{ibanValidation.bic}</strong>
+                      <strong className="text-stone-950 font-mono text-sm">{ibanValidation.bic || "—"}</strong>
                       <span className="text-[10px] text-stone-500 block">{copy.swiftNote}</span>
                     </div>
 

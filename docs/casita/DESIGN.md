@@ -115,6 +115,7 @@ Planned ideas (after "Zaplanuj") show in Kalendarz like an event (cobalt), and i
 - Polish first, English second (i18n as today); money always with two decimals and grouping, as `1 724,00 €` and `38,11 € ≈ 162,73 zł` (`formatMoney` with `isAlwaysGrouped`, since `pl-PL` leaves four-digit amounts ungrouped), dates as "pt 27.11, 12:30".
 - Grammatical gender: **Patryk takes masculine forms, Marlena feminine** ("Patryk zwrócił", "Marlena zwróciła"). "Oboje" for both.
 - Buttons say what happens ("Zapisz wydatek", "Zaplanuj", "Byliśmy"); confirmations are short toasts ("Dodano zadanie.").
+- A4 printouts (padrón, NIE, SIP, DGT, SEPA, RIVIA) never print sample personal data: a field with nothing stored prints as a thin grey underline to fill in by hand (`FillIn`), or in a table as an empty bordered cell (the padrón applicants table), never "—" or a made-up value. Spanish text names the country "Polonia".
 
 ## Quality check (ui-ux-pro-max, 2026-11-22)
 
