@@ -11,13 +11,6 @@ vi.stubEnv("TURSO_DATABASE_URL", "");
 let database: typeof import("./index");
 afterAll(() => { database?.client.close(); vi.unstubAllEnvs(); });
 
-const KNOWN_DRIFT = [
-  "vehicle_model", "vehicle_max_payload_kg", "trunk_capacity_kg", "passenger_weight_kg",
-  "patryk_monthly_income_pln", "marlena_monthly_income_pln", "warsaw_apartment_rent_pln",
-  "warsaw_apartment_admin_fee_pln", "warsaw_ryczalt_tax_rate", "liquid_reserves_eur",
-  "exchange_rate_eur_pln", "has_completed_onboarding",
-].map((column) => `relocation_profile.${column}: required true in schema.ts, false at startup`);
-
 it("builds the same columns at startup as schema.ts describes", async () => {
   database = await import("./index");
   await database.initializeDatabase();
@@ -35,5 +28,5 @@ it("builds the same columns at startup as schema.ts describes", async () => {
     for (const extra of liveRequired.keys()) drift.push(`${name}.${extra}: only at startup`);
   }
 
-  expect(drift).toEqual(KNOWN_DRIFT);
+  expect(drift).toEqual([]);
 });

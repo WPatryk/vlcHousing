@@ -47,7 +47,8 @@ test.describe("Authenticated export and diagnostics contracts", () => {
     expect(calendar).toMatchObject({ status: 200, contentType: expect.stringContaining("text/calendar"), disposition: expect.stringContaining(".ics") });
     expect(calendar.body).toContain("BEGIN:VCALENDAR");
     expect(backup).toMatchObject({ status: 200, contentType: expect.stringContaining("application/json"), disposition: expect.stringContaining(".json") });
-    expect(JSON.parse(backup.body)).toMatchObject({ engine: "sqlite", tables: { properties: expect.any(Array), trip_plan: [expect.objectContaining({ pinned_anchors: "arrival,days" })], trip_overnight_stays: [], trip_checkins: [] } });
+    expect(JSON.parse(backup.body)).toMatchObject({ engine: "sqlite", tables: { money_categories: expect.any(Array), money_warsaw_rent: expect.arrayContaining([expect.objectContaining({ valid_from: "2026-01", rent_cents: 300_000, admin_fee_cents: 80_000 })]), pet_travel: [expect.objectContaining({ id: 1 })], todos: expect.any(Array) } });
+    expect(JSON.parse(backup.body).tables).not.toHaveProperty("trip_plan");
     expect(diagnostics).toMatchObject({ status: 200, contentType: expect.stringContaining("application/json") });
     expect(JSON.parse(diagnostics.body)).toMatchObject({ status: "healthy", storage: { engine: "sqlite" }, session: { isAuthenticated: true, partner: "Patryk" } });
   });

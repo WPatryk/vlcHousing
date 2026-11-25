@@ -1,4 +1,3 @@
-import { purgeLegacyTransitFixtures } from "./trip_migration";
 import { createClient, type InArgs } from "@libsql/client";
 import { translations } from "@/lib/i18n/translations";
 import { PAPER_KINDS, type PaperKind } from "@/lib/papers/kinds";
@@ -29,105 +28,6 @@ export const client = createClient({
 export const db = drizzle(client, { schema });
 
 const localSchemaAdditions = [
-  ["trip_overnight_stays", [{ name: "booking_url", definition: "booking_url TEXT" }]],
-  ["trip_plan", [{ name: "hotel_night_rate_eur", definition: "hotel_night_rate_eur REAL NOT NULL DEFAULT 100" },
-    { name: "german_connection", definition: "german_connection TEXT" },
-    { name: "day_driving_allowances", definition: "day_driving_allowances TEXT" },
-    { name: "day_departure_times", definition: "day_departure_times TEXT" },
-    { name: "previous_plan", definition: "previous_plan TEXT" },
-    { name: "plan_version", definition: "plan_version INTEGER NOT NULL DEFAULT 0" }]],
-  ["trip_checkins", [{ name: "route_id", definition: "route_id TEXT" },
-    { name: "german_connection", definition: "german_connection TEXT NOT NULL DEFAULT 'hermsdorf'" }]],
-  ["milestones", [{ name: "phase", definition: "phase TEXT NOT NULL DEFAULT 'Phase 1: Warsaw Exit'" }]],
-  [
-    "properties",
-    [
-      { name: "listing_type", definition: "listing_type TEXT DEFAULT 'rent'" },
-      { name: "assigned_to", definition: "assigned_to TEXT DEFAULT 'Both'" },
-    ],
-  ],
-  ["neighborhoods", [{ name: "avg_rent_per_sqm", definition: "avg_rent_per_sqm REAL" }]],
-  [
-    "cargo_boxes",
-    [
-      { name: "tracking_url", definition: "tracking_url TEXT" },
-      { name: "carrier_name", definition: "carrier_name TEXT" },
-      { name: "placement", definition: "placement TEXT NOT NULL DEFAULT 'trunk'" },
-    ],
-  ],
-  [
-    "transit_receipts",
-    [
-      { name: "currency_original", definition: "currency_original TEXT DEFAULT 'EUR'" },
-      { name: "amount_original", definition: "amount_original REAL" },
-    ],
-  ],
-  [
-    "relocation_expenses",
-    [
-      { name: "amount_original", definition: "amount_original REAL" },
-      { name: "currency_original", definition: "currency_original TEXT DEFAULT 'EUR'" },
-      { name: "exchange_rate_used", definition: "exchange_rate_used REAL DEFAULT 4.30" },
-    ],
-  ],
-  [
-    "relocation_profile",
-    [
-      { name: "roof_box_fitted", definition: "roof_box_fitted INTEGER NOT NULL DEFAULT 1" },
-      { name: "vehicle_height_with_box_m", definition: "vehicle_height_with_box_m REAL" },
-      { name: "roof_load_limit_kg", definition: "roof_load_limit_kg REAL NOT NULL DEFAULT 75" },
-      { name: "roof_bars_kg", definition: "roof_bars_kg REAL NOT NULL DEFAULT 5" },
-      { name: "roof_box_empty_kg", definition: "roof_box_empty_kg REAL NOT NULL DEFAULT 15" },
-      { name: "roof_box_speed_cap_kmh", definition: "roof_box_speed_cap_kmh REAL NOT NULL DEFAULT 130" },
-      { name: "loaded_consumption_l_per_100_km", definition: "loaded_consumption_l_per_100_km REAL NOT NULL DEFAULT 8.5" },
-      { name: "patryk_income_regime", definition: "patryk_income_regime TEXT NOT NULL DEFAULT 'b2b_ryczalt'" },
-      { name: "patryk_income_currency", definition: "patryk_income_currency TEXT NOT NULL DEFAULT 'PLN'" },
-      { name: "patryk_gross_income", definition: "patryk_gross_income REAL NOT NULL DEFAULT 25000.0" },
-      { name: "patryk_net_income", definition: "patryk_net_income REAL NOT NULL DEFAULT 4626.0" },
-      { name: "patryk_ryczalt_rate", definition: "patryk_ryczalt_rate REAL NOT NULL DEFAULT 0.12" },
-      { name: "patryk_zus_social_pln", definition: "patryk_zus_social_pln REAL NOT NULL DEFAULT 1600.0" },
-      { name: "patryk_health_pln", definition: "patryk_health_pln REAL NOT NULL DEFAULT 700.0" },
-      { name: "patryk_tax_form", definition: "patryk_tax_form TEXT NOT NULL DEFAULT 'ryczalt'" },
-      { name: "patryk_deductible_costs_pln", definition: "patryk_deductible_costs_pln REAL NOT NULL DEFAULT 0.0" },
-      { name: "patryk_zus_type", definition: "patryk_zus_type TEXT NOT NULL DEFAULT 'standard'" },
-      { name: "patryk_reserves", definition: "patryk_reserves REAL NOT NULL DEFAULT 5000.0" },
-      { name: "patryk_reserves_currency", definition: "patryk_reserves_currency TEXT NOT NULL DEFAULT 'EUR'" },
-      { name: "marlena_income_regime", definition: "marlena_income_regime TEXT NOT NULL DEFAULT 'flat_net'" },
-      { name: "marlena_income_currency", definition: "marlena_income_currency TEXT NOT NULL DEFAULT 'EUR'" },
-      { name: "marlena_gross_income", definition: "marlena_gross_income REAL NOT NULL DEFAULT 1700.0" },
-      { name: "marlena_net_income", definition: "marlena_net_income REAL NOT NULL DEFAULT 1700.0" },
-      { name: "marlena_ryczalt_rate", definition: "marlena_ryczalt_rate REAL NOT NULL DEFAULT 0.12" },
-      { name: "marlena_zus_social_pln", definition: "marlena_zus_social_pln REAL NOT NULL DEFAULT 1600.0" },
-      { name: "marlena_health_pln", definition: "marlena_health_pln REAL NOT NULL DEFAULT 700.0" },
-      { name: "marlena_tax_form", definition: "marlena_tax_form TEXT NOT NULL DEFAULT 'ryczalt'" },
-      { name: "marlena_deductible_costs_pln", definition: "marlena_deductible_costs_pln REAL NOT NULL DEFAULT 0.0" },
-      { name: "marlena_zus_type", definition: "marlena_zus_type TEXT NOT NULL DEFAULT 'standard'" },
-      { name: "marlena_reserves", definition: "marlena_reserves REAL NOT NULL DEFAULT 5000.0" },
-      { name: "marlena_reserves_currency", definition: "marlena_reserves_currency TEXT NOT NULL DEFAULT 'EUR'" },
-      { name: "joint_reserves", definition: "joint_reserves REAL NOT NULL DEFAULT 5000.0" },
-      { name: "joint_reserves_currency", definition: "joint_reserves_currency TEXT NOT NULL DEFAULT 'EUR'" },
-      { name: "valencia_burn_amount", definition: "valencia_burn_amount REAL NOT NULL DEFAULT 2350.0" },
-      { name: "valencia_burn_currency", definition: "valencia_burn_currency TEXT NOT NULL DEFAULT 'EUR'" },
-      { name: "warsaw_apartment_rent_currency", definition: "warsaw_apartment_rent_currency TEXT NOT NULL DEFAULT 'PLN'" },
-      { name: "warsaw_apartment_admin_fee_currency", definition: "warsaw_apartment_admin_fee_currency TEXT NOT NULL DEFAULT 'PLN'" },
-      { name: "housing_warsaw_gross_pln", definition: "housing_warsaw_gross_pln REAL NOT NULL DEFAULT 3000.0" },
-      { name: "housing_warsaw_czynsz_pln", definition: "housing_warsaw_czynsz_pln REAL NOT NULL DEFAULT 800.0" },
-      { name: "housing_warsaw_tax_rate", definition: "housing_warsaw_tax_rate REAL NOT NULL DEFAULT 0.085" },
-      { name: "housing_warsaw_reserve_pln", definition: "housing_warsaw_reserve_pln REAL NOT NULL DEFAULT 0.0" },
-      { name: "housing_exchange_rate", definition: "housing_exchange_rate REAL NOT NULL DEFAULT 4.30" },
-      { name: "housing_include_warsaw_in_solvency", definition: "housing_include_warsaw_in_solvency INTEGER NOT NULL DEFAULT 1" },
-      { name: "housing_patryk_income", definition: "housing_patryk_income REAL NOT NULL DEFAULT 2500.0" },
-      { name: "housing_patryk_currency", definition: "housing_patryk_currency TEXT NOT NULL DEFAULT 'EUR'" },
-      { name: "housing_marlena_income", definition: "housing_marlena_income REAL NOT NULL DEFAULT 1700.0" },
-      { name: "housing_marlena_currency", definition: "housing_marlena_currency TEXT NOT NULL DEFAULT 'EUR'" },
-      { name: "housing_debts", definition: "housing_debts REAL NOT NULL DEFAULT 0.0" },
-      { name: "housing_debts_currency", definition: "housing_debts_currency TEXT NOT NULL DEFAULT 'EUR'" },
-      { name: "split_ratio_patryk_percent", definition: "split_ratio_patryk_percent REAL NOT NULL DEFAULT 50.0" },
-      { name: "setup_core_completed", definition: "setup_core_completed INTEGER NOT NULL DEFAULT 0" },
-      { name: "setup_last_updated_by", definition: "setup_last_updated_by TEXT" },
-      { name: "setup_last_updated_at", definition: "setup_last_updated_at TEXT" },
-    ],
-  ],
   ["money_expenses", [
     { name: "client_request_id", definition: "client_request_id TEXT" },
     { name: "bill_id", definition: "bill_id INTEGER REFERENCES money_bills(id)" },
@@ -157,21 +57,8 @@ async function addMissingLocalColumns(table: string, columns: readonly { name: s
 }
 
 /**
- * True when the app points at a remote (Turso) database. Read at call time so tests can simulate it.
- * Remote databases only receive additive startup migrations; see shouldRunDestructiveMigrations.
- */
-export function isRemoteDatabase() {
-  return Boolean(process.env.TURSO_DATABASE_URL);
-}
-
-/** Data-rewriting steps (fixture purge, sample-milestone replacement, mirror updates) run on local SQLite only until a runbook step is approved. */
-export function shouldRunDestructiveMigrations() {
-  return !isRemoteDatabase();
-}
-
-/**
  * Applies idempotent, additive schema steps on every environment: CREATE TABLE IF NOT EXISTS,
- * missing columns and the default trip_plan row. Destructive steps run on local SQLite only.
+ * missing columns and starting rows for empty tables. It never drops or rewrites anything.
  * Calls run one at a time so concurrent page loads never open competing write transactions.
  */
 let previousSetup: Promise<void> = Promise.resolve();
@@ -200,24 +87,12 @@ async function setUpDatabase() {
   }
   await client.execute("CREATE UNIQUE INDEX IF NOT EXISTS money_expenses_client_request_id ON money_expenses (client_request_id)");
   await client.execute("CREATE UNIQUE INDEX IF NOT EXISTS money_expenses_bill_due ON money_expenses (bill_id, bill_due_on)");
-  await db.insert(schema.tripPlan).values(DEFAULT_TRIP_PLAN_ROW).onConflictDoNothing();
   await seedMoneyCategoriesIfNeeded();
   await seedIncomeSetupsIfNeeded();
   await seedOpeningBalanceIfNeeded();
   await seedPapersIfNeeded();
   await seedPetTravelIfNeeded();
-  if (!shouldRunDestructiveMigrations()) return;
-  await purgeLegacyTransitFixtures(client);
 }
-
-const DEFAULT_TRIP_PLAN_ROW = {
-  id: 1, hotelNightRateEur: 100, activeRouteId: "R1", entryLeg: "PL_S8_A4", germanConnection: "a72",
-  departureAt: "2026-11-03T07:00:00+01:00", arrivalAt: "2026-11-06T15:00:00+01:00", days: 4, pinnedAnchors: "arrival,days",
-  scheduledArrivalAt: "2026-11-06T14:22:00+01:00", slackMinutes: 38, preferredBlockMinutes: 240, maxBlockMinutes: 300,
-  maxBlocksPerDay: 2, maxDailyDrivingMinutes: 600, dayElapsedWarnMinutes: 660, midBlockStopMinutes: 15, mainBreakMinutes: 60,
-  earliestStartLocalTime: "07:00", darkness: "warn", paceKmh: 105, speedCapKmh: 130, equipment3pmsf: "unknown",
-  carriesSocksOrChains: false, updatedAt: new Date().toISOString(),
-} satisfies typeof schema.tripPlan.$inferInsert;
 
 const FIRST_INCOME_MONTH = "2026-01";
 const PATRYK_SOCIAL_ZUS_2026_CENTS = 192_676;
@@ -237,10 +112,8 @@ async function seedIncomeSetupsIfNeeded() {
   });
   await client.execute({
     sql: `INSERT INTO money_warsaw_rent (valid_from, rent_cents, admin_fee_cents, tax_rate_percent)
-    SELECT * FROM (SELECT ?1, CAST(ROUND(COALESCE(MAX(warsaw_apartment_rent_pln), ?2) * ?4) AS INTEGER), CAST(ROUND(COALESCE(MAX(warsaw_apartment_admin_fee_pln), ?3) * ?4) AS INTEGER), ?5
-      FROM (SELECT warsaw_apartment_rent_pln, warsaw_apartment_admin_fee_pln FROM relocation_profile ORDER BY id LIMIT 1))
-    WHERE NOT EXISTS (SELECT 1 FROM money_warsaw_rent)`,
-    args: [FIRST_INCOME_MONTH, DEFAULT_WARSAW_RENT_PLN, DEFAULT_WARSAW_ADMIN_FEE_PLN, CENTS_PER_PLN, WARSAW_RENT_TAX_RATE_PERCENT],
+    SELECT ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM money_warsaw_rent)`,
+    args: [FIRST_INCOME_MONTH, DEFAULT_WARSAW_RENT_PLN * CENTS_PER_PLN, DEFAULT_WARSAW_ADMIN_FEE_PLN * CENTS_PER_PLN, WARSAW_RENT_TAX_RATE_PERCENT],
   });
 }
 
@@ -342,197 +215,6 @@ async function seedPetTravelIfNeeded() {
  * Safe to run against both local SQLite and remote Turso LibSQL.
  */
 export async function createAllTables(c = client) {
-  await c.execute(`CREATE TABLE IF NOT EXISTS trip_plan (
-    plan_version INTEGER NOT NULL DEFAULT 0,
-    hotel_night_rate_eur REAL NOT NULL DEFAULT 100,
-    id INTEGER PRIMARY KEY CHECK (id = 1),
-    active_route_id TEXT NOT NULL,
-    entry_leg TEXT NOT NULL,
-    german_connection TEXT,
-    departure_at TEXT NOT NULL,
-    arrival_at TEXT NOT NULL,
-    days INTEGER NOT NULL,
-    pinned_anchors TEXT NOT NULL,
-    scheduled_arrival_at TEXT NOT NULL,
-    slack_minutes INTEGER NOT NULL,
-    preferred_block_minutes REAL NOT NULL,
-    max_block_minutes REAL NOT NULL,
-    max_blocks_per_day INTEGER NOT NULL,
-    max_daily_driving_minutes REAL NOT NULL,
-    day_elapsed_warn_minutes REAL NOT NULL,
-    mid_block_stop_minutes REAL NOT NULL,
-    main_break_minutes REAL NOT NULL,
-    earliest_start_local_time TEXT NOT NULL,
-    darkness TEXT NOT NULL,
-    pace_kmh REAL NOT NULL,
-    speed_cap_kmh REAL,
-    equipment_3pmsf TEXT NOT NULL,
-    carries_socks_or_chains INTEGER NOT NULL,
-    updated_by TEXT,
-    updated_at TEXT NOT NULL
-  )`);
-  await c.execute(`CREATE TABLE IF NOT EXISTS trip_overnight_stays (
-    night_index INTEGER PRIMARY KEY,
-    node_id TEXT NOT NULL,
-    status TEXT NOT NULL,
-    hotel_name TEXT,
-    address TEXT,
-    phone TEXT,
-    booking_ref TEXT,
-    night_rate_eur REAL,
-    parking_fee_eur REAL,
-    garage_height_limit_m REAL,
-    parking_security_type TEXT,
-    notes TEXT,
-    updated_by TEXT NOT NULL,
-    updated_at TEXT NOT NULL
-  )`);
-  await c.execute(`CREATE TABLE IF NOT EXISTS trip_checkins (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    node_id TEXT,
-    km_from_start REAL NOT NULL,
-    source TEXT NOT NULL,
-    odometer_km REAL,
-    lat REAL,
-    lng REAL,
-    accuracy_m REAL,
-    at TEXT NOT NULL,
-    created_by TEXT NOT NULL,
-    route_id TEXT,
-    german_connection TEXT NOT NULL DEFAULT 'hermsdorf'
-  )`);
-  await c.execute(`
-    CREATE TABLE IF NOT EXISTS properties (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-      updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
-      listing_type TEXT DEFAULT 'rent',
-      source TEXT,
-      source_url TEXT,
-      reference_code TEXT,
-      status TEXT DEFAULT 'interested',
-      assigned_to TEXT DEFAULT 'Both',
-      title TEXT NOT NULL,
-      description TEXT,
-      price REAL NOT NULL,
-      price_per_sqm REAL,
-      deposit_months REAL DEFAULT 1.0,
-      additional_guarantee_months REAL DEFAULT 0.0,
-      agency_fee REAL DEFAULT 0.0,
-      contract_type TEXT DEFAULT 'habitual',
-      min_stay_months INTEGER DEFAULT 12,
-      available_from TEXT,
-      utilities_included INTEGER DEFAULT 0,
-      community_included INTEGER DEFAULT 1,
-      address TEXT,
-      neighborhood TEXT,
-      district TEXT,
-      postal_code TEXT,
-      latitude REAL,
-      longitude REAL,
-      floor_number INTEGER,
-      property_type TEXT DEFAULT 'apartment',
-      total_sqm REAL,
-      useful_sqm REAL,
-      bedrooms INTEGER,
-      bathrooms REAL,
-      has_elevator INTEGER DEFAULT 0,
-      has_parking INTEGER DEFAULT 0,
-      has_storage_room INTEGER DEFAULT 0,
-      has_terrace INTEGER DEFAULT 0,
-      has_balcony INTEGER DEFAULT 0,
-      has_ac INTEGER DEFAULT 0,
-      has_heating INTEGER DEFAULT 0,
-      is_exterior INTEGER DEFAULT 1,
-      is_furnished INTEGER DEFAULT 1,
-      allows_pets INTEGER DEFAULT 0,
-      community_fees REAL DEFAULT 0.0,
-      ibi_annual REAL DEFAULT 0.0,
-      estimated_utilities REAL DEFAULT 150.0,
-      personal_score INTEGER,
-      calculated_score REAL,
-      pros TEXT,
-      cons TEXT,
-      private_notes TEXT,
-      viewing_date TEXT,
-      agent_name TEXT,
-      agent_phone TEXT,
-      agent_email TEXT,
-      agency_name TEXT
-    );
-  `);
-
-  await c.execute(`
-    CREATE TABLE IF NOT EXISTS viewings (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      property_id INTEGER REFERENCES properties(id) ON DELETE CASCADE,
-      viewing_date TEXT NOT NULL,
-      attendees TEXT DEFAULT 'Both',
-      first_impression TEXT,
-      noise_level TEXT,
-      natural_light TEXT,
-      would_make_offer INTEGER,
-      max_willing_to_pay REAL,
-      notes TEXT
-    );
-  `);
-
-  await c.execute(`
-    CREATE TABLE IF NOT EXISTS cargo_boxes (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      box_number TEXT NOT NULL,
-      channel TEXT NOT NULL,
-      title TEXT NOT NULL,
-      tracking_code TEXT,
-      tracking_url TEXT,
-      carrier_name TEXT,
-      weight_kg REAL DEFAULT 0.0,
-      volume_m3 REAL DEFAULT 0.0,
-      destination_room TEXT DEFAULT 'Living Room',
-      assigned_to TEXT DEFAULT 'Both',
-      priority TEXT DEFAULT 'medium',
-      status TEXT DEFAULT 'planning',
-      estimated_value_eur REAL DEFAULT 0.0,
-      notes TEXT,
-      placement TEXT NOT NULL DEFAULT 'trunk',
-      created_at TEXT DEFAULT CURRENT_TIMESTAMP
-    );
-  `);
-
-  await c.execute(`
-    CREATE TABLE IF NOT EXISTS cargo_items (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      box_id INTEGER REFERENCES cargo_boxes(id) ON DELETE CASCADE,
-      item_name TEXT NOT NULL,
-      category TEXT DEFAULT 'General',
-      is_fragile INTEGER DEFAULT 0,
-      is_critical INTEGER DEFAULT 0,
-      quantity INTEGER DEFAULT 1,
-      assigned_to TEXT DEFAULT 'Both',
-      notes TEXT
-    );
-  `);
-
-  await c.execute(`
-    CREATE TABLE IF NOT EXISTS milestones (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      phase TEXT NOT NULL,
-      phase_id INTEGER NOT NULL,
-      track TEXT NOT NULL,
-      title TEXT NOT NULL,
-      description TEXT,
-      target_date TEXT NOT NULL,
-      completed_date TEXT,
-      priority TEXT DEFAULT 'medium',
-      status TEXT DEFAULT 'pending',
-      assigned_to TEXT DEFAULT 'Both',
-      is_priority_t30 INTEGER DEFAULT 0,
-      ics_uid TEXT,
-      location TEXT,
-      created_at TEXT DEFAULT CURRENT_TIMESTAMP
-    );
-  `);
-
   await c.execute(`
     CREATE TABLE IF NOT EXISTS pet_transit_steps (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -567,174 +249,6 @@ export async function createAllTables(c = client) {
     flight_on TEXT NOT NULL,
     updated_at TEXT NOT NULL DEFAULT ''
   )`);
-
-  await c.execute(`
-    CREATE TABLE IF NOT EXISTS relocation_expenses (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      category TEXT NOT NULL,
-      name TEXT NOT NULL,
-      amount_eur REAL NOT NULL,
-      amount_original REAL,
-      currency_original TEXT DEFAULT 'EUR',
-      exchange_rate_used REAL DEFAULT 4.30,
-      payment_status TEXT DEFAULT 'estimated',
-      payer TEXT DEFAULT 'Both',
-      due_date TEXT,
-      paid_date TEXT,
-      notes TEXT
-    );
-  `);
-
-  await c.execute(`
-    CREATE TABLE IF NOT EXISTS neighborhoods (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL UNIQUE,
-      district TEXT,
-      atmosphere TEXT,
-      safety_rating INTEGER,
-      expat_friendly INTEGER,
-      avg_price_per_sqm REAL,
-      avg_rent_per_sqm REAL,
-      notes TEXT
-    );
-  `);
-
-  await c.execute(`
-    CREATE TABLE IF NOT EXISTS warsaw_apartment_items (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      item_name TEXT NOT NULL,
-      room TEXT NOT NULL,
-      category TEXT DEFAULT 'Furniture',
-      quantity INTEGER DEFAULT 1,
-      condition TEXT DEFAULT 'good',
-      estimated_value_pln REAL DEFAULT 0.0,
-      is_essential INTEGER DEFAULT 1,
-      notes TEXT,
-      created_at TEXT DEFAULT CURRENT_TIMESTAMP
-    );
-  `);
-
-  await c.execute(`
-    CREATE TABLE IF NOT EXISTS transit_logs (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      leg_number INTEGER NOT NULL DEFAULT 1,
-      driver TEXT NOT NULL DEFAULT 'Patryk',
-      departure_time TEXT NOT NULL,
-      arrival_time TEXT,
-      start_location TEXT NOT NULL,
-      end_location TEXT NOT NULL,
-      start_km REAL NOT NULL DEFAULT 0.0,
-      end_km REAL NOT NULL DEFAULT 0.0,
-      rest_stop_duration_minutes INTEGER DEFAULT 0,
-      notes TEXT,
-      gps_latitude REAL,
-      gps_longitude REAL,
-      created_at TEXT DEFAULT CURRENT_TIMESTAMP
-    );
-  `);
-
-  await c.execute(`
-    CREATE TABLE IF NOT EXISTS relocation_profile (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      move_date TEXT NOT NULL DEFAULT '2026-11-06',
-      origin_city TEXT NOT NULL DEFAULT 'Warsaw',
-      origin_country TEXT NOT NULL DEFAULT 'Poland',
-      destination_city TEXT NOT NULL DEFAULT 'Valencia',
-      destination_country TEXT NOT NULL DEFAULT 'Spain',
-      pets_count INTEGER NOT NULL DEFAULT 2,
-      pets_type TEXT NOT NULL DEFAULT 'cats',
-      pet_names TEXT DEFAULT 'Mimi & Gucio',
-      vehicle_model TEXT DEFAULT 'Skoda Octavia Combi',
-      roof_box_fitted INTEGER NOT NULL DEFAULT 1,
-      vehicle_height_with_box_m REAL,
-      roof_load_limit_kg REAL NOT NULL DEFAULT 75,
-      roof_bars_kg REAL NOT NULL DEFAULT 5,
-      roof_box_empty_kg REAL NOT NULL DEFAULT 15,
-      roof_box_speed_cap_kmh REAL NOT NULL DEFAULT 130,
-      loaded_consumption_l_per_100_km REAL NOT NULL DEFAULT 8.5,
-      vehicle_max_payload_kg REAL DEFAULT 450.0,
-      trunk_capacity_kg REAL DEFAULT 180.0,
-      passenger_weight_kg REAL DEFAULT 160.0,
-      patryk_monthly_income_pln REAL DEFAULT 26000.0,
-      marlena_monthly_income_pln REAL DEFAULT 12000.0,
-      patryk_income_regime TEXT NOT NULL DEFAULT 'b2b_ryczalt',
-      patryk_income_currency TEXT NOT NULL DEFAULT 'PLN',
-      patryk_gross_income REAL NOT NULL DEFAULT 25000.0,
-      patryk_net_income REAL NOT NULL DEFAULT 4626.0,
-      patryk_ryczalt_rate REAL NOT NULL DEFAULT 0.12,
-      patryk_zus_social_pln REAL NOT NULL DEFAULT 1600.0,
-      patryk_health_pln REAL NOT NULL DEFAULT 700.0,
-      patryk_tax_form TEXT NOT NULL DEFAULT 'ryczalt',
-      patryk_deductible_costs_pln REAL NOT NULL DEFAULT 0.0,
-      patryk_zus_type TEXT NOT NULL DEFAULT 'standard',
-      patryk_reserves REAL NOT NULL DEFAULT 5000.0,
-      patryk_reserves_currency TEXT NOT NULL DEFAULT 'EUR',
-      marlena_income_regime TEXT NOT NULL DEFAULT 'flat_net',
-      marlena_income_currency TEXT NOT NULL DEFAULT 'EUR',
-      marlena_gross_income REAL NOT NULL DEFAULT 1700.0,
-      marlena_net_income REAL NOT NULL DEFAULT 1700.0,
-      marlena_ryczalt_rate REAL NOT NULL DEFAULT 0.12,
-      marlena_zus_social_pln REAL NOT NULL DEFAULT 1600.0,
-      marlena_health_pln REAL NOT NULL DEFAULT 700.0,
-      marlena_tax_form TEXT NOT NULL DEFAULT 'ryczalt',
-      marlena_deductible_costs_pln REAL NOT NULL DEFAULT 0.0,
-      marlena_zus_type TEXT NOT NULL DEFAULT 'standard',
-      marlena_reserves REAL NOT NULL DEFAULT 5000.0,
-      marlena_reserves_currency TEXT NOT NULL DEFAULT 'EUR',
-      joint_reserves REAL NOT NULL DEFAULT 5000.0,
-      joint_reserves_currency TEXT NOT NULL DEFAULT 'EUR',
-      valencia_burn_amount REAL NOT NULL DEFAULT 2350.0,
-      valencia_burn_currency TEXT NOT NULL DEFAULT 'EUR',
-      warsaw_apartment_rent_pln REAL DEFAULT 3000.0,
-      warsaw_apartment_rent_currency TEXT NOT NULL DEFAULT 'PLN',
-      warsaw_apartment_admin_fee_pln REAL DEFAULT 800.0,
-      warsaw_apartment_admin_fee_currency TEXT NOT NULL DEFAULT 'PLN',
-      warsaw_ryczalt_tax_rate REAL DEFAULT 0.085,
-      liquid_reserves_eur REAL DEFAULT 15000.0,
-      exchange_rate_eur_pln REAL DEFAULT 4.30,
-      housing_warsaw_gross_pln REAL NOT NULL DEFAULT 3000.0,
-      housing_warsaw_czynsz_pln REAL NOT NULL DEFAULT 800.0,
-      housing_warsaw_tax_rate REAL NOT NULL DEFAULT 0.085,
-      housing_warsaw_reserve_pln REAL NOT NULL DEFAULT 0.0,
-      housing_exchange_rate REAL NOT NULL DEFAULT 4.30,
-      housing_include_warsaw_in_solvency INTEGER NOT NULL DEFAULT 1,
-      housing_patryk_income REAL NOT NULL DEFAULT 2500.0,
-      housing_patryk_currency TEXT NOT NULL DEFAULT 'EUR',
-      housing_marlena_income REAL NOT NULL DEFAULT 1700.0,
-      housing_marlena_currency TEXT NOT NULL DEFAULT 'EUR',
-      housing_debts REAL NOT NULL DEFAULT 0.0,
-      housing_debts_currency TEXT NOT NULL DEFAULT 'EUR',
-      split_ratio_patryk_percent REAL NOT NULL DEFAULT 50.0,
-      has_completed_onboarding INTEGER DEFAULT 0,
-      setup_core_completed INTEGER NOT NULL DEFAULT 0,
-      setup_last_updated_by TEXT,
-      setup_last_updated_at TEXT,
-      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-      updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-    );
-  `);
-
-  await c.execute(`
-    CREATE TABLE IF NOT EXISTS transit_receipts (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      category TEXT NOT NULL DEFAULT 'fuel',
-      timestamp TEXT NOT NULL,
-      location_or_highway TEXT NOT NULL,
-      country TEXT NOT NULL DEFAULT 'FR',
-      amount_eur REAL NOT NULL,
-      currency_original TEXT DEFAULT 'EUR',
-      amount_original REAL,
-      liters REAL,
-      price_per_liter_eur REAL,
-      odometer_km REAL,
-      receipt_ref TEXT,
-      is_electronic_badge INTEGER DEFAULT 0,
-      payer TEXT DEFAULT 'Both',
-      notes TEXT,
-      created_at TEXT DEFAULT CURRENT_TIMESTAMP
-    );
-  `);
-
   await c.execute(`CREATE TABLE IF NOT EXISTS money_categories (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     parent_id INTEGER REFERENCES money_categories(id),

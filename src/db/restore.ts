@@ -10,12 +10,8 @@ type BackupFile = {
   recordCounts: Record<string, number>;
 };
 
-export async function restoreBackup(env: Record<string, string | undefined>, backupFile: string) {
-  const url = env.TURSO_DATABASE_URL;
-  const authToken = env.TURSO_AUTH_TOKEN;
-  if (!url) throw new Error("TURSO_DATABASE_URL is missing");
-  if (!authToken) throw new Error("TURSO_AUTH_TOKEN is missing");
-
+/** Reads a backup file and refuses one that restoreBackup could not load in full. */
+export function readCheckedBackup(backupFile: string) {
   let backup: BackupFile;
   try {
     backup = JSON.parse(readFileSync(backupFile, "utf8"));
@@ -33,7 +29,16 @@ export async function restoreBackup(env: Record<string, string | undefined>, bac
     }
   }
   if (Object.values(recordCounts).every((count) => count === 0)) throw new Error("Backup file holds 0 rows in total");
+  return { schema, tables, recordCounts };
+}
 
+export async function restoreBackup(env: Record<string, string | undefined>, backupFile: string) {
+  const url = env.TURSO_DATABASE_URL;
+  const authToken = env.TURSO_AUTH_TOKEN;
+  if (!url) throw new Error("TURSO_DATABASE_URL is missing");
+  if (!authToken) throw new Error("TURSO_AUTH_TOKEN is missing");
+
+  const { schema, tables, recordCounts } = readCheckedBackup(backupFile);
   const client = createClient({ url, authToken });
   try {
     const transaction = await client.transaction("write");
