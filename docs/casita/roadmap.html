@@ -215,7 +215,7 @@ const DATA = {
     { n: 12, name: "Retire old tables and leftovers", status: "planned", deps: [11, 14],
       scope: ["Fresh backup, then a reviewed one-off drop of the 11 relocation tables, the old move tasks (milestones) and unused profile columns", "Remove unused translation keys (including the old menu keys left by step 3)"],
       doneWhen: "Backup verified, production migrated, app runs without the old tables." },
-    { n: 13, name: "Co robimy? · ideas, restaurants, films", status: "in review", deps: [3, 9], issue: 155,
+    { n: 13, name: "Co robimy? · ideas, restaurants, films", status: "done", deps: [3, 9], issue: 155, pr: 161,
       scope: ["Issues #155–#157", "Pomysły with type chips, when, place (Google Maps) and who added it; Restauracje with cuisine, area, price level and who wants to go; Filmy with cinema or VOD and who wants to see them; own tables, restorable from the backup", "“Byliśmy” / “Obejrzane” fold an entry into a done list with a clay stamp; “Przywróć” brings it back; both edit everything, stale edits refused, delete is permanent; online only", "“Zaplanuj” puts an idea on a day with an optional time (“Przesuń”, “Odplanuj”); planned ideas show in Kalendarz and in the Casita feed as “[Razem]” with a reminder the day before; Today gets them in step 10", "“+” › “Pomysł, restauracja lub film” opens one sheet with a three-way switch"],
       doneWhen: "Both partners add, plan and tick off items on the phone; a planned idea appears in the calendar and on Today." },
     { n: 14, name: "Automatic backups", status: "done", deps: [3], issue: 114, pr: 116,
@@ -290,7 +290,8 @@ const DATA = {
     ["2026-11-25", "Step 9 merged (PR #151) after CI passed. Last fix before merge: the calendar link in Ustawienia now carries the calendar key, so Google Calendar can subscribe straight from it. Still open: Patryk's Google reminder test on production; if Google ignores the feed's reminders, each phone sets the Casita calendar's default notifications once (runbook)."],
     ["2026-11-25", "Step 8 (Shopping) built as #143–#147, checked by four reviews with their fixes: one expense per thing to buy, offline changes never lost on a server error, category picked by hand. 705 unit tests and 64 browser tests pass."],
     ["2026-11-25", "Step 8 merged (PR #153) after CI passed. Today's shopping block comes with step 10."],
-    ["2026-11-25", "Step 13 (Co robimy?) questions settled (Q1–Q19, all as recommended) and built as #155–#157, checked by five reviews with their fixes: shared edit, done and delete steps for the three lists; a done idea can no longer be planned; the idea sheet keeps the version it opened with, so a refresh cannot overwrite the other partner's change; only real http(s) links are shown. Planned ideas are in Kalendarz and the feed, ready for Today in step 10. 738 unit tests and 72 browser tests pass. The session paused once on the usage limit."]
+    ["2026-11-25", "Step 13 (Co robimy?) questions settled (Q1–Q19, all as recommended) and built as #155–#157, checked by five reviews with their fixes: shared edit, done and delete steps for the three lists; a done idea can no longer be planned; the idea sheet keeps the version it opened with, so a refresh cannot overwrite the other partner's change; only real http(s) links are shown. Planned ideas are in Kalendarz and the feed, ready for Today in step 10. 738 unit tests and 72 browser tests pass. The session paused once on the usage limit."],
+    ["2026-11-25", "Step 13 merged (PR #161) after CI passed. Today's planned-ideas block comes with step 10."]
   ]
 };
 /* ===== end of DATA ===== */
