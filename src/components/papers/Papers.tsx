@@ -85,14 +85,14 @@ export function PapersView({ data, partner }: { data: PaperData; partner: string
           <ul className="todo-list">{done.map(card)}</ul>
         </details>
       )}
-      <PaperTools partner={partner} />
+      <PaperTools />
       {sheet && <PaperSheet key={sheet.id ?? "new"} data={data} paperId={sheet.id} onClose={() => setSheet(undefined)} />}
       <Printouts printout={printout} sipPaper={sipPaper} papers={data.papers} onClose={() => setPrintout(undefined)} />
     </div>
   );
 }
 
-function PaperTools({ partner }: { partner: string }) {
+function PaperTools() {
   const { t } = useLanguage();
   const [isSepaOpen, setIsSepaOpen] = useState(false);
 

@@ -44,6 +44,13 @@ beforeAll(async () => {
 });
 
 describe("retireOldTables", () => {
+  it("drops exactly the 14 old move tables, children before the tables they point to", () => {
+    expect(OLD_TABLES).toEqual([
+      "viewings", "properties", "neighborhoods", "cargo_items", "cargo_boxes", "warsaw_apartment_items", "transit_logs",
+      "transit_receipts", "trip_plan", "trip_overnight_stays", "trip_checkins", "milestones", "relocation_expenses", "relocation_profile",
+    ]);
+  });
+
   it("lists each old table that exists with its row count and the ones already gone, and changes nothing without --write", async () => {
     const before = await definitionsAndCounts();
 

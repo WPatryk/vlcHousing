@@ -156,7 +156,7 @@ export function PadronDossierPrintView({ data }: PadronDossierPrintViewProps) {
                   {idx + 1}
                 </td>
                 <td className="border border-slate-300 p-1.5 font-semibold text-slate-950">
-                  {app.fullName}
+                  <FillIn value={app.fullName} width="w-40" />
                   <span className="text-[9px] text-slate-500 block font-normal font-mono">Email: <FillIn value={app.email} width="w-24" /> • Tel: <FillIn value={app.phone} width="w-20" /></span>
                 </td>
                 <td className="border border-slate-300 p-1.5 font-mono font-bold text-slate-900">

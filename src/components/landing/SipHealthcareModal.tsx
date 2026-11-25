@@ -224,8 +224,8 @@ export function SipHealthcareModal({
           {/* TAB 1: Pathway & Prerequisites */}
           {activeTab === "pathway" && (
             <div className="space-y-4">
-              {/* Prerequisite Alert Banner */}
-              {!validation.canProceed ? (
+              {/* Only the padrón is known to the app; identity and entitlement papers are written in by hand. */}
+              {validation.blockerMessage ? (
                 <div className="bg-amber-50/90 border border-amber-300 rounded-2xl p-4 shadow-2xs space-y-2">
                   <div className="flex items-center gap-2 font-serif font-bold text-amber-950 text-xs">
                     <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />

@@ -1,4 +1,6 @@
-import type { Client, Transaction } from "@libsql/client";
+import { parseArgs } from "node:util";
+import { createClient, type Client, type Transaction } from "@libsql/client";
+import { maskDatabaseUrl } from "../lib/diagnostics/health";
 import { restoreBackup } from "./restore";
 
 // Children before the tables they reference, so a database that enforces foreign keys drops them cleanly.
@@ -48,12 +50,29 @@ function assertBackupHolds(backupCounts: Record<string, number>, counts: Record<
   }
 }
 
-async function main(args: string[]) {
-  const backupAt = args.indexOf("--backup");
-  const backupFile = backupAt === -1 ? undefined : args[backupAt + 1];
-  const { client } = await import("./index");
+const USAGE = "Usage: tsx src/db/retire_old_tables.ts [--write --backup <file>]";
+
+function parseOptions(args: string[]) {
   try {
-    const { counts, alreadyGone, isDropped } = await retireOldTables(client, { isWrite: args.includes("--write"), backupFile });
+    const { values } = parseArgs({ args, options: { write: { type: "boolean" }, backup: { type: "string" } } });
+    if (values.backup?.startsWith("--")) throw new Error(USAGE);
+    return values;
+  } catch {
+    throw new Error(USAGE);
+  }
+}
+
+async function main(args: string[]) {
+  const values = parseOptions(args);
+  // Never the app's local-file fallback: a forgotten export must not "drop" the tables in data/properties.db instead.
+  const url = process.env.TURSO_DATABASE_URL;
+  const authToken = process.env.TURSO_AUTH_TOKEN;
+  if (!url) throw new Error("TURSO_DATABASE_URL is missing");
+  if (!authToken) throw new Error("TURSO_AUTH_TOKEN is missing");
+  console.log(`Database: ${maskDatabaseUrl(url)}`);
+  const client = createClient({ url, authToken });
+  try {
+    const { counts, alreadyGone, isDropped } = await retireOldTables(client, { isWrite: values.write ?? false, backupFile: values.backup });
     for (const [table, count] of Object.entries(counts)) console.log(`${table}: ${count}`);
     if (alreadyGone.length) console.log(`Already gone: ${alreadyGone.join(", ")}`);
     if (Object.keys(counts).length === 0) console.log("Nothing to drop: every old table is already gone.");
