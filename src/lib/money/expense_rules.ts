@@ -10,6 +10,8 @@ export const NOTE_MAX_LENGTH = 500;
 export const CATEGORY_NAME_MAX_LENGTH = 40;
 export const CATEGORY_NAME_TAKEN = "category-name-taken";
 export const EXPENSE_CHANGED = "expense-changed";
+export const IMPORTED_MONTH = "imported-month";
+export const EXPENSE_ALREADY_SAVED = "expense-already-saved";
 export const CENTS_PER_EURO = 100;
 export const PAYERS = ["joint", "Patryk", "Marlena"] as const;
 

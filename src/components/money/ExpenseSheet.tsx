@@ -8,7 +8,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput, formatShortDate, formatShortDateTime } from "@/lib/i18n/trip_format";
 import { translations } from "@/lib/i18n/translations";
 import {
-  CENTS_PER_EURO, EXPENSE_CHANGED, EXPENSE_FIELDS, formatCents, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, isAmountDraft, parseAmountCents, PAYERS, type ExpenseField,
+  CENTS_PER_EURO, EXPENSE_ALREADY_SAVED, EXPENSE_CHANGED, EXPENSE_FIELDS, formatCents, IMPORTED_MONTH, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, isAmountDraft, parseAmountCents, PAYERS, type ExpenseField,
 } from "@/lib/money/expense_rules";
 import { lastDayOfNextMonth } from "@/lib/money/month_budget";
 import { showToast } from "@/lib/ui/toast_store";
@@ -18,6 +18,7 @@ export type MoneyCategory = typeof moneyCategories.$inferSelect;
 export type MoneyExpense = typeof moneyExpenses.$inferSelect;
 export type MoneyExpenseChange = typeof moneyExpenseChanges.$inferSelect;
 export type MoneyBill = typeof moneyBills.$inferSelect;
+export interface ExpenseDraft { categoryId?: number; note: string; amountCents?: number; clientRequestId?: string }
 export interface BillReminder { billId: number; dueOn: string; name: string; categoryId: number; paidBy: MoneyBill["paidBy"] }
 export interface MoneyData {
   today: string;
@@ -32,7 +33,13 @@ export interface MoneyData {
   history?: { categoryId: number; amountCents: number }[];
   bills: MoneyBill[];
   billReminders: BillReminder[];
+  plannedThingsCents: number;
 }
+
+const THING_NOT_LINKED = "thing-not-linked";
+const FAILURE_KEYS = {
+  [EXPENSE_CHANGED]: "expenseChanged", [IMPORTED_MONTH]: "importedMonth", [EXPENSE_ALREADY_SAVED]: "expenseAlreadySaved", [THING_NOT_LINKED]: "thingNotLinked",
+} as const;
 
 const toast = (key: "added" | "saved" | "deleted", type: "success" | "error" = "success") =>
   showToast({ type, message: (language) => translations[language].money[key] });
@@ -46,31 +53,34 @@ interface ExpenseSheetProps {
   money: MoneyData;
   expense?: MoneyExpense;
   bill?: BillReminder;
+  draft?: ExpenseDraft;
+  onSaved?: (expenseId: number) => Promise<{ success: boolean }>;
   onClose: () => void;
 }
 
-/** Starting field values: the expense being edited, else the bill being entered, else a new joint expense today. */
-function expenseDefaults(expense: MoneyExpense | undefined, bill: BillReminder | undefined, today: string) {
+/** Starting field values: the expense being edited, else the bill being entered, else a new joint expense today from the draft. */
+function expenseDefaults(expense: MoneyExpense | undefined, bill: BillReminder | undefined, draft: ExpenseDraft | undefined, today: string) {
   if (expense) return { categoryId: expense.categoryId, spentOn: expense.spentOn, note: expense.note ?? "", paidBy: expense.paidBy };
   if (bill) return { categoryId: bill.categoryId, spentOn: bill.dueOn, note: bill.name, paidBy: bill.paidBy };
-  return { categoryId: undefined, spentOn: today, note: "", paidBy: "joint" };
+  return { categoryId: draft?.categoryId, spentOn: today, note: draft?.note ?? "", paidBy: "joint" };
 }
 
-export function ExpenseSheet({ money, expense, bill, onClose }: ExpenseSheetProps) {
+export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: ExpenseSheetProps) {
   const { t, language } = useLanguage();
   const router = useRouter();
   const payerLabel = usePayerLabel();
   const { categories } = money;
-  const [amount, setAmount] = useState(() => expense ? formatAmountInput(expense.amountCents / CENTS_PER_EURO, language) : "");
+  const [amount, setAmount] = useState(() => {
+    const cents = expense?.amountCents ?? draft?.amountCents;
+    return cents ? formatAmountInput(cents / CENTS_PER_EURO, language) : "";
+  });
   const [today] = useState(() => madridDate(new Date().toISOString()));
-  const defaults = expenseDefaults(expense, bill, today);
-  const [categoryId, setCategoryId] = useState(defaults.categoryId ?? money.quickCategoryIds[0]);
-  const [clientRequestId] = useState(() => crypto.randomUUID());
+  const defaults = expenseDefaults(expense, bill, draft, today);
+  const [categoryId, setCategoryId] = useState(defaults.categoryId ?? (draft ? undefined : money.quickCategoryIds[0]));
+  const [clientRequestId] = useState(() => draft?.clientRequestId ?? crypto.randomUUID());
   const [failure, setFailure] = useState<string>();
   const [isSaving, setIsSaving] = useState(false);
   const choosable = categories.filter((category) => category.parentId && (!category.isHidden || category.id === defaults.categoryId));
-  const groupId = categories.find((category) => category.id === categoryId)?.parentId;
-  const groups = categories.filter((category) => !category.parentId && choosable.some((sub) => sub.parentId === category.id));
   const nameOf = (id: number) => categories.find((category) => category.id === id)?.name ?? "";
 
   const run = async (save: () => Promise<{ success: boolean; error?: string }>, done: "added" | "saved" | "deleted") => {
@@ -86,18 +96,29 @@ export function ExpenseSheet({ money, expense, bill, onClose }: ExpenseSheetProp
     onClose();
   };
 
+  const amountProblem = (amountCents: number | undefined) => {
+    if (!amountCents) return t.money.amountInvalid;
+    if (amountCents > MAX_EXPENSE_CENTS) return fillTemplate(t.money.amountTooLarge, { max: formatCents(MAX_EXPENSE_CENTS, language) });
+    return "";
+  };
+
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const amountInput = form.elements.namedItem("amount") as HTMLInputElement;
     const amountCents = parseAmountCents(amount);
-    amountInput.setCustomValidity(!amountCents ? t.money.amountInvalid : amountCents > MAX_EXPENSE_CENTS ? fillTemplate(t.money.amountTooLarge, { max: formatCents(MAX_EXPENSE_CENTS, language) }) : "");
-    if (!form.reportValidity() || !amountCents) return;
+    amountInput.setCustomValidity(amountProblem(amountCents));
+    if (!form.reportValidity() || !amountCents || categoryId === undefined) return;
     const fields = new FormData(form);
     const values = { amountCents, categoryId, spentOn: String(fields.get("spentOn")), note: String(fields.get("note")), paidBy: String(fields.get("paidBy")) };
     void (expense
       ? run(() => editExpenseAction({ id: expense.id, updatedAt: expense.updatedAt, ...values }), "saved")
-      : run(() => addExpenseAction({ ...values, clientRequestId, billId: bill?.billId, billDueOn: bill?.dueOn }), "added"));
+      : run(async () => {
+        const result = await addExpenseAction({ ...values, clientRequestId, billId: bill?.billId, billDueOn: bill?.dueOn });
+        if (!result.success || !onSaved) return result;
+        const linked = await onSaved(result.data).catch(() => undefined);
+        return linked?.success ? result : { success: false, error: THING_NOT_LINKED };
+      }, "added"));
   };
 
   const remove = () => {
@@ -129,23 +150,7 @@ export function ExpenseSheet({ money, expense, bill, onClose }: ExpenseSheetProp
             <button key={id} type="button" className="chip" aria-pressed={id === categoryId} onClick={() => setCategoryId(id)}>{nameOf(id)}</button>
           ))}
         </div>
-        <fieldset>
-          <legend>{t.money.category}</legend>
-          <div className="form-pair category-pair">
-            <label className="field">
-              {t.money.group}
-              <select value={groupId ?? ""} onChange={(event) => setCategoryId(choosable.find((sub) => sub.parentId === Number(event.target.value))!.id)}>
-                {groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
-              </select>
-            </label>
-            <label className="field">
-              {t.money.subcategory}
-              <select value={categoryId} onChange={(event) => setCategoryId(Number(event.target.value))}>
-                {choosable.filter((sub) => sub.parentId === groupId).map((sub) => <option key={sub.id} value={sub.id}>{sub.name}</option>)}
-              </select>
-            </label>
-          </div>
-        </fieldset>
+        <CategoryPicker categories={categories} choosable={choosable} categoryId={categoryId} onChange={setCategoryId} />
         <div className="form-pair">
           <label className="field">{t.money.date}<input type="date" name="spentOn" required max={lastDayOfNextMonth(today)} defaultValue={defaults.spentOn} /></label>
           <label className="field">{t.money.note}<textarea name="note" rows={1} maxLength={NOTE_MAX_LENGTH} defaultValue={defaults.note} /></label>
@@ -161,7 +166,7 @@ export function ExpenseSheet({ money, expense, bill, onClose }: ExpenseSheetProp
             ))}
           </div>
         </fieldset>
-        {failure !== undefined && <p role="alert" className="text-bad">{failure === EXPENSE_CHANGED ? t.money.expenseChanged : t.money.saveFailed}</p>}
+        {failure !== undefined && <p role="alert" className="text-bad">{t.money[FAILURE_KEYS[failure as keyof typeof FAILURE_KEYS] ?? "saveFailed"]}</p>}
         <button type="submit" className="button-primary" disabled={isSaving}>{expense ? t.money.saveChanges : t.money.save}</button>
         {expense && (
           <>
@@ -171,6 +176,35 @@ export function ExpenseSheet({ money, expense, bill, onClose }: ExpenseSheetProp
         )}
       </form>
     </dialog>
+  );
+}
+
+function CategoryPicker({ categories, choosable, categoryId, onChange }: {
+  categories: MoneyCategory[]; choosable: MoneyCategory[]; categoryId: number | undefined; onChange: (categoryId: number) => void;
+}) {
+  const { t } = useLanguage();
+  const groupId = categories.find((category) => category.id === categoryId)?.parentId;
+  const groups = categories.filter((category) => !category.parentId && choosable.some((sub) => sub.parentId === category.id));
+  return (
+    <fieldset>
+      <legend>{t.money.category}</legend>
+      <div className="form-pair category-pair">
+        <label className="field">
+          {t.money.group}
+          <select value={groupId ?? ""} onChange={(event) => onChange(choosable.find((sub) => sub.parentId === Number(event.target.value))!.id)}>
+            {categoryId === undefined && <option value="" disabled>{t.money.choose}</option>}
+            {groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
+          </select>
+        </label>
+        <label className="field">
+          {t.money.subcategory}
+          <select required value={categoryId ?? ""} onChange={(event) => onChange(Number(event.target.value))}>
+            {categoryId === undefined && <option value="">{t.money.choose}</option>}
+            {choosable.filter((sub) => sub.parentId === groupId).map((sub) => <option key={sub.id} value={sub.id}>{sub.name}</option>)}
+          </select>
+        </label>
+      </div>
+    </fieldset>
   );
 }
 

@@ -1,0 +1,75 @@
+// @vitest-environment jsdom
+import React from "react";
+import { afterEach, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { LanguageProvider } from "@/lib/i18n/LanguageContext";
+import { addExpenseAction } from "@/app/money_actions";
+import { ExpenseSheet, type MoneyData } from "./ExpenseSheet";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("@/app/money_actions", async () => {
+  const { IMPORTED_MONTH } = await import("@/lib/money/expense_rules");
+  return { addExpenseAction: vi.fn().mockResolvedValue({ success: false, error: IMPORTED_MONTH }) };
+});
+HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) { this.open = true; };
+afterEach(cleanup);
+
+const category = (id: number, name: string, parentId: number | null) => ({ id, name, parentId, sortOrder: id, isHidden: false });
+const MONEY: MoneyData = {
+  today: "2026-11-24", month: "2026-11", plan: [], expenses: [], changes: [], quickCategoryIds: [11], bills: [], billReminders: [], plannedThingsCents: 0,
+  categories: [category(1, "Jedzenie", null), category(11, "Zakupy spożywcze", 1)],
+};
+
+it("explains in Polish that a month imported from Excel takes no new expenses", async () => {
+  render(<LanguageProvider initialLanguage="pl"><ExpenseSheet money={MONEY} onClose={vi.fn()} /></LanguageProvider>);
+
+  fireEvent.change(screen.getByRole("textbox", { name: "Kwota" }), { target: { value: "12,50" } });
+  fireEvent.click(screen.getByRole("button", { name: "Zapisz wydatek" }));
+
+  expect((await screen.findByRole("alert")).textContent).toBe("Ten miesiąc pochodzi z Excela i nie przyjmuje nowych wydatków. Wybierz inną datę.");
+});
+
+it("starts from the thing's price and name, and reports the saved expense only after it is saved", async () => {
+  vi.mocked(addExpenseAction).mockResolvedValue({ success: true, data: 42 });
+  const onSaved = vi.fn().mockResolvedValue({ success: true, data: undefined });
+  render(<LanguageProvider initialLanguage="pl"><ExpenseSheet money={MONEY} draft={{ note: "Lampa", amountCents: 4_999 }} onSaved={onSaved} onClose={vi.fn()} /></LanguageProvider>);
+  fireEvent.click(screen.getByRole("button", { name: "Zakupy spożywcze" }));
+
+  expect(screen.getByRole("textbox", { name: "Kwota" })).toHaveProperty("value", "49,99");
+  expect(onSaved).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Zapisz wydatek" }));
+
+  await vi.waitFor(() => expect(onSaved).toHaveBeenCalledWith(42));
+  expect(addExpenseAction).toHaveBeenCalledWith(expect.objectContaining({ amountCents: 4_999, note: "Lampa" }));
+});
+
+it("reports nothing when the sheet is closed or the save fails", async () => {
+  vi.mocked(addExpenseAction).mockResolvedValue({ success: false, error: "boom" });
+  const onSaved = vi.fn();
+  render(<LanguageProvider initialLanguage="pl"><ExpenseSheet money={MONEY} draft={{ note: "Lampa", amountCents: 4_999 }} onSaved={onSaved} onClose={vi.fn()} /></LanguageProvider>);
+  fireEvent.click(screen.getByRole("button", { name: "Zakupy spożywcze" }));
+
+  fireEvent.click(screen.getByRole("button", { name: "Zapisz wydatek" }));
+  await screen.findByRole("alert");
+  fireEvent.click(screen.getByRole("button", { name: "Zamknij" }));
+
+  expect(onSaved).not.toHaveBeenCalled();
+});
+
+it("stays open when the thing could not be marked bought, and saves the same expense again on the next press", async () => {
+  vi.mocked(addExpenseAction).mockClear();
+  vi.mocked(addExpenseAction).mockResolvedValue({ success: true, data: 42 });
+  const onSaved = vi.fn().mockResolvedValueOnce({ success: false, error: "boom" }).mockResolvedValueOnce({ success: true, data: undefined });
+  const onClose = vi.fn();
+  const clientRequestId = "00000007-0000-4000-8000-000000000000";
+  render(<LanguageProvider initialLanguage="pl"><ExpenseSheet money={MONEY} draft={{ note: "Lampa", amountCents: 4_999, clientRequestId }} onSaved={onSaved} onClose={onClose} /></LanguageProvider>);
+  fireEvent.click(screen.getByRole("button", { name: "Zakupy spożywcze" }));
+
+  fireEvent.click(screen.getByRole("button", { name: "Zapisz wydatek" }));
+  expect((await screen.findByRole("alert")).textContent).toBe("Wydatek jest zapisany, ale rzecz nie jest oznaczona jako kupiona. Naciśnij Zapisz wydatek jeszcze raz.");
+  expect(onClose).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Zapisz wydatek" }));
+
+  await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
+  expect(vi.mocked(addExpenseAction).mock.calls.map(([input]) => (input as { clientRequestId: string }).clientRequestId)).toEqual([clientRequestId, clientRequestId]);
+});

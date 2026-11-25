@@ -1,5 +1,6 @@
 import { sqliteTable, text, integer, real, unique, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
+import { THING_PRIORITIES } from "../lib/shopping/things";
 
 export const properties = sqliteTable("properties", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -560,3 +561,30 @@ export const events = sqliteTable("events", {
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
+
+export const shoppingItems = sqliteTable("shopping_items", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  amount: text("amount"),
+  shop: text("shop"),
+  createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+  boughtAt: text("bought_at"),
+  boughtBy: text("bought_by", { enum: ["Patryk", "Marlena"] }),
+});
+export type ShoppingItem = typeof shoppingItems.$inferSelect;
+
+export const shoppingThings = sqliteTable("shopping_things", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  priceCents: integer("price_cents").notNull(),
+  link: text("link"),
+  priority: text("priority", { enum: THING_PRIORITIES }).notNull(),
+  note: text("note"),
+  createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+  boughtExpenseId: integer("bought_expense_id").references(() => moneyExpenses.id),
+});
+export type ShoppingThing = typeof shoppingThings.$inferSelect;

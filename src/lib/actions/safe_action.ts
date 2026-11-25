@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const VALIDATION_FAILED = "Validation failed";
+
 export type ActionResult<T> =
   | { success: true; data: T }
   | { success: false; error: string; fieldErrors?: Record<string, string[]> };
@@ -20,7 +22,7 @@ export function createSafeAction<TInput, TOutput>(
     if (!parsed.success) {
       return {
         success: false,
-        error: "Validation failed",
+        error: VALIDATION_FAILED,
         fieldErrors: z.flattenError(parsed.error).fieldErrors as Record<string, string[]>,
       };
     }

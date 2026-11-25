@@ -830,4 +830,27 @@ export async function createAllTables(c = client) {
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS shopping_items (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    amount TEXT,
+    shop TEXT,
+    created_by TEXT NOT NULL CHECK (created_by IN ('Patryk', 'Marlena')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    bought_at TEXT,
+    bought_by TEXT CHECK (bought_by IN ('Patryk', 'Marlena'))
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS shopping_things (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    price_cents INTEGER NOT NULL,
+    link TEXT,
+    priority TEXT NOT NULL CHECK (priority IN ('high', 'medium', 'low')),
+    note TEXT,
+    created_by TEXT NOT NULL CHECK (created_by IN ('Patryk', 'Marlena')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    bought_expense_id INTEGER REFERENCES money_expenses(id)
+  )`);
 }

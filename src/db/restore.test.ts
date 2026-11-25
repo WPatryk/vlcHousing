@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createClient } from "@libsql/client";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { writeBackup } from "./backup";
 import { restoreBackup } from "./restore";
 
@@ -67,6 +67,44 @@ describe("restoreBackup", () => {
       { id: 1, title: "Van rental", amount: 410.5, note: null, is_paid: 0 },
       { id: 4, title: "Cat crate", amount: 89, note: "it's paid", is_paid: 0 },
     ]);
+  });
+
+  it("restores the shopping list and things to buy with the tables startup creates", async () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "vlc-restore-shopping-"));
+    vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "unused.db"));
+    vi.stubEnv("TURSO_DATABASE_URL", "");
+    const { createAllTables, client: unusedClient } = await import("./index");
+    const sourceEnv = await createDatabase(directory, "source.db", []);
+    const source = createClient({ url: sourceEnv.TURSO_DATABASE_URL });
+    await createAllTables(source);
+    await source.execute(`INSERT INTO shopping_items (id, name, amount, shop, created_by, created_at, updated_at, bought_at, bought_by) VALUES
+      ('6f1d2c4e-1b2a-4c3d-8e9f-0a1b2c3d4e5f', 'Mleko owsiane', '2 szt.', 'Mercadona', 'Marlena', '2026-11-24T08:00:00.000Z', '2026-11-24T09:00:00.000Z', '2026-11-24T09:00:00.000Z', 'Patryk')`);
+    await source.execute("INSERT INTO money_categories (id, name, sort_order) VALUES (1, 'Dom', 1)");
+    await source.execute(`INSERT INTO money_expenses (id, amount_cents, category_id, spent_on, paid_by, entered_by, created_at, updated_at)
+      VALUES (5, 4999, 1, '2026-11-24', 'joint', 'Patryk', '2026-11-24T10:00:00.000Z', '2026-11-24T10:00:00.000Z')`);
+    await source.execute(`INSERT INTO shopping_things (id, name, price_cents, link, priority, note, created_by, created_at, updated_at, bought_expense_id) VALUES
+      (3, 'Lampa', 4999, 'https://www.ikea.com/es/lampa', 'high', 'biała', 'Marlena', '2026-11-24T08:00:00.000Z', '2026-11-24T10:00:00.000Z', 5)`);
+    source.close();
+    unusedClient.close();
+    vi.unstubAllEnvs();
+    const backupFile = path.join(directory, "backup.json");
+    await writeBackup(sourceEnv, backupFile);
+    const targetEnv = await createDatabase(directory, "target.db", []);
+
+    await restoreBackup(targetEnv, backupFile);
+
+    expect(await readRows(targetEnv, "SELECT * FROM shopping_items")).toEqual([{
+      id: "6f1d2c4e-1b2a-4c3d-8e9f-0a1b2c3d4e5f", name: "Mleko owsiane", amount: "2 szt.", shop: "Mercadona", created_by: "Marlena",
+      created_at: "2026-11-24T08:00:00.000Z", updated_at: "2026-11-24T09:00:00.000Z", bought_at: "2026-11-24T09:00:00.000Z", bought_by: "Patryk",
+    }]);
+    expect(await readRows(targetEnv, "SELECT sql FROM sqlite_master WHERE name = 'shopping_items'"))
+      .toEqual(await readRows(sourceEnv, "SELECT sql FROM sqlite_master WHERE name = 'shopping_items'"));
+    expect(await readRows(targetEnv, "SELECT * FROM shopping_things")).toEqual([{
+      id: 3, name: "Lampa", price_cents: 4999, link: "https://www.ikea.com/es/lampa", priority: "high", note: "biała", created_by: "Marlena",
+      created_at: "2026-11-24T08:00:00.000Z", updated_at: "2026-11-24T10:00:00.000Z", bought_expense_id: 5,
+    }]);
+    expect(await readRows(targetEnv, "SELECT sql FROM sqlite_master WHERE name = 'shopping_things'"))
+      .toEqual(await readRows(sourceEnv, "SELECT sql FROM sqlite_master WHERE name = 'shopping_things'"));
   });
 
   it("refuses a database that already has any table and leaves it unchanged", async () => {
