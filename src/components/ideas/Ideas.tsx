@@ -260,9 +260,9 @@ export function IdeaSheet({ data, view, id, onViewChange, onClose }: IdeaSheetPr
             ))}
           </div>
         )}
-        {kind === "ideas" && <IdeaForm key={kind} idea={entry as Idea | undefined} {...formProps} />}
-        {kind === "restaurants" && <RestaurantForm key={kind} restaurant={entry as Restaurant | undefined} {...formProps} />}
-        {kind === "films" && <FilmForm key={kind} film={entry as Film | undefined} {...formProps} />}
+        {kind === "ideas" && <IdeaForm key={kind} idea={data.ideas.find((item) => item.id === id)} {...formProps} />}
+        {kind === "restaurants" && <RestaurantForm key={kind} restaurant={data.restaurants.find((item) => item.id === id)} {...formProps} />}
+        {kind === "films" && <FilmForm key={kind} film={data.films.find((item) => item.id === id)} {...formProps} />}
         {entry && <div><button type="button" className="button-quiet" disabled={isSaving} onClick={remove}>{t[kind].delete}</button></div>}
       </div>
     </dialog>
@@ -298,6 +298,36 @@ function OwnerChoice({ legend, value }: { legend: string; value?: Owner }) {
   );
 }
 
+function PlanForm({ idea, run, isSaving, onClose }: FormProps & { idea: Idea }) {
+  const { t } = useLanguage();
+  const loaded = { id: idea.id, updatedAt: idea.updatedAt };
+
+  const plan = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    void run(() => planIdeaAction({ ...loaded, plannedOn: String(fields.get("plannedOn")), plannedTime: String(fields.get("plannedTime")) }), "planned")
+      .then((result) => { if (result.success) onClose(); });
+  };
+
+  const unplan = () => {
+    void run(() => planIdeaAction({ ...loaded, plannedOn: null, plannedTime: "" }), "unplanned")
+      .then((result) => { if (result.success) onClose(); });
+  };
+
+  return (
+    <form className="category-form" aria-label={t.ideas.plan} onSubmit={plan}>
+      <div className="form-pair">
+        <label className="field">{t.ideas.planDay}<input type="date" name="plannedOn" required defaultValue={idea.plannedOn ?? ""} /></label>
+        <label className="field">{t.ideas.planTime}<input type="time" name="plannedTime" defaultValue={idea.plannedTime ?? ""} /></label>
+      </div>
+      <div className="row-wrap">
+        <button type="submit" className="button-primary" disabled={isSaving}>{idea.plannedOn ? t.ideas.move : t.ideas.plan}</button>
+        {idea.plannedOn && <button type="button" className="button-quiet" disabled={isSaving} onClick={unplan}>{t.ideas.unplan}</button>}
+      </div>
+    </form>
+  );
+}
+
 function IdeaForm({ idea, run, isSaving, onClose }: FormProps & { idea?: Idea }) {
   const { t } = useLanguage();
 
@@ -314,32 +344,9 @@ function IdeaForm({ idea, run, isSaving, onClose }: FormProps & { idea?: Idea })
     });
   };
 
-  const plan = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const fields = new FormData(event.currentTarget);
-    void run(() => planIdeaAction({ id: idea!.id, updatedAt: idea!.updatedAt, plannedOn: String(fields.get("plannedOn")), plannedTime: String(fields.get("plannedTime")) }), "planned")
-      .then((result) => { if (result.success) onClose(); });
-  };
-
-  const unplan = () => {
-    void run(() => planIdeaAction({ id: idea!.id, updatedAt: idea!.updatedAt, plannedOn: null, plannedTime: "" }), "unplanned")
-      .then((result) => { if (result.success) onClose(); });
-  };
-
   return (
     <>
-      {idea && !idea.doneOn && (
-        <form className="category-form" aria-label={t.ideas.plan} onSubmit={plan}>
-          <div className="form-pair">
-            <label className="field">{t.ideas.planDay}<input type="date" name="plannedOn" required defaultValue={idea.plannedOn ?? ""} /></label>
-            <label className="field">{t.ideas.planTime}<input type="time" name="plannedTime" defaultValue={idea.plannedTime ?? ""} /></label>
-          </div>
-          <div className="row-wrap">
-            <button type="submit" className="button-primary" disabled={isSaving}>{idea.plannedOn ? t.ideas.move : t.ideas.plan}</button>
-            {idea.plannedOn && <button type="button" className="button-quiet" disabled={isSaving} onClick={unplan}>{t.ideas.unplan}</button>}
-          </div>
-        </form>
-      )}
+      {idea && !idea.doneOn && <PlanForm idea={idea} run={run} isSaving={isSaving} onClose={onClose} />}
       <form className="category-form" onSubmit={submit}>
         <label className="field">{t.ideas.name}<input name="title" required maxLength={IDEA_TEXT_MAX_LENGTH} autoComplete="off" autoFocus={!idea} defaultValue={idea?.title} /></label>
         <label className="field">

@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
+import type { SQLiteUpdateSetSource } from "drizzle-orm/sqlite-core";
 import { db } from "@/db";
 import { films, ideas, restaurants } from "@/db/schema";
 import { createSafeAction } from "@/lib/actions/safe_action";
@@ -27,11 +28,28 @@ const ideaSchema = z.object({
 
 const doneSchema = loadedIdea.extend({ isDone: z.boolean() });
 
-async function checkUnchanged(table: typeof ideas | typeof restaurants | typeof films, { id, updatedAt }: z.infer<typeof loadedIdea>) {
+type Entry = typeof ideas | typeof restaurants | typeof films;
+
+async function checkUnchanged(table: Entry, { id, updatedAt }: z.infer<typeof loadedIdea>) {
   const [row] = await db.select({ updatedAt: table.updatedAt }).from(table).where(eq(table.id, id));
   if (!row) throw new Error("Unknown entry.");
   if (row.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
 }
+
+async function changeEntry<T extends Entry>(table: T, loaded: z.infer<typeof loadedIdea>, changes: SQLiteUpdateSetSource<T>) {
+  await signedInPartner();
+  await checkUnchanged(table, loaded);
+  await db.update(table).set({ ...changes, updatedAt: serverNow() }).where(eq(table.id, loaded.id));
+  revalidatePath("/");
+}
+
+async function deleteEntry(table: Entry, id: number) {
+  await signedInPartner();
+  await db.delete(table).where(eq(table.id, id));
+  revalidatePath("/");
+}
+
+const doneChange = (isDone: boolean) => ({ doneOn: isDone ? madridDate(serverNow()) : null });
 
 export async function addIdeaAction(input: unknown) {
   return createSafeAction(ideaSchema, async (values) => {
@@ -43,24 +61,13 @@ export async function addIdeaAction(input: unknown) {
 }
 
 export async function editIdeaAction(input: unknown) {
-  return createSafeAction(z.intersection(ideaSchema, loadedIdea), async ({ id, updatedAt, ...values }) => {
-    await signedInPartner();
-    await checkUnchanged(ideas, { id, updatedAt });
-    await db.update(ideas).set({ ...values, updatedAt: serverNow() }).where(eq(ideas.id, id));
-    revalidatePath("/");
-  })(input);
+  return createSafeAction(z.intersection(ideaSchema, loadedIdea), ({ id, updatedAt, ...values }) => changeEntry(ideas, { id, updatedAt }, values))(input);
 }
 
 /** "Byliśmy" stores today's Madrid date and clears the plan; "Przywróć" clears the date. */
 export async function setIdeaDoneAction(input: unknown) {
-  return createSafeAction(doneSchema, async ({ id, updatedAt, isDone }) => {
-    await signedInPartner();
-    await checkUnchanged(ideas, { id, updatedAt });
-    const now = serverNow();
-    const done = isDone ? { doneOn: madridDate(now), plannedOn: null, plannedTime: null } : { doneOn: null };
-    await db.update(ideas).set({ ...done, updatedAt: now }).where(eq(ideas.id, id));
-    revalidatePath("/");
-  })(input);
+  return createSafeAction(doneSchema, ({ id, updatedAt, isDone }) =>
+    changeEntry(ideas, { id, updatedAt }, isDone ? { ...doneChange(true), plannedOn: null, plannedTime: null } : doneChange(false)))(input);
 }
 
 const planSchema = loadedIdea.extend({
@@ -70,20 +77,11 @@ const planSchema = loadedIdea.extend({
 
 /** "Zaplanuj" and moving set the date and optional start time; "Odplanuj" sends no date and clears both. */
 export async function planIdeaAction(input: unknown) {
-  return createSafeAction(planSchema, async ({ id, updatedAt, plannedOn, plannedTime }) => {
-    await signedInPartner();
-    await checkUnchanged(ideas, { id, updatedAt });
-    await db.update(ideas).set({ plannedOn, plannedTime, updatedAt: serverNow() }).where(eq(ideas.id, id));
-    revalidatePath("/");
-  })(input);
+  return createSafeAction(planSchema, ({ id, updatedAt, plannedOn, plannedTime }) => changeEntry(ideas, { id, updatedAt }, { plannedOn, plannedTime }))(input);
 }
 
 export async function deleteIdeaAction(input: unknown) {
-  return createSafeAction(byId, async ({ id }) => {
-    await signedInPartner();
-    await db.delete(ideas).where(eq(ideas.id, id));
-    revalidatePath("/");
-  })(input);
+  return createSafeAction(byId, ({ id }) => deleteEntry(ideas, id))(input);
 }
 
 const restaurantSchema = z.object({
@@ -105,31 +103,15 @@ export async function addRestaurantAction(input: unknown) {
 }
 
 export async function editRestaurantAction(input: unknown) {
-  return createSafeAction(z.intersection(restaurantSchema, loadedIdea), async ({ id, updatedAt, ...values }) => {
-    await signedInPartner();
-    await checkUnchanged(restaurants, { id, updatedAt });
-    await db.update(restaurants).set({ ...values, updatedAt: serverNow() }).where(eq(restaurants.id, id));
-    revalidatePath("/");
-  })(input);
+  return createSafeAction(z.intersection(restaurantSchema, loadedIdea), ({ id, updatedAt, ...values }) => changeEntry(restaurants, { id, updatedAt }, values))(input);
 }
 
-/** "Byliśmy" stores today's Madrid date; "Przywróć" clears it. */
 export async function setRestaurantDoneAction(input: unknown) {
-  return createSafeAction(doneSchema, async ({ id, updatedAt, isDone }) => {
-    await signedInPartner();
-    await checkUnchanged(restaurants, { id, updatedAt });
-    const now = serverNow();
-    await db.update(restaurants).set({ doneOn: isDone ? madridDate(now) : null, updatedAt: now }).where(eq(restaurants.id, id));
-    revalidatePath("/");
-  })(input);
+  return createSafeAction(doneSchema, ({ id, updatedAt, isDone }) => changeEntry(restaurants, { id, updatedAt }, doneChange(isDone)))(input);
 }
 
 export async function deleteRestaurantAction(input: unknown) {
-  return createSafeAction(byId, async ({ id }) => {
-    await signedInPartner();
-    await db.delete(restaurants).where(eq(restaurants.id, id));
-    revalidatePath("/");
-  })(input);
+  return createSafeAction(byId, ({ id }) => deleteEntry(restaurants, id))(input);
 }
 
 const filmSchema = z.object({
@@ -150,29 +132,13 @@ export async function addFilmAction(input: unknown) {
 }
 
 export async function editFilmAction(input: unknown) {
-  return createSafeAction(z.intersection(filmSchema, loadedIdea), async ({ id, updatedAt, ...values }) => {
-    await signedInPartner();
-    await checkUnchanged(films, { id, updatedAt });
-    await db.update(films).set({ ...values, updatedAt: serverNow() }).where(eq(films.id, id));
-    revalidatePath("/");
-  })(input);
+  return createSafeAction(z.intersection(filmSchema, loadedIdea), ({ id, updatedAt, ...values }) => changeEntry(films, { id, updatedAt }, values))(input);
 }
 
-/** "Obejrzane" stores today's Madrid date; "Przywróć" clears it. */
 export async function setFilmDoneAction(input: unknown) {
-  return createSafeAction(doneSchema, async ({ id, updatedAt, isDone }) => {
-    await signedInPartner();
-    await checkUnchanged(films, { id, updatedAt });
-    const now = serverNow();
-    await db.update(films).set({ doneOn: isDone ? madridDate(now) : null, updatedAt: now }).where(eq(films.id, id));
-    revalidatePath("/");
-  })(input);
+  return createSafeAction(doneSchema, ({ id, updatedAt, isDone }) => changeEntry(films, { id, updatedAt }, doneChange(isDone)))(input);
 }
 
 export async function deleteFilmAction(input: unknown) {
-  return createSafeAction(byId, async ({ id }) => {
-    await signedInPartner();
-    await db.delete(films).where(eq(films.id, id));
-    revalidatePath("/");
-  })(input);
+  return createSafeAction(byId, ({ id }) => deleteEntry(films, id))(input);
 }
