@@ -21,7 +21,6 @@ import {
   TrendingDown,
   Info,
   Layers,
-  Sparkles,
 } from "lucide-react";
 
 export interface SpanishTaxSimulatorCardProps {
@@ -69,18 +68,9 @@ export function SpanishTaxSimulatorCard({
             <BadgePercent className="w-5 h-5" />
           </div>
           <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-sm font-serif font-bold text-stone-900">
-                {t.spanishTax.cardTitle}
-              </h3>
-              <span
-                data-testid="tax-simulator-sync-badge"
-                className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold px-2 py-0.5 rounded-full"
-              >
-                <Sparkles className="w-3 h-3 text-emerald-600" />
-                {t.spanishTax.synced.replace("{rate}", percent(defaultRyczaltRate))}
-              </span>
-            </div>
+            <h3 className="text-sm font-serif font-bold text-stone-900">
+              {t.spanishTax.cardTitle}
+            </h3>
             <p className="text-xs text-stone-500">{t.spanishTax.cardSubtitle}</p>
           </div>
         </div>

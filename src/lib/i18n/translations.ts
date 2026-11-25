@@ -2348,7 +2348,7 @@ export const translations = {
     },
     "settings": {
       "modalTitle": "Move settings",
-      "modalSubtitle": "Edit pets and household income, or download a backup.",
+      "modalSubtitle": "Manage categories and bills, the language and the calendar, or download a backup.",
       "openSettings": "Settings",
       "tabGeneral": "Cities and arrival",
       "tabPets": "Pets",
@@ -4884,7 +4884,7 @@ export const translations = {
     },
     "settings": {
       "modalTitle": "Ustawienia przeprowadzki",
-      "modalSubtitle": "Zmień dane zwierząt i dochody domowników albo pobierz kopię zapasową.",
+      "modalSubtitle": "Kategorie i rachunki, język i kalendarz albo pobranie kopii zapasowej.",
       "openSettings": "Ustawienia",
       "tabGeneral": "Miasta i przyjazd",
       "tabPets": "Zwierzęta",
