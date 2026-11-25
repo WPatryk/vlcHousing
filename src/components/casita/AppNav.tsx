@@ -21,9 +21,10 @@ interface AppNavProps {
   onAddExpense: () => void;
   onAddShoppingItem: () => void;
   onAddEvent: () => void;
+  onAddIdea: () => void;
 }
 
-export function AppNav({ section, onNavigate, onAddTask, onAddExpense, onAddShoppingItem, onAddEvent }: AppNavProps) {
+export function AppNav({ section, onNavigate, onAddTask, onAddExpense, onAddShoppingItem, onAddEvent, onAddIdea }: AppNavProps) {
   const { t } = useLanguage();
   const [openMenu, setOpenMenu] = useState<"add" | "more" | null>(null);
   const closeMenu = () => setOpenMenu(null);
@@ -77,6 +78,7 @@ export function AppNav({ section, onNavigate, onAddTask, onAddExpense, onAddShop
           <MenuButton type="submit" className="menu-choice" icon="shopping" label={t.shell.shoppingItem} onClick={(event) => { event.currentTarget.closest("dialog")?.close(); onAddShoppingItem(); }} />
           <MenuButton type="submit" className="menu-choice" icon="tasks" label={t.shell.task} onClick={(event) => { event.currentTarget.closest("dialog")?.close(); onAddTask(); }} />
           <MenuButton type="submit" className="menu-choice" icon="calendar" label={t.shell.event} onClick={(event) => { event.currentTarget.closest("dialog")?.close(); onAddEvent(); }} />
+          <MenuButton type="submit" className="menu-choice" icon="ideas" label={t.shell.idea} onClick={(event) => { event.currentTarget.closest("dialog")?.close(); onAddIdea(); }} />
         </ShellMenu>
       )}
       {openMenu === "more" && (

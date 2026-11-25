@@ -5,8 +5,8 @@ import { feedEntries, generateIcsCalendar } from "./calendar";
 
 const TODAY = "2026-11-24";
 const NOW = "2026-11-24T08:00:00.000Z";
-const billEntries = (bills: CalendarSources["bills"], today: string, language: Language) => feedEntries({ bills, todos: [], events: [] }, today, language);
-const todoEntries = (todos: CalendarSources["todos"], today: string, language: Language) => feedEntries({ bills: [], todos, events: [] }, today, language);
+const billEntries = (bills: CalendarSources["bills"], today: string, language: Language) => feedEntries({ bills, todos: [], events: [], ideas: [] }, today, language);
+const todoEntries = (todos: CalendarSources["todos"], today: string, language: Language) => feedEntries({ bills: [], todos, events: [], ideas: [] }, today, language);
 const bill = (overrides: Partial<Parameters<typeof billEntries>[0][number]>) => ({
   id: 1, name: "Internet", paidBy: "joint" as const, frequency: "monthly" as const, dayOfMonth: 5, month: null, startsOn: "2026-01-01", endsOn: null, amountCents: 4599, ...overrides,
 });
@@ -113,7 +113,7 @@ describe("ICS lines", () => {
   });
 
   it("writes Windows and old Mac line breaks in a title as one escaped line break", () => {
-    const entries = feedEntries({ bills: [], todos: [], events: [{ id: 1, title: "A\r\nB\rC", date: "2026-12-10", startTime: null, assignedTo: "Patryk", repeat: null, reminder: "none" }] }, TODAY, "pl");
+    const entries = feedEntries({ bills: [], todos: [], events: [{ id: 1, title: "A\r\nB\rC", date: "2026-12-10", startTime: null, assignedTo: "Patryk", repeat: null, reminder: "none" }], ideas: [] }, TODAY, "pl");
 
     expect(generateIcsCalendar(entries, NOW)).toContain("SUMMARY:[Patryk] A\\nB\\nC\r\n");
   });
@@ -123,7 +123,7 @@ describe("event entries", () => {
   const event = (overrides: Partial<CalendarSources["events"][number]>) => ({
     id: 5, title: "Weterynarz", date: "2026-12-10", startTime: null, assignedTo: "Both" as const, repeat: null, reminder: "1d" as const, ...overrides,
   });
-  const feed = (events: CalendarSources["events"]) => generateIcsCalendar(feedEntries({ bills: [], todos: [], events }, TODAY, "pl"), NOW);
+  const feed = (events: CalendarSources["events"]) => generateIcsCalendar(feedEntries({ bills: [], todos: [], events, ideas: [] }, TODAY, "pl"), NOW);
   const triggers = (ics: string) => [...ics.matchAll(/TRIGGER:(.+)/g)].map((match) => match[1]);
 
   it("gives an all-day event its alarm at 09:00: the day before, seven days before, or that day for one hour before", () => {
@@ -160,5 +160,44 @@ describe("event entries", () => {
     const ics = feed([event({ date: "2025-01-15", repeat: "yearly" })]);
 
     expect(dates(ics)).toEqual(["20270115"]);
+  });
+});
+
+describe("planned idea entries", () => {
+  const idea = { id: 4, title: "Albufera o zachodzie", plannedOn: "2026-12-12", plannedTime: null, doneOn: null };
+  const feed = (ideas: CalendarSources["ideas"], language: Language = "pl") => generateIcsCalendar(feedEntries({ bills: [], todos: [], events: [], ideas }, TODAY, language), NOW);
+
+  it("writes an all-day idea for both of us with an alarm at 09:00 the day before", () => {
+    expect(feed([idea])).toContain([
+      "BEGIN:VEVENT",
+      "UID:idea-4-2026-12-12@casita",
+      "DTSTAMP:20261124T080000Z",
+      "DTSTART;VALUE=DATE:20261212",
+      "SUMMARY:[Razem] Albufera o zachodzie",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:[Razem] Albufera o zachodzie",
+      "TRIGGER:-PT15H",
+      "END:VALARM",
+      "END:VEVENT",
+    ].join("\r\n"));
+  });
+
+  it("writes a timed idea as one hour in Madrid time with an alarm one day before, Both in English", () => {
+    expect(feed([{ ...idea, plannedTime: "17:30" }], "en")).toContain([
+      "UID:idea-4-2026-12-12@casita",
+      "DTSTAMP:20261124T080000Z",
+      "DTSTART;TZID=Europe/Madrid:20261212T173000",
+      "DURATION:PT1H",
+      "SUMMARY:[Both] Albufera o zachodzie",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:[Both] Albufera o zachodzie",
+      "TRIGGER:-P1D",
+    ].join("\r\n"));
+  });
+
+  it("leaves out an unplanned idea and one we already went to", () => {
+    expect(feed([{ ...idea, plannedOn: null }, { ...idea, doneOn: "2026-11-20" }])).not.toContain("BEGIN:VEVENT");
   });
 });
