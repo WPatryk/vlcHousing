@@ -9,8 +9,6 @@ import {
   ExternalLink,
   QrCode,
   Sparkles,
-  User,
-  Users,
   X,
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -20,17 +18,15 @@ import { generateQrMatrix, generateQrSvgPath } from "@/lib/export/qr";
 interface CalendarSubscriptionModalProps {
   isOpen: boolean;
   onClose: () => void;
-  defaultPartner?: string;
+  token?: string;
 }
 
 export function CalendarSubscriptionModal({
   isOpen,
   onClose,
-  defaultPartner = "all",
+  token,
 }: CalendarSubscriptionModalProps) {
-  const { t } = useLanguage();
-  const partnerLabels: Record<string, string> = { all: t.common.all, Both: t.common.both, Patryk: t.common.patryk, Marlena: t.common.marlena };
-  const [partner, setPartner] = useState<string>(defaultPartner);
+  const { t, language } = useLanguage();
   const [hasCopyError, setHasCopyError] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -40,9 +36,10 @@ export function CalendarSubscriptionModal({
   const feedUrls = useMemo(() => {
     return buildCalendarFeedUrls({
       baseUrl: origin,
-      partner,
+      language,
+      token,
     });
-  }, [origin, partner]);
+  }, [origin, language, token]);
 
   // Generate QR Code SVG Path
   const qrSvgPath = useMemo(() => {
@@ -106,55 +103,6 @@ export function CalendarSubscriptionModal({
             {t.calendarHub.subtitle}
           </p>
 
-          {/* Partner Selector */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-stone-500 uppercase tracking-wider font-mono">
-              {t.calendarHub.filterPartner}
-            </label>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                onClick={() => setPartner("all")}
-                className={`px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium transition-all cursor-pointer border ${
-                  partner === "all"
-                    ? "bg-stone-900 text-white border-stone-900 font-semibold shadow-sm"
-                    : "bg-stone-50 border-stone-200 text-stone-600 hover:bg-stone-100"
-                }`}
-              >
-                {t.common.all}
-              </button>
-              <button
-                onClick={() => setPartner("Patryk")}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium transition-all cursor-pointer border ${
-                  partner === "Patryk"
-                    ? "bg-sky-700 text-white border-sky-700 font-semibold shadow-sm"
-                    : "bg-stone-50 border-stone-200 text-stone-600 hover:bg-sky-50 hover:text-sky-800"
-                }`}
-              >
-                <User className="w-3.5 h-3.5" /> {t.common.patryk}
-              </button>
-              <button
-                onClick={() => setPartner("Marlena")}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium transition-all cursor-pointer border ${
-                  partner === "Marlena"
-                    ? "bg-pink-700 text-white border-pink-700 font-semibold shadow-sm"
-                    : "bg-stone-50 border-stone-200 text-stone-600 hover:bg-pink-50 hover:text-pink-800"
-                }`}
-              >
-                <User className="w-3.5 h-3.5" /> {t.common.marlena}
-              </button>
-              <button
-                onClick={() => setPartner("Both")}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full text-xs font-medium transition-all cursor-pointer border ${
-                  partner === "Both"
-                    ? "bg-terracotta-600 text-white border-terracotta-600 font-semibold shadow-sm"
-                    : "bg-stone-50 border-stone-200 text-stone-600 hover:bg-amber-50 hover:text-terracotta-800"
-                }`}
-              >
-                <Users className="w-3.5 h-3.5" /> {t.common.both}
-              </button>
-            </div>
-          </div>
-
           {/* 1-Click Launch Action Buttons */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {/* Apple Calendar */}
@@ -217,11 +165,6 @@ export function CalendarSubscriptionModal({
               <p className="text-xs text-stone-600 leading-relaxed">
                 {t.calendarHub.qrDesc}
               </p>
-              <div className="pt-1">
-                <span className="text-[10px] font-mono text-stone-500 bg-stone-200/60 px-2 py-1 rounded">
-                  {t.tasksUI.feedFor} {partnerLabels[partner]}
-                </span>
-              </div>
             </div>
           </div>
 
@@ -267,7 +210,7 @@ export function CalendarSubscriptionModal({
         <div className="flex items-center flex-wrap gap-2 justify-between px-6 py-4 border-t border-stone-100 bg-stone-50/50">
           <a
             href={feedUrls.httpsUrl}
-            download={`valencia-relocation-${partner}.ics`}
+            download="casita.ics"
             className="inline-flex items-center gap-1.5 text-xs text-stone-600 hover:text-stone-900 font-medium py-2 min-h-[44px]"
           >
             <Download className="w-3.5 h-3.5 text-amber-600" />

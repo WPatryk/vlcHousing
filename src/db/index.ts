@@ -174,6 +174,16 @@ export function initializeDatabase(): Promise<void> {
   return setup;
 }
 
+// Each setup step is a round trip to the remote database, so a server instance runs it once, not on every request.
+let databaseReady: Promise<void> | undefined;
+
+export function ensureDatabaseReady(): Promise<void> {
+  return (databaseReady ??= initializeDatabase().catch((error) => {
+    databaseReady = undefined;
+    throw error;
+  }));
+}
+
 async function setUpDatabase() {
   await createAllTables(client);
 
@@ -785,5 +795,39 @@ export async function createAllTables(c = client) {
     paid_in_cents INTEGER NOT NULL,
     entered_by TEXT NOT NULL CHECK (entered_by IN ('Patryk', 'Marlena')),
     created_at TEXT NOT NULL
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS todos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    assigned_to TEXT NOT NULL CHECK (assigned_to IN ('Patryk', 'Marlena', 'Both')),
+    due_on TEXT,
+    repeat TEXT CHECK (repeat IN ('weekly', 'monthly', 'yearly')),
+    repeat_anchor_on TEXT,
+    note TEXT,
+    done_at TEXT,
+    created_by TEXT NOT NULL CHECK (created_by IN ('Patryk', 'Marlena')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS todo_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    todo_id INTEGER NOT NULL REFERENCES todos(id),
+    title TEXT NOT NULL,
+    is_done INTEGER NOT NULL DEFAULT 0,
+    created_by TEXT NOT NULL CHECK (created_by IN ('Patryk', 'Marlena')),
+    created_at TEXT NOT NULL
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    date TEXT NOT NULL,
+    start_time TEXT,
+    assigned_to TEXT NOT NULL CHECK (assigned_to IN ('Patryk', 'Marlena', 'Both')),
+    note TEXT,
+    repeat TEXT CHECK (repeat IN ('weekly', 'monthly', 'yearly')),
+    reminder TEXT NOT NULL DEFAULT '1d' CHECK (reminder IN ('none', '1h', '1d', '7d')),
+    created_by TEXT NOT NULL CHECK (created_by IN ('Patryk', 'Marlena')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
   )`);
 }

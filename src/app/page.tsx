@@ -1,7 +1,7 @@
-import { db, initializeDatabase } from "@/db";
+import { db, ensureDatabaseReady } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
 import { addDueBillsAndListReminders } from "@/db/money_bills";
-import { milestones, moneyBalanceChecks, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, petTransitSteps } from "@/db/schema";
+import { moneyBalanceChecks, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, petTransitSteps, todoItems, todos, events } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { normalizeRelocationProfile } from "@/lib/calculators/relocation_profile";
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
@@ -15,16 +15,6 @@ import { and, asc, desc, eq, gte, inArray, lte, max, min, ne } from "drizzle-orm
 export const dynamic = "force-dynamic";
 
 const INCOME_MONTHS_BACK = 12;
-
-// Each setup step is a round trip to the remote database, so a server instance runs it once, not on every page load.
-let databaseReady: Promise<void> | undefined;
-
-function ensureDatabaseReady() {
-  return (databaseReady ??= initializeDatabase().catch((error) => {
-    databaseReady = undefined;
-    throw error;
-  }));
-}
 
 /** The Money month to show, and its Excel history rows when it is a history month. */
 async function selectMoneyMonth(requestedMonth: string | undefined, today: string, tab: string | undefined) {
@@ -64,8 +54,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const { months, history } = await selectMoneyMonth(requestedMonth, today, tab);
   const planRows = await db.select().from(moneyPlan).orderBy(asc(moneyPlan.month));
 
-  const [allMilestones, allPetSteps, personalExpenses, closedMonths, openingBalance, paybacks, dbProfile, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent, settleChanges, balanceChecks, jointExpenses] = await Promise.all([
-    db.select().from(milestones).orderBy(asc(milestones.targetDate)),
+  const [allTodos, allTodoItems, allEvents, allPetSteps, personalExpenses, closedMonths, openingBalance, paybacks, dbProfile, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent, settleChanges, balanceChecks, jointExpenses] = await Promise.all([
+    db.select().from(todos),
+    db.select().from(todoItems).orderBy(asc(todoItems.id)),
+    db.select().from(events),
     db.select().from(petTransitSteps).orderBy(asc(petTransitSteps.sortOrder)),
     db.select().from(moneyExpenses).where(and(ne(moneyExpenses.paidBy, "joint"), eq(moneyExpenses.isDeleted, false))),
     db.select().from(moneyClosedMonths),
@@ -108,7 +100,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   return (
     <CommandCenterApp
-      milestones={allMilestones}
+      todos={{ today, todos: allTodos, items: allTodoItems }}
+      events={allEvents}
+      calendarToken={process.env.CALENDAR_TOKEN}
       petSteps={allPetSteps}
       initialProfile={profile}
       money={{

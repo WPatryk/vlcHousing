@@ -3,7 +3,6 @@ import {
   buildMockProperty,
   buildMockCargoBox,
   buildMockExpense,
-  buildMockTask,
   buildMockProfile,
   buildMockHandoverItem,
 } from "./factories";
@@ -86,35 +85,6 @@ describe("Test Fixture Mock Factories", () => {
       expect(customized.amountEur).toBe(145.5);
       expect(customized.paymentStatus).toBe("paid");
       expect(customized.paidDate).toBe("2026-11-16");
-    });
-  });
-
-  describe("buildMockTask", () => {
-    it("generates a valid default timeline task / milestone entity", () => {
-      const task = buildMockTask();
-      expect(task.id).toBe(1);
-      expect(task.phaseId).toBe(1);
-      expect(task.track).toBe("housing");
-      expect(task.title).toBe("Sign Valencia Habitual Rental Agreement");
-      expect(task.isPriorityT30).toBe(true);
-      expect(task.status).toBe("in_progress");
-    });
-
-    it("respects partial overrides", () => {
-      const customized = buildMockTask({
-        id: 7,
-        title: "Submit Modelo 06 Tax Exemption",
-        track: "finance",
-        phaseId: 4,
-        status: "pending",
-        isPriorityT30: false,
-      });
-      expect(customized.id).toBe(7);
-      expect(customized.title).toBe("Submit Modelo 06 Tax Exemption");
-      expect(customized.track).toBe("finance");
-      expect(customized.phaseId).toBe(4);
-      expect(customized.status).toBe("pending");
-      expect(customized.isPriorityT30).toBe(false);
     });
   });
 

@@ -2,12 +2,10 @@ import type {
   Property,
   CargoBox,
   RelocationExpense,
-  Milestone,
   RelocationProfile,
   WarsawApartmentItem,
 } from "@/db/schema";
 
-export type TimelineTask = Milestone;
 export type WarsawInventoryItem = WarsawApartmentItem;
 
 /**
@@ -118,30 +116,6 @@ export function buildMockExpense(overrides: Partial<RelocationExpense> = {}): Re
     dueDate: "2026-11-01",
     paidDate: null,
     notes: "1 month statutory fianza + 1 month additional guarantee",
-    ...overrides,
-  };
-}
-
-/**
- * Builds a valid mock TimelineTask / Milestone entity with sensible defaults and optional overrides.
- */
-export function buildMockTask(overrides: Partial<TimelineTask> = {}): TimelineTask {
-  return {
-    id: 1,
-    phase: "Phase 1: Warsaw Exit",
-    phaseId: 1,
-    track: "housing",
-    title: "Sign Valencia Habitual Rental Agreement",
-    description: "Review LAU compliance clauses and execute contract",
-    targetDate: "2026-10-25",
-    completedDate: null,
-    priority: "high",
-    status: "in_progress",
-    assignedTo: "Both",
-    isPriorityT30: true,
-    icsUid: "milestone-task-001@vlchousing.app",
-    location: "Valencia, Spain",
-    createdAt: "2026-09-01T12:00:00.000Z",
     ...overrides,
   };
 }

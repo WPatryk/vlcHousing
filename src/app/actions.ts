@@ -5,13 +5,11 @@ import { createSafeAction } from "@/lib/actions/safe_action";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import {
-  milestones,
   petTransitSteps,
   relocationProfile,
   NewRelocationProfile,
 } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { PHASE_NAMES } from "@/lib/milestones/milestone_filters";
 import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
 import { cookies } from "next/headers";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
@@ -20,114 +18,6 @@ function pruneUndefined<T extends Record<string, any>>(obj: T): Partial<T> {
   return Object.fromEntries(
     Object.entries(obj).filter(([_, v]) => v !== undefined)
   ) as Partial<T>;
-}
-
-export async function toggleMilestoneStatusAction(id: number, currentStatus: string) {
-  const newStatus = currentStatus === "completed" ? "pending" : "completed";
-  const completedDate = newStatus === "completed" ? new Date().toISOString().split("T")[0] : null;
-
-  await db
-    .update(milestones)
-    .set({
-      status: newStatus,
-      completedDate,
-    })
-    .where(eq(milestones.id, id));
-
-  revalidatePath("/");
-  return { success: true, newStatus };
-}
-
-export async function addMilestoneAction(formData: {
-  title: string;
-  phaseId: number;
-  track: string;
-  targetDate: string;
-  description?: string;
-  priority?: string;
-  assignedTo?: string;
-  isPriorityT30?: boolean;
-}) {
-  const phase = PHASE_NAMES[formData.phaseId] || "Phase";
-
-  await db.insert(milestones).values({
-    title: formData.title,
-    phaseId: formData.phaseId,
-    phase,
-    track: formData.track,
-    targetDate: formData.targetDate,
-    description: formData.description || null,
-    priority: formData.priority || "high",
-    assignedTo: formData.assignedTo || "Both",
-    isPriorityT30: formData.isPriorityT30 ?? true,
-    status: "pending",
-  });
-
-  revalidatePath("/");
-  return { success: true };
-}
-
-export async function updateMilestoneAction(
-  id: number,
-  formData: {
-    title?: string;
-    phaseId?: number;
-    track?: string;
-    targetDate?: string;
-    description?: string;
-    priority?: string;
-    assignedTo?: string;
-    status?: string;
-    isPriorityT30?: boolean;
-  }
-) {
-  const updateData: {
-    title?: string;
-    phaseId?: number;
-    phase?: string;
-    track?: string;
-    targetDate?: string;
-    description?: string;
-    priority?: string;
-    assignedTo?: string;
-    status?: string;
-    completedDate?: string | null;
-    isPriorityT30?: boolean;
-  } = {};
-
-  if (formData.title !== undefined) updateData.title = formData.title;
-  if (formData.phaseId !== undefined) {
-    updateData.phaseId = formData.phaseId;
-    updateData.phase = PHASE_NAMES[formData.phaseId] || "Phase";
-  }
-  if (formData.track !== undefined) updateData.track = formData.track;
-  if (formData.targetDate !== undefined) updateData.targetDate = formData.targetDate;
-  if (formData.description !== undefined) updateData.description = formData.description;
-  if (formData.priority !== undefined) updateData.priority = formData.priority;
-  if (formData.assignedTo !== undefined) updateData.assignedTo = formData.assignedTo;
-  if (formData.status !== undefined) {
-    updateData.status = formData.status;
-    updateData.completedDate =
-      formData.status === "completed" ? new Date().toISOString().split("T")[0] : null;
-  }
-  if (formData.isPriorityT30 !== undefined) updateData.isPriorityT30 = formData.isPriorityT30;
-
-  await db
-    .update(milestones)
-    .set(updateData)
-    .where(eq(milestones.id, id));
-
-  revalidatePath("/");
-  return { success: true };
-}
-
-export async function deleteMilestoneAction(id: number) {
-  await db
-    .delete(milestones)
-    .where(eq(milestones.id, id));
-
-  revalidatePath("/");
-  return { success: true };
 }
 
 export async function togglePetStepStatusAction(id: number, currentStatus: string) {

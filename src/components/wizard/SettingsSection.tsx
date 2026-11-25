@@ -41,6 +41,7 @@ interface SettingsSectionProps {
   bills?: MoneyBill[];
   today?: string;
   initialTab?: SettingsTab;
+  calendarToken?: string;
 }
 
 type SettingsTab = "pets" | "categories" | "bills";
@@ -51,6 +52,7 @@ export function SettingsSection({
   bills = [],
   today = "",
   initialTab = "pets",
+  calendarToken,
 }: SettingsSectionProps) {
   const { t, language, setLanguage } = useLanguage();
   const router = useRouter();
@@ -161,10 +163,6 @@ export function SettingsSection({
                 <CasitaIcon name="calendar" className="!w-[18px] !h-[18px] text-cobalt" />
                 <span>{t.shared.calendarExport}</span>
               </button>
-              <a href="/api/export/todoist?partner=all" download="valencia_todoist.csv" className={SECONDARY_BUTTON}>
-                <FileSpreadsheet className="w-[18px] h-[18px] shrink-0 text-cobalt" />
-                <span>{t.shared.todoistExport}</span>
-              </a>
             </div>
             <BackupCard />
           </section>
@@ -174,6 +172,7 @@ export function SettingsSection({
       <CalendarSubscriptionModal
         isOpen={isCalendarHubOpen}
         onClose={() => setIsCalendarHubOpen(false)}
+        token={calendarToken}
       />
     </section>
   );

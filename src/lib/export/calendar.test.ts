@@ -1,85 +1,164 @@
-import { describe, it, expect } from "vitest";
-import { generateIcsCalendar } from "./calendar";
-import { Milestone } from "@/db/schema";
+import { describe, expect, it } from "vitest";
+import type { CalendarSources } from "@/lib/calendar";
+import type { Language } from "@/lib/i18n/translations";
+import { feedEntries, generateIcsCalendar } from "./calendar";
 
-describe("RFC 5545 iCalendar Generator", () => {
-  const sampleMilestones: Milestone[] = [
-    {
-      id: 1,
-      phase: "Phase 2: Cargo & Rentals",
-      phaseId: 2,
-      track: "pet_transit",
-      title: "Pre-Flight Polish Vet Clinical Check",
-      description: "Vet stamps Section X in EU Pet Passport.",
-      targetDate: "2026-11-10",
-      completedDate: null,
-      priority: "high",
-      status: "in_progress",
-      assignedTo: "Marlena",
-      isPriorityT30: true,
-      icsUid: "pet-check-20261110@vlchousing.app",
-      location: "Warsaw, Poland",
-      createdAt: "2026-08-27 12:00:00",
-    },
-    {
-      id: 2,
-      phase: "Phase 2: Cargo & Rentals",
-      phaseId: 2,
-      track: "road_trip",
-      title: "Order Bip&Go Electronic Toll Transponder",
-      description: "For French and Spanish highways.",
-      targetDate: "2026-11-01",
-      completedDate: null,
-      priority: "high",
-      status: "pending",
-      assignedTo: "Patryk",
-      isPriorityT30: true,
-      icsUid: "toll-badge-20261101@vlchousing.app",
-      location: null,
-      createdAt: "2026-08-27 12:00:00",
-    },
-    {
-      id: 3,
-      phase: "Phase 4: Valencia Landing",
-      phaseId: 4,
-      track: "admin_legal",
-      title: "Empadronamiento Appointment",
-      description: "Register at Ayuntamiento de Valencia.",
-      targetDate: "2026-11-20",
-      completedDate: null,
-      priority: "high",
-      status: "pending",
-      assignedTo: "Both",
-      isPriorityT30: true,
-      icsUid: "padron-20261120@vlchousing.app",
-      location: "Ajuntament de València",
-      createdAt: "2026-08-27 12:00:00",
-    },
-  ];
+const TODAY = "2026-11-24";
+const NOW = "2026-11-24T08:00:00.000Z";
+const billEntries = (bills: CalendarSources["bills"], today: string, language: Language) => feedEntries({ bills, todos: [], events: [] }, today, language);
+const todoEntries = (todos: CalendarSources["todos"], today: string, language: Language) => feedEntries({ bills: [], todos, events: [] }, today, language);
+const bill = (overrides: Partial<Parameters<typeof billEntries>[0][number]>) => ({
+  id: 1, name: "Internet", paidBy: "joint" as const, frequency: "monthly" as const, dayOfMonth: 5, month: null, startsOn: "2026-01-01", endsOn: null, amountCents: 4599, ...overrides,
+});
+const dates = (ics: string) => [...ics.matchAll(/DTSTART;VALUE=DATE:(\d{8})/g)].map((match) => match[1]);
 
-  it("generates a valid RFC 5545 iCalendar stream with VALARM and metadata", () => {
-    const ics = generateIcsCalendar(sampleMilestones);
+describe("billEntries", () => {
+  it("lists due dates from one month back to thirteen months ahead, both ends included", () => {
+    const ics = generateIcsCalendar(billEntries([bill({ dayOfMonth: 24 })], TODAY, "pl"), NOW);
 
-    expect(ics).toContain("BEGIN:VCALENDAR");
-    expect(ics).toContain("VERSION:2.0");
-    expect(ics).toContain("PRODID:-//Warsaw Valencia Relocation//Housing Command Center//EN");
-    expect(ics).toContain("BEGIN:VEVENT");
-    expect(ics).toContain("SUMMARY:[Marlena] Pre-Flight Polish Vet Clinical Check");
-    expect(ics).toContain("DTSTART;VALUE=DATE:20261110");
-    expect(ics).toContain("LOCATION:Warsaw\\, Poland");
-    expect(ics).toContain("BEGIN:VALARM");
-    expect(ics).toContain("TRIGGER:-P1D"); // 24h prior alarm
-    expect(ics).toContain("END:VALARM");
-    expect(ics).toContain("END:VEVENT");
-    expect(ics).toContain("END:VCALENDAR");
+    expect(dates(ics)[0]).toBe("20261024");
+    expect(dates(ics).at(-1)).toBe("20271224");
+    expect(dates(ics)).toHaveLength(15);
   });
 
-  it("filters milestones by assigned partner", () => {
-    const patrykIcs = generateIcsCalendar(sampleMilestones, { partner: "Patryk" });
+  it("respects the start and end dates and yearly bills", () => {
+    const ics = generateIcsCalendar(billEntries([
+      bill({ id: 1, dayOfMonth: 15, startsOn: "2026-12-15", endsOn: "2027-02-10" }),
+      bill({ id: 2, frequency: "yearly", dayOfMonth: 31, month: 2 }),
+    ], TODAY, "pl"), NOW);
 
-    // Should contain Patryk task and Both task, but NOT Marlena-only task
-    expect(patrykIcs).toContain("Order Bip&Go");
-    expect(patrykIcs).toContain("Empadronamiento");
-    expect(patrykIcs).not.toContain("Pre-Flight Polish Vet Clinical Check");
+    expect(dates(ics)).toEqual(["20261215", "20270115", "20270228"]);
+  });
+
+  it("names the bill and who it is for, never the amount, with an alarm at 09:00 the day before", () => {
+    const ics = generateIcsCalendar(billEntries([bill({ id: 7, startsOn: "2026-12-01", endsOn: "2026-12-31" })], TODAY, "pl"), NOW);
+
+    expect(ics.split("\r\n")).toEqual([
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Casita//Casita//EN",
+      "CALSCALE:GREGORIAN",
+      "X-WR-CALNAME:Casita",
+      "X-WR-TIMEZONE:Europe/Madrid",
+      "BEGIN:VEVENT",
+      "UID:bill-7-2026-12-05@casita",
+      "DTSTAMP:20261124T080000Z",
+      "DTSTART;VALUE=DATE:20261205",
+      "SUMMARY:[Razem] Internet",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:[Razem] Internet",
+      "TRIGGER:-PT15H",
+      "END:VALARM",
+      "END:VEVENT",
+      "END:VCALENDAR",
+      "",
+    ]);
+  });
+
+  it("starts with the payer's name, and Both in English for the joint account", () => {
+    const entries = [bill({ id: 1, paidBy: "Marlena" }), bill({ id: 2, paidBy: "joint", name: "Prąd, woda" })];
+
+    expect(new Set(billEntries(entries, TODAY, "en").map((entry) => entry.summary))).toEqual(new Set(["[Marlena] Internet", "[Both] Prąd, woda"]));
+    expect(generateIcsCalendar(billEntries(entries, TODAY, "en"), NOW)).toContain("SUMMARY:[Both] Prąd\\, woda");
+  });
+});
+
+describe("todoEntries", () => {
+  const todo = (overrides: Partial<Parameters<typeof todoEntries>[0][number]>) => ({
+    id: 3, title: "Odebrać paczkę", assignedTo: "Marlena" as const, dueOn: "2026-12-02", repeat: null, repeatAnchorOn: null, doneAt: null, ...overrides,
+  });
+
+  it("shows a dated to-do as an all-day entry with an alarm at 09:00 that day", () => {
+    const ics = generateIcsCalendar(todoEntries([todo({})], TODAY, "pl"), NOW);
+
+    expect(ics).toContain([
+      "BEGIN:VEVENT",
+      "UID:todo-3-2026-12-02@casita",
+      "DTSTAMP:20261124T080000Z",
+      "DTSTART;VALUE=DATE:20261202",
+      "SUMMARY:[Marlena] Odebrać paczkę",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:[Marlena] Odebrać paczkę",
+      "TRIGGER:PT9H",
+    ].join("\r\n"));
+  });
+
+  it("leaves out done and undated to-dos, and names Both in the feed's language", () => {
+    const entries = todoEntries([todo({ id: 1, doneAt: "2026-11-20T10:00:00Z" }), todo({ id: 2, dueOn: null }), todo({ id: 4, assignedTo: "Both" })], TODAY, "en");
+
+    expect(entries.map((entry) => entry.summary)).toEqual(["[Both] Odebrać paczkę"]);
+  });
+
+  it("puts a repeating to-do on each of its dates from its current one to the end of the feed window", () => {
+    const ics = generateIcsCalendar(todoEntries([todo({ dueOn: "2027-10-31", repeat: "monthly", repeatAnchorOn: "2027-08-31" })], TODAY, "pl"), NOW);
+
+    expect(dates(ics)).toEqual(["20271031", "20271130"]);
+  });
+});
+
+describe("ICS lines", () => {
+  const unfold = (ics: string) => ics.replace(/\r\n /g, "");
+  const octets = (line: string) => new TextEncoder().encode(line).length;
+  const MAX_LINE_OCTETS = 75;
+
+  it("folds a long Polish title into lines of at most 75 bytes without splitting a letter", () => {
+    const title = "Złożyć wniosek o zwrot nadpłaty podatku żółć gęślą jaźń ąę za zeszły rok w urzędzie skarbowym";
+    const ics = generateIcsCalendar(todoEntries([{ id: 3, title, assignedTo: "Marlena", dueOn: "2026-12-02", repeat: null, repeatAnchorOn: null, doneAt: null }], TODAY, "pl"), NOW);
+
+    expect(ics.split("\r\n").map(octets).filter((length) => length > MAX_LINE_OCTETS)).toEqual([]);
+    expect(unfold(ics)).toContain(`SUMMARY:[Marlena] ${title}\r\n`);
+    expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
+  });
+
+  it("writes Windows and old Mac line breaks in a title as one escaped line break", () => {
+    const entries = feedEntries({ bills: [], todos: [], events: [{ id: 1, title: "A\r\nB\rC", date: "2026-12-10", startTime: null, assignedTo: "Patryk", repeat: null, reminder: "none" }] }, TODAY, "pl");
+
+    expect(generateIcsCalendar(entries, NOW)).toContain("SUMMARY:[Patryk] A\\nB\\nC\r\n");
+  });
+});
+
+describe("event entries", () => {
+  const event = (overrides: Partial<CalendarSources["events"][number]>) => ({
+    id: 5, title: "Weterynarz", date: "2026-12-10", startTime: null, assignedTo: "Both" as const, repeat: null, reminder: "1d" as const, ...overrides,
+  });
+  const feed = (events: CalendarSources["events"]) => generateIcsCalendar(feedEntries({ bills: [], todos: [], events }, TODAY, "pl"), NOW);
+  const triggers = (ics: string) => [...ics.matchAll(/TRIGGER:(.+)/g)].map((match) => match[1]);
+
+  it("gives an all-day event its alarm at 09:00: the day before, seven days before, or that day for one hour before", () => {
+    expect(triggers(feed([event({ reminder: "1d" }), event({ reminder: "7d" }), event({ reminder: "1h" })]))).toEqual(["-PT15H", "-P6DT15H", "PT9H"]);
+  });
+
+  it("gives a timed event an alarm one hour, one day or seven days before its start", () => {
+    expect(triggers(feed([event({ startTime: "18:30", reminder: "1h" }), event({ startTime: "18:30", reminder: "1d" }), event({ startTime: "18:30", reminder: "7d" })])))
+      .toEqual(["-PT1H", "-P1D", "-P7D"]);
+  });
+
+  it("leaves out the alarm when the event has no reminder", () => {
+    const ics = feed([event({ reminder: "none" })]);
+
+    expect(ics).toContain("SUMMARY:[Razem] Weterynarz");
+    expect(ics).not.toContain("BEGIN:VALARM");
+  });
+
+  it("makes a timed event one hour long in Madrid time, with the Madrid time zone described", () => {
+    const ics = feed([event({ id: 9, assignedTo: "Patryk", startTime: "23:30", reminder: "1h" })]);
+
+    expect(ics).toContain([
+      "BEGIN:VEVENT",
+      "UID:event-9-2026-12-10@casita",
+      "DTSTAMP:20261124T080000Z",
+      "DTSTART;TZID=Europe/Madrid:20261210T233000",
+      "DURATION:PT1H",
+      "SUMMARY:[Patryk] Weterynarz",
+    ].join("\r\n"));
+    expect(ics).toContain("BEGIN:VTIMEZONE\r\nTZID:Europe/Madrid");
+  });
+
+  it("puts a yearly event on each of its dates in the feed window", () => {
+    const ics = feed([event({ date: "2025-01-15", repeat: "yearly" })]);
+
+    expect(dates(ics)).toEqual(["20270115"]);
   });
 });

@@ -4,10 +4,10 @@ import { generateQrMatrix, generateQrSvgPath } from "./qr";
 
 describe("Calendar Subscription Hub & Feed URL Utilities", () => {
   describe("buildCalendarFeedUrls", () => {
-    it("builds correct https, webcal, and calendar launch URLs for all partners", () => {
+    it("builds correct https, webcal, and calendar launch URLs for the Polish feed", () => {
       const urls = buildCalendarFeedUrls({
         baseUrl: "https://we-go-valencia.vercel.app",
-        partner: "all",
+        language: "pl",
       });
 
       expect(urls.httpsUrl).toBe("https://we-go-valencia.vercel.app/api/export/calendar");
@@ -16,17 +16,17 @@ describe("Calendar Subscription Hub & Feed URL Utilities", () => {
       expect(urls.googleCalendarUrl).toContain("calendar.google.com/calendar/r?cid=");
     });
 
-    it("applies partner and token query parameters", () => {
+    it("applies language and token query parameters", () => {
       const urls = buildCalendarFeedUrls({
         baseUrl: "https://we-go-valencia.vercel.app",
-        partner: "Patryk",
+        language: "en",
         token: "secret123",
       });
 
-      expect(urls.httpsUrl).toContain("partner=Patryk");
+      expect(urls.httpsUrl).toContain("lang=en");
       expect(urls.httpsUrl).toContain("token=secret123");
       expect(urls.webcalUrl).toContain("webcal://");
-      expect(urls.webcalUrl).toContain("partner=Patryk");
+      expect(urls.webcalUrl).toContain("lang=en");
     });
   });
 

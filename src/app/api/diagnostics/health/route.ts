@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/db";
-import { milestones } from "@/db/schema";
+import { db, ensureDatabaseReady } from "@/db";
+import { todos } from "@/db/schema";
 import { count } from "drizzle-orm";
 import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
 import { getStorageEngineInfo, getSessionStatus } from "@/lib/diagnostics/health";
@@ -19,11 +19,12 @@ export async function GET(request: NextRequest) {
 
   const startTime = performance.now();
   let dbOk = false;
-  let milestoneCount = 0;
+  let todoCount = 0;
 
   try {
-    const result = await db.select({ count: count() }).from(milestones);
-    milestoneCount = result[0]?.count ?? 0;
+    await ensureDatabaseReady();
+    const result = await db.select({ count: count() }).from(todos);
+    todoCount = result[0]?.count ?? 0;
     dbOk = true;
   } catch (err) {
     console.error("Database health ping failed:", err);
@@ -39,7 +40,7 @@ export async function GET(request: NextRequest) {
     storage: storageInfo,
     session: sessionInfo,
     stats: {
-      milestonesTotal: milestoneCount,
+      todosTotal: todoCount,
     },
   });
 }

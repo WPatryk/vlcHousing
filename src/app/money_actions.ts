@@ -1,14 +1,13 @@
 "use server";
 
 import { z } from "zod";
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { and, eq, gt, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
 import { moneyBalanceChecks, moneyBills, moneyCategories, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyClosedMonths, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent } from "@/db/schema";
 import { createSafeAction } from "@/lib/actions/safe_action";
-import { AUTH_COOKIE_NAME, verifyCookie } from "@/lib/auth";
+import { signedInPartner } from "@/lib/signed_in_partner";
 import { serverNow } from "@/lib/server_clock";
 import { CATEGORY_NAME_MAX_LENGTH, CATEGORY_NAME_TAKEN, changedFields, EXPENSE_CHANGED, EXPENSE_FIELDS, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, PAYERS } from "@/lib/money/expense_rules";
 import { currentSplit, DEFAULT_SPLIT_BASIS, NO_SPLIT, SPLIT_BASES } from "@/lib/money/contributions";
@@ -26,12 +25,6 @@ const expenseSchema = z.object({
   note: z.string().trim().max(NOTE_MAX_LENGTH).transform((note) => note || null),
   paidBy: z.enum(PAYERS),
 });
-
-async function signedInPartner() {
-  const partner = await verifyCookie((await cookies()).get(AUTH_COOKIE_NAME)?.value);
-  if (!partner) throw new Error("Authentication required to change expenses.");
-  return partner;
-}
 
 /** A subcategory (not a group) that is visible, or the one this expense already has. */
 function assertUsableCategory(category: typeof moneyCategories.$inferSelect | undefined, currentCategoryId?: number) {

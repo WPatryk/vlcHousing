@@ -19,7 +19,7 @@
 | 6 | Money C: settle-up, NBP rate, opening balance | 4, 5 | done | #129–#131, #134 | #133 |
 | 7 | Money D: Excel history import, export, bills, balance check | 4, 5, 14 | done | #136–#140 | #141 |
 | 8 | Shopping: groceries and things to buy | 3 (4 for "log this shop") | planned | | |
-| 9 | Calendar and shared to-dos | 3 | planned | | |
+| 9 | Calendar and shared to-dos | 3 | in review | #148–#150 | |
 | 10 | Today screen | 6, 8, 9 | planned | | |
 | 11 | Papers per person + Pets rework | 3, 9 | planned | | |
 | 12 | Retire old tables and leftovers | 11, 14 + fresh backup | planned | | |
@@ -52,7 +52,7 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 
 ### 3 · Design system + new app shell
 - Implement [`DESIGN.md`](DESIGN.md): tokens, light only, self-hosted Young Serif + Schibsted Grotesk, the drawn azulejo materials and icon set, phone and computer layouts (bottom tabs + top-right menu on the phone, side menu on the computer), the global "+" button (only Zadanie for now), the name **Casita** (title, PWA manifest, app icon from `draft/icon.svg`, login page).
-- **Ustawienia** becomes its own section (pets and income tabs, language, calendar/Todoist exports, backup).
+- **Ustawienia** becomes its own section (pets and income tabs, language, calendar export, backup).
 - Existing Pets, Papers, tasks and Runway screens moved into the new shell unchanged in behaviour; old palettes point at the new tokens, old screens are not rewritten. Dziś, Zakupy, the Kalendarz half and Co robimy? show placeholders; the start screen is Kalendarz › Zadania until step 10.
 - Partner chips only on Zadania and Dokumenty; Pieniądze always shows the whole household. The €/zł switch and the menu expense badge are dropped.
 - Remove the old header HUD and dual-group navigation.
@@ -94,9 +94,10 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - **Done when:** two phones see each other's changes within seconds; items added offline arrive after reconnecting.
 
 ### 9 · Calendar and shared to-dos
-- Events (for, time, note, monthly/yearly repeat); shared to-dos (for, optional date, repeat, one-level checklist); dated to-dos in the calendar.
-- One shared webcal link with alarms (bills 1 day; Papers 7 days + 1 day; own events chosen).
-- Open move tasks migrated; finished ones left only in the backup.
+- Events (title, date, optional start time, for, note, repeat, reminder none / 1 h / 1 day / 7 days); shared to-dos (for, optional date, repeat, one-level checklist) replace the old Zadania screen. Repeats are weekly, monthly or yearly; ticking a repeating to-do moves it to its next date and unticks its checklist.
+- Kalendarz shows events, dated open to-dos and bill due dates: a day-by-day agenda from today on the phone (overdue to-dos on top, "Następny miesiąc"), a month grid on the computer. "+" › Wydarzenie.
+- One shared "Casita" webcal link for the whole household, each entry starting with who it is for: bills by name only (no amount) with an alarm at 09:00 the day before; dated to-dos at 09:00 that day; events with their chosen reminder. Papers and pet alarms moved to step 11.
+- No move-task migration: Marlena's 2 open move tasks were not needed. The Todoist export is removed.
 - **Done when:** the feed subscribed in Google Calendar shows events with reminders on both phones.
 
 ### 10 · Today screen
@@ -106,10 +107,11 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 ### 11 · Papers per person + Pets rework
 - Papers tracked per person (Patryk: NIE number ✓, bank ✓, padrón 2026-11-27 12:30 Junta Marítim, C/ Barraca 53; Marlena: all open); appointments with address, link, for-whom and an editable document checklist from templates; A4 printouts kept.
 - Pets: fill the empty live checklist; deadlines counted back from Marlena's flight with the cat; the cat flight date becomes editable here; later switch to cat care.
+- Calendar and feed (moved from step 9): Papers deadlines with alarms 7 days and 1 day before, and pet deadlines with alarms.
 - **Done when:** Marlena's padrón can be planned with a pre-filled checklist; pet deadlines move when the flight date changes.
 
 ### 12 · Retire old tables and leftovers
-- Fresh backup first; then a one-off, reviewed migration that drops the relocation tables (`properties`, `viewings`, `neighborhoods`, `cargo_boxes`, `cargo_items`, `warsaw_apartment_items`, `transit_logs`, `transit_receipts`, `trip_plan`, `trip_overnight_stays`, `trip_checkins`) and unused `relocation_profile` columns; remove unused translation keys (including the old `nav.*` and the `shared.*` keys left by step 3's old header and menus).
+- Fresh backup first; then a one-off, reviewed migration that drops the relocation tables (`properties`, `viewings`, `neighborhoods`, `cargo_boxes`, `cargo_items`, `warsaw_apartment_items`, `transit_logs`, `transit_receipts`, `trip_plan`, `trip_overnight_stays`, `trip_checkins`), the old move tasks `milestones` (replaced in step 9) and unused `relocation_profile` columns; remove unused translation keys (including the old `nav.*` and the `shared.*` keys left by step 3's old header and menus).
 - **Done when:** the backup is verified, production migrated, and the app runs without the old tables.
 
 ### 13 · Co robimy? (ideas, restaurants, films)
@@ -191,3 +193,4 @@ Short entries, newest last: what was finished, numbers that matter, deviations f
 - **2026-11-23 · Step 6 merged** (PR #133, 77f28af) after Patryk tested it with real numbers on the preview. From his test: paybacks and the opening balance became editable with a change history (#134), and the opening balance will be set again on Rozliczenie when Money goes live. The branch carried the page-speed fix from PR #132.
 - **2026-11-24 · Step 7** questions settled and built as #136–#140 (branch `casita/step-7-money-d`), checked by `/code-review`, cyclomatic complexity, GPT-6.2 Sol and Gemini 4 Neon, with their fixes (Excel months refuse Casita spending, an import that read no months never wipes history, CSV text starting with `=` stays text, Pieniądze reloads on entry, balance-check deletes move their paid-in on). Excel history 2024-01..2026-10 matched every month sheet to 0,00 zł on a dry run (2024 80 332,04 zł, 2025 94 516,75 zł, 2026 to October 78 519,03 zł; 395 rows) and was loaded into the preview. Category changes: 4 renamed, 4 hidden, 3 added (incl. Suplementy). Unit tests 639, e2e 57 pass.
 - **2026-11-24 · Step 7 merged** (PR #141, ca7eaab) after Patryk tested it on the preview. From his test: an automatic bill expense is marked "dodane automatycznie" only in its change history, and Patryk kept it that way; a new bill counts from its "Od" date, so a due day before it waits for the next month. Money is ready to go live from the 1st of a month: backup, import on production, then the opening balance, plan and bills (runbook "Excel History Import").
+- **2026-11-25 · Step 9** questions settled (Q1–Q13) and built as #148–#150 (branch `casita/step-9-calendar`), checked by `/code-review`, cyclomatic complexity, GPT-6.2 Sol and Gemini 4 Neon, with their fixes (editing a repeating to-do keeps its repeat date, stale to-do and event edits are refused, the feed works before the app is first opened, calendar-file lines are folded as the standard requires). Changes to DECISIONS: weekly repeat added; bills in the feed by name only; Todoist export removed; no move-task migration; Papers and pet alarms moved to step 11. Unit tests 652, e2e 59 pass. Vercel previews sit behind the Vercel login, so Google cannot subscribe to a preview feed; the Google reminder test runs on production after merge. E2E on this PC used `E2E_PORT=3119` (step 8 holds 3117). One helper hit the usage limit and was rerun; work paused once at Patryk's request.

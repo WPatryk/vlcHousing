@@ -9,7 +9,7 @@ Visible labels use the everyday words in [the language guide](docs/language-guid
 ### Household
 
 **Partner**:
-One of the two people who use the app, Patryk or Marlena. Tasks, documents and expenses belong to a partner or to **Both**.
+One of the two people who use the app, Patryk or Marlena. To-dos, events, documents and expenses belong to a partner or to **Both**.
 _Avoid_: User, assignee
 
 **Casita**:
@@ -17,11 +17,11 @@ The app's name (Spanish for "little house"), shown in the title, on the login pa
 _Avoid_: vlcHousing (repository name only), Valencia Atelier, Relocation Command Center
 
 **Section / Sekcja**:
-One area of the app: Dziś (Today), Pieniądze (Money), Zakupy (Shopping), Kalendarz (Calendar, with Zadania inside), Co robimy? (What's on?), Dokumenty (Documents), Zwierzęta (Pets), Ustawienia (Settings). Called a workspace or screen in code; Dziś, Zakupy, the calendar half and Co robimy? are placeholders until their steps.
+One area of the app: Dziś (Today), Pieniądze (Money), Zakupy (Shopping), Kalendarz (Calendar, with Zadania inside), Co robimy? (What's on?), Dokumenty (Documents), Zwierzęta (Pets), Ustawienia (Settings). Called a workspace or screen in code; Dziś, Zakupy and Co robimy? are placeholders until their steps.
 _Avoid_: Tab, page, Runway, Dates and tasks, Life in Valencia
 
 **Settings / Ustawienia**:
-The section for the household profile, the app language, the calendar/Todoist exports and the backup copy.
+The section for the household profile, categories, bills, the app language, the calendar feed and the backup copy.
 _Avoid_: Settings window, wizard
 
 **Household profile**:
@@ -36,15 +36,23 @@ _Avoid_: Diagnostics, app status
 The phone has no connection. Previously opened pages may still show; saving needs a connection.
 _Avoid_: Cached, synced
 
-### Tasks
+### Calendar and to-dos
 
-**Task**:
-A dated household to-do with an owner and a stage, shown in Kalendarz › Zadania and in the calendar feed.
-_Avoid_: Milestone (code name only), ticket
+**To-do / Zadanie**:
+A shared household job in Kalendarz › Zadania: for Patryk, Marlena or Both, an optional date, an optional repeat (needs a date) and a one-level checklist. Dated open to-dos show in Kalendarz and the calendar feed. Ticking a repeating one moves it to its next date and unticks its checklist.
+_Avoid_: Task (old screen), milestone (the old move tasks, no longer shown), ticket
+
+**Event / Wydarzenie**:
+Something on a calendar day: title, date, optional start time (1 hour long), for whom, note, repeat and a reminder (none, 1 hour, 1 day or 7 days before). Added from "+" › Wydarzenie.
+_Avoid_: Appointment (Papers appointments are their own thing), meeting
+
+**Repeat / Powtarzanie**:
+Weekly, monthly or yearly, always counted from the date first picked, so the 31st comes back after a short month and 29 February in leap years.
+_Avoid_: Recurrence, cycle
 
 **Calendar feed**:
-A `webcal://` subscription the partner's calendar app refreshes on its own schedule; one-way, the app never reads the calendar back.
-_Avoid_: Calendar sync
+One `webcal://` subscription called "Casita" for the whole household, which the partner's calendar app refreshes on its own schedule: events, dated open to-dos and bill due dates (name only), each starting with who it is for, with alarms. One-way: the app never reads the calendar back. The Todoist export was retired in step 9.
+_Avoid_: Calendar sync, per-partner feed
 
 ### Money
 

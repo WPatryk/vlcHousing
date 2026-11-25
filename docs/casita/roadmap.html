@@ -173,7 +173,7 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
 <script>
 /* ===== DATA: the only part to edit when a step changes. Keep it in sync with docs/casita/ROADMAP.md. ===== */
 const DATA = {
-  asOf: "2026-11-24",
+  asOf: "2026-11-25",
   repo: "https://github.com/WPatryk/vlcHousing",
   steps: [
     { n: 0, name: "Remove relocation sections", status: "done", deps: [], pr: 98, issue: null,
@@ -203,17 +203,17 @@ const DATA = {
     { n: 8, name: "Shopping", status: "planned", deps: [3],
       scope: ["Shared grocery list with shop tags, usual items, offline adds, refresh every few seconds", "“Log this shop” → expense (needs step 4)", "Things to buy with price, link, priority; “Bought” → expense"],
       doneWhen: "Two phones see each other's changes within seconds; offline items arrive after reconnecting." },
-    { n: 9, name: "Calendar and shared to-dos", status: "planned", deps: [3],
-      scope: ["Events and shared to-dos (for whom, date, repeat, checklist)", "One shared Google Calendar link with reminders", "Open move tasks migrated"],
+    { n: 9, name: "Calendar and shared to-dos", status: "in review", deps: [3], issue: 148,
+      scope: ["Issues #148–#150", "Events (date, optional time, for whom, note, repeat, reminder) and shared to-dos (for whom, optional date, repeat, checklist) replace the old Zadania screen; repeats weekly, monthly or yearly", "Kalendarz: day-by-day agenda on the phone with overdue to-dos on top, month grid on the computer; events, dated to-dos and bills; “+” › Wydarzenie", "One shared “Casita” Google Calendar link for the whole household: bills by name only with a 09:00 alarm the day before, dated to-dos at 09:00 that day, events with their chosen reminder", "Papers and pet alarms moved to step 11; no move-task migration (Marlena's 2 open ones were not needed); Todoist export removed"],
       doneWhen: "The subscribed feed shows events with reminders on both phones." },
     { n: 10, name: "Today screen", status: "planned", deps: [6, 8, 9],
       scope: ["Next 7 days (with planned ideas once step 13 exists), budget left, settle-up, shopping, next pet and Papers step, in that order (reorderable)"],
       doneWhen: "Every number on Today matches its section." },
     { n: 11, name: "Papers per person + Pets", status: "planned", deps: [3, 9],
-      scope: ["Papers per person; appointments with address, link and a document checklist", "Pets checklist filled; deadlines counted back from Marlena's flight with the cat; the cat flight date becomes editable"],
+      scope: ["Papers per person; appointments with address, link and a document checklist", "Pets checklist filled; deadlines counted back from Marlena's flight with the cat; the cat flight date becomes editable", "Papers deadlines (alarms 7 days and 1 day before) and pet deadlines in the calendar and the feed (moved from step 9)"],
       doneWhen: "Marlena's padrón can be planned with a pre-filled checklist; pet deadlines follow the flight date." },
     { n: 12, name: "Retire old tables and leftovers", status: "planned", deps: [11, 14],
-      scope: ["Fresh backup, then a reviewed one-off drop of the 11 relocation tables and unused profile columns", "Remove unused translation keys (including the old menu keys left by step 3)"],
+      scope: ["Fresh backup, then a reviewed one-off drop of the 11 relocation tables, the old move tasks (milestones) and unused profile columns", "Remove unused translation keys (including the old menu keys left by step 3)"],
       doneWhen: "Backup verified, production migrated, app runs without the old tables." },
     { n: 13, name: "Co robimy? · ideas, restaurants, films", status: "planned", deps: [3, 9],
       scope: ["Pomysły with type, when, place and “Zaplanuj” onto a calendar day; “Byliśmy” marks them done", "Restauracje with price level and who wants to go; Filmy with cinema or VOD and “Obejrzane”", "Planned ideas show in the calendar and on Today"],
@@ -285,7 +285,8 @@ const DATA = {
     ["2026-11-23", "Step 6 questions settled (Q1–Q11, Q12–Q15 after Patryk's preview test) and built as #129–#131 and #134, checked by four reviews with their fixes. The daily NBP rate replaces the fixed rate; Rozliczenie is rebuilt and the old move screen deleted. Amounts keep their own currency, so the 9,000 zł opening balance stays in złoty and a 9,000 zł payback closes it exactly. The worked example is now 68 % / 32 % → Patryk owes €2. Paybacks and the opening balance can be edited, with a history of who changed what and when."],
     ["2026-11-23", "Step 6 merged (PR #133) after Patryk tested it with real numbers on the preview. From his test: paybacks and the opening balance became editable with a history; the opening balance is set again on Rozliczenie when Money goes live."],
     ["2026-11-24", "Step 7 built as #136–#140, checked by four reviews with their fixes. The Excel history 2024 to October 2026 matched every month sheet to the grosz (395 rows) and was loaded into the preview; 4 categories renamed, 4 hidden, 3 added. 639 unit tests and 57 browser tests pass."],
-    ["2026-11-24", "Step 7 merged (PR #141) after Patryk tested it on the preview. Money is ready to go live from the 1st of a month: backup, import on production, then the opening balance, plan and bills."]
+    ["2026-11-24", "Step 7 merged (PR #141) after Patryk tested it on the preview. Money is ready to go live from the 1st of a month: backup, import on production, then the opening balance, plan and bills."],
+    ["2026-11-25", "Step 9 questions settled (Q1–Q13) and built as #148–#150, checked by four reviews with their fixes (a repeating to-do keeps its repeat date when edited, stale to-do and event edits are refused, the feed works before the app is first opened, calendar-file lines follow the standard). Weekly repeat added; bills in the feed by name only; Todoist export removed; no move-task migration; Papers and pet alarms moved to step 11. 652 unit tests and 59 browser tests pass. Previews sit behind the Vercel login, so Google cannot subscribe to one; the Google reminder test runs on production after merge. One helper hit the usage limit and was rerun; work paused once at Patryk's request."]
   ]
 };
 /* ===== end of DATA ===== */
