@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { generateSignedSessionCookie } from "../../e2e/helpers/auth";
+import { cookies } from "next/headers";
 import { EXPENSE_CHANGED } from "@/lib/money/expense_rules";
 
 const directory = mkdtempSync(path.join(tmpdir(), "vlc-idea-actions-"));
@@ -10,7 +11,7 @@ vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "ideas.db"));
 vi.stubEnv("TURSO_DATABASE_URL", "");
 vi.stubEnv("E2E_NOW", "2026-11-24T23:30:00Z");
 
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: generateSignedSessionCookie("Marlena") }) }) }));
+vi.mock("next/headers", () => ({ cookies: vi.fn(async () => ({ get: () => ({ value: generateSignedSessionCookie("Marlena") }) })) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 let database: typeof import("@/db");
@@ -116,6 +117,18 @@ it("refuses to plan an idea that is already done", async () => {
 
   expect(result).toEqual({ success: false, error: EXPENSE_CHANGED });
   expect(await readRows(`SELECT planned_on, planned_time FROM ideas WHERE id = ${added.id}`)).toEqual([{ planned_on: null, planned_time: null }]);
+});
+
+it("asks a signed-out caller to sign in before saying anything about a done idea", async () => {
+  await actions.addIdeaAction({ title: "Lonja", type: "kultura", ...blank });
+  const added = await ideaRow("Lonja");
+  await actions.setIdeaDoneAction({ id: Number(added.id), updatedAt: added.updated_at, isDone: true });
+  const done = await ideaRow("Lonja");
+  vi.mocked(cookies).mockResolvedValueOnce({ get: () => undefined } as never);
+
+  const result = await actions.planIdeaAction({ id: Number(added.id), updatedAt: done.updated_at, plannedOn: "2026-12-05", plannedTime: "" });
+
+  expect(result).toEqual({ success: false, error: "Authentication required." });
 });
 
 it("deletes an idea for good", async () => {

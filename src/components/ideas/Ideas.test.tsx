@@ -7,7 +7,10 @@ import { editIdeaAction } from "@/app/idea_actions";
 import type { Idea } from "@/db/schema";
 import { IdeaSheet } from "./Ideas";
 
-vi.mock("@/app/idea_actions", () => ({ editIdeaAction: vi.fn().mockResolvedValue({ success: false, error: "EXPENSE_CHANGED" }) }));
+vi.mock("@/app/idea_actions", async () => {
+  const { EXPENSE_CHANGED } = await import("@/lib/money/expense_rules");
+  return { editIdeaAction: vi.fn().mockResolvedValue({ success: false, error: EXPENSE_CHANGED }) };
+});
 HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) { this.open = true; };
 afterEach(cleanup);
 
