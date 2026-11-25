@@ -319,7 +319,7 @@ export function lookupSpanishBank(bankCode: string): SpanishBankInfo {
     code: cleanCode,
     name: "Entidad Bancaria Española (" + cleanCode + ")",
     commercialName: "Banco " + cleanCode,
-    bic: "ESXXXXXX",
+    bic: "",
     website: "https://www.bde.es",
   };
 }
@@ -529,8 +529,9 @@ export function calculateUtilityMigrationSummary(
 export function generateSepaMandate(input: SepaMandateInput): SepaMandateData {
   const validation = validateSpanishIban(input.iban);
   const formattedIban = formatIbanDisplay(input.iban);
-  const bic = input.bic || validation.bic || "ESXXXXXX";
-  const bankName = input.bankName || validation.bankName || "Entidad Bancaria";
+  // Unknown stays empty so the printout shows a line to fill in, never a placeholder that looks real.
+  const bic = input.bic || validation.bic || "";
+  const bankName = input.bankName || validation.bankName || "";
 
   const signCity = input.signCity || "València";
   const signDate = input.signDate || new Date().toISOString().split("T")[0];

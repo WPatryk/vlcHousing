@@ -65,10 +65,10 @@ export function SepaDirectDebitPrintView({ mandate }: SepaDirectDebitPrintViewPr
             Entidad Bancaria
           </span>
           <div className="text-xs font-bold text-slate-950 font-mono mt-0.5 truncate">
-            {mandate.bankName}
+            <FillIn value={mandate.bankName} width="w-32" />
           </div>
           <span className="text-[8.5px] text-slate-500 block font-mono">
-            BIC: {mandate.bic}
+            BIC: <FillIn value={mandate.bic} width="w-20" />
           </span>
         </div>
 
@@ -144,11 +144,11 @@ export function SepaDirectDebitPrintView({ mandate }: SepaDirectDebitPrintViewPr
           <div className="grid grid-cols-2 gap-2 text-[10.5px]">
             <div>
               <span className="text-slate-500 block text-[9.5px]">Código SWIFT / BIC:</span>
-              <strong className="text-slate-900 font-mono">{mandate.bic}</strong>
+              <strong className="text-slate-900 font-mono"><FillIn value={mandate.bic} width="w-20" /></strong>
             </div>
             <div>
               <span className="text-slate-500 block text-[9.5px]">Entidad Bancaria:</span>
-              <strong className="text-slate-900">{mandate.bankName}</strong>
+              <strong className="text-slate-900"><FillIn value={mandate.bankName} width="w-32" /></strong>
             </div>
           </div>
         </div>

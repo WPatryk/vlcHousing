@@ -91,7 +91,7 @@ describe("sepa_migration domain calculator", () => {
     it("returns safe fallback for unknown bank codes", () => {
       const unknown = lookupSpanishBank("9876");
       expect(unknown.name).toContain("Entidad Bancaria");
-      expect(unknown.bic).toBe("ESXXXXXX");
+      expect(unknown.bic).toBe("");
     });
   });
 
