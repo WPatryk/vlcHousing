@@ -22,19 +22,16 @@ import {
   Info,
   Layers,
   Sparkles,
-  Settings,
 } from "lucide-react";
 
 export interface SpanishTaxSimulatorCardProps {
   initialGrossMonthly?: number;
   polishRyczaltRatePercent?: number;
-  onOpenSettings?: () => void;
 }
 
 export function SpanishTaxSimulatorCard({
   initialGrossMonthly,
   polishRyczaltRatePercent,
-  onOpenSettings,
 }: SpanishTaxSimulatorCardProps) {
   const { t, language } = useLanguage();
   const euros = (amount: number) => formatMoney(amount || 0, language, { fractionDigits: 0 });
@@ -89,17 +86,6 @@ export function SpanishTaxSimulatorCard({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap self-start sm:self-auto">
-          {onOpenSettings && (
-            <button
-              type="button"
-              onClick={onOpenSettings}
-              className="min-h-[44px] bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold px-3.5 py-2 rounded-full flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
-            >
-              <Settings className="w-3.5 h-3.5 text-stone-600" />
-              <span>{t.housing.taxSettings}</span>
-            </button>
-          )}
-
           <button
             type="button"
             onClick={() => setIsPrintModalOpen(true)}
