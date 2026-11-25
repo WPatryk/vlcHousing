@@ -1,9 +1,8 @@
 import { db, ensureDatabaseReady } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
 import { addDueBillsAndListReminders } from "@/db/money_bills";
-import { moneyBalanceChecks, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, paperItems, papers, petTransitSteps, shoppingThings, todoItems, todos, events } from "@/db/schema";
+import { moneyBalanceChecks, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, paperItems, papers, pets, petTransitSteps, shoppingThings, todoItems, todos, events } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
-import { normalizeRelocationProfile } from "@/lib/calculators/relocation_profile";
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
 import { addMonths, chooseMonth, inheritedPlan, isMonthBetween, monthsAfter, planTotalCents } from "@/lib/money/month_budget";
 import { DEFAULT_SPLIT_BASIS, monthContributionCents } from "@/lib/money/contributions";
@@ -11,6 +10,7 @@ import { balanceCheckRows } from "@/lib/money/balance_checks";
 import { openThingsTotalCents } from "@/lib/shopping/things";
 import { incomeRateDate, nbpRate } from "@/lib/money/nbp_rate";
 import { serverNow } from "@/lib/server_clock";
+import { CAT_FLIGHT_DATE } from "@/lib/calculators/pet_transit_compliance";
 import { and, asc, desc, eq, gte, inArray, lte, max, min, ne } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
@@ -55,8 +55,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const { months, history } = await selectMoneyMonth(requestedMonth, today, tab);
   const planRows = await db.select().from(moneyPlan).orderBy(asc(moneyPlan.month));
 
-  const [allPapers, allPaperItems] = await Promise.all([db.select().from(papers), db.select().from(paperItems).orderBy(asc(paperItems.id))]);
-  const [allTodos, allTodoItems, allEvents, allPetSteps, personalExpenses, closedMonths, openingBalance, paybacks, dbProfile, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent, settleChanges, balanceChecks, jointExpenses] = await Promise.all([
+  const [allPapers, allPaperItems, petTravel] = await Promise.all([db.select().from(papers), db.select().from(paperItems).orderBy(asc(paperItems.id)), db.query.petTravel.findFirst()]);
+  const [allTodos, allTodoItems, allEvents, allPetSteps, personalExpenses, closedMonths, openingBalance, paybacks, allPets, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent, settleChanges, balanceChecks, jointExpenses] = await Promise.all([
     db.select().from(todos),
     db.select().from(todoItems).orderBy(asc(todoItems.id)),
     db.select().from(events),
@@ -65,7 +65,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     db.select().from(moneyClosedMonths),
     db.select().from(moneyOpeningBalance).orderBy(asc(moneyOpeningBalance.owedOn)),
     db.select().from(moneyPaybacks).orderBy(asc(moneyPaybacks.paidOn), asc(moneyPaybacks.id)),
-    db.query.relocationProfile.findFirst(),
+    db.select().from(pets).orderBy(asc(pets.id)),
     db.select().from(moneyCategories).orderBy(asc(moneyCategories.sortOrder)),
     db.select().from(moneyExpenses).where(gte(moneyExpenses.spentOn, daysBefore(today, QUICK_CHIP_WINDOW_DAYS)))
       .orderBy(desc(moneyExpenses.spentOn), desc(moneyExpenses.id)),
@@ -80,7 +80,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     db.select({ spentOn: moneyExpenses.spentOn, amountCents: moneyExpenses.amountCents, paidBy: moneyExpenses.paidBy, isDeleted: moneyExpenses.isDeleted })
       .from(moneyExpenses).where(and(eq(moneyExpenses.paidBy, "joint"), eq(moneyExpenses.isDeleted, false))),
   ]);
-  const profile = normalizeRelocationProfile(dbProfile);
   const firstSettleMonth = [...openingBalance.map((row) => row.owedOn), ...paybacks.map((row) => row.paidOn), ...personalExpenses.map((row) => row.spentOn)]
     .map((date) => date.slice(0, 7)).sort()[0];
   const incomeMonths = chooseMonth(requestedMonth, today, addMonths(today.slice(0, 7), -INCOME_MONTHS_BACK));
@@ -107,7 +106,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       events={allEvents}
       calendarToken={process.env.CALENDAR_TOKEN}
       petSteps={allPetSteps}
-      initialProfile={profile}
+      pets={allPets}
+      petTravel={petTravel ?? { flightOn: CAT_FLIGHT_DATE, updatedAt: "" }}
       money={{
         today, ...months, plan: inheritedPlan(months.month, planRows), categories, expenses: monthExpenses, changes,
         quickCategoryIds: quickCategoryIds(recentExpenses, visibleSubcategoryIds, today),

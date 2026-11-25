@@ -5,14 +5,13 @@
  */
 
 import type { Language } from "@/lib/i18n/translations";
-import { CAT_FLIGHT_DATE } from "./pet_transit_compliance";
 
 export interface RiviaPetProfile {
   name: string;
-  species: "Canina";
+  species: "Felina";
   breed: string;
-  sex: "Macho" | "Hembra";
-  neutered: boolean;
+  sex: "Macho" | "Hembra" | "";
+  neutered?: boolean;
   dateOfBirth: string;
   color: string;
   microchipNumber: string;
@@ -113,23 +112,25 @@ export interface MicrochipValidationResult {
   error?: string;
 }
 
-export const CANONICAL_RIVIA_PET: RiviaPetProfile = {
-  name: "Milo",
-  species: "Canina",
-  breed: "Teckel Miniatura (Miniature Dachshund)",
-  sex: "Macho",
-  neutered: false,
-  dateOfBirth: "2022-04-15",
-  color: "Negro y Fuego (Black and Tan)",
-  microchipNumber: "616093900123456",
-  microchipImplantDate: "2022-06-10",
-  microchipLocation: "Lateral izquierdo del cuello (Left cervical side)",
-  passportNumber: "PL-0192837",
-  rabiesVaccineName: "Nobivac Rabies",
-  rabiesVaccinationDate: "2026-06-10",
-  rabiesValidUntilDate: "2027-06-10",
-  isBooster: true,
-};
+/** The RIVIA request prints what Casita knows about the cat; the vet fills in the rest by hand. */
+export function riviaPetFrom(pet?: { name: string; chipNumber: string | null; chipOn: string | null; rabiesOn: string | null; rabiesValidUntil: string | null; isRabiesBooster: boolean }): RiviaPetProfile {
+  return {
+    name: pet?.name ?? "",
+    species: "Felina",
+    breed: "",
+    sex: "",
+    dateOfBirth: "",
+    color: "",
+    microchipNumber: pet?.chipNumber ?? "",
+    microchipImplantDate: pet?.chipOn ?? "",
+    microchipLocation: "",
+    passportNumber: "",
+    rabiesVaccineName: "",
+    rabiesVaccinationDate: pet?.rabiesOn ?? "",
+    rabiesValidUntilDate: pet?.rabiesValidUntil ?? "",
+    isBooster: pet?.isRabiesBooster ?? false,
+  };
+}
 
 export const CENTRAL_VALENCIA_VET_CLINICS: RiviaVetClinic[] = [
   {
@@ -248,8 +249,8 @@ export const VALENCIA_CENSO_CANINO_FEE_EUR = 14.43;
 
 const RIVIA_STEP_TEXT: Record<Language, { title: string; description: string }[]> = {
   en: [
-    { title: "Vet reads the microchip", description: "An authorised vet scans the 15-digit ISO 11784/11785 microchip in Milo's neck to check that the number matches." },
-    { title: "Vet checks the EU pet passport and rabies vaccine", description: "The vet checks the Polish EU pet passport (PL-0192837) and the date of the last Nobivac rabies booster." },
+    { title: "Vet reads the microchip", description: "An authorised vet scans the 15-digit ISO 11784/11785 microchip in the pet's neck to check that the number matches." },
+    { title: "Vet checks the EU pet passport and rabies vaccine", description: "The vet checks the Polish EU pet passport and the date of the last rabies vaccine." },
     { title: "Owner shows ID and address", description: "The owner shows an EU passport or NIE, the Spanish home address and a +34 phone number for the lost-pet search network." },
     { title: "Sign the RIVIA request (Solicitud de Alta / Transferencia)", description: "The owner and the vet sign the official request form, and the vet adds the clinic stamp." },
     { title: "Vet enters the details in RIVIA", description: "The vet enters the pet and owner details in the regional RIVIA system within 2 working days." },
@@ -257,8 +258,8 @@ const RIVIA_STEP_TEXT: Record<Language, { title: string; description: string }[]
     { title: "Register the dog with the city (Censo canino)", description: "Apply online for 'Inscripción de perros en el Censo canino municipal' to get the official city collar tag." },
   ],
   pl: [
-    { title: "Weterynarz odczytuje mikroczip", description: "Uprawniony weterynarz skanuje 15-cyfrowy mikroczip ISO 11784/11785 na szyi Milo i sprawdza, czy numer się zgadza." },
-    { title: "Weterynarz sprawdza paszport UE i szczepienie na wściekliznę", description: "Weterynarz sprawdza polski paszport UE zwierzęcia (PL-0192837) i datę ostatniej dawki przypominającej szczepionki Nobivac Rabies." },
+    { title: "Weterynarz odczytuje mikroczip", description: "Uprawniony weterynarz skanuje 15-cyfrowy mikroczip ISO 11784/11785 na szyi zwierzęcia i sprawdza, czy numer się zgadza." },
+    { title: "Weterynarz sprawdza paszport UE i szczepienie na wściekliznę", description: "Weterynarz sprawdza polski paszport UE zwierzęcia i datę ostatniego szczepienia na wściekliznę." },
     { title: "Pokaż dokument tożsamości i adres", description: "Osoba zgłaszająca pokazuje paszport UE lub NIE, adres zamieszkania w Hiszpanii i numer telefonu +34 dla sieci poszukiwania zaginionych zwierząt." },
     { title: "Podpisz wniosek RIVIA (Solicitud de Alta / Transferencia)", description: "Osoba zgłaszająca i weterynarz podpisują oficjalny wniosek, a weterynarz przybija pieczątkę kliniki." },
     { title: "Weterynarz wpisuje dane do RIVIA", description: "Weterynarz wpisuje dane zwierzęcia i osoby zgłaszającej do regionalnego systemu RIVIA w ciągu 2 dni roboczych." },
@@ -563,16 +564,18 @@ export function getCentralValenciaVetClinics(
  * Builds default canonical RIVIA dossier data.
  */
 export function getDefaultRiviaDossier(
-  partnerKey: "Patryk" | "Marlena" = "Marlena"
+  partnerKey: "Patryk" | "Marlena",
+  arrivalDate: string,
+  pet?: Parameters<typeof riviaPetFrom>[0]
 ): RiviaDossierData {
   const isMarlena = partnerKey === "Marlena";
   const printDate = new Date().toISOString().split("T")[0];
 
   return {
-    referenceCode: `RIVIA-TRA-${printDate.replace(/-/g, "")}-MILO`,
+    referenceCode: `RIVIA-TRA-${printDate.replace(/-/g, "")}`,
     generatedDate: printDate,
-    arrivalDate: CAT_FLIGHT_DATE,
-    pet: { ...CANONICAL_RIVIA_PET },
+    arrivalDate,
+    pet: riviaPetFrom(pet),
     owner: {
       fullName: isMarlena ? "Marlena" : "Patryk Wieczorek",
       docType: "PASSPORT",

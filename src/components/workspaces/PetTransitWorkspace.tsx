@@ -2,23 +2,22 @@
 
 import React, { useState, useEffect, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { PetTransitStep } from "@/db/schema";
-import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
+import type { Pet, PetTransitStep } from "@/db/schema";
 import {
   togglePetStepStatusAction,
   updatePetTransitStepAction,
   addPetTransitStepAction,
   deletePetTransitStepAction,
 } from "@/app/actions";
-import { PetTransitDossierModal } from "@/components/pet/PetTransitDossierModal";
+import { FlightCard, PetList, savePet, type PetTravelData } from "@/components/pet/PetTravel";
+import { RiviaRegistryModal } from "@/components/landing/RiviaRegistryModal";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { getValenciaEmergencyVetClinics, localizeVetSpecialty } from "@/lib/calculators/pet_transit_compliance";
+import { getValenciaEmergencyVetClinics, localizeVetSpecialty, petStepDueOn } from "@/lib/calculators/pet_transit_compliance";
 import { fillTemplate, formatTripDate } from "@/lib/i18n/trip_format";
 import {
   CheckCircle2,
   Circle,
   Clock,
-  ShieldCheck,
   AlertTriangle,
   Plane,
   Train,
@@ -27,31 +26,39 @@ import {
   Pencil,
   Trash2,
   Plus,
-  Printer,
   PhoneCall,
   X,
 } from "lucide-react";
 
 interface PetTransitWorkspaceProps {
   petSteps: PetTransitStep[];
-  selectedPartner: string;
-  profile?: RelocationProfileData;
+  pets: Pet[];
+  travel: PetTravelData;
 }
 
-export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetTransitWorkspaceProps) {
+const stepFields = (fd: FormData) => {
+  const field = (name: string) => String(fd.get(name) ?? "");
+  return {
+    title: field("title"), targetDate: field("targetDate"), assignedTo: field("assignedTo"), status: field("status"),
+    description: field("description"), complianceRule: field("complianceRule"), notes: field("notes"),
+  };
+};
+
+export function PetTransitWorkspace({ petSteps, pets, travel }: PetTransitWorkspaceProps) {
   const { t, language } = useLanguage();
   const copy = t.petTransit;
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [isDossierModalOpen, setIsDossierModalOpen] = useState(false);
+  const [isRiviaOpen, setIsRiviaOpen] = useState(false);
   const [editingStep, setEditingStep] = useState<PetTransitStep | null>(null);
+  const dueOn = (step: PetTransitStep) => petStepDueOn(step, travel.flightOn);
 
   const handleToggle = (step: PetTransitStep, e: React.MouseEvent) => {
     e.stopPropagation();
     startTransition(async () => {
-      await togglePetStepStatusAction(step.id, step.status || "pending");
+      await savePet(() => togglePetStepStatusAction({ id: step.id, updatedAt: step.updatedAt }));
       router.refresh();
     });
   };
@@ -60,7 +67,7 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
     e.stopPropagation();
     if (confirm(fillTemplate(t.tasksUI.deleteConfirm, { title }))) {
       startTransition(async () => {
-        await deletePetTransitStepAction(id);
+        await savePet(() => deletePetTransitStepAction({ id }));
         router.refresh();
       });
     }
@@ -71,7 +78,6 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
       if (e.key === "Escape") {
         setIsAddModalOpen(false);
         setEditingStep(null);
-        setIsDossierModalOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -97,7 +103,6 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
           <p className="text-xs text-stone-600 mt-1.5 leading-relaxed">
             {copy.workspaceSubtitle}
           </p>
-          {profile && <p className="text-xs text-stone-500 mt-1">{fillTemplate(copy.petsInProfile, { count: profile.petsCount, type: profile.petsType })}{profile.petNames ? ` — ${profile.petNames}` : ""}</p>}
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -108,12 +113,7 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
             </div>
           </div>
 
-          <button
-            onClick={() => setIsDossierModalOpen(true)}
-            className="min-h-[44px] bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5" /> {copy.officialPetPassBtn}
-          </button>
+          <button type="button" className="button-quiet" onClick={() => setIsRiviaOpen(true)}>{t.valenciaLanding.riviaPetBtn}</button>
 
           <button
             onClick={() => setIsAddModalOpen(true)}
@@ -122,6 +122,11 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
             <Plus className="w-4 h-4" /> {t.petTransit.addStepBtn}
           </button>
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+        <FlightCard travel={travel} />
+        <PetList pets={pets} flightOn={travel.flightOn} />
       </div>
 
       {/* Critical Legal Invariant Alert */}
@@ -189,9 +194,9 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
                       <span className={`font-bold text-xs ${isDone ? "line-through text-stone-400" : "text-stone-900"}`}>
                         {step.title}
                       </span>
-                      {step.targetDate && (
+                      {dueOn(step) && (
                         <span className="text-[10px] font-mono text-stone-500 bg-white border border-stone-200 px-2 py-0.5 rounded-full shadow-2xs">
-                          {fillTemplate(copy.targetDate, { date: formatTripDate(step.targetDate, language) })}
+                          {fillTemplate(copy.targetDate, { date: formatTripDate(dueOn(step)!, language) })}
                         </span>
                       )}
                       {step.assignedTo && (
@@ -330,16 +335,7 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
                 e.preventDefault();
                 const fd = new FormData(e.currentTarget);
                 startTransition(async () => {
-                  await addPetTransitStepAction({
-                    title: fd.get("title") as string,
-                    targetDate: fd.get("targetDate") as string,
-                    assignedTo: fd.get("assignedTo") as string,
-                    status: fd.get("status") as string,
-                    description: fd.get("description") as string,
-                    complianceRule: fd.get("complianceRule") as string,
-                    notes: fd.get("notes") as string,
-                  });
-                  setIsAddModalOpen(false);
+                  if (await savePet(() => addPetTransitStepAction(stepFields(fd)))) setIsAddModalOpen(false);
                 });
               }}
               className="space-y-3 text-xs"
@@ -476,16 +472,7 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
                 e.preventDefault();
                 const fd = new FormData(e.currentTarget);
                 startTransition(async () => {
-                  await updatePetTransitStepAction(editingStep.id, {
-                    title: fd.get("title") as string,
-                    targetDate: fd.get("targetDate") as string,
-                    assignedTo: fd.get("assignedTo") as string,
-                    status: fd.get("status") as string,
-                    description: fd.get("description") as string,
-                    complianceRule: fd.get("complianceRule") as string,
-                    notes: fd.get("notes") as string,
-                  });
-                  setEditingStep(null);
+                  if (await savePet(() => updatePetTransitStepAction({ ...stepFields(fd), id: editingStep.id, updatedAt: editingStep.updatedAt }))) setEditingStep(null);
                 });
               }}
               className="space-y-3 text-xs"
@@ -508,7 +495,7 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
                     id="pet-edit-target-date"
                     name="targetDate"
                     type="date"
-                    defaultValue={editingStep.targetDate || ""}
+                    defaultValue={dueOn(editingStep) ?? ""}
                     className="w-full min-h-[44px] bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-stone-900"
                   />
                 </div>
@@ -638,11 +625,7 @@ export function PetTransitWorkspace({ petSteps, selectedPartner, profile }: PetT
         </div>
       </div>
 
-      {/* Official Pet Transit Dossier Modal */}
-      <PetTransitDossierModal
-        isOpen={isDossierModalOpen}
-        onClose={() => setIsDossierModalOpen(false)}
-      />
+      <RiviaRegistryModal isOpen={isRiviaOpen} onClose={() => setIsRiviaOpen(false)} flightOn={travel.flightOn} pet={pets[0]} />
     </div>
   );
 }

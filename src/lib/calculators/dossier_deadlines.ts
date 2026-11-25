@@ -1,4 +1,3 @@
-import { CAT_FLIGHT_DATE } from "./pet_transit_compliance";
 /**
  * Document Dossier & Statutory Expiration Deadline Calculations
  * Handles DGT Modelo 06 (60 days), RIVIA (30 days), and Rabies 21-day quarantine rules.
@@ -208,14 +207,14 @@ export function calculateDossierDeadlines(params: {
   empadronamientoDate?: string | null;
   arrivalDate?: string | null;
   rabiesVaccinationDate?: string;
-  targetTravelDate?: string;
+  targetTravelDate: string;
   currentDate?: string;
 }): FullDossierStatus {
   const {
     empadronamientoDate,
     arrivalDate,
     rabiesVaccinationDate = "2026-06-10",
-    targetTravelDate = CAT_FLIGHT_DATE,
+    targetTravelDate,
     currentDate = new Date().toISOString().split("T")[0],
   } = params;
 

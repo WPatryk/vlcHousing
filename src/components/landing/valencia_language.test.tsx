@@ -46,23 +46,6 @@ it("guides the SIP health card steps and health centre details in Polish", () =>
   expect(within(dialog).queryByText(/Horario|Citas previas|Mañana|Proceed|Col:|Titular/)).toBeNull();
 });
 
-it("explains the RIVIA deadline, fees and vet steps in Polish", () => {
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date("2027-01-24T12:00:00Z"));
-  renderLanding();
-  fireEvent.click(screen.getByRole("button", { name: "Rejestr zwierząt RIVIA" }));
-  const dialog = screen.getByRole("dialog", { name: "Rejestr zwierząt RIVIA (2 koty)" });
-
-  expect(within(dialog).getByText("Zostało bardzo mało czasu: zarejestruj zwierzę u uprawnionego weterynarza. Pozostało dni: 5.")).toBeTruthy();
-  expect(within(dialog).getByText("25,00 €")).toBeTruthy();
-  expect(within(dialog).getByText("39,43 €")).toBeTruthy();
-  expect(within(dialog).queryByText(/Días|Plazo|Llegada|Progreso|Trámite|Chapa|€25|Critical/)).toBeNull();
-
-  fireEvent.click(within(dialog).getByRole("button", { name: "Kroki u weterynarza" }));
-  expect(within(dialog).getByText("Weterynarz odczytuje mikroczip")).toBeTruthy();
-  expect(within(dialog).getByText(/^Brak zaświadczenia o zameldowaniu/)).toBeTruthy();
-});
-
 it("explains IBAN mistakes and lists the bills to move in Polish", () => {
   renderLanding();
   fireEvent.click(screen.getByRole("button", { name: "Bank i polecenia zapłaty" }));

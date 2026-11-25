@@ -482,6 +482,9 @@ button.settle-entry-open:hover { background: var(--raised); }
 .todo-checklist { padding-top: 12px; border-top: 1px solid var(--line); }
 .todo-checklist h3 { margin-bottom: 6px; font-weight: 700; color: var(--cobalt); }
 .paper-card { flex-wrap: wrap; }
+.pet-card, .pet-flight { flex-wrap: wrap; padding: 4px 12px; }
+.pet-card .paper-extra { padding-left: 0; }
+.pet-flight .category-form { width: 100%; }
 .paper-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; padding: 0 0 8px 48px; }
 .paper-hint { padding: 6px 10px; border-radius: var(--r-control); background: var(--soft-clay); color: var(--clay); font-size: var(--fs-sm); font-weight: 600; }
 .paper-links { display: flex; flex-wrap: wrap; gap: 8px; }

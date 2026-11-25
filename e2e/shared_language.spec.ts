@@ -46,7 +46,7 @@ test("login errors follow a language switch and remain clear after reload", asyn
 
 for (const language of ["en", "pl"] as const) {
   for (const viewport of VIEWPORTS) {
-    test(`shared screens retain ${language} at ${viewport.width}px`, async ({ page, context }) => {
+    test(`shared screens retain ${language} at ${viewport.width}px`, async ({ page }) => {
       test.setTimeout(JOURNEY_TIMEOUT_MS);
       fs.mkdirSync(EVIDENCE, { recursive: true });
       const prefix = `${language}-${viewport.width}`;
@@ -80,9 +80,7 @@ for (const language of ["en", "pl"] as const) {
       await expect(settings).toBeVisible();
       await expect(page).toHaveURL(/[?&]tab=settings$/);
       const settingsControls = await checkControls(settings);
-      await settings.getByRole("button", { name: inLanguage(language, "Pets", "Zwierzęta"), exact: true }).click();
-      await expect(settings.getByRole("option", { name: inLanguage(language, "Cats", "Koty"), exact: true })).toBeAttached();
-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-pets.png`), animations: "disabled" });
+      await expect(settings.getByRole("button", { name: inLanguage(language, "Pets", "Zwierzęta"), exact: true })).toHaveCount(0);
       const downloadPromise = page.waitForEvent("download");
       await settings.getByRole("button", { name: inLanguage(language, "Download backup", "Pobierz kopię"), exact: true }).click();
       const download = await downloadPromise;
@@ -93,11 +91,6 @@ for (const language of ["en", "pl"] as const) {
       // Service workers are blocked here, so load every font face now as the worker cache would.
       // allSettled: next/font fallback faces use local("Arial"), which Linux CI does not have.
       await page.evaluate(() => Promise.allSettled([...document.fonts].map(font => font.load())));
-      await context.setOffline(true);
-      await settings.getByRole("button", { name: /Save Changes|Zapisz Zmiany/i }).click();
-      await expect(settings.getByRole("alert")).toHaveText(inLanguage(language, "Settings changes need an internet connection. Nothing was saved or queued.", "Zmiany ustawień wymagają internetu. Niczego nie zapisano ani nie dodano do kolejki."));
-      await page.screenshot({ path: path.join(EVIDENCE, `${prefix}-settings-offline.png`), animations: "disabled" });
-      await context.setOffline(false);
       const otherLanguage = language === "pl" ? "en" : "pl";
       await settings.getByRole("button", { name: inLanguage(language, "Polski", "English"), exact: true }).click();
       await expect(page.locator("html")).toHaveAttribute("lang", otherLanguage);

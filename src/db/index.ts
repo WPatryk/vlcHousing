@@ -3,6 +3,7 @@ import { createClient, type InArgs } from "@libsql/client";
 import { translations } from "@/lib/i18n/translations";
 import { PAPER_KINDS, type PaperKind } from "@/lib/papers/kinds";
 import { templateChecklist } from "@/lib/papers/templates";
+import { CAT_FLIGHT_DATE } from "@/lib/calculators/pet_transit_compliance";
 import { drizzle } from "drizzle-orm/libsql";
 import * as schema from "./schema";
 import path from "path";
@@ -134,6 +135,10 @@ const localSchemaAdditions = [
   ]],
   ["money_opening_balance", [{ name: "updated_at", definition: "updated_at TEXT NOT NULL DEFAULT ''" }]],
   ["money_paybacks", [{ name: "updated_at", definition: "updated_at TEXT NOT NULL DEFAULT ''" }]],
+  ["pet_transit_steps", [
+    { name: "days_from_flight", definition: "days_from_flight INTEGER" },
+    { name: "updated_at", definition: "updated_at TEXT NOT NULL DEFAULT ''" },
+  ]],
 ] as const;
 
 async function addMissingLocalColumns(table: string, columns: readonly { name: string; definition: string }[]) {
@@ -200,6 +205,7 @@ async function setUpDatabase() {
   await seedIncomeSetupsIfNeeded();
   await seedOpeningBalanceIfNeeded();
   await seedPapersIfNeeded();
+  await seedPetTravelIfNeeded();
   if (!shouldRunDestructiveMigrations()) return;
   await purgeLegacyTransitFixtures(client);
 }
@@ -305,6 +311,28 @@ async function seedPapersIfNeeded() {
       sql: `INSERT INTO paper_items (id, paper_id, title, created_by, created_at) SELECT * FROM (VALUES ${values(items)})
         WHERE NOT EXISTS (SELECT 1 FROM paper_items) AND EXISTS (SELECT 1 FROM papers WHERE id = 1 AND created_at = ?)`,
       args: [...items.flat(), now] as InArgs,
+    },
+  ], "write");
+}
+
+const STARTING_PET_STEPS: [code: string, title: string, daysFromFlight: number, assignedTo: "Marlena" | "Both"][] = [
+  ["pet_microchip", "Mikroczip (ISO 11784/11785)", -35, "Marlena"],
+  ["pet_rabies", "Szczepienie na wściekliznę + 21 dni", -30, "Marlena"],
+  ["pet_passport", "Paszport UE dla zwierzęcia", -21, "Marlena"],
+  ["pet_carrier", "Transporter na lot", -14, "Marlena"],
+  ["pet_vet_check", "Kontrola u weterynarza 24–48 h przed lotem", -2, "Marlena"],
+  ["pet_rivia", "Rejestracja w RIVIA (do 30 dni po przylocie)", 30, "Both"],
+];
+
+async function seedPetTravelIfNeeded() {
+  const now = new Date().toISOString();
+  const steps = STARTING_PET_STEPS.map(([code, title, daysFromFlight, assignedTo], index) => [code, title, daysFromFlight, assignedTo, index + 1, now]);
+  await client.batch([
+    { sql: "INSERT OR IGNORE INTO pet_travel (id, flight_on, updated_at) VALUES (1, ?, ?)", args: [CAT_FLIGHT_DATE, now] },
+    {
+      sql: `INSERT INTO pet_transit_steps (step_code, title, days_from_flight, assigned_to, sort_order, updated_at)
+        SELECT * FROM (VALUES ${steps.map(() => "(?, ?, ?, ?, ?, ?)").join(", ")}) WHERE NOT EXISTS (SELECT 1 FROM pet_transit_steps)`,
+      args: steps.flat() as InArgs,
     },
   ], "write");
 }
@@ -517,9 +545,28 @@ export async function createAllTables(c = client) {
       assigned_to TEXT DEFAULT 'Marlena',
       compliance_rule TEXT,
       notes TEXT,
-      sort_order INTEGER DEFAULT 0
+      sort_order INTEGER DEFAULT 0,
+      days_from_flight INTEGER,
+      updated_at TEXT NOT NULL DEFAULT ''
     );
   `);
+  await c.execute(`CREATE TABLE IF NOT EXISTS pets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    chip_number TEXT,
+    chip_on TEXT,
+    rabies_on TEXT,
+    rabies_valid_until TEXT,
+    is_rabies_booster INTEGER NOT NULL DEFAULT 0,
+    created_by TEXT NOT NULL CHECK (created_by IN ('Patryk', 'Marlena')),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS pet_travel (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    flight_on TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT ''
+  )`);
 
   await c.execute(`
     CREATE TABLE IF NOT EXISTS relocation_expenses (

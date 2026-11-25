@@ -16,7 +16,6 @@ import { CasitaIcon } from "../casita/CasitaIcon";
 import { CitaPreviaModal } from "../landing/CitaPreviaModal";
 import { SipHealthcareModal } from "../landing/SipHealthcareModal";
 import { SepaMigrationModal } from "../landing/SepaMigrationModal";
-import { RiviaRegistryModal } from "../landing/RiviaRegistryModal";
 import { SpanishTaxSimulatorCard } from "../landing/SpanishTaxSimulatorCard";
 import { DgtMatriculationModal } from "../transit/DgtMatriculationModal";
 
@@ -48,7 +47,7 @@ export function PapersView({ data, partner }: { data: PaperData; partner: string
   const { t } = useLanguage();
   const [sheet, setSheet] = useState<{ id?: number }>();
   const [printout, setPrintout] = useState<Paper>();
-  const [tool, setTool] = useState<"sepa" | "rivia">();
+  const [isSepaOpen, setIsSepaOpen] = useState(false);
   const shown = data.papers.filter((paper) => partner === "all" || paper.assignedTo === partner || paper.assignedTo === "Both");
   const open = shown.filter((paper) => !paper.doneAt).sort(byDate);
   const done = shown.filter((paper) => paper.doneAt).sort((a, b) => b.doneAt!.localeCompare(a.doneAt!));
@@ -74,8 +73,7 @@ export function PapersView({ data, partner }: { data: PaperData; partner: string
         <summary>{t.papers.tools}</summary>
         <div className="space-y-3">
           <div className="row-wrap">
-            <button type="button" className="button-quiet" onClick={() => setTool("sepa")}>{t.valenciaLanding.sepaBankingBtn}</button>
-            <button type="button" className="button-quiet" onClick={() => setTool("rivia")}>{t.valenciaLanding.riviaPetBtn}</button>
+            <button type="button" className="button-quiet" onClick={() => setIsSepaOpen(true)}>{t.valenciaLanding.sepaBankingBtn}</button>
           </div>
           <SpanishTaxSimulatorCard />
         </div>
@@ -85,8 +83,7 @@ export function PapersView({ data, partner }: { data: PaperData; partner: string
         initialTab={printout?.kind === "nie" ? "nie-verde" : "padron"} padronStatus={padronStatus} />
       <SipHealthcareModal isOpen={printout?.kind === "sip"} onClose={closePrintout} partner={printout && asPartner(printout.assignedTo)} padronStatus={padronStatus} />
       <DgtMatriculationModal isOpen={printout?.kind === "dgt"} onClose={closePrintout} />
-      <SepaMigrationModal isOpen={tool === "sepa"} onClose={() => setTool(undefined)} partner={toolPartner} />
-      <RiviaRegistryModal isOpen={tool === "rivia"} onClose={() => setTool(undefined)} partner={toolPartner} />
+      <SepaMigrationModal isOpen={isSepaOpen} onClose={() => setIsSepaOpen(false)} partner={toolPartner} />
     </div>
   );
 }

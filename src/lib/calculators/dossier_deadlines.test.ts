@@ -100,8 +100,4 @@ describe("Document Dossier & Legal Expiration Countdown Tracker", () => {
     expect(dossier.rabiesCompliance.status).toBe("valid");
     expect(dossier.allCriticalDocumentsValid).toBe(true);
   });
-
-  it("counts the rabies check from the cat's booked flight by default", () => {
-    expect(calculateDossierDeadlines({ currentDate: "2026-11-25" }).rabiesCompliance.targetTravelDate).toBe("2026-12-30");
-  });
 });

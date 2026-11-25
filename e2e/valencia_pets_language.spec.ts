@@ -78,12 +78,6 @@ for (const language of ["en", "pl"] as const) {
       await closeDialog(sip);
 
       await page.locator("main summary").filter({ hasText: inLanguage("Tools", "Narzędzia") }).click();
-      const rivia = await openDialog(inLanguage("RIVIA pet register", "Rejestr zwierząt RIVIA"), inLanguage("RIVIA pet register (2 cats)", "Rejestr zwierząt RIVIA (2 koty)"));
-      await capture("rivia-deadline", rivia);
-      await rivia.getByRole("button", { name: inLanguage("Steps at the vet", "Kroki u weterynarza"), exact: true }).click();
-      await capture("rivia-steps", rivia);
-      await closeDialog(rivia);
-
       const sepa = await openDialog(inLanguage("Bank and direct debits", "Bank i polecenia zapłaty"), inLanguage("Spanish bank account and direct debits (SEPA)", "Bank w Hiszpanii i polecenia zapłaty (SEPA)"));
       await sepa.getByLabel(inLanguage("Spanish bank account number (IBAN)", "Numer konta w hiszpańskim banku (IBAN)")).fill(SHORT_IBAN);
       await expect(sepa.getByText(inLanguage("A Spanish IBAN has exactly 24 characters (you entered 8).", "Hiszpański IBAN ma dokładnie 24 znaki (wpisano: 8)."), { exact: true })).toBeVisible();
@@ -128,9 +122,11 @@ for (const language of ["en", "pl"] as const) {
       await capture("pets-edit-step", editStep);
       await editStep.getByRole("button", { name: inLanguage("Cancel", "Anuluj"), exact: true }).click();
       await expect(editStep).toBeHidden();
-      const papers = await openDialog(inLanguage("Pet travel papers (A4)", "Dokumenty podróży zwierząt (A4)"), inLanguage("Pet travel papers for the EU", "Dokumenty podróży zwierzęcia w UE"));
-      await capture("pets-travel-papers", papers);
-      await closeDialog(papers);
+      const rivia = await openDialog(inLanguage("RIVIA pet register", "Rejestr zwierząt RIVIA"), inLanguage("RIVIA pet register", "Rejestr zwierząt RIVIA"));
+      await capture("rivia-deadline", rivia);
+      await rivia.getByRole("button", { name: inLanguage("Steps at the vet", "Kroki u weterynarza"), exact: true }).click();
+      await capture("rivia-steps", rivia);
+      await closeDialog(rivia);
 
       fs.writeFileSync(path.join(EVIDENCE, `${prefix}-measurements.json`), JSON.stringify(measurements, null, 2));
       expect(errors).toEqual([]);

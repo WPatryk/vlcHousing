@@ -11,6 +11,13 @@ import {
 } from './document_preview_helpers';
 import { getDefaultSipDossier } from '@/lib/calculators/sip_healthcare';
 import { getDefaultRiviaDossier } from '@/lib/calculators/rivia_registry';
+const TEST_CAT = { name: "Kot", chipNumber: "616093900123456", chipOn: "2026-06-10", rabiesOn: "2026-06-10", rabiesValidUntil: "2027-06-10", isRabiesBooster: true };
+const completeDossier = (partner: "Patryk" | "Marlena") => {
+  const dossier = getDefaultRiviaDossier(partner, "2026-12-30", TEST_CAT);
+  dossier.pet.passportNumber = "PL-0192837";
+  return dossier;
+};
+
 import { generateSepaMandate } from '@/lib/calculators/sepa_migration';
 import {
   DEFAULT_PATRYK_SOLVENCY_PROFILE,
@@ -194,7 +201,7 @@ describe('Document Pre-flight Validation Hub', () => {
 
   describe('RIVIA Companion Animal Registration Pre-flight', () => {
     it('validates a compliant RIVIA pet dossier', () => {
-      const riviaData = getDefaultRiviaDossier('Marlena');
+      const riviaData = completeDossier("Marlena");
       const result = validateDocumentPreflight('rivia_registry', riviaData);
 
       expect(result.isReady).toBe(true);
@@ -204,9 +211,9 @@ describe('Document Pre-flight Validation Hub', () => {
 
     it('flags missing 15-digit ISO microchip format', () => {
       const riviaData = {
-        ...getDefaultRiviaDossier('Marlena'),
+        ...completeDossier("Marlena"),
         pet: {
-          ...getDefaultRiviaDossier('Marlena').pet,
+          ...completeDossier("Marlena").pet,
           microchipNumber: '12345',
         },
       };

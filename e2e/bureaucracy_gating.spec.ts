@@ -105,9 +105,8 @@ test.describe("Valencia paperwork printouts and tools on Documents (E2E)", () =>
     await closeModal(page);
   });
 
-  test("should open RIVIA modal with 30-day countdown and verify statutory fee breakdown", async ({ page }) => {
-    // Open RIVIA modal from Tools
-    await openTools(page);
+  test("should open RIVIA modal on Pets with 30-day countdown and verify statutory fee breakdown", async ({ page }) => {
+    await switchWorkspace(page, "pets");
     const riviaBtn = page.getByRole("button", { name: /RIVIA pet register|Rejestr zwierząt RIVIA/i }).first();
     await riviaBtn.click();
 

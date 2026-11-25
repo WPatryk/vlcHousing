@@ -48,13 +48,20 @@ import {
   getRiviaTransferChecklist,
   getCentralValenciaVetClinics,
   getDefaultRiviaDossier,
-  CANONICAL_RIVIA_PET,
+  riviaPetFrom,
   CENTRAL_VALENCIA_VET_CLINICS,
   RIVIA_STATUTORY_WINDOW_DAYS,
   RIVIA_VET_FEE_ESTIMATE_EUR,
   VALENCIA_CENSO_CANINO_FEE_EUR,
   RiviaDossierData,
 } from "./calculators/rivia_registry";
+const TEST_CAT = { name: "Kot", chipNumber: "616093900123456", chipOn: "2026-06-10", rabiesOn: "2026-06-10", rabiesValidUntil: "2027-06-10", isRabiesBooster: true };
+const completeDossier = (partner: "Patryk" | "Marlena") => {
+  const dossier = getDefaultRiviaDossier(partner, "2026-12-30", TEST_CAT);
+  dossier.pet.passportNumber = "PL-0192837";
+  return dossier;
+};
+
 import { translations } from "./i18n/translations";
 import {
   DEFAULT_RELOCATION_PROFILE,
@@ -486,10 +493,10 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       });
 
       it("T1.F8.4: default canonical dossier provides complete pet and owner structures", () => {
-        const patryk = getDefaultRiviaDossier("Patryk");
-        const marlena = getDefaultRiviaDossier("Marlena");
+        const patryk = completeDossier("Patryk");
+        const marlena = completeDossier("Marlena");
 
-        expect(patryk.pet.name).toBe("Milo");
+        expect(patryk.pet.name).toBe("Kot");
         expect(patryk.pet.microchipNumber).toBe("616093900123456");
         expect(patryk.owner.fullName).toBe("Patryk Wieczorek");
         expect(marlena.owner.fullName).toBe("Marlena");
@@ -899,7 +906,7 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
           referenceCode: "REF-TEST",
           generatedDate: "2026-11-19",
           arrivalDate: "2026-11-19",
-          pet: { ...CANONICAL_RIVIA_PET, microchipNumber: "", passportNumber: "" },
+          pet: riviaPetFrom(),
           owner: {
             fullName: "Patryk",
             docType: "PASSPORT",
@@ -923,7 +930,7 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       });
 
       it("T2.BC7.6: issues warning for pending empadronamiento without blocking vet transfer", () => {
-        const validDossier = getDefaultRiviaDossier("Marlena");
+        const validDossier = completeDossier("Marlena");
         validDossier.hasEmpadronamiento = false;
 
         const result = validateRiviaPrerequisites(validDossier);
@@ -963,8 +970,8 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       });
 
       it("T2.BC8.5: default dossier reference code follows standardized RIVIA format", () => {
-        const dossier = getDefaultRiviaDossier("Marlena");
-        expect(dossier.referenceCode).toMatch(/^RIVIA-TRA-\d{8}-MILO$/);
+        const dossier = completeDossier("Marlena");
+        expect(dossier.referenceCode).toMatch(/^RIVIA-TRA-\d{8}$/);
       });
     });
   });
@@ -1030,9 +1037,9 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(verifiedPartner).toBe("Patryk");
 
       // Generate personalized RIVIA dossier
-      const dossier = getDefaultRiviaDossier(verifiedPartner!);
+      const dossier = completeDossier(verifiedPartner!);
       expect(dossier.owner.fullName).toBe("Patryk Wieczorek");
-      expect(dossier.pet.name).toBe("Milo");
+      expect(dossier.pet.name).toBe("Kot");
     });
 
     it("T3.4: RIVIA Domain Calculations integrated with A4 Printable Document Generation", () => {
@@ -1042,7 +1049,7 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
         currentDate: "2026-11-25",
       });
       const fees = calculateRiviaRegistrationFees(true);
-      const dossier = getDefaultRiviaDossier("Marlena");
+      const dossier = completeDossier("Marlena");
 
       // Integrate into printable dossier
       dossier.arrivalDate = countdown.arrivalDate;
@@ -1228,7 +1235,7 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
     });
 
     it("Scenario 4.4: Pet relocation arrival countdown from Poland to Valencia with clinic selection and A4 request print", () => {
-      // 1. Milo arrives in Valencia on 2026-11-19
+      // 1. The cat arrives in Valencia on 2026-11-19
       const arrival = "2026-11-19";
       let countdown = calculateRiviaStatutoryCountdown({
         arrivalDate: arrival,
@@ -1268,7 +1275,7 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(chosenClinic.name).toBe("Clínica Veterinaria Ruzafa");
 
       // 6. Assemble dossier data
-      const dossier = getDefaultRiviaDossier("Marlena");
+      const dossier = completeDossier("Marlena");
       dossier.selectedClinic = chosenClinic;
       dossier.arrivalDate = arrival;
 

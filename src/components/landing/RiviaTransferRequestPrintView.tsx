@@ -12,6 +12,8 @@ export function RiviaTransferRequestPrintView({
   data,
 }: RiviaTransferRequestPrintViewProps) {
   const { pet, owner, selectedClinic, referenceCode, generatedDate } = data;
+  const orBlank = (value: string) => value || "__________";
+  const neutered = pet.neutered === undefined ? "" : pet.neutered ? "(Esterilizado)" : "(Sin esterilizar)";
 
   return (
     <div className="bg-white text-slate-900 font-sans p-6 sm:p-8 rounded-xl shadow border border-slate-300 text-xs space-y-4 print:border-none print:shadow-none print:p-0 print:m-0 print:space-y-3 print:text-black">
@@ -42,7 +44,7 @@ export function RiviaTransferRequestPrintView({
             Animal Registrado
           </span>
           <div className="text-xs font-bold text-emerald-900 print:text-black font-mono mt-0.5">
-            {pet.name} ({pet.breed})
+            {orBlank(pet.name)}{pet.breed && ` (${pet.breed})`}
           </div>
           <span className="text-[9px] text-emerald-800 print:text-black block">
             Especie {pet.species}
@@ -95,15 +97,15 @@ export function RiviaTransferRequestPrintView({
           <div className="p-3 bg-white border border-slate-200 rounded space-y-1">
             <div className="flex justify-between">
               <span className="text-slate-600">Nombre del Animal:</span>
-              <strong className="text-slate-950">{pet.name}</strong>
+              <strong className="text-slate-950">{orBlank(pet.name)}</strong>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-600">Especie y Sexo:</span>
-              <span className="text-slate-900 font-medium">{pet.species} • {pet.sex} {pet.neutered ? "(Esterilizado)" : "(Sin esterilizar)"}</span>
+              <span className="text-slate-900 font-medium">{pet.species} • {orBlank(pet.sex)} {neutered}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-600">Raza y Capa:</span>
-              <span className="text-slate-900 font-medium">{pet.breed} • {pet.color}</span>
+              <span className="text-slate-900 font-medium">{orBlank(pet.breed)} • {orBlank(pet.color)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-600">Fecha de Nacimiento:</span>

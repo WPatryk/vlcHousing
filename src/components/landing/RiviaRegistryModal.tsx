@@ -28,7 +28,7 @@ import {
   RiviaDossierData,
   RiviaVetClinic,
 } from "@/lib/calculators/rivia_registry";
-import { CAT_FLIGHT_DATE } from "@/lib/calculators/pet_transit_compliance";
+import type { Pet } from "@/db/schema";
 import { RiviaTransferRequestPrintView } from "./RiviaTransferRequestPrintView";
 import { A4DocumentPreviewModal } from "@/components/export/A4DocumentPreviewModal";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -38,6 +38,8 @@ interface RiviaRegistryModalProps {
   isOpen: boolean;
   onClose: () => void;
   partner?: "Patryk" | "Marlena";
+  flightOn: string;
+  pet?: Pet;
 }
 
 type ModalTab = "countdown" | "checklist" | "clinics" | "dossier";
@@ -54,21 +56,23 @@ export function RiviaRegistryModal({
   isOpen,
   onClose,
   partner = "Marlena",
+  flightOn,
+  pet,
 }: RiviaRegistryModalProps) {
   const { t, language } = useLanguage();
   const copy = t.riviaRegistry;
   const [activeTab, setActiveTab] = useState<ModalTab>("countdown");
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [dossierData, setDossierData] = useState<RiviaDossierData>(() =>
-    getDefaultRiviaDossier(partner)
+    getDefaultRiviaDossier(partner, flightOn, pet)
   );
   const [districtFilter, setDistrictFilter] = useState<string>("all");
-  const [selectedArrivalDate, setSelectedArrivalDate] = useState<string>(CAT_FLIGHT_DATE);
+  const [selectedArrivalDate, setSelectedArrivalDate] = useState(flightOn);
 
-  // Keep dossier partner in sync
   useEffect(() => {
-    setDossierData(getDefaultRiviaDossier(partner));
-  }, [partner]);
+    setDossierData(getDefaultRiviaDossier(partner, flightOn, pet));
+    setSelectedArrivalDate(flightOn);
+  }, [partner, flightOn, pet]);
 
   // Modal Escape key listener
   useEffect(() => {
@@ -83,9 +87,7 @@ export function RiviaRegistryModal({
 
   if (!isOpen) return null;
 
-  const countdown = calculateRiviaStatutoryCountdown({
-    arrivalDate: selectedArrivalDate,
-  });
+  const countdown = selectedArrivalDate ? calculateRiviaStatutoryCountdown({ arrivalDate: selectedArrivalDate }) : undefined;
   const fees = calculateRiviaRegistrationFees(true);
   const validation = validateRiviaPrerequisites(dossierData, language);
   const checklist = getRiviaTransferChecklist(dossierData, language);
@@ -219,26 +221,32 @@ export function RiviaRegistryModal({
               {/* Countdown Card */}
               <div className="p-5 bg-white border border-stone-200 rounded-2xl shadow-xs space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">
-                      {copy.daysRemainingLabel}
-                    </span>
-                    <div className="text-2xl sm:text-3xl font-bold font-mono text-stone-900 mt-0.5">
-                      {countdown.daysRemaining}
+                  {countdown ? (
+                    <div>
+                      <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider block">
+                        {copy.daysRemainingLabel}
+                      </span>
+                      <div className="text-2xl sm:text-3xl font-bold font-mono text-stone-900 mt-0.5">
+                        {countdown.daysRemaining}
+                      </div>
+                      <span className="text-xs text-stone-500">
+                        {copy.deadlineLabel} <strong>{formatTripDate(countdown.deadlineDate, language)}</strong>
+                      </span>
                     </div>
-                    <span className="text-xs text-stone-500">
-                      {copy.deadlineLabel} <strong>{formatTripDate(countdown.deadlineDate, language)}</strong>
-                    </span>
-                  </div>
+                  ) : (
+                    <p role="status" className="text-sm font-bold text-stone-900">{copy.arrivalMissing}</p>
+                  )}
 
                   <div className="flex flex-col sm:items-end gap-1.5">
-                    <span
-                      className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold border ${getStatusColor(
-                        countdown.status
-                      )}`}
-                    >
-                      {fillTemplate(copy[STATUS_ACTION_KEYS[countdown.status]], { days: countdown.daysRemaining })}
-                    </span>
+                    {countdown && (
+                      <span
+                        className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold border ${getStatusColor(
+                          countdown.status
+                        )}`}
+                      >
+                        {fillTemplate(copy[STATUS_ACTION_KEYS[countdown.status]], { days: countdown.daysRemaining })}
+                      </span>
+                    )}
                     <label className="text-[11px] text-stone-500 font-medium flex items-center gap-1.5 mt-1">
                       <Calendar className="w-3.5 h-3.5 text-stone-400" />
                       {copy.arrivalDateLabel}:
@@ -252,7 +260,7 @@ export function RiviaRegistryModal({
                   </div>
                 </div>
 
-                {/* Progress Bar */}
+                {countdown && (
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-[11px] text-stone-500">
                     <span>{fillTemplate(copy.progressArrival, { date: formatTripDate(countdown.arrivalDate, language) })}</span>
@@ -274,6 +282,7 @@ export function RiviaRegistryModal({
                     />
                   </div>
                 </div>
+                )}
               </div>
 
               {/* Fee Breakdown */}
@@ -309,7 +318,7 @@ export function RiviaRegistryModal({
                       {formatMoney(fees.totalEstimatedFeeEur, language)}
                     </strong>
                     <span className="text-[10px] text-emerald-700">
-                      {fillTemplate(copy.totalFeeNote, { pet: dossierData.pet.name })}
+                      {fillTemplate(copy.totalFeeNote, { pet: dossierData.pet.name || copy.unnamedPet })}
                     </span>
                   </div>
                 </div>
@@ -497,7 +506,7 @@ export function RiviaRegistryModal({
         <div className="bg-stone-100 p-3.5 sm:p-4 border-t border-stone-200 flex justify-between items-center text-xs">
           <span className="text-stone-500 font-mono text-[11px]">
             {copy.ownerLabel} <strong>{dossierData.owner.fullName}</strong> • {copy.petLabel}{" "}
-            <strong>{dossierData.pet.name}</strong>
+            <strong>{dossierData.pet.name || copy.unnamedPet}</strong>
           </span>
           <button
             onClick={onClose}

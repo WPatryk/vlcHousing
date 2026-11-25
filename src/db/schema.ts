@@ -153,6 +153,27 @@ export const petTransitSteps = sqliteTable("pet_transit_steps", {
   complianceRule: text("compliance_rule"),
   notes: text("notes"),
   sortOrder: integer("sort_order").default(0),
+  daysFromFlight: integer("days_from_flight"),
+  updatedAt: text("updated_at").notNull().default(""),
+});
+
+export const pets = sqliteTable("pets", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  chipNumber: text("chip_number"),
+  chipOn: text("chip_on"),
+  rabiesOn: text("rabies_on"),
+  rabiesValidUntil: text("rabies_valid_until"),
+  isRabiesBooster: integer("is_rabies_booster", { mode: "boolean" }).notNull().default(false),
+  createdBy: text("created_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});
+
+export const petTravel = sqliteTable("pet_travel", {
+  id: integer("id").primaryKey(),
+  flightOn: text("flight_on").notNull(),
+  updatedAt: text("updated_at").notNull().default(""),
 });
 
 export const relocationExpenses = sqliteTable("relocation_expenses", {
@@ -322,6 +343,7 @@ export type Milestone = typeof milestones.$inferSelect;
 export type NewMilestone = typeof milestones.$inferInsert;
 export type PetTransitStep = typeof petTransitSteps.$inferSelect;
 export type NewPetTransitStep = typeof petTransitSteps.$inferInsert;
+export type Pet = typeof pets.$inferSelect;
 export type RelocationExpense = typeof relocationExpenses.$inferSelect;
 export type NewRelocationExpense = typeof relocationExpenses.$inferInsert;
 export type Neighborhood = typeof neighborhoods.$inferSelect;
