@@ -21,6 +21,7 @@ import {
   calculateRiviaStatutoryCountdown,
   calculateRiviaRegistrationFees,
   validateRiviaPrerequisites,
+  validateMicrochipFormat,
   getRiviaTransferChecklist,
   getCentralValenciaVetClinics,
   getDefaultRiviaDossier,
@@ -322,9 +323,9 @@ export function RiviaRegistryModal({
             <div className="space-y-3">
               <div className="p-3 bg-white border border-stone-200 rounded-xl flex items-center justify-between text-xs">
                 <span className="font-semibold text-stone-800">
-                  {validation.canProceed
-                    ? t.riviaRegistry.prerequisitesMet
-                    : t.riviaRegistry.missingPrerequisites}
+                  {validateMicrochipFormat(dossierData.pet.microchipNumber)
+                    ? t.riviaRegistry.chipReady
+                    : t.riviaRegistry.chipMissing}
                 </span>
                 {validation.warnings.length > 0 && (
                   <span className="text-[11px] text-amber-700 font-medium">

@@ -63,11 +63,16 @@ export function PapersView({ data, partner }: { data: PaperData; partner: string
   const { t } = useLanguage();
   const [sheet, setSheet] = useState<{ id?: number }>();
   const [printout, setPrintout] = useState<Paper>();
+  const [sipPaper, setSipPaper] = useState<Paper>();
+  const print = (paper: Paper) => {
+    setPrintout(paper);
+    if (paper.kind === "sip") setSipPaper(paper);
+  };
   const shown = data.papers.filter((paper) => partner === "all" || isFor(paper, partner));
   const open = shown.filter((paper) => !paper.doneAt).sort(byDate);
   const done = shown.filter((paper) => paper.doneAt).sort(byDoneAt);
   const card = (paper: Paper) => (
-    <PaperCard key={paper.id} paper={paper} data={data} onOpen={() => setSheet({ id: paper.id })} onPrint={() => setPrintout(paper)} />
+    <PaperCard key={paper.id} paper={paper} data={data} onOpen={() => setSheet({ id: paper.id })} onPrint={() => print(paper)} />
   );
 
   return (
@@ -82,7 +87,7 @@ export function PapersView({ data, partner }: { data: PaperData; partner: string
       )}
       <PaperTools partner={partner} />
       {sheet && <PaperSheet key={sheet.id ?? "new"} data={data} paperId={sheet.id} onClose={() => setSheet(undefined)} />}
-      <Printouts printout={printout} papers={data.papers} onClose={() => setPrintout(undefined)} />
+      <Printouts printout={printout} sipPaper={sipPaper} papers={data.papers} onClose={() => setPrintout(undefined)} />
     </div>
   );
 }
@@ -107,17 +112,20 @@ function PaperTools({ partner }: { partner: string }) {
   );
 }
 
-/** The padrón/NIE and DGT windows mount only while open, so they start fresh on the row they were opened from; SIP stays mounted to keep typed form input. */
-function Printouts({ printout, papers: all, onClose }: { printout?: Paper; papers: Paper[]; onClose: () => void }) {
+/**
+ * The padrón/NIE and DGT windows mount only while open, so they start fresh on the row they were opened from.
+ * SIP stays mounted and keeps the last SIP row it was opened from, so closing it does not change its inputs and reset typed form input.
+ */
+function Printouts({ printout, sipPaper, papers: all, onClose }: { printout?: Paper; sipPaper?: Paper; papers: Paper[]; onClose: () => void }) {
   const kind = printout?.kind;
-  const padronStatus = printout && isPadronDone(all, printout.assignedTo) ? "completed" : "pending";
+  const padronStatus = (paper?: Paper) => paper && isPadronDone(all, paper.assignedTo) ? "completed" : "pending";
 
   return (
     <>
       {(kind === "padron" || kind === "nie") && (
-        <CitaPreviaModal isOpen onClose={onClose} initialTab={kind === "nie" ? "nie-verde" : "padron"} padronStatus={padronStatus} />
+        <CitaPreviaModal isOpen onClose={onClose} initialTab={kind === "nie" ? "nie-verde" : "padron"} padronStatus={padronStatus(printout)} />
       )}
-      <SipHealthcareModal isOpen={kind === "sip"} onClose={onClose} partner={printout && asPartner(printout.assignedTo)} padronStatus={padronStatus} />
+      <SipHealthcareModal isOpen={kind === "sip"} onClose={onClose} partner={sipPaper && asPartner(sipPaper.assignedTo)} padronStatus={padronStatus(sipPaper)} />
       {kind === "dgt" && <DgtMatriculationModal isOpen onClose={onClose} />}
     </>
   );

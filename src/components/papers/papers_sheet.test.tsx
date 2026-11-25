@@ -58,6 +58,31 @@ it("asks for the appointment date once a time is typed", () => {
   expect(date.required).toBe(true);
 });
 
+it("keeps the health centre picked in Marlena's SIP printout after it is closed and opened again", () => {
+  render(view({ ...PADRON, id: 2, kind: "sip", title: "SIP", assignedTo: "Marlena" }));
+  fireEvent.click(screen.getByRole("button", { name: "Wydruk A4: SIP" }));
+  fireEvent.click(screen.getByRole("button", { name: "2. Przychodnia i lekarz" }));
+  fireEvent.change(screen.getByLabelText("Wybierz przychodnię (Centro de Salud)"), { target: { value: "cs-benimaclet" } });
+  fireEvent.click(within(screen.getByRole("dialog", { name: "Karta zdrowia SIP: przychodnia i lekarz rodzinny" })).getAllByRole("button", { name: "Zamknij" })[0]);
+
+  fireEvent.click(screen.getByRole("button", { name: "Wydruk A4: SIP" }));
+
+  expect((screen.getByLabelText("Wybierz przychodnię (Centro de Salud)") as HTMLSelectElement).value).toBe("cs-benimaclet");
+});
+
+it("asks for Marlena's own padrón before her NIE printout, not Patryk's", () => {
+  const patrykPadron: Paper = { ...PADRON, doneAt: LOADED_AT };
+  const marlenaNie: Paper = { ...PADRON, id: 2, kind: "nie", title: "NIE", assignedTo: "Marlena" };
+  const papersView = (papers: Paper[]) => <LanguageProvider initialLanguage="pl"><PapersView data={{ today: "2026-11-25", papers, items: [] }} partner="all" /></LanguageProvider>;
+  const { rerender } = render(papersView([patrykPadron, marlenaNie]));
+  fireEvent.click(screen.getByRole("button", { name: "Wydruk A4: NIE" }));
+  expect(screen.queryByText("Najpierw potrzebne zameldowanie")).not.toBeNull();
+
+  rerender(papersView([patrykPadron, marlenaNie, { ...PADRON, id: 3, assignedTo: "Marlena", doneAt: LOADED_AT }]));
+
+  expect(screen.queryByText("Najpierw potrzebne zameldowanie")).toBeNull();
+});
+
 it("opens a padrón printout on the padrón tab even after another tab was picked last time", () => {
   render(view(PADRON));
   fireEvent.click(screen.getByRole("button", { name: "Wydruk A4: Padrón" }));

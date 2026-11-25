@@ -1,12 +1,10 @@
 ﻿"use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import {
   simulateSpanishTaxScenarios,
   SpanishTaxSimulatorInput,
 } from "@/lib/calculators/spanish_tax_simulator";
-import { RelocationProfileData } from "@/lib/calculators/relocation_profile";
-import { convertPlnToEur } from "@/lib/calculators/currency_converter";
 import { formatMoney } from "@/lib/i18n/trip_format";
 import { SpanishTaxDossierPrintView } from "./SpanishTaxDossierPrintView";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -29,14 +27,12 @@ import {
 
 export interface SpanishTaxSimulatorCardProps {
   initialGrossMonthly?: number;
-  profile?: RelocationProfileData;
   polishRyczaltRatePercent?: number;
   onOpenSettings?: () => void;
 }
 
 export function SpanishTaxSimulatorCard({
   initialGrossMonthly,
-  profile,
   polishRyczaltRatePercent,
   onOpenSettings,
 }: SpanishTaxSimulatorCardProps) {
@@ -44,36 +40,11 @@ export function SpanishTaxSimulatorCard({
   const euros = (amount: number) => formatMoney(amount || 0, language, { fractionDigits: 0 });
   const percent = (value: number) => `${value.toLocaleString(language === "pl" ? "pl-PL" : "en-GB")}%`;
 
-  // Derive default gross revenue and tax rate from unified relocation profile
-  const defaultGross = useMemo(() => {
-    if (initialGrossMonthly !== undefined) return initialGrossMonthly;
-    if (profile) {
-      const rate = profile.exchangeRateEurPln > 0 ? profile.exchangeRateEurPln : 4.30;
-      if (profile.patrykIncomeCurrency === "EUR" && profile.patrykGrossIncome) {
-        return Math.round(profile.patrykGrossIncome);
-      }
-      const plnGross = profile.patrykGrossIncome || profile.patrykMonthlyIncomePln || 25000;
-      return Math.round(convertPlnToEur(plnGross, rate));
-    }
-    return 3500;
-  }, [initialGrossMonthly, profile]);
+  const defaultRyczaltRate = polishRyczaltRatePercent ?? 12.0;
 
-  const defaultRyczaltRate = useMemo(() => {
-    if (polishRyczaltRatePercent !== undefined) return polishRyczaltRatePercent;
-    if (profile?.patrykRyczaltRate) return Math.round(profile.patrykRyczaltRate * 1000) / 10;
-    return 12.0;
-  }, [polishRyczaltRatePercent, profile]);
-
-  const [grossMonthly, setGrossMonthly] = useState<number>(defaultGross);
+  const [grossMonthly, setGrossMonthly] = useState<number>(initialGrossMonthly ?? 3500);
   const [isTarifaPlana, setIsTarifaPlana] = useState<boolean>(true);
   const [isPrintModalOpen, setIsPrintModalOpen] = useState<boolean>(false);
-
-  // Sync if defaultGross updates from profile
-  React.useEffect(() => {
-    if (initialGrossMonthly === undefined && profile) {
-      setGrossMonthly(defaultGross);
-    }
-  }, [defaultGross, initialGrossMonthly, profile]);
 
   const simulationInput: SpanishTaxSimulatorInput = {
     monthlyGrossRevenueEur: grossMonthly,
