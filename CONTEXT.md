@@ -24,10 +24,6 @@ _Avoid_: Tab, page, Runway, Dates and tasks, Life in Valencia
 The section for categories, bills, the app language, the calendar feed and the backup copy. Pets are edited on Zwierzęta.
 _Avoid_: Settings window, wizard
 
-**Household profile**:
-The one saved record behind the old move screens. No screen reads or edits it since step 11; it stays in the database until step 12.
-_Avoid_: Move settings, config
-
 **Backup copy / Kopia zapasowa**:
 A download of every saved table with its table definitions as one JSON file, from the card at the bottom of Ustawienia, for signed-in partners only. It can be restored like the daily backup file.
 _Avoid_: Diagnostics, app status
@@ -66,7 +62,7 @@ _Avoid_: Deleted category, archived
 
 **Expense / Wydatek**:
 One shared payment: amount in EUR, subcategory, date, note, who paid (Konto wspólne, Patryk or Marlena) and who entered it. A payment by Patryk or Marlena is always shared; there is no "for the other person".
-_Avoid_: Transaction, cost (move costs are the old `relocation_expenses`)
+_Avoid_: Transaction, cost (the old move costs, dropped in step 12)
 
 **Change log / Historia zmian**:
 One row per add, edit, delete or restore of an expense: who, when, and the old and new values. An edit keeps only the fields that changed; an edit that changes nothing writes no row. Shown at the bottom of the expense sheet.

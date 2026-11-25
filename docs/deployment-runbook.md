@@ -122,9 +122,9 @@ webcal://<your-vercel-domain>/api/export/calendar?token=<YOUR_CALENDAR_TOKEN>
 
 Vercel previews sit behind the Vercel login, so Google cannot subscribe to a preview feed; test the feed on production.
 
-### If Google Calendar shows no reminders
+### Google Calendar reminders
 
-Google may ignore the alarms inside a subscribed feed (to be confirmed by Patryk's test after the step 9 merge). Then set them once per phone: Google Calendar ➔ **Settings** ➔ the **Casita** calendar ➔ **Default notifications** (for example 1 day before at 09:00 for all-day entries).
+Google ignores the alarms inside a subscribed feed: every Casita event uses the calendar's own default reminders (checked 2026-11-25, when the "1 day before" alarm never arrived). Each partner sets them once on calendar.google.com ➔ **Settings** ➔ the **Casita** calendar ➔ **Event notifications** and **All-day event notifications** (for example 1 day before; Patryk did on 2026-11-25). If Casita events do not show on a phone, turn the calendar on in the Google Calendar app ➔ **Settings** ➔ **Casita** ➔ **Sync**.
 
 ---
 
@@ -175,7 +175,7 @@ pnpm tsx src/db/restore.ts "$BACKUP_FILE"
 curl -s https://your-vercel-domain/api/diagnostics/health
 ```
 
-Run the restore before the app first starts against the new database: on start the app creates its tables and a default `trip_plan` row, and the restore then refuses the database.
+Run the restore before the app first starts against the new database: on start the app creates its tables and starting rows, and the restore then refuses the database.
 
 ### Step 4: Emergency Local SQLite Offline Fallback (Option B)
 
@@ -267,53 +267,38 @@ pnpm tsx src/db/history_import.ts 2026-11 --write
 
 ---
 
-## 🧭 Trip Plan Persistence Migration (#41.3) — additive part automatic, destructive part manual
+## 🧹 Retire Old Tables (Casita step 12)
 
-### #41.5 check-in delivery (2026-10-25)
+`src/db/retire_old_tables.ts` drops the 14 old move tables (`OLD_TABLES`: `properties`, `viewings`, `neighborhoods`, `cargo_boxes`, `cargo_items`, `warsaw_apartment_items`, `transit_logs`, `transit_receipts`, `trip_plan`, `trip_overnight_stays`, `trip_checkins`, `milestones`, `relocation_expenses`, `relocation_profile`). The app stopped creating and reading them in step 12; startup never drops anything, so this one-off script is the only way they go. Money, Papers, Pets and every other current table are never touched.
 
-This ticket adds pure position helpers and a client check-in outbox; it changes no database schema, startup migration or server action. `WhereAreWeCard` has been mounted in the Road Trip workspace since #41.6b, so check-in controls are live. There is no production data step for #41.5.
+- **Dry run (default):** prints each old table that still exists with its row count, and the ones already gone. Changes nothing.
+- `--write --backup <file>`: refuses without `--backup`. The file must pass the same checks as `restore.ts` and hold every old table that still exists with exactly its live row count. Then every old table is dropped in one transaction; if anything fails, nothing is dropped. A second run prints "Nothing to drop".
+- **Undo:** restore the backup file into a new database (*Disaster Recovery* above). The code is in git (tag `relocation-final` for the old screens).
 
-Pending writes live under `vlc-checkins-v1` in the originating browser's localStorage. Reconnect, remount or manual sync replays them while the card is open. Clearing site storage removes pending writes. Server rejections stay visible for explicit discard; transport failures stay queued. A write with a lost response is reconciled against saved payloads before retrying. Web Locks serialize local tabs where supported; this is not database-enforced exactly-once delivery. See the [real-run evidence and limitations](../.scratch/roadmap-trip-planner/evidence/41-5/real-run.md).
+Run it only after the step 12 code is deployed to that environment; older code would create the empty tables again on its next start.
 
-> **Status (2026-10-26): the additive part is live on production; the destructive part is not needed.** Master auto-deploys to Vercel Production, so every additive step below except #41.11 (merged in PR #56 on 2026-10-26, but its deployment and column are not independently verified, so it is not part of this claim) has run on Turso. A production snapshot taken by the app's backup export on 2026-10-26 (v2.5.0, engine `turso`) showed: all 15 tables present with every schema column; one seeded `trip_plan` row; `trip_overnight_stays` 0 rows and `trip_checkins` 0 rows; `transit_receipts` 0 and `transit_logs` 0 (so there is nothing to purge); 5 milestones, none of the sample "Route A Leg" ones (so nothing to replace). Steps 1–3 below therefore stay unexecuted and agents never run them. Only `relocation_profile.move_date` is stale; no screen reads it any more. The destructive steps and rollback below are kept only as history and as a restore procedure.
->
-> **Deploy behaviour.** On every start (`initializeDatabase()`, all environments including Turso) the app runs only idempotent, **additive** steps: `CREATE TABLE IF NOT EXISTS` for the three trip tables, `ALTER TABLE … ADD COLUMN` for missing columns, and `INSERT … ON CONFLICT DO NOTHING` of the default `trip_plan` row (only if none exists). Existing rows are never updated. When `TURSO_DATABASE_URL` is set (`isRemoteDatabase()` in `src/db/index.ts`) the **destructive / data-rewriting** step is skipped (`shouldRunDestructiveMigrations()` is false): the fake-fixture purge. Local SQLite runs it. Casita step 1 deleted the sample-milestone replacement and the `move_date` mirror rewrite. Merging therefore does **not** 500 production. Take the backup (step 1) **before the first deploy** anyway, because the deploy itself adds tables, columns and one row.
-
-### What changes
-- Automatic on deploy (additive): tables `trip_plan` (single row, `id = 1`), `trip_overnight_stays`, `trip_checkins`; `relocation_profile` columns `roof_box_fitted` (default 1), `vehicle_height_with_box_m`, `roof_load_limit_kg` (75), `roof_box_speed_cap_kmh` (130), `loaded_consumption_l_per_100_km` (8.5); the default plan row arrival `2026-11-06T15:00:00+01:00`, 4 days, pinned `arrival,days` (derived departure `2026-11-03T07:00:00+01:00`, scheduled arrival `2026-11-06T14:22:00+01:00`, slack 38 min).
-- #41.4 automatic additive extension: `trip_plan.hotel_night_rate_eur REAL NOT NULL DEFAULT 100` is created in the base DDL and added to existing tables when missing. Existing trips receive the safe €100 default; later startups preserve saved rates. No data-rewriting step is added. Tyres/socks remain in the existing trip settings fields; consumption and measured roof-box height remain in the profile. The settings panel and comparison cards are mounted in the Road Trip workspace by #41.6b.
-- #41.11 (merged in PR #56 at `5829012`; pending production verification: deployment of the column is not independently verified, and it is excluded from the 2026-10-26 production status above, whose snapshot predates the column) automatic additive extension: `trip_checkins.route_id TEXT` (nullable) is created in the base DDL and added to existing tables when missing. No data step: rows saved before it keep `route_id = NULL` and count for whichever route is active, and replayed pre-deploy queue payloads are stamped with the active route at insert time. Production held 0 check-ins in the 2026-10-26 snapshot.
-- #41.10 automatic additive extension: `cargo_boxes.placement TEXT NOT NULL DEFAULT 'trunk'` (existing boxes become trunk), `relocation_profile.roof_bars_kg REAL NOT NULL DEFAULT 5` and `relocation_profile.roof_box_empty_kg REAL NOT NULL DEFAULT 15` are created in the base DDL and added to existing tables when missing. No data-rewriting step is added; later startups preserve saved values. Roof-box capacity is `roof_load_limit_kg - roof_bars_kg - roof_box_empty_kg` (55 kg by default). Boxes already placed on the roof stay stored and counted if the box is later un-fitted (`roof_box_fitted = 0`); the cargo workspace then shows a warning instead of the capacity bar.
-- #41.6a–#41.6d (W4) add no schema, migration or data step: the re-plan engine is pure, held stops reuse `trip_overnight_stays` rows (status `suggested`), the vault reuses the existing stay actions and the roof-box switch reuses `roof_box_fitted`. Self-hosted fonts are described in the section above.
-- Manual, user-approved (destructive; not needed on production, see the status note above): removal of the exact historical sample receipts/stints (Nov 15–18 `ORL-WAW-01`, `ARAL-SCW-02`, `TOT-BES-03`, `REP-JON-04`, `AW-A2-TOLL-01`, `APRR-A36-02`, `VINCI-A9-03`, `DGT-AP7-FREE` and the two sample stints), matched on **all** columns in `src/db/trip_migration.ts`; replacement of the four sample "Route A Leg" milestones by one `Trip day N: <town>` milestone per planned day; optional `move_date` mirror re-sync. Real household rows are never matched.
-- Until the manual steps run, consumers read the anchors from `trip_plan`; `relocation_profile.move_date` is a deprecated column that no screen reads.
-
-### 1. Backup (read-only, before the first deploy of this change)
 ```bash
-turso db shell vlc-housing-db .dump > backups/vlc-housing-pre-41-3-$(date +%F).sql
-turso db create vlc-housing-db-pre-41-3 --from-db vlc-housing-db   # point-in-time copy; keep it until verification passes
-curl -s -H "Cookie: vlc_partner_session=<session>" https://<your-vercel-domain>/api/export/backup -o backups/app-snapshot-pre-41-3.json
+# 1. Preview first (agents only run it here, with a one-day write token for vlc-housing-preview)
+export TURSO_DATABASE_URL="$(turso db show vlc-housing-preview --url)"
+export TURSO_AUTH_TOKEN="$(turso db tokens create vlc-housing-preview --expiration 1d)"
+pnpm tsx src/db/retire_old_tables.ts                                   # dry run: lists the 14 tables and counts
+pnpm tsx src/db/backup.ts "backups/preview-backup.json"               # same file as the daily job
+pnpm tsx src/db/retire_old_tables.ts --write --backup "backups/preview-backup.json"   # ends with "Dropped 14 tables."
+# open the preview app: every section loads; Ustawienia › Backup copy still downloads
+
+# 2. Production (Patryk only, after the preview passed)
+#    a. Ustawienia › Backup copy: download the file right before the drop
+#    b. Prove it restores into a database with no tables, and compare recordCounts with the app
+turso db create vlc-housing-restore-check
+export TURSO_DATABASE_URL="$(turso db show vlc-housing-restore-check --url)"
+export TURSO_AUTH_TOKEN="$(turso db tokens create vlc-housing-restore-check --expiration 1d)"
+pnpm tsx src/db/restore.ts "valencia-db-backup-YYYY-MM-DD.json"        # must print the counts and no "Restore failed"
+turso db destroy vlc-housing-restore-check
+#    c. Restore the same file into a local file database too (Option B above, data/properties.db)
+#    d. Dry run, then drop, on production
+export TURSO_DATABASE_URL="$(turso db show vlc-housing-db --url)"
+export TURSO_AUTH_TOKEN="$(turso db tokens create vlc-housing-db --expiration 1d)"
+pnpm tsx src/db/retire_old_tables.ts
+pnpm tsx src/db/retire_old_tables.ts --write --backup "valencia-db-backup-YYYY-MM-DD.json"
+# open the live app: every section loads
 ```
-Record row counts of `relocation_profile`, `transit_receipts`, `transit_logs`, `milestones`, `properties` for later comparison.
-
-### 2. Dry run (SELECT only)
-Run the `SELECT` form of each purge `DELETE` from `src/db/trip_migration.ts` and confirm it matches only the sample rows (expected: 8 receipts and 2 stints at most; zero if the household already removed them).
-
-### 3. Destructive migration (manual, only after explicit approval; the additive schema and default plan row already exist after deploy)
-1. Run the purge `DELETE`s from step 2 (receipts, stints) in one `turso db shell` session.
-2. Replace the four sample milestones (`track = 'road_trip'`, `status = 'pending'`, exact titles in `migrateTripMilestonesIfNeeded`) with one `Trip day N: <town>` milestone per planned day from the saved plan.
-3. Optional: re-sync the mirror with `UPDATE relocation_profile SET move_date = substr((SELECT arrival_at FROM trip_plan WHERE id = 1), 1, 10)`; skipping it is safe because no screen reads it.
-
-### 4. Verify
-```sql
-SELECT count(*) FROM trip_plan;                                   -- 1
-SELECT pinned_anchors, arrival_at, departure_at FROM trip_plan;    -- two pins, arrival is the target
-SELECT count(*) FROM trip_overnight_stays;                        -- 0 (no invented bookings)
-SELECT count(*) FROM transit_receipts WHERE receipt_ref IN ('ORL-WAW-01','ARAL-SCW-02','TOT-BES-03','REP-JON-04','AW-A2-TOLL-01','APRR-A36-02','VINCI-A9-03','DGT-AP7-FREE'); -- 0 unless a real row re-used a ref
-SELECT pets_count, pet_names FROM relocation_profile;             -- unchanged
-```
-Check `/api/diagnostics/health`, sign in as both partners, change a limit as one and confirm the other sees it.
-
-### 5. Rollback
-- Before the deploy: restore from the point-in-time copy (`vlc-housing-db-pre-41-3`) or replay the `.dump` into a fresh database and re-point `TURSO_DATABASE_URL`.
-- After the deploy: redeploy the previous Vercel build **and** restore the data copy; the additive tables/columns are ignored by the old build, but old code would recreate the deleted sample receipts only if the old seed runs on an empty `transit_receipts` table — do not run `pnpm db:seed` against production.

@@ -22,7 +22,7 @@
 | 9 | Calendar and shared to-dos | 3 | done | #148–#150 | #151 |
 | 10 | Today screen | 6, 8, 9 | done | #164–#166 | #167 |
 | 11 | Papers per person + Pets rework | 3, 9 | done | #158–#160 | #163 |
-| 12 | Retire old tables and leftovers | 11, 14 + fresh backup | planned | | |
+| 12 | Retire old tables and leftovers | 11, 14 + fresh backup | in progress | #168–#170 | |
 | 13 | Co robimy?: ideas, restaurants, films | 3, 9 | done | #155–#157 | #161 |
 | 14 | Automatic backups | 3 | done | #114–#115 | #116 |
 
@@ -41,7 +41,7 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - Removed the Settings Car tab and the payload and roof-box maths.
 - Language E2E screenshots go to the ignored `test-results/language-evidence/` folder.
 - Deleted the legacy Python app, `plans/`, the root `ROADMAP.md` and `QUICK_START.md`; rewrote `README.md`, `AGENTS.md` and `CONTEXT.md` for the current app.
-- Trip tables are still created at startup until step 12; unused translation keys also wait for step 12.
+- Trip tables were still created at startup until step 12; unused translation keys also waited for step 12.
 - **Done when:** no file imports route/trip code (guard test); `pnpm verify` and `pnpm test:e2e` pass; the cat checks count from the cat flight date.
 
 ### 2 · Design draft
@@ -113,7 +113,9 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - **Done when:** Marlena's padrón can be planned with a pre-filled checklist; pet deadlines move when the flight date changes.
 
 ### 12 · Retire old tables and leftovers
-- Fresh backup first; then a one-off, reviewed migration that drops the relocation tables (`properties`, `viewings`, `neighborhoods`, `cargo_boxes`, `cargo_items`, `warsaw_apartment_items`, `transit_logs`, `transit_receipts`, `trip_plan`, `trip_overnight_stays`, `trip_checkins`), the old move tasks `milestones` (replaced in step 9) and unused `relocation_profile` columns (no screen reads the profile since step 11); remove unused translation keys (including the old `nav.*` and the `shared.*` keys left by step 3's old header and menus).
+- The app stops creating, seeding and reading 14 old tables: the relocation tables (`properties`, `viewings`, `neighborhoods`, `cargo_boxes`, `cargo_items`, `warsaw_apartment_items`, `transit_logs`, `transit_receipts`, `trip_plan`, `trip_overnight_stays`, `trip_checkins`), the old move tasks `milestones` (replaced in step 9), `relocation_expenses` and the whole `relocation_profile` (no screen read either). The Warsaw rent starting row uses fixed defaults.
+- One-off script `src/db/retire_old_tables.ts` drops them: a dry run by default; `--write --backup <file>` only with a backup that restores and holds each table's live row count, all in one transaction. Order: preview database first, then a fresh Settings backup proven with `restore.ts` (empty Turso database and a local file database), then Patryk runs it on production.
+- Leftovers: unused translation keys removed in both languages (1,651, incl. `nav.*`, unused `shared.*`, `runway`, `spanishTax.synced`); RIVIA step offices in Polish on the Polish screen and test-only RIVIA fields removed; padrón/NIE and SIP printouts print blank lines instead of made-up personal data and say "Polonia"; `AGENTS.md` section detail moved to `docs/agents/sections.md` (Codex loads only 32 KB); Google Calendar reminders come from the Casita calendar's own notification setting (recorded in DECISIONS and the runbook).
 - **Done when:** the backup is verified, production migrated, and the app runs without the old tables.
 
 ### 13 · Co robimy? (ideas, restaurants, films)
@@ -154,7 +156,7 @@ Each step runs in its own conversation (thread). The coordinating conversation s
 | `docs/casita/ROADMAP.md` | Status table, the step's description if scope changed, a Ledger entry |
 | `docs/casita/roadmap.html` + the published page | Same changes as ROADMAP.md, then republish to the same link |
 | `docs/casita/DECISIONS.md` | New or changed decisions, each with its *why* |
-| `AGENTS.md` | Commands, architecture notes and invariants for added, changed or removed code |
+| `AGENTS.md` + `docs/agents/sections.md` | Commands, architecture notes and invariants for added, changed or removed code (per-section detail goes in `sections.md`; keep `AGENTS.md` under 30 KB, Codex loads only 32 KB) |
 | `CONTEXT.md` | Domain terms that were added, renamed or retired |
 | `README.md` | What the app does, how to run it |
 | `docs/casita/DESIGN.md` (from step 2) | Tokens, components and screen rules that changed |
@@ -163,8 +165,8 @@ Each step runs in its own conversation (thread). The coordinating conversation s
 A step is not `done` until all of these match the merged code.
 
 ### Rules for every step
-- Keep pure calculations in `src/lib/` with unit tests; new features get **their own tables** (do not reuse `relocation_expenses` or grow `relocation_profile`).
-- Startup migrations stay **additive**; anything destructive is a reviewed one-off step with a fresh backup (step 12).
+- Keep pure calculations in `src/lib/` with unit tests; new features get **their own tables**.
+- Startup migrations stay **additive**; anything destructive is a reviewed one-off script run by a person after a fresh backup that restores (like `src/db/retire_old_tables.ts`, step 12).
 - Never put real amounts or personal data into the design draft or external services.
 - Plain language in every summary to Patryk; commands and paths go in a separate technical section (AGENTS.md rule).
 - GitHub CLI runs as `WPatryk` for this repository (`gh auth switch --user WPatryk`).
