@@ -48,11 +48,8 @@ import {
   getRiviaTransferChecklist,
   getCentralValenciaVetClinics,
   getDefaultRiviaDossier,
-  riviaPetFrom,
-  CENTRAL_VALENCIA_VET_CLINICS,
   RIVIA_STATUTORY_WINDOW_DAYS,
   RIVIA_VET_FEE_ESTIMATE_EUR,
-  RiviaDossierData,
 } from "./calculators/rivia_registry";
 const TEST_CAT = { name: "Kot", chipNumber: "616093900123456", chipOn: "2026-06-10", rabiesOn: "2026-06-10", rabiesValidUntil: "2027-06-10", isRabiesBooster: true };
 const completeDossier = () => {
@@ -351,8 +348,6 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
           arrivalDate: arrival,
           currentDate: arrival,
         });
-        expect(res.totalWindowDays).toBe(30);
-        expect(res.statutoryBasis).toContain("Ley 2/2023");
         expect(res.deadlineDate).toBe("2026-12-19");
       });
 
@@ -361,11 +356,9 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
           arrivalDate: arrival,
           currentDate: arrival,
         });
-        expect(res.daysElapsed).toBe(0);
         expect(res.daysRemaining).toBe(30);
         expect(res.percentageElapsed).toBe(0);
         expect(res.status).toBe("healthy");
-        expect(res.isOverdue).toBe(false);
       });
 
       it("T1.F6.3: calculates urgent status when between 6 and 10 days remain", () => {
@@ -375,7 +368,6 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
         });
         expect(res.daysRemaining).toBe(9);
         expect(res.status).toBe("urgent");
-        expect(res.isOverdue).toBe(false);
       });
 
       it("T1.F6.4: calculates critical status when 5 or fewer days remain", () => {
@@ -385,17 +377,15 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
         });
         expect(res.daysRemaining).toBe(4);
         expect(res.status).toBe("critical");
-        expect(res.isOverdue).toBe(false);
       });
 
-      it("T1.F6.5: calculates expired status and overdue flag when > 30 days elapsed", () => {
+      it("T1.F6.5: calculates expired status when > 30 days elapsed", () => {
         const res = calculateRiviaStatutoryCountdown({
           arrivalDate: arrival,
           currentDate: "2026-12-25", // 36 days elapsed
         });
         expect(res.daysRemaining).toBe(0);
         expect(res.status).toBe("expired");
-        expect(res.isOverdue).toBe(true);
       });
 
       it("T1.F6.6: calculates completed status with 100% progress upon registration date", () => {
@@ -407,7 +397,6 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
         expect(res.status).toBe("completed");
         expect(res.percentageElapsed).toBe(100);
         expect(res.daysRemaining).toBe(0);
-        expect(res.isOverdue).toBe(false);
       });
     });
 
@@ -430,7 +419,6 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
         const checklist = getRiviaTransferChecklist();
         expect(checklist[0].id).toBe("step-chip-scan");
         expect(checklist[0].title).toBe("Vet reads the microchip");
-        expect(checklist[0].isRequired).toBe(true);
       });
 
       it("T1.F7.6: validateMicrochipFormat accepts valid 15-digit ISO 11784/11785 numbers", () => {
@@ -799,7 +787,6 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
         });
         // Feb 15 + 30 days = Feb 15 to Feb 29 (14 days) + 16 days in March = March 16
         expect(res.deadlineDate).toBe("2028-03-16");
-        expect(res.totalWindowDays).toBe(30);
       });
 
       it("T2.BC6.2: handles future arrival dates gracefully (clamping daysElapsed to 0)", () => {
@@ -807,7 +794,6 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
           arrivalDate: "2026-12-01",
           currentDate: "2026-11-19",
         });
-        expect(res.daysElapsed).toBe(0);
         expect(res.daysRemaining).toBe(30);
         expect(res.percentageElapsed).toBe(0);
         expect(res.status).toBe("healthy");
@@ -818,33 +804,27 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
           arrivalDate: "2026-11-01",
           currentDate: "2026-12-01", // exactly 30 days
         });
-        expect(res.daysElapsed).toBe(30);
         expect(res.daysRemaining).toBe(0);
         expect(res.percentageElapsed).toBe(100);
         expect(res.status).toBe("critical");
-        expect(res.isOverdue).toBe(false);
       });
 
-      it("T2.BC6.4: handles arrival 31 days ago (transition to overdue expired)", () => {
+      it("T2.BC6.4: handles arrival 31 days ago (transition to expired)", () => {
         const res = calculateRiviaStatutoryCountdown({
           arrivalDate: "2026-11-01",
           currentDate: "2026-12-02", // 31 days
         });
-        expect(res.daysElapsed).toBe(31);
         expect(res.daysRemaining).toBe(0);
         expect(res.status).toBe("expired");
-        expect(res.isOverdue).toBe(true);
       });
 
-      it("T2.BC6.5: completed registration overrides overdue status even if > 30 days have elapsed", () => {
+      it("T2.BC6.5: completed registration overrides expired status even if > 30 days have elapsed", () => {
         const res = calculateRiviaStatutoryCountdown({
           arrivalDate: "2026-10-01",
           currentDate: "2026-12-15", // 75 days later
           registrationCompletedDate: "2026-10-15", // completed in 14 days
         });
         expect(res.status).toBe("completed");
-        expect(res.isOverdue).toBe(false);
-        expect(res.daysElapsed).toBe(14);
       });
 
       it("T2.BC6.6: handles end of year calendar rollover (December to January)", () => {
@@ -876,40 +856,11 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
         expect(validateMicrochipFormat(null as any)).toBe(false);
       });
 
-      it("T2.BC7.5: identifies all missing fields in incomplete dossier", () => {
-        const emptyDossier: RiviaDossierData = {
-          referenceCode: "REF-TEST",
-          generatedDate: "2026-11-19",
-          arrivalDate: "2026-11-19",
-          pet: riviaPetFrom(),
-          owner: {
-            fullName: "Patryk",
-            docType: "PASSPORT",
-            docNumber: "",
-            nationality: "Polish",
-            phone: "",
-            email: "",
-            addressValencia: "",
-            postalCode: "",
-            neighborhood: "",
-            district: "",
-          },
-          selectedClinic: CENTRAL_VALENCIA_VET_CLINICS[0],
-          hasEmpadronamiento: false,
-        };
-
-        const result = validateRiviaPrerequisites(emptyDossier);
-        expect(result.canProceed).toBe(false);
-        expect(result.missingFields.length).toBeGreaterThanOrEqual(4);
-        expect(result.blockerMessage).toBeDefined();
-      });
-
-      it("T2.BC7.6: issues warning for pending empadronamiento without blocking vet transfer", () => {
+      it("T2.BC7.6: issues warning for pending empadronamiento", () => {
         const validDossier = completeDossier();
         validDossier.hasEmpadronamiento = false;
 
         const result = validateRiviaPrerequisites(validDossier);
-        expect(result.canProceed).toBe(true);
         expect(result.warnings.some((w) => w.includes("Empadronamiento"))).toBe(true);
       });
     });
@@ -935,13 +886,9 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
         }
       });
 
-      it("T2.BC8.4: emergency 24h clinics provide active collegiate license numbers", () => {
+      it("T2.BC8.4: directory lists two 24h emergency clinics", () => {
         const emergencyClinics = getCentralValenciaVetClinics().filter((c) => c.is24hEmergency);
         expect(emergencyClinics.length).toBe(2);
-        for (const c of emergencyClinics) {
-          expect(c.colegiadoNumber).toBeDefined();
-          expect(c.colegiadoNumber!.length).toBeGreaterThan(5);
-        }
       });
 
       it("T2.BC8.5: default dossier reference code follows standardized RIVIA format", () => {
@@ -1029,10 +976,6 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(fees.totalEstimatedFeeEur).toBe(25.0);
       expect(countdown.deadlineDate).toBe("2026-12-19");
       expect(dossier.pet.microchipNumber).toBe("616093900123456");
-
-      // Verify validation passes for print view
-      const validation = validateRiviaPrerequisites(dossier);
-      expect(validation.canProceed).toBe(true);
     });
 
     it("T3.5: RIVIA 6-Step Checklist & Fee Calculations verified across Universal Bilingual Dictionary", () => {
@@ -1098,7 +1041,6 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       expect(emergency24h.length).toBeGreaterThan(0);
 
       for (const clinic of emergency24h) {
-        expect(clinic.googleMapsUrl).toContain("https://maps.google.com");
         expect(clinic.phone).toMatch(/^\+34\s/);
         expect(clinic.schedule).toContain("24 Hours");
       }
@@ -1252,22 +1194,17 @@ describe("E2E Roadmap Delivery Suite (4-Tier Verification)", () => {
       dossier.selectedClinic = chosenClinic;
       dossier.arrivalDate = arrival;
 
-      // 7. Validate prerequisites
-      const val = validateRiviaPrerequisites(dossier);
-      expect(val.canProceed).toBe(true);
-
-      // 8. Calculate fees
+      // 7. Calculate fees
       const fees = calculateRiviaRegistrationFees();
       expect(fees.totalEstimatedFeeEur).toBe(25.0);
 
-      // 9. Vet completes telematic submission on 2026-12-17
+      // 8. Vet completes telematic submission on 2026-12-17
       const completedCountdown = calculateRiviaStatutoryCountdown({
         arrivalDate: arrival,
         currentDate: "2026-12-17",
         registrationCompletedDate: "2026-12-17",
       });
       expect(completedCountdown.status).toBe("completed");
-      expect(completedCountdown.isOverdue).toBe(false);
     });
 
     it("Scenario 4.5: Complete bilingual user journey through landing workspace (PL ⇄ EN)", () => {

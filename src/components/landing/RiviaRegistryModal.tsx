@@ -91,7 +91,7 @@ export function RiviaRegistryModal({
   const countdown = selectedArrivalDate ? calculateRiviaStatutoryCountdown({ arrivalDate: selectedArrivalDate }) : undefined;
   const fees = calculateRiviaRegistrationFees();
   const validation = validateRiviaPrerequisites(dossierData, language);
-  const checklist = getRiviaTransferChecklist(dossierData, language);
+  const checklist = getRiviaTransferChecklist(language);
   const clinics = getCentralValenciaVetClinics(districtFilter);
 
   const handleSelectClinic = (clinic: RiviaVetClinic) => {
