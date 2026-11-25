@@ -54,5 +54,6 @@ test("Marlena moves the cat flight and sees the rabies status and the vet check 
   } finally {
     await page.goto("/?tab=pets");
     await saveFlight(page, SEEDED_FLIGHT_ON);
+    await expect(vetCheck.getByText("Target date: Mon 28 Dec", { exact: true })).toBeVisible();
   }
 });

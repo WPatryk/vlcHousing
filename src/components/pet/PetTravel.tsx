@@ -86,11 +86,12 @@ export function PetList({ pets, flightOn }: { pets: Pet[]; flightOn: string }) {
   );
 }
 
-function PetSheet({ pet, onClose }: { pet?: Pet; onClose: () => void }) {
+/** The pet is kept from when the sheet opened, so a change or delete made meanwhile by the other partner is refused, not overwritten or re-added. */
+function PetSheet({ pet: openedPet, onClose }: { pet?: Pet; onClose: () => void }) {
   const { t } = useLanguage();
   const copy = t.petTransit;
   const [isSaving, setIsSaving] = useState(false);
-  const [loadedAt] = useState(pet?.updatedAt);
+  const [pet] = useState(openedPet);
 
   const run = async (action: () => Promise<Result>) => {
     setIsSaving(true);
@@ -107,7 +108,7 @@ function PetSheet({ pet, onClose }: { pet?: Pet; onClose: () => void }) {
       name: field("name"), chipNumber: field("chipNumber"), chipOn: field("chipOn"), rabiesOn: field("rabiesOn"), rabiesValidUntil: field("rabiesValidUntil"),
       isRabiesBooster: fields.get("isRabiesBooster") === "on",
     };
-    void run(() => pet ? editPetAction({ ...values, id: pet.id, updatedAt: loadedAt }) : addPetAction(values));
+    void run(() => pet ? editPetAction({ ...values, id: pet.id, updatedAt: pet.updatedAt }) : addPetAction(values));
   };
 
   const remove = () => {

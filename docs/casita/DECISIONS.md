@@ -135,7 +135,7 @@ Short reasons, so later steps can tell a firm rule from a guess. Q-numbers refer
 | **Pet steps and the flight in Kalendarz and the feed** (step 11, Q13) | Open dated steps all day with alarms 7 days and 1 day before; the flight day with an alarm the day before. Green, the cat colour. |
 | **Cat care after the flight left out** (step 11, Q14) | The flight is the date that matters now; vet, vaccines and food after arrival come later (see *Can be added later*). |
 | **JetBrains Mono as complete files; every pet action needs sign-in** (step 11, Q15) | The split font files dropped Polish letters in printouts. The pet actions were the last ones without a sign-in check; they now use the shared `signedInPartner()`. |
-| **Additive only; seeds only on empty tables** (step 11, Q16) | Startup never changes saved data; a restore test covers the new tables, and `schema_drift` lists the new differences. |
+| **Additive only; seeds only on empty tables** (step 11, Q16) | Startup never changes saved data; a restore test covers the new tables, and `schema_drift` passes with no new differences. |
 | **Both edit everything; stale edits refused; delete asks first and is permanent** (step 11, same habits as to-dos) | Saving an old copy must not undo the other's change. Checklist lines have no version check, like to-do checklist items. |
 | **A pet step saved from a screen loaded before the flight moved is refused** (step 11 review) | Otherwise the step's counted date would be stored as a typed date and stop following the flight. |
 | **A vaccine dated after the flight is never valid, booster or not** (step 11 review) | Every rabies vaccine must be given before travel; a valid-until date before the vaccine also fails. |

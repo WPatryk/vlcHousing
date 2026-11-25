@@ -3,11 +3,11 @@ import React from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
-import { editPaperAction } from "@/app/papers_actions";
+import { addPaperAction, editPaperAction } from "@/app/papers_actions";
 import { PapersView, type Paper, type PaperData } from "./Papers";
 
 HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) { this.open = true; };
-vi.mock("@/app/papers_actions", () => ({ editPaperAction: vi.fn().mockResolvedValue({ success: true }) }));
+vi.mock("@/app/papers_actions", () => ({ editPaperAction: vi.fn().mockResolvedValue({ success: true }), addPaperAction: vi.fn().mockResolvedValue({ success: true }) }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 const LOADED_AT = "2026-11-25T10:00:00Z";
@@ -26,6 +26,24 @@ it("saves with the version the sheet opened with, so a change made meanwhile by 
   fireEvent.click(within(screen.getByRole("dialog", { name: "Edytuj sprawę" })).getByRole("button", { name: "Zapisz" }));
 
   expect(editPaperAction).toHaveBeenCalledWith(expect.objectContaining({ id: 1, updatedAt: LOADED_AT }));
+});
+
+it("keeps editing the opened row when the other partner deletes it meanwhile, so the save is refused instead of adding a copy", () => {
+  const { rerender } = render(view(PADRON));
+  fireEvent.click(screen.getByRole("button", { name: "Otwórz: Padrón" }));
+  rerender(<LanguageProvider initialLanguage="pl"><PapersView data={{ today: "2026-11-25", papers: [], items: [] }} partner="all" /></LanguageProvider>);
+
+  fireEvent.click(within(screen.getByRole("dialog", { name: "Edytuj sprawę" })).getByRole("button", { name: "Zapisz" }));
+
+  expect(editPaperAction).toHaveBeenCalledWith(expect.objectContaining({ id: 1, updatedAt: LOADED_AT }));
+  expect(addPaperAction).not.toHaveBeenCalled();
+});
+
+it("links only an http(s) appointment link", () => {
+  render(view({ ...PADRON, appointmentLink: "javascript:alert(1)" }));
+  fireEvent.click(screen.getByRole("button", { name: "Otwórz: Padrón" }));
+
+  expect(within(screen.getByRole("dialog", { name: "Edytuj sprawę" })).queryByRole("link", { name: "Otwórz link" })).toBeNull();
 });
 
 it("asks for the appointment date once a time is typed", () => {

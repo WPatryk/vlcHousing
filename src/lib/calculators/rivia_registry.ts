@@ -537,14 +537,12 @@ export function getCentralValenciaVetClinics(
 }
 
 /**
- * Builds default canonical RIVIA dossier data.
+ * Builds default canonical RIVIA dossier data. Casita stores no owner details, so every owner field starts blank.
  */
 export function getDefaultRiviaDossier(
-  partnerKey: "Patryk" | "Marlena",
   arrivalDate: string,
   pet?: Parameters<typeof riviaPetFrom>[0]
 ): RiviaDossierData {
-  const isMarlena = partnerKey === "Marlena";
   const printDate = new Date().toISOString().split("T")[0];
 
   return {
@@ -553,16 +551,16 @@ export function getDefaultRiviaDossier(
     arrivalDate,
     pet: riviaPetFrom(pet),
     owner: {
-      fullName: isMarlena ? "Marlena" : "Patryk Wieczorek",
+      fullName: "",
       docType: "PASSPORT",
-      docNumber: isMarlena ? "EK4829104" : "EA7291048",
-      nationality: "Polaca (UE)",
-      phone: "+34 611 234 567",
-      email: isMarlena ? "marlena@example.com" : "patryk@example.com",
-      addressValencia: "Carrer del Pintor Salvador Abril 24, pta 4",
-      postalCode: "46005",
-      neighborhood: "Ruzafa",
-      district: "L'Eixample",
+      docNumber: "",
+      nationality: "",
+      phone: "",
+      email: "",
+      addressValencia: "",
+      postalCode: "",
+      neighborhood: "",
+      district: "",
     },
     selectedClinic: CENTRAL_VALENCIA_VET_CLINICS[0], // Clinica Veterinaria Ruzafa
     hasEmpadronamiento: false,

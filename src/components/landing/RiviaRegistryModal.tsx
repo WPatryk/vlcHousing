@@ -37,7 +37,6 @@ import { fillTemplate, formatMoney, formatTripDate } from "@/lib/i18n/trip_forma
 interface RiviaRegistryModalProps {
   isOpen: boolean;
   onClose: () => void;
-  partner?: "Patryk" | "Marlena";
   flightOn: string;
   pet?: Pet;
 }
@@ -55,7 +54,6 @@ const STATUS_ACTION_KEYS = {
 export function RiviaRegistryModal({
   isOpen,
   onClose,
-  partner = "Marlena",
   flightOn,
   pet,
 }: RiviaRegistryModalProps) {
@@ -64,15 +62,15 @@ export function RiviaRegistryModal({
   const [activeTab, setActiveTab] = useState<ModalTab>("countdown");
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [dossierData, setDossierData] = useState<RiviaDossierData>(() =>
-    getDefaultRiviaDossier(partner, flightOn, pet)
+    getDefaultRiviaDossier(flightOn, pet)
   );
   const [districtFilter, setDistrictFilter] = useState<string>("all");
   // `pet` is a new object on every refresh, so the window starts over only when the saved values change.
-  const sourceKey = [partner, flightOn, pet?.id, pet?.updatedAt].join("|");
+  const sourceKey = [flightOn, pet?.id, pet?.updatedAt].join("|");
   const [loadedKey, setLoadedKey] = useState(sourceKey);
   if (loadedKey !== sourceKey) {
     setLoadedKey(sourceKey);
-    setDossierData(getDefaultRiviaDossier(partner, flightOn, pet));
+    setDossierData(getDefaultRiviaDossier(flightOn, pet));
   }
   const selectedArrivalDate = dossierData.arrivalDate;
 
@@ -498,7 +496,7 @@ export function RiviaRegistryModal({
         {/* Footer */}
         <div className="bg-stone-100 p-3.5 sm:p-4 border-t border-stone-200 flex justify-between items-center text-xs">
           <span className="text-stone-500 font-mono text-[11px]">
-            {copy.ownerLabel} <strong>{dossierData.owner.fullName}</strong> • {copy.petLabel}{" "}
+            {copy.petLabel}{" "}
             <strong>{dossierData.pet.name || copy.unnamedPet}</strong>
           </span>
           <button

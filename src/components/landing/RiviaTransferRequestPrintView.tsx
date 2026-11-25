@@ -15,6 +15,8 @@ export function RiviaTransferRequestPrintView({
   const orBlank = (value: string) => value || "__________";
   const neutered = pet.neutered === undefined ? "" : pet.neutered ? "(Esterilizado)" : "(Sin esterilizar)";
   const isChipBeforeVaccine = Boolean(pet.microchipImplantDate && pet.rabiesVaccinationDate) && pet.microchipImplantDate <= pet.rabiesVaccinationDate;
+  const isBoosterValidOnArrival = pet.isBooster && Boolean(pet.rabiesVaccinationDate && arrivalDate && pet.rabiesValidUntilDate)
+    && pet.rabiesVaccinationDate <= arrivalDate && arrivalDate <= pet.rabiesValidUntilDate;
 
   return (
     <div className="bg-white text-slate-900 font-sans p-6 sm:p-8 rounded-xl shadow border border-slate-300 text-xs space-y-4 print:border-none print:shadow-none print:p-0 print:m-0 print:space-y-3 print:text-black">
@@ -144,16 +146,16 @@ export function RiviaTransferRequestPrintView({
         <div className="p-3 bg-white border border-slate-200 rounded grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
           <div>
             <div className="text-slate-600">Nombre Completo:</div>
-            <div className="font-bold text-slate-950 text-xs mt-0.5">{owner.fullName}</div>
+            <div className="font-bold text-slate-950 text-xs mt-0.5">{orBlank(owner.fullName)}</div>
             <div className="text-slate-600 mt-1">Documento de Identidad ({owner.docType}):</div>
-            <div className="font-mono font-bold text-slate-900">{owner.docNumber} ({owner.nationality})</div>
+            <div className="font-mono font-bold text-slate-900">{orBlank(owner.docNumber)} ({orBlank(owner.nationality)})</div>
           </div>
           <div>
             <div className="text-slate-600">Domicilio en Valencia:</div>
-            <div className="font-medium text-slate-950 mt-0.5">{owner.addressValencia}</div>
-            <div className="text-slate-600 text-[10px]">{owner.postalCode} València ({owner.neighborhood} - {owner.district})</div>
+            <div className="font-medium text-slate-950 mt-0.5">{orBlank(owner.addressValencia)}</div>
+            <div className="text-slate-600 text-[10px]">{orBlank(owner.postalCode)} València ({orBlank(owner.neighborhood)} - {orBlank(owner.district)})</div>
             <div className="text-slate-600 mt-1">Teléfono de Contacto (Red Alerta RIVIA):</div>
-            <div className="font-mono font-bold text-slate-900">{owner.phone} • {owner.email}</div>
+            <div className="font-mono font-bold text-slate-900">{orBlank(owner.phone)} • {orBlank(owner.email)}</div>
           </div>
         </div>
       </div>
@@ -177,7 +179,7 @@ export function RiviaTransferRequestPrintView({
           <div>
             <div className="text-slate-600">Inmunidad Válida Hasta:</div>
             <div className="font-mono font-bold text-emerald-800 print:text-black">{orBlank(pet.rabiesValidUntilDate)}</div>
-            {pet.isBooster && <div className="text-[10px] text-emerald-700 print:text-black font-medium">Booster Activo en Vigor</div>}
+            {isBoosterValidOnArrival && <div className="text-[10px] text-emerald-700 print:text-black font-medium">Booster Activo en Vigor</div>}
           </div>
         </div>
       </div>
@@ -219,7 +221,7 @@ export function RiviaTransferRequestPrintView({
               Firma de la Persona Titular
             </span>
             <div className="text-[9px] text-slate-400 italic">
-              Fdo.: {owner.fullName}
+              Fdo.: {orBlank(owner.fullName)}
             </div>
           </div>
 

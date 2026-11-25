@@ -12,9 +12,10 @@ import {
 import { getDefaultSipDossier } from '@/lib/calculators/sip_healthcare';
 import { getDefaultRiviaDossier } from '@/lib/calculators/rivia_registry';
 const TEST_CAT = { name: "Kot", chipNumber: "616093900123456", chipOn: "2026-06-10", rabiesOn: "2026-06-10", rabiesValidUntil: "2027-06-10", isRabiesBooster: true };
-const completeDossier = (partner: "Patryk" | "Marlena") => {
-  const dossier = getDefaultRiviaDossier(partner, "2026-12-30", TEST_CAT);
+const completeDossier = () => {
+  const dossier = getDefaultRiviaDossier("2026-12-30", TEST_CAT);
   dossier.pet.passportNumber = "PL-0192837";
+  Object.assign(dossier.owner, { fullName: "Marlena", docNumber: "EA0000001", phone: "+34 600 000 001", addressValencia: "Carrer de Prova 1" });
   return dossier;
 };
 
@@ -201,7 +202,7 @@ describe('Document Pre-flight Validation Hub', () => {
 
   describe('RIVIA Companion Animal Registration Pre-flight', () => {
     it('validates a compliant RIVIA pet dossier', () => {
-      const riviaData = completeDossier("Marlena");
+      const riviaData = completeDossier();
       const result = validateDocumentPreflight('rivia_registry', riviaData);
 
       expect(result.isReady).toBe(true);
@@ -211,9 +212,9 @@ describe('Document Pre-flight Validation Hub', () => {
 
     it('flags missing 15-digit ISO microchip format', () => {
       const riviaData = {
-        ...completeDossier("Marlena"),
+        ...completeDossier(),
         pet: {
-          ...completeDossier("Marlena").pet,
+          ...completeDossier().pet,
           microchipNumber: '12345',
         },
       };

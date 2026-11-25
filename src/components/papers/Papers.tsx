@@ -5,6 +5,7 @@ import type { paperItems, papers } from "@/db/schema";
 import {
   addPaperAction, addPaperItemAction, deletePaperAction, deletePaperItemAction, editPaperAction, renamePaperItemAction, togglePaperAction, togglePaperItemAction,
 } from "@/app/papers_actions";
+import { httpUrl } from "@/lib/ideas";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatShortDate } from "@/lib/i18n/trip_format";
 import { translations, type Language } from "@/lib/i18n/translations";
@@ -106,7 +107,7 @@ function PaperTools({ partner }: { partner: string }) {
   );
 }
 
-/** The padrón/NIE window mounts only while open, so it starts on the tab of the row it was opened from. */
+/** The padrón/NIE and DGT windows mount only while open, so they start fresh on the row they were opened from; SIP stays mounted to keep typed form input. */
 function Printouts({ printout, papers: all, onClose }: { printout?: Paper; papers: Paper[]; onClose: () => void }) {
   const kind = printout?.kind;
   const padronStatus = printout && isPadronDone(all, printout.assignedTo) ? "completed" : "pending";
@@ -117,7 +118,7 @@ function Printouts({ printout, papers: all, onClose }: { printout?: Paper; paper
         <CitaPreviaModal isOpen onClose={onClose} initialTab={kind === "nie" ? "nie-verde" : "padron"} padronStatus={padronStatus} />
       )}
       <SipHealthcareModal isOpen={kind === "sip"} onClose={onClose} partner={printout && asPartner(printout.assignedTo)} padronStatus={padronStatus} />
-      <DgtMatriculationModal isOpen={kind === "dgt"} onClose={onClose} />
+      {kind === "dgt" && <DgtMatriculationModal isOpen onClose={onClose} />}
     </>
   );
 }
@@ -159,11 +160,10 @@ function PaperExtra({ paper, data, onPrint }: { paper: Paper; data: PaperData; o
   );
 }
 
-/** The version is kept from when the sheet opened, so a change made meanwhile by the other partner is refused, not overwritten. */
+/** The row is kept from when the sheet opened, so a change or delete made meanwhile by the other partner is refused, not overwritten or re-added. */
 function PaperSheet({ data, paperId, onClose }: { data: PaperData; paperId?: number; onClose: () => void }) {
   const { t, language } = useLanguage();
-  const paper = data.papers.find((candidate) => candidate.id === paperId);
-  const [loadedAt] = useState(paper?.updatedAt);
+  const [paper] = useState(() => data.papers.find((candidate) => candidate.id === paperId));
   const [kind, setKind] = useState<PaperKind | "">("");
   const [title, setTitle] = useState(paper?.title ?? "");
   const [isSaving, setIsSaving] = useState(false);
@@ -188,7 +188,7 @@ function PaperSheet({ data, paperId, onClose }: { data: PaperData; paperId?: num
       title, assignedTo: field("assignedTo"), deadlineOn: field("deadlineOn"), appointmentOn: field("appointmentOn"), appointmentTime: field("appointmentTime"),
       appointmentAddress: field("appointmentAddress"), appointmentLink: field("appointmentLink"), note: field("note"),
     };
-    const action = paper ? () => editPaperAction({ ...values, id: paper.id, updatedAt: loadedAt }) : () => addPaperAction({ ...values, kind, language });
+    const action = paper ? () => editPaperAction({ ...values, id: paper.id, updatedAt: paper.updatedAt }) : () => addPaperAction({ ...values, kind, language });
     void run(action, paper ? "saved" : "added").then((isSaved) => { if (isSaved) onClose(); });
   };
 
@@ -281,12 +281,12 @@ function AppointmentFields({ paper }: { paper?: Paper }) {
 
 function AppointmentLinks({ address, link }: { address: string | null; link: string | null }) {
   const { t } = useLanguage();
-  if (!address && !link) return null;
+  if (!address && !(link && httpUrl(link))) return null;
 
   return (
     <div className="paper-links">
       {address && <a className="button-quiet" href={mapsUrl(address)} target="_blank" rel="noopener noreferrer">{t.papers.openMap}</a>}
-      {link && <a className="button-quiet" href={link} target="_blank" rel="noopener noreferrer">{t.papers.openLink}</a>}
+      {link && httpUrl(link) && <a className="button-quiet" href={link} target="_blank" rel="noopener noreferrer">{t.papers.openLink}</a>}
     </div>
   );
 }
