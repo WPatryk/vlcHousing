@@ -184,7 +184,7 @@ const RIVIA_STEP_TEXT: Record<Language, { title: string; authority: string; desc
     { title: "Weterynarz sprawdza paszport UE i szczepienie na wściekliznę", authority: "Urzędowa kontrola weterynaryjna UE", description: "Weterynarz sprawdza polski paszport UE zwierzęcia i datę ostatniego szczepienia na wściekliznę." },
     { title: "Pokaż dokument tożsamości i adres", authority: "Operator bazy RIVIA", description: "Osoba zgłaszająca pokazuje paszport UE lub NIE, adres zamieszkania w Hiszpanii i numer telefonu +34 dla sieci poszukiwania zaginionych zwierząt." },
     { title: "Podpisz wniosek RIVIA (Solicitud de Alta / Transferencia)", authority: "Consell Valencià de Col·legis Veterinaris (CVCV)", description: "Osoba zgłaszająca i weterynarz podpisują oficjalny wniosek, a weterynarz przybija pieczątkę kliniki." },
-    { title: "Weterynarz wpisuje dane do RIVIA", authority: "RIVIA Platform (https://www.rivia.org)", description: "Weterynarz wpisuje dane zwierzęcia i osoby zgłaszającej do regionalnego systemu RIVIA w ciągu 2 dni roboczych." },
+    { title: "Weterynarz wpisuje dane do RIVIA", authority: "Platforma RIVIA (https://www.rivia.org)", description: "Weterynarz wpisuje dane zwierzęcia i osoby zgłaszającej do regionalnego systemu RIVIA w ciągu 2 dni roboczych." },
     { title: "Otrzymujesz zaświadczenie DIRA", authority: "Generalitat Valenciana & CVCV", description: "Osoba zgłaszająca otrzymuje DIRA (Documento de Identificación y Registro Animal), które potwierdza rejestrację w Walencji." },
   ],
 };

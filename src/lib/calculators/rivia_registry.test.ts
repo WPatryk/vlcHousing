@@ -127,7 +127,7 @@ describe("RIVIA Registry Domain Calculator", () => {
         "Urzędowa kontrola weterynaryjna UE",
         "Operator bazy RIVIA",
         "Consell Valencià de Col·legis Veterinaris (CVCV)",
-        "RIVIA Platform (https://www.rivia.org)",
+        "Platforma RIVIA (https://www.rivia.org)",
         "Generalitat Valenciana & CVCV",
       ]);
     });

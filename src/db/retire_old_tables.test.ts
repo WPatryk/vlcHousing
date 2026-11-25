@@ -49,7 +49,7 @@ describe("retireOldTables", () => {
 
     const report = await retireOldTables(database.client, { isWrite: false });
 
-    expect(report).toEqual({ counts: Object.fromEntries(PRESENT.map((table) => [table, 2])), gone: [ALREADY_GONE], isDropped: false });
+    expect(report).toEqual({ counts: Object.fromEntries(PRESENT.map((table) => [table, 2])), alreadyGone: [ALREADY_GONE], isDropped: false });
     expect(await definitionsAndCounts()).toEqual(before);
   });
 
@@ -83,27 +83,22 @@ describe("retireOldTables", () => {
     expect(await definitionsAndCounts()).toEqual(before);
   });
 
-  it("drops every old table that exists in one go and keeps the current tables and their rows", async () => {
+  it("drops every old table that exists in one go, keeps the current tables and their rows, and does nothing on a second run", async () => {
     const backupFile = await writeBackupFile("good.json");
     const before = await definitionsAndCounts();
 
     const report = await retireOldTables(database.client, { isWrite: true, backupFile });
 
-    expect(report).toEqual({ counts: Object.fromEntries(PRESENT.map((table) => [table, 2])), gone: [ALREADY_GONE], isDropped: true });
+    expect(report).toEqual({ counts: Object.fromEntries(PRESENT.map((table) => [table, 2])), alreadyGone: [ALREADY_GONE], isDropped: true });
     const isOld = (name: unknown) => (OLD_TABLES as readonly string[]).includes(String(name)) || name === "cargo_items_by_box";
     const after = await definitionsAndCounts();
     expect(after.definitions).toEqual(before.definitions.filter(({ name }) => !isOld(name)));
     expect(after.counts).toEqual(before.counts.filter(([name]) => !isOld(name)));
     expect(after.counts).toContainEqual(["papers", 8]);
-  });
 
-  it("does nothing on a second run and says every old table is gone", async () => {
-    const backupFile = path.join(directory, "good.json");
-    const before = await definitionsAndCounts();
+    const secondRun = await retireOldTables(database.client, { isWrite: true, backupFile });
 
-    const report = await retireOldTables(database.client, { isWrite: true, backupFile });
-
-    expect(report).toEqual({ counts: {}, gone: [...OLD_TABLES], isDropped: false });
-    expect(await definitionsAndCounts()).toEqual(before);
+    expect(secondRun).toEqual({ counts: {}, alreadyGone: [...OLD_TABLES], isDropped: false });
+    expect(await definitionsAndCounts()).toEqual(after);
   });
 });

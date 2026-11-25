@@ -3,37 +3,41 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { getDefaultEx18Data, getDefaultPadronData } from "@/lib/calculators/cita_previa_dossier";
 import { getDefaultSipDossier } from "@/lib/calculators/sip_healthcare";
+import { buildMatriculationPackage } from "@/lib/calculators/dgt_matriculation";
 import { PadronDossierPrintView } from "./PadronDossierPrintView";
 import { Ex18NieVerdeDossierPrintView } from "./Ex18NieVerdeDossierPrintView";
 import { SipHealthcareDossierPrintView } from "./SipHealthcareDossierPrintView";
-import { buildMatriculationPackage } from "@/lib/calculators/dgt_matriculation";
 import { DgtMatriculationDossierPrintView } from "../transit/DgtMatriculationDossierPrintView";
 
 const INVENTED_VALUES = [
-  "Wieczorek", "EA7291048", "EB8392019", "1992-04-15", "1994-08-22", "Warszawa", "Kraków", "Russafa 24", "46004",
-  "+48 500 000 070", "+48 600 000 567", "example.com", "9482103YJ2898B0006TR", "Carlos Vicente Navarro Gómez", "22849103D",
-  "+34 612 345 678", "2026-11-20", "2026-11-21", "2026-12-04", "1450", "1 450", "NRC-PENDING-BANK",
-  "461234567890", "46/1234567890", "PL/S1/2026/099482", "Polska", "undefined",
+  "Wieczorek", "Kowalska", "EA7291048", "EB8392019", "DL8392019", "FP4928104", "1992-04-15", "1994-08-22", "Warszawa", "Kraków",
+  "Russafa 24", "Germanies 15", "46004", "+48 500 000 070", "+48 600 000 567", "example.com", "9482103YJ2898B0006TR",
+  "Carlos Vicente Navarro Gómez", "22849103D", "+34 612 345 678", "2026-11-20", "2026-11-21", "2026-12-04", "1450", "1 450",
+  "NRC-PENDING-BANK", "NIE-PENDING", "461234567890", "46/1234567890", "PL/S1/2026/099482", "Polska", "undefined",
 ];
 
-const printouts = (["Patryk", "Marlena"] as const).flatMap((partner) => [
-  renderToStaticMarkup(<PadronDossierPrintView data={getDefaultPadronData()} />),
-  renderToStaticMarkup(<Ex18NieVerdeDossierPrintView data={getDefaultEx18Data(partner)} />),
-  renderToStaticMarkup(<SipHealthcareDossierPrintView data={getDefaultSipDossier(partner, "alta_autonomo")} />),
-  renderToStaticMarkup(<SipHealthcareDossierPrintView data={getDefaultSipDossier(partner, "s1_polish_nfz")} />),
-]);
-const dgtPrintout = renderToStaticMarkup(<DgtMatriculationDossierPrintView pkg={buildMatriculationPackage()} />);
+const printoutsOf = (partner: "Patryk" | "Marlena") => ({
+  padron: renderToStaticMarkup(<PadronDossierPrintView data={getDefaultPadronData()} />),
+  ex18: renderToStaticMarkup(<Ex18NieVerdeDossierPrintView data={getDefaultEx18Data(partner)} />),
+  sipAutonomo: renderToStaticMarkup(<SipHealthcareDossierPrintView data={getDefaultSipDossier(partner, "alta_autonomo")} />),
+  sipS1: renderToStaticMarkup(<SipHealthcareDossierPrintView data={getDefaultSipDossier(partner, "s1_polish_nfz")} />),
+});
+const patryk = printoutsOf("Patryk");
+const everyPrintout = [
+  ...Object.values(patryk),
+  ...Object.values(printoutsOf("Marlena")),
+  renderToStaticMarkup(<DgtMatriculationDossierPrintView pkg={buildMatriculationPackage()} />),
+];
 
 it("prints no made-up personal data on the padrón, NIE, SIP and DGT printouts", () => {
-  for (const html of [...printouts, dgtPrintout]) {
+  for (const html of everyPrintout) {
     for (const value of INVENTED_VALUES) expect(html).not.toContain(value);
     expect(html).not.toMatch(/18\D?500|12\D?000/); // invented savings, in any locale's thousands separator
   }
 });
 
-it("names the partners' country Polonia and their insurer NFZ (Polonia) in the Spanish text", () => {
-  const [, ex18, , sipS1] = printouts;
-  expect(ex18).toContain("Polaca (UE)");
-  expect(ex18).toContain("NFZ (Polonia)");
-  expect(sipS1).toContain("NFZ (Polonia)");
+it("prints the nationality Polaca (UE) and the insurer NFZ (Polonia) in the Spanish text", () => {
+  expect(patryk.ex18).toContain("Polaca (UE)");
+  expect(patryk.ex18).toContain("NFZ (Polonia)");
+  expect(patryk.sipS1).toContain("NFZ (Polonia)");
 });

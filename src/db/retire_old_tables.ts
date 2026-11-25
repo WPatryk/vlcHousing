@@ -29,7 +29,7 @@ export async function retireOldTables(client: Client, { isWrite, backupFile }: {
     const isDropped = isWrite && Object.keys(counts).length > 0;
     for (const table of isDropped ? Object.keys(counts) : []) await transaction.execute(`DROP TABLE "${table}"`);
     await transaction.commit();
-    return { counts, gone: OLD_TABLES.filter((name) => !existing.has(name)), isDropped };
+    return { counts, alreadyGone: OLD_TABLES.filter((name) => !existing.has(name)), isDropped };
   } finally {
     transaction.close();
   }
@@ -40,9 +40,9 @@ async function main(args: string[]) {
   const backupFile = backupAt === -1 ? undefined : args[backupAt + 1];
   const { client } = await import("./index");
   try {
-    const { counts, gone, isDropped } = await retireOldTables(client, { isWrite: args.includes("--write"), backupFile });
+    const { counts, alreadyGone, isDropped } = await retireOldTables(client, { isWrite: args.includes("--write"), backupFile });
     for (const [table, count] of Object.entries(counts)) console.log(`${table}: ${count}`);
-    if (gone.length) console.log(`Already gone: ${gone.join(", ")}`);
+    if (alreadyGone.length) console.log(`Already gone: ${alreadyGone.join(", ")}`);
     if (Object.keys(counts).length === 0) console.log("Nothing to drop: every old table is already gone.");
     else console.log(isDropped ? `Dropped ${Object.keys(counts).length} tables.` : "Dry run: nothing dropped. Add --write --backup <file> to drop them.");
   } finally {

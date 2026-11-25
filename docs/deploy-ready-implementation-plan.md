@@ -18,7 +18,7 @@ Each change is organized into clean, focused tickets across 3 groups. Each ticke
 - Fall back cleanly to `file:data/properties.db` when env vars are absent.
 
 ### Ticket 1.2 — `feat/db-guard-init` `[COMPLETED ✅]`
-> **Superseded (2026-10-25, #41.3):** the guard described below no longer matches the code. `initializeDatabase()` now runs only idempotent additive migrations on every environment including Turso (`CREATE TABLE IF NOT EXISTS`, missing columns, default `trip_plan` row); data-rewriting steps run on local SQLite only (`shouldRunDestructiveMigrations()`) and reach production through the approved step in [`deployment-runbook.md`](deployment-runbook.md). Original text kept as history.
+> **Superseded (2026-10-25, #41.3):** the guard described below no longer matches the code. `initializeDatabase()` now runs only idempotent additive migrations on every environment including Turso (`CREATE TABLE IF NOT EXISTS`, missing columns, starting rows) and never drops or rewrites anything; destructive steps are one-off scripts in [`deployment-runbook.md`](deployment-runbook.md) (Casita step 12). Original text kept as history.
 
 **Scope**: Guard `initializeDatabase()` so DDL/DROP migrations never run against cloud DB.
 - Guard inside `initializeDatabase()`: `if (process.env.TURSO_DATABASE_URL || process.env.NODE_ENV === 'production') return;`.
