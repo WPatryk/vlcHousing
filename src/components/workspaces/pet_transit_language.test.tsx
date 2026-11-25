@@ -70,7 +70,7 @@ it("explains the RIVIA deadline, fees and vet steps in Polish, counted from the 
 
   fireEvent.click(within(dialog).getByRole("button", { name: "Kroki u weterynarza" }));
   expect(within(dialog).getByText("Weterynarz odczytuje mikroczip")).toBeTruthy();
-  expect(within(dialog).getByText(/^Brak zaświadczenia o zameldowaniu/)).toBeTruthy();
+  expect(within(dialog).getByText(/^Zabierz do weterynarza zaświadczenie o zameldowaniu/)).toBeTruthy();
 });
 
 it("asks for the arrival date instead of crashing when it is cleared in the RIVIA window", () => {
