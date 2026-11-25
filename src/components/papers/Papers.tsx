@@ -14,6 +14,7 @@ import { EXPENSE_CHANGED, madridDate } from "@/lib/money/expense_rules";
 import { ADDRESS_MAX_LENGTH, LINK_MAX_LENGTH, PAPER_ITEM_MAX_LENGTH, PAPER_KINDS, PRINTOUT_KINDS, byPaperDate, padronJoinAppointment, type PaperKind } from "@/lib/papers/templates";
 import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
+import { useOwnerLabel } from "../casita/PartnerChips";
 import { CitaPreviaModal } from "../landing/CitaPreviaModal";
 import { SipHealthcareModal } from "../landing/SipHealthcareModal";
 import { SepaMigrationModal } from "../landing/SepaMigrationModal";
@@ -33,11 +34,6 @@ async function save(action: () => Promise<Result>, done?: ToastKey) {
   if (!result.success) showToast({ type: "error", message: (language) => translations[language].papers[result.error === EXPENSE_CHANGED ? "changed" : "failed"] });
   else if (done) showToast({ type: "success", message: (language) => translations[language].papers[done] });
   return result.success;
-}
-
-function useOwnerLabel() {
-  const { t } = useLanguage();
-  return (owner: Owner) => ({ Patryk: t.common.patryk, Marlena: t.common.marlena, Both: t.common.both })[owner];
 }
 
 const byDoneAt = (a: Paper, b: Paper) => (b.doneAt ?? "").localeCompare(a.doneAt ?? "");

@@ -11,6 +11,7 @@ import { AgendaDays, byDate } from "../calendar/Calendar";
 import { AzulejoTiles } from "../casita/AzulejoTiles";
 import { openPaperDates } from "../papers/Papers";
 import { CasitaIcon } from "../casita/CasitaIcon";
+import { useOwnerLabel } from "../casita/PartnerChips";
 import type { BillReminder, MoneyData } from "../money/ExpenseSheet";
 import type { IncomeData } from "../money/IncomeView";
 import { BillReminders, BudgetSummary, budgetOf, HistorySpent } from "../money/MonthBudget";
@@ -62,7 +63,7 @@ export function Today({ today, sources, money, income, settle, onOpen, onEnterBi
     saveOrder(next);
   };
 
-  const owner = (who: string | null) => who === "Patryk" ? t.common.patryk : who === "Marlena" ? t.common.marlena : t.common.both;
+  const owner = useOwnerLabel();
   const day = (date: string) => formatShortDate(date, language);
 
   const overdue = overdueTodos(sources.todos, today);

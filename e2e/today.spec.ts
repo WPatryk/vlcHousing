@@ -60,6 +60,7 @@ async function setKnownBalance(page: Page) {
 
 async function seed(page: Page) {
   await page.goto("/?tab=money");
+  await expect(page.getByRole("heading", { level: 1, name: "Budżet miesiąca" })).toBeVisible();
   await addExpense(page, { amount: "45,50", isPersonal: false });
   await addExpense(page, { amount: "40", isPersonal: true });
   await setKnownBalance(page);

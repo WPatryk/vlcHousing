@@ -3,6 +3,12 @@
 import React from "react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
+/** The partner's name in the screen's language; anything but Patryk or Marlena counts as both of us. */
+export function useOwnerLabel() {
+  const { t } = useLanguage();
+  return (owner: string | null) => owner === "Patryk" ? t.common.patryk : owner === "Marlena" ? t.common.marlena : t.common.both;
+}
+
 interface PartnerChipsProps {
   value: string;
   onChange: (partner: string) => void;

@@ -36,13 +36,13 @@ it("opens on Today and offers only the Casita sections after the relocation sect
   expect(items.map((item) => item.getAttribute("aria-current"))).toEqual(
     ["page", null, null, null, null, null, null, null],
   );
-  expect(todayHeading()).toBeTruthy();
+  expect(todayHeading().tagName).toBe("H1");
 });
 
 it("falls back to Today when an old link names a built-in object property as its tab", () => {
   window.history.replaceState({}, "", "/?tab=constructor");
   renderApp();
-  expect(todayHeading()).toBeTruthy();
+  expect(todayHeading().tagName).toBe("H1");
 });
 
 it("shows the saved flight date again after the server sends a newer one", () => {

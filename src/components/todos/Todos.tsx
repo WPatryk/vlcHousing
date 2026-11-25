@@ -12,6 +12,7 @@ import { NOTE_MAX_LENGTH, OWNERS, REPEATS, TITLE_MAX_LENGTH, type Repeat } from 
 import { EXPENSE_CHANGED } from "@/lib/money/expense_rules";
 import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
+import { useOwnerLabel } from "../casita/PartnerChips";
 
 export type Todo = typeof todos.$inferSelect;
 export type TodoItem = typeof todoItems.$inferSelect;
@@ -24,11 +25,6 @@ async function save(action: () => Promise<Result>, done?: ToastKey) {
   if (!result.success) showToast({ type: "error", message: (language) => translations[language].todos[result.error === EXPENSE_CHANGED ? "changed" : "failed"] });
   else if (done) showToast({ type: "success", message: (language) => translations[language].todos[done] });
   return result.success;
-}
-
-function useOwnerLabel() {
-  const { t } = useLanguage();
-  return (owner: Todo["assignedTo"]) => ({ Patryk: t.common.patryk, Marlena: t.common.marlena, Both: t.common.both })[owner];
 }
 
 const byDate = (a: Todo, b: Todo) => Number(!a.dueOn) - Number(!b.dueOn) || (a.dueOn ?? "").localeCompare(b.dueOn ?? "") || a.id - b.id;
