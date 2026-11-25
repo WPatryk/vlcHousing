@@ -11,7 +11,7 @@ type BackupFile = {
 };
 
 /** Reads a backup file and refuses one that restoreBackup could not load in full. */
-export function readCheckedBackup(backupFile: string) {
+function readCheckedBackup(backupFile: string) {
   let backup: BackupFile;
   try {
     backup = JSON.parse(readFileSync(backupFile, "utf8"));

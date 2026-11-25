@@ -272,7 +272,7 @@ pnpm tsx src/db/history_import.ts 2026-11 --write
 `src/db/retire_old_tables.ts` drops the 14 old move tables (`OLD_TABLES`: `properties`, `viewings`, `neighborhoods`, `cargo_boxes`, `cargo_items`, `warsaw_apartment_items`, `transit_logs`, `transit_receipts`, `trip_plan`, `trip_overnight_stays`, `trip_checkins`, `milestones`, `relocation_expenses`, `relocation_profile`). The app stopped creating and reading them in step 12; startup never drops anything, so this one-off script is the only way they go. Money, Papers, Pets and every other current table are never touched.
 
 - **Dry run (default):** prints each old table that still exists with its row count, and the ones already gone. Changes nothing.
-- `--write --backup <file>`: refuses without `--backup`. The file must pass the same checks as `restore.ts` and hold every old table that still exists with exactly its live row count. Then every old table is dropped in one transaction; if anything fails, nothing is dropped. A second run prints "Nothing to drop".
+- `--write --backup <file>`: refuses without `--backup`. The file must restore in full with `restore.ts` into a throwaway in-memory database and hold every old table that still exists with exactly its live row count. Then every old table is dropped in one transaction; if anything fails, nothing is dropped. A second run prints "Nothing to drop".
 - **Undo:** restore the backup file into a new database (*Disaster Recovery* above). The code is in git (tag `relocation-final` for the old screens).
 
 Run it only after the step 12 code is deployed to that environment; older code would create the empty tables again on its next start.

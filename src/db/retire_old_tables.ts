@@ -1,5 +1,5 @@
 import type { Client, Transaction } from "@libsql/client";
-import { readCheckedBackup } from "./restore";
+import { restoreBackup } from "./restore";
 
 // Children before the tables they reference, so a database that enforces foreign keys drops them cleanly.
 export const OLD_TABLES = [
@@ -9,17 +9,17 @@ export const OLD_TABLES = [
 
 /**
  * Counts the old tables that still exist and, with isWrite, drops them all in one transaction.
- * A backup file, required for isWrite, must pass the restore checks and hold each existing old table with its live row count.
+ * A backup file, required for isWrite, must restore in full and hold each existing old table with its live row count.
  */
 export async function retireOldTables(client: Client, { isWrite, backupFile }: { isWrite: boolean; backupFile?: string }) {
   if (isWrite && !backupFile) throw new Error("--write needs --backup <file>");
-  const backup = backupFile ? readCheckedBackup(backupFile) : undefined;
+  const backupCounts = backupFile ? await restoreIntoScratchDatabase(backupFile) : undefined;
 
   const transaction = await client.transaction(isWrite ? "write" : "read");
   try {
     const existing = new Set((await transaction.execute("SELECT name FROM sqlite_master WHERE type = 'table'")).rows.map(({ name }) => String(name)));
     const counts = await countRows(transaction, OLD_TABLES.filter((name) => existing.has(name)));
-    if (backup) assertBackupHolds(backup, counts);
+    if (backupCounts) assertBackupHolds(backupCounts, counts);
     const isDropped = isWrite && Object.keys(counts).length > 0;
     for (const table of isDropped ? Object.keys(counts) : []) await transaction.execute(`DROP TABLE "${table}"`);
     await transaction.commit();
@@ -37,10 +37,14 @@ async function countRows(transaction: Transaction, tables: string[]) {
   return counts;
 }
 
-function assertBackupHolds(backup: ReturnType<typeof readCheckedBackup>, counts: Record<string, number>) {
+// The undo is a restore, so the file must restore in full (into a throwaway in-memory database) before anything is dropped.
+const restoreIntoScratchDatabase = (backupFile: string) =>
+  restoreBackup({ TURSO_DATABASE_URL: ":memory:", TURSO_AUTH_TOKEN: "local" }, backupFile);
+
+function assertBackupHolds(backupCounts: Record<string, number>, counts: Record<string, number>) {
   for (const [table, count] of Object.entries(counts)) {
-    if (!(table in backup.tables)) throw new Error(`${table}: backup has no rows for this table`);
-    if (backup.recordCounts[table] !== count) throw new Error(`${table}: backup has ${backup.recordCounts[table]} rows but the database has ${count}`);
+    if (!(table in backupCounts)) throw new Error(`${table}: backup has no rows for this table`);
+    if (backupCounts[table] !== count) throw new Error(`${table}: backup has ${backupCounts[table]} rows but the database has ${count}`);
   }
 }
 

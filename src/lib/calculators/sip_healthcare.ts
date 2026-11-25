@@ -522,10 +522,10 @@ export function validateSipPrerequisites(
   let blockerMessage: string | undefined;
 
   // Gate 1: Padrón Municipal verification
-  if (!data.isPadronCompleted || !data.padronIssuedDate) {
+  if (!data.isPadronCompleted) {
     missing.push(text.padronMissing);
     blockerMessage = text.padronMissingBlocker;
-  } else {
+  } else if (data.padronIssuedDate) {
     // Check 3 months validity (< 90 days)
     const pDate = new Date(data.padronIssuedDate);
     const cDate = new Date(currentDate);

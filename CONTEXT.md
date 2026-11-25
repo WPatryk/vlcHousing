@@ -62,7 +62,7 @@ _Avoid_: Deleted category, archived
 
 **Expense / Wydatek**:
 One shared payment: amount in EUR, subcategory, date, note, who paid (Konto wspólne, Patryk or Marlena) and who entered it. A payment by Patryk or Marlena is always shared; there is no "for the other person".
-_Avoid_: Transaction, cost (the old move costs, dropped in step 12)
+_Avoid_: Transaction, cost (the old move costs, dropped by step 12's script)
 
 **Change log / Historia zmian**:
 One row per add, edit, delete or restore of an expense: who, when, and the old and new values. An edit keeps only the fields that changed; an edit that changes nothing writes no row. Shown at the bottom of the expense sheet.

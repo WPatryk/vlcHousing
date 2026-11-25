@@ -120,6 +120,15 @@ describe("Prerequisite Gating Validator (validateSipPrerequisites)", () => {
     expect(result.missingPrerequisites).toHaveLength(0);
   });
 
+  it("counts a finished padrón as met when its issue date is not stored", () => {
+    const dossier: SipDossierData = getDefaultSipDossier("Patryk", "alta_autonomo");
+    dossier.isPadronCompleted = true;
+
+    const result = validateSipPrerequisites(dossier, "2026-12-01");
+    expect(result.missingPrerequisites.some((m) => m.toLowerCase().includes("empadronamiento"))).toBe(false);
+    expect(result.blockerMessage).toBeUndefined();
+  });
+
   it("should block application when Empadronamiento is missing", () => {
     const dossier: SipDossierData = getDefaultSipDossier("Patryk", "alta_autonomo");
     dossier.isPadronCompleted = false;

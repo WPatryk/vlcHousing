@@ -75,6 +75,9 @@ describe("retireOldTables", () => {
     ["no table definitions", (snapshot: Record<string, any>) => {
       delete snapshot.schema;
     }, "Backup file has no table definitions"],
+    ["matching counts but rows that do not fit their table, so it cannot restore", (snapshot: Record<string, any>) => {
+      snapshot.tables.trip_plan[0].not_a_column = 1;
+    }, "trip_plan row 1 has columns that differ from the table"],
   ])("refuses a backup with %s and drops nothing", async (_name, edit, message) => {
     const backupFile = await writeBackupFile("bad.json", edit);
     const before = await definitionsAndCounts();
