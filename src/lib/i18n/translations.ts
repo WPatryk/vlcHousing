@@ -851,7 +851,7 @@ export const translations = {
       "hospitalRefLabel": "Hospital for this area:",
       "bookCitaSanitat": "Book a doctor's appointment (GVA)",
       "printDossier": "Print the SIP application (A4)",
-      "prerequisitesMet": "All required details are filled in ✅",
+      "prerequisitesMet": "Padrón done ✅ Bring your ID and the health cover papers listed below, and write their numbers on the printout by hand.",
       "missingPrerequisites": "Still needed before the SIP application",
       "close": "Close"
     },
@@ -1801,7 +1801,7 @@ export const translations = {
       "hospitalRefLabel": "Szpital dla tej okolicy:",
       "bookCitaSanitat": "Umów wizytę u lekarza (GVA)",
       "printDossier": "Drukuj wniosek o kartę SIP (A4)",
-      "prerequisitesMet": "Wszystkie potrzebne dane są uzupełnione ✅",
+      "prerequisitesMet": "Zameldowanie gotowe ✅ Zabierz dokument tożsamości i dokumenty o ubezpieczeniu z listy poniżej, a ich numery wpisz ręcznie na wydruku.",
       "missingPrerequisites": "Jeszcze potrzebne do wniosku o kartę SIP",
       "close": "Zamknij"
     },

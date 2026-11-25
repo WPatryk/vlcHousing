@@ -138,7 +138,7 @@ export function SepaDirectDebitPrintView({ mandate }: SepaDirectDebitPrintViewPr
               Número de Cuenta Internacional (IBAN):
             </span>
             <div className="text-sm sm:text-base font-mono font-bold text-slate-950 tracking-wider mt-0.5 bg-white p-2 rounded border border-slate-300 text-center">
-              {mandate.formattedIban}
+              <FillIn value={mandate.formattedIban} width="w-full" />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2 text-[10.5px]">

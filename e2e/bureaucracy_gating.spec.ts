@@ -81,15 +81,17 @@ test.describe("Valencia paperwork printouts and tools on Documents (E2E)", () =>
     const dialog = page.locator("div[role='dialog']").first();
     await expect(dialog).toBeVisible();
 
-    // The default IBAN is pre-filled and valid — verify success state
+    // The IBAN starts empty (no sample account is printed); type a valid one
+    const ibanInput = dialog.locator("input.font-mono, input[type='text']").first();
+    await expect(ibanInput).toHaveValue("");
+    await ibanInput.fill("ES9121000418450200051332");
     const validBadge = dialog.getByText(/Valid.*IBAN|IBAN.*Verified|Válido/i).first();
     await expect(validBadge).toBeVisible();
 
-    // Verify bank entity was detected (CaixaBank for the default IBAN ES9121000418450200051332)
+    // Verify bank entity was detected (CaixaBank for ES9121000418450200051332)
     await expect(dialog.getByText(/CaixaBank/i).first()).toBeVisible();
 
-    // Now clear the IBAN and input an invalid one
-    const ibanInput = dialog.locator("input.font-mono, input[type='text']").first();
+    // Now input an invalid one
     await ibanInput.fill("ES0000000000000000000000");
 
     // Verify invalid IBAN error feedback

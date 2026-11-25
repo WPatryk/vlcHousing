@@ -52,7 +52,7 @@ export function SepaMigrationModal({
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   // IBAN state
-  const [ibanInput, setIbanInput] = useState("ES9121000418450200051332");
+  const [ibanInput, setIbanInput] = useState("");
   const ibanValidation = validateSpanishIban(ibanInput, language);
 
   // Debtor Profile
@@ -113,7 +113,7 @@ export function SepaMigrationModal({
     debtorName,
     debtorDocNumber,
     debtorAddress,
-    iban: ibanValidation.isValid ? ibanValidation.normalizedIban : "ES9121000418450200051332",
+    iban: ibanValidation.isValid ? ibanValidation.normalizedIban : "",
     bic: ibanValidation.bic,
     bankName: ibanValidation.bankName,
     signCity: "València",
@@ -255,7 +255,7 @@ export function SepaMigrationModal({
                       </p>
                     </div>
                   </div>
-                ) : (
+                ) : ibanInput.trim() !== "" && (
                   <div className="p-3.5 bg-rose-50 border border-rose-300 rounded-xl flex items-center gap-3">
                     <AlertCircle className="w-5 h-5 text-rose-700 shrink-0" />
                     <div>
