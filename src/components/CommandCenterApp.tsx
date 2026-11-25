@@ -52,8 +52,8 @@ type MoneyView = (typeof MONEY_VIEWS)[number];
 function writeTabToUrl(screen: ScreenId, view: MoneyView = "budget") {
   const url = new URL(window.location.href);
   url.searchParams.set("tab", screen);
-  // Today always shows the current month, so a month picked in Money does not follow it there.
-  if (screen === "today") url.searchParams.delete("month");
+  // Only Money reads `month` (page.tsx), so the URL keeps it only there and a refresh elsewhere never shows another month.
+  if (screen !== "money") url.searchParams.delete("month");
   if (view !== "budget") url.searchParams.set("view", view);
   else url.searchParams.delete("view");
   window.history.replaceState({}, "", url.toString());
@@ -146,7 +146,7 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     setScreen(fromUrl);
     setMoneyView(view);
     // A month left in the URL would follow Today's "open" links into Money and show another month there.
-    if ((tab && fromUrl !== tab) || (fromUrl === "today" && params.has("month"))) writeTabToUrl(fromUrl, view);
+    if ((tab && fromUrl !== tab) || (fromUrl !== "money" && params.has("month"))) writeTabToUrl(fromUrl, view);
   }, []);
 
   const moneyViewTitles: Record<MoneyView, string> = { budget: t.money.budgetView, income: t.money.incomeView, settle: t.money.settleView };

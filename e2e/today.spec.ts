@@ -44,6 +44,7 @@ async function setKnownBalance(page: Page) {
   await page.goto("/?tab=money&view=settle");
   const form = page.getByRole("form", { name: "Dodaj zwrot" });
   const total = page.getByRole("region", { name: "Saldo" }).locator(".settle-total");
+  await expect(form).toBeVisible();
   const settleAll = form.getByRole("button", { name: "Wyrównaj" });
   if (await settleAll.isVisible()) {
     await settleAll.click();
@@ -99,6 +100,7 @@ test("Today shows the same budget, settle-up and shopping figures as their secti
     const copy = COPY[language];
     await login(page, language);
     await page.goto("/");
+    await expect(page.locator("article[data-block=shopping] p.meter-note")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: copy.today, exact: true })).toBeVisible();
     const block = (name: string) => page.getByRole("article", { name, exact: true });
 
@@ -115,9 +117,11 @@ test("Today shows the same budget, settle-up and shopping figures as their secti
     await block(copy.budget).getByRole("button", { name: copy.openBudget }).click();
     await expect(page.locator("main .budget-summary .figure")).toHaveText(todayBudget);
     await page.goto("/");
+    await expect(page.locator("article[data-block=shopping] p.meter-note")).toBeVisible();
     await block(copy.settle).getByRole("button", { name: copy.openSettle }).click();
     await expect(page.getByRole("region", { name: copy.balance }).locator(".settle-total")).toHaveText(todaySettle);
     await page.goto("/");
+    await expect(page.locator("article[data-block=shopping] p.meter-note")).toBeVisible();
     await block(copy.shopping).getByRole("button", { name: copy.openShopping }).click();
     await expect(page.locator("main p.meter-note").filter({ hasText: /^(Do kupienia|To buy): / })).toHaveText(todayShopping);
     const openNames = await page.locator("#shopping-to-buy-title + ul .shopping-name").evaluateAll((buttons) => buttons.map((button) => button.firstChild?.textContent ?? ""));
@@ -126,10 +130,12 @@ test("Today shows the same budget, settle-up and shopping figures as their secti
 
     await page.evaluate(() => localStorage.removeItem("casita.today.order"));
     await page.goto("/");
+    await expect(page.locator("article[data-block=shopping] p.meter-note")).toBeVisible();
     const blockIds = page.locator("article.today-card");
     await page.getByRole("button", { name: `${copy.moveDown}${copy.week}` }).click();
     await expect.poll(() => blockIds.evaluateAll((cards) => cards.map((card) => card.getAttribute("data-block")))).toEqual(copy.orderAfterMove);
     await page.reload();
+    await expect(page.locator("article[data-block=shopping] p.meter-note")).toBeVisible();
     await expect.poll(() => blockIds.evaluateAll((cards) => cards.map((card) => card.getAttribute("data-block")))).toEqual(copy.orderAfterMove);
   }
   expect(errors).toEqual([]);
