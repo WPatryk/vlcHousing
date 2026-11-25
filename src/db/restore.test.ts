@@ -111,7 +111,7 @@ describe("restoreBackup", () => {
     const directory = mkdtempSync(path.join(tmpdir(), "vlc-restore-ideas-"));
     vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "unused.db"));
     vi.stubEnv("TURSO_DATABASE_URL", "");
-    const { createAllTables } = await import("./index");
+    const { createAllTables, client: unusedClient } = await import("./index");
     const sourceEnv = await createDatabase(directory, "source.db", []);
     const source = createClient({ url: sourceEnv.TURSO_DATABASE_URL });
     await createAllTables(source);
@@ -125,6 +125,7 @@ describe("restoreBackup", () => {
       (6, 'Dune', 'vod', 'Max', 'Patryk', 'z napisami', NULL, 'Marlena', '2026-11-23T08:00:00.000Z', '2026-11-23T08:00:00.000Z'),
       (7, 'Paddington', 'cinema', NULL, 'Both', NULL, '2026-11-22', 'Patryk', '2026-11-20T08:00:00.000Z', '2026-11-22T21:00:00.000Z')`);
     source.close();
+    unusedClient.close();
     vi.unstubAllEnvs();
     const backupFile = path.join(directory, "backup.json");
     await writeBackup(sourceEnv, backupFile);

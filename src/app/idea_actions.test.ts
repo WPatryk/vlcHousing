@@ -106,6 +106,18 @@ it("clears the planned date and time on Byliśmy", async () => {
   expect(await readRows(`SELECT done_on, planned_on, planned_time FROM ideas WHERE id = ${added.id}`)).toEqual([{ done_on: "2026-11-25", planned_on: null, planned_time: null }]);
 });
 
+it("refuses to plan an idea that is already done", async () => {
+  await actions.addIdeaAction({ title: "Mercado Central", type: "targ", ...blank });
+  const added = await ideaRow("Mercado Central");
+  await actions.setIdeaDoneAction({ id: Number(added.id), updatedAt: added.updated_at, isDone: true });
+  const done = await ideaRow("Mercado Central");
+
+  const result = await actions.planIdeaAction({ id: Number(added.id), updatedAt: done.updated_at, plannedOn: "2026-12-05", plannedTime: "10:00" });
+
+  expect(result).toEqual({ success: false, error: EXPENSE_CHANGED });
+  expect(await readRows(`SELECT planned_on, planned_time FROM ideas WHERE id = ${added.id}`)).toEqual([{ planned_on: null, planned_time: null }]);
+});
+
 it("deletes an idea for good", async () => {
   await actions.addIdeaAction({ title: "Paella", type: "jedzenie", ...blank });
   const added = await ideaRow("Paella");

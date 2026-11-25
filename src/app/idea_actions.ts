@@ -77,7 +77,12 @@ const planSchema = loadedIdea.extend({
 
 /** "Zaplanuj" and moving set the date and optional start time; "Odplanuj" sends no date and clears both. */
 export async function planIdeaAction(input: unknown) {
-  return createSafeAction(planSchema, ({ id, updatedAt, plannedOn, plannedTime }) => changeEntry(ideas, { id, updatedAt }, { plannedOn, plannedTime }))(input);
+  return createSafeAction(planSchema, async ({ id, updatedAt, plannedOn, plannedTime }) => {
+    const [idea] = await db.select({ doneOn: ideas.doneOn }).from(ideas).where(eq(ideas.id, id));
+    // Only a screen that missed Byliśmy offers Zaplanuj on a done idea.
+    if (idea?.doneOn) throw new Error(EXPENSE_CHANGED);
+    await changeEntry(ideas, { id, updatedAt }, { plannedOn, plannedTime });
+  })(input);
 }
 
 export async function deleteIdeaAction(input: unknown) {

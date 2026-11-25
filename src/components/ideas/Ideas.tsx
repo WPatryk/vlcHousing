@@ -11,7 +11,7 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatShortDate, formatTripDate } from "@/lib/i18n/trip_format";
 import { translations, type Language } from "@/lib/i18n/translations";
 import {
-  FILM_VENUES, IDEA_LINK_MAX_LENGTH, IDEA_TEXT_MAX_LENGTH, IDEA_TYPES, listIdeas, listNewestFirst, placeUrl, RESTAURANT_PRICES, restaurantMapUrl, type IdeaType,
+  FILM_VENUES, httpUrl, IDEA_LINK_MAX_LENGTH, IDEA_TEXT_MAX_LENGTH, IDEA_TYPES, listIdeas, listNewestFirst, placeUrl, RESTAURANT_PRICES, restaurantMapUrl, type IdeaType,
 } from "@/lib/ideas";
 import { EXPENSE_CHANGED, NOTE_MAX_LENGTH } from "@/lib/money/expense_rules";
 import { showToast } from "@/lib/ui/toast_store";
@@ -187,7 +187,7 @@ function IdeaCard({ idea, onOpen }: { idea: Idea; onOpen: (id: number) => void }
       {idea.plannedOn && <p className="idea-planned">{fillTemplate(t.ideas.plannedOn, { date: [formatTripDate(idea.plannedOn, language), idea.plannedTime].filter(Boolean).join(" ") })}</p>}
       {idea.timing && <p>{idea.timing}</p>}
       {idea.place && <a className="inline-link" href={placeUrl(idea.place)} target="_blank" rel="noopener noreferrer">{idea.place}</a>}
-      {idea.link && <a className="inline-link" href={idea.link} target="_blank" rel="noopener noreferrer">{t.ideas.openLink}</a>}
+      {idea.link && httpUrl(idea.link) && <a className="inline-link" href={idea.link} target="_blank" rel="noopener noreferrer">{t.ideas.openLink}</a>}
       {idea.note && <p className="idea-note">{idea.note}</p>}
     </Card>
   );
@@ -224,7 +224,10 @@ export function IdeaSheet({ data, view, id, onViewChange, onClose }: IdeaSheetPr
   const { t } = useLanguage();
   const [kind, setKind] = useState(view);
   const [isSaving, setIsSaving] = useState(false);
-  const entry = data[kind].find((item) => item.id === id);
+  // The inputs keep the values they opened with, so a refresh while the sheet is open must not move the loaded version.
+  const [loaded] = useState(data);
+  const isEditing = id !== undefined;
+  const entry = loaded[kind].find((item) => item.id === id);
   const entryTitle = entry && ("name" in entry ? entry.name : entry.title);
 
   const run: Run = async (action, done) => {
@@ -250,19 +253,19 @@ export function IdeaSheet({ data, view, id, onViewChange, onClose }: IdeaSheetPr
     <dialog ref={(dialog) => { if (dialog && !dialog.open) dialog.showModal(); }} aria-labelledby="idea-sheet-title" className="expense-sheet" onClose={onClose}>
       <div className="expense-form">
         <div className="shell-menu-head">
-          <h2 id="idea-sheet-title">{entry ? t[kind].edit : t[kind].add}</h2>
+          <h2 id="idea-sheet-title">{isEditing ? t[kind].edit : t[kind].add}</h2>
           <button type="button" className="icon-button" aria-label={t.shell.close} onClick={onClose}><CasitaIcon name="close" /></button>
         </div>
-        {!entry && (
+        {!isEditing && (
           <div role="group" aria-label={t.ideas.kind} className="switch">
             {IDEAS_VIEWS.map((option) => (
               <button key={option} type="button" aria-current={kind === option ? "page" : undefined} onClick={() => choose(option)}>{t.ideas[SINGULAR[option]]}</button>
             ))}
           </div>
         )}
-        {kind === "ideas" && <IdeaForm key={kind} idea={data.ideas.find((item) => item.id === id)} {...formProps} />}
-        {kind === "restaurants" && <RestaurantForm key={kind} restaurant={data.restaurants.find((item) => item.id === id)} {...formProps} />}
-        {kind === "films" && <FilmForm key={kind} film={data.films.find((item) => item.id === id)} {...formProps} />}
+        {kind === "ideas" && <IdeaForm key={kind} idea={loaded.ideas.find((item) => item.id === id)} {...formProps} />}
+        {kind === "restaurants" && <RestaurantForm key={kind} restaurant={loaded.restaurants.find((item) => item.id === id)} {...formProps} />}
+        {kind === "films" && <FilmForm key={kind} film={loaded.films.find((item) => item.id === id)} {...formProps} />}
         {entry && <div><button type="button" className="button-quiet" disabled={isSaving} onClick={remove}>{t[kind].delete}</button></div>}
       </div>
     </dialog>

@@ -7,7 +7,7 @@ export const FILM_VENUES = ["cinema", "vod"] as const;
 
 const MAPS_SEARCH_URL = "https://www.google.com/maps/search/?api=1&query=";
 
-function httpUrl(text: string) {
+export function httpUrl(text: string) {
   try {
     const url = new URL(text);
     return url.protocol === "http:" || url.protocol === "https:" ? text : undefined;
@@ -38,7 +38,7 @@ type Listed = { id: number; type: IdeaType; doneOn: string | null; plannedOn: st
 
 /** Planned first by date, all-day before timed (a passed date stays), then unplanned newest first. */
 const byPlanThenNewest = (a: Listed, b: Listed) =>
-  a.plannedOn && b.plannedOn ? a.plannedOn.localeCompare(b.plannedOn) || (a.plannedTime ?? "").localeCompare(b.plannedTime ?? "")
+  a.plannedOn && b.plannedOn ? a.plannedOn.localeCompare(b.plannedOn) || (a.plannedTime ?? "").localeCompare(b.plannedTime ?? "") || b.id - a.id
     : Number(Boolean(b.plannedOn)) - Number(Boolean(a.plannedOn)) || b.id - a.id;
 
 /** Open ideas of the chosen type, planned ones first; every done idea by latest done date. */
