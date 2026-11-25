@@ -145,8 +145,11 @@ export function CommandCenterApp(props: CommandCenterAppProps) {
     ideas: () => placeholder(t.shell.ideas),
     calendar: () => calendar(<>
       {partnerChips}
-      <CalendarView today={todos.today} sources={{ events, todos: todos.todos, bills: money.bills }} partner={selectedPartner}
-        onOpen={({ kind, id }) => kind === "bill" ? openBills() : kind === "todo" ? setTodoSheet({ id }) : setEventSheet({ id })} />
+      <CalendarView today={todos.today} sources={{ events, todos: todos.todos, bills: money.bills, papers: papers.papers, petSteps, flightOn: petTravel.flightOn }} partner={selectedPartner}
+        onOpen={({ kind, id }) => ({
+          bill: openBills, todo: () => setTodoSheet({ id }), event: () => setEventSheet({ id }),
+          appointment: () => navigate("papers"), deadline: () => navigate("papers"), petStep: () => navigate("pets"), flight: () => navigate("pets"),
+        })[kind]()} />
     </>),
     tasks: () => calendar(<>
       {partnerChips}

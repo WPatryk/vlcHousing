@@ -500,7 +500,8 @@ button.settle-entry-open:hover { background: var(--raised); }
 .calendar-day h2.is-overdue { color: var(--bad); }
 .calendar-day ul { display: grid; gap: 6px; }
 .calendar-entry { display: block; width: 100%; min-height: 44px; padding: 8px 12px; border-radius: var(--r-control); background: var(--soft-cobalt); color: var(--cobalt); font-weight: 600; text-align: left; overflow-wrap: anywhere; }
-.calendar-entry.is-bill { background: var(--soft-clay); color: var(--clay); }
+.calendar-entry.is-clay { background: var(--soft-clay); color: var(--clay); }
+.calendar-entry.is-green { background: var(--soft-good); color: var(--good); }
 .calendar-entry span { font-variant-numeric: lining-nums tabular-nums; }
 .calendar-month { display: none; }
 .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }

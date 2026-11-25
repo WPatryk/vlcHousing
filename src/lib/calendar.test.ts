@@ -34,9 +34,13 @@ describe("calendarEntries", () => {
   const event = { title: "Weterynarz", assignedTo: "Marlena" as const, startTime: null, repeat: null, reminder: "1d" as const };
   const todo = { title: "Paczka", assignedTo: "Patryk" as const, repeat: null, repeatAnchorOn: null, doneAt: null };
   const bill = { name: "Internet", paidBy: "joint" as const, frequency: "monthly" as const, month: null, startsOn: "2026-01-01", endsOn: null, amountCents: null };
+  const paper = { title: "Padrón", assignedTo: "Patryk" as const, doneAt: null, deadlineOn: null, appointmentOn: null, appointmentTime: null };
+  const petStep = { title: "Transporter", status: "pending", daysFromFlight: null, targetDate: null };
+  const nothingElse = { events: [], todos: [], bills: [], papers: [], petSteps: [], flightOn: "2030-01-01" };
 
   it("lists repeating events, dated open to-dos and bill due dates in the range, all-day before timed on each day", () => {
     const entries = calendarEntries({
+      ...nothingElse,
       events: [{ ...event, id: 1, date: "2026-11-10", repeat: "weekly" }, { ...event, id: 2, date: "2026-12-01", startTime: "18:30", reminder: "1h" }],
       todos: [{ ...todo, id: 3, dueOn: "2026-12-01" }, { ...todo, id: 4, dueOn: "2026-12-02", doneAt: "2026-11-30T10:00:00Z" }, { ...todo, id: 5, dueOn: null }],
       bills: [{ ...bill, id: 6, dayOfMonth: 5 }, { ...bill, id: 7, dayOfMonth: 20 }],
@@ -47,6 +51,34 @@ describe("calendarEntries", () => {
       { kind: "todo", id: 3, date: "2026-12-01", time: null, title: "Paczka", who: "Patryk" },
       { kind: "event", id: 2, date: "2026-12-01", time: "18:30", title: "Weterynarz", who: "Marlena", reminder: "1h" },
       { kind: "bill", id: 6, date: "2026-12-05", time: null, title: "Internet", who: "Both", amountCents: null },
+    ]);
+  });
+
+  it("lists open Papers appointments and deadlines, open dated pet steps counted from the flight, and the flight day", () => {
+    const entries = calendarEntries({
+      ...nothingElse,
+      papers: [
+        { ...paper, id: 1, appointmentOn: "2026-12-02", appointmentTime: "09:30", deadlineOn: "2026-12-04" },
+        { ...paper, id: 2, assignedTo: "Both", appointmentOn: "2026-12-03" },
+        { ...paper, id: 3, appointmentOn: "2026-12-02", doneAt: "2026-11-29T10:00:00Z" },
+        { ...paper, id: 4, deadlineOn: "2027-01-15" },
+      ],
+      petSteps: [
+        { ...petStep, id: 5, daysFromFlight: -2, targetDate: "2026-11-01" },
+        { ...petStep, id: 6, targetDate: "2026-12-01" },
+        { ...petStep, id: 7, targetDate: "2026-12-01", status: "completed" },
+        { ...petStep, id: 8 },
+      ],
+      flightOn: "2026-12-06",
+    }, "2026-11-30", "2026-12-06");
+
+    expect(entries).toEqual([
+      { kind: "petStep", id: 6, date: "2026-12-01", time: null, title: "Transporter", who: "Both" },
+      { kind: "appointment", id: 1, date: "2026-12-02", time: "09:30", title: "Padrón", who: "Patryk" },
+      { kind: "appointment", id: 2, date: "2026-12-03", time: null, title: "Padrón", who: "Both" },
+      { kind: "deadline", id: 1, date: "2026-12-04", time: null, title: "Padrón", who: "Patryk" },
+      { kind: "petStep", id: 5, date: "2026-12-04", time: null, title: "Transporter", who: "Both" },
+      { kind: "flight", id: 1, date: "2026-12-06", time: null, title: "", who: "Both" },
     ]);
   });
 });

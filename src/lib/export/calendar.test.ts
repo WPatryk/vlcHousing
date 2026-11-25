@@ -5,8 +5,9 @@ import { feedEntries, generateIcsCalendar } from "./calendar";
 
 const TODAY = "2026-11-24";
 const NOW = "2026-11-24T08:00:00.000Z";
-const billEntries = (bills: CalendarSources["bills"], today: string, language: Language) => feedEntries({ bills, todos: [], events: [] }, today, language);
-const todoEntries = (todos: CalendarSources["todos"], today: string, language: Language) => feedEntries({ bills: [], todos, events: [] }, today, language);
+const NOTHING_ELSE: CalendarSources = { bills: [], todos: [], events: [], papers: [], petSteps: [], flightOn: "2030-01-01" };
+const billEntries = (bills: CalendarSources["bills"], today: string, language: Language) => feedEntries({ ...NOTHING_ELSE, bills }, today, language);
+const todoEntries = (todos: CalendarSources["todos"], today: string, language: Language) => feedEntries({ ...NOTHING_ELSE, todos }, today, language);
 const bill = (overrides: Partial<Parameters<typeof billEntries>[0][number]>) => ({
   id: 1, name: "Internet", paidBy: "joint" as const, frequency: "monthly" as const, dayOfMonth: 5, month: null, startsOn: "2026-01-01", endsOn: null, amountCents: 4599, ...overrides,
 });
@@ -113,7 +114,7 @@ describe("ICS lines", () => {
   });
 
   it("writes Windows and old Mac line breaks in a title as one escaped line break", () => {
-    const entries = feedEntries({ bills: [], todos: [], events: [{ id: 1, title: "A\r\nB\rC", date: "2026-12-10", startTime: null, assignedTo: "Patryk", repeat: null, reminder: "none" }] }, TODAY, "pl");
+    const entries = feedEntries({ ...NOTHING_ELSE, events: [{ id: 1, title: "A\r\nB\rC", date: "2026-12-10", startTime: null, assignedTo: "Patryk", repeat: null, reminder: "none" }] }, TODAY, "pl");
 
     expect(generateIcsCalendar(entries, NOW)).toContain("SUMMARY:[Patryk] A\\nB\\nC\r\n");
   });
@@ -123,7 +124,7 @@ describe("event entries", () => {
   const event = (overrides: Partial<CalendarSources["events"][number]>) => ({
     id: 5, title: "Weterynarz", date: "2026-12-10", startTime: null, assignedTo: "Both" as const, repeat: null, reminder: "1d" as const, ...overrides,
   });
-  const feed = (events: CalendarSources["events"]) => generateIcsCalendar(feedEntries({ bills: [], todos: [], events }, TODAY, "pl"), NOW);
+  const feed = (events: CalendarSources["events"]) => generateIcsCalendar(feedEntries({ ...NOTHING_ELSE, events }, TODAY, "pl"), NOW);
   const triggers = (ics: string) => [...ics.matchAll(/TRIGGER:(.+)/g)].map((match) => match[1]);
 
   it("gives an all-day event its alarm at 09:00: the day before, seven days before, or that day for one hour before", () => {
@@ -160,5 +161,116 @@ describe("event entries", () => {
     const ics = feed([event({ date: "2025-01-15", repeat: "yearly" })]);
 
     expect(dates(ics)).toEqual(["20270115"]);
+  });
+});
+
+describe("Papers and pet entries", () => {
+  const paper = { title: "Padrón", assignedTo: "Patryk" as const, doneAt: null, deadlineOn: null, appointmentOn: null, appointmentTime: null };
+  const feed = (sources: Partial<CalendarSources>, language: Language) => generateIcsCalendar(feedEntries({ ...NOTHING_ELSE, ...sources }, TODAY, language), NOW);
+
+  it("gives a timed appointment alarms 7 days and 1 day before its start, and a deadline alarms at 09:00 7 days and 1 day before", () => {
+    const ics = feed({ papers: [{ ...paper, id: 4, appointmentOn: "2026-12-02", appointmentTime: "09:30", deadlineOn: "2026-12-20" }] }, "pl");
+
+    expect(ics.slice(ics.indexOf("BEGIN:VEVENT")).split("\r\n")).toEqual([
+      "BEGIN:VEVENT",
+      "UID:appointment-4-2026-12-02@casita",
+      "DTSTAMP:20261124T080000Z",
+      "DTSTART;TZID=Europe/Madrid:20261202T093000",
+      "DURATION:PT1H",
+      "SUMMARY:[Patryk] Padrón",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:[Patryk] Padrón",
+      "TRIGGER:-P7D",
+      "END:VALARM",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:[Patryk] Padrón",
+      "TRIGGER:-P1D",
+      "END:VALARM",
+      "END:VEVENT",
+      "BEGIN:VEVENT",
+      "UID:deadline-4-2026-12-20@casita",
+      "DTSTAMP:20261124T080000Z",
+      "DTSTART;VALUE=DATE:20261220",
+      "SUMMARY:[Patryk] Padrón",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:[Patryk] Padrón",
+      "TRIGGER:-P6DT15H",
+      "END:VALARM",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:[Patryk] Padrón",
+      "TRIGGER:-PT15H",
+      "END:VALARM",
+      "END:VEVENT",
+      "END:VCALENDAR",
+      "",
+    ]);
+  });
+
+  it("makes an appointment without a time all-day with alarms at 09:00 7 days and 1 day before, for the household in English", () => {
+    const ics = feed({ papers: [{ ...paper, id: 5, assignedTo: "Both", appointmentOn: "2026-12-03" }] }, "en");
+
+    expect(ics.slice(ics.indexOf("BEGIN:VEVENT")).split("\r\n")).toEqual([
+      "BEGIN:VEVENT",
+      "UID:appointment-5-2026-12-03@casita",
+      "DTSTAMP:20261124T080000Z",
+      "DTSTART;VALUE=DATE:20261203",
+      "SUMMARY:[Both] Padrón",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:[Both] Padrón",
+      "TRIGGER:-P6DT15H",
+      "END:VALARM",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:[Both] Padrón",
+      "TRIGGER:-PT15H",
+      "END:VALARM",
+      "END:VEVENT",
+      "END:VCALENDAR",
+      "",
+    ]);
+  });
+
+  it("puts an open pet step on its date from the flight with alarms at 09:00 7 days and 1 day before, and the flight with an alarm the day before", () => {
+    const ics = feed({
+      petSteps: [{ id: 6, title: "Kontrola u weterynarza", status: "pending", daysFromFlight: -2, targetDate: null }, { id: 7, title: "Paszport", status: "completed", daysFromFlight: -21, targetDate: null }],
+      flightOn: "2026-12-30",
+    }, "pl");
+
+    expect(ics.slice(ics.indexOf("BEGIN:VEVENT")).split("\r\n")).toEqual([
+      "BEGIN:VEVENT",
+      "UID:petStep-6-2026-12-28@casita",
+      "DTSTAMP:20261124T080000Z",
+      "DTSTART;VALUE=DATE:20261228",
+      "SUMMARY:[Razem] Kontrola u weterynarza",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:[Razem] Kontrola u weterynarza",
+      "TRIGGER:-P6DT15H",
+      "END:VALARM",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:[Razem] Kontrola u weterynarza",
+      "TRIGGER:-PT15H",
+      "END:VALARM",
+      "END:VEVENT",
+      "BEGIN:VEVENT",
+      "UID:flight-1-2026-12-30@casita",
+      "DTSTAMP:20261124T080000Z",
+      "DTSTART;VALUE=DATE:20261230",
+      "SUMMARY:[Razem] Lot z kotem",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:[Razem] Lot z kotem",
+      "TRIGGER:-PT15H",
+      "END:VALARM",
+      "END:VEVENT",
+      "END:VCALENDAR",
+      "",
+    ]);
   });
 });

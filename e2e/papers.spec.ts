@@ -48,5 +48,15 @@ test("Marlena plans her padrón with the documents list from the template", asyn
 
   await card.getByRole("button", { name: `A4 printout: ${title}`, exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Appointments and forms: padrón and NIE Verde", exact: true })).toBeVisible();
+
+  await page.goto("/?tab=calendar");
+  const grid = main.locator(".calendar-grid");
+  await expect(grid.getByRole("region", { name: "Wed 25/11" }).getByRole("button", { name: "Mikroczip (ISO 11784/11785)", exact: true })).toBeVisible();
+  await main.getByRole("button", { name: "Next month", exact: true }).click();
+  const appointment = grid.getByRole("region", { name: "Wed 02/12" }).getByRole("button", { name: title });
+  await expect(appointment).toHaveText(`09:30 ${title}`);
+  await appointment.click();
+  await expect(page).toHaveURL(/tab=papers/);
+  await expect(card).toBeVisible();
   expect(errors).toEqual([]);
 });
