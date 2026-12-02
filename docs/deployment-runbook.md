@@ -1,6 +1,6 @@
-# 🚀 Deployment Runbook — Warsaw ➔ Valencia Relocation Hub
+# 🚀 Deployment Runbook — La Casita
 
-Step-by-step checklist to deploy the **Valencia MoveOS Relocation Command Center** to **Turso (LibSQL)** and **Vercel** with PIN authentication and mobile PWA access.
+Step-by-step checklist to deploy **La Casita** to **Turso (LibSQL)** and **Vercel** with PIN authentication and mobile PWA access.
 
 ---
 
@@ -69,7 +69,7 @@ turso db tokens create vlc-housing-db
 | `SESSION_SECRET` | 32-byte hex secret (`openssl rand -hex 32` or 64 random chars) | `4a8f9c2d1e...` |
 | `CALENDAR_TOKEN` | Secret UUID for external Webcal feed (`openssl rand -hex 16`) | `9d7e3a1f8b...` |
 
-4. Click **Deploy**. Vercel will build and assign a production URL (e.g. `https://vlc-housing.vercel.app`).
+4. Click **Deploy**. Vercel will build and assign a production URL (`https://vlc-housing.vercel.app`). The main address is `https://la-casita.vercel.app`, added by hand: see [Address la-casita.vercel.app](#-address-la-casitavercelapp).
 
 ---
 
@@ -92,7 +92,7 @@ turso db tokens create vlc-housing-db
 
 ## 📅 Step 4: Subscribe to Live Calendar Feed
 
-Subscribe once per phone. The feed is one calendar called **Casita** for the whole household (since step 9):
+Subscribe once per phone. The feed is one calendar called **La Casita** (a subscription made before the rename may still show **Casita**) for the whole household (since step 9):
 
 - Every entry starts with who it is for: `[Patryk]`, `[Marlena]` or `[Razem]` (`[Both]` in the English feed, `lang=en`, which the subscribe window in Ustawienia adds when the app is in English).
 - **Bills:** all-day on each due date, name only (no amount), alarm at 09:00 the day before.
@@ -124,7 +124,38 @@ Vercel previews sit behind the Vercel login, so Google cannot subscribe to a pre
 
 ### Google Calendar reminders
 
-Google ignores the alarms inside a subscribed feed: every Casita event uses the calendar's own default reminders (checked 2026-11-25, when the "1 day before" alarm never arrived). Each partner sets them once on calendar.google.com ➔ **Settings** ➔ the **Casita** calendar ➔ **Event notifications** and **All-day event notifications** (for example 1 day before; Patryk did on 2026-11-25). If Casita events do not show on a phone, turn the calendar on in the Google Calendar app ➔ **Settings** ➔ **Casita** ➔ **Sync**.
+Google ignores the alarms inside a subscribed feed: every Casita event uses the calendar's own default reminders (checked 2026-11-25, when the "1 day before" alarm never arrived). Each partner sets them once on calendar.google.com ➔ **Settings** ➔ the **La Casita** calendar (a subscription made before the rename may still show **Casita**) ➔ **Event notifications** and **All-day event notifications** (for example 1 day before; Patryk did on 2026-11-25). If Casita events do not show on a phone, turn the calendar on in the Google Calendar app ➔ **Settings** ➔ **La Casita** ➔ **Sync**.
+
+---
+
+## 🏠 Address la-casita.vercel.app
+
+The main address is `https://la-casita.vercel.app`.
+The old address `https://vlc-housing.vercel.app` keeps working, with no redirect.
+Both open the same app and the same data.
+
+### Add the address (Patryk, once, after the merge)
+
+1. Open vercel.com ➔ project **vlc-housing** ➔ **Settings** ➔ **Domains**.
+2. Click **Add Domain** and type `la-casita.vercel.app`.
+3. If Vercel says the name is taken, use `la-casita-vlc.vercel.app` instead (and read it for `la-casita` below).
+4. Connect it to **Production**. Do not choose a redirect.
+5. Leave `vlc-housing.vercel.app` as it is. Do not add a redirect to it.
+6. Open both addresses. Both must show the sign-in screen, and after signing in, the same data.
+
+The subscribe window builds its links from the address the page was opened on, so the fallback name works without a code change.
+`https://la-casita.vercel.app` in `CalendarSubscriptionModal.tsx` and `calendar_feed.ts` is only a default for server rendering; change it there if the fallback name is used.
+
+### Switch each phone (optional, whenever convenient)
+
+The old address, the old home-screen icon and the old calendar subscription keep working until you do this.
+
+1. Open `https://la-casita.vercel.app` in Safari (iPhone) or Chrome (Android).
+2. Sign in again with your PIN. Sign-in is kept per address, so the new one asks once.
+3. Add it to the home screen (Step 3 above), then delete the old icon.
+4. In the new app open **Ustawienia** ➔ calendar subscribe window and subscribe again (Step 4 above). The links now carry the new address.
+5. Set the new calendar's default reminders in Google ([Google Calendar reminders](#google-calendar-reminders)).
+6. Once the new calendar shows entries, remove the old one in Google Calendar ➔ **Settings** ➔ old calendar ➔ **Unsubscribe**. With both on, every entry shows twice.
 
 ---
 

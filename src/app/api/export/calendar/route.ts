@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
       status: 200,
       headers: {
         "Content-Type": "text/calendar; charset=utf-8",
-        "Content-Disposition": 'attachment; filename="casita.ics"',
+        "Content-Disposition": 'attachment; filename="la-casita.ics"',
         "Cache-Control": "no-cache, no-store, must-revalidate",
       },
     });

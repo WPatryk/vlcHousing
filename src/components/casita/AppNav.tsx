@@ -37,7 +37,7 @@ export function AppNav({ section, onNavigate, onAddTask, onAddExpense, onAddShop
       <aside className="side-menu" aria-label={t.shell.mainMenu}>
         <div className="side-menu-head">
           <AzulejoTiles />
-          <div className="plaque brand"><AppIcon size={SIDE_MENU_ICON_SIZE_PX} /><span>Casita</span></div>
+          <div className="plaque brand"><AppIcon size={SIDE_MENU_ICON_SIZE_PX} /><span>La Casita</span></div>
         </div>
         <div className="cenefa" aria-hidden="true" />
         <button type="button" className="add-wide" aria-haspopup="dialog" onClick={() => setOpenMenu("add")}>
@@ -51,7 +51,7 @@ export function AppNav({ section, onNavigate, onAddTask, onAddExpense, onAddShop
       </aside>
 
       <header className="phone-header">
-        <div className="brand"><AppIcon size={PHONE_HEADER_ICON_SIZE_PX} /><span>Casita</span></div>
+        <div className="brand"><AppIcon size={PHONE_HEADER_ICON_SIZE_PX} /><span>La Casita</span></div>
         <button
           type="button"
           className="icon-button"

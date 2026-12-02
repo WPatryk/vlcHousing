@@ -20,7 +20,7 @@ const baseMetadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Casita",
+    title: "La Casita",
   },
   icons: {
     icon: [

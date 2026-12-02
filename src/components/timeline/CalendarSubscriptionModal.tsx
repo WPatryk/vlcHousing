@@ -31,7 +31,7 @@ export function CalendarSubscriptionModal({
   const [copied, setCopied] = useState(false);
 
   // Derive origin safely on client
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://we-go-valencia.vercel.app";
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://la-casita.vercel.app";
 
   const feedUrls = useMemo(() => {
     return buildCalendarFeedUrls({
@@ -210,7 +210,7 @@ export function CalendarSubscriptionModal({
         <div className="flex items-center flex-wrap gap-2 justify-between px-6 py-4 border-t border-stone-100 bg-stone-50/50">
           <a
             href={feedUrls.httpsUrl}
-            download="casita.ics"
+            download="la-casita.ics"
             className="inline-flex items-center gap-1.5 text-xs text-stone-600 hover:text-stone-900 font-medium py-2 min-h-[44px]"
           >
             <Download className="w-3.5 h-3.5 text-amber-600" />

@@ -7,7 +7,7 @@
  * Export downloads always go to the network.
  */
 
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 export const STATIC_CACHE_NAME = `vlc-static-${CACHE_VERSION}`;
 export const DOSSIERS_CACHE_NAME = `vlc-dossiers-${CACHE_VERSION}`;
 

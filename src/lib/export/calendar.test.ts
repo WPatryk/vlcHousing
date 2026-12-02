@@ -39,7 +39,7 @@ describe("billEntries", () => {
       "VERSION:2.0",
       "PRODID:-//Casita//Casita//EN",
       "CALSCALE:GREGORIAN",
-      "X-WR-CALNAME:Casita",
+      "X-WR-CALNAME:La Casita",
       "X-WR-TIMEZONE:Europe/Madrid",
       "BEGIN:VEVENT",
       "UID:bill-7-2026-12-05@casita",

@@ -16,7 +16,7 @@ export interface CalendarFeedUrls {
 export function buildCalendarFeedUrls(
   options: CalendarFeedUrlOptions = {}
 ): CalendarFeedUrls {
-  const { baseUrl = "https://we-go-valencia.vercel.app", language = "pl", token } = options;
+  const { baseUrl = "https://la-casita.vercel.app", language = "pl", token } = options;
 
   // Sanitize base URL
   const cleanBase = baseUrl.replace(/\/+$/, "");

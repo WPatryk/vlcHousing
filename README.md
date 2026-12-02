@@ -1,6 +1,6 @@
-# Casita (vlcHousing)
+# La Casita (vlcHousing)
 
-A private household app for Patryk and Marlena in Valencia. It started as a Warsaw → Valencia moving planner; the move is done and the app is being rebuilt step by step into **Casita**, a daily-life app. The plan, the reasons behind it and the progress live in [`docs/casita/`](docs/casita/): [ROADMAP.md](docs/casita/ROADMAP.md) and [DECISIONS.md](docs/casita/DECISIONS.md).
+A private household app for Patryk and Marlena in Valencia. It started as a Warsaw → Valencia moving planner; the move is done and the app is being rebuilt step by step into **La Casita**, a daily-life app. The plan, the reasons behind it and the progress live in [`docs/casita/`](docs/casita/): [ROADMAP.md](docs/casita/ROADMAP.md) and [DECISIONS.md](docs/casita/DECISIONS.md).
 
 ## What the app does today
 

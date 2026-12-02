@@ -1,4 +1,4 @@
-# Casita design
+# La Casita design
 
 > Source of truth for how Casita looks. Step 3 builds the design system and app shell from this file; every later step follows it. The chosen draft runs as-is from [`draft/index.html`](draft/index.html) (open it in a browser; it uses the sample content in `draft/data.js`, all amounts invented).
 

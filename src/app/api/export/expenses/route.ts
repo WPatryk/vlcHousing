@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
     ]);
     const lines = [
       HEADER,
-      ...expenses.rows.map((row) => [row.spent_on, row.grp, row.sub, amount(Number(row.amount_cents)), "EUR", PAID_BY[String(row.paid_by)], row.note, row.entered_by, "Casita"]),
+      ...expenses.rows.map((row) => [row.spent_on, row.grp, row.sub, amount(Number(row.amount_cents)), "EUR", PAID_BY[String(row.paid_by)], row.note, row.entered_by, "La Casita"]),
       ...history.rows.map((row) => [row.month, row.grp, row.sub, amount(Number(row.amount_cents)), "PLN", "", "", "", "Excel"]),
     ];
     const csv = "﻿" + lines.map((line) => line.map(cell).join(";") + "\r\n").join("");
@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
       status: 200,
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="casita-wydatki-${new Date().toISOString().split("T")[0]}.csv"`,
+        "Content-Disposition": `attachment; filename="la-casita-wydatki-${new Date().toISOString().split("T")[0]}.csv"`,
         "Cache-Control": "no-cache, no-store, must-revalidate",
       },
     });

@@ -1,4 +1,4 @@
-# Casita roadmap
+# La Casita roadmap
 
 > **How to use this file.** Every step below is done in its **own conversation**. Each conversation starts by reading this file and [DECISIONS.md](DECISIONS.md) (what Casita is and why) and ends by updating **every project document** (see *Documents every step updates*), including the Status table, the Ledger and the roadmap page. This file is the source of truth; the roadmap page is its readable view.
 >

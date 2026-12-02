@@ -11,7 +11,7 @@ export const translations = {
 },
     shared: {
       "language": "Language",
-      "pageTitle": "Casita",
+      "pageTitle": "La Casita",
       "pageDescription": "Our shared life in Valencia: the move, documents, to-dos and budget.",
       "loginHelp": "Choose your name and enter your 4-digit PIN.",
       "choosePartner": "Who is signing in?",
@@ -727,7 +727,7 @@ export const translations = {
     },
     "calendarHub": {
       "modalTitle": "Add dates to your calendar",
-      "subtitle": "One shared Casita calendar for both of you, with events, bill due dates (never the amounts), dated tasks and planned ideas. Subscribe in your calendar app. Downloading a file gives you a one-time copy.",
+      "subtitle": "One shared La Casita calendar for both of you, with events, bill due dates (never the amounts), dated tasks and planned ideas. Subscribe in your calendar app. Downloading a file gives you a one-time copy.",
       "appleCalendar": "Subscribe in Apple Calendar",
       "appleDesc": "Open the subscription link in Apple Calendar",
       "googleCalendar": "Subscribe in Google Calendar",
@@ -987,7 +987,7 @@ export const translations = {
 },
     shared: {
       "language": "Język",
-      "pageTitle": "Casita",
+      "pageTitle": "La Casita",
       "pageDescription": "Nasze wspólne sprawy w Walencji: przeprowadzka, dokumenty, zadania i budżet.",
       "loginHelp": "Wybierz swoje imię i wpisz 4-cyfrowy PIN.",
       "choosePartner": "Kto się loguje?",
@@ -1703,7 +1703,7 @@ export const translations = {
     },
     "calendarHub": {
       "modalTitle": "Dodaj terminy do kalendarza",
-      "subtitle": "Jeden wspólny kalendarz Casita dla was obojga, z wydarzeniami, terminami rachunków (bez kwot), zadaniami z datą i zaplanowanymi pomysłami. Subskrybuj go w aplikacji kalendarza. Pobrany plik jest jednorazową kopią.",
+      "subtitle": "Jeden wspólny kalendarz La Casita dla was obojga, z wydarzeniami, terminami rachunków (bez kwot), zadaniami z datą i zaplanowanymi pomysłami. Subskrybuj go w aplikacji kalendarza. Pobrany plik jest jednorazową kopią.",
       "appleCalendar": "Subskrybuj w Apple Calendar",
       "appleDesc": "Otwórz link subskrypcji w Apple Calendar",
       "googleCalendar": "Dodaj do Google Calendar",

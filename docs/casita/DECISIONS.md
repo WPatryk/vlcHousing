@@ -1,4 +1,4 @@
-# Casita decisions record
+# La Casita decisions record
 
 > Source of truth for *what* Casita is and *why*. The step order, status and workflow live in [ROADMAP.md](ROADMAP.md).
 
