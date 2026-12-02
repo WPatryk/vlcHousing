@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test, expect } from "@playwright/test";
 import { loginViaKeypad } from "./helpers/auth";
+import { switchWorkspace } from "./helpers/navigation";
 
 test.use({ serviceWorkers: "block" });
 const EVIDENCE = path.resolve("test-results/language-evidence/money_budget");
@@ -80,4 +81,25 @@ test.describe("month budget on Pieniądze", () => {
       });
     }
   }
+
+  test.describe(() => {
+    test.use({ serviceWorkers: "allow" });
+    test("saved plan shows at once in the current month opened from the menu", async ({ page }) => {
+      await page.clock.install({ time: new Date("2026-11-01T10:00:00+01:00") });
+      await page.goto("/login");
+      await page.getByRole("button", { name: "English", exact: true }).click();
+      await loginViaKeypad(page);
+      await page.goto("/");
+      await page.evaluate(() => navigator.serviceWorker.ready);
+      await page.reload();
+      expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+      await switchWorkspace(page, "money");
+      await page.getByRole("button", { name: "Edit plan" }).click();
+      for (const input of await page.getByRole("textbox", { name: /^Plan: / }).all()) await input.fill("0");
+      await page.getByRole("textbox", { name: "Plan: Kawa i herbata" }).fill("123");
+      await page.getByRole("button", { name: "Save plan" }).click();
+      await expect(page.getByRole("region", { name: "Notifications" })).toContainText("Plan saved.");
+      await expect(page.locator(".budget-summary .summary-list dd").first()).toHaveText("€123.00");
+    });
+  });
 });

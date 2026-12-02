@@ -189,6 +189,31 @@ export const moneySettleChanges = sqliteTable("money_settle_changes", {
   newValues: text("new_values"),
 });
 
+export const moneyJointDebts = sqliteTable("money_joint_debts", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  kind: text("kind", { enum: ["purchase", "repayment"] }).notNull(),
+  paidOn: text("paid_on").notNull(),
+  person: text("person", { enum: ["Patryk", "Marlena"] }).notNull(),
+  amountCents: integer("amount_cents").notNull(),
+  note: text("note"),
+  enteredBy: text("entered_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  isDeleted: integer("is_deleted", { mode: "boolean" }).notNull().default(false),
+  deletedAt: text("deleted_at"),
+  createdAt: text("created_at").notNull(),
+  clientRequestId: text("client_request_id").unique(),
+  updatedAt: text("updated_at").notNull(),
+});
+
+export const moneyJointDebtChanges = sqliteTable("money_joint_debt_changes", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  rowId: integer("row_id").notNull(),
+  changedBy: text("changed_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  changedAt: text("changed_at").notNull(),
+  action: text("action", { enum: ["add", "edit", "delete", "restore"] }).notNull(),
+  oldValues: text("old_values"),
+  newValues: text("new_values"),
+});
+
 export const moneyBalanceChecks = sqliteTable("money_balance_checks", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   checkedOn: text("checked_on").notNull(),

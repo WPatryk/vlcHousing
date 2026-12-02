@@ -14,8 +14,8 @@ import {
 describe("PWA Service Worker & Pyrenees Offline Cache Configuration", () => {
   describe("Cache Names & Buckets", () => {
     it("defines distinct cache buckets for static assets and dossiers", () => {
-      expect(STATIC_CACHE_NAME).toBe("vlc-static-v3");
-      expect(DOSSIERS_CACHE_NAME).toBe("vlc-dossiers-v3");
+      expect(STATIC_CACHE_NAME).toBe("vlc-static-v4");
+      expect(DOSSIERS_CACHE_NAME).toBe("vlc-dossiers-v4");
       expect(ALL_CACHES).toEqual([
         STATIC_CACHE_NAME,
         DOSSIERS_CACHE_NAME,

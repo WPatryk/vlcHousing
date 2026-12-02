@@ -14,6 +14,7 @@ import { EXPENSE_CHANGED, madridDate } from "@/lib/money/expense_rules";
 import { ADDRESS_MAX_LENGTH, LINK_MAX_LENGTH, PAPER_ITEM_MAX_LENGTH, PAPER_KINDS, PRINTOUT_KINDS, byPaperDate, padronJoinAppointment, type PaperKind } from "@/lib/papers/templates";
 import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
+import { EditSheet } from "../casita/EditSheet";
 import { useOwnerLabel } from "../casita/PartnerChips";
 import { CitaPreviaModal } from "../landing/CitaPreviaModal";
 import { SipHealthcareModal } from "../landing/SipHealthcareModal";
@@ -207,7 +208,7 @@ function PaperSheet({ data, paperId, onClose }: { data: PaperData; paperId?: num
   };
 
   return (
-    <dialog ref={(dialog) => { if (dialog && !dialog.open) dialog.showModal(); }} aria-labelledby="paper-sheet-title" className={paper ? "expense-sheet paper-sheet" : "expense-sheet"} onClose={onClose}>
+    <EditSheet labelledBy="paper-sheet-title" className={paper ? "expense-sheet paper-sheet" : undefined} onClose={onClose}>
       <div className="expense-form">
         <div className="shell-menu-head">
           <h2 id="paper-sheet-title">{paper ? t.papers.edit : t.papers.add}</h2>
@@ -222,7 +223,7 @@ function PaperSheet({ data, paperId, onClose }: { data: PaperData; paperId?: num
           {paper && <Checklist paperId={paper.id} items={data.items.filter((item) => item.paperId === paper.id)} run={run} />}
         </div>
       </div>
-    </dialog>
+    </EditSheet>
   );
 }
 

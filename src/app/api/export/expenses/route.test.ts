@@ -31,11 +31,11 @@ it("exports every kept expense and every history row in the Polish Excel format"
   const bytes = new Uint8Array(await response.arrayBuffer());
 
   expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
-  expect(response.headers.get("Content-Disposition")).toMatch(/^attachment; filename="casita-wydatki-\d{4}-\d{2}-\d{2}\.csv"$/);
+  expect(response.headers.get("Content-Disposition")).toMatch(/^attachment; filename="la-casita-wydatki-\d{4}-\d{2}-\d{2}\.csv"$/);
   expect(new TextDecoder().decode(bytes.slice(3)).split("\r\n")).toEqual([
     "Data;Grupa;Podkategoria;Kwota;Waluta;Kto zapłacił;Notatka;Wpisane przez;Źródło",
-    `2027-01-03;Testowa grupa;"Test; podkategoria";1724,50;EUR;Konto wspólne;"Sklep ""Pod Lipą""";Marlena;Casita`,
-    `2027-01-05;Testowa grupa;"Test; podkategoria";0,10;EUR;Patryk;'=SUMA(1);Patryk;Casita`,
+    `2027-01-03;Testowa grupa;"Test; podkategoria";1724,50;EUR;Konto wspólne;"Sklep ""Pod Lipą""";Marlena;La Casita`,
+    `2027-01-05;Testowa grupa;"Test; podkategoria";0,10;EUR;Patryk;'=SUMA(1);Patryk;La Casita`,
     `2024-05;Testowa grupa;"Test; podkategoria";0,05;PLN;;;;Excel`,
     "",
   ]);

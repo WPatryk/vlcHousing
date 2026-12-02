@@ -5,14 +5,16 @@ import { useRouter } from "next/navigation";
 import type { moneyBills, moneyCategories, moneyExpenseChanges, moneyExpenses } from "@/db/schema";
 import { addExpenseAction, deleteExpenseAction, editExpenseAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { fillTemplate, formatAmountInput, formatShortDate, formatShortDateTime } from "@/lib/i18n/trip_format";
+import { formatAmountInput, formatShortDate, formatShortDateTime } from "@/lib/i18n/trip_format";
 import { translations } from "@/lib/i18n/translations";
 import {
-  CENTS_PER_EURO, EXPENSE_ALREADY_SAVED, EXPENSE_CHANGED, EXPENSE_FIELDS, formatCents, IMPORTED_MONTH, madridDate, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, isAmountDraft, parseAmountCents, PAYERS, type ExpenseField,
+  CENTS_PER_EURO, EXPENSE_ALREADY_SAVED, EXPENSE_CHANGED, EXPENSE_FIELDS, formatCents, IMPORTED_MONTH, madridDate, NOTE_MAX_LENGTH, parseAmountCents, PAYERS, type ExpenseField,
 } from "@/lib/money/expense_rules";
 import { lastDayOfNextMonth } from "@/lib/money/month_budget";
 import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
+import { EditSheet } from "../casita/EditSheet";
+import { amountValidity, onAmountChange } from "./amount_field";
 
 export type MoneyCategory = typeof moneyCategories.$inferSelect;
 export type MoneyExpense = typeof moneyExpenses.$inferSelect;
@@ -41,8 +43,25 @@ const FAILURE_KEYS = {
   [EXPENSE_CHANGED]: "expenseChanged", [IMPORTED_MONTH]: "importedMonth", [EXPENSE_ALREADY_SAVED]: "expenseAlreadySaved", [THING_NOT_LINKED]: "thingNotLinked",
 } as const;
 
-const toast = (key: "added" | "saved" | "deleted", type: "success" | "error" = "success") =>
-  showToast({ type, message: (language) => translations[language].money[key] });
+/** Saving from an edit sheet: a refusal stays in the sheet (a stale edit also reloads the data); a success shows a toast and closes it. */
+export function useSheetSave(onClose: () => void) {
+  const router = useRouter();
+  const [failure, setFailure] = useState<string>();
+  const [isSaving, setIsSaving] = useState(false);
+  const run = async (save: () => Promise<{ success: boolean; error?: string }>, done: keyof (typeof translations)["en"]["money"]) => {
+    setIsSaving(true);
+    setFailure(undefined);
+    const result = await save().catch(() => ({ success: false, error: undefined }));
+    setIsSaving(false);
+    if (!result.success) {
+      if (result.error === EXPENSE_CHANGED) router.refresh();
+      return setFailure(result.error ?? "");
+    }
+    showToast({ type: "success", message: (language) => translations[language].money[done] });
+    onClose();
+  };
+  return { failure, isSaving, run };
+}
 
 export function usePayerLabel() {
   const { t } = useLanguage();
@@ -67,7 +86,6 @@ function expenseDefaults(expense: MoneyExpense | undefined, bill: BillReminder |
 
 export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: ExpenseSheetProps) {
   const { t, language } = useLanguage();
-  const router = useRouter();
   const payerLabel = usePayerLabel();
   const { categories } = money;
   const [amount, setAmount] = useState(() => {
@@ -78,36 +96,16 @@ export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: 
   const defaults = expenseDefaults(expense, bill, draft, today);
   const [categoryId, setCategoryId] = useState(defaults.categoryId ?? (draft ? undefined : money.quickCategoryIds[0]));
   const [clientRequestId] = useState(() => draft?.clientRequestId ?? crypto.randomUUID());
-  const [failure, setFailure] = useState<string>();
-  const [isSaving, setIsSaving] = useState(false);
+  const { failure, isSaving, run } = useSheetSave(onClose);
   const choosable = categories.filter((category) => category.parentId && (!category.isHidden || category.id === defaults.categoryId));
   const nameOf = (id: number) => categories.find((category) => category.id === id)?.name ?? "";
-
-  const run = async (save: () => Promise<{ success: boolean; error?: string }>, done: "added" | "saved" | "deleted") => {
-    setIsSaving(true);
-    setFailure(undefined);
-    const result = await save().catch(() => ({ success: false, error: undefined }));
-    setIsSaving(false);
-    if (!result.success) {
-      if (result.error === EXPENSE_CHANGED) router.refresh();
-      return setFailure(result.error ?? "");
-    }
-    toast(done);
-    onClose();
-  };
-
-  const amountProblem = (amountCents: number | undefined) => {
-    if (!amountCents) return t.money.amountInvalid;
-    if (amountCents > MAX_EXPENSE_CENTS) return fillTemplate(t.money.amountTooLarge, { max: formatCents(MAX_EXPENSE_CENTS, language) });
-    return "";
-  };
 
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const amountInput = form.elements.namedItem("amount") as HTMLInputElement;
     const amountCents = parseAmountCents(amount);
-    amountInput.setCustomValidity(amountProblem(amountCents));
+    amountInput.setCustomValidity(amountValidity(amountCents, t.money, (cents) => formatCents(cents, language)));
     if (!form.reportValidity() || !amountCents || categoryId === undefined) return;
     const fields = new FormData(form);
     const values = { amountCents, categoryId, spentOn: String(fields.get("spentOn")), note: String(fields.get("note")), paidBy: String(fields.get("paidBy")) };
@@ -126,12 +124,7 @@ export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: 
   };
 
   return (
-    <dialog
-      ref={(dialog) => { if (dialog && !dialog.open) dialog.showModal(); }}
-      aria-labelledby="expense-sheet-title"
-      className="expense-sheet"
-      onClose={onClose}
-    >
+    <EditSheet labelledBy="expense-sheet-title" onClose={onClose}>
       <form className="expense-form" onSubmit={submit}>
         <div className="shell-menu-head">
           <h2 id="expense-sheet-title">{expense ? t.money.editTitle : t.money.addTitle}</h2>
@@ -141,7 +134,7 @@ export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: 
           {t.money.amount}
           <span className="amount-input">
             <input name="amount" inputMode="decimal" placeholder={language === "pl" ? "0,00" : "0.00"} autoComplete="off" required autoFocus value={amount}
-              onChange={(event) => { if (!isAmountDraft(event.target.value)) return; setAmount(event.target.value); event.target.setCustomValidity(""); }} />
+              onChange={onAmountChange(setAmount)} />
             <span aria-hidden="true">€</span>
           </span>
         </label>
@@ -175,7 +168,7 @@ export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: 
           </>
         )}
       </form>
-    </dialog>
+    </EditSheet>
   );
 }
 

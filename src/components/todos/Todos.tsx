@@ -12,6 +12,7 @@ import { NOTE_MAX_LENGTH, OWNERS, REPEATS, TITLE_MAX_LENGTH, type Repeat } from 
 import { EXPENSE_CHANGED } from "@/lib/money/expense_rules";
 import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
+import { EditSheet } from "../casita/EditSheet";
 import { useOwnerLabel } from "../casita/PartnerChips";
 
 export type Todo = typeof todos.$inferSelect;
@@ -106,7 +107,7 @@ export function TodoSheet({ data, todoId, onClose }: { data: TodoData; todoId?: 
   };
 
   return (
-    <dialog ref={(dialog) => { if (dialog && !dialog.open) dialog.showModal(); }} aria-labelledby="todo-sheet-title" className="expense-sheet" onClose={onClose}>
+    <EditSheet labelledBy="todo-sheet-title" onClose={onClose}>
       <div className="expense-form">
         <div className="shell-menu-head">
           <h2 id="todo-sheet-title">{todo ? t.todos.edit : t.todos.add}</h2>
@@ -145,7 +146,7 @@ export function TodoSheet({ data, todoId, onClose }: { data: TodoData; todoId?: 
         {todo && <Checklist todoId={todo.id} items={data.items.filter((item) => item.todoId === todo.id)} run={run} />}
         {todo && <div><button type="button" className="button-quiet" disabled={isSaving} onClick={remove}>{t.todos.delete}</button></div>}
       </div>
-    </dialog>
+    </EditSheet>
   );
 }
 

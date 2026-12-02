@@ -102,7 +102,7 @@ export function generateIcsCalendar(entries: CalendarEntry[], now: string): stri
     "VERSION:2.0",
     "PRODID:-//Casita//Casita//EN",
     "CALSCALE:GREGORIAN",
-    "X-WR-CALNAME:Casita",
+    "X-WR-CALNAME:La Casita",
     "X-WR-TIMEZONE:Europe/Madrid",
     ...(entries.some((entry) => entry.time) ? MADRID_TIME_ZONE : []),
   ];

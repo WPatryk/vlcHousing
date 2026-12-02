@@ -6,13 +6,16 @@ import { addPaybackAction, deletePaybackAction, restorePaybackAction } from "@/a
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput, formatMonthName, formatShortDate } from "@/lib/i18n/trip_format";
 import { translations, type Language } from "@/lib/i18n/translations";
-import { CENTS_PER_EURO, formatCents, formatPln, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, isAmountDraft, nbpRateText, parseAmountCents } from "@/lib/money/expense_rules";
+import { CENTS_PER_EURO, formatCents, formatPln, NOTE_MAX_LENGTH, nbpRateText, parseAmountCents } from "@/lib/money/expense_rules";
 import { INCOME_CURRENCIES, MAX_PERCENT, PERSONS, type IncomeCurrency, type Person } from "@/lib/money/income";
 import type { NbpRate } from "@/lib/money/nbp_rate";
 import { expenseDebts, monthSplit, otherPerson, paybackDebts, settleBalance, settleTotal } from "@/lib/money/settle_up";
+import type { JointDebtKind } from "@/lib/money/joint_debts";
 import { showToast } from "@/lib/ui/toast_store";
-import type { moneySettleChanges } from "@/db/schema";
+import type { moneyJointDebtChanges, moneySettleChanges } from "@/db/schema";
+import { amountValidity, onAmountChange } from "./amount_field";
 import type { MoneyData, MoneyExpense } from "./ExpenseSheet";
+import { JointAccount, JointOwedText } from "./JointAccount";
 import { SettleSheet, type SettleEntry } from "./SettleSheet";
 import type { IncomeData } from "./IncomeView";
 
@@ -23,11 +26,16 @@ export interface SettleData {
   openingBalance: { id: number; owedOn: string; owedBy: Person; amountCents: number; currency: IncomeCurrency; updatedAt: string }[];
   paybacks: { id: number; paidOn: string; paidBy: Person; amountCents: number; currency: IncomeCurrency; note: string | null; isDeleted: boolean; updatedAt: string }[];
   changes: (typeof moneySettleChanges.$inferSelect)[];
+  jointDebts: { id: number; kind: JointDebtKind; paidOn: string; person: Person; amountCents: number; note: string | null; isDeleted: boolean; updatedAt: string }[];
+  jointChanges: (typeof moneyJointDebtChanges.$inferSelect)[];
 }
 type Payback = SettleData["paybacks"][number];
-type Done = "paybackAdded" | "paybackDeleted" | "paybackRestored";
+type ToastKey = keyof (typeof translations)["en"]["money"];
+/** A list action shared by every Rozliczenie list: one runs at a time, and its buttons stay disabled meanwhile. */
+export type ListChange = (action: () => Promise<{ success: boolean }>, done: ToastKey) => Promise<void>;
 
-async function runPayback(action: () => Promise<{ success: boolean }>, done: Done) {
+/** Runs an action and shows its success toast, or "Could not save"; the result says whether it was saved. */
+export async function runWithToast(action: () => Promise<{ success: boolean }>, done: ToastKey) {
   const result = await action().catch(() => ({ success: false }));
   showToast({ type: result.success ? "success" : "error", message: (lang) => translations[lang].money[result.success ? done : "saveFailed"] });
   return result.success;
@@ -60,17 +68,18 @@ export function BalanceText({ balance, rate }: { balance: Record<IncomeCurrency,
   );
 }
 
-function BalanceHero({ balance, rate }: { balance: Record<IncomeCurrency, number>; rate?: NbpRate }) {
+function BalanceHero({ balance, rate, children }: { balance: Record<IncomeCurrency, number>; rate?: NbpRate; children: React.ReactNode }) {
   const { t } = useLanguage();
   return (
     <section className="panel settle-hero" aria-labelledby="settle-balance">
       <h2 id="settle-balance">{t.money.settleBalance}</h2>
       <BalanceText balance={balance} rate={rate} />
+      {children}
     </section>
   );
 }
 
-function Entry({ name, meta, effect, onEdit, children }: { name: string; meta: string; effect: string; onEdit?: () => void; children?: React.ReactNode }) {
+export function Entry({ name, meta, effect, onEdit, children }: { name: string; meta: string; effect: string; onEdit?: () => void; children?: React.ReactNode }) {
   const text = <><span className="settle-entry-name">{name}</span><span className="meter-note">{meta}</span></>;
   return (
     <li className="settle-entry">
@@ -95,11 +104,11 @@ function PaybackForm({ today, balance, rate }: { today: string; balance: Record<
     const form = event.currentTarget;
     const amountInput = form.elements.namedItem("amount") as HTMLInputElement;
     const amountCents = parseAmountCents(amountText);
-    amountInput.setCustomValidity(!amountCents ? t.money.amountInvalid : amountCents > MAX_EXPENSE_CENTS ? fillTemplate(t.money.amountTooLarge, { max: amount(MAX_EXPENSE_CENTS, currency, language) }) : "");
+    amountInput.setCustomValidity(amountValidity(amountCents, t.money, (cents) => amount(cents, currency, language)));
     if (!form.reportValidity() || !amountCents) return;
     const fields = new FormData(form);
     setIsSaving(true);
-    const isSaved = await runPayback(() => addPaybackAction({ paidOn: String(fields.get("paidOn")), paidBy, amountCents, currency, note: String(fields.get("note")), clientRequestId }), "paybackAdded");
+    const isSaved = await runWithToast(() => addPaybackAction({ paidOn: String(fields.get("paidOn")), paidBy, amountCents, currency, note: String(fields.get("note")), clientRequestId }), "paybackAdded");
     setIsSaving(false);
     if (!isSaved) return;
     setAmountText("");
@@ -133,8 +142,7 @@ function PaybackForm({ today, balance, rate }: { today: string; balance: Record<
       </fieldset>
       <div className="form-pair">
         <label className="field">{t.money.amount}
-          <input name="amount" inputMode="decimal" autoComplete="off" required value={amountText}
-            onChange={(event) => { if (!isAmountDraft(event.target.value)) return; setAmountText(event.target.value); event.target.setCustomValidity(""); }} />
+          <input name="amount" inputMode="decimal" autoComplete="off" required value={amountText} onChange={onAmountChange(setAmountText)} />
         </label>
         <label className="field">{t.money.currency}
           <select name="currency" value={currency} onChange={(event) => setCurrency(event.target.value as IncomeCurrency)}>
@@ -155,9 +163,9 @@ export function SettleUpView({ money, income, settle }: { money: MoneyData; inco
   const { splitOf, debts, opening, paybacks, balance } = settleUpOf({ settle, income });
   const [isChanging, setIsChanging] = useState(false);
   const [editing, setEditing] = useState<SettleEntry>();
-  const change = async (action: () => Promise<{ success: boolean }>, done: Done) => {
+  const change: ListChange = async (action, done) => {
     setIsChanging(true);
-    await runPayback(action, done);
+    await runWithToast(action, done);
     setIsChanging(false);
   };
   const split = splitOf(month);
@@ -177,7 +185,7 @@ export function SettleUpView({ money, income, settle }: { money: MoneyData; inco
 
   return (
     <div className="settle-view">
-      <BalanceHero balance={balance} rate={income.latestRate} />
+      <BalanceHero balance={balance} rate={income.latestRate}><JointOwedText jointDebts={settle.jointDebts} /></BalanceHero>
       <section className="settle-month" aria-labelledby="settle-entries">
         <nav className="month-nav" aria-label={t.money.monthNav}>
           {monthLink(settle.previous, t.money.previousMonth, "‹")}
@@ -224,6 +232,7 @@ export function SettleUpView({ money, income, settle }: { money: MoneyData; inco
           )}
         </div>
         <PaybackForm today={money.today} balance={balance} rate={income.latestRate} />
+        <JointAccount today={money.today} settle={settle} isChanging={isChanging} change={change} />
       </section>
       {editing && <SettleSheet key={`${editing.kind}-${editing.row.id}`} entry={editing} changes={settle.changes} today={money.today} onClose={() => setEditing(undefined)} />}
     </div>

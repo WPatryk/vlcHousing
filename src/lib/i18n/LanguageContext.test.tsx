@@ -15,7 +15,7 @@ it("keeps the page language and stored preference together after switching and r
   const view = render(<LanguageProvider><Preference /></LanguageProvider>);
   fireEvent.click(screen.getByRole("button", { name: "en" }));
   expect(document.documentElement.lang).toBe("pl");
-  expect(document.title).toBe("Casita");
+  expect(document.title).toBe("La Casita");
   expect(document.cookie).toContain("vlc_lang=pl");
   view.unmount();
   render(<LanguageProvider><Preference /></LanguageProvider>);

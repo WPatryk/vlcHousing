@@ -6,19 +6,19 @@ describe("Calendar Subscription Hub & Feed URL Utilities", () => {
   describe("buildCalendarFeedUrls", () => {
     it("builds correct https, webcal, and calendar launch URLs for the Polish feed", () => {
       const urls = buildCalendarFeedUrls({
-        baseUrl: "https://we-go-valencia.vercel.app",
+        baseUrl: "https://la-casita.vercel.app",
         language: "pl",
       });
 
-      expect(urls.httpsUrl).toBe("https://we-go-valencia.vercel.app/api/export/calendar");
-      expect(urls.webcalUrl).toBe("webcal://we-go-valencia.vercel.app/api/export/calendar");
+      expect(urls.httpsUrl).toBe("https://la-casita.vercel.app/api/export/calendar");
+      expect(urls.webcalUrl).toBe("webcal://la-casita.vercel.app/api/export/calendar");
       expect(urls.appleCalendarUrl).toBe(urls.webcalUrl);
       expect(urls.googleCalendarUrl).toContain("calendar.google.com/calendar/r?cid=");
     });
 
     it("applies language and token query parameters", () => {
       const urls = buildCalendarFeedUrls({
-        baseUrl: "https://we-go-valencia.vercel.app",
+        baseUrl: "https://la-casita.vercel.app",
         language: "en",
         token: "secret123",
       });
@@ -42,7 +42,7 @@ describe("Calendar Subscription Hub & Feed URL Utilities", () => {
 
   describe("QR Code Matrix & SVG Path Generator", () => {
     it("generates a square matrix of boolean modules for a URL", () => {
-      const url = "https://we-go-valencia.vercel.app/api/export/calendar?partner=Patryk";
+      const url = "https://la-casita.vercel.app/api/export/calendar?partner=Patryk";
       const matrix = generateQrMatrix(url);
 
       expect(Array.isArray(matrix)).toBe(true);

@@ -302,6 +302,67 @@ it("refuses a payback edit when the payback changed after the sheet loaded it", 
   expect([await readRows("money_paybacks"), await readRows("money_settle_changes")]).toEqual(before);
 });
 
+const jointChanges = async (rowId: number) =>
+  (await readRows("money_joint_debt_changes")).filter((change) => change.row_id === rowId).map(({ id: _id, row_id: _rowId, ...change }) => change);
+
+it("adds, edits, deletes and restores a joint-account purchase and keeps who did it, with only the changed fields", async () => {
+  partner = "Patryk";
+  const purchase = { kind: "purchase", paidOn: "2026-11-22", person: "Marlena", amountCents: 1_977, note: "Alcampo", clientRequestId: "0b6f6c1e-2a7d-4c3b-9e1f-5a6b7c8d9e0f" };
+  expect((await actions.addJointDebtAction(purchase)).success).toBe(true);
+  const row = (await readRows("money_joint_debts")).at(-1)!;
+  const id = Number(row.id);
+  const values = { id, paidOn: "2026-11-22", person: "Marlena", amountCents: 1_977, note: "Alcampo" };
+
+  partner = "Marlena";
+  expect((await actions.editJointDebtAction({ ...values, updatedAt: row.updated_at })).success).toBe(true);
+  const unchanged = await readRows("money_joint_debts");
+  expect((await actions.editJointDebtAction({ ...values, amountCents: 2_077, note: "Alcampo, prezenty", updatedAt: row.updated_at })).success).toBe(true);
+  await actions.deleteJointDebtAction({ id });
+  partner = "Patryk";
+  await actions.restoreJointDebtAction({ id });
+
+  expect(unchanged.find((saved) => saved.id === id)).toEqual(row);
+  expect((await readRows("money_joint_debts")).find((saved) => saved.id === id))
+    .toEqual(expect.objectContaining({ kind: "purchase", person: "Marlena", amount_cents: 2_077, note: "Alcampo, prezenty", entered_by: "Patryk", is_deleted: 0 }));
+  const AT = "2026-11-23T17:02:00.000Z";
+  expect(await jointChanges(id)).toEqual([
+    { changed_by: "Patryk", changed_at: AT, action: "add", old_values: null,
+      new_values: JSON.stringify({ kind: "purchase", paidOn: "2026-11-22", person: "Marlena", amountCents: 1_977, note: "Alcampo" }) },
+    { changed_by: "Marlena", changed_at: AT, action: "edit", old_values: JSON.stringify({ amountCents: 1_977, note: "Alcampo" }), new_values: JSON.stringify({ amountCents: 2_077, note: "Alcampo, prezenty" }) },
+    { changed_by: "Marlena", changed_at: AT, action: "delete", old_values: JSON.stringify({ isDeleted: false }), new_values: JSON.stringify({ isDeleted: true }) },
+    { changed_by: "Patryk", changed_at: AT, action: "restore", old_values: JSON.stringify({ isDeleted: true }), new_values: JSON.stringify({ isDeleted: false }) },
+  ]);
+});
+
+it("adds nothing when a joint-account entry is retried with the same request id, and refuses other details under it", async () => {
+  const repayment = { kind: "repayment", paidOn: "2026-11-23", person: "Marlena", amountCents: 1_977, note: "", clientRequestId: "7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b" };
+  expect((await actions.addJointDebtAction(repayment)).success).toBe(true);
+  const before = [await readRows("money_joint_debts"), await readRows("money_joint_debt_changes")];
+
+  expect((await actions.addJointDebtAction(repayment)).success).toBe(true);
+  expect((await actions.addJointDebtAction({ ...repayment, kind: "purchase" })).success).toBe(false);
+  expect((await actions.addJointDebtAction({ ...repayment, amountCents: 2_000 })).success).toBe(false);
+  expect([await readRows("money_joint_debts"), await readRows("money_joint_debt_changes")]).toEqual(before);
+});
+
+it("refuses a joint-account entry edit when the entry changed after the sheet loaded it", async () => {
+  await actions.addJointDebtAction({ kind: "purchase", paidOn: "2026-11-21", person: "Patryk", amountCents: 500, note: "" });
+  const id = Number((await readRows("money_joint_debts")).at(-1)!.id);
+  const before = [await readRows("money_joint_debts"), await readRows("money_joint_debt_changes")];
+
+  const result = await actions.editJointDebtAction({ id, paidOn: "2026-11-21", person: "Patryk", amountCents: 600, note: "", updatedAt: "2026-11-23T08:00:00.000Z" });
+
+  expect(result).toEqual({ success: false, error: EXPENSE_CHANGED });
+  expect([await readRows("money_joint_debts"), await readRows("money_joint_debt_changes")]).toEqual(before);
+});
+
+it("refuses a joint-account entry dated after today", async () => {
+  const before = await readRows("money_joint_debts");
+
+  expect((await actions.addJointDebtAction({ kind: "purchase", paidOn: "2026-11-24", person: "Patryk", amountCents: 500, note: "" })).success).toBe(false);
+  expect(await readRows("money_joint_debts")).toEqual(before);
+});
+
 it("edits the opening balance's date, who owes, amount and currency, keeps the change, and refuses a stale edit", async () => {
   partner = "Marlena";
   const [opening] = await readRows("money_opening_balance");

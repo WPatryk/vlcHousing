@@ -59,7 +59,7 @@ export default function LoginPage() {
           <header className="relative isolate overflow-hidden rounded-t-card flex justify-center px-4 py-9">
             <AzulejoTiles />
             <div className="plaque">
-              <h1 className="font-serif text-fs-2xl text-cobalt leading-none">Casita</h1>
+              <h1 className="font-serif text-fs-2xl text-cobalt leading-none">La Casita</h1>
             </div>
           </header>
           <div className="cenefa" aria-hidden="true" />

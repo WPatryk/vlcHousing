@@ -1,16 +1,15 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import { deletePaybackAction, editOpeningBalanceAction, editPaybackAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { fillTemplate, formatAmountInput, formatShortDate } from "@/lib/i18n/trip_format";
-import { translations } from "@/lib/i18n/translations";
-import { CENTS_PER_EURO, EXPENSE_CHANGED, MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, isAmountDraft, parseAmountCents } from "@/lib/money/expense_rules";
+import { formatAmountInput, formatShortDate } from "@/lib/i18n/trip_format";
+import { CENTS_PER_EURO, EXPENSE_CHANGED, NOTE_MAX_LENGTH, parseAmountCents } from "@/lib/money/expense_rules";
 import { INCOME_CURRENCIES, PERSONS, type IncomeCurrency } from "@/lib/money/income";
-import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
-import { ACTION_KEY, ChangeHistory } from "./ExpenseSheet";
+import { EditSheet } from "../casita/EditSheet";
+import { amountValidity, onAmountChange } from "./amount_field";
+import { ACTION_KEY, ChangeHistory, useSheetSave } from "./ExpenseSheet";
 import { amount, type SettleData } from "./SettleUpView";
 
 export type SettleEntry = { kind: "payback"; row: SettleData["paybacks"][number] } | { kind: "opening"; row: SettleData["openingBalance"][number] };
@@ -25,34 +24,19 @@ type Field = keyof typeof FIELD_LABEL_KEYS;
 
 export function SettleSheet({ entry, changes, today, onClose }: { entry: SettleEntry; changes: SettleData["changes"]; today: string; onClose: () => void }) {
   const { t, language } = useLanguage();
-  const router = useRouter();
   const { kind, row } = entry;
   const isPayback = kind === "payback";
   const [amountText, setAmountText] = useState(() => formatAmountInput(row.amountCents / CENTS_PER_EURO, language));
   const [currency, setCurrency] = useState<IncomeCurrency>(row.currency);
-  const [failure, setFailure] = useState<string>();
-  const [isSaving, setIsSaving] = useState(false);
+  const { failure, isSaving, run } = useSheetSave(onClose);
   const currencyLabel = (code: unknown) => (code === "PLN" ? "zł" : "€");
-
-  const run = async (save: () => Promise<{ success: boolean; error?: string }>, done: "saved" | "paybackDeleted") => {
-    setIsSaving(true);
-    setFailure(undefined);
-    const result = await save().catch(() => ({ success: false, error: undefined }));
-    setIsSaving(false);
-    if (!result.success) {
-      if (result.error === EXPENSE_CHANGED) router.refresh();
-      return setFailure(result.error ?? "");
-    }
-    showToast({ type: "success", message: (lang) => translations[lang].money[done] });
-    onClose();
-  };
 
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const amountInput = form.elements.namedItem("amount") as HTMLInputElement;
     const amountCents = parseAmountCents(amountText);
-    amountInput.setCustomValidity(!amountCents ? t.money.amountInvalid : amountCents > MAX_EXPENSE_CENTS ? fillTemplate(t.money.amountTooLarge, { max: amount(MAX_EXPENSE_CENTS, currency, language) }) : "");
+    amountInput.setCustomValidity(amountValidity(amountCents, t.money, (cents) => amount(cents, currency, language)));
     if (!form.reportValidity() || !amountCents) return;
     const fields = new FormData(form);
     const date = String(fields.get("date"));
@@ -70,7 +54,7 @@ export function SettleSheet({ entry, changes, today, onClose }: { entry: SettleE
   };
 
   return (
-    <dialog ref={(dialog) => { if (dialog && !dialog.open) dialog.showModal(); }} aria-labelledby="settle-sheet-title" className="expense-sheet" onClose={onClose}>
+    <EditSheet labelledBy="settle-sheet-title" onClose={onClose}>
       <form className="expense-form" onSubmit={submit}>
         <div className="shell-menu-head">
           <h2 id="settle-sheet-title">{isPayback ? t.money.editPayback : t.money.editOpeningBalance}</h2>
@@ -89,8 +73,7 @@ export function SettleSheet({ entry, changes, today, onClose }: { entry: SettleE
         </fieldset>
         <div className="form-pair">
           <label className="field">{t.money.amount}
-            <input name="amount" inputMode="decimal" autoComplete="off" required value={amountText}
-              onChange={(event) => { if (!isAmountDraft(event.target.value)) return; setAmountText(event.target.value); event.target.setCustomValidity(""); }} />
+            <input name="amount" inputMode="decimal" autoComplete="off" required value={amountText} onChange={onAmountChange(setAmountText)} />
           </label>
           <label className="field">{t.money.currency}
             <select name="currency" value={currency} onChange={(event) => setCurrency(event.target.value as IncomeCurrency)}>
@@ -107,6 +90,6 @@ export function SettleSheet({ entry, changes, today, onClose }: { entry: SettleE
           fieldLabel={(field) => t.money[FIELD_LABEL_KEYS[field]]} show={show}
           actionText={(change) => t.money[`settleHistory${ACTION_KEY[change.action as keyof typeof ACTION_KEY]}${change.changedBy}`]} />
       </form>
-    </dialog>
+    </EditSheet>
   );
 }

@@ -6,9 +6,9 @@ describe("Casita PWA Manifest & App Icons", () => {
   const manifestPath = path.resolve(process.cwd(), "public/manifest.json");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
 
-  it("names the app Casita and uses the Azulejo page colour", () => {
-    expect(manifest.name).toBe("Casita");
-    expect(manifest.short_name).toBe("Casita");
+  it("names the app La Casita and uses the Azulejo page colour", () => {
+    expect(manifest.name).toBe("La Casita");
+    expect(manifest.short_name).toBe("La Casita");
     expect(manifest.display).toBe("standalone");
     expect(manifest.background_color).toBe("#f3efe4");
     expect(manifest.theme_color).toBe("#f3efe4");

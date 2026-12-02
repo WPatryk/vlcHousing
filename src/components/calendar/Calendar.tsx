@@ -11,6 +11,7 @@ import { daysBefore, EXPENSE_CHANGED, formatCents } from "@/lib/money/expense_ru
 import { addMonths, daysInMonth, shiftMonths } from "@/lib/money/month_budget";
 import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
+import { EditSheet } from "../casita/EditSheet";
 
 export type CalendarEvent = typeof events.$inferSelect;
 type Open = (item: CalendarItem) => void;
@@ -125,7 +126,7 @@ export function EventSheet({ event, onClose }: { event?: CalendarEvent; onClose:
   };
 
   return (
-    <dialog ref={(dialog) => { if (dialog && !dialog.open) dialog.showModal(); }} aria-labelledby="event-sheet-title" className="expense-sheet" onClose={onClose}>
+    <EditSheet labelledBy="event-sheet-title" onClose={onClose}>
       <div className="expense-form">
         <div className="shell-menu-head">
           <h2 id="event-sheet-title">{event ? t.events.edit : t.events.add}</h2>
@@ -171,6 +172,6 @@ export function EventSheet({ event, onClose }: { event?: CalendarEvent; onClose:
         </form>
         {event && <div><button type="button" className="button-quiet" disabled={isSaving} onClick={remove}>{t.events.delete}</button></div>}
       </div>
-    </dialog>
+    </EditSheet>
   );
 }

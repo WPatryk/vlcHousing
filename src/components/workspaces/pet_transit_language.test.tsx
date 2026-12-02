@@ -44,6 +44,27 @@ it("shows a pet step, its status and the travel rules in Polish and asks before 
   expect(within(dialog).getByLabelText("Nazwa kroku (wymagana)")).toBeTruthy();
 });
 
+it("asks before Esc throws away a changed pet step, and closes an untouched new step at once", () => {
+  renderPets([STEP]);
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  fireEvent.click(screen.getByRole("button", { name: "Edytuj: Rabies booster / Szczepienie" }));
+  const title = within(screen.getByRole("dialog", { name: "Edytuj krok: Rabies booster / Szczepienie" })).getByLabelText("Nazwa kroku (wymagana)");
+
+  fireEvent.change(title, { target: { value: "Szczepienie" } });
+  fireEvent.keyDown(title, { key: "Escape" });
+
+  expect(confirm).toHaveBeenCalledWith("Odrzucić zmiany?");
+  expect(screen.getByRole("dialog", { name: "Edytuj krok: Rabies booster / Szczepienie" })).toBeTruthy();
+
+  confirm.mockClear();
+  fireEvent.click(screen.getByRole("button", { name: "Anuluj" }));
+  fireEvent.click(screen.getByRole("button", { name: "Dodaj krok" }));
+  fireEvent.keyDown(screen.getByRole("dialog", { name: "Dodaj krok dla zwierząt" }), { key: "Escape" });
+
+  expect(confirm).not.toHaveBeenCalled();
+  expect(screen.queryByRole("dialog", { name: "Dodaj krok dla zwierząt" })).toBeNull();
+});
+
 it("says there are no pet steps yet instead of showing an empty list", () => {
   renderPets([]);
   expect(screen.getByText("Nie ma jeszcze kroków. Dodaj pierwszy.")).toBeTruthy();

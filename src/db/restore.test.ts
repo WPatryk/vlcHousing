@@ -222,6 +222,41 @@ describe("restoreBackup", () => {
     expect(await readRows(targetEnv, tableSql)).toEqual(await readRows(sourceEnv, tableSql));
   });
 
+  it("restores joint-account purchases, repayments and their change history with the tables startup creates", async () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "vlc-restore-joint-"));
+    vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "unused.db"));
+    vi.stubEnv("TURSO_DATABASE_URL", "");
+    const { createAllTables, client: unusedClient } = await import("./index");
+    const sourceEnv = await createDatabase(directory, "source.db", []);
+    const source = createClient({ url: sourceEnv.TURSO_DATABASE_URL });
+    await createAllTables(source);
+    await source.execute(`INSERT INTO money_joint_debts (id, kind, paid_on, person, amount_cents, note, entered_by, is_deleted, deleted_at, created_at, client_request_id, updated_at) VALUES
+      (1, 'purchase', '2026-12-02', 'Marlena', 1977, 'Alcampo, prezenty', 'Patryk', 0, NULL, '2026-12-02T18:00:00.000Z', '5d1c7f3a-8b2e-4f6d-9a0c-1e2f3a4b5c6d', '2026-12-02T18:00:00.000Z'),
+      (2, 'repayment', '2026-12-03', 'Marlena', 1977, NULL, 'Marlena', 1, '2026-12-03T09:00:00.000Z', '2026-12-03T08:00:00.000Z', NULL, '2026-12-03T09:00:00.000Z')`);
+    await source.execute(`INSERT INTO money_joint_debt_changes (id, row_id, changed_by, changed_at, action, old_values, new_values) VALUES
+      (4, 2, 'Marlena', '2026-12-03T09:00:00.000Z', 'delete', '{"isDeleted":false}', '{"isDeleted":true}')`);
+    source.close();
+    unusedClient.close();
+    vi.unstubAllEnvs();
+    const backupFile = path.join(directory, "backup.json");
+    await writeBackup(sourceEnv, backupFile);
+    const targetEnv = await createDatabase(directory, "target.db", []);
+
+    await restoreBackup(targetEnv, backupFile);
+
+    expect(await readRows(targetEnv, "SELECT * FROM money_joint_debts ORDER BY id")).toEqual([
+      { id: 1, kind: "purchase", paid_on: "2026-12-02", person: "Marlena", amount_cents: 1977, note: "Alcampo, prezenty", entered_by: "Patryk", is_deleted: 0, deleted_at: null,
+        created_at: "2026-12-02T18:00:00.000Z", client_request_id: "5d1c7f3a-8b2e-4f6d-9a0c-1e2f3a4b5c6d", updated_at: "2026-12-02T18:00:00.000Z" },
+      { id: 2, kind: "repayment", paid_on: "2026-12-03", person: "Marlena", amount_cents: 1977, note: null, entered_by: "Marlena", is_deleted: 1, deleted_at: "2026-12-03T09:00:00.000Z",
+        created_at: "2026-12-03T08:00:00.000Z", client_request_id: null, updated_at: "2026-12-03T09:00:00.000Z" },
+    ]);
+    expect(await readRows(targetEnv, "SELECT * FROM money_joint_debt_changes")).toEqual([
+      { id: 4, row_id: 2, changed_by: "Marlena", changed_at: "2026-12-03T09:00:00.000Z", action: "delete", old_values: '{"isDeleted":false}', new_values: '{"isDeleted":true}' },
+    ]);
+    const tableSql = "SELECT name, sql FROM sqlite_master WHERE name IN ('money_joint_debts', 'money_joint_debt_changes') ORDER BY name";
+    expect(await readRows(targetEnv, tableSql)).toEqual(await readRows(sourceEnv, tableSql));
+  });
+
   it("refuses a database that already has any table and leaves it unchanged", async () => {
     const { directory, backupFile } = await createBackup();
     const targetEnv = await createDatabase(directory, "target.db", ["CREATE TABLE notes (id INTEGER PRIMARY KEY)", "INSERT INTO notes VALUES (1)"]);
