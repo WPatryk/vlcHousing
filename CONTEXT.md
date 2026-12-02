@@ -1,4 +1,4 @@
-# Casita
+# La Casita
 
 A private household app for Patryk and Marlena, living in Valencia. It grew out of the Warsaw → Valencia moving planner and is being rebuilt into a daily-life app; the plan is in [`docs/casita/ROADMAP.md`](docs/casita/ROADMAP.md) and the reasons in [`docs/casita/DECISIONS.md`](docs/casita/DECISIONS.md).
 
@@ -12,8 +12,8 @@ Visible labels use the everyday words in [the language guide](docs/language-guid
 One of the two people who use the app, Patryk or Marlena. To-dos, events, documents and expenses belong to a partner or to **Both**.
 _Avoid_: User, assignee
 
-**Casita**:
-The app's name (Spanish for "little house"), shown in the title, on the login page and on the phone's home screen.
+**La Casita**:
+The app's name (Spanish for "the little house"), shown in the title, on the login page, on the phone's home screen, in the calendar feed and in export file names. "Casita" stays as the short name in code and docs.
 _Avoid_: vlcHousing (repository name only), Valencia Atelier, Relocation Command Center
 
 **Section / Sekcja**:
@@ -47,7 +47,7 @@ Weekly, monthly or yearly, always counted from the date first picked, so the 31s
 _Avoid_: Recurrence, cycle
 
 **Calendar feed**:
-One `webcal://` subscription called "Casita" for the whole household, which the partner's calendar app refreshes on its own schedule: events, dated open to-dos, bill due dates (name only), planned ideas, open Papers appointments and deadlines, open dated pet steps and the cat flight day, each starting with who it is for, with one or two alarms. One-way: the app never reads the calendar back. The Todoist export was retired in step 9.
+One `webcal://` subscription called "La Casita" for the whole household, which the partner's calendar app refreshes on its own schedule: events, dated open to-dos, bill due dates (name only), planned ideas, open Papers appointments and deadlines, open dated pet steps and the cat flight day, each starting with who it is for, with one or two alarms. One-way: the app never reads the calendar back. The Todoist export was retired in step 9.
 _Avoid_: Calendar sync, per-partner feed
 
 ### Money
@@ -132,6 +132,14 @@ _Avoid_: Move costs, starting debt
 Money one partner sends the other to lower the balance, recorded in the currency sent with no rate of its own. Editable, deletable and restorable, with a change history. "Wyrównaj" fills the whole balance in złoty at today's rate.
 _Avoid_: Transfer, repayment
 
+**Joint-account debt / Prywatne z konta wspólnego**:
+A personal purchase one partner paid with the joint card, in €. That partner now owes the joint account, shown as one line per person ("Marlena oddaje na konto wspólne: 19,77 €") on Rozliczenie and Dziś. Not an expense: no budget, category, contribution or settle-up effect, and never netted with the balance between the partners. Editable, deletable and restorable, with a change history.
+_Avoid_: Personal expense (that one is split between the partners), loan
+
+**Joint-account repayment / Oddane na konto wspólne**:
+Money a partner puts back into the joint account to pay off joint-account debts, in € only. "Wyrównaj" fills the whole amount that person owes. Paying more than owed just hides the line.
+_Avoid_: Payback (that one goes to the other partner), contribution
+
 **Excel history / Historia z Excela**:
 Monthly spending totals per subcategory, in złoty, from the household's joint Excel budgets (2024 up to the month before Money went live), mapped from the old categories to the new tree. Read-only; never counts in the plan, Zostało, settle-up or contributions. A month in that range is a **history month** and accepts no Casita expenses.
 _Avoid_: Imported expenses, archive
@@ -141,7 +149,7 @@ A regular payment set up in Ustawienia › Rachunki, monthly or yearly on a day.
 _Avoid_: Subscription (a subcategory), standing order, recurring expense
 
 **Balance check / Sprawdzenie salda**:
-The joint account balance typed by hand on a date, with the money paid in since the previous check. Casita shows the expected balance (previous balance + paid in − logged joint-account spending in between) and the difference, so a forgotten expense stands out. The first check is only a starting point.
+The joint account balance typed by hand on a date, with the money paid in since the previous check. Casita shows the expected balance (previous balance + paid in − logged joint-account spending − joint-account debts + joint-account repayments, all in between) and the difference, so a forgotten expense stands out. "Paid in" means contributions only: repayments are already counted from Rozliczenie, so they are not typed in twice. The first check is only a starting point.
 _Avoid_: Bank sync, reconciliation
 
 **NBP rate / Kurs NBP**:
