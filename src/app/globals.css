@@ -453,6 +453,7 @@ button.expense-row:hover { background: var(--raised); }
 .income-averages li { font-size: var(--fs-sm); color: var(--muted); }
 .settle-view, .settle-month { display: grid; gap: 14px; min-width: 0; }
 .settle-total { margin: 6px 0; font: 400 var(--fs-xl)/1.15 var(--font-serif), Georgia, serif; color: var(--clay); overflow-wrap: anywhere; font-variant-numeric: lining-nums tabular-nums; }
+.settle-joint { margin: 8px 0 0; font-weight: 700; color: var(--clay); overflow-wrap: anywhere; font-variant-numeric: lining-nums tabular-nums; }
 .settle-entry { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
 .settle-entry > div { min-width: 0; overflow-wrap: anywhere; }
 .settle-entry-name { display: block; font-weight: 700; }

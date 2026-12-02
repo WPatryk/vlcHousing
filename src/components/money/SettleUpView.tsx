@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { addPaybackAction, deletePaybackAction, restorePaybackAction } from "@/app/money_actions";
+import { addJointDebtAction, addPaybackAction, deleteJointDebtAction, deletePaybackAction, restoreJointDebtAction, restorePaybackAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput, formatMonthName, formatShortDate } from "@/lib/i18n/trip_format";
 import { translations, type Language } from "@/lib/i18n/translations";
@@ -10,8 +10,9 @@ import { CENTS_PER_EURO, formatCents, formatPln, MAX_EXPENSE_CENTS, NOTE_MAX_LEN
 import { INCOME_CURRENCIES, MAX_PERCENT, PERSONS, type IncomeCurrency, type Person } from "@/lib/money/income";
 import type { NbpRate } from "@/lib/money/nbp_rate";
 import { expenseDebts, monthSplit, otherPerson, paybackDebts, settleBalance, settleTotal } from "@/lib/money/settle_up";
+import { jointOwed, type JointDebtKind } from "@/lib/money/joint_debts";
 import { showToast } from "@/lib/ui/toast_store";
-import type { moneySettleChanges } from "@/db/schema";
+import type { moneyJointDebtChanges, moneySettleChanges } from "@/db/schema";
 import type { MoneyData, MoneyExpense } from "./ExpenseSheet";
 import { SettleSheet, type SettleEntry } from "./SettleSheet";
 import type { IncomeData } from "./IncomeView";
@@ -23,9 +24,12 @@ export interface SettleData {
   openingBalance: { id: number; owedOn: string; owedBy: Person; amountCents: number; currency: IncomeCurrency; updatedAt: string }[];
   paybacks: { id: number; paidOn: string; paidBy: Person; amountCents: number; currency: IncomeCurrency; note: string | null; isDeleted: boolean; updatedAt: string }[];
   changes: (typeof moneySettleChanges.$inferSelect)[];
+  jointDebts: { id: number; kind: JointDebtKind; paidOn: string; person: Person; amountCents: number; note: string | null; isDeleted: boolean; updatedAt: string }[];
+  jointChanges: (typeof moneyJointDebtChanges.$inferSelect)[];
 }
 type Payback = SettleData["paybacks"][number];
-type Done = "paybackAdded" | "paybackDeleted" | "paybackRestored";
+type JointDebt = SettleData["jointDebts"][number];
+type Done = "paybackAdded" | "paybackDeleted" | "paybackRestored" | "jointAdded" | "jointDeleted" | "jointRestored";
 
 async function runPayback(action: () => Promise<{ success: boolean }>, done: Done) {
   const result = await action().catch(() => ({ success: false }));
@@ -41,11 +45,11 @@ export function settleUpOf({ settle, income }: { settle: SettleData; income: Inc
   const debts = expenseDebts(settle.expenses, splitOf);
   const opening = settle.openingBalance.map((row) => ({ row, owedOn: row.owedOn, owedBy: row.owedBy, cents: row.amountCents, currency: row.currency }));
   const paybacks = paybackDebts(settle.paybacks);
-  return { splitOf, debts, opening, paybacks, balance: settleBalance([...opening, ...debts, ...paybacks]) };
+  return { splitOf, debts, opening, paybacks, balance: settleBalance([...opening, ...debts, ...paybacks]), jointOwed: jointOwed(settle.jointDebts) };
 }
 
-/** The balance as sentences, with the NBP rate line under them. */
-export function BalanceText({ balance, rate }: { balance: Record<IncomeCurrency, number>; rate?: NbpRate }) {
+/** The balance as sentences, with the NBP rate line under them, then what each person owes the joint account (never netted with the balance). */
+export function BalanceText({ balance, rate, owedToJoint }: { balance: Record<IncomeCurrency, number>; rate?: NbpRate; owedToJoint: Record<Person, number> }) {
   const { t, language } = useLanguage();
   const owes = (owedBy: Person, text: string) => fillTemplate(t.money[`owes${owedBy}`], { amount: text });
   const total = rate && settleTotal(balance, rate.rate);
@@ -56,16 +60,19 @@ export function BalanceText({ balance, rate }: { balance: Record<IncomeCurrency,
     <>
       {(lines.length ? lines : [t.money.settledUp]).map((line) => <p key={line} className="settle-total">{line}</p>)}
       <p className="meter-note">{nbpRateText(rate, language)}</p>
+      {PERSONS.filter((person) => owedToJoint[person] > 0).map((person) => (
+        <p key={person} className="settle-joint">{fillTemplate(t.money[`jointOwes${person}`], { amount: formatCents(owedToJoint[person], language) })}</p>
+      ))}
     </>
   );
 }
 
-function BalanceHero({ balance, rate }: { balance: Record<IncomeCurrency, number>; rate?: NbpRate }) {
+function BalanceHero({ balance, rate, owedToJoint }: { balance: Record<IncomeCurrency, number>; rate?: NbpRate; owedToJoint: Record<Person, number> }) {
   const { t } = useLanguage();
   return (
     <section className="panel settle-hero" aria-labelledby="settle-balance">
       <h2 id="settle-balance">{t.money.settleBalance}</h2>
-      <BalanceText balance={balance} rate={rate} />
+      <BalanceText balance={balance} rate={rate} owedToJoint={owedToJoint} />
     </section>
   );
 }
@@ -149,10 +156,82 @@ function PaybackForm({ today, balance, rate }: { today: string; balance: Record<
   );
 }
 
+const JOINT_KIND_KEYS = { purchase: "jointPurchase", repayment: "jointRepayment" } as const;
+
+function JointDebtForm({ today, owedToJoint }: { today: string; owedToJoint: Record<Person, number> }) {
+  const { t, language } = useLanguage();
+  const [kind, setKind] = useState<JointDebtKind>("purchase");
+  const [person, setPerson] = useState<Person>("Patryk");
+  const [amountText, setAmountText] = useState("");
+  const [clientRequestId, setClientRequestId] = useState(() => crypto.randomUUID());
+  const [isSaving, setIsSaving] = useState(false);
+
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const amountInput = form.elements.namedItem("amount") as HTMLInputElement;
+    const amountCents = parseAmountCents(amountText);
+    amountInput.setCustomValidity(!amountCents ? t.money.amountInvalid : amountCents > MAX_EXPENSE_CENTS ? fillTemplate(t.money.amountTooLarge, { max: formatCents(MAX_EXPENSE_CENTS, language) }) : "");
+    if (!form.reportValidity() || !amountCents) return;
+    const fields = new FormData(form);
+    setIsSaving(true);
+    const isSaved = await runPayback(() => addJointDebtAction({ kind, paidOn: String(fields.get("paidOn")), person, amountCents, note: String(fields.get("note")), clientRequestId }), "jointAdded");
+    setIsSaving(false);
+    if (!isSaved) return;
+    setAmountText("");
+    form.reset();
+    setClientRequestId(crypto.randomUUID());
+  };
+
+  return (
+    <form className="panel income-form" aria-labelledby="add-joint-debt" onSubmit={(event) => void submit(event)}>
+      <h2 id="add-joint-debt">{t.money.addJointDebt}</h2>
+      {PERSONS.filter((owing) => owedToJoint[owing] > 0).map((owing) => (
+        <button key={owing} type="button" className="button-quiet" onClick={() => {
+          setKind("repayment");
+          setPerson(owing);
+          setAmountText(formatAmountInput(owedToJoint[owing] / CENTS_PER_EURO, language));
+        }}>{fillTemplate(t.money.jointSettleAll, { name: owing })}</button>
+      ))}
+      <fieldset>
+        <legend>{t.money.jointKind}</legend>
+        <div className="row-wrap">
+          {(["purchase", "repayment"] as const).map((option) => (
+            <label key={option} className="choice">
+              <input type="radio" name="kind" value={option} checked={kind === option} onChange={() => setKind(option)} />
+              <span>{t.money[JOINT_KIND_KEYS[option]]}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>{t.money.jointWho}</legend>
+        <div className="row-wrap">
+          {PERSONS.map((option) => (
+            <label key={option} className="choice">
+              <input type="radio" name="person" value={option} checked={person === option} onChange={() => setPerson(option)} />
+              <span>{option}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="form-pair">
+        <label className="field">{t.money.amount} (€)
+          <input name="amount" inputMode="decimal" autoComplete="off" required value={amountText}
+            onChange={(event) => { if (!isAmountDraft(event.target.value)) return; setAmountText(event.target.value); event.target.setCustomValidity(""); }} />
+        </label>
+        <label className="field">{t.money.date}<input type="date" name="paidOn" required max={today} defaultValue={today} /></label>
+        <label className="field">{t.money.note}<input name="note" autoComplete="off" maxLength={NOTE_MAX_LENGTH} /></label>
+      </div>
+      <button type="submit" className="button-quiet" disabled={isSaving}>{t.money.saveJointDebt}</button>
+    </form>
+  );
+}
+
 export function SettleUpView({ money, income, settle }: { money: MoneyData; income: IncomeData; settle: SettleData }) {
   const { t, language } = useLanguage();
   const { month } = settle;
-  const { splitOf, debts, opening, paybacks, balance } = settleUpOf({ settle, income });
+  const { splitOf, debts, opening, paybacks, balance, jointOwed: owedToJoint } = settleUpOf({ settle, income });
   const [isChanging, setIsChanging] = useState(false);
   const [editing, setEditing] = useState<SettleEntry>();
   const change = async (action: () => Promise<{ success: boolean }>, done: Done) => {
@@ -171,13 +250,21 @@ export function SettleUpView({ money, income, settle }: { money: MoneyData; inco
   const deletedPaybacks = settle.paybacks.filter((payback) => payback.isDeleted && payback.paidOn.startsWith(month));
   const paybackName = (payback: Payback) => payback.note || t.money.payback;
   const paybackMeta = (payback: Payback) => `${formatShortDate(payback.paidOn, language)} · ${t.money[`paidBack${payback.paidBy}`]} · ${amount(payback.amountCents, payback.currency, language)}`;
+  const monthJoint = settle.jointDebts.filter((row) => row.paidOn.startsWith(month));
+  const jointName = (row: JointDebt) => row.note || t.money[JOINT_KIND_KEYS[row.kind]];
+  const jointMeta = (row: JointDebt) => `${formatShortDate(row.paidOn, language)} · ${t.money[JOINT_KIND_KEYS[row.kind]]} · ${row.person}`;
+  const jointEffect = (row: JointDebt) => fillTemplate(t.money[row.kind === "purchase" ? "settleEffect" : "jointRepaidEffect"], { name: row.person, amount: formatCents(row.amountCents, language) });
+  const deletedJoint = monthJoint.filter((row) => row.isDeleted);
+  const editingChanges = !editing ? [] : editing.kind === "joint"
+    ? settle.jointChanges.filter((change) => change.rowId === editing.row.id)
+    : settle.changes.filter((change) => change.kind === editing.kind && change.rowId === editing.row.id);
   const monthLink = (target: string | undefined, label: string, arrow: string) => target
     ? <Link className="icon-button" href={`?tab=money&view=settle&month=${target}`} scroll={false} aria-label={label}>{arrow}</Link>
     : <span className="icon-button" aria-hidden="true" />;
 
   return (
     <div className="settle-view">
-      <BalanceHero balance={balance} rate={income.latestRate} />
+      <BalanceHero balance={balance} rate={income.latestRate} owedToJoint={owedToJoint} />
       <section className="settle-month" aria-labelledby="settle-entries">
         <nav className="month-nav" aria-label={t.money.monthNav}>
           {monthLink(settle.previous, t.money.previousMonth, "‹")}
@@ -224,8 +311,35 @@ export function SettleUpView({ money, income, settle }: { money: MoneyData; inco
           )}
         </div>
         <PaybackForm today={money.today} balance={balance} rate={income.latestRate} />
+        <section className="panel" aria-labelledby="joint-entries">
+          <h2 id="joint-entries">{t.money.jointAccount}</h2>
+          {monthJoint.length > deletedJoint.length ? (
+            <ul className="settle-entries">
+              {monthJoint.filter((row) => !row.isDeleted).map((row) => (
+                <Entry key={row.id} name={jointName(row)} meta={jointMeta(row)} effect={jointEffect(row)} onEdit={() => setEditing({ kind: "joint", row })}>
+                  <button type="button" className="button-quiet" aria-label={fillTemplate(t.money.deleteJointLabel, { name: jointName(row) })} disabled={isChanging}
+                    onClick={() => void change(() => deleteJointDebtAction({ id: row.id }), "jointDeleted")}>{t.money.deletePayback}</button>
+                </Entry>
+              ))}
+            </ul>
+          ) : <p className="meter-note">{t.money.noJointDebts}</p>}
+          {deletedJoint.length > 0 && (
+            <details>
+              <summary>{fillTemplate(t.money.deletedJointDebts, { count: deletedJoint.length })}</summary>
+              <ul>
+                {deletedJoint.map((row) => (
+                  <Entry key={row.id} name={jointName(row)} meta={jointMeta(row)} effect="">
+                    <button type="button" className="button-quiet" aria-label={fillTemplate(t.money.restoreLabel, { name: jointName(row) })} disabled={isChanging}
+                      onClick={() => void change(() => restoreJointDebtAction({ id: row.id }), "jointRestored")}>{t.money.restore}</button>
+                  </Entry>
+                ))}
+              </ul>
+            </details>
+          )}
+        </section>
+        <JointDebtForm today={money.today} owedToJoint={owedToJoint} />
       </section>
-      {editing && <SettleSheet key={`${editing.kind}-${editing.row.id}`} entry={editing} changes={settle.changes} today={money.today} onClose={() => setEditing(undefined)} />}
+      {editing && <SettleSheet key={`${editing.kind}-${editing.row.id}`} entry={editing} changes={editingChanges} today={money.today} onClose={() => setEditing(undefined)} />}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { db, ensureDatabaseReady } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
 import { addDueBillsAndListReminders } from "@/db/money_bills";
-import { moneyBalanceChecks, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, paperItems, papers, pets, petTransitSteps, shoppingThings, todoItems, todos, events, ideas, restaurants, films } from "@/db/schema";
+import { moneyBalanceChecks, moneyCategories, moneyClosedMonths, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyJointDebtChanges, moneyJointDebts, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, paperItems, papers, pets, petTransitSteps, shoppingThings, todoItems, todos, events, ideas, restaurants, films } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
 import { addMonths, chooseMonth, inheritedPlan, isMonthBetween, monthsAfter, planTotalCents } from "@/lib/money/month_budget";
@@ -58,7 +58,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const planRows = await db.select().from(moneyPlan).orderBy(asc(moneyPlan.month));
 
   const [allPapers, allPaperItems, petTravel] = await Promise.all([db.select().from(papers), db.select().from(paperItems).orderBy(asc(paperItems.id)), db.query.petTravel.findFirst()]);
-  const [allIdeas, allRestaurants, allFilms, allTodos, allTodoItems, allEvents, allPetSteps, personalExpenses, closedMonths, openingBalance, paybacks, allPets, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent, settleChanges, balanceChecks, jointExpenses] = await Promise.all([
+  const [allIdeas, allRestaurants, allFilms, allTodos, allTodoItems, allEvents, allPetSteps, personalExpenses, closedMonths, openingBalance, paybacks, allPets, categories, recentExpenses, monthExpenses, incomeSetups, incomeEntries, [split], warsawRent, settleChanges, balanceChecks, jointExpenses, jointDebts, jointChanges] = await Promise.all([
     db.select().from(ideas),
     db.select().from(restaurants),
     db.select().from(films),
@@ -84,8 +84,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     db.select().from(moneyBalanceChecks),
     db.select({ spentOn: moneyExpenses.spentOn, amountCents: moneyExpenses.amountCents, paidBy: moneyExpenses.paidBy, isDeleted: moneyExpenses.isDeleted })
       .from(moneyExpenses).where(and(eq(moneyExpenses.paidBy, "joint"), eq(moneyExpenses.isDeleted, false))),
+    db.select().from(moneyJointDebts).orderBy(asc(moneyJointDebts.paidOn), asc(moneyJointDebts.id)),
+    db.select().from(moneyJointDebtChanges).orderBy(asc(moneyJointDebtChanges.id)),
   ]);
-  const firstSettleMonth = [...openingBalance.map((row) => row.owedOn), ...paybacks.map((row) => row.paidOn), ...personalExpenses.map((row) => row.spentOn)]
+  const firstSettleMonth = [...openingBalance.map((row) => row.owedOn), ...paybacks.map((row) => row.paidOn), ...jointDebts.map((row) => row.paidOn), ...personalExpenses.map((row) => row.spentOn)]
     .map((date) => date.slice(0, 7)).sort()[0];
   const incomeMonths = chooseMonth(requestedMonth, today, addMonths(today.slice(0, 7), -INCOME_MONTHS_BACK));
   const [closed, latestRate, prefillRate] = await Promise.all([
@@ -97,7 +99,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     ? await db.select().from(moneyExpenseChanges).where(inArray(moneyExpenseChanges.expenseId, monthExpenses.map((expense) => expense.id))).orderBy(asc(moneyExpenseChanges.id))
     : [];
   const splitBasis = split?.basis ?? DEFAULT_SPLIT_BASIS;
-  const balanceRows = balanceCheckRows(balanceChecks, jointExpenses);
+  const balanceRows = balanceCheckRows(balanceChecks, jointExpenses, jointDebts);
   const groupOrder = new Map(categories.filter((category) => !category.parentId).map((group) => [group.id, group.sortOrder]));
   const visibleSubcategoryIds = categories
     .filter((category) => category.parentId && !category.isHidden)
@@ -139,7 +141,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         },
       }}
       settle={{
-        ...chooseMonth(requestedMonth, today, firstSettleMonth), expenses: personalExpenses, openingBalance, paybacks, changes: settleChanges,
+        ...chooseMonth(requestedMonth, today, firstSettleMonth), expenses: personalExpenses, openingBalance, paybacks, changes: settleChanges, jointDebts, jointChanges,
         closed: closedMonths.map((row) => ({ month: row.month, shares: { Patryk: row.patrykShare, Marlena: row.marlenaShare } })),
       }}
     />

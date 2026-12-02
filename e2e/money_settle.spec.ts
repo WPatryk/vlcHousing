@@ -47,6 +47,24 @@ const EDIT_COPY = {
     openingEffect: /^Marlena \+PLN\s9,100\.00$/, openingBackEffect: /^Marlena \+PLN\s9,000\.00$/, openingEditText: /amount PLN\s9,000\.00 → PLN\s9,100\.00/,
   },
 };
+const JOINT_COPY = {
+  pl: {
+    language: "Polski", notifications: "Powiadomienia", balance: "Saldo", joint: "Konto wspólne", addJoint: "Dodaj wpis konta wspólnego", amount: "Kwota (€)", note: "Notatka",
+    save: "Zapisz wpis", added: "Dodano wpis.", editJoint: "Edytuj wpis konta wspólnego", editAmount: "Kwota", saveChanges: "Zapisz zmiany", saved: "Zapisano zmiany.",
+    close: "Zamknij", deleteJoint: "Usuń wpis", deleted: "Usunięto wpis.", deletedList: "Usunięte wpisy konta wspólnego w tym miesiącu", restore: "Przywróć", restored: "Przywrócono wpis.",
+    repayment: "Oddane na konto wspólne", settleAll: "Wyrównaj: Marlena", owedLine: /^Marlena oddaje na konto wspólne: 19,77\s€$/, editedLine: /^Marlena oddaje na konto wspólne: 20,00\s€$/,
+    purchaseEffect: /^Marlena \+20,00\s€$/, addText: "dodał wpis", editText: /kwota 19,77\s€ → 20,00\s€/, amountTyped: "19,77", settleAllAmount: "20,00",
+    today: "Rozliczenie",
+  },
+  en: {
+    language: "English", notifications: "Notifications", balance: "Balance", joint: "Joint account", addJoint: "Add a joint-account entry", amount: "Amount (€)", note: "Note",
+    save: "Save entry", added: "Entry added.", editJoint: "Edit joint-account entry", editAmount: "Amount", saveChanges: "Save changes", saved: "Changes saved.",
+    close: "Close", deleteJoint: "Delete entry", deleted: "Entry deleted.", deletedList: "Deleted joint-account entries this month", restore: "Restore", restored: "Entry restored.",
+    repayment: "Paid back to the joint account", settleAll: "Pay back all: Marlena", owedLine: /^Marlena owes the joint account: €19\.77$/, editedLine: /^Marlena owes the joint account: €20\.00$/,
+    purchaseEffect: /^Marlena \+€20\.00$/, addText: "added the entry", editText: /amount €19\.77 → €20\.00/, amountTyped: "19.77", settleAllAmount: "20.00",
+    today: "Settling up",
+  },
+};
 const RUNS = [["pl", 390], ["pl", 1440], ["en", 390], ["en", 1440]] as const;
 
 test.describe("settling up on Pieniądze", () => {
@@ -215,6 +233,77 @@ test.describe("settling up on Pieniądze", () => {
       await expect(openingSheet).toHaveCount(0);
       await expect(opening.locator(".settle-effect")).toHaveText(copy.openingBackEffect);
       expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  for (const [language, width] of RUNS) {
+    test(`record a private purchase with the joint card, edit, delete and restore it, then pay it back with one tap in ${language} at ${width}px`, async ({ page }) => {
+      const copy = JOINT_COPY[language];
+      const note = `Alcampo ${language} ${width}`;
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      await page.clock.install({ time: new Date("2026-11-01T10:00:00+01:00") });
+      await page.goto("/login");
+      await page.getByRole("button", { name: copy.language, exact: true }).click();
+      await loginViaKeypad(page, "Patryk");
+      const toasts = page.getByRole("region", { name: copy.notifications });
+      await page.goto("/?tab=money&view=settle");
+      const jointLine = page.getByRole("region", { name: copy.balance }).locator(".settle-joint");
+      const jointEntries = page.getByRole("region", { name: copy.joint, exact: true });
+      const form = page.getByRole("form", { name: copy.addJoint });
+      await expect(jointLine).toHaveCount(0);
+
+      await form.getByRole("radio", { name: "Marlena" }).check();
+      await form.getByRole("textbox", { name: copy.amount }).fill(copy.amountTyped);
+      await form.getByRole("textbox", { name: copy.note }).fill(note);
+      await form.getByRole("button", { name: copy.save }).click();
+      await expect(toasts).toContainText(copy.added);
+      await expect(jointLine).toHaveText(copy.owedLine);
+
+      await page.goto("/?tab=today");
+      await expect(page.getByRole("article", { name: copy.today }).locator(".settle-joint")).toHaveText(copy.owedLine);
+      await page.goto("/?tab=money&view=settle");
+
+      const entry = jointEntries.getByRole("listitem").filter({ hasText: note });
+      await entry.getByRole("button", { name: new RegExp(`^${note}`) }).click();
+      const sheet = page.getByRole("dialog", { name: copy.editJoint });
+      await expect(sheet.getByRole("radio", { name: "Marlena" })).toBeChecked();
+      await sheet.getByRole("textbox", { name: copy.editAmount }).fill("20");
+      await sheet.getByRole("button", { name: copy.saveChanges }).click();
+      await expect(toasts).toContainText(copy.saved);
+      await expect(sheet).toHaveCount(0);
+      await expect(entry.locator(".settle-effect")).toHaveText(copy.purchaseEffect);
+      await expect(jointLine).toHaveText(copy.editedLine);
+
+      await entry.getByRole("button", { name: new RegExp(`^${note}`) }).click();
+      const history = sheet.locator(".expense-history li");
+      await expect(history.nth(0)).toContainText(copy.addText);
+      await expect(history.nth(1)).toContainText(copy.editText);
+      await sheet.getByRole("button", { name: copy.close }).click();
+      await expect(sheet).toHaveCount(0);
+
+      await entry.getByRole("button", { name: `${copy.deleteJoint}: ${note}` }).click();
+      await expect(toasts).toContainText(copy.deleted);
+      await expect(entry).toHaveCount(0);
+      await expect(jointLine).toHaveCount(0);
+      await jointEntries.getByText(copy.deletedList).click();
+      await jointEntries.getByRole("button", { name: `${copy.restore}: ${note}` }).click();
+      await expect(toasts).toContainText(copy.restored);
+      await expect(jointLine).toHaveText(copy.editedLine);
+
+      await form.getByRole("button", { name: copy.settleAll }).click();
+      await expect(form.getByRole("radio", { name: copy.repayment })).toBeChecked();
+      await expect(form.getByRole("radio", { name: "Marlena" })).toBeChecked();
+      await expect(form.getByRole("textbox", { name: copy.amount })).toHaveValue(copy.settleAllAmount);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+      fs.mkdirSync(EVIDENCE, { recursive: true });
+      await page.screenshot({ path: path.join(EVIDENCE, `joint-${language}-${width}.png`), fullPage: true, animations: "disabled" });
+      await form.getByRole("button", { name: copy.save }).click();
+      await expect(toasts).toContainText(copy.added);
+      await expect(jointLine).toHaveCount(0);
+      await expect(form.getByRole("button", { name: copy.settleAll })).toHaveCount(0);
       expect(errors).toEqual([]);
     });
   }

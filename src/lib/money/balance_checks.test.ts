@@ -29,6 +29,19 @@ describe("balanceCheckRows", () => {
 
     expect(second).toMatchObject({ expectedCents: 10_000, differenceCents: 0 });
   });
+
+  it("counts personal purchases with the joint card as money out and repayments to the joint account as money in", () => {
+    const jointDebts = [
+      { kind: "purchase" as const, paidOn: "2026-11-10", amountCents: 1_977, isDeleted: false },
+      { kind: "repayment" as const, paidOn: "2026-11-20", amountCents: 1_000, isDeleted: false },
+      { kind: "purchase" as const, paidOn: "2026-11-20", amountCents: 5_000, isDeleted: true },
+      { kind: "repayment" as const, paidOn: "2026-12-01", amountCents: 977, isDeleted: false },
+    ];
+
+    const [, second] = balanceCheckRows([check(1, "2026-11-01", 10_000), check(2, "2026-11-30", 9_023)], [], jointDebts);
+
+    expect(second).toMatchObject({ expectedCents: 9_023, differenceCents: 0 });
+  });
 });
 
 describe("paidInPrefillCents", () => {
