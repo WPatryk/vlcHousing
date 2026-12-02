@@ -6,8 +6,9 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput, formatMoney } from "@/lib/i18n/trip_format";
 import { translations } from "@/lib/i18n/translations";
 import { paidInPrefillCents, type BalanceCheck } from "@/lib/money/balance_checks";
-import { CENTS_PER_EURO, formatCents, isAmountDraft, MAX_EXPENSE_CENTS, parsePlanCents } from "@/lib/money/expense_rules";
+import { CENTS_PER_EURO, formatCents, MAX_EXPENSE_CENTS, parsePlanCents } from "@/lib/money/expense_rules";
 import { showToast } from "@/lib/ui/toast_store";
+import { onAmountChange } from "./amount_field";
 
 export interface BalanceData {
   today: string;
@@ -35,7 +36,7 @@ function BalanceForm({ balance, previousOn }: { balance: BalanceData; previousOn
   const [isSaving, setIsSaving] = useState(false);
   const amountField = (value: string, setValue: (text: string) => void) => ({
     value, inputMode: "decimal" as const, autoComplete: "off", required: true,
-    onChange: (event: React.ChangeEvent<HTMLInputElement>) => { if (!isAmountDraft(event.target.value)) return; setValue(event.target.value); event.target.setCustomValidity(""); },
+    onChange: onAmountChange(setValue),
   });
   const cents = (input: HTMLInputElement) => {
     const value = parsePlanCents(input.value.trim());

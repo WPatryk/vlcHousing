@@ -64,6 +64,20 @@ it("asks in Polish before closing a changed panel, and keeps the typed text on n
   expect(screen.getByRole("textbox", { name: "Nazwa" })).toHaveProperty("value", "Kino letnie");
 });
 
+it("handles every Esc key press itself, so the browser cannot close a changed panel on the second Esc without asking", () => {
+  const onClose = vi.fn();
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  render(<Sheet onClose={onClose} />);
+
+  fireEvent.change(screen.getByRole("textbox", { name: "Nazwa" }), { target: { value: "Kino letnie" } });
+  const isFirstEscLeftToBrowser = fireEvent.keyDown(screen.getByRole("textbox", { name: "Nazwa" }), { key: "Escape" });
+  const isSecondEscLeftToBrowser = fireEvent.keyDown(screen.getByRole("textbox", { name: "Nazwa" }), { key: "Escape" });
+
+  expect([isFirstEscLeftToBrowser, isSecondEscLeftToBrowser]).toEqual([false, false]);
+  expect(confirm).toHaveBeenCalledTimes(2);
+  expect(onClose).not.toHaveBeenCalled();
+});
+
 it("closes a changed panel when the change is discarded", () => {
   const onClose = vi.fn();
   vi.spyOn(window, "confirm").mockReturnValue(true);

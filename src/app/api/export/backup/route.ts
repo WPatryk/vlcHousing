@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
     const snapshot = await readFullSnapshot(client);
 
     const dateStr = new Date().toISOString().split("T")[0];
-    const filename = `valencia-db-backup-${dateStr}.json`;
+    const filename = `la-casita-backup-${dateStr}.json`;
 
     return new NextResponse(JSON.stringify(snapshot, null, 2), {
       status: 200,

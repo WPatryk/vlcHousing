@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef } from "react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
@@ -19,7 +19,7 @@ interface EditSheetProps {
 /** The side panel for editing one entry: a click beside it or Esc closes it, after asking when a form in it was changed. */
 export function EditSheet({ labelledBy, className = "", onClose, children }: EditSheetProps) {
   const { t } = useLanguage();
-  const [openedState] = useState(() => new WeakMap<HTMLFormElement, string>());
+  const openedState = useRef(new WeakMap<HTMLFormElement, string>()).current;
 
   // Runs after every render, so a form that mounts later (another idea type) gets its own starting state before anyone types.
   const rememberForms = (dialog: HTMLDialogElement | null) => {
@@ -39,6 +39,8 @@ export function EditSheet({ labelledBy, className = "", onClose, children }: Edi
       aria-labelledby={labelledBy}
       className={`expense-sheet ${className}`.trim()}
       onClose={onClose}
+      // Esc never reaches the browser's own close, which may skip the cancel event on a repeated Esc; cancel stays for the Android back gesture.
+      onKeyDown={(event) => { if (event.key !== "Escape") return; event.preventDefault(); closeUnlessKept(event.currentTarget); }}
       onCancel={(event) => { event.preventDefault(); closeUnlessKept(event.currentTarget); }}
       onClick={(event) => {
         const panel = event.currentTarget.getBoundingClientRect();

@@ -124,7 +124,7 @@ Vercel previews sit behind the Vercel login, so Google cannot subscribe to a pre
 
 ### Google Calendar reminders
 
-Google ignores the alarms inside a subscribed feed: every Casita event uses the calendar's own default reminders (checked 2026-11-25, when the "1 day before" alarm never arrived). Each partner sets them once on calendar.google.com ➔ **Settings** ➔ the **La Casita** calendar (a subscription made before the rename may still show **Casita**) ➔ **Event notifications** and **All-day event notifications** (for example 1 day before; Patryk did on 2026-11-25). If Casita events do not show on a phone, turn the calendar on in the Google Calendar app ➔ **Settings** ➔ **La Casita** ➔ **Sync**.
+Google ignores the alarms inside a subscribed feed: every La Casita event uses the calendar's own default reminders (checked 2026-11-25, when the "1 day before" alarm never arrived). Each partner sets them once on calendar.google.com ➔ **Settings** ➔ the **La Casita** calendar (a subscription made before the rename may still show **Casita**) ➔ **Event notifications** and **All-day event notifications** (for example 1 day before; Patryk did on 2026-11-25). If La Casita events do not show on a phone, turn the calendar on in the Google Calendar app ➔ **Settings** ➔ **La Casita** ➔ **Sync**.
 
 ---
 
@@ -180,7 +180,7 @@ In the event of accidental data corruption, database loss, or provider outage, f
 
 ### Step 2: Check the Snapshot
 
-The file holds `version`, `exportedAt`, `engine`, `tables` (every table, as rows), `recordCounts` and `schema` (the table definitions). The daily job's file and a Settings download made since step 4 both have `schema`; the restore refuses an older Settings download without it. Check that `exportedAt` is the date you expect and that `recordCounts` look right (for example the number of expenses). The job already checked each table's rows against its `COUNT(*)` before saving the file.
+The file holds `version`, `exportedAt`, `engine`, `tables` (every table, as rows), `recordCounts` and `schema` (the table definitions). The daily job's file (`valencia-db-backup-<timestamp>.json`) and a Settings download made since step 4 (`la-casita-backup-<date>.json`, named `valencia-db-backup-<date>.json` before the La Casita rename) both have `schema`; the restore refuses an older Settings download without it. Check that `exportedAt` is the date you expect and that `recordCounts` look right (for example the number of expenses). The job already checked each table's rows against its `COUNT(*)` before saving the file.
 
 ### Step 3: Restore to Turso Cloud (Option A)
 
@@ -287,7 +287,7 @@ pnpm tsx src/db/history_import.ts --remove           # only if the preview check
 turso db create vlc-housing-restore-check
 export TURSO_DATABASE_URL="$(turso db show vlc-housing-restore-check --url)"
 export TURSO_AUTH_TOKEN="$(turso db tokens create vlc-housing-restore-check --expiration 1d)"
-pnpm tsx src/db/restore.ts "valencia-db-backup-YYYY-MM-DD.json"   # must print the counts and no "Restore failed"
+pnpm tsx src/db/restore.ts "la-casita-backup-YYYY-MM-DD.json"   # must print the counts and no "Restore failed"
 turso db destroy vlc-housing-restore-check
 # 2. Dry run, then write, on production
 export TURSO_DATABASE_URL="$(turso db show vlc-housing-db --url)"
@@ -323,13 +323,13 @@ pnpm tsx src/db/retire_old_tables.ts --write --backup "backups/preview-backup.js
 turso db create vlc-housing-restore-check
 export TURSO_DATABASE_URL="$(turso db show vlc-housing-restore-check --url)"
 export TURSO_AUTH_TOKEN="$(turso db tokens create vlc-housing-restore-check --expiration 1d)"
-pnpm tsx src/db/restore.ts "valencia-db-backup-YYYY-MM-DD.json"        # must print the counts and no "Restore failed"
+pnpm tsx src/db/restore.ts "la-casita-backup-YYYY-MM-DD.json"        # must print the counts and no "Restore failed"
 turso db destroy vlc-housing-restore-check
 #    c. Restore the same file into a local file database too (Option B above, data/properties.db)
 #    d. Dry run, then drop, on production
 export TURSO_DATABASE_URL="$(turso db show vlc-housing-db --url)"
 export TURSO_AUTH_TOKEN="$(turso db tokens create vlc-housing-db --expiration 1d)"
 pnpm tsx src/db/retire_old_tables.ts
-pnpm tsx src/db/retire_old_tables.ts --write --backup "valencia-db-backup-YYYY-MM-DD.json"
+pnpm tsx src/db/retire_old_tables.ts --write --backup "la-casita-backup-YYYY-MM-DD.json"
 # open the live app: every section loads
 ```

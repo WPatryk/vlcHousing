@@ -6,8 +6,9 @@ import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput, formatShortDate } from "@/lib/i18n/trip_format";
 import { translations } from "@/lib/i18n/translations";
 import { BILL_FREQUENCIES, BILL_NAME_MAX_LENGTH, billDueDates, MAX_BILL_DAY, MONTHS_PER_YEAR } from "@/lib/money/bills";
-import { CENTS_PER_EURO, EXPENSE_CHANGED, formatCents, IMPORTED_MONTH, isAmountDraft, MAX_EXPENSE_CENTS, parseAmountCents, PAYERS } from "@/lib/money/expense_rules";
+import { CENTS_PER_EURO, EXPENSE_CHANGED, formatCents, IMPORTED_MONTH, MAX_EXPENSE_CENTS, parseAmountCents, PAYERS } from "@/lib/money/expense_rules";
 import { showToast } from "@/lib/ui/toast_store";
+import { onAmountChange } from "./amount_field";
 import { usePayerLabel, type MoneyBill, type MoneyCategory } from "./ExpenseSheet";
 
 const NEXT_DUE_SEARCH_YEARS = 2;
@@ -149,7 +150,7 @@ function BillForm({ bill, categories, today, isSaving, run, onClose }: {
         {t.money.billAmount}
         <span className="amount-input">
           <input name="amount" inputMode="decimal" autoComplete="off" value={amount} placeholder={t.money.variableAmount}
-            onChange={(event) => { if (!isAmountDraft(event.target.value)) return; setAmount(event.target.value); event.target.setCustomValidity(""); }} />
+            onChange={onAmountChange(setAmount)} />
           <span aria-hidden="true">€</span>
         </span>
       </label>

@@ -14,6 +14,7 @@ import { CasitaIcon } from "../casita/CasitaIcon";
 import { useOwnerLabel } from "../casita/PartnerChips";
 import type { BillReminder, MoneyData } from "../money/ExpenseSheet";
 import type { IncomeData } from "../money/IncomeView";
+import { JointOwedText } from "../money/JointAccount";
 import { BillReminders, BudgetSummary, budgetOf, HistorySpent } from "../money/MonthBudget";
 import { BalanceText, settleUpOf, type SettleData } from "../money/SettleUpView";
 import { splitByBought, useShoppingList } from "../shopping/ShoppingList";
@@ -69,7 +70,6 @@ export function Today({ today, sources, money, income, settle, onOpen, onEnterBi
   const overdue = overdueTodos(sources.todos, today);
   const week = byDate(calendarEntries(sources, today, daysBefore(today, -WEEK_LAST_DAY_OFFSET)));
   const undatedCount = sources.todos.filter((todo) => !todo.dueOn && !todo.doneAt).length;
-  const settleUp = settleUpOf({ settle, income });
 
   const pet = nextPetStep(sources.petSteps, sources.flightOn);
   const petDueOn = pet && petStepDueOn(pet, sources.flightOn);
@@ -109,7 +109,8 @@ export function Today({ today, sources, money, income, settle, onOpen, onEnterBi
     ),
     settle: (
       <div className="today-block">
-        <BalanceText balance={settleUp.balance} owedToJoint={settleUp.jointOwed} rate={income.latestRate} />
+        <BalanceText balance={settleUpOf({ settle, income }).balance} rate={income.latestRate} />
+        <JointOwedText jointDebts={settle.jointDebts} />
         {openLink(t.today.openSettle, () => onOpenMoney("settle"))}
       </div>
     ),

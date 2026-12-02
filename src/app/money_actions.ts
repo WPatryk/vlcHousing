@@ -86,31 +86,46 @@ export async function editExpenseAction(input: unknown) {
       const change = changedFields(expense, values, EXPENSE_FIELDS);
       if (!change) return;
       await tx.update(moneyExpenses).set({ ...values, updatedAt: now }).where(eq(moneyExpenses.id, id));
-      await tx.insert(moneyExpenseChanges).values({
-        expenseId: id, changedBy: partner, changedAt: now, action: "edit",
-        oldValues: JSON.stringify(change.oldValues), newValues: JSON.stringify(change.newValues),
-      });
+      await tx.insert(moneyExpenseChanges).values({ expenseId: id, ...editChange(partner, now, change) });
     });
     revalidatePath("/");
   })(input);
 }
 
-function setDeleted(isDeleted: boolean) {
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type Partner = Awaited<ReturnType<typeof signedInPartner>>;
+
+const editChange = (changedBy: Partner, changedAt: string, change: { oldValues: object; newValues: object }) =>
+  ({ changedBy, changedAt, action: "edit" as const, oldValues: JSON.stringify(change.oldValues), newValues: JSON.stringify(change.newValues) });
+
+/**
+ * Soft delete (or restore) one row and log the change; the tables differ in their change-row columns, so each caller
+ * passes the update (returning the rows it touched) and the change-row insert.
+ */
+function softDeleteAction(isDeleted: boolean, notFound: string, steps: {
+  flip: (tx: Transaction, id: number, set: { isDeleted: boolean; deletedAt: string | null; updatedAt: string }) => Promise<unknown[]>;
+  log: (tx: Transaction, id: number, change: { changedBy: Partner; changedAt: string; action: "delete" | "restore"; oldValues: string; newValues: string }) => Promise<unknown>;
+}) {
   return createSafeAction(z.object({ id: z.number().int() }), async ({ id }) => {
     const partner = await signedInPartner();
     const now = serverNow();
     await db.transaction(async (tx) => {
-      const updated = await tx.update(moneyExpenses)
-        .set({ isDeleted, deletedAt: isDeleted ? now : null, updatedAt: now })
-        .where(and(eq(moneyExpenses.id, id), eq(moneyExpenses.isDeleted, !isDeleted)))
-        .returning({ id: moneyExpenses.id });
-      if (!updated.length) throw new Error("Expense not found.");
-      await tx.insert(moneyExpenseChanges).values({
-        expenseId: id, changedBy: partner, changedAt: now, action: isDeleted ? "delete" : "restore",
+      const updated = await steps.flip(tx, id, { isDeleted, deletedAt: isDeleted ? now : null, updatedAt: now });
+      if (!updated.length) throw new Error(notFound);
+      await steps.log(tx, id, {
+        changedBy: partner, changedAt: now, action: isDeleted ? "delete" : "restore",
         oldValues: JSON.stringify({ isDeleted: !isDeleted }), newValues: JSON.stringify({ isDeleted }),
       });
     });
     revalidatePath("/");
+  });
+}
+
+function setDeleted(isDeleted: boolean) {
+  return softDeleteAction(isDeleted, "Expense not found.", {
+    flip: (tx, id, set) => tx.update(moneyExpenses).set(set)
+      .where(and(eq(moneyExpenses.id, id), eq(moneyExpenses.isDeleted, !isDeleted))).returning({ id: moneyExpenses.id }),
+    log: (tx, id, change) => tx.insert(moneyExpenseChanges).values({ expenseId: id, ...change }),
   });
 }
 
@@ -164,29 +179,17 @@ export async function editPaybackAction(input: unknown) {
       if (!change) return;
       if ("amountCents" in change.newValues) Object.assign(change, { oldValues: { ...change.oldValues, amountCurrency: payback.currency }, newValues: { ...change.newValues, amountCurrency: values.currency } });
       await tx.update(moneyPaybacks).set({ ...values, updatedAt: now }).where(eq(moneyPaybacks.id, id));
-      await tx.insert(moneySettleChanges).values({
-        kind: "payback", rowId: id, changedBy: partner, changedAt: now, action: "edit",
-        oldValues: JSON.stringify(change.oldValues), newValues: JSON.stringify(change.newValues),
-      });
+      await tx.insert(moneySettleChanges).values({ kind: "payback", rowId: id, ...editChange(partner, now, change) });
     });
     revalidatePath("/");
   })(input);
 }
 
 function setPaybackDeleted(isDeleted: boolean) {
-  return createSafeAction(z.object({ id: z.number().int() }), async ({ id }) => {
-    const partner = await signedInPartner();
-    const now = serverNow();
-    await db.transaction(async (tx) => {
-      const updated = await tx.update(moneyPaybacks).set({ isDeleted, deletedAt: isDeleted ? now : null, updatedAt: now })
-        .where(and(eq(moneyPaybacks.id, id), eq(moneyPaybacks.isDeleted, !isDeleted))).returning({ id: moneyPaybacks.id });
-      if (!updated.length) throw new Error("Payback not found.");
-      await tx.insert(moneySettleChanges).values({
-        kind: "payback", rowId: id, changedBy: partner, changedAt: now, action: isDeleted ? "delete" : "restore",
-        oldValues: JSON.stringify({ isDeleted: !isDeleted }), newValues: JSON.stringify({ isDeleted }),
-      });
-    });
-    revalidatePath("/");
+  return softDeleteAction(isDeleted, "Payback not found.", {
+    flip: (tx, id, set) => tx.update(moneyPaybacks).set(set)
+      .where(and(eq(moneyPaybacks.id, id), eq(moneyPaybacks.isDeleted, !isDeleted))).returning({ id: moneyPaybacks.id }),
+    log: (tx, id, change) => tx.insert(moneySettleChanges).values({ kind: "payback", rowId: id, ...change }),
   });
 }
 
@@ -236,28 +239,17 @@ export async function editJointDebtAction(input: unknown) {
       const change = changedFields(row, values, JOINT_DEBT_FIELDS);
       if (!change) return;
       await tx.update(moneyJointDebts).set({ ...values, updatedAt: now }).where(eq(moneyJointDebts.id, id));
-      await tx.insert(moneyJointDebtChanges).values({
-        rowId: id, changedBy: partner, changedAt: now, action: "edit", oldValues: JSON.stringify(change.oldValues), newValues: JSON.stringify(change.newValues),
-      });
+      await tx.insert(moneyJointDebtChanges).values({ rowId: id, ...editChange(partner, now, change) });
     });
     revalidatePath("/");
   })(input);
 }
 
 function setJointDebtDeleted(isDeleted: boolean) {
-  return createSafeAction(z.object({ id: z.number().int() }), async ({ id }) => {
-    const partner = await signedInPartner();
-    const now = serverNow();
-    await db.transaction(async (tx) => {
-      const updated = await tx.update(moneyJointDebts).set({ isDeleted, deletedAt: isDeleted ? now : null, updatedAt: now })
-        .where(and(eq(moneyJointDebts.id, id), eq(moneyJointDebts.isDeleted, !isDeleted))).returning({ id: moneyJointDebts.id });
-      if (!updated.length) throw new Error("Joint-account entry not found.");
-      await tx.insert(moneyJointDebtChanges).values({
-        rowId: id, changedBy: partner, changedAt: now, action: isDeleted ? "delete" : "restore",
-        oldValues: JSON.stringify({ isDeleted: !isDeleted }), newValues: JSON.stringify({ isDeleted }),
-      });
-    });
-    revalidatePath("/");
+  return softDeleteAction(isDeleted, "Joint-account entry not found.", {
+    flip: (tx, id, set) => tx.update(moneyJointDebts).set(set)
+      .where(and(eq(moneyJointDebts.id, id), eq(moneyJointDebts.isDeleted, !isDeleted))).returning({ id: moneyJointDebts.id }),
+    log: (tx, id, change) => tx.insert(moneyJointDebtChanges).values({ rowId: id, ...change }),
   });
 }
 
@@ -289,10 +281,7 @@ export async function editOpeningBalanceAction(input: unknown) {
       if (!change) return;
       if ("amountCents" in change.newValues) Object.assign(change, { oldValues: { ...change.oldValues, amountCurrency: opening.currency }, newValues: { ...change.newValues, amountCurrency: values.currency } });
       await tx.update(moneyOpeningBalance).set({ ...values, updatedAt: now }).where(eq(moneyOpeningBalance.id, id));
-      await tx.insert(moneySettleChanges).values({
-        kind: "opening", rowId: id, changedBy: partner, changedAt: now, action: "edit",
-        oldValues: JSON.stringify(change.oldValues), newValues: JSON.stringify(change.newValues),
-      });
+      await tx.insert(moneySettleChanges).values({ kind: "opening", rowId: id, ...editChange(partner, now, change) });
     });
     revalidatePath("/");
   })(input);

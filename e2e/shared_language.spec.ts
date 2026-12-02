@@ -85,7 +85,7 @@ for (const language of ["en", "pl"] as const) {
       await settings.getByRole("button", { name: inLanguage(language, "Download backup", "Pobierz kopię"), exact: true }).click();
       const download = await downloadPromise;
       expect(await download.failure()).toBeNull();
-      expect(download.suggestedFilename()).toMatch(/^valencia-db-backup-\d{4}-\d{2}-\d{2}\.json$/);
+      expect(download.suggestedFilename()).toMatch(/^la-casita-backup-\d{4}-\d{2}-\d{2}\.json$/);
       const hasOverflow = await settings.evaluate(element => element.scrollWidth > element.clientWidth);
       expect(hasOverflow).toBe(false);
       // Service workers are blocked here, so load every font face now as the worker cache would.

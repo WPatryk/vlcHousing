@@ -6,7 +6,7 @@ const spent = (spentOn: string, amountCents: number, paidBy: "joint" | "Patryk" 
 
 describe("balanceCheckRows", () => {
   it("leaves the first check as a starting point and expects the next from the previous balance, money paid in and joint spending", () => {
-    const rows = balanceCheckRows([check(2, "2026-12-01", 150_000, 200_000), check(1, "2026-11-01", 100_000)], [spent("2026-11-15", 120_000)]);
+    const rows = balanceCheckRows([check(2, "2026-12-01", 150_000, 200_000), check(1, "2026-11-01", 100_000)], [spent("2026-11-15", 120_000)], []);
 
     expect(rows).toEqual([
       check(1, "2026-11-01", 100_000),
@@ -17,7 +17,7 @@ describe("balanceCheckRows", () => {
   it("counts spending after the previous check's date up to and including the check's date", () => {
     const expenses = [spent("2026-11-01", 1), spent("2026-11-02", 10), spent("2026-11-30", 100), spent("2026-12-01", 1_000)];
 
-    const [, second] = balanceCheckRows([check(1, "2026-11-01", 10_000), check(2, "2026-11-30", 9_890)], expenses);
+    const [, second] = balanceCheckRows([check(1, "2026-11-01", 10_000), check(2, "2026-11-30", 9_890)], expenses, []);
 
     expect(second).toMatchObject({ expectedCents: 9_890, differenceCents: 0 });
   });
@@ -25,7 +25,7 @@ describe("balanceCheckRows", () => {
   it("ignores deleted expenses and expenses paid by one partner", () => {
     const expenses = [spent("2026-11-10", 500, "joint", true), spent("2026-11-10", 700, "Patryk"), spent("2026-11-10", 900, "Marlena")];
 
-    const [, second] = balanceCheckRows([check(1, "2026-11-01", 10_000), check(2, "2026-11-30", 10_000)], expenses);
+    const [, second] = balanceCheckRows([check(1, "2026-11-01", 10_000), check(2, "2026-11-30", 10_000)], expenses, []);
 
     expect(second).toMatchObject({ expectedCents: 10_000, differenceCents: 0 });
   });

@@ -5,7 +5,7 @@ interface SpentRow { spentOn: string; amountCents: number; paidBy: string; isDel
 interface JointDebtRow { kind: JointDebtKind; paidOn: string; amountCents: number; isDeleted: boolean }
 
 /** Checks oldest first; each after the first gets the balance expected from the one before it and the difference from what was typed. */
-export function balanceCheckRows<T extends BalanceCheck>(checks: T[], expenses: SpentRow[], jointDebts: JointDebtRow[] = []) {
+export function balanceCheckRows<T extends BalanceCheck>(checks: T[], expenses: SpentRow[], jointDebts: JointDebtRow[]) {
   const sorted = [...checks].sort((a, b) => a.checkedOn.localeCompare(b.checkedOn) || a.id - b.id);
   const moneyOut = [
     ...expenses.filter((expense) => expense.paidBy === "joint" && !expense.isDeleted).map((row) => ({ on: row.spentOn, cents: row.amountCents })),
