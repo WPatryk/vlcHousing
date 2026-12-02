@@ -137,7 +137,7 @@ A personal purchase one partner paid with the joint card, in €. That partner n
 _Avoid_: Personal expense (that one is split between the partners), loan
 
 **Joint-account repayment / Oddane na konto wspólne**:
-Money a partner puts back into the joint account to pay off joint-account debts, in € only. "Wyrównaj" fills the whole amount that person owes. Paying more than owed just hides the line.
+Money a partner puts back into the joint account to pay off joint-account debts, in € only. "Wyrównaj" fills the whole amount that person owes. Paying more than owed hides the line; the extra stays in the total and offsets that person's later purchases.
 _Avoid_: Payback (that one goes to the other partner), contribution
 
 **Excel history / Historia z Excela**:
