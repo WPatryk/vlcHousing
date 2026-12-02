@@ -40,7 +40,10 @@ export function EditSheet({ labelledBy, className = "expense-sheet", onClose, ch
 
   const closeUnlessKept = (dialog: HTMLDialogElement) => {
     const isChanged = Array.from(dialog.querySelectorAll("form")).some((form) => openedState.get(form) !== formState(form));
-    if (!isChanged || window.confirm(t.shell.discardChanges)) onClose();
+    if (isChanged && !window.confirm(t.shell.discardChanges)) return;
+    // Checklist renames save on blur and sit outside the forms; unmounting a focused field never fires blur. Blur only now, so a kept panel keeps focus for the next Esc.
+    if (document.activeElement instanceof HTMLElement && dialog.contains(document.activeElement)) document.activeElement.blur();
+    onClose();
   };
 
   return (

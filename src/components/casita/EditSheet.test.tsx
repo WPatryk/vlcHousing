@@ -114,3 +114,34 @@ it("counts neither a switched form nor fields outside a form as changed", () => 
   expect(confirm).not.toHaveBeenCalled();
   expect(onClose).toHaveBeenCalledTimes(1);
 });
+
+it("saves a focused checklist rename outside the form before Esc closes the panel", () => {
+  const onClose = vi.fn();
+  const onRenameBlur = vi.fn();
+  render(
+    <LanguageProvider initialLanguage="pl">
+      <EditSheet labelledBy="sheet-title" onClose={onClose}>
+        <h2 id="sheet-title">Edycja</h2>
+        <label>Pozycja listy<input defaultValue="Paszport" onBlur={onRenameBlur} /></label>
+      </EditSheet>
+    </LanguageProvider>,
+  );
+  screen.getByRole("textbox", { name: "Pozycja listy" }).focus();
+
+  fireEvent.keyDown(screen.getByRole("textbox", { name: "Pozycja listy" }), { key: "Escape" });
+
+  expect(onRenameBlur).toHaveBeenCalledTimes(1);
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+it("keeps focus in a changed panel the person chose to keep, so the next Esc still asks", () => {
+  vi.spyOn(window, "confirm").mockReturnValue(false);
+  render(<Sheet onClose={vi.fn()} />);
+  const title = screen.getByRole("textbox", { name: "Nazwa" });
+  fireEvent.change(title, { target: { value: "zmienione" } });
+  title.focus();
+
+  fireEvent.keyDown(title, { key: "Escape" });
+
+  expect(document.activeElement).toBe(title);
+});
