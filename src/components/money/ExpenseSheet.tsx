@@ -13,6 +13,7 @@ import {
 import { lastDayOfNextMonth } from "@/lib/money/month_budget";
 import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
+import { EditSheet } from "../casita/EditSheet";
 
 export type MoneyCategory = typeof moneyCategories.$inferSelect;
 export type MoneyExpense = typeof moneyExpenses.$inferSelect;
@@ -126,12 +127,7 @@ export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: 
   };
 
   return (
-    <dialog
-      ref={(dialog) => { if (dialog && !dialog.open) dialog.showModal(); }}
-      aria-labelledby="expense-sheet-title"
-      className="expense-sheet"
-      onClose={onClose}
-    >
+    <EditSheet labelledBy="expense-sheet-title" onClose={onClose}>
       <form className="expense-form" onSubmit={submit}>
         <div className="shell-menu-head">
           <h2 id="expense-sheet-title">{expense ? t.money.editTitle : t.money.addTitle}</h2>
@@ -175,7 +171,7 @@ export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: 
           </>
         )}
       </form>
-    </dialog>
+    </EditSheet>
   );
 }
 

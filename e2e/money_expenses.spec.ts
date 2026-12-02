@@ -78,4 +78,34 @@ test.describe("expenses on Pieniądze", () => {
       });
     }
   }
+
+  test("a click beside the sheet or Esc closes it, asking first when something was typed", async ({ page }) => {
+    const copy = COPY.pl;
+    await page.clock.install({ time: new Date("2026-11-01T10:00:00+01:00") });
+    await page.goto("/login");
+    await page.getByRole("button", { name: copy.language, exact: true }).click();
+    await loginViaKeypad(page, copy.partner);
+    await page.goto("/?tab=money");
+    const openSheet = async () => {
+      await page.getByRole("button", { name: copy.add, exact: true }).click();
+      await page.getByRole("button", { name: copy.expense, exact: true }).click();
+      return page.getByRole("dialog", { name: copy.addTitle });
+    };
+    const clickBeside = () => page.mouse.click(100, 450);
+
+    const untouched = await openSheet();
+    await clickBeside();
+    await expect(untouched).toBeHidden();
+
+    const typed = await openSheet();
+    await typed.getByRole("textbox", { name: copy.amount }).fill(copy.typedAmount);
+    const questions: string[] = [];
+    page.on("dialog", (dialog) => { questions.push(dialog.message()); void (questions.length < 3 ? dialog.dismiss() : dialog.accept()); });
+    await clickBeside();
+    await page.keyboard.press("Escape");
+    await expect(typed.getByRole("textbox", { name: copy.amount })).toHaveValue(copy.typedAmount);
+    await page.keyboard.press("Escape");
+    await expect(typed).toBeHidden();
+    expect(questions).toEqual(["Odrzucić zmiany?", "Odrzucić zmiany?", "Odrzucić zmiany?"]);
+  });
 });

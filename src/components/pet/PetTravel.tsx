@@ -11,6 +11,7 @@ import { translations, type Language } from "@/lib/i18n/translations";
 import { EXPENSE_CHANGED } from "@/lib/money/expense_rules";
 import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
+import { EditSheet } from "../casita/EditSheet";
 import { PetTransitDossierModal } from "./PetTransitDossierModal";
 
 export interface PetTravelData { flightOn: string; updatedAt: string }
@@ -116,7 +117,7 @@ function PetSheet({ pet: openedPet, onClose }: { pet?: Pet; onClose: () => void 
   };
 
   return (
-    <dialog ref={(dialog) => { if (dialog && !dialog.open) dialog.showModal(); }} aria-labelledby="pet-sheet-title" className="expense-sheet" onClose={onClose}>
+    <EditSheet labelledBy="pet-sheet-title" onClose={onClose}>
       <div className="expense-form">
         <div className="shell-menu-head">
           <h2 id="pet-sheet-title">{pet ? fillTemplate(copy.editPet, { name: pet.name }) : copy.addPet}</h2>
@@ -138,6 +139,6 @@ function PetSheet({ pet: openedPet, onClose }: { pet?: Pet; onClose: () => void 
           {pet && <div><button type="button" className="button-quiet" disabled={isSaving} onClick={remove}>{t.common.delete}</button></div>}
         </form>
       </div>
-    </dialog>
+    </EditSheet>
   );
 }

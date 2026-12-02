@@ -1,0 +1,89 @@
+// @vitest-environment jsdom
+import React, { useState } from "react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { LanguageProvider } from "@/lib/i18n/LanguageContext";
+import { EditSheet } from "./EditSheet";
+
+HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) { this.open = true; };
+const PANEL_RECT = { left: 500, right: 1000, top: 0, bottom: 800 } as DOMRect;
+beforeEach(() => { vi.spyOn(HTMLDialogElement.prototype, "getBoundingClientRect").mockReturnValue(PANEL_RECT); });
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+
+function Sheet({ onClose }: { onClose: () => void }) {
+  const [kind, setKind] = useState("idea");
+  return (
+    <LanguageProvider initialLanguage="pl">
+      <EditSheet labelledBy="sheet-title" onClose={onClose}>
+        <h2 id="sheet-title">Edycja</h2>
+        <button type="button" onClick={() => setKind("film")}>Film</button>
+        <form key={kind}><label>Nazwa<input name="title" defaultValue={kind} /></label><select aria-label="Grupa" defaultValue="a"><option>a</option><option>b</option></select></form>
+        <label>Pozycja listy<input defaultValue="poza formularzem" /></label>
+      </EditSheet>
+    </LanguageProvider>
+  );
+}
+
+const sheet = () => screen.getByRole("dialog", { name: "Edycja" });
+const clickOutside = () => fireEvent.click(sheet(), { clientX: 100, clientY: 300 });
+const pressEsc = () => fireEvent(sheet(), new Event("cancel", { cancelable: true }));
+
+it("closes an unchanged panel at once on a click outside it and on Esc", () => {
+  const onClose = vi.fn();
+  const confirm = vi.spyOn(window, "confirm");
+  render(<Sheet onClose={onClose} />);
+
+  clickOutside();
+  pressEsc();
+
+  expect(onClose).toHaveBeenCalledTimes(2);
+  expect(confirm).not.toHaveBeenCalled();
+});
+
+it("stays open on a click on blank space inside the panel", () => {
+  const onClose = vi.fn();
+  render(<Sheet onClose={onClose} />);
+
+  fireEvent.click(sheet(), { clientX: 700, clientY: 790 });
+
+  expect(onClose).not.toHaveBeenCalled();
+});
+
+it("asks in Polish before closing a changed panel, and keeps the typed text on no", () => {
+  const onClose = vi.fn();
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  render(<Sheet onClose={onClose} />);
+
+  fireEvent.change(screen.getByRole("textbox", { name: "Nazwa" }), { target: { value: "Kino letnie" } });
+  clickOutside();
+  pressEsc();
+
+  expect(confirm).toHaveBeenCalledWith("Odrzucić zmiany?");
+  expect(confirm).toHaveBeenCalledTimes(2);
+  expect(onClose).not.toHaveBeenCalled();
+  expect(screen.getByRole("textbox", { name: "Nazwa" })).toHaveProperty("value", "Kino letnie");
+});
+
+it("closes a changed panel when the change is discarded", () => {
+  const onClose = vi.fn();
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  render(<Sheet onClose={onClose} />);
+
+  fireEvent.change(screen.getByRole("combobox", { name: "Grupa" }), { target: { value: "b" } });
+  pressEsc();
+
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+it("counts neither a switched form nor fields outside a form as changed", () => {
+  const onClose = vi.fn();
+  const confirm = vi.spyOn(window, "confirm");
+  render(<Sheet onClose={onClose} />);
+
+  fireEvent.click(screen.getByRole("button", { name: "Film" }));
+  fireEvent.change(screen.getByRole("textbox", { name: "Pozycja listy" }), { target: { value: "zapisane od razu" } });
+  clickOutside();
+
+  expect(confirm).not.toHaveBeenCalled();
+  expect(onClose).toHaveBeenCalledTimes(1);
+});

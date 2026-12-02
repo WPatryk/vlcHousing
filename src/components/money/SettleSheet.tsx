@@ -11,6 +11,7 @@ import { INCOME_CURRENCIES, PERSONS, type IncomeCurrency } from "@/lib/money/inc
 import { JOINT_DEBT_FIELDS } from "@/lib/money/joint_debts";
 import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
+import { EditSheet } from "../casita/EditSheet";
 import { ACTION_KEY, ChangeHistory } from "./ExpenseSheet";
 import { amount, type SettleData } from "./SettleUpView";
 
@@ -84,7 +85,7 @@ export function SettleSheet({ entry, changes, today, onClose }: {
   };
 
   return (
-    <dialog ref={(dialog) => { if (dialog && !dialog.open) dialog.showModal(); }} aria-labelledby="settle-sheet-title" className="expense-sheet" onClose={onClose}>
+    <EditSheet labelledBy="settle-sheet-title" onClose={onClose}>
       <form className="expense-form" onSubmit={submit}>
         <div className="shell-menu-head">
           <h2 id="settle-sheet-title">{t.money[text.title]}</h2>
@@ -127,6 +128,6 @@ export function SettleSheet({ entry, changes, today, onClose }: {
           fieldLabel={(field) => t.money[FIELD_LABEL_KEYS[field]]} show={show}
           actionText={(change) => t.money[`${text.history}${ACTION_KEY[change.action as keyof typeof ACTION_KEY]}${change.changedBy}`]} />
       </form>
-    </dialog>
+    </EditSheet>
   );
 }

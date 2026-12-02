@@ -16,6 +16,7 @@ import {
 import { EXPENSE_CHANGED, NOTE_MAX_LENGTH } from "@/lib/money/expense_rules";
 import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
+import { EditSheet } from "../casita/EditSheet";
 
 type Result = { success: boolean; error?: string; fieldErrors?: Record<string, string[]> };
 type ToastKey = "added" | "saved" | "deleted" | "movedToDone" | "restored";
@@ -250,7 +251,7 @@ export function IdeaSheet({ data, view, id, onViewChange, onClose }: IdeaSheetPr
 
   const formProps = { run, isSaving, onClose };
   return (
-    <dialog ref={(dialog) => { if (dialog && !dialog.open) dialog.showModal(); }} aria-labelledby="idea-sheet-title" className="expense-sheet" onClose={onClose}>
+    <EditSheet labelledBy="idea-sheet-title" onClose={onClose}>
       <div className="expense-form">
         <div className="shell-menu-head">
           <h2 id="idea-sheet-title">{isEditing ? t[kind].edit : t[kind].add}</h2>
@@ -268,7 +269,7 @@ export function IdeaSheet({ data, view, id, onViewChange, onClose }: IdeaSheetPr
         {kind === "films" && <FilmForm key={kind} film={loaded.films.find((item) => item.id === id)} {...formProps} />}
         {entry && <div><button type="button" className="button-quiet" disabled={isSaving} onClick={remove}>{t[kind].delete}</button></div>}
       </div>
-    </dialog>
+    </EditSheet>
   );
 }
 
