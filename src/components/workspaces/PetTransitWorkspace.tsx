@@ -37,7 +37,8 @@ interface PetTransitWorkspaceProps {
   travel: PetTravelData;
 }
 
-const STEP_DIALOG_CLASS = "bg-white border border-stone-200 rounded-3xl w-[calc(100%-2rem)] max-w-lg p-6 sm:p-7 shadow-2xl space-y-4 backdrop:bg-stone-900/60";
+// !m-auto: the parent's space-y-6 margin would otherwise pin the modal to the top
+const STEP_DIALOG_CLASS = "!m-auto bg-white border border-stone-200 rounded-3xl w-[calc(100%-2rem)] max-w-lg p-6 sm:p-7 shadow-2xl space-y-4 backdrop:bg-stone-900/60";
 
 const stepFields = (fd: FormData) => {
   const field = (name: string) => String(fd.get(name) ?? "");
