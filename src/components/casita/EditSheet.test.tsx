@@ -25,7 +25,10 @@ function Sheet({ onClose }: { onClose: () => void }) {
 }
 
 const sheet = () => screen.getByRole("dialog", { name: "Edycja" });
-const clickOutside = () => fireEvent.click(sheet(), { clientX: 100, clientY: 300 });
+const clickOutside = () => {
+  fireEvent.pointerDown(sheet(), { clientX: 100, clientY: 300 });
+  fireEvent.click(sheet(), { clientX: 100, clientY: 300 });
+};
 const pressEsc = () => fireEvent(sheet(), new Event("cancel", { cancelable: true }));
 
 it("closes an unchanged panel at once on a click outside it and on Esc", () => {
@@ -45,6 +48,16 @@ it("stays open on a click on blank space inside the panel", () => {
   render(<Sheet onClose={onClose} />);
 
   fireEvent.click(sheet(), { clientX: 700, clientY: 790 });
+
+  expect(onClose).not.toHaveBeenCalled();
+});
+
+it("stays open when a text selection started inside the panel is released beside it", () => {
+  const onClose = vi.fn();
+  render(<Sheet onClose={onClose} />);
+
+  fireEvent.pointerDown(screen.getByRole("textbox", { name: "Nazwa" }), { clientX: 700, clientY: 300 });
+  fireEvent.click(sheet(), { clientX: 100, clientY: 300 });
 
   expect(onClose).not.toHaveBeenCalled();
 });

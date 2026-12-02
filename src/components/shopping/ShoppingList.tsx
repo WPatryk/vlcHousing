@@ -12,6 +12,7 @@ import { applyPending, listedItems, type ListItem, type PendingAction } from "@/
 import { showToast } from "@/lib/ui/toast_store";
 import type { ShoppingThing } from "@/db/schema";
 import { CasitaIcon } from "../casita/CasitaIcon";
+import { EditSheet } from "../casita/EditSheet";
 import { ThingsToBuy, type BuyThing } from "./ThingsToBuy";
 
 const REFRESH_INTERVAL_MS = 5_000;
@@ -160,12 +161,12 @@ export function AddShoppingItemDialog({ onClose, onAdded }: { onClose: () => voi
     void listShoppingAction().then((result) => { if (result.success) setList(result.data); }).catch(() => undefined);
   }, []);
   return (
-    <dialog ref={(dialog) => { if (dialog && !dialog.open) dialog.showModal(); }} aria-label={t.shopping.addTitle} className="shell-menu shopping-dialog" onClose={onClose}>
+    <EditSheet labelledBy="shopping-add-title" className="shell-menu shopping-dialog" onClose={onClose}>
       <div className="shell-menu-inner">
-        <h2 className="shopping-dialog-title">{t.shopping.addTitle}</h2>
+        <h2 id="shopping-add-title" className="shopping-dialog-title">{t.shopping.addTitle}</h2>
         <ItemForm items={applyPending(list?.items ?? [], queue)} shops={list?.shops ?? []} onDone={onAdded} onCancel={onClose} />
       </div>
-    </dialog>
+    </EditSheet>
   );
 }
 

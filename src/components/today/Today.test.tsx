@@ -45,7 +45,7 @@ const leftAmount = () => screen.getByRole("region", { name: "Zostało w budżeci
 async function renderToday({ onEnterBill = vi.fn(), money = MONEY, settle = SETTLE } = {}) {
   vi.mocked(listShoppingAction).mockResolvedValue({ success: true, data: { items: ITEMS, shops: [], usual: [], things: [] } });
   render(<LanguageProvider initialLanguage="pl"><Today today="2026-11-23" sources={{ events: [], todos: [], bills: [], ideas: [], papers: [], petSteps: [], flightOn: "2026-12-30" }}
-    money={money} income={INCOME} settle={settle}onOpen={vi.fn()} onEnterBill={onEnterBill} onOpenMoney={vi.fn()} onNavigate={vi.fn()} /></LanguageProvider>);
+    money={money} income={INCOME} settle={settle} onOpen={vi.fn()} onEnterBill={onEnterBill} onOpenMoney={vi.fn()} onNavigate={vi.fn()} /></LanguageProvider>);
   await screen.findByText(/Mleko/);
 }
 

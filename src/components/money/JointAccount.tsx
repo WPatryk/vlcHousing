@@ -56,7 +56,8 @@ function JointDebtForm({ today, owedToJoint }: { today: string; owedToJoint: Rec
     <form className="panel income-form" aria-labelledby="add-joint-debt" onSubmit={(event) => void submit(event)}>
       <h2 id="add-joint-debt">{t.money.addJointDebt}</h2>
       {PERSONS.filter((owing) => owedToJoint[owing] > 0).map((owing) => (
-        <button key={owing} type="button" className="button-quiet" onClick={() => {
+        <button key={owing} type="button" className="button-quiet" onClick={(event) => {
+          (event.currentTarget.form?.elements.namedItem("amount") as HTMLInputElement).setCustomValidity("");
           setKind("repayment");
           setPerson(owing);
           setAmountText(formatAmountInput(owedToJoint[owing] / CENTS_PER_EURO, language));
@@ -128,6 +129,7 @@ function JointDebtSheet({ row, changes, today, onClose }: { row: JointDebt; chan
           <h2 id="joint-sheet-title">{t.money.editJointDebt}</h2>
           <button type="button" className="icon-button" aria-label={t.shell.close} onClick={onClose}><CasitaIcon name="close" /></button>
         </div>
+        <p className="meter-note">{t.money[KIND_KEYS[row.kind]]}</p>
         <fieldset>
           <legend>{t.money.jointWho}</legend>
           <div className="row-wrap">
@@ -139,10 +141,13 @@ function JointDebtSheet({ row, changes, today, onClose }: { row: JointDebt; chan
             ))}
           </div>
         </fieldset>
-        <div className="form-pair">
-          <label className="field">{t.money.amount}
+        <label className="field amount-field">{t.money.amount}
+          <span className="amount-input">
             <input name="amount" inputMode="decimal" autoComplete="off" required value={amountText} onChange={onAmountChange(setAmountText)} />
-          </label>
+            <span aria-hidden="true">€</span>
+          </span>
+        </label>
+        <div className="form-pair">
           <label className="field">{t.money.date}<input type="date" name="date" required max={today} defaultValue={row.paidOn} /></label>
           <label className="field">{t.money.note}<input name="note" autoComplete="off" maxLength={NOTE_MAX_LENGTH} defaultValue={row.note ?? ""} /></label>
         </div>

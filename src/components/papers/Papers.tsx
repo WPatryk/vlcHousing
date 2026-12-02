@@ -208,7 +208,7 @@ function PaperSheet({ data, paperId, onClose }: { data: PaperData; paperId?: num
   };
 
   return (
-    <EditSheet labelledBy="paper-sheet-title" className={paper ? "paper-sheet" : ""} onClose={onClose}>
+    <EditSheet labelledBy="paper-sheet-title" className={paper ? "expense-sheet paper-sheet" : undefined} onClose={onClose}>
       <div className="expense-form">
         <div className="shell-menu-head">
           <h2 id="paper-sheet-title">{paper ? t.papers.edit : t.papers.add}</h2>

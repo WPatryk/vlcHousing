@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useTransition } from "react";
+import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Pet, PetTransitStep } from "@/db/schema";
 import {
@@ -9,6 +9,7 @@ import {
   addPetTransitStepAction,
   deletePetTransitStepAction,
 } from "@/app/actions";
+import { EditSheet } from "@/components/casita/EditSheet";
 import { FlightCard, PetList, savePet, type PetTravelData } from "@/components/pet/PetTravel";
 import { RiviaRegistryModal } from "@/components/landing/RiviaRegistryModal";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -35,6 +36,8 @@ interface PetTransitWorkspaceProps {
   pets: Pet[];
   travel: PetTravelData;
 }
+
+const STEP_DIALOG_CLASS = "bg-white border border-stone-200 rounded-3xl w-[calc(100%-2rem)] max-w-lg p-6 sm:p-7 shadow-2xl space-y-4 backdrop:bg-stone-900/60";
 
 const stepFields = (fd: FormData) => {
   const field = (name: string) => String(fd.get(name) ?? "");
@@ -73,17 +76,6 @@ export function PetTransitWorkspace({ petSteps, pets, travel }: PetTransitWorksp
       });
     }
   };
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setIsAddModalOpen(false);
-        setEditingStep(null);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
 
   const completedCount = petSteps.filter((s) => s.status === "completed").length;
   const progressPercent = Math.round((completedCount / Math.max(petSteps.length, 1)) * 100);
@@ -308,19 +300,10 @@ export function PetTransitWorkspace({ petSteps, pets, travel }: PetTransitWorksp
 
       {/* Add Step Modal */}
       {isAddModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={copy.addModalTitle}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setIsAddModalOpen(false);
-          }}
-          className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
-        >
-          <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
+        <EditSheet labelledBy="pet-add-step-title" className={STEP_DIALOG_CLASS} onClose={() => setIsAddModalOpen(false)}>
             <div className="flex justify-between items-center border-b border-stone-200 pb-3">
-              <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
-                🐾 {copy.addModalTitle}
+              <h3 id="pet-add-step-title" className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
+                <span aria-hidden="true">🐾</span> {copy.addModalTitle}
               </h3>
               <button
                 onClick={() => setIsAddModalOpen(false)}
@@ -439,24 +422,14 @@ export function PetTransitWorkspace({ petSteps, pets, travel }: PetTransitWorksp
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+        </EditSheet>
       )}
 
       {/* Edit Step Modal */}
       {editingStep && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={fillTemplate(copy.editModalTitle, { title: editingStep.title })}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setEditingStep(null);
-          }}
-          className="fixed inset-0 z-50 bg-stone-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150"
-        >
-          <div className="bg-white border border-stone-200 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4 my-8">
+        <EditSheet labelledBy="pet-edit-step-title" className={STEP_DIALOG_CLASS} onClose={() => setEditingStep(null)}>
             <div className="flex justify-between items-center border-b border-stone-200 pb-3">
-              <h3 className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
+              <h3 id="pet-edit-step-title" className="text-sm font-serif font-bold text-stone-900 flex items-center gap-2">
                 <Pencil className="w-4 h-4 text-terracotta-600" /> {fillTemplate(copy.editModalTitle, { title: editingStep.title })}
               </h3>
               <button
@@ -578,8 +551,7 @@ export function PetTransitWorkspace({ petSteps, pets, travel }: PetTransitWorksp
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+        </EditSheet>
       )}
 
       {/* 24/7 Emergency Veterinary Hospitals in Valencia */}

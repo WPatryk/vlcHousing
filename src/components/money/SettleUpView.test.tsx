@@ -42,3 +42,22 @@ it("tells why a payback of 0 cannot be saved instead of doing nothing", () => {
 
   expect(reportValidity.mock.contexts).toEqual([form]);
 });
+
+it("clears an earlier amount refusal when Wyrównaj fills in the owed amount", () => {
+  vi.spyOn(HTMLFormElement.prototype, "reportValidity").mockReturnValue(false);
+  render(<LanguageProvider initialLanguage="pl"><SettleUpView
+    money={{ today: "2026-11-23", month: "2026-11", plan: [], categories: [], expenses: [], changes: [], quickCategoryIds: [], bills: [], billReminders: [], plannedThingsCents: 0 }}
+    income={{ month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0, balance: { today: "2026-11-14", checks: [] } }}
+    settle={{ month: "2026-11", expenses: [], closed: [], openingBalance: [], paybacks: [], changes: [], jointChanges: [],
+      jointDebts: [{ id: 1, kind: "purchase", paidOn: "2026-11-20", person: "Marlena", amountCents: 2_000, note: null, isDeleted: false, updatedAt: "" }] }}
+  /></LanguageProvider>);
+  const form = screen.getByRole("form", { name: "Dodaj wpis konta wspólnego" });
+  const amount = screen.getByRole("textbox", { name: "Kwota (€)" }) as HTMLInputElement;
+
+  fireEvent.change(amount, { target: { value: "0" } });
+  fireEvent.submit(form);
+  fireEvent.click(screen.getByRole("button", { name: "Wyrównaj: Marlena" }));
+
+  expect(amount.value).toBe("20,00");
+  expect(amount.validationMessage).toBe("");
+});
