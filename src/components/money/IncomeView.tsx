@@ -104,6 +104,23 @@ function SkalaFields({ income, person, entry }: { income: IncomeData; person: Pe
   );
 }
 
+function RyczaltIncomeFields({ income, person, entry }: { income: IncomeData; person: Person; entry?: IncomeEntry }) {
+  const { t, language } = useLanguage();
+  const last = entry ?? income.entries.filter((row) => row.person === person && row.month < income.month).at(-1);
+  const hintId = `tax-paid-hint-${person}`;
+  return (
+    <div className="form-pair">
+      <label className="field">{t.money.ownCostsField}
+        <input name="costs" {...amountProps} defaultValue={amountText(last?.costsCents ?? 0, language)} />
+      </label>
+      <label className="field">{t.money.taxPaidField}
+        <input name="taxPaid" {...amountProps} aria-describedby={hintId} defaultValue={entry?.taxPaidCents == null ? "" : amountText(entry.taxPaidCents, language)} />
+        <small id={hintId} className="meter-note">{t.money.taxPaidHint}</small>
+      </label>
+    </div>
+  );
+}
+
 function ExchangeRateField({ entry, prefillRate }: { entry?: IncomeEntry; prefillRate?: NbpRate }) {
   const { t, language } = useLanguage();
   const rate = entry?.exchangeRate ?? prefillRate?.rate;
@@ -128,7 +145,10 @@ function IncomeForm({ income, person, setup, entry }: { income: IncomeData; pers
     const values = {
       month: income.month, person, grossCents: centsInput(field("gross"), t.money.planInvalid), currency,
       ...(isEur && { exchangeRate: exchangeRateInput(field("rate"), t.money.exchangeRateInvalid) }),
-      ...(isSkala && { costsCents: centsInput(field("costs"), t.money.planInvalid), socialZusCents: centsInput(field("social"), t.money.planInvalid) }),
+      costsCents: centsInput(field("costs"), t.money.planInvalid),
+      ...(isSkala
+        ? { socialZusCents: centsInput(field("social"), t.money.planInvalid) }
+        : { taxPaidCents: field("taxPaid").value.trim() ? centsInput(field("taxPaid"), t.money.planInvalid) : null }),
     };
     if (!form.reportValidity()) return;
     await save(() => saveIncomeAction(values), (lang) => translations[lang].money.incomeSaved);
@@ -142,13 +162,13 @@ function IncomeForm({ income, person, setup, entry }: { income: IncomeData; pers
         </label>
         {isEur && <ExchangeRateField entry={entry} prefillRate={income.prefillRate} />}
       </div>
-      {isSkala && <SkalaFields income={income} person={person} entry={entry} />}
+      {isSkala ? <SkalaFields income={income} person={person} entry={entry} /> : <RyczaltIncomeFields income={income} person={person} entry={entry} />}
       <button type="submit" className="button-primary" disabled={isSaving}>{t.money.saveIncome}</button>
     </form>
   );
 }
 
-function NetSummary({ person, result, isSkala, rate }: { person: Person; result: IncomeResult; isSkala: boolean; rate?: NbpRate }) {
+function NetSummary({ person, result, isSkala, isTaxEntered, rate }: { person: Person; result: IncomeResult; isSkala: boolean; isTaxEntered: boolean; rate?: NbpRate }) {
   const { t, language } = useLanguage();
   const pln = (cents: number) => formatPln(cents, language);
   const netEur = rate && formatCents(Math.round(convertPlnToEur(result.netCents / CENTS_PER_EURO, rate.rate) * CENTS_PER_EURO), language);
@@ -156,9 +176,10 @@ function NetSummary({ person, result, isSkala, rate }: { person: Person; result:
     <dl className="summary-list" aria-label={`${person}: ${t.money.netIncome}`}>
       <div><dt>{t.money.grossPln}</dt><dd>{pln(result.grossPlnCents)}</dd></div>
       {isSkala && <div><dt>{t.money.costs}</dt><dd>− {pln(result.costsCents)}</dd></div>}
+      {!isSkala && result.costsCents > 0 && <div><dt>{t.money.ownCosts}</dt><dd>− {pln(result.costsCents)}</dd></div>}
       <div><dt>{t.money.socialZus}</dt><dd>− {pln(result.socialZusCents)}</dd></div>
       <div><dt>{t.money.health}</dt><dd>− {pln(result.healthCents)}</dd></div>
-      <div><dt>{t.money.incomeTax}</dt><dd>− {pln(result.taxCents)}</dd></div>
+      <div><dt>{t.money.incomeTax}{isTaxEntered && <small className="text-muted"> · {t.money.taxEntered}</small>}</dt><dd>− {pln(result.taxCents)}</dd></div>
       <div className="income-net">
         <dt>{t.money.netIncome}</dt>
         <dd>{pln(result.netCents)}<small>{netEur && `≈ ${netEur} · `}{nbpRateText(rate, language)}</small></dd>
@@ -180,7 +201,7 @@ function PersonIncome({ income, person }: { income: IncomeData; person: Person }
       <SetupNote setup={setup} entry={entry} />
       <IncomeForm income={income} person={person} setup={setup} entry={entry} />
       {result
-        ? <NetSummary person={person} result={result} isSkala={setup.taxForm === "skala"} rate={income.latestRate} />
+        ? <NetSummary person={person} result={result} isSkala={setup.taxForm === "skala"} isTaxEntered={entry?.taxPaidCents != null} rate={income.latestRate} />
         : <p className="meter-note">{t.money.noIncomeYet}</p>}
     </section>
   );

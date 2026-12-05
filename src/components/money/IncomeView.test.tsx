@@ -33,7 +33,7 @@ it("edits a saved EUR entry in EUR after the setup moved to PLN, and says so", a
   expect(within(patryk).getByRole<HTMLInputElement>("textbox", { name: "Gross income (EUR)" }).value).toBe("5000.00");
   fireEvent.click(within(patryk).getByRole("button", { name: "Save income" }));
 
-  await vi.waitFor(() => expect(saveIncomeAction).toHaveBeenCalledWith({ month: "2026-11", person: "Patryk", grossCents: 500_000, currency: "EUR", exchangeRate: 4.25 }));
+  await vi.waitFor(() => expect(saveIncomeAction).toHaveBeenCalledWith({ month: "2026-11", person: "Patryk", grossCents: 500_000, currency: "EUR", exchangeRate: 4.25, costsCents: 0, taxPaidCents: null }));
 });
 
 it("shows an empty flat's building fee as an addition, without a double minus", () => {

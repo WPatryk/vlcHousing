@@ -33,6 +33,21 @@ describe("ryczałt", () => {
 
     expect(result?.grossPlnCents).toBe(425_077);
   });
+
+  const handCheck = (entry: Partial<IncomeEntry>) =>
+    monthIncome({ month: "2026-11", person: "Patryk", setups: [{ ...PATRYK_SETUP, currency: "PLN" }], entries: [{ ...patryk("2026-11", 2_000_000, null), ...entry }] }).result;
+
+  it("uses the tax actually paid instead of the computed tax", () => {
+    expect(handCheck({ taxPaidCents: 150_000 })).toMatchObject({ taxCents: 150_000, netCents: 1_574_266 });
+  });
+
+  it("takes a typed tax of 0 zł as a real 0, not as empty", () => {
+    expect(handCheck({ taxPaidCents: 0 })).toMatchObject({ taxCents: 0, netCents: 1_724_266 });
+  });
+
+  it("lowers the net by own costs but keeps the ryczałt tax of the month without costs", () => {
+    expect(handCheck({ costsCents: 300_000 })).toMatchObject({ costsCents: 300_000, taxCents: 211_900, netCents: 1_212_366 });
+  });
 });
 
 describe("skala year to date", () => {

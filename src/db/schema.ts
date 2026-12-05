@@ -120,6 +120,7 @@ export const moneyIncomeEntries = sqliteTable("money_income_entries", {
   costsCents: integer("costs_cents").notNull().default(0),
   socialZusCents: integer("social_zus_cents").notNull().default(0),
   currency: text("currency", { enum: ["EUR", "PLN"] }).notNull(),
+  taxPaidCents: integer("tax_paid_cents"),
 }, (table) => [unique().on(table.month, table.person)]);
 
 export const moneyIncomeSplit = sqliteTable("money_income_split", {

@@ -16,7 +16,7 @@ export interface IncomeSetup {
   person: Person; validFrom: string; taxForm: (typeof TAX_FORMS)[number]; currency: IncomeCurrency;
   ryczaltRatePercent: number | null; socialZusCents: number; healthCents: number;
 }
-export interface IncomeEntry { month: string; person: Person; grossCents: number; currency: IncomeCurrency; exchangeRate: number | null; costsCents: number; socialZusCents: number }
+export interface IncomeEntry { month: string; person: Person; grossCents: number; currency: IncomeCurrency; exchangeRate: number | null; costsCents: number; socialZusCents: number; taxPaidCents?: number | null }
 
 const SKALA_THRESHOLD_CENTS = 12_000_000;
 const SKALA_LOW_RATE_PERCENT = 12;
@@ -63,7 +63,8 @@ function skalaAdvanceCents(month: string, entries: IncomeEntry[]) {
 function deductions(setup: IncomeSetup, entry: IncomeEntry, ownEntries: IncomeEntry[]) {
   if (setup.taxForm === "ryczalt") {
     const baseCents = Math.max(0, wholePln(grossPlnCents(entry) - setup.socialZusCents - setup.healthCents / 2));
-    return { costsCents: 0, socialZusCents: setup.socialZusCents, healthCents: setup.healthCents, taxCents: wholePln(percent(baseCents, setup.ryczaltRatePercent ?? 0)) };
+    const taxCents = entry.taxPaidCents ?? wholePln(percent(baseCents, setup.ryczaltRatePercent ?? 0));
+    return { costsCents: entry.costsCents, socialZusCents: setup.socialZusCents, healthCents: setup.healthCents, taxCents };
   }
   const healthCents = Math.max(setup.healthCents, Math.round(percent(skalaIncomeCents(entry), SKALA_HEALTH_RATE_PERCENT)));
   return { costsCents: entry.costsCents, socialZusCents: entry.socialZusCents, healthCents, taxCents: skalaAdvanceCents(entry.month, ownEntries) };

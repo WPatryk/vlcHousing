@@ -412,10 +412,11 @@ const incomeSchema = z.object({
   exchangeRate: exchangeRate.optional(),
   costsCents: incomeCents.default(0),
   socialZusCents: incomeCents.default(0),
+  taxPaidCents: incomeCents.nullable().default(null),
 });
 
 export async function saveIncomeAction(input: unknown) {
-  return createSafeAction(incomeSchema, async ({ month, person, grossCents, currency, exchangeRate, costsCents, socialZusCents }) => {
+  return createSafeAction(incomeSchema, async ({ month, person, grossCents, currency, exchangeRate, costsCents, socialZusCents, taxPaidCents }) => {
     await signedInPartner();
     if ((currency === "EUR") !== (exchangeRate !== undefined)) throw new Error(RATE_ONLY_FOR_EUR);
     const setup = setupForMonth(await db.select().from(moneyIncomeSetups), person, month);
@@ -423,7 +424,7 @@ export async function saveIncomeAction(input: unknown) {
     const isSkala = setup.taxForm === "skala";
     const values = {
       grossCents, currency, exchangeRate: exchangeRate ?? null,
-      costsCents: isSkala ? costsCents : 0, socialZusCents: isSkala ? socialZusCents : 0,
+      costsCents, socialZusCents: isSkala ? socialZusCents : 0, taxPaidCents: isSkala ? null : taxPaidCents,
     };
     await db.insert(moneyIncomeEntries).values({ month, person, ...values })
       .onConflictDoUpdate({ target: [moneyIncomeEntries.month, moneyIncomeEntries.person], set: values });
