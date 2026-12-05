@@ -11,6 +11,7 @@ import {
   CENTS_PER_EURO, EXPENSE_ALREADY_SAVED, EXPENSE_CHANGED, EXPENSE_FIELDS, formatCents, IMPORTED_MONTH, madridDate, NOTE_MAX_LENGTH, parseAmountCents, PAYERS, type ExpenseField,
 } from "@/lib/money/expense_rules";
 import { lastDayOfNextMonth } from "@/lib/money/month_budget";
+import { RECEIPT_NOTHING_TO_SAVE } from "@/lib/money/receipt";
 import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
 import { EditSheet } from "../casita/EditSheet";
@@ -45,8 +46,9 @@ const THING_NOT_LINKED = "thing-not-linked";
 /** The call threw or no answer came, so the save may have gone through; only forms whose retry cannot add twice catch with `noAnswer`. */
 export const NO_ANSWER = "no-answer";
 export const noAnswer = () => ({ success: false as const, error: NO_ANSWER });
-const FAILURE_KEYS = {
+export const FAILURE_KEYS = {
   [EXPENSE_CHANGED]: "expenseChanged", [IMPORTED_MONTH]: "importedMonth", [EXPENSE_ALREADY_SAVED]: "expenseAlreadySaved", [THING_NOT_LINKED]: "thingNotLinked", [NO_ANSWER]: "noAnswer",
+  [RECEIPT_NOTHING_TO_SAVE]: "receiptNothingToSave",
 } as const;
 
 /** Saving from an edit sheet: a refusal or a lost answer stays in the sheet (a stale edit also reloads the data); a success shows a toast and closes it. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RECEIPT_NOT_EUR, RECEIPT_UNREADABLE, receiptFromInteraction, receiptRequest, receiptSumCents } from "./receipt";
+import { RECEIPT_NOT_EUR, RECEIPT_UNREADABLE, receiptFromInteraction, receiptRequest, receiptRows, receiptSumCents } from "./receipt";
 
 const category = (id: number, name: string, parentId: number | null, isHidden = false) => ({ id, name, parentId, sortOrder: id, isHidden });
 const CATEGORIES = [
@@ -78,6 +78,47 @@ describe("receiptRequest", () => {
     expect(request.input[0].text).not.toContain("Alkohol");
     expect(request.input[0].text).toContain("Polish");
     expect(request.response_format).toMatchObject({ type: "text", mime_type: "application/json" });
+  });
+});
+
+describe("receiptRows", () => {
+  const LINES = [
+    { label: "Mleko", amountCents: 445, categoryId: 11 },
+    { label: "Kawa mielona", amountCents: 600, categoryId: 12 },
+    { label: "Chleb", amountCents: 155, categoryId: 11 },
+    { label: "Czekolada", amountCents: 299, categoryId: 11, personal: "Marlena" as const },
+    { label: "Krem", amountCents: 1_250, categoryId: 91, personal: "Patryk" as const },
+    { label: "Guma", amountCents: 99, categoryId: 12, personal: "Marlena" as const },
+  ];
+
+  it("saves one expense per subcategory from the shared lines and one joint-account purchase per person when the joint account paid", () => {
+    expect(receiptRows({ shop: "Mercadona", paidBy: "joint", lines: LINES })).toEqual({
+      expenses: [{ categoryId: 11, amountCents: 600, note: "Mercadona" }, { categoryId: 12, amountCents: 600, note: "Mercadona" }],
+      debts: [{ person: "Marlena", amountCents: 398, note: "Mercadona: Czekolada, Guma" }, { person: "Patryk", amountCents: 1_250, note: "Mercadona: Krem" }],
+    });
+  });
+
+  it.each(["Patryk", "Marlena"] as const)("leaves personal lines out when %s paid", (paidBy) => {
+    expect(receiptRows({ shop: "Mercadona", paidBy, lines: LINES })).toEqual({
+      expenses: [{ categoryId: 11, amountCents: 600, note: "Mercadona" }, { categoryId: 12, amountCents: 600, note: "Mercadona" }],
+      debts: [],
+    });
+  });
+
+  it("has nothing to save when every line is personal and a partner paid", () => {
+    expect(receiptRows({ shop: "Mercadona", paidBy: "Marlena", lines: LINES.slice(3) })).toEqual({ expenses: [], debts: [] });
+  });
+
+  it("leaves the expense note empty and the purchase note without a shop when the shop is blank", () => {
+    expect(receiptRows({ shop: "  ", paidBy: "joint", lines: [LINES[0], LINES[3]] })).toEqual({
+      expenses: [{ categoryId: 11, amountCents: 445, note: null }],
+      debts: [{ person: "Marlena", amountCents: 299, note: "Czekolada" }],
+    });
+  });
+
+  it("cuts long notes to the note limit", () => {
+    const { expenses, debts } = receiptRows({ shop: "S".repeat(600), paidBy: "joint", lines: [LINES[0], LINES[3]] });
+    expect([expenses[0].note?.length, debts[0].note.length]).toEqual([500, 500]);
   });
 });
 

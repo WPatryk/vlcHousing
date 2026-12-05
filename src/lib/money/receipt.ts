@@ -1,9 +1,11 @@
 import { z } from "zod";
 import type { Language } from "@/lib/i18n/translations";
-import { MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, parseAmountCents } from "./expense_rules";
+import { MAX_EXPENSE_CENTS, NOTE_MAX_LENGTH, parseAmountCents, type PAYERS } from "./expense_rules";
+import type { Person } from "./income";
 
 export const RECEIPT_UNREADABLE = "receipt-unreadable";
 export const RECEIPT_NOT_EUR = "receipt-not-eur";
+export const RECEIPT_NOTHING_TO_SAVE = "receipt-nothing-to-save";
 
 export const GEMINI_MODEL = "gemini-3.8-flash";
 export const GEMINI_API_REVISION = "2026-05-20";
@@ -106,6 +108,33 @@ export function receiptFromInteraction(body: unknown, categories: Category[]): S
     .map((line) => ({ ...line, categoryId: visible.some((sub) => sub.id === line.categoryId) ? line.categoryId : otherId }));
   if (!pricedLines.length) throw new Error(RECEIPT_UNREADABLE);
   return { ...receipt, lines: pricedLines };
+}
+
+export interface ReceiptSaveLine { label: string; amountCents: number; categoryId: number; personal?: Person }
+
+/**
+ * What saving a reviewed receipt writes: one expense per subcategory from the shared lines (note = shop) and, when the joint
+ * account paid, one joint-account purchase per person from their personal lines (note "Shop: item, item"). Personal lines
+ * paid by a partner are left out: personal spending is not logged.
+ */
+export function receiptRows({ shop, paidBy, lines }: { shop: string; paidBy: (typeof PAYERS)[number]; lines: ReceiptSaveLine[] }) {
+  const shopName = shop.trim();
+  const expenses = new Map<number, number>();
+  const personal = new Map<Person, { amountCents: number; labels: string[] }>();
+  for (const line of lines) {
+    if (!line.personal) {
+      expenses.set(line.categoryId, (expenses.get(line.categoryId) ?? 0) + line.amountCents);
+    } else if (paidBy === "joint") {
+      const debt = personal.get(line.personal) ?? { amountCents: 0, labels: [] };
+      personal.set(line.personal, { amountCents: debt.amountCents + line.amountCents, labels: [...debt.labels, line.label] });
+    }
+  }
+  return {
+    expenses: [...expenses].map(([categoryId, amountCents]) => ({ categoryId, amountCents, note: shopName.slice(0, NOTE_MAX_LENGTH) || null })),
+    debts: [...personal].map(([person, { amountCents, labels }]) => ({
+      person, amountCents, note: [shopName, labels.join(", ")].filter(Boolean).join(": ").slice(0, NOTE_MAX_LENGTH),
+    })),
+  };
 }
 
 /** The sum of the review screen's typed prices; a price that is not an amount counts as nothing. */

@@ -1,16 +1,16 @@
 "use client";
 
 import React, { useState } from "react";
+import { saveReceiptAction } from "@/app/money_actions";
 import { scanReceiptAction } from "@/app/receipt_actions";
 import type { Partner } from "@/lib/auth";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput } from "@/lib/i18n/trip_format";
-import { CENTS_PER_EURO, formatCents, PAYERS } from "@/lib/money/expense_rules";
-import { lastDayOfNextMonth } from "@/lib/money/month_budget";
+import { CENTS_PER_EURO, formatCents, madridDate, NOTE_MAX_LENGTH, parseAmountCents, PAYERS } from "@/lib/money/expense_rules";
 import { MAX_RECEIPT_IMAGE_CHARS, RECEIPT_NOT_EUR, RECEIPT_UNREADABLE, receiptSumCents } from "@/lib/money/receipt";
 import { CasitaIcon } from "../casita/CasitaIcon";
-import { onAmountChange } from "./amount_field";
-import { CategoryPicker, usePayerLabel, type MoneyData } from "./ExpenseSheet";
+import { amountValidity, onAmountChange } from "./amount_field";
+import { CategoryPicker, FAILURE_KEYS, usePayerLabel, useSheetSave, type MoneyData } from "./ExpenseSheet";
 
 export type ReceiptScan = Extract<Awaited<ReturnType<typeof scanReceiptAction>>, { success: true }>["data"];
 
@@ -69,7 +69,7 @@ export function ReceiptScanButton({ onScanned }: { onScanned: (scan: ReceiptScan
 
 interface ReviewLine { key: number; text: string; translation: string; amount: string; categoryId?: number; personal?: Partner }
 
-/** The read receipt before saving: date, payer, shop, and per line price, subcategory, personal tick and remove. */
+/** The read receipt before saving: date, payer, shop, and per line price, subcategory, personal tick and remove; Zapisz saves it under one request id made when it opens. */
 export function ReceiptReview({ money, scan, onClose }: { money: MoneyData; scan: ReceiptScan; onClose: () => void }) {
   const { t, language } = useLanguage();
   const payerLabel = usePayerLabel();
@@ -80,23 +80,43 @@ export function ReceiptReview({ money, scan, onClose }: { money: MoneyData; scan
   const update = (key: number, change: Partial<ReviewLine>) => setLines((current) => current.map((line) => (line.key === key ? { ...line, ...change } : line)));
   const choosable = money.categories.filter((category) => category.parentId && !category.isHidden);
   const sumCents = receiptSumCents(lines.map((line) => line.amount));
+  const [clientRequestId] = useState(() => crypto.randomUUID());
+  const [today] = useState(() => madridDate(new Date().toISOString()));
+  const [paidBy, setPaidBy] = useState<(typeof PAYERS)[number]>("joint");
+  const { failure, isSaving, run } = useSheetSave(onClose);
+  const isNothingToSave = lines.every((line) => line.personal && paidBy !== "joint");
+
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    for (const line of lines) {
+      const amountInput = form.elements.namedItem(`amount-${line.key}`) as HTMLInputElement;
+      amountInput.setCustomValidity(amountValidity(parseAmountCents(line.amount), t.money, (cents) => formatCents(cents, language)));
+    }
+    if (!form.reportValidity()) return;
+    const fields = new FormData(form);
+    const saved = lines.map((line) => ({
+      label: line.translation || line.text, amountCents: parseAmountCents(line.amount)!, categoryId: line.categoryId!, personal: line.personal,
+    }));
+    void run(() => saveReceiptAction({ clientRequestId, spentOn: String(fields.get("spentOn")), shop: String(fields.get("shop")), paidBy, lines: saved }), "receiptSaved");
+  };
 
   return (
-    <form className="expense-form" onSubmit={(event) => event.preventDefault()}>
+    <form className="expense-form" onSubmit={submit}>
       <div className="shell-menu-head">
         <h2 id="receipt-review-title">{t.money.receiptTitle}</h2>
         <button type="button" className="icon-button" aria-label={t.shell.close} onClick={onClose}><CasitaIcon name="close" /></button>
       </div>
       <div className="form-pair">
-        <label className="field">{t.money.date}<input type="date" name="spentOn" required max={lastDayOfNextMonth(money.today)} defaultValue={receipt.date ?? money.today} /></label>
-        <label className="field">{t.money.shop}<input name="shop" defaultValue={receipt.shop} /></label>
+        <label className="field">{t.money.date}<input type="date" name="spentOn" required max={today} defaultValue={receipt.date ?? money.today} /></label>
+        <label className="field">{t.money.shop}<input name="shop" maxLength={NOTE_MAX_LENGTH} defaultValue={receipt.shop} /></label>
       </div>
       <fieldset>
         <legend>{t.money.paidBy}</legend>
         <div className="row-wrap">
           {PAYERS.map((payer) => (
             <label key={payer} className="choice">
-              <input type="radio" name="paidBy" value={payer} defaultChecked={payer === "joint"} />
+              <input type="radio" name="paidBy" value={payer} checked={payer === paidBy} onChange={() => setPaidBy(payer)} />
               <span>{payerLabel(payer)}</span>
             </label>
           ))}
@@ -110,7 +130,7 @@ export function ReceiptReview({ money, scan, onClose }: { money: MoneyData; scan
               {line.translation && <p className="text-muted">{line.translation}</p>}
               <label className="field">
                 {t.money.amount}
-                <input inputMode="decimal" autoComplete="off" required value={line.amount} onChange={onAmountChange((amount) => update(line.key, { amount }))} />
+                <input name={`amount-${line.key}`} inputMode="decimal" autoComplete="off" required value={line.amount} onChange={onAmountChange((amount) => update(line.key, { amount }))} />
               </label>
               <CategoryPicker categories={money.categories} choosable={choosable} categoryId={line.categoryId} onChange={(categoryId) => update(line.key, { categoryId })} />
               <div className="row-wrap">
@@ -140,6 +160,9 @@ export function ReceiptReview({ money, scan, onClose }: { money: MoneyData; scan
         <span>{fillTemplate(t.money.receiptTotal, { amount: formatCents(receipt.totalCents, language) })}</span>
       </p>
       {sumCents !== receipt.totalCents && <p role="status" className="text-ochre">{t.money.totalsDiffer}</p>}
+      {isNothingToSave && <p role="status">{t.money.receiptNothingToSave}</p>}
+      {failure !== undefined && <p role="alert" className="text-bad">{t.money[FAILURE_KEYS[failure as keyof typeof FAILURE_KEYS] ?? "saveFailed"]}</p>}
+      <button type="submit" className="button-primary" disabled={isSaving || isNothingToSave}>{t.money.saveReceipt}</button>
     </form>
   );
 }

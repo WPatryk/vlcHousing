@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { and, eq, gt, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNotNull, isNull, like, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
 import { moneyBalanceChecks, moneyBills, moneyCategories, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyClosedMonths, moneyIncomeSplit, moneyJointDebtChanges, moneyJointDebts, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent } from "@/db/schema";
@@ -17,6 +17,7 @@ import {
 } from "@/lib/money/income";
 import { JOINT_DEBT_FIELDS, JOINT_DEBT_KINDS } from "@/lib/money/joint_debts";
 import { lastDayOfNextMonth, MONTH_PATTERN } from "@/lib/money/month_budget";
+import { RECEIPT_NOTHING_TO_SAVE, receiptRows } from "@/lib/money/receipt";
 import { BILL_FREQUENCIES, BILL_NAME_MAX_LENGTH, billDueDates, MAX_BILL_DAY, MONTHS_PER_YEAR } from "@/lib/money/bills";
 
 const expenseSchema = z.object({
@@ -70,6 +71,61 @@ export async function addExpenseAction(input: unknown) {
     });
     revalidatePath("/");
     return id;
+  })(input);
+}
+
+const receiptSchema = z.object({
+  clientRequestId: z.uuid(),
+  spentOn: z.iso.date().refine((date) => date <= madridDate(serverNow())),
+  shop: z.string().max(NOTE_MAX_LENGTH),
+  paidBy: z.enum(PAYERS),
+  lines: z.array(z.object({
+    label: z.string().trim().max(NOTE_MAX_LENGTH),
+    amountCents: z.number().int().positive().max(MAX_EXPENSE_CENTS),
+    categoryId: z.number().int(),
+    personal: z.enum(PERSONS).optional(),
+  })).min(1),
+});
+
+/**
+ * Saves a reviewed receipt (`receiptRows`) in one transaction. Each row's request id is the receipt's id plus its key, so a
+ * retry finds the rows it saved: the same set is success with nothing added, a different set is refused.
+ */
+export async function saveReceiptAction(input: unknown) {
+  return createSafeAction(receiptSchema, async ({ clientRequestId, spentOn, paidBy, ...receipt }) => {
+    const partner = await signedInPartner();
+    const rows = receiptRows({ ...receipt, paidBy });
+    if (!rows.expenses.length && !rows.debts.length) throw new Error(RECEIPT_NOTHING_TO_SAVE);
+    if ([...rows.expenses, ...rows.debts].some((row) => row.amountCents > MAX_EXPENSE_CENTS)) throw new Error("Amount too large.");
+    for (const { categoryId } of rows.expenses) assertUsableCategory(await findCategory(categoryId));
+    await assertOutsideHistory(spentOn);
+    const expenses = rows.expenses.map(({ categoryId, amountCents, note }) => ({
+      clientRequestId: `${clientRequestId}:expense:${categoryId}`, values: { amountCents, categoryId, spentOn, note, paidBy },
+    }));
+    const debts = rows.debts.map(({ person, amountCents, note }) => ({
+      clientRequestId: `${clientRequestId}:debt:${person}`, values: { kind: "purchase" as const, paidOn: spentOn, person, amountCents, note },
+    }));
+    const now = serverNow();
+    await db.transaction(async (tx) => {
+      const savedExpenses = await tx.select().from(moneyExpenses).where(like(moneyExpenses.clientRequestId, `${clientRequestId}:%`));
+      const savedDebts = await tx.select().from(moneyJointDebts).where(like(moneyJointDebts.clientRequestId, `${clientRequestId}:%`));
+      if (savedExpenses.length || savedDebts.length) {
+        const isSameReceipt = savedExpenses.length === expenses.length && savedDebts.length === debts.length
+          && expenses.every((row) => savedExpenses.some((saved) => saved.clientRequestId === row.clientRequestId && EXPENSE_FIELDS.every((field) => saved[field] === row.values[field])))
+          && debts.every((row) => savedDebts.some((saved) => saved.clientRequestId === row.clientRequestId && ADDED_JOINT_DEBT_FIELDS.every((field) => saved[field] === row.values[field])));
+        if (!isSameReceipt) throw new Error(EXPENSE_ALREADY_SAVED);
+        return;
+      }
+      for (const { clientRequestId: rowRequestId, values } of expenses) {
+        const [added] = await tx.insert(moneyExpenses).values({ ...values, clientRequestId: rowRequestId, enteredBy: partner, createdAt: now, updatedAt: now }).returning({ id: moneyExpenses.id });
+        await tx.insert(moneyExpenseChanges).values({ expenseId: added.id, changedBy: partner, changedAt: now, action: "add", newValues: JSON.stringify(values) });
+      }
+      for (const { clientRequestId: rowRequestId, values } of debts) {
+        const [added] = await tx.insert(moneyJointDebts).values({ ...values, clientRequestId: rowRequestId, enteredBy: partner, createdAt: now, updatedAt: now }).returning({ id: moneyJointDebts.id });
+        await tx.insert(moneyJointDebtChanges).values({ rowId: added.id, changedBy: partner, changedAt: now, action: "add", newValues: JSON.stringify(values) });
+      }
+    });
+    revalidatePath("/");
   })(input);
 }
 

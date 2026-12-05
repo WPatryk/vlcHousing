@@ -4,7 +4,8 @@ import path from "node:path";
 import React from "react";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { generateSignedSessionCookie } from "../../e2e/helpers/auth";
-import { EXPENSE_CHANGED, IMPORTED_MONTH } from "@/lib/money/expense_rules";
+import { EXPENSE_ALREADY_SAVED, EXPENSE_CHANGED, IMPORTED_MONTH } from "@/lib/money/expense_rules";
+import { RECEIPT_NOTHING_TO_SAVE } from "@/lib/money/receipt";
 import { INCOME_SETUP_MISSING, RATE_ONLY_FOR_EUR, TAX_FORM_CHANGE_NOT_JANUARY } from "@/lib/money/income";
 
 const directory = mkdtempSync(path.join(tmpdir(), "vlc-money-actions-"));
@@ -657,4 +658,69 @@ it("shows a variable bill with Wpisz kwotę until its expense is saved", async (
 
   expect((await actions.addExpenseAction({ ...VALID, categoryId: coffeeId, spentOn: "2026-11-05", billId, billDueOn: "2026-11-05" })).success).toBe(true);
   expect(await reminders()).toEqual([]);
+});
+
+const RECEIPT_ID = "7b1d4e2a-9c3f-4a8b-b6d5-1e2f3a4b5c6d";
+const receiptRowsOf = async (table: string, id = RECEIPT_ID) => (await readRows(table)).filter((row) => String(row.client_request_id).startsWith(id));
+const receipt = (overrides: object = {}) => ({
+  clientRequestId: RECEIPT_ID, spentOn: "2026-11-20", shop: "Mercadona", paidBy: "joint",
+  lines: [
+    { label: "Mleko", amountCents: 445, categoryId: otherId },
+    { label: "Kawa", amountCents: 600, categoryId: coffeeId },
+    { label: "Chleb", amountCents: 155, categoryId: otherId },
+    { label: "Czekolada", amountCents: 299, categoryId: coffeeId, personal: "Marlena" },
+  ],
+  ...overrides,
+});
+
+it("saves a receipt as one expense per subcategory and a joint-account purchase per person, once for a retried request id", async () => {
+  partner = "Marlena";
+  expect(await actions.saveReceiptAction(receipt())).toEqual({ success: true, data: undefined });
+  expect(await actions.saveReceiptAction(receipt())).toEqual({ success: true, data: undefined });
+
+  const expenses = await receiptRowsOf("money_expenses");
+  expect(expenses).toEqual([
+    expect.objectContaining({ amount_cents: 600, category_id: otherId, spent_on: "2026-11-20", note: "Mercadona", paid_by: "joint", entered_by: "Marlena" }),
+    expect.objectContaining({ amount_cents: 600, category_id: coffeeId, spent_on: "2026-11-20", note: "Mercadona", paid_by: "joint", entered_by: "Marlena" }),
+  ]);
+  expect(await receiptRowsOf("money_joint_debts")).toEqual([
+    expect.objectContaining({ kind: "purchase", paid_on: "2026-11-20", person: "Marlena", amount_cents: 299, note: "Mercadona: Czekolada", entered_by: "Marlena" }),
+  ]);
+  const expenseChanges = (await readRows("money_expense_changes")).filter((change) => expenses.some((expense) => expense.id === change.expense_id));
+  expect(expenseChanges.map((change) => [change.action, change.changed_by, change.new_values])).toEqual([
+    ["add", "Marlena", JSON.stringify({ amountCents: 600, categoryId: otherId, spentOn: "2026-11-20", note: "Mercadona", paidBy: "joint" })],
+    ["add", "Marlena", JSON.stringify({ amountCents: 600, categoryId: coffeeId, spentOn: "2026-11-20", note: "Mercadona", paidBy: "joint" })],
+  ]);
+  const [debt] = await receiptRowsOf("money_joint_debts");
+  expect((await readRows("money_joint_debt_changes")).filter((change) => change.row_id === debt.id).map((change) => [change.action, change.new_values])).toEqual([
+    ["add", JSON.stringify({ kind: "purchase", paidOn: "2026-11-20", person: "Marlena", amountCents: 299, note: "Mercadona: Czekolada" })],
+  ]);
+});
+
+it.each([
+  ["a line removed", (lines: ReturnType<typeof receipt>["lines"]) => lines.slice(1)],
+  ["a price changed", (lines: ReturnType<typeof receipt>["lines"]) => lines.map((line, index) => (index === 1 ? { ...line, amountCents: 700 } : line))],
+  ["a personal item renamed", (lines: ReturnType<typeof receipt>["lines"]) => lines.map((line, index) => (index === 3 ? { ...line, label: "Baton" } : line))],
+])("refuses a retried receipt with %s and adds nothing", async (_name, change) => {
+  const before = [await receiptRowsOf("money_expenses"), await receiptRowsOf("money_joint_debts")];
+  expect(await actions.saveReceiptAction(receipt({ lines: change(receipt().lines) }))).toEqual({ success: false, error: EXPENSE_ALREADY_SAVED });
+  expect([await receiptRowsOf("money_expenses"), await receiptRowsOf("money_joint_debts")]).toEqual(before);
+});
+
+it("leaves personal lines out when a partner paid", async () => {
+  const id = "0e8f6a1b-2c3d-4e5f-8a9b-0c1d2e3f4a5b";
+  expect((await actions.saveReceiptAction(receipt({ clientRequestId: id, paidBy: "Patryk" }))).success).toBe(true);
+  expect((await receiptRowsOf("money_expenses", id)).map((row) => [row.category_id, row.amount_cents, row.paid_by])).toEqual([[otherId, 600, "Patryk"], [coffeeId, 600, "Patryk"]]);
+  expect(await receiptRowsOf("money_joint_debts", id)).toEqual([]);
+});
+
+it.each([
+  ["inside the imported Excel months", { spentOn: "2025-03-10" }, IMPORTED_MONTH],
+  ["with nothing to save", { paidBy: "Marlena", lines: [{ label: "Krem", amountCents: 1250, categoryId: 1, personal: "Marlena" }] }, RECEIPT_NOTHING_TO_SAVE],
+])("refuses a receipt %s and saves nothing", async (_name, overrides, error) => {
+  await database.client.execute({ sql: "INSERT INTO money_history (month, category_id, amount_cents) VALUES ('2025-03', ?, 5000)", args: [coffeeId] });
+  const id = "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d";
+  expect(await actions.saveReceiptAction(receipt({ clientRequestId: id, ...overrides }))).toEqual({ success: false, error });
+  expect([await receiptRowsOf("money_expenses", id), await receiptRowsOf("money_joint_debts", id)]).toEqual([[], []]);
+  await database.client.execute("DELETE FROM money_history");
 });

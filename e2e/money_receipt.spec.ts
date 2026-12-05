@@ -29,6 +29,17 @@ const COPY = {
 const LINE_TEXTS = ["LECHE ENTERA 6X1L", "CAFE MOLIDO", "BOLSA"];
 const SUBCATEGORIES = ["Zakupy spożywcze", "Kawa i herbata", "Inne"];
 
+const SAVE_COPY = {
+  pl: {
+    save: "Zapisz", saved: "Zapisano paragon.", notifications: "Powiadomienia", balance: "Saldo", deleteEntry: "Usuń wpis",
+    expenses: [["Kawa i herbata", "2,95 €"], ["Inne", "0,15 €"]], owedLine: /^Marlena oddaje na konto wspólne: 5,40\s€$/,
+  },
+  en: {
+    save: "Save", saved: "Receipt saved.", notifications: "Notifications", balance: "Balance", deleteEntry: "Delete entry",
+    expenses: [["Kawa i herbata", "€2.95"], ["Inne", "€0.15"]], owedLine: /^Patryk owes the joint account: €5\.40$/,
+  },
+};
+
 type Copy = (typeof COPY)["pl"];
 
 async function openAddSheet(page: Page, copy: Copy, width: number) {
@@ -113,4 +124,58 @@ test.describe("receipt scanning on Dodaj wydatek", () => {
       });
     }
   }
+
+  for (const [language, width] of [["pl", 390], ["en", 1440]] as const) {
+    test(`saving a receipt with a personal line adds the expenses to Budżet and the purchase to Rozliczenie in ${language} at ${width}px`, async ({ page }) => {
+      const copy = COPY[language];
+      const save = SAVE_COPY[language];
+      const shop = `Mercadona ${language}`;
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      await scanPhoto(page, await openAddSheet(page, copy, width), copy, RECEIPT_PHOTO_WIDTH_PX);
+      const review = page.getByRole("dialog", { name: copy.reviewTitle });
+      await review.getByRole("textbox", { name: copy.shop }).fill(shop);
+      await review.getByRole("group", { name: LINE_TEXTS[0] }).getByRole("checkbox", { name: copy.personal }).check();
+      await review.getByRole("button", { name: save.save, exact: true }).click();
+
+      await expect(page.getByRole("region", { name: save.notifications })).toContainText(save.saved);
+      await expect(review).toBeHidden();
+      await page.goto("/?tab=money&month=2026-10");
+      const rows = page.getByRole("button", { name: new RegExp(shop) });
+      await expect(rows).toHaveCount(2);
+      for (const [subcategory, amount] of save.expenses) await expect(rows.filter({ hasText: subcategory })).toContainText(amount);
+
+      await page.goto("/?tab=money&view=settle&month=2026-10");
+      await expect(page.getByRole("region", { name: save.balance }).locator(".settle-joint")).toHaveText(save.owedLine);
+      const purchase = page.getByRole("region", { name: copy.joint, exact: true }).getByRole("listitem").filter({ hasText: `${shop}: ${copy.translations[0]}` });
+      await expect(purchase).toHaveCount(1);
+      // Deleted again so the joint-account balance other specs start from stays empty.
+      await purchase.getByRole("button", { name: new RegExp(`^${save.deleteEntry}: ${shop}`) }).click();
+      await expect(purchase).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("a receipt saved but whose answer was lost says it may be saved, and a second Zapisz adds nothing", async ({ page }) => {
+    const copy = COPY.pl;
+    const save = SAVE_COPY.pl;
+    const shop = "Mercadona bez odpowiedzi";
+    await scanPhoto(page, await openAddSheet(page, copy, 390), copy, RECEIPT_PHOTO_WIDTH_PX);
+    let isAnswerDropped = false;
+    await page.route("**/*", async (route) => {
+      if (isAnswerDropped || !route.request().headers()["next-action"] || !route.request().postData()?.includes(shop)) return route.continue();
+      isAnswerDropped = true;
+      await route.fetch();
+      await route.abort();
+    });
+    const review = page.getByRole("dialog", { name: copy.reviewTitle });
+    await review.getByRole("textbox", { name: copy.shop }).fill(shop);
+    await review.getByRole("button", { name: save.save, exact: true }).click();
+
+    await expect(review.getByRole("alert")).toHaveText("Brak odpowiedzi. Mogło się zapisać: sprawdź listę. Jeśli wpisu nie ma, naciśnij Zapisz jeszcze raz (nie doda się podwójnie).");
+    await review.getByRole("button", { name: save.save, exact: true }).click();
+    await expect(page.getByRole("region", { name: save.notifications })).toContainText(save.saved);
+    await page.goto("/?tab=money&month=2026-10");
+    await expect(page.getByRole("button", { name: new RegExp(shop) })).toHaveCount(3);
+  });
 });
