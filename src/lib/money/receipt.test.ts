@@ -43,6 +43,10 @@ describe("receiptFromInteraction", () => {
     expect(receiptFromInteraction(answer({ ...RECEIPT, lines: [{ ...RECEIPT.lines[0], categoryId: 999 }] }), withoutOther).lines[0].categoryId).toBeNull();
   });
 
+  it("reads a currency given as the € sign as euros", () => {
+    expect(receiptFromInteraction(answer({ ...RECEIPT, currency: " € " }), CATEGORIES).totalCents).toBe(1_045);
+  });
+
   it("refuses a receipt in another currency", () => {
     expect(() => receiptFromInteraction(answer({ ...RECEIPT, currency: "PLN" }), CATEGORIES)).toThrow(RECEIPT_NOT_EUR);
   });

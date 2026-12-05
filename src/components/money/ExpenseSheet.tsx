@@ -108,9 +108,11 @@ export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: 
   const [scan, setScan] = useState<ReceiptScan>();
   const formRef = useRef<HTMLFormElement>(null);
   // The scan can take a while, so the amount or note may have been typed meanwhile; the review replaces this form.
+  // Read from the form itself: this callback was made before the scan started, so its `amount` state is old.
   const openScan = (scanned: ReceiptScan) => {
-    const note = formRef.current ? String(new FormData(formRef.current).get("note") ?? "").trim() : "";
-    if ((amount || note) && !window.confirm(t.shell.discardChanges)) return;
+    const fields = formRef.current ? new FormData(formRef.current) : undefined;
+    const isTyped = ["amount", "note"].some((name) => String(fields?.get(name) ?? "").trim());
+    if (isTyped && !window.confirm(t.shell.discardChanges)) return;
     setScan(scanned);
   };
   const choosable = categories.filter((category) => category.parentId && (!category.isHidden || category.id === defaults.categoryId));

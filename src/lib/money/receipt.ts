@@ -110,7 +110,7 @@ export function receiptFromInteraction(body: unknown, categories: Category[]): S
   const answer = answerSchema.safeParse(parseJson(text ?? ""));
   if (!answer.success) throw new Error(RECEIPT_UNREADABLE);
   const { currency, lines, ...receipt } = answer.data;
-  if (currency.toUpperCase() !== "EUR") throw new Error(RECEIPT_NOT_EUR);
+  if (!["EUR", "€"].includes(currency.trim().toUpperCase())) throw new Error(RECEIPT_NOT_EUR);
   const visible = visibleSubcategories(categories);
   const otherId = visible.find((sub) => sub.name.trim().toLocaleLowerCase("pl") === "inne")?.id ?? null;
   const pricedLines = foldDiscountLines(lines).filter((line) => line.amountCents > 0)
