@@ -383,14 +383,16 @@ it("edits the opening balance's date, who owes, amount and currency, keeps the c
 const incomeRows = async () => (await readRows("money_income_entries")).map(({ id: _rowId, ...row }) => row);
 const setupRows = async () => (await readRows("money_income_setups")).map(({ id: _rowId, ...row }) => row);
 
-it("saves each person's monthly income once per month in the currency it was typed in, with no tax paid for skala", async () => {
+it("saves each person's monthly income once per month in the currency it was typed in, with own costs and tax paid only for ryczałt", async () => {
   partner = "Marlena";
+  await actions.saveIncomeAction({ month: "2026-09", person: "Patryk", grossCents: 480_000, currency: "EUR", exchangeRate: 4.25, costsCents: 35_000, taxPaidCents: 210_000 });
   await actions.saveIncomeAction({ month: "2026-10", person: "Patryk", grossCents: 500_000, currency: "EUR", exchangeRate: 4.25, costsCents: 1_000, socialZusCents: 2_000 });
   await actions.saveIncomeAction({ month: "2026-10", person: "Marlena", grossCents: 900_000, currency: "PLN", costsCents: 30_000, socialZusCents: 40_000, taxPaidCents: 50_000 });
   partner = "Patryk";
   expect((await actions.saveIncomeAction({ month: "2026-10", person: "Patryk", grossCents: 520_000, currency: "EUR", exchangeRate: 4.2611 })).success).toBe(true);
 
   expect(await incomeRows()).toEqual([
+    { month: "2026-09", person: "Patryk", gross_cents: 480_000, exchange_rate: 4.25, costs_cents: 35_000, social_zus_cents: 0, currency: "EUR", tax_paid_cents: 210_000 },
     { month: "2026-10", person: "Patryk", gross_cents: 520_000, exchange_rate: 4.2611, costs_cents: 0, social_zus_cents: 0, currency: "EUR", tax_paid_cents: null },
     { month: "2026-10", person: "Marlena", gross_cents: 900_000, exchange_rate: null, costs_cents: 30_000, social_zus_cents: 40_000, currency: "PLN", tax_paid_cents: null },
   ]);
