@@ -87,6 +87,14 @@ const receiptSchema = z.object({
   })).min(1),
 });
 
+/** Whether the rows already saved under a receipt's request id are exactly the rows this retry would save. */
+function matchesSaved<Values, Field extends keyof Values>(
+  rows: { clientRequestId: string; values: Values }[], saved: ({ clientRequestId: string | null } & { [Key in Field]: unknown })[], fields: readonly Field[],
+) {
+  return saved.length === rows.length && rows.every((row) => saved.some((savedRow) =>
+    savedRow.clientRequestId === row.clientRequestId && fields.every((field) => savedRow[field] === row.values[field])));
+}
+
 /**
  * Saves a reviewed receipt (`receiptRows`) in one transaction. Each row's request id is the receipt's id plus its key, so a
  * retry finds the rows it saved: the same set is success with nothing added, a different set is refused.
@@ -110,9 +118,7 @@ export async function saveReceiptAction(input: unknown) {
       const savedExpenses = await tx.select().from(moneyExpenses).where(like(moneyExpenses.clientRequestId, `${clientRequestId}:%`));
       const savedDebts = await tx.select().from(moneyJointDebts).where(like(moneyJointDebts.clientRequestId, `${clientRequestId}:%`));
       if (savedExpenses.length || savedDebts.length) {
-        const isSameReceipt = savedExpenses.length === expenses.length && savedDebts.length === debts.length
-          && expenses.every((row) => savedExpenses.some((saved) => saved.clientRequestId === row.clientRequestId && EXPENSE_FIELDS.every((field) => saved[field] === row.values[field])))
-          && debts.every((row) => savedDebts.some((saved) => saved.clientRequestId === row.clientRequestId && ADDED_JOINT_DEBT_FIELDS.every((field) => saved[field] === row.values[field])));
+        const isSameReceipt = matchesSaved(expenses, savedExpenses, EXPENSE_FIELDS) && matchesSaved(debts, savedDebts, ADDED_JOINT_DEBT_FIELDS);
         if (!isSameReceipt) throw new Error(EXPENSE_ALREADY_SAVED);
         return;
       }
