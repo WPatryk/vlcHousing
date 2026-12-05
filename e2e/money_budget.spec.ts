@@ -52,6 +52,8 @@ test.describe("month budget on Pieniądze", () => {
         await page.getByRole("textbox", { name: "Plan: Kawa i herbata" }).fill("300");
         await page.getByRole("button", { name: copy.savePlan }).click();
         await expect(toasts).toContainText(copy.planSaved);
+        // Read once, no retry: the new plan must already show when the toast does, not a moment later.
+        expect((await summary.locator(".figure").textContent())?.replace(/\s/g, " ")).toBe(copy.planned[0].replace(/\s/g, " "));
         await expectSummary(copy.planned);
 
         await page.getByRole("button", { name: copy.add, exact: true }).click();
@@ -84,7 +86,8 @@ test.describe("month budget on Pieniądze", () => {
 
   test.describe(() => {
     test.use({ serviceWorkers: "allow" });
-    test("saved plan shows at once in the current month opened from the menu", async ({ page }) => {
+    for (const width of [390, 1440]) test(`saved plan shows at once in the current month opened from the menu at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.clock.install({ time: new Date("2026-11-01T10:00:00+01:00") });
       await page.goto("/login");
       await page.getByRole("button", { name: "English", exact: true }).click();
@@ -99,6 +102,7 @@ test.describe("month budget on Pieniądze", () => {
       await page.getByRole("textbox", { name: "Plan: Kawa i herbata" }).fill("123");
       await page.getByRole("button", { name: "Save plan" }).click();
       await expect(page.getByRole("region", { name: "Notifications" })).toContainText("Plan saved.");
+      expect(await page.locator(".budget-summary .summary-list dd").first().textContent()).toBe("€123.00");
       await expect(page.locator(".budget-summary .summary-list dd").first()).toHaveText("€123.00");
     });
   });

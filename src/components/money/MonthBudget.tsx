@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { savePlanAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
@@ -11,6 +11,8 @@ import { monthBudget } from "@/lib/money/month_budget";
 import { showToast } from "@/lib/ui/toast_store";
 import type { BillReminder, MoneyData, MoneyExpense } from "./ExpenseSheet";
 import { MonthExpenses } from "./MonthExpenses";
+
+const PLAN_REFRESH_WAIT_MS = 5000;
 
 /** An Excel history month has no plan; its rows stand in for the month's expenses. */
 export function budgetOf(money: MoneyData) {
@@ -32,6 +34,7 @@ export function MonthBudget({ money, onEdit, onEnterBill, onOpenCategories }: {
   const [openGroups, setOpenGroups] = useState<Set<number>>(new Set());
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [savedAmounts, setSavedAmounts] = useState<MoneyData["plan"]>();
   const budget = budgetOf(money);
   const euro = (cents: number) => formatCents(cents, language);
   const isCurrent = money.month === money.today.slice(0, 7);
@@ -59,12 +62,24 @@ export function MonthBudget({ money, onEdit, onEnterBill, onOpenCategories }: {
     const changed = amounts.filter((amount) => amount.amountCents !== amount.plannedCents).map(({ categoryId, amountCents }) => ({ categoryId, amountCents }));
     setIsSaving(true);
     const result = changed.length ? await savePlanAction({ month: money.month, amounts: changed }).catch(() => ({ success: false })) : { success: true };
+    if (result.success) {
+      setSavedAmounts(changed);
+      // The save went through; if the refreshed page never shows it (lost, or the partner saved another amount), close anyway.
+      setTimeout(() => setSavedAmounts((pending) => pending && []), PLAN_REFRESH_WAIT_MS);
+      return;
+    }
     setIsSaving(false);
-    showToast(result.success
-      ? { type: "success", message: (lang) => translations[lang].money.planSaved }
-      : { type: "error", message: (lang) => translations[lang].money.saveFailed });
-    if (result.success) setIsEditing(false);
+    showToast({ type: "error", message: (lang) => translations[lang].money.saveFailed });
   };
+
+  // The action resolves before its refreshed page arrives, so the form closes only once the budget shows the saved plan.
+  useEffect(() => {
+    if (!savedAmounts?.every((saved) => money.plan.some((row) => row.categoryId === saved.categoryId && row.amountCents === saved.amountCents))) return;
+    setSavedAmounts(undefined);
+    setIsSaving(false);
+    setIsEditing(false);
+    showToast({ type: "success", message: (lang) => translations[lang].money.planSaved });
+  }, [money.plan, savedAmounts]);
 
   const row = (line: (typeof budget.groups)[number]["subcategories"][number], group?: { isOpen: boolean }) => (
     <tr key={line.id} className={group ? "group-row" : "sub-row"}>
