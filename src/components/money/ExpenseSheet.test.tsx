@@ -127,6 +127,41 @@ it("asks before a scan replaces an amount typed while it ran, and keeps it when 
   }
 });
 
+it("asks before a scan replaces an expense whose date was changed while it ran", () => {
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  try {
+    const { container } = render(<LanguageProvider initialLanguage="pl"><ExpenseSheet money={{ ...MONEY, canScanReceipts: true }} onClose={vi.fn()} /></LanguageProvider>);
+    fireEvent.click(screen.getByLabelText("Zeskanuj paragon"));
+    fireEvent.change(container.querySelector("input[name=spentOn]")!, { target: { value: "2026-11-20" } });
+
+    act(() => scanning.finish());
+
+    expect(confirm).toHaveBeenCalledWith("Odrzucić zmiany?");
+    expect(screen.queryByRole("heading", { name: "Sprawdź paragon" })).toBeNull();
+  } finally {
+    confirm.mockRestore();
+  }
+});
+
+it("drops a scan that finishes while the typed expense is being saved", async () => {
+  vi.mocked(addExpenseAction).mockReturnValue(new Promise(() => {}));
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+  try {
+    render(<LanguageProvider initialLanguage="pl"><ExpenseSheet money={{ ...MONEY, canScanReceipts: true }} onClose={vi.fn()} /></LanguageProvider>);
+    fireEvent.click(screen.getByLabelText("Zeskanuj paragon"));
+    fireEvent.change(screen.getByRole("textbox", { name: "Kwota" }), { target: { value: "12,50" } });
+    fireEvent.click(screen.getByRole("button", { name: "Zapisz wydatek" }));
+    await vi.waitFor(() => expect(screen.getByRole("button", { name: "Zapisz wydatek" })).toHaveProperty("disabled", true));
+
+    act(() => scanning.finish());
+
+    expect(screen.queryByRole("heading", { name: "Sprawdź paragon" })).toBeNull();
+    expect(screen.getByRole("textbox", { name: "Kwota" })).toHaveProperty("value", "12,50");
+  } finally {
+    confirm.mockRestore();
+  }
+});
+
 it("opens the review straight away when nothing was typed", () => {
   const confirm = vi.spyOn(window, "confirm");
   try {

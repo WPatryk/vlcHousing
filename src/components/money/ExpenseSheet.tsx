@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { moneyBills, moneyCategories, moneyExpenseChanges, moneyExpenses } from "@/db/schema";
 import { addExpenseAction, deleteExpenseAction, editExpenseAction } from "@/app/money_actions";
@@ -92,6 +92,10 @@ function expenseDefaults(expense: MoneyExpense | undefined, bill: BillReminder |
   return { categoryId: draft?.categoryId, spentOn: today, note: draft?.note ?? "", paidBy: "joint" };
 }
 
+/** Every typed field plus the category selects, which are unnamed and follow the chosen category. */
+const formSnapshot = (form: HTMLFormElement) =>
+  JSON.stringify([...new FormData(form), ...Array.from(form.querySelectorAll("select"), (select) => select.value)]);
+
 export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: ExpenseSheetProps) {
   const { t, language } = useLanguage();
   const payerLabel = usePayerLabel();
@@ -106,13 +110,20 @@ export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: 
   const [clientRequestId] = useState(() => draft?.clientRequestId ?? crypto.randomUUID());
   const { failure, isSaving, run } = useSheetSave(onClose);
   const [scan, setScan] = useState<ReceiptScan>();
-  const formRef = useRef<HTMLFormElement>(null);
-  // The scan can take a while, so the amount or note may have been typed meanwhile; the review replaces this form.
-  // Read from the form itself: this callback was made before the scan started, so its `amount` state is old.
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const openedForm = useRef<string>(undefined);
+  const isSavingNow = useRef(isSaving);
+  useEffect(() => { isSavingNow.current = isSaving; }, [isSaving]);
+  const rememberForm = (form: HTMLFormElement | null) => {
+    formRef.current = form;
+    if (form && openedForm.current === undefined) openedForm.current = formSnapshot(form);
+  };
+  // The scan can take a while: the form may be changed or already saving meanwhile, and the review replaces it.
+  // Read the live form and save state: this callback was made before the scan started, so its state is old.
   const openScan = (scanned: ReceiptScan) => {
-    const fields = formRef.current ? new FormData(formRef.current) : undefined;
-    const isTyped = ["amount", "note"].some((name) => String(fields?.get(name) ?? "").trim());
-    if (isTyped && !window.confirm(t.shell.discardChanges)) return;
+    if (isSavingNow.current) return;
+    const isChanged = formRef.current !== null && formSnapshot(formRef.current) !== openedForm.current;
+    if (isChanged && !window.confirm(t.shell.discardChanges)) return;
     setScan(scanned);
   };
   const choosable = categories.filter((category) => category.parentId && (!category.isHidden || category.id === defaults.categoryId));
@@ -145,7 +156,7 @@ export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: 
 
   return (
     <EditSheet labelledBy="expense-sheet-title" onClose={onClose}>
-      <form ref={formRef} className="expense-form" onSubmit={submit}>
+      <form ref={rememberForm} className="expense-form" onSubmit={submit}>
         <div className="shell-menu-head">
           <h2 id="expense-sheet-title">{expense ? t.money.editTitle : t.money.addTitle}</h2>
           <button type="button" className="icon-button" aria-label={t.shell.close} onClick={onClose}><CasitaIcon name="close" /></button>
