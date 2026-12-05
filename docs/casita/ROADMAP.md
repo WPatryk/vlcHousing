@@ -134,7 +134,7 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - **Done when:** a scheduled run produces a backup file whose table counts match production, and a broken export turns the run red.
 
 ### 16 · Money F: real tax and own costs on income
-- A ryczałt income entry in Dochody i wpłaty gets two optional fields in PLN: **"Podatek faktycznie zapłacony"** (the tax from the accountant's monthly email; it replaces the computed tax; empty = computed, 0 = a real 0; never pre-filled) and **"Koszty własne firmy"** (accountant, phone, internet; they lower the net, not the ryczałt tax; pre-filled from the previous month).
+- A ryczałt income entry in Dochody i wpłaty gets two optional fields in PLN: **"Podatek faktycznie zapłacony"** (the tax from the accountant's monthly email; it replaces the computed tax; empty = computed, 0 = a real 0; never pre-filled) and **"Koszty własne firmy"** (accountant, phone, internet; they lower the net, not the ryczałt tax; pre-filled from the previous entry).
 - The net summary marks a typed tax "· wpisany" and shows "Koszty własne" when above 0. Skala is unchanged.
 - New nullable column `money_income_entries.tax_paid_cents`, added at startup; ryczałt costs use the existing `costs_cents`. Undo: revert the PR (the old code never reads the column and ignores ryczałt costs).
 - After merge, Patryk's income Dec 2025 – Nov 2026 is typed again with the real gross (4,800 €/month base), own costs and tax.
