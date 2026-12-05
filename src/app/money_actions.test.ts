@@ -383,7 +383,7 @@ it("edits the opening balance's date, who owes, amount and currency, keeps the c
 const incomeRows = async () => (await readRows("money_income_entries")).map(({ id: _rowId, ...row }) => row);
 const setupRows = async () => (await readRows("money_income_setups")).map(({ id: _rowId, ...row }) => row);
 
-it("saves each person's monthly income once per month in the currency it was typed in, with own costs and tax paid only for ryczałt", async () => {
+it("saves each person's monthly income once per month in the currency it was typed in, with costs for both forms and tax paid only for ryczałt", async () => {
   partner = "Marlena";
   await actions.saveIncomeAction({ month: "2026-09", person: "Patryk", grossCents: 480_000, currency: "EUR", exchangeRate: 4.25, costsCents: 35_000, taxPaidCents: 210_000 });
   await actions.saveIncomeAction({ month: "2026-10", person: "Patryk", grossCents: 500_000, currency: "EUR", exchangeRate: 4.25, costsCents: 1_000, socialZusCents: 2_000 });
@@ -420,6 +420,7 @@ it.each([
   ["an impossible month", { month: "2026-13" }],
   ["an unknown person", { person: "Both" }],
   ["negative business costs", { person: "Marlena", costsCents: -100 }],
+  ["a negative tax paid", { taxPaidCents: -1 }],
 ])("refuses an income entry with %s and writes nothing", async (_name, change) => {
   const before = await incomeRows();
 

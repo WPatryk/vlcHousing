@@ -44,7 +44,7 @@ it("starts the tax paid field empty when the setup turns from skala to ryczałt,
   const ryczalt = { ...INCOME, setups: INCOME.setups.map((setup) => setup.person === "Marlena" ? { ...setup, taxForm: "ryczalt" as const, ryczaltRatePercent: 12 } : setup) };
   rerender(<LanguageProvider initialLanguage="en"><IncomeView income={ryczalt} /></LanguageProvider>);
 
-  expect(within(marlena()).getByRole<HTMLInputElement>("textbox", { name: /^Tax actually paid/ }).value).toBe("");
+  expect(within(marlena()).getByRole<HTMLInputElement>("textbox", { name: "Tax actually paid (PLN)" }).value).toBe("");
 });
 
 it("shows an empty flat's building fee as an addition, without a double minus", () => {

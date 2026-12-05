@@ -92,7 +92,6 @@ function SetupNote({ setup, entry }: { setup: IncomeSetup; entry?: IncomeEntry }
 function CostsAndTaxFields({ income, person, entry, isSkala }: { income: IncomeData; person: Person; entry?: IncomeEntry; isSkala: boolean }) {
   const { t, language } = useLanguage();
   const last = entry ?? income.entries.filter((row) => row.person === person && row.month < income.month).at(-1);
-  const hintId = `tax-paid-hint-${person}`;
   return (
     <div className="form-pair">
       <label className="field">{isSkala ? t.money.businessCosts : t.money.ownCostsField}
@@ -103,8 +102,7 @@ function CostsAndTaxFields({ income, person, entry, isSkala }: { income: IncomeD
           <input name="social" {...amountProps} defaultValue={amountText(last?.socialZusCents ?? 0, language)} />
         </label>
         : <label key="taxPaid" className="field">{t.money.taxPaidField}
-          <input name="taxPaid" {...amountProps} aria-describedby={hintId} defaultValue={entry?.taxPaidCents == null ? "" : amountText(entry.taxPaidCents, language)} />
-          <small id={hintId} className="meter-note">{t.money.taxPaidHint}</small>
+          <input name="taxPaid" {...amountProps} placeholder={t.money.taxPaidHint} defaultValue={entry?.taxPaidCents == null ? "" : amountText(entry.taxPaidCents, language)} />
         </label>}
     </div>
   );
