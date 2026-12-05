@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { moneyBills, moneyCategories, moneyExpenseChanges, moneyExpenses } from "@/db/schema";
 import { addExpenseAction, deleteExpenseAction, editExpenseAction } from "@/app/money_actions";
@@ -106,6 +106,13 @@ export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: 
   const [clientRequestId] = useState(() => draft?.clientRequestId ?? crypto.randomUUID());
   const { failure, isSaving, run } = useSheetSave(onClose);
   const [scan, setScan] = useState<ReceiptScan>();
+  const formRef = useRef<HTMLFormElement>(null);
+  // The scan can take a while, so the amount or note may have been typed meanwhile; the review replaces this form.
+  const openScan = (scanned: ReceiptScan) => {
+    const note = formRef.current ? String(new FormData(formRef.current).get("note") ?? "").trim() : "";
+    if ((amount || note) && !window.confirm(t.shell.discardChanges)) return;
+    setScan(scanned);
+  };
   const choosable = categories.filter((category) => category.parentId && (!category.isHidden || category.id === defaults.categoryId));
   const nameOf = (id: number) => categories.find((category) => category.id === id)?.name ?? "";
 
@@ -136,12 +143,12 @@ export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: 
 
   return (
     <EditSheet labelledBy="expense-sheet-title" onClose={onClose}>
-      <form className="expense-form" onSubmit={submit}>
+      <form ref={formRef} className="expense-form" onSubmit={submit}>
         <div className="shell-menu-head">
           <h2 id="expense-sheet-title">{expense ? t.money.editTitle : t.money.addTitle}</h2>
           <button type="button" className="icon-button" aria-label={t.shell.close} onClick={onClose}><CasitaIcon name="close" /></button>
         </div>
-        {money.canScanReceipts && !expense && !bill && !draft && <ReceiptScanButton onScanned={setScan} />}
+        {money.canScanReceipts && !expense && !bill && !draft && <ReceiptScanButton onScanned={openScan} />}
         <label className="field amount-field">
           {t.money.amount}
           <span className="amount-input">

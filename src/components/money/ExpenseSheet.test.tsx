@@ -12,6 +12,12 @@ vi.mock("@/app/money_actions", async () => {
   return { addExpenseAction: vi.fn().mockResolvedValue({ success: false, error: IMPORTED_MONTH }) };
 });
 vi.mock("@/app/receipt_actions", () => ({ scanReceiptAction: vi.fn() }));
+// The real button shrinks the photo on a canvas, which jsdom lacks; this one hands over a finished scan.
+vi.mock("./ReceiptScan", () => ({
+  ReceiptScanButton: ({ onScanned }: { onScanned: (scan: object) => void }) =>
+    <button type="button" aria-label="Zeskanuj paragon" onClick={() => onScanned({ shop: "Mercadona", date: null, totalCents: 0, lines: [], partner: "Patryk" })} />,
+  ReceiptReview: () => <h2>Sprawdź paragon</h2>,
+}));
 HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) { this.open = true; };
 afterEach(cleanup);
 
@@ -101,4 +107,34 @@ it("offers receipt scanning only on a new expense and only when the server has a
 
   rerender(<LanguageProvider initialLanguage="pl"><ExpenseSheet money={{ ...MONEY, canScanReceipts: true }} draft={{ note: "Lampa" }} onClose={vi.fn()} /></LanguageProvider>);
   expect(screen.queryByLabelText("Zeskanuj paragon")).toBeNull();
+});
+
+it("asks before a scan replaces an expense already typed, and keeps it when the answer is no", () => {
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  try {
+    render(<LanguageProvider initialLanguage="pl"><ExpenseSheet money={{ ...MONEY, canScanReceipts: true }} onClose={vi.fn()} /></LanguageProvider>);
+    fireEvent.change(screen.getByRole("textbox", { name: "Kwota" }), { target: { value: "12,50" } });
+
+    fireEvent.click(screen.getByLabelText("Zeskanuj paragon"));
+
+    expect(confirm).toHaveBeenCalledWith("Odrzucić zmiany?");
+    expect(screen.getByRole("textbox", { name: "Kwota" })).toHaveProperty("value", "12,50");
+    expect(screen.queryByRole("heading", { name: "Sprawdź paragon" })).toBeNull();
+  } finally {
+    confirm.mockRestore();
+  }
+});
+
+it("opens the review straight away when nothing was typed", () => {
+  const confirm = vi.spyOn(window, "confirm");
+  try {
+    render(<LanguageProvider initialLanguage="pl"><ExpenseSheet money={{ ...MONEY, canScanReceipts: true }} onClose={vi.fn()} /></LanguageProvider>);
+
+    fireEvent.click(screen.getByLabelText("Zeskanuj paragon"));
+
+    expect(confirm).not.toHaveBeenCalled();
+    expect(screen.getByRole("heading", { name: "Sprawdź paragon" })).toBeTruthy();
+  } finally {
+    confirm.mockRestore();
+  }
 });
