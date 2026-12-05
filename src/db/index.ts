@@ -33,6 +33,7 @@ const localSchemaAdditions = [
     { name: "bill_id", definition: "bill_id INTEGER REFERENCES money_bills(id)" },
     { name: "bill_due_on", definition: "bill_due_on TEXT" },
   ]],
+  ["money_income_entries", [{ name: "tax_paid_cents", definition: "tax_paid_cents INTEGER" }]],
   ["money_opening_balance", [{ name: "updated_at", definition: "updated_at TEXT NOT NULL DEFAULT ''" }]],
   ["money_paybacks", [{ name: "updated_at", definition: "updated_at TEXT NOT NULL DEFAULT ''" }]],
   ["pet_transit_steps", [
@@ -323,6 +324,7 @@ export async function createAllTables(c = client) {
     costs_cents INTEGER NOT NULL DEFAULT 0,
     social_zus_cents INTEGER NOT NULL DEFAULT 0,
     currency TEXT NOT NULL DEFAULT 'PLN' CHECK (currency IN ('EUR', 'PLN')),
+    tax_paid_cents INTEGER,
     UNIQUE (month, person)
   )`);
   await c.execute(`CREATE TABLE IF NOT EXISTS money_income_split (

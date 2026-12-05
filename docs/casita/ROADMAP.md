@@ -25,6 +25,7 @@
 | 12 | Retire old tables and leftovers | 11, 14 + fresh backup | done | #168–#170 | #171 |
 | 13 | Co robimy?: ideas, restaurants, films | 3, 9 | done | #155–#157 | #161 |
 | 14 | Automatic backups | 3 | done | #114–#115 | #116 |
+| 16 | Money F: real tax and own costs on income | 5 | in progress | #182 | – |
 
 Statuses: `planned` → `in progress` → `in review` → `done`. Steps 8, 9 and 11 can run alongside Money once step 3 is merged, but only one step is in review at a time so each PR is reviewed on its own.
 
@@ -132,9 +133,16 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - Still open at merge: GitHub kept refusing uploads ("artifact storage quota has been hit") although no private repo held artifacts any more, so no file had been uploaded yet; each daily run turns red until that clears.
 - **Done when:** a scheduled run produces a backup file whose table counts match production, and a broken export turns the run red.
 
+### 16 · Money F: real tax and own costs on income
+- A ryczałt income entry in Dochody i wpłaty gets two optional fields in PLN: **"Podatek faktycznie zapłacony"** (the tax from the accountant's monthly email; it replaces the computed tax; empty = computed, 0 = a real 0; never pre-filled) and **"Koszty własne firmy"** (accountant, phone, internet; they lower the net, not the ryczałt tax; pre-filled from the previous entry).
+- The net summary marks a typed tax "· wpisany" and shows "Koszty własne" when above 0. Skala is unchanged.
+- New nullable column `money_income_entries.tax_paid_cents`, added at startup; ryczałt costs use the existing `costs_cents`. Undo: revert the PR (the old code never reads the column and ignores ryczałt costs).
+- After merge, Patryk's income Dec 2025 – Nov 2026 is typed again with the real gross (4,800 €/month base), own costs and tax.
+- **Done when:** with a typed tax and own costs, the net and the split match Patryk's real net; entries without them give the same net as before (unit tests).
+
 ## Workflow for each step
 
-Each step runs in its own conversation (thread). The coordinating conversation starts it; Patryk answers the questions. Steps merge once CI passes, except Money steps 4–7, which Patryk tests first.
+Each step runs in its own conversation (thread). The coordinating conversation starts it; Patryk answers the questions. Steps merge once CI passes, except Money steps 4–7 and 16, which Patryk tests first.
 
 1. **Kick-off message** for the new conversation:
    > `/wpatryk-delivery` Step N of `docs/casita/ROADMAP.md`. Read `docs/casita/ROADMAP.md`, `docs/casita/DECISIONS.md` and `docs/casita/DESIGN.md` first.
@@ -146,7 +154,7 @@ Each step runs in its own conversation (thread). The coordinating conversation s
 7. **Review** with `/code-review` against the issue, plus the `cyclomatic-complexity` skill and two outside reviews (GPT-6.2 Sol, Gemini 4 Neon); fix the findings. Steps 5–7 follow Patryk's `wpatryk-delivery` skill: one helper agent per ticket, using `ponytail`.
 8. **Update every document** (list below) in the same PR.
 9. **PR** with `/pr`: plain-language summary, evidence, merge danger. CI and the Vercel preview must pass.
-10. **Merge when every CI check passes** (GitHub does not block a red merge here, so read the checks). Money steps 4–7 wait for Patryk to try them with real numbers on the Vercel preview and say merge.
+10. **Merge when every CI check passes** (GitHub does not block a red merge here, so read the checks). Money steps 4–7 and 16 wait for Patryk to try them with real numbers on the Vercel preview and say merge.
 11. **Close-out:** Status table → `done`, Ledger entry, close the issues, republish the roadmap page, delete the worktree, update the coordinating conversation.
 
 ### Documents every step updates
@@ -212,3 +220,4 @@ Short entries, newest last: what was finished, numbers that matter, deviations f
 - **2026-11-25 · Step 12** questions settled (Q1–Q12, all as recommended) and built as #168–#170 (branch `casita/step-12-retire-old`, PR #171): app stops creating, seeding and reading the 14 old move tables (`schema_drift` pins cleared to `[]`, Warsaw rent seeded from fixed defaults); one-off `src/db/retire_old_tables.ts` drops them in one transaction only with a backup that restores in memory and matches every existing table's live row count; 1,651 unused translation keys removed; RIVIA office names translated to Polish and test-only RIVIA fields removed; padrón, NIE, SIP, DGT and SEPA printouts leave personal and unknown bank fields as blank fill-in lines and say "Polonia"; `AGENTS.md` trimmed to 12.8 KB (`docs/agents/sections.md` holds per-section detail); Google Calendar reminder finding recorded in DECISIONS and the runbook (Google uses the Casita calendar's own notification setting). Checked by `/code-review`, thermo-nuclear, cyclomatic complexity, and cross-model dual reviews (Codex + Gemini rounds 1–3, Codex + Claude rounds 4–5, both CLEAR). Unit tests 766, e2e 74 pass. Preview drop, backup restore proof and production drop run after merge.
 - **2026-11-25 · Step 12 merged and old tables dropped** (PR #171, 25449d5; #168–#170 closed): Patryk merged PR #171 after green CI and Vercel deployed. All 14 old tables dropped on `vlc-housing-preview` first (28 current tables kept; second run reported nothing left; post-drop backup restored cleanly). Patryk downloaded a fresh Settings backup (`valencia-db-backup-2026-11-25.json`, 42 tables, restored into a local SQLite file with exact counts), then ran `retire_old_tables.ts --write` on production (`vlc-housing-db`, `Dropped 14 tables.`). All 15 Casita roadmap steps (0–14) are now done.
 - **2026-12-02 · Post-go-live fixes** (#172–#176, branch `casita/post-golive-fixes`, PR #177, merged 2026-12-02). Rozliczenie gets private purchases with the joint card and repayments to the joint account (new tables `money_joint_debts` and `money_joint_debt_changes`; one line per person, also on Dziś, never netted with the partner balance; counted in the balance check). Every edit panel closes on a click beside it or Esc and asks first only when something changed. Visible name La Casita (title, login, manifest, side menu, calendar feed name, export file names; feed UIDs unchanged), cache `v4`, and runbook steps for the new address `la-casita.vercel.app` (Patryk adds it after the merge; the old address keeps working). #172 (a saved plan not showing) was not reproduced, also not by Patryk on production; its e2e check stays. Review round 1 (code-review, thermo-nuclear, cyclomatic) moved the joint-account screens to `JointAccount.tsx` and shared the amount field and sheet-save code. Marlena's 19,77 € was already paid back, so nothing was entered on production. Unit tests 789, e2e 80 pass.
+- **2026-12-05 · Step 16** added at Patryk's request and its questions settled (Q1–Q10, all as recommended): a ryczałt income entry gets "tax actually paid" and "own costs" in PLN, so the typed gross can be the real base and the net is the real net. Ryczałt only (the app has no liniowy; skala already has costs). Built as #182 (branch `casita/step-16-income-real-tax`), checked by `/code-review`, thermo-nuclear, cyclomatic complexity and the dual review (Codex + Gemini), with their fixes (the "wpisany" mark only on ryczałt, one costs field and row for both forms, a test that a ryczałt save keeps both values). The ryczałt base still rounds to whole złoty before 12 %. After merge, the Income history conversation retypes Patryk's 12 months with real numbers.

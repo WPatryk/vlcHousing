@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { incomeSplit, monthContributionCents, suggestedContributions, warsawNetRentCents, type WarsawRent } from "./contributions";
-import type { Person } from "./income";
+import { currentSplit, incomeSplit, monthContributionCents, suggestedContributions, warsawNetRentCents, type WarsawRent } from "./contributions";
+import type { IncomeEntry, IncomeSetup, Person } from "./income";
 
 const net = (month: string, person: Person, netCents: number) => ({ month, person, netCents });
 const NETS = [
@@ -10,6 +10,20 @@ const NETS = [
   net("2026-10", "Patryk", 1_400_000), net("2026-10", "Marlena", 300_000),
   net("2026-11", "Patryk", 1), net("2026-11", "Marlena", 9_000_000),
 ];
+
+describe("currentSplit", () => {
+  it("splits by the net after the tax actually paid and own costs of a ryczałt entry", () => {
+    const setups: IncomeSetup[] = [
+      { person: "Patryk", validFrom: "2026-01", taxForm: "ryczalt", currency: "PLN", ryczaltRatePercent: 12, socialZusCents: 192_676, healthCents: 83_058 },
+      { person: "Marlena", validFrom: "2026-01", taxForm: "ryczalt", currency: "PLN", ryczaltRatePercent: 12, socialZusCents: 0, healthCents: 0 },
+    ];
+    const entry = (person: Person, extra: Partial<IncomeEntry> = {}): IncomeEntry =>
+      ({ month: "2026-10", person, grossCents: 2_000_000, currency: "PLN", exchangeRate: null, costsCents: 0, socialZusCents: 0, ...extra });
+    const entries = [entry("Patryk", { taxPaidCents: 100_000, costsCents: 312_366 }), entry("Marlena", { taxPaidCents: 0, costsCents: 800_000 })];
+
+    expect(currentSplit({ month: "2026-11", basis: "lastMonth", setups, entries })?.averageNetCents).toEqual({ Patryk: 1_311_900, Marlena: 1_200_000 });
+  });
+});
 
 describe("incomeSplit", () => {
   it("averages the 12 months before the month, counting only months where both people have a net", () => {

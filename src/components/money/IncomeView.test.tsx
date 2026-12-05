@@ -33,7 +33,18 @@ it("edits a saved EUR entry in EUR after the setup moved to PLN, and says so", a
   expect(within(patryk).getByRole<HTMLInputElement>("textbox", { name: "Gross income (EUR)" }).value).toBe("5000.00");
   fireEvent.click(within(patryk).getByRole("button", { name: "Save income" }));
 
-  await vi.waitFor(() => expect(saveIncomeAction).toHaveBeenCalledWith({ month: "2026-11", person: "Patryk", grossCents: 500_000, currency: "EUR", exchangeRate: 4.25 }));
+  await vi.waitFor(() => expect(saveIncomeAction).toHaveBeenCalledWith({ month: "2026-11", person: "Patryk", grossCents: 500_000, currency: "EUR", exchangeRate: 4.25, costsCents: 0, taxPaidCents: null }));
+});
+
+it("starts the tax paid field empty when the setup turns from skala to ryczałt, instead of keeping the typed social ZUS", () => {
+  const { rerender } = renderIncome();
+  const marlena = () => screen.getAllByRole("region", { name: "Marlena" })[0];
+  fireEvent.change(within(marlena()).getByRole("textbox", { name: "Social ZUS paid (PLN)" }), { target: { value: "1000" } });
+
+  const ryczalt = { ...INCOME, setups: INCOME.setups.map((setup) => setup.person === "Marlena" ? { ...setup, taxForm: "ryczalt" as const, ryczaltRatePercent: 12 } : setup) };
+  rerender(<LanguageProvider initialLanguage="en"><IncomeView income={ryczalt} /></LanguageProvider>);
+
+  expect(within(marlena()).getByRole<HTMLInputElement>("textbox", { name: "Tax actually paid (PLN)" }).value).toBe("");
 });
 
 it("shows an empty flat's building fee as an addition, without a double minus", () => {
