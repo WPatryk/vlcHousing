@@ -165,7 +165,7 @@ function NetSummary({ person, result, isSkala, isTaxEntered, rate }: { person: P
       {(isSkala || result.costsCents > 0) && <div><dt>{isSkala ? t.money.costs : t.money.ownCosts}</dt><dd>− {pln(result.costsCents)}</dd></div>}
       <div><dt>{t.money.socialZus}</dt><dd>− {pln(result.socialZusCents)}</dd></div>
       <div><dt>{t.money.health}</dt><dd>− {pln(result.healthCents)}</dd></div>
-      <div><dt>{t.money.incomeTax}{isTaxEntered && <small className="text-muted"> · {t.money.taxEntered}</small>}</dt><dd>− {pln(result.taxCents)}</dd></div>
+      <div><dt>{t.money.incomeTax}{isTaxEntered && <small className="text-muted"> · {t.money.taxEntered}</small>}</dt><dd>−&nbsp;{pln(result.taxCents)}</dd></div>
       <div className="income-net">
         <dt>{t.money.netIncome}</dt>
         <dd>{pln(result.netCents)}<small>{netEur && `≈ ${netEur} · `}{nbpRateText(rate, language)}</small></dd>
