@@ -39,11 +39,14 @@ export interface MoneyData {
 }
 
 const THING_NOT_LINKED = "thing-not-linked";
+/** The call threw or no answer came, so the save may have gone through; only forms whose retry cannot add twice catch with `noAnswer`. */
+export const NO_ANSWER = "no-answer";
+export const noAnswer = () => ({ success: false as const, error: NO_ANSWER });
 const FAILURE_KEYS = {
-  [EXPENSE_CHANGED]: "expenseChanged", [IMPORTED_MONTH]: "importedMonth", [EXPENSE_ALREADY_SAVED]: "expenseAlreadySaved", [THING_NOT_LINKED]: "thingNotLinked",
+  [EXPENSE_CHANGED]: "expenseChanged", [IMPORTED_MONTH]: "importedMonth", [EXPENSE_ALREADY_SAVED]: "expenseAlreadySaved", [THING_NOT_LINKED]: "thingNotLinked", [NO_ANSWER]: "noAnswer",
 } as const;
 
-/** Saving from an edit sheet: a refusal stays in the sheet (a stale edit also reloads the data); a success shows a toast and closes it. */
+/** Saving from an edit sheet: a refusal or a lost answer stays in the sheet (a stale edit also reloads the data); a success shows a toast and closes it. */
 export function useSheetSave(onClose: () => void) {
   const router = useRouter();
   const [failure, setFailure] = useState<string>();
@@ -51,7 +54,7 @@ export function useSheetSave(onClose: () => void) {
   const run = async (save: () => Promise<{ success: boolean; error?: string }>, done: keyof (typeof translations)["en"]["money"]) => {
     setIsSaving(true);
     setFailure(undefined);
-    const result = await save().catch(() => ({ success: false, error: undefined }));
+    const result = await save().catch(noAnswer);
     setIsSaving(false);
     if (!result.success) {
       if (result.error === EXPENSE_CHANGED) router.refresh();

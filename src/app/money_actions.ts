@@ -80,8 +80,7 @@ export async function editExpenseAction(input: unknown) {
     const now = serverNow();
     await db.transaction(async (tx) => {
       const expense = await tx.query.moneyExpenses.findFirst({ where: eq(moneyExpenses.id, id) });
-      if (!expense || expense.isDeleted) throw new Error("Expense not found.");
-      if (expense.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
+      if (expense?.isDeleted !== false || expense.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
       assertUsableCategory(await tx.query.moneyCategories.findFirst({ where: eq(moneyCategories.id, values.categoryId) }), expense.categoryId);
       const change = changedFields(expense, values, EXPENSE_FIELDS);
       if (!change) return;
@@ -102,7 +101,7 @@ const editChange = (changedBy: Partner, changedAt: string, change: { oldValues: 
  * Soft delete (or restore) one row and log the change; the tables differ in their change-row columns, so each caller
  * passes the update (returning the rows it touched) and the change-row insert.
  */
-function softDeleteAction(isDeleted: boolean, notFound: string, steps: {
+function softDeleteAction(isDeleted: boolean, steps: {
   flip: (tx: Transaction, id: number, set: { isDeleted: boolean; deletedAt: string | null; updatedAt: string }) => Promise<unknown[]>;
   log: (tx: Transaction, id: number, change: { changedBy: Partner; changedAt: string; action: "delete" | "restore"; oldValues: string; newValues: string }) => Promise<unknown>;
 }) {
@@ -111,7 +110,7 @@ function softDeleteAction(isDeleted: boolean, notFound: string, steps: {
     const now = serverNow();
     await db.transaction(async (tx) => {
       const updated = await steps.flip(tx, id, { isDeleted, deletedAt: isDeleted ? now : null, updatedAt: now });
-      if (!updated.length) throw new Error(notFound);
+      if (!updated.length) throw new Error(EXPENSE_CHANGED);
       await steps.log(tx, id, {
         changedBy: partner, changedAt: now, action: isDeleted ? "delete" : "restore",
         oldValues: JSON.stringify({ isDeleted: !isDeleted }), newValues: JSON.stringify({ isDeleted }),
@@ -122,7 +121,7 @@ function softDeleteAction(isDeleted: boolean, notFound: string, steps: {
 }
 
 function setDeleted(isDeleted: boolean) {
-  return softDeleteAction(isDeleted, "Expense not found.", {
+  return softDeleteAction(isDeleted, {
     flip: (tx, id, set) => tx.update(moneyExpenses).set(set)
       .where(and(eq(moneyExpenses.id, id), eq(moneyExpenses.isDeleted, !isDeleted))).returning({ id: moneyExpenses.id }),
     log: (tx, id, change) => tx.insert(moneyExpenseChanges).values({ expenseId: id, ...change }),
@@ -173,8 +172,7 @@ export async function editPaybackAction(input: unknown) {
     const now = serverNow();
     await db.transaction(async (tx) => {
       const payback = await tx.query.moneyPaybacks.findFirst({ where: eq(moneyPaybacks.id, id) });
-      if (!payback || payback.isDeleted) throw new Error("Payback not found.");
-      if (payback.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
+      if (payback?.isDeleted !== false || payback.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
       const change = changedFields(payback, values, PAYBACK_FIELDS);
       if (!change) return;
       if ("amountCents" in change.newValues) Object.assign(change, { oldValues: { ...change.oldValues, amountCurrency: payback.currency }, newValues: { ...change.newValues, amountCurrency: values.currency } });
@@ -186,7 +184,7 @@ export async function editPaybackAction(input: unknown) {
 }
 
 function setPaybackDeleted(isDeleted: boolean) {
-  return softDeleteAction(isDeleted, "Payback not found.", {
+  return softDeleteAction(isDeleted, {
     flip: (tx, id, set) => tx.update(moneyPaybacks).set(set)
       .where(and(eq(moneyPaybacks.id, id), eq(moneyPaybacks.isDeleted, !isDeleted))).returning({ id: moneyPaybacks.id }),
     log: (tx, id, change) => tx.insert(moneySettleChanges).values({ kind: "payback", rowId: id, ...change }),
@@ -234,8 +232,7 @@ export async function editJointDebtAction(input: unknown) {
     const now = serverNow();
     await db.transaction(async (tx) => {
       const row = await tx.query.moneyJointDebts.findFirst({ where: eq(moneyJointDebts.id, id) });
-      if (!row || row.isDeleted) throw new Error("Joint-account entry not found.");
-      if (row.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
+      if (row?.isDeleted !== false || row.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
       const change = changedFields(row, values, JOINT_DEBT_FIELDS);
       if (!change) return;
       await tx.update(moneyJointDebts).set({ ...values, updatedAt: now }).where(eq(moneyJointDebts.id, id));
@@ -246,7 +243,7 @@ export async function editJointDebtAction(input: unknown) {
 }
 
 function setJointDebtDeleted(isDeleted: boolean) {
-  return softDeleteAction(isDeleted, "Joint-account entry not found.", {
+  return softDeleteAction(isDeleted, {
     flip: (tx, id, set) => tx.update(moneyJointDebts).set(set)
       .where(and(eq(moneyJointDebts.id, id), eq(moneyJointDebts.isDeleted, !isDeleted))).returning({ id: moneyJointDebts.id }),
     log: (tx, id, change) => tx.insert(moneyJointDebtChanges).values({ rowId: id, ...change }),
@@ -275,8 +272,7 @@ export async function editOpeningBalanceAction(input: unknown) {
     const now = serverNow();
     await db.transaction(async (tx) => {
       const opening = await tx.query.moneyOpeningBalance.findFirst({ where: eq(moneyOpeningBalance.id, id) });
-      if (!opening) throw new Error("Opening balance not found.");
-      if (opening.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
+      if (opening?.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
       const change = changedFields(opening, values, OPENING_FIELDS);
       if (!change) return;
       if ("amountCents" in change.newValues) Object.assign(change, { oldValues: { ...change.oldValues, amountCurrency: opening.currency }, newValues: { ...change.newValues, amountCurrency: values.currency } });
@@ -376,8 +372,7 @@ export async function editBillAction(input: unknown) {
   return createSafeAction(billSchema.and(editedRow), async ({ id, updatedAt, ...values }) => {
     await signedInPartner();
     const bill = await db.query.moneyBills.findFirst({ where: eq(moneyBills.id, id) });
-    if (!bill) throw new Error("Unknown bill.");
-    if (bill.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
+    if (bill?.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
     assertUsableCategory(await findCategory(values.categoryId), bill.categoryId);
     await assertOutsideHistory(values.startsOn);
     const now = serverNow();

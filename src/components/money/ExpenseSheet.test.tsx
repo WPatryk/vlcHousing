@@ -73,3 +73,20 @@ it("stays open when the thing could not be marked bought, and saves the same exp
   await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
   expect(vi.mocked(addExpenseAction).mock.calls.map(([input]) => (input as { clientRequestId: string }).clientRequestId)).toEqual([clientRequestId, clientRequestId]);
 });
+
+it("says the expense may be saved when no answer came, keeps the typed amount and sends the same request id on the next press", async () => {
+  vi.mocked(addExpenseAction).mockClear();
+  vi.mocked(addExpenseAction).mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce({ success: true, data: 42 });
+  const onClose = vi.fn();
+  const clientRequestId = "00000008-0000-4000-8000-000000000000";
+  render(<LanguageProvider initialLanguage="pl"><ExpenseSheet money={MONEY} draft={{ note: "Lampa", amountCents: 4_999, clientRequestId }} onClose={onClose} /></LanguageProvider>);
+  fireEvent.click(screen.getByRole("button", { name: "Zakupy spożywcze" }));
+
+  fireEvent.click(screen.getByRole("button", { name: "Zapisz wydatek" }));
+  expect((await screen.findByRole("alert")).textContent).toBe("Brak odpowiedzi. Mogło się zapisać: sprawdź listę. Jeśli wpisu nie ma, naciśnij Zapisz jeszcze raz (nie doda się podwójnie).");
+  expect(screen.getByRole("textbox", { name: "Kwota" })).toHaveProperty("value", "49,99");
+  fireEvent.click(screen.getByRole("button", { name: "Zapisz wydatek" }));
+
+  await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
+  expect(vi.mocked(addExpenseAction).mock.calls.map(([input]) => (input as { clientRequestId: string }).clientRequestId)).toEqual([clientRequestId, clientRequestId]);
+});

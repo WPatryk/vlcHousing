@@ -14,7 +14,7 @@ import type { JointDebtKind } from "@/lib/money/joint_debts";
 import { showToast } from "@/lib/ui/toast_store";
 import type { moneyJointDebtChanges, moneySettleChanges } from "@/db/schema";
 import { amountValidity, onAmountChange } from "./amount_field";
-import type { MoneyData, MoneyExpense } from "./ExpenseSheet";
+import { NO_ANSWER, noAnswer, type MoneyData, type MoneyExpense } from "./ExpenseSheet";
 import { JointAccount, JointOwedText } from "./JointAccount";
 import { SettleSheet, type SettleEntry } from "./SettleSheet";
 import type { IncomeData } from "./IncomeView";
@@ -34,10 +34,11 @@ type ToastKey = keyof (typeof translations)["en"]["money"];
 /** A list action shared by every Rozliczenie list: one runs at a time, and its buttons stay disabled meanwhile. */
 export type ListChange = (action: () => Promise<{ success: boolean }>, done: ToastKey) => Promise<void>;
 
-/** Runs an action and shows its success toast, or "Could not save"; the result says whether it was saved. */
-export async function runWithToast(action: () => Promise<{ success: boolean }>, done: ToastKey) {
-  const result = await action().catch(() => ({ success: false }));
-  showToast({ type: result.success ? "success" : "error", message: (lang) => translations[lang].money[result.success ? done : "saveFailed"] });
+/** Runs an action and shows its success toast, the lost-answer text, or "Could not save"; the result says whether it was saved. */
+export async function runWithToast(action: () => Promise<{ success: boolean; error?: string }>, done: ToastKey) {
+  const result: { success: boolean; error?: string } = await action().catch(() => ({ success: false }));
+  const failure = result.error === NO_ANSWER ? "noAnswer" : "saveFailed";
+  showToast({ type: result.success ? "success" : "error", message: (lang) => translations[lang].money[result.success ? done : failure] });
   return result.success;
 }
 
@@ -108,7 +109,7 @@ function PaybackForm({ today, balance, rate }: { today: string; balance: Record<
     if (!form.reportValidity() || !amountCents) return;
     const fields = new FormData(form);
     setIsSaving(true);
-    const isSaved = await runWithToast(() => addPaybackAction({ paidOn: String(fields.get("paidOn")), paidBy, amountCents, currency, note: String(fields.get("note")), clientRequestId }), "paybackAdded");
+    const isSaved = await runWithToast(() => addPaybackAction({ paidOn: String(fields.get("paidOn")), paidBy, amountCents, currency, note: String(fields.get("note")), clientRequestId }).catch(noAnswer), "paybackAdded");
     setIsSaving(false);
     if (!isSaved) return;
     setAmountText("");

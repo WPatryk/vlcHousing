@@ -356,6 +356,34 @@ it("refuses a joint-account entry edit when the entry changed after the sheet lo
   expect([await readRows("money_joint_debts"), await readRows("money_joint_debt_changes")]).toEqual(before);
 });
 
+it("reads an edit or delete of a payback, joint entry, expense, opening balance or bill the other partner deleted as changed, so the screen reloads", async () => {
+  await actions.addPaybackAction({ paidOn: "2026-11-21", paidBy: "Patryk", amountCents: 2_000, currency: "EUR", note: "" });
+  const payback = (await readRows("money_paybacks")).at(-1)!;
+  await actions.addJointDebtAction({ kind: "purchase", paidOn: "2026-11-21", person: "Patryk", amountCents: 500, note: "" });
+  const joint = (await readRows("money_joint_debts")).at(-1)!;
+  const added = await actions.addExpenseAction({ ...VALID, categoryId: coffeeId });
+  const expense = (await readRows("money_expenses")).at(-1)!;
+  partner = "Marlena";
+  await actions.deletePaybackAction({ id: Number(payback.id) });
+  await actions.deleteJointDebtAction({ id: Number(joint.id) });
+  await actions.deleteExpenseAction({ id: Number(expense.id) });
+  partner = "Patryk";
+
+  expect(added.success).toBe(true);
+  expect(await actions.editPaybackAction({ id: Number(payback.id), paidOn: "2026-11-21", paidBy: "Patryk", amountCents: 3_000, currency: "EUR", note: "", updatedAt: payback.updated_at }))
+    .toEqual({ success: false, error: EXPENSE_CHANGED });
+  expect(await actions.deletePaybackAction({ id: Number(payback.id) })).toEqual({ success: false, error: EXPENSE_CHANGED });
+  expect(await actions.editJointDebtAction({ id: Number(joint.id), paidOn: "2026-11-21", person: "Patryk", amountCents: 600, note: "", updatedAt: joint.updated_at }))
+    .toEqual({ success: false, error: EXPENSE_CHANGED });
+  expect(await actions.deleteJointDebtAction({ id: Number(joint.id) })).toEqual({ success: false, error: EXPENSE_CHANGED });
+  expect(await actions.editExpenseAction({ ...VALID, categoryId: coffeeId, id: Number(expense.id), updatedAt: expense.updated_at })).toEqual({ success: false, error: EXPENSE_CHANGED });
+  expect(await actions.deleteExpenseAction({ id: Number(expense.id) })).toEqual({ success: false, error: EXPENSE_CHANGED });
+  expect(await actions.editOpeningBalanceAction({ id: 999, owedOn: "2026-11-15", owedBy: "Patryk", amountCents: 1, currency: "EUR", updatedAt: "2026-11-23T08:00:00.000Z" }))
+    .toEqual({ success: false, error: EXPENSE_CHANGED });
+  expect(await actions.editBillAction({ id: 999, name: "Luz", categoryId: coffeeId, paidBy: "joint", frequency: "monthly", dayOfMonth: 1, month: null, amountCents: 100, startsOn: "2026-12-01", endsOn: null, updatedAt: "2026-11-23T08:00:00.000Z" }))
+    .toEqual({ success: false, error: EXPENSE_CHANGED });
+});
+
 it("refuses a joint-account entry dated after today", async () => {
   const before = await readRows("money_joint_debts");
 
