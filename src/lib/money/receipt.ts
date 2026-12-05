@@ -94,12 +94,17 @@ function parseJson(text: string): unknown {
   }
 }
 
-/** The prompt asks for discounts inside their item; one still given as a minus line comes off the line before it. */
+/**
+ * The prompt asks for discounts inside their item; one still given as a minus line comes off the line before it.
+ * A discount with no line before it, or bigger than that line, would be partly lost, so the receipt counts as unreadable.
+ */
 function foldDiscountLines<Line extends { amountCents: number }>(lines: Line[]) {
   return lines.reduce<Line[]>((kept, line) => {
+    if (line.amountCents >= 0) return [...kept, line];
     const previous = kept.at(-1);
-    if (line.amountCents >= 0 || !previous) return [...kept, line];
-    return [...kept.slice(0, -1), { ...previous, amountCents: previous.amountCents + line.amountCents }];
+    const amountCents = (previous?.amountCents ?? 0) + line.amountCents;
+    if (!previous || amountCents < 0) throw new Error(RECEIPT_UNREADABLE);
+    return [...kept.slice(0, -1), { ...previous, amountCents }];
   }, []);
 }
 

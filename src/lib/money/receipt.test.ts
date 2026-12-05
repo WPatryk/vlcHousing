@@ -62,6 +62,13 @@ describe("receiptFromInteraction", () => {
       .toEqual([{ text: "LECHE ENTERA", amountCents: 445 }, { text: "CAFE MOLIDO", amountCents: 450 }]);
   });
 
+  it.each([
+    ["is bigger than the line before it", [RECEIPT.lines[0], { ...RECEIPT.lines[1], amountCents: 100 }, { text: "DTO", translation: "Rabat", amountCents: -300, categoryId: null }]],
+    ["has no line before it", [{ text: "DTO", translation: "Rabat", amountCents: -300, categoryId: null }, RECEIPT.lines[0]]],
+  ])("refuses as unreadable a discount line that %s, so no discount is lost", (_name, lines) => {
+    expect(() => receiptFromInteraction(answer({ ...RECEIPT, lines }), CATEGORIES)).toThrow(RECEIPT_UNREADABLE);
+  });
+
   it("keeps the receipt when its date is not a real date, with no date", () => {
     expect(receiptFromInteraction(answer({ ...RECEIPT, date: "2026-11-31" }), CATEGORIES).date).toBeNull();
   });

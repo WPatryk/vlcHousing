@@ -106,6 +106,8 @@ export function ReceiptReview({ money, scan, onClose }: { money: MoneyData; scan
         <h2 id="receipt-review-title">{t.money.receiptTitle}</h2>
         <button type="button" className="icon-button" aria-label={t.shell.close} onClick={onClose}><CasitaIcon name="close" /></button>
       </div>
+      {/* Locked while saving: the save sends the review as it was when Zapisz was pressed. */}
+      <fieldset className="contents" disabled={isSaving}>
       <div className="form-pair">
         <label className="field">{t.money.date}<input type="date" name="spentOn" required max={today} defaultValue={receipt.date ?? money.today} /></label>
         <label className="field">{t.money.shop}<input name="shop" maxLength={NOTE_MAX_LENGTH} defaultValue={receipt.shop} /></label>
@@ -154,6 +156,7 @@ export function ReceiptReview({ money, scan, onClose }: { money: MoneyData; scan
           </li>
         ))}
       </ul>
+      </fieldset>
       <p className="receipt-totals">
         <span>{fillTemplate(t.money.linesSum, { amount: formatCents(sumCents, language) })}</span>
         <span>{fillTemplate(t.money.receiptTotal, { amount: formatCents(receipt.totalCents, language) })}</span>
