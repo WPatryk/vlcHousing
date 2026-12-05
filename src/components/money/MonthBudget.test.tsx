@@ -50,6 +50,7 @@ it("says the plan is saved only once the refreshed budget shows it", async () =>
   expect(getToasts()).toEqual([]);
   expect(planned()).toBe("€0.00");
   expect(screen.getByRole("button", { name: "Save plan" })).toHaveProperty("disabled", true);
+  expect(screen.getByRole("textbox", { name: "Plan: Czynsz" })).toHaveProperty("disabled", true);
 
   rerender(budget({ ...before, plan: [...zeroPlan.slice(0, 2), { categoryId: 21, amountCents: 90_000 }] }));
 

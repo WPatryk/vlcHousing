@@ -100,7 +100,7 @@ export function MonthBudget({ money, onEdit, onEnterBill, onOpenCategories }: {
       </th>
       <td data-label={t.money.colPlan}>
         {isEditing && !group
-          ? <input className="plan-input" inputMode="decimal" autoComplete="off" data-category-id={line.id} data-planned-cents={line.planCents} aria-label={fillTemplate(t.money.planLabel, { name: line.name })}
+          ? <input className="plan-input" inputMode="decimal" autoComplete="off" disabled={isSaving} data-category-id={line.id} data-planned-cents={line.planCents} aria-label={fillTemplate(t.money.planLabel, { name: line.name })}
               defaultValue={formatAmountInput(line.planCents / CENTS_PER_EURO, language)}
               onChange={({ target }) => {
                 if (isAmountDraft(target.value)) target.dataset.draft = target.value;

@@ -101,10 +101,10 @@ export function ReceiptReview({ money, scan, onClose }: { money: MoneyData; scan
   };
 
   return (
-    <form className="expense-form" onSubmit={submit}>
+    <form className="expense-form" onSubmit={submit} aria-busy={isSaving}>
       <div className="shell-menu-head">
         <h2 id="receipt-review-title">{t.money.receiptTitle}</h2>
-        <button type="button" className="icon-button" aria-label={t.shell.close} onClick={onClose}><CasitaIcon name="close" /></button>
+        <button type="button" className="icon-button" aria-label={t.shell.close} disabled={isSaving} onClick={onClose}><CasitaIcon name="close" /></button>
       </div>
       {/* Locked while saving: the save sends the review as it was when Zapisz was pressed. */}
       <fieldset className="contents" disabled={isSaving}>

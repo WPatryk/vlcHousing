@@ -30,4 +30,6 @@ it("locks the review while Zapisz is saving, so a change made then cannot be lef
 
   const controls = [screen.getByRole("textbox", { name: "Kwota" }), screen.getByRole("checkbox", { name: "Prywatne" }), screen.getByRole("button", { name: "Usuń: LECHE ENTERA" })];
   expect(controls.map((control) => control.matches(":disabled"))).toEqual([true, true, true]);
+  expect(screen.getByRole("button", { name: "Zamknij" })).toHaveProperty("disabled", true);
+  expect(screen.getByRole("button", { name: "Zapisz" }).closest("form")?.getAttribute("aria-busy")).toBe("true");
 });
