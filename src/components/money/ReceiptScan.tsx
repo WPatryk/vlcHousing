@@ -3,10 +3,10 @@
 import React, { useState } from "react";
 import { saveReceiptAction } from "@/app/money_actions";
 import { scanReceiptAction } from "@/app/receipt_actions";
-import type { Partner } from "@/lib/auth";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput } from "@/lib/i18n/trip_format";
 import { CENTS_PER_EURO, formatCents, madridDate, NOTE_MAX_LENGTH, parseAmountCents, PAYERS } from "@/lib/money/expense_rules";
+import { PERSONS, type Person } from "@/lib/money/income";
 import { MAX_RECEIPT_IMAGE_CHARS, RECEIPT_NOT_EUR, RECEIPT_UNREADABLE, receiptSumCents } from "@/lib/money/receipt";
 import { CasitaIcon } from "../casita/CasitaIcon";
 import { amountValidity, onAmountChange } from "./amount_field";
@@ -17,7 +17,6 @@ export type ReceiptScan = Extract<Awaited<ReturnType<typeof scanReceiptAction>>,
 const RECEIPT_MAX_SIDE_PX = 1600;
 /** Tried in order until the photo fits the server-action body limit. */
 const RECEIPT_JPEG_QUALITIES = [0.85, 0.7, 0.55, 0.4];
-const PARTNERS = ["Patryk", "Marlena"] as const satisfies Partner[];
 
 /** Shrinks the photo to a JPEG drawn on a canvas, which drops its EXIF data (place, phone); returns the base64 without the data-URL prefix. */
 async function shrinkReceiptPhoto(file: Blob) {
@@ -67,7 +66,7 @@ export function ReceiptScanButton({ onScanned }: { onScanned: (scan: ReceiptScan
   );
 }
 
-interface ReviewLine { key: number; text: string; translation: string; amount: string; categoryId?: number; personal?: Partner }
+interface ReviewLine { key: number; text: string; translation: string; amount: string; categoryId?: number; personal?: Person }
 
 /** The read receipt before saving: date, payer, shop, and per line price, subcategory, personal tick and remove; Zapisz saves it under one request id made when it opens. */
 export function ReceiptReview({ money, scan, onClose }: { money: MoneyData; scan: ReceiptScan; onClose: () => void }) {
@@ -140,7 +139,7 @@ export function ReceiptReview({ money, scan, onClose }: { money: MoneyData; scan
                 </label>
                 {line.personal && (
                   <div className="row-wrap" role="radiogroup" aria-label={t.money.personalFor}>
-                    {PARTNERS.map((person) => (
+                    {PERSONS.map((person) => (
                       <label key={person} className="choice">
                         <input type="radio" name={`personal-${line.key}`} checked={line.personal === person} onChange={() => update(line.key, { personal: person })} />
                         <span>{person}</span>

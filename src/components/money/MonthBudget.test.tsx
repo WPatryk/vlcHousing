@@ -57,3 +57,29 @@ it("says the plan is saved only once the refreshed budget shows it", async () =>
   expect(planned()).toBe("€900.00");
   expect(screen.queryByRole("textbox", { name: "Plan: Czynsz" })).toBeNull();
 });
+
+it("keeps a second plan save open until its own refresh, even when the first save's wait runs out", async () => {
+  vi.useFakeTimers();
+  try {
+    vi.mocked(savePlanAction).mockResolvedValue({ success: true, data: undefined });
+    const plan = (czynszCents: number) => [{ categoryId: 11, amountCents: 0 }, { categoryId: 12, amountCents: 0 }, { categoryId: 21, amountCents: czynszCents }];
+    const before: MoneyData = { ...HISTORY_MONTH, month: "2026-12", next: undefined, history: undefined, plan: plan(0) };
+    const budget = (money: MoneyData) => <LanguageProvider initialLanguage="en"><MonthBudget money={money} onEdit={vi.fn()} onEnterBill={vi.fn()} onOpenCategories={vi.fn()} /></LanguageProvider>;
+    const savePlan = async (euros: string) => {
+      fireEvent.click(screen.getByRole("button", { name: "Edit plan" }));
+      fireEvent.change(screen.getByRole("textbox", { name: "Plan: Czynsz" }), { target: { value: euros } });
+      await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save plan" })));
+    };
+    const { rerender } = render(budget(before));
+
+    await savePlan("900");
+    rerender(budget({ ...before, plan: plan(90_000) }));
+    await act(async () => vi.advanceTimersByTime(3000));
+    await savePlan("950");
+    await act(async () => vi.advanceTimersByTime(2500));
+
+    expect(screen.getByRole("button", { name: "Save plan" })).toHaveProperty("disabled", true);
+  } finally {
+    vi.useRealTimers();
+  }
+});

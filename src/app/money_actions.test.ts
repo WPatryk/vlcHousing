@@ -383,6 +383,7 @@ it("reads an edit or delete of a payback, joint entry, expense, opening balance 
     .toEqual({ success: false, error: EXPENSE_CHANGED });
   expect(await actions.editBillAction({ id: 999, name: "Luz", categoryId: coffeeId, paidBy: "joint", frequency: "monthly", dayOfMonth: 1, month: null, amountCents: 100, startsOn: "2026-12-01", endsOn: null, updatedAt: "2026-11-23T08:00:00.000Z" }))
     .toEqual({ success: false, error: EXPENSE_CHANGED });
+  expect(await actions.endBillAction({ id: 999 })).toEqual({ success: false, error: EXPENSE_CHANGED });
 });
 
 it("refuses a joint-account entry dated after today", async () => {

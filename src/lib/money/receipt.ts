@@ -104,7 +104,13 @@ export function receiptFromInteraction(body: unknown, categories: Category[]): S
   if (currency.toUpperCase() !== "EUR") throw new Error(RECEIPT_NOT_EUR);
   const visible = visibleSubcategories(categories);
   const otherId = visible.find((sub) => sub.name.trim().toLocaleLowerCase("pl") === "inne")?.id ?? null;
-  const pricedLines = lines.filter((line) => line.amountCents > 0)
+  // The prompt asks for discounts inside their item; one still given as a minus line comes off the line before it.
+  const discountedLines = lines.reduce<typeof lines>((kept, line) => {
+    const previous = kept.at(-1);
+    if (line.amountCents >= 0 || !previous) return [...kept, line];
+    return [...kept.slice(0, -1), { ...previous, amountCents: previous.amountCents + line.amountCents }];
+  }, []);
+  const pricedLines = discountedLines.filter((line) => line.amountCents > 0)
     .map((line) => ({ ...line, categoryId: visible.some((sub) => sub.id === line.categoryId) ? line.categoryId : otherId }));
   if (!pricedLines.length) throw new Error(RECEIPT_UNREADABLE);
   return { ...receipt, lines: pricedLines };

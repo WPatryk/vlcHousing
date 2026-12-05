@@ -64,8 +64,6 @@ export function MonthBudget({ money, onEdit, onEnterBill, onOpenCategories }: {
     const result = changed.length ? await savePlanAction({ month: money.month, amounts: changed }).catch(() => ({ success: false })) : { success: true };
     if (result.success) {
       setSavedAmounts(changed);
-      // The save went through; if the refreshed page never shows it (lost, or the partner saved another amount), close anyway.
-      setTimeout(() => setSavedAmounts((pending) => pending && []), PLAN_REFRESH_WAIT_MS);
       return;
     }
     setIsSaving(false);
@@ -80,6 +78,13 @@ export function MonthBudget({ money, onEdit, onEnterBill, onOpenCategories }: {
     setIsEditing(false);
     showToast({ type: "success", message: (lang) => translations[lang].money.planSaved });
   }, [money.plan, savedAmounts]);
+
+  // The save went through; if the refreshed page never shows it (lost, or the partner saved another amount), close anyway.
+  useEffect(() => {
+    if (!savedAmounts?.length) return;
+    const timer = setTimeout(() => setSavedAmounts([]), PLAN_REFRESH_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [savedAmounts]);
 
   const row = (line: (typeof budget.groups)[number]["subcategories"][number], group?: { isOpen: boolean }) => (
     <tr key={line.id} className={group ? "group-row" : "sub-row"}>

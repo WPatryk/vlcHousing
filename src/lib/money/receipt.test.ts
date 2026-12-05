@@ -52,6 +52,12 @@ describe("receiptFromInteraction", () => {
     expect(receiptFromInteraction(answer({ ...RECEIPT, lines }), CATEGORIES).lines.map((line) => line.text)).toEqual(["LECHE ENTERA"]);
   });
 
+  it("takes a discount given as its own minus line off the line before it", () => {
+    const lines = [RECEIPT.lines[0], RECEIPT.lines[1], { text: "DTO CAFE", translation: "Rabat", amountCents: -150, categoryId: null }];
+    expect(receiptFromInteraction(answer({ ...RECEIPT, totalCents: 895, lines }), CATEGORIES).lines.map(({ text, amountCents }) => ({ text, amountCents })))
+      .toEqual([{ text: "LECHE ENTERA", amountCents: 445 }, { text: "CAFE MOLIDO", amountCents: 450 }]);
+  });
+
   it("keeps the receipt when its date is not a real date, with no date", () => {
     expect(receiptFromInteraction(answer({ ...RECEIPT, date: "2026-11-31" }), CATEGORIES).date).toBeNull();
   });

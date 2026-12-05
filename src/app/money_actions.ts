@@ -447,7 +447,7 @@ export async function endBillAction(input: unknown) {
     const today = madridDate(now);
     const updated = await db.update(moneyBills).set({ endsOn: sql`max(${today}, ${moneyBills.startsOn})`, updatedAt: now })
       .where(and(eq(moneyBills.id, id), or(isNull(moneyBills.endsOn), gt(moneyBills.endsOn, today)))).returning({ id: moneyBills.id });
-    if (!updated.length) throw new Error("Unknown bill.");
+    if (!updated.length) throw new Error(EXPENSE_CHANGED);
     revalidatePath("/");
   })(input);
 }
