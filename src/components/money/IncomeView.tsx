@@ -99,10 +99,10 @@ function CostsAndTaxFields({ income, person, entry, isSkala }: { income: IncomeD
         <input name="costs" {...amountProps} defaultValue={amountText(last?.costsCents ?? 0, language)} />
       </label>
       {isSkala
-        ? <label className="field">{t.money.socialZusPaid}
+        ? <label key="social" className="field">{t.money.socialZusPaid}
           <input name="social" {...amountProps} defaultValue={amountText(last?.socialZusCents ?? 0, language)} />
         </label>
-        : <label className="field">{t.money.taxPaidField}
+        : <label key="taxPaid" className="field">{t.money.taxPaidField}
           <input name="taxPaid" {...amountProps} aria-describedby={hintId} defaultValue={entry?.taxPaidCents == null ? "" : amountText(entry.taxPaidCents, language)} />
           <small id={hintId} className="meter-note">{t.money.taxPaidHint}</small>
         </label>}
