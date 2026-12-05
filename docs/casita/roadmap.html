@@ -220,7 +220,10 @@ const DATA = {
       doneWhen: "Both partners add, plan and tick off items on the phone; a planned idea appears in the calendar and on Today." },
     { n: 14, name: "Automatic backups", status: "done", deps: [3], issue: 114, pr: 116,
       scope: ["Issues #114–#115, one pull request", "Daily 03:00 UTC copy of every production table with a read-only token, kept 90 days as a GitHub file; the run turns red when the copy fails, is empty or cannot be uploaded", "Restore script rebuilds the tables from the file into an empty database (run by a person)", "Runbook updated; CI screenshots kept 7 days; old 918 MB of files deleted", "Open: GitHub still refused uploads at merge (storage quota), so the first uploaded file is checked once that clears"],
-      doneWhen: "A scheduled run produces a backup whose table counts match production; a broken export turns the run red." }
+      doneWhen: "A scheduled run produces a backup whose table counts match production; a broken export turns the run red." },
+    { n: 16, name: "Money F · real tax and own costs on income", status: "in progress", deps: [5], money: true, issue: 182, pr: null,
+      scope: ["Issue #182", "A ryczałt income entry takes the tax actually paid (from the accountant’s email; empty = the app works it out, 0 = a real 0) and own company costs (they lower the net, not the tax), both in zł", "A typed tax is marked “wpisany”; own costs show in the net summary when above 0; skala is unchanged", "One new database column; undone by reverting the pull request", "After merge, Patryk’s 12 months are typed again with the real numbers"],
+      doneWhen: "With a typed tax and own costs, the net and the split match Patryk’s real net; entries without them give the same net as before." }
   ],
   flow: [
     ["Kick-off", "a new conversation starts with the copied message above."],
@@ -232,7 +235,7 @@ const DATA = {
     ["Review", "/code-review against the issue, the cyclomatic-complexity check and two outside reviews (GPT-6.2 Sol, Gemini 4 Neon); findings fixed. Tickets are built by one helper agent each, using ponytail (the wpatryk-delivery skill)."],
     ["Update every document", "the list below, in the same pull request."],
     ["Pull request", "/pr with a plain-language summary and evidence; CI and the Vercel preview pass."],
-    ["Merge on green CI", "merge when every CI check passes (GitHub does not block a red merge here, so read the checks); Money steps 4–7 wait for Patryk to try them with real numbers on the preview and say merge."],
+    ["Merge on green CI", "merge when every CI check passes (GitHub does not block a red merge here, so read the checks); Money steps 4–7 and 16 wait for Patryk to try them with real numbers on the preview and say merge."],
     ["Close-out", "status to done, ledger entry, issues closed, this page republished, worktree removed."]
   ],
   docs: [
@@ -298,7 +301,8 @@ const DATA = {
     ["2026-11-25", "Step 10 merged (PR #167) after CI passed. Today is now the start screen."],
     ["2026-11-25", "Step 12 (retire old tables) questions settled (Q1–Q12, all as recommended) and built as #168–#170, PR #171 in review. App stops creating and reading the 14 old move tables; one-off retire_old_tables.ts drops them only after an in-memory restore proof and live row-count check; 1,651 unused translation keys removed; RIVIA offices in Polish; padrón, NIE, SIP, DGT and SEPA printouts leave personal and unknown bank fields blank; AGENTS.md trimmed to 12.8 KB; Google Calendar reminder finding recorded. Checked by all reviews (dual reviews CLEAR on round 5). 766 unit tests and 74 browser tests pass. Preview drop, backup proof and production drop run after merge."],
     ["2026-11-25", "Step 12 merged (PR #171, 25449d5; #168–#170 closed) and all 14 old tables dropped on both preview (post-drop backup restored cleanly) and production after a verified fresh Settings backup (valencia-db-backup-2026-11-25.json, 42 tables, restored to a local SQLite file). All 15 Casita roadmap steps (0–14) are now done."],
-    ["2026-12-02", "Post-go-live fixes (#172–#176, PR #177, merged). Rozliczenie gets private purchases with the joint card and repayments to the joint account: one line per person, also on Dziś, never netted with the partner balance, counted in the balance check. Every edit panel closes on a click beside it or Esc and asks first only when something changed. The visible name is now La Casita (feed entries are not duplicated), with runbook steps for the new address la-casita.vercel.app; the old address keeps working. The plan-save bug (#172) was not reproduced; its browser test stays. Marlena's 19,77 € was already paid back, so nothing was entered on production. 789 unit tests and 80 browser tests pass."]
+    ["2026-12-02", "Post-go-live fixes (#172–#176, PR #177, merged). Rozliczenie gets private purchases with the joint card and repayments to the joint account: one line per person, also on Dziś, never netted with the partner balance, counted in the balance check. Every edit panel closes on a click beside it or Esc and asks first only when something changed. The visible name is now La Casita (feed entries are not duplicated), with runbook steps for the new address la-casita.vercel.app; the old address keeps working. The plan-save bug (#172) was not reproduced; its browser test stays. Marlena's 19,77 € was already paid back, so nothing was entered on production. 789 unit tests and 80 browser tests pass."],
+    ["2026-12-05", "Step 16 (Money F) added at Patryk’s request: a ryczałt income entry takes the tax actually paid and own company costs, so the typed gross can be the real base and the split uses the real net. Questions settled (all as recommended); built as #182 and checked by all reviews."]
   ]
 };
 /* ===== end of DATA ===== */

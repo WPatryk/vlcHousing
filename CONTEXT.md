@@ -97,11 +97,11 @@ How one partner is taxed from a *valid from* month on: ryczałt or skala, the cu
 _Avoid_: Tax profile, regime
 
 **Income entry / Dochód miesiąca**:
-One partner's gross income for one month, in the currency it was typed in (EUR with its exchange rate, or PLN), plus business costs and social ZUS paid under skala.
+One partner's gross income for one month, in the currency it was typed in (EUR with its exchange rate, or PLN), plus business costs and social ZUS paid under skala, or own costs and the tax actually paid under ryczałt.
 _Avoid_: Salary, invoice
 
 **Net income / Dochód netto**:
-An income entry after social ZUS, health contribution, tax and costs, in PLN (≈ € at the latest NBP rate). Skala tax counts from January of the same year.
+An income entry after social ZUS, health contribution, tax and costs, in PLN (≈ € at the latest NBP rate). Skala tax counts from January of the same year. A ryczałt month uses the *tax actually paid* when it was typed (marked "wpisany"), otherwise the computed tax.
 _Avoid_: Take-home pay, salary
 
 **Warsaw net rent / Najem w Warszawie netto**:
