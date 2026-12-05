@@ -363,6 +363,14 @@ button.expense-row:hover { background: var(--raised); }
 .expense-history { padding-top: 12px; border-top: 1px solid var(--line); }
 .expense-history h3 { margin-bottom: 6px; font-weight: 700; color: var(--cobalt); }
 .expense-history li { padding: 4px 0; color: var(--muted); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.scan-button { position: relative; }
+.scan-button input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.scan-button:has(:focus-visible) { outline: 3px solid var(--clay); outline-offset: 3px; }
+.scan-button:has(:disabled) { color: var(--muted); background: var(--raised); box-shadow: none; }
+.receipt-lines > li { padding-top: 12px; border-top: 1px solid var(--line); }
+.receipt-lines > li > fieldset { display: grid; gap: 10px; }
+.receipt-lines legend { overflow-wrap: anywhere; }
+.receipt-totals { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
 .budget-split, .budget-details { display: grid; gap: 14px; min-width: 0; }
 .budget-split > * { min-width: 0; }
 .month-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 360px; }

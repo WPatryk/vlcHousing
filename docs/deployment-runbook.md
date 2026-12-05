@@ -58,7 +58,7 @@ turso db tokens create vlc-housing-db
 
 1. Navigate to [vercel.com/new](https://vercel.com/new).
 2. Select and import your GitHub repository: **`WPatryk/vlcHousing`**.
-3. Under **Environment Variables**, configure the 6 required keys:
+3. Under **Environment Variables**, configure the 6 required keys (and the optional `GEMINI_API_KEY`, see [Receipt scanning: Gemini key](#-receipt-scanning-gemini-key)):
 
 | Environment Variable | Value / Description | Example |
 | :--- | :--- | :--- |
@@ -68,6 +68,7 @@ turso db tokens create vlc-housing-db
 | `APP_PIN_MARLENA` | Marlena's 4-digit security PIN | `7496` |
 | `SESSION_SECRET` | 32-byte hex secret (`openssl rand -hex 32` or 64 random chars) | `4a8f9c2d1e...` |
 | `CALENDAR_TOKEN` | Secret UUID for external Webcal feed (`openssl rand -hex 16`) | `9d7e3a1f8b...` |
+| `GEMINI_API_KEY` | Optional. Google AI Studio key for "Zeskanuj paragon"; without it the button is hidden | `AIza...` |
 
 4. Click **Deploy**. Vercel will build and assign a production URL (`https://vlc-housing.vercel.app`). The main address is `https://la-casita.vercel.app`, added by hand: see [Address la-casita.vercel.app](#-address-la-casitavercelapp).
 
@@ -125,6 +126,26 @@ Vercel previews sit behind the Vercel login, so Google cannot subscribe to a pre
 ### Google Calendar reminders
 
 Google ignores the alarms inside a subscribed feed: every La Casita event uses the calendar's own default reminders (checked 2026-11-25, when the "1 day before" alarm never arrived). Each partner sets them once on calendar.google.com ➔ **Settings** ➔ the **La Casita** calendar (a subscription made before the rename may still show **Casita**) ➔ **Event notifications** and **All-day event notifications** (for example 1 day before; Patryk did on 2026-11-25). If La Casita events do not show on a phone, turn the calendar on in the Google Calendar app ➔ **Settings** ➔ **La Casita** ➔ **Sync**.
+
+---
+
+## 🧾 Receipt scanning: Gemini key
+
+"Zeskanuj paragon" in Dodaj wydatek sends the shrunk receipt photo to Google's Gemini (`gemini-3.8-flash`).
+The button shows only where `GEMINI_API_KEY` is set.
+Use a paid project: on the paid tier Google does not use prompts and answers to improve its products ([terms](https://aistudio.google.com/docs/terms)).
+
+Patryk, once (done 2026-12-05 for the project "La Casita"):
+
+1. [aistudio.google.com](https://aistudio.google.com) ➔ **Projects**: import or choose the project. The **Billing Tier** column must show a paid tier, not **Free** ([billing](https://aistudio.google.com/docs/billing)).
+2. **Billing** ➔ **Set up prepay** for that project.
+3. **Spend** ➔ **Set spend cap**: a small monthly cap, about $5.
+4. **API Keys** ➔ **Create API key** in that project ([API key](https://aistudio.google.com/docs/api-key)).
+5. Vercel ➔ project **vlc-housing** ➔ **Settings** ➔ **Environment Variables**: add `GEMINI_API_KEY` for **Production** and **Preview**, then redeploy.
+
+Check: the Dodaj wydatek sheet on the preview shows "Zeskanuj paragon".
+Agents check only that the variable exists (its name in Vercel); they never read or print the key.
+Tests never call Google: the e2e server points `GEMINI_API_BASE_URL` at a fake server (`e2e/fake_gemini.ts`) with a dummy key.
 
 ---
 

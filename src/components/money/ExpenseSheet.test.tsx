@@ -11,6 +11,7 @@ vi.mock("@/app/money_actions", async () => {
   const { IMPORTED_MONTH } = await import("@/lib/money/expense_rules");
   return { addExpenseAction: vi.fn().mockResolvedValue({ success: false, error: IMPORTED_MONTH }) };
 });
+vi.mock("@/app/receipt_actions", () => ({ scanReceiptAction: vi.fn() }));
 HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) { this.open = true; };
 afterEach(cleanup);
 
@@ -89,4 +90,15 @@ it("says the expense may be saved when no answer came, keeps the typed amount an
 
   await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
   expect(vi.mocked(addExpenseAction).mock.calls.map(([input]) => (input as { clientRequestId: string }).clientRequestId)).toEqual([clientRequestId, clientRequestId]);
+});
+
+it("offers receipt scanning only on a new expense and only when the server has a Gemini key", () => {
+  const { rerender } = render(<LanguageProvider initialLanguage="pl"><ExpenseSheet money={MONEY} onClose={vi.fn()} /></LanguageProvider>);
+  expect(screen.queryByLabelText("Zeskanuj paragon")).toBeNull();
+
+  rerender(<LanguageProvider initialLanguage="pl"><ExpenseSheet money={{ ...MONEY, canScanReceipts: true }} onClose={vi.fn()} /></LanguageProvider>);
+  expect(screen.getByLabelText("Zeskanuj paragon")).toBeTruthy();
+
+  rerender(<LanguageProvider initialLanguage="pl"><ExpenseSheet money={{ ...MONEY, canScanReceipts: true }} draft={{ note: "Lampa" }} onClose={vi.fn()} /></LanguageProvider>);
+  expect(screen.queryByLabelText("Zeskanuj paragon")).toBeNull();
 });

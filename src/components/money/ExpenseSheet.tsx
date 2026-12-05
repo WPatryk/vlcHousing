@@ -15,6 +15,7 @@ import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
 import { EditSheet } from "../casita/EditSheet";
 import { amountValidity, onAmountChange } from "./amount_field";
+import { ReceiptReview, ReceiptScanButton, type ReceiptScan } from "./ReceiptScan";
 
 export type MoneyCategory = typeof moneyCategories.$inferSelect;
 export type MoneyExpense = typeof moneyExpenses.$inferSelect;
@@ -36,6 +37,8 @@ export interface MoneyData {
   bills: MoneyBill[];
   billReminders: BillReminder[];
   plannedThingsCents: number;
+  /** Whether the server has a Gemini key, so "Zeskanuj paragon" can work. */
+  canScanReceipts?: boolean;
 }
 
 const THING_NOT_LINKED = "thing-not-linked";
@@ -100,6 +103,7 @@ export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: 
   const [categoryId, setCategoryId] = useState(defaults.categoryId ?? (draft ? undefined : money.quickCategoryIds[0]));
   const [clientRequestId] = useState(() => draft?.clientRequestId ?? crypto.randomUUID());
   const { failure, isSaving, run } = useSheetSave(onClose);
+  const [scan, setScan] = useState<ReceiptScan>();
   const choosable = categories.filter((category) => category.parentId && (!category.isHidden || category.id === defaults.categoryId));
   const nameOf = (id: number) => categories.find((category) => category.id === id)?.name ?? "";
 
@@ -126,6 +130,8 @@ export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: 
     if (expense && window.confirm(t.money.deleteConfirm)) void run(() => deleteExpenseAction({ id: expense.id }), "deleted");
   };
 
+  if (scan) return <EditSheet labelledBy="receipt-review-title" onClose={onClose}><ReceiptReview money={money} scan={scan} onClose={onClose} /></EditSheet>;
+
   return (
     <EditSheet labelledBy="expense-sheet-title" onClose={onClose}>
       <form className="expense-form" onSubmit={submit}>
@@ -133,6 +139,7 @@ export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: 
           <h2 id="expense-sheet-title">{expense ? t.money.editTitle : t.money.addTitle}</h2>
           <button type="button" className="icon-button" aria-label={t.shell.close} onClick={onClose}><CasitaIcon name="close" /></button>
         </div>
+        {money.canScanReceipts && !expense && !bill && !draft && <ReceiptScanButton onScanned={setScan} />}
         <label className="field amount-field">
           {t.money.amount}
           <span className="amount-input">
@@ -175,7 +182,7 @@ export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: 
   );
 }
 
-function CategoryPicker({ categories, choosable, categoryId, onChange }: {
+export function CategoryPicker({ categories, choosable, categoryId, onChange }: {
   categories: MoneyCategory[]; choosable: MoneyCategory[]; categoryId: number | undefined; onChange: (categoryId: number) => void;
 }) {
   const { t } = useLanguage();
