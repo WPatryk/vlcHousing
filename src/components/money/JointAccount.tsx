@@ -10,7 +10,7 @@ import { JOINT_DEBT_FIELDS, JOINT_DEBT_KINDS, jointOwed, type JointDebtKind } fr
 import { CasitaIcon } from "../casita/CasitaIcon";
 import { EditSheet } from "../casita/EditSheet";
 import { amountValidity, onAmountChange } from "./amount_field";
-import { ACTION_KEY, ChangeHistory, useSheetSave } from "./ExpenseSheet";
+import { ACTION_KEY, ChangeHistory, NO_ANSWER, noAnswer, useSheetSave } from "./ExpenseSheet";
 import { Entry, runWithToast, type ListChange, type SettleData } from "./SettleUpView";
 
 type JointDebt = SettleData["jointDebts"][number];
@@ -44,7 +44,7 @@ function JointDebtForm({ today, owedToJoint }: { today: string; owedToJoint: Rec
     if (!form.reportValidity() || !amountCents) return;
     const fields = new FormData(form);
     setIsSaving(true);
-    const isSaved = await runWithToast(() => addJointDebtAction({ kind, paidOn: String(fields.get("paidOn")), person, amountCents, note: String(fields.get("note")), clientRequestId }), "jointAdded");
+    const isSaved = await runWithToast(() => addJointDebtAction({ kind, paidOn: String(fields.get("paidOn")), person, amountCents, note: String(fields.get("note")), clientRequestId }).catch(noAnswer), "jointAdded");
     setIsSaving(false);
     if (!isSaved) return;
     setAmountText("");
@@ -151,7 +151,7 @@ function JointDebtSheet({ row, changes, today, onClose }: { row: JointDebt; chan
           <label className="field">{t.money.date}<input type="date" name="date" required max={today} defaultValue={row.paidOn} /></label>
           <label className="field">{t.money.note}<input name="note" autoComplete="off" maxLength={NOTE_MAX_LENGTH} defaultValue={row.note ?? ""} /></label>
         </div>
-        {failure !== undefined && <p role="alert" className="text-bad">{failure === EXPENSE_CHANGED ? t.money.settleChanged : t.money.saveFailed}</p>}
+        {failure !== undefined && <p role="alert" className="text-bad">{t.money[failure === EXPENSE_CHANGED ? "settleChanged" : failure === NO_ANSWER ? "noAnswer" : "saveFailed"]}</p>}
         <button type="submit" className="button-primary" disabled={isSaving}>{t.money.saveChanges}</button>
         <button type="button" className="button-quiet" disabled={isSaving} onClick={() => void run(() => deleteJointDebtAction({ id: row.id }), "jointDeleted")}>{t.money.deleteJoint}</button>
         <ChangeHistory changes={changes.filter((change) => change.rowId === row.id)} fields={JOINT_DEBT_FIELDS}

@@ -140,6 +140,22 @@ _Avoid_: Personal expense (that one is split between the partners), loan
 Money a partner puts back into the joint account to pay off joint-account debts, in € only. "Wyrównaj" fills the whole amount that person owes. Paying more than owed hides the line; the extra stays in the total and offsets that person's later purchases.
 _Avoid_: Payback (that one goes to the other partner), contribution
 
+**Receipt scan / Zeskanuj paragon**:
+A photo of a shop receipt read by Gemini into a list of lines (receipt text, short translation, price after discounts, suggested subcategory), with the shop, date and total. Only € receipts. The photo is shrunk on the phone and never stored. Nothing is saved by the scan itself.
+_Avoid_: OCR, import, upload
+
+**Receipt review / Sprawdź paragon**:
+The screen after a scan where a partner checks each line (price, subcategory, a "Prywatne" tick for Patryk or Marlena, Usuń), the date, the shop and who paid (Konto wspólne by default), with the sum of the lines against the receipt total.
+_Avoid_: Draft expense, preview
+
+**Receipt save / Zapisz paragon**:
+Saving a reviewed receipt: one expense per subcategory from the shared lines (note = shop) and, when Konto wspólne paid, one joint-account debt per person from their personal lines. Personal lines paid by a partner are not logged. All or nothing, and a second press never saves twice. Line items are not kept.
+_Avoid_: Receipt (as a stored record), split receipt
+
+**Lost answer / Brak odpowiedzi**:
+A save whose call failed or got no answer, so it may have gone through. The form keeps what was typed and asks to check the list before pressing Zapisz again; that retry never adds twice. Different from a refusal, which says why nothing was saved.
+_Avoid_: Error, failed save
+
 **Excel history / Historia z Excela**:
 Monthly spending totals per subcategory, in złoty, from the household's joint Excel budgets (2024 up to the month before Money went live), mapped from the old categories to the new tree. Read-only; never counts in the plan, Zostało, settle-up or contributions. A month in that range is a **history month** and accepts no Casita expenses.
 _Avoid_: Imported expenses, archive

@@ -31,6 +31,23 @@ const clickOutside = () => {
 };
 const pressEsc = () => fireEvent(sheet(), new Event("cancel", { cancelable: true }));
 
+it("stays open on a click outside it and on Esc while a form in it is saving", () => {
+  const onClose = vi.fn();
+  render(
+    <LanguageProvider initialLanguage="pl">
+      <EditSheet labelledBy="sheet-title" onClose={onClose}><h2 id="sheet-title">Edycja</h2><form aria-busy="true"><input name="title" /></form></EditSheet>
+    </LanguageProvider>,
+  );
+
+  clickOutside();
+  pressEsc();
+  // A second Esc or Android back may skip cancel and close the dialog directly.
+  fireEvent(sheet(), new Event("close"));
+
+  expect(onClose).not.toHaveBeenCalled();
+  expect(sheet()).toHaveProperty("open", true);
+});
+
 it("closes an unchanged panel at once on a click outside it and on Esc", () => {
   const onClose = vi.fn();
   const confirm = vi.spyOn(window, "confirm");

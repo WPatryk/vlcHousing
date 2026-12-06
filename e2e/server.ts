@@ -1,5 +1,6 @@
 import { spawn } from "child_process";
 import path from "path";
+import { FAKE_GEMINI_KEY, startFakeGemini } from "./fake_gemini";
 
 const SERVER_PORT = Number(process.env.E2E_PORT ?? 3000);
 const SERVER_URL = `http://localhost:${SERVER_PORT}`;
@@ -23,6 +24,7 @@ async function waitForServer() {
 export default async function startE2eServer() {
   const isPortTaken = await fetch(SERVER_URL).then(() => true, () => false);
   if (isPortTaken) throw new Error(`Port ${SERVER_PORT} is already in use by another program. Run with a free port, e.g. E2E_PORT=3117 pnpm test:e2e.`);
+  const fakeGemini = await startFakeGemini();
   const server = spawn(process.execPath, [path.join(process.cwd(), "node_modules/next/dist/bin/next"), "dev", "-p", String(SERVER_PORT)], {
     detached: process.platform !== "win32",
     env: {
@@ -30,6 +32,8 @@ export default async function startE2eServer() {
       E2E_DATABASE_PATH: path.join(process.cwd(), ".e2e/properties.db"),
       E2E_NOW: SERVER_NOW,
       E2E_NBP_RATE: "4.3",
+      GEMINI_API_BASE_URL: fakeGemini.baseUrl,
+      GEMINI_API_KEY: FAKE_GEMINI_KEY,
       APP_PIN_MARLENA: "7496",
       APP_PIN_PATRYK: "0070",
       SESSION_SECRET: "vlc_housing_default_session_secret_2026",
@@ -40,6 +44,7 @@ export default async function startE2eServer() {
   });
 
   const stopServer = async () => {
+    await fakeGemini.stop();
     if (!server.pid) return;
     if (process.platform === "win32") {
       await new Promise<void>((resolve) => {

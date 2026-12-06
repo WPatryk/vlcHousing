@@ -9,7 +9,7 @@ import { INCOME_CURRENCIES, PERSONS, type IncomeCurrency } from "@/lib/money/inc
 import { CasitaIcon } from "../casita/CasitaIcon";
 import { EditSheet } from "../casita/EditSheet";
 import { amountValidity, onAmountChange } from "./amount_field";
-import { ACTION_KEY, ChangeHistory, useSheetSave } from "./ExpenseSheet";
+import { ACTION_KEY, ChangeHistory, NO_ANSWER, useSheetSave } from "./ExpenseSheet";
 import { amount, type SettleData } from "./SettleUpView";
 
 export type SettleEntry = { kind: "payback"; row: SettleData["paybacks"][number] } | { kind: "opening"; row: SettleData["openingBalance"][number] };
@@ -83,7 +83,7 @@ export function SettleSheet({ entry, changes, today, onClose }: { entry: SettleE
           <label className="field">{t.money.date}<input type="date" name="date" required max={isPayback ? today : undefined} defaultValue={isPayback ? entry.row.paidOn : entry.row.owedOn} /></label>
           {isPayback && <label className="field">{t.money.note}<input name="note" autoComplete="off" maxLength={NOTE_MAX_LENGTH} defaultValue={entry.row.note ?? ""} /></label>}
         </div>
-        {failure !== undefined && <p role="alert" className="text-bad">{failure === EXPENSE_CHANGED ? t.money.settleChanged : t.money.saveFailed}</p>}
+        {failure !== undefined && <p role="alert" className="text-bad">{t.money[failure === EXPENSE_CHANGED ? "settleChanged" : failure === NO_ANSWER ? "noAnswer" : "saveFailed"]}</p>}
         <button type="submit" className="button-primary" disabled={isSaving}>{t.money.saveChanges}</button>
         {isPayback && <button type="button" className="button-quiet" disabled={isSaving} onClick={() => void run(() => deletePaybackAction({ id: row.id }), "paybackDeleted")}>{t.money.deletePayback}</button>}
         <ChangeHistory changes={changes.filter((change) => change.kind === kind && change.rowId === row.id)} fields={isPayback ? PAYBACK_FIELDS : OPENING_FIELDS}

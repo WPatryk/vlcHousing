@@ -39,6 +39,8 @@ export function EditSheet({ labelledBy, className = "expense-sheet", onClose, ch
   };
 
   const closeUnlessKept = (dialog: HTMLDialogElement) => {
+    // A form that is saving keeps the panel: closing it would drop the save's answer and its request id.
+    if (dialog.querySelector('form[aria-busy="true"]')) return;
     const isChanged = Array.from(dialog.querySelectorAll("form")).some((form) => openedState.get(form) !== formState(form));
     if (isChanged && !window.confirm(t.shell.discardChanges)) return;
     // Checklist renames save on blur and sit outside the forms; unmounting a focused field never fires blur. Blur only now, so a kept panel keeps focus for the next Esc.
@@ -53,7 +55,8 @@ export function EditSheet({ labelledBy, className = "expense-sheet", onClose, ch
       className={className}
       // A click on blank space inside keeps focus here, so Esc still reaches onKeyDown.
       tabIndex={-1}
-      onClose={onClose}
+      // A repeated Esc or Android back can close the dialog without cancel; a saving form reopens it.
+      onClose={(event) => { if (event.currentTarget.querySelector('form[aria-busy="true"]')) event.currentTarget.showModal(); else onClose(); }}
       // Esc never reaches the browser's own close, which may skip the cancel event on a repeated Esc; cancel stays for the Android back gesture.
       onKeyDown={(event) => { if (event.key !== "Escape") return; event.preventDefault(); closeUnlessKept(event.currentTarget); }}
       onCancel={(event) => { event.preventDefault(); closeUnlessKept(event.currentTarget); }}

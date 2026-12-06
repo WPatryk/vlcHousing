@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { and, eq, gt, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNotNull, isNull, like, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
 import { moneyBalanceChecks, moneyBills, moneyCategories, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyClosedMonths, moneyIncomeSplit, moneyJointDebtChanges, moneyJointDebts, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent } from "@/db/schema";
@@ -17,6 +17,7 @@ import {
 } from "@/lib/money/income";
 import { JOINT_DEBT_FIELDS, JOINT_DEBT_KINDS } from "@/lib/money/joint_debts";
 import { lastDayOfNextMonth, MONTH_PATTERN } from "@/lib/money/month_budget";
+import { RECEIPT_NOTHING_TO_SAVE, receiptRows } from "@/lib/money/receipt";
 import { BILL_FREQUENCIES, BILL_NAME_MAX_LENGTH, billDueDates, MAX_BILL_DAY, MONTHS_PER_YEAR } from "@/lib/money/bills";
 
 const expenseSchema = z.object({
@@ -73,6 +74,67 @@ export async function addExpenseAction(input: unknown) {
   })(input);
 }
 
+const receiptSchema = z.object({
+  clientRequestId: z.uuid(),
+  spentOn: z.iso.date().refine((date) => date <= madridDate(serverNow())),
+  shop: z.string().max(NOTE_MAX_LENGTH),
+  paidBy: z.enum(PAYERS),
+  lines: z.array(z.object({
+    label: z.string().trim().max(NOTE_MAX_LENGTH),
+    amountCents: z.number().int().positive().max(MAX_EXPENSE_CENTS),
+    categoryId: z.number().int(),
+    personal: z.enum(PERSONS).optional(),
+  })).min(1),
+});
+
+/** Whether the rows already saved under a receipt's request id are exactly the rows this retry would save. */
+function matchesSaved<Values, Field extends keyof Values>(
+  rows: { clientRequestId: string; values: Values }[], saved: ({ clientRequestId: string | null } & { [Key in Field]: unknown })[], fields: readonly Field[],
+) {
+  return saved.length === rows.length && rows.every((row) => saved.some((savedRow) =>
+    savedRow.clientRequestId === row.clientRequestId && fields.every((field) => savedRow[field] === row.values[field])));
+}
+
+/**
+ * Saves a reviewed receipt (`receiptRows`) in one transaction. Each row's request id is the receipt's id plus its key, so a
+ * retry finds the rows it saved: the same set is success with nothing added, a different set is refused.
+ */
+export async function saveReceiptAction(input: unknown) {
+  return createSafeAction(receiptSchema, async ({ clientRequestId, spentOn, paidBy, ...receipt }) => {
+    const partner = await signedInPartner();
+    const rows = receiptRows({ ...receipt, paidBy });
+    if (!rows.expenses.length && !rows.debts.length) throw new Error(RECEIPT_NOTHING_TO_SAVE);
+    if ([...rows.expenses, ...rows.debts].some((row) => row.amountCents > MAX_EXPENSE_CENTS)) throw new Error("Amount too large.");
+    for (const { categoryId } of rows.expenses) assertUsableCategory(await findCategory(categoryId));
+    await assertOutsideHistory(spentOn);
+    const expenses = rows.expenses.map(({ categoryId, amountCents, note }) => ({
+      clientRequestId: `${clientRequestId}:expense:${categoryId}`, values: { amountCents, categoryId, spentOn, note, paidBy },
+    }));
+    const debts = rows.debts.map(({ person, amountCents, note }) => ({
+      clientRequestId: `${clientRequestId}:debt:${person}`, values: { kind: "purchase" as const, paidOn: spentOn, person, amountCents, note },
+    }));
+    const now = serverNow();
+    await db.transaction(async (tx) => {
+      const savedExpenses = await tx.select().from(moneyExpenses).where(like(moneyExpenses.clientRequestId, `${clientRequestId}:%`));
+      const savedDebts = await tx.select().from(moneyJointDebts).where(like(moneyJointDebts.clientRequestId, `${clientRequestId}:%`));
+      if (savedExpenses.length || savedDebts.length) {
+        const isSameReceipt = matchesSaved(expenses, savedExpenses, EXPENSE_FIELDS) && matchesSaved(debts, savedDebts, ADDED_JOINT_DEBT_FIELDS);
+        if (!isSameReceipt) throw new Error(EXPENSE_ALREADY_SAVED);
+        return;
+      }
+      for (const { clientRequestId: rowRequestId, values } of expenses) {
+        const [added] = await tx.insert(moneyExpenses).values({ ...values, clientRequestId: rowRequestId, enteredBy: partner, createdAt: now, updatedAt: now }).returning({ id: moneyExpenses.id });
+        await tx.insert(moneyExpenseChanges).values({ expenseId: added.id, changedBy: partner, changedAt: now, action: "add", newValues: JSON.stringify(values) });
+      }
+      for (const { clientRequestId: rowRequestId, values } of debts) {
+        const [added] = await tx.insert(moneyJointDebts).values({ ...values, clientRequestId: rowRequestId, enteredBy: partner, createdAt: now, updatedAt: now }).returning({ id: moneyJointDebts.id });
+        await tx.insert(moneyJointDebtChanges).values({ rowId: added.id, changedBy: partner, changedAt: now, action: "add", newValues: JSON.stringify(values) });
+      }
+    });
+    revalidatePath("/");
+  })(input);
+}
+
 export async function editExpenseAction(input: unknown) {
   return createSafeAction(expenseSchema.extend({ id: z.number().int(), updatedAt: z.string() }), async ({ id, updatedAt, ...values }) => {
     const partner = await signedInPartner();
@@ -80,8 +142,7 @@ export async function editExpenseAction(input: unknown) {
     const now = serverNow();
     await db.transaction(async (tx) => {
       const expense = await tx.query.moneyExpenses.findFirst({ where: eq(moneyExpenses.id, id) });
-      if (!expense || expense.isDeleted) throw new Error("Expense not found.");
-      if (expense.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
+      if (expense?.isDeleted !== false || expense.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
       assertUsableCategory(await tx.query.moneyCategories.findFirst({ where: eq(moneyCategories.id, values.categoryId) }), expense.categoryId);
       const change = changedFields(expense, values, EXPENSE_FIELDS);
       if (!change) return;
@@ -102,7 +163,7 @@ const editChange = (changedBy: Partner, changedAt: string, change: { oldValues: 
  * Soft delete (or restore) one row and log the change; the tables differ in their change-row columns, so each caller
  * passes the update (returning the rows it touched) and the change-row insert.
  */
-function softDeleteAction(isDeleted: boolean, notFound: string, steps: {
+function softDeleteAction(isDeleted: boolean, steps: {
   flip: (tx: Transaction, id: number, set: { isDeleted: boolean; deletedAt: string | null; updatedAt: string }) => Promise<unknown[]>;
   log: (tx: Transaction, id: number, change: { changedBy: Partner; changedAt: string; action: "delete" | "restore"; oldValues: string; newValues: string }) => Promise<unknown>;
 }) {
@@ -111,7 +172,7 @@ function softDeleteAction(isDeleted: boolean, notFound: string, steps: {
     const now = serverNow();
     await db.transaction(async (tx) => {
       const updated = await steps.flip(tx, id, { isDeleted, deletedAt: isDeleted ? now : null, updatedAt: now });
-      if (!updated.length) throw new Error(notFound);
+      if (!updated.length) throw new Error(EXPENSE_CHANGED);
       await steps.log(tx, id, {
         changedBy: partner, changedAt: now, action: isDeleted ? "delete" : "restore",
         oldValues: JSON.stringify({ isDeleted: !isDeleted }), newValues: JSON.stringify({ isDeleted }),
@@ -122,7 +183,7 @@ function softDeleteAction(isDeleted: boolean, notFound: string, steps: {
 }
 
 function setDeleted(isDeleted: boolean) {
-  return softDeleteAction(isDeleted, "Expense not found.", {
+  return softDeleteAction(isDeleted, {
     flip: (tx, id, set) => tx.update(moneyExpenses).set(set)
       .where(and(eq(moneyExpenses.id, id), eq(moneyExpenses.isDeleted, !isDeleted))).returning({ id: moneyExpenses.id }),
     log: (tx, id, change) => tx.insert(moneyExpenseChanges).values({ expenseId: id, ...change }),
@@ -173,8 +234,7 @@ export async function editPaybackAction(input: unknown) {
     const now = serverNow();
     await db.transaction(async (tx) => {
       const payback = await tx.query.moneyPaybacks.findFirst({ where: eq(moneyPaybacks.id, id) });
-      if (!payback || payback.isDeleted) throw new Error("Payback not found.");
-      if (payback.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
+      if (payback?.isDeleted !== false || payback.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
       const change = changedFields(payback, values, PAYBACK_FIELDS);
       if (!change) return;
       if ("amountCents" in change.newValues) Object.assign(change, { oldValues: { ...change.oldValues, amountCurrency: payback.currency }, newValues: { ...change.newValues, amountCurrency: values.currency } });
@@ -186,7 +246,7 @@ export async function editPaybackAction(input: unknown) {
 }
 
 function setPaybackDeleted(isDeleted: boolean) {
-  return softDeleteAction(isDeleted, "Payback not found.", {
+  return softDeleteAction(isDeleted, {
     flip: (tx, id, set) => tx.update(moneyPaybacks).set(set)
       .where(and(eq(moneyPaybacks.id, id), eq(moneyPaybacks.isDeleted, !isDeleted))).returning({ id: moneyPaybacks.id }),
     log: (tx, id, change) => tx.insert(moneySettleChanges).values({ kind: "payback", rowId: id, ...change }),
@@ -234,8 +294,7 @@ export async function editJointDebtAction(input: unknown) {
     const now = serverNow();
     await db.transaction(async (tx) => {
       const row = await tx.query.moneyJointDebts.findFirst({ where: eq(moneyJointDebts.id, id) });
-      if (!row || row.isDeleted) throw new Error("Joint-account entry not found.");
-      if (row.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
+      if (row?.isDeleted !== false || row.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
       const change = changedFields(row, values, JOINT_DEBT_FIELDS);
       if (!change) return;
       await tx.update(moneyJointDebts).set({ ...values, updatedAt: now }).where(eq(moneyJointDebts.id, id));
@@ -246,7 +305,7 @@ export async function editJointDebtAction(input: unknown) {
 }
 
 function setJointDebtDeleted(isDeleted: boolean) {
-  return softDeleteAction(isDeleted, "Joint-account entry not found.", {
+  return softDeleteAction(isDeleted, {
     flip: (tx, id, set) => tx.update(moneyJointDebts).set(set)
       .where(and(eq(moneyJointDebts.id, id), eq(moneyJointDebts.isDeleted, !isDeleted))).returning({ id: moneyJointDebts.id }),
     log: (tx, id, change) => tx.insert(moneyJointDebtChanges).values({ rowId: id, ...change }),
@@ -275,8 +334,7 @@ export async function editOpeningBalanceAction(input: unknown) {
     const now = serverNow();
     await db.transaction(async (tx) => {
       const opening = await tx.query.moneyOpeningBalance.findFirst({ where: eq(moneyOpeningBalance.id, id) });
-      if (!opening) throw new Error("Opening balance not found.");
-      if (opening.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
+      if (opening?.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
       const change = changedFields(opening, values, OPENING_FIELDS);
       if (!change) return;
       if ("amountCents" in change.newValues) Object.assign(change, { oldValues: { ...change.oldValues, amountCurrency: opening.currency }, newValues: { ...change.newValues, amountCurrency: values.currency } });
@@ -376,8 +434,7 @@ export async function editBillAction(input: unknown) {
   return createSafeAction(billSchema.and(editedRow), async ({ id, updatedAt, ...values }) => {
     await signedInPartner();
     const bill = await db.query.moneyBills.findFirst({ where: eq(moneyBills.id, id) });
-    if (!bill) throw new Error("Unknown bill.");
-    if (bill.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
+    if (bill?.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
     assertUsableCategory(await findCategory(values.categoryId), bill.categoryId);
     await assertOutsideHistory(values.startsOn);
     const now = serverNow();
@@ -396,7 +453,7 @@ export async function endBillAction(input: unknown) {
     const today = madridDate(now);
     const updated = await db.update(moneyBills).set({ endsOn: sql`max(${today}, ${moneyBills.startsOn})`, updatedAt: now })
       .where(and(eq(moneyBills.id, id), or(isNull(moneyBills.endsOn), gt(moneyBills.endsOn, today)))).returning({ id: moneyBills.id });
-    if (!updated.length) throw new Error("Unknown bill.");
+    if (!updated.length) throw new Error(EXPENSE_CHANGED);
     revalidatePath("/");
   })(input);
 }

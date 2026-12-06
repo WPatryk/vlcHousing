@@ -307,4 +307,34 @@ test.describe("settling up on Pieniądze", () => {
       expect(errors).toEqual([]);
     });
   }
+
+  test("a payback saved but whose answer was lost says it may be saved, keeps the form, and a second save adds nothing", async ({ page }) => {
+    const copy = EDIT_COPY.pl;
+    const note = "Zwrot bez odpowiedzi";
+    await page.clock.install({ time: new Date("2026-11-01T10:00:00+01:00") });
+    await page.goto("/login");
+    await page.getByRole("button", { name: copy.language, exact: true }).click();
+    await loginViaKeypad(page, "Patryk");
+    await page.goto("/?tab=money&view=settle");
+    const toasts = page.getByRole("region", { name: copy.notifications });
+    let isAnswerDropped = false;
+    await page.route("**/*", async (route) => {
+      if (isAnswerDropped || !route.request().headers()["next-action"] || !route.request().postData()?.includes(note)) return route.continue();
+      isAnswerDropped = true;
+      await route.fetch();
+      await route.abort();
+    });
+
+    const paybackForm = page.getByRole("form", { name: copy.addPayback });
+    await paybackForm.getByRole("radio", { name: "Marlena" }).check();
+    await paybackForm.getByRole("textbox", { name: copy.amount }).fill("100");
+    await paybackForm.getByRole("textbox", { name: copy.note }).fill(note);
+    await paybackForm.getByRole("button", { name: copy.savePayback }).click();
+
+    await expect(toasts).toContainText("Brak odpowiedzi. Mogło się zapisać: sprawdź listę. Jeśli wpisu nie ma, naciśnij Zapisz jeszcze raz (nie doda się podwójnie).");
+    await expect(paybackForm.getByRole("textbox", { name: copy.note })).toHaveValue(note);
+    await paybackForm.getByRole("button", { name: copy.savePayback }).click();
+    await expect(toasts).toContainText(copy.paybackAdded);
+    await expect(page.getByRole("region", { name: copy.entries }).getByRole("listitem").filter({ hasText: note })).toHaveCount(1);
+  });
 });

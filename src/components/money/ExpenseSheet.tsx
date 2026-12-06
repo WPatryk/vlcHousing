@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { moneyBills, moneyCategories, moneyExpenseChanges, moneyExpenses } from "@/db/schema";
 import { addExpenseAction, deleteExpenseAction, editExpenseAction } from "@/app/money_actions";
@@ -11,10 +11,12 @@ import {
   CENTS_PER_EURO, EXPENSE_ALREADY_SAVED, EXPENSE_CHANGED, EXPENSE_FIELDS, formatCents, IMPORTED_MONTH, madridDate, NOTE_MAX_LENGTH, parseAmountCents, PAYERS, type ExpenseField,
 } from "@/lib/money/expense_rules";
 import { lastDayOfNextMonth } from "@/lib/money/month_budget";
+import { RECEIPT_NOTHING_TO_SAVE } from "@/lib/money/receipt";
 import { showToast } from "@/lib/ui/toast_store";
 import { CasitaIcon } from "../casita/CasitaIcon";
 import { EditSheet } from "../casita/EditSheet";
 import { amountValidity, onAmountChange } from "./amount_field";
+import { ReceiptReview, ReceiptScanButton, type ReceiptScan } from "./ReceiptScan";
 
 export type MoneyCategory = typeof moneyCategories.$inferSelect;
 export type MoneyExpense = typeof moneyExpenses.$inferSelect;
@@ -36,14 +38,20 @@ export interface MoneyData {
   bills: MoneyBill[];
   billReminders: BillReminder[];
   plannedThingsCents: number;
+  /** Whether the server has a Gemini key, so "Zeskanuj paragon" can work. */
+  canScanReceipts?: boolean;
 }
 
 const THING_NOT_LINKED = "thing-not-linked";
-const FAILURE_KEYS = {
-  [EXPENSE_CHANGED]: "expenseChanged", [IMPORTED_MONTH]: "importedMonth", [EXPENSE_ALREADY_SAVED]: "expenseAlreadySaved", [THING_NOT_LINKED]: "thingNotLinked",
+/** The call threw or no answer came, so the save may have gone through; only forms whose retry cannot add twice catch with `noAnswer`. */
+export const NO_ANSWER = "no-answer";
+export const noAnswer = () => ({ success: false as const, error: NO_ANSWER });
+export const FAILURE_KEYS = {
+  [EXPENSE_CHANGED]: "expenseChanged", [IMPORTED_MONTH]: "importedMonth", [EXPENSE_ALREADY_SAVED]: "expenseAlreadySaved", [THING_NOT_LINKED]: "thingNotLinked", [NO_ANSWER]: "noAnswer",
+  [RECEIPT_NOTHING_TO_SAVE]: "receiptNothingToSave",
 } as const;
 
-/** Saving from an edit sheet: a refusal stays in the sheet (a stale edit also reloads the data); a success shows a toast and closes it. */
+/** Saving from an edit sheet: a refusal or a lost answer stays in the sheet (a stale edit also reloads the data); a success shows a toast and closes it. */
 export function useSheetSave(onClose: () => void) {
   const router = useRouter();
   const [failure, setFailure] = useState<string>();
@@ -51,7 +59,7 @@ export function useSheetSave(onClose: () => void) {
   const run = async (save: () => Promise<{ success: boolean; error?: string }>, done: keyof (typeof translations)["en"]["money"]) => {
     setIsSaving(true);
     setFailure(undefined);
-    const result = await save().catch(() => ({ success: false, error: undefined }));
+    const result = await save().catch(noAnswer);
     setIsSaving(false);
     if (!result.success) {
       if (result.error === EXPENSE_CHANGED) router.refresh();
@@ -84,6 +92,10 @@ function expenseDefaults(expense: MoneyExpense | undefined, bill: BillReminder |
   return { categoryId: draft?.categoryId, spentOn: today, note: draft?.note ?? "", paidBy: "joint" };
 }
 
+/** Every typed field plus the category selects, which are unnamed and follow the chosen category. */
+const formSnapshot = (form: HTMLFormElement) =>
+  JSON.stringify([...new FormData(form), ...Array.from(form.querySelectorAll("select"), (select) => select.value)]);
+
 export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: ExpenseSheetProps) {
   const { t, language } = useLanguage();
   const payerLabel = usePayerLabel();
@@ -97,6 +109,23 @@ export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: 
   const [categoryId, setCategoryId] = useState(defaults.categoryId ?? (draft ? undefined : money.quickCategoryIds[0]));
   const [clientRequestId] = useState(() => draft?.clientRequestId ?? crypto.randomUUID());
   const { failure, isSaving, run } = useSheetSave(onClose);
+  const [scan, setScan] = useState<ReceiptScan>();
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const openedForm = useRef<string>(undefined);
+  const isSavingNow = useRef(isSaving);
+  useEffect(() => { isSavingNow.current = isSaving; }, [isSaving]);
+  const rememberForm = (form: HTMLFormElement | null) => {
+    formRef.current = form;
+    if (form && openedForm.current === undefined) openedForm.current = formSnapshot(form);
+  };
+  // The scan can take a while: the form may be changed or already saving meanwhile, and the review replaces it.
+  // Read the live form and save state: this callback was made before the scan started, so its state is old.
+  const openScan = (scanned: ReceiptScan) => {
+    if (isSavingNow.current) return;
+    const isChanged = formRef.current !== null && formSnapshot(formRef.current) !== openedForm.current;
+    if (isChanged && !window.confirm(t.shell.discardChanges)) return;
+    setScan(scanned);
+  };
   const choosable = categories.filter((category) => category.parentId && (!category.isHidden || category.id === defaults.categoryId));
   const nameOf = (id: number) => categories.find((category) => category.id === id)?.name ?? "";
 
@@ -123,13 +152,16 @@ export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: 
     if (expense && window.confirm(t.money.deleteConfirm)) void run(() => deleteExpenseAction({ id: expense.id }), "deleted");
   };
 
+  if (scan) return <EditSheet labelledBy="receipt-review-title" onClose={onClose}><ReceiptReview money={money} scan={scan} onClose={onClose} /></EditSheet>;
+
   return (
     <EditSheet labelledBy="expense-sheet-title" onClose={onClose}>
-      <form className="expense-form" onSubmit={submit}>
+      <form ref={rememberForm} className="expense-form" onSubmit={submit}>
         <div className="shell-menu-head">
           <h2 id="expense-sheet-title">{expense ? t.money.editTitle : t.money.addTitle}</h2>
           <button type="button" className="icon-button" aria-label={t.shell.close} onClick={onClose}><CasitaIcon name="close" /></button>
         </div>
+        {money.canScanReceipts && !expense && !bill && !draft && <ReceiptScanButton onScanned={openScan} />}
         <label className="field amount-field">
           {t.money.amount}
           <span className="amount-input">
@@ -172,7 +204,7 @@ export function ExpenseSheet({ money, expense, bill, draft, onSaved, onClose }: 
   );
 }
 
-function CategoryPicker({ categories, choosable, categoryId, onChange }: {
+export function CategoryPicker({ categories, choosable, categoryId, onChange }: {
   categories: MoneyCategory[]; choosable: MoneyCategory[]; categoryId: number | undefined; onChange: (categoryId: number) => void;
 }) {
   const { t } = useLanguage();

@@ -122,6 +122,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         today, ...months, plan: inheritedPlan(months.month, planRows), categories, expenses: monthExpenses, changes,
         quickCategoryIds: quickCategoryIds(recentExpenses, visibleSubcategoryIds, today),
         history, bills, billReminders, plannedThingsCents: openThingsTotalCents(await db.select().from(shoppingThings)),
+        canScanReceipts: Boolean(process.env.GEMINI_API_KEY),
       }}
       income={{
         ...incomeMonths, setups: incomeSetups, entries: incomeEntries, latestRate, prefillRate,
