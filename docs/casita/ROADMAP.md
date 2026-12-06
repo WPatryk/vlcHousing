@@ -164,7 +164,7 @@ Each step runs in its own conversation (thread). The coordinating conversation s
 8. **Update every document** (list below) in the same PR.
 9. **PR** with `/pr`: plain-language summary, evidence, merge danger. CI and the Vercel preview must pass.
 10. **Merge when every CI check passes** (GitHub does not block a red merge here, so read the checks). Money steps 4–7 and 16 wait for Patryk to try them with real numbers on the Vercel preview and say merge. Step 15 does not wait (Patryk, 2026-12-05); its preview checks run after merge.
-11. **Close-out:** Status table → `done`, Ledger entry, close the issues, republish the roadmap page, delete the worktree, update the coordinating conversation.
+11. **Close-out:** Status table → `done`, Ledger entry, close the issues, republish the roadmap page, update the coordinating conversation. Then clean up right after the merge, from the main checkout, never from inside the worktree: remove the worktree's `.planning` junction with `rmdir`, run `git worktree remove --force <path>`, delete the step's local branches once `git branch --merged origin/master` lists them, and delete the merged remote branch. Windows will not delete the folder a conversation runs in, so an empty folder may stay until that conversation closes; the coordinating conversation deletes it then.
 
 ### Documents every step updates
 
