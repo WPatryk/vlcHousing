@@ -25,7 +25,7 @@
 | 12 | Retire old tables and leftovers | 11, 14 + fresh backup | done | #168–#170 | #171 |
 | 13 | Co robimy?: ideas, restaurants, films | 3, 9 | done | #155–#157 | #161 |
 | 14 | Automatic backups | 3 | done | #114–#115 | #116 |
-| 15 | Money E: receipt scanning + Money form fixes | 4, post-go-live fixes | in review | #178–#181 | – |
+| 15 | Money E: receipt scanning + Money form fixes | 4, post-go-live fixes | in review | #178–#181 | #184 |
 | 16 | Money F: real tax and own costs on income | 5 | done | #182 | #183 |
 
 Statuses: `planned` → `in progress` → `in review` → `done`. Steps 8, 9 and 11 can run alongside Money once step 3 is merged, but only one step is in review at a time so each PR is reviewed on its own.
