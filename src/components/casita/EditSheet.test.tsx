@@ -41,8 +41,11 @@ it("stays open on a click outside it and on Esc while a form in it is saving", (
 
   clickOutside();
   pressEsc();
+  // A second Esc or Android back may skip cancel and close the dialog directly.
+  fireEvent(sheet(), new Event("close"));
 
   expect(onClose).not.toHaveBeenCalled();
+  expect(sheet()).toHaveProperty("open", true);
 });
 
 it("closes an unchanged panel at once on a click outside it and on Esc", () => {

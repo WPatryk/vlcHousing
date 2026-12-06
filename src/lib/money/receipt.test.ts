@@ -62,6 +62,12 @@ describe("receiptFromInteraction", () => {
       .toEqual([{ text: "LECHE ENTERA", amountCents: 445 }, { text: "CAFE MOLIDO", amountCents: 450 }]);
   });
 
+  it("takes a discount off the priced item before it, past a free line in between", () => {
+    const lines = [RECEIPT.lines[1], { text: "BOLSA", translation: "Torba", amountCents: 0, categoryId: null }, { text: "DTO", translation: "Rabat", amountCents: -100, categoryId: null }];
+    expect(receiptFromInteraction(answer({ ...RECEIPT, lines }), CATEGORIES).lines.map(({ text, amountCents }) => ({ text, amountCents })))
+      .toEqual([{ text: "CAFE MOLIDO", amountCents: 500 }]);
+  });
+
   it.each([
     ["is bigger than the line before it", [RECEIPT.lines[0], { ...RECEIPT.lines[1], amountCents: 100 }, { text: "DTO", translation: "Rabat", amountCents: -300, categoryId: null }]],
     ["has no line before it", [{ text: "DTO", translation: "Rabat", amountCents: -300, categoryId: null }, RECEIPT.lines[0]]],

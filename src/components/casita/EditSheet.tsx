@@ -55,7 +55,8 @@ export function EditSheet({ labelledBy, className = "expense-sheet", onClose, ch
       className={className}
       // A click on blank space inside keeps focus here, so Esc still reaches onKeyDown.
       tabIndex={-1}
-      onClose={onClose}
+      // A repeated Esc or Android back can close the dialog without cancel; a saving form reopens it.
+      onClose={(event) => { if (event.currentTarget.querySelector('form[aria-busy="true"]')) event.currentTarget.showModal(); else onClose(); }}
       // Esc never reaches the browser's own close, which may skip the cancel event on a repeated Esc; cancel stays for the Android back gesture.
       onKeyDown={(event) => { if (event.key !== "Escape") return; event.preventDefault(); closeUnlessKept(event.currentTarget); }}
       onCancel={(event) => { event.preventDefault(); closeUnlessKept(event.currentTarget); }}

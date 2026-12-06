@@ -118,7 +118,7 @@ export function receiptFromInteraction(body: unknown, categories: Category[]): S
   if (!["EUR", "€"].includes(currency.trim().toUpperCase())) throw new Error(RECEIPT_NOT_EUR);
   const visible = visibleSubcategories(categories);
   const otherId = visible.find((sub) => sub.name.trim().toLocaleLowerCase("pl") === "inne")?.id ?? null;
-  const pricedLines = foldDiscountLines(lines).filter((line) => line.amountCents > 0)
+  const pricedLines = foldDiscountLines(lines.filter((line) => line.amountCents !== 0)).filter((line) => line.amountCents > 0)
     .map((line) => ({ ...line, categoryId: visible.some((sub) => sub.id === line.categoryId) ? line.categoryId : otherId }));
   if (!pricedLines.length) throw new Error(RECEIPT_UNREADABLE);
   return { ...receipt, lines: pricedLines };
