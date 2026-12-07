@@ -55,6 +55,12 @@ export function inheritedPlan(month: string, rows: (PlanAmount & { month: string
   return rows.filter((row) => row.month === source).map(({ categoryId, amountCents }) => ({ categoryId, amountCents }));
 }
 
+const INCOME_MONTHS_BACK = 12;
+
+/** The first and last month Dochody i wpłaty shows. */
+export const firstIncomeMonth = (today: string) => addMonths(today.slice(0, 7), -INCOME_MONTHS_BACK);
+export const lastIncomeMonth = (today: string) => addMonths(today.slice(0, 7), 1);
+
 export function lastDayOfNextMonth(today: string): string {
   const next = addMonths(today.slice(0, 7), 1);
   return `${next}-${daysInMonth(next)}`;

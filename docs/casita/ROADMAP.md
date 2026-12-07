@@ -28,6 +28,7 @@
 | 15 | Money E: receipt scanning + Money form fixes | 4, post-go-live fixes | done | #178–#181 | #184 |
 | 16 | Money F: real tax and own costs on income | 5 | done | #182 | #183 |
 | 17 | Money G: one ZUS amount per person | 5, 16 | done | #186–#187 | #188 |
+| 18 | Money H: payments into the joint account | 5, 7, 17 | in review | #189–#191 | #192 |
 
 Statuses: `planned` → `in progress` → `in review` → `done`. Steps 8, 9 and 11 can run alongside Money once step 3 is merged, but only one step is in review at a time so each PR is reviewed on its own.
 
@@ -157,9 +158,17 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - No schema change, no data rewrite: existing months keep their net and split. Undo: revert the PR.
 - **Done when:** both cards show one ZUS line; Marlena's typed total gives social + health = total; Patryk's 2,757.34 / 830.58 setup stores 1,926.76 + 830.58; re-saving an existing month changes nothing (unit tests).
 
+### 18 · Money H: payments into the joint account
+- Dochody i wpłaty › "Wpłaty na wspólne konto" gets a list of **real payments** (Wpłata): the € amount that reached the joint account, the date, who paid, the month it is for (pre-filled with the month on screen) and a note. A transfer that also repays a joint-card purchase is two rows; the repayment stays on Rozliczenie (#189).
+- Under the target, one line per person: "wpłacono X · zostało Y", "nadpłata Y", or "✓ wpłacone" when less than €1 off the live target; a month without a split shows only "wpłacono X". No carry-over between months. "Wpłać resztę" fills that person's remaining amount (#189).
+- Tapping a payment edits it (change history, Usuń); deleted ones sit folded with Przywróć. Closed months keep accepting payments (#190).
+- The balance check's "paid in" field is pre-filled from payments dated after the previous check up to the new date; a gap with no recorded payments falls back to the suggested contributions. Existing checks are unchanged (#191).
+- New tables `money_contribution_payments` and `money_contribution_payment_changes`, added at startup. Undo: revert the PR (nothing else reads them). Not on Dziś or "+"; past months are not imported.
+- **Done when:** a payment shows in the month's list and changes that person's "zostało"; edit, delete and restore work with history; a recorded payment pre-fills the balance check (unit and e2e tests).
+
 ## Workflow for each step
 
-Each step runs in its own conversation (thread). The coordinating conversation starts it; Patryk answers the questions. Steps merge once CI passes, except Money steps 4–7, 16 and 17, which Patryk tests first. Step 15 is a Money step but merges without waiting for Patryk's preview test: Patryk's own decision on 2026-12-05, passed on by the coordinating conversation.
+Each step runs in its own conversation (thread). The coordinating conversation starts it; Patryk answers the questions. Steps merge once CI passes, except Money steps 4–7, 16 and 17, which Patryk tests first. Steps 15 and 18 are Money steps but merge without waiting for Patryk's preview test: Patryk's own decisions on 2026-12-05 and 2026-12-07.
 
 1. **Kick-off message** for the new conversation:
    > `/wpatryk-delivery` Step N of `docs/casita/ROADMAP.md`. Read `docs/casita/ROADMAP.md`, `docs/casita/DECISIONS.md` and `docs/casita/DESIGN.md` first.
@@ -171,7 +180,7 @@ Each step runs in its own conversation (thread). The coordinating conversation s
 7. **Review** with `/code-review` against the issue, plus the `cyclomatic-complexity` skill and two outside reviews (GPT-6.2 Sol, Gemini 4 Neon); fix the findings. Steps 5–7 follow Patryk's `wpatryk-delivery` skill: one helper agent per ticket, using `ponytail`.
 8. **Update every document** (list below) in the same PR.
 9. **PR** with `/pr`: plain-language summary, evidence, merge danger. CI and the Vercel preview must pass.
-10. **Merge when every CI check passes** (GitHub does not block a red merge here, so read the checks). Money steps 4–7, 16 and 17 wait for Patryk to try them with real numbers on the Vercel preview and say merge. Step 15 does not wait (Patryk, 2026-12-05); its preview checks run after merge.
+10. **Merge when every CI check passes** (GitHub does not block a red merge here, so read the checks). Money steps 4–7, 16 and 17 wait for Patryk to try them with real numbers on the Vercel preview and say merge. Steps 15 and 18 do not wait (Patryk, 2026-12-05 and 2026-12-07); their preview checks run after merge.
 11. **Close-out:** Status table → `done`, Ledger entry, close the issues, republish the roadmap page, delete the worktree, update the coordinating conversation.
 
 ### Documents every step updates
@@ -243,3 +252,4 @@ Short entries, newest last: what was finished, numbers that matter, deviations f
 - **2026-12-06 · Step 15 merged** (PR #184, a0f41a1; #178–#181 closed) unattended, after green CI, by Patryk's decision; Vercel production deployment succeeded. Reviews: `/code-review`, thermo-nuclear, cyclomatic complexity and the dual review (Codex + Claude Opus in place of Gemini, 6 rounds). Decided unattended (in the step's PLAN): a minus line on a receipt is taken off the item before it, and one with no item before it or bigger than it makes the receipt unreadable. Codex's last point (after a lost answer, the sheet must close before the list can be checked) is a follow-up for Patryk. Unit tests 842, e2e 95 pass. Still open: a real Gemini call, the iPhone camera and the 45 s Vercel function time, checked by Patryk.
 - **2026-12-07 · Step 17** added at Patryk's request and its questions settled (Q1–Q5): one ZUS amount per person in Dochody i wpłaty, with the social/health split as a small line. Marlena types the ZUS total from her sheet and the server works out social ZUS (a re-saved month keeps its stored social); Patryk's ryczałt setup is typed as the total plus its health part. "Type income only" was rejected: her 2026 ZUS totals fit no fixed social ZUS. No schema change. Built as #186–#187, PR #188; reviews CLEAR; 857 unit tests and 95 browser tests pass. Waits for Patryk's preview check.
 - **2026-12-07 · Step 17 merged** (PR #188, 49e5828; #186–#187 closed) on Patryk's word without CI: GitHub Actions refused to start the run (startup failure, no jobs; likely the Actions billing limit), so the local checks are the proof (857 unit tests, 95 browser tests, browser check). Patryk's preview check of the new ZUS screens is still open.
+- **2026-12-07 · Step 18** added at Patryk's request ("a needed feature") and its questions settled (Q1–Q11): a list of real payments into the joint account per person, date and month, compared with the live target ("zostało", less than €1 off = paid), edit/delete/restore with history, and the balance check's paid-in pre-filled from them. Built as #189–#191 (branch `casita/step-18-joint-payments`). Patryk changed Q11: merge straight after green CI with no preview wait, and without CI if GitHub Actions still cannot start. After merge Patryk types December 2026's payments.

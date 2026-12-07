@@ -46,13 +46,32 @@ describe("balanceCheckRows", () => {
 
 describe("paidInPrefillCents", () => {
   const suggestions = [{ month: "2026-11", cents: 1 }, { month: "2026-12", cents: 10 }, { month: "2027-01", cents: 100 }, { month: "2027-02", cents: 1_000 }];
+  const payment = (paidOn: string, amountCents: number, isDeleted = false) => ({ paidOn, amountCents, isDeleted });
 
-  it("adds the months whose 1st day is after the previous check and on or before the new check", () => {
-    expect(paidInPrefillCents("2026-11-01", "2027-01-01", suggestions)).toBe(110);
-    expect(paidInPrefillCents("2026-10-31", "2026-12-31", suggestions)).toBe(11);
+  it("adds the payments dated after the previous check up to and including the new check, whatever month they are for", () => {
+    const payments = [payment("2026-11-01", 1), payment("2026-11-02", 10), payment("2026-11-30", 100), payment("2026-12-01", 1_000)];
+
+    expect(paidInPrefillCents("2026-11-01", "2026-11-30", payments, suggestions)).toBe(110);
+  });
+
+  it("leaves out deleted payments", () => {
+    const payments = [payment("2026-11-10", 10), payment("2026-11-11", 100, true)];
+
+    expect(paidInPrefillCents("2026-11-01", "2026-11-30", payments, suggestions)).toBe(10);
+  });
+
+  it("falls back to the months whose 1st day is after the previous check and on or before the new check when no payment is dated in between", () => {
+    const payments = [payment("2026-11-01", 5), payment("2027-01-02", 50), payment("2026-12-15", 500, true)];
+
+    expect(paidInPrefillCents("2026-11-01", "2027-01-01", payments, suggestions)).toBe(110);
+    expect(paidInPrefillCents("2026-10-31", "2026-12-31", [], suggestions)).toBe(11);
   });
 
   it("adds nothing when no month started in between", () => {
-    expect(paidInPrefillCents("2026-12-01", "2026-12-31", suggestions)).toBe(0);
+    expect(paidInPrefillCents("2026-12-01", "2026-12-31", [], suggestions)).toBe(0);
+  });
+
+  it("has no pre-fill without payments in between or suggestions", () => {
+    expect(paidInPrefillCents("2026-12-01", "2026-12-31", [payment("2026-12-01", 5)])).toBeUndefined();
   });
 });

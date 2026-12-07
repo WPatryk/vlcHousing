@@ -393,6 +393,118 @@ it("refuses a joint-account entry dated after today", async () => {
   expect(await readRows("money_joint_debts")).toEqual(before);
 });
 
+const PAYMENT = { paidOn: "2026-11-23", forMonth: "2026-11", person: "Patryk", amountCents: 180_000, note: "przelew", clientRequestId: "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f" };
+
+it("adds a joint-account payment entered by the signed-in partner", async () => {
+  partner = "Marlena";
+  expect((await actions.addContributionPaymentAction(PAYMENT)).success).toBe(true);
+
+  expect((await readRows("money_contribution_payments")).at(-1)).toEqual({
+    id: expect.any(Number), paid_on: "2026-11-23", for_month: "2026-11", person: "Patryk", amount_cents: 180_000, note: "przelew", entered_by: "Marlena",
+    is_deleted: 0, deleted_at: null, created_at: "2026-11-23T17:02:00.000Z", client_request_id: "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f", updated_at: "2026-11-23T17:02:00.000Z",
+  });
+});
+
+it("adds nothing when a joint-account payment is retried with the same request id, and refuses other details under it", async () => {
+  const payment = { ...PAYMENT, clientRequestId: "4d5e6f7a-8b9c-4d0e-9f1a-2b3c4d5e6f7a" };
+  expect((await actions.addContributionPaymentAction(payment)).success).toBe(true);
+  const before = [await readRows("money_contribution_payments"), await readRows("money_contribution_payment_changes")];
+
+  expect((await actions.addContributionPaymentAction(payment)).success).toBe(true);
+  expect((await actions.addContributionPaymentAction({ ...payment, forMonth: "2026-10" })).success).toBe(false);
+  expect((await actions.addContributionPaymentAction({ ...payment, amountCents: 2_000 })).success).toBe(false);
+  expect([await readRows("money_contribution_payments"), await readRows("money_contribution_payment_changes")]).toEqual(before);
+});
+
+it.each([
+  ["dated after today", { paidOn: "2026-11-24" }],
+  ["for a month more than 12 months back", { forMonth: "2025-10" }],
+  ["for a month more than one month ahead", { forMonth: "2027-01" }],
+  ["of 0 €", { amountCents: 0 }],
+  ["over the amount limit", { amountCents: 10_000_001 }],
+])("refuses a joint-account payment %s", async (_case, change) => {
+  const before = await readRows("money_contribution_payments");
+
+  expect((await actions.addContributionPaymentAction({ ...PAYMENT, clientRequestId: undefined, ...change })).success).toBe(false);
+  expect(await readRows("money_contribution_payments")).toEqual(before);
+});
+
+it("accepts a joint-account payment for the first and last month Dochody i wpłaty shows", async () => {
+  const first = await actions.addContributionPaymentAction({ ...PAYMENT, clientRequestId: undefined, forMonth: "2025-11" });
+  const last = await actions.addContributionPaymentAction({ ...PAYMENT, clientRequestId: undefined, forMonth: "2026-12" });
+
+  expect([first.success, last.success]).toEqual([true, true]);
+  expect((await readRows("money_contribution_payments")).slice(-2).map((row) => row.for_month)).toEqual(["2025-11", "2026-12"]);
+});
+
+it("refuses a joint-account payment from someone who is not signed in", async () => {
+  partner = undefined;
+  const before = await readRows("money_contribution_payments");
+
+  expect((await actions.addContributionPaymentAction({ ...PAYMENT, clientRequestId: undefined })).success).toBe(false);
+  expect(await readRows("money_contribution_payments")).toEqual(before);
+});
+
+const paymentChanges = async (rowId: number) =>
+  (await readRows("money_contribution_payment_changes")).filter((change) => change.row_id === rowId).map(({ id: _id, row_id: _rowId, ...change }) => change);
+
+it("adds, edits, deletes and restores a joint-account payment and keeps who did it, with only the changed fields", async () => {
+  partner = "Patryk";
+  expect((await actions.addContributionPaymentAction({ ...PAYMENT, clientRequestId: "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b" })).success).toBe(true);
+  const row = (await readRows("money_contribution_payments")).at(-1)!;
+  const id = Number(row.id);
+  const values = { id, paidOn: "2026-11-23", forMonth: "2026-11", person: "Patryk", amountCents: 180_000, note: "przelew" };
+
+  partner = "Marlena";
+  expect((await actions.editContributionPaymentAction({ ...values, updatedAt: row.updated_at })).success).toBe(true);
+  const unchanged = await readRows("money_contribution_payments");
+  expect((await actions.editContributionPaymentAction({ ...values, forMonth: "2026-12", amountCents: 175_050, updatedAt: row.updated_at })).success).toBe(true);
+  expect((await actions.deleteContributionPaymentAction({ id })).success).toBe(true);
+  partner = "Patryk";
+  expect((await actions.restoreContributionPaymentAction({ id })).success).toBe(true);
+
+  expect(unchanged.find((saved) => saved.id === id)).toEqual(row);
+  expect((await readRows("money_contribution_payments")).find((saved) => saved.id === id))
+    .toEqual(expect.objectContaining({ paid_on: "2026-11-23", for_month: "2026-12", person: "Patryk", amount_cents: 175_050, note: "przelew", entered_by: "Patryk", is_deleted: 0, deleted_at: null }));
+  const AT = "2026-11-23T17:02:00.000Z";
+  expect(await paymentChanges(id)).toEqual([
+    { changed_by: "Patryk", changed_at: AT, action: "add", old_values: null,
+      new_values: JSON.stringify({ paidOn: "2026-11-23", forMonth: "2026-11", person: "Patryk", amountCents: 180_000, note: "przelew" }) },
+    { changed_by: "Marlena", changed_at: AT, action: "edit", old_values: JSON.stringify({ forMonth: "2026-11", amountCents: 180_000 }), new_values: JSON.stringify({ forMonth: "2026-12", amountCents: 175_050 }) },
+    { changed_by: "Marlena", changed_at: AT, action: "delete", old_values: JSON.stringify({ isDeleted: false }), new_values: JSON.stringify({ isDeleted: true }) },
+    { changed_by: "Patryk", changed_at: AT, action: "restore", old_values: JSON.stringify({ isDeleted: true }), new_values: JSON.stringify({ isDeleted: false }) },
+  ]);
+});
+
+it("refuses a joint-account payment edit when the payment changed after the sheet loaded it", async () => {
+  await actions.addContributionPaymentAction({ ...PAYMENT, clientRequestId: undefined });
+  const id = Number((await readRows("money_contribution_payments")).at(-1)!.id);
+  const before = [await readRows("money_contribution_payments"), await readRows("money_contribution_payment_changes")];
+
+  const result = await actions.editContributionPaymentAction({ id, paidOn: "2026-11-23", forMonth: "2026-11", person: "Patryk", amountCents: 1_000, note: "", updatedAt: "2026-11-23T08:00:00.000Z" });
+
+  expect(result).toEqual({ success: false, error: EXPENSE_CHANGED });
+  expect([await readRows("money_contribution_payments"), await readRows("money_contribution_payment_changes")]).toEqual(before);
+});
+
+it("reads an edit or delete of a joint-account payment the other partner deleted, a second restore or an unknown payment as changed", async () => {
+  await actions.addContributionPaymentAction({ ...PAYMENT, clientRequestId: undefined });
+  const payment = (await readRows("money_contribution_payments")).at(-1)!;
+  const id = Number(payment.id);
+  partner = "Marlena";
+  await actions.deleteContributionPaymentAction({ id });
+  partner = "Patryk";
+  const before = [await readRows("money_contribution_payments"), await readRows("money_contribution_payment_changes")];
+
+  expect(await actions.editContributionPaymentAction({ id, paidOn: "2026-11-23", forMonth: "2026-11", person: "Patryk", amountCents: 1_000, note: "", updatedAt: payment.updated_at }))
+    .toEqual({ success: false, error: EXPENSE_CHANGED });
+  expect(await actions.deleteContributionPaymentAction({ id })).toEqual({ success: false, error: EXPENSE_CHANGED });
+  expect([await readRows("money_contribution_payments"), await readRows("money_contribution_payment_changes")]).toEqual(before);
+  expect((await actions.restoreContributionPaymentAction({ id })).success).toBe(true);
+  expect(await actions.restoreContributionPaymentAction({ id })).toEqual({ success: false, error: EXPENSE_CHANGED });
+  expect(await actions.deleteContributionPaymentAction({ id: 999_999 })).toEqual({ success: false, error: EXPENSE_CHANGED });
+});
+
 it("edits the opening balance's date, who owes, amount and currency, keeps the change, and refuses a stale edit", async () => {
   partner = "Marlena";
   const [opening] = await readRows("money_opening_balance");

@@ -116,6 +116,10 @@ _Avoid_: Ratio, Expense split
 What each partner should pay into the joint account for a month: (plan − Warsaw net rent) × their share, shown as "€X ≈ Y PLN".
 _Avoid_: Transfer, deposit
 
+**Contribution payment / Wpłata**:
+One real payment into the joint account: the € that arrived, the date, who paid, the month it is for and a note. The month's payments per person are compared with their suggested contribution: "wpłacono X · zostało Y", "nadpłata Y", or "✓ wpłacone" when less than €1 off. No carry-over between months.
+_Avoid_: Payback (that one goes to the other partner), repayment (that one pays back a joint-card purchase), deposit
+
 **Closed month / Zamknięty miesiąc**:
 A month whose split was frozen with "Zamknij miesiąc"; later income or setting changes do not move it. "Otwórz ponownie" unfreezes it. Plan, rent and rate still follow their current values.
 _Avoid_: Locked, archived
@@ -165,7 +169,7 @@ A regular payment set up in Ustawienia › Rachunki, monthly or yearly on a day.
 _Avoid_: Subscription (a subcategory), standing order, recurring expense
 
 **Balance check / Sprawdzenie salda**:
-The joint account balance typed by hand on a date, with the money paid in since the previous check. Casita shows the expected balance (previous balance + paid in − logged joint-account spending − joint-account debts + joint-account repayments, all in between) and the difference, so a forgotten expense stands out. "Paid in" means contributions only: repayments are already counted from Rozliczenie, so they are not typed in twice. The first check is only a starting point.
+The joint account balance typed by hand on a date, with the money paid in since the previous check. Casita shows the expected balance (previous balance + paid in − logged joint-account spending − joint-account debts + joint-account repayments, all in between) and the difference, so a forgotten expense stands out. "Paid in" means contributions only: repayments are already counted from Rozliczenie, so they are not typed in twice. "Paid in" is pre-filled with the contribution payments dated after the previous check, or with the suggested contributions when none were recorded. The first check is only a starting point.
 _Avoid_: Bank sync, reconciliation
 
 **NBP rate / Kurs NBP**:

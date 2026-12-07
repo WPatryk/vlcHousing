@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { and, eq, gt, inArray, isNotNull, isNull, like, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
-import { moneyBalanceChecks, moneyBills, moneyCategories, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyClosedMonths, moneyIncomeSplit, moneyJointDebtChanges, moneyJointDebts, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent } from "@/db/schema";
+import { moneyBalanceChecks, moneyBills, moneyCategories, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyClosedMonths, moneyContributionPaymentChanges, moneyContributionPayments, moneyIncomeSplit, moneyJointDebtChanges, moneyJointDebts, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent } from "@/db/schema";
 import { createSafeAction } from "@/lib/actions/safe_action";
 import { signedInPartner } from "@/lib/signed_in_partner";
 import { serverNow } from "@/lib/server_clock";
@@ -16,7 +16,8 @@ import {
   socialZusFromTotal, TAX_FORM_CHANGE_NOT_JANUARY, TAX_FORMS,
 } from "@/lib/money/income";
 import { JOINT_DEBT_FIELDS, JOINT_DEBT_KINDS } from "@/lib/money/joint_debts";
-import { lastDayOfNextMonth, MONTH_PATTERN } from "@/lib/money/month_budget";
+import { firstIncomeMonth, lastDayOfNextMonth, lastIncomeMonth, MONTH_PATTERN } from "@/lib/money/month_budget";
+import { CONTRIBUTION_PAYMENT_FIELDS } from "@/lib/money/contribution_payments";
 import { RECEIPT_NOTHING_TO_SAVE, receiptRows } from "@/lib/money/receipt";
 import { BILL_FREQUENCIES, BILL_NAME_MAX_LENGTH, billDueDates, MAX_BILL_DAY, MONTHS_PER_YEAR } from "@/lib/money/bills";
 
@@ -318,6 +319,68 @@ export async function deleteJointDebtAction(input: unknown) {
 
 export async function restoreJointDebtAction(input: unknown) {
   return setJointDebtDeleted(false)(input);
+}
+
+const contributionPaymentSchema = z.object({
+  paidOn: z.iso.date().refine((date) => date <= madridDate(serverNow())),
+  forMonth: z.string().regex(MONTH_PATTERN).refine((month) => {
+    const today = madridDate(serverNow());
+    return month >= firstIncomeMonth(today) && month <= lastIncomeMonth(today);
+  }),
+  person: z.enum(PERSONS),
+  amountCents: z.number().int().positive().max(MAX_EXPENSE_CENTS),
+  note: z.string().trim().max(NOTE_MAX_LENGTH).transform((note) => note || null),
+});
+
+export async function addContributionPaymentAction(input: unknown) {
+  return createSafeAction(contributionPaymentSchema.extend({ clientRequestId: z.uuid().optional() }), async (values) => {
+    const enteredBy = await signedInPartner();
+    const now = serverNow();
+    await db.transaction(async (tx) => {
+      const [added] = await tx.insert(moneyContributionPayments).values({ ...values, enteredBy, createdAt: now, updatedAt: now })
+        .onConflictDoNothing({ target: moneyContributionPayments.clientRequestId }).returning({ id: moneyContributionPayments.id });
+      if (added) {
+        const newValues = Object.fromEntries(CONTRIBUTION_PAYMENT_FIELDS.map((field) => [field, values[field]]));
+        await tx.insert(moneyContributionPaymentChanges).values({ rowId: added.id, changedBy: enteredBy, changedAt: now, action: "add", newValues: JSON.stringify(newValues) });
+        return;
+      }
+      const saved = await tx.query.moneyContributionPayments.findFirst({ where: eq(moneyContributionPayments.clientRequestId, values.clientRequestId!) });
+      if (CONTRIBUTION_PAYMENT_FIELDS.some((field) => saved?.[field] !== values[field])) throw new Error("Contribution payment retried with other details.");
+    });
+    revalidatePath("/");
+  })(input);
+}
+
+export async function editContributionPaymentAction(input: unknown) {
+  return createSafeAction(contributionPaymentSchema.extend(editedRow.shape), async ({ id, updatedAt, ...values }) => {
+    const partner = await signedInPartner();
+    const now = serverNow();
+    await db.transaction(async (tx) => {
+      const row = await tx.query.moneyContributionPayments.findFirst({ where: eq(moneyContributionPayments.id, id) });
+      if (row?.isDeleted !== false || row.updatedAt !== updatedAt) throw new Error(EXPENSE_CHANGED);
+      const change = changedFields(row, values, CONTRIBUTION_PAYMENT_FIELDS);
+      if (!change) return;
+      await tx.update(moneyContributionPayments).set({ ...values, updatedAt: now }).where(eq(moneyContributionPayments.id, id));
+      await tx.insert(moneyContributionPaymentChanges).values({ rowId: id, ...editChange(partner, now, change) });
+    });
+    revalidatePath("/");
+  })(input);
+}
+
+function setContributionPaymentDeleted(isDeleted: boolean) {
+  return softDeleteAction(isDeleted, {
+    flip: (tx, id, set) => tx.update(moneyContributionPayments).set(set)
+      .where(and(eq(moneyContributionPayments.id, id), eq(moneyContributionPayments.isDeleted, !isDeleted))).returning({ id: moneyContributionPayments.id }),
+    log: (tx, id, change) => tx.insert(moneyContributionPaymentChanges).values({ rowId: id, ...change }),
+  });
+}
+
+export async function deleteContributionPaymentAction(input: unknown) {
+  return setContributionPaymentDeleted(true)(input);
+}
+
+export async function restoreContributionPaymentAction(input: unknown) {
+  return setContributionPaymentDeleted(false)(input);
 }
 
 const OPENING_FIELDS = ["owedOn", "owedBy", "amountCents", "currency"] as const;

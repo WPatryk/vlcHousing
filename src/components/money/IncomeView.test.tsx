@@ -10,7 +10,7 @@ vi.mock("@/app/money_actions", () => ({ saveIncomeAction: vi.fn(), saveIncomeSet
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 const INCOME: IncomeData = {
-  month: "2026-11", latestRate: { rate: 4.4, date: "2026-11-23" }, splitBasis: "lastMonth", planCents: 300_000, balance: { today: "2026-11-24", checks: [] },
+  month: "2026-11", latestRate: { rate: 4.4, date: "2026-11-23" }, splitBasis: "lastMonth", planCents: 300_000, balance: { today: "2026-11-24", checks: [], paidInPayments: [] }, payments: { partner: "Patryk", rows: [], changes: [] },
   setups: [
     { person: "Patryk", validFrom: "2026-01", taxForm: "ryczalt", currency: "PLN", ryczaltRatePercent: 12, socialZusCents: 192_676, healthCents: 83_058 },
     { person: "Marlena", validFrom: "2026-01", taxForm: "skala", currency: "PLN", ryczaltRatePercent: null, socialZusCents: 0, healthCents: 32_441 },
@@ -64,6 +64,73 @@ it("shows an empty flat's building fee as an addition, without a double minus", 
   renderIncome();
 
   expect(screen.getByText("+ €181.82 (PLN 800.00)")).toBeTruthy();
+});
+
+it("shows what each person still has to pay against their target and fills the rest for the chosen person", () => {
+  const payment = { id: 1, paidOn: "2026-11-20", forMonth: "2026-11", person: "Patryk" as const, amountCents: 50_000, note: null, enteredBy: "Patryk" as const,
+    isDeleted: false, deletedAt: null, createdAt: "2026-11-20T09:00:00.000Z", clientRequestId: null, updatedAt: "2026-11-20T09:00:00.000Z" };
+  renderIncome({ ...INCOME, payments: { partner: "Marlena", rows: [payment], changes: [] } });
+
+  expect(screen.getByText("Patryk: paid €500.00 · €804.54 still to pay")).toBeTruthy();
+  expect(screen.getByText("Marlena: paid €0.00 · €1,877.28 still to pay")).toBeTruthy();
+  const form = screen.getByRole("form", { name: "Add payment" });
+  fireEvent.click(within(form).getByRole("radio", { name: "Patryk" }));
+  fireEvent.click(within(form).getByRole("button", { name: "Pay the rest" }));
+  expect(within(form).getByRole("textbox", { name: "Amount (€)" })).toHaveProperty("value", "804.54");
+});
+
+it("offers no 'Pay the rest' once the payment is for another month than the one on screen", () => {
+  renderIncome();
+  const form = screen.getByRole("form", { name: "Add payment" });
+  expect(within(form).getByRole("button", { name: "Pay the rest" })).toBeTruthy();
+
+  fireEvent.change(within(form).getByLabelText("For month"), { target: { value: "2026-12" } });
+
+  expect(within(form).queryByRole("button", { name: "Pay the rest" })).toBeNull();
+});
+
+it("clears a 'Pay the rest' amount when the person or month changes, but keeps a typed one", () => {
+  renderIncome();
+  const form = screen.getByRole("form", { name: "Add payment" });
+  const amount = () => within(form).getByRole<HTMLInputElement>("textbox", { name: "Amount (€)" });
+
+  fireEvent.click(within(form).getByRole("button", { name: "Pay the rest" }));
+  fireEvent.click(within(form).getByRole("radio", { name: "Marlena" }));
+  expect(amount().value).toBe("");
+
+  fireEvent.click(within(form).getByRole("button", { name: "Pay the rest" }));
+  fireEvent.change(within(form).getByLabelText("For month"), { target: { value: "2026-12" } });
+  expect(amount().value).toBe("");
+
+  fireEvent.change(amount(), { target: { value: "42" } });
+  fireEvent.click(within(form).getByRole("radio", { name: "Patryk" }));
+  expect(amount().value).toBe("42");
+});
+
+it("follows the amount still to pay after 'Pay the rest' when a payment changes before saving", () => {
+  const payment = (amountCents: number) => ({ id: 1, paidOn: "2026-11-20", forMonth: "2026-11", person: "Patryk" as const, amountCents, note: null, enteredBy: "Patryk" as const,
+    isDeleted: false, deletedAt: null, createdAt: "2026-11-20T09:00:00.000Z", clientRequestId: null, updatedAt: "2026-11-20T09:00:00.000Z" });
+  const income = (amountCents: number) => ({ ...INCOME, payments: { partner: "Patryk" as const, rows: [payment(amountCents)], changes: [] } });
+  const view = renderIncome(income(50_000));
+  const form = screen.getByRole("form", { name: "Add payment" });
+  fireEvent.click(within(form).getByRole("button", { name: "Pay the rest" }));
+  expect(within(form).getByRole("textbox", { name: "Amount (€)" })).toHaveProperty("value", "804.54");
+
+  view.rerender(<LanguageProvider initialLanguage="en"><IncomeView income={income(60_000)} /></LanguageProvider>);
+
+  expect(within(screen.getByRole("form", { name: "Add payment" })).getByRole("textbox", { name: "Amount (€)" })).toHaveProperty("value", "704.54");
+});
+
+it("keeps the balance check's paid-in pre-fill in step with a payment edited after the form opened", () => {
+  const check = { id: 1, checkedOn: "2026-11-01", balanceCents: 100_000, paidInCents: 0 };
+  const balance = (amountCents: number) => ({ today: "2026-11-24", checks: [check], paidInPayments: [{ paidOn: "2026-11-10", amountCents, isDeleted: false }] });
+  const view = renderIncome({ ...INCOME, balance: balance(7_500) });
+  const paidIn = () => screen.getByLabelText<HTMLInputElement>(/Contributions paid in since the last check/);
+  expect(paidIn().value).toBe("75.00");
+
+  view.rerender(<LanguageProvider initialLanguage="en"><IncomeView income={{ ...INCOME, balance: balance(8_000) }} /></LanguageProvider>);
+
+  expect(paidIn().value).toBe("80.00");
 });
 
 it("leaves a new EUR rate empty to type and shows amounts without conversions when NBP cannot be reached", () => {
