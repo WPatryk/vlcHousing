@@ -10,7 +10,7 @@ vi.mock("@/app/money_actions", () => ({ saveIncomeAction: vi.fn(), saveIncomeSet
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 const INCOME: IncomeData = {
-  month: "2026-11", latestRate: { rate: 4.4, date: "2026-11-23" }, splitBasis: "lastMonth", planCents: 300_000, balance: { today: "2026-11-24", checks: [] },
+  month: "2026-11", latestRate: { rate: 4.4, date: "2026-11-23" }, splitBasis: "lastMonth", planCents: 300_000, balance: { today: "2026-11-24", checks: [] }, payments: { partner: "Patryk", rows: [] },
   setups: [
     { person: "Patryk", validFrom: "2026-01", taxForm: "ryczalt", currency: "PLN", ryczaltRatePercent: 12, socialZusCents: 192_676, healthCents: 83_058 },
     { person: "Marlena", validFrom: "2026-01", taxForm: "skala", currency: "PLN", ryczaltRatePercent: null, socialZusCents: 0, healthCents: 32_441 },
@@ -64,6 +64,19 @@ it("shows an empty flat's building fee as an addition, without a double minus", 
   renderIncome();
 
   expect(screen.getByText("+ €181.82 (PLN 800.00)")).toBeTruthy();
+});
+
+it("shows what each person still has to pay against their target and fills the rest for the chosen person", () => {
+  const payment = { id: 1, paidOn: "2026-11-20", forMonth: "2026-11", person: "Patryk" as const, amountCents: 50_000, note: null, enteredBy: "Patryk" as const,
+    isDeleted: false, deletedAt: null, createdAt: "2026-11-20T09:00:00.000Z", clientRequestId: null, updatedAt: "2026-11-20T09:00:00.000Z" };
+  renderIncome({ ...INCOME, payments: { partner: "Marlena", rows: [payment] } });
+
+  expect(screen.getByText("Patryk: paid €500.00 · €804.54 still to pay")).toBeTruthy();
+  expect(screen.getByText("Marlena: paid €0.00 · €1,877.28 still to pay")).toBeTruthy();
+  const form = screen.getByRole("form", { name: "Add payment" });
+  fireEvent.click(within(form).getByRole("radio", { name: "Patryk" }));
+  fireEvent.click(within(form).getByRole("button", { name: "Pay the rest" }));
+  expect(within(form).getByRole("textbox", { name: "Amount (€)" })).toHaveProperty("value", "804.54");
 });
 
 it("leaves a new EUR rate empty to type and shows amounts without conversions when NBP cannot be reached", () => {

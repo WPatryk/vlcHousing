@@ -257,6 +257,36 @@ describe("restoreBackup", () => {
     expect(await readRows(targetEnv, tableSql)).toEqual(await readRows(sourceEnv, tableSql));
   });
 
+  it("restores joint-account contribution payments, deleted ones included, with the table startup creates", async () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "vlc-restore-payments-"));
+    vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "unused.db"));
+    vi.stubEnv("TURSO_DATABASE_URL", "");
+    const { createAllTables, client: unusedClient } = await import("./index");
+    const sourceEnv = await createDatabase(directory, "source.db", []);
+    const source = createClient({ url: sourceEnv.TURSO_DATABASE_URL });
+    await createAllTables(source);
+    await source.execute(`INSERT INTO money_contribution_payments (id, paid_on, for_month, person, amount_cents, note, entered_by, is_deleted, deleted_at, created_at, client_request_id, updated_at) VALUES
+      (3, '2026-12-01', '2026-12', 'Patryk', 180000, 'przelew grudzień', 'Patryk', 0, NULL, '2026-12-01T09:00:00.000Z', '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d', '2026-12-01T09:00:00.000Z'),
+      (4, '2026-11-30', '2026-12', 'Marlena', 95000, NULL, 'Patryk', 1, '2026-12-02T10:00:00.000Z', '2026-11-30T20:00:00.000Z', NULL, '2026-12-02T10:00:00.000Z')`);
+    source.close();
+    unusedClient.close();
+    vi.unstubAllEnvs();
+    const backupFile = path.join(directory, "backup.json");
+    await writeBackup(sourceEnv, backupFile);
+    const targetEnv = await createDatabase(directory, "target.db", []);
+
+    await restoreBackup(targetEnv, backupFile);
+
+    expect(await readRows(targetEnv, "SELECT * FROM money_contribution_payments ORDER BY id")).toEqual([
+      { id: 3, paid_on: "2026-12-01", for_month: "2026-12", person: "Patryk", amount_cents: 180_000, note: "przelew grudzień", entered_by: "Patryk", is_deleted: 0, deleted_at: null,
+        created_at: "2026-12-01T09:00:00.000Z", client_request_id: "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d", updated_at: "2026-12-01T09:00:00.000Z" },
+      { id: 4, paid_on: "2026-11-30", for_month: "2026-12", person: "Marlena", amount_cents: 95_000, note: null, entered_by: "Patryk", is_deleted: 1, deleted_at: "2026-12-02T10:00:00.000Z",
+        created_at: "2026-11-30T20:00:00.000Z", client_request_id: null, updated_at: "2026-12-02T10:00:00.000Z" },
+    ]);
+    const tableSql = "SELECT name, sql FROM sqlite_master WHERE name = 'money_contribution_payments'";
+    expect(await readRows(targetEnv, tableSql)).toEqual(await readRows(sourceEnv, tableSql));
+  });
+
   it("refuses a database that already has any table and leaves it unchanged", async () => {
     const { directory, backupFile } = await createBackup();
     const targetEnv = await createDatabase(directory, "target.db", ["CREATE TABLE notes (id INTEGER PRIMARY KEY)", "INSERT INTO notes VALUES (1)"]);

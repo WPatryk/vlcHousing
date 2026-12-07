@@ -215,6 +215,21 @@ export const moneyJointDebtChanges = sqliteTable("money_joint_debt_changes", {
   newValues: text("new_values"),
 });
 
+export const moneyContributionPayments = sqliteTable("money_contribution_payments", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  paidOn: text("paid_on").notNull(),
+  forMonth: text("for_month").notNull(),
+  person: text("person", { enum: ["Patryk", "Marlena"] }).notNull(),
+  amountCents: integer("amount_cents").notNull(),
+  note: text("note"),
+  enteredBy: text("entered_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  isDeleted: integer("is_deleted", { mode: "boolean" }).notNull().default(false),
+  deletedAt: text("deleted_at"),
+  createdAt: text("created_at").notNull(),
+  clientRequestId: text("client_request_id").unique(),
+  updatedAt: text("updated_at").notNull(),
+});
+
 export const moneyBalanceChecks = sqliteTable("money_balance_checks", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   checkedOn: text("checked_on").notNull(),

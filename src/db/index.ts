@@ -411,6 +411,20 @@ export async function createAllTables(c = client) {
     old_values TEXT,
     new_values TEXT
   )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_contribution_payments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    paid_on TEXT NOT NULL,
+    for_month TEXT NOT NULL,
+    person TEXT NOT NULL CHECK (person IN ('Patryk', 'Marlena')),
+    amount_cents INTEGER NOT NULL,
+    note TEXT,
+    entered_by TEXT NOT NULL CHECK (entered_by IN ('Patryk', 'Marlena')),
+    is_deleted INTEGER NOT NULL DEFAULT 0,
+    deleted_at TEXT,
+    created_at TEXT NOT NULL,
+    client_request_id TEXT UNIQUE,
+    updated_at TEXT NOT NULL
+  )`);
   await c.execute(`CREATE TABLE IF NOT EXISTS money_balance_checks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     checked_on TEXT NOT NULL,

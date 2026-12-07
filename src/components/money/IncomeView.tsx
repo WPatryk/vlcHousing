@@ -19,11 +19,13 @@ import {
 } from "@/lib/money/contributions";
 import { showToast } from "@/lib/ui/toast_store";
 import { BalanceChecks, type BalanceData } from "./BalanceChecks";
+import { ContributionPayments, type PaymentsData } from "./ContributionPayments";
 
 type Split = NonNullable<ReturnType<typeof currentSplit>>;
+type Suggestion = ReturnType<typeof suggestedContributions>;
 export interface IncomeData {
   month: string; previous?: string; next?: string; setups: IncomeSetup[]; entries: IncomeEntry[]; latestRate?: NbpRate; prefillRate?: NbpRate;
-  splitBasis: SplitBasis; warsawRent: WarsawRent[]; planCents: number; balance: BalanceData;
+  splitBasis: SplitBasis; warsawRent: WarsawRent[]; planCents: number; balance: BalanceData; payments: PaymentsData;
   closed?: Split & { basis: SplitBasis; closedBy: Person; closedAt: string };
 }
 type IncomeResult = NonNullable<ReturnType<typeof monthIncome>["result"]>;
@@ -215,14 +217,14 @@ function CloseMonth({ income }: { income: IncomeData }) {
   );
 }
 
-function ContributionSummary({ income, split }: { income: IncomeData; split: Split }) {
+function ContributionSummary({ income, split, suggestion }: { income: IncomeData; split: Split; suggestion?: Suggestion }) {
   const { t, language } = useLanguage();
   const pln = (cents: number) => formatPln(cents, language);
   const eur = (cents: number) => formatCents(cents, language);
   const netRentPlnCents = warsawNetRentCents(income.warsawRent, income.month);
   const rentSign = netRentPlnCents < 0 ? "+" : "−";
   const planRow = <div><dt>{t.money.planTotal}</dt><dd>{eur(income.planCents)}</dd></div>;
-  if (!income.latestRate) {
+  if (!suggestion) {
     return (
       <dl className="summary-list" aria-label={t.money.contributions}>
         {planRow}
@@ -230,7 +232,6 @@ function ContributionSummary({ income, split }: { income: IncomeData; split: Spl
       </dl>
     );
   }
-  const suggestion = suggestedContributions({ planCents: income.planCents, netRentPlnCents, rate: income.latestRate.rate, shares: split.shares });
   return (
     <dl className="summary-list" aria-label={t.money.contributions}>
       {planRow}
@@ -251,8 +252,16 @@ function Contributions({ income }: { income: IncomeData }) {
   const basis = income.closed?.basis ?? income.splitBasis;
   const split = income.closed ?? currentSplit({ month: income.month, basis, setups: income.setups, entries: income.entries });
   if (!split) {
-    return <section className="panel" aria-labelledby="contributions"><h2 id="contributions">{t.money.contributions}</h2><p className="meter-note">{t.money.noSplit}</p></section>;
+    return (
+      <section className="panel" aria-labelledby="contributions">
+        <h2 id="contributions">{t.money.contributions}</h2><p className="meter-note">{t.money.noSplit}</p>
+        <ContributionPayments key={income.month} income={income} />
+      </section>
+    );
   }
+  const suggestion = income.latestRate && suggestedContributions({
+    planCents: income.planCents, netRentPlnCents: warsawNetRentCents(income.warsawRent, income.month), rate: income.latestRate.rate, shares: split.shares,
+  });
   return (
     <section className="panel" aria-labelledby="contributions">
       <h2 id="contributions">{t.money.contributions}</h2>
@@ -261,7 +270,9 @@ function Contributions({ income }: { income: IncomeData }) {
         {PERSONS.map((person) => <li key={person}>{fillTemplate(t.money.averageNet, { name: person, amount: formatPln(split.averageNetCents[person], language) })}</li>)}
       </ul>
       <p className="meter-note">{nbpRateText(income.latestRate, language)}</p>
-      <ContributionSummary income={income} split={split} />
+      <ContributionSummary income={income} split={split} suggestion={suggestion} />
+      <ContributionPayments key={income.month} income={income}
+        targetCents={suggestion && { Patryk: suggestion.Patryk.eurCents, Marlena: suggestion.Marlena.eurCents }} />
       <CloseMonth income={income} />
     </section>
   );

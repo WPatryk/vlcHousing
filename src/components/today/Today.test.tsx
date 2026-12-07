@@ -27,7 +27,7 @@ const MONEY: MoneyData = {
     createdAt: "", updatedAt: "", clientRequestId: null, billId: null, billDueOn: null }],
   billReminders: [{ billId: 1, dueOn: "2026-11-25", name: "Internet", categoryId: 11, paidBy: "joint" }],
 };
-const INCOME: IncomeData = { month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0, balance: { today: "2026-11-14", checks: [] } };
+const INCOME: IncomeData = { month: "2026-11", setups: [], entries: [], splitBasis: "average12", warsawRent: [], planCents: 0, balance: { today: "2026-11-14", checks: [] }, payments: { partner: "Patryk", rows: [] } };
 const SETTLE: SettleData = {
   month: "2026-11",
   expenses: [{ id: 1, spentOn: "2026-11-20", paidBy: "Marlena", amountCents: 10_000, categoryId: 1, note: "Weterynarz", isDeleted: false }],

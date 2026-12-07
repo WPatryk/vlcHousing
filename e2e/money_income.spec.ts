@@ -134,4 +134,37 @@ test.describe("monthly income on Pieniądze", () => {
       expect(errors).toEqual([]);
     });
   });
+
+  test("records a joint-account payment and the person's status line changes", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.clock.install({ time: new Date("2026-11-01T10:00:00+01:00") });
+    await page.goto("/login");
+    await page.getByRole("button", { name: "Polski", exact: true }).click();
+    await loginViaKeypad(page, "Marlena");
+    const toasts = page.getByRole("region", { name: "Powiadomienia" });
+    // No earlier month has income for both, so March has no split and shows only what was paid.
+    await page.goto("/?tab=money&view=income&month=2026-03");
+    const contributions = page.getByRole("region", { name: COPY.pl.contributions });
+    const status = (person: string) => contributions.getByRole("listitem").filter({ hasText: new RegExp(`^${person}: wpłacono`) });
+    await expect(contributions.getByText(COPY.pl.noSplit)).toBeVisible();
+    await expect(status("Patryk")).toHaveText("Patryk: wpłacono 0,00 €");
+    await expect(contributions.getByText("Na ten miesiąc nie ma jeszcze wpłat.")).toBeVisible();
+
+    const form = contributions.getByRole("form", { name: "Dodaj wpłatę" });
+    await expect(form.getByRole("radio", { name: "Marlena" })).toBeChecked();
+    await expect(form.getByLabel("Za miesiąc")).toHaveValue("2026-03");
+    await expect(form.getByRole("button", { name: "Wpłać resztę" })).toHaveCount(0);
+    await form.getByRole("radio", { name: "Patryk" }).check();
+    await form.getByRole("textbox", { name: "Kwota (€)" }).fill("120");
+    await form.getByRole("textbox", { name: "Notatka" }).fill("przelew marzec");
+    await form.getByRole("button", { name: "Zapisz wpłatę" }).click();
+    await expect(toasts).toContainText("Dodano wpłatę.");
+
+    await expect(status("Patryk")).toHaveText("Patryk: wpłacono 120,00 €");
+    await expect(status("Marlena")).toHaveText("Marlena: wpłacono 0,00 €");
+    await expect(contributions.getByRole("list", { name: "Wpłaty w tym miesiącu" }).getByRole("listitem")).toHaveText(["przelew marzec01.11 · Patryk120,00 €"]);
+    expect(errors).toEqual([]);
+  });
 });
