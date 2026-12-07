@@ -79,6 +79,28 @@ it("shows what each person still has to pay against their target and fills the r
   expect(within(form).getByRole("textbox", { name: "Amount (€)" })).toHaveProperty("value", "804.54");
 });
 
+it("offers no 'Pay the rest' once the payment is for another month than the one on screen", () => {
+  renderIncome();
+  const form = screen.getByRole("form", { name: "Add payment" });
+  expect(within(form).getByRole("button", { name: "Pay the rest" })).toBeTruthy();
+
+  fireEvent.change(within(form).getByLabelText("For month"), { target: { value: "2026-12" } });
+
+  expect(within(form).queryByRole("button", { name: "Pay the rest" })).toBeNull();
+});
+
+it("keeps the balance check's paid-in pre-fill in step with a payment edited after the form opened", () => {
+  const check = { id: 1, checkedOn: "2026-11-01", balanceCents: 100_000, paidInCents: 0 };
+  const balance = (amountCents: number) => ({ today: "2026-11-24", checks: [check], paidInPayments: [{ paidOn: "2026-11-10", amountCents, isDeleted: false }] });
+  const view = renderIncome({ ...INCOME, balance: balance(7_500) });
+  const paidIn = () => screen.getByLabelText<HTMLInputElement>(/Contributions paid in since the last check/);
+  expect(paidIn().value).toBe("75.00");
+
+  view.rerender(<LanguageProvider initialLanguage="en"><IncomeView income={{ ...INCOME, balance: balance(8_000) }} /></LanguageProvider>);
+
+  expect(paidIn().value).toBe("80.00");
+});
+
 it("leaves a new EUR rate empty to type and shows amounts without conversions when NBP cannot be reached", () => {
   const [patryk, marlena] = INCOME.setups;
   renderIncome({ ...INCOME, latestRate: undefined, month: "2026-12", splitBasis: "average12", setups: [{ ...patryk, currency: "EUR" }, marlena] }, "pl");

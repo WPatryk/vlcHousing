@@ -57,8 +57,9 @@ export function inheritedPlan(month: string, rows: (PlanAmount & { month: string
 
 const INCOME_MONTHS_BACK = 12;
 
-/** The first month Dochody i wpłaty shows; its last is next month (`chooseMonth`). */
+/** The first and last month Dochody i wpłaty shows. */
 export const firstIncomeMonth = (today: string) => addMonths(today.slice(0, 7), -INCOME_MONTHS_BACK);
+export const lastIncomeMonth = (today: string) => addMonths(today.slice(0, 7), 1);
 
 export function lastDayOfNextMonth(today: string): string {
   const next = addMonths(today.slice(0, 7), 1);

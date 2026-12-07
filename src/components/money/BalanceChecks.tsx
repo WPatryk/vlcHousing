@@ -34,7 +34,8 @@ function BalanceForm({ balance, previousOn }: { balance: BalanceData; previousOn
   };
   const [checkedOn, setCheckedOn] = useState(balance.today);
   const [balanceText, setBalanceText] = useState("");
-  const [paidInText, setPaidInText] = useState(() => prefillText(balance.today));
+  const [typedPaidIn, setTypedPaidIn] = useState<string>();
+  const paidInText = typedPaidIn ?? prefillText(checkedOn);
   const [isSaving, setIsSaving] = useState(false);
   const amountField = (value: string, setValue: (text: string) => void) => ({
     value, inputMode: "decimal" as const, autoComplete: "off", required: true,
@@ -63,12 +64,12 @@ function BalanceForm({ balance, previousOn }: { balance: BalanceData; previousOn
       <div className="form-pair">
         <label className="field">{t.money.date}
           <input type="date" name="checkedOn" required max={balance.today} value={checkedOn}
-            onChange={(event) => { setCheckedOn(event.target.value); setPaidInText(prefillText(event.target.value)); }} />
+            onChange={(event) => { setCheckedOn(event.target.value); setTypedPaidIn(undefined); }} />
         </label>
         <label className="field">{t.money.balanceAmount}<input name="balance" {...amountField(balanceText, setBalanceText)} /></label>
         {previousOn && (
           <label className="field">{t.money.paidInSinceLast}
-            <input name="paidIn" {...amountField(paidInText, setPaidInText)} placeholder={balance.paidInSuggestions ? undefined : t.money.nbpUnavailable} />
+            <input name="paidIn" {...amountField(paidInText, setTypedPaidIn)} placeholder={balance.paidInSuggestions ? undefined : t.money.nbpUnavailable} />
           </label>
         )}
       </div>
@@ -115,7 +116,7 @@ export function BalanceChecks({ balance }: { balance: BalanceData }) {
           ))}
         </ul>
       ) : <p className="meter-note">{t.money.noBalanceChecks}</p>}
-      <BalanceForm key={`${latest?.id ?? 0}-${balance.paidInPayments.length}`} balance={balance} previousOn={latest?.checkedOn} />
+      <BalanceForm key={latest?.id ?? 0} balance={balance} previousOn={latest?.checkedOn} />
     </details>
   );
 }

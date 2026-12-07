@@ -117,7 +117,7 @@ What each partner should pay into the joint account for a month: (plan − Warsa
 _Avoid_: Transfer, deposit
 
 **Contribution payment / Wpłata**:
-One real payment into the joint account: the € that arrived, the date, who paid, the month it is for and a note. The month's payments per person are compared with their suggested contribution: "wpłacono X · zostało Y", "nadpłata Y", or "✓ wpłacone" within €1. No carry-over between months.
+One real payment into the joint account: the € that arrived, the date, who paid, the month it is for and a note. The month's payments per person are compared with their suggested contribution: "wpłacono X · zostało Y", "nadpłata Y", or "✓ wpłacone" when less than €1 off. No carry-over between months.
 _Avoid_: Payback (that one goes to the other partner), repayment (that one pays back a joint-card purchase), deposit
 
 **Closed month / Zamknięty miesiąc**:

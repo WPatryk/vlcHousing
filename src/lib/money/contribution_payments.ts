@@ -7,7 +7,7 @@ interface Paid { paidCents: number; leftCents?: number }
 
 /**
  * What each person paid into the joint account for a month (deleted rows never count) and, with a target,
- * what is left: positive still to pay, negative overpaid, 0 within 1 €.
+ * what is left: positive still to pay, negative overpaid, 0 when less than 1 € off.
  */
 export function contributionPaid({ forMonth, payments, targetCents }: {
   forMonth: string; payments: { forMonth: string; person: Person; amountCents: number; isDeleted: boolean }[]; targetCents?: Record<Person, number>;

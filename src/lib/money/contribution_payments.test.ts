@@ -24,7 +24,7 @@ describe("contributionPaid", () => {
     ["1,00 € under", 179_900, 100],
     ["0,99 € over", 180_099, 0],
     ["1,00 € over", 180_100, -100],
-  ])("counts a payment %s the target as paid only within 1 €", (_case, paid, left) => {
+  ])("counts a payment %s the target as paid only when less than 1 € off", (_case, paid, left) => {
     expect(contributionPaid({ forMonth: DECEMBER, payments: [payment("Patryk", paid)], targetCents: TARGETS }).Patryk.leftCents).toBe(left);
   });
 

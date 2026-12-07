@@ -16,7 +16,7 @@ import {
   socialZusFromTotal, TAX_FORM_CHANGE_NOT_JANUARY, TAX_FORMS,
 } from "@/lib/money/income";
 import { JOINT_DEBT_FIELDS, JOINT_DEBT_KINDS } from "@/lib/money/joint_debts";
-import { addMonths, firstIncomeMonth, lastDayOfNextMonth, MONTH_PATTERN } from "@/lib/money/month_budget";
+import { addMonths, firstIncomeMonth, lastDayOfNextMonth, lastIncomeMonth, MONTH_PATTERN } from "@/lib/money/month_budget";
 import { CONTRIBUTION_PAYMENT_FIELDS } from "@/lib/money/contribution_payments";
 import { RECEIPT_NOTHING_TO_SAVE, receiptRows } from "@/lib/money/receipt";
 import { BILL_FREQUENCIES, BILL_NAME_MAX_LENGTH, billDueDates, MAX_BILL_DAY, MONTHS_PER_YEAR } from "@/lib/money/bills";
@@ -325,7 +325,7 @@ const contributionPaymentSchema = z.object({
   paidOn: z.iso.date().refine((date) => date <= madridDate(serverNow())),
   forMonth: z.string().regex(MONTH_PATTERN).refine((month) => {
     const today = madridDate(serverNow());
-    return month >= firstIncomeMonth(today) && month <= addMonths(today.slice(0, 7), 1);
+    return month >= firstIncomeMonth(today) && month <= lastIncomeMonth(today);
   }),
   person: z.enum(PERSONS),
   amountCents: z.number().int().positive().max(MAX_EXPENSE_CENTS),

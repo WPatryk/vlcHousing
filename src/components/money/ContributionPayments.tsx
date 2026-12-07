@@ -4,11 +4,11 @@ import React, { useState } from "react";
 import { addContributionPaymentAction, deleteContributionPaymentAction, editContributionPaymentAction, restoreContributionPaymentAction } from "@/app/money_actions";
 import type { moneyContributionPaymentChanges, moneyContributionPayments } from "@/db/schema";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { fillTemplate, formatAmountInput, formatShortDate } from "@/lib/i18n/trip_format";
+import { fillTemplate, formatAmountInput, formatMonthName, formatShortDate } from "@/lib/i18n/trip_format";
 import { CONTRIBUTION_PAYMENT_FIELDS, contributionPaid } from "@/lib/money/contribution_payments";
 import { CENTS_PER_EURO, EXPENSE_CHANGED, formatCents, NOTE_MAX_LENGTH, parseAmountCents } from "@/lib/money/expense_rules";
 import { PERSONS, type Person } from "@/lib/money/income";
-import { addMonths, firstIncomeMonth } from "@/lib/money/month_budget";
+import { firstIncomeMonth, lastIncomeMonth } from "@/lib/money/month_budget";
 import { CasitaIcon } from "../casita/CasitaIcon";
 import { EditSheet } from "../casita/EditSheet";
 import { amountValidity, onAmountChange } from "./amount_field";
@@ -28,7 +28,8 @@ function PaymentForm({ income, paid }: { income: IncomeData; paid: ReturnType<ty
   const [amountText, setAmountText] = useState("");
   const [clientRequestId, setClientRequestId] = useState(() => crypto.randomUUID());
   const [isSaving, setIsSaving] = useState(false);
-  const rest = paid[person].leftCents ?? 0;
+  const [forMonth, setForMonth] = useState(income.month);
+  const rest = forMonth === income.month ? paid[person].leftCents ?? 0 : 0;
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -45,6 +46,7 @@ function PaymentForm({ income, paid }: { income: IncomeData; paid: ReturnType<ty
     setIsSaving(false);
     if (!isSaved) return;
     setAmountText("");
+    setForMonth(income.month);
     form.reset();
     setClientRequestId(crypto.randomUUID());
   };
@@ -75,7 +77,7 @@ function PaymentForm({ income, paid }: { income: IncomeData; paid: ReturnType<ty
         </label>
         <label className="field">{t.money.date}<input type="date" name="paidOn" required max={today} defaultValue={today} /></label>
         <label className="field">{t.money.paymentForMonth}
-          <input type="month" name="forMonth" required pattern="\d{4}-\d{2}" min={firstIncomeMonth(today)} max={addMonths(today.slice(0, 7), 1)} defaultValue={income.month} />
+          <input type="month" name="forMonth" required pattern="\d{4}-\d{2}" min={firstIncomeMonth(today)} max={lastIncomeMonth(today)} value={forMonth} onChange={(event) => setForMonth(event.target.value)} />
         </label>
         <label className="field">{t.money.note}<input name="note" autoComplete="off" maxLength={NOTE_MAX_LENGTH} /></label>
       </div>
@@ -107,12 +109,13 @@ function PaymentSheet({ row, changes, today, onClose }: { row: Payment; changes:
   const show = (field: keyof typeof FIELD_LABEL_KEYS, value: unknown) => {
     if (field === "amountCents") return formatCents(Number(value), language);
     if (field === "paidOn") return formatShortDate(String(value), language);
+    if (field === "forMonth") return formatMonthName(String(value), language);
     return String(value);
   };
 
   return (
     <EditSheet labelledBy="payment-sheet-title" onClose={onClose}>
-      <form className="expense-form" onSubmit={submit}>
+      <form className="expense-form" onSubmit={submit} aria-busy={isSaving}>
         <div className="shell-menu-head">
           <h2 id="payment-sheet-title">{t.money.editPayment}</h2>
           <button type="button" className="icon-button" aria-label={t.shell.close} onClick={onClose}><CasitaIcon name="close" /></button>
@@ -137,7 +140,7 @@ function PaymentSheet({ row, changes, today, onClose }: { row: Payment; changes:
         <div className="form-pair">
           <label className="field">{t.money.date}<input type="date" name="paidOn" required max={today} defaultValue={row.paidOn} /></label>
           <label className="field">{t.money.paymentForMonth}
-            <input type="month" name="forMonth" required pattern="\d{4}-\d{2}" min={firstIncomeMonth(today)} max={addMonths(today.slice(0, 7), 1)} defaultValue={row.forMonth} />
+            <input type="month" name="forMonth" required pattern="\d{4}-\d{2}" min={firstIncomeMonth(today)} max={lastIncomeMonth(today)} defaultValue={row.forMonth} />
           </label>
           <label className="field">{t.money.note}<input name="note" autoComplete="off" maxLength={NOTE_MAX_LENGTH} defaultValue={row.note ?? ""} /></label>
         </div>
