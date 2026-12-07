@@ -229,7 +229,10 @@ const DATA = {
       doneWhen: "With a typed tax and own costs, the net and the split match Patryk’s real net; entries without them give the same net as before." },
     { n: 17, name: "Money G · one ZUS amount per person", status: "done", deps: [5, 16], money: true, issue: 186, pr: 188,
       scope: ["Issues #186–#187", "Each income card shows one ZUS line (what each of you pays), with the social and health parts in small text under it", "Marlena types the ZUS total from her sheet each month; the app works out the social part, and a re-saved month keeps its numbers", "Patryk’s tax setup is typed as the ZUS total plus its health part", "No database change; undone by reverting the pull request"],
-      doneWhen: "Both cards show one ZUS line; Marlena’s typed total adds up; Patryk’s setup stores the same split as before; re-saving an existing month changes nothing." }
+      doneWhen: "Both cards show one ZUS line; Marlena’s typed total adds up; Patryk’s setup stores the same split as before; re-saving an existing month changes nothing." },
+    { n: 18, name: "Money H · payments into the joint account", status: "in review", deps: [5, 7, 17], money: true, issue: 189, pr: null,
+      scope: ["Issues #189–#191", "Each real payment into the joint account is its own row: € amount, date, who paid, the month it is for and a note", "Under the target, per person: paid, still to pay, overpaid, or ✓ paid within €1; “Wpłać resztę” fills the rest", "Payments can be edited, deleted and restored, with a change history", "The balance check’s “paid in” is pre-filled from the recorded payments", "Two new tables; undone by reverting the pull request"],
+      doneWhen: "A payment shows in the month’s list and changes that person’s “still to pay”; edit, delete and restore work with history; a recorded payment pre-fills the balance check." }
   ],
   flow: [
     ["Kick-off", "a new conversation starts with the copied message above."],
@@ -241,7 +244,7 @@ const DATA = {
     ["Review", "/code-review against the issue, the cyclomatic-complexity check and two outside reviews (GPT-6.2 Sol, Gemini 4 Neon); findings fixed. Tickets are built by one helper agent each, using ponytail (the wpatryk-delivery skill)."],
     ["Update every document", "the list below, in the same pull request."],
     ["Pull request", "/pr with a plain-language summary and evidence; CI and the Vercel preview pass."],
-    ["Merge on green CI", "merge when every CI check passes (GitHub does not block a red merge here, so read the checks); Money steps 4–7, 16 and 17 wait for Patryk to try them with real numbers on the preview and say merge. Step 15 does not wait (Patryk’s decision, 5 Dec 2026); its preview checks run after merge."],
+    ["Merge on green CI", "merge when every CI check passes (GitHub does not block a red merge here, so read the checks); Money steps 4–7, 16 and 17 wait for Patryk to try them with real numbers on the preview and say merge. Steps 15 and 18 do not wait (Patryk’s decisions, 5 and 7 Dec 2026); their preview checks run after merge."],
     ["Close-out", "status to done, ledger entry, issues closed, this page republished, worktree removed."]
   ],
   docs: [
@@ -313,7 +316,8 @@ const DATA = {
     ["2026-12-05", "Step 15 (Money E) questions settled (Q1–Q19, all as recommended) and built as #178–#181: a receipt photo is read by Gemini on the paid tier into a review screen and saved as one expense per category plus what each person owes the joint account for personal items, all at once and never twice. Money forms say “check the list” after a lost answer; the plan-save bug (#172, now #179) was reproduced and fixed. Gemini is set up with a $5 spend cap. Merges without Patryk’s preview test, by his decision; a real Gemini call, the iPhone camera and the server time limit are checked on the preview after merge."],
     ["2026-12-06", "Step 15 merged (PR #184) after green CI, without the preview test by Patryk’s decision; the production deployment succeeded. Patryk still checks a real receipt with Gemini, the iPhone camera and the server time limit."],
     ["2026-12-07", "Step 17 (Money G) added at Patryk’s request: one ZUS amount per person, with the social and health parts in small text. Marlena types the ZUS total from her sheet and the app works out the social part; Patryk’s setup is typed as the total plus its health part. No database change. Built as #186–#187, PR #188; all reviews clear. Waits for Patryk’s preview check."],
-    ["2026-12-07", "Step 17 merged (PR #188) on Patryk’s word without CI: GitHub would not start the CI run (likely the Actions billing limit), so the local checks are the proof. Patryk still tries the new ZUS screens."]
+    ["2026-12-07", "Step 17 merged (PR #188) on Patryk’s word without CI: GitHub would not start the CI run (likely the Actions billing limit), so the local checks are the proof. Patryk still tries the new ZUS screens."],
+    ["2026-12-07", "Step 18 (Money H) added at Patryk’s request: a list of real payments into the joint account, compared with each person’s target, editable with history, and pre-filling the balance check. Built as #189–#191. Merges straight after green CI (or without CI if GitHub still cannot start it), by Patryk’s decision."]
   ]
 };
 /* ===== end of DATA ===== */
