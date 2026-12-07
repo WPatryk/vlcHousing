@@ -89,6 +89,24 @@ it("offers no 'Pay the rest' once the payment is for another month than the one 
   expect(within(form).queryByRole("button", { name: "Pay the rest" })).toBeNull();
 });
 
+it("clears a 'Pay the rest' amount when the person or month changes, but keeps a typed one", () => {
+  renderIncome();
+  const form = screen.getByRole("form", { name: "Add payment" });
+  const amount = () => within(form).getByRole<HTMLInputElement>("textbox", { name: "Amount (€)" });
+
+  fireEvent.click(within(form).getByRole("button", { name: "Pay the rest" }));
+  fireEvent.click(within(form).getByRole("radio", { name: "Marlena" }));
+  expect(amount().value).toBe("");
+
+  fireEvent.click(within(form).getByRole("button", { name: "Pay the rest" }));
+  fireEvent.change(within(form).getByLabelText("For month"), { target: { value: "2026-12" } });
+  expect(amount().value).toBe("");
+
+  fireEvent.change(amount(), { target: { value: "42" } });
+  fireEvent.click(within(form).getByRole("radio", { name: "Patryk" }));
+  expect(amount().value).toBe("42");
+});
+
 it("keeps the balance check's paid-in pre-fill in step with a payment edited after the form opened", () => {
   const check = { id: 1, checkedOn: "2026-11-01", balanceCents: 100_000, paidInCents: 0 };
   const balance = (amountCents: number) => ({ today: "2026-11-24", checks: [check], paidInPayments: [{ paidOn: "2026-11-10", amountCents, isDeleted: false }] });

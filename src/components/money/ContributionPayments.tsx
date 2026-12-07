@@ -29,7 +29,13 @@ function PaymentForm({ income, paid }: { income: IncomeData; paid: ReturnType<ty
   const [clientRequestId, setClientRequestId] = useState(() => crypto.randomUUID());
   const [isSaving, setIsSaving] = useState(false);
   const [forMonth, setForMonth] = useState(income.month);
+  const [isRestFilled, setIsRestFilled] = useState(false);
   const rest = forMonth === income.month ? paid[person].leftCents ?? 0 : 0;
+  const clearRestIfNeeded = () => {
+    if (!isRestFilled) return;
+    setAmountText("");
+    setIsRestFilled(false);
+  };
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -46,6 +52,7 @@ function PaymentForm({ income, paid }: { income: IncomeData; paid: ReturnType<ty
     setIsSaving(false);
     if (!isSaved) return;
     setAmountText("");
+    setIsRestFilled(false);
     setForMonth(income.month);
     form.reset();
     setClientRequestId(crypto.randomUUID());
@@ -59,7 +66,7 @@ function PaymentForm({ income, paid }: { income: IncomeData; paid: ReturnType<ty
         <div className="row-wrap">
           {PERSONS.map((option) => (
             <label key={option} className="choice">
-              <input type="radio" name="person" value={option} checked={person === option} onChange={() => setPerson(option)} />
+              <input type="radio" name="person" value={option} checked={person === option} onChange={() => { setPerson(option); clearRestIfNeeded(); }} />
               <span>{option}</span>
             </label>
           ))}
@@ -69,15 +76,16 @@ function PaymentForm({ income, paid }: { income: IncomeData; paid: ReturnType<ty
         <button type="button" className="button-quiet" onClick={(event) => {
           (event.currentTarget.form?.elements.namedItem("amount") as HTMLInputElement).setCustomValidity("");
           setAmountText(formatAmountInput(rest / CENTS_PER_EURO, language));
+          setIsRestFilled(true);
         }}>{t.money.payRest}</button>
       )}
       <div className="form-pair">
         <label className="field">{t.money.amount} (€)
-          <input name="amount" inputMode="decimal" autoComplete="off" required value={amountText} onChange={onAmountChange(setAmountText)} />
+          <input name="amount" inputMode="decimal" autoComplete="off" required value={amountText} onChange={onAmountChange((text) => { setAmountText(text); setIsRestFilled(false); })} />
         </label>
         <label className="field">{t.money.date}<input type="date" name="paidOn" required max={today} defaultValue={today} /></label>
         <label className="field">{t.money.paymentForMonth}
-          <input type="month" name="forMonth" required pattern="\d{4}-\d{2}" min={firstIncomeMonth(today)} max={lastIncomeMonth(today)} value={forMonth} onChange={(event) => setForMonth(event.target.value)} />
+          <input type="month" name="forMonth" required pattern="\d{4}-\d{2}" min={firstIncomeMonth(today)} max={lastIncomeMonth(today)} value={forMonth} onChange={(event) => { setForMonth(event.target.value); clearRestIfNeeded(); }} />
         </label>
         <label className="field">{t.money.note}<input name="note" autoComplete="off" maxLength={NOTE_MAX_LENGTH} /></label>
       </div>
