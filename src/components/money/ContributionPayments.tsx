@@ -31,6 +31,7 @@ function PaymentForm({ income, paid }: { income: IncomeData; paid: ReturnType<ty
   const [forMonth, setForMonth] = useState(income.month);
   const [isRestFilled, setIsRestFilled] = useState(false);
   const rest = forMonth === income.month ? paid[person].leftCents ?? 0 : 0;
+  const amount = isRestFilled ? (rest > 0 ? formatAmountInput(rest / CENTS_PER_EURO, language) : "") : amountText;
   const clearRestIfNeeded = () => {
     if (!isRestFilled) return;
     setAmountText("");
@@ -41,7 +42,7 @@ function PaymentForm({ income, paid }: { income: IncomeData; paid: ReturnType<ty
     event.preventDefault();
     const form = event.currentTarget;
     const amountInput = form.elements.namedItem("amount") as HTMLInputElement;
-    const amountCents = parseAmountCents(amountText);
+    const amountCents = parseAmountCents(amount);
     amountInput.setCustomValidity(amountValidity(amountCents, t.money, (cents) => formatCents(cents, language)));
     if (!form.reportValidity() || !amountCents) return;
     const fields = new FormData(form);
@@ -75,13 +76,12 @@ function PaymentForm({ income, paid }: { income: IncomeData; paid: ReturnType<ty
       {rest > 0 && (
         <button type="button" className="button-quiet" onClick={(event) => {
           (event.currentTarget.form?.elements.namedItem("amount") as HTMLInputElement).setCustomValidity("");
-          setAmountText(formatAmountInput(rest / CENTS_PER_EURO, language));
           setIsRestFilled(true);
         }}>{t.money.payRest}</button>
       )}
       <div className="form-pair">
         <label className="field">{t.money.amount} (€)
-          <input name="amount" inputMode="decimal" autoComplete="off" required value={amountText} onChange={onAmountChange((text) => { setAmountText(text); setIsRestFilled(false); })} />
+          <input name="amount" inputMode="decimal" autoComplete="off" required value={amount} onChange={onAmountChange((text) => { setAmountText(text); setIsRestFilled(false); })} />
         </label>
         <label className="field">{t.money.date}<input type="date" name="paidOn" required max={today} defaultValue={today} /></label>
         <label className="field">{t.money.paymentForMonth}

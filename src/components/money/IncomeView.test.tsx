@@ -107,6 +107,20 @@ it("clears a 'Pay the rest' amount when the person or month changes, but keeps a
   expect(amount().value).toBe("42");
 });
 
+it("follows the amount still to pay after 'Pay the rest' when a payment changes before saving", () => {
+  const payment = (amountCents: number) => ({ id: 1, paidOn: "2026-11-20", forMonth: "2026-11", person: "Patryk" as const, amountCents, note: null, enteredBy: "Patryk" as const,
+    isDeleted: false, deletedAt: null, createdAt: "2026-11-20T09:00:00.000Z", clientRequestId: null, updatedAt: "2026-11-20T09:00:00.000Z" });
+  const income = (amountCents: number) => ({ ...INCOME, payments: { partner: "Patryk" as const, rows: [payment(amountCents)], changes: [] } });
+  const view = renderIncome(income(50_000));
+  const form = screen.getByRole("form", { name: "Add payment" });
+  fireEvent.click(within(form).getByRole("button", { name: "Pay the rest" }));
+  expect(within(form).getByRole("textbox", { name: "Amount (€)" })).toHaveProperty("value", "804.54");
+
+  view.rerender(<LanguageProvider initialLanguage="en"><IncomeView income={income(60_000)} /></LanguageProvider>);
+
+  expect(within(screen.getByRole("form", { name: "Add payment" })).getByRole("textbox", { name: "Amount (€)" })).toHaveProperty("value", "704.54");
+});
+
 it("keeps the balance check's paid-in pre-fill in step with a payment edited after the form opened", () => {
   const check = { id: 1, checkedOn: "2026-11-01", balanceCents: 100_000, paidInCents: 0 };
   const balance = (amountCents: number) => ({ today: "2026-11-24", checks: [check], paidInPayments: [{ paidOn: "2026-11-10", amountCents, isDeleted: false }] });
