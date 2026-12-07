@@ -36,10 +36,23 @@ it("edits a saved EUR entry in EUR after the setup moved to PLN, and says so", a
   await vi.waitFor(() => expect(saveIncomeAction).toHaveBeenCalledWith({ month: "2026-11", person: "Patryk", grossCents: 500_000, currency: "EUR", exchangeRate: 4.25, costsCents: 0, taxPaidCents: null }));
 });
 
-it("starts the tax paid field empty when the setup turns from skala to ryczałt, instead of keeping the typed social ZUS", () => {
+it("pre-fills a new skala month with last month's ZUS total, sends the total, and shows one ZUS line with its split", async () => {
+  vi.mocked(saveIncomeAction).mockResolvedValue({ success: true, data: undefined });
+  renderIncome();
+  const [patryk, marlena] = [screen.getAllByRole("region", { name: "Patryk" })[0], screen.getAllByRole("region", { name: "Marlena" })[0]];
+
+  expect(within(patryk).getByText("ZUS").nextElementSibling?.textContent?.replace(/\s/g, " ")).toBe("− PLN 2,757.34social PLN 1,926.76 · health PLN 830.58");
+  expect(within(marlena).getByRole<HTMLInputElement>("textbox", { name: "ZUS paid in total (PLN)" }).value).toBe("900.00");
+  fireEvent.change(within(marlena).getByRole("textbox", { name: "Gross income (PLN)" }), { target: { value: "8000" } });
+  fireEvent.click(within(marlena).getByRole("button", { name: "Save income" }));
+
+  await vi.waitFor(() => expect(saveIncomeAction).toHaveBeenCalledWith({ month: "2026-11", person: "Marlena", grossCents: 800_000, currency: "PLN", costsCents: 0, zusTotalCents: 90_000 }));
+});
+
+it("starts the tax paid field empty when the setup turns from skala to ryczałt, instead of keeping the typed ZUS total", () => {
   const { rerender } = renderIncome();
   const marlena = () => screen.getAllByRole("region", { name: "Marlena" })[0];
-  fireEvent.change(within(marlena()).getByRole("textbox", { name: "Social ZUS paid (PLN)" }), { target: { value: "1000" } });
+  fireEvent.change(within(marlena()).getByRole("textbox", { name: "ZUS paid in total (PLN)" }), { target: { value: "1000" } });
 
   const ryczalt = { ...INCOME, setups: INCOME.setups.map((setup) => setup.person === "Marlena" ? { ...setup, taxForm: "ryczalt" as const, ryczaltRatePercent: 12 } : setup) };
   rerender(<LanguageProvider initialLanguage="en"><IncomeView income={ryczalt} /></LanguageProvider>);

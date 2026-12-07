@@ -9,7 +9,8 @@ const MIN_TOUCH_PX = 44;
 
 const COPY = {
   pl: {
-    language: "Polski", view: "Dochody i wpłaty", previous: "Poprzedni miesiąc", gross: /^Przychód brutto/, rate: "Kurs EUR/PLN", social: "Zapłacony ZUS społeczny (PLN)",
+    language: "Polski", view: "Dochody i wpłaty", previous: "Poprzedni miesiąc", gross: /^Przychód brutto/, rate: "Kurs EUR/PLN", zusTotal: "Zapłacony ZUS razem (PLN)", zusSplit: "społeczny 1 000,00 zł · zdrowotna 630,00 zł",
+    zusRefused: "ZUS razem jest niższy niż składka zdrowotna za ten miesiąc.",
     save: "Zapisz dochód", saved: "Zapisano dochód.", setup: "Ustawienia dochodów", notifications: "Powiadomienia",
     rateValue: "4,2537", patrykNet: ["16 240,16 zł", "12 496,46 zł"], marlenaNet: "6 370,00 zł", setupRow: "Od 2026-01: Ryczałt 12 % · EUR",
     next: "Następny miesiąc", contributions: "Wpłaty na wspólne konto", shares: ["Patryk (66 %)", "Marlena (34 %)"],
@@ -21,7 +22,8 @@ const COPY = {
     closedBy: { Patryk: /^Zamknął Patryk \d{2}\.\d{2} \d{2}:\d{2}\. Podział jest zamrożony/, Marlena: /^Zamknęła Marlena \d{2}\.\d{2} \d{2}:\d{2}\. Podział jest zamrożony/ },
   },
   en: {
-    language: "English", view: "Income and contributions", previous: "Previous month", gross: /^Gross income/, rate: "EUR/PLN rate", social: "Social ZUS paid (PLN)",
+    language: "English", view: "Income and contributions", previous: "Previous month", gross: /^Gross income/, rate: "EUR/PLN rate", zusTotal: "ZUS paid in total (PLN)", zusSplit: "social PLN 1,000.00 · health PLN 630.00",
+    zusRefused: "The ZUS total is lower than this month's health insurance.",
     save: "Save income", saved: "Income saved.", setup: "Income setup", notifications: "Notifications",
     rateValue: "4.2537", patrykNet: ["PLN 16,240.16", "PLN 12,496.46"], marlenaNet: "PLN 6,370.00", setupRow: "From 2026-01: Lump-sum tax (ryczałt) 12 % · EUR",
     next: "Next month", contributions: "Joint account contributions", shares: ["Patryk (66 %)", "Marlena (34 %)"],
@@ -72,11 +74,15 @@ test.describe("monthly income on Pieniądze", () => {
       await expect(patryk.locator(".income-net dd")).toContainText(copy.patrykNet[1]);
       await expect(patryk.locator(".income-net dd")).toContainText(copy.nbpRate);
 
-      await expect(marlena.getByRole("textbox", { name: copy.social })).toHaveValue(language === "pl" ? "0,00" : "0.00");
+      await expect(marlena.getByRole("textbox", { name: copy.zusTotal })).toHaveValue("");
       await marlena.getByRole("textbox", { name: copy.gross }).fill("8000");
-      await marlena.getByRole("textbox", { name: copy.social }).fill("1000");
+      await marlena.getByRole("textbox", { name: copy.zusTotal }).fill("100");
+      await marlena.getByRole("button", { name: copy.save }).click();
+      await expect(toasts).toContainText(copy.zusRefused);
+      await marlena.getByRole("textbox", { name: copy.zusTotal }).fill("1630");
       await save(marlena);
       await expect(marlena.locator(".income-net dd")).toContainText(copy.marlenaNet);
+      await expect(marlena.locator(".income-zus dd")).toContainText(copy.zusSplit);
 
       await page.getByText(copy.setup, { exact: true }).click();
       await expect(page.getByText(copy.setupRow)).toBeVisible();

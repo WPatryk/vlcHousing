@@ -13,7 +13,7 @@ import { CATEGORY_NAME_MAX_LENGTH, CATEGORY_NAME_TAKEN, changedFields, EXPENSE_A
 import { currentSplit, DEFAULT_SPLIT_BASIS, NO_SPLIT, SPLIT_BASES } from "@/lib/money/contributions";
 import {
   INCOME_CURRENCIES, INCOME_SETUP_MISSING, MAX_EXCHANGE_RATE, MAX_PERCENT, MIN_EXCHANGE_RATE, PERSONS, RATE_ONLY_FOR_EUR, RATE_STEP, setupForMonth,
-  TAX_FORM_CHANGE_NOT_JANUARY, TAX_FORMS,
+  socialZusFromTotal, TAX_FORM_CHANGE_NOT_JANUARY, TAX_FORMS,
 } from "@/lib/money/income";
 import { JOINT_DEBT_FIELDS, JOINT_DEBT_KINDS } from "@/lib/money/joint_debts";
 import { lastDayOfNextMonth, MONTH_PATTERN } from "@/lib/money/month_budget";
@@ -468,20 +468,23 @@ const incomeSchema = z.object({
   currency: z.enum(INCOME_CURRENCIES),
   exchangeRate: exchangeRate.optional(),
   costsCents: incomeCents.default(0),
-  socialZusCents: incomeCents.default(0),
+  zusTotalCents: incomeCents.default(0),
   taxPaidCents: incomeCents.nullable().default(null),
 });
 
 export async function saveIncomeAction(input: unknown) {
-  return createSafeAction(incomeSchema, async ({ month, person, grossCents, currency, exchangeRate, costsCents, socialZusCents, taxPaidCents }) => {
+  return createSafeAction(incomeSchema, async ({ month, person, grossCents, currency, exchangeRate, costsCents, zusTotalCents, taxPaidCents }) => {
     await signedInPartner();
     if ((currency === "EUR") !== (exchangeRate !== undefined)) throw new Error(RATE_ONLY_FOR_EUR);
     const setup = setupForMonth(await db.select().from(moneyIncomeSetups), person, month);
     if (!setup) throw new Error(INCOME_SETUP_MISSING);
     const isSkala = setup.taxForm === "skala";
+    const [stored] = await db.select({ socialZusCents: moneyIncomeEntries.socialZusCents }).from(moneyIncomeEntries)
+      .where(and(eq(moneyIncomeEntries.month, month), eq(moneyIncomeEntries.person, person)));
+    const entry = { month, person, grossCents, currency, exchangeRate: exchangeRate ?? null, costsCents, socialZusCents: stored?.socialZusCents ?? 0 };
     const values = {
       grossCents, currency, exchangeRate: exchangeRate ?? null,
-      costsCents, socialZusCents: isSkala ? socialZusCents : 0, taxPaidCents: isSkala ? null : taxPaidCents,
+      costsCents, socialZusCents: isSkala ? socialZusFromTotal(setup, entry, zusTotalCents) : 0, taxPaidCents: isSkala ? null : taxPaidCents,
     };
     await db.insert(moneyIncomeEntries).values({ month, person, ...values })
       .onConflictDoUpdate({ target: [moneyIncomeEntries.month, moneyIncomeEntries.person], set: values });

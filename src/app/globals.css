@@ -452,8 +452,8 @@ button.expense-row:hover { background: var(--raised); }
 .income-form .form-pair { align-items: end; }
 .income-form { display: grid; gap: 10px; margin-top: 12px; }
 .income-form h4 { font-weight: 700; color: var(--cobalt); }
-.income-net dd { display: grid; justify-items: end; text-align: right; }
-.income-net dd small { color: var(--muted); font-size: var(--fs-sm); font-weight: 400; }
+.income-net dd, .income-zus dd { display: grid; justify-items: end; text-align: right; }
+.income-net dd small, .income-zus dd small { color: var(--muted); font-size: var(--fs-sm); font-weight: 400; }
 .income-setup { padding-top: 12px; border-top: 1px solid var(--line); margin-top: 12px; }
 .income-setup h3 { font-weight: 700; color: var(--cobalt); }
 .income-setup li { padding: 4px 0; font-size: var(--fs-sm); overflow-wrap: anywhere; }

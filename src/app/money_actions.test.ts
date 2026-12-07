@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { generateSignedSessionCookie } from "../../e2e/helpers/auth";
 import { EXPENSE_ALREADY_SAVED, EXPENSE_CHANGED, IMPORTED_MONTH } from "@/lib/money/expense_rules";
 import { RECEIPT_NOTHING_TO_SAVE } from "@/lib/money/receipt";
-import { INCOME_SETUP_MISSING, RATE_ONLY_FOR_EUR, TAX_FORM_CHANGE_NOT_JANUARY } from "@/lib/money/income";
+import { INCOME_SETUP_MISSING, RATE_ONLY_FOR_EUR, TAX_FORM_CHANGE_NOT_JANUARY, ZUS_TOTAL_BELOW_HEALTH } from "@/lib/money/income";
 
 const directory = mkdtempSync(path.join(tmpdir(), "vlc-money-actions-"));
 vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "money.db"));
@@ -416,8 +416,8 @@ const setupRows = async () => (await readRows("money_income_setups")).map(({ id:
 it("saves each person's monthly income once per month in the currency it was typed in, with costs for both forms and tax paid only for ryczałt", async () => {
   partner = "Marlena";
   await actions.saveIncomeAction({ month: "2026-09", person: "Patryk", grossCents: 480_000, currency: "EUR", exchangeRate: 4.25, costsCents: 35_000, taxPaidCents: 210_000 });
-  await actions.saveIncomeAction({ month: "2026-10", person: "Patryk", grossCents: 500_000, currency: "EUR", exchangeRate: 4.25, costsCents: 1_000, socialZusCents: 2_000 });
-  await actions.saveIncomeAction({ month: "2026-10", person: "Marlena", grossCents: 900_000, currency: "PLN", costsCents: 30_000, socialZusCents: 40_000, taxPaidCents: 50_000 });
+  await actions.saveIncomeAction({ month: "2026-10", person: "Patryk", grossCents: 500_000, currency: "EUR", exchangeRate: 4.25, costsCents: 1_000, zusTotalCents: 2_000 });
+  await actions.saveIncomeAction({ month: "2026-10", person: "Marlena", grossCents: 900_000, currency: "PLN", costsCents: 30_000, zusTotalCents: 114_700, taxPaidCents: 50_000 });
   partner = "Patryk";
   expect((await actions.saveIncomeAction({ month: "2026-10", person: "Patryk", grossCents: 520_000, currency: "EUR", exchangeRate: 4.2611 })).success).toBe(true);
 
@@ -426,6 +426,25 @@ it("saves each person's monthly income once per month in the currency it was typ
     { month: "2026-10", person: "Patryk", gross_cents: 520_000, exchange_rate: 4.2611, costs_cents: 0, social_zus_cents: 0, currency: "EUR", tax_paid_cents: null },
     { month: "2026-10", person: "Marlena", gross_cents: 900_000, exchange_rate: null, costs_cents: 30_000, social_zus_cents: 40_000, currency: "PLN", tax_paid_cents: null },
   ]);
+});
+
+it("derives Marlena's social ZUS from the ZUS total and keeps the stored one when a re-save still adds up", async () => {
+  const june = { month: "2027-06", person: "Marlena", grossCents: 702_000, currency: "PLN", costsCents: 43_659, zusTotalCents: 92_822 };
+  const juneSocial = async () => (await incomeRows()).find((row) => row.month === "2027-06")?.social_zus_cents;
+
+  expect((await actions.saveIncomeAction(june)).success).toBe(true);
+  expect(await juneSocial()).toBe(36_891);
+  await database.client.execute("UPDATE money_income_entries SET social_zus_cents = 36892 WHERE month = '2027-06' AND person = 'Marlena'");
+  expect((await actions.saveIncomeAction(june)).success).toBe(true);
+  expect(await juneSocial()).toBe(36_892);
+});
+
+it("refuses a ZUS total below the health contribution and writes nothing", async () => {
+  const before = await incomeRows();
+
+  expect(await actions.saveIncomeAction({ month: "2026-05", person: "Marlena", grossCents: 200_000, currency: "PLN", zusTotalCents: 32_440 }))
+    .toEqual({ success: false, error: ZUS_TOTAL_BELOW_HEALTH });
+  expect(await incomeRows()).toEqual(before);
 });
 
 const VALID_INCOME = { month: "2026-09", person: "Patryk", grossCents: 100_000, currency: "EUR", exchangeRate: 4.3 };
@@ -564,7 +583,7 @@ const NOVEMBER_AFTER_RAISE = {
 it("freezes a closed month's split against later income and split-setting changes until it is reopened", async () => {
   await actions.saveContributionSettingsAction({ basis: "average12" });
   await actions.saveIncomeAction({ month: "2026-11", person: "Patryk", grossCents: 400_000, currency: "EUR", exchangeRate: 4.3 });
-  await actions.saveIncomeAction({ month: "2026-11", person: "Marlena", grossCents: 900_000, currency: "PLN" });
+  await actions.saveIncomeAction({ month: "2026-11", person: "Marlena", grossCents: 900_000, currency: "PLN", zusTotalCents: 81_000 });
 
   partner = "Marlena";
   expect((await actions.closeMonthAction({ month: "2026-12" })).success).toBe(true);

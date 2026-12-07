@@ -10,7 +10,7 @@ import { convertPlnToEur } from "@/lib/calculators/currency_converter";
 import { CENTS_PER_EURO, formatCents, formatPln, MAX_EXPENSE_CENTS, nbpRateText, parsePlanCents, rateText } from "@/lib/money/expense_rules";
 import {
   DEFAULT_RYCZALT_RATE_PERCENT, INCOME_CURRENCIES, INCOME_SETUP_MISSING, MAX_EXCHANGE_RATE, MAX_PERCENT, MIN_EXCHANGE_RATE, monthIncome, PERSONS, RATE_ONLY_FOR_EUR,
-  TAX_FORM_CHANGE_NOT_JANUARY, TAX_FORMS, type IncomeEntry, type IncomeSetup, type Person,
+  TAX_FORM_CHANGE_NOT_JANUARY, TAX_FORMS, ZUS_TOTAL_BELOW_HEALTH, type IncomeEntry, type IncomeSetup, type Person,
 } from "@/lib/money/income";
 import { MONTH_PATTERN } from "@/lib/money/month_budget";
 import type { NbpRate } from "@/lib/money/nbp_rate";
@@ -34,7 +34,7 @@ const NEW_WARSAW_RENT: Omit<WarsawRent, "validFrom"> = { rentCents: 0, adminFeeC
 
 const REFUSAL_TEXT = new Map<string | undefined, keyof typeof translations.en.money>([
   [INCOME_SETUP_MISSING, "incomeSetupMissing"], [NO_SPLIT, "noSplitToClose"],
-  [RATE_ONLY_FOR_EUR, "rateOnlyForEur"], [TAX_FORM_CHANGE_NOT_JANUARY, "taxFormChangeJanuary"],
+  [RATE_ONLY_FOR_EUR, "rateOnlyForEur"], [TAX_FORM_CHANGE_NOT_JANUARY, "taxFormChangeJanuary"], [ZUS_TOTAL_BELOW_HEALTH, "zusTotalBelowHealth"],
 ]);
 const RATE_PATTERN = /^\d+([.,]\d{1,4})?$/;
 
@@ -92,14 +92,15 @@ function SetupNote({ setup, entry }: { setup: IncomeSetup; entry?: IncomeEntry }
 function CostsAndTaxFields({ income, person, entry, isSkala }: { income: IncomeData; person: Person; entry?: IncomeEntry; isSkala: boolean }) {
   const { t, language } = useLanguage();
   const last = entry ?? income.entries.filter((row) => row.person === person && row.month < income.month).at(-1);
+  const lastResult = last && monthIncome({ month: last.month, person, setups: income.setups, entries: income.entries }).result;
   return (
     <div className="form-pair">
       <label className="field">{isSkala ? t.money.businessCosts : t.money.ownCostsField}
         <input name="costs" {...amountProps} defaultValue={amountText(last?.costsCents ?? 0, language)} />
       </label>
       {isSkala
-        ? <label key="social" className="field">{t.money.socialZusPaid}
-          <input name="social" {...amountProps} defaultValue={amountText(last?.socialZusCents ?? 0, language)} />
+        ? <label key="zusTotal" className="field">{t.money.zusTotalPaid}
+          <input name="zusTotal" required {...amountProps} defaultValue={lastResult ? amountText(lastResult.socialZusCents + lastResult.healthCents, language) : ""} />
         </label>
         : <label key="taxPaid" className="field">{t.money.taxPaidField}
           <input name="taxPaid" {...amountProps} placeholder={t.money.taxPaidHint} defaultValue={entry?.taxPaidCents == null ? "" : amountText(entry.taxPaidCents, language)} />
@@ -134,7 +135,7 @@ function IncomeForm({ income, person, setup, entry }: { income: IncomeData; pers
       ...(isEur && { exchangeRate: exchangeRateInput(field("rate"), t.money.exchangeRateInvalid) }),
       costsCents: centsInput(field("costs"), t.money.planInvalid),
       ...(isSkala
-        ? { socialZusCents: centsInput(field("social"), t.money.planInvalid) }
+        ? { zusTotalCents: centsInput(field("zusTotal"), t.money.planInvalid) }
         : { taxPaidCents: field("taxPaid").value.trim() ? centsInput(field("taxPaid"), t.money.planInvalid) : null }),
     };
     if (!form.reportValidity()) return;
@@ -163,8 +164,10 @@ function NetSummary({ person, result, isSkala, isTaxEntered, rate }: { person: P
     <dl className="summary-list" aria-label={`${person}: ${t.money.netIncome}`}>
       <div><dt>{t.money.grossPln}</dt><dd>{pln(result.grossPlnCents)}</dd></div>
       {(isSkala || result.costsCents > 0) && <div><dt>{isSkala ? t.money.costs : t.money.ownCosts}</dt><dd>− {pln(result.costsCents)}</dd></div>}
-      <div><dt>{t.money.socialZus}</dt><dd>− {pln(result.socialZusCents)}</dd></div>
-      <div><dt>{t.money.health}</dt><dd>− {pln(result.healthCents)}</dd></div>
+      <div className="income-zus">
+        <dt>{t.money.zus}</dt>
+        <dd>− {pln(result.socialZusCents + result.healthCents)}<small>{fillTemplate(t.money.zusSplit, { social: pln(result.socialZusCents), health: pln(result.healthCents) })}</small></dd>
+      </div>
       <div><dt>{t.money.incomeTax}{isTaxEntered && <small className="text-muted"> · {t.money.taxEntered}</small>}</dt><dd>−&nbsp;{pln(result.taxCents)}</dd></div>
       <div className="income-net">
         <dt>{t.money.netIncome}</dt>
