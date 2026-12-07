@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monthIncome, setupForMonth, type IncomeEntry, type IncomeSetup } from "./income";
+import { monthIncome, setupForMonth, socialZusFromTotal, ZUS_TOTAL_BELOW_HEALTH, type IncomeEntry, type IncomeSetup } from "./income";
 
 const PATRYK_SETUP: IncomeSetup = { person: "Patryk", validFrom: "2026-01", taxForm: "ryczalt", currency: "EUR", ryczaltRatePercent: 12, socialZusCents: 192_676, healthCents: 83_058 };
 const MARLENA_SETUP: IncomeSetup = { person: "Marlena", validFrom: "2026-01", taxForm: "skala", currency: "PLN", ryczaltRatePercent: null, socialZusCents: 0, healthCents: 32_441 };
@@ -72,6 +72,49 @@ describe("skala year to date", () => {
     const { result } = monthIncome({ month: "2026-05", person: "Marlena", setups: [MARLENA_SETUP], entries: [marlena("2026-05", 2_000)] });
 
     expect(result?.healthCents).toBe(32_441);
+  });
+});
+
+describe("socialZusFromTotal", () => {
+  const healthFor = (entry: IncomeEntry) => monthIncome({ month: entry.month, person: "Marlena", setups: [MARLENA_SETUP], entries: [entry] }).result?.healthCents;
+  const MARLENA_MONTH: IncomeEntry = { ...marlena("2026-06", 7_020), costsCents: 43_659 };
+
+  it("takes the health minimum off the total in a low month", () => {
+    expect(socialZusFromTotal(MARLENA_SETUP, marlena("2026-05", 2_000), 43_254)).toBe(10_813);
+  });
+
+  it("finds the social ZUS whose 9 % health adds up to the typed total", () => {
+    const social = socialZusFromTotal(MARLENA_SETUP, MARLENA_MONTH, 92_818);
+
+    expect(social).toBe(36_887);
+    expect(healthFor({ ...MARLENA_MONTH, socialZusCents: social })).toBe(55_931);
+  });
+
+  it("keeps the stored social ZUS and the net when a month is saved again with its own total", () => {
+    const stored = { ...MARLENA_MONTH, socialZusCents: 36_892 };
+    const social = socialZusFromTotal(MARLENA_SETUP, stored, 92_822);
+
+    expect(social).toBe(36_892);
+    expect(monthIncome({ month: "2026-06", person: "Marlena", setups: [MARLENA_SETUP], entries: [{ ...stored, socialZusCents: social }] }).result?.netCents).toBe(565_519);
+  });
+
+  it("keeps the stored social ZUS when two amounts give the same total", () => {
+    expect(socialZusFromTotal(MARLENA_SETUP, MARLENA_MONTH, 92_822)).toBe(36_891);
+    expect(socialZusFromTotal(MARLENA_SETUP, { ...MARLENA_MONTH, socialZusCents: 36_892 }, 92_822)).toBe(36_892);
+  });
+
+  it("reaches every total from the health at social 0, also when costs exceed the gross", () => {
+    for (const [entry, lowest] of [[MARLENA_MONTH, 59_251], [{ ...MARLENA_MONTH, costsCents: 800_000 }, 32_441]] as const) {
+      expect(() => socialZusFromTotal(MARLENA_SETUP, entry, lowest - 1)).toThrow(ZUS_TOTAL_BELOW_HEALTH);
+      for (let total = lowest; total < lowest + 3_000; total++) {
+        const social = socialZusFromTotal(MARLENA_SETUP, entry, total);
+        expect(social + healthFor({ ...entry, socialZusCents: social })!).toBe(total);
+      }
+    }
+  });
+
+  it("refuses a total below the health at social 0", () => {
+    expect(() => socialZusFromTotal(MARLENA_SETUP, marlena("2026-05", 2_000), 32_440)).toThrow(ZUS_TOTAL_BELOW_HEALTH);
   });
 });
 

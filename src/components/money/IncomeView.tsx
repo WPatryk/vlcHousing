@@ -5,12 +5,12 @@ import Link from "next/link";
 import { closeMonthAction, reopenMonthAction, saveContributionSettingsAction, saveIncomeAction, saveIncomeSetupAction, saveWarsawRentAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput, formatMonthName, formatShortDateTime } from "@/lib/i18n/trip_format";
-import { translations, type Language } from "@/lib/i18n/translations";
+import { translations, type Language, type TranslationSchema } from "@/lib/i18n/translations";
 import { convertPlnToEur } from "@/lib/calculators/currency_converter";
 import { CENTS_PER_EURO, formatCents, formatPln, MAX_EXPENSE_CENTS, nbpRateText, parsePlanCents, rateText } from "@/lib/money/expense_rules";
 import {
   DEFAULT_RYCZALT_RATE_PERCENT, INCOME_CURRENCIES, INCOME_SETUP_MISSING, MAX_EXCHANGE_RATE, MAX_PERCENT, MIN_EXCHANGE_RATE, monthIncome, PERSONS, RATE_ONLY_FOR_EUR,
-  TAX_FORM_CHANGE_NOT_JANUARY, TAX_FORMS, type IncomeEntry, type IncomeSetup, type Person,
+  TAX_FORM_CHANGE_NOT_JANUARY, TAX_FORMS, ZUS_TOTAL_BELOW_HEALTH, zusTotalCents, type IncomeEntry, type IncomeSetup, type Person,
 } from "@/lib/money/income";
 import { MONTH_PATTERN } from "@/lib/money/month_budget";
 import type { NbpRate } from "@/lib/money/nbp_rate";
@@ -34,7 +34,7 @@ const NEW_WARSAW_RENT: Omit<WarsawRent, "validFrom"> = { rentCents: 0, adminFeeC
 
 const REFUSAL_TEXT = new Map<string | undefined, keyof typeof translations.en.money>([
   [INCOME_SETUP_MISSING, "incomeSetupMissing"], [NO_SPLIT, "noSplitToClose"],
-  [RATE_ONLY_FOR_EUR, "rateOnlyForEur"], [TAX_FORM_CHANGE_NOT_JANUARY, "taxFormChangeJanuary"],
+  [RATE_ONLY_FOR_EUR, "rateOnlyForEur"], [TAX_FORM_CHANGE_NOT_JANUARY, "taxFormChangeJanuary"], [ZUS_TOTAL_BELOW_HEALTH, "zusTotalBelowHealth"],
 ]);
 const RATE_PATTERN = /^\d+([.,]\d{1,4})?$/;
 
@@ -92,14 +92,15 @@ function SetupNote({ setup, entry }: { setup: IncomeSetup; entry?: IncomeEntry }
 function CostsAndTaxFields({ income, person, entry, isSkala }: { income: IncomeData; person: Person; entry?: IncomeEntry; isSkala: boolean }) {
   const { t, language } = useLanguage();
   const last = entry ?? income.entries.filter((row) => row.person === person && row.month < income.month).at(-1);
+  const lastResult = last && monthIncome({ month: last.month, person, setups: income.setups, entries: income.entries }).result;
   return (
     <div className="form-pair">
       <label className="field">{isSkala ? t.money.businessCosts : t.money.ownCostsField}
         <input name="costs" {...amountProps} defaultValue={amountText(last?.costsCents ?? 0, language)} />
       </label>
       {isSkala
-        ? <label key="social" className="field">{t.money.socialZusPaid}
-          <input name="social" {...amountProps} defaultValue={amountText(last?.socialZusCents ?? 0, language)} />
+        ? <label key="zusTotal" className="field">{t.money.zusTotalPaid}
+          <input name="zusTotal" required {...amountProps} defaultValue={lastResult ? amountText(zusTotalCents(lastResult), language) : ""} />
         </label>
         : <label key="taxPaid" className="field">{t.money.taxPaidField}
           <input name="taxPaid" {...amountProps} placeholder={t.money.taxPaidHint} defaultValue={entry?.taxPaidCents == null ? "" : amountText(entry.taxPaidCents, language)} />
@@ -134,7 +135,7 @@ function IncomeForm({ income, person, setup, entry }: { income: IncomeData; pers
       ...(isEur && { exchangeRate: exchangeRateInput(field("rate"), t.money.exchangeRateInvalid) }),
       costsCents: centsInput(field("costs"), t.money.planInvalid),
       ...(isSkala
-        ? { socialZusCents: centsInput(field("social"), t.money.planInvalid) }
+        ? { zusTotalCents: centsInput(field("zusTotal"), t.money.planInvalid) }
         : { taxPaidCents: field("taxPaid").value.trim() ? centsInput(field("taxPaid"), t.money.planInvalid) : null }),
     };
     if (!form.reportValidity()) return;
@@ -163,8 +164,10 @@ function NetSummary({ person, result, isSkala, isTaxEntered, rate }: { person: P
     <dl className="summary-list" aria-label={`${person}: ${t.money.netIncome}`}>
       <div><dt>{t.money.grossPln}</dt><dd>{pln(result.grossPlnCents)}</dd></div>
       {(isSkala || result.costsCents > 0) && <div><dt>{isSkala ? t.money.costs : t.money.ownCosts}</dt><dd>− {pln(result.costsCents)}</dd></div>}
-      <div><dt>{t.money.socialZus}</dt><dd>− {pln(result.socialZusCents)}</dd></div>
-      <div><dt>{t.money.health}</dt><dd>− {pln(result.healthCents)}</dd></div>
+      <div className="income-zus">
+        <dt>{t.money.zus}</dt>
+        <dd>− {pln(zusTotalCents(result))}<small>{fillTemplate(t.money.zusSplit, { social: pln(result.socialZusCents), health: pln(result.healthCents) })}</small></dd>
+      </div>
       <div><dt>{t.money.incomeTax}{isTaxEntered && <small className="text-muted"> · {t.money.taxEntered}</small>}</dt><dd>−&nbsp;{pln(result.taxCents)}</dd></div>
       <div className="income-net">
         <dt>{t.money.netIncome}</dt>
@@ -336,10 +339,17 @@ function RyczaltFields({ latest }: { latest: SetupDefaults }) {
   return (
     <>
       <label className="field">{t.money.ryczaltRate}<input name="rate" required {...amountProps} defaultValue={rateText(latest.ryczaltRatePercent ?? DEFAULT_RYCZALT_RATE_PERCENT, language)} /></label>
-      <label className="field">{t.money.setupSocial}<input name="social" required {...amountProps} defaultValue={amountText(latest.socialZusCents, language)} /></label>
+      <label className="field">{t.money.setupZusTotal}<input name="zusTotal" required {...amountProps} defaultValue={amountText(zusTotalCents(latest), language)} /></label>
     </>
   );
 }
+
+const ryczaltZusInput = (total: HTMLInputElement, health: HTMLInputElement, t: TranslationSchema) => {
+  const totalCents = centsInput(total, t.money.planInvalid);
+  const healthCents = centsInput(health, t.money.planInvalid);
+  if (total.validity.valid && health.validity.valid && healthCents > totalCents) health.setCustomValidity(t.money.healthAboveTotal);
+  return { socialZusCents: totalCents - healthCents, healthCents };
+};
 
 function SetupForm({ person, month, latest }: { person: Person; month: string; latest: SetupDefaults }) {
   const { t, language } = useLanguage();
@@ -354,14 +364,14 @@ function SetupForm({ person, month, latest }: { person: Person; month: string; l
     const values = {
       person, validFrom: monthInput(field("validFrom"), t.money.monthInvalid), taxForm, currency: field("currency").value,
       ryczaltRatePercent: isRyczalt ? positiveInput(field("rate"), t.money.rateInvalid, MAX_PERCENT) : null,
-      socialZusCents: isRyczalt ? centsInput(field("social"), t.money.planInvalid) : 0, healthCents: centsInput(field("health"), t.money.planInvalid),
+      ...(isRyczalt ? ryczaltZusInput(field("zusTotal"), field("health"), t) : { socialZusCents: 0, healthCents: centsInput(field("health"), t.money.planInvalid) }),
     };
     if (!form.reportValidity()) return;
     await save(() => saveIncomeSetupAction(values), (lang) => translations[lang].money.setupSaved);
   };
 
   return (
-    <form className="income-form" aria-labelledby={`new-setup-${person}`} onSubmit={(event) => void submit(event)}>
+    <form className="income-form" aria-labelledby={`new-setup-${person}`} noValidate onSubmit={(event) => void submit(event)}>
       <h4 id={`new-setup-${person}`}>{fillTemplate(t.money.newSetupFor, { name: person })}</h4>
       <div className="form-pair">
         <label className="field">{t.money.validFrom}<input type="month" name="validFrom" required {...textProps} defaultValue={month} /></label>
@@ -374,7 +384,7 @@ function SetupForm({ person, month, latest }: { person: Person; month: string; l
           <select name="currency" defaultValue={latest.currency}>{INCOME_CURRENCIES.map((currency) => <option key={currency}>{currency}</option>)}</select>
         </label>
         {isRyczalt && <RyczaltFields latest={latest} />}
-        <label className="field">{isRyczalt ? t.money.setupHealthFixed : t.money.setupHealthMinimum}<input name="health" required {...amountProps} defaultValue={amountText(latest.healthCents, language)} /></label>
+        <label className="field">{isRyczalt ? t.money.setupHealthOfWhich : t.money.setupHealthMinimum}<input name="health" required {...amountProps} defaultValue={amountText(latest.healthCents, language)} /></label>
       </div>
       <button type="submit" className="button-quiet" disabled={isSaving}>{t.money.saveSetup}</button>
     </form>
@@ -398,7 +408,10 @@ function IncomeSettings({ income }: { income: IncomeData }) {
                 <li key={setup.validFrom}>{fillTemplate(t.money.setupRow, {
                   month: setup.validFrom,
                   form: setup.taxForm === "ryczalt" ? fillTemplate(t.money.ryczaltForm, { rate: rateText(setup.ryczaltRatePercent ?? 0, language) }) : t.money.skalaForm,
-                  currency: setup.currency, social: pln(setup.socialZusCents), health: pln(setup.healthCents),
+                  currency: setup.currency,
+                  zus: setup.taxForm === "ryczalt"
+                    ? fillTemplate(t.money.setupRowZus, { total: pln(zusTotalCents(setup)), split: fillTemplate(t.money.zusSplit, { social: pln(setup.socialZusCents), health: pln(setup.healthCents) }) })
+                    : fillTemplate(t.money.setupRowHealthMinimum, { health: pln(setup.healthCents) }),
                 })}</li>
               ))}
             </ul>

@@ -13,7 +13,7 @@ const COPY = {
     added: "Dodano wydatek.", notifications: "Powiadomienia", view: "Rozliczenie", balance: "Saldo", entries: "Wpisy w tym miesiącu",
     hero: /^Marlena oddaje Patrykowi [\d\s]+,\d{2}\s€ ≈ [\d\s]+,\d{2}\szł$/, nbpRate: "kurs NBP 4,3 z 01.11",
     opening: ["Saldo początkowe", "14.11", "Marlena +9 000,00 zł"], paidBy: "zapłacił Patryk · 40,00 €", effect: "Marlena +12,27 €",
-    split: "Patryk 69 % · Marlena 31 % · na żywo", date: "Data", income: "Dochody i wpłaty", gross: /^Przychód brutto/, social: "Zapłacony ZUS społeczny (PLN)",
+    split: "Patryk 69 % · Marlena 31 % · na żywo", date: "Data", income: "Dochody i wpłaty", gross: /^Przychód brutto/, zusTotal: "Zapłacony ZUS razem (PLN)",
     saveIncome: "Zapisz dochód", incomeSaved: "Zapisano dochód.", setup: "Ustawienia dochodów", basis: "Jak dzielić wpłaty", lastMonth: "Tylko poprzedni miesiąc",
     saveSplit: "Zapisz podział", splitSaved: "Zapisano podział.", next: "Następny miesiąc", december: "grudzień 2026",
     addPayback: "Dodaj zwrot", settleAll: "Wyrównaj", note: "Notatka", savePayback: "Zapisz zwrot", paybackAdded: "Dodano zwrot.", settled: "Jesteście rozliczeni.",
@@ -24,7 +24,7 @@ const COPY = {
     added: "Expense added.", notifications: "Notifications", view: "Settling up", balance: "Balance", entries: "Entries this month",
     hero: /^Marlena owes Patryk €[\d,]+\.\d{2} ≈ PLN\s[\d,]+\.\d{2}$/, nbpRate: "NBP rate 4.3 of 01/11",
     opening: ["Opening balance", "14/11", "Marlena +PLN 9,000.00"], paidBy: "paid by Patryk · €40.00", effect: "Marlena +€12.27",
-    split: "Patryk 69 % · Marlena 31 % · live", date: "Date", income: "Income and contributions", gross: /^Gross income/, social: "Social ZUS paid (PLN)",
+    split: "Patryk 69 % · Marlena 31 % · live", date: "Date", income: "Income and contributions", gross: /^Gross income/, zusTotal: "ZUS paid in total (PLN)",
     saveIncome: "Save income", incomeSaved: "Income saved.", setup: "Income setup", basis: "How to split contributions", lastMonth: "Last month only",
     saveSplit: "Save split", splitSaved: "Split saved.", next: "Next month", december: "December 2026",
     addPayback: "Add a payback", settleAll: "Settle the whole balance", note: "Note", savePayback: "Save payback", paybackAdded: "Payback added.", settled: "You are settled up.",
@@ -84,6 +84,7 @@ test.describe("settling up on Pieniądze", () => {
       for (const [person, gross] of [["Patryk", "5000"], ["Marlena", "8000"]]) {
         const region = page.getByRole("region", { name: person, exact: true });
         await region.getByRole("textbox", { name: copy.gross }).fill(gross);
+        if (person === "Marlena") await region.getByRole("textbox", { name: copy.zusTotal }).fill("720");
         await region.getByRole("button", { name: copy.saveIncome }).click();
         await expect(toasts).toContainText(copy.incomeSaved);
       }

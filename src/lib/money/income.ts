@@ -6,6 +6,7 @@ export type IncomeCurrency = (typeof INCOME_CURRENCIES)[number];
 export const INCOME_SETUP_MISSING = "income-setup-missing";
 export const RATE_ONLY_FOR_EUR = "rate-only-for-eur";
 export const TAX_FORM_CHANGE_NOT_JANUARY = "tax-form-change-not-january";
+export const ZUS_TOTAL_BELOW_HEALTH = "zus-total-below-health";
 export const MIN_EXCHANGE_RATE = 0.01;
 export const MAX_EXCHANGE_RATE = 100;
 export const RATE_STEP = 0.0001;
@@ -60,14 +61,34 @@ function skalaAdvanceCents(month: string, entries: IncomeEntry[]) {
   return advanceCents;
 }
 
+export const zusTotalCents = ({ socialZusCents, healthCents }: { socialZusCents: number; healthCents: number }) => socialZusCents + healthCents;
+
+const skalaHealthCents = (setup: IncomeSetup, entry: IncomeEntry) =>
+  Math.max(setup.healthCents, Math.round(percent(skalaIncomeCents(entry), SKALA_HEALTH_RATE_PERCENT)));
+
+/** Skala social ZUS for which social + health equals the ZUS total paid; the entry's own social stays when it still adds up. */
+export function socialZusFromTotal(setup: IncomeSetup, entry: IncomeEntry, totalCents: number) {
+  const totalFor = (socialZusCents: number) => socialZusCents + skalaHealthCents(setup, { ...entry, socialZusCents });
+  if (totalFor(entry.socialZusCents) === totalCents) return entry.socialZusCents;
+  if (totalCents < totalFor(0)) throw new Error(ZUS_TOTAL_BELOW_HEALTH);
+  // Each cent more social lowers health by 0 or 1 cent, so the smallest social reaching the total hits it exactly.
+  let low = 0;
+  let high = totalCents;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (totalFor(middle) < totalCents) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
 function deductions(setup: IncomeSetup, entry: IncomeEntry, ownEntries: IncomeEntry[]) {
   if (setup.taxForm === "ryczalt") {
     const baseCents = Math.max(0, wholePln(grossPlnCents(entry) - setup.socialZusCents - setup.healthCents / 2));
     const taxCents = entry.taxPaidCents ?? wholePln(percent(baseCents, setup.ryczaltRatePercent ?? 0));
     return { costsCents: entry.costsCents, socialZusCents: setup.socialZusCents, healthCents: setup.healthCents, taxCents };
   }
-  const healthCents = Math.max(setup.healthCents, Math.round(percent(skalaIncomeCents(entry), SKALA_HEALTH_RATE_PERCENT)));
-  return { costsCents: entry.costsCents, socialZusCents: entry.socialZusCents, healthCents, taxCents: skalaAdvanceCents(entry.month, ownEntries) };
+  return { costsCents: entry.costsCents, socialZusCents: entry.socialZusCents, healthCents: skalaHealthCents(setup, entry), taxCents: skalaAdvanceCents(entry.month, ownEntries) };
 }
 
 /** One person's setup, entry and, when both exist, gross PLN, deductions and net PLN for the month. */

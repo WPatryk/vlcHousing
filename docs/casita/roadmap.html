@@ -226,7 +226,10 @@ const DATA = {
       doneWhen: "A photo of a € receipt becomes a review screen, and Zapisz saves the right expenses and joint-account entries once, even when pressed again; without the key the button is hidden; a saved plan never shows the old figures after “Plan saved.”" },
     { n: 16, name: "Money F · real tax and own costs on income", status: "done", deps: [5], money: true, issue: 182, pr: 183,
       scope: ["Issue #182", "A ryczałt income entry takes the tax actually paid (from the accountant’s email; empty = the app works it out, 0 = a real 0) and own company costs (they lower the net, not the tax), both in zł", "A typed tax is marked “wpisany”; own costs show in the net summary when above 0; skala is unchanged", "One new database column; undone by reverting the pull request", "After merge, Patryk’s 12 months are typed again with the real numbers"],
-      doneWhen: "With a typed tax and own costs, the net and the split match Patryk’s real net; entries without them give the same net as before." }
+      doneWhen: "With a typed tax and own costs, the net and the split match Patryk’s real net; entries without them give the same net as before." },
+    { n: 17, name: "Money G · one ZUS amount per person", status: "in review", deps: [5, 16], money: true, issue: 186, pr: 188,
+      scope: ["Issues #186–#187", "Each income card shows one ZUS line (what each of you pays), with the social and health parts in small text under it", "Marlena types the ZUS total from her sheet each month; the app works out the social part, and a re-saved month keeps its numbers", "Patryk’s tax setup is typed as the ZUS total plus its health part", "No database change; undone by reverting the pull request"],
+      doneWhen: "Both cards show one ZUS line; Marlena’s typed total adds up; Patryk’s setup stores the same split as before; re-saving an existing month changes nothing." }
   ],
   flow: [
     ["Kick-off", "a new conversation starts with the copied message above."],
@@ -238,7 +241,7 @@ const DATA = {
     ["Review", "/code-review against the issue, the cyclomatic-complexity check and two outside reviews (GPT-6.2 Sol, Gemini 4 Neon); findings fixed. Tickets are built by one helper agent each, using ponytail (the wpatryk-delivery skill)."],
     ["Update every document", "the list below, in the same pull request."],
     ["Pull request", "/pr with a plain-language summary and evidence; CI and the Vercel preview pass."],
-    ["Merge on green CI", "merge when every CI check passes (GitHub does not block a red merge here, so read the checks); Money steps 4–7 and 16 wait for Patryk to try them with real numbers on the preview and say merge. Step 15 does not wait (Patryk’s decision, 5 Dec 2026); its preview checks run after merge."],
+    ["Merge on green CI", "merge when every CI check passes (GitHub does not block a red merge here, so read the checks); Money steps 4–7, 16 and 17 wait for Patryk to try them with real numbers on the preview and say merge. Step 15 does not wait (Patryk’s decision, 5 Dec 2026); its preview checks run after merge."],
     ["Close-out", "status to done, ledger entry, issues closed, this page republished, worktree removed."]
   ],
   docs: [
@@ -308,7 +311,8 @@ const DATA = {
     ["2026-12-05", "Step 16 (Money F) added at Patryk’s request: a ryczałt income entry takes the tax actually paid and own company costs, so the typed gross can be the real base and the split uses the real net. Questions settled (all as recommended); built as #182 and checked by all reviews."],
     ["2026-12-05", "Step 16 merged (PR #183) after Patryk tried it on the preview. Patryk's 12 months of income are typed again next, with the real gross, own costs and tax."],
     ["2026-12-05", "Step 15 (Money E) questions settled (Q1–Q19, all as recommended) and built as #178–#181: a receipt photo is read by Gemini on the paid tier into a review screen and saved as one expense per category plus what each person owes the joint account for personal items, all at once and never twice. Money forms say “check the list” after a lost answer; the plan-save bug (#172, now #179) was reproduced and fixed. Gemini is set up with a $5 spend cap. Merges without Patryk’s preview test, by his decision; a real Gemini call, the iPhone camera and the server time limit are checked on the preview after merge."],
-    ["2026-12-06", "Step 15 merged (PR #184) after green CI, without the preview test by Patryk’s decision; the production deployment succeeded. Patryk still checks a real receipt with Gemini, the iPhone camera and the server time limit."]
+    ["2026-12-06", "Step 15 merged (PR #184) after green CI, without the preview test by Patryk’s decision; the production deployment succeeded. Patryk still checks a real receipt with Gemini, the iPhone camera and the server time limit."],
+    ["2026-12-07", "Step 17 (Money G) added at Patryk’s request: one ZUS amount per person, with the social and health parts in small text. Marlena types the ZUS total from her sheet and the app works out the social part; Patryk’s setup is typed as the total plus its health part. No database change. Built as #186–#187, PR #188; all reviews clear. Waits for Patryk’s preview check."]
   ]
 };
 /* ===== end of DATA ===== */

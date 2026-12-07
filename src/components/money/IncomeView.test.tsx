@@ -2,11 +2,11 @@
 import React from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { saveIncomeAction } from "@/app/money_actions";
+import { saveIncomeAction, saveIncomeSetupAction } from "@/app/money_actions";
 import { LanguageProvider } from "@/lib/i18n/LanguageContext";
 import { IncomeView, type IncomeData } from "./IncomeView";
 
-vi.mock("@/app/money_actions", () => ({ saveIncomeAction: vi.fn() }));
+vi.mock("@/app/money_actions", () => ({ saveIncomeAction: vi.fn(), saveIncomeSetupAction: vi.fn() }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 const INCOME: IncomeData = {
@@ -36,10 +36,23 @@ it("edits a saved EUR entry in EUR after the setup moved to PLN, and says so", a
   await vi.waitFor(() => expect(saveIncomeAction).toHaveBeenCalledWith({ month: "2026-11", person: "Patryk", grossCents: 500_000, currency: "EUR", exchangeRate: 4.25, costsCents: 0, taxPaidCents: null }));
 });
 
-it("starts the tax paid field empty when the setup turns from skala to ryczałt, instead of keeping the typed social ZUS", () => {
+it("pre-fills a new skala month with last month's ZUS total, sends the total, and shows one ZUS line with its split", async () => {
+  vi.mocked(saveIncomeAction).mockResolvedValue({ success: true, data: undefined });
+  renderIncome();
+  const [patryk, marlena] = [screen.getAllByRole("region", { name: "Patryk" })[0], screen.getAllByRole("region", { name: "Marlena" })[0]];
+
+  expect(within(patryk).getByText("ZUS").nextElementSibling?.textContent?.replace(/\s/g, " ")).toBe("− PLN 2,757.34social PLN 1,926.76 · health PLN 830.58");
+  expect(within(marlena).getByRole<HTMLInputElement>("textbox", { name: "ZUS paid in total (PLN)" }).value).toBe("900.00");
+  fireEvent.change(within(marlena).getByRole("textbox", { name: "Gross income (PLN)" }), { target: { value: "8000" } });
+  fireEvent.click(within(marlena).getByRole("button", { name: "Save income" }));
+
+  await vi.waitFor(() => expect(saveIncomeAction).toHaveBeenCalledWith({ month: "2026-11", person: "Marlena", grossCents: 800_000, currency: "PLN", costsCents: 0, zusTotalCents: 90_000 }));
+});
+
+it("starts the tax paid field empty when the setup turns from skala to ryczałt, instead of keeping the typed ZUS total", () => {
   const { rerender } = renderIncome();
   const marlena = () => screen.getAllByRole("region", { name: "Marlena" })[0];
-  fireEvent.change(within(marlena()).getByRole("textbox", { name: "Social ZUS paid (PLN)" }), { target: { value: "1000" } });
+  fireEvent.change(within(marlena()).getByRole("textbox", { name: "ZUS paid in total (PLN)" }), { target: { value: "1000" } });
 
   const ryczalt = { ...INCOME, setups: INCOME.setups.map((setup) => setup.person === "Marlena" ? { ...setup, taxForm: "ryczalt" as const, ryczaltRatePercent: 12 } : setup) };
   rerender(<LanguageProvider initialLanguage="en"><IncomeView income={ryczalt} /></LanguageProvider>);
@@ -62,4 +75,68 @@ it("leaves a new EUR rate empty to type and shows amounts without conversions wh
   expect(rate.placeholder).toBe("kurs NBP niedostępny");
   expect(screen.getByText("kurs NBP niedostępny")).toBeTruthy();
   expect(screen.queryByText(/≈/)).toBeNull();
+});
+
+const typeRyczaltSetup = (total: string, health: string) => {
+  const form = screen.getByRole("form", { name: "New setup row for Patryk" });
+  fireEvent.change(within(form).getByRole("textbox", { name: "ZUS in total (PLN)" }), { target: { value: total } });
+  fireEvent.change(within(form).getByRole("textbox", { name: "of which health (PLN)" }), { target: { value: health } });
+  fireEvent.click(within(form).getByRole("button", { name: "Save setup row" }));
+};
+
+it("saves a ryczałt setup typed as the ZUS total and its health part as social = total − health", async () => {
+  vi.mocked(saveIncomeSetupAction).mockResolvedValue({ success: true, data: undefined });
+  renderIncome();
+
+  typeRyczaltSetup("2757.34", "830.58");
+
+  await vi.waitFor(() => expect(saveIncomeSetupAction).toHaveBeenCalledWith({ person: "Patryk", validFrom: "2026-11", taxForm: "ryczalt", currency: "PLN", ryczaltRatePercent: 12, socialZusCents: 192_676, healthCents: 83_058 }));
+});
+
+it("saves social ZUS 0 when the ZUS total is only the health part (the May 2026 ZUS holiday)", async () => {
+  vi.mocked(saveIncomeSetupAction).mockResolvedValue({ success: true, data: undefined });
+  renderIncome();
+
+  typeRyczaltSetup("830.58", "830.58");
+
+  await vi.waitFor(() => expect(saveIncomeSetupAction).toHaveBeenCalledWith(expect.objectContaining({ socialZusCents: 0, healthCents: 83_058 })));
+});
+
+it("refuses a ryczałt setup whose health part is above the ZUS total, before saving", () => {
+  renderIncome();
+
+  typeRyczaltSetup("800", "830.58");
+
+  const form = screen.getByRole("form", { name: "New setup row for Patryk" });
+  expect(within(form).getByRole<HTMLInputElement>("textbox", { name: "of which health (PLN)" }).validationMessage).toBe("Health can't be more than the ZUS total.");
+  expect(saveIncomeSetupAction).not.toHaveBeenCalled();
+});
+
+it("saves the ryczałt setup once the ZUS total is raised above the health part that was refused", async () => {
+  vi.mocked(saveIncomeSetupAction).mockResolvedValue({ success: true, data: undefined });
+  renderIncome();
+  typeRyczaltSetup("800", "830.58");
+  const form = screen.getByRole("form", { name: "New setup row for Patryk" });
+
+  fireEvent.change(within(form).getByRole("textbox", { name: "ZUS in total (PLN)" }), { target: { value: "2757.34" } });
+  fireEvent.click(within(form).getByRole("button", { name: "Save setup row" }));
+
+  await vi.waitFor(() => expect(saveIncomeSetupAction).toHaveBeenCalledWith(expect.objectContaining({ socialZusCents: 192_676, healthCents: 83_058 })));
+});
+
+it("pre-fills the ryczałt setup with the latest row's ZUS total and its health part", () => {
+  renderIncome();
+  const form = screen.getByRole("form", { name: "New setup row for Patryk" });
+
+  expect(within(form).getByRole<HTMLInputElement>("textbox", { name: "ZUS in total (PLN)" }).value).toBe("2757.34");
+  expect(within(form).getByRole<HTMLInputElement>("textbox", { name: "of which health (PLN)" }).value).toBe("830.58");
+});
+
+it.each([
+  ["pl" as const, "Od 2026-01: Ryczałt 12 % · PLN · ZUS 2 757,34 zł (społeczny 1 926,76 zł · zdrowotna 830,58 zł)", "Od 2026-01: Skala podatkowa · PLN · zdrowotna min. 324,41 zł"],
+  ["en" as const, "From 2026-01: Lump-sum tax (ryczałt) 12 % · PLN · ZUS PLN 2,757.34 (social PLN 1,926.76 · health PLN 830.58)", "From 2026-01: Tax scale · PLN · health min. PLN 324.41"],
+])("lists a ryczałt setup row with the ZUS total and its split, and a skala row with the health minimum (%s)", (language, ryczaltRow, skalaRow) => {
+  renderIncome(INCOME, language);
+
+  expect(screen.getAllByRole("listitem").map((item) => item.textContent?.replace(/\s/g, " ")).filter((text) => text?.includes(" · ZUS ") || text?.includes(" min. "))).toEqual([ryczaltRow, skalaRow]);
 });

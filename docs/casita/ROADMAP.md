@@ -27,6 +27,7 @@
 | 14 | Automatic backups | 3 | done | #114–#115 | #116 |
 | 15 | Money E: receipt scanning + Money form fixes | 4, post-go-live fixes | done | #178–#181 | #184 |
 | 16 | Money F: real tax and own costs on income | 5 | done | #182 | #183 |
+| 17 | Money G: one ZUS amount per person | 5, 16 | in review | #186–#187 | #188 |
 
 Statuses: `planned` → `in progress` → `in review` → `done`. Steps 8, 9 and 11 can run alongside Money once step 3 is merged, but only one step is in review at a time so each PR is reviewed on its own.
 
@@ -149,9 +150,16 @@ Removed Housing, Warsaw Handover, Cargo, Road Trip, Mission Control, the command
 - After merge, Patryk's income Dec 2025 – Nov 2026 is typed again with the real gross (4,800 €/month base), own costs and tax.
 - **Done when:** with a typed tax and own costs, the net and the split match Patryk's real net; entries without them give the same net as before (unit tests).
 
+### 17 · Money G: one ZUS amount per person
+- Each person's card in Dochody i wpłaty shows **one ZUS line** (social + health, what they actually pay) with "społeczny X · zdrowotna Y" in small text under it; the net is unchanged (#186).
+- Marlena (skala) types **"Zapłacony ZUS razem"** each month, copied from her own sheet. The server works out social ZUS so that social + computed health = the total; a re-saved month keeps its stored social when the total still adds up; a total below the health is refused. The field is pre-filled with the saved or previous month's total, and empty for a first month (#186).
+- Patryk's ryczałt setup is typed as **"ZUS razem" + "w tym zdrowotna"**; social = total − health is stored as before. The setup list shows the total with the split; skala rows show the health minimum (#187).
+- No schema change, no data rewrite: existing months keep their net and split. Undo: revert the PR.
+- **Done when:** both cards show one ZUS line; Marlena's typed total gives social + health = total; Patryk's 2,757.34 / 830.58 setup stores 1,926.76 + 830.58; re-saving an existing month changes nothing (unit tests).
+
 ## Workflow for each step
 
-Each step runs in its own conversation (thread). The coordinating conversation starts it; Patryk answers the questions. Steps merge once CI passes, except Money steps 4–7 and 16, which Patryk tests first. Step 15 is a Money step but merges without waiting for Patryk's preview test: Patryk's own decision on 2026-12-05, passed on by the coordinating conversation.
+Each step runs in its own conversation (thread). The coordinating conversation starts it; Patryk answers the questions. Steps merge once CI passes, except Money steps 4–7, 16 and 17, which Patryk tests first. Step 15 is a Money step but merges without waiting for Patryk's preview test: Patryk's own decision on 2026-12-05, passed on by the coordinating conversation.
 
 1. **Kick-off message** for the new conversation:
    > `/wpatryk-delivery` Step N of `docs/casita/ROADMAP.md`. Read `docs/casita/ROADMAP.md`, `docs/casita/DECISIONS.md` and `docs/casita/DESIGN.md` first.
@@ -163,7 +171,7 @@ Each step runs in its own conversation (thread). The coordinating conversation s
 7. **Review** with `/code-review` against the issue, plus the `cyclomatic-complexity` skill and two outside reviews (GPT-6.2 Sol, Gemini 4 Neon); fix the findings. Steps 5–7 follow Patryk's `wpatryk-delivery` skill: one helper agent per ticket, using `ponytail`.
 8. **Update every document** (list below) in the same PR.
 9. **PR** with `/pr`: plain-language summary, evidence, merge danger. CI and the Vercel preview must pass.
-10. **Merge when every CI check passes** (GitHub does not block a red merge here, so read the checks). Money steps 4–7 and 16 wait for Patryk to try them with real numbers on the Vercel preview and say merge. Step 15 does not wait (Patryk, 2026-12-05); its preview checks run after merge.
+10. **Merge when every CI check passes** (GitHub does not block a red merge here, so read the checks). Money steps 4–7, 16 and 17 wait for Patryk to try them with real numbers on the Vercel preview and say merge. Step 15 does not wait (Patryk, 2026-12-05); its preview checks run after merge.
 11. **Close-out:** Status table → `done`, Ledger entry, close the issues, republish the roadmap page, delete the worktree, update the coordinating conversation.
 
 ### Documents every step updates
@@ -233,3 +241,4 @@ Short entries, newest last: what was finished, numbers that matter, deviations f
 - **2026-12-05 · Step 16 merged** (PR #183, af931fc; #182 closed) after green CI and Patryk's preview test. Polish labels keep "(zł)". From the browser check: the tax amount stays on one line on a phone and the placeholder is "puste = wyliczony". Round 2 of the dual review used Claude Opus in place of Gemini (out of quota). Unit tests 793, e2e 80 pass. Next: the Income history conversation retypes Patryk's Dec 2025 – Nov 2026 income with the real gross, own costs and tax.
 - **2026-12-05 · Step 15** questions settled (Q1–Q19; Patryk silent for two days, so all as recommended) and built as #178–#181 (branch `casita/step-15-receipt-scanning`): receipt scanning with Gemini on the paid tier into a review screen, saved as one expense per subcategory plus joint-account purchases for personal lines, in one retry-safe transaction; Money forms say "check the list" after a lost answer and refuse edits of rows deleted meanwhile as "changed". The plan-save bug (#179, first #172) was reproduced this time: the save answered before the refreshed page arrived; the form now waits for the saved plan. Change to DECISIONS: the #172 "not reproduced" record is replaced. Gemini set up by Patryk (paid project "La Casita", prepay, $5 spend cap, `GEMINI_API_KEY` in Vercel Production + Preview). Merges without Patryk's preview test, by his decision of 2026-12-05. Still open after merge: a real Gemini call, the iPhone camera and the Vercel function time with a 45 s Gemini call, checked on the preview.
 - **2026-12-06 · Step 15 merged** (PR #184, a0f41a1; #178–#181 closed) unattended, after green CI, by Patryk's decision; Vercel production deployment succeeded. Reviews: `/code-review`, thermo-nuclear, cyclomatic complexity and the dual review (Codex + Claude Opus in place of Gemini, 6 rounds). Decided unattended (in the step's PLAN): a minus line on a receipt is taken off the item before it, and one with no item before it or bigger than it makes the receipt unreadable. Codex's last point (after a lost answer, the sheet must close before the list can be checked) is a follow-up for Patryk. Unit tests 842, e2e 95 pass. Still open: a real Gemini call, the iPhone camera and the 45 s Vercel function time, checked by Patryk.
+- **2026-12-07 · Step 17** added at Patryk's request and its questions settled (Q1–Q5): one ZUS amount per person in Dochody i wpłaty, with the social/health split as a small line. Marlena types the ZUS total from her sheet and the server works out social ZUS (a re-saved month keeps its stored social); Patryk's ryczałt setup is typed as the total plus its health part. "Type income only" was rejected: her 2026 ZUS totals fit no fixed social ZUS. No schema change. Built as #186–#187, PR #188; reviews CLEAR; 857 unit tests and 95 browser tests pass. Waits for Patryk's preview check.
