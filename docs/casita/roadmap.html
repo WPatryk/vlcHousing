@@ -230,7 +230,7 @@ const DATA = {
     { n: 17, name: "Money G · one ZUS amount per person", status: "done", deps: [5, 16], money: true, issue: 186, pr: 188,
       scope: ["Issues #186–#187", "Each income card shows one ZUS line (what each of you pays), with the social and health parts in small text under it", "Marlena types the ZUS total from her sheet each month; the app works out the social part, and a re-saved month keeps its numbers", "Patryk’s tax setup is typed as the ZUS total plus its health part", "No database change; undone by reverting the pull request"],
       doneWhen: "Both cards show one ZUS line; Marlena’s typed total adds up; Patryk’s setup stores the same split as before; re-saving an existing month changes nothing." },
-    { n: 18, name: "Money H · payments into the joint account", status: "in review", deps: [5, 7, 17], money: true, issue: 189, pr: 192,
+    { n: 18, name: "Money H · payments into the joint account", status: "done", deps: [5, 7, 17], money: true, issue: 189, pr: 192,
       scope: ["Issues #189–#191", "Each real payment into the joint account is its own row: € amount, date, who paid, the month it is for and a note", "Under the target, per person: paid, still to pay, overpaid, or ✓ paid when less than €1 off; “Wpłać resztę” fills the rest", "Payments can be edited, deleted and restored, with a change history", "The balance check’s “paid in” is pre-filled from the recorded payments", "Two new tables; undone by reverting the pull request"],
       doneWhen: "A payment shows in the month’s list and changes that person’s “still to pay”; edit, delete and restore work with history; a recorded payment pre-fills the balance check." }
   ],
@@ -317,7 +317,8 @@ const DATA = {
     ["2026-12-06", "Step 15 merged (PR #184) after green CI, without the preview test by Patryk’s decision; the production deployment succeeded. Patryk still checks a real receipt with Gemini, the iPhone camera and the server time limit."],
     ["2026-12-07", "Step 17 (Money G) added at Patryk’s request: one ZUS amount per person, with the social and health parts in small text. Marlena types the ZUS total from her sheet and the app works out the social part; Patryk’s setup is typed as the total plus its health part. No database change. Built as #186–#187, PR #188; all reviews clear. Waits for Patryk’s preview check."],
     ["2026-12-07", "Step 17 merged (PR #188) on Patryk’s word without CI: GitHub would not start the CI run (likely the Actions billing limit), so the local checks are the proof. Patryk still tries the new ZUS screens."],
-    ["2026-12-07", "Step 18 (Money H) added at Patryk’s request: a list of real payments into the joint account, compared with each person’s target, editable with history, and pre-filling the balance check. Built as #189–#191. Merges straight after green CI (or without CI if GitHub still cannot start it), by Patryk’s decision."]
+    ["2026-12-07", "Step 18 (Money H) added at Patryk’s request: a list of real payments into the joint account, compared with each person’s target, editable with history, and pre-filling the balance check. Built as #189–#191. Merges straight after green CI (or without CI if GitHub still cannot start it), by Patryk’s decision."],
+    ["2026-12-07", "Step 18 merged (PR #192) after green CI; all reviews clear. Patryk types December’s payments next. Two small layout points stay: the phone’s month picker crops the year, and the new sub-headings look like plain text."]
   ]
 };
 /* ===== end of DATA ===== */
