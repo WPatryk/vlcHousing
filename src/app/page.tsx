@@ -1,7 +1,7 @@
 import { db, ensureDatabaseReady } from "@/db";
 import { copyPlanForwardIfNeeded } from "@/db/money_plan";
 import { addDueBillsAndListReminders } from "@/db/money_bills";
-import { moneyBalanceChecks, moneyCategories, moneyClosedMonths, moneyContributionPayments, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyJointDebtChanges, moneyJointDebts, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, paperItems, papers, pets, petTransitSteps, shoppingThings, todoItems, todos, events, ideas, restaurants, films } from "@/db/schema";
+import { moneyBalanceChecks, moneyCategories, moneyClosedMonths, moneyContributionPaymentChanges, moneyContributionPayments, moneyExpenseChanges, moneyExpenses, moneyHistory, moneyIncomeEntries, moneyIncomeSetups, moneyIncomeSplit, moneyJointDebtChanges, moneyJointDebts, moneyOpeningBalance, moneyPaybacks, moneyPlan, moneySettleChanges, moneyWarsawRent, paperItems, papers, pets, petTransitSteps, shoppingThings, todoItems, todos, events, ideas, restaurants, films } from "@/db/schema";
 import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
 import { chooseMonth, firstIncomeMonth, inheritedPlan, isMonthBetween, monthsAfter, planTotalCents } from "@/lib/money/month_budget";
@@ -97,9 +97,14 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       .orderBy(asc(moneyContributionPayments.paidOn), asc(moneyContributionPayments.id)),
     findSignedInPartner(),
   ]);
-  const changes = monthExpenses.length
-    ? await db.select().from(moneyExpenseChanges).where(inArray(moneyExpenseChanges.expenseId, monthExpenses.map((expense) => expense.id))).orderBy(asc(moneyExpenseChanges.id))
-    : [];
+  const [changes, paymentChanges] = await Promise.all([
+    monthExpenses.length
+      ? db.select().from(moneyExpenseChanges).where(inArray(moneyExpenseChanges.expenseId, monthExpenses.map((expense) => expense.id))).orderBy(asc(moneyExpenseChanges.id))
+      : [],
+    payments.length
+      ? db.select().from(moneyContributionPaymentChanges).where(inArray(moneyContributionPaymentChanges.rowId, payments.map((payment) => payment.id))).orderBy(asc(moneyContributionPaymentChanges.id))
+      : [],
+  ]);
   const splitBasis = split?.basis ?? DEFAULT_SPLIT_BASIS;
   const balanceRows = balanceCheckRows(balanceChecks, jointExpenses, jointDebts);
   const groupOrder = new Map(categories.filter((category) => !category.parentId).map((group) => [group.id, group.sortOrder]));
@@ -130,7 +135,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         ...incomeMonths, setups: incomeSetups, entries: incomeEntries, latestRate, prefillRate,
         splitBasis, warsawRent,
         // The middleware lets local development without SESSION_SECRET in signed out.
-        payments: { partner: partner ?? "Patryk", rows: payments },
+        payments: { partner: partner ?? "Patryk", rows: payments, changes: paymentChanges },
         closed: closed && {
           basis: closed.basis, monthCount: closed.monthCount, closedBy: closed.closedBy, closedAt: closed.closedAt,
           averageNetCents: { Patryk: closed.patrykAverageNetCents, Marlena: closed.marlenaAverageNetCents },

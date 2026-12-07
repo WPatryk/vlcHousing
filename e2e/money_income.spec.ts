@@ -167,4 +167,52 @@ test.describe("monthly income on Pieniądze", () => {
     await expect(contributions.getByRole("list", { name: "Wpłaty w tym miesiącu" }).getByRole("listitem")).toHaveText(["przelew marzec01.11 · Patryk120,00 €"]);
     expect(errors).toEqual([]);
   });
+
+  test("edits a joint-account payment, deletes it and restores it, and only a payment that is not deleted counts", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.clock.install({ time: new Date("2026-11-01T10:00:00+01:00") });
+    await page.goto("/login");
+    await page.getByRole("button", { name: "Polski", exact: true }).click();
+    await loginViaKeypad(page, "Marlena");
+    const toasts = page.getByRole("region", { name: "Powiadomienia" });
+    await page.goto("/?tab=money&view=income&month=2026-04");
+    const contributions = page.getByRole("region", { name: COPY.pl.contributions });
+    const patryk = contributions.getByRole("listitem").filter({ hasText: /^Patryk: wpłacono/ });
+    const payments = contributions.getByRole("list", { name: "Wpłaty w tym miesiącu" });
+    const form = contributions.getByRole("form", { name: "Dodaj wpłatę" });
+    await form.getByRole("radio", { name: "Patryk" }).check();
+    await form.getByRole("textbox", { name: "Kwota (€)" }).fill("75");
+    await form.getByRole("textbox", { name: "Notatka" }).fill("przelew kwiecień");
+    await form.getByRole("button", { name: "Zapisz wpłatę" }).click();
+    await expect(toasts).toContainText("Dodano wpłatę.");
+
+    await payments.getByRole("button", { name: /^przelew kwiecień/ }).click();
+    const sheet = page.getByRole("dialog", { name: "Edytuj wpłatę" });
+    await expect(sheet.getByRole("radio", { name: "Patryk" })).toBeChecked();
+    await expect(sheet.getByLabel("Za miesiąc")).toHaveValue("2026-04");
+    await sheet.getByRole("textbox", { name: "Kwota" }).fill("80");
+    await sheet.getByRole("button", { name: "Zapisz zmiany" }).click();
+    await expect(toasts).toContainText("Zapisano zmiany.");
+    await expect(sheet).toHaveCount(0);
+    await expect(payments.getByRole("listitem")).toHaveText(["przelew kwiecień01.11 · Patryk80,00 €"]);
+    await expect(patryk).toContainText("Patryk: wpłacono 80,00 €");
+
+    await payments.getByRole("button", { name: /^przelew kwiecień/ }).click();
+    const history = sheet.locator(".expense-history li");
+    await expect(history).toHaveText([/^Marlena, 01\.11 10:00: dodała wpłatę$/, /^Marlena, 01\.11 10:00: kwota 75,00\s€ → 80,00\s€$/]);
+    await sheet.getByRole("button", { name: "Usuń", exact: true }).click();
+    await expect(toasts).toContainText("Usunięto wpłatę.");
+    await expect(sheet).toHaveCount(0);
+    await expect(contributions.getByText("Na ten miesiąc nie ma jeszcze wpłat.")).toBeVisible();
+    await expect(patryk).toContainText("Patryk: wpłacono 0,00 €");
+
+    await contributions.getByText("Usunięte w tym miesiącu: 1").click();
+    await contributions.getByRole("button", { name: "Przywróć: przelew kwiecień" }).click();
+    await expect(toasts).toContainText("Przywrócono wpłatę.");
+    await expect(payments.getByRole("listitem")).toHaveText(["przelew kwiecień01.11 · Patryk80,00 €"]);
+    await expect(patryk).toContainText("Patryk: wpłacono 80,00 €");
+    expect(errors).toEqual([]);
+  });
 });

@@ -230,6 +230,16 @@ export const moneyContributionPayments = sqliteTable("money_contribution_payment
   updatedAt: text("updated_at").notNull(),
 });
 
+export const moneyContributionPaymentChanges = sqliteTable("money_contribution_payment_changes", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  rowId: integer("row_id").notNull(),
+  changedBy: text("changed_by", { enum: ["Patryk", "Marlena"] }).notNull(),
+  changedAt: text("changed_at").notNull(),
+  action: text("action", { enum: ["add", "edit", "delete", "restore"] }).notNull(),
+  oldValues: text("old_values"),
+  newValues: text("new_values"),
+});
+
 export const moneyBalanceChecks = sqliteTable("money_balance_checks", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   checkedOn: text("checked_on").notNull(),

@@ -425,6 +425,15 @@ export async function createAllTables(c = client) {
     client_request_id TEXT UNIQUE,
     updated_at TEXT NOT NULL
   )`);
+  await c.execute(`CREATE TABLE IF NOT EXISTS money_contribution_payment_changes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    row_id INTEGER NOT NULL,
+    changed_by TEXT NOT NULL CHECK (changed_by IN ('Patryk', 'Marlena')),
+    changed_at TEXT NOT NULL,
+    action TEXT NOT NULL CHECK (action IN ('add', 'edit', 'delete', 'restore')),
+    old_values TEXT,
+    new_values TEXT
+  )`);
   await c.execute(`CREATE TABLE IF NOT EXISTS money_balance_checks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     checked_on TEXT NOT NULL,
