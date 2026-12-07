@@ -215,4 +215,34 @@ test.describe("monthly income on Pieniądze", () => {
     await expect(patryk).toContainText("Patryk: wpłacono 80,00 €");
     expect(errors).toEqual([]);
   });
+
+  test("a recorded payment pre-fills the paid-in field of the next balance check by its date", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.clock.install({ time: new Date("2026-11-01T10:00:00+01:00") });
+    await page.goto("/login");
+    await page.getByRole("button", { name: "Polski", exact: true }).click();
+    await loginViaKeypad(page, "Marlena");
+    const toasts = page.getByRole("region", { name: "Powiadomienia" });
+    await page.goto("/?tab=money&view=income&month=2026-09");
+    await page.getByText("Saldo konta wspólnego", { exact: true }).click();
+    const check = page.getByRole("form", { name: "Nowe sprawdzenie" });
+    await check.getByLabel("Data").fill("2026-10-15");
+    await check.getByRole("textbox", { name: "Saldo (€)" }).fill("1000");
+    await check.getByRole("button", { name: "Zapisz saldo" }).click();
+    await expect(toasts).toContainText("Zapisano saldo.");
+
+    const payment = page.getByRole("region", { name: COPY.pl.contributions }).getByRole("form", { name: "Dodaj wpłatę" });
+    await payment.getByLabel("Data").fill("2026-10-20");
+    await payment.getByRole("radio", { name: "Patryk" }).check();
+    await payment.getByRole("textbox", { name: "Kwota (€)" }).fill("55");
+    await payment.getByRole("button", { name: "Zapisz wpłatę" }).click();
+    await expect(toasts).toContainText("Dodano wpłatę.");
+
+    // The payment is for September but counts by its October bank date.
+    await check.getByLabel("Data").fill("2026-10-25");
+    await expect(check.getByRole("textbox", { name: /^Wpłaty składek od ostatniego sprawdzenia/ })).toHaveValue("55,00");
+    expect(errors).toEqual([]);
+  });
 });

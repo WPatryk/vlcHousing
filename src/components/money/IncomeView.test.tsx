@@ -10,7 +10,7 @@ vi.mock("@/app/money_actions", () => ({ saveIncomeAction: vi.fn(), saveIncomeSet
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 const INCOME: IncomeData = {
-  month: "2026-11", latestRate: { rate: 4.4, date: "2026-11-23" }, splitBasis: "lastMonth", planCents: 300_000, balance: { today: "2026-11-24", checks: [] }, payments: { partner: "Patryk", rows: [], changes: [] },
+  month: "2026-11", latestRate: { rate: 4.4, date: "2026-11-23" }, splitBasis: "lastMonth", planCents: 300_000, balance: { today: "2026-11-24", checks: [], paidInPayments: [] }, payments: { partner: "Patryk", rows: [], changes: [] },
   setups: [
     { person: "Patryk", validFrom: "2026-01", taxForm: "ryczalt", currency: "PLN", ryczaltRatePercent: 12, socialZusCents: 192_676, healthCents: 83_058 },
     { person: "Marlena", validFrom: "2026-01", taxForm: "skala", currency: "PLN", ryczaltRatePercent: null, socialZusCents: 0, healthCents: 32_441 },

@@ -12,7 +12,7 @@ import { openThingsTotalCents } from "@/lib/shopping/things";
 import { incomeRateDate, nbpRate } from "@/lib/money/nbp_rate";
 import { serverNow } from "@/lib/server_clock";
 import { CAT_FLIGHT_DATE } from "@/lib/calculators/pet_transit_compliance";
-import { and, asc, desc, eq, gte, inArray, lte, max, min, ne } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, lte, max, min, ne } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
@@ -89,12 +89,18 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const firstSettleMonth = [...openingBalance.map((row) => row.owedOn), ...paybacks.map((row) => row.paidOn), ...jointDebts.map((row) => row.paidOn), ...personalExpenses.map((row) => row.spentOn)]
     .map((date) => date.slice(0, 7)).sort()[0];
   const incomeMonths = chooseMonth(requestedMonth, today, firstIncomeMonth(today));
-  const [closed, latestRate, prefillRate, payments, partner] = await Promise.all([
+  const balanceRows = balanceCheckRows(balanceChecks, jointExpenses, jointDebts);
+  const latestCheckOn = balanceRows.at(-1)?.checkedOn;
+  const [closed, latestRate, prefillRate, payments, paidInPayments, partner] = await Promise.all([
     db.query.moneyClosedMonths.findFirst({ where: eq(moneyClosedMonths.month, incomeMonths.month) }),
     nbpRate(today),
     nbpRate(incomeRateDate(incomeMonths.month, today)),
     db.select().from(moneyContributionPayments).where(eq(moneyContributionPayments.forMonth, incomeMonths.month))
       .orderBy(asc(moneyContributionPayments.paidOn), asc(moneyContributionPayments.id)),
+    latestCheckOn
+      ? db.select({ paidOn: moneyContributionPayments.paidOn, amountCents: moneyContributionPayments.amountCents, isDeleted: moneyContributionPayments.isDeleted })
+        .from(moneyContributionPayments).where(and(gt(moneyContributionPayments.paidOn, latestCheckOn), eq(moneyContributionPayments.isDeleted, false)))
+      : [],
     findSignedInPartner(),
   ]);
   const [changes, paymentChanges] = await Promise.all([
@@ -106,7 +112,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       : [],
   ]);
   const splitBasis = split?.basis ?? DEFAULT_SPLIT_BASIS;
-  const balanceRows = balanceCheckRows(balanceChecks, jointExpenses, jointDebts);
   const groupOrder = new Map(categories.filter((category) => !category.parentId).map((group) => [group.id, group.sortOrder]));
   const visibleSubcategoryIds = categories
     .filter((category) => category.parentId && !category.isHidden)
@@ -143,7 +148,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         },
         planCents: planTotalCents(incomeMonths.month, planRows),
         balance: {
-          today, checks: balanceRows,
+          today, checks: balanceRows, paidInPayments,
           paidInSuggestions: latestRate && paidInSuggestions({
             months: monthsAfter(balanceRows.at(-1)?.checkedOn.slice(0, 7), today.slice(0, 7)), closedMonths, planRows,
             basis: splitBasis, setups: incomeSetups, entries: incomeEntries, warsawRent, rate: latestRate.rate,

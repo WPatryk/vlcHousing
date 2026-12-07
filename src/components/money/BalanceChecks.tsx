@@ -5,7 +5,7 @@ import { addBalanceCheckAction, deleteBalanceCheckAction } from "@/app/money_act
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput, formatMoney } from "@/lib/i18n/trip_format";
 import { translations } from "@/lib/i18n/translations";
-import { paidInPrefillCents, type BalanceCheck } from "@/lib/money/balance_checks";
+import { paidInPrefillCents, type BalanceCheck, type PaidInPayment } from "@/lib/money/balance_checks";
 import { CENTS_PER_EURO, formatCents, MAX_EXPENSE_CENTS, parsePlanCents } from "@/lib/money/expense_rules";
 import { showToast } from "@/lib/ui/toast_store";
 import { onAmountChange } from "./amount_field";
@@ -14,6 +14,7 @@ export interface BalanceData {
   today: string;
   checks: (BalanceCheck & { expectedCents?: number; differenceCents?: number })[];
   paidInSuggestions?: { month: string; cents: number }[];
+  paidInPayments: PaidInPayment[];
 }
 type Saved = "balanceCheckSaved" | "balanceCheckDeleted";
 
@@ -27,9 +28,10 @@ async function run(action: () => Promise<{ success: boolean }>, saved: Saved) {
 
 function BalanceForm({ balance, previousOn }: { balance: BalanceData; previousOn?: string }) {
   const { t, language } = useLanguage();
-  const prefillText = (date: string) => balance.paidInSuggestions && previousOn
-    ? formatAmountInput(paidInPrefillCents(previousOn, date, balance.paidInSuggestions) / CENTS_PER_EURO, language)
-    : "";
+  const prefillText = (date: string) => {
+    const prefillCents = previousOn && paidInPrefillCents(previousOn, date, balance.paidInPayments, balance.paidInSuggestions);
+    return typeof prefillCents === "number" ? formatAmountInput(prefillCents / CENTS_PER_EURO, language) : "";
+  };
   const [checkedOn, setCheckedOn] = useState(balance.today);
   const [balanceText, setBalanceText] = useState("");
   const [paidInText, setPaidInText] = useState(() => prefillText(balance.today));
@@ -113,7 +115,7 @@ export function BalanceChecks({ balance }: { balance: BalanceData }) {
           ))}
         </ul>
       ) : <p className="meter-note">{t.money.noBalanceChecks}</p>}
-      <BalanceForm key={latest?.id ?? 0} balance={balance} previousOn={latest?.checkedOn} />
+      <BalanceForm key={`${latest?.id ?? 0}-${balance.paidInPayments.length}`} balance={balance} previousOn={latest?.checkedOn} />
     </details>
   );
 }
