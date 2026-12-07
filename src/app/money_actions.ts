@@ -16,7 +16,7 @@ import {
   socialZusFromTotal, TAX_FORM_CHANGE_NOT_JANUARY, TAX_FORMS,
 } from "@/lib/money/income";
 import { JOINT_DEBT_FIELDS, JOINT_DEBT_KINDS } from "@/lib/money/joint_debts";
-import { addMonths, firstIncomeMonth, lastDayOfNextMonth, lastIncomeMonth, MONTH_PATTERN } from "@/lib/money/month_budget";
+import { firstIncomeMonth, lastDayOfNextMonth, lastIncomeMonth, MONTH_PATTERN } from "@/lib/money/month_budget";
 import { CONTRIBUTION_PAYMENT_FIELDS } from "@/lib/money/contribution_payments";
 import { RECEIPT_NOTHING_TO_SAVE, receiptRows } from "@/lib/money/receipt";
 import { BILL_FREQUENCIES, BILL_NAME_MAX_LENGTH, billDueDates, MAX_BILL_DAY, MONTHS_PER_YEAR } from "@/lib/money/bills";
