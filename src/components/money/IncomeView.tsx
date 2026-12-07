@@ -10,7 +10,7 @@ import { convertPlnToEur } from "@/lib/calculators/currency_converter";
 import { CENTS_PER_EURO, formatCents, formatPln, MAX_EXPENSE_CENTS, nbpRateText, parsePlanCents, rateText } from "@/lib/money/expense_rules";
 import {
   DEFAULT_RYCZALT_RATE_PERCENT, INCOME_CURRENCIES, INCOME_SETUP_MISSING, MAX_EXCHANGE_RATE, MAX_PERCENT, MIN_EXCHANGE_RATE, monthIncome, PERSONS, RATE_ONLY_FOR_EUR,
-  TAX_FORM_CHANGE_NOT_JANUARY, TAX_FORMS, ZUS_TOTAL_BELOW_HEALTH, type IncomeEntry, type IncomeSetup, type Person,
+  TAX_FORM_CHANGE_NOT_JANUARY, TAX_FORMS, ZUS_TOTAL_BELOW_HEALTH, zusTotalCents, type IncomeEntry, type IncomeSetup, type Person,
 } from "@/lib/money/income";
 import { MONTH_PATTERN } from "@/lib/money/month_budget";
 import type { NbpRate } from "@/lib/money/nbp_rate";
@@ -100,7 +100,7 @@ function CostsAndTaxFields({ income, person, entry, isSkala }: { income: IncomeD
       </label>
       {isSkala
         ? <label key="zusTotal" className="field">{t.money.zusTotalPaid}
-          <input name="zusTotal" required {...amountProps} defaultValue={lastResult ? amountText(lastResult.socialZusCents + lastResult.healthCents, language) : ""} />
+          <input name="zusTotal" required {...amountProps} defaultValue={lastResult ? amountText(zusTotalCents(lastResult), language) : ""} />
         </label>
         : <label key="taxPaid" className="field">{t.money.taxPaidField}
           <input name="taxPaid" {...amountProps} placeholder={t.money.taxPaidHint} defaultValue={entry?.taxPaidCents == null ? "" : amountText(entry.taxPaidCents, language)} />
@@ -166,7 +166,7 @@ function NetSummary({ person, result, isSkala, isTaxEntered, rate }: { person: P
       {(isSkala || result.costsCents > 0) && <div><dt>{isSkala ? t.money.costs : t.money.ownCosts}</dt><dd>− {pln(result.costsCents)}</dd></div>}
       <div className="income-zus">
         <dt>{t.money.zus}</dt>
-        <dd>− {pln(result.socialZusCents + result.healthCents)}<small>{fillTemplate(t.money.zusSplit, { social: pln(result.socialZusCents), health: pln(result.healthCents) })}</small></dd>
+        <dd>− {pln(zusTotalCents(result))}<small>{fillTemplate(t.money.zusSplit, { social: pln(result.socialZusCents), health: pln(result.healthCents) })}</small></dd>
       </div>
       <div><dt>{t.money.incomeTax}{isTaxEntered && <small className="text-muted"> · {t.money.taxEntered}</small>}</dt><dd>−&nbsp;{pln(result.taxCents)}</dd></div>
       <div className="income-net">
@@ -339,16 +339,15 @@ function RyczaltFields({ latest }: { latest: SetupDefaults }) {
   return (
     <>
       <label className="field">{t.money.ryczaltRate}<input name="rate" required {...amountProps} defaultValue={rateText(latest.ryczaltRatePercent ?? DEFAULT_RYCZALT_RATE_PERCENT, language)} /></label>
-      <label className="field">{t.money.setupZusTotal}<input name="zusTotal" required {...amountProps} defaultValue={amountText(latest.socialZusCents + latest.healthCents, language)} /></label>
+      <label className="field">{t.money.setupZusTotal}<input name="zusTotal" required {...amountProps} defaultValue={amountText(zusTotalCents(latest), language)} /></label>
     </>
   );
 }
 
-/** A ryczałt row is typed as the ZUS total and its health part; the social part is what is left. */
 const ryczaltZusInput = (total: HTMLInputElement, health: HTMLInputElement, t: TranslationSchema) => {
   const totalCents = centsInput(total, t.money.planInvalid);
   const healthCents = centsInput(health, t.money.planInvalid);
-  if (health.validity.valid && healthCents > totalCents) health.setCustomValidity(t.money.healthAboveTotal);
+  if (total.validity.valid && health.validity.valid && healthCents > totalCents) health.setCustomValidity(t.money.healthAboveTotal);
   return { socialZusCents: totalCents - healthCents, healthCents };
 };
 
@@ -372,7 +371,7 @@ function SetupForm({ person, month, latest }: { person: Person; month: string; l
   };
 
   return (
-    <form className="income-form" aria-labelledby={`new-setup-${person}`} onSubmit={(event) => void submit(event)}>
+    <form className="income-form" aria-labelledby={`new-setup-${person}`} noValidate onSubmit={(event) => void submit(event)}>
       <h4 id={`new-setup-${person}`}>{fillTemplate(t.money.newSetupFor, { name: person })}</h4>
       <div className="form-pair">
         <label className="field">{t.money.validFrom}<input type="month" name="validFrom" required {...textProps} defaultValue={month} /></label>
@@ -411,7 +410,7 @@ function IncomeSettings({ income }: { income: IncomeData }) {
                   form: setup.taxForm === "ryczalt" ? fillTemplate(t.money.ryczaltForm, { rate: rateText(setup.ryczaltRatePercent ?? 0, language) }) : t.money.skalaForm,
                   currency: setup.currency,
                   zus: setup.taxForm === "ryczalt"
-                    ? fillTemplate(t.money.setupRowZus, { total: pln(setup.socialZusCents + setup.healthCents), split: fillTemplate(t.money.zusSplit, { social: pln(setup.socialZusCents), health: pln(setup.healthCents) }) })
+                    ? fillTemplate(t.money.setupRowZus, { total: pln(zusTotalCents(setup)), split: fillTemplate(t.money.zusSplit, { social: pln(setup.socialZusCents), health: pln(setup.healthCents) }) })
                     : fillTemplate(t.money.setupRowHealthMinimum, { health: pln(setup.healthCents) }),
                 })}</li>
               ))}

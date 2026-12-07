@@ -112,6 +112,18 @@ it("refuses a ryczałt setup whose health part is above the ZUS total, before sa
   expect(saveIncomeSetupAction).not.toHaveBeenCalled();
 });
 
+it("saves the ryczałt setup once the ZUS total is raised above the health part that was refused", async () => {
+  vi.mocked(saveIncomeSetupAction).mockResolvedValue({ success: true, data: undefined });
+  renderIncome();
+  typeRyczaltSetup("800", "830.58");
+  const form = screen.getByRole("form", { name: "New setup row for Patryk" });
+
+  fireEvent.change(within(form).getByRole("textbox", { name: "ZUS in total (PLN)" }), { target: { value: "2757.34" } });
+  fireEvent.click(within(form).getByRole("button", { name: "Save setup row" }));
+
+  await vi.waitFor(() => expect(saveIncomeSetupAction).toHaveBeenCalledWith(expect.objectContaining({ socialZusCents: 192_676, healthCents: 83_058 })));
+});
+
 it("pre-fills the ryczałt setup with the latest row's ZUS total and its health part", () => {
   renderIncome();
   const form = screen.getByRole("form", { name: "New setup row for Patryk" });

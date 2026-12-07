@@ -61,20 +61,22 @@ function skalaAdvanceCents(month: string, entries: IncomeEntry[]) {
   return advanceCents;
 }
 
+export const zusTotalCents = ({ socialZusCents, healthCents }: { socialZusCents: number; healthCents: number }) => socialZusCents + healthCents;
+
 const skalaHealthCents = (setup: IncomeSetup, entry: IncomeEntry) =>
   Math.max(setup.healthCents, Math.round(percent(skalaIncomeCents(entry), SKALA_HEALTH_RATE_PERCENT)));
 
 /** Skala social ZUS for which social + health equals the ZUS total paid; the entry's own social stays when it still adds up. */
 export function socialZusFromTotal(setup: IncomeSetup, entry: IncomeEntry, totalCents: number) {
-  const zusTotalCents = (socialZusCents: number) => socialZusCents + skalaHealthCents(setup, { ...entry, socialZusCents });
-  if (zusTotalCents(entry.socialZusCents) === totalCents) return entry.socialZusCents;
-  if (totalCents < zusTotalCents(0)) throw new Error(ZUS_TOTAL_BELOW_HEALTH);
+  const totalFor = (socialZusCents: number) => socialZusCents + skalaHealthCents(setup, { ...entry, socialZusCents });
+  if (totalFor(entry.socialZusCents) === totalCents) return entry.socialZusCents;
+  if (totalCents < totalFor(0)) throw new Error(ZUS_TOTAL_BELOW_HEALTH);
   // Each cent more social lowers health by 0 or 1 cent, so the smallest social reaching the total hits it exactly.
   let low = 0;
   let high = totalCents;
   while (low < high) {
     const middle = Math.floor((low + high) / 2);
-    if (zusTotalCents(middle) < totalCents) low = middle + 1;
+    if (totalFor(middle) < totalCents) low = middle + 1;
     else high = middle;
   }
   return low;

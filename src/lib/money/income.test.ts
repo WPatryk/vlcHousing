@@ -91,11 +91,11 @@ describe("socialZusFromTotal", () => {
   });
 
   it("keeps the stored social ZUS and the net when a month is saved again with its own total", () => {
-    const stored = { ...MARLENA_MONTH, socialZusCents: 36_887 };
-    const social = socialZusFromTotal(MARLENA_SETUP, stored, 92_818);
+    const stored = { ...MARLENA_MONTH, socialZusCents: 36_892 };
+    const social = socialZusFromTotal(MARLENA_SETUP, stored, 92_822);
 
-    expect(social).toBe(36_887);
-    expect(monthIncome({ month: "2026-06", person: "Marlena", setups: [MARLENA_SETUP], entries: [{ ...stored, socialZusCents: social }] }).result?.netCents).toBe(565_523);
+    expect(social).toBe(36_892);
+    expect(monthIncome({ month: "2026-06", person: "Marlena", setups: [MARLENA_SETUP], entries: [{ ...stored, socialZusCents: social }] }).result?.netCents).toBe(565_519);
   });
 
   it("keeps the stored social ZUS when two amounts give the same total", () => {

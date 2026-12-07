@@ -481,10 +481,10 @@ export async function saveIncomeAction(input: unknown) {
     const isSkala = setup.taxForm === "skala";
     const [stored] = await db.select({ socialZusCents: moneyIncomeEntries.socialZusCents }).from(moneyIncomeEntries)
       .where(and(eq(moneyIncomeEntries.month, month), eq(moneyIncomeEntries.person, person)));
-    const entry = { month, person, grossCents, currency, exchangeRate: exchangeRate ?? null, costsCents, socialZusCents: stored?.socialZusCents ?? 0 };
+    const postedEntry = { month, person, grossCents, currency, exchangeRate: exchangeRate ?? null, costsCents, socialZusCents: stored?.socialZusCents ?? 0 };
     const values = {
       grossCents, currency, exchangeRate: exchangeRate ?? null,
-      costsCents, socialZusCents: isSkala ? socialZusFromTotal(setup, entry, zusTotalCents) : 0, taxPaidCents: isSkala ? null : taxPaidCents,
+      costsCents, socialZusCents: isSkala ? socialZusFromTotal(setup, postedEntry, zusTotalCents) : 0, taxPaidCents: isSkala ? null : taxPaidCents,
     };
     await db.insert(moneyIncomeEntries).values({ month, person, ...values })
       .onConflictDoUpdate({ target: [moneyIncomeEntries.month, moneyIncomeEntries.person], set: values });
