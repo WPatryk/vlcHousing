@@ -12,7 +12,7 @@ const COPY = {
     language: "Polski", view: "Dochody i wpłaty", previous: "Poprzedni miesiąc", gross: /^Przychód brutto/, rate: "Kurs EUR/PLN", zusTotal: "Zapłacony ZUS razem (PLN)", zusSplit: "społeczny 1 000,00 zł · zdrowotna 630,00 zł",
     zusRefused: "ZUS razem jest niższy niż składka zdrowotna za ten miesiąc.",
     save: "Zapisz dochód", saved: "Zapisano dochód.", setup: "Ustawienia dochodów", notifications: "Powiadomienia",
-    rateValue: "4,2537", patrykNet: ["16 240,16 zł", "12 496,46 zł"], marlenaNet: "6 370,00 zł", setupRow: "Od 2026-01: Ryczałt 12 % · EUR",
+    rateValue: "4,2537", patrykNet: ["16 240,16 zł", "12 496,46 zł"], marlenaNet: "6 370,00 zł", setupRows: ["Od 2026-01: Ryczałt 12 % · EUR · ZUS 2 757,34 zł (społeczny 1 926,76 zł · zdrowotna 830,58 zł)", "Od 2026-01: Skala podatkowa · PLN · zdrowotna min. 324,41 zł"],
     next: "Następny miesiąc", contributions: "Wpłaty na wspólne konto", shares: ["Patryk (66 %)", "Marlena (34 %)"],
     contribution: /^[\d\s]+,\d{2}\s€ ≈ [\d\s]+,\d{2}\szł$/, rentAt: "− 452,33 € (1 945,00 zł)", nbpRate: "kurs NBP 4,3 z 01.11",
     rentRow: "Od 2026-01: najem 3 000,00 zł · czynsz 800,00 zł · ryczałt 8,5 % · netto 1 945,00 zł",
@@ -25,7 +25,7 @@ const COPY = {
     language: "English", view: "Income and contributions", previous: "Previous month", gross: /^Gross income/, rate: "EUR/PLN rate", zusTotal: "ZUS paid in total (PLN)", zusSplit: "social PLN 1,000.00 · health PLN 630.00",
     zusRefused: "The ZUS total is lower than this month's health insurance.",
     save: "Save income", saved: "Income saved.", setup: "Income setup", notifications: "Notifications",
-    rateValue: "4.2537", patrykNet: ["PLN 16,240.16", "PLN 12,496.46"], marlenaNet: "PLN 6,370.00", setupRow: "From 2026-01: Lump-sum tax (ryczałt) 12 % · EUR",
+    rateValue: "4.2537", patrykNet: ["PLN 16,240.16", "PLN 12,496.46"], marlenaNet: "PLN 6,370.00", setupRows: ["From 2026-01: Lump-sum tax (ryczałt) 12 % · EUR · ZUS PLN 2,757.34 (social PLN 1,926.76 · health PLN 830.58)", "From 2026-01: Tax scale · PLN · health min. PLN 324.41"],
     next: "Next month", contributions: "Joint account contributions", shares: ["Patryk (66 %)", "Marlena (34 %)"],
     contribution: /^€[\d,]+\.\d{2}\s≈\sPLN\s[\d,]+\.\d{2}$/, rentAt: "− €452.33 (PLN 1,945.00)", nbpRate: "NBP rate 4.3 of 01/11",
     rentRow: "From 2026-01: rent PLN 3,000.00 · building fee PLN 800.00 · tax 8.5 % · net PLN 1,945.00",
@@ -85,7 +85,7 @@ test.describe("monthly income on Pieniądze", () => {
       await expect(marlena.locator(".income-zus dd")).toContainText(copy.zusSplit);
 
       await page.getByText(copy.setup, { exact: true }).click();
-      await expect(page.getByText(copy.setupRow)).toBeVisible();
+      for (const row of copy.setupRows) await expect(page.getByText(row, { exact: true })).toBeVisible();
 
       for (const _step of [1, 2]) {
         const shown = page.url();

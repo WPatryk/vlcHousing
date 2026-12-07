@@ -5,7 +5,7 @@ import Link from "next/link";
 import { closeMonthAction, reopenMonthAction, saveContributionSettingsAction, saveIncomeAction, saveIncomeSetupAction, saveWarsawRentAction } from "@/app/money_actions";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput, formatMonthName, formatShortDateTime } from "@/lib/i18n/trip_format";
-import { translations, type Language } from "@/lib/i18n/translations";
+import { translations, type Language, type TranslationSchema } from "@/lib/i18n/translations";
 import { convertPlnToEur } from "@/lib/calculators/currency_converter";
 import { CENTS_PER_EURO, formatCents, formatPln, MAX_EXPENSE_CENTS, nbpRateText, parsePlanCents, rateText } from "@/lib/money/expense_rules";
 import {
@@ -339,10 +339,18 @@ function RyczaltFields({ latest }: { latest: SetupDefaults }) {
   return (
     <>
       <label className="field">{t.money.ryczaltRate}<input name="rate" required {...amountProps} defaultValue={rateText(latest.ryczaltRatePercent ?? DEFAULT_RYCZALT_RATE_PERCENT, language)} /></label>
-      <label className="field">{t.money.setupSocial}<input name="social" required {...amountProps} defaultValue={amountText(latest.socialZusCents, language)} /></label>
+      <label className="field">{t.money.setupZusTotal}<input name="zusTotal" required {...amountProps} defaultValue={amountText(latest.socialZusCents + latest.healthCents, language)} /></label>
     </>
   );
 }
+
+/** A ryczałt row is typed as the ZUS total and its health part; the social part is what is left. */
+const ryczaltZusInput = (total: HTMLInputElement, health: HTMLInputElement, t: TranslationSchema) => {
+  const totalCents = centsInput(total, t.money.planInvalid);
+  const healthCents = centsInput(health, t.money.planInvalid);
+  if (health.validity.valid && healthCents > totalCents) health.setCustomValidity(t.money.healthAboveTotal);
+  return { socialZusCents: totalCents - healthCents, healthCents };
+};
 
 function SetupForm({ person, month, latest }: { person: Person; month: string; latest: SetupDefaults }) {
   const { t, language } = useLanguage();
@@ -357,7 +365,7 @@ function SetupForm({ person, month, latest }: { person: Person; month: string; l
     const values = {
       person, validFrom: monthInput(field("validFrom"), t.money.monthInvalid), taxForm, currency: field("currency").value,
       ryczaltRatePercent: isRyczalt ? positiveInput(field("rate"), t.money.rateInvalid, MAX_PERCENT) : null,
-      socialZusCents: isRyczalt ? centsInput(field("social"), t.money.planInvalid) : 0, healthCents: centsInput(field("health"), t.money.planInvalid),
+      ...(isRyczalt ? ryczaltZusInput(field("zusTotal"), field("health"), t) : { socialZusCents: 0, healthCents: centsInput(field("health"), t.money.planInvalid) }),
     };
     if (!form.reportValidity()) return;
     await save(() => saveIncomeSetupAction(values), (lang) => translations[lang].money.setupSaved);
@@ -377,7 +385,7 @@ function SetupForm({ person, month, latest }: { person: Person; month: string; l
           <select name="currency" defaultValue={latest.currency}>{INCOME_CURRENCIES.map((currency) => <option key={currency}>{currency}</option>)}</select>
         </label>
         {isRyczalt && <RyczaltFields latest={latest} />}
-        <label className="field">{isRyczalt ? t.money.setupHealthFixed : t.money.setupHealthMinimum}<input name="health" required {...amountProps} defaultValue={amountText(latest.healthCents, language)} /></label>
+        <label className="field">{isRyczalt ? t.money.setupHealthOfWhich : t.money.setupHealthMinimum}<input name="health" required {...amountProps} defaultValue={amountText(latest.healthCents, language)} /></label>
       </div>
       <button type="submit" className="button-quiet" disabled={isSaving}>{t.money.saveSetup}</button>
     </form>
@@ -401,7 +409,10 @@ function IncomeSettings({ income }: { income: IncomeData }) {
                 <li key={setup.validFrom}>{fillTemplate(t.money.setupRow, {
                   month: setup.validFrom,
                   form: setup.taxForm === "ryczalt" ? fillTemplate(t.money.ryczaltForm, { rate: rateText(setup.ryczaltRatePercent ?? 0, language) }) : t.money.skalaForm,
-                  currency: setup.currency, social: pln(setup.socialZusCents), health: pln(setup.healthCents),
+                  currency: setup.currency,
+                  zus: setup.taxForm === "ryczalt"
+                    ? fillTemplate(t.money.setupRowZus, { total: pln(setup.socialZusCents + setup.healthCents), split: fillTemplate(t.money.zusSplit, { social: pln(setup.socialZusCents), health: pln(setup.healthCents) }) })
+                    : fillTemplate(t.money.setupRowHealthMinimum, { health: pln(setup.healthCents) }),
                 })}</li>
               ))}
             </ul>
