@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { addContributionPaymentAction, deleteContributionPaymentAction, editContributionPaymentAction, restoreContributionPaymentAction } from "@/app/money_actions";
 import type { moneyContributionPaymentChanges, moneyContributionPayments } from "@/db/schema";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import type { Language, Translations } from "@/lib/i18n/translations";
 import { fillTemplate, formatAmountInput, formatMonthName, formatShortDate } from "@/lib/i18n/trip_format";
 import { CONTRIBUTION_PAYMENT_FIELDS, contributionPaid, rentForwarded } from "@/lib/money/contribution_payments";
 import { warsawNetRentCents } from "@/lib/money/contributions";
@@ -34,6 +35,21 @@ const FIELD_LABEL_KEYS = {
 function paymentAmount(payer: Payer, typedCents: number, form: HTMLFormElement, invalidRate: string) {
   if (payer !== RENT) return { kind: "contribution", person: payer, amountCents: typedCents };
   return { kind: RENT, person: "Patryk", amountPlnCents: typedCents, exchangeRate: exchangeRateInput(form.elements.namedItem("rate") as HTMLInputElement, invalidRate) };
+}
+
+/** The amount fields of a payment form once the form passes its checks; undefined after the browser shows the refusals. */
+function checkedPaymentAmount(form: HTMLFormElement, payer: Payer, amountText: string, { money, language }: { money: Translations["money"]; language: Language }) {
+  const amountCents = parseAmountCents(amountText);
+  const format = payer === RENT ? formatPln : formatCents;
+  (form.elements.namedItem("amount") as HTMLInputElement).setCustomValidity(amountValidity(amountCents, money, (cents) => format(cents, language)));
+  const fields = paymentAmount(payer, amountCents ?? 0, form, money.exchangeRateInvalid);
+  return form.reportValidity() && amountCents ? fields : undefined;
+}
+
+/** What "Wpłać resztę" / "Przekaż resztę" fills for the chosen payer: only for the month on screen, 0 when nothing is left. */
+function restCents({ payer, paid, rentLeftPlnCents, isMonthOnScreen }: { payer: Payer; paid: ReturnType<typeof contributionPaid>; rentLeftPlnCents?: number; isMonthOnScreen: boolean }) {
+  if (!isMonthOnScreen) return 0;
+  return (payer === RENT ? rentLeftPlnCents : paid[payer].leftCents) ?? 0;
 }
 
 /** Patryk, Marlena or Najem Warszawa; `isCurrencyChanged` says the amount switched between € and zł. */
@@ -76,7 +92,7 @@ function PaymentForm({ income, paid, rentLeftPlnCents }: { income: IncomeData; p
   const [forMonth, setForMonth] = useState(income.month);
   const [isRestFilled, setIsRestFilled] = useState(false);
   const isRent = payer === RENT;
-  const rest = forMonth === income.month ? (isRent ? rentLeftPlnCents : paid[payer].leftCents) ?? 0 : 0;
+  const rest = restCents({ payer, paid, rentLeftPlnCents, isMonthOnScreen: forMonth === income.month });
   const amount = isRestFilled ? (rest > 0 ? formatAmountInput(rest / CENTS_PER_EURO, language) : "") : amountText;
   const clearRestIfNeeded = () => {
     if (!isRestFilled) return;
@@ -87,11 +103,8 @@ function PaymentForm({ income, paid, rentLeftPlnCents }: { income: IncomeData; p
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
-    const amountInput = form.elements.namedItem("amount") as HTMLInputElement;
-    const amountCents = parseAmountCents(amount);
-    amountInput.setCustomValidity(amountValidity(amountCents, t.money, (cents) => (isRent ? formatPln : formatCents)(cents, language)));
-    const amountFields = paymentAmount(payer, amountCents ?? 0, form, t.money.exchangeRateInvalid);
-    if (!form.reportValidity() || !amountCents) return;
+    const amountFields = checkedPaymentAmount(form, payer, amount, { money: t.money, language });
+    if (!amountFields) return;
     const fields = new FormData(form);
     setIsSaving(true);
     const isSaved = await runWithToast(() => addContributionPaymentAction({
@@ -147,11 +160,8 @@ function PaymentSheet({ row, changes, today, latestRate, onClose }: { row: Payme
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
-    const amountInput = form.elements.namedItem("amount") as HTMLInputElement;
-    const amountCents = parseAmountCents(amountText);
-    amountInput.setCustomValidity(amountValidity(amountCents, t.money, (cents) => (isRent ? formatPln : formatCents)(cents, language)));
-    const amountFields = paymentAmount(payer, amountCents ?? 0, form, t.money.exchangeRateInvalid);
-    if (!form.reportValidity() || !amountCents) return;
+    const amountFields = checkedPaymentAmount(form, payer, amountText, { money: t.money, language });
+    if (!amountFields) return;
     const fields = new FormData(form);
     void run(() => editContributionPaymentAction({
       id: row.id, updatedAt: row.updatedAt, paidOn: String(fields.get("paidOn")), forMonth: String(fields.get("forMonth")), ...amountFields, note: String(fields.get("note")),
