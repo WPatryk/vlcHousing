@@ -173,7 +173,7 @@ A regular payment set up in Ustawienia › Rachunki, monthly or yearly on a day.
 _Avoid_: Subscription (a subcategory), standing order, recurring expense
 
 **Balance check / Sprawdzenie salda**:
-The joint account balance typed by hand on a date, with the money paid in since the previous check. Casita shows the expected balance (previous balance + paid in − logged joint-account spending − joint-account debts + joint-account repayments, all in between) and the difference, so a forgotten expense stands out. "Paid in" means contributions only: repayments are already counted from Rozliczenie, so they are not typed in twice. "Paid in" is pre-filled with the contribution payments dated after the previous check, or, when none were recorded, with the suggested contributions plus the expected Warsaw net rent in €. The first check is only a starting point.
+The joint account balance typed by hand on a date, with the money paid in since the previous check. Casita shows the expected balance (previous balance + paid in − logged joint-account spending − joint-account debts + joint-account repayments, all in between) and the difference, so a forgotten expense stands out. "Paid in" means contributions and forwarded Warsaw rent: repayments are already counted from Rozliczenie, so they are not typed in twice. "Paid in" is pre-filled with the contribution payments dated after the previous check, or, when none were recorded, with the suggested contributions plus the expected Warsaw net rent in €. The first check is only a starting point.
 _Avoid_: Bank sync, reconciliation
 
 **NBP rate / Kurs NBP**:
