@@ -86,12 +86,12 @@ describe("suggestedContributions", () => {
     expect(suggestedContributions({ planCents: 300_000, netRentPlnCents: -80_000, rate: 4.4, shares }).Patryk.eurCents).toBe(159_091);
   });
 
-  it("expects both contributions and the forwarded Warsaw rent in € to reach the joint account, or 0 before there is a split", () => {
+  it("expects both contributions and the forwarded Warsaw rent in € to reach the joint account, and only the rent before there is a split", () => {
     const month = { month: "2026-11", basis: "lastMonth" as const, setups: [], entries: [], planCents: 300_000, rate: 4.4 };
     const warsawRent = [{ validFrom: "2026-01", rentCents: 194_500, adminFeeCents: 0, taxRatePercent: 0 }];
 
     expect(monthPaidInCents({ ...month, warsawRent, closedShares: { Patryk: 0.75, Marlena: 0.25 } })).toBe(300_000);
-    expect(monthPaidInCents({ ...month, warsawRent })).toBe(0);
+    expect(monthPaidInCents({ ...month, warsawRent })).toBe(44_205);
   });
 
   it("adds no rent for an empty flat, whose fee only raises the contributions", () => {
