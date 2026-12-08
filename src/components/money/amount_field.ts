@@ -5,7 +5,7 @@ import { MAX_EXCHANGE_RATE, MIN_EXCHANGE_RATE } from "@/lib/money/income";
 
 const RATE_PATTERN = /^\d+([.,]\d{1,4})?$/;
 
-/** The rate typed in an exchange rate field; sets the field's refusal when it is not 0.01–100 with at most 4 decimals. */
+/** The rate typed in an exchange rate field; sets the field's refusal when it is outside MIN_EXCHANGE_RATE–MAX_EXCHANGE_RATE or has more than 4 decimals. */
 export const exchangeRateInput = (input: HTMLInputElement, invalid: string) => {
   const rate = Number(input.value.trim().replace(",", "."));
   input.setCustomValidity(RATE_PATTERN.test(input.value.trim()) && rate >= MIN_EXCHANGE_RATE && rate <= MAX_EXCHANGE_RATE ? "" : invalid);

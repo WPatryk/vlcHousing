@@ -8,7 +8,7 @@ import { fillTemplate, formatAmountInput, formatMonthName, formatShortDate } fro
 import { CONTRIBUTION_PAYMENT_FIELDS, contributionPaid, rentForwarded } from "@/lib/money/contribution_payments";
 import { warsawNetRentCents } from "@/lib/money/contributions";
 import { CENTS_PER_EURO, EXPENSE_CHANGED, formatCents, formatPln, NOTE_MAX_LENGTH, parseAmountCents, rateText } from "@/lib/money/expense_rules";
-import { PERSONS, type Person } from "@/lib/money/income";
+import { CENTS_PER_PLN, PERSONS, type Person } from "@/lib/money/income";
 import { firstIncomeMonth, lastIncomeMonth } from "@/lib/money/month_budget";
 import { CasitaIcon } from "../casita/CasitaIcon";
 import { EditSheet } from "../casita/EditSheet";
@@ -47,7 +47,7 @@ function RateField({ rate }: { rate?: number }) {
   );
 }
 
-function PaymentForm({ income, paid, rentLeftCents }: { income: IncomeData; paid: ReturnType<typeof contributionPaid>; rentLeftCents?: number }) {
+function PaymentForm({ income, paid, rentLeftPlnCents }: { income: IncomeData; paid: ReturnType<typeof contributionPaid>; rentLeftPlnCents?: number }) {
   const { t, language } = useLanguage();
   const today = income.balance.today;
   const [payer, setPayer] = useState<Payer>(income.payments.partner);
@@ -57,7 +57,7 @@ function PaymentForm({ income, paid, rentLeftCents }: { income: IncomeData; paid
   const [forMonth, setForMonth] = useState(income.month);
   const [isRestFilled, setIsRestFilled] = useState(false);
   const isRent = payer === RENT;
-  const rest = forMonth === income.month ? (isRent ? rentLeftCents : paid[payer].leftCents) ?? 0 : 0;
+  const rest = forMonth === income.month ? (isRent ? rentLeftPlnCents : paid[payer].leftCents) ?? 0 : 0;
   const amount = isRestFilled ? (rest > 0 ? formatAmountInput(rest / CENTS_PER_EURO, language) : "") : amountText;
   const clearRestIfNeeded = () => {
     if (!isRestFilled) return;
@@ -131,7 +131,7 @@ function PaymentForm({ income, paid, rentLeftCents }: { income: IncomeData; paid
 function PaymentSheet({ row, changes, today, latestRate, onClose }: { row: Payment; changes: PaymentsData["changes"]; today: string; latestRate?: number; onClose: () => void }) {
   const { t, language } = useLanguage();
   const [payer, setPayer] = useState(() => payerOf(row));
-  const [amountText, setAmountText] = useState(() => formatAmountInput((row.amountPlnCents ?? row.amountCents) / CENTS_PER_EURO, language));
+  const [amountText, setAmountText] = useState(() => formatAmountInput(row.amountPlnCents === null ? row.amountCents / CENTS_PER_EURO : row.amountPlnCents / CENTS_PER_PLN, language));
   const { failure, isSaving, run } = useSheetSave(onClose);
   const isRent = payer === RENT;
 
@@ -262,7 +262,7 @@ export function ContributionPayments({ income, targetCents }: { income: IncomeDa
           </ul>
         </details>
       )}
-      <PaymentForm income={income} paid={paid} rentLeftCents={leftPlnCents} />
+      <PaymentForm income={income} paid={paid} rentLeftPlnCents={leftPlnCents} />
       {editing && <PaymentSheet key={editing.id} row={editing} changes={income.payments.changes} today={income.balance.today} latestRate={income.latestRate?.rate} onClose={() => setEditing(undefined)} />}
     </>
   );
