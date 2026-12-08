@@ -54,6 +54,12 @@ describe("paidInPrefillCents", () => {
     expect(paidInPrefillCents("2026-11-01", "2026-11-30", payments, suggestions)).toBe(110);
   });
 
+  it("counts a forwarded Warsaw rent transfer's € like any payment", () => {
+    const rent = { ...payment("2026-11-10", 82_654), kind: "warsawRent", person: "Patryk", amountPlnCents: 350_000, exchangeRate: 4.2345 };
+
+    expect(paidInPrefillCents("2026-11-01", "2026-11-30", [payment("2026-11-09", 10), rent], suggestions)).toBe(82_664);
+  });
+
   it("leaves out deleted payments", () => {
     const payments = [payment("2026-11-10", 10), payment("2026-11-11", 100, true)];
 

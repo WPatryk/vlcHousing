@@ -36,6 +36,11 @@ const localSchemaAdditions = [
   ["money_income_entries", [{ name: "tax_paid_cents", definition: "tax_paid_cents INTEGER" }]],
   ["money_opening_balance", [{ name: "updated_at", definition: "updated_at TEXT NOT NULL DEFAULT ''" }]],
   ["money_paybacks", [{ name: "updated_at", definition: "updated_at TEXT NOT NULL DEFAULT ''" }]],
+  ["money_contribution_payments", [
+    { name: "kind", definition: "kind TEXT NOT NULL DEFAULT 'contribution' CHECK (kind IN ('contribution', 'warsawRent'))" },
+    { name: "amount_pln_cents", definition: "amount_pln_cents INTEGER" },
+    { name: "exchange_rate", definition: "exchange_rate REAL" },
+  ]],
   ["pet_transit_steps", [
     { name: "days_from_flight", definition: "days_from_flight INTEGER" },
     { name: "updated_at", definition: "updated_at TEXT NOT NULL DEFAULT ''" },
@@ -423,7 +428,10 @@ export async function createAllTables(c = client) {
     deleted_at TEXT,
     created_at TEXT NOT NULL,
     client_request_id TEXT UNIQUE,
-    updated_at TEXT NOT NULL
+    updated_at TEXT NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'contribution' CHECK (kind IN ('contribution', 'warsawRent')),
+    amount_pln_cents INTEGER,
+    exchange_rate REAL
   )`);
   await c.execute(`CREATE TABLE IF NOT EXISTS money_contribution_payment_changes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

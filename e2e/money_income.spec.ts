@@ -216,6 +216,44 @@ test.describe("monthly income on Pieniądze", () => {
     expect(errors).toEqual([]);
   });
 
+  test("records a forwarded Warsaw rent transfer in zł without changing Patryk's paid line", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.clock.install({ time: new Date("2026-11-01T10:00:00+01:00") });
+    await page.goto("/login");
+    await page.getByRole("button", { name: "Polski", exact: true }).click();
+    await loginViaKeypad(page, "Patryk");
+    const toasts = page.getByRole("region", { name: "Powiadomienia" });
+    await page.goto("/?tab=money&view=income&month=2026-05");
+    const contributions = page.getByRole("region", { name: COPY.pl.contributions });
+    const patryk = contributions.getByRole("listitem").filter({ hasText: /^Patryk: wpłacono/ });
+    await expect(patryk).toContainText("Patryk: wpłacono 0,00 €");
+
+    const form = contributions.getByRole("form", { name: "Dodaj wpłatę" });
+    await form.getByRole("radio", { name: "Najem Warszawa" }).check();
+    await expect(form.getByRole("button", { name: "Wpłać resztę" })).toHaveCount(0);
+    await expect(form.getByRole("textbox", { name: "Kurs EUR/PLN" })).toHaveValue("4,3");
+    await form.getByRole("textbox", { name: "Kwota (zł)" }).fill("3500");
+    await form.getByRole("button", { name: "Zapisz wpłatę" }).click();
+    await expect(toasts).toContainText("Dodano wpłatę.");
+
+    await expect(contributions.getByRole("list", { name: "Wpłaty w tym miesiącu" }).getByRole("listitem")).toHaveText(["Wpłata01.11 · Najem Warszawa3 500,00 zł (813,95 €)"]);
+    await expect(patryk).toContainText("Patryk: wpłacono 0,00 €");
+    const rentLine = contributions.getByRole("listitem").filter({ hasText: /^Najem Warszawa: / });
+    await expect(rentLine).toHaveText("Najem Warszawa: przekazano 3 500,00 zł z 1 945,00 zł · nadwyżka 1 555,00 zł");
+
+    await page.goto("/?tab=money&view=income&month=2026-06");
+    await form.getByRole("radio", { name: "Najem Warszawa" }).check();
+    await form.getByRole("textbox", { name: "Kwota (zł)" }).fill("1000");
+    await form.getByRole("button", { name: "Zapisz wpłatę" }).click();
+    await expect(toasts).toContainText("Dodano wpłatę.");
+    await expect(rentLine).toHaveText("Najem Warszawa: przekazano 1 000,00 zł z 1 945,00 zł · brakuje 945,00 zł");
+    await form.getByRole("button", { name: "Przekaż resztę" }).click();
+    await expect(form.getByRole("textbox", { name: "Kwota (zł)" })).toHaveValue("945,00");
+    expect(errors).toEqual([]);
+  });
+
   test("a recorded payment pre-fills the paid-in field of the next balance check by its date", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));

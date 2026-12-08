@@ -2,6 +2,7 @@ import { sqliteTable, text, integer, real, unique, uniqueIndex, type AnySQLiteCo
 import { THING_PRIORITIES } from "../lib/shopping/things";
 import { PAPER_KINDS } from "../lib/papers/kinds";
 import { FILM_VENUES, IDEA_TYPES } from "../lib/ideas";
+import { PAYMENT_KINDS } from "../lib/money/contribution_payments";
 
 export const petTransitSteps = sqliteTable("pet_transit_steps", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -228,6 +229,9 @@ export const moneyContributionPayments = sqliteTable("money_contribution_payment
   createdAt: text("created_at").notNull(),
   clientRequestId: text("client_request_id").unique(),
   updatedAt: text("updated_at").notNull(),
+  kind: text("kind", { enum: PAYMENT_KINDS }).notNull().default("contribution"),
+  amountPlnCents: integer("amount_pln_cents"),
+  exchangeRate: real("exchange_rate"),
 });
 
 export const moneyContributionPaymentChanges = sqliteTable("money_contribution_payment_changes", {

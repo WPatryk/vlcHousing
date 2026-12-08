@@ -9,7 +9,7 @@ import { translations, type Language, type TranslationSchema } from "@/lib/i18n/
 import { convertPlnToEur } from "@/lib/calculators/currency_converter";
 import { CENTS_PER_EURO, formatCents, formatPln, MAX_EXPENSE_CENTS, nbpRateText, parsePlanCents, rateText } from "@/lib/money/expense_rules";
 import {
-  DEFAULT_RYCZALT_RATE_PERCENT, INCOME_CURRENCIES, INCOME_SETUP_MISSING, MAX_EXCHANGE_RATE, MAX_PERCENT, MIN_EXCHANGE_RATE, monthIncome, PERSONS, RATE_ONLY_FOR_EUR,
+  DEFAULT_RYCZALT_RATE_PERCENT, INCOME_CURRENCIES, INCOME_SETUP_MISSING, MAX_PERCENT, monthIncome, PERSONS, RATE_ONLY_FOR_EUR,
   TAX_FORM_CHANGE_NOT_JANUARY, TAX_FORMS, ZUS_TOTAL_BELOW_HEALTH, zusTotalCents, type IncomeEntry, type IncomeSetup, type Person,
 } from "@/lib/money/income";
 import { MONTH_PATTERN } from "@/lib/money/month_budget";
@@ -18,6 +18,7 @@ import {
   currentSplit, NO_SPLIT, SPLIT_BASES, suggestedContributions, WARSAW_RENT_TAX_RATE_PERCENT, warsawNetRentCents, type SplitBasis, type WarsawRent,
 } from "@/lib/money/contributions";
 import { showToast } from "@/lib/ui/toast_store";
+import { exchangeRateInput } from "./amount_field";
 import { BalanceChecks, type BalanceData } from "./BalanceChecks";
 import { ContributionPayments, type PaymentsData } from "./ContributionPayments";
 
@@ -38,7 +39,6 @@ const REFUSAL_TEXT = new Map<string | undefined, keyof typeof translations.en.mo
   [INCOME_SETUP_MISSING, "incomeSetupMissing"], [NO_SPLIT, "noSplitToClose"],
   [RATE_ONLY_FOR_EUR, "rateOnlyForEur"], [TAX_FORM_CHANGE_NOT_JANUARY, "taxFormChangeJanuary"], [ZUS_TOTAL_BELOW_HEALTH, "zusTotalBelowHealth"],
 ]);
-const RATE_PATTERN = /^\d+([.,]\d{1,4})?$/;
 
 const amountText = (cents: number, language: Language) => formatAmountInput(cents / CENTS_PER_EURO, language);
 const parseNumber = (text: string) => (/^\d+([.,]\d+)?$/.test(text.trim()) ? Number(text.trim().replace(",", ".")) : undefined);
@@ -53,11 +53,6 @@ const positiveInput = (input: HTMLInputElement, invalid: string, max: number) =>
   const value = parseNumber(input.value);
   input.setCustomValidity(value && value <= max ? "" : invalid);
   return value ?? 0;
-};
-const exchangeRateInput = (input: HTMLInputElement, invalid: string) => {
-  const rate = Number(input.value.trim().replace(",", "."));
-  input.setCustomValidity(RATE_PATTERN.test(input.value.trim()) && rate >= MIN_EXCHANGE_RATE && rate <= MAX_EXCHANGE_RATE ? "" : invalid);
-  return rate;
 };
 const monthInput = (input: HTMLInputElement, invalid: string) => {
   input.setCustomValidity(MONTH_PATTERN.test(input.value) ? "" : invalid);

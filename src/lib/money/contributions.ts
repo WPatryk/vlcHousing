@@ -43,21 +43,25 @@ export function warsawNetRentCents(rows: WarsawRent[], month: string) {
   return row ? row.rentCents - row.adminFeeCents - Math.round(percent(row.rentCents, row.taxRatePercent)) : 0;
 }
 
+const netRentEurCents = (netRentPlnCents: number, rate: number) => Math.round(netRentPlnCents / rate);
+
 /** What each person should pay into the joint account: the month's plan less the Warsaw net rent in €, by share. */
 export function suggestedContributions({ planCents, netRentPlnCents, rate, shares }: { planCents: number; netRentPlnCents: number; rate: number; shares: Record<Person, number> }) {
-  const rentEurCents = Math.round(netRentPlnCents / rate);
+  const rentEurCents = netRentEurCents(netRentPlnCents, rate);
   const neededCents = Math.max(0, planCents - rentEurCents);
   const contribution = (eurCents: number) => ({ eurCents, plnCents: Math.round(eurCents * rate) });
   const patrykCents = Math.round(neededCents * shares.Patryk);
   return { rentEurCents, neededCents, Patryk: contribution(patrykCents), Marlena: contribution(neededCents - patrykCents) };
 }
 
-/** Both suggested contributions of a month together in €: the closed month's shares or the current split; 0 when there is no split. */
-export function monthContributionCents({ month, closedShares, basis, setups, entries, planCents, warsawRent, rate }: {
+/** What should reach the joint account for a month in €: the forwarded Warsaw net rent (never below 0) plus both suggested contributions (the closed month's shares or the current split; none without a split). */
+export function monthPaidInCents({ month, closedShares, basis, setups, entries, planCents, warsawRent, rate }: {
   month: string; closedShares?: Record<Person, number>; basis: SplitBasis; setups: IncomeSetup[]; entries: IncomeEntry[]; planCents: number; warsawRent: WarsawRent[]; rate: number;
 }) {
+  const netRentPlnCents = warsawNetRentCents(warsawRent, month);
+  const forwardedRentCents = Math.max(0, netRentEurCents(netRentPlnCents, rate));
   const shares = closedShares ?? currentSplit({ month, basis, setups, entries })?.shares;
-  if (!shares) return 0;
-  const suggestion = suggestedContributions({ planCents, netRentPlnCents: warsawNetRentCents(warsawRent, month), rate, shares });
-  return suggestion.Patryk.eurCents + suggestion.Marlena.eurCents;
+  if (!shares) return forwardedRentCents;
+  const suggestion = suggestedContributions({ planCents, netRentPlnCents, rate, shares });
+  return suggestion.Patryk.eurCents + suggestion.Marlena.eurCents + forwardedRentCents;
 }

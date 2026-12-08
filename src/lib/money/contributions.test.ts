@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { currentSplit, incomeSplit, monthContributionCents, suggestedContributions, warsawNetRentCents, type WarsawRent } from "./contributions";
+import { currentSplit, incomeSplit, monthPaidInCents, suggestedContributions, warsawNetRentCents, type WarsawRent } from "./contributions";
 import type { IncomeEntry, IncomeSetup, Person } from "./income";
 
 const net = (month: string, person: Person, netCents: number) => ({ month, person, netCents });
@@ -86,12 +86,20 @@ describe("suggestedContributions", () => {
     expect(suggestedContributions({ planCents: 300_000, netRentPlnCents: -80_000, rate: 4.4, shares }).Patryk.eurCents).toBe(159_091);
   });
 
-  it("gives the month's total of both contributions in €, or 0 before there is a split", () => {
+  it("expects both contributions and the forwarded Warsaw rent in € to reach the joint account, and only the rent before there is a split", () => {
     const month = { month: "2026-11", basis: "lastMonth" as const, setups: [], entries: [], planCents: 300_000, rate: 4.4 };
     const warsawRent = [{ validFrom: "2026-01", rentCents: 194_500, adminFeeCents: 0, taxRatePercent: 0 }];
 
-    expect(monthContributionCents({ ...month, warsawRent, closedShares: { Patryk: 0.75, Marlena: 0.25 } })).toBe(255_795);
-    expect(monthContributionCents({ ...month, warsawRent })).toBe(0);
+    expect(monthPaidInCents({ ...month, warsawRent, closedShares: { Patryk: 0.75, Marlena: 0.25 } })).toBe(300_000);
+    expect(monthPaidInCents({ ...month, warsawRent })).toBe(44_205);
+  });
+
+  it("adds no rent for an empty flat, whose fee only raises the contributions", () => {
+    const emptyFlat = [{ validFrom: "2026-01", rentCents: 0, adminFeeCents: 80_000, taxRatePercent: 8.5 }];
+
+    expect(monthPaidInCents({
+      month: "2026-11", basis: "lastMonth", setups: [], entries: [], planCents: 300_000, rate: 4.4, warsawRent: emptyFlat, closedShares: { Patryk: 0.5, Marlena: 0.5 },
+    })).toBe(318_182);
   });
 
   it("splits an odd cent so the two contributions add up to what is needed", () => {

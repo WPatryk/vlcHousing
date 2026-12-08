@@ -17,7 +17,7 @@ import {
 } from "@/lib/money/income";
 import { JOINT_DEBT_FIELDS, JOINT_DEBT_KINDS } from "@/lib/money/joint_debts";
 import { firstIncomeMonth, lastDayOfNextMonth, lastIncomeMonth, MONTH_PATTERN } from "@/lib/money/month_budget";
-import { CONTRIBUTION_PAYMENT_FIELDS } from "@/lib/money/contribution_payments";
+import { CONTRIBUTION_PAYMENT_FIELDS, eurCentsFromPln, PAYMENT_KINDS } from "@/lib/money/contribution_payments";
 import { RECEIPT_NOTHING_TO_SAVE, receiptRows } from "@/lib/money/receipt";
 import { BILL_FREQUENCIES, BILL_NAME_MAX_LENGTH, billDueDates, MAX_BILL_DAY, MONTHS_PER_YEAR } from "@/lib/money/bills";
 
@@ -321,19 +321,37 @@ export async function restoreJointDebtAction(input: unknown) {
   return setJointDebtDeleted(false)(input);
 }
 
+const exchangeRate = z.number().min(MIN_EXCHANGE_RATE).max(MAX_EXCHANGE_RATE).multipleOf(RATE_STEP);
+
 const contributionPaymentSchema = z.object({
   paidOn: z.iso.date().refine((date) => date <= madridDate(serverNow())),
   forMonth: z.string().regex(MONTH_PATTERN).refine((month) => {
     const today = madridDate(serverNow());
     return month >= firstIncomeMonth(today) && month <= lastIncomeMonth(today);
   }),
+  kind: z.enum(PAYMENT_KINDS).default("contribution"),
   person: z.enum(PERSONS),
-  amountCents: z.number().int().positive().max(MAX_EXPENSE_CENTS),
+  amountCents: z.number().int().positive().max(MAX_EXPENSE_CENTS).optional(),
+  amountPlnCents: z.number().int().positive().max(MAX_EXPENSE_CENTS).optional(),
+  exchangeRate: exchangeRate.optional(),
   note: z.string().trim().max(NOTE_MAX_LENGTH).transform((note) => note || null),
 });
 
+/** The stored row: a contribution keeps its € and has no zł or rate; forwarded rent is Patryk's money with the € worked out here from zł and rate. */
+function paymentRow<Values extends z.infer<typeof contributionPaymentSchema>>({ kind, person, amountCents, amountPlnCents, exchangeRate, ...rest }: Values) {
+  if (kind === "contribution") {
+    if (amountCents === undefined) throw new Error("A payment needs an amount in €.");
+    return { ...rest, kind, person, amountCents, amountPlnCents: null, exchangeRate: null };
+  }
+  if (amountPlnCents === undefined || exchangeRate === undefined) throw new Error("Warsaw rent needs an amount in zł and a rate.");
+  const rentCents = eurCentsFromPln(amountPlnCents, exchangeRate);
+  if (rentCents < 1 || rentCents > MAX_EXPENSE_CENTS) throw new Error("Warsaw rent in € is out of range.");
+  return { ...rest, kind, person: "Patryk" as const, amountCents: rentCents, amountPlnCents, exchangeRate };
+}
+
 export async function addContributionPaymentAction(input: unknown) {
-  return createSafeAction(contributionPaymentSchema.extend({ clientRequestId: z.uuid().optional() }), async (values) => {
+  return createSafeAction(contributionPaymentSchema.extend({ clientRequestId: z.uuid().optional() }), async (input) => {
+    const values = paymentRow(input);
     const enteredBy = await signedInPartner();
     const now = serverNow();
     await db.transaction(async (tx) => {
@@ -352,7 +370,8 @@ export async function addContributionPaymentAction(input: unknown) {
 }
 
 export async function editContributionPaymentAction(input: unknown) {
-  return createSafeAction(contributionPaymentSchema.extend(editedRow.shape), async ({ id, updatedAt, ...values }) => {
+  return createSafeAction(contributionPaymentSchema.extend(editedRow.shape), async ({ id, updatedAt, ...input }) => {
+    const values = paymentRow(input);
     const partner = await signedInPartner();
     const now = serverNow();
     await db.transaction(async (tx) => {
@@ -522,7 +541,6 @@ export async function endBillAction(input: unknown) {
 }
 
 const incomeCents = z.number().int().min(0).max(MAX_EXPENSE_CENTS);
-const exchangeRate = z.number().min(MIN_EXCHANGE_RATE).max(MAX_EXCHANGE_RATE).multipleOf(RATE_STEP);
 
 const incomeSchema = z.object({
   month: z.string().regex(MONTH_PATTERN),
