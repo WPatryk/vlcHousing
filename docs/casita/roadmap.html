@@ -233,7 +233,7 @@ const DATA = {
     { n: 18, name: "Money H · payments into the joint account", status: "done", deps: [5, 7, 17], money: true, issue: 189, pr: 192,
       scope: ["Issues #189–#191", "Each real payment into the joint account is its own row: € amount, date, who paid, the month it is for and a note", "Under the target, per person: paid, still to pay, overpaid, or ✓ paid when less than €1 off; “Wpłać resztę” fills the rest", "Payments can be edited, deleted and restored, with a change history", "The balance check’s “paid in” is pre-filled from the recorded payments", "Two new tables; undone by reverting the pull request"],
       doneWhen: "A payment shows in the month’s list and changes that person’s “still to pay”; edit, delete and restore work with history; a recorded payment pre-fills the balance check." },
-    { n: 19, name: "Money I · Warsaw rent received", status: "in review", deps: [18], money: true, issue: 193, pr: 196,
+    { n: 19, name: "Money I · Warsaw rent received", status: "done", deps: [18], money: true, issue: 193, pr: 196,
       scope: ["Issues #193–#195", "“Dodaj wpłatę” gets a third choice, “Najem Warszawa”: the Warsaw rent Patryk forwards, typed in zł with a rate (the latest NBP rate, editable)", "It never counts toward Patryk’s or Marlena’s share", "Each month shows forwarded vs expected net rent in zł; “Przekaż resztę” fills the gap; a short month is only shown", "The balance check counts it; with nothing recorded, the pre-fill adds the expected rent", "Three new columns on the payments table; undone by deleting rent rows and reverting the pull request"],
       doneWhen: "A rent transfer shows in the month’s list without changing either person’s “still to pay”; the month shows forwarded vs expected; the transfer pre-fills the balance check." }
   ],
@@ -322,7 +322,8 @@ const DATA = {
     ["2026-12-07", "Step 17 merged (PR #188) on Patryk’s word without CI: GitHub would not start the CI run (likely the Actions billing limit), so the local checks are the proof. Patryk still tries the new ZUS screens."],
     ["2026-12-07", "Step 18 (Money H) added at Patryk’s request: a list of real payments into the joint account, compared with each person’s target, editable with history, and pre-filling the balance check. Built as #189–#191. Merges straight after green CI (or without CI if GitHub still cannot start it), by Patryk’s decision."],
     ["2026-12-07", "Step 18 merged (PR #192) after green CI; all reviews clear. Patryk types December’s payments next. Two small layout points stay: the phone’s month picker crops the year, and the new sub-headings look like plain text."],
-    ["2026-12-08", "Step 19 (Money I) added at Patryk’s request: the Warsaw rent he forwards was nowhere to record, and typing it as his own payment made him look overpaid. Questions settled (typed in zł with a rate, a third choice “Najem Warszawa”, forwarded vs expected in zł); built as #193–#195. Merges after green CI, no preview wait."]
+    ["2026-12-08", "Step 19 (Money I) added at Patryk’s request: the Warsaw rent he forwards was nowhere to record, and typing it as his own payment made him look overpaid. Questions settled (typed in zł with a rate, a third choice “Najem Warszawa”, forwarded vs expected in zł); built as #193–#195. Merges after green CI, no preview wait."],
+    ["2026-12-08", "Step 19 merged (PR #196) after green CI; all reviews clear. Patryk records December’s forwarded Warsaw rent under “Najem Warszawa”; rent typed earlier as his own payment can be switched to it."]
   ]
 };
 /* ===== end of DATA ===== */
