@@ -29,7 +29,7 @@
 | 16 | Money F: real tax and own costs on income | 5 | done | #182 | #183 |
 | 17 | Money G: one ZUS amount per person | 5, 16 | done | #186–#187 | #188 |
 | 18 | Money H: payments into the joint account | 5, 7, 17 | done | #189–#191 | #192 |
-| 19 | Money I: Warsaw rent received | 18 | in progress | #193–#195 | – |
+| 19 | Money I: Warsaw rent received | 18 | in review | #193–#195 | #196 |
 
 Statuses: `planned` → `in progress` → `in review` → `done`. Steps 8, 9 and 11 can run alongside Money once step 3 is merged, but only one step is in review at a time so each PR is reviewed on its own.
 
