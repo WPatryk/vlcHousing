@@ -36,6 +36,25 @@ function paymentAmount(payer: Payer, typedCents: number, form: HTMLFormElement, 
   return { kind: RENT, person: "Patryk", amountPlnCents: typedCents, exchangeRate: exchangeRateInput(form.elements.namedItem("rate") as HTMLInputElement, invalidRate) };
 }
 
+/** Patryk, Marlena or Najem Warszawa; `isCurrencyChanged` says the amount switched between € and zł. */
+function PayerChoice({ payer, onChange }: { payer: Payer; onChange: (next: Payer, change: { isCurrencyChanged: boolean }) => void }) {
+  const { t } = useLanguage();
+  return (
+    <fieldset>
+      <legend>{t.money.paymentWho}</legend>
+      <div className="row-wrap">
+        {PAYERS.map((option) => (
+          <label key={option} className="choice">
+            <input type="radio" name="person" value={option} checked={payer === option}
+              onChange={() => onChange(option, { isCurrencyChanged: (option === RENT) !== (payer === RENT) })} />
+            <span>{option === RENT ? t.money.paymentWarsawRent : option}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 /** The Kurs field shown for forwarded rent: the given rate, or empty with a hint when NBP gave none. */
 function RateField({ rate }: { rate?: number }) {
   const { t, language } = useLanguage();
@@ -90,21 +109,11 @@ function PaymentForm({ income, paid, rentLeftPlnCents }: { income: IncomeData; p
   return (
     <form className="income-form" aria-labelledby="add-payment" onSubmit={(event) => void submit(event)}>
       <h3 id="add-payment">{t.money.addPayment}</h3>
-      <fieldset>
-        <legend>{t.money.paymentWho}</legend>
-        <div className="row-wrap">
-          {PAYERS.map((option) => (
-            <label key={option} className="choice">
-              <input type="radio" name="person" value={option} checked={payer === option} onChange={() => {
-                if ((option === RENT) !== isRent) setAmountText("");
-                setPayer(option);
-                clearRestIfNeeded();
-              }} />
-              <span>{option === RENT ? t.money.paymentWarsawRent : option}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <PayerChoice payer={payer} onChange={(next, { isCurrencyChanged }) => {
+        if (isCurrencyChanged) setAmountText("");
+        setPayer(next);
+        clearRestIfNeeded();
+      }} />
       {rest > 0 && (
         <button type="button" className="button-quiet" onClick={(event) => {
           (event.currentTarget.form?.elements.namedItem("amount") as HTMLInputElement).setCustomValidity("");
@@ -166,20 +175,10 @@ function PaymentSheet({ row, changes, today, latestRate, onClose }: { row: Payme
           <h2 id="payment-sheet-title">{t.money.editPayment}</h2>
           <button type="button" className="icon-button" aria-label={t.shell.close} onClick={onClose}><CasitaIcon name="close" /></button>
         </div>
-        <fieldset>
-          <legend>{t.money.paymentWho}</legend>
-          <div className="row-wrap">
-            {PAYERS.map((option) => (
-              <label key={option} className="choice">
-                <input type="radio" name="person" value={option} checked={payer === option} onChange={() => {
-                  if ((option === RENT) !== isRent) setAmountText("");
-                  setPayer(option);
-                }} />
-                <span>{option === RENT ? t.money.paymentWarsawRent : option}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <PayerChoice payer={payer} onChange={(next, { isCurrencyChanged }) => {
+          if (isCurrencyChanged) setAmountText("");
+          setPayer(next);
+        }} />
         <label className="field amount-field">{isRent ? t.money.amountPln : t.money.amount}
           <span className="amount-input">
             <input name="amount" inputMode="decimal" autoComplete="off" required value={amountText} onChange={onAmountChange(setAmountText)} />
