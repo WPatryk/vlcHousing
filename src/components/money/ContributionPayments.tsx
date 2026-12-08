@@ -5,7 +5,8 @@ import { addContributionPaymentAction, deleteContributionPaymentAction, editCont
 import type { moneyContributionPaymentChanges, moneyContributionPayments } from "@/db/schema";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { fillTemplate, formatAmountInput, formatMonthName, formatShortDate } from "@/lib/i18n/trip_format";
-import { CONTRIBUTION_PAYMENT_FIELDS, contributionPaid } from "@/lib/money/contribution_payments";
+import { CONTRIBUTION_PAYMENT_FIELDS, contributionPaid, rentForwarded } from "@/lib/money/contribution_payments";
+import { warsawNetRentCents } from "@/lib/money/contributions";
 import { CENTS_PER_EURO, EXPENSE_CHANGED, formatCents, formatPln, NOTE_MAX_LENGTH, parseAmountCents, rateText } from "@/lib/money/expense_rules";
 import { PERSONS, type Person } from "@/lib/money/income";
 import { firstIncomeMonth, lastIncomeMonth } from "@/lib/money/month_budget";
@@ -46,7 +47,7 @@ function RateField({ rate }: { rate?: number }) {
   );
 }
 
-function PaymentForm({ income, paid }: { income: IncomeData; paid: ReturnType<typeof contributionPaid> }) {
+function PaymentForm({ income, paid, rentLeftCents }: { income: IncomeData; paid: ReturnType<typeof contributionPaid>; rentLeftCents?: number }) {
   const { t, language } = useLanguage();
   const today = income.balance.today;
   const [payer, setPayer] = useState<Payer>(income.payments.partner);
@@ -56,7 +57,7 @@ function PaymentForm({ income, paid }: { income: IncomeData; paid: ReturnType<ty
   const [forMonth, setForMonth] = useState(income.month);
   const [isRestFilled, setIsRestFilled] = useState(false);
   const isRent = payer === RENT;
-  const rest = !isRent && forMonth === income.month ? paid[payer].leftCents ?? 0 : 0;
+  const rest = forMonth === income.month ? (isRent ? rentLeftCents : paid[payer].leftCents) ?? 0 : 0;
   const amount = isRestFilled ? (rest > 0 ? formatAmountInput(rest / CENTS_PER_EURO, language) : "") : amountText;
   const clearRestIfNeeded = () => {
     if (!isRestFilled) return;
@@ -108,7 +109,7 @@ function PaymentForm({ income, paid }: { income: IncomeData; paid: ReturnType<ty
         <button type="button" className="button-quiet" onClick={(event) => {
           (event.currentTarget.form?.elements.namedItem("amount") as HTMLInputElement).setCustomValidity("");
           setIsRestFilled(true);
-        }}>{t.money.payRest}</button>
+        }}>{isRent ? t.money.forwardRest : t.money.payRest}</button>
       )}
       <div className="form-pair">
         <label className="field">{isRent ? t.money.amountPln : `${t.money.amount} (€)`}
@@ -227,10 +228,21 @@ export function ContributionPayments({ income, targetCents }: { income: IncomeDa
     if (leftCents === undefined) return fillTemplate(t.money.paidByPerson, values);
     return fillTemplate(t.money[leftCents === 0 ? "paidDone" : leftCents > 0 ? "paidLeft" : "paidOver"], values);
   };
+  const expectedPlnCents = warsawNetRentCents(income.warsawRent, income.month);
+  const { forwardedPlnCents, leftPlnCents } = rentForwarded({ forMonth: income.month, payments: income.payments.rows, expectedPlnCents });
+  const rentStatus = () => {
+    const pln = (cents: number) => formatPln(cents, language);
+    const values = { forwarded: pln(forwardedPlnCents), expected: pln(expectedPlnCents), difference: pln(Math.abs(leftPlnCents ?? 0)) };
+    if (leftPlnCents === undefined) return fillTemplate(t.money.rentForwarded, values);
+    return fillTemplate(t.money[leftPlnCents === 0 ? "rentDone" : leftPlnCents > 0 ? "rentLeft" : "rentOver"], values);
+  };
 
   return (
     <>
-      <ul className="income-averages">{PERSONS.map((person) => <li key={person}>{status(person)}</li>)}</ul>
+      <ul className="income-averages">
+        {PERSONS.map((person) => <li key={person}>{status(person)}</li>)}
+        {(forwardedPlnCents > 0 || expectedPlnCents > 0) && <li>{rentStatus()}</li>}
+      </ul>
       <h3 id="month-payments">{t.money.monthPayments}</h3>
       {rows.length > 0 ? (
         <ul className="settle-entries" aria-labelledby="month-payments">
@@ -250,7 +262,7 @@ export function ContributionPayments({ income, targetCents }: { income: IncomeDa
           </ul>
         </details>
       )}
-      <PaymentForm income={income} paid={paid} />
+      <PaymentForm income={income} paid={paid} rentLeftCents={leftPlnCents} />
       {editing && <PaymentSheet key={editing.id} row={editing} changes={income.payments.changes} today={income.balance.today} latestRate={income.latestRate?.rate} onClose={() => setEditing(undefined)} />}
     </>
   );

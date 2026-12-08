@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contributionPaid, eurCentsFromPln, type PaymentKind } from "./contribution_payments";
+import { contributionPaid, eurCentsFromPln, rentForwarded, type PaymentKind } from "./contribution_payments";
 
 const DECEMBER = "2026-12";
 const TARGETS = { Patryk: 180_000, Marlena: 95_000 };
@@ -41,6 +41,42 @@ describe("contributionPaid", () => {
   it("never counts a forwarded Warsaw rent transfer toward Patryk's share", () => {
     const payments = [payment("Patryk", 100_000), payment("Patryk", 82_654, { kind: "warsawRent" })];
     expect(contributionPaid({ forMonth: DECEMBER, payments, targetCents: TARGETS }).Patryk).toEqual({ paidCents: 100_000, leftCents: 80_000 });
+  });
+});
+
+describe("rentForwarded", () => {
+  const EXPECTED = 194_500;
+  const rent = (amountPlnCents: number, { forMonth = DECEMBER, isDeleted = false } = {}) => ({ forMonth, kind: "warsawRent" as PaymentKind, amountPlnCents, isDeleted });
+
+  it("leaves nothing missing when the forwarded rent matches the expected net rent exactly", () => {
+    expect(rentForwarded({ forMonth: DECEMBER, payments: [rent(100_000), rent(94_500)], expectedPlnCents: EXPECTED })).toEqual({ forwardedPlnCents: 194_500, leftPlnCents: 0 });
+  });
+
+  it("gives what is still missing when less was forwarded", () => {
+    expect(rentForwarded({ forMonth: DECEMBER, payments: [rent(100_000)], expectedPlnCents: EXPECTED })).toEqual({ forwardedPlnCents: 100_000, leftPlnCents: 94_500 });
+  });
+
+  it("gives a negative amount left when more was forwarded", () => {
+    expect(rentForwarded({ forMonth: DECEMBER, payments: [rent(350_000)], expectedPlnCents: EXPECTED })).toEqual({ forwardedPlnCents: 350_000, leftPlnCents: -155_500 });
+  });
+
+  it.each([
+    ["0,99 zł under", 194_401, 0],
+    ["1,00 zł under", 194_400, 100],
+    ["0,99 zł over", 194_599, 0],
+    ["1,00 zł over", 194_600, -100],
+  ])("counts a transfer %s the expected rent as forwarded only when less than 1 zł off", (_case, forwarded, left) => {
+    expect(rentForwarded({ forMonth: DECEMBER, payments: [rent(forwarded)], expectedPlnCents: EXPECTED }).leftPlnCents).toBe(left);
+  });
+
+  it("never counts deleted transfers, transfers for another month or contribution payments", () => {
+    const contribution = { forMonth: DECEMBER, kind: "contribution" as PaymentKind, amountPlnCents: null, isDeleted: false };
+    const payments = [rent(100_000), rent(50_000, { isDeleted: true }), rent(50_000, { forMonth: "2026-11" }), contribution];
+    expect(rentForwarded({ forMonth: DECEMBER, payments, expectedPlnCents: EXPECTED })).toEqual({ forwardedPlnCents: 100_000, leftPlnCents: 94_500 });
+  });
+
+  it.each([["no rent", 0], ["an empty flat's fee", -80_000]])("gives only what was forwarded when %s is expected", (_case, expectedPlnCents) => {
+    expect(rentForwarded({ forMonth: DECEMBER, payments: [rent(30_000)], expectedPlnCents })).toEqual({ forwardedPlnCents: 30_000 });
   });
 });
 

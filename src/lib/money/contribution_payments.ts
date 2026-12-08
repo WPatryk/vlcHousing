@@ -25,3 +25,16 @@ export function contributionPaid({ forMonth, payments, targetCents }: {
   };
   return Object.fromEntries(PERSONS.map((person) => [person, paid(person)])) as Record<Person, Paid>;
 }
+
+/**
+ * Warsaw rent forwarded for a month in zł cents (deleted rows never count) and, when some rent is expected, what is left:
+ * positive still missing, negative forwarded over, 0 when less than 1 zł off.
+ */
+export function rentForwarded({ forMonth, payments, expectedPlnCents }: {
+  forMonth: string; payments: { forMonth: string; kind: PaymentKind; amountPlnCents: number | null; isDeleted: boolean }[]; expectedPlnCents: number;
+}): { forwardedPlnCents: number; leftPlnCents?: number } {
+  const forwardedPlnCents = payments.filter((row) => !row.isDeleted && row.kind === "warsawRent" && row.forMonth === forMonth).reduce((sum, row) => sum + (row.amountPlnCents ?? 0), 0);
+  if (expectedPlnCents <= 0) return { forwardedPlnCents };
+  const leftPlnCents = expectedPlnCents - forwardedPlnCents;
+  return { forwardedPlnCents, leftPlnCents: Math.abs(leftPlnCents) < PAID_TOLERANCE_CENTS ? 0 : leftPlnCents };
+}

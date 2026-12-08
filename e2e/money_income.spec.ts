@@ -240,6 +240,17 @@ test.describe("monthly income on Pieniądze", () => {
 
     await expect(contributions.getByRole("list", { name: "Wpłaty w tym miesiącu" }).getByRole("listitem")).toHaveText(["Wpłata01.11 · Najem Warszawa3 500,00 zł (813,95 €)"]);
     await expect(patryk).toContainText("Patryk: wpłacono 0,00 €");
+    const rentLine = contributions.getByRole("listitem").filter({ hasText: /^Najem Warszawa: / });
+    await expect(rentLine).toHaveText("Najem Warszawa: przekazano 3 500,00 zł z 1 945,00 zł · nadwyżka 1 555,00 zł");
+
+    await page.goto("/?tab=money&view=income&month=2026-06");
+    await form.getByRole("radio", { name: "Najem Warszawa" }).check();
+    await form.getByRole("textbox", { name: "Kwota (zł)" }).fill("1000");
+    await form.getByRole("button", { name: "Zapisz wpłatę" }).click();
+    await expect(toasts).toContainText("Dodano wpłatę.");
+    await expect(rentLine).toHaveText("Najem Warszawa: przekazano 1 000,00 zł z 1 945,00 zł · brakuje 945,00 zł");
+    await form.getByRole("button", { name: "Przekaż resztę" }).click();
+    await expect(form.getByRole("textbox", { name: "Kwota (zł)" })).toHaveValue("945,00");
     expect(errors).toEqual([]);
   });
 
