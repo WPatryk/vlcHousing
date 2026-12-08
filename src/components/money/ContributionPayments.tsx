@@ -62,7 +62,11 @@ function PayerChoice({ payer, onChange }: { payer: Payer; onChange: (next: Payer
         {PAYERS.map((option) => (
           <label key={option} className="choice">
             <input type="radio" name="person" value={option} checked={payer === option}
-              onChange={() => onChange(option, { isCurrencyChanged: (option === RENT) !== (payer === RENT) })} />
+              onChange={(event) => {
+                const isCurrencyChanged = (option === RENT) !== (payer === RENT);
+                if (isCurrencyChanged) (event.currentTarget.form?.elements.namedItem("amount") as HTMLInputElement | null)?.setCustomValidity("");
+                onChange(option, { isCurrencyChanged });
+              }} />
             <span>{option === RENT ? t.money.paymentWarsawRent : option}</span>
           </label>
         ))}
@@ -93,7 +97,7 @@ function PaymentForm({ income, paid, rentLeftPlnCents }: { income: IncomeData; p
   const [isRestFilled, setIsRestFilled] = useState(false);
   const isRent = payer === RENT;
   const rest = restCents({ payer, paid, rentLeftPlnCents, isMonthOnScreen: forMonth === income.month });
-  const amount = isRestFilled ? (rest > 0 ? formatAmountInput(rest / CENTS_PER_EURO, language) : "") : amountText;
+  const amount = isRestFilled ? (rest > 0 ? formatAmountInput(rest / (isRent ? CENTS_PER_PLN : CENTS_PER_EURO), language) : "") : amountText;
   const clearRestIfNeeded = () => {
     if (!isRestFilled) return;
     setAmountText("");

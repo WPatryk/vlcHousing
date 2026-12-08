@@ -314,10 +314,14 @@ describe("restoreBackup", () => {
 
     vi.resetModules();
     vi.stubEnv("E2E_DATABASE_PATH", targetFile);
+    vi.stubEnv("TURSO_DATABASE_URL", "");
     const { initializeDatabase, client } = await import("./index");
-    await initializeDatabase();
-    client.close();
-    vi.unstubAllEnvs();
+    try {
+      await initializeDatabase();
+    } finally {
+      client.close();
+      vi.unstubAllEnvs();
+    }
 
     expect(await readRows(targetEnv, "SELECT id, person, amount_cents, kind, amount_pln_cents, exchange_rate FROM money_contribution_payments")).toEqual([
       { id: 3, person: "Marlena", amount_cents: 95_000, kind: "contribution", amount_pln_cents: null, exchange_rate: null },
