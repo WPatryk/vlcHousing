@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { contributionPaid } from "./contribution_payments";
+import { contributionPaid, eurCentsFromPln, type PaymentKind } from "./contribution_payments";
 
 const DECEMBER = "2026-12";
 const TARGETS = { Patryk: 180_000, Marlena: 95_000 };
-const payment = (person: "Patryk" | "Marlena", amountCents: number, { forMonth = DECEMBER, isDeleted = false } = {}) => ({ forMonth, person, amountCents, isDeleted });
+const payment = (person: "Patryk" | "Marlena", amountCents: number, { forMonth = DECEMBER, isDeleted = false, kind = "contribution" as PaymentKind } = {}) =>
+  ({ forMonth, person, amountCents, isDeleted, kind });
 
 describe("contributionPaid", () => {
   it("marks a person paid when the payments match the target exactly", () => {
@@ -35,5 +36,20 @@ describe("contributionPaid", () => {
   it("never counts deleted payments or payments for another month", () => {
     const payments = [payment("Marlena", 40_000), payment("Marlena", 55_000, { isDeleted: true }), payment("Marlena", 55_000, { forMonth: "2026-11" })];
     expect(contributionPaid({ forMonth: DECEMBER, payments, targetCents: TARGETS }).Marlena).toEqual({ paidCents: 40_000, leftCents: 55_000 });
+  });
+
+  it("never counts a forwarded Warsaw rent transfer toward Patryk's share", () => {
+    const payments = [payment("Patryk", 100_000), payment("Patryk", 82_654, { kind: "warsawRent" })];
+    expect(contributionPaid({ forMonth: DECEMBER, payments, targetCents: TARGETS }).Patryk).toEqual({ paidCents: 100_000, leftCents: 80_000 });
+  });
+});
+
+describe("eurCentsFromPln", () => {
+  it.each([
+    ["a transfer at the NBP rate", 350_000, 4.2345, 82_654],
+    ["half a cent up", 1, 2, 1],
+    ["under half a cent down", 1, 4.2, 0],
+  ])("rounds %s to the cent", (_case, plnCents, rate, eurCents) => {
+    expect(eurCentsFromPln(plnCents, rate)).toBe(eurCents);
   });
 });

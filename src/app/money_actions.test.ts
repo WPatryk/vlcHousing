@@ -402,6 +402,7 @@ it("adds a joint-account payment entered by the signed-in partner", async () => 
   expect((await readRows("money_contribution_payments")).at(-1)).toEqual({
     id: expect.any(Number), paid_on: "2026-11-23", for_month: "2026-11", person: "Patryk", amount_cents: 180_000, note: "przelew", entered_by: "Marlena",
     is_deleted: 0, deleted_at: null, created_at: "2026-11-23T17:02:00.000Z", client_request_id: "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f", updated_at: "2026-11-23T17:02:00.000Z",
+    kind: "contribution", amount_pln_cents: null, exchange_rate: null,
   });
 });
 
@@ -469,7 +470,7 @@ it("adds, edits, deletes and restores a joint-account payment and keeps who did 
   const AT = "2026-11-23T17:02:00.000Z";
   expect(await paymentChanges(id)).toEqual([
     { changed_by: "Patryk", changed_at: AT, action: "add", old_values: null,
-      new_values: JSON.stringify({ paidOn: "2026-11-23", forMonth: "2026-11", person: "Patryk", amountCents: 180_000, note: "przelew" }) },
+      new_values: JSON.stringify({ paidOn: "2026-11-23", forMonth: "2026-11", kind: "contribution", person: "Patryk", amountPlnCents: null, exchangeRate: null, amountCents: 180_000, note: "przelew" }) },
     { changed_by: "Marlena", changed_at: AT, action: "edit", old_values: JSON.stringify({ forMonth: "2026-11", amountCents: 180_000 }), new_values: JSON.stringify({ forMonth: "2026-12", amountCents: 175_050 }) },
     { changed_by: "Marlena", changed_at: AT, action: "delete", old_values: JSON.stringify({ isDeleted: false }), new_values: JSON.stringify({ isDeleted: true }) },
     { changed_by: "Patryk", changed_at: AT, action: "restore", old_values: JSON.stringify({ isDeleted: true }), new_values: JSON.stringify({ isDeleted: false }) },
@@ -503,6 +504,63 @@ it("reads an edit or delete of a joint-account payment the other partner deleted
   expect((await actions.restoreContributionPaymentAction({ id })).success).toBe(true);
   expect(await actions.restoreContributionPaymentAction({ id })).toEqual({ success: false, error: EXPENSE_CHANGED });
   expect(await actions.deleteContributionPaymentAction({ id: 999_999 })).toEqual({ success: false, error: EXPENSE_CHANGED });
+});
+
+const RENT = { paidOn: "2026-11-23", forMonth: "2026-11", kind: "warsawRent", person: "Marlena", amountCents: 1, amountPlnCents: 350_000, exchangeRate: 4.2345, note: "", clientRequestId: undefined };
+
+it("adds a forwarded Warsaw rent transfer as Patryk's money with the € worked out on the server", async () => {
+  partner = "Marlena";
+  expect((await actions.addContributionPaymentAction(RENT)).success).toBe(true);
+
+  const row = (await readRows("money_contribution_payments")).at(-1)!;
+  expect(row).toEqual(expect.objectContaining({ kind: "warsawRent", person: "Patryk", amount_cents: 82_654, amount_pln_cents: 350_000, exchange_rate: 4.2345, entered_by: "Marlena" }));
+  expect((await paymentChanges(Number(row.id)))[0].new_values)
+    .toBe(JSON.stringify({ paidOn: "2026-11-23", forMonth: "2026-11", kind: "warsawRent", person: "Patryk", amountPlnCents: 350_000, exchangeRate: 4.2345, amountCents: 82_654, note: null }));
+});
+
+it.each([
+  ["without a zł amount", { amountPlnCents: undefined }],
+  ["without a rate", { exchangeRate: undefined }],
+  ["with a rate under the range", { exchangeRate: 0.001 }],
+  ["with a rate over the range", { exchangeRate: 101 }],
+  ["that comes to 0 €", { amountPlnCents: 1, exchangeRate: 4.2 }],
+])("refuses a forwarded Warsaw rent transfer %s", async (_case, change) => {
+  const before = await readRows("money_contribution_payments");
+
+  expect((await actions.addContributionPaymentAction({ ...RENT, ...change })).success).toBe(false);
+  expect(await readRows("money_contribution_payments")).toEqual(before);
+});
+
+it("refuses a Warsaw rent transfer retried with the same request id and another rate", async () => {
+  const rent = { ...RENT, clientRequestId: "6f7a8b9c-0d1e-4f2a-8b3c-4d5e6f7a8b9c" };
+  expect((await actions.addContributionPaymentAction(rent)).success).toBe(true);
+  const before = await readRows("money_contribution_payments");
+
+  expect((await actions.addContributionPaymentAction(rent)).success).toBe(true);
+  expect((await actions.addContributionPaymentAction({ ...rent, exchangeRate: 4.3 })).success).toBe(false);
+  expect(await readRows("money_contribution_payments")).toEqual(before);
+});
+
+it("switches a payment to Warsaw rent and back, clearing the zł and rate, and logs each switch", async () => {
+  partner = "Patryk";
+  await actions.addContributionPaymentAction({ ...PAYMENT, person: "Marlena", clientRequestId: undefined });
+  const row = (await readRows("money_contribution_payments")).at(-1)!;
+  const id = Number(row.id);
+  const values = { id, paidOn: "2026-11-23", forMonth: "2026-11", note: "przelew" };
+
+  expect((await actions.editContributionPaymentAction({ ...values, kind: "warsawRent", person: "Marlena", amountPlnCents: 350_000, exchangeRate: 4.2345, updatedAt: row.updated_at })).success).toBe(true);
+  const rent = (await readRows("money_contribution_payments")).find((saved) => saved.id === id)!;
+  expect((await actions.editContributionPaymentAction({ ...values, kind: "contribution", person: "Marlena", amountCents: 90_000, amountPlnCents: 350_000, exchangeRate: 4.2345, updatedAt: rent.updated_at })).success).toBe(true);
+
+  expect(rent).toEqual(expect.objectContaining({ kind: "warsawRent", person: "Patryk", amount_cents: 82_654, amount_pln_cents: 350_000, exchange_rate: 4.2345 }));
+  expect((await readRows("money_contribution_payments")).find((saved) => saved.id === id))
+    .toEqual(expect.objectContaining({ kind: "contribution", person: "Marlena", amount_cents: 90_000, amount_pln_cents: null, exchange_rate: null }));
+  const contribution = { kind: "contribution", person: "Marlena", amountPlnCents: null, exchangeRate: null };
+  const rentValues = { kind: "warsawRent", person: "Patryk", amountPlnCents: 350_000, exchangeRate: 4.2345, amountCents: 82_654 };
+  expect((await paymentChanges(id)).slice(1).map((change) => [change.old_values, change.new_values])).toEqual([
+    [JSON.stringify({ ...contribution, amountCents: 180_000 }), JSON.stringify(rentValues)],
+    [JSON.stringify(rentValues), JSON.stringify({ ...contribution, amountCents: 90_000 })],
+  ]);
 });
 
 it("edits the opening balance's date, who owes, amount and currency, keeps the change, and refuses a stale edit", async () => {

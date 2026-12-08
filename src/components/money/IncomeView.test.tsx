@@ -68,7 +68,8 @@ it("shows an empty flat's building fee as an addition, without a double minus", 
 
 it("shows what each person still has to pay against their target and fills the rest for the chosen person", () => {
   const payment = { id: 1, paidOn: "2026-11-20", forMonth: "2026-11", person: "Patryk" as const, amountCents: 50_000, note: null, enteredBy: "Patryk" as const,
-    isDeleted: false, deletedAt: null, createdAt: "2026-11-20T09:00:00.000Z", clientRequestId: null, updatedAt: "2026-11-20T09:00:00.000Z" };
+    isDeleted: false, deletedAt: null, createdAt: "2026-11-20T09:00:00.000Z", clientRequestId: null, updatedAt: "2026-11-20T09:00:00.000Z",
+    kind: "contribution" as const, amountPlnCents: null, exchangeRate: null };
   renderIncome({ ...INCOME, payments: { partner: "Marlena", rows: [payment], changes: [] } });
 
   expect(screen.getByText("Patryk: paid €500.00 · €804.54 still to pay")).toBeTruthy();
@@ -77,6 +78,18 @@ it("shows what each person still has to pay against their target and fills the r
   fireEvent.click(within(form).getByRole("radio", { name: "Patryk" }));
   fireEvent.click(within(form).getByRole("button", { name: "Pay the rest" }));
   expect(within(form).getByRole("textbox", { name: "Amount (€)" })).toHaveProperty("value", "804.54");
+});
+
+it("lists a forwarded Warsaw rent transfer in zł with its € and leaves Patryk's amount still to pay unchanged", () => {
+  const payment = { id: 1, paidOn: "2026-11-20", forMonth: "2026-11", person: "Patryk" as const, amountCents: 50_000, note: null, enteredBy: "Patryk" as const,
+    isDeleted: false, deletedAt: null, createdAt: "2026-11-20T09:00:00.000Z", clientRequestId: null, updatedAt: "2026-11-20T09:00:00.000Z",
+    kind: "contribution" as const, amountPlnCents: null, exchangeRate: null };
+  const rent = { ...payment, id: 2, amountCents: 79_545, kind: "warsawRent" as const, amountPlnCents: 350_000, exchangeRate: 4.4 };
+  renderIncome({ ...INCOME, payments: { partner: "Patryk", rows: [payment, rent], changes: [] } });
+
+  expect(screen.getByText("Patryk: paid €500.00 · €804.54 still to pay")).toBeTruthy();
+  expect(screen.getByText("20/11 · Warsaw rent")).toBeTruthy();
+  expect(screen.getByText("PLN 3,500.00 (€795.45)")).toBeTruthy();
 });
 
 it("offers no 'Pay the rest' once the payment is for another month than the one on screen", () => {
@@ -109,7 +122,8 @@ it("clears a 'Pay the rest' amount when the person or month changes, but keeps a
 
 it("follows the amount still to pay after 'Pay the rest' when a payment changes before saving", () => {
   const payment = (amountCents: number) => ({ id: 1, paidOn: "2026-11-20", forMonth: "2026-11", person: "Patryk" as const, amountCents, note: null, enteredBy: "Patryk" as const,
-    isDeleted: false, deletedAt: null, createdAt: "2026-11-20T09:00:00.000Z", clientRequestId: null, updatedAt: "2026-11-20T09:00:00.000Z" });
+    isDeleted: false, deletedAt: null, createdAt: "2026-11-20T09:00:00.000Z", clientRequestId: null, updatedAt: "2026-11-20T09:00:00.000Z",
+    kind: "contribution" as const, amountPlnCents: null, exchangeRate: null });
   const income = (amountCents: number) => ({ ...INCOME, payments: { partner: "Patryk" as const, rows: [payment(amountCents)], changes: [] } });
   const view = renderIncome(income(50_000));
   const form = screen.getByRole("form", { name: "Add payment" });

@@ -25,7 +25,7 @@ const SKALA_HIGH_RATE_PERCENT = 32;
 const SKALA_TAX_REDUCTION_CENTS = 360_000;
 const SKALA_HEALTH_RATE_PERCENT = 9;
 export const CENTS_PER_PLN = 100;
-const RATE_SCALE = 1 / RATE_STEP;
+export const RATE_SCALE = 1 / RATE_STEP;
 
 const wholePln = (cents: number) => Math.round(cents / CENTS_PER_PLN) * CENTS_PER_PLN;
 export const percent = (cents: number, rate: number) => (cents * rate) / MAX_PERCENT;

@@ -257,7 +257,7 @@ describe("restoreBackup", () => {
     expect(await readRows(targetEnv, tableSql)).toEqual(await readRows(sourceEnv, tableSql));
   });
 
-  it("restores joint-account contribution payments, deleted ones included, and their change history with the tables startup creates", async () => {
+  it("restores joint-account contribution payments, deleted ones and forwarded Warsaw rent included, and their change history with the tables startup creates", async () => {
     const directory = mkdtempSync(path.join(tmpdir(), "vlc-restore-payments-"));
     vi.stubEnv("E2E_DATABASE_PATH", path.join(directory, "unused.db"));
     vi.stubEnv("TURSO_DATABASE_URL", "");
@@ -268,6 +268,8 @@ describe("restoreBackup", () => {
     await source.execute(`INSERT INTO money_contribution_payments (id, paid_on, for_month, person, amount_cents, note, entered_by, is_deleted, deleted_at, created_at, client_request_id, updated_at) VALUES
       (3, '2026-12-01', '2026-12', 'Patryk', 180000, 'przelew grudzień', 'Patryk', 0, NULL, '2026-12-01T09:00:00.000Z', '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d', '2026-12-01T09:00:00.000Z'),
       (4, '2026-11-30', '2026-12', 'Marlena', 95000, NULL, 'Patryk', 1, '2026-12-02T10:00:00.000Z', '2026-11-30T20:00:00.000Z', NULL, '2026-12-02T10:00:00.000Z')`);
+    await source.execute(`INSERT INTO money_contribution_payments (id, paid_on, for_month, person, amount_cents, note, entered_by, created_at, updated_at, kind, amount_pln_cents, exchange_rate) VALUES
+      (5, '2026-12-05', '2026-12', 'Patryk', 82654, NULL, 'Patryk', '2026-12-05T09:00:00.000Z', '2026-12-05T09:00:00.000Z', 'warsawRent', 350000, 4.2345)`);
     await source.execute(`INSERT INTO money_contribution_payment_changes (id, row_id, changed_by, changed_at, action, old_values, new_values) VALUES
       (6, 4, 'Patryk', '2026-12-02T10:00:00.000Z', 'delete', '{"isDeleted":false}', '{"isDeleted":true}')`);
     source.close();
@@ -281,15 +283,45 @@ describe("restoreBackup", () => {
 
     expect(await readRows(targetEnv, "SELECT * FROM money_contribution_payments ORDER BY id")).toEqual([
       { id: 3, paid_on: "2026-12-01", for_month: "2026-12", person: "Patryk", amount_cents: 180_000, note: "przelew grudzień", entered_by: "Patryk", is_deleted: 0, deleted_at: null,
-        created_at: "2026-12-01T09:00:00.000Z", client_request_id: "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d", updated_at: "2026-12-01T09:00:00.000Z" },
+        created_at: "2026-12-01T09:00:00.000Z", client_request_id: "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d", updated_at: "2026-12-01T09:00:00.000Z",
+        kind: "contribution", amount_pln_cents: null, exchange_rate: null },
       { id: 4, paid_on: "2026-11-30", for_month: "2026-12", person: "Marlena", amount_cents: 95_000, note: null, entered_by: "Patryk", is_deleted: 1, deleted_at: "2026-12-02T10:00:00.000Z",
-        created_at: "2026-11-30T20:00:00.000Z", client_request_id: null, updated_at: "2026-12-02T10:00:00.000Z" },
+        created_at: "2026-11-30T20:00:00.000Z", client_request_id: null, updated_at: "2026-12-02T10:00:00.000Z", kind: "contribution", amount_pln_cents: null, exchange_rate: null },
+      { id: 5, paid_on: "2026-12-05", for_month: "2026-12", person: "Patryk", amount_cents: 82_654, note: null, entered_by: "Patryk", is_deleted: 0, deleted_at: null,
+        created_at: "2026-12-05T09:00:00.000Z", client_request_id: null, updated_at: "2026-12-05T09:00:00.000Z", kind: "warsawRent", amount_pln_cents: 350_000, exchange_rate: 4.2345 },
     ]);
     expect(await readRows(targetEnv, "SELECT * FROM money_contribution_payment_changes")).toEqual([
       { id: 6, row_id: 4, changed_by: "Patryk", changed_at: "2026-12-02T10:00:00.000Z", action: "delete", old_values: '{"isDeleted":false}', new_values: '{"isDeleted":true}' },
     ]);
     const tableSql = "SELECT name, sql FROM sqlite_master WHERE name IN ('money_contribution_payments', 'money_contribution_payment_changes') ORDER BY name";
     expect(await readRows(targetEnv, tableSql)).toEqual(await readRows(sourceEnv, tableSql));
+  });
+
+  it("restores an older backup whose payments have no kind, and startup then marks them as contributions", async () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "vlc-restore-old-payments-"));
+    const sourceEnv = await createDatabase(directory, "source.db", [
+      `CREATE TABLE money_contribution_payments (id INTEGER PRIMARY KEY AUTOINCREMENT, paid_on TEXT NOT NULL, for_month TEXT NOT NULL,
+        person TEXT NOT NULL CHECK (person IN ('Patryk', 'Marlena')), amount_cents INTEGER NOT NULL, note TEXT, entered_by TEXT NOT NULL CHECK (entered_by IN ('Patryk', 'Marlena')),
+        is_deleted INTEGER NOT NULL DEFAULT 0, deleted_at TEXT, created_at TEXT NOT NULL, client_request_id TEXT UNIQUE, updated_at TEXT NOT NULL)`,
+      `INSERT INTO money_contribution_payments (id, paid_on, for_month, person, amount_cents, entered_by, created_at, updated_at)
+        VALUES (3, '2026-12-01', '2026-12', 'Marlena', 95000, 'Marlena', '2026-12-01T09:00:00.000Z', '2026-12-01T09:00:00.000Z')`,
+    ]);
+    const backupFile = path.join(directory, "backup.json");
+    await writeBackup(sourceEnv, backupFile);
+    const targetFile = path.join(directory, "target.db");
+    const targetEnv = await createDatabase(directory, "target.db", []);
+    await restoreBackup(targetEnv, backupFile);
+
+    vi.resetModules();
+    vi.stubEnv("E2E_DATABASE_PATH", targetFile);
+    const { initializeDatabase, client } = await import("./index");
+    await initializeDatabase();
+    client.close();
+    vi.unstubAllEnvs();
+
+    expect(await readRows(targetEnv, "SELECT id, person, amount_cents, kind, amount_pln_cents, exchange_rate FROM money_contribution_payments")).toEqual([
+      { id: 3, person: "Marlena", amount_cents: 95_000, kind: "contribution", amount_pln_cents: null, exchange_rate: null },
+    ]);
   });
 
   it("refuses a database that already has any table and leaves it unchanged", async () => {
