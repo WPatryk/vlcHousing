@@ -6,7 +6,7 @@ import { CommandCenterApp } from "@/components/CommandCenterApp";
 import { daysBefore, madridDate, QUICK_CHIP_WINDOW_DAYS, quickCategoryIds } from "@/lib/money/expense_rules";
 import { chooseMonth, firstIncomeMonth, inheritedPlan, isMonthBetween, monthsAfter, planTotalCents } from "@/lib/money/month_budget";
 import { findSignedInPartner } from "@/lib/signed_in_partner";
-import { DEFAULT_SPLIT_BASIS, monthContributionCents } from "@/lib/money/contributions";
+import { DEFAULT_SPLIT_BASIS, monthPaidInCents } from "@/lib/money/contributions";
 import { balanceCheckRows } from "@/lib/money/balance_checks";
 import { openThingsTotalCents } from "@/lib/shopping/things";
 import { incomeRateDate, nbpRate } from "@/lib/money/nbp_rate";
@@ -32,12 +32,12 @@ async function selectMoneyMonth(requestedMonth: string | undefined, today: strin
   return { months, history };
 }
 
-function paidInSuggestions({ months, closedMonths, planRows, ...contribution }: Omit<Parameters<typeof monthContributionCents>[0], "month" | "closedShares" | "planCents"> & {
+function paidInSuggestions({ months, closedMonths, planRows, ...contribution }: Omit<Parameters<typeof monthPaidInCents>[0], "month" | "closedShares" | "planCents"> & {
   months: string[]; closedMonths: (typeof moneyClosedMonths.$inferSelect)[]; planRows: (typeof moneyPlan.$inferSelect)[];
 }) {
   return months.map((month) => {
     const closedMonth = closedMonths.find((row) => row.month === month);
-    return { month, cents: monthContributionCents({
+    return { month, cents: monthPaidInCents({
       ...contribution, month,
       closedShares: closedMonth && { Patryk: closedMonth.patrykShare, Marlena: closedMonth.marlenaShare },
       planCents: planTotalCents(month, planRows),
